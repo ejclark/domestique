@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { open } from '../lifter3d/film.mjs';
-const [out, net, ...shas] = process.argv.slice(2), names = ['today', 'by hand (224)', 'bundled'], { down, wait } = { fast: { down: 9e6, wait: 60 }, slow: { down: 1.6e6, wait: 150 } }[net]; mkdirSync(out, { recursive: true });
+const [out, net, ...shas] = process.argv.slice(2), names = ['today', 'by hand (224)', 'esbuild', 'rspack'], { down, wait } = { fast: { down: 9e6, wait: 60 }, slow: { down: 1.6e6, wait: 150 } }[net]; mkdirSync(out, { recursive: true });
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream', '.webmanifest': 'application/manifest+json' };
 const dir = mkdtempSync(join(tmpdir(), 'race-')), [key, cert] = ['key', 'cert'].map((n) => join(dir, n)); run('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
 const spki = createHash('sha256').update(new X509Certificate(readFileSync(cert)).publicKey.export({ type: 'spki', format: 'der' })).digest('base64');
@@ -33,13 +33,13 @@ for (const [i, sha] of shas.entries()) {
   const took = build(one, 'aaaaaaa1'); for (const f of ['src/strength/main.js', 'src/coach.js']) appendFileSync(join(src, f), '\nglobalThis.small = 1;\n'); build(two, 'bbbbbbb2');
   for (const page of ['strength.html?day=easy', 'ride.html', 'today.html']) {
     const s = await host(one), said = [], ready = page.startsWith('strength') ? `document.documentElement?.dataset.ready === 'strength'` : page.startsWith('ride') ? `!sessionStorage.getItem('domestique:boot-retry') && document.querySelector('#start') && document.readyState === 'complete'` : `document.readyState === 'complete' && document.querySelector('main *')`;
-    const tab = await open(s.url + page, 412, 915, { before: `${CARD} window.addEventListener('domestique:booted', () => { window.booted = performance.now(); });`, ready, flags: [`--ignore-certificate-errors-spki-list=${spki}`, '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'], first: async (send) => { await send('Emulation.setCPUThrottlingRate', { rate: 4 }); await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); } });
+    const tab = await open(s.url + page, 412, 915, { before: `performance.setResourceTimingBufferSize(9000); ${CARD} window.addEventListener('domestique:booted', () => { window.booted = performance.now(); });`, ready, flags: [`--ignore-certificate-errors-spki-list=${spki}`, '--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'], first: async (send) => { await send('Emulation.setCPUThrottlingRate', { rate: 4 }); await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2.625, mobile: true }); } });
     const visit = async (name) => {
       const at = async () => Math.round(await tab.run('performance.now()')); const t = Math.round(await tab.run('window.booted ?? performance.now()')); let him = '';
       if (page.startsWith('strength')) { await tab.run(`document.getElementById('start').click()`); for (let n = 0; n < 900; n++) { if (await tab.run(`performance.getEntriesByType('resource').some((r) => /(shape|man)\\.bin/.test(r.name) && r.responseEnd > 0)`)) break; await nap(50); } him = ` his shape in ${await at()} ms`; }
       let last = -1; while (last !== s.bytes) { last = s.bytes; await nap(1500); } said.push(`${name}: ready ${t} ms${him}, ${Math.round(s.bytes / 1024)} KB in ${s.files} files`); s.bytes = 0; s.files = 0;
     };
-    const again = async () => { await tab.send('Page.reload'); await nap(300); for (let n = 0; n < 1200; n++) { if (await tab.run(`!!(${ready})`).catch(() => false)) break; await nap(50); } };
+    const again = async () => { await tab.run('window.old = 1'); await tab.send('Page.reload'); await nap(300); for (let n = 0; n < 1200; n++) { if (await tab.run(`!window.old && !!(${ready})`).catch(() => false)) break; await nap(50); } };
     await visit('first'); const sw = await tab.run(`navigator.serviceWorker.getRegistration().then((r) => !!r)`); if (!sw) await tab.run(`navigator.serviceWorker.register('sw.js').then(() => 1)`); await nap(1500);
     await again(); await nap(13000); s.bytes = 0; s.files = 0; await again(); await visit('same version'); s.root = two; s.stamp = 2; await again(); await visit('after a small release'); await nap(9000); if (s.bytes) said.push(`later: ${Math.round(s.bytes / 1024)} KB in ${s.files} files`);
     console.log(`${net} | ${names[i]} (built in ${took} ms) | ${page.split('?')[0]} | ${said.join(' | ')}`); await tab.close(); s.close();

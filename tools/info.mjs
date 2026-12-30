@@ -45,7 +45,7 @@ export function info() {
   const tokens = tokenTable(read('theme.css'));
   const gaps = tokens.flatMap((t) => (t.pairs ?? []).filter((p) => !p.ok).map((p) => `${t.name} on ${p.on} (${p.theme})`));
   return {
-    app: 'Domestique: one training app (ride coach, recovery, strength, fuel); static site, no build, no dependencies (ADR 0008)',
+    app: 'Domestique: one training app (ride coach, recovery, strength, fuel); static site, no build, no dependencies (ADR 0008); a release is bundled (ADR 0124)',
     device: 'Pixel 6 in Chrome; day and night themes',
     startHere: ['CLAUDE.md', 'LESSONS.md', 'llms.txt', 'docs/ai-engine.md', 'docs/parts.md', 'docs/adr/README.md'],
     rules: RULES,

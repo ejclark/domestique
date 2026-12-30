@@ -85,6 +85,6 @@ test('slimming takes out our notes and nothing else', () => {
   assert.equal(slimHtml('<!-- n --><pre><!-- k --></pre><script>var a = "<!-- s -->";</script>'), '<pre><!-- k --></pre><script>var a = "<!-- s -->";</script>');
 });
 test('a page that needs too many files before it can start is stopped', async () => {
-  const js = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`src/m${i}.js`, i < 79 ? `import"./m${i + 1}.js"` : '1'])); const { wrong } = await site({ 'p.html': '<script type="module" src="src/m0.js"></script>', ...js });
-  assert.match(wrong.join('\n'), /p\.html: 80 files before it can start, and 70 is the most/);
+  const js = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`src/m${i}.js`, i < 119 ? `import"./m${i + 1}.js"` : '1'])); const { wrong } = await site({ 'p.html': '<script type="module" src="src/m0.js"></script>', ...js });
+  assert.match(wrong.join('\n'), /p\.html: 120 files before it can start, and 100 is the most/);
 });

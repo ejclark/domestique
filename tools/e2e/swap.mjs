@@ -4,9 +4,9 @@
  * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldSource } from '../rehearse/world.js';
 import { rider } from '../rehearse/rider.js';
@@ -86,14 +86,14 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on */
 export async function stage(p, serve, first = repo) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
-  /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null leaves out the built file whose name begins so. */
+  /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null leaves out a script that this page can't start without. */
   const release = (sha, broken = {}, from = repo) => {
     const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
     rmSync(join(out, 'b'), { recursive: true, force: true }); // a new release takes the last one's bundles off the site
     execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), other ?? from, out, sha], { stdio: 'pipe' });
     if (other) rmSync(other, { recursive: true, force: true });
-    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, dirname(file), readdirSync(join(out, dirname(file))).find((f) => f.startsWith(basename(file))))); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
+    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, /modulepreload" href="([^"]+)/.exec(readFileSync(join(out, file), 'utf8'))[1])); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
   };
   release('aaaaaaa', {}, first);
   // our own scripts beside the bundled site, for the made-up rider's heart and for a test that reads what was saved with the app's own reader
@@ -273,7 +273,7 @@ export const swapFailsScenario = (serve) => ({
       await p.tap(':is(#talk-hush, #gear-voice)');
       await s.run(500);
       // not all there: a file is missing, so it is never offered
-      s.release('bbbbbbb', { 'b/app-': null });
+      s.release('bbbbbbb', { 'ride.html': null });
       await s.pause();
       for (let i = 0; i < 8; i++) { await s.run(5000); await new Promise((r) => setTimeout(r, 60)); }
       check(!(await s.offered()), 'a version with a file missing was offered');

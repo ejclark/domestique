@@ -58,7 +58,7 @@ function file(path, hash) {
       if (bytes && (await hashOf(bytes)) === hash) return [bytes, have.headers.get('content-type')];
       await kept.delete(key);
     }
-    for (const [name, cache] of [[path, 'no-cache'], [`${path}?is=${hash}`, 'reload']]) { // the second goes past every store on the way
+    for (const [name, cache] of [[path, 'no-cache'], [`${path}?is=${hash}`, 'reload'], ...(path.endsWith('.bin') ? [[`b/is/${hash}.bin`, 'default']] : [])]) { // the second goes past every store on the way, the third is the last releases' (tools/weight/keep.mjs)
       const res = await fetch(at(name), { cache });
       if (!res.ok) continue;
       const bytes = await res.arrayBuffer(), type = res.headers.get('content-type') ?? '';
@@ -114,8 +114,13 @@ async function offline(e, path, id, res = null) {
 /** The scripts this page may ask for later (the 3D lifter, a lift's lesson): fetched once it is quiet, so a release in the middle of a workout, or no signal, takes none of them away. */
 async function ahead(list, path) {
   await new Promise((ok) => setTimeout(ok, 8000));
-  const have = await kept(), want = (list.pages?.[path] ?? []).filter((f) => list.files[f] && !have.has(list.files[f]));
-  await Promise.all([1, 2, 3, 4].map(async () => { while (want.length) { const f = want.shift(); await file(f, list.files[f]).catch(() => { want.length = 0; }); } }));
+  await later(list, path).catch(() => {});
+}
+/** @returns {Promise<boolean>} whether the site had them all. Throws with no signal. */
+async function later(list, path) {
+  const have = await kept(), want = (list.pages?.[path] ?? []).filter((f) => list.files[f] && !have.has(list.files[f])); let whole = true;
+  await Promise.all([1, 2, 3, 4].map(async () => { while (want.length) { const f = want.shift(); if (!(await file(f, list.files[f]).catch((e) => { want.length = 0; throw e; }))) whole = false; } }));
+  return whole;
 }
 const kept = async () => new Set((await (await caches.open(FILES)).keys()).map((r) => r.url.split('/is/')[1]));
 
@@ -148,9 +153,10 @@ async function part(e, path, whole) {
   try { res = await file(path, hash); } catch { return Response.error(); }
   const is = await pageOf(e.clientId), next = is?.next === sha && is.sha !== sha;
   if (next) { // getting ready: also by address, which is how swap.js sees that it is on the phone. The page itself comes last: from then on this version opens with no signal
-    if (!res) return new Response(null, { status: 409 });
+    const page = path.endsWith('.html') && !whole;
+    if (!res || (page && !(await later(list, path).catch(() => false)))) return new Response(null, { status: 409 }); // not all there, what it asks for later included
     keepLoose(e, e.request, res.clone());
-    if (path.endsWith('.html') && !whole) await write(`last/${path}`, { sha });
+    if (page) await write(`last/${path}`, { sha });
   }
   if (res) return res;
   if (!CODE.test(path)) return loose(e); // a newer picture is a picture

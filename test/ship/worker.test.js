@@ -75,6 +75,12 @@ test('a version that is not all there is refused, and the running one is not tou
   await p.ask(id, 'ride.html?whole=bbbbbbb', 'no-cache'); assert.equal(await p.ask(id, 'b/main-2.js', 'no-cache'), 409); assert.equal(await p.ask(id, 'b/main-1.js'), 'main one');
   p.signal = false; assert.match((await p.open()).says, /v=aaaaaaa/);
 });
+test('an update in the middle of a ride brings what the page asks for later too, and isn\'t offered while a piece of that is missing', async () => {
+  const p = phone(), b2 = release('bbbbbbb', { 'b/main-2.js': 'main two' }, { later: ['b/lesson-2.js'] }); b2.all['b/lesson-2.js'] = 'lesson two'; const l = JSON.parse(b2.json); l.files['b/lesson-2.js'] = hashOf(bytes('lesson two')); b2.json = JSON.stringify(l);
+  p.site = A; const { id } = await p.open(); p.site = { ...b2, all: { ...b2.all, 'b/lesson-2.js': undefined } }; await p.ask(id, 'ride.html?whole=bbbbbbb', 'no-cache'); await p.ask(id, 'b/main-2.js', 'no-cache');
+  assert.equal(await p.ask(id, 'ride.html', 'no-cache'), 409); p.site = b2; assert.match(await p.ask(id, 'ride.html', 'no-cache'), /v=bbbbbbb/); await p.settle();
+  p.signal = false; const v = await p.open(); assert.match(v.says, /v=bbbbbbb/); assert.equal(await p.ask(v.id, 'b/lesson-2.js'), 'lesson two');
+});
 test('never half and half: a release that goes out while a page is loading makes it load once more, whole; code it can no longer get later on is no signal', async () => {
   const one = release('aaaaaaa', { 'src/x.js': 'x one', 'src/y.js': 'y one' }), two = release('bbbbbbb', { 'src/x.js': 'x two', 'src/y.js': 'y two' }), p = phone(); p.site = one;
   const v = await p.open('ride.html', { during: () => { p.site = two; } }); assert.deepEqual(v.got, { 'src/x.js': 'NO SIGNAL', 'src/y.js': 'NO SIGNAL' }); assert.equal(p.loadedAgain, 1, 'once, not once a file');
@@ -91,6 +97,11 @@ test('no signal: the page opens as it was last opened, with all of its own files
   const p = phone(); p.site = release('aaaaaaa', { 'b/main-1.js': 'main one' }, { later: ['b/lesson-1.js'] }); p.site.all['b/lesson-1.js'] = 'lesson'; const l = JSON.parse(p.site.json); l.files['b/lesson-1.js'] = hashOf(bytes('lesson')); p.site.json = JSON.stringify(l);
   await p.open(); p.signal = false; p.sleep(); const v = await p.open(); assert.ok(whole({ all: p.site.all }, v.got)); assert.equal(await p.ask(v.id, 'b/lesson-1.js'), 'lesson');
   assert.equal((await p.open('never-opened.html')).says, null);
+});
+test('the 3D man asked for after a release that changed him: the one this page was made with, from what the last releases left', async () => {
+  const p = phone(), a = release('aaaaaaa', { 'src/man.bin': 'old man' }, { later: ['src/man.bin'] }), b = release('bbbbbbb', { 'src/man.bin': 'new man' }); p.site = a; const v = await p.open('ride.html', { idle: false });
+  p.stores.get('domestique-files').delete([...p.stores.get('domestique-files').keys()].find((k) => k.endsWith(hashOf(bytes('old man'))))); b.all[`b/is/${hashOf(bytes('old man'))}.bin`] = 'old man'; p.site = b;
+  assert.equal(await p.ask(v.id, 'src/man.bin'), 'old man'); assert.equal(p.loadedAgain, 0);
 });
 test('a damaged file on the phone is thrown away and fetched; with no signal it is "no signal", never the damaged one', async () => {
   const p = phone(); p.site = A; await p.open(); const files = p.stores.get('domestique-files'), at = [...files.keys()].find((k) => k.endsWith(hashOf(bytes('main one'))));

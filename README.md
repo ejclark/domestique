@@ -365,7 +365,7 @@ pick the device, set wheel circumference in Settings if needed (2155 mm is a
 
 ## Develop
 
-No build step and no dependencies.
+No build step and no dependencies here; a release is bundled on its way out (ADR 0124).
 
 ```sh
 npm test          # unit tests (node:test)

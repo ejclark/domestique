@@ -8,11 +8,10 @@ breaks. Confidence in the process, not a frozen demo build.
 1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
    job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
    starts only when both pass. A pull request runs the same two.
-2. **Build and deploy**: `.github/workflows/build-site.sh` stamps every file
-   with the commit; then GitHub Pages.
+2. **Build and deploy**: `.github/workflows/build-site.sh` bundles the site (ADR 0124)
+   and lists every file with a hash; the last three days' pieces go with it; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
-   stamped sheet, script and module import returns 200 with this build's
-   stamp; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
+   page, script and sheet on files.json is there, byte for byte; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
    demo, watches the live clock tick, holds Stop and waits for the summary.
    Every other page the build ships opens too (`tools/smoke/pages.mjs`): each
    must draw itself with no error.

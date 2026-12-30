@@ -25,7 +25,7 @@ claims; it's these layers working together.
 
 | # | Meets it with | Gap | Check that proves it |
 |---|---|---|---|
-| 0 | Static site, no build, no dependencies (ADR 0008); every part, token and tool is ours | none | `npm test` on a clean checkout (ADR 0019) |
+| 0 | Static site, no build, no dependencies (ADR 0008; only a release is bundled, 0124); every part, token and tool is ours | none | `npm test` on a clean checkout (ADR 0019) |
 | 1 | Parts library with one contract (data in, HTML out, every state with words, ADR 0011), scored per variant and state in the gallery's Health grid (`npm run parts:health`); Wind Tunnel tokens with declared jobs | Defaults are ours, so models haven't seen them: layer 2 has to carry more | `test/parts/contract.test.js`, `test/parts/health.test.js`, `test/parts/tokens.test.js` |
 | 2 | `npm run info` (picture + enforced rules), `npm run parts:docs` and `llms.txt`, `--tree` composition, `data-part` on every part, CLAUDE.md and skills | Dec 20 check (3 agents each arm): no gain yet on a small task, committed pages cut; retest on a harder task (P-256); llms.txt not served on the site (P-257) | `test/info.test.js`, `test/parts/docs.test.js`, `test/parts/tree.test.js` |
 | 3 | Coaching behavior as Given / When / Then evals (ADR 0020); 48 px targets audited | Controls and sheets have no stated keyboard or touch contract (P-253); settings sheets aren't one tested primitive (P-246) | Planned: APG cases in headless Chrome (`npm run e2e`) |

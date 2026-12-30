@@ -35,5 +35,5 @@ CARRIES=$(sed -nE 's/^export const CARRIES_FROM = ([0-9]+);.*/\1/p' "$OUT/src/fo
 node "$(dirname "${BASH_SOURCE[0]}")/../../tools/bundle/bundle.mjs" "$OUT" "$V" || echo "build-site: NOT bundled" >&2
 # carries (read above, before the scripts were bundled): the oldest form of a ride under way this version can go on with (src/form.js, ADR 0066); a commit from before says 1.
 echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\",\"carries\":${CARRIES:-1}}" > "$OUT"/version.json
-test -s "$OUT/index.html" && { test -s "$OUT/src/app.js" || ls "$OUT"/b/app-*.js > /dev/null; } # never hand Pages an empty site
+test -s "$OUT/index.html" && { test -s "$OUT/src/app.js" || ls "$OUT"/b/run-*.js > /dev/null; } # never hand Pages an empty site
 node "$(dirname "${BASH_SOURCE[0]}")/../../tools/weight/list.mjs" "$OUT" "$V" # last: it is about the files as they are now

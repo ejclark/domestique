@@ -4,61 +4,76 @@
  * the laptop the source runs as it is.
  *   node tools/bundle/bundle.mjs <built site> <version> [--say]     --say: every file, its size, and code that no page reaches
  * pages.json, for sw.js: every script that each page can ever ask for, so that it can have them all before the site moves on.
- * What a page names in its html is an entry. Code that two entries share, and code that is asked for later, gets a file of its own (chunk).
- * Pictures, films and shapes keep their names; a script that finds them beside itself (import.meta.url) goes on finding them from its new place.
+ * What a page names in its html is an entry. Code is cut into pieces (SPLIT) that don't name each other: only run-<hash>.js knows all the names, so a change
+ * renames its own piece and that one. Pictures, films and shapes keep their names; a script that finds them beside itself (import.meta.url) goes on finding them.
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { esbuild as pinned } from './esbuild.mjs';
-import { filesIn } from '../weight/slim.mjs';
+import { filesIn, slimCss } from '../weight/slim.mjs';
+import { pinned } from './rspack.mjs';
 
 export const DIR = 'b';
 const SCRIPT = /<script type="module" src="([^":?]+\.js)(?:\?[^"]*)?"><\/script>/g, SHEET = /<link rel="stylesheet" href="([^":?]+\.css)(?:\?[^"]*)?"\s*\/?>/g;
 const short = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
+/** In bytes of our own source, notes included. Smaller pieces: less again after a release, more files and a little more on a first visit. Weighed on 13 real releases (docs/adr/0124). */
+const SPLIT = { chunks: 'all', minSize: 10000, maxSize: 70000, maxInitialRequests: 100, maxAsyncRequests: 100, enforceSizeThreshold: 1e9 };
 
-/** @param {string} site @param {string} version @param {{ maps?: boolean }} [o] maps: beside each script, where each piece of it came from; never published (where.mjs) */
-export async function bundle(site, version, { maps = false } = {}) {
-  const esbuild = await pinned();
+/** Two things a bundler can't know by itself: which scripts are meant by a name put together at run time, and where a picture, film or shape beside a script is once the script has moved. */
+function places(js, file, from) {
+  js = js.replace(/import\(`\$\{(\w+)\}/g, (all, name) => { const at = new RegExp(`\\b${name} = '([^']*)'`).exec(js)?.[1]; return at === undefined ? all : `import(\`${at}`; });
+  js = js.replace(/(new Worker\(new URL\('[^']+', )import\.meta\.url/g, '$1import.meta.here'); // a worker is a script: the bundler finds it
+  return js.replaceAll('import.meta.url', `new URL(${JSON.stringify(relative(from, file))}, import.meta.here).href`).replaceAll('import.meta.here', 'import.meta.url');
+}
+
+/** @param {string} site @param {string} version @param {{ maps?: boolean, split?: object }} [o] maps: beside each script, where each piece of it came from; never published (where.mjs) */
+export async function bundle(site, version, { maps = false, split = {} } = {}) {
+  const rspack = await pinned();
   site = resolve(site); mkdirSync(join(site, DIR), { recursive: true });
-  const pages = readdirSync(site).filter((f) => f.endsWith('.html')), html = Object.fromEntries(pages.map((p) => [p, readFileSync(join(site, p), 'utf8')])), entries = new Set(), workers = {};
-  for (const p of pages) for (const [, src] of html[p].matchAll(SCRIPT)) entries.add(src);
-  const common = { absWorkingDir: site, bundle: true, minify: true, format: 'esm', target: 'chrome111', charset: 'utf8', legalComments: 'none', metafile: true, write: true, logLevel: 'error', outdir: join(site, DIR), entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', ...(maps && { sourcemap: 'external' }) };
-  const worker = async (file) => (workers[file] ??= Object.keys((await esbuild.build({ ...common, entryPoints: [file], plugins: [places] })).metafile.outputs)[0]);
-  /** Three things a bundler can't know by itself. */
-  const places = { name: 'places', setup(b) {
-    b.onLoad({ filter: /\.js$/ }, async ({ path }) => {
-      let js = readFileSync(path, 'utf8'); if (!/import\.meta\.url|import\(`\$\{/.test(js)) return null;
-      for (const [all, spec] of js.matchAll(/new Worker\(new URL\('(\.[^']+)', import\.meta\.url\)/g)) js = js.replace(all, `new Worker(new URL(${JSON.stringify(`./${basename(await worker(relative(site, join(dirname(path), spec))))}`)}, import.meta.here)`); // a worker is a program of its own
-      js = js.replace(/import\(`\$\{(\w+)\}/g, (all, name) => { const at = new RegExp(`\\b${name} = '([^']*)'`).exec(js)?.[1]; return at === undefined ? all : `import(\`${at}`; }); // so it can see which files are meant
-      js = js.replaceAll('import.meta.url', `new URL(${JSON.stringify(relative(join(site, DIR), path))}, import.meta.here).href`).replaceAll('import.meta.here', 'import.meta.url');
-      return { contents: js, loader: 'js' };
+  const pages = readdirSync(site).filter((f) => f.endsWith('.html')), html = Object.fromEntries(pages.map((p) => [p, readFileSync(join(site, p), 'utf8')]));
+  /** One entry for each script of each page, and one runtime a page: pages then share pieces but not each other's leftovers, and a piece that two scripts of a page use runs once. */
+  const asked = Object.fromEntries(pages.map((p) => [p, [...new Set([...html[p].matchAll(SCRIPT)].map((m) => m[1]))]]));
+  const group = (p) => pages.find((o) => `${asked[o]}` === `${asked[p]}`), name = (p, src) => `${basename(group(p), '.html')}~${src}`, entries = pages.filter((p) => group(p) === p).flatMap((p) => asked[p].map((src) => [p, src])); // the list of apps has two addresses
+  const own = filesIn(join(site, 'src')).filter((f) => f.endsWith('.js')), was = new Map(own.map((f) => [f, readFileSync(f, 'utf8')]));
+  for (const [f, js] of was) { const now = places(js, f, join(site, DIR)); if (now !== js) writeFileSync(f, now); }
+  const stats = !entries.length ? { chunks: [], entrypoints: {} } : await new Promise((ok, no) => {
+    const all = rspack({
+      mode: 'production', context: site, target: ['web', 'es2022'], devtool: 'hidden-source-map', performance: false, // always made, or the names would differ from those of a build that keeps them; the script itself never says so
+      entry: Object.fromEntries(entries.map(([p, src]) => [name(p, src), `./${src}`])),
+      output: { path: join(site, DIR), module: true, chunkFormat: 'module', chunkLoading: 'import', workerChunkLoading: 'import', filename: ({ chunk }) => `${chunk.name?.startsWith('run~') ? 'run' : 'c'}-[contenthash:10].js`, chunkFilename: 'c-[contenthash:10].js', publicPath: 'auto' },
+      module: { parser: { javascript: { url: false, importMeta: false } }, rules: [{ test: /\.js$/, type: 'javascript/esm' }] },
+      optimization: { runtimeChunk: { name: (e) => `run~${e.name.split('~')[0]}` }, splitChunks: { ...SPLIT, ...split }, minimizer: [new rspack.SwcJsMinimizerRspackPlugin({ extractComments: false, minimizerOptions: { module: true, format: { comments: false } } })] },
     });
-  } };
-  const { metafile: { inputs, outputs } } = await esbuild.build({ ...common, entryPoints: [...entries].sort(), splitting: true, plugins: [places] });
-  const out = Object.fromEntries(Object.entries(outputs).filter(([, o]) => o.entryPoint).map(([f, o]) => [o.entryPoint, f]));
-  /** Every file an entry can't start without. */
-  const needs = (f, later = false, got = new Set()) => { if (!got.has(f)) { got.add(f); for (const i of outputs[f].imports) if ((later || i.kind === 'import-statement') && outputs[i.path]) needs(i.path, later, got); } return got; };
+    all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true }); all.close(() => (e || j.errors.length ? no(e ?? new Error(j.errors.map((x) => x.message).join('\n'))) : ok(j))); });
+  }).catch((e) => { for (const [f, js] of was) writeFileSync(f, js); throw e; }); // as it was: build-site.sh then sends the scripts themselves
+  const by = new Map(stats.chunks.map((c) => [c.id, c])), js = (c) => c.files.filter((f) => f.endsWith('.js')).map((f) => `${DIR}/${f}`), code = (l) => l.flatMap((m) => (m.modules ? code(m.modules) : m.moduleType?.startsWith('javascript/') && m.nameForCondition ? [relative(site, m.nameForCondition)] : []));
+  /** The piece that an entry begins in: the last to be asked for, it asks for the others. */
+  const entry = Object.fromEntries(entries.map(([p, src]) => [name(p, src), js(stats.entrypoints[name(p, src)].chunks.map((id) => by.get(id)).find((c) => c.entry))[0]])), first = Object.fromEntries(entries.map(([p, src]) => [entry[name(p, src)], src]));
+  const outputs = Object.fromEntries(stats.chunks.flatMap((c) => js(c).map((f) => [f, { entryPoint: first[f], inputs: code(c.modules ?? []), bytes: readFileSync(join(site, f)).length }])));
+  /** What an entry can't start without; later: and everything it can ever ask for. */
+  const starts = (e) => stats.entrypoints[e].chunks.flatMap((id) => js(by.get(id)));
+  const later = (e) => { const got = new Set(), go = (id) => { if (!got.has(id)) { got.add(id); by.get(id).children.forEach(go); } }; stats.entrypoints[e].chunks.forEach(go); return [...got].flatMap((id) => js(by.get(id))); };
   const ever = {};
   for (const p of pages) {
-    const scripts = [...html[p].matchAll(SCRIPT)].map((m) => out[m[1]]), sheets = [...html[p].matchAll(SHEET)].map((m) => m[1]); let text = html[p];
+    const mine = asked[p].map((src) => name(p, src)), sheets = [...html[p].matchAll(SHEET)].map((m) => m[1]); let text = html[p];
     if (sheets.length) { // in the order the page has them: a later rule wins
-      const css = (await esbuild.transform(sheets.map((s) => readFileSync(join(site, s), 'utf8')).join('\n'), { loader: 'css', minifyWhitespace: true, charset: 'utf8' })).code.replace(/url\((["']?)(?!data:|https?:|\/|#)/g, 'url($1../'), file = `${DIR}/${basename(p, '.html')}-${short(css)}.css`;
+      const css = sheets.map((s) => slimCss(readFileSync(join(site, s), 'utf8'))).join('\n').replace(/url\((["']?)(?!data:|https?:|\/|#)/g, 'url($1../'), file = `${DIR}/${basename(p, '.html')}-${short(css)}.css`;
       writeFileSync(join(site, file), css); let n = 0; text = text.replace(SHEET, () => (n++ ? '' : `<link rel="stylesheet" href="${file}?v=${version}">`));
     }
-    ever[p] = [...new Set([...scripts.flatMap((f) => [...needs(f, true)]), ...(scripts.some((f) => needs(f, true).size) ? Object.values(workers) : [])])];
-    const ask = new Set(scripts.flatMap((f) => [...needs(f)])); for (const f of scripts) ask.delete(f);
-    text = text.replace(SCRIPT, (m, src) => m.replace(/src="[^"]+"/, `src="${out[src]}"`)).replace(/<\/head>/, `${[...ask].map((f) => `<link rel="modulepreload" href="${f}">`).join('')}</head>`);
+    ever[p] = [...new Set(mine.flatMap(later))];
+    const ask = new Set(mine.flatMap(starts)); for (const e of mine) ask.delete(entry[e]);
+    text = text.replace(SCRIPT, (m, src) => m.replace(/src="[^"]+"/, `src="${entry[name(p, src)]}"`)).replace(/<\/head>/, `${[...ask].map((f) => `<link rel="modulepreload" href="${f}">`).join('')}</head>`);
     writeFileSync(join(site, p), text);
   }
   // the scripts themselves stay home: whatever is left of them is code that no page reaches
-  const unused = filesIn(join(site, 'src')).filter((f) => f.endsWith('.js')).map((f) => relative(site, f)).filter((f) => !inputs[f] && !Object.keys(workers).includes(f)); for (const f of filesIn(join(site, 'src'))) if (f.endsWith('.js')) rmSync(f);
+  if (!maps) for (const f of readdirSync(join(site, DIR))) if (f.endsWith('.map')) rmSync(join(site, DIR, f));
+  const used = new Set(Object.values(outputs).flatMap((o) => o.inputs)), unused = own.map((f) => relative(site, f)).filter((f) => !used.has(f)); for (const f of own) rmSync(f);
   writeFileSync(join(site, 'pages.json'), JSON.stringify(ever));
-  return { outputs, workers, entries: out, unused };
+  return { outputs, entries: entry, unused, stats };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { outputs, unused } = await bundle(process.argv[2], process.argv[3]);
+  const { outputs, unused } = await bundle(process.argv[2], process.argv[3], { maps: Boolean(process.env.MAPS) });
   if (process.argv.includes('--say')) { for (const [f, o] of Object.entries(outputs).sort((a, b) => b[1].bytes - a[1].bytes)) console.log(o.bytes, f, o.entryPoint ?? ''); console.log('no page reaches:', unused.join(' ')); }
 }

@@ -59,7 +59,7 @@ export async function check(site, { known = kept().known } = {}) {
 }
 
 /** Files a page can't start without: each is a request, and before bundles it was 360 of them on the lifting page. A page that is over isn't bundled, or shares its code in too many pieces. */
-export const START_FILES = 70;
+export const START_FILES = 100;
 export function manyFiles(files, read) {
   return files.filter((f) => /^[^/]+\.html$/.test(f)).map((f) => [f, (read(f).toString().match(/<(?:script|link)\b[^>]*?(?:src|href)="[^":]+\.(?:js|css)/g) ?? []).length + unbundled(f, files, read)]).filter(([, n]) => n > START_FILES).map(([f, n]) => `${f}: ${n} files before it can start, and ${START_FILES} is the most (tools/bundle/bundle.mjs)`);
 }

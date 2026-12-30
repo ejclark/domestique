@@ -44,7 +44,7 @@ What gets easier, what gets harder, what to watch.
 | [0005](0005-blind-measurement.md) | Measurement: frozen tasks, blind riders, separate key judge | accepted |
 | [0006](0006-workstreams-own-files.md) | Parallel workstreams own files; full tests after every rebase | accepted |
 | [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
-| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
+| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted; what goes live is bundled since 0124 |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
 | [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | superseded by 0117 |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
@@ -147,3 +147,4 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
 | [0123](0123-nothing-goes-out-bigger-than-it-has-to-be.md) | Every sent file is packed again in each release; one that could be smaller with nothing lost, or a kind nobody has a rule for, stops it. The build takes our notes out | accepted |
+| [0124](0124-a-release-is-bundled.md) | A release is bundled with Rspack into pieces named by what is in them, and a phone fetches only the ones that changed. The source stays plain files | accepted |
