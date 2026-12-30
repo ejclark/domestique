@@ -111,6 +111,12 @@ export function calmly(beat = CALM_MS) {
     const ms = owed; owed = 0; now = false; return ms; }, next() { now = true; } };
 }
 
+/**
+ * May what is drawn beside him be there now? Not while a step or a stop has its own line, and only where it is read from (read).
+ * The slow rounds of a rest have it from the set's own view too: there he goes all the way, and the light runs with him.
+ */
+export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && !(round?.step >= 0) && (read || Boolean(round && !turned));
+
 export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = MAN_MS } = {}) {
   const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), beam = makeLight(stage.scene);
@@ -186,7 +192,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     const pen = hand(l, on); // before he is solved: working out where the marks go solves other moments
     const solved = r?.on != null ? wayOf(on).at(r.on).solved : l.solved(sec, m?.drift ?? r?.drift ?? 0, r ? bladesOf(l, r.blades) : undefined); // last: working out a place solves other moments, and the weights go where the newest one has them
     stage.mark({}); // what goes wrong is said by the line, the cross and the words: no color lands on his body (Eric, Dec 26)
-    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: Boolean(want.draws) && !stop && !(r && r.step >= 0) && isRead(on, l, seatOf(cam).round), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; beam.draw(drawn.strokes, cam.from);
+    const drawn = pen?.at({ k: l.clock(sec), back: goingBack(l, sec), by, on: mayDraw({ draws: want.draws, stop, round: r, turned: Boolean(asked), read: isRead(on, l, seatOf(cam).round) }), front: isFront(l, seatOf(cam).round), always: Boolean(want.loop), ...(want.sec != null && { soon: (dt) => l.clock(ownSec(want.soon ? want.soon(dt) : want.sec + dt)), takes: want.tempo[goingBack(l, sec) === (l.starts === 'bottom') ? 'down' : 'up'] }) }) ?? NOTHING; beam.draw(drawn.strokes, cam.from);
     stage.draw(solved, cam, { load: l.load(sec), breath: l.breath(sec), held: l.held, lens: lensOf(width, room) }); last = { ex: on, near: asked ? asked.near * asked.go : 0, sec, lb: weight, fixed: small, breath: l.breath(sec), solved, turned: Boolean(asked) || learns > 0, ...(m && { look: m }), ...(r && { round: r }), ...(want.loop && { said: drawn.say && { text: drawn.say.text, show: drawn.say.show, at: stage.project(drawn.say.at) } }) };
     const amiss = r && want.lone && r.drift > 0.02 ? partsOf(on)[r.step] : null; // with no light on the page to say where (a phone), a cross does
     draws(width, height, amiss ? (x) => { const [a, b] = stage.project(amiss.spot(solved)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), r.drift); } : drawn.say?.show > 0.01 ? (x) => drawSaid(x, width, height, stage.project, { ...drawn.say, font, mirrored: turnedRound }) : stop && ((x) => drawStop(x, width, height, stage.project, { mark: stop.mark(stop.moves ? solved : good, solved, l.gear(good, sec)), show: m.show, drift: m.drift, ok: stop.ok, wrong: stop.wrong, cross: stop.cross?.(solved) ?? [], ...beside(l, stop, sec, bad && m.drift > TURNS ? bad : good), font, sides: room.slice(0, 2).map((r) => r * width) })));

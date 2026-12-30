@@ -27,7 +27,7 @@ const png = async (tab, clip) => Buffer.from((await tab.send('Page.captureScreen
 const loaded = async (what) => { for (let i = 0; i < 480; i++) { const s = await state(); if (s.why) throw new Error(s.why); if (s.ready && (await p.run(`import('/src/strength/in3d.js').then((m) => ${JSON.stringify(what)}.every(m.has))`))) return; await new Promise((ok) => setTimeout(ok, 250)); } throw new Error('the 3D lifter never got ready'); };
 await loaded([]);
 /** The scene knows only the main view, with nothing drawn beside him: the side he is learned from and the light (around-app.mjs looks at those) stay out of this. */
-await p.run(`Promise.all(['spots', 'drawn'].map((f) => import('/src/lifter3d/' + f + '.js'))).then(([a, b]) => { for (const o of [a.OPENS, b.DRAWN]) for (const k of Object.keys(o)) delete o[k]; })`);
+await p.run(`Promise.all(['spots', 'light-line'].map((f) => import('/src/lifter3d/' + f + '.js'))).then(([a, b]) => { for (const o of [a.OPENS, b.LIGHTS]) for (const k of Object.keys(o)) delete o[k]; })`);
 /** Lifts that are not in the easy day: the day becomes a squat to come from, and one set of each. */
 if (!(await p.run(`import('/src/strength/program.js').then((m) => ${JSON.stringify(ids)}.every((id) => m.DAYS.easy.items.some((x) => x.ex === id)))`))) {
   await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {

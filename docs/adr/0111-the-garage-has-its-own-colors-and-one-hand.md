@@ -11,7 +11,7 @@ then its green paint over its red one.
 - **A page asks for the room**: `<html data-room="garage">`. One block in `theme.css` gives the tokens their garage values, by job; no page names a color. Rides and Today keep theirs.
 - **Finished has a token of its own**, `--done`. Outside the garage it is the lime it was, so nothing changes there.
 - **Four meanings, a color and a shape each**: green paint is finished, white chalk is work, a filled blue button is "press this", a triangle is "it needs you". It has to work in gray.
-- **One brush draws all of it** (`src/hand.js`): icons, paint, and the line to the body. `tools/palette/marks.mjs` writes the files; a test fails when they aren't what it draws.
+- **One brush draws all of it** (`src/hand.js`): icons and paint. `tools/palette/marks.mjs` writes the files; a test fails when they aren't what it draws.
 - **The lifts' pictures are taken in the same room** (`garage` in `src/lifter3d/looks.js`).
 
 ## Options weighed
@@ -23,5 +23,5 @@ then its green paint over its red one.
 ## Consequences
 - Easier: a new lifting page gets the look with one attribute and two sheets. A tone changes in one place.
 - Harder: a token has two values to check, day and night apart; the garage has no day version, on purpose, since a garage at night is the idea.
-- The marks beside the lifter go from chalk to light (picked Dec 29; `src/lifter3d/light-line.js`): it says the way back too, which chalk's arrow didn't. A fresh viewer named the right way in 11 of 12 frozen moments, 1 of 12 in chalk (one simulated viewer). It is the one hand everywhere he stands: clips, sets, rests, the small replay and lessons; the chalk in the room (`chalk.js`, `chalk-line.js`) is gone. Chalk stays what a page says "work" with. The start of the ride pages stays as it is.
+- The marks beside the lifter go from chalk to light (picked Dec 29; `src/lifter3d/light-line.js`): it says the way back too, which chalk's arrow didn't. A fresh viewer named the right way in 11 of 12 frozen moments, 1 of 12 in chalk (one simulated viewer). It is the one hand everywhere he stands: clips, sets, rests, the small replay and lessons; the chalk in the room (`chalk.js`, `chalk-line.js`) is gone. The cost: turned to where a mark can't be read (between the views, from behind, from his other side) he has none. Chalk stays what a page says "work" with. The start of the ride pages stays as it is.
 - A pale electric blue is allowed on lifting pages only: on a ride it is too close to the zones for color-blind eyes.
