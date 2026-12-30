@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"set\": 4}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.2, \"pic\": \"waits\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 12
+}
