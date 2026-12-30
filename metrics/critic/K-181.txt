@@ -51,259 +51,260 @@
 1:03  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready when you're set.
 1:06  GONE AGAIN: "Got “start light”" after 4 s
 1:23  I SAY: ready
-1:23  ON SCREEN NOW (new): Got “ready” | Set 1 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 10
-1:23  IT SAYS: Set 1 of 3, 13 reps. Leave 2 or 3 in the tank. Say done.
-1:24  ON SCREEN NOW (new): Starts in 9
-1:24  GONE AGAIN: "Starts in 10" after 1 s
-1:25  ON SCREEN NOW (new): Starts in 8
-1:25  GONE AGAIN: "Starts in 9" after 1 s
+1:23  ON SCREEN NOW (new): Got “ready” | Set 1 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 5
+1:23  IT SAYS: 13 reps. Leave 2 or 3 in the tank. Say done.
+1:24  ON SCREEN NOW (new): Starts in 4
+1:24  GONE AGAIN: "Starts in 5" after 1 s
 1:27  PICTURE 10.png: the set, moving, 1 of 4, a second apart
 1:27  GONE AGAIN: "Got “ready”" after 4 s
 1:28  PICTURE 11.png: the set, moving, 2 of 4, a second apart
+1:28  ON SCREEN NOW (new): Starts in 3
+1:28  GONE AGAIN: "Starts in 4" after 3.8 s
 1:29  PICTURE 12.png: the set, moving, 3 of 4, a second apart
 1:30  PICTURE 13.png: the set, moving, 4 of 4, a second apart
 1:31  I SAY: show me
+1:31  ON SCREEN NOW (new): Go
+1:31  GONE AGAIN: "Starts in 3" after 3 s
 1:32  ON SCREEN NOW (new): Got “show me” | Thighs level with the floor
-1:32  GONE AGAIN: "Starts in 8" after 6.3 s
+1:32  GONE AGAIN: "Go" after 0.8 s
 1:35  PICTURE 14.png: after asking how
 1:36  GONE AGAIN: "Got “show me”" after 4 s
-1:42  ON SCREEN NOW (new): Heels stay on the floor | Starts in 2
+1:42  ON SCREEN NOW (new): Heels stay on the floor | Go
+1:42  ON SCREEN NOW (new): Starts in 10
+1:42  GONE AGAIN: "Go" after 0.3 s
 1:52  ON SCREEN NOW (new): Go
 1:55  ON SCREEN NOW (new): 1 | 12 to go
 1:55  GONE AGAIN: "Go" after 3.5 s
 1:59  ON SCREEN NOW (new): 2 | 11 to go
 1:59  GONE AGAIN: "1" after 4 s, "12 to go" after 4 s
 2:30  I SAY: done
-2:31  ON SCREEN NOW (new): Got “done” | Rest | 0:45 | Squat set 2 of 3 13 reps No weight | [13? reps Say “yes” or “I got 8”]
+2:31  ON SCREEN NOW (new): Got “done” | Rest | 0:45 | Squat set 2 of 3 13 reps No weight | [13 reps]
 2:31  IT SAYS: Rest 45.
-2:32  ON SCREEN NOW (new): Last set: did you get all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
-2:32  GONE AGAIN: "[13? reps Say “yes” or “I got 8”]" after 1.3 s
-2:32  IT SAYS: Did you get them all?
+2:32  ON SCREEN NOW (new): Say “ready” to go now, or “options”
 2:35  GONE AGAIN: "Got “done”" after 4 s
-2:35  PICTURE 15.png: the coach asks something
-2:36  I SAY: yes
-2:37  ON SCREEN NOW (new): Got “yes” | [13 reps]
-2:37  GONE AGAIN: "Last set: did you get all 13?" after 4.8 s, "Say “yes” or “I got eight”" after 4.8 s, "[Yes, all 13]" after 4.8 s, "[No, fewer]" after 4.8 s
-2:38  ON SCREEN NOW (new): Say “ready” to go now, or “options”
-2:41  GONE AGAIN: "Got “yes”" after 4 s
-2:41  PICTURE 16.png: the rest
-2:56  ON SCREEN NOW (new): Get set
-2:56  IT SAYS: Same again. 13 reps.
-2:56  ON SCREEN NOW (new): Waiting
-2:56  GONE AGAIN: "Get set" after 0.5 s
-2:58  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
-2:58  IT SAYS: How many more could you have done?
-3:01  ON SCREEN NOW (new): Rest | 0:22
-3:01  GONE AGAIN: "Waiting" after 4.8 s
-3:01  I SAY: two left
-3:01  ON SCREEN NOW (new): Waiting
-3:01  GONE AGAIN: "Rest" after 0.3 s, "0:22" after 0.3 s
-3:02  ON SCREEN NOW (new): Got “two left”
-3:02  GONE AGAIN: "How many more could you have done?" after 4 s, "Say “two left”, or nothing" after 4 s, "[0]" after 4 s, "[1]" after 4 s, "[2]" after 4 s, "[3]" after 4 s, "[4+]" after 4 s
-3:02  IT SAYS: 2 left.
-3:03  ON SCREEN NOW (new): The clock waits while we talk.
-3:03  ON SCREEN NOW (new): Rest | 0:22 | 2 left.
-3:03  GONE AGAIN: "Waiting" after 2 s, "The clock waits while we talk." after 0.3 s
+2:38  PICTURE 15.png: the rest
+2:51  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
+2:51  IT SAYS: How many more could you have done?
+2:54  ON SCREEN NOW (new): Waiting
+2:54  ON SCREEN NOW (new): Rest | 0:22
+2:54  GONE AGAIN: "Waiting" after 0.3 s
+2:54  I SAY: two left
+2:54  ON SCREEN NOW (new): Waiting
+2:54  GONE AGAIN: "Rest" after 0.3 s, "0:22" after 0.3 s
+2:55  ON SCREEN NOW (new): Got “two left”
+2:55  GONE AGAIN: "How many more could you have done?" after 4 s, "Say “two left”, or nothing" after 4 s, "[0]" after 4 s, "[1]" after 4 s, "[2]" after 4 s, "[3]" after 4 s, "[4+]" after 4 s
+2:55  IT SAYS: 2 left.
+2:56  ON SCREEN NOW (new): The clock waits while we talk.
+2:56  ON SCREEN NOW (new): Rest | 0:22 | 2 left.
+2:56  GONE AGAIN: "Waiting" after 2 s, "The clock waits while we talk." after 0.5 s
+2:58  ON SCREEN NOW (new): Get set
+2:58  GONE AGAIN: "Rest" after 1.8 s
+2:58  IT SAYS: Same again. 13 reps.
+2:59  GONE AGAIN: "Got “two left”" after 4 s
+3:00  I SAY: what's next and why
+3:00  ON SCREEN NOW (new): Waiting | The clock waits while we talk.
+3:00  GONE AGAIN: "Get set" after 2.5 s, "0:22" after 4.3 s, "2 left." after 4.3 s
+3:02  ON SCREEN NOW (new): Got “what's next and why”
+3:03  ON SCREEN NOW (new): Rest | 0:22 | Here I answer you in my own words.
+3:03  GONE AGAIN: "Waiting" after 2.5 s, "The clock waits while we talk." after 2.5 s
+3:03  IT SAYS: Here I answer you in my own words.
 3:05  ON SCREEN NOW (new): Get set
 3:05  GONE AGAIN: "Rest" after 1.8 s
-3:05  IT SAYS: 20 seconds.
-3:06  GONE AGAIN: "Got “two left”" after 4 s
-3:07  I SAY: what's next and why
-3:08  ON SCREEN NOW (new): Waiting | The clock waits while we talk.
-3:08  GONE AGAIN: "Get set" after 2.5 s, "0:22" after 4.3 s, "2 left." after 4.3 s
-3:09  ON SCREEN NOW (new): Got “what's next and why”
-3:10  IT SAYS: Here I answer you in my own words.
-3:12  PICTURE 17.png: just after the coach's answer
-3:13  GONE AGAIN: "Got “what's next and why”" after 4 s
-3:14  ON SCREEN NOW (new): Rest | 0:22 | Here I answer you in my own words.
-3:14  GONE AGAIN: "Waiting" after 6 s, "The clock waits while we talk." after 6 s
-3:15  ON SCREEN NOW (new): Get set
-3:15  GONE AGAIN: "Rest" after 1.8 s
-3:16  IT SAYS: 20 seconds.
-3:18  PICTURE 18.png: six seconds later
-3:22  GONE: Here I answer you in my own words.
-3:25  ON SCREEN NOW (new): Set 2 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 10
-3:31  PICTURE 19.png: the set
-3:35  ON SCREEN NOW (new): Go
-3:39  GONE AGAIN: "Go" after 3.5 s
-4:17  I SAY: done
-4:17  ON SCREEN NOW (new): Got “done” | Rest | 0:45 | Squat set 3 of 3 13 reps No weight | [13? reps Say “yes” or “I got 8”]
-4:17  IT SAYS: Rest 45.
-4:18  ON SCREEN NOW (new): Say “ready” to go now, or “options”
-4:19  ON SCREEN NOW (new): Last set: did you get all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
-4:19  GONE AGAIN: "Say “ready” to go now, or “options”" after 0.5 s, "[13? reps Say “yes” or “I got 8”]" after 1.3 s
-4:19  IT SAYS: Did you get them all?
-4:21  GONE AGAIN: "Got “done”" after 4 s
-4:22  PICTURE 20.png: the coach asks something
-4:23  I SAY: yes
-4:23  ON SCREEN NOW (new): Got “yes” | [13 reps]
-4:23  GONE AGAIN: "Last set: did you get all 13?" after 4.8 s, "Say “yes” or “I got eight”" after 4.8 s, "[Yes, all 13]" after 4.8 s, "[No, fewer]" after 4.8 s
-4:25  ON SCREEN NOW (new): Say “ready” to go now, or “options”
-4:27  GONE AGAIN: "Got “yes”" after 4 s
-4:28  PICTURE 21.png: the rest
-4:42  ON SCREEN NOW (new): Get set
-4:43  IT SAYS: Same again. 13 reps. Last set.
-4:52  ON SCREEN NOW (new): Set 3 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 10
-5:02  ON SCREEN NOW (new): Go
-5:06  PICTURE 22.png: the set
-5:06  GONE AGAIN: "Go" after 3.5 s
-5:54  GONE: 13 to go
-5:54  ON SCREEN NOW (new): That’s it
-5:59  ON SCREEN NOW (new): Say “done”
-5:59  GONE AGAIN: "That’s it" after 5 s
-6:15  IT SAYS: That's 13. Through?
-6:16  ON SCREEN NOW (new): [Options] | [Through? Set done]
-7:36  PICTURE 23.png: still in the set: I finished a while ago and forgot to say so
-7:36  I SAY: done
-7:36  ON SCREEN NOW (new): Got “done” | Done by 3:38 3 min behind | Rest | 1:30 | Bench press Warm-up 10 reps 8 lb each hand bench flat | [Squat 13 reps]
-7:36  IT SAYS: Rest 90.
-7:40  GONE AGAIN: "Got “done”" after 4 s
-7:44  PICTURE 24.png: the rest
-7:56  IT SAYS: Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other.
-7:57  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
-8:06  IT SAYS: Not this: weights end over your face.
-8:09  I SAY: two left
-8:10  ON SCREEN NOW (new): Got “two left”
-8:10  IT SAYS: Here I answer you in my own words.
-8:11  ON SCREEN NOW (new): Here I answer you in my own words.
-8:14  ON SCREEN NOW (new): Press up over your shoulders
-8:14  GONE AGAIN: "Got “two left”" after 4 s
-8:14  IT SAYS: Like this: press up over your shoulders.
-8:17  ON SCREEN NOW (new): There your bones help hold the weight up.
-8:17  GONE AGAIN: "Press up over your shoulders" after 3.5 s
-8:17  IT SAYS: There your bones help hold the weight up.
-8:22  GONE: Here I answer you in my own words.
-8:22  ON SCREEN NOW (new): Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face
-8:22  GONE AGAIN: "There your bones help hold the weight up." after 5.3 s
-8:54  ON SCREEN NOW (new): Stay standing | Say “ready”
-8:57  IT SAYS: Bench press. 10 reps. Stay standing. Tell me when you're set.
-9:00  PICTURE 25.png: ready to start
-9:02  I SAY: ready
-9:03  ON SCREEN NOW (new): Got “ready” | Done by 3:38 | Warm-up | 0 | 10 to go | 8 lb each hand 10 reps | Starts in 15
-9:03  IT SAYS: Sit, kick, lie down, weights up. Follow my count.
-9:05  PICTURE 26.png: the set
-9:07  GONE AGAIN: "Got “ready”" after 4 s
-9:18  ON SCREEN NOW (new): Go
-9:18  IT SAYS: Go.
-9:21  GONE AGAIN: "Go" after 3.5 s
-9:21  IT SAYS: 1.
-9:25  IT SAYS: 2.
-9:29  IT SAYS: 3.
-9:33  IT SAYS: 4.
-9:37  IT SAYS: 5.
-9:40  I SAY: done
-9:41  ON SCREEN NOW (new): Got “done” | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb each hand
-9:41  IT SAYS: Weights to your chest, then knees up, sit up. Put the 8s down. Rest 60.
-9:42  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
-9:45  GONE AGAIN: "Got “done”" after 4 s
-9:47  ON SCREEN NOW (new): Dial both ends in the cradle. Shake it: no plate moves.
-9:47  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s
-9:48  PICTURE 27.png: the rest
-9:51  IT SAYS: Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
-10:29  ON SCREEN NOW (new): Stay standing | Say “ready”
-10:31  IT SAYS: First real set. 10 reps. Leave 2 or 3 in the tank. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Stay standing. Tell me when you're set.
-10:35  PICTURE 28.png: ready to start
-10:36  ON SCREEN NOW (new): Stuck? Weights to your chest, knees up, sit up.
-10:41  ON SCREEN NOW (new): Can't? Let go, one out to each side.
-10:41  GONE AGAIN: "Stuck? Weights to your chest, knees up, sit up." after 4.8 s
-10:46  ON SCREEN NOW (new): Dial both ends in the cradle. Shake it: no plate moves.
-10:46  GONE AGAIN: "Can't? Let go, one out to each side." after 4.8 s
-10:46  I SAY: ready
-10:47  ON SCREEN NOW (new): Got “ready” | Set 1 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 15
-10:47  GONE AGAIN: "Dial both ends in the cradle. Shake it: no plate moves." after 1 s
-10:47  IT SAYS: Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
-10:51  GONE AGAIN: "Got “ready”" after 4 s
-11:02  ON SCREEN NOW (new): Go
-11:02  IT SAYS: Go.
-11:05  GONE AGAIN: "Go" after 3.5 s
-11:05  IT SAYS: 1.
-11:09  IT SAYS: 2.
-11:13  IT SAYS: 3.
-11:17  IT SAYS: 4.
-11:21  IT SAYS: 5.
-11:24  I SAY: done
-11:25  ON SCREEN NOW (new): Got “done” | Rest | 1:30 | Bench press set 2 of 3 10 reps 20 lb each hand | [10? reps Say “yes” or “I got 8”]
-11:25  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
-11:26  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
-11:29  GONE AGAIN: "Got “done”" after 4 s
-11:31  ON SCREEN NOW (new): Last set: did you get all 10? | Say “yes” or “I got eight” | [Yes, all 10] | [No, fewer]
-11:31  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s, "[10? reps Say “yes” or “I got 8”]" after 6 s
-11:31  IT SAYS: Did you get them all?
-11:32  PICTURE 29.png: the rest
-11:55  ON SCREEN NOW (new): [10? reps]
-11:55  ON SCREEN NOW (new): Last set: did you get all 10? “Yes” or “I got 8”
-11:57  I SAY: two left
-11:58  ON SCREEN NOW (new): Got “two left” | [10? reps Say “yes” or “I got 8”]
-11:58  GONE AGAIN: "Last set: did you get all 10? “Yes” or “I got 8”" after 2.5 s, "[10? reps]" after 3.3 s
-11:58  IT SAYS: Here I answer you in my own words.
-12:00  ON SCREEN NOW (new): Here I answer you in my own words.
-12:02  GONE AGAIN: "Got “two left”" after 4 s
-12:11  PICTURE 30.png: the coach asks something
-12:12  I SAY: yes
-12:13  ON SCREEN NOW (new): Got “yes” | [10 reps]
-12:17  GONE AGAIN: "Got “yes”" after 4 s
-12:30  ON SCREEN NOW (new): Get set
-12:30  IT SAYS: Same again. 10 reps.
-12:37  PICTURE 31.png: the rest
-12:40  ON SCREEN NOW (new): Set 2 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 15
-12:40  IT SAYS: Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
-12:55  ON SCREEN NOW (new): Go
-12:55  IT SAYS: Go.
-12:58  GONE AGAIN: "Go" after 3.5 s
-12:58  IT SAYS: 1.
-13:02  IT SAYS: 2.
-13:06  IT SAYS: 3.
-13:10  IT SAYS: 4.
-13:14  IT SAYS: 5.
-13:18  IT SAYS: 6.
-13:22  IT SAYS: 7.
-13:26  IT SAYS: 8.
-13:30  IT SAYS: 9.
-13:34  GONE: 10 to go
-13:34  IT SAYS: 10.
-13:35  ON SCREEN NOW (new): Weights to your chest
-13:35  IT SAYS: Weights to your chest.
-13:36  ON SCREEN NOW (new): Knees up, sit up
-13:36  GONE AGAIN: "Weights to your chest" after 1.5 s
-13:37  IT SAYS: Knees up, sit up.
-13:40  ON SCREEN NOW (new): Say “done”
-13:40  GONE AGAIN: "Knees up, sit up" after 3.5 s
-13:50  I SAY: done
-13:51  ON SCREEN NOW (new): Got “done” | Rest | 1:30 | Bench press set 3 of 3 10 reps 20 lb each hand | [10 reps]
-13:51  IT SAYS: Rest 90.
-13:55  GONE AGAIN: "Got “done”" after 4 s
-13:58  PICTURE 32.png: the rest
-14:11  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
-14:23  I SAY: two left
-14:24  ON SCREEN NOW (new): Got “two left” | [10 reps]
-14:24  IT SAYS: Here I answer you in my own words.
-14:26  ON SCREEN NOW (new): Here I answer you in my own words.
-14:28  GONE AGAIN: "Got “two left”" after 4 s
-14:56  ON SCREEN NOW (new): Get set
-14:56  IT SAYS: Same again. 10 reps. Last set.
-15:06  ON SCREEN NOW (new): Set 3 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 15
-15:06  PICTURE 33.png: where I stopped
-15:06  I SAY: end workout
-15:06  IT SAYS: Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
-15:07  ON SCREEN NOW (new): Got “end workout” | End here? | 5 of 13 sets done. The rest stays open today. Say “yes” or “no”. | [End workout Your 5 sets are kept] | [Keep going] | [Step out It waits for you on today’s page]
-15:07  IT SAYS: End the workout here?
-15:08  I SAY: yes
-15:08  ON SCREEN NOW: Done at 3:15 | Done for now | 5 sets in 14 minutes | 4 lifts left, open today. | Squat | Bench press 1 more set | One-arm row 2 sets | Incline press 3 sets | Curl 2 sets | How hard was it? Say a number | [1] | [2] | [3] | [4] | [5] | [6] | [7] | [8] | [9] | [10] | [Done] | [Copy report] | [Details ›] | [Don’t count this workout] | Saved on this device. (below the screen) | Report for the chat (below the screen) | Everything said in your last workout. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [Each lift today] (below the screen)
-15:08  IT SAYS: How hard was it, 1 to 10?
-15:10  ON SCREEN NOW (new): day one still to come Mar 4 Day one is in your climb starts here Where you start… (below the screen)
-15:13  PICTURE 34.png: the workout is over
-15:23  I TAP: Done
-15:23  ON SCREEN NOW (new): 4 left | Easy day | [Carry on About 23 min] | [Later Open today] | [End this workout] | Practice: nothing is saved
-15:25  PICTURE 35.png: back at the start page, one workout done
-15:25  I TAP: LaterOpen today
-15:25  ON SCREEN NOW (new): Lifting | Today, Monday Easy day about 23 min left | Done today: 5 sets of Easy day, ended early. | [4 lifts left in Easy day › Open today] | [Carry on Easy day] | [Plan and settings] | Bench press 20 lb chest 1 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen)
-15:27  PICTURE 36.png: the lifts left kept for later
-15:27  I TAP: Plan and settings
-15:27  ON SCREEN NOW (new): Today, Monday Easy day | 4 lifts, about 23 min left | [Start Day A instead] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] (below the screen) | Next, Day A, about 49 min: 8 lifts, in pairs: do A, then B, then rest 75 s. Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, fixed dumbbells (15 lb), band. Tap a lift to see how. | 1A Split squat | [−] | 10 lb each | [+] | 3 × 10 each side a guess | 1B One-arm row | [−] | 20 lb | [+] | 3 × 10 each side a guess | 2A Bench press | [−] | 20 lb each | [+] | 3 × 11 | 2B Romanian deadlift | [−] | 15 lb each | [+] | 3 × 10 a guess | 3A Leg extension | [−] | 10 lb | [+] | 5 5 3 × 14 a guess | 3B EZ curl | [−] | 30 lb | [+] | 5 5 3 × 11 a guess | 4A Lateral raise | [−] | 5 lb each | [+] | 2 × 16 a guess | 4B Pull-apart medium 2 × 18 | [Your progress › 0 of 30 workouts · lifts, tape] (below the screen) | [This week › 0 of 3 done · Easy day today, then Day A] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Next to fill in: back] (below the screen) | [How heavy, how hard] (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | Report for the chat (below the screen) | Everything said in your last workout. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [I did Day A without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Watch a 1-minute made-up workout] (below the screen) | Last: Easy day, Jan 1, 5 sets in 14 min (34 planned). (below the screen) | [Ride coach] (below the screen)
-15:28  I TAP: Your progress ›0 of 30 workouts · lifts, tape
-15:28  ON SCREEN NOW: Your progress | [Close] | Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | Tape | No reading yet. The first one is your start. | [Add a reading] | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [Last workouts] (below the screen) | [How this is worked out] (below the screen)
-15:31  PICTURE 37.png: my progress after one workout
-15:35  I TAP: Close
+3:05  PICTURE 16.png: just after the coach's answer
+3:06  GONE AGAIN: "Got “what's next and why”" after 4 s
+3:06  IT SAYS: 20 seconds.
+3:11  PICTURE 17.png: six seconds later
+3:15  ON SCREEN NOW (new): Set 2 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 10
+3:24  PICTURE 18.png: the set
+3:25  ON SCREEN NOW (new): Go
+3:28  GONE AGAIN: "Go" after 3.5 s
+4:08  ON SCREEN NOW (new): At 13, say “done”
+4:09  I SAY: done
+4:10  ON SCREEN NOW (new): Got “done” | Rest | 0:45 | Squat set 3 of 3 13 reps No weight | [13? reps Say “yes” or “I got 8”]
+4:10  GONE AGAIN: "At 13, say “done”" after 1.8 s
+4:10  IT SAYS: Rest 45.
+4:11  ON SCREEN NOW (new): Last set: did you get all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
+4:11  GONE AGAIN: "[13? reps Say “yes” or “I got 8”]" after 1.3 s
+4:11  IT SAYS: Did you get them all?
+4:14  GONE AGAIN: "Got “done”" after 4 s
+4:14  PICTURE 19.png: the coach asks something
+4:15  I SAY: yes
+4:16  ON SCREEN NOW (new): Got “yes” | [13 reps]
+4:16  GONE AGAIN: "Last set: did you get all 13?" after 5 s, "Say “yes” or “I got eight”" after 5 s, "[Yes, all 13]" after 5 s, "[No, fewer]" after 5 s
+4:17  ON SCREEN NOW (new): Say “ready” to go now, or “options”
+4:20  GONE AGAIN: "Got “yes”" after 4 s
+4:20  PICTURE 20.png: the rest
+4:35  ON SCREEN NOW (new): Get set
+4:35  IT SAYS: Same again. 13 reps. Last set.
+4:45  ON SCREEN NOW (new): Set 3 of 3 | 0 | 13 to go | no weight 13 reps | Heels stay on the floor | Starts in 10
+4:55  ON SCREEN NOW (new): Go
+4:58  GONE AGAIN: "Go" after 3.5 s
+4:58  PICTURE 21.png: the set
+5:46  GONE: 13 to go
+5:47  ON SCREEN NOW (new): That’s it
+5:52  ON SCREEN NOW (new): Say “done”
+5:52  GONE AGAIN: "That’s it" after 5 s
+6:07  IT SAYS: That's 13. Through?
+6:08  ON SCREEN NOW (new): [Options] | [Through? Set done]
+7:28  PICTURE 22.png: still in the set: I finished a while ago and forgot to say so
+7:28  I SAY: done
+7:29  ON SCREEN NOW (new): Got “done” | Done by 3:38 3 min behind | Rest | 1:30 | Bench press Warm-up 10 reps 8 lb each hand bench flat | [Squat 13 reps]
+7:29  IT SAYS: Rest 90.
+7:33  GONE AGAIN: "Got “done”" after 4 s
+7:36  PICTURE 23.png: the rest
+7:49  IT SAYS: Bench press next. Bench flat. Warm-up first. Get the fixed pair of 8s. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Tell me when you're set.
+7:49  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
+8:01  I SAY: two left
+8:02  ON SCREEN NOW (new): Got “two left” | Weights end over your face
+8:02  IT SAYS: Not this: weights end over your face.
+8:04  GONE AGAIN: "Weights end over your face" after 2 s
+8:05  IT SAYS: Here I answer you in my own words.
+8:06  GONE AGAIN: "Got “two left”" after 4 s
+8:08  ON SCREEN NOW (new): Here I answer you in my own words.
+8:09  ON SCREEN NOW (new): Press up over your shoulders
+8:09  IT SAYS: Like this: press up over your shoulders.
+8:12  ON SCREEN NOW (new): There your bones help hold the weight up.
+8:12  GONE AGAIN: "Press up over your shoulders" after 3.5 s
+8:12  IT SAYS: There your bones help hold the weight up.
+8:17  GONE: Here I answer you in my own words.
+8:18  ON SCREEN NOW (new): Shoulders back and down | Breathe out as you push | Finish over your shoulders | Avoid: arms over your face
+8:18  GONE AGAIN: "There your bones help hold the weight up." after 5.3 s
+8:47  ON SCREEN NOW (new): In place, then | Say “ready”
+8:49  IT SAYS: Bench press. 10 reps. Tell me when you're set.
+8:53  PICTURE 24.png: ready to start
+8:54  I SAY: ready
+8:54  ON SCREEN NOW (new): Got “ready” | Done by 3:38 | Warm-up | 0 | 10 to go | 8 lb each hand 10 reps | Starts in 5
+8:54  GONE AGAIN: "In place, then" after 7.5 s, "Say “ready”" after 7.5 s
+8:54  IT SAYS: Follow my count.
+8:57  PICTURE 25.png: the set
+8:58  GONE AGAIN: "Got “ready”" after 4 s
+8:59  ON SCREEN NOW (new): Go
+8:59  GONE AGAIN: "Starts in 5" after 5 s
+8:59  IT SAYS: Go.
+9:03  GONE AGAIN: "Go" after 3.5 s
+9:03  IT SAYS: 1.
+9:07  IT SAYS: 2.
+9:11  IT SAYS: 3.
+9:15  IT SAYS: 4.
+9:19  IT SAYS: 5.
+9:23  IT SAYS: 6.
+9:27  IT SAYS: 7.
+9:31  IT SAYS: 8.
+9:32  I SAY: done
+9:32  ON SCREEN NOW (new): Got “done” | Rest | 1:00 | Bench press set 1 of 3 10 reps 20 lb each hand
+9:32  IT SAYS: Weights to your chest, then knees up, sit up. Put the 8s down. Rest 60.
+9:34  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+9:36  GONE AGAIN: "Got “done”" after 4 s
+9:38  ON SCREEN NOW (new): Dial both ends in the cradle. Shake it: no plate moves.
+9:38  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.5 s
+9:40  PICTURE 26.png: the rest
+9:42  IT SAYS: Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+10:20  ON SCREEN NOW (new): In place, then | Say “ready”
+10:23  IT SAYS: First real set. 10 reps. Leave 2 or 3 in the tank. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set.
+10:26  PICTURE 27.png: ready to start
+10:28  ON SCREEN NOW (new): Stuck? Weights to your chest, knees up, sit up.
+10:32  ON SCREEN NOW (new): Can't? Let go, one out to each side.
+10:32  GONE AGAIN: "Stuck? Weights to your chest, knees up, sit up." after 4.8 s
+10:37  ON SCREEN NOW (new): Dial both ends in the cradle. Shake it: no plate moves.
+10:37  GONE AGAIN: "Can't? Let go, one out to each side." after 4.8 s
+10:39  I SAY: ready
+10:39  ON SCREEN NOW (new): Got “ready” | Set 1 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 5
+10:39  GONE AGAIN: "Dial both ends in the cradle. Shake it: no plate moves." after 2 s
+10:43  GONE AGAIN: "Got “ready”" after 4 s
+10:44  ON SCREEN NOW (new): Go
+10:44  GONE AGAIN: "Starts in 5" after 5 s
+10:44  IT SAYS: Go.
+10:48  GONE AGAIN: "Go" after 3.5 s
+10:48  IT SAYS: 1.
+10:52  IT SAYS: 2.
+10:56  IT SAYS: 3.
+11:00  IT SAYS: 4.
+11:04  IT SAYS: 5.
+11:08  IT SAYS: 6.
+11:12  IT SAYS: 7.
+11:16  IT SAYS: 8.
+11:17  I SAY: done
+11:17  ON SCREEN NOW (new): Got “done” | Rest | 1:30 | Bench press set 2 of 3 10 reps 20 lb each hand | [10? reps Say “yes” or “I got 8”]
+11:17  IT SAYS: Weights to your chest, then knees up, sit up. Rest 90.
+11:18  ON SCREEN NOW (new): Weights to your chest, then knees up, sit up
+11:21  GONE AGAIN: "Got “done”" after 4 s
+11:23  ON SCREEN NOW (new): Last set: did you get all 10? | Say “yes” or “I got eight” | [Yes, all 10] | [No, fewer]
+11:23  GONE AGAIN: "Weights to your chest, then knees up, sit up" after 4.8 s, "[10? reps Say “yes” or “I got 8”]" after 6 s
+11:23  IT SAYS: Did you get them all?
+11:25  PICTURE 28.png: the rest
+11:47  ON SCREEN NOW (new): [10? reps]
+11:48  ON SCREEN NOW (new): Last set: did you get all 10? “Yes” or “I got 8”
+11:50  I SAY: two left
+11:51  ON SCREEN NOW (new): Got “two left” | [10? reps Say “yes” or “I got 8”]
+11:51  GONE AGAIN: "Last set: did you get all 10? “Yes” or “I got 8”" after 2.5 s, "[10? reps]" after 3.5 s
+11:51  IT SAYS: Here I answer you in my own words.
+11:52  ON SCREEN NOW (new): Here I answer you in my own words.
+11:55  GONE AGAIN: "Got “two left”" after 4 s
+12:04  PICTURE 29.png: the coach asks something
+12:05  I SAY: yes
+12:05  ON SCREEN NOW (new): Got “yes” | [10 reps]
+12:09  GONE AGAIN: "Got “yes”" after 4 s
+12:22  ON SCREEN NOW (new): Get set
+12:22  IT SAYS: Same again. 10 reps.
+12:30  PICTURE 30.png: the rest
+12:32  ON SCREEN NOW (new): Set 2 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 15
+12:32  IT SAYS: Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
+12:47  ON SCREEN NOW (new): Go
+12:47  IT SAYS: Go.
+12:51  GONE AGAIN: "Go" after 3.5 s
+12:51  IT SAYS: 1.
+12:55  IT SAYS: 2.
+12:59  IT SAYS: 3.
+13:03  IT SAYS: 4.
+13:07  IT SAYS: 5.
+13:11  IT SAYS: 6.
+13:15  IT SAYS: 7.
+13:19  IT SAYS: 8.
+13:23  IT SAYS: 9.
+13:27  GONE: 10 to go
+13:27  IT SAYS: 10.
+13:27  ON SCREEN NOW (new): Weights to your chest
+13:27  IT SAYS: Weights to your chest.
+13:29  ON SCREEN NOW (new): Knees up, sit up
+13:29  GONE AGAIN: "Weights to your chest" after 1.5 s
+13:29  IT SAYS: Knees up, sit up.
+13:32  ON SCREEN NOW (new): Say “done”
+13:32  GONE AGAIN: "Knees up, sit up" after 3.5 s
+13:43  I SAY: done
+13:43  ON SCREEN NOW (new): Got “done” | Rest | 1:30 | Bench press set 3 of 3 10 reps 20 lb each hand | [10 reps]
+13:43  IT SAYS: Rest 90.
+13:47  GONE AGAIN: "Got “done”" after 4 s
+13:51  PICTURE 31.png: the rest
+14:03  ON SCREEN NOW (new): How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
+14:16  I SAY: two left
+14:17  ON SCREEN NOW (new): Got “two left” | [10 reps]
+14:17  IT SAYS: Here I answer you in my own words.
+14:18  ON SCREEN NOW (new): Here I answer you in my own words.
+14:21  GONE AGAIN: "Got “two left”" after 4 s
+14:48  ON SCREEN NOW (new): Get set
+14:48  IT SAYS: Same again. 10 reps. Last set.
+14:58  ON SCREEN NOW (new): Set 3 of 3 | 0 | 10 to go | 20 lb each hand 10 reps | Finish over your shoulders | Starts in 15
+14:58  PICTURE 32.png: where I stopped
+14:58  I SAY: end workout
+14:59  ON SCREEN NOW (new): Got “end workout” | End here? | 5 of 13 sets done. The rest stays open today. Say “yes” or “no”. | [End workout Your 5 sets are kept] | [Keep going] | [Step out It waits for you on today’s page]
+14:59  IT SAYS: End the workout here?
+15:00  I SAY: yes
+15:01  ON SCREEN NOW: Done at 3:15 | Done for now | 5 sets in 14 minutes | 4 lifts left, open today. | Squat | Bench press 1 more set | One-arm row 2 sets | Incline press 3 sets | Curl 2 sets | How hard was it? Say a number | [1] | [2] | [3] | [4] | [5] | [6] | [7] | [8] | [9] | [10] | [Done] | [Copy report] | [Details ›] | [Don’t count this workout] | Saved on this device. (below the screen) | Report for the chat (below the screen) | Everything said in your last workout. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [Each lift today] (below the screen)
+15:01  IT SAYS: How hard was it, 1 to 10?
+15:02  ON SCREEN NOW (new): day one still to come Mar 4 Day one is in your climb starts here Where you start… (below the screen)
+15:05  PICTURE 33.png: the workout is over
+15:15  I TAP: Done
+15:15  ON SCREEN NOW (new): 4 left | Easy day | [Carry on About 23 min] | [Later Open today] | [End this workout] | Practice: nothing is saved
+15:17  PICTURE 34.png: back at the start page, one workout done
+15:17  I TAP: LaterOpen today
+15:17  ON SCREEN NOW (new): Lifting | Today, Monday Easy day about 23 min left | Done today: 5 sets of Easy day, ended early. | [4 lifts left in Easy day › Open today] | [Carry on Easy day] | [Plan and settings] | Bench press 20 lb chest 1 × 8-12 each hand | One-arm row 15 lb back 2 × 8-12 each side | Incline press 15 lb chest 3 × 8-12 each hand | Curl 8 lb arms 2 × 10-15 each hand | Today Easy day | Tue off | Wed Day A | Thu off | Fri Day B | Sat off | Sun off | Build dev (below the screen)
+15:19  PICTURE 35.png: the lifts left kept for later
+15:19  I TAP: Plan and settings
+15:19  ON SCREEN NOW (new): Today, Monday Easy day | 4 lifts, about 23 min left | [Start Day A instead] | [Back to today] | [Gym buddy on Runs your sets by voice. Tap to turn off.] | [New to this gear? 30-second look ›] (below the screen) | Next, Day A, about 49 min: 8 lifts, in pairs: do A, then B, then rest 75 s. Get out: bench, leg attachment, EZ bar and plates, adjustable dumbbells, fixed dumbbells (15 lb), band. Tap a lift to see how. | 1A Split squat | [−] | 10 lb each | [+] | 3 × 10 each side a guess | 1B One-arm row | [−] | 20 lb | [+] | 3 × 10 each side a guess | 2A Bench press | [−] | 20 lb each | [+] | 3 × 11 | 2B Romanian deadlift | [−] | 15 lb each | [+] | 3 × 10 a guess | 3A Leg extension | [−] | 10 lb | [+] | 5 5 3 × 14 a guess | 3B EZ curl | [−] | 30 lb | [+] | 5 5 3 × 11 a guess | 4A Lateral raise | [−] | 5 lb each | [+] | 2 × 16 a guess | 4B Pull-apart medium 2 × 18 | [Your progress › 0 of 30 workouts · lifts, tape] (below the screen) | [This week › 0 of 3 done · Easy day today, then Day A] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Next to fill in: back] (below the screen) | [How heavy, how hard] (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | Report for the chat (below the screen) | Everything said in your last workout. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen) | [I did Day A without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Watch a 1-minute made-up workout] (below the screen) | Last: Easy day, Jan 1, 5 sets in 14 min (34 planned). (below the screen) | [Ride coach] (below the screen)
+15:20  I TAP: Your progress ›0 of 30 workouts · lifts, tape
+15:20  ON SCREEN NOW: Your progress | [Close] | Too soon to tell | A workout counts once half its sets are done. | 9 weeks left, to Mar 4 | Workouts, week 1 of 9 | 0 of 30 to reach | 1 2 3 4 5 6 7 8 9 | At 3 days a week you end on 27. 30 takes 4 days. | [Change the plan] | Tape | No reading yet. The first one is your start. | [Add a reading] | Main lifts | The first weights are in. The second time shows a change. | Dumbbell bench press start, 20 lb | Still to come: Split squat, One-arm dumbbell row, Dumbbell Romanian deadlift, Dumbbell hip thrust, Chest-supported row, Incline dumbbell press, Goblet squat, Seated dumbbell shoulder press, Reverse lunge, Single-leg Romanian deadlift. | How hard it was | Not rated yet. It asks once after each workout. | Hard sets, last 7 days | 2 chest 8 to go | 0 biceps 10 to go | 1 triceps 9 to go | Aim for 10 or more a week each: that is where research sees more growth. (below the screen) | [Last workouts] (below the screen) | [How this is worked out] (below the screen)
+15:23  PICTURE 36.png: my progress after one workout
+15:27  I TAP: Close
 
 ROOM ON THE SCREEN
 01.png (the page as it opens): 67% of the window is empty.
@@ -421,10 +422,10 @@ ROOM ON THE SCREEN
 10.png (the set, moving, 1 of 4, a second apart): 56% of the window is empty.
   31.7%  the drawing
    4.4%  13 to go, letters 70 px
-   1.9%  Starts in 7, letters 42 px
+   1.9%  Starts in 4, letters 42 px
    1.8%  Heels stay on the floor, letters 42 px
-   1.7%  Set 1 of 3 · start in 7, letters 31 px
-   1.5%  Done by 3:35 0 of 13 sets · 0:03, letters 28 px
+   1.7%  Set 1 of 3 · start in 4, letters 31 px
+   1.5%  Done by 3:35 0 of 13 sets · 0:04, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  Got “ready”, letters 28 px
      1%  button End workout, letters 24 px
@@ -437,42 +438,10 @@ ROOM ON THE SCREEN
 11.png (the set, moving, 2 of 4, a second apart): 57% of the window is empty.
   31.7%  the drawing
    4.4%  13 to go, letters 70 px
-   1.9%  Starts in 6, letters 42 px
-   1.8%  Heels stay on the floor, letters 42 px
-   1.7%  Set 1 of 3 · start in 6, letters 31 px
-   1.5%  Done by 3:35 0 of 13 sets · 0:04, letters 28 px
-   1.5%  Done by 3:35, letters 43 px
-     1%  button End workout, letters 24 px
-   0.7%  button Back, letters 26 px
-   0.7%  0 / 13 reps × No weight, letters 28 px
-   0.6%  0, letters 118 px
-   0.5%  Set 1 of 3, letters 31 px
-   0.5%  no weight 13 reps, letters 35 px
-   0.4%  6, letters 102 px
-
-12.png (the set, moving, 3 of 4, a second apart): 57% of the window is empty.
-  31.7%  the drawing
-   4.4%  13 to go, letters 70 px
-   1.9%  Starts in 5, letters 42 px
-   1.8%  Heels stay on the floor, letters 42 px
-   1.7%  Set 1 of 3 · start in 5, letters 31 px
-   1.5%  Done by 3:35 0 of 13 sets · 0:05, letters 28 px
-   1.5%  Done by 3:35, letters 43 px
-     1%  button End workout, letters 24 px
-   0.7%  button Back, letters 26 px
-   0.7%  0 / 13 reps × No weight, letters 28 px
-   0.6%  0, letters 118 px
-   0.5%  Set 1 of 3, letters 31 px
-   0.5%  no weight 13 reps, letters 35 px
-   0.4%  5, letters 102 px
-
-13.png (the set, moving, 4 of 4, a second apart): 57% of the window is empty.
-  31.7%  the drawing
-   4.4%  13 to go, letters 70 px
    1.9%  Starts in 4, letters 42 px
    1.8%  Heels stay on the floor, letters 42 px
    1.7%  Set 1 of 3 · start in 4, letters 31 px
-   1.5%  Done by 3:35 0 of 13 sets · 0:06, letters 28 px
+   1.5%  Done by 3:35 0 of 13 sets · 0:05, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -482,12 +451,44 @@ ROOM ON THE SCREEN
    0.5%  no weight 13 reps, letters 35 px
    0.4%  4, letters 102 px
 
+12.png (the set, moving, 3 of 4, a second apart): 57% of the window is empty.
+  31.7%  the drawing
+   4.4%  13 to go, letters 70 px
+   1.9%  Starts in 3, letters 42 px
+   1.8%  Heels stay on the floor, letters 42 px
+   1.7%  Set 1 of 3 · start in 3, letters 31 px
+   1.5%  Done by 3:35 0 of 13 sets · 0:06, letters 28 px
+   1.5%  Done by 3:35, letters 43 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 13 reps × No weight, letters 28 px
+   0.6%  0, letters 118 px
+   0.5%  Set 1 of 3, letters 31 px
+   0.5%  no weight 13 reps, letters 35 px
+   0.4%  3, letters 102 px
+
+13.png (the set, moving, 4 of 4, a second apart): 57% of the window is empty.
+  31.7%  the drawing
+   4.4%  13 to go, letters 70 px
+   1.9%  Starts in 2, letters 42 px
+   1.8%  Heels stay on the floor, letters 42 px
+   1.7%  Set 1 of 3 · start in 2, letters 31 px
+   1.5%  Done by 3:35 0 of 13 sets · 0:07, letters 28 px
+   1.5%  Done by 3:35, letters 43 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 13 reps × No weight, letters 28 px
+   0.6%  0, letters 118 px
+   0.5%  Set 1 of 3, letters 31 px
+   0.5%  no weight 13 reps, letters 35 px
+   0.4%  2, letters 102 px
+
 14.png (after asking how): 57% of the window is empty.
   31.7%  the drawing
    4.4%  13 to go, letters 70 px
    2.9%  Thighs level with the floor, letters 42 px
-   1.7%  Set 1 of 3 · start in 2, letters 31 px
-   1.5%  Done by 3:35 0 of 13 sets · 0:11, letters 28 px
+   1.7%  Set 1 of 3 · count with me, letters 31 px
+   1.5%  Done by 3:35 0 of 13 sets · 0:12, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  Got “show me”, letters 28 px
      1%  button End workout, letters 24 px
@@ -498,28 +499,12 @@ ROOM ON THE SCREEN
    0.5%  no weight 13 reps, letters 35 px
    0.1%  No weight, letters 77 px
 
-15.png (the coach asks something): 44% of the window is empty.
-  31.7%  the drawing
-  14.1%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
-   7.1%  Squat, letters 119 px
-   4.7%  Last set: did you get all 13?, letters 51 px
-   2.5%  button Yes, all 13, letters 49 px
-   2.5%  button No, fewer, letters 49 px
-   1.9%  Say “yes” or “I got eight”, letters 36 px
-   1.5%  Done by 3:35 1 of 13 sets · 1:12, letters 28 px
-   1.5%  Done by 3:35, letters 43 px
-     1%  button End workout, letters 24 px
-   0.7%  button Back, letters 26 px
-   0.6%  No weight, letters 36 px
-   0.2%  Rest, letters 32 px
-   0.1%  13, letters 36 px
-
-16.png (the rest): 54% of the window is empty.
+15.png (the rest): 54% of the window is empty.
   31.7%  the drawing
   14.1%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
    7.1%  Squat, letters 119 px
    2.6%  Say “ready” to go now, or “options”, letters 37 px
-   1.5%  Done by 3:35 1 of 13 sets · 1:18, letters 28 px
+   1.5%  Done by 3:35 1 of 13 sets · 1:15, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -528,27 +513,28 @@ ROOM ON THE SCREEN
    0.2%  Rest, letters 32 px
    0.1%  13, letters 36 px
 
-17.png (just after the coach's answer): 51% of the window is empty.
-  31.7%  the drawing
-  14.1%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
-   7.1%  Squat, letters 119 px
-   3.1%  Here I answer you in my own words., letters 28 px
-   2.8%  The clock waits while we talk., letters 37 px
-   1.5%  Done by 3:35 1 of 13 sets · 1:49, letters 28 px
-   1.5%  Done by 3:35, letters 43 px
-     1%  Got “what's next and why”, letters 28 px
-     1%  button End workout, letters 24 px
-   0.7%  button Back, letters 26 px
-   0.6%  No weight, letters 36 px
-   0.1%  13, letters 36 px
-
-18.png (six seconds later): 51% of the window is empty.
+16.png (just after the coach's answer): 50% of the window is empty.
   31.7%  the drawing
   14.1%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
    7.1%  Squat, letters 119 px
    3.4%  Here I answer you in my own words., letters 37 px
    3.1%  Here I answer you in my own words., letters 28 px
-   1.5%  Done by 3:35 1 of 13 sets · 1:55, letters 28 px
+   1.5%  Done by 3:35 1 of 13 sets · 1:42, letters 28 px
+   1.5%  Done by 3:35, letters 43 px
+     1%  Got “what's next and why”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+   0.6%  No weight, letters 36 px
+   0.4%  Get set, letters 32 px
+   0.1%  13, letters 36 px
+
+17.png (six seconds later): 51% of the window is empty.
+  31.7%  the drawing
+  14.1%  SAME LIFT: Squat , set 2 of 3 : 13 reps × No weight, letters 28 px
+   7.1%  Squat, letters 119 px
+   3.4%  Here I answer you in my own words., letters 37 px
+   3.1%  Here I answer you in my own words., letters 28 px
+   1.5%  Done by 3:35 1 of 13 sets · 1:48, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -556,13 +542,13 @@ ROOM ON THE SCREEN
    0.4%  Get set, letters 32 px
    0.1%  13, letters 36 px
 
-19.png (the set): 57% of the window is empty.
+18.png (the set): 57% of the window is empty.
   31.7%  the drawing
    4.4%  13 to go, letters 70 px
-   1.9%  Starts in 5, letters 42 px
+   1.9%  Starts in 1, letters 42 px
    1.8%  Heels stay on the floor, letters 42 px
-   1.7%  Set 2 of 3 · start in 5, letters 31 px
-   1.5%  Done by 3:35 1 of 13 sets · 2:08, letters 28 px
+   1.7%  Set 2 of 3 · start in 1, letters 31 px
+   1.5%  Done by 3:35 1 of 13 sets · 2:01, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -570,9 +556,9 @@ ROOM ON THE SCREEN
    0.6%  0, letters 118 px
    0.5%  Set 2 of 3, letters 31 px
    0.5%  no weight 13 reps, letters 35 px
-   0.4%  5, letters 102 px
+   0.4%  1, letters 102 px
 
-20.png (the coach asks something): 44% of the window is empty.
+19.png (the coach asks something): 44% of the window is empty.
   31.7%  the drawing
   14.1%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 28 px
    7.1%  Squat, letters 119 px
@@ -580,7 +566,7 @@ ROOM ON THE SCREEN
    2.5%  button Yes, all 13, letters 49 px
    2.5%  button No, fewer, letters 49 px
    1.9%  Say “yes” or “I got eight”, letters 36 px
-   1.5%  Done by 3:35 2 of 13 sets · 2:58, letters 28 px
+   1.5%  Done by 3:35 2 of 13 sets · 2:51, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -588,12 +574,12 @@ ROOM ON THE SCREEN
    0.2%  Rest, letters 32 px
    0.1%  13, letters 36 px
 
-21.png (the rest): 54% of the window is empty.
+20.png (the rest): 54% of the window is empty.
   31.7%  the drawing
   14.1%  SAME LIFT: Squat , set 3 of 3 : 13 reps × No weight, letters 28 px
    7.1%  Squat, letters 119 px
    2.6%  Say “ready” to go now, or “options”, letters 37 px
-   1.5%  Done by 3:35 2 of 13 sets · 3:04, letters 28 px
+   1.5%  Done by 3:35 2 of 13 sets · 2:57, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -602,28 +588,27 @@ ROOM ON THE SCREEN
    0.2%  Rest, letters 32 px
    0.1%  13, letters 36 px
 
-22.png (the set): 58% of the window is empty.
+21.png (the set): 59% of the window is empty.
   31.7%  the drawing
-   4.4%  13 to go, letters 70 px
+   4.4%  12 to go, letters 70 px
    1.8%  Heels stay on the floor, letters 42 px
    1.7%  Set 3 of 3 · count with me, letters 31 px
-   1.5%  Done by 3:35 2 of 13 sets · 3:42, letters 28 px
+   1.5%  Done by 3:35 2 of 13 sets · 3:35, letters 28 px
    1.5%  Done by 3:35, letters 43 px
      1%  button End workout, letters 24 px
-   0.9%  Go, letters 42 px
    0.7%  button Back, letters 26 px
-   0.7%  0 / 13 reps × No weight, letters 28 px
-   0.6%  0, letters 118 px
+   0.7%  1 / 13 reps × No weight, letters 28 px
+   0.6%  1, letters 118 px
    0.5%  Set 3 of 3, letters 31 px
    0.5%  no weight 13 reps, letters 35 px
    0.1%  No weight, letters 77 px
 
-23.png (still in the set: I finished a while ago and forgot to say so): 53% of the window is empty.
+22.png (still in the set: I finished a while ago and forgot to say so): 53% of the window is empty.
   31.7%  the drawing
    4.4%  ​, letters 70 px
      4%  button Through? Set done, letters 39 px
    1.7%  Set 3 of 3 · that's 13, letters 31 px
-   1.5%  Done by 3:35 2 of 13 sets · 6:12, letters 28 px
+   1.5%  Done by 3:35 2 of 13 sets · 6:05, letters 28 px
    1.5%  Done by 3:35, letters 43 px
    1.4%  button Options, letters 26 px
    1.3%  13 / 13 reps × No weight, letters 28 px
@@ -634,11 +619,11 @@ ROOM ON THE SCREEN
    0.5%  Set 3 of 3, letters 31 px
    0.5%  no weight 13 reps, letters 35 px
 
-24.png (the rest): 63% of the window is empty.
+23.png (the rest): 63% of the window is empty.
   20.6%  the drawing
   14.1%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand b, letters 28 px
    7.1%  Bench press, letters 119 px
-   1.5%  Done by 3:38 3 min behind 3 of 13 sets · 6:20, letters 28 px
+   1.5%  Done by 3:38 3 min behind 3 of 13 sets · 6:13, letters 28 px
    1.5%  Done by 3:38, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -647,7 +632,7 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.1%  8, letters 39 px
 
-25.png (ready to start): 48% of the window is empty.
+24.png (ready to start): 48% of the window is empty.
   20.6%  the drawing
   14.1%  NEW LIFT: Bench press , Warm-up : 10 reps × 8 lb each hand b, letters 28 px
    7.1%  Bench press, letters 119 px
@@ -656,35 +641,35 @@ ROOM ON THE SCREEN
    3.2%  Finish over your shoulders, letters 47 px
    3.2%  Avoid: arms over your face, letters 47 px
    2.8%  Here I answer you in my own words., letters 28 px
-   1.5%  Done by 3:38 3 min behind 3 of 13 sets · 7:37, letters 28 px
+   1.5%  Done by 3:38 3 min behind 3 of 13 sets · 7:30, letters 28 px
    1.5%  Done by 3:38, letters 43 px
      1%  button End workout, letters 24 px
-     1%  Stay standing, letters 42 px
+     1%  In place, then, letters 42 px
    0.7%  button Back, letters 26 px
    0.2%  10, letters 39 px
 
-26.png (the set): 60% of the window is empty.
+25.png (the set): 61% of the window is empty.
   20.6%  the drawing
    4.4%  10 to go, letters 70 px
    4.2%  8 lb each hand 10 reps, letters 39 px
-   2.3%  Starts in 13, letters 42 px
    2.1%  Finish over your shoulders, letters 42 px
-   1.7%  Warm-up 1 of 1 · start in 13, letters 31 px
-   1.5%  Done by 3:38 3 of 13 sets · 7:42, letters 28 px
+   1.9%  Starts in 3, letters 42 px
+   1.7%  Warm-up 1 of 1 · start in 3, letters 31 px
+   1.5%  Done by 3:38 3 of 13 sets · 7:34, letters 28 px
    1.5%  Done by 3:38, letters 43 px
      1%  Got “ready”, letters 28 px
      1%  button End workout, letters 24 px
-   0.8%  13, letters 102 px
    0.7%  button Back, letters 26 px
    0.7%  0 / 10 reps × 8 lb each hand, letters 28 px
    0.6%  0, letters 118 px
+   0.6%  8, letters 118 px
 
-27.png (the rest): 59% of the window is empty.
+26.png (the rest): 59% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
    4.1%  Dial both ends in the cradle. Shake it: no plate moves., letters 37 px
-   1.5%  Done by 3:36 3 of 13 sets · 8:25, letters 28 px
+   1.5%  Done by 3:36 3 of 13 sets · 8:17, letters 28 px
    1.5%  Done by 3:36, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -692,20 +677,20 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-28.png (ready to start): 59% of the window is empty.
+27.png (ready to start): 59% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 1 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
    4.1%  Dial both ends in the cradle. Shake it: no plate moves., letters 37 px
-   1.5%  Done by 3:36 3 of 13 sets · 9:12, letters 28 px
+   1.5%  Done by 3:36 3 of 13 sets · 9:03, letters 28 px
    1.5%  Done by 3:36, letters 43 px
      1%  button End workout, letters 24 px
-     1%  Stay standing, letters 42 px
+     1%  In place, then, letters 42 px
    0.7%  button Back, letters 26 px
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-29.png (the rest): 51% of the window is empty.
+28.png (the rest): 51% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
@@ -713,7 +698,7 @@ ROOM ON THE SCREEN
    2.5%  button Yes, all 10, letters 49 px
    2.5%  button No, fewer, letters 49 px
    1.9%  Say “yes” or “I got eight”, letters 36 px
-   1.5%  Done by 3:36 4 of 13 sets · 10:09, letters 28 px
+   1.5%  Done by 3:36 4 of 13 sets · 10:02, letters 28 px
    1.5%  Done by 3:36, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -721,13 +706,13 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-30.png (the coach asks something): 57% of the window is empty.
+29.png (the coach asks something): 57% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
    3.4%  Here I answer you in my own words., letters 37 px
    2.8%  Here I answer you in my own words., letters 28 px
-   1.5%  Done by 3:36 4 of 13 sets · 10:48, letters 28 px
+   1.5%  Done by 3:36 4 of 13 sets · 10:41, letters 28 px
    1.5%  Done by 3:36, letters 43 px
    1.3%  button 10? reps Say “yes” or “I got 8”, letters 29 px
      1%  button End workout, letters 24 px
@@ -736,12 +721,12 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-31.png (the rest): 61% of the window is empty.
+30.png (the rest): 61% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
    2.8%  Here I answer you in my own words., letters 28 px
-   1.5%  Done by 3:36 4 of 13 sets · 11:14, letters 28 px
+   1.5%  Done by 3:36 4 of 13 sets · 11:07, letters 28 px
    1.5%  Done by 3:36, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -750,11 +735,11 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-32.png (the rest): 63% of the window is empty.
+31.png (the rest): 63% of the window is empty.
   20.6%  the drawing
   14.1%  SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h, letters 28 px
    7.1%  Bench press, letters 119 px
-   1.5%  Done by 3:36 5 of 13 sets · 12:35, letters 28 px
+   1.5%  Done by 3:36 5 of 13 sets · 12:28, letters 28 px
    1.5%  Done by 3:36, letters 43 px
      1%  button End workout, letters 24 px
    0.7%  button Back, letters 26 px
@@ -763,14 +748,14 @@ ROOM ON THE SCREEN
    0.2%  10, letters 39 px
    0.2%  20, letters 39 px
 
-33.png (where I stopped): 60% of the window is empty.
+32.png (where I stopped): 60% of the window is empty.
   20.6%  the drawing
    4.4%  10 to go, letters 70 px
    4.2%  20 lb each hand 10 reps, letters 39 px
    2.3%  Starts in 15, letters 42 px
    2.1%  Finish over your shoulders, letters 42 px
    1.7%  Set 3 of 3 · start in 15, letters 31 px
-   1.5%  Done by 3:36 5 of 13 sets · 13:42, letters 28 px
+   1.5%  Done by 3:36 5 of 13 sets · 13:35, letters 28 px
    1.5%  Done by 3:36, letters 43 px
    1.2%  20, letters 118 px
      1%  button End workout, letters 24 px
@@ -779,7 +764,7 @@ ROOM ON THE SCREEN
    0.7%  0 / 10 reps × 20 lb each hand, letters 28 px
    0.6%  0, letters 118 px
 
-34.png (the workout is over): 47% of the window is empty.
+33.png (the workout is over): 47% of the window is empty.
      7%  Bodyweight squat: 3 × 13, 13, 13 at bodyweight Squat, letters 28 px
      7%  button Bodyweight squat: 3 × 13, 13, 13 at bodyweight, letters 30 px
      7%  Dumbbell bench press: 1 more set left Bench press 1 more set, letters 28 px
@@ -795,7 +780,7 @@ ROOM ON THE SCREEN
    1.1%  button Copy report, letters 26 px
    1.1%  button Don’t count this workout, letters 25 px
 
-35.png (back at the start page, one workout done): 48% of the window is empty.
+34.png (back at the start page, one workout done): 48% of the window is empty.
    6.4%  Bodyweight squat: 3 × 13, 13, 13 at bodyweight Squat, letters 28 px
    6.4%  button Bodyweight squat: 3 × 13, 13, 13 at bodyweight, letters 30 px
    6.4%  Dumbbell bench press: 1 more set left Bench press 1 more set, letters 28 px
@@ -811,7 +796,7 @@ ROOM ON THE SCREEN
    0.6%  Bench press, letters 31 px
    0.6%  One-arm row, letters 31 px
 
-36.png (the lifts left kept for later): 66% of the window is empty.
+35.png (the lifts left kept for later): 66% of the window is empty.
    5.1%  Today, Monday · Easy day · about 23 min left, letters 59 px
    3.6%  Bench press 20lb chest 1 × 8-12 each hand, letters 25 px
    3.6%  One-arm row 15lb back 2 × 8-12 each side, letters 25 px
@@ -827,7 +812,7 @@ ROOM ON THE SCREEN
    0.9%  Thu off, letters 28 px
    0.9%  Fri Day B, letters 28 px
 
-37.png (my progress after one workout): 53% of the window is empty.
+36.png (my progress after one workout): 53% of the window is empty.
    9.4%  Still to come: Split squat, One-arm dumbbell row, Dumbbell R, letters 25 px
    8.3%  1 2 3 4 5 6 7 8 9, letters 28 px
    3.5%  0 of 30 to reach, letters 30 px

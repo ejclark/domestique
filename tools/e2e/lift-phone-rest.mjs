@@ -30,7 +30,7 @@ const WALK = (rests, base) => `(async () => {
     const from = step(pEx, pW, pReps), next = step(ex, w, reps, set, of, warm), newLift = ex !== pEx, bench = newLift ? benchFor(ex) : null;
     live.dataset.screen = 'rest'; live.dataset.buttons = String(!mic); live.dataset.fix = live.dataset.into = live.dataset.soon = 'false'; live.dataset.held = String(Boolean(gate));
     $('left').textContent = 'Done by 12:24'; $('progress').textContent = '12 min behind';
-    ui.drawClock($('clock'), gate ? (mic ? 'Say “ready”' : 'Tap “ready”') : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), false); $('label').textContent = gate ? 'Stay standing' : 'Rest';
+    ui.drawClock($('clock'), gate ? (mic ? 'Say “ready”' : 'Tap “ready”') : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), false); $('label').textContent = gate ? (mic ? 'In place?' : 'Stay standing') : 'Rest';
     ui.drawNext($('next'), next, { from, kit, bench: bench ? { ...bench, say: bench.back ? 'Back to ' + bench.back + '. Seat to ' + bench.seat + '.' : 'Bench flat.' } : null, last: 'last time ' + (w ? w + ' lb × 9' : '9 reps'), hold: newLift ? ui.setupLines(from, next, false) : [] });
     ui.drawKept($('set-was'), ask ? null : { ex: pEx, name: from.name, load: from.load, weight: pW, reps: pReps }, { hears: Boolean(mic), next: ex });
     const box = $('ask-box'); box.hidden = !ask; box.dataset.kind = 'coach';

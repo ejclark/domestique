@@ -11,7 +11,7 @@ import { putsDown, DOWN_STEPS } from './put-down.js';
 const BACK = ['db-bench', 'incline-press', 'floor-press', 'ez-floor-press', 'close-press', 'skull-crusher', 'glute-bridge', 'db-hip-thrust', 'ez-hip-thrust', 'dead-bug', 'reverse-crunch'];
 const DOWN = ['push-up', 'cs-row', 'rear-delt-fly', 'row', 'ez-row', 'kickback'];
 /**
- * On the back with a weight to bring over them: they say ready first, on their feet, and get down in the seconds it leaves. What says so, as those seconds
+ * On the back with a weight to bring over them: with a voice they get under it and then say ready (Dec 30); by tap they press ready first, on their feet, and get down in the seconds it leaves. What says so, as those seconds
  * begin, with the knee kick it was taught with (kick-up.js): told to stay standing, nobody lies down by themselves (critics, Dec 27 and 28). Never "back": that word takes the last thing back.
  */
 export const GET_DOWN = {
@@ -20,6 +20,8 @@ export const GET_DOWN = {
 };
 export const GOES_UNDER = new Set(Object.keys(GET_DOWN));
 export const UP_LINE = 'Stay standing.';
+/** Where it hears them: "ready" is said from under the weights, and the count begins (session.js READY_SEC). */
+export const UNDER_LINE = 'Get in place, weights up.';
 export const OUT_OF_SIGHT = new Set([...BACK, ...DOWN]);
 
 /** Said once a workout, before the first of them. */
