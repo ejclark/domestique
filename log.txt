@@ -1,0 +1,6 @@
+curl film: 181 s
+hammer-curl film: 182 s
+incline-curl film: 98 s
+3 lifts
+(node:2424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
