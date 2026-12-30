@@ -84,7 +84,7 @@ export function micSwitch(v, mic, now = Date.now()) {
 export const heldWord = (v) => (!v.waiting ? '' : v.gate ? (v.byTap ? 'Tap “ready”' : 'Say “ready”') : 'Waiting');
 
 /** Over that word: the figure lies under the weights already, and who does as he does has them up before anyone has asked (critics, K-80 and K-81). By voice it is said from there. @param {{gate?: boolean, byTap?: boolean}} v @param {string} [ex] the lift that comes */
-export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? v.byTap ? UP_LINE.replace('.', '') : 'In place, then' : '');
+export const heldOver = (v, ex) => (v.gate && GOES_UNDER.has(ex) ? v.byTap ? UP_LINE.replace('.', '') : 'In place?' : '');
 
 /** Under the count, once it is through and nobody has said so: the coach says it once, and that is easy to miss. '' while there is nothing to say. */
 export const overWord = (v) => (v?.over ? 'Say “done”' : '');
