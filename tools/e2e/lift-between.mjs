@@ -63,10 +63,12 @@ export const liftBetweenScenario = {
       await until(['set']); await run(3); await say('make it twenty', 3); await say('make it forty', 2); await look('a weight asked about in the count');
       await run(75); await look('and still there when the reps are done'); await say('no', 3); await over(); await say('no thanks', 3); await lift(); // the two sets more it offers once a weight is settled
       const had = await sets();
-      await say('how do I do this', 5); await look('how it is done'); if (!await p.evaluate(`[...document.querySelectorAll('#steps li')].some((e) => e.checkVisibility({ visibilityProperty: true }))`)) bad.push(`${size}: asked how it is done, and nothing shows it`); await say('back', 3);
-      if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
       await p.evaluate(`document.dispatchEvent(new Event('pointerdown', { bubbles: true }))`); await run(1);
-      if (!mobile) { await tap('#options'); await look('the options'); await tap('#options'); }
+      if (!mobile) { await tap('#options'); await look('the options, with a question up'); await tap('#options'); }
+      await say('two and one', 2);
+      await say('how do I do this', 5); await look('how it is done'); if (!await p.evaluate(`[...document.querySelectorAll('#steps li')].some((e) => e.checkVisibility({ visibilityProperty: true }))`)) bad.push(`${size}: asked how it is done, and nothing shows it`);
+      await say('back', 3);
+      if (await stage() === 'set' || await sets() !== had) bad.push(`${size}: "back" from how it is done took the last set away`);
       await p.evaluate(`history.back()`); await p.waitFor(`document.getElementById('pick').dataset.going === 'true'`, 'the first screen with the workout on it'); await run(1);
       await look('the workout still on'); await tap('#open-go', 1);
     }
