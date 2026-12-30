@@ -131,9 +131,10 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - A question by tap has the place it has by voice: the answers on the line of words, the question over them. What is wrong with the microphone stands beside the number in a
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
-### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`, ADR 0122)
+### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`)
 - The name, the lifter, one row for whatever is said or asked, the weight ("Get two 15s", "Same two 15s": `live-ui.js loadSay`), the time and the reps. Each keeps its place and its size
   from rest to rest. A new part goes into the row for words (`said`, 98 px high, the page's width), where the weights to choose from are, or says why not.
+- Eric's pick of three, Dec 29. A sideways phone, a laptop and a TV can't match the sheet. Look again when he can't find the way out, or walks up to the phone to read the weight.
 - Back and End workout are behind the corner button (`rest-ways.js`). `tools/e2e/lift-phone-rest.mjs` draws every lift and 240 rests of workouts that went wrong into the real page and measures them.
 
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
