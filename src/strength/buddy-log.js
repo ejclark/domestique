@@ -175,7 +175,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
     ...w.sets.map((s) => JSON.stringify(s)),
     ...(w.figure ? ['### the 3D lifter (seconds; tried and gap in ms, late in a hundred)', JSON.stringify(w.figure)] : []),
     '### lines',
-    ...w.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),
+    ...w.lines.map(([ms, type, { sent, ...d }]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),
   ]);
   const text = redact(head.concat(body).join('\n'));
   return key ? text.split(key).join('[redacted]') : text;

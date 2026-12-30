@@ -231,7 +231,7 @@ export function reportText(sessions, { build, now, userAgent = '', speechIn = fa
       '',
       `## ${i + 1} ${s.kind} at ${new Date(s.at).toISOString()} build ${s.build} open-mic ${s.openMic ? 'on' : 'off'}: heard ${n.heard}, ignored ${n.ignored}, asked Claude ${n.asked}, spoke ${n.spoken}, ${n.questions ? `questions ${n.questions}, ` : ''}errors ${n.errors}${s.dropped ? `, first ${s.dropped} lines dropped` : ''}`,
       ...(waits(s) ? [waits(s)] : []),
-      ...s.lines.map(([ms, type, d]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
+      ...s.lines.map(([ms, type, { sent, ...d }]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(redact(d))}`),
     ];
   });
   const text = redact(head.concat(body, tail.length ? ['', ...tail] : []).join('\n'));
