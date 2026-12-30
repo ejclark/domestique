@@ -1,5 +1,11 @@
 [
   {
+    "sha": "8ef2854",
+    "at": "2026-12-30T07:47:34.385Z",
+    "run": "52705706102",
+    "note": "Test the same files once, and ship them at once. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b0d1745",
     "at": "2026-12-30T07:43:28.694Z",
     "run": "52705188219",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T00:04:44.669Z",
     "run": "52641993164",
     "note": "Light the way in the row and split squat clips, and mend the shirt's straps (#199). Look at screens: lift-today, lift-body, lift-set."
-  },
-  {
-    "sha": "5959980",
-    "at": "2026-12-29T23:53:32.439Z",
-    "run": "52640012036",
-    "note": "Hold after a weight lands on somebody, and never leave their answer in silence; Wait for \"I'm fine\" after feeling unwell, and let one end every pause; Make every call for help hold the next set, on the laptop too; +14 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

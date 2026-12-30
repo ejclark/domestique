@@ -1,0 +1,27 @@
+{
+  "before": "b0d17451075d3242d3526472fdde14f9c9a6dd3d",
+  "after": "8ef2854dfd16b952fcc7eb060ae2d9be0d6fb511",
+  "paths": 7,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/deploy.yml",
+      "docs/adr/0126-the-same-files-are-tested-once.md",
+      "docs/adr/README.md",
+      "docs/ship-safety.md",
+      "test/ship/e2e.test.js",
+      "test/ship/tested.test.js",
+      "tools/ci/tested.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 9
+  },
+  "skipped": [],
+  "kept": []
+}
