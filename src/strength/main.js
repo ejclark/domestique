@@ -1139,7 +1139,7 @@ function drawFollow() {
   $('follow').hidden = !show;
   if (!show) return;
   const silent = liveIn?.heardAt && Date.now() - liveIn.heardAt > SILENT_MS;
-  const say = run?.follows ? (silent ? `Last heard from your phone at ${clockAt(liveIn.heardAt)}` : 'Following your phone') : `${onPhone.workout.name} is on, on your phone`;
+  const say = run?.follows ? (silent ? `Last heard from your phone at ${clockAt(liveIn.heardAt)}` : 'Following your phone') : 'On now on your phone';
   if ($('follow-say').textContent !== say) $('follow-say').textContent = say;
   $('follow-go').textContent = run?.follows ? 'Show the plan' : 'Show it here';
 }
