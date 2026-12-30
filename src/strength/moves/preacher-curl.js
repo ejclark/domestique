@@ -33,10 +33,8 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'If you have a preacher pad: light plates, clips on. Sit, armpits snug on the pad, hands on the outer angles, palms up.',
   depth: 'curl the bar up toward your chin',
   up: 'curl the bar toward your chin. Upper arms stay flat on the pad.',
-  down: 'lower slowly until your arms are almost straight. Stop before the elbow locks.',
   mistake: { fault: 'Elbows lift off the pad', fix: 'armpits snug; elbows lift? Go lighter', parts: ['elbow'] },
   supports: [BENCH],
   sources: [],
@@ -46,40 +44,20 @@ export default {
   cards: {
     setup: {
       pose: bottom,
-      cues: [
-        { word: 'Armpits\non pad', part: 'shoulder', at: [6, 60] },
-        { word: 'Palms up,\nouter angles', part: 'hands', at: [118, 60] },
-        { word: 'Feet\nflat', part: 'foot', at: [150, 152] },
-      ],
     },
     start: {
       pose: bottom,
-      say: 'Arms almost straight down the pad, a soft bend left at the elbow, palms up.',
-      cues: [
-        { word: 'Soft bend,\nno lockout', part: 'elbow', at: [118, 60] },
-        { word: 'Arms flat\non pad', part: 'shoulder', at: [6, 46] },
-      ],
       extra: lime,
     },
     top: {
       pose: top,
       ghost: 'start',
       depthAt: { x0: 122, x1: 150, y: 79 },
-      cues: [
-        { word: 'Arms flat\non the pad', part: 'elbow', at: [6, 120] },
-        { word: 'Chest\ntall', part: 'chest', at: [6, 52] },
-      ],
-      arrows: [{ a: [146, 126], b: [146, 76], bow: 18, label: 'up\n1 s', at: [162, 100] }],
       extra: lime,
     },
     down: {
       pose: sit(hand(-15)),
       ghost: 'top',
-      cues: [
-        { word: 'Slow on the\nway down', part: 'hands', at: [118, 150] },
-        { word: 'Arms flat\non the pad', part: 'elbow', at: [6, 120] },
-      ],
-      arrows: [{ a: [140, 70], b: [142, 120], bow: -18, label: 'down\n2 s', at: [158, 92] }],
       extra: lime,
     },
     mistake: {

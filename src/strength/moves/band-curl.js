@@ -21,11 +21,8 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  setup: 'Stand on the middle of the band, feet hip-width. A handle in each hand at your sides, palms forward.',
   depth: 'curl until your hands reach your shoulders',
   up: 'curl both arms together to your shoulders. Elbows stay close to your ribs.',
-  down: 'lower slowly until your arms are straight, a little tension still on the band.',
-  finish: 'Lower all the way, then step off the band. Never let it snap back.',
   mistake: { fault: 'Elbows drift forward', fix: 'elbows by your sides; drifting? Lighter band', parts: ['elbow'] },
   supports: [],
   sources: [],
@@ -37,42 +34,21 @@ export default {
   cards: {
     setup: {
       pose: bottom,
-      cues: [
-        { word: 'Band under\nmid-foot', part: 'foot', at: [128, 152] },
-        { word: 'Palms\nforward', part: 'hands', at: [134, 114] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 70] },
-      ],
       extra: () => bandInset(118, 34, 'both feet on it'),
     },
     start: {
       pose: bottom,
-      say: 'Arms straight at your sides, palms forward, a little tension on the band already.',
-      cues: [
-        { word: 'Arms\nstraight', part: 'hands', at: [132, 118] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
-        { word: 'Band stays\nunder feet', part: 'foot', at: [124, 152] },
-      ],
       extra: lime,
     },
     top: {
       pose: top,
       ghost: 'start',
       depthAt: { x0: 128, x1: 160, y: 56 },
-      cues: [
-        { word: 'Elbows close\nto your sides', part: 'elbow', at: [6, 92] },
-        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
-      ],
-      arrows: [{ a: [148, 120], b: [160, 68], bow: 16, label: 'up\n1 s', at: [168, 98] }],
       extra: lime,
     },
     down: {
       pose: standSide(curlHand(22)),
       ghost: 'top',
-      cues: [
-        { word: 'Slow against\nthe band', part: 'hands', at: [6, 120] },
-        { word: 'Stand\ntall', part: 'chest', at: [6, 46] },
-      ],
-      arrows: [{ a: [152, 56], b: [142, 108], bow: -18, label: 'down\n2 s', at: [162, 80] }],
       extra: lime,
     },
     mistake: {

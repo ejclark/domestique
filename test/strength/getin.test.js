@@ -12,7 +12,7 @@ import { cardOf, isSetup, jointsOf, setupCards } from '../../src/strength/card.j
 import { joints, FLOOR } from '../../src/strength/figure.js';
 import { gearIn } from '../../src/strength/rig.js';
 import { dumbbell, ezEnd } from '../../src/strength/figure.js';
-import { wayIn, wayCard, wayPhase, wayLead, wayPose, wayFrame, wayScene, waySvg, pointsOf, turn, placed, tracks, sheetMeta, STEP_S, END_HOLD } from '../../src/strength/getin.js';
+import { wayIn, wayPhase, wayLead, wayPose, wayFrame, wayScene, waySvg, pointsOf, turn, placed, tracks, STEP_S, END_HOLD } from '../../src/strength/getin.js';
 
 const loops = Object.values(MOVES).filter((m) => wayIn(m));
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
@@ -42,14 +42,6 @@ test('no loop where it cannot be drawn cleanly: a front-view step, loop: false, 
   // round 7: the leg curl's first steps stand beside a bench drawn further left (like the extension)
   assert.equal(wayIn(MOVES['leg-curl']), null);
   assert.equal(wayIn(MOVES.row), null);
-  assert.equal(wayCard(MOVES.row, 'setup'), null);
-});
-
-test('tapping a Set up card plays the way in, the Finish card the way out; rep and Don\'t cards are not way cards', () => {
-  const m = MOVES['db-bench'];
-  for (const id of setupCards(m)) assert.equal(wayCard(m, id), 'in', id);
-  assert.equal(wayCard(m, 'finish'), 'out');
-  for (const id of ['start', 'bottom', 'up', 'mistake']) assert.equal(wayCard(m, id), null, id);
 });
 
 test('the phase: a hold at step 1, about 1.5 s a step stopping on each key, a hold at Start, then again; back runs it the other way', () => {
@@ -154,12 +146,10 @@ test('a thing placed elsewhere keeps its size: a dumbbell is made again there, a
   assert.equal(turn(10, -10), -20);
 });
 
-test('frames draw as 200 x 200 loop pictures with no words but the weight; the sheet line says tap 0 for the way in', () => {
+test('frames draw as 200 x 200 loop pictures with no words', () => {
   const m = MOVES['seated-ohp'];
   const svg = waySvg(m, 1.5);
   assert.match(svg, /viewBox="0 0 200 200"/);
   assert.match(svg, /aria-label="Seated dumbbell shoulder press: get in, moving"|aria-label="[^"]+: get in, moving"/);
-  assert.deepEqual(wayScene(m, 0.3, { start: 'Start: 25 lb each hand' }).filter((p) => p.k === 'text').map((p) => (p.lead ?? '') + p.s), ['Start: 25 lb each hand']);
-  assert.match(sheetMeta(m), /tap 0 to see the get in, 1, 2 or 3 to see the rep\.$/);
-  assert.match(sheetMeta(MOVES.row), /tap 1, 2 or 3 to see it move\.$/);
+  assert.deepEqual(wayScene(m, 0.3).filter((p) => p.k === 'text'), []);
 });

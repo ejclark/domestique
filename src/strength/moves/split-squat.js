@@ -48,12 +48,8 @@ export default {
   short: 'Split squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
-  setup: 'Right foot stays back, heel up, a dumbbell hanging at each side. Feet hip-width, like two tracks.',
   depth: 'back knee just above the floor. Front knee can go forward, heel down',
   up: 'push the floor away through the front heel. Your feet stay where they are.',
-  perSide: 'Right foot back for all reps, then switch: left foot back. Then feet together, knees bent, back flat: dumbbells down.',
-  finish: 'Stop while you could still do 2-3 more good reps. All reps on this side, then switch legs. After the last side, step together.',
-  tooHeavy: 'you wobble or the front heel lifts: 2.5 lb lighter. Put them back in their cradles and turn the dials.',
   mistake: { fault: 'Chest folds forward', fix: 'chest tall, hips straight down', parts: ['back'] },
   supports: [],
   sources: [],
@@ -66,41 +62,30 @@ export default {
       frames: [
         // where they come from: out of the cradles, down on the floor beside the feet (not rep 1)
         { pose: setDown, say: 'Out of the cradles, set them beside your feet', extra: () => cradleTo(164, [104, 158], { w: 32, labelAt: [172, 195] }) },
-        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown), arrows: [{ a: [104, 150], b: [104, 106] }] },
-        { pose: start, say: 'Left foot a long step forward', arrows: [{ a: [84, 160], b: [138, 160], bow: 14 }] },
+        { pose: tall, say: 'Squat down to pick them up, stand tall', behind: () => ghostPose(setDown) },
+        { pose: start, say: 'Left foot a long step forward' },
       ],
     },
     start: {
       pose: start,
-      say: 'Right foot back, heel up. Lower straight down over 2 s, feet stay put. Wobbly? Do your first set with no weights.',
-      cues: [{ word: 'Chest\ntall', part: 'chest', at: [146, 56] }, { word: 'Knee\ncan go\nforward', part: 'knee', at: [150, 96] }, { word: 'Back\nheel up', part: 'heel', side: 'far', at: [6, 140] }],
-      arrows: [{ a: [78, 38], b: [78, 70], label: 'down\n2 s', at: [87, 88], anchor: 'end' }],
       // from above: the back foot steps straight back on its own hip-width track
       extra: () => tracksInset(4, 34, { w: 50 }),
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 64, x1: 112, y: 177 },
-      cues: [
-        { word: 'Back knee\nstraight down', part: 'knee', side: 'far', at: [4, 132] },
-        { word: 'Heel\ndown', part: 'heel', at: [155, 150] },
-      ],
       // from the front: the knee follows the toes, it doesn't cave in
       extra: () => kneeInset(4, 34, { kind: 'lunge', label: 'knee follows toes' }),
     },
     up: {
       pose: tween(start, bottom, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Drive\nfront heel', part: 'heel', at: [134, 150] }, { word: 'Stand\ntall', part: 'chest', at: [150, 64] }],
-      arrows: [{ a: [36, 104], b: [36, 56], label: 'up\n1 s', at: [46, 76] }],
     },
     finish: {
       pose: setDown,
       title: 'Set them down',
       // where the front foot was: flat, dim; it stepped back beside the other before the bend
       behind: () => [{ k: 'cap', a: [FRONT[0] - 4, FRONT[1]], b: [FRONT[0] + SEG.foot, FRONT[1]], w: THICK.foot, c: 'ghost' }],
-      cues: [{ word: 'Back\nflat', part: 'back', at: [8, 56] }, { word: 'Knees\nbent', part: 'knee', at: [8, 118] }],
-      arrows: [{ a: [152, 166], b: [126, 166], label: 'step\ntogether', at: [196, 130], anchor: 'end' }],
     },
     mistake: {
       behind: () => ghostPose(bottom),
