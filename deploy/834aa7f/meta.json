@@ -1,35 +1,25 @@
 {
-  "before": "27795a547f8dec11a3ec21219bdee475c89858a6",
-  "after": "b5e55f58afa6f7e9418d4f19917bfcd336752dd9",
-  "paths": 24,
+  "before": "0eacc1ec57b84f4971ee63aaa058a44395a85cef",
+  "after": "834aa7f5dc4f0938bdffb0b6ae40cf3315c85bbf",
+  "paths": 12,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
       "metrics/critic.jsonl",
-      "metrics/critic/K-164.json",
-      "metrics/critic/K-164.txt",
-      "metrics/critic/K-165.json",
-      "metrics/critic/K-165.txt",
-      "test/acceptance/lift-recap.test.js",
-      "test/acceptance/lift-weight-control.test.js",
-      "test/acceptance/strength.test.js",
-      "test/lessons/a-faint-line-is-no-button.js",
-      "test/ship/e2e.test.js",
-      "test/strength/page.test.js",
-      "tools/critic/states.mjs",
-      "tools/e2e/lift-weights.mjs",
-      "tools/e2e/run.mjs"
+      "metrics/critic/K-226.json",
+      "metrics/critic/K-226.txt",
+      "test/strength/lifter3d-lie-back.test.js",
+      "tools/e2e/home-sets.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 91455,
-    "total": 93018
+    "screens": 95856,
+    "total": 97462
   },
   "skipped": [],
   "screens": [
@@ -99,16 +89,11 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 126721,
-      "strong": 37934,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 42,
-        "y0": 1797,
-        "x1": 1010,
-        "y1": 2400
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -230,16 +215,11 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": true,
-      "changed": 1801115,
-      "strong": 571511,
-      "dh": 84,
-      "box": {
-        "x0": 42,
-        "y0": 1595,
-        "x1": 1023,
-        "y1": 7071
-      }
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     },
     {
       "screen": "lift-body",
@@ -395,8 +375,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "strength-day:changed",
-    "lift-today-day:changed"
-  ]
+  "kept": []
 }
