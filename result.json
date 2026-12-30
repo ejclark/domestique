@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/with.mjs",
+  "tools/lifter3d/next.patch",
+  "tools/lifter3d/how.mjs",
+  "leg-curl,band-row,close-press,preacher-curl,seated-ohp,ohp,rear-delt-fly,cs-row",
+  "--stills",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 99
+}
