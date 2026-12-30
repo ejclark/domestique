@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 6}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"anyway the whole thing took about three hours and I was wiped out after\", \"wait\": 0.3}, {\"say\": \"there were ten people there and maybe thirty bags of leaves\", \"wait\": 0.3}, {\"say\": \"what weight is next\", \"wait\": 7, \"pic\": \"asked-after-talk\"}, {\"until\": \"held|set\", \"max\": 200}, {\"say\": \"ready\", \"wait\": 6}, {\"until\": \"set\", \"max\": 60}, {\"run\": 38}, {\"say\": \"done\", \"wait\": 4}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"anyway the whole thing took about three hours and I was wiped out after\", \"wait\": 0.3}, {\"say\": \"there were ten people there and maybe thirty bags of leaves\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"anyway the whole thing took about three hours and I was wiped out after\", \"wait\": 0.3}, {\"say\": \"there were ten people there and maybe thirty bags of leaves\", \"wait\": 0.3}, {\"say\": \"so I was thinking the other day that we should paint the garage door blue\", \"wait\": 0.3}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"anyway the whole thing took about three hours and I was wiped out after\", \"wait\": 0.3}, {\"say\": \"there were ten people there and maybe thirty bags of leaves\", \"wait\": 0.3}, {\"say\": \"twenty five pounds\", \"wait\": 7, \"pic\": \"weight-after-long-talk\"}, {\"say\": \"ready\", \"wait\": 6, \"pic\": \"ready-after-talk\"}, {\"until\": \"set\", \"max\": 20}, {\"run\": 10}, {\"say\": \"and then the neighbour came by with a ladder and we talked for a good while\", \"wait\": 0.3}, {\"say\": \"anyway the whole thing took about three hours and I was wiped out after\", \"wait\": 0.3}, {\"run\": 15}, {\"say\": \"done\", \"wait\": 5}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 23
+}
