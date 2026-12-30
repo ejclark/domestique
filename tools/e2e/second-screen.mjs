@@ -1,0 +1,117 @@
+/**
+ * The workout open on the phone, big on the laptop (ADR 0128): two browsers with the real pages and the real server. The laptop takes it up by itself, stands where the
+ * phone stands within a second, writes nothing, can be put away and brought back, and goes back to the plan when the phone is through. Made-up lifter.
+ */
+import { writeFileSync } from 'node:fs';
+import { serveHome } from '../home/stand-in.mjs';
+import { before } from './home.mjs';
+import { findChrome, launch, Cdp } from './run.mjs';
+import { MAC_LAPTOP, PIXEL_6 } from './devices.mjs';
+
+const check = (ok, say) => { if (!ok) throw new Error(say); };
+const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const READY = `document.documentElement.dataset.ready === 'strength'`;
+const SCREEN = `document.getElementById('live').hidden ? 'none' : document.getElementById('live').dataset.screen`;
+/** The big clock of a rest, in seconds, and the lift that is named. */
+const STANDS = `JSON.stringify({ screen: ${SCREEN}, name: document.getElementById('exercise').textContent, clock: document.getElementById('clock').textContent })`;
+const secs = (t) => t.trim().replace(/^\D+/, '').split(':').reduce((n, x) => n * 60 + Number(x), 0);
+
+export const secondScreenScenario = {
+  name: 'the workout open on the phone, on the laptop',
+  long: true,
+  here: true,
+  async run(p, base) {
+    const { origin } = new URL(base);
+    const h = await serveHome(origin);
+    const browser = await launch(findChrome());
+    try {
+      const cdp = await Cdp.open(browser.ws);
+      const mob = await cdp.page(PIXEL_6), laptop = await cdp.page(MAC_LAPTOP); // each a browser of its own
+      for (const x of [mob, laptop]) await x.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
+      const lifting = async (x, q = '') => { await x.go(`${base}strength.html${q}`); await x.waitFor(READY, 'the lifting page'); };
+      for (const x of [mob, laptop]) {
+        await lifting(x);
+        if (x === mob) await x.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
+          s.setPrefs({ days: 4, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true } }); s.setPrefs({ pick: 'u4a' }); })`);
+        await x.go(`${base}devices.html`);
+        await x.waitFor(`document.getElementById('google')`, 'Google’s button');
+        await x.tap('#google');
+        await x.waitFor(`/^(Copied|Signed|Up to)/.test(document.querySelector('.dv-now')?.textContent ?? '')`, 'the sign-in');
+        await lifting(x, '?in');
+      }
+      check(await laptop.evaluate(`document.getElementById('follow').hidden && document.getElementById('live').hidden`), 'the laptop follows before anything is open');
+
+      p.doing = 'the phone starts';
+      if (await mob.evaluate(`document.getElementById('buddy-row').dataset.tone !== 'off'`)) await mob.tap('#buddy-row'); // by taps
+      await mob.tap('#start');
+      await mob.waitFor(`!document.getElementById('usual').hidden || !document.getElementById('ask-box').hidden`, 'the first question');
+      if (await mob.evaluate(`!document.getElementById('usual').hidden`)) await mob.tap('#usual-light');
+      await mob.waitFor(`!document.getElementById('ask-box').hidden`, 'whether anything hurts');
+      await wait(900); // a tap this soon after a screen changed is taken for a slip
+      await mob.tap('#ask-box button');
+      await laptop.waitFor(`!document.getElementById('live').hidden && !document.getElementById('follow').hidden`, 'the phone’s workout on the laptop, with nothing pressed there', 15000);
+      await shot(laptop, 'second-ready');
+      await mob.waitFor(`document.getElementById('live').dataset.screen === 'set' || /ready/.test(document.getElementById('done').textContent)`, 'the first lift');
+      if (await mob.evaluate(`document.getElementById('live').dataset.screen !== 'set'`)) await mob.evaluate(`document.getElementById('done').click()`);
+
+      p.doing = 'a set, on both';
+      await mob.waitFor(`${SCREEN} === 'set'`, 'the first set on the phone');
+      await laptop.waitFor(`${SCREEN} === 'set'`, 'the same set on the laptop', 5000);
+      await wait(2500);
+      await shot(laptop, 'second-set');
+      const [a, b] = await Promise.all([mob, laptop].map((x) => x.evaluate(`document.getElementById('exercise').textContent`)));
+      check(a === b, `the phone lifts ${a}, the laptop shows ${b}`);
+      check(await laptop.evaluate(`[...document.querySelectorAll('#live button')].every((e) => getComputedStyle(e).visibility === 'hidden')`), 'something on the laptop can be pressed');
+      check(await laptop.evaluate(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1`), 'the laptop’s page scrolls');
+      const lies = await laptop.evaluate(`(() => { const f = document.getElementById('follow').getBoundingClientRect(); const it = document.createTreeWalker(document.getElementById('live'), NodeFilter.SHOW_TEXT); const bad = []; for (let n; (n = it.nextNode());) { const e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(n.data.trim()); } return bad.join(' | '); })()`);
+      check(!lies, `the line about the phone lies over: ${lies}`);
+
+      p.doing = 'a rest, on both';
+      await mob.tap('#done');
+      await mob.waitFor(`${SCREEN} === 'rest'`, 'the phone’s rest');
+      const from = Date.now();
+      await laptop.waitFor(`${SCREEN} === 'rest'`, 'the laptop’s rest', 5000);
+      const late = Date.now() - from;
+      check(late < 2500, `the laptop came ${late} ms after the phone`);
+      await wait(3000);
+      const apart = [];
+      for (let i = 0; i < 6; i++) {
+        const [m, l] = (await Promise.all([mob, laptop].map((x) => x.evaluate(STANDS)))).map((x) => JSON.parse(x));
+        apart.push(Math.abs(secs(m.clock) - secs(l.clock)));
+        await wait(700);
+      }
+      check(apart.every((x) => x <= 1), `the two clocks are apart by ${apart.join(', ')} s`);
+      await shot(laptop, 'second-rest');
+      await shot(mob, 'second-rest-phone');
+
+      p.doing = 'put away, and back';
+      await laptop.tap('#follow-go');
+      await laptop.waitFor(`document.getElementById('live').hidden && !document.getElementById('pick').hidden`, 'the plan on the laptop');
+      check(/is on, on your phone/.test(await laptop.evaluate(`document.getElementById('follow').innerText`)), 'nothing says that the workout is still on');
+      await wait(2500);
+      check(await laptop.evaluate(`document.getElementById('live').hidden`), 'it came back by itself');
+      await shot(laptop, 'second-away');
+      await laptop.tap('#follow-go');
+      await laptop.waitFor(`${SCREEN} === 'rest'`, 'the workout again');
+
+      p.doing = 'the page opened anew in the middle';
+      await lifting(laptop, '?late');
+      await laptop.waitFor(`!document.getElementById('live').hidden && !document.getElementById('follow').hidden`, 'the workout on a page opened late', 10000);
+      check(await laptop.evaluate(`import('./src/saved.js').then(async ({ records, phone }) => (await records('lift').ids()).length === 0 && !Object.keys(localStorage).some((k) => /open/.test(k) && localStorage[k] && localStorage[k] !== 'null'))`), 'the laptop kept something of it');
+
+      p.doing = 'the phone is through';
+      await mob.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);
+      await mob.waitFor(`!document.getElementById('summary').hidden`, 'the phone’s finish');
+      await laptop.waitFor(`document.getElementById('live').hidden && !document.getElementById('pick').hidden && document.getElementById('follow').hidden`, 'the plan back on the laptop', 15000);
+      check(h.db.prepare('SELECT count(*) AS n FROM live').get().n === 0, 'the open workout is still online');
+      await shot(laptop, 'second-over');
+      check(![...mob.errors, ...laptop.errors].length, `an error: ${[...mob.errors, ...laptop.errors][0]}`);
+      cdp.ws.close();
+      return { late, apart: Math.max(...apart) };
+    } finally {
+      await browser.stop();
+      h.close();
+    }
+  },
+};

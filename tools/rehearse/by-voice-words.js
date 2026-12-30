@@ -50,5 +50,6 @@ export const NOT_IN_A_WORKOUT = [
   'buddy-mic', // off by a word, it could not be turned on by one
   'still-done', 'sure-out', // "ready" and "done" after "stop", "no" to the question: said another way
   'sum-copy', // the report holds other people's words too: only a finger lets it out
+  'follow-go', // on the laptop that follows the phone: no microphone listens there
   'sum-next', 'sum-under', 'sum-progress', // reading, after the last set
 ];
