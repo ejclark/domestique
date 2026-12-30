@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAYS } from '../../src/strength/program.js';
 import { EXERCISES } from '../../src/strength/library.js';
-import { MOVES, moveFor, sidesLine, withFixed } from '../../src/strength/technique.js';
+import { MOVES, moveFor, sidesLine } from '../../src/strength/technique.js';
 import { holdLine } from '../../src/strength/hold-line.js';
 import { steps, cardSvg, cardsOf } from '../../src/strength/card.js';
 
@@ -55,11 +55,3 @@ test('Q: "It says one thing and shows another." The words, the how-to, the drawi
   assert.equal(benchChange([{ ex: 'leg-curl' }, { ex: 'leg-extension' }], 1), null, 'both leg lifts use one setting');
 });
 
-test('Q: I hold the fixed 8s. Why does How to do it talk about dials and cradles?', () => {
-  for (const ex of ['db-bench', 'curl', 'incline-press']) {
-    const m = withFixed(moveFor(ex), 'Get the fixed pair of 8s.');
-    const words = steps(m).map((s) => s.text).join(' ') + cardsOf(m).map((c) => cardSvg(m, c, {}).replace(/<[^>]+>/g, ' ')).join(' ');
-    assert.match(words, /fixed pair of 8s/, ex);
-    assert.doesNotMatch(words, /dial|cradle/i, ex);
-  }
-});

@@ -116,15 +116,12 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
   assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
 });
 
-test('T1 "How do I get into position for the first lift?" One tap on its pictures opens the setup, in pictures and words', () => {
-  // the way in is its own full-size pictures, one a step (blind rounds 5-8: insets too small to call it safe)
-  // round 7: where the dumbbells come from (the cradles) and the pick-up are their own steps, so neither reads as rep 1
-  has('tech', /^# Split squat \[Close\]$/m, /Pictures, left to right: 0 Set up 1 · 0 Set up 2 · 0 Set up 3 · 1 Start · 2 Bottom · 3 Up · /);
-  has('tech', /1\. Set up 1: .*a dumbbell hanging at each side\..* Out of the cradles, set them beside your feet\./, /2\. Set up 2: Squat down to pick them up, stand tall\./, /3\. Set up 3: Left foot a long step forward\.$/m); // r8: the set-up words lead, on the first step
+test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the way in is a picture beside him', () => {
+  has('tech', /^# Split squat \[Close\]$/m, /^Big: the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
 });
 
-test('T2 "What should I avoid on it?" The Don\'t card names the fault and the fix', () => {
-  has('tech', /Don't: chest folds forward: Fix: chest tall/);
+test('T2 "What should I avoid on it?" The mistake is a picture with its name', () => {
+  has('tech', /^\[Small picture, a tap makes it big\] the mistake to avoid: Chest folding forward$/m);
 });
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {

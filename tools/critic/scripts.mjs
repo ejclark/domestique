@@ -101,9 +101,9 @@ export async function LIFT(w) {
         await pass(2);
         if (!await p.evaluate(shown('tech'))) { await take('after asking how'); await pass(8); if (button) await tap('how'); await pass(2); } // shown in place first, the whole sheet on the second tap
         if (await p.evaluate(shown('tech'))) {
-          const size = await p.evaluate(`(() => { const s = document.getElementById('tech'); const c = document.getElementById('tech-cards'); return { down: Math.round(10 * Math.max(s.scrollHeight, document.documentElement.scrollHeight) / innerHeight) / 10, across: Math.round(10 * c.scrollWidth / c.clientWidth) / 10, words: s.innerText.split(/\\s+/).length }; })()`);
+          const size = await p.evaluate(`(() => { const s = document.getElementById('tech'); return { down: Math.round(10 * Math.max(s.scrollHeight, document.documentElement.scrollHeight) / innerHeight) / 10, words: s.innerText.split(/\\s+/).length }; })()`);
           await take('the whole page on how to do it');
-          add({ s: await sec(), who: 'NOTE', what: `This page is ${size.down} screens tall, its row of cards is ${size.across} screens wide, and it holds ${size.words} words.` });
+          add({ s: await sec(), who: 'NOTE', what: `This page is ${size.down} screens tall and holds ${size.words} words.` });
           await pass(15);
           await tap('tech-done');
           await pass(1);

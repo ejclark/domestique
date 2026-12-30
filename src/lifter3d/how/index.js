@@ -7,8 +7,6 @@ export const HOW = {
    "setup": "split-squat-start",
    "start": "split-squat-start",
    "bottom": "split-squat-bottom",
-   "up": "split-squat-up",
-   "finish": "split-squat-setup-2",
    "mistake": "split-squat-mistake"
   },
   "film": false,
@@ -27,8 +25,7 @@ export const HOW = {
   "steps": {
    "setup": "rfe-split-squat-start",
    "start": "rfe-split-squat-start",
-   "bottom": "rfe-split-squat-bottom",
-   "up": "rfe-split-squat-up"
+   "bottom": "rfe-split-squat-bottom"
   },
   "film": true,
   "box": [
@@ -46,8 +43,7 @@ export const HOW = {
   "steps": {
    "setup": "rfe-1half-start",
    "start": "rfe-1half-start",
-   "bottom": "rfe-1half-bottom",
-   "up": "rfe-1half-up"
+   "bottom": "rfe-1half-bottom"
   },
   "film": true,
   "box": [
@@ -63,12 +59,8 @@ export const HOW = {
  },
  "goblet-squat": {
   "steps": {
-   "setup-1": "goblet-squat-setup-1",
-   "setup": "goblet-squat-start",
    "start": "goblet-squat-start",
    "bottom": "goblet-squat-bottom",
-   "up": "goblet-squat-up",
-   "finish": "goblet-squat-setup-1",
    "mistake": "goblet-squat-mistake"
   },
   "film": true,
@@ -85,12 +77,8 @@ export const HOW = {
  },
  "db-squat": {
   "steps": {
-   "setup-1": "db-squat-setup-1",
-   "setup": "db-squat-start",
    "start": "db-squat-start",
    "bottom": "db-squat-bottom",
-   "up": "db-squat-up",
-   "finish": "db-squat-setup-1",
    "mistake": "db-squat-mistake"
   },
   "film": true,
@@ -107,10 +95,8 @@ export const HOW = {
  },
  "bodyweight-squat": {
   "steps": {
-   "setup": "bodyweight-squat-start",
    "start": "bodyweight-squat-start",
    "bottom": "bodyweight-squat-bottom",
-   "up": "bodyweight-squat-up",
    "mistake": "bodyweight-squat-mistake"
   },
   "film": true,
@@ -127,13 +113,8 @@ export const HOW = {
  },
  "reverse-lunge": {
   "steps": {
-   "setup-1": "reverse-lunge-start",
-   "setup-2": "reverse-lunge-setup-2",
-   "setup": "reverse-lunge-start",
    "start": "reverse-lunge-start",
    "bottom": "reverse-lunge-bottom",
-   "up": "reverse-lunge-up",
-   "finish": "reverse-lunge-finish",
    "mistake": "reverse-lunge-mistake"
   },
   "film": true,
@@ -150,12 +131,8 @@ export const HOW = {
  },
  "leg-extension": {
   "steps": {
-   "setup-1": "leg-extension-setup-1",
-   "setup": "leg-extension-start",
    "start": "leg-extension-start",
    "top": "leg-extension-top",
-   "down": "leg-extension-down",
-   "finish": "leg-extension-start",
    "mistake": "leg-extension-mistake"
   },
   "film": true,
@@ -172,13 +149,8 @@ export const HOW = {
  },
  "leg-curl": {
   "steps": {
-   "setup-1": "leg-curl-setup-1",
-   "setup-2": "leg-curl-setup-2",
-   "setup": "leg-curl-start",
    "start": "leg-curl-start",
    "top": "leg-curl-top",
-   "down": "leg-curl-down",
-   "finish": "leg-curl-start",
    "mistake": "leg-curl-mistake"
   },
   "film": true,
@@ -195,10 +167,8 @@ export const HOW = {
  },
  "calf-raise": {
   "steps": {
-   "setup": "calf-raise-start",
    "start": "calf-raise-start",
    "top": "calf-raise-top",
-   "down": "calf-raise-down",
    "mistake": "calf-raise-mistake"
   },
   "film": true,
@@ -215,10 +185,8 @@ export const HOW = {
  },
  "calf-raise-bw": {
   "steps": {
-   "setup": "calf-raise-bw-start",
    "start": "calf-raise-bw-start",
-   "top": "calf-raise-bw-top",
-   "down": "calf-raise-bw-down"
+   "top": "calf-raise-bw-top"
   },
   "film": true,
   "box": [
@@ -234,13 +202,8 @@ export const HOW = {
  },
  "rdl": {
   "steps": {
-   "setup-1": "rdl-start",
-   "setup-2": "rdl-setup-2",
-   "setup": "rdl-start",
    "start": "rdl-start",
    "bottom": "rdl-bottom",
-   "up": "rdl-up",
-   "finish": "rdl-finish",
    "mistake": "rdl-mistake"
   },
   "film": true,
@@ -257,10 +220,8 @@ export const HOW = {
  },
  "ez-rdl": {
   "steps": {
-   "setup": "ez-rdl-start",
    "start": "ez-rdl-start",
-   "bottom": "ez-rdl-bottom",
-   "up": "ez-rdl-up"
+   "bottom": "ez-rdl-bottom"
   },
   "film": true,
   "box": [
@@ -276,13 +237,8 @@ export const HOW = {
  },
  "sl-rdl": {
   "steps": {
-   "setup-1": "sl-rdl-start",
-   "setup-2": "sl-rdl-setup-2",
-   "setup": "sl-rdl-start",
    "start": "sl-rdl-start",
    "bottom": "sl-rdl-bottom",
-   "up": "sl-rdl-up",
-   "finish": "sl-rdl-finish",
    "mistake": "sl-rdl-mistake"
   },
   "film": true,
@@ -306,8 +262,6 @@ export const HOW = {
    "setup": "db-hip-thrust-start",
    "start": "db-hip-thrust-start",
    "top": "db-hip-thrust-top",
-   "down": "db-hip-thrust-down",
-   "finish": "db-hip-thrust-setup-3",
    "mistake": "db-hip-thrust-mistake"
   },
   "film": true,
@@ -326,8 +280,7 @@ export const HOW = {
   "steps": {
    "setup": "ez-hip-thrust-start",
    "start": "ez-hip-thrust-start",
-   "top": "ez-hip-thrust-top",
-   "down": "ez-hip-thrust-down"
+   "top": "ez-hip-thrust-top"
   },
   "film": true,
   "box": [
@@ -343,10 +296,8 @@ export const HOW = {
  },
  "glute-bridge": {
   "steps": {
-   "setup": "glute-bridge-start",
    "start": "glute-bridge-start",
-   "top": "glute-bridge-top",
-   "down": "glute-bridge-down"
+   "top": "glute-bridge-top"
   },
   "film": true,
   "box": [
@@ -362,10 +313,8 @@ export const HOW = {
  },
  "reverse-crunch": {
   "steps": {
-   "setup": "reverse-crunch-start",
    "start": "reverse-crunch-start",
    "top": "reverse-crunch-top",
-   "down": "reverse-crunch-down",
    "mistake": "reverse-crunch-mistake"
   },
   "film": true,
@@ -382,10 +331,8 @@ export const HOW = {
  },
  "dead-bug": {
   "steps": {
-   "setup": "dead-bug-start",
    "start": "dead-bug-start",
    "bottom": "dead-bug-bottom",
-   "up": "dead-bug-up",
    "mistake": "dead-bug-mistake"
   },
   "film": true,
@@ -407,8 +354,6 @@ export const HOW = {
    "setup": "db-bench-start",
    "start": "db-bench-start",
    "bottom": "db-bench-bottom",
-   "up": "db-bench-up",
-   "finish": "db-bench-finish",
    "mistake": "db-bench-mistake"
   },
   "film": true,
@@ -430,8 +375,6 @@ export const HOW = {
    "setup": "incline-press-start",
    "start": "incline-press-start",
    "bottom": "incline-press-bottom",
-   "up": "incline-press-up",
-   "finish": "incline-press-finish",
    "mistake": "incline-press-mistake"
   },
   "film": true,
@@ -452,8 +395,6 @@ export const HOW = {
    "setup": "close-press-start",
    "start": "close-press-start",
    "bottom": "close-press-bottom",
-   "up": "close-press-up",
-   "finish": "close-press-finish",
    "mistake": "close-press-mistake"
   },
   "film": true,
@@ -472,8 +413,7 @@ export const HOW = {
   "steps": {
    "setup": "floor-press-start",
    "start": "floor-press-start",
-   "bottom": "floor-press-bottom",
-   "up": "floor-press-up"
+   "bottom": "floor-press-bottom"
   },
   "film": true,
   "box": [
@@ -491,8 +431,7 @@ export const HOW = {
   "steps": {
    "setup": "ez-floor-press-start",
    "start": "ez-floor-press-start",
-   "bottom": "ez-floor-press-bottom",
-   "up": "ez-floor-press-up"
+   "bottom": "ez-floor-press-bottom"
   },
   "film": true,
   "box": [
@@ -508,10 +447,8 @@ export const HOW = {
  },
  "push-up": {
   "steps": {
-   "setup": "push-up-start",
    "start": "push-up-start",
-   "bottom": "push-up-bottom",
-   "up": "push-up-up"
+   "bottom": "push-up-bottom"
   },
   "film": true,
   "box": [
@@ -532,8 +469,6 @@ export const HOW = {
    "setup": "seated-ohp-start",
    "start": "seated-ohp-start",
    "top": "seated-ohp-top",
-   "down": "seated-ohp-down",
-   "finish": "seated-ohp-setup-1",
    "mistake": "seated-ohp-mistake"
   },
   "film": true,
@@ -550,11 +485,8 @@ export const HOW = {
  },
  "ohp": {
   "steps": {
-   "setup": "ohp-start",
    "start": "ohp-start",
-   "top": "ohp-top",
-   "down": "ohp-down",
-   "finish": "ohp-finish"
+   "top": "ohp-top"
   },
   "film": true,
   "box": [
@@ -570,10 +502,8 @@ export const HOW = {
  },
  "ez-ohp": {
   "steps": {
-   "setup": "ez-ohp-start",
    "start": "ez-ohp-start",
-   "top": "ez-ohp-top",
-   "down": "ez-ohp-down"
+   "top": "ez-ohp-top"
   },
   "film": true,
   "box": [
@@ -589,12 +519,8 @@ export const HOW = {
  },
  "lateral-raise": {
   "steps": {
-   "setup-1": "lateral-raise-setup-1",
-   "setup": "lateral-raise-start",
    "start": "lateral-raise-start",
    "top": "lateral-raise-top",
-   "down": "lateral-raise-down",
-   "finish": "lateral-raise-setup-1",
    "mistake": "lateral-raise-mistake"
   },
   "film": true,
@@ -611,10 +537,8 @@ export const HOW = {
  },
  "lean-lateral-raise": {
   "steps": {
-   "setup": "lean-lateral-raise-start",
    "start": "lean-lateral-raise-start",
-   "top": "lean-lateral-raise-top",
-   "down": "lean-lateral-raise-down"
+   "top": "lean-lateral-raise-top"
   },
   "film": true,
   "box": [
@@ -630,10 +554,8 @@ export const HOW = {
  },
  "band-lateral-raise": {
   "steps": {
-   "setup": "band-lateral-raise-start",
    "start": "band-lateral-raise-start",
-   "top": "band-lateral-raise-top",
-   "down": "band-lateral-raise-down"
+   "top": "band-lateral-raise-top"
   },
   "film": true,
   "box": [
@@ -654,8 +576,6 @@ export const HOW = {
    "setup": "triceps-start",
    "start": "triceps-start",
    "bottom": "triceps-bottom",
-   "up": "triceps-up",
-   "finish": "triceps-setup-2",
    "mistake": "triceps-mistake"
   },
   "film": true,
@@ -674,8 +594,7 @@ export const HOW = {
   "steps": {
    "setup": "skull-crusher-start",
    "start": "skull-crusher-start",
-   "bottom": "skull-crusher-bottom",
-   "up": "skull-crusher-up"
+   "bottom": "skull-crusher-bottom"
   },
   "film": true,
   "box": [
@@ -691,11 +610,8 @@ export const HOW = {
  },
  "kickback": {
   "steps": {
-   "setup": "kickback-setup",
    "start": "kickback-start",
    "top": "kickback-top",
-   "down": "kickback-down",
-   "finish": "kickback-setup",
    "mistake": "kickback-mistake"
   },
   "film": true,
@@ -715,8 +631,6 @@ export const HOW = {
    "setup": "row-setup",
    "start": "row-start",
    "top": "row-top",
-   "down": "row-down",
-   "finish": "row-setup",
    "mistake": "row-mistake"
   },
   "film": false,
@@ -736,7 +650,6 @@ export const HOW = {
    "setup": "cs-row-start",
    "start": "cs-row-start",
    "top": "cs-row-top",
-   "down": "cs-row-down",
    "mistake": "cs-row-mistake"
   },
   "film": true,
@@ -755,8 +668,7 @@ export const HOW = {
   "steps": {
    "setup": "ez-row-start",
    "start": "ez-row-start",
-   "top": "ez-row-top",
-   "down": "ez-row-down"
+   "top": "ez-row-top"
   },
   "film": true,
   "box": [
@@ -772,10 +684,8 @@ export const HOW = {
  },
  "band-row": {
   "steps": {
-   "setup": "band-row-start",
    "start": "band-row-start",
-   "top": "band-row-top",
-   "down": "band-row-down"
+   "top": "band-row-top"
   },
   "film": true,
   "box": [
@@ -791,11 +701,8 @@ export const HOW = {
  },
  "band-pull-apart": {
   "steps": {
-   "setup": "band-pull-apart-start",
    "start": "band-pull-apart-start",
    "top": "band-pull-apart-top",
-   "down": "band-pull-apart-down",
-   "finish": "band-pull-apart-finish",
    "mistake": "band-pull-apart-mistake"
   },
   "film": true,
@@ -812,10 +719,8 @@ export const HOW = {
  },
  "face-pull": {
   "steps": {
-   "setup": "face-pull-start",
    "start": "face-pull-start",
-   "top": "face-pull-top",
-   "down": "face-pull-down"
+   "top": "face-pull-top"
   },
   "film": true,
   "box": [
@@ -833,8 +738,7 @@ export const HOW = {
   "steps": {
    "setup": "rear-delt-fly-start",
    "start": "rear-delt-fly-start",
-   "top": "rear-delt-fly-top",
-   "down": "rear-delt-fly-down"
+   "top": "rear-delt-fly-top"
   },
   "film": true,
   "box": [
@@ -850,12 +754,8 @@ export const HOW = {
  },
  "curl": {
   "steps": {
-   "setup-1": "curl-setup-1",
-   "setup": "curl-start",
    "start": "curl-start",
    "top": "curl-top",
-   "down": "curl-down",
-   "finish": "curl-finish",
    "mistake": "curl-mistake"
   },
   "film": true,
@@ -872,12 +772,8 @@ export const HOW = {
  },
  "hammer-curl": {
   "steps": {
-   "setup-1": "hammer-curl-setup-1",
-   "setup": "hammer-curl-start",
    "start": "hammer-curl-start",
    "top": "hammer-curl-top",
-   "down": "hammer-curl-down",
-   "finish": "hammer-curl-finish",
    "mistake": "hammer-curl-mistake"
   },
   "film": true,
@@ -894,10 +790,8 @@ export const HOW = {
  },
  "incline-curl": {
   "steps": {
-   "setup": "incline-curl-start",
    "start": "incline-curl-start",
-   "top": "incline-curl-top",
-   "down": "incline-curl-down"
+   "top": "incline-curl-top"
   },
   "film": true,
   "box": [
@@ -913,10 +807,8 @@ export const HOW = {
  },
  "preacher-curl": {
   "steps": {
-   "setup": "preacher-curl-start",
    "start": "preacher-curl-start",
-   "top": "preacher-curl-top",
-   "down": "preacher-curl-down"
+   "top": "preacher-curl-top"
   },
   "film": true,
   "box": [
@@ -932,12 +824,8 @@ export const HOW = {
  },
  "ez-curl": {
   "steps": {
-   "setup-1": "ez-curl-setup-1",
-   "setup": "ez-curl-start",
    "start": "ez-curl-start",
    "top": "ez-curl-top",
-   "down": "ez-curl-down",
-   "finish": "ez-curl-setup-1",
    "mistake": "ez-curl-mistake"
   },
   "film": true,
@@ -954,10 +842,8 @@ export const HOW = {
  },
  "ez-reverse-curl": {
   "steps": {
-   "setup": "ez-reverse-curl-start",
    "start": "ez-reverse-curl-start",
-   "top": "ez-reverse-curl-top",
-   "down": "ez-reverse-curl-down"
+   "top": "ez-reverse-curl-top"
   },
   "film": true,
   "box": [
@@ -973,10 +859,8 @@ export const HOW = {
  },
  "band-curl": {
   "steps": {
-   "setup": "band-curl-start",
    "start": "band-curl-start",
-   "top": "band-curl-top",
-   "down": "band-curl-down"
+   "top": "band-curl-top"
   },
   "film": true,
   "box": [
