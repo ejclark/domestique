@@ -9,9 +9,11 @@ import { byId, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { LOW, repBox } from '../../src/strength/rep-box.js';
 import { HOW } from '../../src/lifter3d/how/index.js';
-import { bigName, frontLine, rowsOf, shortLoad } from '../../src/strength/front.js';
+import { bigName, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.js';
 
-globalThis.matchMedia = (q) => ({ matches: /portrait/.test(q), addEventListener: () => {} });
+let held = true; const turns = []; // a phone held upright, or on its side
+globalThis.matchMedia = (q) => ({ get matches() { return held && /portrait/.test(q); }, addEventListener: (_, f) => { if (/portrait/.test(q)) turns.push(f); } });
+const turn = (up) => { held = up; for (const f of turns) f(); };
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-29T09:14:00') });
 storage.set(KEY, JSON.stringify({ days: 4, was: 3, planAt: Date.parse('2026-12-29T00:00:00'), startAt: Date.parse('2026-12-01T00:00:00'), sessions: [{ dayId: 'f3a', name: 'Day A', at: Date.parse('2026-12-27T09:00:00'), setsDone: 18, setsPlanned: 20, minutes: 40 }] }));
 const { here, go, leave } = await import('../../src/strength/places.js');
@@ -75,4 +77,13 @@ test('Q: "Where did the rest go?" The week, its note, what to get out, the setti
 test('Q: "Do his hands stay in the picture?" Every lift with films knows where its whole rep is, and a film drawn anew must be measured anew', () => {
   assert.deepEqual(Object.keys(HOW).filter((id) => !(id in LOW)), []); assert.deepEqual(Object.keys(LOW).filter((id) => !(id in HOW)), []);
   for (const id of Object.keys(HOW)) { const b = repBox(id), [x, , w] = HOW[id].box; assert.ok(b.l <= Math.max(0, x - w / 2) && b.r >= Math.min(1, x + w / 2) - 0.001 && b.t < b.low && b.low <= Math.max(b.b, LOW[id]) && LOW[id] <= b.b + 0.03, `${id} ${JSON.stringify(b)}`); }
+});
+
+test('two to a row: what is done together stays together, and one with nobody beside him has the width', () => {
+  assert.deepEqual(places([2, 2, 1]), ['pair', 'pair', 'whole']); assert.deepEqual(places([1, 1, 1, 1, 1]), ['half', 'half', 'half', 'half', 'whole']); assert.deepEqual(places([1, 2, 1, 1]), ['whole', 'pair', 'half', 'half']);
+});
+
+test('Q: "I turned the phone, where are the words?" On its side the tiles are the list\'s own again, and the large ones come back upright', () => {
+  const framed = () => $('plan').all().filter((e) => /st-rep/.test(e.className)).length;
+  assert.equal(framed(), 5); turn(false); assert.equal(framed(), 0, 'a picture framed for the first screen lay over the names (seen Dec 29)'); turn(true); assert.equal(framed(), 5);
 });

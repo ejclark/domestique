@@ -315,7 +315,7 @@ function drawPick() {
 
 /** Today's lifts, or on a phone held upright what is left of a workout begun: there the pictures are the page, and Start goes on with these. */
 let shownLifts = [];
-const front = mountFront({ lifts: () => shownLifts, easy: () => $('easy-row').click(), redraw: () => { if (!$('pick').hidden) drawPick(); } });
+const front = mountFront({ lifts: () => shownLifts, easy: () => $('easy-row').click(), left: () => $('left-row').click(), redraw: () => { if (!$('pick').hidden) drawPick(); } });
 function drawFront(open) {
   const on = upright() && startsLeft(open) ? restOf(open) : null, up = upright();
   const groups = on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;

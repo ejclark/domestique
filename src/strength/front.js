@@ -25,11 +25,11 @@ export const bigName = (name) => { const [, first, rest] = /^(.*?)( and .*)?$/.e
  * The one line on top. Never two things at once: what isn't said here stands on the page below.
  * @param {{today: object, note: object|null, easy: object}} vm render.js programView
  * @param {{left?: string, setsLeft?: number, mic?: {title: string, tone: string}, ears?: boolean, out?: boolean}} [o] left: a workout begun and not finished; mic: buddy-ui.js pickLine; out: signed out, so words stay here
- * @returns {{say: string, to: 'plan'|'easy'|'in', done?: boolean}|null} to: where a tap on it goes
+ * @returns {{say: string, to: 'plan'|'left'|'easy'|'in', done?: boolean}|null} to: where a tap on it goes
  */
 export function frontLine(vm, { left = '', setsLeft = 0, mic = null, ears = true, out = false } = {}) {
   const { rest, part } = vm.today;
-  if (left) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'plan' };
+  if (left) return { say: `${setsLeft} set${setsLeft === 1 ? '' : 's'} left`, to: 'left' };
   if (rest) return { say: `${rest.did ? 'Done today' : 'Rest day'}. Next one ${rest.when}`, to: 'plan', done: Boolean(rest.did) };
   if (vm.note?.kind === 'miss') return { say: vm.note.id === vm.today.id ? 'Moved here from a missed day' : 'You missed a day. What happened?', to: 'plan' };
   if (vm.easy.offer) return { say: vm.easy.title, to: 'easy' };
@@ -53,19 +53,26 @@ function film(pic, id) {
 }
 const still = (pic) => { if (pic?.dataset.film !== 'true') return; pic.dataset.film = 'false'; pic.querySelector('lift-loop')?.remove(); };
 
+/** Which places take the whole width: two done together, and a single one with nobody to stand beside. @param {number[]} sizes how many lifts each group has @returns {('pair'|'half'|'whole')[]} */
+export const places = (sizes) => sizes.map((n, i) => {
+  if (n > 1) return 'pair';
+  let before = 0; while (i - before > 0 && sizes[i - before - 1] === 1) before += 1;
+  return before % 2 === 0 && sizes[i + 1] !== 1 ? 'whole' : 'half';
+});
+
 /**
- * The day's list, drawn again. The same lifts keep their pictures, and only the words beside them change: a tap on a weight must not start his film over.
+ * The day's list, drawn again. The same lifts keep their pictures, and only the words beside them change: a tap on a weight must not start his film over. A phone turned on its side gets new ones: they are framed another way there.
  * @param {HTMLElement} host #plan @param {{lifts: HTMLElement[], off: HTMLElement}[]} groups
  */
 export function fill(host, groups) {
-  const key = `${wears()} ${groups.map((g) => g.lifts.map((c) => c.dataset.ex).join('+')).join(' ')}`;
+  const key = `${upright()} ${wears()} ${groups.map((g) => g.lifts.map((c) => c.dataset.ex).join('+')).join(' ')}`;
   const had = host.dataset.key === key && host.querySelectorAll ? [...host.querySelectorAll('.st-lift-card')] : [], cards = groups.flatMap((g) => g.lifts);
-  if (had.length !== cards.length || !had.length) { host.replaceChildren(...groups.map((g) => el('li', {}, g.off, ...g.lifts))); host.dataset.key = key; return; }
+  if (had.length !== cards.length || !had.length) { const at = places(groups.map((g) => g.lifts.length)); host.replaceChildren(...groups.map((g, i) => { const li = el('li', {}, g.off, ...g.lifts); li.dataset.place = at[i]; return li; })); host.dataset.key = key; return; }
   cards.forEach((c, i) => { for (const part of ['.st-tile-words', '.st-tile-go > .st-off']) { const [was, is] = [had[i].querySelector(part), c.querySelector(part)]; if (was && is) was.replaceWith(is); } });
 }
 
-/** @param {{lifts: () => object[], easy: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then */
-export function mountFront({ lifts, easy, redraw }) {
+/** @param {{lifts: () => object[], easy: () => void, left: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then */
+export function mountFront({ lifts, easy, left, redraw }) {
   let line = null;
   const day = () => lifts().map((l) => l.id);
   /** The lift that is large: the address says which, on a phone held upright and only one of today's. */
@@ -91,14 +98,14 @@ export function mountFront({ lifts, easy, redraw }) {
   $('front-back').addEventListener('click', leave);
   const down = () => $('front-week').scrollIntoView?.({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   $('front-plan').addEventListener('click', down);
-  $('front-line').addEventListener('click', () => (line?.to === 'easy' ? easy() : line?.to === 'in' ? globalThis.location?.assign('devices.html') : down()));
+  $('front-line').addEventListener('click', () => (line?.to === 'easy' ? easy() : line?.to === 'left' ? left() : line?.to === 'in' ? globalThis.location?.assign('devices.html') : down()));
   globalThis.matchMedia?.(UPRIGHT).addEventListener?.('change', () => { redraw(); look(); });
   return {
     /** A tap on a lift: large, on a phone held upright. @returns {boolean} false: it is somebody else's tap (its how-to page) */
     tap(id) { if (!upright() || large() === id) return false; go(liftHash(id), { replace: Boolean(large()) }); return true; },
     /** @param {{name: string, minutes: number, line: ReturnType<typeof frontLine>}} o */
     draw({ name: called, minutes, line: says }) {
-      line = says;
+      line = says; $('front-plan').hidden = false; // until now it would lead nowhere
       $('front-name').textContent = bigName(called)[0]; $('front-name').dataset.long = String(bigName(called)[0].length > 8);
       $('front-line').textContent = line ? `${line.say} ›` : ''; $('front-line').dataset.done = String(Boolean(line?.done));
       $('start').dataset.min = `${minutes} min`;

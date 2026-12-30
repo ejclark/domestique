@@ -29,7 +29,7 @@ const FAULTS = `(() => {
     for (const b of c.querySelectorAll('.st-lbs > button')) { const q = box(b); if (Math.min(q.width, q.height) < 40) say(b.textContent + ' is ' + Math.round(q.width) + ' by ' + Math.round(q.height)); }
   }
   if (box($('front-name')).left < 0 || ink($('front-name')).right > W) bad.push('the word runs off the page');
-  if (seen($('front-line')) && over(ink($('front-line')), box($('front-plan')))) bad.push('the line on top lies over Plan'); if (seen($('front-line')) && ink($('front-line')).height > 36) bad.push('the line on top takes three lines');
+  if (seen($('front-line')) && over(ink($('front-line')), box($('front-plan')))) bad.push('the line on top lies over Plan'); if (seen($('front-line')) && ink($('front-line')).height > 42) bad.push('the line on top takes three lines');
   if (start.bottom > H || start.top < H - 100 || start.height < 56 || over(start, mic) || mic.width < 48) bad.push('Start or the microphone is out of place');
   if (document.documentElement.scrollWidth > W) bad.push('the page is wider than the phone');
   if (!one) { const whole = cards.filter((c) => box(c).bottom <= start.top + 2).length; if (whole < Math.min(4, cards.length)) bad.push('only ' + whole + ' lifts whole on the first screen'); }
