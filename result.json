@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "skull-crusher,kickback,row,cs-row,ez-row,band-row,band-pull-apart,face-pull,rear-delt-fly,curl,hammer-curl,incline-curl,preacher-curl,ez-curl,ez-reverse-curl,band-curl",
+  "--man",
+  "bends",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 96
+}
