@@ -277,6 +277,8 @@ export class Cdp {
         this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
         return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
       },
+      /** Which page it is and the first of what it says, or that it doesn't answer. */
+      shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
       /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
@@ -1044,7 +1046,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
         // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
         const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
-        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${p.doing && !err.message.includes(p.doing) ? `, at ${p.doing}` : ''}${/^timed out/.test(err.message) ? `, ${await p.where().catch(() => '')}` : ''}${lost}`, errors: p.errors.slice(0, 3) };
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${p.doing && !err.message.includes(p.doing) ? `, at ${p.doing}` : ''}${/^timed out/.test(err.message) ? `, ${await p.shows()}; ${await p.where().catch(() => '')}` : ''}${lost}`, errors: p.errors.slice(0, 3) };
         console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { check, fingerprint, load, together } from '../tools/critic/gate.mjs';
+import { check, fingerprint, load, openStops, receipts, together } from '../tools/critic/gate.mjs';
 import { alikeIn, idFor, standsOn, unlike } from '../tools/critic/critic.mjs';
 import { same } from '../tools/critic/same.mjs';
 import { joinedOnly } from '../tools/ci/push.mjs';
@@ -175,4 +175,11 @@ test('before a reader is called for, the walk is asked for again, by itself: a w
   const { WALKS } = await import('../tools/critic/critic.mjs');
   const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
   for (const [page, s] of Object.entries(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
+});
+
+test('a reading and a free row of another page or version share an old number: the points and answers are the reading\'s, and it can be stood on', () => {
+  const free = { id: 'K-225', page: 'p', kind: 'same', of: 'K-184', fingerprint: 'a' }, real = { id: 'K-225', page: 'p', kind: 'recheck', fingerprint: 'b', looks: 'l', walk: sha('t'), stops: [{ n: 1, what: 'Too small.' }] };
+  const on = (...more) => { const rows = receipts([free, real, ...more].map((r) => JSON.stringify(r)).join('\n')); return [standsOn(rows, 'p', [{ sig: { looks: 'l', walk: sha('t') }, text: 't' }], () => 't')?.id, openStops({ kind: 'same', of: 'K-225', answers: {} }, rows).length]; };
+  assert.deepEqual(on(), ['K-225', 1], 'an open point still stops it, though the free row has none');
+  assert.deepEqual(on({ id: 'K-225', stop: 1, answer: 'It is as big as the rest of them.' }), ['K-225', 0]);
 });

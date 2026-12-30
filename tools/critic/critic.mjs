@@ -102,7 +102,7 @@ export function unlike(was, walks, ride) {
  * @param {object[]} rows @param {string} page @param {{sig: object, text: string}[]} walks @param {(id: string) => string|null} kept what a reading's walk said
  */
 export function standsOn(rows, page, walks, kept) {
-  const twice = new Set(rows.map((r) => r.id).filter((id, i, all) => all.indexOf(id) !== i)); // an old number two readings share: whose answers are they?
+  const twice = new Set(rows.filter((r) => r.kind !== 'same').map((r) => r.id).filter((id, i, all) => all.indexOf(id) !== i)); // an old number that two readings share: whose answers are they?
   return rows.filter((r) => {
     if (r.page !== page || r.kind === 'same' || twice.has(r.id)) return false;
     const was = kept(r.id)?.split('\nROOM ON THE SCREEN')[0], ride = r.talk !== undefined;

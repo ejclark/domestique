@@ -73,14 +73,17 @@ export function receipts(text) {
   for (const line of text.split('\n').filter((l) => l.trim())) {
     const r = JSON.parse(line);
     if (r.page) byId.set(byId.has(r.id) ? `${r.id} ${r.fingerprint}` : r.id, { ...r, answers: {} }); // two branches gave the same number: neither pushes the other out
-    else if (r.stop && byId.has(r.id)) byId.get(r.id).answers[r.stop] = r.answer;
+    else if (r.stop && byId.has(r.id)) {
+      const raised = [...byId.values()].filter((x) => x.id === r.id && x.stops?.some((s) => String(s.n) === String(r.stop))).at(-1); // of two that share a number, the one that raised it
+      (raised ?? byId.get(r.id)).answers[r.stop] = r.answer;
+    }
   }
   return [...byId.values()];
 }
 
 /** A receipt for the same walk stands on the one that was read: its stops and answers are that one's. */
 export function openStops(row, all) {
-  const read = row.kind === 'same' ? all.find((r) => r.id === row.of) : row;
+  const read = row.kind === 'same' ? all.find((r) => r.id === row.of && r.kind !== 'same') : row;
   if (!read) return [{ n: 0, moment: '', what: `receipt ${row.id} stands on ${row.of}, which isn't there` }];
   return (read.stops ?? []).filter((s) => !(row.answers[s.n] ?? read.answers[s.n])).map((s) => ({ ...s, id: read.id }));
 }
