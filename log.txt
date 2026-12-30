@@ -1,0 +1,57 @@
+pass  group ride sheet opens where it can be tapped  1570 ms
+pass  icu connect (mock)  1173 ms
+pass  talk (mock)  13674 ms
+pass  voice check (mock)  8059 ms
+pass  coach strip keeps every view clear (vo2)  27883 ms
+pass  stop, resume, done  6207 ms
+pass  what the phone already holds  5694 ms
+pass  a ride on two devices  55057 ms
+pass  numbers and lifting setup on two devices  47372 ms
+pass  the workout open on the phone, on the laptop  39378 ms
+pass  lifts from the laptop, on the phone  40159 ms
+pass  the hearing test, start to verdict  66852 ms
+pass  signed in, back where it began  12703 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  138069 ms
+pass  stop a workout now and copy the report, from a set and from a rest  15239 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  31849 ms
+pass  nothing lies over anything else at the edges of a set and a rest  47041 ms
+pass  a workout left halfway: every way into Lifting lands on what is left  5709 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  92289 ms
+pass  a whole lift, closed midway  70250 ms
+pass  hush the coach (mock)  21273 ms
+pass  a new version  16235 ms
+pass  a new version mid-ride, by voice  63234 ms
+pass  from the live version, mid-ride  35500 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":177495,"results":[{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":1570,"detail":{"note":"demo, build"}},{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":1173,"detail":{"head":"Connected. Read today at 11:34 AM.","calls":5,"blobBytes":3399}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":13674,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":8059,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":27883,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":6207,"detail":{"h":915,"page":915,"last":875}},{"name":"what the phone already holds","device":"pixel6","ok":true,"ms":5694,"detail":{"lifts":3,"readings":900}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":55057,"detail":{"readings":900}},{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":true,"ms":47372,"detail":{"online":5}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":39378,"detail":{"late":1020,"apart":1}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":40159,"detail":{"lifts":2}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":66852},{"name":"signed in, back where it began","device":"pixel6","ok":true,"ms":12703,"detail":{"endKept":true}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":138069,"detail":{"flips":33}},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":15239,"detail":{"ways":4}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":31849,"detail":{"screens":10}},{"name":"nothing lies over anything else at the edges of a set and a rest","device":"pixel6","ok":true,"ms":47041,"detail":{"sizes":6}},{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":true,"ms":5709,"detail":{"ways":4}},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":92289,"detail":{"looked":44,"sizes":7,"most":13}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":70250,"detail":{"sets":22,"minutes":38,"missed":[]},"waited":"one answer took 44 s: Runtime.evaluate (window.lifterSets = 6, (async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90"},{"name":"hush the coach (mock)","device":"pixel6","ok":true,"ms":21273,"detail":{"hot":"Heart rate 180, near your max of 185. Stay under 155 watts and let it come down."}},{"name":"a new version","device":"pixel6","ok":true,"ms":16235,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":63234,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"},"waited":"one answer took 25 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {\n  const r = window."},{"name":"from the live version, mid-ride","device":"pixel6","ok":true,"ms":35500,"detail":{"live":"da886e7","readings":1052,"step":"1 / 1 / 0,1,0,1,0,1,0"},"waited":"one answer took 13 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {\n  const r = window."}]}
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 23 s  talk (mock)  13674 ms
+ended after 37 s  coach strip keeps every view clear (vo2)  27883 ms
+ended after 49 s  the workout open on the phone, on the laptop  39378 ms
+ended after 57 s  numbers and lifting setup on two devices  47372 ms
+ended after 59 s  hush the coach (mock)  21273 ms
+ended after 65 s  a new version  16235 ms
+ended after 67 s  group ride sheet opens where it can be tapped  1570 ms
+ended after 69 s  icu connect (mock)  1173 ms
+ended after 77 s  voice check (mock)  8059 ms
+ended after 84 s  stop, resume, done  6207 ms
+ended after 90 s  what the phone already holds  5694 ms
+ended after 94 s  a whole lift, closed midway  70250 ms  one answer took 44 s: Runtime.evaluate (window.lifterSets = 6, (async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90
+ended after 95 s  from the live version, mid-ride  35500 ms  one answer took 13 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {
+  const r = window.
+ended after 102 s  every lifting screen: a dozen words, nothing cut, lifts still new  92289 ms
+ended after 115 s  signed in, back where it began  12703 ms
+home full
+home full
+ended after 121 s  a new version mid-ride, by voice  63234 ms  one answer took 25 s: Runtime.evaluate (async function rider({ min, script = [], ftp = 200, answers = [] }) {
+  const r = window.
+SEEN ["domestique-history open 13","domestique-lifts open 13","nothing-yet open 14","domestique-history read 15","domestique-lifts read 15","fetch 45","asked 49","put 75"]
+home full
+ended after 130 s  stop a workout now and copy the report, from a set and from a rest  15239 ms
+ended after 134 s  lifts from the laptop, on the phone  40159 ms
+ended after 140 s  a workout left halfway: every way into Lifting lands on what is left  5709 ms
+ended after 145 s  a ride on two devices  55057 ms
+ended after 148 s  the microphone on, off or gone: nothing on the lifting page moves, on a phone  138069 ms
+ended after 153 s  every lifting screen at its own address: Back, refresh, links, a second tab  31849 ms
+ended after 162 s  the hearing test, start to verdict  66852 ms
+ended after 177 s  nothing lies over anything else at the edges of a set and a rest  47041 ms
