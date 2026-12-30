@@ -1,0 +1,4979 @@
+{
+ "rows": [
+  {
+   "state": "checkin-guess",
+   "size": "laptop",
+   "moment": "You just finished your first set with a weight that was a guess.",
+   "picture": "laptop/checkin-guess.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:26",
+    "Bench press set 2 of 3 10 reps 20 lb each hand",
+    "Weights to your chest, then knees up, sit up",
+    "Last set 10? reps · 20 lb",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "No answer is fine.",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Weights to your chest, then knees up, sit up",
+      "share": 3.5,
+      "letters": 37,
+      "box": [
+       842,
+       773,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "LAST SET 10? reps · 20 lb",
+      "share": 1.7,
+      "letters": 28,
+      "box": [
+       84,
+       368,
+       644,
+       408
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29 4 of 13 sets · 6:26",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 1.5,
+      "letters": 30,
+      "box": [
+       84,
+       418,
+       644,
+       454
+      ],
+      "cut": false
+     },
+     {
+      "what": "No answer is fine.",
+      "share": 1.2,
+      "letters": 22,
+      "box": [
+       84,
+       548,
+       644,
+       576
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       480,
+       776,
+       667,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       84,
+       776,
+       271,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       282,
+       776,
+       469,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 52
+   },
+   "plain": [],
+   "said": [
+    "Leave 2 or 3 in the tank.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "choose-weight",
+   "size": "laptop",
+   "moment": "You are resting after a set of rows.",
+   "picture": "laptop/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb dumbbell",
+    "[10 reps]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 1.5,
+      "letters": 44,
+      "box": [
+       84,
+       368,
+       254,
+       483
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 1.5,
+      "letters": 44,
+      "box": [
+       474,
+       368,
+       644,
+       483
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       480,
+       776,
+       667,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       84,
+       776,
+       271,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       282,
+       776,
+       469,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 reps",
+      "share": 0.5,
+      "letters": 29,
+      "box": [
+       84,
+       272,
+       252,
+       312
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 0.5,
+      "letters": 47,
+      "box": [
+       274,
+       382,
+       425,
+       429
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 58
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "fix-set",
+   "size": "laptop",
+   "moment": "You are resting and want to put the number of the last set right: you did two fewer.",
+   "picture": "laptop/fix-set.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:25",
+    "Bench press set 3 of 3 10 reps 20 lb each hand",
+    "Last set you did",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "[−]",
+    "10 reps",
+    "[+]",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "[Done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29 5 of 13 sets · 8:02",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 1.5,
+      "letters": 30,
+      "box": [
+       84,
+       576,
+       644,
+       612
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       84,
+       776,
+       271,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "LAST SET you did",
+      "share": 0.8,
+      "letters": 28,
+      "box": [
+       84,
+       368,
+       348,
+       408
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 0",
+      "share": 0.6,
+      "letters": 39,
+      "box": [
+       84,
+       626,
+       190,
+       703
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1",
+      "share": 0.6,
+      "letters": 39,
+      "box": [
+       197,
+       626,
+       304,
+       703
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2",
+      "share": 0.6,
+      "letters": 39,
+      "box": [
+       311,
+       626,
+       417,
+       703
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3",
+      "share": 0.6,
+      "letters": 39,
+      "box": [
+       424,
+       626,
+       531,
+       703
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [],
+   "said": [
+    "Go.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "paused",
+   "size": "laptop",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "laptop/paused.png",
+   "words": [
+    "Paused",
+    "Nothing moved, so the clock stopped.",
+    "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb",
+    "[Carry on This set again]",
+    "[I did this set All 10 reps each side]",
+    "[End workout Your 7 sets are kept]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb 10 r",
+      "share": 9.8,
+      "letters": 28,
+      "box": [
+       739,
+       328,
+       1459,
+       505
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on This set again",
+      "share": 6.6,
+      "letters": 46,
+      "box": [
+       739,
+       578,
+       1459,
+       697
+      ],
+      "cut": false
+     },
+     {
+      "what": "Paused",
+      "share": 6,
+      "letters": 85,
+      "box": [
+       739,
+       94,
+       1459,
+       202
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb dumbbell 10 reps each side",
+      "share": 4.2,
+      "letters": 39,
+      "box": [
+       667,
+       259,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row",
+      "share": 3,
+      "letters": 49,
+      "box": [
+       739,
+       364,
+       1459,
+       418
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I did this set All 10 reps each side",
+      "share": 2.8,
+      "letters": 33,
+      "box": [
+       739,
+       715,
+       1090,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout Your 7 sets are kept",
+      "share": 2.8,
+      "letters": 33,
+      "box": [
+       1108,
+       715,
+       1459,
+       818
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.6,
+      "letters": 39,
+      "box": [
+       371,
+       750,
+       739,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Nothing moved, so the clock stopped.",
+      "share": 2.4,
+      "letters": 32,
+      "box": [
+       739,
+       212,
+       1459,
+       255
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.9,
+      "letters": 0,
+      "box": [
+       1083,
+       420,
+       1332,
+       521
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 · that's 10",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35 7 of 13 sets · 18:48",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 49
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Paused."
+   ]
+  },
+  {
+   "state": "set-touch",
+   "size": "laptop",
+   "moment": "You are in the middle of a set, in a browser that cannot listen.",
+   "picture": "laptop/set-touch.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "3",
+    "10 to go",
+    "no weight 13 reps",
+    "Heels stay on the floor",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 31.7,
+      "letters": 0,
+      "box": [
+       842,
+       200,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.7,
+      "letters": 39,
+      "box": [
+       371,
+       746,
+       739,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Heels stay on the floor",
+      "share": 1.8,
+      "letters": 42,
+      "box": [
+       84,
+       564,
+       540,
+       614
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 0:24",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.4,
+      "letters": 26,
+      "box": [
+       84,
+       773,
+       343,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 13 reps × No weight",
+      "share": 0.7,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       164,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 0.6,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       153,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 31,
+      "box": [
+       195,
+       106,
+       333,
+       149
+      ],
+      "cut": false
+     },
+     {
+      "what": "no weight 13 reps",
+      "share": 0.5,
+      "letters": 35,
+      "box": [
+       667,
+       259,
+       1484,
+       268
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-options",
+   "size": "laptop",
+   "moment": "You are in a set and pressed Options.",
+   "picture": "laptop/set-touch-options.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "3",
+    "10 to go",
+    "no weight 13 reps",
+    "[Start over]",
+    "[Count off]",
+    "[Wait]",
+    "[How to do it]",
+    "[Skip this lift]",
+    "[Close]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 31.7,
+      "letters": 0,
+      "box": [
+       842,
+       200,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.7,
+      "letters": 39,
+      "box": [
+       371,
+       746,
+       739,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start over",
+      "share": 1.7,
+      "letters": 26,
+      "box": [
+       84,
+       496,
+       392,
+       566
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Count off",
+      "share": 1.7,
+      "letters": 26,
+      "box": [
+       403,
+       496,
+       711,
+       566
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait",
+      "share": 1.7,
+      "letters": 26,
+      "box": [
+       84,
+       577,
+       392,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.7,
+      "letters": 26,
+      "box": [
+       84,
+       668,
+       392,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.7,
+      "letters": 26,
+      "box": [
+       403,
+       668,
+       711,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 0:25",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.4,
+      "letters": 26,
+      "box": [
+       84,
+       773,
+       343,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 47
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-reached",
+   "size": "laptop",
+   "moment": "You just did the last rep, in a browser that cannot listen.",
+   "picture": "laptop/set-touch-reached.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "13",
+    "That’s it",
+    "no weight 13 reps",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 31.7,
+      "letters": 0,
+      "box": [
+       842,
+       200,
+       1484,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 70,
+      "box": [
+       667,
+       168,
+       1484,
+       238
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.6,
+      "letters": 39,
+      "box": [
+       371,
+       750,
+       739,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 1.7,
+      "letters": 31,
+      "box": [
+       84,
+       109,
+       667,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 1:02",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 43,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.4,
+      "letters": 26,
+      "box": [
+       84,
+       773,
+       343,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       84,
+       146,
+       233,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 1.2,
+      "letters": 118,
+      "box": [
+       84,
+       146,
+       222,
+       260
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "That’s it",
+      "share": 0.6,
+      "letters": 42,
+      "box": [
+       84,
+       424,
+       248,
+       474
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 31,
+      "box": [
+       195,
+       106,
+       333,
+       149
+      ],
+      "cut": false
+     },
+     {
+      "what": "no weight 13 reps",
+      "share": 0.5,
+      "letters": 35,
+      "box": [
+       667,
+       259,
+       1484,
+       268
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 55
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "start-first-deaf",
+   "size": "laptop",
+   "moment": "You have never used this. You just opened it, in a browser that cannot listen.",
+   "picture": "laptop/start-first-deaf.png",
+   "long": "laptop/start-first-deaf.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Monday Easy day about 34 min",
+    "[Start]",
+    "[Plan and settings]",
+    "[Gym buddy can't listen here This browser cannot turn speech into words. Chrome can. The buttons work.]",
+    "Squat no weight legs 3 × 10-15",
+    "Bench press 20 lb chest 3 × 8-12 each hand",
+    "One-arm row 15 lb back 2 × 8-12 each side",
+    "Incline press 15 lb chest 3 × 8-12 each hand",
+    "Curl 8 lb arms 2 × 10-15 each hand",
+    "Today Easy day",
+    "Tue off",
+    "Wed Day A",
+    "Thu off",
+    "Fri Day B",
+    "Sat off",
+    "Sun off",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Monday · Easy day · about 34 min",
+      "share": 5.1,
+      "letters": 59,
+      "box": [
+       42,
+       130,
+       399,
+       316
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy can't listen here This browser cannot turn speech ",
+      "share": 4.5,
+      "letters": 25,
+      "box": [
+       42,
+       482,
+       399,
+       646
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat no weight legs 3 × 10-15",
+      "share": 3.6,
+      "letters": 25,
+      "box": [
+       1078,
+       98,
+       1470,
+       218
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3.4,
+      "letters": 25,
+      "box": [
+       1078,
+       218,
+       1470,
+       329
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm row 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3.4,
+      "letters": 25,
+      "box": [
+       1078,
+       329,
+       1470,
+       440
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.",
+      "share": 3.4,
+      "letters": 25,
+      "box": [
+       1078,
+       440,
+       1470,
+       552
+      ],
+      "cut": false
+     },
+     {
+      "what": "Curl 8 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb",
+      "share": 3.4,
+      "letters": 25,
+      "box": [
+       1078,
+       552,
+       1470,
+       663
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start",
+      "share": 3.2,
+      "letters": 44,
+      "box": [
+       42,
+       344,
+       399,
+       460
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Plan and settings",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       42,
+       765,
+       283,
+       821
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue off",
+      "share": 0.9,
+      "letters": 28,
+      "box": [
+       588,
+       761,
+       735,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Wed Day A",
+      "share": 0.9,
+      "letters": 28,
+      "box": [
+       735,
+       761,
+       882,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu off",
+      "share": 0.9,
+      "letters": 28,
+      "box": [
+       882,
+       761,
+       1029,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri Day B",
+      "share": 0.9,
+      "letters": 28,
+      "box": [
+       1029,
+       761,
+       1176,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat off",
+      "share": 0.9,
+      "letters": 28,
+      "box": [
+       1176,
+       761,
+       1323,
+       839
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 63
+   },
+   "plain": [
+    "\"lb\" is 18 px"
+   ],
+   "said": []
+  },
+  {
+   "state": "usual-touch",
+   "size": "laptop",
+   "moment": "You just pressed Start for the first time.",
+   "picture": "laptop/usual-touch.png",
+   "words": [
+    "What do you usually lift?",
+    "[Not now, go back]",
+    "The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. Everything else starts from these.",
+    "Dumbbell bench press lb in each hand",
+    "Incline dumbbell press lb in each hand",
+    "One-arm dumbbell row lb, one dumbbell",
+    "Dumbbell curl lb in each hand",
+    "Split squat lb in each hand",
+    "Romanian deadlift lb in each hand",
+    "When you stop a set, how many more could you do? It tells the coach how hard you train.",
+    "[Not sure, start light]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Not sure, start light",
+      "share": 10.4,
+      "letters": 32,
+      "box": [
+       42,
+       748,
+       1470,
+       843
+      ],
+      "cut": false
+     },
+     {
+      "what": "The pounds in each hand you can lift 10 times, with 1 or 2 m",
+      "share": 4.3,
+      "letters": 29,
+      "box": [
+       42,
+       110,
+       1470,
+       149
+      ],
+      "cut": false
+     },
+     {
+      "what": "What do you usually lift?",
+      "share": 2.4,
+      "letters": 49,
+      "box": [
+       42,
+       33,
+       610,
+       87
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Not now, go back",
+      "share": 2,
+      "letters": 29,
+      "box": [
+       1170,
+       18,
+       1470,
+       103
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 81
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "checkin-guess",
+   "size": "phone",
+   "moment": "You just finished your first set with a weight that was a guess.",
+   "picture": "phone/checkin-guess.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:26",
+    "Bench press set 2 of 3 10 reps 20 lb",
+    "Weights to your chest, then knees up, sit up",
+    "Last set 10? reps · 20 lb",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "No answer is fine.",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 18.7,
+      "letters": 0,
+      "box": [
+       81,
+       262,
+       331,
+       512
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 7.4,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "Weights to your chest, then knees up, sit up",
+      "share": 5.7,
+      "letters": 20,
+      "box": [
+       16,
+       512,
+       396,
+       562
+      ],
+      "cut": false
+     },
+     {
+      "what": "LAST SET 10? reps · 20 lb",
+      "share": 2.8,
+      "letters": 16,
+      "box": [
+       16,
+       583,
+       396,
+       608
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 2.4,
+      "letters": 18,
+      "box": [
+       16,
+       614,
+       396,
+       635
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       137,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       145,
+       739,
+       267,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       275,
+       739,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "No answer is fine.",
+      "share": 2.1,
+      "letters": 13,
+      "box": [
+       16,
+       710,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       271,
+       145,
+       383,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 0",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       16,
+       643,
+       87,
+       705
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       93,
+       643,
+       164,
+       705
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 37
+   },
+   "plain": [],
+   "said": [
+    "Leave 2 or 3 in the tank.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "choose-weight",
+   "size": "phone",
+   "moment": "You are resting after a set of rows.",
+   "picture": "phone/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb",
+    "[Last set 10 reps · 15 lb]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 23.1,
+      "letters": 0,
+      "box": [
+       67,
+       262,
+       345,
+       540
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 2.3,
+      "letters": 25,
+      "box": [
+       16,
+       663,
+       131,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 2.3,
+      "letters": 25,
+      "box": [
+       281,
+       663,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       137,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       145,
+       739,
+       267,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       275,
+       739,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "button LAST SET 10 reps · 15 lb",
+      "share": 1.5,
+      "letters": 17,
+      "box": [
+       16,
+       192,
+       126,
+       239
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       102,
+       19,
+       241,
+       45
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1,
+      "letters": 0,
+      "box": [
+       299,
+       145,
+       388,
+       181
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 51
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "fix-set",
+   "size": "phone",
+   "moment": "You are resting and want to put the number of the last set right: you did two fewer.",
+   "picture": "phone/fix-set.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:25",
+    "Bench press set 3 of 3 10 reps 20 lb",
+    "Weights to your chest, then knees up, sit up",
+    "Last set you did",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "[−]",
+    "10 reps",
+    "[+]",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "[Done]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 14.4,
+      "letters": 0,
+      "box": [
+       96,
+       262,
+       316,
+       482
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h",
+      "share": 7.4,
+      "letters": 16,
+      "box": [
+       172,
+       82,
+       386,
+       198
+      ],
+      "cut": false
+     },
+     {
+      "what": "Weights to your chest, then knees up, sit up",
+      "share": 5.7,
+      "letters": 20,
+      "box": [
+       16,
+       482,
+       396,
+       532
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 2.4,
+      "letters": 18,
+      "box": [
+       16,
+       637,
+       396,
+       659
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       137,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       145,
+       739,
+       267,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 2.3,
+      "letters": 15,
+      "box": [
+       275,
+       739,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 1.6,
+      "letters": 23,
+      "box": [
+       172,
+       111,
+       386,
+       136
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.3,
+      "letters": 0,
+      "box": [
+       271,
+       145,
+       383,
+       183
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 0",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       16,
+       667,
+       87,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       93,
+       667,
+       164,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       170,
+       667,
+       242,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3",
+      "share": 1.3,
+      "letters": 28,
+      "box": [
+       248,
+       667,
+       319,
+       729
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 46
+   },
+   "plain": [],
+   "said": [
+    "Go.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "paused",
+   "size": "phone",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "phone/paused.png",
+   "words": [
+    "Paused",
+    "Nothing moved, so the clock stopped.",
+    "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb",
+    "[Carry on This set again]",
+    "[I did this set All 10 reps each side]",
+    "[End workout Your 7 sets are kept]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.1,
+      "letters": 0,
+      "box": [
+       16,
+       247,
+       396,
+       627
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb 10 r",
+      "share": 11.9,
+      "letters": 16,
+      "box": [
+       16,
+       160,
+       396,
+       265
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on This set again",
+      "share": 9.1,
+      "letters": 26,
+      "box": [
+       16,
+       639,
+       396,
+       719
+      ],
+      "cut": false
+     },
+     {
+      "what": "Paused",
+      "share": 6.7,
+      "letters": 46,
+      "box": [
+       16,
+       20,
+       396,
+       79
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 5.5,
+      "letters": 28,
+      "box": [
+       116,
+       737,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I did this set All 10 reps each side",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       16,
+       729,
+       201,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout Your 7 sets are kept",
+      "share": 3.8,
+      "letters": 19,
+      "box": [
+       211,
+       729,
+       396,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 / 10 reps left arm × 15 lb dumbbell",
+      "share": 3.7,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       168,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row",
+      "share": 3.5,
+      "letters": 28,
+      "box": [
+       16,
+       180,
+       396,
+       211
+      ],
+      "cut": false
+     },
+     {
+      "what": "Nothing moved, so the clock stopped.",
+      "share": 2.8,
+      "letters": 18,
+      "box": [
+       16,
+       89,
+       396,
+       114
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       118,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       17,
+       147,
+       119,
+       228
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 2.4,
+      "letters": 0,
+      "box": [
+       213,
+       217,
+       355,
+       274
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 · that's 10",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 20
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Paused."
+   ]
+  },
+  {
+   "state": "set-touch",
+   "size": "phone",
+   "moment": "You are in the middle of a set, in a browser that cannot listen.",
+   "picture": "phone/set-touch.png",
+   "words": [
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 3",
+    "3 / 13",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.1,
+      "letters": 0,
+      "box": [
+       16,
+       247,
+       396,
+       627
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 5.5,
+      "letters": 28,
+      "box": [
+       116,
+       737,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 13 reps × No weight",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       115,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       108,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       16,
+       32,
+       160,
+       57
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       72,
+       82,
+       142,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 42,
+      "box": [
+       17,
+       167,
+       23,
+       208
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 36
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-options",
+   "size": "phone",
+   "moment": "You are in a set and pressed Options.",
+   "picture": "phone/set-touch-options.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "3 / 13",
+    "[Start over]",
+    "[Count off]",
+    "[Wait]",
+    "[How to do it]",
+    "[Skip this lift]",
+    "[Close]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 22.1,
+      "letters": 0,
+      "box": [
+       70,
+       211,
+       342,
+       483
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 5.5,
+      "letters": 28,
+      "box": [
+       116,
+       737,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start over",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       16,
+       585,
+       203,
+       629
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Count off",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       209,
+       585,
+       396,
+       629
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait",
+      "share": 2.5,
+      "letters": 15,
+      "box": [
+       16,
+       635,
+       203,
+       679
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 13 reps × No weight",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       115,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 2.4,
+      "letters": 15,
+      "box": [
+       16,
+       685,
+       202,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 2.4,
+      "letters": 15,
+      "box": [
+       210,
+       685,
+       396,
+       729
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       108,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 1.2,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       67,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 0:25",
+      "share": 1.1,
+      "letters": 16,
+      "box": [
+       102,
+       19,
+       246,
+       45
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 44
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-reached",
+   "size": "phone",
+   "moment": "You just did the last rep, in a browser that cannot listen.",
+   "picture": "phone/set-touch-reached.png",
+   "words": [
+    "[Back]",
+    "[End workout]",
+    "Set 1 of 3",
+    "13 / 13",
+    "That’s it",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 43.1,
+      "letters": 0,
+      "box": [
+       16,
+       247,
+       396,
+       627
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 5.5,
+      "letters": 28,
+      "box": [
+       116,
+       737,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 3.6,
+      "letters": 16,
+      "box": [
+       16,
+       106,
+       166,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 2.5,
+      "letters": 88,
+      "box": [
+       16,
+       106,
+       118,
+       187
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 2.2,
+      "letters": 16,
+      "box": [
+       16,
+       84,
+       396,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       272,
+       8,
+       396,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.8,
+      "letters": 15,
+      "box": [
+       16,
+       739,
+       108,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 1.1,
+      "letters": 15,
+      "box": [
+       16,
+       8,
+       92,
+       56
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.1,
+      "letters": 23,
+      "box": [
+       16,
+       32,
+       160,
+       57
+      ],
+      "cut": false
+     },
+     {
+      "what": "That’s it",
+      "share": 0.6,
+      "letters": 20,
+      "box": [
+       167,
+       666,
+       245,
+       690
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 16,
+      "box": [
+       72,
+       82,
+       142,
+       104
+      ],
+      "cut": false
+     },
+     {
+      "what": "No weight",
+      "share": 0.1,
+      "letters": 42,
+      "box": [
+       17,
+       167,
+       23,
+       208
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 35
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "start-first-deaf",
+   "size": "phone",
+   "moment": "You have never used this. You just opened it, in a browser that cannot listen.",
+   "picture": "phone/start-first-deaf.png",
+   "long": "phone/start-first-deaf.long.png",
+   "screens": 3,
+   "words": [
+    "Lifting",
+    "Today, Monday Easy day",
+    "Full body, mostly chest and arms · 13 sets",
+    "About 34 min. Start now, done by 3:33.",
+    "Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb).",
+    "[Start Easy day]",
+    "[Gym buddy can't listen here This browser cannot turn speech into words. Chrome can. The buttons work.]",
+    "[New to this gear? 30-second look › dials, notches, pegs, clips, bands]",
+    "[Watch a 1-minute made-up workout › It plays by itself. Nothing is saved]",
+    "5 lifts, one at a time. Rest 45 to 90 s between sets. The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+    "1 Squat no weight 3 × 13",
+    "2 Bench press (below the screen)",
+    "[−] (below the screen)",
+    "20 lb each (below the screen)",
+    "[+] (below the screen)",
+    "3 × 10 (below the screen)",
+    "3 One-arm row (below the screen)",
+    "[−] (below the screen)",
+    "15 lb (below the screen)",
+    "[+] (below the screen)",
+    "2 × 10 each side (below the screen)",
+    "4 Incline press (below the screen)",
+    "[−] (below the screen)",
+    "15 lb each (below the screen)",
+    "[+] (below the screen)",
+    "3 × 10 (below the screen)",
+    "5 Curl (below the screen)",
+    "[−] (below the screen)",
+    "8 lb each (below the screen)",
+    "[+] (below the screen)",
+    "2 × 13 (below the screen)",
+    "[This week › 0 of 3 done · Easy day today, then Day A] (below the screen)",
+    "[Plan settings › 3 days · Build · supersets] (below the screen)",
+    "[Pick what to work › Tap a part of the body to pick what to work] (below the screen)",
+    "[How heavy, how hard] (below the screen)",
+    "How heavy: weights are starting guesses. After set 1: did all the reps with plenty to spare? One step heavier next set. Fell well short? One step lighter. A step is the next dumbbell setting, or a pair of 2.5s (+5 lb) on a bar. The program's own rule, not from a study. (below the screen)",
+    "How hard: stop each set while you could still do 2 to 3 more good reps, on every lift. Most people guess about one rep low. (below the screen)",
+    "Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shrug to finish, go down one step. (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Easy day without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Lift 1 · rest 45 s between sets 1 Bodyweight squat: 3 × 10-1",
+      "share": 16.9,
+      "letters": 16,
+      "box": [
+       16,
+       663,
+       396,
+       812
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1 Bodyweight squat: 3 × 10-15 (aim 13) · bodyweight",
+      "share": 16.8,
+      "letters": 17,
+      "box": [
+       16,
+       664,
+       396,
+       812
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lifts, one at a time. Rest 45 to 90 s between sets. The we",
+      "share": 10.1,
+      "letters": 15,
+      "box": [
+       16,
+       566,
+       396,
+       655
+      ],
+      "cut": false
+     },
+     {
+      "what": "TODAY, MONDAY · Easy day ·",
+      "share": 10,
+      "letters": 34,
+      "box": [
+       16,
+       60,
+       396,
+       148
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy can't listen here This browser cannot turn speech ",
+      "share": 8.9,
+      "letters": 16,
+      "box": [
+       16,
+       352,
+       396,
+       430
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Easy day",
+      "share": 8.6,
+      "letters": 26,
+      "box": [
+       16,
+       270,
+       396,
+       346
+      ],
+      "cut": false
+     },
+     {
+      "what": "button New to this gear? 30-second look › dials, notches, pegs, cli",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       16,
+       430,
+       396,
+       489
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Watch a 1-minute made-up workout › It plays by itself. Nothi",
+      "share": 6.7,
+      "letters": 16,
+      "box": [
+       16,
+       489,
+       396,
+       548
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lifts, one at a time. Rest 45 to 90 s between sets.",
+      "share": 5.3,
+      "letters": 18,
+      "box": [
+       16,
+       566,
+       396,
+       613
+      ],
+      "cut": false
+     },
+     {
+      "what": "Get out: bench, adjustable dumbbells, fixed dumbbells (8 and",
+      "share": 4.9,
+      "letters": 16,
+      "box": [
+       16,
+       213,
+       396,
+       256
+      ],
+      "cut": false
+     },
+     {
+      "what": "About 34 min. Start now, done by 3:33.",
+      "share": 2.7,
+      "letters": 18,
+      "box": [
+       16,
+       185,
+       396,
+       209
+      ],
+      "cut": false
+     },
+     {
+      "what": "Full body, mostly chest and arms · 13 sets",
+      "share": 2.4,
+      "letters": 16,
+      "box": [
+       16,
+       156,
+       396,
+       177
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat",
+      "share": 0.5,
+      "letters": 22,
+      "box": [
+       163,
+       670,
+       225,
+       698
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 0.2,
+      "letters": 0,
+      "box": [
+       24,
+       22,
+       51,
+       42
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 29
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "usual-touch",
+   "size": "phone",
+   "moment": "You just pressed Start for the first time.",
+   "picture": "phone/usual-touch.png",
+   "words": [
+    "What do you usually lift?",
+    "[Not now, go back]",
+    "The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. Everything else starts from these.",
+    "Dumbbell bench press lb in each hand",
+    "Incline dumbbell press lb in each hand",
+    "One-arm dumbbell row lb, one dumbbell",
+    "Dumbbell curl lb in each hand",
+    "Split squat lb in each hand",
+    "Romanian deadlift lb in each hand",
+    "When you stop a set, how many more could you do? It tells the coach how hard you train.",
+    "[Not sure, start light]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "The pounds in each hand you can lift 10 times, with 1 or 2 m",
+      "share": 7.6,
+      "letters": 16,
+      "box": [
+       16,
+       92,
+       396,
+       159
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Not sure, start light",
+      "share": 6.8,
+      "letters": 18,
+      "box": [
+       16,
+       743,
+       396,
+       803
+      ],
+      "cut": false
+     },
+     {
+      "what": "What do you usually lift?",
+      "share": 3.9,
+      "letters": 30,
+      "box": [
+       16,
+       18,
+       213,
+       84
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Not now, go back",
+      "share": 2.5,
+      "letters": 17,
+      "box": [
+       223,
+       27,
+       396,
+       76
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 81
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "checkin-guess",
+   "size": "tv",
+   "moment": "You just finished your first set with a weight that was a guess.",
+   "picture": "tv/checkin-guess.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:26",
+    "Bench press set 2 of 3 10 reps 20 lb each hand",
+    "Weights to your chest, then knees up, sit up",
+    "Last set 10? reps · 20 lb",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "No answer is fine.",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.3,
+      "letters": 0,
+      "box": [
+       1147,
+       409,
+       1796,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × 20 lb each h",
+      "share": 14.2,
+      "letters": 35,
+      "box": [
+       838,
+       128,
+       1885,
+       409
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 150,
+      "box": [
+       834,
+       185,
+       1885,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Weights to your chest, then knees up, sit up",
+      "share": 3.5,
+      "letters": 46,
+      "box": [
+       1058,
+       970,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "LAST SET 10? reps · 20 lb",
+      "share": 1.7,
+      "letters": 35,
+      "box": [
+       106,
+       462,
+       809,
+       513
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29 4 of 13 sets · 6:26",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 1.5,
+      "letters": 38,
+      "box": [
+       106,
+       526,
+       809,
+       571
+      ],
+      "cut": false
+     },
+     {
+      "what": "No answer is fine.",
+      "share": 1.2,
+      "letters": 28,
+      "box": [
+       106,
+       689,
+       809,
+       724
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       603,
+       974,
+       838,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       106,
+       974,
+       341,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       354,
+       974,
+       589,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 53
+   },
+   "plain": [],
+   "said": [
+    "Leave 2 or 3 in the tank.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "choose-weight",
+   "size": "tv",
+   "moment": "You are resting after a set of rows.",
+   "picture": "tv/choose-weight.png",
+   "words": [
+    "[Back]",
+    "Done by 3:31 3 min early",
+    "[End workout]",
+    "Rest",
+    "1:24",
+    "Row set 2 of 2 10 reps each side 15 lb dumbbell",
+    "[10 reps]",
+    "[− Too heavy?]",
+    "15 lb about 10 reps",
+    "[+ Too easy?]",
+    "[Options]",
+    "[Wait 30 s]",
+    "[Ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.3,
+      "letters": 0,
+      "box": [
+       1147,
+       409,
+       1796,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Row , set 2 of 2 : 10 reps each side × 15 lb dumb",
+      "share": 14.2,
+      "letters": 35,
+      "box": [
+       838,
+       128,
+       1885,
+       409
+      ],
+      "cut": false
+     },
+     {
+      "what": "Row",
+      "share": 7.1,
+      "letters": 150,
+      "box": [
+       834,
+       185,
+       1885,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31 3 min early 7 of 13 sets · 17:28",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "button − Too heavy?",
+      "share": 1.5,
+      "letters": 55,
+      "box": [
+       106,
+       462,
+       319,
+       607
+      ],
+      "cut": false
+     },
+     {
+      "what": "button + Too easy?",
+      "share": 1.5,
+      "letters": 55,
+      "box": [
+       596,
+       462,
+       809,
+       607
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       603,
+       974,
+       838,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait 30 s",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       106,
+       974,
+       341,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Ready",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       354,
+       974,
+       589,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 10 reps",
+      "share": 0.5,
+      "letters": 37,
+      "box": [
+       106,
+       342,
+       316,
+       392
+      ],
+      "cut": false
+     },
+     {
+      "what": "15",
+      "share": 0.5,
+      "letters": 59,
+      "box": [
+       344,
+       480,
+       534,
+       539
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 58
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "fix-set",
+   "size": "tv",
+   "moment": "You are resting and want to put the number of the last set right: you did two fewer.",
+   "picture": "tv/fix-set.png",
+   "words": [
+    "[Back]",
+    "Done by 3:29",
+    "[End workout]",
+    "Rest",
+    "1:25",
+    "Bench press set 3 of 3 10 reps 20 lb each hand",
+    "Last set you did",
+    "How many more could you have done?",
+    "[0]",
+    "[1]",
+    "[2]",
+    "[3]",
+    "[4+]",
+    "[−]",
+    "10 reps",
+    "[+]",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "[Done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.3,
+      "letters": 0,
+      "box": [
+       1147,
+       409,
+       1796,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 3 of 3 : 10 reps × 20 lb each h",
+      "share": 14.2,
+      "letters": 35,
+      "box": [
+       838,
+       128,
+       1885,
+       409
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 150,
+      "box": [
+       834,
+       185,
+       1885,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29 5 of 13 sets · 8:02",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:29",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "How many more could you have done?",
+      "share": 1.5,
+      "letters": 38,
+      "box": [
+       106,
+       725,
+       809,
+       770
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done",
+      "share": 0.9,
+      "letters": 33,
+      "box": [
+       106,
+       974,
+       341,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "LAST SET you did",
+      "share": 0.8,
+      "letters": 35,
+      "box": [
+       106,
+       462,
+       437,
+       514
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 0",
+      "share": 0.6,
+      "letters": 48,
+      "box": [
+       106,
+       787,
+       239,
+       884
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1",
+      "share": 0.6,
+      "letters": 48,
+      "box": [
+       248,
+       787,
+       382,
+       884
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2",
+      "share": 0.6,
+      "letters": 48,
+      "box": [
+       391,
+       787,
+       524,
+       884
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3",
+      "share": 0.6,
+      "letters": 48,
+      "box": [
+       533,
+       787,
+       667,
+       884
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 53
+   },
+   "plain": [],
+   "said": [
+    "Go.",
+    "Weights to your chest, then knees up, sit up. Rest 90 seconds."
+   ]
+  },
+  {
+   "state": "paused",
+   "size": "tv",
+   "moment": "You walked off in the middle of a set and come back 25 minutes later.",
+   "picture": "tv/paused.png",
+   "words": [
+    "Paused",
+    "Nothing moved, so the clock stopped.",
+    "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb",
+    "[Carry on This set again]",
+    "[I did this set All 10 reps each side]",
+    "[End workout Your 7 sets are kept]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.3,
+      "letters": 0,
+      "box": [
+       1147,
+       409,
+       1796,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 One-arm dumbbell row 10 reps each side 15 lb 10 r",
+      "share": 9.8,
+      "letters": 35,
+      "box": [
+       938,
+       411,
+       1854,
+       634
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Carry on This set again",
+      "share": 6.6,
+      "letters": 57,
+      "box": [
+       938,
+       724,
+       1854,
+       874
+      ],
+      "cut": false
+     },
+     {
+      "what": "Paused",
+      "share": 6,
+      "letters": 106,
+      "box": [
+       938,
+       117,
+       1854,
+       252
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 88,
+      "box": [
+       838,
+       211,
+       1885,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "15 lb dumbbell 10 reps each side",
+      "share": 4.2,
+      "letters": 49,
+      "box": [
+       838,
+       326,
+       1885,
+       409
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm dumbbell row",
+      "share": 3,
+      "letters": 61,
+      "box": [
+       938,
+       456,
+       1854,
+       524
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I did this set All 10 reps each side",
+      "share": 2.8,
+      "letters": 42,
+      "box": [
+       938,
+       896,
+       1385,
+       1027
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout Your 7 sets are kept",
+      "share": 2.8,
+      "letters": 42,
+      "box": [
+       1407,
+       896,
+       1854,
+       1027
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.6,
+      "letters": 48,
+      "box": [
+       466,
+       939,
+       928,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Nothing moved, so the clock stopped.",
+      "share": 2.4,
+      "letters": 40,
+      "box": [
+       938,
+       265,
+       1854,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "the drawing",
+      "share": 1.9,
+      "letters": 0,
+      "box": [
+       1371,
+       527,
+       1684,
+       654
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 2 of 2 · that's 10",
+      "share": 1.7,
+      "letters": 39,
+      "box": [
+       106,
+       137,
+       838,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:35 7 of 13 sets · 18:48",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 49
+   },
+   "plain": [],
+   "said": [
+    "Still going? Tap Done.",
+    "Paused."
+   ]
+  },
+  {
+   "state": "set-touch",
+   "size": "tv",
+   "moment": "You are in the middle of a set, in a browser that cannot listen.",
+   "picture": "tv/set-touch.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "3",
+    "10 to go",
+    "no weight 13 reps",
+    "Heels stay on the floor",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 33,
+      "letters": 0,
+      "box": [
+       1058,
+       231,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 88,
+      "box": [
+       838,
+       211,
+       1885,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.7,
+      "letters": 48,
+      "box": [
+       466,
+       935,
+       928,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Heels stay on the floor",
+      "share": 1.8,
+      "letters": 52,
+      "box": [
+       106,
+       708,
+       679,
+       772
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 1.7,
+      "letters": 39,
+      "box": [
+       106,
+       137,
+       838,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 0:24",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       106,
+       970,
+       431,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "3 / 13 reps × No weight",
+      "share": 0.7,
+      "letters": 35,
+      "box": [
+       106,
+       184,
+       206,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "3",
+      "share": 0.6,
+      "letters": 149,
+      "box": [
+       106,
+       184,
+       192,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "no weight 13 reps",
+      "share": 0.6,
+      "letters": 44,
+      "box": [
+       838,
+       326,
+       1885,
+       337
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 39,
+      "box": [
+       245,
+       133,
+       418,
+       187
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 55
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-options",
+   "size": "tv",
+   "moment": "You are in a set and pressed Options.",
+   "picture": "tv/set-touch-options.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "3",
+    "10 to go",
+    "no weight 13 reps",
+    "[Start over]",
+    "[Count off]",
+    "[Wait]",
+    "[How to do it]",
+    "[Skip this lift]",
+    "[Close]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 33,
+      "letters": 0,
+      "box": [
+       1058,
+       231,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "10 to go",
+      "share": 4.4,
+      "letters": 88,
+      "box": [
+       838,
+       211,
+       1885,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.7,
+      "letters": 48,
+      "box": [
+       466,
+       935,
+       928,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · count with me",
+      "share": 1.7,
+      "letters": 39,
+      "box": [
+       106,
+       137,
+       838,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start over",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       106,
+       623,
+       493,
+       711
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Count off",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       506,
+       623,
+       893,
+       711
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Wait",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       106,
+       724,
+       493,
+       812
+      ],
+      "cut": false
+     },
+     {
+      "what": "button How to do it",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       106,
+       838,
+       493,
+       926
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Skip this lift",
+      "share": 1.6,
+      "letters": 33,
+      "box": [
+       506,
+       838,
+       893,
+       926
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 0:25",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Close",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       106,
+       970,
+       431,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 48
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "set-touch-reached",
+   "size": "tv",
+   "moment": "You just did the last rep, in a browser that cannot listen.",
+   "picture": "tv/set-touch-reached.png",
+   "words": [
+    "[Back]",
+    "Done by 3:34",
+    "[End workout]",
+    "Set 1 of 3",
+    "13",
+    "That’s it",
+    "no weight 13 reps",
+    "[Options]",
+    "[Set done]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 33,
+      "letters": 0,
+      "box": [
+       1058,
+       231,
+       1885,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "​",
+      "share": 4.4,
+      "letters": 88,
+      "box": [
+       838,
+       211,
+       1885,
+       299
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Set done",
+      "share": 2.6,
+      "letters": 48,
+      "box": [
+       466,
+       939,
+       928,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3 · that's 13",
+      "share": 1.7,
+      "letters": 39,
+      "box": [
+       106,
+       137,
+       838,
+       185
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34 0 of 13 sets · 1:02",
+      "share": 1.5,
+      "letters": 36,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:34",
+      "share": 1.5,
+      "letters": 54,
+      "box": [
+       224,
+       44,
+       743,
+       102
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 1.4,
+      "letters": 33,
+      "box": [
+       106,
+       970,
+       431,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "13 / 13 reps × No weight",
+      "share": 1.3,
+      "letters": 35,
+      "box": [
+       106,
+       184,
+       292,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "13",
+      "share": 1.2,
+      "letters": 149,
+      "box": [
+       106,
+       184,
+       279,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       1656,
+       29,
+       1885,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 33,
+      "box": [
+       35,
+       29,
+       202,
+       117
+      ],
+      "cut": false
+     },
+     {
+      "what": "That’s it",
+      "share": 0.6,
+      "letters": 52,
+      "box": [
+       106,
+       532,
+       311,
+       596
+      ],
+      "cut": false
+     },
+     {
+      "what": "no weight 13 reps",
+      "share": 0.6,
+      "letters": 44,
+      "box": [
+       838,
+       326,
+       1885,
+       337
+      ],
+      "cut": false
+     },
+     {
+      "what": "Set 1 of 3",
+      "share": 0.5,
+      "letters": 39,
+      "box": [
+       245,
+       133,
+       418,
+       187
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 55
+   },
+   "plain": [],
+   "said": [
+    "Here we go.",
+    "Bodyweight squat. Set 1 of 3, 13 reps, bodyweight. Leave 2 or 3 in the tank."
+   ]
+  },
+  {
+   "state": "start-first-deaf",
+   "size": "tv",
+   "moment": "You have never used this. You just opened it, in a browser that cannot listen.",
+   "picture": "tv/start-first-deaf.png",
+   "long": "tv/start-first-deaf.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Monday Easy day about 34 min",
+    "[Start]",
+    "[Plan and settings]",
+    "[Gym buddy can't listen here This browser cannot turn speech into words. Chrome can. The buttons work.]",
+    "Squat no weight legs 3 × 10-15",
+    "Bench press 20 lb chest 3 × 8-12 each hand",
+    "One-arm row 15 lb back 2 × 8-12 each side",
+    "Incline press 15 lb chest 3 × 8-12 each hand",
+    "Curl 8 lb arms 2 × 10-15 each hand",
+    "Today Easy day",
+    "Tue off",
+    "Wed Day A",
+    "Thu off",
+    "Fri Day B",
+    "Sat off",
+    "Sun off",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Monday · Easy day · about 34 min",
+      "share": 5.1,
+      "letters": 75,
+      "box": [
+       53,
+       163,
+       501,
+       397
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy can't listen here This browser cannot turn speech ",
+      "share": 4.4,
+      "letters": 32,
+      "box": [
+       53,
+       606,
+       501,
+       812
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat no weight legs 3 × 10-15",
+      "share": 3.7,
+      "letters": 31,
+      "box": [
+       1355,
+       121,
+       1867,
+       272
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3.5,
+      "letters": 31,
+      "box": [
+       1355,
+       272,
+       1867,
+       412
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm row 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3.5,
+      "letters": 31,
+      "box": [
+       1355,
+       412,
+       1867,
+       553
+      ],
+      "cut": false
+     },
+     {
+      "what": "Incline press 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.",
+      "share": 3.5,
+      "letters": 31,
+      "box": [
+       1355,
+       553,
+       1867,
+       694
+      ],
+      "cut": false
+     },
+     {
+      "what": "Curl 8 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb",
+      "share": 3.5,
+      "letters": 31,
+      "box": [
+       1355,
+       694,
+       1867,
+       834
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start",
+      "share": 3.1,
+      "letters": 55,
+      "box": [
+       53,
+       433,
+       501,
+       578
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Plan and settings",
+      "share": 1,
+      "letters": 30,
+      "box": [
+       53,
+       961,
+       357,
+       1031
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue off",
+      "share": 0.9,
+      "letters": 35,
+      "box": [
+       742,
+       956,
+       929,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Wed Day A",
+      "share": 0.9,
+      "letters": 35,
+      "box": [
+       929,
+       956,
+       1117,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thu off",
+      "share": 0.9,
+      "letters": 35,
+      "box": [
+       1117,
+       956,
+       1305,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri Day B",
+      "share": 0.9,
+      "letters": 35,
+      "box": [
+       1305,
+       956,
+       1492,
+       1054
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat off",
+      "share": 0.9,
+      "letters": 35,
+      "box": [
+       1492,
+       956,
+       1680,
+       1054
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 63
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "usual-touch",
+   "size": "tv",
+   "moment": "You just pressed Start for the first time.",
+   "picture": "tv/usual-touch.png",
+   "words": [
+    "What do you usually lift?",
+    "[Not now, go back]",
+    "The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. Everything else starts from these.",
+    "Dumbbell bench press lb in each hand",
+    "Incline dumbbell press lb in each hand",
+    "One-arm dumbbell row lb, one dumbbell",
+    "Dumbbell curl lb in each hand",
+    "Split squat lb in each hand",
+    "Romanian deadlift lb in each hand",
+    "When you stop a set, how many more could you do? It tells the coach how hard you train.",
+    "[Not sure, start light]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "button Not sure, start light",
+      "share": 10.4,
+      "letters": 40,
+      "box": [
+       53,
+       939,
+       1867,
+       1058
+      ],
+      "cut": false
+     },
+     {
+      "what": "The pounds in each hand you can lift 10 times, with 1 or 2 m",
+      "share": 4.3,
+      "letters": 36,
+      "box": [
+       53,
+       139,
+       1867,
+       188
+      ],
+      "cut": false
+     },
+     {
+      "what": "What do you usually lift?",
+      "share": 2.3,
+      "letters": 61,
+      "box": [
+       53,
+       42,
+       767,
+       110
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Not now, go back",
+      "share": 2,
+      "letters": 37,
+      "box": [
+       1488,
+       22,
+       1867,
+       130
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 80
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": []
+}
