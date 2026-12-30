@@ -70,12 +70,12 @@ export const liftPairRestScenario = {
   },
 };
 
-/** Page code: a lift's rest with "Avoid" on, as the page itself words it, on a wide page; and which of its words meet each other or the two frames. Its foot line is the longest answer about the set before. */
+/** Page code: a lift's rest with "Avoid" on, as the page itself words it, on a wide page, measured with no frame drawn; and which of its words meet each other or the two frames. Its foot line is the longest answer about the set before. */
 const WIDE = (lift) => `(async () => { const at = (f) => import(new URL(f, document.baseURI).href), $ = (id) => document.getElementById(id), [ui, words, films, teach, frame] = await Promise.all(['src/strength/live-ui.js', 'src/strength/buddy-words.js', 'src/strength/part-film.js', 'src/strength/teaching/under.js', 'src/strength/frame.js'].map(at));
   const ex = '${lift}', { steps, avoid } = films.partsOf(ex), ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((b) => b.width > 2); }, bad = [];
   $('live').dataset.tall = String(frame.standsTall({ ex })); $('steps').dataset.each = $('steps').dataset.alone = 'false'; document.querySelector('.st-next-name').textContent = words.shortName({ ex }); ui.drawSteps($('steps'), steps, 3, true, 0, { avoid, under: teach.underOf(ex, 3) || 'Too heavy? 2.5 lb lighter' }); $('foot').hidden = false; $('foot').textContent = 'One-leg calf raise, 2 left.';
-  $('pair-over').innerHTML = '<lift-loop lift="' + ex + '" view="pair" lead></lift-loop>'; $('pair-over').hidden = false; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  const lis = [...$('steps').children], last = lis.at(-1).getBoundingClientRect(), more = getComputedStyle(lis.at(-1), '::after'), k = last.height / parseFloat(getComputedStyle(lis.at(-1)).height), under = last.bottom + (7 + parseFloat(more.lineHeight)) * k, foot = ink($('foot'))[0], frames = $('pair-over').querySelector('lift-loop').getBoundingClientRect();
+  $('stage').hidden = $('pair-over').hidden = false; if (!$('pair-over').firstElementChild) $('pair-over').append(Object.assign(document.createElement('div'), { id: 'two-frames' })); // the place alone: 48 films, four times over, took a slow machine minutes
+  const lis = [...$('steps').children], last = lis.at(-1).getBoundingClientRect(), more = getComputedStyle(lis.at(-1), '::after'), k = last.height / parseFloat(getComputedStyle(lis.at(-1)).height), under = last.bottom + (7 + parseFloat(more.lineHeight)) * k, foot = ink($('foot'))[0], frames = $('pair-over').firstElementChild.getBoundingClientRect();
   if (under > foot.top + 1) bad.push('what to avoid ends ' + Math.round(under - foot.top) + ' under the top of the foot line');
   const rows = [...document.querySelectorAll('#clock, #set-was, .st-next-set, .st-next-name, .st-next-target .st-cell, #steps li, #foot')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && getComputedStyle(e).clipPath === 'none').flatMap((e) => ink(e).map((b) => ({ e, b })));
   for (const { e, b } of rows) if (b.right > frames.left + 2 && b.bottom - b.height * 0.2 > frames.top) bad.push('"' + e.textContent.trim().slice(0, 30) + '" meets the frames');
@@ -94,7 +94,7 @@ export const liftPairWideScenario = {
     let v; for (let i = 0; i < 240; i += 1) { v = await up(); if (v.s === 'rest' && !v.ask && v.four) break; if (v.s === 'set') { await run(20000); await say('done'); } else if (v.ask) await say(v.s === 'rest' ? 'yes' : 'no'); else if (v.s === 'ready') await say('ready'); else await run(3000); }
     must(v.s === 'rest' && !v.ask && v.four, `no rest with its four lines: ${JSON.stringify(v)}`); await p.evaluate('rehearsal.held = true');
     for (const [width, height] of WIDES) { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await run(100);
-      for (const lift of Object.keys(HOW).filter((id) => HOW[id].pair)) { const at = await p.evaluate(WIDE(lift)); if (at.two) two[lift] = at.two; for (const b of at.bad) bad.push(`${lift} at ${width}x${height}: ${b}`); if (pictures.on && (at.bad.length || at.two || lift === 'curl') && width === 1512) await snap(`wide-${lift}`); } }
+      for (const lift of Object.keys(HOW).filter((id) => HOW[id].pair)) { const at = await p.evaluate(WIDE(lift)); if (at.two) two[lift] = at.two; for (const b of at.bad) bad.push(`${lift} at ${width}x${height}: ${b}`); if (pictures.on && (at.bad.length || at.two > 1 || ['curl', 'db-hip-thrust', 'reverse-crunch'].includes(lift)) && width === 1512) await snap(`wide-${lift}`); } }
     must(!bad.length, `${bad.length} of ${WIDES.length * 48}: ${bad.slice(0, 40).join('; ')}`); return { two };
   },
 };
