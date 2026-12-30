@@ -1,0 +1,12 @@
+ez-ohp: 34 s
+lateral-raise: 42 s
+lean-lateral-raise: 25 s
+band-lateral-raise: 25 s
+skull-crusher: 26 s
+triceps: 38 s
+kickback: 41 s
+row: 45 s
+cs-row: 23 s
+9 lifts
+(node:2778) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
