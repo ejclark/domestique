@@ -5,7 +5,7 @@
  * again is fixed, or it is put to the owner as one question; his decision, once written down, rests.
  */
 import { execFileSync } from 'node:child_process';
-import { receipts } from './gate.mjs';
+import { receipts, together } from './gate.mjs';
 
 export const ASKED = 'Asked the owner:', HIS = 'The owner decided:';
 /** Only his decision rests for good. A question to him holds for one release, as any answer does. @param {string} [answer] */
@@ -42,7 +42,8 @@ export function repeats(stop, why, rows, shipped) {
 export function shippedOf(root) {
   try { execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: root, stdio: 'ignore', timeout: 20_000 }); } catch { /* offline: what is here has to do */ }
   try {
-    const text = execFileSync('git', ['show', 'origin/main:metrics/critic.jsonl'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }).toString();
-    return new Set(receipts(text).flatMap((r) => Object.keys(r.answers).map((n) => `${r.id} ${n}`)));
+    const git = (...a) => execFileSync('git', a, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }).toString();
+    const own = git('ls-tree', '-r', '--name-only', 'origin/main', '--', 'metrics/critic/rows/').split('\n').filter(Boolean).map((f) => git('show', `origin/main:${f}`));
+    return new Set(receipts(together(git('show', 'origin/main:metrics/critic.jsonl'), own)).flatMap((r) => Object.keys(r.answers).map((n) => `${r.id} ${n}`)));
   } catch { throw new Error('Can\'t see what went out: there is no origin/main here. Run: git fetch origin main'); }
 }
