@@ -26,7 +26,6 @@ export default {
   short: 'Push-up',
   muscles: ['chest', 'triceps'],
   tempo: { down: 2, up: 1 },
-  setup: 'Too hard? Keep knees down.',
   depth: 'chest about a fist above the floor, body still straight',
   up: 'push the floor away until your arms are straight. Hips rise with your chest.',
   mistake: { fault: 'Hips sag to the floor', fix: 'glutes tight; hips sag? drop to knees', parts: ['hips'] },
@@ -43,24 +42,14 @@ export default {
     },
     start: {
       pose: top,
-      say: 'Lower over 2 s, elbows angled back about 45° toward your hips, not straight out to the sides.',
-      cues: [{ word: 'Body\nstraight', part: 'hips', at: [8, 72] }, { word: 'Arms\nstraight', part: 'elbow', at: [150, 62] }],
-      arrows: [{ a: [186, 90], b: [186, 134], label: 'down\n2 s', at: [196, 152], anchor: 'end' }],
     },
     bottom: {
       pose: low,
       depthAt: { x0: 110, x1: 160, y: 170 },
-      cues: [
-        { word: 'Hips stay\nin line', part: 'hips', at: [8, 100] },
-        { word: 'Elbows\nback', part: 'elbow', at: [44, 52] },
-      ],
-      inset: { above: 45, wrong: 90, at: [124, 36], label: 'elbows ~45°' },
     },
     up: {
       pose: blend(top, low, 0.45),
       ghost: 'bottom',
-      cues: [{ word: 'Push the\nfloor away', part: 'hands', at: [140, 62] }, { word: 'Rise in\none piece', part: 'hips', at: [8, 86] }],
-      arrows: [{ a: [186, 134], b: [186, 90], label: 'up\n1 s', at: [196, 152], anchor: 'end' }],
     },
     mistake: {
       // the hips drop below the line; ghost: the straight line

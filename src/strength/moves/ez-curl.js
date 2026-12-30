@@ -62,16 +62,10 @@ export default {
   starts: 'bottom',
   muscles: [], // biceps: drawn lime by figure-arms.js biceps()
   tempo: { down: 2, up: 1 },
-  // r7: load and lift it on the floor; "outer bends" in words a beginner can find
-  setup: 'Bend your knees, back flat, hands on the outer bends (farthest from the middle).',
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright. Elbows by your sides, wrists straight, body still.',
-  down: 'lower slowly until your arms are straight. Stop while you could still do 2-3 more good reps.',
-  finish: 'Bar to your thighs. Bend your knees and squat down, back flat, bar close, and set it on the floor.',
   // r5: the fix is the body cue; the exact lighter load (from the 30 lb first-session start) is the Too heavy line under it
   mistake: { fault: 'Leaning back to lift', fix: 'elbows pinned, body still', parts: ['back'] },
-  // r7: the bar's weight is an estimate, so the lighter steps say "about"
-  tooHeavy: 'you lean back or your elbows swing forward. Swap the 5s for 2.5s (about 25 lb), then the empty bar.',
   supports: [],
   sources: [],
   kit: () => [],
@@ -90,54 +84,28 @@ export default {
         {
           pose: pick,
           say: 'Squat down, back flat',
-          cues: [
-            { word: 'Bar close', part: 'hands', at: [136, 130] },
-            { word: 'Back flat', part: 'back', at: [112, 50] },
-            { word: 'Bend the\nknees', part: 'knee', at: [6, 124] },
-          ],
           behind: gripPanelLeft, // a panel, not the load: the get-in loop carries only the load
         },
       ],
     },
     start: {
       pose: bottom,
-      say: 'Arms straight, bar resting at your thighs, palms up, elbows close to your ribs.',
-      cues: [
-        { word: 'Arms\nstraight', part: 'hands', at: [138, 126] },
-        { word: 'Elbows by\nyour ribs', part: 'elbow', at: [6, 84] },
-      ],
       extra: (j) => [...lime(j), ...gripPanel()],
     },
     top: {
       pose: top,
       ghost: 'start',
       depthAt: { x0: 132, x1: 164, y: 54 },
-      cues: [
-        { word: 'Elbows by\nyour sides', part: 'elbow', at: [6, 92] },
-        { word: 'Body\nstill', part: 'hips', at: [6, 140] },
-        { word: 'Wrists\nstraight', part: 'hands', at: [130, 140] },
-      ],
-      arrows: [{ a: [152, 124], b: [164, 78], bow: 16, label: 'up\n1 s', at: [170, 104] }],
       extra: lime,
     },
     down: {
       pose: standSide(curlHand(22), { farOff: [-2, 0] }),
       ghost: 'top',
-      cues: [
-        { word: 'Slow, all\nthe way', part: 'hands', at: [130, 142] },
-        { word: 'No lean\nback', part: 'back', at: [6, 110] },
-      ],
-      arrows: [{ a: [146, 60], b: [140, 106], bow: -14, label: 'down\n2 s', at: [160, 82] }],
       extra: lime,
     },
     finish: {
       title: 'Set it down',
       pose: pick,
-      cues: [
-        { word: 'Back\nflat', part: 'back', at: [6, 60] },
-        { word: 'Bend the\nknees', part: 'knee', at: [6, 110] },
-        { word: 'Bar on\nthe floor', part: 'hands', at: [136, 134] },
-      ],
     },
     mistake: {
       // torso thrown back, hips forward, to heave the bar up

@@ -8,7 +8,8 @@ import { EXERCISES, DEFAULT_KIT, SAFE_ALONE } from '../../src/strength/library.j
 import { resolveDay, ROTATION, SPLITS } from '../../src/strength/program.js';
 import { ceilingStage, nextTime } from '../../src/strength/progression.js';
 import { gearStep } from '../../src/strength/words.js';
-import { steps } from '../../src/strength/card.js';
+import { STUCK_LINES } from '../../src/strength/put-down.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
 import { sourceFor } from '../../src/strength/sources.js';
 import { MOVES } from '../../src/strength/technique.js';
 
@@ -48,20 +49,12 @@ test('Q: my phone already moved me to the bar row. Does it bring me back? Yes, t
 });
 
 test('Q: the last rep of a press won\'t go. How do I get out? To the chest first; if that fails, let go, one out to each side', () => {
-  for (const id of PRESSES) {
-    const stuck = steps(MOVES[id]).find((r) => /Stuck/.test(r.label));
-    assert.match(stuck.text, /Can't\? Let go, one out to each side\.$/, `${id}: written too`);
-    assert.doesNotMatch(MOVES[id].finish, /never drop them out to the sides/i, `${id}: the end of a good set must not forbid the way out of a bad one`);
-    assert.match(MOVES[id].finish, /Not stuck\? Never drop them: it breaks the dials\./, id);
-  }
+  assert.match(STUCK_LINES[0], /Weights to your chest, knees up, sit up/);
+  assert.match(STUCK_LINES[1], /Can't\? Let go, one out to each side\.$/);
+  for (const id of PRESSES) assert.match(teachingFor(id).down, /^Down to your chest/, id);
   assert.match(sourceFor('let-go').url, /repfitness\.com/);
 });
 
 test('Q: where do I load the bar? On the floor: across the end of the bench, one plate can tip it', () => {
   assert.match(gearStep(null, { load: 'ez', weight: 90 }, DEFAULT_KIT), /^Load the bar on the floor: /);
-  for (const id of ['ez-rdl', 'ez-row', 'ez-reverse-curl']) {
-    assert.match(MOVES[id].setup, /Load (it )?on the floor/, id);
-    assert.match(MOVES[id].finish, /Plates off on the floor\./, id);
-    assert.doesNotMatch(MOVES[id].finish, /Unload a side at a time/, id);
-  }
 });

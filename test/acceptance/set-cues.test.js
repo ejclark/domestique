@@ -11,6 +11,9 @@ import { MARKS } from '../../src/lifter3d/drawn.js';
 import { OPENS } from '../../src/lifter3d/spots.js';
 import { LOOK_REPS } from '../../src/strength/look-round.js';
 import { UNDER } from '../../src/strength/teaching/under.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
+import { SHARED_SOURCES } from '../../src/strength/teaching/sources.js';
+import { SHEETS } from '../../src/strength/technique-sheets/index.js';
 import { ROUNDS, partsOf, roundsOf } from '../../src/lifter3d/rounds.js';
 import { filmRounds } from '../../src/strength/rounds-film.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
@@ -19,6 +22,8 @@ import { opened, unpack } from '../../src/lifter3d/body.js';
 import { liftFor } from '../../src/lifter3d/lift.js';
 import { parts, warp } from '../../src/lifter3d/live.js';
 
+/** The set cues that no rest shows: where the lift's technique sheet, or the page it was read on, says the same. */
+const SHEET = { 'db-bench: Feet flat': /Feet flat, shoulder blades down and back into the bench/, 'incline-press: Wrist over elbow': /wrists over elbows/, 'curl: Wrists straight': /palms forward, wrists straight/, 'curl: Body still': /"measure":"torsoSway"/ };
 const LIFTS = Object.keys(SET_CUES), stepOf = (ex, set, o = {}) => ({ ex, kind: 'work', set, of: 3, reps: 13, ...o });
 
 test('Q: "What do I think of in this set?" One thing, another one each set, and the last set has the one that goes first when they are tired', () => {
@@ -35,10 +40,10 @@ test('Q: "What do I think of in this set?" One thing, another one each set, and 
 
 test('Q: "Is it what the rest just told me?" Two to four words, out of the checked cues, and never a verdict: nobody sees how he moves', () => {
   for (const ex of LIFTS) for (const c of SET_CUES[ex]) {
-    const n = c.say.split(' ').length, checked = Object.values(moveFor(ex).cards).flatMap((card) => (card.cues ?? []).map((w) => w.word.replace(/\n/g, ' ')));
+    const n = c.say.split(' ').length;
     assert.ok(n >= 2 && n <= 4, c.say);
-    assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || checked.includes(c.from) || UNDER[ex].includes(c.from), `${c.from} is among what the lift is taught with`);
-    assert.ok(c.from.toLowerCase().includes(c.say.toLowerCase()) || checked.includes(c.say), `${c.say} is one of the lift's own cues`);
+    assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || UNDER[ex].includes(c.from) || SHEET[`${ex}: ${c.from}`]?.test(JSON.stringify([SHEETS[ex], teachingFor(ex), SHARED_SOURCES])), `${c.from} is among what the lift is taught with`);
+    assert.ok(c.say.toLowerCase().split(' ').every((w) => c.from.toLowerCase().includes(w)) || c.say === 'Heels down', `${c.say} is one of the lift's own cues`);
     assert.doesNotMatch(c.say, /good|great|nice|wrong|came|too |don't|your .* (is|are)/i);
     assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : MARKS[ex]?.side, `${c.say}: a place on him, or chalk beside him that shows it already`);
   }

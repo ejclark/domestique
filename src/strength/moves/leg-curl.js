@@ -55,38 +55,27 @@ const cards = {
     frames: [
       { pose: atPeg, say: 'Plate on each peg, clips on', hold: (j) => ({ near: plateInHand(PLATE_AT(j)), far: [] }),
         extra: () => kitNote([8, 84], ['then a clip', 'on each peg'], add(WAITING.peg, [-8, -6]), { from: [58, 98] }) },
-      { pose: kneel, say: 'Kneel, head toward the low end, lie face down', behind: () => ghostPose(heelsOut),
-        cues: [{ word: 'Knees on\nthe bench', part: 'knee', at: [116, 60] }, { word: 'Hands walk\nforward', part: 'hands', at: [34, 46] }], arrows: [{ a: [36, 110], b: [10, 117], bow: 0 }] },
-      { pose: straight, say: 'Slide back until the upper roller is just above your heels', behind: () => ghostPose(heelsOut), arrows: [{ a: [58, 104], b: [88, 95], bow: 0 }] },
+      { pose: kneel, say: 'Kneel, head toward the low end, lie face down', behind: () => ghostPose(heelsOut) },
+      { pose: straight, say: 'Slide back until the upper roller is just above your heels', behind: () => ghostPose(heelsOut) },
     ],
   },
   start: {
     pose: straight,
-    // r8: "knees in line with the pivot" in words a rider can see: just past the end of the bench pad
-    say: 'Knees just past the high end of the bench pad, at the pivot. Hold the low end of the pad (or the bench legs), hips down.',
-    // r8: "toes to shins" was a puzzle: said in full
-    cues: [{ word: 'Hips stay\ndown', part: 'hips', at: [12, 82] }, { word: 'Legs long,\ntiny bend', part: 'knee', at: [70, 44] }, { word: 'Toes pulled\ntoward shins', part: 'foot', at: [114, 160] }],
     extra: () => pivotMark(PIVOT, 'pivot', [70, 158]),
   },
   top: {
     pose: curled,
     depthAt: { x0: 104, x1: 130, y: at(KNEE, FLAT - 90)[1] },
-    cues: [{ word: 'Knees at a\nright angle', part: 'knee', at: [8, 44] }, { word: 'Hips\npressed down', part: 'hips', at: [8, 78] }],
-    arrows: [{ a: [188, 108], b: [150, 52], bow: 16, label: 'up\n1 s', at: [172, 46] }],
   },
   down: {
     pose: tween(straight, curled, 0.55),
     ghost: 'top',
-    cues: [{ word: 'Slow,\nunder control', part: 'heel', at: [60, 44] }, { word: 'Hips\ndown', part: 'hips', at: [20, 78] }],
-    arrows: [{ a: [162, 50], b: [190, 100], bow: -14, label: 'down\n2 s', at: [194, 150], anchor: 'end' }],
   },
   finish: {
     // the way off is the way on, backwards: heels slide out from under the roller, then the legs
     // swing off the bench's side (seen from above); never climb down past the roller
     pose: heelsOut,
     title: 'Get off',
-    cues: [{ word: 'Heels out\nfrom under', part: 'foot', at: [130, 44] }, { word: 'Still\nface down', part: 'hips', at: [94, 160] }],
-    arrows: [{ a: [128, 76], b: [100, 84], bow: 0, label: '', at: [0, 0] }],
     extra: () => swingOffInset(6, 32, { w: 84 }),
   },
   mistake: {
@@ -101,12 +90,8 @@ export default {
   starts: 'bottom',
   muscles: ['hamstrings'],
   tempo: { down: 2, up: 1 },
-  setup: 'Back pad to 15°, seat down 15°: one slope, head low. Knees at the pivot, roller just above your heels.',
   depth: 'heels up until your knees make a right angle, hips still down',
   up: 'curl your heels up until your knees make a right angle, hips pressed into the pad.',
-  down: 'lower your heels until your legs are long again (a tiny bend), plates not resting.',
-  finish: 'Stop while you could still do 2-3 more good reps. Plates resting: slide forward, then swing your legs off the side.',
-  tooHeavy: 'your hips lift off the pad: take the plates off and use the attachment alone.',
   mistake: { fault: 'Hips lift off the pad', fix: 'hips and belly pressed into the pad', parts: ['hips'] },
   supports: [...slopeSteps(END), ...hangs(cards, 'near'), ...hangs(cards, 'far')],
   sources: ['leg-attachment'],

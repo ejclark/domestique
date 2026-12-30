@@ -44,7 +44,8 @@ A how-to page was up to ten numbered cards, a picture and its words each, with t
 the moment the page opens, as big as the window lets it, and one cue stands under it a round. The cue changes while he stands still, so nobody reads and watches at once. The way in and the one mistake stand beside
 it as small pictures; a tap changes places. Cues come from the lift's own sourced teaching (`src/strength/teaching/`), so a new lift has no page to write. What was dropped: the pace in words (the film has it), picking
 up and putting down, and what to do when a rep fails. A bench that isn't flat keeps its numbers: a picture can't tell 30 degrees from 45. `test/acceptance/clip-teaches.test.js` holds the words to 26 a lift; one word
-more means a better film is missing.
+more means a better film is missing. The old cards' texts, labels and arrows went out of the lift files with the code that drew them and the checks that read them: a lift's words are
+its cues in `teaching/` and nothing else.
 
 ## Added Dec 28: seen from close by
 The new skin and arm are too heavy to draw on a phone, so they come as a film too (`src/lifter3d/close/`): one rep from close by, first on the lift's how-to, above steps that keep
