@@ -118,9 +118,9 @@
   #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 22px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { display: inline; margin-left: 6px; color: var(--mark-cyan); font: 600 18px/1.2 var(--font-text); }
-  /* with a set still asked about, this question takes one line */
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) ~ .st-hard h2 { font-size: 20px; }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-open:not([hidden]) ~ .st-hard:not(:has([aria-pressed="true"])) h2 > small { font-size: 14px; white-space: nowrap; }
+  /* one line when a question or next time's weights stand right above it: a second one ran into them */
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard h2:has(> small) { font-size: 20px; }
+  body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard:not(:has([aria-pressed="true"])) h2 > small { font-size: 14px; white-space: nowrap; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { grid-area: 6 / 2 / 7 / 5; width: 120px; min-height: 50px; margin: 0; align-self: end; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; min-height: 50px; margin: 0 0 0 128px; padding: 4px 10px; font-size: 16px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-copy { grid-area: 6 / 2 / 7 / 6; justify-self: start; align-self: end; width: 118px; min-height: 50px; margin: 0 0 0 128px; padding: 4px 6px; font-size: 16px; line-height: 1.15; text-wrap: balance; }

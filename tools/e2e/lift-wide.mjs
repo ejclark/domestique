@@ -75,7 +75,7 @@ export const liftWideScenario = {
     await finishOn(p, base, seed);
     for (const [title, line, asks] of ENDS) await look(`the finish, "${line}"${asks ? ', a set still open' : ''}`, `(async () => { const m = await import(new URL('src/strength/finish/scene-end.js', document.baseURI).href), $ = (id) => document.getElementById(id);
       $('sum-title').textContent = ${JSON.stringify(title)}; $('sum-title').setAttribute('style', '--letters: ' + m.lettersInTwo(${JSON.stringify(title)})); m.sayLine ? m.sayLine(${JSON.stringify(line)}) : $('sum-line').textContent = ${JSON.stringify(line)};
-      $('sum-copy').hidden = false; const h = document.querySelector('#hard h2'); if (h && !h.querySelector('small')) h.append(Object.assign(document.createElement('small'), { textContent: ' Say a number' }));
+      $('sum-copy').hidden = false; $('sum-weights').textContent = '3 of 6 lifts go up next time, 1 of 6 start lighter'; const h = document.querySelector('#hard h2'); if (h && !h.querySelector('small')) h.append(Object.assign(document.createElement('small'), { textContent: ' Say a number' }));
       if (!$('sum-open').children.length) throw new Error('no set is asked about'); $('sum-open').hidden = ${!asks}; })()`);
     // the first screen, and every other one with an address of its own; a workout's are looked at in lift-screens.mjs
     const to = async (hash, more = '') => { await p.evaluate(`window.old = true; location.href = 'strength.html?v=${looked}${more}${hash}'`).catch(() => {}); await p.waitFor(`!window.old && ${READY}`, `the lifting page at ${hash || 'its start'}`); await wait(300); };
