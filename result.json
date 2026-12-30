@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/lift-pair.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--only",
+  "on a laptop and a TV"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 20
+}
