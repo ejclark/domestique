@@ -78,6 +78,11 @@ async function blocked(p, base, size, width, shot) {
     for (const o of v.over ?? []) bad.push(`${size}, the microphone blocked, in a ${v.screen}: the warning lies over ${o}`);
     was = v.screen; if (i % 6 === 5) await p.evaluate(TAP);
   }
+  // lost in the middle of a rest instead: there it has the line under the lift's name
+  const mid = await p.evaluate(`(() => { rehearsal.held = true; document.getElementById('buddy-bar').dataset.told = 'false'; return ${LOOK}; })()`);
+  if (mid.screen === 'rest' && !mid.says) bad.push(`${size}, the microphone lost in a rest: nothing says so`);
+  for (const o of mid.over ?? []) bad.push(`${size}, the microphone lost in a rest: the warning lies over ${o}`);
+  await shot(`phone-blocked-${width}-in-a-rest`); await p.evaluate(`rehearsal.held = false`);
   if (rests < 4) bad.push(`${size}, the microphone blocked: only ${rests} rests by tap`);
   if (sec < 7 || sec > 11) bad.push(`${size}, the microphone blocked: said for ${sec} s in a workout`);
   if (late) bad.push(`${size}, the microphone blocked: said again in a later rest`);
