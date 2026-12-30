@@ -13,16 +13,10 @@ import { appendFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { hold, standsOn, unlike } from './critic.mjs';
+import { hold, standsOn, unlike, WALKS } from './critic.mjs';
 import { check, load, owed } from './gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-/**
- * No two walks fall quite alike, so up to this many are held together against each reading (alikeIn), half a minute each, and it stops at the first that settles it.
- * Measured on walks of one and the same version (Dec 30): lifting settles in one 83 times of 100, in two 98; the ride 31, 63, 81, 91, then 6 of 6 in five.
- */
-const WALKS = { lift: 3, ride: 5 };
-
 /**
  * @param {{root?: string, walkOf?: (o: object) => Promise<object>, say?: (line: string) => void}} [o] walkOf: hold() of critic.mjs, or a stand-in
  * @returns {Promise<{owes: string[], bad: {page: string, why: string}[]}>} owes: pages that want a reading; bad: all that keeps this from shipping, those included

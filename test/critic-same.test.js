@@ -161,3 +161,18 @@ test('one walk has to be right by itself in its pictures and its spoken lines: h
   assert.equal(on(walk('good', text.replace('Go.', 'Stop.')), walk('bad')), null, 'pictures from one, the voice from the other');
   assert.equal(standsOn([...rows, { ...rows[0], page: 'q' }], 'p', [walk('good')], () => text), null, 'a number two readings share: nobody can say whose answers they are');
 });
+
+test('a line half a second longer or shorter on the same page is the walk\'s clock; one that a change really holds or cuts short is seen', () => {
+  const walk = (s) => { const text = `0:01  ON SCREEN NOW: Bench press | 2 left.\n0:05  GONE AGAIN: "2 left." after ${s} s`; return { sig: { looks: 'l', walk: sha(text) }, text }; };
+  const was = walk('3.8'), on = (...w) => standsOn([{ id: 'K-1', page: 'p', kind: 'full', ...was.sig }], 'p', w, () => was.text)?.id ?? null;
+  assert.deepEqual([on(walk('3.3')), on(walk('4.3'))], ['K-1', 'K-1']);
+  for (const s of ['1.2', '7.0']) assert.equal(on(walk(s), walk(s), walk(s)), null, `${s} s in every walk`);
+});
+
+test('before a reader is called for, the walk is asked for again, by itself: a walk is free', async () => {
+  const ask = readFileSync(new URL('../tools/look/ask.mjs', import.meta.url), 'utf8');
+  assert.match(ask, /said\.startsWith\(AGAIN\)\) \{[^\n]*return main\(argv, nth \+ 1\)/);
+  const { WALKS } = await import('../tools/critic/critic.mjs');
+  const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
+  for (const [page, s] of Object.entries(pages)) if (s.judged === 'every push') assert.ok(WALKS[s.walk] >= 2, page);
+});

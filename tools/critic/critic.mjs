@@ -177,6 +177,14 @@ export function modeFor(rows, page, sig, full = false, seen = () => false) {
   return { kind: 'recheck', of: judged };
 }
 
+/**
+ * No two walks fall quite alike, so up to this many are held together against each reading (alikeIn), half a minute each, and it stops at the first that settles it.
+ * Measured on walks of one and the same version (Dec 30): lifting settles in one 83 times of 100, in two 98; the ride 31, 63, 81, 91, then 6 of 6 in five.
+ */
+export const WALKS = { lift: 3, ride: 5 };
+/** How run() begins when one more free walk may save a reader; ask.mjs then asks for it by itself. */
+export const AGAIN = 'Not sure yet:';
+
 /** What a person meets differently from one walk to the next: lines that went (-) and came (+), the clock times left out. */
 export function changed(was, is) {
   const lines = (t) => t.split('\n').map((l) => l.replace(/^\d+:\d\d  /, '')).filter(Boolean);
@@ -272,11 +280,15 @@ async function run({ root, ledger, page, full, at, walked }) {
     const open = openStops(had, rows);
     return `${page} as it stands has a receipt (${had.id}). ${open.length ? `Still to answer:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : 'Nothing to do.'}`;
   }
-  const { mode, seen, sig, sections, dir, now, kept, showed } = await hold({ root, ledger, page, full, walked });
-  if (mode.kind === 'same') {
-    const open = openStops(mode.of, rows);
-    return `Every word and picture of the walk is as it was at ${mode.of.id}. Nothing to write down: GitHub's check walks it too, and clears it (tools/critic/same.mjs).${open.length ? ` Still to answer there:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : ''}`;
+  const { mode, seen, sig, text, sections, dir, now, kept, showed } = await hold({ root, ledger, page, full, walked });
+  const file = join(dir, 'walks.json'), walks = [...(existsSync(file) ? JSON.parse(read(file)) : []), { sig, text }]; // every walk of this version so far: no two fall quite alike
+  writeFileSync(file, JSON.stringify(walks));
+  const of = standsOn(rows, page, walks, kept);
+  if (of) {
+    const open = openStops(of, rows);
+    return `Every word and picture of the walk is as it was at ${of.id}. Nothing to write down: GitHub's check walks it too, and clears it (tools/critic/same.mjs).${open.length ? ` Still to answer there:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : ''}`;
   }
+  if (mode.kind === 'same') mode.kind = 'full'; // like one whose number two readings share: nobody can say which
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
@@ -314,7 +326,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, before: before.talk, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
-  return [`${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
+  const more = WALKS[s.walk] - walks.length;
+  return [...(more > 0 && !full ? [`${AGAIN} ${walks.length} walk(s) of this version so far, and up to ${WALKS[s.walk]} are held together: walk it again first, that is free.`] : []), `${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');
 }
 
