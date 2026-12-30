@@ -37,7 +37,7 @@ and the page audit (`npm run audit`) are our fast loop.
 - Mutate after logic edits; survivors first; no timeout; git diff alone [11, 18, 54, 120]
 - Logic (screen lines too): pure functions, both modes, given values; load()/main() read [28, 79]
 ### Screens and copy
-- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo stays [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241]
+- Marks answer in words, found; buttons look it; know each job; live line first; one story a view; undo [9, 25, 30, 125, 142, 143, 146, 168, 185, 198, 200, 202, 207, 210, 219, 223, 238, 239, 241, 242]
 - Missing sensor: dash, not 0; empty says why, what next; sensors agree [17, 34, 98, 100]
 - Promise only what a default ride does; tryouts name gaps [19, 97, 99]
 - Scope zone selectors (new data-m text: a day rule); prefix part classes; class display beats hidden [7, 43, 103]
@@ -1022,3 +1022,7 @@ Rule: "today" in a comparison is the real page's own picture, in the same state 
 ## 241. Everything passed, and in the browser the pictures were cut, then gone (Dec 29, the lifts first)
 A page of 1,200 green tests had its first look in a real browser only after it was whole. An older sheet's square shape won over the new frame, a phone turned on its side kept the upright tiles, the large film never played because less than half of it fits its frame, and the way out of "can't chat" had gone with a row nobody listed.
 Rule: a new layout is looked at in a real browser before its second part is built, at each size and turned from one to another; and what the old page said and offered is listed by hand, each line with where it went.
+
+## 242. The control was live, and the page never showed it (Dec 30, a weight changed between sets)
+A new way to change a weight between sets passed its tests, a browser walk and an outside reading. On the live page, after a set at a weight the lifter had set, nothing was there: it came only after "how many more could you have done?" was answered, and that question isn't put for such a weight. Every test had answered it first, to get to the control.
+Rule: walk to a new control with only the presses the page asks for; a step the test takes to reach it, that nobody on the page is told to take, is the fault.

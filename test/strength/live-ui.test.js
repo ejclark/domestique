@@ -146,7 +146,8 @@ test('Q: "Too light. What now?" A step each way says what it is for, the weight 
   const pick = mid.children.find((e) => e.tagName === 'SELECT'); pick.value = '40'; pick.change();
   assert.deepEqual(took, [12.5, 17.5, 40]);
   drawLoads(host, 'One-arm row', { ...aim, up: null });
-  assert.equal(host.children[0].children[2].disabled, true, 'a day that keeps it light');
+  const [, , none] = host.children[0].children;
+  assert.deepEqual([none.tagName, none.textContent, host.children[0].children.length], ['I', '', 3], 'no further: nothing gray to press, and the others keep their places');
   drawLoads(host, '', null);
   assert.equal(host.hidden, true);
 });
