@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "split-squat,rfe-split-squat,rfe-1half,goblet-squat,db-squat,bodyweight-squat,reverse-lunge,leg-extension,leg-curl",
+  "--stills",
+  "--man",
+  "bends",
+  "--out",
+  "{out}",
+  "--outfit",
+  "bare"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 87
+}
