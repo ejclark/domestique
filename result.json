@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/look/letters-probe.mjs",
+  "--out",
+  "{out}",
+  "--roboto"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 18
+}
