@@ -1,0 +1,31 @@
+{
+  "before": "a1089df5ab519d8c7f667fd18c73dad808695bde",
+  "after": "cc081653f23dcabd86ddc8600014fa207c8c7311",
+  "paths": 11,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/skills/critic/SKILL.md",
+      "docs/adr/0094-no-ride-screen-ships-unseen.md",
+      "docs/lessons/the-proof-ran-on-a-setup-the-next-change-would-not-get.md",
+      "metrics/critic.jsonl",
+      "metrics/critic/K-156.txt",
+      "test/critic.test.js",
+      "tools/critic/critic.mjs",
+      "tools/critic/looks.mjs",
+      "tools/critic/plants.mjs",
+      "tools/critic/screens.json",
+      "tools/critic/walk.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 13
+  },
+  "skipped": [],
+  "kept": []
+}

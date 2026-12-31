@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cc08165",
+    "at": "2026-12-31T07:25:21.382Z",
+    "run": "52923030641",
+    "note": "Read a small ride change with one reader, and open only what changed; Compare ride walks by what stood on the screen, not by lines; Plant four faults in the ride page for one reader to find; +2 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "a1089df",
     "at": "2026-12-31T04:42:03.214Z",
     "run": "52902846711",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T07:47:34.385Z",
     "run": "52705706102",
     "note": "Test the same files once, and ship them at once. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "b0d1745",
-    "at": "2026-12-30T07:43:28.694Z",
-    "run": "52705188219",
-    "note": "Give every new lesson a file of its own. Nothing to rate: docs/test/tooling only."
   }
 ]
