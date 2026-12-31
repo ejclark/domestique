@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "alone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--shots",
+  "--scene",
+  "{\"at\":{\"warm\":\"reload\",\"1:rest\":\"reload\",\"3:set\":\"reload\"}}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 97
+}
