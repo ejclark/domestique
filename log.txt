@@ -1,0 +1,7 @@
+chin-up: 24 s
+chin-up film: 203 s
+chin-up-wrong film: 198 s
+chin-up-right film: 108 s
+1 lifts
+(node:2451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
