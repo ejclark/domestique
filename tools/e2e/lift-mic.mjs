@@ -116,12 +116,13 @@ const onOffGone = (where, sizes) => ({
           }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
           if (v.held === 'true' && v.wait === 'true' && !done.has('a long wait')) { done.add('a long wait'); await waits(); continue; }
+          const near = !done.has(TURN) && v.wait === 'true' && v.held !== 'true' && left > HOLD_SEC; // it will come to wait, and nobody has looked at that yet: neither a look nor a long step may run past it
           for (const [id, what] of [['options', 'its options open'], ['set-was', 'putting the last set right']]) {
-            if (done.has(what) || await p.evaluate(`(() => { const e = document.getElementById('${id}'); return e.hidden || e.disabled; })()`)) continue;
+            if (done.has(what) || (near && left < HOLD_SEC + 16) || await p.evaluate(`(() => { const e = document.getElementById('${id}'); return e.hidden || e.disabled; })()`)) continue;
             await p.evaluate(`document.getElementById('${id}').click()`); await run(600); await flip(what); await p.evaluate(`document.getElementById('options').click()`); await run(600);
           }
-          if (v.held === 'true' || (i % 3 === 2 && (v.wait !== 'true' || done.has('a long wait')))) { await say('ready'); // a rest that will wait isn't hurried until one has: the check met that only by luck of its timing
-            await run(1500); } else await run(5000);
+          if (v.held === 'true' || (i % 3 === 2 && (v.wait !== 'true' || (done.has('a long wait') && done.has(TURN))))) { await say('ready'); // a rest that will wait isn't hurried until one has: the check met that only by luck of its timing
+            await run(1500); } else await run(near ? Math.max(500, Math.min(5000, (left - HOLD_SEC - 5) * 1000)) : 5000);
         } else { if (!done.has('after the last set')) { await flip('after the last set'); await say('two left'); } await run(5000); }
       }
       if (!done.has(TURN)) bad.push(`${size}: the switch was never pressed as a rest came to wait`);
