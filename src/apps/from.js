@@ -6,6 +6,7 @@
  */
 import { VIEWS } from '../views.js';
 import { K, phone, tab } from '../saved.js';
+import { action } from '../part-action.js';
 
 const TOUR_KEY = K.tour;
 const VIEW_KEY = K.view; // views.js, which opens on the first one until someone picks another
@@ -40,10 +41,10 @@ export const nameHtml = (title) => `<span class="fr-name">${homeHtml()}${title.s
 export const barHtml = (from) => `<a href="${BACK[from].href}">${arrow}${BACK[from].label}</a>`;
 
 /** What stands on the page while the demo waits for a tap, and when it is over. */
-export const askHtml = () => '<h2 tabindex="-1">A 2-minute practice ride</h2><p>Turn your sound on. The big number is how hard you push, and the bright arc is where the coach wants you.</p><button type="button" class="fr-go" data-from="start">Start the ride</button>';
+export const askHtml = () => `<h2 tabindex="-1">A 2-minute practice ride</h2><p>Turn your sound on. The big number is how hard you push, and the bright arc is where the coach wants you.</p>${action('Start the ride', { does: 'run', type: 'button', class: 'fr-go', 'data-from': 'start' })}`;
 export function endHtml(from) {
   const [title, on] = from === 'tour' ? ['The ride is done', 'Back to the example day'] : ['That was the bike coach', 'See the other apps'];
-  return `<h2 tabindex="-1">${title}</h2><p>It called every change, and spoke up when the rest was ridden too hard. On your own bike, a heart rate strap is enough.</p><a class="fr-go" href="${BACK[from].href}">${on}</a><a class="fr-other" href="ride.html">Ride with my own bike</a><button type="button" class="fr-other" data-from="look">Look at this ride</button>`;
+  return `<h2 tabindex="-1">${title}</h2><p>It called every change, and spoke up when the rest was ridden too hard. On your own bike, a heart rate strap is enough.</p><a class="fr-go" href="${BACK[from].href}">${on}</a><a class="fr-other" href="ride.html">Ride with my own bike</a>${action('Look at this ride', { does: 'open', type: 'button', class: 'fr-other', 'data-from': 'look' })}`;
 }
 /** The line over the demo, in place of the workout's name and length. */
 export const KEY_LINE = 'Practice ride. The big number is how hard you push. The bright arc is where to be.';
