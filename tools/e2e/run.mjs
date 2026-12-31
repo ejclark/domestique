@@ -89,6 +89,7 @@ import { liftTopScenario } from './lift-top.mjs';
 import { liftFrontScenario } from './lift-front.mjs';
 import { liftBackScenario } from './lift-back.mjs';
 import { liftWideScenario } from './lift-wide.mjs';
+import { liftTapsScenario } from './lift-taps.mjs';
 import { liftBetweenScenario } from './lift-between.mjs';
 import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
 import { liftWeightsScenario } from './lift-weights.mjs';
@@ -966,6 +967,7 @@ export const SCENARIOS = [
   liftFrontScenario,
   liftBackScenario,
   liftWideScenario,
+  liftTapsScenario,
   liftBetweenScenario,
   liftWeightsScenario,
   liftRestWordsScenario,
