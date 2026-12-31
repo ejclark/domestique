@@ -41,7 +41,7 @@ const run = (root, args, ms) => {
 const DO = {
   unit: (root, { files }) => {
     const r = run(root, ['--test', `--test-concurrency=${cpus().length}`, '--test-reporter=tap', ...files], 900000);
-    return [...r.said.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
+    return [...r.said.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).filter((n) => !/ # TODO/.test(n));
   },
   e2e: (root, { only, part }) => {
     const r = run(root, ['tools/e2e/run.mjs', '--require', ...(only ? ['--only', only] : []), ...(part ? ['--part', part] : [])], 900000);
