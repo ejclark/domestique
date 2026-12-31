@@ -16,12 +16,16 @@ const HELP = `
   const inkOf = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
   const texts = (root) => { const out = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.trim() && !n.parentElement.closest('option, script, style, template') && n.parentElement.getClientRects().length && !gone(n.parentElement)) out.push(n); return out; };
   /* what is seen of a control: its words and pictures, or its own box when it has none */
-  const face = (e) => { const all = [...texts(e).map(inkOf), ...[...e.querySelectorAll('svg, img, canvas, video')].filter((x) => x.getClientRects().length && !gone(x)).map((x) => x.getBoundingClientRect())].filter((b) => b.width > 1 && b.height > 1); return join(all.length ? all : [e.getBoundingClientRect()]); };
+  const face = (e) => { if (e.matches('.st-tile-go')) return join([e.parentElement.querySelector('.st-rep, .st-tile-pic').getBoundingClientRect()]); /* clear, over the whole tile: what is seen of it is his picture */
+    const link = e.getClientRects(); if (link.length > 1 && getComputedStyle(e).display === 'inline') return join([[...link].sort((a, b) => b.width - a.width)[0]]); /* a link on two lines: between them is somebody else's word */
+    const all = [...texts(e).map(inkOf), ...[...e.querySelectorAll('svg, img, canvas, video')].filter((x) => x.getClientRects().length && !gone(x)).map((x) => x.getBoundingClientRect())].filter((b) => b.width > 1 && b.height > 1); return join(all.length ? all : [e.getBoundingClientRect()]); };
   /* words a style sheet puts at the end of a line: [the element, its words, where they stand] */
   const added = () => [...document.querySelectorAll('body *')].flatMap((e) => { if (!e.getClientRects().length || gone(e)) return []; const s = getComputedStyle(e, '::after'), say = /^"(.*[a-z].*)"$/i.exec(s.content)?.[1]; if (!say || s.display === 'none' || s.position === 'absolute') return []; const own = texts(e), b = e.getBoundingClientRect(); return [{ e, say, box: { l: own.length ? join(own.map(inkOf)).r + parseFloat(s.marginLeft || 0) : b.left, t: b.top, r: b.right, b: b.bottom } }]; });
   const mid = (b) => b && { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2 };
-  /* looked at where it stands, or, further down the page, brought into the window first and everything put back after */
-  const at = (e, box) => { let b = shown(e, box()); if (b) return look(b); const was = []; for (let n = e.parentElement; n; n = n.parentElement) was.push([n, n.scrollLeft, n.scrollTop]); e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); b = shown(e, box()); const got = b ? look(b) : null; for (const [n, x, y] of was) { n.scrollLeft = x; n.scrollTop = y; } return got; };
+  /* another screen lies over the whole window, with a ground of its own, and this is part of the one under it */
+  const behind = (e, hit) => { for (let n = hit; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') { const b = n.getBoundingClientRect(); return b.width >= innerWidth - 1 && b.height >= innerHeight - 1 && !n.contains(e) && !/^(transparent|rgba\\(.*, 0\\))$/.test(getComputedStyle(n).backgroundColor); } return false; };
+  /* looked at where it stands; where that is out of the window, or under what is fixed at the foot, brought to the middle first and everything put back after */
+  const at = (e, box, ok) => { let b = shown(e, box()); const here = b && look(b); if (here && (ok(here.hit) || behind(e, here.hit))) return { ...here, fine: true }; const was = []; for (let n = e.parentElement; n; n = n.parentElement) was.push([n, n.scrollLeft, n.scrollTop]); e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); b = shown(e, box()); const got = b ? look(b) : null; for (const [n, x, y] of was) { n.scrollLeft = x; n.scrollTop = y; } return got; };
   const look = (b) => ({ ...mid(b), hit: document.elementFromPoint(mid(b).x, mid(b).y) });
   const nameOf = (e) => !e ? 'nothing' : (e.id ? '#' + e.id : e.className?.baseVal ?? (e.className ? '.' + String(e.className).split(' ')[0] : e.tagName.toLowerCase()));
 `;
@@ -30,14 +34,13 @@ export const MISSED = `(() => { ${HELP}
   const bad = [];
   for (const e of document.querySelectorAll(CTL)) {
     if (e.matches('label') && !e.control || e.matches('input[type="hidden"]') || !e.getClientRects().length || gone(e)) continue;
-    const say = (e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40), got = at(e, () => face(e));
+    const say = (e.innerText || e.getAttribute('aria-label') || e.id || e.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40), mine = (hit) => Boolean(hit) && (e.contains(hit) || hit.closest('label')?.control === (e.control ?? e) || (e.matches('label') && e.control.contains(hit))), got = at(e, () => face(e), mine);
     if (!got) { bad.push('"' + say + '" can\\'t be brought into sight'); continue; }
-    const mine = got.hit && (e.contains(got.hit) || got.hit.closest('label')?.control === (e.control ?? e) || (e.matches('label') && e.control.contains(got.hit)));
-    if (!mine) bad.push('a tap on "' + say + '" lands on ' + nameOf(got.hit));
+    if (!got.fine && !mine(got.hit)) bad.push('a tap on "' + say + '" lands on ' + nameOf(got.hit));
   }
   const promise = /\\u203a\\s*$/;
   for (const w of [...texts(document.body).filter((n) => promise.test(n.data)).map((n) => ({ e: n.parentElement, say: n.data.trim(), box: () => { const b = inkOf(n); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; } })), ...added().filter((a) => promise.test(a.say)).map((a) => ({ ...a, box: () => added().find((x) => x.e === a.e).box }))]) {
-    const got = at(w.e, w.box), on = got?.hit?.closest(CTL);
+    const got = at(w.e, w.box, (hit) => hit?.closest(CTL)?.contains(w.e)), on = got?.hit?.closest(CTL); if (got?.fine) continue;
     if (!on) bad.push('"' + w.say + '" looks like a button and a tap on it does nothing (' + nameOf(got?.hit) + ')');
     else if (!on.contains(w.e)) bad.push('"' + w.say + '" is no button itself: a tap on it falls through to ' + nameOf(on));
   }

@@ -32,25 +32,26 @@ export const liftTapsScenario = {
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     for (const s of SIZES) {
       const [name, , , finger] = s; await size(s);
-      for (const day of ['u4a', 'l4a', 'u4b', 'l4b', 'easy']) {
-        await open(`&day=${day}`); await look(`${name}, ${day}`);
+      for (const [day, kit] of [['u4a'], ['l4a'], ['l4a', { legcurl: false }], ['u4b'], ['l4b'], ['easy']]) { // no leg curl: another lift stands in for it, and its weight is only told, as on his screen of Dec 30
+        await open(`&day=${day}`, kit && { kit }); await look(`${name}, ${day}`);
         if (!finger) continue;
         // each lift large, and a finger on "How to": its page has to open, whether its weight can be set here or not
         const ids = await p.evaluate(`[...document.querySelectorAll('#plan .st-tile-go')].map((b) => b.dataset.lift)`);
         for (const id of ids) {
           await p.evaluate(`location.hash = '#lift-${id}'`); await p.waitFor(`document.getElementById('pick').dataset.one === '${id}' && !document.documentElement.matches(':active-view-transition')`, `${id}, large`); await wait(80);
           await look(`${name}, ${day}, ${id} large`);
+          if (kit && id === 'sl-rdl') await shot('his screen'); // the one on his picture
           const how = await p.evaluate(middleOf('How to')), key = 'a finger on "How to" does not open the lift\'s page';
           if (!how) { seen.set(`${id} large has no "How to"`, [name]); continue; }
           await press(how, true); await wait(250);
-          if ((await p.evaluate('location.hash')) !== `#how-${id}`) { seen.set(key, [...(seen.get(key) ?? []), `${id} at ${Math.round(how.x)},${Math.round(how.y)}: ${how.hit}`]); if (day === 'l4a') await shot(`${id} how to`); } else await p.evaluate('history.back()');
+          if ((await p.evaluate('location.hash')) !== `#how-${id}`) { seen.set(key, [...(seen.get(key) ?? []), `${id} at ${Math.round(how.x)},${Math.round(how.y)}: ${how.hit}`]); } else await p.evaluate('history.back()');
           await p.waitFor(`document.getElementById('pick').dataset.one === '${id}'`, 'the large one again');
         }
       }
       for (const place of [...PLACES.filter((x) => !['workout', 'demo', 'done'].includes(x)), 'how-sl-rdl', 'how-incline-press', 'how-goblet-squat', 'how-curl', 'position-split-squat']) {
         await p.evaluate(`location.hash = '#${place}'`); await wait(450);
         if ((await p.evaluate('location.hash')) !== `#${place}`) { seen.set(`#${place} didn't open`, [name]); continue; }
-        await look(`${name}, #${place}`);
+        await look(`${name}, #${place}`); if (place === 'how-incline-press') await shot(`${name} how to page`);
       }
     }
     // the finish, on both
