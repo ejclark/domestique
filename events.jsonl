@@ -1,0 +1,912 @@
+{"t":-2.354,"k":"start","id":1}
+{"t":-2.354,"k":"state","state":"listening"}
+{"t":-0.148,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":3.148,"k":"soundstart","id":1}
+{"t":3.148,"k":"speechstart","id":1}
+{"t":3.693,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another"]]}
+{"t":3.693,"k":"words","text":"another"}
+{"t":3.946,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another thing"]]}
+{"t":3.946,"k":"words","text":"another thing"}
+{"t":4.201,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another thing that"]]}
+{"t":4.201,"k":"words","text":"another thing that"}
+{"t":4.316,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another"],[0,0.01," thing that"]]}
+{"t":4.316,"k":"words","text":"another thing that"}
+{"t":4.442,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another"],[0,0.01," thing that long"]]}
+{"t":4.442,"k":"words","text":"another thing that long"}
+{"t":4.511,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing"],[0,0.01," that long"]]}
+{"t":4.511,"k":"words","text":"another thing that long"}
+{"t":4.739,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing"],[0,0.01," that long AR"]]}
+{"t":4.739,"k":"words","text":"another thing that long AR"}
+{"t":4.84,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long AR"]]}
+{"t":4.84,"k":"words","text":"another thing that long AR"}
+{"t":4.982,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long Arrow"]]}
+{"t":4.982,"k":"words","text":"another thing that long Arrow"}
+{"t":5.084,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long arrow look"]]}
+{"t":5.084,"k":"words","text":"another thing that long arrow look"}
+{"t":5.123,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," arrow look"]]}
+{"t":5.123,"k":"words","text":"another thing that long arrow look"}
+{"t":5.15,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," Arrow looks"]]}
+{"t":5.15,"k":"words","text":"another thing that long Arrow looks"}
+{"t":5.229,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," Arrow looks better"]]}
+{"t":5.229,"k":"words","text":"another thing that long Arrow looks better"}
+{"t":5.429,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," Arrow looks better from"]]}
+{"t":5.429,"k":"words","text":"another thing that long Arrow looks better from"}
+{"t":5.457,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow"],[0,0.01," looks better from"]]}
+{"t":5.457,"k":"words","text":"another thing that long Arrow looks better from"}
+{"t":5.585,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow"],[0,0.01," looks better from the"]]}
+{"t":5.585,"k":"words","text":"another thing that long Arrow looks better from the"}
+{"t":5.728,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks"],[0,0.01," better from the"]]}
+{"t":5.728,"k":"words","text":"another thing that long Arrow looks better from the"}
+{"t":5.748,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks"],[0,0.01," better from the other"]]}
+{"t":5.748,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":5.801,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better"],[0,0.01," from the other"]]}
+{"t":5.801,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":6.007,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from"],[0,0.01," the other"]]}
+{"t":6.007,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":6.099,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from"],[0,0.01," the other side"]]}
+{"t":6.099,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.185,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the"],[0,0.01," other side"]]}
+{"t":6.185,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.389,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other"],[0,0.01," side"]]}
+{"t":6.389,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.694,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"]]}
+{"t":6.694,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":7.103,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so"]]}
+{"t":7.103,"k":"words","text":"another thing that long Arrow looks better from the other side so"}
+{"t":7.32,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so I"]]}
+{"t":7.32,"k":"words","text":"another thing that long Arrow looks better from the other side so I"}
+{"t":7.428,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so I think"]]}
+{"t":7.428,"k":"words","text":"another thing that long Arrow looks better from the other side so I think"}
+{"t":7.709,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so"],[0,0.01," I think the"]]}
+{"t":7.709,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the"}
+{"t":7.862,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so"],[0,0.01," I think the garage"]]}
+{"t":7.862,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":7.932,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I"],[0,0.01," think the garage"]]}
+{"t":7.932,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":7.986,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think"],[0,0.01," the garage"]]}
+{"t":7.986,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":8.398,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the"],[0,0.01," garage fan"]]}
+{"t":8.398,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan"}
+{"t":8.521,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan"]]}
+{"t":8.521,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan"}
+{"t":8.563,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is"]]}
+{"t":8.563,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is"}
+{"t":8.716,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy"]]}
+{"t":8.716,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy"}
+{"t":8.895,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy to"]]}
+{"t":8.895,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":8.907,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan"],[0,0.01," is easy to"]]}
+{"t":8.907,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":9.174,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to"]]}
+{"t":9.174,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":9.266,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to miss"]]}
+{"t":9.266,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"}
+{"t":9.345,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss"]]}
+{"t":9.345,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"}
+{"t":9.411,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss when"]]}
+{"t":9.411,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"}
+{"t":9.452,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when"]]}
+{"t":9.452,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"}
+{"t":9.676,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I"]]}
+{"t":9.676,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I"}
+{"t":9.815,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I am"]]}
+{"t":9.815,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"}
+{"t":9.855,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am"]]}
+{"t":9.855,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"}
+{"t":9.921,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am tired"]]}
+{"t":9.921,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":9.988,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"],[0,0.01," I am tired"]]}
+{"t":9.988,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.09,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I"],[0,0.01," am tired"]]}
+{"t":10.09,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.272,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"],[0,0.01," tired"]]}
+{"t":10.272,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.49,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"]]}
+{"t":10.491,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.738,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what"]]}
+{"t":10.738,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"}
+{"t":10.857,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I"]]}
+{"t":10.857,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"}
+{"t":11.21,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I not"]]}
+{"t":11.21,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I not"}
+{"t":11.349,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I notic"]]}
+{"t":11.349,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I notic"}
+{"t":11.368,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I noticed"]]}
+{"t":11.368,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"}
+{"t":11.483,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed"]]}
+{"t":11.483,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"}
+{"t":11.541,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed is"]]}
+{"t":11.541,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"}
+{"t":11.594,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is"]]}
+{"t":11.594,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"}
+{"t":11.713,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is the"]]}
+{"t":11.713,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"}
+{"t":11.787,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green"]]}
+{"t":11.787,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"}
+{"t":11.869,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green but"]]}
+{"t":11.869,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green but"}
+{"t":11.918,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green but"]]}
+{"t":11.918,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green but"}
+{"t":12.01,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green button"]]}
+{"t":12.01,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"}
+{"t":12.1,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"],[0,0.01," green button"]]}
+{"t":12.1,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"}
+{"t":12.294,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"],[0,0.01," green button look"]]}
+{"t":12.294,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button look"}
+{"t":12.408,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button look"]]}
+{"t":12.409,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button look"}
+{"t":12.494,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks"]]}
+{"t":12.494,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks"}
+{"t":12.51,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks better"]]}
+{"t":12.51,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"}
+{"t":12.591,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better"]]}
+{"t":12.591,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"}
+{"t":12.829,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from"]]}
+{"t":12.829,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"}
+{"t":12.916,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from the"]]}
+{"t":12.917,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"}
+{"t":13.009,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks"],[0,0.01," better from the"]]}
+{"t":13.009,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"}
+{"t":13.083,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"],[0,0.01," from the other"]]}
+{"t":13.083,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"}
+{"t":13.38,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other"]]}
+{"t":13.38,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"}
+{"t":13.393,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other side"]]}
+{"t":13.393,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":13.5,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"],[0,0.01," other side"]]}
+{"t":13.5,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":13.596,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"],[0,0.01," side"]]}
+{"t":13.596,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":13.982,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"]]}
+{"t":13.982,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":14.094,"k":"heard","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side","conf":0,"open":10.4,"early":true}
+{"t":14.095,"k":"speechend","id":1}
+{"t":14.095,"k":"soundend","id":1}
+{"t":14.095,"k":"audioend","id":1}
+{"t":14.15,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I"]]}
+{"t":14.151,"k":"words","text":"I"}
+{"t":14.162,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.97,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I"]]}
+{"t":14.162,"k":"words","text":"I"}
+{"t":14.162,"k":"end","id":1}
+{"t":14.163,"k":"start","id":2}
+{"t":14.163,"k":"state","state":"listening"}
+{"t":14.313,"k":"audiostart","id":2}
+{"t":14.362,"k":"heard","text":"I","conf":0.966330885887146,"open":0.212,"early":false}
+{"t":15.072,"k":"soundstart","id":2}
+{"t":15.072,"k":"speechstart","id":2}
+{"t":15.072,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"French"]]}
+{"t":15.072,"k":"words","text":"French"}
+{"t":15.222,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"lunch makes"]]}
+{"t":15.222,"k":"words","text":"lunch makes"}
+{"t":15.422,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"lunch makes a"]]}
+{"t":15.422,"k":"words","text":"lunch makes a"}
+{"t":15.496,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"lunch makes a small"]]}
+{"t":15.496,"k":"words","text":"lunch makes a small"}
+{"t":15.86,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes"],[0,0.01," a small"]]}
+{"t":15.861,"k":"words","text":"lunch makes a small"}
+{"t":15.892,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes"],[0,0.01," a small noise"]]}
+{"t":15.892,"k":"words","text":"lunch makes a small noise"}
+{"t":15.975,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a"],[0,0.01," small noise"]]}
+{"t":15.975,"k":"words","text":"lunch makes a small noise"}
+{"t":16.159,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small"],[0,0.01," noise"]]}
+{"t":16.159,"k":"words","text":"lunch makes a small noise"}
+{"t":16.276,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small"],[0,0.01," noise at"]]}
+{"t":16.276,"k":"words","text":"lunch makes a small noise at"}
+{"t":16.358,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small"],[0,0.01," noise at the"]]}
+{"t":16.358,"k":"words","text":"lunch makes a small noise at the"}
+{"t":16.522,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small"],[0,0.01," noise at the top"]]}
+{"t":16.522,"k":"words","text":"lunch makes a small noise at the top"}
+{"t":16.538,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise"],[0,0.01," at the top"]]}
+{"t":16.538,"k":"words","text":"lunch makes a small noise at the top"}
+{"t":16.862,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at"],[0,0.01," the top"]]}
+{"t":16.862,"k":"words","text":"lunch makes a small noise at the top"}
+{"t":16.907,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the"],[0,0.01," top"]]}
+{"t":16.907,"k":"words","text":"lunch makes a small noise at the top"}
+{"t":16.951,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the"],[0,0.01," top when"]]}
+{"t":16.951,"k":"words","text":"lunch makes a small noise at the top when"}
+{"t":17.076,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top"],[0,0.01," when"]]}
+{"t":17.076,"k":"words","text":"lunch makes a small noise at the top when"}
+{"t":17.203,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top"],[0,0.01," when the"]]}
+{"t":17.203,"k":"words","text":"lunch makes a small noise at the top when the"}
+{"t":17.289,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top"],[0,0.01," when the light"]]}
+{"t":17.289,"k":"words","text":"lunch makes a small noise at the top when the light"}
+{"t":17.44,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top"],[0,0.01," when the light is"]]}
+{"t":17.44,"k":"words","text":"lunch makes a small noise at the top when the light is"}
+{"t":17.677,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when"],[0,0.01," the light is"]]}
+{"t":17.677,"k":"words","text":"lunch makes a small noise at the top when the light is"}
+{"t":17.689,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when"],[0,0.01," the light is low"]]}
+{"t":17.689,"k":"words","text":"lunch makes a small noise at the top when the light is low"}
+{"t":17.735,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the"],[0,0.01," light is low"]]}
+{"t":17.735,"k":"words","text":"lunch makes a small noise at the top when the light is low"}
+{"t":17.916,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light"],[0,0.01," is low"]]}
+{"t":17.916,"k":"words","text":"lunch makes a small noise at the top when the light is low"}
+{"t":18.034,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is"],[0,0.01," low"]]}
+{"t":18.034,"k":"words","text":"lunch makes a small noise at the top when the light is low"}
+{"t":18.214,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low"]]}
+{"t":18.214,"k":"words","text":"lunch makes a small noise at the top when the light is low"}
+{"t":18.375,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low"],[0,0.01," the"]]}
+{"t":18.375,"k":"words","text":"lunch makes a small noise at the top when the light is low the"}
+{"t":18.691,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low"],[0,0.01," the way"]]}
+{"t":18.691,"k":"words","text":"lunch makes a small noise at the top when the light is low the way"}
+{"t":18.968,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the"],[0,0.01," way it"]]}
+{"t":18.969,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it"}
+{"t":19.263,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way"],[0,0.01," it was"]]}
+{"t":19.263,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was"}
+{"t":19.618,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way"],[0,0.01," it was on"]]}
+{"t":19.618,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on"}
+{"t":19.735,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it"],[0,0.01," was on"]]}
+{"t":19.735,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on"}
+{"t":19.837,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it"],[0,0.01," was on Sunday"]]}
+{"t":19.837,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday"}
+{"t":19.951,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was"],[0,0.01," on Sunday"]]}
+{"t":19.951,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday"}
+{"t":20.022,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on"],[0,0.01," Sunday"]]}
+{"t":20.022,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday"}
+{"t":20.279,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday"]]}
+{"t":20.279,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday"}
+{"t":20.592,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I"]]}
+{"t":20.592,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I"}
+{"t":20.749,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean"]]}
+{"t":20.749,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean"}
+{"t":20.989,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the"]]}
+{"t":20.989,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the"}
+{"t":21.035,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the kitchen"]]}
+{"t":21.035,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"}
+{"t":21.134,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I"],[0,0.01," mean the kitchen"]]}
+{"t":21.134,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"}
+{"t":21.229,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean"],[0,0.01," the kitchen"]]}
+{"t":21.229,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"}
+{"t":21.352,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the"],[0,0.01," kitchen"]]}
+{"t":21.352,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"}
+{"t":21.592,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"]]}
+{"t":21.592,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"}
+{"t":21.63,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock"]]}
+{"t":21.63,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock"}
+{"t":21.864,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock t"]]}
+{"t":21.864,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock t"}
+{"t":21.9,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes"]]}
+{"t":21.9,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes"}
+{"t":22.065,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes a"]]}
+{"t":22.065,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a"}
+{"t":22.207,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes a moment"]]}
+{"t":22.208,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment"}
+{"t":22.229,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock"],[0,0.01," takes a moment"]]}
+{"t":22.229,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment"}
+{"t":22.303,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock"],[0,0.01," takes a moment to"]]}
+{"t":22.303,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to"}
+{"t":22.374,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes"],[0,0.01," a moment to"]]}
+{"t":22.374,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to"}
+{"t":22.603,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a"],[0,0.01," moment to set"]]}
+{"t":22.603,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to set"}
+{"t":22.663,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment"],[0,0.01," to settle"]]}
+{"t":22.664,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"}
+{"t":22.818,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to"],[0,0.01," settle"]]}
+{"t":22.818,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"}
+{"t":23.33,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"]]}
+{"t":23.33,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"}
+{"t":23.427,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"],[0,0.01," another"]]}
+{"t":23.428,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another"}
+{"t":23.795,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle"],[0,0.01," another thing"]]}
+{"t":23.795,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing"}
+{"t":24.078,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another"],[0,0.01," thing"]]}
+{"t":24.078,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing"}
+{"t":24.146,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another"],[0,0.01," thing the"]]}
+{"t":24.146,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the"}
+{"t":24.308,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another"],[0,0.01," thing the garage"]]}
+{"t":24.308,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"}
+{"t":24.377,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing"],[0,0.01," the garage"]]}
+{"t":24.377,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"}
+{"t":24.796,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the"],[0,0.01," garage"]]}
+{"t":24.796,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"}
+{"t":24.884,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the"],[0,0.01," garage fan"]]}
+{"t":24.885,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan"}
+{"t":24.896,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"],[0,0.01," fan"]]}
+{"t":24.896,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan"}
+{"t":25.192,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"],[0,0.01," fan feel"]]}
+{"t":25.192,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feel"}
+{"t":25.399,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"],[0,0.01," fan feels"]]}
+{"t":25.399,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels"}
+{"t":26.033,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage"],[0,0.01," fan feels heav"]]}
+{"t":26.034,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heav"}
+{"t":26.094,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan"],[0,0.01," feels heav"]]}
+{"t":26.094,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heav"}
+{"t":26.224,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan"],[0,0.01," feels heavier"]]}
+{"t":26.224,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier"}
+{"t":26.464,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan"],[0,0.01," feels heavier than"]]}
+{"t":26.464,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than"}
+{"t":26.563,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels"],[0,0.01," heavier than"]]}
+{"t":26.563,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than"}
+{"t":26.763,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels"],[0,0.01," heavier than if"]]}
+{"t":26.763,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than if"}
+{"t":27.244,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier"],[0,0.01," than it did"]]}
+{"t":27.244,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did"}
+{"t":27.551,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than"],[0,0.01," it did"]]}
+{"t":27.551,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did"}
+{"t":27.604,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than"],[0,0.01," it did last"]]}
+{"t":27.604,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last"}
+{"t":27.806,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than"],[0,0.01," it did last week"]]}
+{"t":27.806,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"}
+{"t":27.895,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did"],[0,0.01," last week"]]}
+{"t":27.895,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.047,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last"],[0,0.01," week"]]}
+{"t":28.047,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.128,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"]]}
+{"t":28.128,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.251,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so"]]}
+{"t":28.251,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so"}
+{"t":28.544,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so I"]]}
+{"t":28.544,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I"}
+{"t":28.818,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so I think"]]}
+{"t":28.819,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think"}
+{"t":29.017,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so"],[0,0.01," I think my"]]}
+{"t":29.017,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my"}
+{"t":29.281,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I"],[0,0.01," think my"]]}
+{"t":29.282,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my"}
+{"t":29.295,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I"],[0,0.01," think my old"]]}
+{"t":29.295,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old"}
+{"t":29.309,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think"],[0,0.01," my old"]]}
+{"t":29.309,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old"}
+{"t":29.801,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my"],[0,0.01," old shoes"]]}
+{"t":29.801,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"}
+{"t":30.135,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old"],[0,0.01," shoes remind"]]}
+{"t":30.135,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"}
+{"t":30.477,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old"],[0,0.01," shoes reminds me"]]}
+{"t":30.477,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me"}
+{"t":30.551,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me"]]}
+{"t":30.551,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me"}
+{"t":30.703,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," remind me"]]}
+{"t":30.703,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me"}
+{"t":30.788,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of"]]}
+{"t":30.788,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of"}
+{"t":31.002,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of the"]]}
+{"t":31.002,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the"}
+{"t":31.092,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of the one"]]}
+{"t":31.092,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one"}
+{"t":31.371,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of the one at"]]}
+{"t":31.371,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at"}
+{"t":31.42,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of the one that"]]}
+{"t":31.42,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one that"}
+{"t":31.51,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of"],[0,0.01," the one at the"]]}
+{"t":31.51,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the"}
+{"t":31.629,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of"],[0,0.01," the one that the"]]}
+{"t":31.629,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one that the"}
+{"t":31.641,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of"],[0,0.01," the one at the station"]]}
+{"t":31.641,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"}
+{"t":31.652,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the"],[0,0.01," one at the station"]]}
+{"t":31.652,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"}
+{"t":31.663,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one"],[0,0.01," at the station"]]}
+{"t":31.663,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"}
+{"t":31.69,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"]]}
+{"t":31.69,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"}
+{"t":32.265,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"],[0,0.01," hon"]]}
+{"t":32.265,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station hon"}
+{"t":32.794,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"],[0,0.01," honest"]]}
+{"t":32.794,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honest"}
+{"t":32.896,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"],[0,0.01," honestly"]]}
+{"t":32.896,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly"}
+{"t":33.13,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"],[0,0.01," honestly the"]]}
+{"t":33.13,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the"}
+{"t":33.41,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station"],[0,0.01," honestly the garage"]]}
+{"t":33.41,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"}
+{"t":33.426,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly"],[0,0.01," the garage"]]}
+{"t":33.426,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"}
+{"t":33.614,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the"],[0,0.01," garage"]]}
+{"t":33.614,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"}
+{"t":33.813,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the"],[0,0.01," garage fan"]]}
+{"t":33.813,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan"}
+{"t":33.826,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"],[0,0.01," fan"]]}
+{"t":33.826,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan"}
+{"t":34.104,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"],[0,0.01," fan takes"]]}
+{"t":34.104,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes"}
+{"t":34.284,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"],[0,0.01," fan takes a"]]}
+{"t":34.284,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a"}
+{"t":34.454,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage"],[0,0.01," fan takes a moment"]]}
+{"t":34.454,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment"}
+{"t":34.474,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan"],[0,0.01," takes a moment"]]}
+{"t":34.474,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment"}
+{"t":34.707,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan"],[0,0.01," takes a moment to"]]}
+{"t":34.707,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to"}
+{"t":34.804,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes"],[0,0.01," a moment to"]]}
+{"t":34.804,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to"}
+{"t":34.93,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a"],[0,0.01," moment to set"]]}
+{"t":34.93,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to set"}
+{"t":35.002,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment"],[0,0.01," to settle"]]}
+{"t":35.002,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"}
+{"t":35.111,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to"],[0,0.01," settle"]]}
+{"t":35.111,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"}
+{"t":35.343,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"],[0,0.01," so"]]}
+{"t":35.343,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so"}
+{"t":35.626,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"],[0,0.01," so I"]]}
+{"t":35.626,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I"}
+{"t":35.828,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"],[0,0.01," so I think"]]}
+{"t":35.828,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think"}
+{"t":36.057,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle"],[0,0.01," so I think the"]]}
+{"t":36.057,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the"}
+{"t":36.429,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so"],[0,0.01," I think the"]]}
+{"t":36.429,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the"}
+{"t":36.482,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so"],[0,0.01," I think the Ben"]]}
+{"t":36.482,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the Ben"}
+{"t":36.549,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I"],[0,0.01," think the Ben"]]}
+{"t":36.549,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the Ben"}
+{"t":36.762,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I"],[0,0.01," think the bench"]]}
+{"t":36.762,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench"}
+{"t":36.784,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think"],[0,0.01," the bench"]]}
+{"t":36.784,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench"}
+{"t":36.849,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think"],[0,0.01," the bench is"]]}
+{"t":36.849,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is"}
+{"t":37.172,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the"],[0,0.01," bench is easy"]]}
+{"t":37.172,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy"}
+{"t":37.391,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the"],[0,0.01," bench is easy to"]]}
+{"t":37.391,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to"}
+{"t":37.582,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench"],[0,0.01," is easy to"]]}
+{"t":37.582,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to"}
+{"t":37.802,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is"],[0,0.01," easy to"]]}
+{"t":37.802,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to"}
+{"t":37.817,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is"],[0,0.01," easy to miss"]]}
+{"t":37.817,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss"}
+{"t":38.052,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy"],[0,0.01," to miss"]]}
+{"t":38.052,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss"}
+{"t":38.153,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy"],[0,0.01," to miss when"]]}
+{"t":38.153,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when"}
+{"t":38.242,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy"],[0,0.01," to miss when I"]]}
+{"t":38.242,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I"}
+{"t":38.398,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to"],[0,0.01," miss when I"]]}
+{"t":38.398,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I"}
+{"t":38.432,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to"],[0,0.01," miss when I am"]]}
+{"t":38.432,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am"}
+{"t":38.524,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss"],[0,0.01," when I am"]]}
+{"t":38.525,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am"}
+{"t":38.63,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss"],[0,0.01," when I am tired"]]}
+{"t":38.63,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"}
+{"t":38.649,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when"],[0,0.01," I am tired"]]}
+{"t":38.649,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"}
+{"t":38.658,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I"],[0,0.01," am tired"]]}
+{"t":38.658,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"}
+{"t":38.669,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am"],[0,0.01," tired"]]}
+{"t":38.669,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"}
+{"t":38.684,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"]]}
+{"t":38.684,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"}
+{"t":38.864,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"],[0,0.01," and"]]}
+{"t":38.864,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"}
+{"t":39.062,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"],[0,0.01," and I'm"]]}
+{"t":39.062,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I'm"}
+{"t":39.291,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired"],[0,0.01," and I'm with"]]}
+{"t":39.291,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I'm with"}
+{"t":39.549,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I'm with"]]}
+{"t":39.549,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I'm with"}
+{"t":39.714,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I will keep"]]}
+{"t":39.714,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep"}
+{"t":39.921,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I will keep it"]]}
+{"t":39.921,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it"}
+{"t":40.289,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I will keep it that"]]}
+{"t":40.289,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that"}
+{"t":40.345,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I will keep it that way"]]}
+{"t":40.345,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"}
+{"t":40.381,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep"],[0,0.01," it that way"]]}
+{"t":40.381,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"}
+{"t":40.389,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it"],[0,0.01," that way"]]}
+{"t":40.389,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"}
+{"t":40.407,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that"],[0,0.01," way"]]}
+{"t":40.407,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"}
+{"t":40.411,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"]]}
+{"t":40.411,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"}
+{"t":40.505,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"],[0,0.01," before"]]}
+{"t":40.505,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before"}
+{"t":40.628,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way"],[0,0.01," before I"]]}
+{"t":40.628,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I"}
+{"t":41.026,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before"],[0,0.01," I pick"]]}
+{"t":41.026,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick"}
+{"t":41.217,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before"],[0,0.01," I pick up"]]}
+{"t":41.217,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up"}
+{"t":41.474,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before"],[0,0.01," I pick up the"]]}
+{"t":41.475,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the"}
+{"t":41.577,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I"],[0,0.01," pick up the"]]}
+{"t":41.577,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the"}
+{"t":41.73,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I"],[0,0.01," pick up the weight"]]}
+{"t":41.73,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weight"}
+{"t":41.841,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick"],[0,0.01," up the weights"]]}
+{"t":41.841,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"}
+{"t":41.866,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up"],[0,0.01," the weights"]]}
+{"t":41.866,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"}
+{"t":41.97,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the"],[0,0.01," weights"]]}
+{"t":41.97,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"}
+{"t":42.145,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the"],[0,0.01," weights Maybe"]]}
+{"t":42.145,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights Maybe"}
+{"t":42.34,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"],[0,0.01," Maybe"]]}
+{"t":42.34,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights Maybe"}
+{"t":42.469,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"],[0,0.01," maybe my"]]}
+{"t":42.469,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my"}
+{"t":42.7,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"],[0,0.01," maybe my left"]]}
+{"t":42.7,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left"}
+{"t":42.873,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe"],[0,0.01," my left"]]}
+{"t":42.873,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left"}
+{"t":43.073,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe"],[0,0.01," my left arm"]]}
+{"t":43.073,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm"}
+{"t":43.084,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my"],[0,0.01," left arm"]]}
+{"t":43.084,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm"}
+{"t":43.625,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left"],[0,0.01," arm should"]]}
+{"t":43.625,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should"}
+{"t":43.899,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left"],[0,0.01," arm should move"]]}
+{"t":43.899,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move"}
+{"t":43.964,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm"],[0,0.01," should move"]]}
+{"t":43.964,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move"}
+{"t":44.232,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm"],[0,0.01," should move before"]]}
+{"t":44.232,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before"}
+{"t":44.273,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should"],[0,0.01," move before"]]}
+{"t":44.273,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before"}
+{"t":44.332,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should"],[0,0.01," move before the"]]}
+{"t":44.332,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before the"}
+{"t":44.522,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move"],[0,0.01," before the"]]}
+{"t":44.522,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before the"}
+{"t":44.715,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before"],[0,0.01," the"]]}
+{"t":44.715,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights maybe my left arm should move before the"}
+{"t":44.793,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"]]}
+{"t":44.793,"k":"words","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"}
+{"t":45.493,"k":"heard","text":"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights","conf":0,"open":30.421,"early":true}
+{"t":45.494,"k":"speechend","id":2}
+{"t":45.494,"k":"soundend","id":2}
+{"t":45.494,"k":"audioend","id":2}
+{"t":45.515,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"],[0,0.01," begin"]]}
+{"t":45.516,"k":"words","text":"begin"}
+{"t":45.77,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights"],[0,0.01," begins"]]}
+{"t":45.771,"k":"words","text":"begins"}
+{"t":46.24,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"],[0,0.01," I"]]}
+{"t":46.24,"k":"words","text":"begins I"}
+{"t":46.26,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"],[0,0.01," I guess"]]}
+{"t":46.26,"k":"words","text":"begins I guess"}
+{"t":46.695,"k":"start","id":3}
+{"t":46.695,"k":"state","state":"listening"}
+{"t":46.832,"k":"audiostart","id":3}
+{"t":47.294,"k":"heard","text":"begins I guess","conf":0,"open":1.778,"early":false}
+{"t":47.675,"k":"soundstart","id":3}
+{"t":47.675,"k":"speechstart","id":3}
+{"t":47.675,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"so"]]}
+{"t":47.675,"k":"words","text":"so"}
+{"t":47.856,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"so I"]]}
+{"t":47.856,"k":"words","text":"so I"}
+{"t":48.022,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"so I think"]]}
+{"t":48.022,"k":"words","text":"so I think"}
+{"t":48.108,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"],[0,0.01," I guess this"]]}
+{"t":48.167,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"so I think my"]]}
+{"t":48.167,"k":"words","text":"so I think my"}
+{"t":48.359,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins I"],[0,0.01," guess this"]]}
+{"t":48.37,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so"],[0,0.01," I think my"]]}
+{"t":48.37,"k":"words","text":"so I think my"}
+{"t":48.372,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins I guess"],[0,0.01," this"]]}
+{"t":48.384,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I"],[0,0.01," think my water"]]}
+{"t":48.384,"k":"words","text":"so I think my water"}
+{"t":48.469,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think"],[0,0.01," my water"]]}
+{"t":48.469,"k":"words","text":"so I think my water"}
+{"t":48.577,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think"],[0,0.01," my water bottle"]]}
+{"t":48.577,"k":"words","text":"so I think my water bottle"}
+{"t":48.659,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins I guess"],[0,0.01," this blue"]]}
+{"t":48.675,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my"],[0,0.01," water bottle"]]}
+{"t":48.675,"k":"words","text":"so I think my water bottle"}
+{"t":48.984,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water"],[0,0.01," bottle"]]}
+{"t":48.984,"k":"words","text":"so I think my water bottle"}
+{"t":49.065,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water"],[0,0.01," bottle could"]]}
+{"t":49.065,"k":"words","text":"so I think my water bottle could"}
+{"t":49.208,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle"],[0,0.01," could"]]}
+{"t":49.208,"k":"words","text":"so I think my water bottle could"}
+{"t":49.226,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle"],[0,0.01," could be"]]}
+{"t":49.227,"k":"words","text":"so I think my water bottle could be"}
+{"t":49.424,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle"],[0,0.01," could be TW"]]}
+{"t":49.424,"k":"words","text":"so I think my water bottle could be TW"}
+{"t":49.496,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins I guess"],[0,0.01," this blue tow"]]}
+{"t":49.575,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle"],[0,0.01," could be twice"]]}
+{"t":49.575,"k":"words","text":"so I think my water bottle could be twice"}
+{"t":49.656,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could"],[0,0.01," be twice"]]}
+{"t":49.656,"k":"words","text":"so I think my water bottle could be twice"}
+{"t":49.706,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins I guess this"],[0,0.01," blue towel"]]}
+{"t":49.856,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could"],[0,0.01," be twice as"]]}
+{"t":49.856,"k":"words","text":"so I think my water bottle could be twice as"}
+{"t":49.872,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could be"],[0,0.01," twice as"]]}
+{"t":49.872,"k":"words","text":"so I think my water bottle could be twice as"}
+{"t":50.071,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could be"],[0,0.01," twice as large"]]}
+{"t":50.071,"k":"words","text":"so I think my water bottle could be twice as large"}
+{"t":50.174,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could be twice"],[0,0.01," as large"]]}
+{"t":50.174,"k":"words","text":"so I think my water bottle could be twice as large"}
+{"t":50.243,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"]]}
+{"t":50.343,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"so I think my water bottle could be twice as"],[0,0.01," large"]]}
+{"t":50.343,"k":"words","text":"so I think my water bottle could be twice as large"}
+{"t":50.511,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"],[0,0.01," I guess this blue towel needs"]]}
+{"t":50.605,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"]]}
+{"t":50.647,"k":"result","id":3,"i":0,"n":1,"got":[[1,0.96,"so I think my water bottle could be twice as large"]]}
+{"t":50.647,"k":"words","text":"so I think my water bottle could be twice as large"}
+{"t":50.764,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins"],[0,0.01," I guess this blue towel needs more"]]}
+{"t":50.785,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.97,"lunch makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one at the station honestly the garage fan takes a moment to settle so I think the bench is easy to miss when I am tired and I will keep it that way before I pick up the weights begins more"]]}
+{"t":50.785,"k":"end","id":2}
+{"t":50.847,"k":"heard","text":"so I think my water bottle could be twice as large","conf":0.958625078201294,"open":3.172,"early":false}
+{"t":68.964,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," a"]]}
+{"t":68.964,"k":"words","text":"a"}
+{"t":69.086,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," hello"]]}
+{"t":69.086,"k":"words","text":"hello"}
+{"t":69.582,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," hello can"]]}
+{"t":69.582,"k":"words","text":"hello can"}
+{"t":69.847,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," hello can you"]]}
+{"t":69.847,"k":"words","text":"hello can you"}
+{"t":69.979,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," hello can you hear"]]}
+{"t":69.979,"k":"words","text":"hello can you hear"}
+{"t":69.996,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," hello"],[0,0.01," can you hear"]]}
+{"t":69.996,"k":"words","text":"hello can you hear"}
+{"t":70.103,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," hello"],[0,0.01," can you hear me"]]}
+{"t":70.103,"k":"words","text":"hello can you hear me"}
+{"t":70.122,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," hello can"],[0,0.01," you hear me"]]}
+{"t":70.122,"k":"words","text":"hello can you hear me"}
+{"t":70.14,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," hello can you"],[0,0.01," hear me"]]}
+{"t":70.14,"k":"words","text":"hello can you hear me"}
+{"t":70.151,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," hello can you hear"],[0,0.01," me"]]}
+{"t":70.151,"k":"words","text":"hello can you hear me"}
+{"t":70.265,"k":"result","id":3,"i":1,"n":2,"got":[[1,0.96," hello can you hear me"]]}
+{"t":70.265,"k":"words","text":"hello can you hear me"}
+{"t":70.466,"k":"heard","text":"hello can you hear me","conf":0.9604798555374146,"open":1.501,"early":false}
+{"t":74.231,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," test"]]}
+{"t":74.231,"k":"words","text":"test"}
+{"t":74.463,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," testing"]]}
+{"t":74.463,"k":"words","text":"testing"}
+{"t":74.814,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," testing 1"]]}
+{"t":74.814,"k":"words","text":"testing 1"}
+{"t":74.96,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.01," testing 1 2"]]}
+{"t":74.96,"k":"words","text":"testing 1 2"}
+{"t":75.134,"k":"result","id":3,"i":2,"n":4,"got":[[0,0.9," testing"],[0,0.01," one two"]]}
+{"t":75.134,"k":"words","text":"testing one two"}
+{"t":75.15,"k":"result","id":3,"i":2,"n":4,"got":[[0,0.9," testing"],[0,0.01," 1 2 3"]]}
+{"t":75.15,"k":"words","text":"testing 1 2 3"}
+{"t":75.437,"k":"result","id":3,"i":2,"n":3,"got":[[0,0.9," testing 1 2 3"]]}
+{"t":75.437,"k":"words","text":"testing 1 2 3"}
+{"t":75.441,"k":"result","id":3,"i":2,"n":3,"got":[[1,0.86," testing 1 2 3"]]}
+{"t":75.441,"k":"words","text":"testing 1 2 3"}
+{"t":75.641,"k":"heard","text":"testing 1 2 3","conf":0.8611201047897339,"open":1.411,"early":false}
+{"t":79.353,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," also"]]}
+{"t":79.353,"k":"words","text":"also"}
+{"t":79.575,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," also the"]]}
+{"t":79.575,"k":"words","text":"also the"}
+{"t":79.761,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.01," also the green"]]}
+{"t":79.761,"k":"words","text":"also the green"}
+{"t":80.009,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also"],[0,0.01," the green but"]]}
+{"t":80.009,"k":"words","text":"also the green but"}
+{"t":80.078,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also"],[0,0.01," the green button"]]}
+{"t":80.078,"k":"words","text":"also the green button"}
+{"t":80.248,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the"],[0,0.01," green button"]]}
+{"t":80.248,"k":"words","text":"also the green button"}
+{"t":80.352,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green"],[0,0.01," button"]]}
+{"t":80.352,"k":"words","text":"also the green button"}
+{"t":80.494,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green"],[0,0.01," button takes"]]}
+{"t":80.494,"k":"words","text":"also the green button takes"}
+{"t":80.676,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a"]]}
+{"t":80.676,"k":"words","text":"also the green button takes a"}
+{"t":80.873,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a moment"]]}
+{"t":80.873,"k":"words","text":"also the green button takes a moment"}
+{"t":81.089,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a moment to"]]}
+{"t":81.089,"k":"words","text":"also the green button takes a moment to"}
+{"t":81.34,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes"],[0,0.01," a moment to"]]}
+{"t":81.34,"k":"words","text":"also the green button takes a moment to"}
+{"t":81.484,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a"],[0,0.01," moment to"]]}
+{"t":81.484,"k":"words","text":"also the green button takes a moment to"}
+{"t":81.505,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a"],[0,0.01," moment to set"]]}
+{"t":81.505,"k":"words","text":"also the green button takes a moment to set"}
+{"t":81.558,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a"],[0,0.01," moment to settle"]]}
+{"t":81.558,"k":"words","text":"also the green button takes a moment to settle"}
+{"t":81.569,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment"],[0,0.01," to settle"]]}
+{"t":81.569,"k":"words","text":"also the green button takes a moment to settle"}
+{"t":81.665,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to"],[0,0.01," settle"]]}
+{"t":81.665,"k":"words","text":"also the green button takes a moment to settle"}
+{"t":81.922,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to"],[0,0.01," settle you"]]}
+{"t":81.922,"k":"words","text":"also the green button takes a moment to settle you"}
+{"t":82.221,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know"]]}
+{"t":82.221,"k":"words","text":"also the green button takes a moment to settle you know"}
+{"t":82.477,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know the"]]}
+{"t":82.478,"k":"words","text":"also the green button takes a moment to settle you know the"}
+{"t":82.554,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know the kitchen"]]}
+{"t":82.554,"k":"words","text":"also the green button takes a moment to settle you know the kitchen"}
+{"t":82.636,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you"],[0,0.01," know the kitchen"]]}
+{"t":82.636,"k":"words","text":"also the green button takes a moment to settle you know the kitchen"}
+{"t":82.642,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know"],[0,0.01," the kitchen"]]}
+{"t":82.642,"k":"words","text":"also the green button takes a moment to settle you know the kitchen"}
+{"t":82.717,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the"],[0,0.01," kitchen"]]}
+{"t":82.717,"k":"words","text":"also the green button takes a moment to settle you know the kitchen"}
+{"t":83.051,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the"],[0,0.01," kitchen clock"]]}
+{"t":83.051,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock"}
+{"t":83.166,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen"],[0,0.01," clock"]]}
+{"t":83.166,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock"}
+{"t":83.305,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen"],[0,0.01," clock makes"]]}
+{"t":83.305,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes"}
+{"t":83.557,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock"],[0,0.01," makes a"]]}
+{"t":83.557,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a"}
+{"t":83.619,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock"],[0,0.01," makes a small"]]}
+{"t":83.619,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small"}
+{"t":83.715,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes"],[0,0.01," a small"]]}
+{"t":83.715,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small"}
+{"t":83.984,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes"],[0,0.01," a small noise"]]}
+{"t":83.984,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise"}
+{"t":84.06,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a"],[0,0.01," small noise"]]}
+{"t":84.06,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise"}
+{"t":84.156,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise"]]}
+{"t":84.156,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise"}
+{"t":84.378,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at"]]}
+{"t":84.378,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at"}
+{"t":84.547,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at the"]]}
+{"t":84.547,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the"}
+{"t":84.665,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at the top"]]}
+{"t":84.665,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"}
+{"t":84.682,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise"],[0,0.01," at the top"]]}
+{"t":84.682,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"}
+{"t":84.918,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at"],[0,0.01," the top"]]}
+{"t":84.918,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"}
+{"t":84.953,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the"],[0,0.01," top"]]}
+{"t":84.953,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"}
+{"t":84.96,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"]]}
+{"t":84.96,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"}
+{"t":85.231,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I"]]}
+{"t":85.231,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I"}
+{"t":85.39,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean"]]}
+{"t":85.39,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"}
+{"t":85.709,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean the"]]}
+{"t":85.709,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the"}
+{"t":85.896,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean the Ben"]]}
+{"t":85.896,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the Ben"}
+{"t":86.012,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I"],[0,0.01," mean the bench"]]}
+{"t":86.012,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"}
+{"t":86.138,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench"]]}
+{"t":86.138,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"}
+{"t":86.31,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench need"]]}
+{"t":86.31,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench need"}
+{"t":86.389,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench needs"]]}
+{"t":86.389,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs"}
+{"t":86.427,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the"],[0,0.01," bench needs"]]}
+{"t":86.427,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs"}
+{"t":86.441,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the"],[0,0.01," bench needs more"]]}
+{"t":86.441,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"}
+{"t":86.524,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"],[0,0.01," needs more"]]}
+{"t":86.524,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"}
+{"t":86.739,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"],[0,0.01," needs more room"]]}
+{"t":86.739,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room"}
+{"t":86.753,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs"],[0,0.01," more room"]]}
+{"t":86.753,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room"}
+{"t":86.881,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs"],[0,0.01," more room under"]]}
+{"t":86.881,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under"}
+{"t":86.968,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under"]]}
+{"t":86.968,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under"}
+{"t":86.993,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under the"]]}
+{"t":86.993,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the"}
+{"t":87.08,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under the window"]]}
+{"t":87.08,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"}
+{"t":87.14,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room"],[0,0.01," under the window"]]}
+{"t":87.14,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"}
+{"t":87.257,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under"],[0,0.01," the window"]]}
+{"t":87.257,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"}
+{"t":87.443,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the"],[0,0.01," window"]]}
+{"t":87.443,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"}
+{"t":87.56,"k":"result","id":3,"i":3,"n":4,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"]]}
+{"t":87.56,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"}
+{"t":88.038,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I"]]}
+{"t":88.038,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I"}
+{"t":88.348,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I guess"]]}
+{"t":88.348,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess"}
+{"t":88.56,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I guess the"]]}
+{"t":88.56,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the"}
+{"t":88.609,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I"],[0,0.01," guess the"]]}
+{"t":88.609,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the"}
+{"t":88.9,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I"],[0,0.01," guess the garage"]]}
+{"t":88.9,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"}
+{"t":88.923,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess"],[0,0.01," the garage"]]}
+{"t":88.923,"k":"words","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"}
+{"t":89.6,"k":"heard","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage","conf":0,"open":10.248,"early":true}
+{"t":89.601,"k":"speechend","id":3}
+{"t":89.601,"k":"soundend","id":3}
+{"t":89.601,"k":"audioend","id":3}
+{"t":89.647,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the"],[0,0.01," garage fan"]]}
+{"t":89.647,"k":"words","text":"fan"}
+{"t":89.926,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"],[0,0.01," fan"]]}
+{"t":89.926,"k":"words","text":"fan"}
+{"t":90.023,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"],[0,0.01," fan would"]]}
+{"t":90.023,"k":"words","text":"fan would"}
+{"t":90.265,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"],[0,0.01," fan would be"]]}
+{"t":90.265,"k":"words","text":"fan would be"}
+{"t":90.802,"k":"start","id":4}
+{"t":90.802,"k":"state","state":"listening"}
+{"t":90.937,"k":"audiostart","id":4}
+{"t":91.048,"k":"result","id":3,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage fan"],[0,0.01," would be Nic"]]}
+{"t":91.06,"k":"result","id":3,"i":3,"n":4,"got":[[1,0.97," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage fan would be Nic"]]}
+{"t":91.06,"k":"end","id":3}
+{"t":91.4,"k":"heard","text":"fan would be","conf":0,"open":1.754,"early":false}
+{"t":91.803,"k":"soundstart","id":4}
+{"t":91.803,"k":"speechstart","id":4}
+{"t":91.803,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"floor"]]}
+{"t":91.803,"k":"words","text":"floor"}
+{"t":92.048,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"floor is"]]}
+{"t":92.048,"k":"words","text":"floor is"}
+{"t":92.185,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"floor is not"]]}
+{"t":92.185,"k":"words","text":"floor is not"}
+{"t":92.363,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"floor is not level"]]}
+{"t":92.363,"k":"words","text":"floor is not level"}
+{"t":92.38,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor"],[0,0.01," is not level"]]}
+{"t":92.38,"k":"words","text":"floor is not level"}
+{"t":92.531,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is"],[0,0.01," not level"]]}
+{"t":92.531,"k":"words","text":"floor is not level"}
+{"t":92.658,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not"],[0,0.01," level"]]}
+{"t":92.658,"k":"words","text":"floor is not level"}
+{"t":92.879,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"floor is not level"]]}
+{"t":92.879,"k":"words","text":"floor is not level"}
+{"t":93.291,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level"],[0,0.01," when"]]}
+{"t":93.291,"k":"words","text":"floor is not level when"}
+{"t":93.556,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level"],[0,0.01," when the"]]}
+{"t":93.556,"k":"words","text":"floor is not level when the"}
+{"t":93.622,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level"],[0,0.01," when the light"]]}
+{"t":93.622,"k":"words","text":"floor is not level when the light"}
+{"t":93.891,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when"],[0,0.01," the light is"]]}
+{"t":93.892,"k":"words","text":"floor is not level when the light is"}
+{"t":93.987,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when"],[0,0.01," the light is low"]]}
+{"t":93.987,"k":"words","text":"floor is not level when the light is low"}
+{"t":94.07,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the"],[0,0.01," light is low"]]}
+{"t":94.07,"k":"words","text":"floor is not level when the light is low"}
+{"t":94.28,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light"],[0,0.01," is low"]]}
+{"t":94.28,"k":"words","text":"floor is not level when the light is low"}
+{"t":94.493,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is"],[0,0.01," low"]]}
+{"t":94.493,"k":"words","text":"floor is not level when the light is low"}
+{"t":94.618,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"floor is not level when the light is low"]]}
+{"t":94.618,"k":"words","text":"floor is not level when the light is low"}
+{"t":94.748,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low"],[0,0.01," what"]]}
+{"t":94.748,"k":"words","text":"floor is not level when the light is low what"}
+{"t":95.054,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low"],[0,0.01," what I"]]}
+{"t":95.054,"k":"words","text":"floor is not level when the light is low what I"}
+{"t":95.238,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low"],[0,0.01," what I not"]]}
+{"t":95.238,"k":"words","text":"floor is not level when the light is low what I not"}
+{"t":95.398,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low"],[0,0.01," what I noticed"]]}
+{"t":95.398,"k":"words","text":"floor is not level when the light is low what I noticed"}
+{"t":95.545,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what"],[0,0.01," I noticed"]]}
+{"t":95.545,"k":"words","text":"floor is not level when the light is low what I noticed"}
+{"t":95.581,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what"],[0,0.01," I noticed is"]]}
+{"t":95.581,"k":"words","text":"floor is not level when the light is low what I noticed is"}
+{"t":95.747,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I"],[0,0.01," noticed is the"]]}
+{"t":95.747,"k":"words","text":"floor is not level when the light is low what I noticed is the"}
+{"t":95.957,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I"],[0,0.01," noticed is the garage"]]}
+{"t":95.957,"k":"words","text":"floor is not level when the light is low what I noticed is the garage"}
+{"t":96.007,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed"],[0,0.01," is the garage"]]}
+{"t":96.007,"k":"words","text":"floor is not level when the light is low what I noticed is the garage"}
+{"t":96.04,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is"],[0,0.01," the garage"]]}
+{"t":96.04,"k":"words","text":"floor is not level when the light is low what I noticed is the garage"}
+{"t":96.131,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the"],[0,0.01," garage"]]}
+{"t":96.131,"k":"words","text":"floor is not level when the light is low what I noticed is the garage"}
+{"t":96.468,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan"]]}
+{"t":96.469,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan"}
+{"t":96.785,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan remind"]]}
+{"t":96.785,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan remind"}
+{"t":97.13,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan reminds me"]]}
+{"t":97.13,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me"}
+{"t":97.254,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me"]]}
+{"t":97.254,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me"}
+{"t":97.493,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me of"]]}
+{"t":97.493,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of"}
+{"t":97.7,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me of the"]]}
+{"t":97.7,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the"}
+{"t":98.028,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me"],[0,0.01," of the one"]]}
+{"t":98.028,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one"}
+{"t":98.305,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me"],[0,0.01," of the one at"]]}
+{"t":98.305,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at"}
+{"t":98.409,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me of"],[0,0.01," the one at the"]]}
+{"t":98.409,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the"}
+{"t":98.481,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me of"],[0,0.01," the one that the"]]}
+{"t":98.481,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the"}
+{"t":98.494,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me of the"],[0,0.01," one at the station"]]}
+{"t":98.494,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"}
+{"t":98.512,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me of the one"],[0,0.01," at the station"]]}
+{"t":98.512,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"}
+{"t":98.552,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"]]}
+{"t":98.552,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"}
+{"t":98.56,"k":"result","id":4,"i":0,"n":1,"got":[[1,0.96,"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"]]}
+{"t":98.56,"k":"words","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station"}
+{"t":98.76,"k":"heard","text":"floor is not level when the light is low what I noticed is the garage fan reminds me of the one at the station","conf":0.957552969455719,"open":6.957,"early":false}
+{"t":102.722,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.01," done"]]}
+{"t":102.722,"k":"words","text":"done"}
+{"t":102.98,"k":"result","id":4,"i":1,"n":2,"got":[[1,0.9," done"]]}
+{"t":102.98,"k":"words","text":"done"}
+{"t":103.18,"k":"heard","text":"done","conf":0.899726152420044,"open":0.459,"early":false}
+{"t":117.528,"k":"speechend","id":4}
+{"t":117.528,"k":"soundend","id":4}
+{"t":117.528,"k":"audioend","id":4}
+{"t":117.565,"k":"end","id":4}
+{"t":117.566,"k":"start","id":5}
+{"t":117.566,"k":"state","state":"listening"}
+{"t":117.828,"k":"audiostart","id":5}
