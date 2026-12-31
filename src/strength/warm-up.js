@@ -65,7 +65,7 @@ export class WarmUp {
   /** Its two answers, or the way out. */
   view() {
     if (this.step === 'ask') return { title: this.sec >= 110 ? 'Two-minute warm-up first?' : 'Short warm-up first?', sub: this.list.filter((id, i, a) => a.indexOf(id) === i).map((id) => WARM[id].name).join(', '), options: [['go', 'Go'], ['skip', 'Skip']], say: ['go', 'skip'] };
-    if (this.step === 'on') return { title: '', sub: '', options: [['skip', 'Skip the rest']], say: ['skip'] };
+    if (this.step === 'on') return { title: '', sub: '', options: [['skip', 'Skip warm-up']], say: ['skip'] };
     return null;
   }
 

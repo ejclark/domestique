@@ -68,7 +68,7 @@ test('Q: I say go. What do I do, how long, and does the first lift follow by its
   assert.equal(text('exercise'), 'Arm swings');
   assert.match(text('label'), /^(1:5\d|2:00) left, then slow squats$/);
   assert.match(text('set-say'), /arms wide/);
-  assert.deepEqual(boxes(), ['Skip the rest']);
+  assert.deepEqual(boxes(), ['Skip warm-up']);
   await advance(40_000);
   assert.equal(text('exercise'), 'Slow squats');
   assert.match(said.join(' '), /Slow squats, as deep as feels easy/);

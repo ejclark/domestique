@@ -45,6 +45,7 @@
    Go and Skip are the same size and the same color: neither is the one to press. */
 .st-lift #live#live[data-screen="warm"]:not([hidden]) { display: flex; flex-direction: column; position: relative; overflow: hidden; }
 #live#live[data-screen="warm"] > :is(.st-bar, .st-exercise, .st-label, .st-set-say) { position: relative; z-index: 2; } /* his room runs on behind the words */
+body:has(#live[data-screen="warm"]:not([hidden])) #buddy-words { visibility: hidden; } /* what the coach says stands under him already */
 /* nothing here to look at from the other side: his own camera turns to what matters */
 #live#live:is([data-screen="warm"], [data-move="true"]) :is(.st-look, .st-look-now) { display: none; }
 .st-lift #live#live[data-screen="warm"] > .st-exercise { order: 1; margin: 10px 0 0; color: var(--strong); font: 700 min(44px, calc((100vw - 32px) / (var(--n, 12) * 0.5)))/1.05 var(--font-num); letter-spacing: -0.03em; text-wrap: balance; }
