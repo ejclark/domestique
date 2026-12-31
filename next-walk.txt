@@ -1,0 +1,469 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Starter weights. Set your own › Plan Thighs Thu, Dec 31 TODAY, THURSDAY · Thighs and calves · Squat, leg curl and extension · 10 sets About 23 min. Start now, done by 11:12. Get out: leg attachment, adjustable dumbbells, fixed dumbbells (15 lb). Week 1 of 2, lighter on purpose: fewer sets while your body gets used to it. Full from week 3. Start Thighs and calves Starter weights, not yours yet Set your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. YOUR 
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Thighs and calves · about 23 min Start Plan and settings Starter weights, not yours yet Set your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Dumbbell squat 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 
+  0:02  HE TAPS      #start "Start Thighs and calves"
+  0:02  COACH        Thighs and calves.
+  0:03  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:04  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:08  HE SAYS      no
+  0:09  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:09  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:09  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:11  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  HE SAYS      go
+  0:13  COACH        Swing your arms wide, then across. Big and loose.
+  0:13  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:14  SECOND       warm | Arm swings | Following your phone | false | false
+  0:53  SECOND       warm | Slow squats | Following your phone | false | false
+  0:53  COACH        Slow squats, as deep as feels easy.
+  0:53  SEES         warm runs | Slow squats | t left, then band pull-aparts |  |  | Say “skip” Skip warm-up | 
+  1:33  SEES         warm runs | Band pull-aparts | t left |  |  | Say “skip” Skip warm-up | 
+  1:33  SECOND       warm | Band pull-aparts | Following your phone | false | false
+  1:33  COACH        Light band. Pull it apart, arms straight.
+  2:13  COACH        First up, dumbbell squat, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready.
+  2:13  SEES         ready | Dumbbell squat | Say “ready” | 8 reps × 7.5 lb each hand 7.5 lb |  |  | 
+  2:13  BY THE MIC   First up, dumbbell squat, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready. (Microphone on. Tap to turn it off)
+  2:14  SECOND       ready | Dumbbell squat | Following your phone | false | false
+  2:25  COACH        No Claude key, so I run the sets and write down what you say.
+  2:26  BY THE MIC   No Claude key, so I run the sets and write down what you say. (Microphone on. Tap to turn it off)
+  2:31  HE SAYS      ready
+  2:32  SEES         set | Dumbbell squat | Warm-up 1 of 2 · start in 5 | 0 / 8 reps × 7.5 lb each hand |  |  | watch
+  2:32  COACH        8 reps. Say done.
+  2:32  BY THE MIC   Got “ready” (Microphone on. Tap to turn it off)
+  2:33  SEES         set | Dumbbell squat | Warm-up 1 of 2 · start in 4 | 0 / 8 reps × 7.5 lb each hand |  |  | watch
+  2:33  SECOND       set | Dumbbell squat | Following your phone | false | false
+  2:35  SEES         set | Dumbbell squat | Warm-up 1 of 2 · start in 3 | 0 / 8 reps × 7.5 lb each hand |  |  | lead
+  2:35  SEES         set | Dumbbell squat | Warm-up 1 of 2 · start in 2 | 0 / 8 reps × 7.5 lb each hand |  |  | lead
+  2:36  SEES         set | Dumbbell squat | Warm-up 1 of 2 · start in 1 | 0 / 8 reps × 7.5 lb each hand |  |  | lead
+  2:37  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 0 / 8 reps × 7.5 lb each hand |  |  | follow
+  2:41  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 1 / 8 reps × 7.5 lb each hand |  |  | follow
+  2:45  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 2 / 8 reps × 7.5 lb each hand |  |  | follow
+  2:49  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 3 / 8 reps × 7.5 lb each hand |  |  | follow
+  2:53  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 4 / 8 reps × 7.5 lb each hand |  |  | follow
+  2:57  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 5 / 8 reps × 7.5 lb each hand |  |  | follow
+  3:01  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 6 / 8 reps × 7.5 lb each hand |  |  | follow
+  3:05  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 7 / 8 reps × 7.5 lb each hand |  |  | follow
+  3:09  SEES         set | Dumbbell squat | Warm-up 1 of 2 · count with me | 8 / 8 reps × 7.5 lb each hand |  |  | follow
+  3:09  SEES         set | Dumbbell squat | Warm-up 1 of 2 · that's 8 | 8 / 8 reps × 7.5 lb each hand |  |  | finished
+  3:09  HE SAYS      done
+  3:10  COACH        Rest 45.
+  3:10  SEES         rest |  | Rest |  | Dumbbell squat |  |  | clock 0:45
+  3:10  BY THE MIC   Got “done” (Microphone on. Tap to turn it off)
+  3:11  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  3:20  COACH        Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves.
+  3:43  SEES         rest waits for him |  |  |  | Dumbbell squat |  |  | clock Say “ready”
+  3:45  COACH        Warm-up. 5 reps. Say ready.
+  3:49  HE SAYS      ready
+  3:50  SEES         set | Dumbbell squat | Warm-up 2 of 2 · start in 5 | 0 / 5 reps × 10 lb each hand |  |  | watch
+  3:50  BY THE MIC   “ready” (Microphone on. Tap to turn it off)
+  3:51  SEES         set | Dumbbell squat | Warm-up 2 of 2 · start in 4 | 0 / 5 reps × 10 lb each hand |  |  | watch
+  3:51  SECOND       set | Dumbbell squat | Following your phone | false | false
+  3:52  SEES         set | Dumbbell squat | Warm-up 2 of 2 · start in 3 | 0 / 5 reps × 10 lb each hand |  |  | lead
+  3:53  SEES         set | Dumbbell squat | Warm-up 2 of 2 · start in 2 | 0 / 5 reps × 10 lb each hand |  |  | lead
+  3:54  SEES         set | Dumbbell squat | Warm-up 2 of 2 · start in 1 | 0 / 5 reps × 10 lb each hand |  |  | lead
+  3:55  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 0 / 5 reps × 10 lb each hand |  |  | follow
+  3:59  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 1 / 5 reps × 10 lb each hand |  |  | follow
+  4:03  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 2 / 5 reps × 10 lb each hand |  |  | follow
+  4:07  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 3 / 5 reps × 10 lb each hand |  |  | follow
+  4:11  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 4 / 5 reps × 10 lb each hand |  |  | follow
+  4:15  SEES         set | Dumbbell squat | Warm-up 2 of 2 · count with me | 5 / 5 reps × 10 lb each hand |  |  | follow
+  4:15  SEES         set | Dumbbell squat | Warm-up 2 of 2 · that's 5 | 5 / 5 reps × 10 lb each hand |  |  | finished
+  4:15  HE SAYS      done
+  4:16  LOST         the mic was between two sessions: done
+  4:25  HE SAYS      done
+  4:25  COACH        Put both back in their cradles. Rest 45.
+  4:25  SEES         rest |  | Rest |  | Dumbbell squat |  |  | clock 0:45
+  4:26  SECOND       rest |  | Following your phone | false | false | clock 0:45
+  4:35  COACH        Get the fixed pair of 15s.
+  4:59  SEES         rest waits for him |  |  |  | Dumbbell squat |  |  | clock Say “ready”
+  5:01  COACH        First real set. 10 reps. Leave 2 or 3 in the tank. Say ready.
+  5:06  HE SAYS      ready
+  5:07  SEES         set | Dumbbell squat | Set 1 of 2 · start in 5 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  5:08  SEES         set | Dumbbell squat | Set 1 of 2 · start in 4 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  5:08  SECOND       set | Dumbbell squat | Following your phone | false | false
+  5:09  SEES         set | Dumbbell squat | Set 1 of 2 · start in 3 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  5:10  SEES         set | Dumbbell squat | Set 1 of 2 · start in 2 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  5:11  SEES         set | Dumbbell squat | Set 1 of 2 · start in 1 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  5:12  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 0 / 10 reps × 15 lb each hand |  |  | follow
+  5:16  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 1 / 10 reps × 15 lb each hand |  |  | follow
+  5:20  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 2 / 10 reps × 15 lb each hand |  |  | follow
+  5:24  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 3 / 10 reps × 15 lb each hand |  |  | follow
+  5:28  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 4 / 10 reps × 15 lb each hand |  |  | follow
+  5:32  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 5 / 10 reps × 15 lb each hand |  |  | follow
+  5:36  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 6 / 10 reps × 15 lb each hand |  |  | follow
+  5:40  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 7 / 10 reps × 15 lb each hand |  |  | follow
+  5:44  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 8 / 10 reps × 15 lb each hand |  |  | follow
+  5:48  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 9 / 10 reps × 15 lb each hand |  |  | follow
+  5:52  SEES         set | Dumbbell squat | Set 1 of 2 · count with me | 10 / 10 reps × 15 lb each hand |  |  | follow
+  5:52  SEES         set | Dumbbell squat | Set 1 of 2 · that's 10 | 10 / 10 reps × 15 lb each hand |  |  | finished
+  5:52  HE SAYS      done
+  5:53  SEES         rest |  | Rest |  | Leg curl |  |  | clock 0:15
+  5:53  COACH        Put the 15s down.
+  5:54  SECOND       rest |  | Following your phone | false | false | clock 0:37
+  6:05  PLANTED      the phone loads its page again
+  6:05  SEES         first |  |  |  |  |  | 
+  6:06  SEES         the first screen: Thighs and calves is still open 1 of 10 sets done, left a minute ago. Set 1 of 2 Lying leg curl 13 reps 2.5 2.5 5 lb 13 reps × 5 lb of plates Carry on The microphone listens again End workout Your set is kept Don’t count this workout Delete it Your set is lost
+  6:06  HE TAPS      #open-go "Carry on The microphone listens again"
+  6:06  COACH        Back in Thighs and calves, where you left it.
+  6:06  SEES         rest |  | Rest |  | Leg curl |  |  | clock 0:37
+  6:10  COACH        Updated. Say ready.
+  6:28  COACH        Not this: hips lift off the pad.
+  6:31  SEES         rest waits for him |  |  |  | Leg curl |  |  | clock Say “ready”
+  6:32  COACH        Like this: hips stay on the pad.
+  6:36  COACH        Then your thighs do it, not your lower back.
+  6:40  HE SAYS      ready
+  6:40  COACH        13 reps. Leave 2 or 3 in the tank.
+  6:40  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · start in 5 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  6:42  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · start in 4 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  6:42  SECOND       set | Leg curl | Following your phone | false | false
+  6:44  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · start in 3 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  6:45  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · start in 2 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  6:46  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · start in 1 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  6:47  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 0 / 13 reps × 5 lb of plates |  |  | follow
+  6:51  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 1 / 13 reps × 5 lb of plates |  |  | follow
+  6:55  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 2 / 13 reps × 5 lb of plates |  |  | follow
+  6:59  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 3 / 13 reps × 5 lb of plates |  |  | follow
+  7:03  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 4 / 13 reps × 5 lb of plates |  |  | follow
+  7:07  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 5 / 13 reps × 5 lb of plates |  |  | follow
+  7:11  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 6 / 13 reps × 5 lb of plates |  |  | follow
+  7:15  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 7 / 13 reps × 5 lb of plates |  |  | follow
+  7:19  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 8 / 13 reps × 5 lb of plates |  |  | follow
+  7:23  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 9 / 13 reps × 5 lb of plates |  |  | follow
+  7:27  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 10 / 13 reps × 5 lb of plates |  |  | follow
+  7:31  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 11 / 13 reps × 5 lb of plates |  |  | follow
+  7:35  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 12 / 13 reps × 5 lb of plates |  |  | follow
+  7:39  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · count with me | 13 / 13 reps × 5 lb of plates |  |  | follow
+  7:39  SEES         set | Lying leg curl (bench attachment) | Set 1 of 2 · that's 13 | 13 / 13 reps × 5 lb of plates |  |  | finished
+  7:39  HE SAYS      done
+  7:40  SEES         rest |  | Rest |  | Dumbbell squat | Leg curl: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+  7:40  COACH        Put the bar down. Rest 75.
+  7:42  SECOND       rest |  | Following your phone | false | false | clock 1:14
+  8:00  COACH        Get the fixed pair of 15s.
+  8:00  SEES         rest |  | Rest |  | Dumbbell squat |  |  | clock 0:55
+  8:03  COACH        Leg curl first: how many were left on each?
+  8:03  SEES         rest |  | Rest |  | Dumbbell squat | Leg curl: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:52
+  8:07  HE SAYS      two left
+  8:07  BY THE MIC   “two left” (Microphone on. Tap to turn it off)
+  8:08  COACH        Leg curl, 2 left. And the squat?
+  8:08  SEES         rest |  | Rest |  | Dumbbell squat | Dumbbell squat: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:48
+  8:08  BY THE MIC   Got “two left” (Microphone on. Tap to turn it off)
+  8:28  SEES         rest |  | Rest |  | Dumbbell squat |  |  | clock 0:28
+  8:35  COACH        Dumbbell squat. 10 reps. Last set.
+  8:35  SEES         rest |  | Get set |  | Dumbbell squat |  |  | clock 0: 20
+  8:45  SEES         set | Dumbbell squat | Set 2 of 2 · start in 10 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:46  SEES         set | Dumbbell squat | Set 2 of 2 · start in 9 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:46  SECOND       set | Dumbbell squat | Following your phone | false | false
+  8:47  SEES         set | Dumbbell squat | Set 2 of 2 · start in 8 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:48  SEES         set | Dumbbell squat | Set 2 of 2 · start in 7 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:49  SEES         set | Dumbbell squat | Set 2 of 2 · start in 6 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:50  SEES         set | Dumbbell squat | Set 2 of 2 · start in 5 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:51  SEES         set | Dumbbell squat | Set 2 of 2 · start in 4 | 0 / 10 reps × 15 lb each hand |  |  | watch
+  8:52  SEES         set | Dumbbell squat | Set 2 of 2 · start in 3 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  8:53  SEES         set | Dumbbell squat | Set 2 of 2 · start in 2 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  8:54  SEES         set | Dumbbell squat | Set 2 of 2 · start in 1 | 0 / 10 reps × 15 lb each hand |  |  | lead
+  8:55  SEES         set | Dumbbell squat | Set 2 of 2 · count with me | 0 / 10 reps × 15 lb each hand |  |  | follow
+  8:59  SEES         set | Dumbbell squat | Set 2 of 2 · count with me | 1 / 10 reps × 15 lb each hand |  |  | follow
+  9:03  SEES         set | Dumbbell squat | Set 2 of 2 · count with me | 2 / 10 reps × 15 lb each hand |  |  | follow
+  9:07  SEES         set | Dumbbell squat | Set 2 of 2 · count with me | 3 / 10 reps × 15 lb each hand |  |  | follow
+  9:11  SEES         set | Dumbbell squat | Set 2 of 2 · count with me | 4 / 10 reps × 15 lb each hand |  |  | follow
+  9:11  HE SAYS      done, I only got 6
+  9:13  SEES         rest |  | Rest |  | Leg curl |  |  | clock 0:22
+  9:13  COACH        Put the 15s down.
+  9:13  BY THE MIC   Got “done, I only got 6” (Microphone on. Tap to turn it off)
+  9:14  SECOND       rest |  | Following your phone | false | false | clock 0:21
+  9:15  SEES         rest |  | Get set |  | Leg curl |  |  | clock 0: 20
+  9:22  PLANTED      he talks about something else for a while
+  9:22  HE SAYS      my shoulder feels fine today by the way
+  9:25  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 10 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  9:26  BY THE MIC   Heard you (Microphone on. Tap to turn it off)
+  9:26  HE SAYS      I was thinking we should paint this room some time
+  9:29  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 6 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  9:29  SECOND       set | Leg curl | Following your phone | false | false
+  9:29  LOST         the mic was between two sessions: I was thinking we should paint this room some time
+  9:29  HE SAYS      anyway
+  9:30  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 5 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  9:31  BY THE MIC   Heard “anyway” (Microphone on. Tap to turn it off)
+  9:32  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 4 | 0 / 13 reps × 5 lb of plates |  |  | watch
+  9:33  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 3 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  9:34  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 2 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  9:35  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · start in 1 | 0 / 13 reps × 5 lb of plates |  |  | lead
+  9:36  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 0 / 13 reps × 5 lb of plates |  |  | follow
+  9:39  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 1 / 13 reps × 5 lb of plates |  |  | follow
+  9:43  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 2 / 13 reps × 5 lb of plates |  |  | follow
+  9:47  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 3 / 13 reps × 5 lb of plates |  |  | follow
+  9:51  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 4 / 13 reps × 5 lb of plates |  |  | follow
+  9:55  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 5 / 13 reps × 5 lb of plates |  |  | follow
+  9:59  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 6 / 13 reps × 5 lb of plates |  |  | follow
+ 10:03  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 7 / 13 reps × 5 lb of plates |  |  | follow
+ 10:07  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 8 / 13 reps × 5 lb of plates |  |  | follow
+ 10:11  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 9 / 13 reps × 5 lb of plates |  |  | follow
+ 10:15  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 10 / 13 reps × 5 lb of plates |  |  | follow
+ 10:19  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 11 / 13 reps × 5 lb of plates |  |  | follow
+ 10:23  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 12 / 13 reps × 5 lb of plates |  |  | follow
+ 10:27  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · count with me | 13 / 13 reps × 5 lb of plates |  |  | follow
+ 10:28  SEES         set | Lying leg curl (bench attachment) | Set 2 of 2 · that's 13 | 13 / 13 reps × 5 lb of plates |  |  | finished
+ 10:28  HE SAYS      done
+ 10:28  COACH        Put the bar down. Rest 75.
+ 10:28  SEES         rest |  | Rest |  | Romanian deadlift | Leg curl: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 10:29  SECOND       rest |  | Following your phone | false | false | clock 1:14
+ 10:48  COACH        Romanian deadlift next. Get the fixed pair of 15s. A dumbbell in each hand, against your thighs. Palms face you.
+ 10:48  SEES         rest |  | Rest |  | Romanian deadlift | Leg curl: felt where? Back of thighs Calves Lower back Not sure |  | clock 0:55
+ 10:56  COACH        Where did you feel the leg curl most?
+ 11:13  SEES         rest |  | Rest |  | Romanian deadlift |  |  | clock 0:30
+ 11:16  COACH        Not this: knees bend into a squat.
+ 11:20  COACH        Like this: push your hips back.
+ 11:23  COACH        Then the backs of your thighs do the work.
+ 11:31  SEES         rest waits for him |  |  |  | Romanian deadlift |  |  | clock Say “ready”
+ 11:33  COACH        Romanian deadlift. 10 reps. Leave 2 or 3 in the tank. Say ready.
+ 11:39  HE SAYS      ready
+ 11:39  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · start in 5 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 11:41  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · start in 4 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 11:41  SECOND       set | Romanian deadlift | Following your phone | false | false
+ 11:42  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · start in 3 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 11:43  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · start in 2 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 11:44  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · start in 1 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 11:45  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 0 / 10 reps × 15 lb each hand |  |  | follow
+ 11:48  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 1 / 10 reps × 15 lb each hand |  |  | follow
+ 11:52  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 2 / 10 reps × 15 lb each hand |  |  | follow
+ 11:56  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 3 / 10 reps × 15 lb each hand |  |  | follow
+ 12:00  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 4 / 10 reps × 15 lb each hand |  |  | follow
+ 12:04  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 5 / 10 reps × 15 lb each hand |  |  | follow
+ 12:08  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 6 / 10 reps × 15 lb each hand |  |  | follow
+ 12:12  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 7 / 10 reps × 15 lb each hand |  |  | follow
+ 12:16  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 8 / 10 reps × 15 lb each hand |  |  | follow
+ 12:20  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 9 / 10 reps × 15 lb each hand |  |  | follow
+ 12:24  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · count with me | 10 / 10 reps × 15 lb each hand |  |  | follow
+ 12:25  SEES         set | Dumbbell Romanian deadlift | Set 1 of 2 · that's 10 | 10 / 10 reps × 15 lb each hand |  |  | finished
+ 12:25  HE SAYS      done
+ 12:25  SEES         rest |  | Rest |  | Leg extension |  |  | clock 0:15
+ 12:25  COACH        Put the 15s down.
+ 12:26  SECOND       rest |  | Following your phone | false | false | clock 0:14
+ 12:28  SEES         rest waits for him |  |  |  | Leg extension |  |  | clock Say “ready”
+ 12:35  PLANTED      the second screen loads its page again
+ 12:35  SECOND       first |  |  | false | false
+ 12:36  SECOND       rest |  | Following your phone | false | false | clock 0:06
+ 12:37  HE SAYS      ready
+ 12:38  COACH        Now leg extension, 10 pounds, a 5 on each peg. 14 reps. Leave 2 or 3 in the tank.
+ 12:38  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · start in 5 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 12:39  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · start in 4 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 12:39  SECOND       set | Leg extension | Following your phone | false | false
+ 12:45  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · start in 3 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 12:46  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · start in 2 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 12:47  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · start in 1 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 12:48  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 0 / 14 reps × 10 lb of plates |  |  | follow
+ 12:52  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 1 / 14 reps × 10 lb of plates |  |  | follow
+ 12:56  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 2 / 14 reps × 10 lb of plates |  |  | follow
+ 13:00  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 3 / 14 reps × 10 lb of plates |  |  | follow
+ 13:04  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 4 / 14 reps × 10 lb of plates |  |  | follow
+ 13:08  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 5 / 14 reps × 10 lb of plates |  |  | follow
+ 13:12  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 6 / 14 reps × 10 lb of plates |  |  | follow
+ 13:16  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 7 / 14 reps × 10 lb of plates |  |  | follow
+ 13:20  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 8 / 14 reps × 10 lb of plates |  |  | follow
+ 13:24  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 9 / 14 reps × 10 lb of plates |  |  | follow
+ 13:28  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 10 / 14 reps × 10 lb of plates |  |  | follow
+ 13:32  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 11 / 14 reps × 10 lb of plates |  |  | follow
+ 13:36  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 12 / 14 reps × 10 lb of plates |  |  | follow
+ 13:40  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 13 / 14 reps × 10 lb of plates |  |  | follow
+ 13:44  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · count with me | 14 / 14 reps × 10 lb of plates |  |  | follow
+ 13:44  SEES         set | Leg extension (bench attachment) | Set 1 of 2 · that's 14 | 14 / 14 reps × 10 lb of plates |  |  | finished
+ 13:44  HE SAYS      done
+ 13:45  LOST         the mic was between two sessions: done
+ 13:54  HE SAYS      done
+ 13:54  SEES         rest |  | Rest |  | Romanian deadlift | Leg extension: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 13:54  COACH        Put the bar down. Rest 75.
+ 13:56  SECOND       rest |  | Following your phone | false | false | clock 1:14
+ 14:14  COACH        Then Romanian deadlift.
+ 14:15  SEES         rest |  | Rest |  | Romanian deadlift |  |  | clock 0:55
+ 14:16  COACH        Leg extension first: how many were left on each?
+ 14:16  SEES         rest |  | Rest |  | Romanian deadlift | Leg extension: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:54
+ 14:20  HE SAYS      two left
+ 14:21  COACH        Leg extension, 2 left. And the deadlift?
+ 14:21  SEES         rest |  | Rest |  | Romanian deadlift | Romanian deadlift: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:49
+ 14:41  SEES         rest |  | Rest |  | Romanian deadlift |  |  | clock 0:29
+ 14:48  COACH        Romanian deadlift. 10 reps at 15. Last set.
+ 14:48  SEES         rest |  | Get set |  | Romanian deadlift |  |  | clock 0: 22
+ 14:58  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 12 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 14:59  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 11 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 14:59  SECOND       set | Romanian deadlift | Following your phone | false | false
+ 15:00  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 10 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:01  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 9 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:02  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 8 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:03  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 7 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:04  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 6 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:05  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 5 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:06  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 4 | 0 / 10 reps × 15 lb each hand |  |  | watch
+ 15:07  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 3 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 15:08  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 2 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 15:09  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · start in 1 | 0 / 10 reps × 15 lb each hand |  |  | lead
+ 15:10  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 0 / 10 reps × 15 lb each hand |  |  | follow
+ 15:13  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 1 / 10 reps × 15 lb each hand |  |  | follow
+ 15:17  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 2 / 10 reps × 15 lb each hand |  |  | follow
+ 15:21  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 3 / 10 reps × 15 lb each hand |  |  | follow
+ 15:25  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 4 / 10 reps × 15 lb each hand |  |  | follow
+ 15:29  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 5 / 10 reps × 15 lb each hand |  |  | follow
+ 15:33  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 6 / 10 reps × 15 lb each hand |  |  | follow
+ 15:37  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 7 / 10 reps × 15 lb each hand |  |  | follow
+ 15:41  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 8 / 10 reps × 15 lb each hand |  |  | follow
+ 15:45  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 9 / 10 reps × 15 lb each hand |  |  | follow
+ 15:49  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · count with me | 10 / 10 reps × 15 lb each hand |  |  | follow
+ 15:50  SEES         set | Dumbbell Romanian deadlift | Set 2 of 2 · that's 10 | 10 / 10 reps × 15 lb each hand |  |  | finished
+ 15:50  HE SAYS      done
+ 15:50  SEES         rest |  | Rest |  | Leg extension |  |  | clock 0:22
+ 15:50  COACH        Put the 15s down.
+ 15:52  SECOND       rest |  | Following your phone | false | false | clock 0:21
+ 15:53  SEES         rest |  | Get set |  | Leg extension |  |  | clock 0: 20
+ 16:03  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 10 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:03  COACH        Now leg extension. 14 reps.
+ 16:04  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 9 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:04  SECOND       set | Leg extension | Following your phone | false | false
+ 16:05  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 8 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:06  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 7 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:07  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 6 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:08  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 5 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:09  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 4 | 0 / 14 reps × 10 lb of plates |  |  | watch
+ 16:10  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 3 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 16:11  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 2 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 16:12  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · start in 1 | 0 / 14 reps × 10 lb of plates |  |  | lead
+ 16:13  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 0 / 14 reps × 10 lb of plates |  |  | follow
+ 16:16  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 1 / 14 reps × 10 lb of plates |  |  | follow
+ 16:20  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 2 / 14 reps × 10 lb of plates |  |  | follow
+ 16:24  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 3 / 14 reps × 10 lb of plates |  |  | follow
+ 16:28  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 4 / 14 reps × 10 lb of plates |  |  | follow
+ 16:32  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 5 / 14 reps × 10 lb of plates |  |  | follow
+ 16:36  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 6 / 14 reps × 10 lb of plates |  |  | follow
+ 16:40  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 7 / 14 reps × 10 lb of plates |  |  | follow
+ 16:44  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 8 / 14 reps × 10 lb of plates |  |  | follow
+ 16:48  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 9 / 14 reps × 10 lb of plates |  |  | follow
+ 16:52  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 10 / 14 reps × 10 lb of plates |  |  | follow
+ 16:56  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 11 / 14 reps × 10 lb of plates |  |  | follow
+ 17:00  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 12 / 14 reps × 10 lb of plates |  |  | follow
+ 17:04  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 13 / 14 reps × 10 lb of plates |  |  | follow
+ 17:08  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · count with me | 14 / 14 reps × 10 lb of plates |  |  | follow
+ 17:09  SEES         set | Leg extension (bench attachment) | Set 2 of 2 · that's 14 | 14 / 14 reps × 10 lb of plates |  |  | finished
+ 17:09  HE SAYS      done
+ 17:09  SEES         rest |  | Rest |  | One-leg calf raise | Leg extension: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 17:09  COACH        Put the bar down. Rest 75.
+ 17:10  SECOND       rest |  | Following your phone | false | false | clock 1:14
+ 17:29  COACH        One-leg calf raise next. Dial one dumbbell to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves. On your standing-leg side. Palm faces your leg.
+ 17:29  SEES         rest |  | Rest |  | One-leg calf raise |  |  | clock 0:55
+ 17:40  COACH        Leg extension first: how many were left on each?
+ 17:40  SEES         rest |  | Rest |  | One-leg calf raise | Leg extension: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:44
+ 17:44  HE SAYS      two left
+ 17:46  COACH        Leg extension, 2 left. And the deadlift?
+ 17:46  SEES         rest |  | Rest |  | One-leg calf raise | Romanian deadlift: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:39
+ 17:50  COACH        Not this: knee bends to push up.
+ 17:55  COACH        Like this: knee straight, then rise high.
+ 17:58  COACH        A straight knee makes the calf work.
+ 18:06  SEES         rest |  | Rest |  | One-leg calf raise |  |  | clock 0:19
+ 18:13  SEES         rest waits for him |  |  |  | One-leg calf raise |  |  | clock Say “ready”
+ 18:14  COACH        One-leg calf raise. 13 reps each side. Leave 2 or 3 in the tank. Say ready.
+ 18:21  HE SAYS      ready
+ 18:21  SEES         set | Single-leg calf raise | Set 1 of 2 · start in 5 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 18:23  SEES         set | Single-leg calf raise | Set 1 of 2 · start in 4 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 18:23  SECOND       set | One-leg calf raise | Following your phone | false | false
+ 18:24  SEES         set | Single-leg calf raise | Set 1 of 2 · start in 3 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 18:25  SEES         set | Single-leg calf raise | Set 1 of 2 · start in 2 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 18:26  SEES         set | Single-leg calf raise | Set 1 of 2 · start in 1 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 18:27  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 0 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:30  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 1 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:34  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 2 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:38  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 3 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:42  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 4 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:46  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 5 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:50  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 6 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:54  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 7 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 18:58  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 8 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:02  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 9 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:06  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 10 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:10  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 11 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:14  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 12 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:18  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 13 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 19:19  SEES         set | Single-leg calf raise | Set 1 of 2 · now the other side, start in 5 | 0 / 13 reps × 20 lb dumbbell |  |  | switch
+ 19:19  COACH        Other side.
+ 19:20  SEES         set | Single-leg calf raise | Set 1 of 2 · now the other side, start in 4 | 0 / 13 reps × 20 lb dumbbell |  |  | switch
+ 19:21  SEES         set | Single-leg calf raise | Set 1 of 2 · now the other side, start in 3 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 19:22  SEES         set | Single-leg calf raise | Set 1 of 2 · now the other side, start in 2 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 19:23  SEES         set | Single-leg calf raise | Set 1 of 2 · now the other side, start in 1 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 19:24  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 0 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:27  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 1 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:31  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 2 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:35  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 3 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:39  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 4 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:43  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 5 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:47  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 6 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:51  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 7 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:55  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 8 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 19:59  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 9 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 20:03  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 10 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 20:07  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 11 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 20:11  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 12 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 20:15  SEES         set | Single-leg calf raise | Set 1 of 2 · count with me | 13 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 20:16  SEES         set | Single-leg calf raise | Set 1 of 2 · that's 13 | 13 / 13 reps other side × 20 lb dumbbell |  |  | finished
+ 20:16  HE SAYS      done
+ 20:16  COACH        Rest 60.
+ 20:16  SEES         rest |  | Rest |  | One-leg calf raise | How many more could you have done? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:00
+ 20:18  SECOND       rest |  | Following your phone | false | false | clock 0:59
+ 20:36  COACH        How many more could you have done?
+ 20:40  HE SAYS      two left
+ 20:41  COACH        2 left.
+ 20:41  SEES         rest |  | Rest |  | One-leg calf raise |  |  | clock 0:36
+ 20:56  SEES         rest |  | Get set |  | One-leg calf raise |  |  | clock 0: 20
+ 20:56  COACH        Same again. 13 reps each side. Last set.
+ 21:06  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 10 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:07  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 9 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:08  SECOND       set | One-leg calf raise | Following your phone | false | false
+ 21:08  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 8 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:09  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 7 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:10  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 6 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:11  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 5 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:12  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 4 | 0 / 13 reps first side × 20 lb dumbbell |  |  | watch
+ 21:13  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 3 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 21:14  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 2 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 21:15  SEES         set | Single-leg calf raise | Set 2 of 2 · start in 1 | 0 / 13 reps first side × 20 lb dumbbell |  |  | lead
+ 21:16  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 0 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:20  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 1 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:24  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 2 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:28  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 3 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:32  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 4 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:36  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 5 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:40  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 6 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:44  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 7 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:48  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 8 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:52  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 9 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 21:56  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 10 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 22:00  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 11 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 22:04  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 12 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 22:08  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 13 / 13 reps first side × 20 lb dumbbell |  |  | follow
+ 22:08  SEES         set | Single-leg calf raise | Set 2 of 2 · now the other side, start in 5 | 0 / 13 reps × 20 lb dumbbell |  |  | switch
+ 22:08  COACH        Other side.
+ 22:09  SEES         set | Single-leg calf raise | Set 2 of 2 · now the other side, start in 4 | 0 / 13 reps × 20 lb dumbbell |  |  | switch
+ 22:10  SEES         set | Single-leg calf raise | Set 2 of 2 · now the other side, start in 3 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 22:11  SEES         set | Single-leg calf raise | Set 2 of 2 · now the other side, start in 2 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 22:12  SEES         set | Single-leg calf raise | Set 2 of 2 · now the other side, start in 1 | 0 / 13 reps other side × 20 lb dumbbell |  |  | lead
+ 22:13  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 0 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:17  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 1 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:21  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 2 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:25  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 3 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:29  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 4 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:33  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 5 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:37  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 6 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:41  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 7 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:45  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 8 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:49  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 9 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:53  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 10 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 22:57  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 11 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 23:01  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 12 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 23:05  SEES         set | Single-leg calf raise | Set 2 of 2 · count with me | 13 / 13 reps other side × 20 lb dumbbell |  |  | follow
+ 23:05  SEES         set | Single-leg calf raise | Set 2 of 2 · that's 13 | 13 / 13 reps other side × 20 lb dumbbell |  |  | finished
+ 23:05  HE SAYS      done
+ 23:06  COACH        Last set done.
+ 23:06  SEES         checkin |  | Last set done |  |  |  | 
+ 23:07  SECOND       checkin | One-leg calf raise | Following your phone | false | false
+ 23:10  BY THE MIC   Last set done. (Microphone on. Tap to turn it off)
+ 23:23  SEES         summary |  |  |  |  |  | 
+ 23:23  BY THE MIC   How hard, 1 to 10? Say a number, like “seven” Nothing (Nothing)
+ 23:23  COACH        How hard was it, 1 to 10?
+ 23:25  SECOND       first |  |  | false | false
+ 23:41  COACH        Good work. Saturday is hip thrust and lunge.
+ 23:55  SEES         the end: Thighs and calves done Dumbbell squat: 2 × 10, 6 at 15 lb each hand Squat 10, 6 (aim 8) Lying leg curl: 2 × 13, 13 at 5 lb of plates Leg curl Dumbbell Romanian deadlift: 2 × 10, 10 at 15 lb each hand Romanian deadlift Leg extension: 2 × 14, 14 at 10 lb of plates Leg extension Single-leg calf raise: 2 × 13, 13 at 20 lb dumbbell, each side One-leg calf raise How hard was it? 1 2 3 4 5 6 7 8 9 10 Kept on this device only. Next, Saturday Hip thrust, lunge Done Don’t count this workout Saved on this device. day one still to come Mar 1 3 workouts in about level with day one REPORT FOR THE CHAT Every
