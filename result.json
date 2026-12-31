@@ -1,0 +1,9 @@
+{
+ "ask": [
+  "tools/e2e/diag-nav.mjs",
+  "no ahead,no worker"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 205
+}

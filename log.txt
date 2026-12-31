@@ -1,0 +1,191 @@
+
+=== no ahead
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+80.94 ask /strength.html?day=easy  mode navigate
+80.94 end /strength.html?day=easy true
+81.04 ask /version.json  mode cors
+81.04 end /version.json true
+81.05 ask /version.json  mode cors
+81.05 end /version.json true
+81.05 ask /sw.js script mode same-origin
+81.05 end /sw.js true
+81.14 lifting: ok; open: 
+85.21 films [["blob:",true,0]]
+85.21 -- link 1
+85.22 ask /apps.html  mode same-origin
+85.22 end /apps.html true
+85.22    sw: open apps.html 70aa9a10-7156-4ebb-b1f7-e24359408c76
+85.22    sw: got 200
+85.22 ask /files.json  mode cors
+85.22 end /files.json true
+85.22    sw: list true
+85.22    sw: page put
+85.22    sw: last put
+85.22    sw: answered
+85.22 front: ok; open: 
+85.26 ask /strength.html?day=easy  mode same-origin
+85.26 end /strength.html?day=easy true
+85.26    sw: open strength.html cecadbbc-fb8e-4019-aa49-19237e52e0ff
+85.27    sw: got 200
+85.27    sw: list true
+85.27    sw: page put
+85.27    sw: last put
+85.27    sw: answered
+85.37 ask /version.json  mode cors
+85.37 end /version.json true
+85.37 ask /version.json  mode cors
+85.37 end /version.json true
+85.45 lifting: ok; open: 
+87.04 ask /sw.js script mode same-origin
+87.04 end /sw.js true
+89.50 films [["blob:",true,0]]
+89.50 -- link 2
+89.51 ask /apps.html  mode same-origin
+89.51 end /apps.html true
+89.51    sw: open apps.html eb2c165c-ffdc-450c-8b30-b82e7c35cd85
+89.51    sw: got 200
+89.51    sw: list true
+89.51    sw: page put
+89.51    sw: last put
+89.51    sw: answered
+89.51 front: ok; open: 
+89.54 ask /strength.html?day=easy  mode same-origin
+89.54 end /strength.html?day=easy true
+89.54    sw: open strength.html c22fc7c5-810a-4d59-93db-3768d0846771
+89.54    sw: got 200
+89.54    sw: list true
+89.55    sw: page put
+89.55    sw: last put
+89.55    sw: answered
+89.62 ask /version.json  mode cors
+89.62 end /version.json true
+89.62 ask /version.json  mode cors
+89.62 end /version.json true
+89.73 lifting: ok; open: 
+91.31 ask /sw.js script mode same-origin
+91.31 end /sw.js true
+93.77 films [["blob:",true,0]]
+93.77 -- link 3
+93.78 ask /apps.html  mode same-origin
+93.78 end /apps.html true
+93.78    sw: open apps.html 05d6054b-4dea-48a6-884d-6a4f8f103eab
+93.78    sw: got 200
+93.78    sw: list true
+93.78    sw: page put
+93.78    sw: last put
+93.78    sw: answered
+93.78 front: ok; open: 
+93.81 ask /strength.html?day=easy  mode same-origin
+93.81 end /strength.html?day=easy true
+93.81    sw: open strength.html 25b7b99c-e49b-46cd-8802-4713638a0c15
+93.82    sw: got 200
+93.82    sw: list true
+93.82    sw: page put
+93.82    sw: last put
+93.82    sw: answered
+93.90 ask /version.json  mode cors
+93.90 end /version.json true
+93.90 ask /version.json  mode cors
+93.90 end /version.json true
+94.08 lifting: ok; open: 
+95.67 ask /sw.js script mode same-origin
+95.67 end /sw.js true
+98.12 films [["blob:",true,0]]
+=== no worker
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+0.27 ask /sw.js script mode same-origin
+0.27 end /sw.js true
+4.42 films [["blob:",true,0]]
+4.43 -- address 1
+4.43 ask /apps.html  mode navigate
+4.43 end /apps.html true
+4.43 front: ok; open: 
+4.48 ask /version.json  mode cors
+4.48 end /version.json true
+24.43 lifting: HANGS; open: 
+39.58 -- address, no film 0
+39.59 ask /apps.html  mode navigate
+39.59 end /apps.html true
+39.59 front: ok; open: 
+39.59 ask /strength.html?day=easy  mode navigate
+39.59 end /strength.html?day=easy true
+39.60 lifting: ok; open: 
+39.74 ask /version.json  mode cors
+39.74 end /version.json true
+39.74 ask /version.json  mode cors
+39.75 end /version.json true
+39.75 ask /sw.js script mode same-origin
+39.75 end /sw.js true
+43.85 -- address, no film 1
+43.85 ask /apps.html  mode navigate
+43.86 end /apps.html true
+43.86 front: ok; open: 
+43.90 ask /version.json  mode cors
+43.90 end /version.json true
+63.86 lifting: HANGS; open: 
+79.01 -- link 0
+79.02 ask /apps.html  mode navigate
+79.02 end /apps.html true
+79.02 front: ok; open: 
+79.05 ask /strength.html?day=easy  mode navigate
+79.05 end /strength.html?day=easy true
+79.18 ask /version.json  mode cors
+79.18 end /version.json true
+79.18 ask /version.json  mode cors
+79.18 end /version.json true
+79.18 ask /sw.js script mode same-origin
+79.18 end /sw.js true
+79.25 lifting: ok; open: 
+83.31 films [["blob:",true,0]]
+83.31 -- link 1
+83.31 ask /apps.html  mode navigate
+83.31 end /apps.html true
+83.31 front: ok; open: 
+83.35 ask /version.json  mode cors
+83.35 end /version.json true
+83.37 ask /strength.html?day=easy  mode navigate
+83.37 end /strength.html?day=easy true
+83.44 ask /version.json  mode cors
+83.44 end /version.json true
+83.44 ask /version.json  mode cors
+83.45 end /version.json true
+83.45 ask /sw.js script mode same-origin
+83.45 end /sw.js true
+83.56 lifting: ok; open: 
+87.60 films [["blob:",true,0]]
+87.60 -- link 2
+87.60 ask /apps.html  mode navigate
+87.60 end /apps.html true
+87.60 front: ok; open: 
+87.63 ask /strength.html?day=easy  mode navigate
+87.63 end /strength.html?day=easy true
+87.71 ask /version.json  mode cors
+87.71 end /version.json true
+87.71 ask /version.json  mode cors
+87.71 end /version.json true
+87.71 ask /sw.js script mode same-origin
+87.71 end /sw.js true
+87.84 lifting: ok; open: 
+91.88 films [["blob:",true,0]]
+91.88 -- link 3
+91.88 ask /apps.html  mode navigate
+91.88 end /apps.html true
+91.88 front: ok; open: 
+91.92 ask /version.json  mode cors
+91.92 end /version.json true
+91.94 ask /strength.html?day=easy  mode navigate
+91.94 end /strength.html?day=easy true
+92.01 ask /version.json  mode cors
+92.01 end /version.json true
+92.01 ask /version.json  mode cors
+92.01 end /version.json true
+92.02 ask /sw.js script mode same-origin
+92.02 end /sw.js true
+92.14 lifting: ok; open: 
+96.18 films [["blob:",true,0]]
+(node:2443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
