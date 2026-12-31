@@ -1,0 +1,6 @@
+lateral-raise: 35 s
+lateral-raise film: 200 s
+lateral-raise-wrong film: 177 s
+1 lifts
+(node:2623) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
