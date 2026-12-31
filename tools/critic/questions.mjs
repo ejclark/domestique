@@ -96,7 +96,7 @@ export function see({ moments }) {
   });
 }
 
-const WEIGHT = /\b\d+(\.\d+)? (lb|kg)\b|\bno weight\b|\bband\b|\bbodyweight\b/i;
+const WEIGHT = /\b\d+(\.\d+)? (\| )?(lb|kg)\b|\bno weight\b|\bband\b|\bbodyweight\b/i;
 const REPS = /\b\d+(-\d+)?\+? (\| )?(reps?|each side)\b|\/ \d+\b|\bseconds\b|\bas many\b/i;
 /** What each kind of moment has to tell: [name, is it there?]. The state is the page's own word for it (seer.js); a ride's is whether it runs. */
 const NEEDS = {
@@ -192,8 +192,9 @@ export function promise({ moments }) {
     const [a, b] = [moments[i - 1], moments[i]];
     if (a.state !== 'lift rest' || b.state !== 'lift set') continue;
     const said = blocks(a).join(' | '), is = near(moments, b.s + 0.5, b.s + 3).map(textOf).join(' | ') || textOf(b);
-    for (const [what, re] of [['set', /\b(?:set (\d+) of \d+)\b/i], ['reps', /\b(\d+) reps\b/], ['weight', /\b(\d+(?:\.\d+)?) lb\b/]]) {
-      const [x, y] = [re.exec(nextIn(a) || said)?.[1], re.exec(is)?.[1]];
+    for (const [what, re] of [['set', /\b(?:set (\d+) of \d+)\b/i], ['reps', /\b(\d+) reps\b/], ['weight', /\b(\d+(?:\.\d+)?) (?:\| )?lb\b/]]) {
+      const now = (t) => t.replace(/\bthen [|−\s]*\d+(\.\d+)?( lb)?/g, ''); // what comes after this set isn't this set's
+      const [x, y] = [re.exec(now(nextIn(a) || said))?.[1], re.exec(now(is))?.[1]];
       if (x && y && x !== y) out.push({ s: b.s, state: b.state, what: `the rest announced ${what} ${x}, and ${what} ${y} came` });
     }
   }
@@ -209,7 +210,7 @@ export function promise({ moments }) {
   return out;
 }
 /** The part of a rest that is about the set to come. */
-const nextIn = (m) => { const all = blocks(m), i = all.findIndex((b) => /\bset \d of \d|\bwarm-up\b/i.test(b)); return i < 0 ? '' : all.slice(Math.max(0, i - 1), i + 4).join(' | '); };
+const nextIn = (m) => { const all = blocks(m), i = all.findIndex((b) => /\bset \d of \d|\bwarm-up\b/i.test(b)); return i < 0 ? '' : all.slice(Math.max(0, i - 1), i + 8).join(' | '); };
 
 const still = (t) => t.replace(/\d+/g, '#');
 /** Does everything I say or press get an answer? */

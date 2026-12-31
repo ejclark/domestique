@@ -133,3 +133,10 @@ test('somebody who does as he likes: a switch that springs back, a choice forgot
   assert.match(no('agree', [], [at(60, 'About 48 min. Start now, done by 3:01 PM.', ''), at(63, 'About 48 min. Start now, done by 3:01 PM.', '')]), /isn't the time/);
   assert.equal(no('agree', [], [at(60, 'About 48 min. Start now, done by 3:49 PM.', ''), at(63, 'About 48 min. Start now, done by 3:49 PM.', '')]), '');
 });
+
+test('a warm-up that names the weight after it announces its own', () => {
+  const at = (s, state, ...ts) => ({ s, state, missed: [], w: 1512, h: 860, lines: ts.map((t, k) => ({ t, b: [10, 40 * k, 100, 40 * k + 20], k, px: 30, w: 700, con: 9 })) });
+  const go = (own) => QUESTIONS.promise({ rows: [], moments: [at(1, 'lift rest', 'Bench press', 'Warm-up', ', then 20 lb', '10', 'reps', '−', own, 'lb', '+'), at(2, 'lift set', 'Warm-up', '8 lb each hand', '10 reps', 'then', '−', '20', '+'), at(4, 'lift set', 'Warm-up', '8 lb each hand', '10 reps', 'then', '−', '20', '+')] }).map((x) => x.what);
+  assert.deepEqual(go('8'), []);
+  assert.match(go('15')[0], /weight 15, and weight 8/);
+});
