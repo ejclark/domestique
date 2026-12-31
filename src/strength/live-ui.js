@@ -562,6 +562,7 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
   const n = say.length + hint.length + (tone && tone !== 'why' ? 10 : 0);
   host.dataset.long = n <= ONE_LINE + 4 ? '' : n <= ONE_LINE + 20 ? 'line' : 'lines'; // smaller, then on two lines: the room for it never changes
+  host.dataset.many = String(n > 105); // the coach's longest: a laptop had its last words under the page's end
   show(host, `${say}|${hint}`, () => [...(say ? [el('b', '', say)] : []), ...(hint ? [el('span', '', hint)] : [])]);
 }
 
