@@ -1,0 +1,11 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SEES         the first screen: Lifting Today, Thursday · Thighs and calves · about 23 min Start Plan and settings Starter weights, not yours yet Set your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Dumbbell squat 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 52.5 lb legs 2 × 8-12 each hand Leg curl 5 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb 35 lb 50 lb 55 lb 60 lb 65 lb 70 lb 75 lb 80 lb 85 lb 90 lb 95 lb 100 lb 105 lb 110 lb 115 lb
+  0:02  HE TAPS      #start "Start"
+  0:02  COACH        Thighs and calves.
+  0:03  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:04  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:08  HE SAYS      no
+  0:09  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:09  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:09  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:12  HE SAYS      undefined
