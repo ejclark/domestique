@@ -26,11 +26,11 @@ claims; it's these layers working together.
 | # | Meets it with | Gap | Check that proves it |
 |---|---|---|---|
 | 0 | Static site, no build, no dependencies (ADR 0008; only a release is bundled, 0131); every part, token and tool is ours | none | `npm test` on a clean checkout (ADR 0019) |
-| 1 | Parts library with one contract (data in, HTML out, every state with words, ADR 0011), scored per variant and state in the gallery's Health grid (`npm run parts:health`); Wind Tunnel tokens with declared jobs | Defaults are ours, so models haven't seen them: layer 2 has to carry more | `test/parts/contract.test.js`, `test/parts/health.test.js`, `test/parts/tokens.test.js` |
-| 2 | `npm run info` (picture + enforced rules), `npm run parts:docs` and `llms.txt`, `--tree` composition, `data-part` on every part, CLAUDE.md and skills | Dec 20 check (3 agents each arm): no gain yet on a small task, committed pages cut; retest on a harder task (P-256); llms.txt not served on the site (P-257) | `test/info.test.js`, `test/parts/docs.test.js`, `test/parts/tree.test.js` |
+| 1 | Parts library with one contract (data in, HTML out, every state with words, ADR 0011); Wind Tunnel tokens with declared jobs | Defaults are ours, so models haven't seen them: layer 2 has to carry more | `test/parts/contract.test.js`, `test/parts/tokens.test.js` |
+| 2 | `npm run info` (picture + enforced rules), `llms.txt`, `data-part` on every part, CLAUDE.md and skills | Dec 20 check (3 agents each arm): no gain yet on a small task, committed pages cut; retest on a harder task (P-256); llms.txt not served on the site (P-257) | `test/info.test.js` |
 | 3 | Coaching behavior as Given / When / Then evals (ADR 0020); 48 px targets audited | Controls and sheets have no stated keyboard or touch contract (P-253); settings sheets aren't one tested primitive (P-246) | Planned: APG cases in headless Chrome (`npm run e2e`) |
-| 4 | "Show me a ride" demo path with no sensors (docs/demo.md); gallery mock states; `?mock=icu` fixtures | No empty, loading, stale or sensor-lost kit per part (P-254); screens aren't yet assembled from parts | `npm run e2e` demo scenario; deploy shots |
-| 2b | Push tool tests a clean checkout; part health map (every part, variant and state); token and docs checks | No per-write repair pass naming the fix (P-266) | `npm run parts:health`, `tools/ci/push.mjs` |
+| 4 | "Show me a ride" demo path with no sensors (docs/demo.md); `?mock=icu` fixtures | No empty, loading, stale or sensor-lost kit per part (P-254); screens aren't yet assembled from parts | `npm run e2e` demo scenario; deploy shots |
+| 2b | Push tool tests a clean checkout; token checks | No per-write repair pass naming the fix (P-266) | `tools/ci/push.mjs` |
 | 3b | Deploy smoke rides the demo after deploy; deploy shots compare screens | Not inside the build turn, and controls aren't pressed one by one (P-267) | `tools/smoke/check.mjs`, deploy shots |
 | 5 | Blind riders and a ratcheting bar (ADR 0005, 0010), deploy shots, LESSONS, absorb step 0 | Context evals for the kit itself (P-256) | `metrics/bar.json` |
 
