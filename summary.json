@@ -1,0 +1,365 @@
+{
+ "how": {
+  "heard": 0.54,
+  "soon": 2.4,
+  "deaf": 99.9,
+  "deafAt": 514.2
+ },
+ "no": [
+  "heard 54 of 100 lines, not 80",
+  "deaf for 99.9 s from 514.2 s in, and the page said it was listening"
+ ],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 807.8194375,
+  "drawnBy": {
+   "card": null,
+   "canvases": []
+  },
+  "pictures": {
+   "pictures": 48941,
+   "aSecond": 59.9,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.7,
+   "worst": 50,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.003,
+    "mb": 245
+   },
+   "renderer": {
+    "aSecond": 0.609,
+    "mb": 1068
+   },
+   "GPU": {
+    "aSecond": 0.005,
+    "mb": 73
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.001,
+    "mb": 118
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 48
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.029,
+    "mb": 98
+   }
+  }
+ },
+ "orders": {
+  "quiet": {
+   "voice": {
+    "n": 14,
+    "ok": 11,
+    "half": 2.52,
+    "worst": 2.62
+   },
+   "people": {
+    "n": 14,
+    "ok": 12,
+    "half": 2.23,
+    "worst": 2.41
+   },
+   "wrong": 1,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "*no -> Now,",
+    "ten reps -> Congrats | Yeah",
+    "pause -> Awesome.",
+    "skip this one -> Steep this one.",
+    "*eight -> It."
+   ]
+  },
+  "gym": {
+   "voice": {
+    "n": 14,
+    "ok": 10,
+    "half": 2.52,
+    "worst": 2.91
+   },
+   "people": {
+    "n": 14,
+    "ok": 9,
+    "half": 2.39,
+    "worst": 2.66
+   },
+   "wrong": 1,
+   "strayLines": 5,
+   "strayWords": 5,
+   "strayOrders": [],
+   "missed": [
+    "*go -> go go",
+    "skip this one -> It's this one. | Uh...",
+    "*five -> -",
+    "*nine -> Oh | Nice.",
+    "go up five -> Uh... | Go outside",
+    "eight reps -> Hey, Brad. | Yeah",
+    "ten reps -> And rest.",
+    "*no -> Uh...",
+    "*two -> -"
+   ]
+  },
+  "music": {
+   "voice": {
+    "n": 14,
+    "ok": 8,
+    "half": 2.54,
+    "worst": 2.72
+   },
+   "people": {
+    "n": 14,
+    "ok": 4,
+    "half": 2.12,
+    "worst": 2.12
+   },
+   "wrong": 0,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "*go -> Goo.",
+    "*three -> Too much.",
+    "eight reps -> 8 rats | you",
+    "go up five -> So a five.",
+    "*eight -> Hey.",
+    "skip this one -> Hit this one.",
+    "*yes -> -",
+    "*five -> File.",
+    "*two -> -",
+    "*nine -> -",
+    "*nine -> I",
+    "fifteen pounds -> The team held.",
+    "*eight -> -",
+    "pause -> Awesome.",
+    "ten reps -> And that's.",
+    "*no -> -"
+   ]
+  },
+  "song": {
+   "voice": {
+    "n": 14,
+    "ok": 2,
+    "half": 2.87,
+    "worst": 2.87
+   },
+   "people": {
+    "n": 14,
+    "ok": 3,
+    "half": 3.31,
+    "worst": 3.46
+   },
+   "wrong": 6,
+   "strayLines": 27,
+   "strayWords": 138,
+   "strayOrders": [
+    "Yeah",
+    "Yes.",
+    "Yeah",
+    "Two.",
+    "The pipe is long as the work is done.",
+    "Done all the times for another one",
+    "I'm done, I'm done, I'm done, I'm done. I'm done, I'm done",
+    "Yeah",
+    "Yeah",
+    "One."
+   ],
+   "missed": [
+    "done -> -",
+    "ready -> On two. | 3, 2, | Uh | Yeah",
+    "twenty five pounds -> I'll be back tomorrow. | I'm sorry",
+    "*no -> I don't know.",
+    "fifteen pounds -> I'll remove you from the two-fold. | I'm going to go to the bathroom. I'm going to go to the bathroom.",
+    "*nine -> Snow. | you",
+    "eight reps -> I've been on my network for years. | Duh.",
+    "ten reps -> I got a lot of money. I got a lot of money. | I got eight pounds. I got eight pounds. I got eight pounds. | I'm red.",
+    "I got twelve -> Oh, we are ready ready to go. I got ready. | I'm more mild.",
+    "pause -> I'm a pro and I'm still fat. | you | Uh",
+    "*eight -> We are ready to go. | Yeah",
+    "skip this one -> For miles on a road I know it is one",
+    "*six -> I've been on the road for six years. | Yeah",
+    "*go -> done bold, untied, or ever won.",
+    "*eight -> We are ready ready",
+    "go up five -> to go | I'm going to go up there. I'm going to go up there.",
+    "*no -> No, I...",
+    "ready -> No, it is no. | but good news.",
+    "*yes -> I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got | you",
+    "*nine -> Yes. We are ready to go.",
+    "*three -> I'm all you fucking lovers. | No. | I'm sorry.",
+    "*five -> 2.",
+    "done -> I'm on the road, I'm snowing."
+   ]
+  }
+ },
+ "made": {
+  "t": -0.898,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 6.343,
+  "bytes": {
+   "adapter.ort": 165489086,
+   "cross_kv.ort": 165489086,
+   "decoder_kv.ort": 165489086,
+   "encoder.ort": 165489086,
+   "frontend.ort": 165489086,
+   "streaming_config.json": 165489086,
+   "tokenizer.bin": 165489086
+  }
+ },
+ "passes": {
+  "t": 814.65,
+  "k": "pass",
+  "busy": 215.407,
+  "sound": 813.3000000001164,
+  "behind": 0
+ },
+ "plan": "orders",
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 112,
+  "heard": 61,
+  "half": 1.93,
+  "nine": 2.35,
+  "worst": 7.83,
+  "missed": [
+   6,
+   11,
+   16,
+   43,
+   53,
+   63,
+   87,
+   119,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   271,
+   287,
+   306,
+   320,
+   401,
+   405,
+   410,
+   420,
+   424,
+   437,
+   457,
+   463,
+   473,
+   478,
+   487,
+   492,
+   501,
+   514,
+   519,
+   524,
+   529,
+   598,
+   603,
+   607,
+   613,
+   623,
+   628,
+   633,
+   637,
+   647,
+   663,
+   668,
+   684,
+   698,
+   707,
+   713,
+   729
+  ]
+ },
+ "listener": {
+  "lines": 112,
+  "heard": 61,
+  "half": 2.51,
+  "nine": 3.24,
+  "worst": 8.32,
+  "missed": [
+   6,
+   11,
+   16,
+   43,
+   53,
+   63,
+   87,
+   119,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   271,
+   287,
+   306,
+   320,
+   401,
+   405,
+   410,
+   420,
+   424,
+   437,
+   457,
+   463,
+   473,
+   478,
+   487,
+   492,
+   501,
+   514,
+   519,
+   524,
+   529,
+   598,
+   603,
+   607,
+   613,
+   623,
+   628,
+   633,
+   637,
+   647,
+   663,
+   668,
+   684,
+   698,
+   707,
+   713,
+   729
+  ]
+ },
+ "results": 815,
+ "counts": {
+  "engine": 1,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "speechstart": 161,
+  "result": 815,
+  "words": 815,
+  "heard": 167,
+  "pass": 81
+ },
+ "scraps": 112,
+ "heard": 167,
+ "errors": []
+}

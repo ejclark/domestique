@@ -1,0 +1,24 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--engine",
+  "moonshine-small",
+  "--tune",
+  "{\"vad_window_duration\":\"0.2\",\"transcription_interval\":\"0.1\",\"vad_threshold\":\"0.3\"}",
+  "--every",
+  "0.1",
+  "--cut",
+  "3",
+  "--terms",
+  "done,ready,pause,skip this one,go up five,I got eight,I got twelve,eight reps,ten reps,pounds,yes,no,go,two,three,five,six,eight,nine"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 1531
+}

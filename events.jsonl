@@ -1,0 +1,2044 @@
+{"t":-0.898,"k":"engine","name":"moonshine-small","took":6.343,"bytes":{"adapter.ort":165489086,"cross_kv.ort":165489086,"decoder_kv.ort":165489086,"encoder.ort":165489086,"frontend.ort":165489086,"streaming_config.json":165489086,"tokenizer.bin":165489086}}
+{"t":-0.174,"k":"start","id":1}
+{"t":-0.174,"k":"state","state":"listening"}
+{"t":-0.174,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":8.452,"k":"speechstart","id":1}
+{"t":8.452,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Thank you."]]}
+{"t":8.453,"k":"words","text":"Thank you."}
+{"t":8.683,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"33."]]}
+{"t":8.683,"k":"words","text":"33."}
+{"t":9.008,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"30 pounds."]]}
+{"t":9.008,"k":"words","text":"30 pounds."}
+{"t":9.009,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.9,"30 pounds."]]}
+{"t":9.009,"k":"words","text":"30 pounds."}
+{"t":9.209,"k":"heard","text":"30 pounds.","conf":0.9,"open":0.756,"early":false}
+{"t":11.457,"k":"pass","busy":1.175,"sound":10.09999999999998,"behind":0}
+{"t":14.283,"k":"speechstart","id":1}
+{"t":14.283,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Now,"]]}
+{"t":14.283,"k":"words","text":"Now,"}
+{"t":14.283,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.9,"Now,"]]}
+{"t":14.283,"k":"words","text":"Now,"}
+{"t":14.483,"k":"heard","text":"Now,","conf":0.9,"open":0.2,"early":false}
+{"t":18.316,"k":"speechstart","id":1}
+{"t":18.316,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"Thank you."]]}
+{"t":18.316,"k":"words","text":"Thank you."}
+{"t":18.576,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"Okay, bye."]]}
+{"t":18.576,"k":"words","text":"Okay, bye."}
+{"t":18.773,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"Congrats"]]}
+{"t":18.773,"k":"words","text":"Congrats"}
+{"t":18.773,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.9,"Congrats"]]}
+{"t":18.773,"k":"words","text":"Congrats"}
+{"t":18.815,"k":"speechstart","id":1}
+{"t":18.815,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.9,"Yeah"]]}
+{"t":18.815,"k":"heard","text":"Congrats","conf":0.9,"open":0.499,"early":false}
+{"t":18.815,"k":"words","text":"Yeah"}
+{"t":19.015,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":21.464,"k":"pass","busy":2.605,"sound":20.100000000000016,"behind":0}
+{"t":22.372,"k":"speechstart","id":1}
+{"t":22.372,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Go."]]}
+{"t":22.372,"k":"words","text":"Go."}
+{"t":22.528,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Go!"]]}
+{"t":22.528,"k":"words","text":"Go!"}
+{"t":22.528,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.9,"Go!"]]}
+{"t":22.528,"k":"words","text":"Go!"}
+{"t":22.728,"k":"heard","text":"Go!","conf":0.9,"open":0.356,"early":false}
+{"t":27.672,"k":"speechstart","id":1}
+{"t":27.672,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Go."]]}
+{"t":27.672,"k":"words","text":"Go."}
+{"t":27.863,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.9,"Go."]]}
+{"t":27.863,"k":"words","text":"Go."}
+{"t":28.063,"k":"heard","text":"Go.","conf":0.9,"open":0.391,"early":false}
+{"t":31.45,"k":"pass","busy":3.777,"sound":30.100000000000158,"behind":0}
+{"t":32.611,"k":"speechstart","id":1}
+{"t":32.611,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"Bye."]]}
+{"t":32.611,"k":"words","text":"Bye."}
+{"t":32.854,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"I got it."]]}
+{"t":32.854,"k":"words","text":"I got it."}
+{"t":33.136,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"I got this."]]}
+{"t":33.136,"k":"words","text":"I got this."}
+{"t":33.33,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"I got eight."]]}
+{"t":33.33,"k":"words","text":"I got eight."}
+{"t":33.33,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.9,"I got eight."]]}
+{"t":33.33,"k":"words","text":"I got eight."}
+{"t":33.531,"k":"heard","text":"I got eight.","conf":0.9,"open":0.92,"early":false}
+{"t":37.056,"k":"speechstart","id":1}
+{"t":37.056,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"eight"]]}
+{"t":37.056,"k":"words","text":"eight"}
+{"t":37.056,"k":"result","id":1,"i":7,"n":8,"got":[[1,0.9,"eight"]]}
+{"t":37.056,"k":"words","text":"eight"}
+{"t":37.094,"k":"speechstart","id":1}
+{"t":37.094,"k":"result","id":1,"i":8,"n":9,"got":[[1,0.9,"Yeah"]]}
+{"t":37.094,"k":"heard","text":"eight","conf":0.9,"open":0.039,"early":false}
+{"t":37.094,"k":"words","text":"Yeah"}
+{"t":37.294,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":40.767,"k":"speechstart","id":1}
+{"t":40.767,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"You"]]}
+{"t":40.767,"k":"words","text":"You"}
+{"t":40.991,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Done."]]}
+{"t":40.991,"k":"words","text":"Done."}
+{"t":40.991,"k":"result","id":1,"i":9,"n":10,"got":[[1,0.9,"Done."]]}
+{"t":40.991,"k":"words","text":"Done."}
+{"t":41.192,"k":"heard","text":"Done.","conf":0.9,"open":0.425,"early":false}
+{"t":41.448,"k":"pass","busy":5.714,"sound":40.1000000000003,"behind":0}
+{"t":45.906,"k":"speechstart","id":1}
+{"t":45.906,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.9,"Thank you."]]}
+{"t":45.907,"k":"words","text":"Thank you."}
+{"t":46.132,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.9,"8."]]}
+{"t":46.132,"k":"words","text":"8."}
+{"t":46.33,"k":"result","id":1,"i":10,"n":11,"got":[[0,0.9,"8 reps"]]}
+{"t":46.33,"k":"words","text":"8 reps"}
+{"t":46.33,"k":"result","id":1,"i":10,"n":11,"got":[[1,0.9,"8 reps"]]}
+{"t":46.33,"k":"words","text":"8 reps"}
+{"t":46.403,"k":"speechstart","id":1}
+{"t":46.403,"k":"result","id":1,"i":11,"n":12,"got":[[0,0.9,"you"]]}
+{"t":46.403,"k":"words","text":"you"}
+{"t":46.403,"k":"result","id":1,"i":11,"n":12,"got":[[1,0.9,"you"]]}
+{"t":46.403,"k":"heard","text":"8 reps","conf":0.9,"open":0.496,"early":false}
+{"t":46.403,"k":"words","text":"you"}
+{"t":46.603,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":51.171,"k":"speechstart","id":1}
+{"t":51.171,"k":"result","id":1,"i":12,"n":13,"got":[[0,0.9,"Three."]]}
+{"t":51.171,"k":"words","text":"Three."}
+{"t":51.359,"k":"result","id":1,"i":12,"n":13,"got":[[1,0.9,"Three."]]}
+{"t":51.359,"k":"words","text":"Three."}
+{"t":51.446,"k":"pass","busy":7.119,"sound":50.10000000000044,"behind":0}
+{"t":51.559,"k":"heard","text":"Three.","conf":0.9,"open":0.388,"early":false}
+{"t":55.917,"k":"speechstart","id":1}
+{"t":55.917,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.9,"Bye."]]}
+{"t":55.917,"k":"words","text":"Bye."}
+{"t":56.124,"k":"result","id":1,"i":13,"n":14,"got":[[0,0.9,"Awesome."]]}
+{"t":56.124,"k":"words","text":"Awesome."}
+{"t":56.124,"k":"result","id":1,"i":13,"n":14,"got":[[1,0.9,"Awesome."]]}
+{"t":56.124,"k":"words","text":"Awesome."}
+{"t":56.324,"k":"heard","text":"Awesome.","conf":0.9,"open":0.407,"early":false}
+{"t":60.506,"k":"speechstart","id":1}
+{"t":60.506,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.9,"Bye."]]}
+{"t":60.506,"k":"words","text":"Bye."}
+{"t":60.725,"k":"result","id":1,"i":14,"n":15,"got":[[0,0.9,"Ready?"]]}
+{"t":60.725,"k":"words","text":"Ready?"}
+{"t":60.818,"k":"result","id":1,"i":14,"n":15,"got":[[1,0.9,"Ready?"]]}
+{"t":60.818,"k":"words","text":"Ready?"}
+{"t":61.018,"k":"heard","text":"Ready?","conf":0.9,"open":0.511,"early":false}
+{"t":61.444,"k":"pass","busy":8.436,"sound":60.100000000000584,"behind":0}
+{"t":65.509,"k":"speechstart","id":1}
+{"t":65.509,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9,"Thank you."]]}
+{"t":65.509,"k":"words","text":"Thank you."}
+{"t":65.77,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9,"2020"]]}
+{"t":65.77,"k":"words","text":"2020"}
+{"t":66.048,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9,"25."]]}
+{"t":66.048,"k":"words","text":"25."}
+{"t":66.366,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9,"25 pounds."]]}
+{"t":66.366,"k":"words","text":"25 pounds."}
+{"t":66.546,"k":"result","id":1,"i":15,"n":16,"got":[[0,0.9,"25 pounds"]]}
+{"t":66.546,"k":"words","text":"25 pounds"}
+{"t":66.546,"k":"result","id":1,"i":15,"n":16,"got":[[1,0.9,"25 pounds"]]}
+{"t":66.546,"k":"words","text":"25 pounds"}
+{"t":66.746,"k":"heard","text":"25 pounds","conf":0.9,"open":1.237,"early":false}
+{"t":70.413,"k":"speechstart","id":1}
+{"t":70.413,"k":"result","id":1,"i":16,"n":17,"got":[[0,0.9,"Thank you."]]}
+{"t":70.413,"k":"words","text":"Thank you."}
+{"t":70.629,"k":"result","id":1,"i":16,"n":17,"got":[[0,0.9,"Ready?"]]}
+{"t":70.629,"k":"words","text":"Ready?"}
+{"t":70.721,"k":"result","id":1,"i":16,"n":17,"got":[[1,0.9,"Ready?"]]}
+{"t":70.721,"k":"words","text":"Ready?"}
+{"t":70.921,"k":"heard","text":"Ready?","conf":0.9,"open":0.509,"early":false}
+{"t":71.545,"k":"pass","busy":10.314,"sound":70.20000000000029,"behind":0}
+{"t":74.733,"k":"speechstart","id":1}
+{"t":74.733,"k":"result","id":1,"i":17,"n":18,"got":[[0,0.9,"I'm sorry"]]}
+{"t":74.733,"k":"words","text":"I'm sorry"}
+{"t":74.921,"k":"result","id":1,"i":17,"n":18,"got":[[0,0.9,"I'm good."]]}
+{"t":74.921,"k":"words","text":"I'm good."}
+{"t":75.158,"k":"result","id":1,"i":17,"n":18,"got":[[0,0.9,"I got this."]]}
+{"t":75.158,"k":"words","text":"I got this."}
+{"t":75.466,"k":"result","id":1,"i":17,"n":18,"got":[[0,0.9,"I got twelve."]]}
+{"t":75.466,"k":"words","text":"I got twelve."}
+{"t":75.466,"k":"result","id":1,"i":17,"n":18,"got":[[1,0.9,"I got twelve."]]}
+{"t":75.466,"k":"words","text":"I got twelve."}
+{"t":75.666,"k":"heard","text":"I got twelve.","conf":0.9,"open":0.934,"early":false}
+{"t":80.498,"k":"speechstart","id":1}
+{"t":80.498,"k":"result","id":1,"i":18,"n":19,"got":[[0,0.9,"Done."]]}
+{"t":80.498,"k":"words","text":"Done."}
+{"t":80.597,"k":"result","id":1,"i":18,"n":19,"got":[[1,0.9,"Done."]]}
+{"t":80.597,"k":"words","text":"Done."}
+{"t":80.797,"k":"heard","text":"Done.","conf":0.9,"open":0.298,"early":false}
+{"t":81.647,"k":"pass","busy":11.933,"sound":80.29999999999971,"behind":0}
+{"t":85.066,"k":"speechstart","id":1}
+{"t":85.066,"k":"result","id":1,"i":19,"n":20,"got":[[0,0.9,"Two."]]}
+{"t":85.066,"k":"words","text":"Two."}
+{"t":85.066,"k":"result","id":1,"i":19,"n":20,"got":[[1,0.9,"Two."]]}
+{"t":85.066,"k":"words","text":"Two."}
+{"t":85.266,"k":"heard","text":"Two.","conf":0.9,"open":0.2,"early":false}
+{"t":89.003,"k":"speechstart","id":1}
+{"t":89.003,"k":"result","id":1,"i":20,"n":21,"got":[[0,0.9,"Thank you."]]}
+{"t":89.003,"k":"words","text":"Thank you."}
+{"t":89.263,"k":"result","id":1,"i":20,"n":21,"got":[[0,0.9,"52."]]}
+{"t":89.263,"k":"words","text":"52."}
+{"t":89.558,"k":"result","id":1,"i":20,"n":21,"got":[[0,0.9,"15."]]}
+{"t":89.558,"k":"words","text":"15."}
+{"t":89.87,"k":"result","id":1,"i":20,"n":21,"got":[[0,0.9,"15 pounds."]]}
+{"t":89.87,"k":"words","text":"15 pounds."}
+{"t":89.87,"k":"result","id":1,"i":20,"n":21,"got":[[1,0.9,"15 pounds."]]}
+{"t":89.87,"k":"words","text":"15 pounds."}
+{"t":90.07,"k":"heard","text":"15 pounds.","conf":0.9,"open":1.067,"early":false}
+{"t":91.75,"k":"pass","busy":13.432,"sound":90.39999999999914,"behind":0}
+{"t":93.408,"k":"speechstart","id":1}
+{"t":93.408,"k":"result","id":1,"i":21,"n":22,"got":[[0,0.9,"Stupid."]]}
+{"t":93.408,"k":"words","text":"Stupid."}
+{"t":93.659,"k":"result","id":1,"i":21,"n":22,"got":[[0,0.9,"Steeped in"]]}
+{"t":93.659,"k":"words","text":"Steeped in"}
+{"t":94.075,"k":"result","id":1,"i":21,"n":22,"got":[[0,0.9,"Steep this line."]]}
+{"t":94.075,"k":"words","text":"Steep this line."}
+{"t":94.291,"k":"result","id":1,"i":21,"n":22,"got":[[0,0.9,"Steep this one."]]}
+{"t":94.291,"k":"words","text":"Steep this one."}
+{"t":94.291,"k":"result","id":1,"i":21,"n":22,"got":[[1,0.9,"Steep this one."]]}
+{"t":94.291,"k":"words","text":"Steep this one."}
+{"t":94.491,"k":"heard","text":"Steep this one.","conf":0.9,"open":1.082,"early":false}
+{"t":97.569,"k":"speechstart","id":1}
+{"t":97.569,"k":"result","id":1,"i":22,"n":23,"got":[[0,0.9,"five."]]}
+{"t":97.569,"k":"words","text":"five."}
+{"t":97.66,"k":"result","id":1,"i":22,"n":23,"got":[[1,0.9,"five."]]}
+{"t":97.661,"k":"words","text":"five."}
+{"t":97.861,"k":"heard","text":"five.","conf":0.9,"open":0.292,"early":false}
+{"t":101.462,"k":"speechstart","id":1}
+{"t":101.462,"k":"result","id":1,"i":23,"n":24,"got":[[0,0.9,"You"]]}
+{"t":101.462,"k":"words","text":"You"}
+{"t":101.609,"k":"result","id":1,"i":23,"n":24,"got":[[0,0.9,"Yes."]]}
+{"t":101.609,"k":"words","text":"Yes."}
+{"t":101.609,"k":"result","id":1,"i":23,"n":24,"got":[[1,0.9,"Yes."]]}
+{"t":101.609,"k":"words","text":"Yes."}
+{"t":101.8,"k":"speechstart","id":1}
+{"t":101.8,"k":"result","id":1,"i":24,"n":25,"got":[[0,0.9,"Yeah."]]}
+{"t":101.8,"k":"words","text":"Yeah."}
+{"t":101.8,"k":"result","id":1,"i":24,"n":25,"got":[[1,0.9,"Yeah."]]}
+{"t":101.8,"k":"heard","text":"Yes.","conf":0.9,"open":0.337,"early":false}
+{"t":101.8,"k":"words","text":"Yeah."}
+{"t":101.851,"k":"pass","busy":15.737,"sound":100.49999999999856,"behind":0}
+{"t":102,"k":"heard","text":"Yeah.","conf":0.9,"open":0,"early":false}
+{"t":106.578,"k":"speechstart","id":1}
+{"t":106.578,"k":"result","id":1,"i":25,"n":26,"got":[[0,0.9,"You"]]}
+{"t":106.578,"k":"words","text":"You"}
+{"t":106.808,"k":"result","id":1,"i":25,"n":26,"got":[[0,0.9,"Go."]]}
+{"t":106.808,"k":"words","text":"Go."}
+{"t":107.027,"k":"result","id":1,"i":25,"n":26,"got":[[0,0.9,"Go on."]]}
+{"t":107.027,"k":"words","text":"Go on."}
+{"t":107.264,"k":"result","id":1,"i":25,"n":26,"got":[[0,0.9,"Go up five."]]}
+{"t":107.264,"k":"words","text":"Go up five."}
+{"t":107.435,"k":"result","id":1,"i":25,"n":26,"got":[[0,0.9,"Go up five"]]}
+{"t":107.435,"k":"words","text":"Go up five"}
+{"t":107.435,"k":"result","id":1,"i":25,"n":26,"got":[[1,0.9,"Go up five"]]}
+{"t":107.435,"k":"words","text":"Go up five"}
+{"t":107.636,"k":"heard","text":"Go up five","conf":0.9,"open":1.057,"early":false}
+{"t":110.772,"k":"speechstart","id":1}
+{"t":110.772,"k":"result","id":1,"i":26,"n":27,"got":[[0,0.9,"You"]]}
+{"t":110.772,"k":"words","text":"You"}
+{"t":111.005,"k":"result","id":1,"i":26,"n":27,"got":[[0,0.9,"No."]]}
+{"t":111.005,"k":"words","text":"No."}
+{"t":111.197,"k":"result","id":1,"i":26,"n":27,"got":[[0,0.9,"nine"]]}
+{"t":111.197,"k":"words","text":"nine"}
+{"t":111.197,"k":"result","id":1,"i":26,"n":27,"got":[[1,0.9,"nine"]]}
+{"t":111.197,"k":"words","text":"nine"}
+{"t":111.397,"k":"heard","text":"nine","conf":0.9,"open":0.625,"early":false}
+{"t":111.942,"k":"pass","busy":17.479,"sound":110.59999999999799,"behind":0}
+{"t":116.298,"k":"speechstart","id":1}
+{"t":116.298,"k":"result","id":1,"i":27,"n":28,"got":[[0,0.9,"19."]]}
+{"t":116.298,"k":"words","text":"19."}
+{"t":116.474,"k":"result","id":1,"i":27,"n":28,"got":[[0,0.9,"Nine."]]}
+{"t":116.474,"k":"words","text":"Nine."}
+{"t":116.474,"k":"result","id":1,"i":27,"n":28,"got":[[1,0.9,"Nine."]]}
+{"t":116.474,"k":"words","text":"Nine."}
+{"t":116.674,"k":"heard","text":"Nine.","conf":0.9,"open":0.377,"early":false}
+{"t":122.044,"k":"speechstart","id":1}
+{"t":122.044,"k":"result","id":1,"i":28,"n":29,"got":[[0,0.9,"Okay."]]}
+{"t":122.044,"k":"words","text":"Okay."}
+{"t":122.044,"k":"pass","busy":18.395,"sound":120.69999999999742,"behind":0}
+{"t":122.299,"k":"result","id":1,"i":28,"n":29,"got":[[0,0.9,"Yeah."]]}
+{"t":122.299,"k":"words","text":"Yeah."}
+{"t":122.449,"k":"result","id":1,"i":28,"n":29,"got":[[0,0.9,"It."]]}
+{"t":122.449,"k":"words","text":"It."}
+{"t":122.449,"k":"result","id":1,"i":28,"n":29,"got":[[1,0.9,"It."]]}
+{"t":122.449,"k":"words","text":"It."}
+{"t":122.649,"k":"heard","text":"It.","conf":0.9,"open":0.605,"early":false}
+{"t":125.985,"k":"speechstart","id":1}
+{"t":125.985,"k":"result","id":1,"i":29,"n":30,"got":[[0,0.9,"Yeah."]]}
+{"t":125.985,"k":"words","text":"Yeah."}
+{"t":126.205,"k":"result","id":1,"i":29,"n":30,"got":[[0,0.9,"Yes."]]}
+{"t":126.205,"k":"words","text":"Yes."}
+{"t":126.205,"k":"result","id":1,"i":29,"n":30,"got":[[1,0.9,"Yes."]]}
+{"t":126.205,"k":"words","text":"Yes."}
+{"t":126.405,"k":"heard","text":"Yes.","conf":0.9,"open":0.42,"early":false}
+{"t":131.972,"k":"speechstart","id":1}
+{"t":131.972,"k":"result","id":1,"i":30,"n":31,"got":[[0,0.9,"See?"]]}
+{"t":131.972,"k":"words","text":"See?"}
+{"t":132.217,"k":"result","id":1,"i":30,"n":31,"got":[[0,0.9,"Six."]]}
+{"t":132.217,"k":"words","text":"Six."}
+{"t":132.217,"k":"result","id":1,"i":30,"n":31,"got":[[1,0.9,"Six."]]}
+{"t":132.217,"k":"words","text":"Six."}
+{"t":132.219,"k":"pass","busy":19.844,"sound":130.79999999999686,"behind":0}
+{"t":132.417,"k":"heard","text":"Six.","conf":0.9,"open":0.445,"early":false}
+{"t":136.653,"k":"speechstart","id":1}
+{"t":136.653,"k":"result","id":1,"i":31,"n":32,"got":[[0,0.9,"Yeah."]]}
+{"t":136.653,"k":"words","text":"Yeah."}
+{"t":136.814,"k":"result","id":1,"i":31,"n":32,"got":[[0,0.9,"No."]]}
+{"t":136.814,"k":"words","text":"No."}
+{"t":136.814,"k":"result","id":1,"i":31,"n":32,"got":[[1,0.9,"No."]]}
+{"t":136.814,"k":"words","text":"No."}
+{"t":137.014,"k":"heard","text":"No.","conf":0.9,"open":0.362,"early":false}
+{"t":142.248,"k":"pass","busy":20.499,"sound":140.89999999999628,"behind":0}
+{"t":152.34,"k":"pass","busy":20.65,"sound":150.9999999999957,"behind":0}
+{"t":162.453,"k":"pass","busy":20.809,"sound":161.09999999999513,"behind":0}
+{"t":172.543,"k":"pass","busy":20.954,"sound":171.19999999999456,"behind":0}
+{"t":182.645,"k":"pass","busy":21.113,"sound":181.299999999994,"behind":0}
+{"t":192.748,"k":"pass","busy":21.287,"sound":191.3999999999934,"behind":0}
+{"t":202.924,"k":"pass","busy":21.644,"sound":201.49999999999284,"behind":0}
+{"t":203.808,"k":"speechstart","id":1}
+{"t":203.808,"k":"result","id":1,"i":32,"n":33,"got":[[0,0.9,"Yeah."]]}
+{"t":203.808,"k":"words","text":"Yeah."}
+{"t":204.015,"k":"result","id":1,"i":32,"n":33,"got":[[0,0.9,"Go."]]}
+{"t":204.015,"k":"words","text":"Go."}
+{"t":204.107,"k":"result","id":1,"i":32,"n":33,"got":[[1,0.9,"Go."]]}
+{"t":204.107,"k":"words","text":"Go."}
+{"t":204.307,"k":"heard","text":"Go.","conf":0.9,"open":0.5,"early":false}
+{"t":209.057,"k":"speechstart","id":1}
+{"t":209.057,"k":"result","id":1,"i":33,"n":34,"got":[[0,0.9,"Go."]]}
+{"t":209.057,"k":"words","text":"Go."}
+{"t":209.211,"k":"result","id":1,"i":33,"n":34,"got":[[0,0.9,"go go"]]}
+{"t":209.211,"k":"words","text":"go go"}
+{"t":209.211,"k":"result","id":1,"i":33,"n":34,"got":[[1,0.9,"go go"]]}
+{"t":209.211,"k":"words","text":"go go"}
+{"t":209.411,"k":"heard","text":"go go","conf":0.9,"open":0.355,"early":false}
+{"t":212.941,"k":"pass","busy":23.158,"sound":211.59999999999226,"behind":0}
+{"t":214.306,"k":"speechstart","id":1}
+{"t":214.306,"k":"result","id":1,"i":34,"n":35,"got":[[0,0.9,"18."]]}
+{"t":214.306,"k":"words","text":"18."}
+{"t":214.541,"k":"result","id":1,"i":34,"n":35,"got":[[0,0.9,"It's"]]}
+{"t":214.541,"k":"words","text":"It's"}
+{"t":214.683,"k":"result","id":1,"i":34,"n":35,"got":[[0,0.9,"It's the"]]}
+{"t":214.683,"k":"words","text":"It's the"}
+{"t":214.965,"k":"result","id":1,"i":34,"n":35,"got":[[0,0.9,"It's this one."]]}
+{"t":214.965,"k":"words","text":"It's this one."}
+{"t":214.965,"k":"result","id":1,"i":34,"n":35,"got":[[1,0.9,"It's this one."]]}
+{"t":214.965,"k":"words","text":"It's this one."}
+{"t":215.165,"k":"heard","text":"It's this one.","conf":0.9,"open":0.859,"early":false}
+{"t":215.431,"k":"speechstart","id":1}
+{"t":215.431,"k":"result","id":1,"i":35,"n":36,"got":[[0,0.9,"you"]]}
+{"t":215.431,"k":"words","text":"you"}
+{"t":215.577,"k":"result","id":1,"i":35,"n":36,"got":[[0,0.9,"Hello."]]}
+{"t":215.577,"k":"words","text":"Hello."}
+{"t":215.821,"k":"result","id":1,"i":35,"n":36,"got":[[0,0.9,"Uh..."]]}
+{"t":215.821,"k":"words","text":"Uh..."}
+{"t":215.934,"k":"result","id":1,"i":35,"n":36,"got":[[1,0.9,"Uh..."]]}
+{"t":215.934,"k":"words","text":"Uh..."}
+{"t":216.134,"k":"heard","text":"Uh...","conf":0.9,"open":0.702,"early":false}
+{"t":223.054,"k":"pass","busy":25.068,"sound":221.6999999999917,"behind":0}
+{"t":224.475,"k":"speechstart","id":1}
+{"t":224.475,"k":"result","id":1,"i":36,"n":37,"got":[[0,0.9,"You"]]}
+{"t":224.475,"k":"words","text":"You"}
+{"t":224.704,"k":"result","id":1,"i":36,"n":37,"got":[[0,0.9,"Yes."]]}
+{"t":224.704,"k":"words","text":"Yes."}
+{"t":225.265,"k":"result","id":1,"i":36,"n":37,"got":[[1,0.9,"Yes."]]}
+{"t":225.266,"k":"words","text":"Yes."}
+{"t":225.466,"k":"heard","text":"Yes.","conf":0.9,"open":0.991,"early":false}
+{"t":226.743,"k":"speechstart","id":1}
+{"t":226.743,"k":"result","id":1,"i":37,"n":38,"got":[[0,0.9,"Oh"]]}
+{"t":226.743,"k":"words","text":"Oh"}
+{"t":226.971,"k":"result","id":1,"i":37,"n":38,"got":[[0,0.9,"Oh"]]}
+{"t":226.971,"k":"words","text":"Oh"}
+{"t":226.971,"k":"result","id":1,"i":37,"n":38,"got":[[0,0.9,"Oh"]]}
+{"t":226.971,"k":"words","text":"Oh"}
+{"t":227.943,"k":"heard","text":"Oh","conf":0,"open":1.201,"early":true}
+{"t":230.358,"k":"speechstart","id":1}
+{"t":230.358,"k":"result","id":1,"i":38,"n":39,"got":[[0,0.9,"Nice."]]}
+{"t":230.358,"k":"words","text":"Nice."}
+{"t":230.358,"k":"result","id":1,"i":38,"n":39,"got":[[1,0.9,"Nice."]]}
+{"t":230.358,"k":"words","text":"Nice."}
+{"t":230.558,"k":"heard","text":"Nice.","conf":0.9,"open":0.2,"early":false}
+{"t":233.145,"k":"pass","busy":26.93,"sound":231.79999999999112,"behind":0}
+{"t":234.705,"k":"speechstart","id":1}
+{"t":234.705,"k":"result","id":1,"i":39,"n":40,"got":[[0,0.9,"Ready?"]]}
+{"t":234.705,"k":"words","text":"Ready?"}
+{"t":234.901,"k":"result","id":1,"i":39,"n":40,"got":[[0,0.9,"Ready"]]}
+{"t":234.901,"k":"words","text":"Ready"}
+{"t":234.901,"k":"result","id":1,"i":39,"n":40,"got":[[1,0.9,"Ready"]]}
+{"t":234.901,"k":"words","text":"Ready"}
+{"t":235.101,"k":"heard","text":"Ready","conf":0.9,"open":0.396,"early":false}
+{"t":237.027,"k":"speechstart","id":1}
+{"t":237.027,"k":"result","id":1,"i":40,"n":41,"got":[[0,0.9,"Thank you."]]}
+{"t":237.027,"k":"words","text":"Thank you."}
+{"t":237.229,"k":"result","id":1,"i":40,"n":41,"got":[[0,0.9,"Uh..."]]}
+{"t":237.229,"k":"words","text":"Uh..."}
+{"t":237.229,"k":"result","id":1,"i":40,"n":41,"got":[[1,0.9,"Uh..."]]}
+{"t":237.229,"k":"words","text":"Uh..."}
+{"t":237.429,"k":"heard","text":"Uh...","conf":0.9,"open":0.401,"early":false}
+{"t":238.408,"k":"speechstart","id":1}
+{"t":238.408,"k":"result","id":1,"i":41,"n":42,"got":[[0,0.9,"Thank you."]]}
+{"t":238.408,"k":"words","text":"Thank you."}
+{"t":238.607,"k":"result","id":1,"i":41,"n":42,"got":[[0,0.9,"Go."]]}
+{"t":238.607,"k":"words","text":"Go."}
+{"t":238.833,"k":"result","id":1,"i":41,"n":42,"got":[[0,0.9,"Go up."]]}
+{"t":238.833,"k":"words","text":"Go up."}
+{"t":239.056,"k":"result","id":1,"i":41,"n":42,"got":[[0,0.9,"Go up five."]]}
+{"t":239.056,"k":"words","text":"Go up five."}
+{"t":239.342,"k":"result","id":1,"i":41,"n":42,"got":[[0,0.9,"Go outside"]]}
+{"t":239.342,"k":"words","text":"Go outside"}
+{"t":239.593,"k":"result","id":1,"i":41,"n":42,"got":[[1,0.9,"Go outside"]]}
+{"t":239.593,"k":"words","text":"Go outside"}
+{"t":239.793,"k":"heard","text":"Go outside","conf":0.9,"open":1.386,"early":false}
+{"t":242.521,"k":"speechstart","id":1}
+{"t":242.521,"k":"result","id":1,"i":42,"n":43,"got":[[0,0.9,"I'm sorry"]]}
+{"t":242.521,"k":"words","text":"I'm sorry"}
+{"t":242.737,"k":"result","id":1,"i":42,"n":43,"got":[[0,0.9,"I got it."]]}
+{"t":242.737,"k":"words","text":"I got it."}
+{"t":242.927,"k":"result","id":1,"i":42,"n":43,"got":[[0,0.9,"I got this."]]}
+{"t":242.927,"k":"words","text":"I got this."}
+{"t":243.136,"k":"result","id":1,"i":42,"n":43,"got":[[0,0.9,"I got twelve."]]}
+{"t":243.136,"k":"words","text":"I got twelve."}
+{"t":243.136,"k":"result","id":1,"i":42,"n":43,"got":[[1,0.9,"I got twelve."]]}
+{"t":243.136,"k":"words","text":"I got twelve."}
+{"t":243.246,"k":"pass","busy":30.547,"sound":241.89999999999054,"behind":0}
+{"t":243.336,"k":"heard","text":"I got twelve.","conf":0.9,"open":0.815,"early":false}
+{"t":248.012,"k":"speechstart","id":1}
+{"t":248.012,"k":"result","id":1,"i":43,"n":44,"got":[[0,0.9,"Thank you."]]}
+{"t":248.012,"k":"words","text":"Thank you."}
+{"t":248.207,"k":"result","id":1,"i":43,"n":44,"got":[[0,0.9,"Ready"]]}
+{"t":248.207,"k":"words","text":"Ready"}
+{"t":248.207,"k":"result","id":1,"i":43,"n":44,"got":[[1,0.9,"Ready"]]}
+{"t":248.207,"k":"words","text":"Ready"}
+{"t":248.407,"k":"heard","text":"Ready","conf":0.9,"open":0.396,"early":false}
+{"t":249.105,"k":"speechstart","id":1}
+{"t":249.105,"k":"result","id":1,"i":44,"n":45,"got":[[0,0.9,"Thank you."]]}
+{"t":249.105,"k":"words","text":"Thank you."}
+{"t":249.302,"k":"result","id":1,"i":44,"n":45,"got":[[0,0.9,"Hello."]]}
+{"t":249.302,"k":"words","text":"Hello."}
+{"t":249.525,"k":"result","id":1,"i":44,"n":45,"got":[[0,0.9,"Uh..."]]}
+{"t":249.525,"k":"words","text":"Uh..."}
+{"t":249.525,"k":"result","id":1,"i":44,"n":45,"got":[[1,0.9,"Uh..."]]}
+{"t":249.525,"k":"words","text":"Uh..."}
+{"t":249.725,"k":"heard","text":"Uh...","conf":0.9,"open":0.621,"early":false}
+{"t":253.062,"k":"speechstart","id":1}
+{"t":253.062,"k":"result","id":1,"i":45,"n":46,"got":[[0,0.9,"Okay."]]}
+{"t":253.062,"k":"words","text":"Okay."}
+{"t":253.385,"k":"result","id":1,"i":45,"n":46,"got":[[0,0.9,"8,000"]]}
+{"t":253.385,"k":"words","text":"8,000"}
+{"t":253.623,"k":"result","id":1,"i":45,"n":46,"got":[[0,0.9,"Hey, Brad."]]}
+{"t":253.623,"k":"words","text":"Hey, Brad."}
+{"t":253.623,"k":"result","id":1,"i":45,"n":46,"got":[[1,0.9,"Hey, Brad."]]}
+{"t":253.623,"k":"words","text":"Hey, Brad."}
+{"t":253.665,"k":"speechstart","id":1}
+{"t":253.665,"k":"result","id":1,"i":46,"n":47,"got":[[1,0.9,"Yeah"]]}
+{"t":253.665,"k":"heard","text":"Hey, Brad.","conf":0.9,"open":0.603,"early":false}
+{"t":253.665,"k":"words","text":"Yeah"}
+{"t":253.665,"k":"pass","busy":32.765,"sound":252.19999999998996,"behind":0}
+{"t":253.865,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":257.795,"k":"speechstart","id":1}
+{"t":257.795,"k":"result","id":1,"i":47,"n":48,"got":[[0,0.9,"30"]]}
+{"t":257.795,"k":"words","text":"30"}
+{"t":257.981,"k":"result","id":1,"i":47,"n":48,"got":[[0,0.9,"30 pounds"]]}
+{"t":257.981,"k":"words","text":"30 pounds"}
+{"t":258.597,"k":"result","id":1,"i":47,"n":48,"got":[[1,0.9,"30 pounds"]]}
+{"t":258.597,"k":"words","text":"30 pounds"}
+{"t":258.798,"k":"heard","text":"30 pounds","conf":0.9,"open":1.003,"early":false}
+{"t":262.678,"k":"speechstart","id":1}
+{"t":262.678,"k":"result","id":1,"i":48,"n":49,"got":[[0,0.9,"And back"]]}
+{"t":262.678,"k":"words","text":"And back"}
+{"t":262.921,"k":"result","id":1,"i":48,"n":49,"got":[[0,0.9,"And rest."]]}
+{"t":262.921,"k":"words","text":"And rest."}
+{"t":263.074,"k":"result","id":1,"i":48,"n":49,"got":[[1,0.9,"And rest."]]}
+{"t":263.074,"k":"words","text":"And rest."}
+{"t":263.274,"k":"heard","text":"And rest.","conf":0.9,"open":0.596,"early":false}
+{"t":263.543,"k":"pass","busy":34.754,"sound":262.1999999999911,"behind":0}
+{"t":268.34,"k":"speechstart","id":1}
+{"t":268.34,"k":"result","id":1,"i":49,"n":50,"got":[[0,0.9,"eight"]]}
+{"t":268.34,"k":"words","text":"eight"}
+{"t":268.34,"k":"result","id":1,"i":49,"n":50,"got":[[1,0.9,"eight"]]}
+{"t":268.34,"k":"words","text":"eight"}
+{"t":268.54,"k":"heard","text":"eight","conf":0.9,"open":0.201,"early":false}
+{"t":271.121,"k":"speechstart","id":1}
+{"t":271.121,"k":"result","id":1,"i":50,"n":51,"got":[[0,0.9,"Thank you."]]}
+{"t":271.121,"k":"words","text":"Thank you."}
+{"t":271.328,"k":"result","id":1,"i":50,"n":51,"got":[[0,0.9,"Uh..."]]}
+{"t":271.328,"k":"words","text":"Uh..."}
+{"t":271.433,"k":"result","id":1,"i":50,"n":51,"got":[[1,0.9,"Uh..."]]}
+{"t":271.433,"k":"words","text":"Uh..."}
+{"t":271.633,"k":"heard","text":"Uh...","conf":0.9,"open":0.512,"early":false}
+{"t":273.541,"k":"pass","busy":35.89,"sound":272.1999999999934,"behind":0}
+{"t":279.44,"k":"speechstart","id":1}
+{"t":279.44,"k":"result","id":1,"i":51,"n":52,"got":[[0,0.9,"three."]]}
+{"t":279.44,"k":"words","text":"three."}
+{"t":279.44,"k":"result","id":1,"i":51,"n":52,"got":[[1,0.9,"three."]]}
+{"t":279.44,"k":"words","text":"three."}
+{"t":279.64,"k":"heard","text":"three.","conf":0.9,"open":0.2,"early":false}
+{"t":283.539,"k":"pass","busy":37.182,"sound":282.19999999999567,"behind":0}
+{"t":284.987,"k":"speechstart","id":1}
+{"t":284.987,"k":"result","id":1,"i":52,"n":53,"got":[[0,0.9,"Yeah."]]}
+{"t":284.987,"k":"words","text":"Yeah."}
+{"t":285.213,"k":"result","id":1,"i":52,"n":53,"got":[[0,0.9,"The."]]}
+{"t":285.213,"k":"words","text":"The."}
+{"t":285.41,"k":"result","id":1,"i":52,"n":53,"got":[[0,0.9,"Yes."]]}
+{"t":285.41,"k":"words","text":"Yes."}
+{"t":285.41,"k":"result","id":1,"i":52,"n":53,"got":[[1,0.9,"Yes."]]}
+{"t":285.41,"k":"words","text":"Yes."}
+{"t":285.611,"k":"heard","text":"Yes.","conf":0.9,"open":0.623,"early":false}
+{"t":289.488,"k":"speechstart","id":1}
+{"t":289.488,"k":"result","id":1,"i":53,"n":54,"got":[[0,0.9,"I'm sorry"]]}
+{"t":289.488,"k":"words","text":"I'm sorry"}
+{"t":289.743,"k":"result","id":1,"i":53,"n":54,"got":[[0,0.9,"19."]]}
+{"t":289.743,"k":"words","text":"19."}
+{"t":289.951,"k":"result","id":1,"i":53,"n":54,"got":[[0,0.9,"25."]]}
+{"t":289.951,"k":"words","text":"25."}
+{"t":290.261,"k":"result","id":1,"i":53,"n":54,"got":[[0,0.9,"25 pounds."]]}
+{"t":290.261,"k":"words","text":"25 pounds."}
+{"t":290.41,"k":"result","id":1,"i":53,"n":54,"got":[[1,0.9,"25 pounds."]]}
+{"t":290.41,"k":"words","text":"25 pounds."}
+{"t":290.447,"k":"speechstart","id":1}
+{"t":290.447,"k":"result","id":1,"i":54,"n":55,"got":[[1,0.9,"Yeah"]]}
+{"t":290.447,"k":"heard","text":"25 pounds.","conf":0.9,"open":0.959,"early":false}
+{"t":290.447,"k":"words","text":"Yeah"}
+{"t":290.647,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":293.548,"k":"pass","busy":39.187,"sound":292.19999999999794,"behind":0}
+{"t":294.415,"k":"speechstart","id":1}
+{"t":294.415,"k":"result","id":1,"i":55,"n":56,"got":[[0,0.9,"I'll see"]]}
+{"t":294.415,"k":"words","text":"I'll see"}
+{"t":294.543,"k":"result","id":1,"i":55,"n":56,"got":[[0,0.9,"pause"]]}
+{"t":294.543,"k":"words","text":"pause"}
+{"t":294.543,"k":"result","id":1,"i":55,"n":56,"got":[[1,0.9,"pause"]]}
+{"t":294.543,"k":"words","text":"pause"}
+{"t":294.743,"k":"heard","text":"pause","conf":0.9,"open":0.328,"early":false}
+{"t":299.701,"k":"speechstart","id":1}
+{"t":299.701,"k":"result","id":1,"i":56,"n":57,"got":[[0,0.9,"Thank you."]]}
+{"t":299.701,"k":"words","text":"Thank you."}
+{"t":299.91,"k":"result","id":1,"i":56,"n":57,"got":[[0,0.9,"Done."]]}
+{"t":299.91,"k":"words","text":"Done."}
+{"t":300.167,"k":"result","id":1,"i":56,"n":57,"got":[[1,0.9,"Done."]]}
+{"t":300.167,"k":"words","text":"Done."}
+{"t":300.367,"k":"heard","text":"Done.","conf":0.9,"open":0.665,"early":false}
+{"t":303.665,"k":"pass","busy":41.077,"sound":302.2000000000002,"behind":0}
+{"t":304.068,"k":"speechstart","id":1}
+{"t":304.068,"k":"result","id":1,"i":57,"n":58,"got":[[0,0.9,"No."]]}
+{"t":304.068,"k":"words","text":"No."}
+{"t":304.317,"k":"result","id":1,"i":57,"n":58,"got":[[0,0.9,"no."]]}
+{"t":304.317,"k":"words","text":"no."}
+{"t":304.501,"k":"result","id":1,"i":57,"n":58,"got":[[1,0.9,"no."]]}
+{"t":304.501,"k":"words","text":"no."}
+{"t":304.701,"k":"heard","text":"no.","conf":0.9,"open":0.632,"early":false}
+{"t":308.094,"k":"speechstart","id":1}
+{"t":308.094,"k":"result","id":1,"i":58,"n":59,"got":[[0,0.9,"Thank you."]]}
+{"t":308.094,"k":"words","text":"Thank you."}
+{"t":308.353,"k":"result","id":1,"i":58,"n":59,"got":[[0,0.9,"53."]]}
+{"t":308.353,"k":"words","text":"53."}
+{"t":308.669,"k":"result","id":1,"i":58,"n":59,"got":[[0,0.9,"15."]]}
+{"t":308.669,"k":"words","text":"15."}
+{"t":308.953,"k":"result","id":1,"i":58,"n":59,"got":[[0,0.9,"15 pounds."]]}
+{"t":308.953,"k":"words","text":"15 pounds."}
+{"t":308.953,"k":"result","id":1,"i":58,"n":59,"got":[[1,0.9,"15 pounds."]]}
+{"t":308.953,"k":"words","text":"15 pounds."}
+{"t":309.153,"k":"heard","text":"15 pounds.","conf":0.9,"open":1.059,"early":false}
+{"t":312.107,"k":"speechstart","id":1}
+{"t":312.107,"k":"result","id":1,"i":59,"n":60,"got":[[0,0.9,"Uhhhh."]]}
+{"t":312.107,"k":"words","text":"Uhhhh."}
+{"t":312.107,"k":"result","id":1,"i":59,"n":60,"got":[[1,0.9,"Uhhhh."]]}
+{"t":312.107,"k":"words","text":"Uhhhh."}
+{"t":312.307,"k":"heard","text":"Uhhhh.","conf":0.9,"open":0.201,"early":false}
+{"t":313.385,"k":"speechstart","id":1}
+{"t":313.385,"k":"result","id":1,"i":60,"n":61,"got":[[0,0.9,"Six."]]}
+{"t":313.385,"k":"words","text":"Six."}
+{"t":313.566,"k":"result","id":1,"i":60,"n":61,"got":[[1,0.9,"Six."]]}
+{"t":313.566,"k":"words","text":"Six."}
+{"t":313.568,"k":"pass","busy":43.899,"sound":312.2000000000025,"behind":0}
+{"t":313.767,"k":"heard","text":"Six.","conf":0.9,"open":0.382,"early":false}
+{"t":318.054,"k":"speechstart","id":1}
+{"t":318.054,"k":"result","id":1,"i":61,"n":62,"got":[[0,0.9,"Yeah."]]}
+{"t":318.054,"k":"words","text":"Yeah."}
+{"t":318.281,"k":"result","id":1,"i":61,"n":62,"got":[[0,0.9,"Right."]]}
+{"t":318.281,"k":"words","text":"Right."}
+{"t":318.418,"k":"result","id":1,"i":61,"n":62,"got":[[0,0.9,"nine."]]}
+{"t":318.418,"k":"words","text":"nine."}
+{"t":318.418,"k":"result","id":1,"i":61,"n":62,"got":[[1,0.9,"nine."]]}
+{"t":318.418,"k":"words","text":"nine."}
+{"t":318.618,"k":"heard","text":"nine.","conf":0.9,"open":0.564,"early":false}
+{"t":323.541,"k":"pass","busy":45.056,"sound":322.20000000000476,"behind":0}
+{"t":324.027,"k":"speechstart","id":1}
+{"t":324.027,"k":"result","id":1,"i":62,"n":63,"got":[[0,0.9,"you"]]}
+{"t":324.027,"k":"words","text":"you"}
+{"t":324.411,"k":"result","id":1,"i":62,"n":63,"got":[[0,0.9,"Thank you."]]}
+{"t":324.411,"k":"words","text":"Thank you."}
+{"t":324.619,"k":"result","id":1,"i":62,"n":63,"got":[[0,0.9,"Uh..."]]}
+{"t":324.619,"k":"words","text":"Uh..."}
+{"t":324.707,"k":"result","id":1,"i":62,"n":63,"got":[[1,0.9,"Uh..."]]}
+{"t":324.707,"k":"words","text":"Uh..."}
+{"t":324.907,"k":"heard","text":"Uh...","conf":0.9,"open":0.881,"early":false}
+{"t":326.495,"k":"speechstart","id":1}
+{"t":326.495,"k":"result","id":1,"i":63,"n":64,"got":[[0,0.9,"I'm"]]}
+{"t":326.495,"k":"words","text":"I'm"}
+{"t":326.674,"k":"result","id":1,"i":63,"n":64,"got":[[0,0.9,"I'm sorry."]]}
+{"t":326.674,"k":"words","text":"I'm sorry."}
+{"t":326.949,"k":"result","id":1,"i":63,"n":64,"got":[[0,0.9,"I got it."]]}
+{"t":326.949,"k":"words","text":"I got it."}
+{"t":327.259,"k":"result","id":1,"i":63,"n":64,"got":[[0,0.9,"I got eight."]]}
+{"t":327.259,"k":"words","text":"I got eight."}
+{"t":327.484,"k":"result","id":1,"i":63,"n":64,"got":[[1,0.9,"I got eight."]]}
+{"t":327.484,"k":"words","text":"I got eight."}
+{"t":327.684,"k":"heard","text":"I got eight.","conf":0.9,"open":1.189,"early":false}
+{"t":330.706,"k":"speechstart","id":1}
+{"t":330.706,"k":"result","id":1,"i":64,"n":65,"got":[[0,0.9,"Thank you."]]}
+{"t":330.706,"k":"words","text":"Thank you."}
+{"t":330.894,"k":"result","id":1,"i":64,"n":65,"got":[[0,0.9,"Done."]]}
+{"t":330.894,"k":"words","text":"Done."}
+{"t":330.894,"k":"result","id":1,"i":64,"n":65,"got":[[1,0.9,"Done."]]}
+{"t":330.894,"k":"words","text":"Done."}
+{"t":331.094,"k":"heard","text":"Done.","conf":0.9,"open":0.387,"early":false}
+{"t":333.55,"k":"pass","busy":47.316,"sound":332.20000000000704,"behind":0}
+{"t":336.072,"k":"speechstart","id":1}
+{"t":336.072,"k":"result","id":1,"i":65,"n":66,"got":[[0,0.9,"Hey"]]}
+{"t":336.072,"k":"words","text":"Hey"}
+{"t":336.732,"k":"result","id":1,"i":65,"n":66,"got":[[0,0.9,"eight."]]}
+{"t":336.732,"k":"words","text":"eight."}
+{"t":336.732,"k":"result","id":1,"i":65,"n":66,"got":[[1,0.9,"eight."]]}
+{"t":336.732,"k":"words","text":"eight."}
+{"t":336.932,"k":"heard","text":"eight.","conf":0.9,"open":0.86,"early":false}
+{"t":343.546,"k":"pass","busy":48.361,"sound":342.2000000000093,"behind":0}
+{"t":347.941,"k":"speechstart","id":1}
+{"t":347.941,"k":"result","id":1,"i":66,"n":67,"got":[[0,0.9,"Oh"]]}
+{"t":347.941,"k":"words","text":"Oh"}
+{"t":347.941,"k":"result","id":1,"i":66,"n":67,"got":[[1,0.9,"Oh"]]}
+{"t":347.941,"k":"words","text":"Oh"}
+{"t":348.141,"k":"heard","text":"Oh","conf":0.9,"open":0.2,"early":false}
+{"t":353.545,"k":"pass","busy":48.827,"sound":352.2000000000116,"behind":0}
+{"t":359.193,"k":"speechstart","id":1}
+{"t":359.193,"k":"result","id":1,"i":67,"n":68,"got":[[1,0.9,"Bye."]]}
+{"t":359.193,"k":"words","text":"Bye."}
+{"t":359.393,"k":"heard","text":"Bye.","conf":0.9,"open":0.201,"early":false}
+{"t":363.542,"k":"pass","busy":49.119,"sound":362.20000000001386,"behind":0}
+{"t":373.539,"k":"pass","busy":49.267,"sound":372.20000000001613,"behind":0}
+{"t":382.524,"k":"speechstart","id":1}
+{"t":382.525,"k":"result","id":1,"i":68,"n":69,"got":[[0,0.9,"you"]]}
+{"t":382.525,"k":"words","text":"you"}
+{"t":382.683,"k":"result","id":1,"i":68,"n":69,"got":[[0,0.9,"Hello."]]}
+{"t":382.683,"k":"words","text":"Hello."}
+{"t":382.683,"k":"result","id":1,"i":68,"n":69,"got":[[1,0.9,"Hello."]]}
+{"t":382.683,"k":"words","text":"Hello."}
+{"t":382.883,"k":"heard","text":"Hello.","conf":0.9,"open":0.358,"early":false}
+{"t":383.55,"k":"pass","busy":49.671,"sound":382.2000000000184,"behind":0}
+{"t":393.546,"k":"pass","busy":50.123,"sound":392.2000000000207,"behind":0}
+{"t":403.415,"k":"speechstart","id":1}
+{"t":403.415,"k":"result","id":1,"i":69,"n":70,"got":[[0,0.9,"32."]]}
+{"t":403.415,"k":"words","text":"32."}
+{"t":403.653,"k":"result","id":1,"i":69,"n":70,"got":[[0,0.9,"30 times."]]}
+{"t":403.653,"k":"words","text":"30 times."}
+{"t":403.654,"k":"pass","busy":50.926,"sound":402.300000000023,"behind":0}
+{"t":403.935,"k":"result","id":1,"i":69,"n":70,"got":[[0,0.9,"30 pounds"]]}
+{"t":403.935,"k":"words","text":"30 pounds"}
+{"t":403.935,"k":"result","id":1,"i":69,"n":70,"got":[[1,0.9,"30 pounds"]]}
+{"t":403.935,"k":"words","text":"30 pounds"}
+{"t":404.135,"k":"heard","text":"30 pounds","conf":0.9,"open":0.719,"early":false}
+{"t":407.895,"k":"speechstart","id":1}
+{"t":407.895,"k":"result","id":1,"i":70,"n":71,"got":[[0,0.9,"Goo."]]}
+{"t":407.895,"k":"words","text":"Goo."}
+{"t":407.895,"k":"result","id":1,"i":70,"n":71,"got":[[1,0.9,"Goo."]]}
+{"t":407.895,"k":"words","text":"Goo."}
+{"t":408.095,"k":"heard","text":"Goo.","conf":0.9,"open":0.201,"early":false}
+{"t":412.827,"k":"speechstart","id":1}
+{"t":412.827,"k":"result","id":1,"i":71,"n":72,"got":[[0,0.9,"Too much."]]}
+{"t":412.827,"k":"words","text":"Too much."}
+{"t":412.827,"k":"result","id":1,"i":71,"n":72,"got":[[1,0.9,"Too much."]]}
+{"t":412.827,"k":"words","text":"Too much."}
+{"t":413.027,"k":"heard","text":"Too much.","conf":0.9,"open":0.2,"early":false}
+{"t":413.646,"k":"pass","busy":51.821,"sound":412.30000000002525,"behind":0}
+{"t":418.261,"k":"speechstart","id":1}
+{"t":418.261,"k":"result","id":1,"i":72,"n":73,"got":[[0,0.9,"I don't"]]}
+{"t":418.261,"k":"words","text":"I don't"}
+{"t":418.474,"k":"result","id":1,"i":72,"n":73,"got":[[0,0.9,"done."]]}
+{"t":418.474,"k":"words","text":"done."}
+{"t":418.474,"k":"result","id":1,"i":72,"n":73,"got":[[1,0.9,"done."]]}
+{"t":418.474,"k":"words","text":"done."}
+{"t":418.675,"k":"heard","text":"done.","conf":0.9,"open":0.414,"early":false}
+{"t":421.989,"k":"speechstart","id":1}
+{"t":421.989,"k":"result","id":1,"i":73,"n":74,"got":[[0,0.9,"Yeah."]]}
+{"t":421.989,"k":"words","text":"Yeah."}
+{"t":422.202,"k":"result","id":1,"i":73,"n":74,"got":[[0,0.9,"Okay."]]}
+{"t":422.202,"k":"words","text":"Okay."}
+{"t":422.459,"k":"result","id":1,"i":73,"n":74,"got":[[0,0.9,"8 rats"]]}
+{"t":422.459,"k":"words","text":"8 rats"}
+{"t":422.459,"k":"result","id":1,"i":73,"n":74,"got":[[1,0.9,"8 rats"]]}
+{"t":422.459,"k":"words","text":"8 rats"}
+{"t":422.526,"k":"speechstart","id":1}
+{"t":422.526,"k":"result","id":1,"i":74,"n":75,"got":[[1,0.9,"you"]]}
+{"t":422.526,"k":"heard","text":"8 rats","conf":0.9,"open":0.537,"early":false}
+{"t":422.526,"k":"words","text":"you"}
+{"t":422.726,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":423.643,"k":"pass","busy":52.984,"sound":422.3000000000275,"behind":0}
+{"t":426.506,"k":"speechstart","id":1}
+{"t":426.506,"k":"result","id":1,"i":75,"n":76,"got":[[0,0.9,"Thank you."]]}
+{"t":426.506,"k":"words","text":"Thank you."}
+{"t":426.683,"k":"result","id":1,"i":75,"n":76,"got":[[0,0.9,"So"]]}
+{"t":426.683,"k":"words","text":"So"}
+{"t":426.907,"k":"result","id":1,"i":75,"n":76,"got":[[0,0.9,"So I've"]]}
+{"t":426.907,"k":"words","text":"So I've"}
+{"t":427.11,"k":"result","id":1,"i":75,"n":76,"got":[[0,0.9,"So I've signed."]]}
+{"t":427.11,"k":"words","text":"So I've signed."}
+{"t":427.318,"k":"result","id":1,"i":75,"n":76,"got":[[0,0.9,"So a five."]]}
+{"t":427.319,"k":"words","text":"So a five."}
+{"t":427.319,"k":"result","id":1,"i":75,"n":76,"got":[[1,0.9,"So a five."]]}
+{"t":427.319,"k":"words","text":"So a five."}
+{"t":427.519,"k":"heard","text":"So a five.","conf":0.9,"open":1.013,"early":false}
+{"t":430.792,"k":"speechstart","id":1}
+{"t":430.792,"k":"result","id":1,"i":76,"n":77,"got":[[0,0.9,"Ready?"]]}
+{"t":430.792,"k":"words","text":"Ready?"}
+{"t":430.981,"k":"result","id":1,"i":76,"n":77,"got":[[0,0.9,"Ready"]]}
+{"t":430.981,"k":"words","text":"Ready"}
+{"t":430.981,"k":"result","id":1,"i":76,"n":77,"got":[[1,0.9,"Ready"]]}
+{"t":430.981,"k":"words","text":"Ready"}
+{"t":431.181,"k":"heard","text":"Ready","conf":0.9,"open":0.39,"early":false}
+{"t":433.652,"k":"pass","busy":54.534,"sound":432.3000000000298,"behind":0}
+{"t":434.807,"k":"speechstart","id":1}
+{"t":434.807,"k":"result","id":1,"i":77,"n":78,"got":[[0,0.9,"I'm here"]]}
+{"t":434.807,"k":"words","text":"I'm here"}
+{"t":435.026,"k":"result","id":1,"i":77,"n":78,"got":[[0,0.9,"I got this"]]}
+{"t":435.026,"k":"words","text":"I got this"}
+{"t":435.226,"k":"result","id":1,"i":77,"n":78,"got":[[0,0.9,"I got eight."]]}
+{"t":435.226,"k":"words","text":"I got eight."}
+{"t":435.333,"k":"result","id":1,"i":77,"n":78,"got":[[1,0.9,"I got eight."]]}
+{"t":435.333,"k":"words","text":"I got eight."}
+{"t":435.533,"k":"heard","text":"I got eight.","conf":0.9,"open":0.726,"early":false}
+{"t":439.16,"k":"speechstart","id":1}
+{"t":439.16,"k":"result","id":1,"i":78,"n":79,"got":[[0,0.9,"Hey."]]}
+{"t":439.16,"k":"words","text":"Hey."}
+{"t":439.16,"k":"result","id":1,"i":78,"n":79,"got":[[1,0.9,"Hey."]]}
+{"t":439.16,"k":"words","text":"Hey."}
+{"t":439.36,"k":"heard","text":"Hey.","conf":0.9,"open":0.2,"early":false}
+{"t":443.235,"k":"speechstart","id":1}
+{"t":443.235,"k":"result","id":1,"i":79,"n":80,"got":[[0,0.9,"So?"]]}
+{"t":443.235,"k":"words","text":"So?"}
+{"t":443.366,"k":"result","id":1,"i":79,"n":80,"got":[[0,0.9,"6"]]}
+{"t":443.366,"k":"words","text":"6"}
+{"t":443.572,"k":"result","id":1,"i":79,"n":80,"got":[[0,0.9,"Six."]]}
+{"t":443.572,"k":"words","text":"Six."}
+{"t":443.572,"k":"result","id":1,"i":79,"n":80,"got":[[1,0.9,"Six."]]}
+{"t":443.572,"k":"words","text":"Six."}
+{"t":443.651,"k":"pass","busy":56.068,"sound":442.30000000003207,"behind":0}
+{"t":443.773,"k":"heard","text":"Six.","conf":0.9,"open":0.538,"early":false}
+{"t":449.229,"k":"speechstart","id":1}
+{"t":449.229,"k":"result","id":1,"i":80,"n":81,"got":[[0,0.9,"you"]]}
+{"t":449.229,"k":"words","text":"you"}
+{"t":449.377,"k":"result","id":1,"i":80,"n":81,"got":[[0,0.9,"it."]]}
+{"t":449.377,"k":"words","text":"it."}
+{"t":449.6,"k":"result","id":1,"i":80,"n":81,"got":[[0,0.9,"If this"]]}
+{"t":449.6,"k":"words","text":"If this"}
+{"t":449.842,"k":"result","id":1,"i":80,"n":81,"got":[[0,0.9,"Get this one."]]}
+{"t":449.843,"k":"words","text":"Get this one."}
+{"t":450.051,"k":"result","id":1,"i":80,"n":81,"got":[[0,0.9,"Hit this one."]]}
+{"t":450.051,"k":"words","text":"Hit this one."}
+{"t":450.051,"k":"result","id":1,"i":80,"n":81,"got":[[1,0.9,"Hit this one."]]}
+{"t":450.051,"k":"words","text":"Hit this one."}
+{"t":450.251,"k":"heard","text":"Hit this one.","conf":0.9,"open":1.022,"early":false}
+{"t":453.647,"k":"pass","busy":56.98,"sound":452.30000000003434,"behind":0}
+{"t":459.744,"k":"speechstart","id":1}
+{"t":459.744,"k":"result","id":1,"i":81,"n":82,"got":[[0,0.9,"Oh."]]}
+{"t":459.744,"k":"words","text":"Oh."}
+{"t":459.871,"k":"result","id":1,"i":81,"n":82,"got":[[0,0.9,"Yeah."]]}
+{"t":459.871,"k":"words","text":"Yeah."}
+{"t":460.101,"k":"result","id":1,"i":81,"n":82,"got":[[0,0.9,"Yes."]]}
+{"t":460.101,"k":"words","text":"Yes."}
+{"t":460.101,"k":"result","id":1,"i":81,"n":82,"got":[[1,0.9,"Yes."]]}
+{"t":460.101,"k":"words","text":"Yes."}
+{"t":460.301,"k":"heard","text":"Yes.","conf":0.9,"open":0.558,"early":false}
+{"t":463.646,"k":"pass","busy":57.531,"sound":462.3000000000366,"behind":0}
+{"t":466.07,"k":"speechstart","id":1}
+{"t":466.07,"k":"result","id":1,"i":82,"n":83,"got":[[0,0.9,"Sorry."]]}
+{"t":466.07,"k":"words","text":"Sorry."}
+{"t":466.299,"k":"result","id":1,"i":82,"n":83,"got":[[0,0.9,"File."]]}
+{"t":466.299,"k":"words","text":"File."}
+{"t":466.299,"k":"result","id":1,"i":82,"n":83,"got":[[1,0.9,"File."]]}
+{"t":466.299,"k":"words","text":"File."}
+{"t":466.499,"k":"heard","text":"File.","conf":0.9,"open":0.429,"early":false}
+{"t":469.722,"k":"speechstart","id":1}
+{"t":469.722,"k":"result","id":1,"i":83,"n":84,"got":[[0,0.9,"you"]]}
+{"t":469.722,"k":"words","text":"you"}
+{"t":470.086,"k":"result","id":1,"i":83,"n":84,"got":[[0,0.9,"No."]]}
+{"t":470.086,"k":"words","text":"No."}
+{"t":470.24,"k":"result","id":1,"i":83,"n":84,"got":[[1,0.9,"No."]]}
+{"t":470.24,"k":"words","text":"No."}
+{"t":470.44,"k":"heard","text":"No.","conf":0.9,"open":0.719,"early":false}
+{"t":473.643,"k":"pass","busy":58.65,"sound":472.3000000000389,"behind":0}
+{"t":483.652,"k":"pass","busy":58.804,"sound":482.30000000004117,"behind":0}
+{"t":485.847,"k":"speechstart","id":1}
+{"t":485.847,"k":"result","id":1,"i":84,"n":85,"got":[[0,0.9,"Or?"]]}
+{"t":485.847,"k":"words","text":"Or?"}
+{"t":486.113,"k":"result","id":1,"i":84,"n":85,"got":[[0,0.9,"Ready?"]]}
+{"t":486.113,"k":"words","text":"Ready?"}
+{"t":486.275,"k":"result","id":1,"i":84,"n":85,"got":[[0,0.9,"Ready."]]}
+{"t":486.275,"k":"words","text":"Ready."}
+{"t":486.275,"k":"result","id":1,"i":84,"n":85,"got":[[1,0.9,"Ready."]]}
+{"t":486.275,"k":"words","text":"Ready."}
+{"t":486.475,"k":"heard","text":"Ready.","conf":0.9,"open":0.628,"early":false}
+{"t":489.72,"k":"speechstart","id":1}
+{"t":489.72,"k":"result","id":1,"i":85,"n":86,"got":[[0,0.9,"I"]]}
+{"t":489.72,"k":"words","text":"I"}
+{"t":489.72,"k":"result","id":1,"i":85,"n":86,"got":[[1,0.9,"I"]]}
+{"t":489.72,"k":"words","text":"I"}
+{"t":489.92,"k":"heard","text":"I","conf":0.9,"open":0.201,"early":false}
+{"t":493.649,"k":"pass","busy":59.55,"sound":492.30000000004344,"behind":0}
+{"t":494.283,"k":"speechstart","id":1}
+{"t":494.283,"k":"result","id":1,"i":86,"n":87,"got":[[0,0.9,"The three."]]}
+{"t":494.284,"k":"words","text":"The three."}
+{"t":494.54,"k":"result","id":1,"i":86,"n":87,"got":[[0,0.9,"15."]]}
+{"t":494.54,"k":"words","text":"15."}
+{"t":494.726,"k":"result","id":1,"i":86,"n":87,"got":[[0,0.9,"The team has"]]}
+{"t":494.726,"k":"words","text":"The team has"}
+{"t":494.933,"k":"result","id":1,"i":86,"n":87,"got":[[0,0.9,"The team held."]]}
+{"t":494.933,"k":"words","text":"The team held."}
+{"t":494.933,"k":"result","id":1,"i":86,"n":87,"got":[[1,0.9,"The team held."]]}
+{"t":494.933,"k":"words","text":"The team held."}
+{"t":495.133,"k":"heard","text":"The team held.","conf":0.9,"open":0.849,"early":false}
+{"t":499.128,"k":"speechstart","id":1}
+{"t":499.128,"k":"result","id":1,"i":87,"n":88,"got":[[0,0.9,"Go."]]}
+{"t":499.128,"k":"words","text":"Go."}
+{"t":499.128,"k":"result","id":1,"i":87,"n":88,"got":[[1,0.9,"Go."]]}
+{"t":499.128,"k":"words","text":"Go."}
+{"t":499.328,"k":"heard","text":"Go.","conf":0.9,"open":0.2,"early":false}
+{"t":503.646,"k":"pass","busy":60.664,"sound":502.3000000000457,"behind":0}
+{"t":507.331,"k":"speechstart","id":1}
+{"t":507.331,"k":"result","id":1,"i":88,"n":89,"got":[[0,0.9,"I think that's"]]}
+{"t":507.331,"k":"words","text":"I think that's"}
+{"t":507.552,"k":"result","id":1,"i":88,"n":89,"got":[[0,0.9,"I like that one."]]}
+{"t":507.552,"k":"words","text":"I like that one."}
+{"t":507.868,"k":"result","id":1,"i":88,"n":89,"got":[[0,0.9,"I got twelve."]]}
+{"t":507.868,"k":"words","text":"I got twelve."}
+{"t":507.868,"k":"result","id":1,"i":88,"n":89,"got":[[1,0.9,"I got twelve."]]}
+{"t":507.868,"k":"words","text":"I got twelve."}
+{"t":508.068,"k":"heard","text":"I got twelve.","conf":0.9,"open":0.737,"early":false}
+{"t":512.261,"k":"speechstart","id":1}
+{"t":512.261,"k":"result","id":1,"i":89,"n":90,"got":[[0,0.9,"I got it."]]}
+{"t":512.261,"k":"words","text":"I got it."}
+{"t":512.483,"k":"result","id":1,"i":89,"n":90,"got":[[0,0.9,"done."]]}
+{"t":512.483,"k":"words","text":"done."}
+{"t":512.483,"k":"result","id":1,"i":89,"n":90,"got":[[1,0.9,"done."]]}
+{"t":512.483,"k":"words","text":"done."}
+{"t":512.683,"k":"heard","text":"done.","conf":0.9,"open":0.423,"early":false}
+{"t":513.644,"k":"pass","busy":61.916,"sound":512.3000000000479,"behind":0}
+{"t":516.681,"k":"speechstart","id":1}
+{"t":516.681,"k":"result","id":1,"i":90,"n":91,"got":[[0,0.9,"1."]]}
+{"t":516.681,"k":"words","text":"1."}
+{"t":516.844,"k":"result","id":1,"i":90,"n":91,"got":[[0,0.9,"Awesome."]]}
+{"t":516.844,"k":"words","text":"Awesome."}
+{"t":516.844,"k":"result","id":1,"i":90,"n":91,"got":[[1,0.9,"Awesome."]]}
+{"t":516.844,"k":"words","text":"Awesome."}
+{"t":517.044,"k":"heard","text":"Awesome.","conf":0.9,"open":0.362,"early":false}
+{"t":521.31,"k":"speechstart","id":1}
+{"t":521.31,"k":"result","id":1,"i":91,"n":92,"got":[[0,0.9,"202"]]}
+{"t":521.31,"k":"words","text":"202"}
+{"t":521.539,"k":"result","id":1,"i":91,"n":92,"got":[[0,0.9,"2015."]]}
+{"t":521.539,"k":"words","text":"2015."}
+{"t":521.857,"k":"result","id":1,"i":91,"n":92,"got":[[0,0.9,"25."]]}
+{"t":521.857,"k":"words","text":"25."}
+{"t":522.162,"k":"result","id":1,"i":91,"n":92,"got":[[0,0.9,"25 pounds."]]}
+{"t":522.162,"k":"words","text":"25 pounds."}
+{"t":522.401,"k":"result","id":1,"i":91,"n":92,"got":[[0,0.9,"25 pounds"]]}
+{"t":522.401,"k":"words","text":"25 pounds"}
+{"t":522.401,"k":"result","id":1,"i":91,"n":92,"got":[[1,0.9,"25 pounds"]]}
+{"t":522.401,"k":"words","text":"25 pounds"}
+{"t":522.601,"k":"heard","text":"25 pounds","conf":0.9,"open":1.291,"early":false}
+{"t":523.652,"k":"pass","busy":63.696,"sound":522.3000000000502,"behind":0}
+{"t":526.221,"k":"speechstart","id":1}
+{"t":526.222,"k":"result","id":1,"i":92,"n":93,"got":[[0,0.9,"you"]]}
+{"t":526.222,"k":"words","text":"you"}
+{"t":526.333,"k":"result","id":1,"i":92,"n":93,"got":[[0,0.9,"you"]]}
+{"t":526.333,"k":"words","text":"you"}
+{"t":526.421,"k":"result","id":1,"i":92,"n":93,"got":[[0,0.9,"And"]]}
+{"t":526.421,"k":"words","text":"And"}
+{"t":526.566,"k":"result","id":1,"i":92,"n":93,"got":[[0,0.9,"And back."]]}
+{"t":526.566,"k":"words","text":"And back."}
+{"t":526.854,"k":"result","id":1,"i":92,"n":93,"got":[[0,0.9,"And that's."]]}
+{"t":526.854,"k":"words","text":"And that's."}
+{"t":526.854,"k":"result","id":1,"i":92,"n":93,"got":[[1,0.9,"And that's."]]}
+{"t":526.854,"k":"words","text":"And that's."}
+{"t":527.054,"k":"heard","text":"And that's.","conf":0.9,"open":0.832,"early":false}
+{"t":533.65,"k":"pass","busy":64.45,"sound":532.3000000000525,"behind":0}
+{"t":543.648,"k":"pass","busy":64.593,"sound":542.3000000000548,"behind":0}
+{"t":553.646,"k":"pass","busy":64.751,"sound":552.300000000057,"behind":0}
+{"t":563.643,"k":"pass","busy":64.903,"sound":562.3000000000593,"behind":0}
+{"t":573.653,"k":"pass","busy":65.072,"sound":572.3000000000616,"behind":0}
+{"t":583.65,"k":"pass","busy":65.233,"sound":582.3000000000638,"behind":0}
+{"t":593.648,"k":"pass","busy":65.366,"sound":592.3000000000661,"behind":0}
+{"t":603.645,"k":"pass","busy":65.509,"sound":602.3000000000684,"behind":0}
+{"t":604.796,"k":"speechstart","id":1}
+{"t":604.796,"k":"result","id":1,"i":93,"n":94,"got":[[0,0.9,"On two."]]}
+{"t":604.796,"k":"words","text":"On two."}
+{"t":604.796,"k":"result","id":1,"i":93,"n":94,"got":[[1,0.9,"On two."]]}
+{"t":604.796,"k":"words","text":"On two."}
+{"t":604.996,"k":"heard","text":"On two.","conf":0.9,"open":0.201,"early":false}
+{"t":605.011,"k":"speechstart","id":1}
+{"t":605.011,"k":"result","id":1,"i":94,"n":95,"got":[[0,0.9,"Two."]]}
+{"t":605.011,"k":"words","text":"Two."}
+{"t":605.307,"k":"result","id":1,"i":94,"n":95,"got":[[0,0.9,"3, 2,"]]}
+{"t":605.307,"k":"words","text":"3, 2,"}
+{"t":605.307,"k":"result","id":1,"i":94,"n":95,"got":[[1,0.9,"3, 2,"]]}
+{"t":605.307,"k":"words","text":"3, 2,"}
+{"t":605.507,"k":"heard","text":"3, 2,","conf":0.9,"open":0.496,"early":false}
+{"t":605.744,"k":"speechstart","id":1}
+{"t":605.744,"k":"result","id":1,"i":95,"n":96,"got":[[0,0.9,"Uh"]]}
+{"t":605.744,"k":"words","text":"Uh"}
+{"t":605.744,"k":"result","id":1,"i":95,"n":96,"got":[[1,0.9,"Uh"]]}
+{"t":605.744,"k":"words","text":"Uh"}
+{"t":605.89,"k":"speechstart","id":1}
+{"t":605.89,"k":"result","id":1,"i":96,"n":97,"got":[[1,0.9,"Yeah"]]}
+{"t":605.89,"k":"heard","text":"Uh","conf":0.9,"open":0.146,"early":false}
+{"t":605.89,"k":"words","text":"Yeah"}
+{"t":606.09,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":609.209,"k":"speechstart","id":1}
+{"t":609.209,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"Oh, you."]]}
+{"t":609.209,"k":"words","text":"Oh, you."}
+{"t":609.41,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"Oh, you're"]]}
+{"t":609.41,"k":"words","text":"Oh, you're"}
+{"t":609.574,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"Oh, you're dead"]]}
+{"t":609.574,"k":"words","text":"Oh, you're dead"}
+{"t":609.884,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"I am a man."]]}
+{"t":609.884,"k":"words","text":"I am a man."}
+{"t":610.197,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"I'm sorry."]]}
+{"t":610.197,"k":"words","text":"I'm sorry."}
+{"t":610.53,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"I'm going to go up."]]}
+{"t":610.53,"k":"words","text":"I'm going to go up."}
+{"t":610.866,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"I'll be back."]]}
+{"t":610.866,"k":"words","text":"I'll be back."}
+{"t":611.242,"k":"result","id":1,"i":97,"n":98,"got":[[0,0.9,"I'll be back tomorrow."]]}
+{"t":611.242,"k":"words","text":"I'll be back tomorrow."}
+{"t":611.242,"k":"result","id":1,"i":97,"n":98,"got":[[1,0.9,"I'll be back tomorrow."]]}
+{"t":611.242,"k":"words","text":"I'll be back tomorrow."}
+{"t":611.442,"k":"heard","text":"I'll be back tomorrow.","conf":0.9,"open":2.234,"early":false}
+{"t":612.014,"k":"speechstart","id":1}
+{"t":612.014,"k":"result","id":1,"i":98,"n":99,"got":[[0,0.9,"I'm sorry"]]}
+{"t":612.014,"k":"words","text":"I'm sorry"}
+{"t":612.014,"k":"result","id":1,"i":98,"n":99,"got":[[1,0.9,"I'm sorry"]]}
+{"t":612.014,"k":"words","text":"I'm sorry"}
+{"t":612.214,"k":"heard","text":"I'm sorry","conf":0.9,"open":0.2,"early":false}
+{"t":613.654,"k":"pass","busy":68.925,"sound":612.3000000000707,"behind":0}
+{"t":615.881,"k":"speechstart","id":1}
+{"t":615.881,"k":"result","id":1,"i":99,"n":100,"got":[[0,0.9,"Or..."]]}
+{"t":615.881,"k":"words","text":"Or..."}
+{"t":616.355,"k":"result","id":1,"i":99,"n":100,"got":[[0,0.9,"I don't know."]]}
+{"t":616.355,"k":"words","text":"I don't know."}
+{"t":616.355,"k":"result","id":1,"i":99,"n":100,"got":[[1,0.9,"I don't know."]]}
+{"t":616.355,"k":"words","text":"I don't know."}
+{"t":616.555,"k":"heard","text":"I don't know.","conf":0.9,"open":0.674,"early":false}
+{"t":620.93,"k":"speechstart","id":1}
+{"t":620.93,"k":"result","id":1,"i":100,"n":101,"got":[[0,0.9,"I'm ready"]]}
+{"t":620.93,"k":"words","text":"I'm ready"}
+{"t":621.122,"k":"result","id":1,"i":100,"n":101,"got":[[0,0.9,"I'll remove you"]]}
+{"t":621.122,"k":"words","text":"I'll remove you"}
+{"t":621.304,"k":"result","id":1,"i":100,"n":101,"got":[[0,0.9,"Yes."]]}
+{"t":621.304,"k":"words","text":"Yes."}
+{"t":622.505,"k":"heard","text":"Yes.","conf":0,"open":1.575,"early":true}
+{"t":623.69,"k":"result","id":1,"i":100,"n":101,"got":[[0,0.9,"I'll remove you from the two-fold."]]}
+{"t":623.691,"k":"words","text":"I'll remove you from the two-fold."}
+{"t":623.691,"k":"result","id":1,"i":100,"n":101,"got":[[1,0.9,"I'll remove you from the two-fold."]]}
+{"t":623.691,"k":"words","text":"I'll remove you from the two-fold."}
+{"t":623.695,"k":"pass","busy":72.229,"sound":622.3000000000729,"behind":0}
+{"t":623.891,"k":"heard","text":"I'll remove you from the two-fold.","conf":0.9,"open":0.2,"early":false}
+{"t":624.229,"k":"speechstart","id":1}
+{"t":624.229,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"I got it."]]}
+{"t":624.229,"k":"words","text":"I got it."}
+{"t":624.38,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"Yeah"]]}
+{"t":624.38,"k":"words","text":"Yeah"}
+{"t":624.6,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"Oh"]]}
+{"t":624.601,"k":"words","text":"Oh"}
+{"t":625.022,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"Oh my god"]]}
+{"t":625.022,"k":"words","text":"Oh my god"}
+{"t":625.78,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"Oh, I'll follow you."]]}
+{"t":625.781,"k":"words","text":"Oh, I'll follow you."}
+{"t":626.237,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"4. I'll follow."]]}
+{"t":626.237,"k":"words","text":"4. I'll follow."}
+{"t":626.71,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"I'm going to go to the bathroom."]]}
+{"t":626.71,"k":"words","text":"I'm going to go to the bathroom."}
+{"t":627.545,"k":"result","id":1,"i":101,"n":102,"got":[[0,0.9,"I'm going to go to the bathroom. I'm going to go to the bathroom."]]}
+{"t":627.545,"k":"words","text":"I'm going to go to the bathroom. I'm going to go to the bathroom."}
+{"t":627.545,"k":"result","id":1,"i":101,"n":102,"got":[[1,0.9,"I'm going to go to the bathroom. I'm going to go to the bathroom."]]}
+{"t":627.545,"k":"words","text":"I'm going to go to the bathroom. I'm going to go to the bathroom."}
+{"t":627.745,"k":"heard","text":"I'm going to go to the bathroom. I'm going to go to the bathroom.","conf":0.9,"open":3.516,"early":false}
+{"t":627.884,"k":"speechstart","id":1}
+{"t":627.884,"k":"result","id":1,"i":102,"n":103,"got":[[0,0.9,"Snoop"]]}
+{"t":627.884,"k":"words","text":"Snoop"}
+{"t":628.095,"k":"result","id":1,"i":102,"n":103,"got":[[0,0.9,"No."]]}
+{"t":628.095,"k":"words","text":"No."}
+{"t":628.399,"k":"result","id":1,"i":102,"n":103,"got":[[0,0.9,"Snow."]]}
+{"t":628.399,"k":"words","text":"Snow."}
+{"t":628.399,"k":"result","id":1,"i":102,"n":103,"got":[[1,0.9,"Snow."]]}
+{"t":628.399,"k":"words","text":"Snow."}
+{"t":628.51,"k":"speechstart","id":1}
+{"t":628.51,"k":"result","id":1,"i":103,"n":104,"got":[[0,0.9,"you"]]}
+{"t":628.51,"k":"words","text":"you"}
+{"t":628.51,"k":"result","id":1,"i":103,"n":104,"got":[[1,0.9,"you"]]}
+{"t":628.51,"k":"heard","text":"Snow.","conf":0.9,"open":0.625,"early":false}
+{"t":628.51,"k":"words","text":"you"}
+{"t":628.71,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":630.115,"k":"speechstart","id":1}
+{"t":630.115,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"Uh"]]}
+{"t":630.115,"k":"words","text":"Uh"}
+{"t":630.292,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"Uh"]]}
+{"t":630.292,"k":"words","text":"Uh"}
+{"t":630.707,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"Nice"]]}
+{"t":630.707,"k":"words","text":"Nice"}
+{"t":631.124,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"Nice day"]]}
+{"t":631.124,"k":"words","text":"Nice day"}
+{"t":631.345,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"Nice day"]]}
+{"t":631.345,"k":"words","text":"Nice day"}
+{"t":631.729,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I'm not a big fan of you."]]}
+{"t":631.729,"k":"words","text":"I'm not a big fan of you."}
+{"t":632.088,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I'm not a big fuck."]]}
+{"t":632.088,"k":"words","text":"I'm not a big fuck."}
+{"t":632.629,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I've been a long, much better man."]]}
+{"t":632.629,"k":"words","text":"I've been a long, much better man."}
+{"t":633.085,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I've been long, much better."]]}
+{"t":633.085,"k":"words","text":"I've been long, much better."}
+{"t":633.668,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I've been on my mind for a while."]]}
+{"t":633.668,"k":"words","text":"I've been on my mind for a while."}
+{"t":633.668,"k":"pass","busy":79.896,"sound":632.3000000000752,"behind":0}
+{"t":634.161,"k":"result","id":1,"i":104,"n":105,"got":[[0,0.9,"I've been on my network for years."]]}
+{"t":634.161,"k":"words","text":"I've been on my network for years."}
+{"t":634.161,"k":"result","id":1,"i":104,"n":105,"got":[[1,0.9,"I've been on my network for years."]]}
+{"t":634.161,"k":"words","text":"I've been on my network for years."}
+{"t":634.334,"k":"speechstart","id":1}
+{"t":634.334,"k":"result","id":1,"i":105,"n":106,"got":[[0,0.9,"you"]]}
+{"t":634.334,"k":"words","text":"you"}
+{"t":634.362,"k":"heard","text":"I've been on my network for years.","conf":0.9,"open":4.247,"early":false}
+{"t":634.597,"k":"result","id":1,"i":105,"n":106,"got":[[0,0.9,"Dude."]]}
+{"t":634.597,"k":"words","text":"Dude."}
+{"t":634.936,"k":"result","id":1,"i":105,"n":106,"got":[[0,0.9,"Duh."]]}
+{"t":634.936,"k":"words","text":"Duh."}
+{"t":634.936,"k":"result","id":1,"i":105,"n":106,"got":[[1,0.9,"Duh."]]}
+{"t":634.936,"k":"words","text":"Duh."}
+{"t":635.13,"k":"speechstart","id":1}
+{"t":635.131,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I'm done"]]}
+{"t":635.131,"k":"words","text":"I'm done"}
+{"t":635.136,"k":"heard","text":"Duh.","conf":0.9,"open":0.538,"early":false}
+{"t":635.265,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I'm done."]]}
+{"t":635.265,"k":"words","text":"I'm done."}
+{"t":635.97,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I'm not a fool."]]}
+{"t":635.97,"k":"words","text":"I'm not a fool."}
+{"t":636.486,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I got you. I got you."]]}
+{"t":636.486,"k":"words","text":"I got you. I got you."}
+{"t":637.065,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I got a lot of money. I got a lot of money."]]}
+{"t":637.065,"k":"words","text":"I got a lot of money. I got a lot of money."}
+{"t":638.265,"k":"heard","text":"I got a lot of money. I got a lot of money.","conf":0,"open":3,"early":true}
+{"t":638.983,"k":"result","id":1,"i":106,"n":107,"got":[[0,0.9,"I got eight pounds. I got eight pounds. I got eight pounds."]]}
+{"t":638.983,"k":"words","text":"I got eight pounds. I got eight pounds. I got eight pounds."}
+{"t":638.983,"k":"result","id":1,"i":106,"n":107,"got":[[1,0.9,"I got eight pounds. I got eight pounds. I got eight pounds."]]}
+{"t":638.983,"k":"words","text":"I got eight pounds. I got eight pounds. I got eight pounds."}
+{"t":639.183,"k":"heard","text":"I got eight pounds. I got eight pounds. I got eight pounds.","conf":0.9,"open":0.2,"early":false}
+{"t":639.356,"k":"speechstart","id":1}
+{"t":639.356,"k":"result","id":1,"i":107,"n":108,"got":[[0,0.9,"Hey."]]}
+{"t":639.356,"k":"words","text":"Hey."}
+{"t":639.605,"k":"result","id":1,"i":107,"n":108,"got":[[0,0.9,"And right?"]]}
+{"t":639.605,"k":"words","text":"And right?"}
+{"t":639.852,"k":"result","id":1,"i":107,"n":108,"got":[[0,0.9,"I'm red."]]}
+{"t":639.852,"k":"words","text":"I'm red."}
+{"t":639.852,"k":"result","id":1,"i":107,"n":108,"got":[[1,0.9,"I'm red."]]}
+{"t":639.852,"k":"words","text":"I'm red."}
+{"t":640.052,"k":"heard","text":"I'm red.","conf":0.9,"open":0.696,"early":false}
+{"t":640.673,"k":"speechstart","id":1}
+{"t":640.673,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh"]]}
+{"t":640.673,"k":"words","text":"Oh"}
+{"t":640.854,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh."]]}
+{"t":640.854,"k":"words","text":"Oh."}
+{"t":641.373,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, my God."]]}
+{"t":641.373,"k":"words","text":"Oh, my God."}
+{"t":641.688,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, wee."]]}
+{"t":641.688,"k":"words","text":"Oh, wee."}
+{"t":641.968,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are."]]}
+{"t":641.968,"k":"words","text":"Oh, we are."}
+{"t":642.529,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh we are ready"]]}
+{"t":642.529,"k":"words","text":"Oh we are ready"}
+{"t":642.852,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are really"]]}
+{"t":642.852,"k":"words","text":"Oh, we are really"}
+{"t":643.273,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are ready ready"]]}
+{"t":643.273,"k":"words","text":"Oh, we are ready ready"}
+{"t":643.967,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are ready ready to go"]]}
+{"t":643.967,"k":"words","text":"Oh, we are ready ready to go"}
+{"t":643.967,"k":"pass","busy":88.004,"sound":642.3000000000775,"behind":0}
+{"t":644.75,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are ready ready to go."]]}
+{"t":644.75,"k":"words","text":"Oh, we are ready ready to go."}
+{"t":645.194,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are ready ready to go. I'm going to go."]]}
+{"t":645.194,"k":"words","text":"Oh, we are ready ready to go. I'm going to go."}
+{"t":645.783,"k":"result","id":1,"i":108,"n":109,"got":[[0,0.9,"Oh, we are ready ready to go. I got ready."]]}
+{"t":645.783,"k":"words","text":"Oh, we are ready ready to go. I got ready."}
+{"t":645.783,"k":"result","id":1,"i":108,"n":109,"got":[[1,0.9,"Oh, we are ready ready to go. I got ready."]]}
+{"t":645.783,"k":"words","text":"Oh, we are ready ready to go. I got ready."}
+{"t":645.983,"k":"heard","text":"Oh, we are ready ready to go. I got ready.","conf":0.9,"open":5.31,"early":false}
+{"t":646.052,"k":"speechstart","id":1}
+{"t":646.052,"k":"result","id":1,"i":109,"n":110,"got":[[0,0.9,"Oh no."]]}
+{"t":646.052,"k":"words","text":"Oh no."}
+{"t":646.342,"k":"result","id":1,"i":109,"n":110,"got":[[0,0.9,"More."]]}
+{"t":646.342,"k":"words","text":"More."}
+{"t":646.622,"k":"result","id":1,"i":109,"n":110,"got":[[0,0.9,"I'm more mild."]]}
+{"t":646.622,"k":"words","text":"I'm more mild."}
+{"t":646.622,"k":"result","id":1,"i":109,"n":110,"got":[[1,0.9,"I'm more mild."]]}
+{"t":646.622,"k":"words","text":"I'm more mild."}
+{"t":646.822,"k":"heard","text":"I'm more mild.","conf":0.9,"open":0.771,"early":false}
+{"t":646.856,"k":"speechstart","id":1}
+{"t":646.856,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"I'm sorry"]]}
+{"t":646.856,"k":"words","text":"I'm sorry"}
+{"t":647.085,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"Oh."]]}
+{"t":647.085,"k":"words","text":"Oh."}
+{"t":647.306,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"Oh no."]]}
+{"t":647.306,"k":"words","text":"Oh no."}
+{"t":647.762,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"Oh, dude."]]}
+{"t":647.762,"k":"words","text":"Oh, dude."}
+{"t":648.707,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"Oh, dude. I love that."]]}
+{"t":648.707,"k":"words","text":"Oh, dude. I love that."}
+{"t":649.03,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"Oh, dude. I love them."]]}
+{"t":649.03,"k":"words","text":"Oh, dude. I love them."}
+{"t":649.4,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"I'm a rover"]]}
+{"t":649.4,"k":"words","text":"I'm a rover"}
+{"t":649.872,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"I'm a pro and I'm still."]]}
+{"t":649.873,"k":"words","text":"I'm a pro and I'm still."}
+{"t":650.205,"k":"result","id":1,"i":110,"n":111,"got":[[0,0.9,"I'm a pro and I'm still fat."]]}
+{"t":650.205,"k":"words","text":"I'm a pro and I'm still fat."}
+{"t":650.205,"k":"result","id":1,"i":110,"n":111,"got":[[1,0.9,"I'm a pro and I'm still fat."]]}
+{"t":650.205,"k":"words","text":"I'm a pro and I'm still fat."}
+{"t":650.272,"k":"speechstart","id":1}
+{"t":650.272,"k":"result","id":1,"i":111,"n":112,"got":[[1,0.9,"you"]]}
+{"t":650.272,"k":"heard","text":"I'm a pro and I'm still fat.","conf":0.9,"open":3.416,"early":false}
+{"t":650.272,"k":"words","text":"you"}
+{"t":650.472,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":651.287,"k":"speechstart","id":1}
+{"t":651.287,"k":"result","id":1,"i":112,"n":113,"got":[[0,0.9,"Uh"]]}
+{"t":651.287,"k":"words","text":"Uh"}
+{"t":651.288,"k":"result","id":1,"i":112,"n":113,"got":[[1,0.9,"Uh"]]}
+{"t":651.288,"k":"words","text":"Uh"}
+{"t":651.488,"k":"heard","text":"Uh","conf":0.9,"open":0.2,"early":false}
+{"t":651.516,"k":"speechstart","id":1}
+{"t":651.516,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"Bye."]]}
+{"t":651.516,"k":"words","text":"Bye."}
+{"t":651.841,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"Oh, yeah."]]}
+{"t":651.841,"k":"words","text":"Oh, yeah."}
+{"t":652.033,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"Oh, you."]]}
+{"t":652.033,"k":"words","text":"Oh, you."}
+{"t":652.272,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"Oh, you teased."]]}
+{"t":652.272,"k":"words","text":"Oh, you teased."}
+{"t":652.776,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"Oh, you teased me."]]}
+{"t":652.776,"k":"words","text":"Oh, you teased me."}
+{"t":653.141,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"I taste love."]]}
+{"t":653.141,"k":"words","text":"I taste love."}
+{"t":653.523,"k":"result","id":1,"i":113,"n":114,"got":[[0,0.9,"I've been on a long road."]]}
+{"t":653.523,"k":"words","text":"I've been on a long road."}
+{"t":653.734,"k":"result","id":1,"i":113,"n":114,"got":[[1,0.9,"I've been on a long road."]]}
+{"t":653.734,"k":"words","text":"I've been on a long road."}
+{"t":653.761,"k":"pass","busy":96.046,"sound":652.3000000000798,"behind":0}
+{"t":653.881,"k":"speechstart","id":1}
+{"t":653.881,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"I'm"]]}
+{"t":653.881,"k":"words","text":"I'm"}
+{"t":653.934,"k":"heard","text":"I've been on a long road.","conf":0.9,"open":2.418,"early":false}
+{"t":654.101,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"Uh..."]]}
+{"t":654.101,"k":"words","text":"Uh..."}
+{"t":654.308,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"Uh, no"]]}
+{"t":654.308,"k":"words","text":"Uh, no"}
+{"t":654.47,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"Uh, no"]]}
+{"t":654.47,"k":"words","text":"Uh, no"}
+{"t":654.744,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"I got a word."]]}
+{"t":654.744,"k":"words","text":"I got a word."}
+{"t":655.519,"k":"result","id":1,"i":114,"n":115,"got":[[0,0.9,"Uh, go."]]}
+{"t":655.519,"k":"words","text":"Uh, go."}
+{"t":655.519,"k":"result","id":1,"i":114,"n":115,"got":[[1,0.9,"Uh, go."]]}
+{"t":655.519,"k":"words","text":"Uh, go."}
+{"t":655.719,"k":"heard","text":"Uh, go.","conf":0.9,"open":1.619,"early":false}
+{"t":655.846,"k":"speechstart","id":1}
+{"t":655.846,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"Oh."]]}
+{"t":655.846,"k":"words","text":"Oh."}
+{"t":655.976,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"Dude"]]}
+{"t":655.976,"k":"words","text":"Dude"}
+{"t":656.223,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"Uh..."]]}
+{"t":656.223,"k":"words","text":"Uh..."}
+{"t":656.428,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"Uh, yeah."]]}
+{"t":656.428,"k":"words","text":"Uh, yeah."}
+{"t":656.678,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"I'm done."]]}
+{"t":656.678,"k":"words","text":"I'm done."}
+{"t":656.955,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"I'm done. I'm"]]}
+{"t":656.955,"k":"words","text":"I'm done. I'm"}
+{"t":657.267,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"I'm done. I'm done."]]}
+{"t":657.267,"k":"words","text":"I'm done. I'm done."}
+{"t":657.757,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"I'm done. I'm done. I'"]]}
+{"t":657.757,"k":"words","text":"I'm done. I'm done. I'"}
+{"t":658.142,"k":"result","id":1,"i":115,"n":116,"got":[[0,0.9,"I'm tired. I'm tired."]]}
+{"t":658.142,"k":"words","text":"I'm tired. I'm tired."}
+{"t":658.142,"k":"result","id":1,"i":115,"n":116,"got":[[1,0.9,"I'm tired. I'm tired."]]}
+{"t":658.142,"k":"words","text":"I'm tired. I'm tired."}
+{"t":658.342,"k":"heard","text":"I'm tired. I'm tired.","conf":0.9,"open":2.496,"early":false}
+{"t":658.344,"k":"speechstart","id":1}
+{"t":658.344,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Yeah."]]}
+{"t":658.344,"k":"words","text":"Yeah."}
+{"t":658.469,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Oh."]]}
+{"t":658.469,"k":"words","text":"Oh."}
+{"t":658.709,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Or..."]]}
+{"t":658.709,"k":"words","text":"Or..."}
+{"t":659.106,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Or no."]]}
+{"t":659.106,"k":"words","text":"Or no."}
+{"t":659.334,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Or whatever."]]}
+{"t":659.334,"k":"words","text":"Or whatever."}
+{"t":659.54,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"Or else..."]]}
+{"t":659.54,"k":"words","text":"Or else..."}
+{"t":659.95,"k":"result","id":1,"i":116,"n":117,"got":[[0,0.9,"I'll never be one."]]}
+{"t":659.95,"k":"words","text":"I'll never be one."}
+{"t":659.95,"k":"result","id":1,"i":116,"n":117,"got":[[1,0.9,"I'll never be one."]]}
+{"t":659.95,"k":"words","text":"I'll never be one."}
+{"t":660.15,"k":"heard","text":"I'll never be one.","conf":0.9,"open":1.806,"early":false}
+{"t":660.345,"k":"speechstart","id":1}
+{"t":660.345,"k":"result","id":1,"i":117,"n":118,"got":[[0,0.9,"Yeah."]]}
+{"t":660.345,"k":"words","text":"Yeah."}
+{"t":660.47,"k":"result","id":1,"i":117,"n":118,"got":[[0,0.9,"3"]]}
+{"t":660.47,"k":"words","text":"3"}
+{"t":660.741,"k":"result","id":1,"i":117,"n":118,"got":[[0,0.9,"Thirty two."]]}
+{"t":660.741,"k":"words","text":"Thirty two."}
+{"t":660.917,"k":"result","id":1,"i":117,"n":118,"got":[[0,0.9,"Thirty five."]]}
+{"t":660.917,"k":"words","text":"Thirty five."}
+{"t":661.119,"k":"result","id":1,"i":117,"n":118,"got":[[0,0.9,"Thirty pounds."]]}
+{"t":661.119,"k":"words","text":"Thirty pounds."}
+{"t":661.119,"k":"result","id":1,"i":117,"n":118,"got":[[1,0.9,"Thirty pounds."]]}
+{"t":661.119,"k":"words","text":"Thirty pounds."}
+{"t":661.319,"k":"heard","text":"Thirty pounds.","conf":0.9,"open":0.975,"early":false}
+{"t":661.832,"k":"speechstart","id":1}
+{"t":661.832,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"you"]]}
+{"t":661.832,"k":"words","text":"you"}
+{"t":662.274,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"And"]]}
+{"t":662.275,"k":"words","text":"And"}
+{"t":662.551,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"Ehhhhhhhh"]]}
+{"t":662.551,"k":"words","text":"Ehhhhhhhh"}
+{"t":662.883,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"Oh, good."]]}
+{"t":662.883,"k":"words","text":"Oh, good."}
+{"t":663.189,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"Oh, we."]]}
+{"t":663.189,"k":"words","text":"Oh, we."}
+{"t":663.425,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"Oh, we."]]}
+{"t":663.425,"k":"words","text":"Oh, we."}
+{"t":663.642,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are"]]}
+{"t":663.642,"k":"words","text":"We are"}
+{"t":663.651,"k":"pass","busy":103.229,"sound":662.300000000082,"behind":0}
+{"t":663.965,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are real"]]}
+{"t":663.965,"k":"words","text":"We are real"}
+{"t":664.297,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are ready"]]}
+{"t":664.297,"k":"words","text":"We are ready"}
+{"t":664.586,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are ready."]]}
+{"t":664.586,"k":"words","text":"We are ready."}
+{"t":664.951,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are ready ready"]]}
+{"t":664.951,"k":"words","text":"We are ready ready"}
+{"t":665.413,"k":"result","id":1,"i":118,"n":119,"got":[[0,0.9,"We are ready to go."]]}
+{"t":665.413,"k":"words","text":"We are ready to go."}
+{"t":666.1,"k":"result","id":1,"i":118,"n":119,"got":[[1,0.9,"We are ready to go."]]}
+{"t":666.1,"k":"words","text":"We are ready to go."}
+{"t":666.141,"k":"speechstart","id":1}
+{"t":666.141,"k":"result","id":1,"i":119,"n":120,"got":[[1,0.9,"Yeah"]]}
+{"t":666.141,"k":"heard","text":"We are ready to go.","conf":0.9,"open":4.309,"early":false}
+{"t":666.141,"k":"words","text":"Yeah"}
+{"t":666.341,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":666.828,"k":"speechstart","id":1}
+{"t":666.828,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"you"]]}
+{"t":666.828,"k":"words","text":"you"}
+{"t":667.189,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"Yeah."]]}
+{"t":667.189,"k":"words","text":"Yeah."}
+{"t":667.414,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"Oh no."]]}
+{"t":667.414,"k":"words","text":"Oh no."}
+{"t":667.63,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"Oh, no."]]}
+{"t":667.63,"k":"words","text":"Oh, no."}
+{"t":667.873,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"Or I got a"]]}
+{"t":667.873,"k":"words","text":"Or I got a"}
+{"t":668.169,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"More miles."]]}
+{"t":668.169,"k":"words","text":"More miles."}
+{"t":668.534,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"Or I'll smile."]]}
+{"t":668.534,"k":"words","text":"Or I'll smile."}
+{"t":668.809,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"More miles on"]]}
+{"t":668.809,"k":"words","text":"More miles on"}
+{"t":669.067,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"More miles on day"]]}
+{"t":669.067,"k":"words","text":"More miles on day"}
+{"t":669.455,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on day"]]}
+{"t":669.455,"k":"words","text":"For miles on day"}
+{"t":669.884,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road."]]}
+{"t":669.884,"k":"words","text":"For miles on a road."}
+{"t":670.272,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road up"]]}
+{"t":670.273,"k":"words","text":"For miles on a road up"}
+{"t":670.792,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road I've shown you."]]}
+{"t":670.792,"k":"words","text":"For miles on a road I've shown you."}
+{"t":671.258,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road I've snowed."]]}
+{"t":671.258,"k":"words","text":"For miles on a road I've snowed."}
+{"t":671.897,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road I've snowed. It is my home."]]}
+{"t":671.898,"k":"words","text":"For miles on a road I've snowed. It is my home."}
+{"t":672.312,"k":"result","id":1,"i":120,"n":121,"got":[[0,0.9,"For miles on a road I know it is one"]]}
+{"t":672.312,"k":"words","text":"For miles on a road I know it is one"}
+{"t":672.312,"k":"result","id":1,"i":120,"n":121,"got":[[1,0.9,"For miles on a road I know it is one"]]}
+{"t":672.312,"k":"words","text":"For miles on a road I know it is one"}
+{"t":672.512,"k":"heard","text":"For miles on a road I know it is one","conf":0.9,"open":5.684,"early":false}
+{"t":672.746,"k":"speechstart","id":1}
+{"t":672.746,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"Oh"]]}
+{"t":672.746,"k":"words","text":"Oh"}
+{"t":673.142,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I got it."]]}
+{"t":673.142,"k":"words","text":"I got it."}
+{"t":673.517,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I'm not even sure."]]}
+{"t":673.517,"k":"words","text":"I'm not even sure."}
+{"t":673.769,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've just"]]}
+{"t":673.769,"k":"words","text":"I've just"}
+{"t":673.77,"k":"pass","busy":111.332,"sound":672.4000000000843,"behind":0}
+{"t":674.06,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've just gone."]]}
+{"t":674.06,"k":"words","text":"I've just gone."}
+{"t":674.572,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've been living in a world where I've been living"]]}
+{"t":674.572,"k":"words","text":"I've been living in a world where I've been living"}
+{"t":675.084,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've been long, I've been long."]]}
+{"t":675.084,"k":"words","text":"I've been long, I've been long."}
+{"t":675.583,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've been long, but I've been long."]]}
+{"t":675.583,"k":"words","text":"I've been long, but I've been long."}
+{"t":676.126,"k":"result","id":1,"i":121,"n":122,"got":[[0,0.9,"I've been on the road for six years."]]}
+{"t":676.126,"k":"words","text":"I've been on the road for six years."}
+{"t":676.734,"k":"result","id":1,"i":121,"n":122,"got":[[1,0.9,"I've been on the road for six years."]]}
+{"t":676.734,"k":"words","text":"I've been on the road for six years."}
+{"t":676.775,"k":"speechstart","id":1}
+{"t":676.775,"k":"result","id":1,"i":122,"n":123,"got":[[1,0.9,"Yeah"]]}
+{"t":676.775,"k":"heard","text":"I've been on the road for six years.","conf":0.9,"open":4.028,"early":false}
+{"t":676.775,"k":"words","text":"Yeah"}
+{"t":676.975,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":677.34,"k":"speechstart","id":1}
+{"t":677.34,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"Oh."]]}
+{"t":677.34,"k":"words","text":"Oh."}
+{"t":677.686,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done."]]}
+{"t":677.686,"k":"words","text":"done."}
+{"t":678.132,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"Son of a..."]]}
+{"t":678.132,"k":"words","text":"Son of a..."}
+{"t":678.349,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"Dunno."]]}
+{"t":678.349,"k":"words","text":"Dunno."}
+{"t":678.731,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"I'm so bold."]]}
+{"t":678.731,"k":"words","text":"I'm so bold."}
+{"t":678.983,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done bold."]]}
+{"t":678.983,"k":"words","text":"done bold."}
+{"t":679.378,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"The bold, untold."]]}
+{"t":679.378,"k":"words","text":"The bold, untold."}
+{"t":679.772,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"The bold untied."]]}
+{"t":679.772,"k":"words","text":"The bold untied."}
+{"t":680.262,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done bold I'm tired of it"]]}
+{"t":680.262,"k":"words","text":"done bold I'm tired of it"}
+{"t":680.791,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done bold, untied, or else"]]}
+{"t":680.791,"k":"words","text":"done bold, untied, or else"}
+{"t":681.243,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done bold, untied, or ever."]]}
+{"t":681.243,"k":"words","text":"done bold, untied, or ever."}
+{"t":681.635,"k":"result","id":1,"i":123,"n":124,"got":[[0,0.9,"done bold, untied, or ever won."]]}
+{"t":681.635,"k":"words","text":"done bold, untied, or ever won."}
+{"t":681.926,"k":"result","id":1,"i":123,"n":124,"got":[[1,0.9,"done bold, untied, or ever won."]]}
+{"t":681.926,"k":"words","text":"done bold, untied, or ever won."}
+{"t":682.126,"k":"heard","text":"done bold, untied, or ever won.","conf":0.9,"open":4.787,"early":false}
+{"t":683.552,"k":"speechstart","id":1}
+{"t":683.552,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"And?"]]}
+{"t":683.552,"k":"words","text":"And?"}
+{"t":683.785,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Hey"]]}
+{"t":683.785,"k":"words","text":"Hey"}
+{"t":683.785,"k":"pass","busy":118.478,"sound":682.4000000000866,"behind":0}
+{"t":684.021,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Hey, hey."]]}
+{"t":684.021,"k":"words","text":"Hey, hey."}
+{"t":684.279,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Oh, my God."]]}
+{"t":684.279,"k":"words","text":"Oh, my God."}
+{"t":684.532,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Oh"]]}
+{"t":684.532,"k":"words","text":"Oh"}
+{"t":684.737,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Hey we"]]}
+{"t":684.737,"k":"words","text":"Hey we"}
+{"t":684.91,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Hey we are"]]}
+{"t":684.91,"k":"words","text":"Hey we are"}
+{"t":685.407,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"We are ready"]]}
+{"t":685.407,"k":"words","text":"We are ready"}
+{"t":686.059,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"We are ready ready"]]}
+{"t":686.059,"k":"words","text":"We are ready ready"}
+{"t":687.26,"k":"heard","text":"We are ready ready","conf":0,"open":3.708,"early":true}
+{"t":687.399,"k":"result","id":1,"i":124,"n":125,"got":[[0,0.9,"Hey we are ready ready to go"]]}
+{"t":687.399,"k":"words","text":"to go"}
+{"t":687.687,"k":"result","id":1,"i":124,"n":125,"got":[[1,0.9,"Hey we are ready ready to go"]]}
+{"t":687.687,"k":"words","text":"to go"}
+{"t":687.887,"k":"heard","text":"to go","conf":0.9,"open":0.489,"early":false}
+{"t":688.33,"k":"speechstart","id":1}
+{"t":688.33,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"you"]]}
+{"t":688.33,"k":"words","text":"you"}
+{"t":688.575,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"BOOM"]]}
+{"t":688.575,"k":"words","text":"BOOM"}
+{"t":688.782,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"or"]]}
+{"t":688.782,"k":"words","text":"or"}
+{"t":689.244,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"Or I got"]]}
+{"t":689.244,"k":"words","text":"Or I got"}
+{"t":689.772,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"More miles."]]}
+{"t":689.772,"k":"words","text":"More miles."}
+{"t":690.082,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"More miles on."]]}
+{"t":690.082,"k":"words","text":"More miles on."}
+{"t":690.435,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"More miles on on"]]}
+{"t":690.435,"k":"words","text":"More miles on on"}
+{"t":690.773,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"For miles on this."]]}
+{"t":690.773,"k":"words","text":"For miles on this."}
+{"t":691.276,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"I'm going to go up there."]]}
+{"t":691.276,"k":"words","text":"I'm going to go up there."}
+{"t":691.729,"k":"result","id":1,"i":125,"n":126,"got":[[0,0.9,"I'm going to go up there. I'm going to go up there."]]}
+{"t":691.729,"k":"words","text":"I'm going to go up there. I'm going to go up there."}
+{"t":691.729,"k":"result","id":1,"i":125,"n":126,"got":[[1,0.9,"I'm going to go up there. I'm going to go up there."]]}
+{"t":691.729,"k":"words","text":"I'm going to go up there. I'm going to go up there."}
+{"t":691.856,"k":"speechstart","id":1}
+{"t":691.856,"k":"result","id":1,"i":126,"n":127,"got":[[0,0.9,"S-"]]}
+{"t":691.856,"k":"words","text":"S-"}
+{"t":691.929,"k":"heard","text":"I'm going to go up there. I'm going to go up there.","conf":0.9,"open":3.598,"early":false}
+{"t":692.093,"k":"result","id":1,"i":126,"n":127,"got":[[0,0.9,"Snoop"]]}
+{"t":692.093,"k":"words","text":"Snoop"}
+{"t":692.305,"k":"result","id":1,"i":126,"n":127,"got":[[0,0.9,"No."]]}
+{"t":692.305,"k":"words","text":"No."}
+{"t":692.743,"k":"result","id":1,"i":126,"n":127,"got":[[0,0.9,"No, I..."]]}
+{"t":692.743,"k":"words","text":"No, I..."}
+{"t":692.743,"k":"result","id":1,"i":126,"n":127,"got":[[1,0.9,"No, I..."]]}
+{"t":692.743,"k":"words","text":"No, I..."}
+{"t":692.943,"k":"heard","text":"No, I...","conf":0.9,"open":0.85,"early":false}
+{"t":693.818,"k":"speechstart","id":1}
+{"t":693.818,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"you"]]}
+{"t":693.818,"k":"words","text":"you"}
+{"t":693.818,"k":"pass","busy":125.817,"sound":692.4000000000889,"behind":0}
+{"t":694.302,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"Bye."]]}
+{"t":694.302,"k":"words","text":"Bye."}
+{"t":694.808,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"No, you can't."]]}
+{"t":694.808,"k":"words","text":"No, you can't."}
+{"t":695.119,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"I'm alive."]]}
+{"t":695.119,"k":"words","text":"I'm alive."}
+{"t":695.453,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"Live is."]]}
+{"t":695.453,"k":"words","text":"Live is."}
+{"t":695.93,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"Life is no longer."]]}
+{"t":695.931,"k":"words","text":"Life is no longer."}
+{"t":696.405,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"No, no, no."]]}
+{"t":696.405,"k":"words","text":"No, no, no."}
+{"t":696.811,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"No, it is no."]]}
+{"t":696.811,"k":"words","text":"No, it is no."}
+{"t":698.011,"k":"heard","text":"No, it is no.","conf":0,"open":4.194,"early":true}
+{"t":698.204,"k":"result","id":1,"i":127,"n":128,"got":[[0,0.9,"No, it is no, but good news."]]}
+{"t":698.204,"k":"words","text":"but good news."}
+{"t":698.204,"k":"result","id":1,"i":127,"n":128,"got":[[1,0.9,"No, it is no, but good news."]]}
+{"t":698.204,"k":"words","text":"but good news."}
+{"t":698.404,"k":"heard","text":"but good news.","conf":0.9,"open":0.2,"early":false}
+{"t":698.891,"k":"speechstart","id":1}
+{"t":698.891,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"Cool."]]}
+{"t":698.891,"k":"words","text":"Cool."}
+{"t":699.143,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I got it."]]}
+{"t":699.143,"k":"words","text":"I got it."}
+{"t":699.37,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I'm done."]]}
+{"t":699.37,"k":"words","text":"I'm done."}
+{"t":699.775,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I'm done. I'm done"]]}
+{"t":699.775,"k":"words","text":"I'm done. I'm done"}
+{"t":700.098,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"Done old"]]}
+{"t":700.098,"k":"words","text":"Done old"}
+{"t":700.486,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"Done old. I got it."]]}
+{"t":700.486,"k":"words","text":"Done old. I got it."}
+{"t":700.889,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"done old ollie"]]}
+{"t":700.889,"k":"words","text":"done old ollie"}
+{"t":701.584,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I got it. I got it. I got it. I got it. I got it"]]}
+{"t":701.584,"k":"words","text":"I got it. I got it. I got it. I got it. I got it"}
+{"t":702.052,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I got it. I got it. I got it. I got it. I got it. I got it"]]}
+{"t":702.052,"k":"words","text":"I got it. I got it. I got it. I got it. I got it. I got it"}
+{"t":702.537,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I got it. I got it. I got it. I got it. I got it. I got it. I got"]]}
+{"t":702.537,"k":"words","text":"I got it. I got it. I got it. I got it. I got it. I got it. I got"}
+{"t":702.928,"k":"result","id":1,"i":128,"n":129,"got":[[0,0.9,"I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got"]]}
+{"t":702.928,"k":"words","text":"I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got"}
+{"t":702.928,"k":"result","id":1,"i":128,"n":129,"got":[[1,0.9,"I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got"]]}
+{"t":702.928,"k":"words","text":"I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got"}
+{"t":702.995,"k":"speechstart","id":1}
+{"t":702.995,"k":"result","id":1,"i":129,"n":130,"got":[[1,0.9,"you"]]}
+{"t":702.995,"k":"heard","text":"I got it. I got it. I got it. I got it. I got it. I got it. I got it. I got","conf":0.9,"open":4.103,"early":false}
+{"t":702.995,"k":"words","text":"you"}
+{"t":703.195,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":703.747,"k":"pass","busy":133.749,"sound":702.4000000000912,"behind":0}
+{"t":704.834,"k":"speechstart","id":1}
+{"t":704.834,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"you"]]}
+{"t":704.834,"k":"words","text":"you"}
+{"t":704.974,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yeah."]]}
+{"t":704.975,"k":"words","text":"Yeah."}
+{"t":705.217,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Mmm."]]}
+{"t":705.217,"k":"words","text":"Mmm."}
+{"t":705.399,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes."]]}
+{"t":705.399,"k":"words","text":"Yes."}
+{"t":706.452,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes. We are."]]}
+{"t":706.452,"k":"words","text":"Yes. We are."}
+{"t":706.802,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes. We are ready."]]}
+{"t":706.802,"k":"words","text":"Yes. We are ready."}
+{"t":707.462,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes. We are ready. We're ready."]]}
+{"t":707.462,"k":"words","text":"Yes. We are ready. We're ready."}
+{"t":707.906,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes. We are ready. Ready."]]}
+{"t":707.906,"k":"words","text":"Yes. We are ready. Ready."}
+{"t":708.32,"k":"result","id":1,"i":130,"n":131,"got":[[0,0.9,"Yes. We are ready to go."]]}
+{"t":708.32,"k":"words","text":"Yes. We are ready to go."}
+{"t":709.199,"k":"result","id":1,"i":130,"n":131,"got":[[1,0.9,"Yes. We are ready to go."]]}
+{"t":709.199,"k":"words","text":"Yes. We are ready to go."}
+{"t":709.399,"k":"heard","text":"Yes. We are ready to go.","conf":0.9,"open":4.564,"early":false}
+{"t":709.843,"k":"speechstart","id":1}
+{"t":709.843,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"Yeah."]]}
+{"t":709.843,"k":"words","text":"Yeah."}
+{"t":710.208,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm"]]}
+{"t":710.208,"k":"words","text":"I'm"}
+{"t":710.581,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm sorry."]]}
+{"t":710.581,"k":"words","text":"I'm sorry."}
+{"t":711.114,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm going to go up."]]}
+{"t":711.114,"k":"words","text":"I'm going to go up."}
+{"t":711.367,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm Mario."]]}
+{"t":711.368,"k":"words","text":"I'm Mario."}
+{"t":711.805,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm going to go up to the top."]]}
+{"t":711.805,"k":"words","text":"I'm going to go up to the top."}
+{"t":712.255,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm all you fucking dick."]]}
+{"t":712.255,"k":"words","text":"I'm all you fucking dick."}
+{"t":713.01,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm all you fucking bitch."]]}
+{"t":713.011,"k":"words","text":"I'm all you fucking bitch."}
+{"t":713.358,"k":"result","id":1,"i":131,"n":132,"got":[[0,0.9,"I'm all you fucking lovers."]]}
+{"t":713.358,"k":"words","text":"I'm all you fucking lovers."}
+{"t":713.358,"k":"result","id":1,"i":131,"n":132,"got":[[1,0.9,"I'm all you fucking lovers."]]}
+{"t":713.358,"k":"words","text":"I'm all you fucking lovers."}
+{"t":713.558,"k":"heard","text":"I'm all you fucking lovers.","conf":0.9,"open":3.715,"early":false}
+{"t":713.836,"k":"pass","busy":140.99,"sound":712.4000000000934,"behind":0}
+{"t":714.152,"k":"speechstart","id":1}
+{"t":714.152,"k":"result","id":1,"i":132,"n":133,"got":[[1,0.9,"No."]]}
+{"t":714.152,"k":"words","text":"No."}
+{"t":714.352,"k":"heard","text":"No.","conf":0.9,"open":0.2,"early":false}
+{"t":715.811,"k":"speechstart","id":1}
+{"t":715.811,"k":"result","id":1,"i":133,"n":134,"got":[[0,0.9,"3."]]}
+{"t":715.811,"k":"words","text":"3."}
+{"t":716.082,"k":"result","id":1,"i":133,"n":134,"got":[[0,0.9,"I got it."]]}
+{"t":716.082,"k":"words","text":"I got it."}
+{"t":716.404,"k":"result","id":1,"i":133,"n":134,"got":[[0,0.9,"I'm sorry."]]}
+{"t":716.404,"k":"words","text":"I'm sorry."}
+{"t":716.556,"k":"result","id":1,"i":133,"n":134,"got":[[1,0.9,"I'm sorry."]]}
+{"t":716.556,"k":"words","text":"I'm sorry."}
+{"t":716.756,"k":"heard","text":"I'm sorry.","conf":0.9,"open":0.946,"early":false}
+{"t":716.86,"k":"speechstart","id":1}
+{"t":716.861,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Ooh."]]}
+{"t":716.861,"k":"words","text":"Ooh."}
+{"t":717.078,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Love."]]}
+{"t":717.078,"k":"words","text":"Love."}
+{"t":717.293,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"long."]]}
+{"t":717.293,"k":"words","text":"long."}
+{"t":717.722,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Long."]]}
+{"t":717.722,"k":"words","text":"Long."}
+{"t":718.493,"k":"heard","text":"Long.","conf":0,"open":1.633,"early":true}
+{"t":718.835,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Long, but good work."]]}
+{"t":718.835,"k":"words","text":"but good work."}
+{"t":719.179,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Long, hot, hot work."]]}
+{"t":719.179,"k":"words","text":"hot, hot work."}
+{"t":719.668,"k":"result","id":1,"i":134,"n":135,"got":[[0,0.9,"Long, I'm a good workie."]]}
+{"t":719.668,"k":"words","text":"I'm a good workie."}
+{"t":719.668,"k":"result","id":1,"i":134,"n":135,"got":[[1,0.9,"Long, I'm a good workie."]]}
+{"t":719.668,"k":"words","text":"I'm a good workie."}
+{"t":719.732,"k":"speechstart","id":1}
+{"t":719.732,"k":"result","id":1,"i":135,"n":136,"got":[[1,0.9,"Yeah"]]}
+{"t":719.732,"k":"heard","text":"I'm a good workie.","conf":0.9,"open":0.897,"early":false}
+{"t":719.732,"k":"words","text":"Yeah"}
+{"t":719.824,"k":"speechstart","id":1}
+{"t":719.824,"k":"result","id":1,"i":136,"n":137,"got":[[0,0.9,"you"]]}
+{"t":719.824,"k":"words","text":"you"}
+{"t":719.932,"k":"heard","text":"Yeah","conf":0.9,"open":0.108,"early":false}
+{"t":720.192,"k":"result","id":1,"i":136,"n":137,"got":[[0,0.9,"Go."]]}
+{"t":720.192,"k":"words","text":"Go."}
+{"t":720.419,"k":"result","id":1,"i":136,"n":137,"got":[[0,0.9,"Duh."]]}
+{"t":720.419,"k":"words","text":"Duh."}
+{"t":720.886,"k":"result","id":1,"i":136,"n":137,"got":[[0,0.9,"I'm done."]]}
+{"t":720.886,"k":"words","text":"I'm done."}
+{"t":721.176,"k":"result","id":1,"i":136,"n":137,"got":[[0,0.9,"I got eight."]]}
+{"t":721.176,"k":"words","text":"I got eight."}
+{"t":721.566,"k":"result","id":1,"i":136,"n":137,"got":[[1,0.9,"I got eight."]]}
+{"t":721.566,"k":"words","text":"I got eight."}
+{"t":721.766,"k":"heard","text":"I got eight.","conf":0.9,"open":1.575,"early":false}
+{"t":721.95,"k":"speechstart","id":1}
+{"t":721.95,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"Yeah."]]}
+{"t":721.95,"k":"words","text":"Yeah."}
+{"t":722.198,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"Oh, yeah"]]}
+{"t":722.198,"k":"words","text":"Oh, yeah"}
+{"t":722.409,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"Oh, you'"]]}
+{"t":722.409,"k":"words","text":"Oh, you'"}
+{"t":722.647,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"Oh, it's"]]}
+{"t":722.647,"k":"words","text":"Oh, it's"}
+{"t":722.811,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"Oh, it's four."]]}
+{"t":722.811,"k":"words","text":"Oh, it's four."}
+{"t":723.288,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"I got it."]]}
+{"t":723.288,"k":"words","text":"I got it."}
+{"t":723.633,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"I got it for the other two."]]}
+{"t":723.633,"k":"words","text":"I got it for the other two."}
+{"t":724.041,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"I'm sorry. I'm sorry."]]}
+{"t":724.041,"k":"words","text":"I'm sorry. I'm sorry."}
+{"t":724.041,"k":"pass","busy":148.287,"sound":722.6000000000957,"behind":0}
+{"t":724.376,"k":"result","id":1,"i":137,"n":138,"got":[[0,0.9,"I'm sorry for the other one."]]}
+{"t":724.376,"k":"words","text":"I'm sorry for the other one."}
+{"t":724.376,"k":"result","id":1,"i":137,"n":138,"got":[[1,0.9,"I'm sorry for the other one."]]}
+{"t":724.376,"k":"words","text":"I'm sorry for the other one."}
+{"t":724.576,"k":"heard","text":"I'm sorry for the other one.","conf":0.9,"open":2.625,"early":false}
+{"t":726.312,"k":"speechstart","id":1}
+{"t":726.312,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Thank you."]]}
+{"t":726.312,"k":"words","text":"Thank you."}
+{"t":726.485,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Yeah"]]}
+{"t":726.485,"k":"words","text":"Yeah"}
+{"t":726.718,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Two."]]}
+{"t":726.718,"k":"words","text":"Two."}
+{"t":727.918,"k":"heard","text":"Two.","conf":0,"open":1.606,"early":true}
+{"t":728.77,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Two. We are ready."]]}
+{"t":728.77,"k":"words","text":"We are ready."}
+{"t":729.169,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Two. We are ready. Ready."]]}
+{"t":729.169,"k":"words","text":"We are ready. Ready."}
+{"t":729.794,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"Two. We are ready. Ready to go."]]}
+{"t":729.794,"k":"words","text":"We are ready. Ready to go."}
+{"t":730.364,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"2. We are ready to go."]]}
+{"t":730.364,"k":"words","text":"2. We are ready to go."}
+{"t":730.679,"k":"result","id":1,"i":138,"n":139,"got":[[0,0.9,"2."]]}
+{"t":730.679,"k":"words","text":"2."}
+{"t":730.679,"k":"result","id":1,"i":138,"n":139,"got":[[1,0.9,"2."]]}
+{"t":730.679,"k":"words","text":"2."}
+{"t":730.879,"k":"heard","text":"2.","conf":0.9,"open":2.109,"early":false}
+{"t":731.243,"k":"speechstart","id":1}
+{"t":731.243,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"You"]]}
+{"t":731.243,"k":"words","text":"You"}
+{"t":731.378,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"Yeah"]]}
+{"t":731.378,"k":"words","text":"Yeah"}
+{"t":731.626,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"All right."]]}
+{"t":731.626,"k":"words","text":"All right."}
+{"t":732.239,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"All right. All right."]]}
+{"t":732.24,"k":"words","text":"All right. All right."}
+{"t":732.451,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"All right."]]}
+{"t":732.451,"k":"words","text":"All right."}
+{"t":732.952,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm fine. I'll buy you."]]}
+{"t":732.952,"k":"words","text":"I'm fine. I'll buy you."}
+{"t":733.512,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm going to go up to the top."]]}
+{"t":733.512,"k":"words","text":"I'm going to go up to the top."}
+{"t":734.177,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm on the road. I got a gun. I got a gun. I got a"]]}
+{"t":734.177,"k":"words","text":"I'm on the road. I got a gun. I got a gun. I got a"}
+{"t":734.178,"k":"pass","busy":155.571,"sound":732.8000000000981,"behind":0}
+{"t":734.926,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm on the road. I'm on the road. I'm on the road."]]}
+{"t":734.926,"k":"words","text":"I'm on the road. I'm on the road. I'm on the road."}
+{"t":735.503,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm on the road, I'm on the road."]]}
+{"t":735.503,"k":"words","text":"I'm on the road, I'm on the road."}
+{"t":735.972,"k":"result","id":1,"i":139,"n":140,"got":[[0,0.9,"I'm on the road, I'm snowing."]]}
+{"t":735.972,"k":"words","text":"I'm on the road, I'm snowing."}
+{"t":735.972,"k":"result","id":1,"i":139,"n":140,"got":[[1,0.9,"I'm on the road, I'm snowing."]]}
+{"t":735.972,"k":"words","text":"I'm on the road, I'm snowing."}
+{"t":736.172,"k":"heard","text":"I'm on the road, I'm snowing.","conf":0.9,"open":4.928,"early":false}
+{"t":737.12,"k":"speechstart","id":1}
+{"t":737.12,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"Uh"]]}
+{"t":737.12,"k":"words","text":"Uh"}
+{"t":737.33,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The point"]]}
+{"t":737.33,"k":"words","text":"The point"}
+{"t":737.543,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The body"]]}
+{"t":737.543,"k":"words","text":"The body"}
+{"t":738.034,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"I'm alive."]]}
+{"t":738.034,"k":"words","text":"I'm alive."}
+{"t":738.433,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is gone."]]}
+{"t":738.433,"k":"words","text":"The pipe is gone."}
+{"t":738.738,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is locked."]]}
+{"t":738.738,"k":"words","text":"The pipe is locked."}
+{"t":739.042,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long."]]}
+{"t":739.042,"k":"words","text":"The pipe is long."}
+{"t":739.463,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long but"]]}
+{"t":739.463,"k":"words","text":"The pipe is long but"}
+{"t":739.925,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long but the pipe is long."]]}
+{"t":739.925,"k":"words","text":"The pipe is long but the pipe is long."}
+{"t":740.32,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long but the work"]]}
+{"t":740.32,"k":"words","text":"The pipe is long but the work"}
+{"t":740.779,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long as the work."]]}
+{"t":740.779,"k":"words","text":"The pipe is long as the work."}
+{"t":741.157,"k":"result","id":1,"i":140,"n":141,"got":[[0,0.9,"The pipe is long as the work is done."]]}
+{"t":741.157,"k":"words","text":"The pipe is long as the work is done."}
+{"t":741.157,"k":"result","id":1,"i":140,"n":141,"got":[[1,0.9,"The pipe is long as the work is done."]]}
+{"t":741.157,"k":"words","text":"The pipe is long as the work is done."}
+{"t":741.331,"k":"speechstart","id":1}
+{"t":741.331,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"you"]]}
+{"t":741.331,"k":"words","text":"you"}
+{"t":741.357,"k":"heard","text":"The pipe is long as the work is done.","conf":0.9,"open":4.237,"early":false}
+{"t":741.595,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Dude."]]}
+{"t":741.595,"k":"words","text":"Dude."}
+{"t":741.839,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Duh."]]}
+{"t":741.839,"k":"words","text":"Duh."}
+{"t":742.348,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"I'm done."]]}
+{"t":742.348,"k":"words","text":"I'm done."}
+{"t":742.699,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Duh, no!"]]}
+{"t":742.699,"k":"words","text":"Duh, no!"}
+{"t":743.096,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Duckpulse"]]}
+{"t":743.096,"k":"words","text":"Duckpulse"}
+{"t":743.509,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Duckpulse on the track"]]}
+{"t":743.509,"k":"words","text":"Duckpulse on the track"}
+{"t":743.921,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Duckpulse on time"]]}
+{"t":743.921,"k":"words","text":"Duckpulse on time"}
+{"t":744.532,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Dug holes on the tires, all right"]]}
+{"t":744.532,"k":"words","text":"Dug holes on the tires, all right"}
+{"t":744.532,"k":"pass","busy":164.47,"sound":743.1000000001004,"behind":0}
+{"t":745.122,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Turn no time for an hour"]]}
+{"t":745.122,"k":"words","text":"Turn no time for an hour"}
+{"t":745.924,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Turn your balls on the tires or an elevator."]]}
+{"t":745.924,"k":"words","text":"Turn your balls on the tires or an elevator."}
+{"t":746.609,"k":"result","id":1,"i":141,"n":142,"got":[[0,0.9,"Done all the times for another one"]]}
+{"t":746.609,"k":"words","text":"Done all the times for another one"}
+{"t":746.609,"k":"result","id":1,"i":141,"n":142,"got":[[1,0.9,"Done all the times for another one"]]}
+{"t":746.609,"k":"words","text":"Done all the times for another one"}
+{"t":746.809,"k":"heard","text":"Done all the times for another one","conf":0.9,"open":5.214,"early":false}
+{"t":747.863,"k":"speechstart","id":1}
+{"t":747.863,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh."]]}
+{"t":747.863,"k":"words","text":"Oh."}
+{"t":748.35,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh"]]}
+{"t":748.35,"k":"words","text":"Oh"}
+{"t":749.402,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh, we are."]]}
+{"t":749.402,"k":"words","text":"Oh, we are."}
+{"t":749.844,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh, we are ready."]]}
+{"t":749.844,"k":"words","text":"Oh, we are ready."}
+{"t":750.452,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh, we are ready ready"]]}
+{"t":750.452,"k":"words","text":"Oh, we are ready ready"}
+{"t":751.024,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh, we are ready ready to go"]]}
+{"t":751.024,"k":"words","text":"Oh, we are ready ready to go"}
+{"t":752.128,"k":"result","id":1,"i":142,"n":143,"got":[[0,0.9,"Oh, we are ready to go."]]}
+{"t":752.128,"k":"words","text":"Oh, we are ready to go."}
+{"t":752.617,"k":"result","id":1,"i":142,"n":143,"got":[[1,0.9,"Oh, we are ready to go."]]}
+{"t":752.618,"k":"words","text":"Oh, we are ready to go."}
+{"t":752.818,"k":"heard","text":"Oh, we are ready to go.","conf":0.9,"open":4.955,"early":false}
+{"t":753.091,"k":"speechstart","id":1}
+{"t":753.091,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"More."]]}
+{"t":753.091,"k":"words","text":"More."}
+{"t":753.43,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a"]]}
+{"t":753.43,"k":"words","text":"For a"}
+{"t":753.737,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For my"]]}
+{"t":753.737,"k":"words","text":"For my"}
+{"t":753.979,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For my old"]]}
+{"t":753.979,"k":"words","text":"For my old"}
+{"t":754.312,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile on"]]}
+{"t":754.312,"k":"words","text":"For a mile on"}
+{"t":754.561,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile on a"]]}
+{"t":754.561,"k":"words","text":"For a mile on a"}
+{"t":754.561,"k":"pass","busy":172.86,"sound":753.2000000001027,"behind":0}
+{"t":754.895,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile on a day"]]}
+{"t":754.896,"k":"words","text":"For a mile on a day"}
+{"t":755.268,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile on a roll."]]}
+{"t":755.268,"k":"words","text":"For a mile on a roll."}
+{"t":755.855,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile a day, I'm gonna go up."]]}
+{"t":755.855,"k":"words","text":"For a mile a day, I'm gonna go up."}
+{"t":756.402,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile a day, I'm proud of you."]]}
+{"t":756.402,"k":"words","text":"For a mile a day, I'm proud of you."}
+{"t":756.892,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile a day, I'm out of snow."]]}
+{"t":756.893,"k":"words","text":"For a mile a day, I'm out of snow."}
+{"t":757.361,"k":"result","id":1,"i":143,"n":144,"got":[[0,0.9,"For a mile a day, I'm still dead."]]}
+{"t":757.361,"k":"words","text":"For a mile a day, I'm still dead."}
+{"t":757.361,"k":"result","id":1,"i":143,"n":144,"got":[[1,0.9,"For a mile a day, I'm still dead."]]}
+{"t":757.361,"k":"words","text":"For a mile a day, I'm still dead."}
+{"t":757.561,"k":"heard","text":"For a mile a day, I'm still dead.","conf":0.9,"open":4.469,"early":false}
+{"t":757.826,"k":"speechstart","id":1}
+{"t":757.826,"k":"result","id":1,"i":144,"n":145,"got":[[0,0.9,"you"]]}
+{"t":757.826,"k":"words","text":"you"}
+{"t":758.311,"k":"result","id":1,"i":144,"n":145,"got":[[0,0.9,"Uh..."]]}
+{"t":758.311,"k":"words","text":"Uh..."}
+{"t":758.311,"k":"result","id":1,"i":144,"n":145,"got":[[1,0.9,"Uh..."]]}
+{"t":758.311,"k":"words","text":"Uh..."}
+{"t":758.511,"k":"heard","text":"Uh...","conf":0.9,"open":0.685,"early":false}
+{"t":758.515,"k":"speechstart","id":1}
+{"t":758.515,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh no."]]}
+{"t":758.516,"k":"words","text":"Oh no."}
+{"t":758.694,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh no!"]]}
+{"t":758.694,"k":"words","text":"Oh no!"}
+{"t":758.924,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh, you"]]}
+{"t":758.924,"k":"words","text":"Oh, you"}
+{"t":759.147,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh, you're too."]]}
+{"t":759.147,"k":"words","text":"Oh, you're too."}
+{"t":759.486,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh, it is."]]}
+{"t":759.486,"k":"words","text":"Oh, it is."}
+{"t":759.793,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh, it is no."]]}
+{"t":759.793,"k":"words","text":"Oh, it is no."}
+{"t":760.145,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh no it is law"]]}
+{"t":760.145,"k":"words","text":"Oh no it is law"}
+{"t":760.413,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh no it is long no"]]}
+{"t":760.413,"k":"words","text":"Oh no it is long no"}
+{"t":760.67,"k":"result","id":1,"i":145,"n":146,"got":[[0,0.9,"Oh no it is long but"]]}
+{"t":760.67,"k":"words","text":"Oh no it is long but"}
+{"t":760.67,"k":"result","id":1,"i":145,"n":146,"got":[[1,0.9,"Oh no it is long but"]]}
+{"t":760.67,"k":"words","text":"Oh no it is long but"}
+{"t":760.847,"k":"speechstart","id":1}
+{"t":760.847,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"Oh."]]}
+{"t":760.847,"k":"words","text":"Oh."}
+{"t":760.871,"k":"heard","text":"Oh no it is long but","conf":0.9,"open":2.355,"early":false}
+{"t":761.059,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"you"]]}
+{"t":761.059,"k":"words","text":"you"}
+{"t":761.311,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"Bye."]]}
+{"t":761.311,"k":"words","text":"Bye."}
+{"t":761.479,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"Bye."]]}
+{"t":761.479,"k":"words","text":"Bye."}
+{"t":761.777,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"I'm worried."]]}
+{"t":761.777,"k":"words","text":"I'm worried."}
+{"t":762.142,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"I'm going to go to the bath"]]}
+{"t":762.142,"k":"words","text":"I'm going to go to the bath"}
+{"t":762.315,"k":"result","id":1,"i":146,"n":147,"got":[[0,0.9,"I'm going to go to the bathroom."]]}
+{"t":762.315,"k":"words","text":"I'm going to go to the bathroom."}
+{"t":762.315,"k":"result","id":1,"i":146,"n":147,"got":[[1,0.9,"I'm going to go to the bathroom."]]}
+{"t":762.315,"k":"words","text":"I'm going to go to the bathroom."}
+{"t":762.516,"k":"heard","text":"I'm going to go to the bathroom.","conf":0.9,"open":1.456,"early":false}
+{"t":762.863,"k":"speechstart","id":1}
+{"t":762.863,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"Oops."]]}
+{"t":762.863,"k":"words","text":"Oops."}
+{"t":763.095,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"Duh."]]}
+{"t":763.095,"k":"words","text":"Duh."}
+{"t":763.564,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"I don't know"]]}
+{"t":763.564,"k":"words","text":"I don't know"}
+{"t":763.831,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"done"]]}
+{"t":763.831,"k":"words","text":"done"}
+{"t":764.17,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"I'm done. I'm done"]]}
+{"t":764.17,"k":"words","text":"I'm done. I'm done"}
+{"t":764.531,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"Done. Bold."]]}
+{"t":764.531,"k":"words","text":"Done. Bold."}
+{"t":764.86,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"Done. Pulled. On."]]}
+{"t":764.86,"k":"words","text":"Done. Pulled. On."}
+{"t":764.86,"k":"pass","busy":180.848,"sound":763.200000000105,"behind":0}
+{"t":765.354,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"Done. Bold. Done. I."]]}
+{"t":765.355,"k":"words","text":"Done. Bold. Done. I."}
+{"t":766.114,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"I got a cold, I got a cold, I got a cold, I got a cold"]]}
+{"t":766.114,"k":"words","text":"I got a cold, I got a cold, I got a cold, I got a cold"}
+{"t":766.873,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"I'm done, I'm done, I'm done, I'm done."]]}
+{"t":766.873,"k":"words","text":"I'm done, I'm done, I'm done, I'm done."}
+{"t":767.476,"k":"result","id":1,"i":147,"n":148,"got":[[0,0.9,"I'm done, I'm done, I'm done, I'm done. I'm done, I'm done"]]}
+{"t":767.477,"k":"words","text":"I'm done, I'm done, I'm done, I'm done. I'm done, I'm done"}
+{"t":767.477,"k":"result","id":1,"i":147,"n":148,"got":[[1,0.9,"I'm done, I'm done, I'm done, I'm done. I'm done, I'm done"]]}
+{"t":767.477,"k":"words","text":"I'm done, I'm done, I'm done, I'm done. I'm done, I'm done"}
+{"t":767.677,"k":"heard","text":"I'm done, I'm done, I'm done, I'm done. I'm done, I'm done","conf":0.9,"open":4.814,"early":false}
+{"t":768.822,"k":"speechstart","id":1}
+{"t":768.822,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"you"]]}
+{"t":768.822,"k":"words","text":"you"}
+{"t":769.185,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Yeah."]]}
+{"t":769.185,"k":"words","text":"Yeah."}
+{"t":769.414,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Ooh."]]}
+{"t":769.414,"k":"words","text":"Ooh."}
+{"t":769.885,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh, my God."]]}
+{"t":769.885,"k":"words","text":"Oh, my God."}
+{"t":770.182,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh, wee."]]}
+{"t":770.182,"k":"words","text":"Oh, wee."}
+{"t":770.504,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh, we are."]]}
+{"t":770.504,"k":"words","text":"Oh, we are."}
+{"t":770.792,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh we are"]]}
+{"t":770.792,"k":"words","text":"Oh we are"}
+{"t":771.073,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh we are really"]]}
+{"t":771.073,"k":"words","text":"Oh we are really"}
+{"t":771.435,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh we are ready for"]]}
+{"t":771.435,"k":"words","text":"Oh we are ready for"}
+{"t":771.813,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh, we are ready ready"]]}
+{"t":771.813,"k":"words","text":"Oh, we are ready ready"}
+{"t":772.157,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh, we are ready ready to go"]]}
+{"t":772.157,"k":"words","text":"Oh, we are ready ready to go"}
+{"t":773.082,"k":"result","id":1,"i":148,"n":149,"got":[[0,0.9,"Oh we are ready ready to go"]]}
+{"t":773.082,"k":"words","text":"Oh we are ready ready to go"}
+{"t":773.348,"k":"result","id":1,"i":148,"n":149,"got":[[1,0.9,"Oh we are ready ready to go"]]}
+{"t":773.348,"k":"words","text":"Oh we are ready ready to go"}
+{"t":773.389,"k":"speechstart","id":1}
+{"t":773.389,"k":"result","id":1,"i":149,"n":150,"got":[[1,0.9,"Yeah"]]}
+{"t":773.39,"k":"heard","text":"Oh we are ready ready to go","conf":0.9,"open":4.568,"early":false}
+{"t":773.39,"k":"words","text":"Yeah"}
+{"t":773.59,"k":"heard","text":"Yeah","conf":0.9,"open":0,"early":false}
+{"t":773.846,"k":"speechstart","id":1}
+{"t":773.847,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"Yeah."]]}
+{"t":773.847,"k":"words","text":"Yeah."}
+{"t":774.495,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More."]]}
+{"t":774.495,"k":"words","text":"More."}
+{"t":774.663,"k":"pass","busy":187.948,"sound":773.2000000001073,"behind":0}
+{"t":774.924,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More high"]]}
+{"t":774.925,"k":"words","text":"More high"}
+{"t":775.166,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More pile of"]]}
+{"t":775.167,"k":"words","text":"More pile of"}
+{"t":775.474,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles."]]}
+{"t":775.474,"k":"words","text":"More miles."}
+{"t":775.771,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on"]]}
+{"t":775.771,"k":"words","text":"More miles on"}
+{"t":776.064,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on day"]]}
+{"t":776.064,"k":"words","text":"More miles on day"}
+{"t":776.415,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on a"]]}
+{"t":776.415,"k":"words","text":"More miles on a"}
+{"t":776.729,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on a road."]]}
+{"t":776.729,"k":"words","text":"More miles on a road."}
+{"t":777.382,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on a road of"]]}
+{"t":777.382,"k":"words","text":"More miles on a road of"}
+{"t":777.785,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on a road of snow."]]}
+{"t":777.785,"k":"words","text":"More miles on a road of snow."}
+{"t":778.823,"k":"result","id":1,"i":150,"n":151,"got":[[0,0.9,"More miles on a road of snow and snow."]]}
+{"t":778.823,"k":"words","text":"More miles on a road of snow and snow."}
+{"t":778.823,"k":"result","id":1,"i":150,"n":151,"got":[[1,0.9,"More miles on a road of snow and snow."]]}
+{"t":778.823,"k":"words","text":"More miles on a road of snow and snow."}
+{"t":779.023,"k":"heard","text":"More miles on a road of snow and snow.","conf":0.9,"open":5.176,"early":false}
+{"t":779.349,"k":"speechstart","id":1}
+{"t":779.349,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"Yeah."]]}
+{"t":779.349,"k":"words","text":"Yeah."}
+{"t":779.456,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"you"]]}
+{"t":779.456,"k":"words","text":"you"}
+{"t":779.714,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"Uh..."]]}
+{"t":779.714,"k":"words","text":"Uh..."}
+{"t":779.864,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"Uh"]]}
+{"t":779.864,"k":"words","text":"Uh"}
+{"t":780.145,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I got it."]]}
+{"t":780.145,"k":"words","text":"I got it."}
+{"t":780.375,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"Oh, yeah."]]}
+{"t":780.375,"k":"words","text":"Oh, yeah."}
+{"t":780.713,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I'm sorry."]]}
+{"t":780.713,"k":"words","text":"I'm sorry."}
+{"t":781.05,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I got a lot of money."]]}
+{"t":781.05,"k":"words","text":"I got a lot of money."}
+{"t":781.576,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I'm going to go to the bathroom."]]}
+{"t":781.576,"k":"words","text":"I'm going to go to the bathroom."}
+{"t":782.361,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I'm going to go to the bathroom. I'm going to go to the"]]}
+{"t":782.361,"k":"words","text":"I'm going to go to the bathroom. I'm going to go to the"}
+{"t":782.816,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I'm going to go to the bathroom. I'm going to go to the bathroom."]]}
+{"t":782.816,"k":"words","text":"I'm going to go to the bathroom. I'm going to go to the bathroom."}
+{"t":783.51,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I've been through life. It's a long, long, cut word."]]}
+{"t":783.51,"k":"words","text":"I've been through life. It's a long, long, cut word."}
+{"t":784.162,"k":"result","id":1,"i":151,"n":152,"got":[[0,0.9,"I've been through life, it's a long, long path. Work is..."]]}
+{"t":784.162,"k":"words","text":"I've been through life, it's a long, long path. Work is..."}
+{"t":784.162,"k":"result","id":1,"i":151,"n":152,"got":[[1,0.9,"I've been through life, it's a long, long path. Work is..."]]}
+{"t":784.162,"k":"words","text":"I've been through life, it's a long, long path. Work is..."}
+{"t":784.201,"k":"speechstart","id":1}
+{"t":784.201,"k":"result","id":1,"i":152,"n":153,"got":[[1,0.9,"Yeah"]]}
+{"t":784.201,"k":"heard","text":"I've been through life, it's a long, long path. Work is...","conf":0.9,"open":4.853,"early":false}
+{"t":784.201,"k":"words","text":"Yeah"}
+{"t":784.353,"k":"speechstart","id":1}
+{"t":784.353,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"No."]]}
+{"t":784.353,"k":"words","text":"No."}
+{"t":784.401,"k":"heard","text":"Yeah","conf":0.9,"open":0.049,"early":false}
+{"t":784.684,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"done."]]}
+{"t":784.684,"k":"words","text":"done."}
+{"t":784.684,"k":"pass","busy":196.166,"sound":783.2000000001095,"behind":0}
+{"t":784.947,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"I'm done."]]}
+{"t":784.947,"k":"words","text":"I'm done."}
+{"t":785.246,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None."]]}
+{"t":785.246,"k":"words","text":"None."}
+{"t":785.472,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Oh."]]}
+{"t":785.472,"k":"words","text":"None. Oh."}
+{"t":785.82,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Old. Old."]]}
+{"t":785.82,"k":"words","text":"None. Old. Old."}
+{"t":786.155,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Old. Uh, no."]]}
+{"t":786.155,"k":"words","text":"None. Old. Uh, no."}
+{"t":786.563,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Old. Untied."]]}
+{"t":786.563,"k":"words","text":"None. Old. Untied."}
+{"t":786.919,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Old. Untied. Old."]]}
+{"t":786.919,"k":"words","text":"None. Old. Untied. Old."}
+{"t":787.461,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None. Old. Untied. Or untied."]]}
+{"t":787.461,"k":"words","text":"None. Old. Untied. Or untied."}
+{"t":787.871,"k":"result","id":1,"i":153,"n":154,"got":[[0,0.9,"None hold on tight or ever."]]}
+{"t":787.871,"k":"words","text":"None hold on tight or ever."}
+{"t":787.871,"k":"result","id":1,"i":153,"n":154,"got":[[1,0.9,"None hold on tight or ever."]]}
+{"t":787.871,"k":"words","text":"None hold on tight or ever."}
+{"t":788.008,"k":"speechstart","id":1}
+{"t":788.008,"k":"result","id":1,"i":154,"n":155,"got":[[0,0.9,"What?"]]}
+{"t":788.008,"k":"words","text":"What?"}
+{"t":788.071,"k":"heard","text":"None hold on tight or ever.","conf":0.9,"open":3.388,"early":false}
+{"t":788.193,"k":"result","id":1,"i":154,"n":155,"got":[[0,0.9,"One."]]}
+{"t":788.193,"k":"words","text":"One."}
+{"t":788.193,"k":"result","id":1,"i":154,"n":155,"got":[[1,0.9,"One."]]}
+{"t":788.193,"k":"words","text":"One."}
+{"t":788.393,"k":"heard","text":"One.","conf":0.9,"open":0.2,"early":false}
+{"t":790.329,"k":"speechstart","id":1}
+{"t":790.329,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"you"]]}
+{"t":790.329,"k":"words","text":"you"}
+{"t":790.427,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"you"]]}
+{"t":790.427,"k":"words","text":"you"}
+{"t":790.536,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"And"]]}
+{"t":790.536,"k":"words","text":"And"}
+{"t":790.662,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Hey"]]}
+{"t":790.663,"k":"words","text":"Hey"}
+{"t":791.081,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh"]]}
+{"t":791.081,"k":"words","text":"Oh"}
+{"t":791.932,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh we are"]]}
+{"t":791.932,"k":"words","text":"Oh we are"}
+{"t":792.346,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh we are moving"]]}
+{"t":792.346,"k":"words","text":"Oh we are moving"}
+{"t":792.798,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh, we are milky."]]}
+{"t":792.798,"k":"words","text":"Oh, we are milky."}
+{"t":793.153,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh, we are milky. Milky."]]}
+{"t":793.153,"k":"words","text":"Oh, we are milky. Milky."}
+{"t":793.657,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh, we are milky, milky two."]]}
+{"t":793.657,"k":"words","text":"Oh, we are milky, milky two."}
+{"t":794.181,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh, we are making two go."]]}
+{"t":794.181,"k":"words","text":"Oh, we are making two go."}
+{"t":794.671,"k":"result","id":1,"i":155,"n":156,"got":[[0,0.9,"Oh, we are ready to go."]]}
+{"t":794.671,"k":"words","text":"Oh, we are ready to go."}
+{"t":794.671,"k":"result","id":1,"i":155,"n":156,"got":[[1,0.9,"Oh, we are ready to go."]]}
+{"t":794.671,"k":"words","text":"Oh, we are ready to go."}
+{"t":794.676,"k":"pass","busy":202.83,"sound":793.3000000001118,"behind":0}
+{"t":794.871,"k":"heard","text":"Oh, we are ready to go.","conf":0.9,"open":4.542,"early":false}
+{"t":795.327,"k":"speechstart","id":1}
+{"t":795.327,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"you"]]}
+{"t":795.327,"k":"words","text":"you"}
+{"t":795.462,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"BOO"]]}
+{"t":795.462,"k":"words","text":"BOO"}
+{"t":795.682,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"more"]]}
+{"t":795.682,"k":"words","text":"more"}
+{"t":796,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More."]]}
+{"t":796,"k":"words","text":"More."}
+{"t":796.245,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More. I got it."]]}
+{"t":796.245,"k":"words","text":"More. I got it."}
+{"t":796.46,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More I got."]]}
+{"t":796.46,"k":"words","text":"More I got."}
+{"t":796.769,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles."]]}
+{"t":796.769,"k":"words","text":"More miles."}
+{"t":797.09,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on."]]}
+{"t":797.09,"k":"words","text":"More miles on."}
+{"t":797.421,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on the way."]]}
+{"t":797.421,"k":"words","text":"More miles on the way."}
+{"t":797.724,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on day."]]}
+{"t":797.724,"k":"words","text":"More miles on day."}
+{"t":798.084,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on a free ride."]]}
+{"t":798.084,"k":"words","text":"More miles on a free ride."}
+{"t":798.471,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on a road."]]}
+{"t":798.471,"k":"words","text":"More miles on a road."}
+{"t":798.795,"k":"result","id":1,"i":156,"n":157,"got":[[0,0.9,"More miles on a road up."]]}
+{"t":798.795,"k":"words","text":"More miles on a road up."}
+{"t":798.795,"k":"result","id":1,"i":156,"n":157,"got":[[1,0.9,"More miles on a road up."]]}
+{"t":798.795,"k":"words","text":"More miles on a road up."}
+{"t":798.995,"k":"heard","text":"More miles on a road up.","conf":0.9,"open":3.667,"early":false}
+{"t":799.747,"k":"speechstart","id":1}
+{"t":799.747,"k":"result","id":1,"i":157,"n":158,"got":[[0,0.9,"No, I-"]]}
+{"t":799.747,"k":"words","text":"No, I-"}
+{"t":799.94,"k":"result","id":1,"i":157,"n":158,"got":[[0,0.9,"No end."]]}
+{"t":799.94,"k":"words","text":"No end."}
+{"t":799.94,"k":"result","id":1,"i":157,"n":158,"got":[[1,0.9,"No end."]]}
+{"t":799.94,"k":"words","text":"No end."}
+{"t":800.14,"k":"heard","text":"No end.","conf":0.9,"open":0.393,"early":false}
+{"t":800.832,"k":"speechstart","id":1}
+{"t":800.832,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"you"]]}
+{"t":800.832,"k":"words","text":"you"}
+{"t":801.088,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Uh..."]]}
+{"t":801.088,"k":"words","text":"Uh..."}
+{"t":801.335,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Uh, no"]]}
+{"t":801.335,"k":"words","text":"Uh, no"}
+{"t":801.462,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Uh, no"]]}
+{"t":801.462,"k":"words","text":"Uh, no"}
+{"t":801.698,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Oh no"]]}
+{"t":801.698,"k":"words","text":"Oh no"}
+{"t":801.985,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"I'm alive."]]}
+{"t":801.985,"k":"words","text":"I'm alive."}
+{"t":802.476,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Good night."]]}
+{"t":802.476,"k":"words","text":"Good night."}
+{"t":803.045,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Good night. It's long."]]}
+{"t":803.045,"k":"words","text":"Good night. It's long."}
+{"t":803.495,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"This life is long."]]}
+{"t":803.495,"k":"words","text":"This life is long."}
+{"t":804.041,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Good night. It's long, but good."]]}
+{"t":804.041,"k":"words","text":"Good night. It's long, but good."}
+{"t":804.603,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"Good night. It's long, but the world."]]}
+{"t":804.603,"k":"words","text":"Good night. It's long, but the world."}
+{"t":805.188,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"This life is long but the word is."]]}
+{"t":805.188,"k":"words","text":"This life is long but the word is."}
+{"t":805.188,"k":"pass","busy":210.835,"sound":803.3000000001141,"behind":0}
+{"t":805.61,"k":"result","id":1,"i":158,"n":159,"got":[[0,0.9,"This life is long, but the word is."]]}
+{"t":805.61,"k":"words","text":"This life is long, but the word is."}
+{"t":805.61,"k":"result","id":1,"i":158,"n":159,"got":[[1,0.9,"This life is long, but the word is."]]}
+{"t":805.61,"k":"words","text":"This life is long, but the word is."}
+{"t":805.81,"k":"heard","text":"This life is long, but the word is.","conf":0.9,"open":4.978,"early":false}
+{"t":805.893,"k":"speechstart","id":1}
+{"t":805.893,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"2."]]}
+{"t":805.893,"k":"words","text":"2."}
+{"t":806.124,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"Duh."]]}
+{"t":806.124,"k":"words","text":"Duh."}
+{"t":806.583,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"Duckpulse"]]}
+{"t":806.583,"k":"words","text":"Duckpulse"}
+{"t":806.886,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The whole world"]]}
+{"t":806.886,"k":"words","text":"The whole world"}
+{"t":807.183,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The old old"]]}
+{"t":807.183,"k":"words","text":"The old old"}
+{"t":807.526,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The old on-screen"]]}
+{"t":807.526,"k":"words","text":"The old on-screen"}
+{"t":807.879,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The cold, untied"]]}
+{"t":807.879,"k":"words","text":"The cold, untied"}
+{"t":808.255,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The cold, untied fucking"]]}
+{"t":808.255,"k":"words","text":"The cold, untied fucking"}
+{"t":808.705,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The cold and tight fire"]]}
+{"t":808.705,"k":"words","text":"The cold and tight fire"}
+{"t":809.104,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The cold and tight forever"]]}
+{"t":809.104,"k":"words","text":"The cold and tight forever"}
+{"t":809.676,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"Good, hold, I'm tight for another one."]]}
+{"t":809.676,"k":"words","text":"Good, hold, I'm tight for another one."}
+{"t":810.182,"k":"result","id":1,"i":159,"n":160,"got":[[0,0.9,"The cold, untied, forever one."]]}
+{"t":810.183,"k":"words","text":"The cold, untied, forever one."}
+{"t":810.183,"k":"result","id":1,"i":159,"n":160,"got":[[1,0.9,"The cold, untied, forever one."]]}
+{"t":810.183,"k":"words","text":"The cold, untied, forever one."}
+{"t":810.25,"k":"speechstart","id":1}
+{"t":810.25,"k":"result","id":1,"i":160,"n":161,"got":[[1,0.9,"you"]]}
+{"t":810.25,"k":"heard","text":"The cold, untied, forever one.","conf":0.9,"open":4.356,"early":false}
+{"t":810.25,"k":"words","text":"you"}
+{"t":810.45,"k":"heard","text":"you","conf":0.9,"open":0,"early":false}
+{"t":814.65,"k":"pass","busy":215.407,"sound":813.3000000001164,"behind":0}
