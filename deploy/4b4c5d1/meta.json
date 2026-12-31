@@ -1,23 +1,27 @@
 {
-  "before": "be383ad2359f6179ff6d4e4afbfdf1d396c8720f",
-  "after": "b3729393467b835b612efc425b93749900782a4f",
-  "paths": 5,
+  "before": "9ad42aa8236b90a7aaeb2a4bfc858beedbf8d741",
+  "after": "4b4c5d1fc84e13b8af53df95103e7aeeccef9c7b",
+  "paths": 11,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/a-cut-off-run-was-called-red.md",
-      "test/strength/short-set.test.js",
-      "tools/ci/push.mjs"
+      "docs/adr/0128-a-second-screen-follows-the-phone.md",
+      "docs/lessons/every-check-left-the-warm-up-off.md",
+      "test/acceptance/lift-deaf.test.js",
+      "test/second-screen.test.js",
+      "test/strength/between-page.test.js",
+      "test/strength/second-screen-page.test.js",
+      "tools/rehearse/two-screens.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 87629,
-    "total": 89767
+    "screens": 87167,
+    "total": 88487
   },
   "skipped": [],
   "screens": [
@@ -97,43 +101,28 @@
       "screen": "demo-warmup",
       "theme": "day",
       "kept": false,
-      "changed": 5234,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1024,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "demo-effort",
       "theme": "day",
       "kept": false,
-      "changed": 5724,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1019,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "demo-end",
       "theme": "day",
       "kept": false,
-      "changed": 4143,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 79,
-        "y0": 93,
-        "x1": 1019,
-        "y1": 2323
-      }
+      "box": null
     },
     {
       "screen": "workout",
@@ -355,57 +344,37 @@
       "screen": "dinner-start",
       "theme": "day",
       "kept": false,
-      "changed": 833,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 53,
-        "y0": 1816,
-        "x1": 795,
-        "y1": 2298
-      }
+      "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 62,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 907,
-        "y0": 196,
-        "x1": 996,
-        "y1": 225
-      }
+      "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 681,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 130,
-        "y0": 1076,
-        "x1": 820,
-        "y1": 2313
-      }
+      "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 1845,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 104,
-        "y0": 1023,
-        "x1": 979,
-        "y1": 2063
-      }
+      "box": null
     }
   ],
   "kept": []
