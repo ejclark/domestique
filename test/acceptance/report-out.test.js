@@ -29,6 +29,7 @@ async function device({ who = ME, h = home({ invited: `${ME}, ${OTHER}` }), door
     if (report) net.asked += 1;
     if (!net.up) throw new TypeError('Failed to fetch');
     if (report && net.small !== null && init.keepalive) throw new TypeError('keepalive quota');
+    if (report && net.refuse) return new Response('{}', { status: net.refuse });
     const res = await h.fetch(url, { ...init, signal: undefined });
     if (report && net.lose-- > 0) throw new TypeError('Failed to fetch');
     return res;
@@ -188,7 +189,7 @@ test('an account deleted since: it isn’t put in the next one, nor called saved
   await d.signIn(ME);
   const page = d.again();
   await page.report.tick({ all: true });
-  assert.deepEqual([d.all().length, page.report.line().includes('whole report')], [0, false]);
+  assert.deepEqual([d.all().length, page.report.line().includes(FILED)], [0, false]);
 });
 
 test('what I said about my body stays here, and so does whatever said it again', async () => {
@@ -204,6 +205,33 @@ test('what I said about my body stays here, and so does whatever said it again',
   assert.match(text, /"text":"I am ready"/, 'an order is about nobody’s body');
   assert.match(text, /^lines kept on the device: \d+$/m, 'it says that something was left out, and not when');
   assert.match(text, /^[\d.]+ reply \{"ms":\d+/m, 'how long Claude took is there');
+});
+
+test('a sign-in the account no longer takes: the report waits, and the page asks for a new sign-in instead of saying it is on its way', async () => {
+  const d = await device();
+  await lift(d);
+  d.net.refuse = 401;
+  await d.first.report.ended();
+  assert.deepEqual([d.first.report.line(), d.first.report.away(), d.timers.length], [NO_DOOR, false, 1]);
+  d.net.refuse = 0;
+  await d.signIn(ME);
+  await d.first.report.tick({ all: true });
+  assert.deepEqual([d.all().length, d.first.report.line()], [1, FILED]);
+});
+
+test('no signal: the page says it still has to go, and Copy is back beside Done', async () => {
+  const d = await device();
+  await lift(d);
+  d.net.up = false;
+  await d.first.report.ended();
+  assert.deepEqual([d.first.report.line(), d.first.report.away()], [GOING, false]);
+});
+
+test('a short line to the coach goes; a longer one about my body stays, whatever it was taken for', () => {
+  const heard = (text, act) => outOf([{ at: 1, name: 'T', build: 'x', dropped: 0, sets: [], lines: [[1, 'heard', { text, act }]] }]).stays;
+  assert.equal(heard('okay I am ready now go', 'ready'), 0, 'six words');
+  assert.equal(heard('I am ready but my knee hurts a lot today', 'ready'), 1);
+  assert.equal(heard('my knee hurts', 'talk'), 1);
 });
 
 test('nor by what ended a set, and what was said while it was off stays off', () => {

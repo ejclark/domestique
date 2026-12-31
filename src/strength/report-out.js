@@ -20,7 +20,7 @@ const GIVE_UP_MS = 30_000;
 /** Workouts that wait for signal or a sign-in are kept beside the last few, this many. */
 export const WAITING = 12;
 
-export const FILED = 'The whole report is in your account. Nothing to copy.';
+export const FILED = 'Your report is in your account. Nothing to copy.';
 export const GOING = 'The report still has to reach your account. It goes by itself.';
 export const NO_DOOR = 'You’re signed out, so this report waits on this device. Sign in again and it goes by itself.';
 export const TOO_BIG = 'This report is too long to go by itself. Copy it instead.';
