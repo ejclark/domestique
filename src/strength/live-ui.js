@@ -330,7 +330,7 @@ export const markRows = (groups) => groups.map((g) => el('span', 'st-marks', ...
 
 /** Under the finish time, only while it is late: how far, as a picture, and in minutes. */
 export function drawLate(host, min) {
-  show(host, String(min > 0 ? min : ''), () => (min > 0 ? [paceBar(min), el('span', '', `+${min} min`), el('span', 'st-off', ' behind')] : []));
+  show(host, String(min > 0 ? min : ''), () => (min > 0 ? [paceBar(min), el('span', '', `${min} min late`)] : []));
 }
 
 /** How many reps to leave, as the five marks the rest screen asks with. */
