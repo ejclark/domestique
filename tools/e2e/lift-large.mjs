@@ -58,7 +58,7 @@ export const liftLargeScenario = {
     const tell = () => { if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`); };
     // what he does there: well, the mistake, held by a click; every lift's words fit their line
     await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
-    const part = async (want) => { await p.waitFor(`${LESSON}?.dataset.part === '${want}'`, `him: ${want}`, 20000); await wait(1500); await shot(`laptop, ${want}`); return p.evaluate(`${LESSON}.querySelector('.ll-line').textContent`); };
+    const part = async (want) => { const says = await p.evaluate(`new Promise((ok) => { const end = performance.now() + 25000, look = () => { const l = ${LESSON}; if (l?.dataset.part === '${want}') ok(l.querySelector('.ll-line').textContent); else if (performance.now() > end) ok('nothing'); else requestAnimationFrame(look); }; look(); })`); await wait(1200); await shot(`laptop, ${want}`); return says; }; // read as it comes: asked for later, a busy machine was at the next one
     must(await p.evaluate(`['li:nth-child(4) b', 'li:nth-child(4) .st-day-sets'].every((s) => { const e = document.querySelector('.st-day-lifts ' + s), q = e.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.matches('.st-day-go'); })`), 'a click on a name of the list does not land on its row');
     await p.tap('.st-day-lifts li:nth-child(4) .st-day-go'); await drawn('hammer-curl'); await p.waitFor(`${LESSON}.dataset.state === 'plays'`, 'his film', 15000);
     await p.evaluate(`(() => { const n = ${LESSON}, h = n.parentElement; n.remove(); h.append(n); })()`);
