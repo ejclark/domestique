@@ -1,0 +1,12 @@
+{
+ "pictures": 12,
+ "trouble": [
+  "uncounted at phone: pressing the last set did not ask again",
+  "asked at laptop: did they get them all never came up",
+  "uncounted at laptop: pressing the last set did not ask again",
+  "uncounted at side: pressing the last set did not ask again"
+ ],
+ "seconds": 146
+}
+(node:2621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
