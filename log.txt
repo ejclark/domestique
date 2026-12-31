@@ -1,0 +1,4 @@
+pass  signed in, back where it began  9803 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":10807,"results":[{"name":"signed in, back where it began","device":"pixel6","ok":true,"ms":9803,"detail":{"endKept":true}}]}
+(node:2649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
