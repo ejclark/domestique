@@ -1,0 +1,892 @@
+{"t":-1.784,"k":"start","id":1}
+{"t":-1.784,"k":"state","state":"listening"}
+{"t":-0.032,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":3.196,"k":"soundstart","id":1}
+{"t":3.196,"k":"speechstart","id":1}
+{"t":3.903,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"and"]]}
+{"t":3.904,"k":"words","text":"and"}
+{"t":4.326,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"and sat"]]}
+{"t":4.326,"k":"words","text":"and sat"}
+{"t":4.581,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"and satis"]]}
+{"t":4.581,"k":"words","text":"and satis"}
+{"t":4.723,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"and that is"]]}
+{"t":4.723,"k":"words","text":"and that is"}
+{"t":4.949,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"and satisfy"]]}
+{"t":4.95,"k":"words","text":"and satisfy"}
+{"t":4.966,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and"],[0,0.01," satisfy"]]}
+{"t":4.966,"k":"words","text":"and satisfy"}
+{"t":4.989,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and"],[0,0.01," that is fine"]]}
+{"t":4.989,"k":"words","text":"and that is fine"}
+{"t":5.185,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and"],[0,0.01," that is fine for"]]}
+{"t":5.185,"k":"words","text":"and that is fine for"}
+{"t":5.471,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and"],[0,0.01," that is fine for now"]]}
+{"t":5.471,"k":"words","text":"and that is fine for now"}
+{"t":5.521,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine"],[0,0.01," for now"]]}
+{"t":5.521,"k":"words","text":"and that is fine for now"}
+{"t":5.539,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for"],[0,0.01," now"]]}
+{"t":5.539,"k":"words","text":"and that is fine for now"}
+{"t":5.55,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"and that is fine for now"]]}
+{"t":5.551,"k":"words","text":"and that is fine for now"}
+{"t":5.94,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now"],[0,0.01," maybe"]]}
+{"t":5.94,"k":"words","text":"and that is fine for now maybe"}
+{"t":6.443,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now"],[0,0.01," maybe the"]]}
+{"t":6.443,"k":"words","text":"and that is fine for now maybe the"}
+{"t":6.557,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now"],[0,0.01," maybe the green"]]}
+{"t":6.557,"k":"words","text":"and that is fine for now maybe the green"}
+{"t":6.774,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe"],[0,0.01," the green"]]}
+{"t":6.774,"k":"words","text":"and that is fine for now maybe the green"}
+{"t":6.92,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe"],[0,0.01," the green but"]]}
+{"t":6.92,"k":"words","text":"and that is fine for now maybe the green but"}
+{"t":6.956,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe"],[0,0.01," the green button"]]}
+{"t":6.956,"k":"words","text":"and that is fine for now maybe the green button"}
+{"t":6.981,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the"],[0,0.01," green button"]]}
+{"t":6.981,"k":"words","text":"and that is fine for now maybe the green button"}
+{"t":7.133,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green"],[0,0.01," button"]]}
+{"t":7.133,"k":"words","text":"and that is fine for now maybe the green button"}
+{"t":7.188,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green"],[0,0.01," button takes"]]}
+{"t":7.188,"k":"words","text":"and that is fine for now maybe the green button takes"}
+{"t":7.43,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green"],[0,0.01," button takes a"]]}
+{"t":7.43,"k":"words","text":"and that is fine for now maybe the green button takes a"}
+{"t":7.483,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button"],[0,0.01," takes a"]]}
+{"t":7.483,"k":"words","text":"and that is fine for now maybe the green button takes a"}
+{"t":7.64,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button"],[0,0.01," takes a moment"]]}
+{"t":7.64,"k":"words","text":"and that is fine for now maybe the green button takes a moment"}
+{"t":7.846,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button"],[0,0.01," takes a moment to"]]}
+{"t":7.846,"k":"words","text":"and that is fine for now maybe the green button takes a moment to"}
+{"t":7.935,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes"],[0,0.01," a moment to"]]}
+{"t":7.935,"k":"words","text":"and that is fine for now maybe the green button takes a moment to"}
+{"t":8.238,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a"],[0,0.01," moment to set"]]}
+{"t":8.238,"k":"words","text":"and that is fine for now maybe the green button takes a moment to set"}
+{"t":8.35,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment"],[0,0.01," to settle"]]}
+{"t":8.35,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle"}
+{"t":8.458,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to"],[0,0.01," settle"]]}
+{"t":8.458,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle"}
+{"t":8.492,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle"]]}
+{"t":8.492,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle"}
+{"t":9.266,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle"],[0,0.01," Maybe"]]}
+{"t":9.266,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle Maybe"}
+{"t":9.644,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle"],[0,0.01," maybe the"]]}
+{"t":9.645,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the"}
+{"t":9.919,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle"],[0,0.01," maybe the wood"]]}
+{"t":9.919,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wood"}
+{"t":10.169,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle"],[0,0.01," maybe the wooden"]]}
+{"t":10.169,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden"}
+{"t":10.182,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe"],[0,0.01," the wooden"]]}
+{"t":10.182,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden"}
+{"t":10.358,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe"],[0,0.01," the wooden box"]]}
+{"t":10.358,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box"}
+{"t":10.527,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the"],[0,0.01," wooden box"]]}
+{"t":10.527,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box"}
+{"t":10.801,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the"],[0,0.01," wooden box get"]]}
+{"t":10.801,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box get"}
+{"t":11.165,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the"],[0,0.01," wooden box gets"]]}
+{"t":11.165,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets"}
+{"t":11.515,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden"],[0,0.01," box gets in"]]}
+{"t":11.515,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in"}
+{"t":11.733,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden"],[0,0.01," box gets in the"]]}
+{"t":11.733,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the"}
+{"t":11.754,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box"],[0,0.01," gets in the"]]}
+{"t":11.754,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the"}
+{"t":11.876,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box"],[0,0.01," gets in the way"]]}
+{"t":11.876,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way"}
+{"t":12.075,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets"],[0,0.01," in the way when"]]}
+{"t":12.075,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when"}
+{"t":12.442,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in"],[0,0.01," the way when"]]}
+{"t":12.443,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when"}
+{"t":12.699,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the"],[0,0.01," way when"]]}
+{"t":12.699,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when"}
+{"t":12.714,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the"],[0,0.01," way when I"]]}
+{"t":12.714,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I"}
+{"t":13.013,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way"],[0,0.01," when I"]]}
+{"t":13.013,"k":"words","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I"}
+{"t":13.414,"k":"heard","text":"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I","conf":0,"open":9.511,"early":true}
+{"t":13.415,"k":"speechend","id":1}
+{"t":13.415,"k":"soundend","id":1}
+{"t":13.415,"k":"audioend","id":1}
+{"t":13.466,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way"],[0,0.01," when I sit"]]}
+{"t":13.467,"k":"words","text":"sit"}
+{"t":13.722,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way"],[0,0.01," when I sit down"]]}
+{"t":13.722,"k":"words","text":"sit down"}
+{"t":13.736,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when"],[0,0.01," I sit down"]]}
+{"t":13.736,"k":"words","text":"sit down"}
+{"t":13.754,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I"],[0,0.01," sit down"]]}
+{"t":13.754,"k":"words","text":"sit down"}
+{"t":13.826,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit"],[0,0.01," down"]]}
+{"t":13.826,"k":"words","text":"sit down"}
+{"t":13.991,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down"]]}
+{"t":13.991,"k":"words","text":"sit down"}
+{"t":14.198,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down"],[0,0.01," so"]]}
+{"t":14.198,"k":"words","text":"sit down so"}
+{"t":14.616,"k":"start","id":2}
+{"t":14.616,"k":"state","state":"listening"}
+{"t":14.62,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down"],[0,0.01," so I"]]}
+{"t":14.753,"k":"audiostart","id":2}
+{"t":15.084,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down"],[0,0.01," so I think"]]}
+{"t":15.215,"k":"heard","text":"sit down so","conf":0,"open":1.748,"early":false}
+{"t":15.475,"k":"soundstart","id":2}
+{"t":15.475,"k":"speechstart","id":2}
+{"t":15.475,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"also"]]}
+{"t":15.475,"k":"words","text":"also"}
+{"t":15.667,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down"],[0,0.01," so I think my"]]}
+{"t":15.681,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so"],[0,0.01," I think my"]]}
+{"t":15.836,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"also the"]]}
+{"t":15.836,"k":"words","text":"also the"}
+{"t":15.843,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I"],[0,0.01," think my water"]]}
+{"t":15.868,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think"],[0,0.01," my water"]]}
+{"t":15.941,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"also the wood"]]}
+{"t":15.941,"k":"words","text":"also the wood"}
+{"t":16.052,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"also the wooden"]]}
+{"t":16.052,"k":"words","text":"also the wooden"}
+{"t":16.105,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think"],[0,0.01," my water bottle"]]}
+{"t":16.186,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my"],[0,0.01," water bottle"]]}
+{"t":16.19,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also"],[0,0.01," the wooden box"]]}
+{"t":16.19,"k":"words","text":"also the wooden box"}
+{"t":16.255,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water"],[0,0.01," bottle"]]}
+{"t":16.392,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the"],[0,0.01," wooden box"]]}
+{"t":16.392,"k":"words","text":"also the wooden box"}
+{"t":16.445,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the"],[0,0.01," wooden box get"]]}
+{"t":16.445,"k":"words","text":"also the wooden box get"}
+{"t":16.498,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water"],[0,0.01," bottle makes"]]}
+{"t":16.786,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water bottle"],[0,0.01," makes"]]}
+{"t":16.81,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the"],[0,0.01," wooden box gets"]]}
+{"t":16.811,"k":"words","text":"also the wooden box gets"}
+{"t":16.838,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the"],[0,0.01," wooden box gets in"]]}
+{"t":16.838,"k":"words","text":"also the wooden box gets in"}
+{"t":16.908,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water bottle"],[0,0.01," makes a"]]}
+{"t":16.923,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden"],[0,0.01," box gets in"]]}
+{"t":16.923,"k":"words","text":"also the wooden box gets in"}
+{"t":16.942,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden"],[0,0.01," box gets in the"]]}
+{"t":16.942,"k":"words","text":"also the wooden box gets in the"}
+{"t":16.959,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box"],[0,0.01," gets in the"]]}
+{"t":16.959,"k":"words","text":"also the wooden box gets in the"}
+{"t":16.983,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box"],[0,0.01," gets in the way"]]}
+{"t":16.983,"k":"words","text":"also the wooden box gets in the way"}
+{"t":17.121,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box"],[0,0.01," gets in the way when"]]}
+{"t":17.121,"k":"words","text":"also the wooden box gets in the way when"}
+{"t":17.206,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets"],[0,0.01," in the way when"]]}
+{"t":17.206,"k":"words","text":"also the wooden box gets in the way when"}
+{"t":17.257,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water bottle"],[0,0.01," makes a small"]]}
+{"t":17.274,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.96,"and that is fine for now maybe the green button takes a moment to settle maybe the wooden box gets in the way when I sit down so I think my water bottle makes a small"]]}
+{"t":17.274,"k":"end","id":1}
+{"t":17.275,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in"],[0,0.01," the way when"]]}
+{"t":17.275,"k":"words","text":"also the wooden box gets in the way when"}
+{"t":17.403,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in"],[0,0.01," the way when I"]]}
+{"t":17.403,"k":"words","text":"also the wooden box gets in the way when I"}
+{"t":17.415,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the"],[0,0.01," way when I"]]}
+{"t":17.415,"k":"words","text":"also the wooden box gets in the way when I"}
+{"t":17.548,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way"],[0,0.01," when I"]]}
+{"t":17.548,"k":"words","text":"also the wooden box gets in the way when I"}
+{"t":17.644,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way"],[0,0.01," when I sit"]]}
+{"t":17.644,"k":"words","text":"also the wooden box gets in the way when I sit"}
+{"t":17.806,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way"],[0,0.01," when I sit down"]]}
+{"t":17.806,"k":"words","text":"also the wooden box gets in the way when I sit down"}
+{"t":17.821,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when"],[0,0.01," I sit down"]]}
+{"t":17.821,"k":"words","text":"also the wooden box gets in the way when I sit down"}
+{"t":17.835,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I"],[0,0.01," sit down"]]}
+{"t":17.835,"k":"words","text":"also the wooden box gets in the way when I sit down"}
+{"t":17.91,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit"],[0,0.01," down"]]}
+{"t":17.91,"k":"words","text":"also the wooden box gets in the way when I sit down"}
+{"t":18.092,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"also the wooden box gets in the way when I sit down"]]}
+{"t":18.092,"k":"words","text":"also the wooden box gets in the way when I sit down"}
+{"t":18.63,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down"],[0,0.01," also"]]}
+{"t":18.63,"k":"words","text":"also the wooden box gets in the way when I sit down also"}
+{"t":19.04,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down"],[0,0.01," also the"]]}
+{"t":19.04,"k":"words","text":"also the wooden box gets in the way when I sit down also the"}
+{"t":19.101,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down"],[0,0.01," also the kitchen"]]}
+{"t":19.101,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen"}
+{"t":19.191,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also"],[0,0.01," the kitchen"]]}
+{"t":19.191,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen"}
+{"t":19.639,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the"],[0,0.01," kitchen"]]}
+{"t":19.639,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen"}
+{"t":20.089,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the"],[0,0.01," kitchen clock"]]}
+{"t":20.089,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock"}
+{"t":20.468,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen"],[0,0.01," clock"]]}
+{"t":20.468,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock"}
+{"t":20.859,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen"],[0,0.01," clock could"]]}
+{"t":20.859,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could"}
+{"t":21.007,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen"],[0,0.01," clock could be"]]}
+{"t":21.007,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be"}
+{"t":21.154,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock"],[0,0.01," could be"]]}
+{"t":21.154,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be"}
+{"t":21.186,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock"],[0,0.01," could be TW"]]}
+{"t":21.186,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be TW"}
+{"t":21.224,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock"],[0,0.01," could be twice"]]}
+{"t":21.224,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice"}
+{"t":21.347,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could"],[0,0.01," be twice"]]}
+{"t":21.347,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice"}
+{"t":21.439,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be"],[0,0.01," twice as"]]}
+{"t":21.439,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as"}
+{"t":21.841,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be"],[0,0.01," twice as large"]]}
+{"t":21.841,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"}
+{"t":21.862,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice"],[0,0.01," as large"]]}
+{"t":21.862,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"}
+{"t":21.878,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as"],[0,0.01," large"]]}
+{"t":21.878,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"}
+{"t":21.895,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"]]}
+{"t":21.895,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"}
+{"t":22.256,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"],[0,0.01," I"]]}
+{"t":22.256,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I"}
+{"t":22.307,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"],[0,0.01," I mean"]]}
+{"t":22.307,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean"}
+{"t":22.614,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"],[0,0.01," I mean the"]]}
+{"t":22.614,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the"}
+{"t":22.671,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large"],[0,0.01," I mean the kitchen"]]}
+{"t":22.671,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"}
+{"t":22.7,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I"],[0,0.01," mean the kitchen"]]}
+{"t":22.7,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"}
+{"t":22.716,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean"],[0,0.01," the kitchen"]]}
+{"t":22.716,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"}
+{"t":22.926,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the"],[0,0.01," kitchen"]]}
+{"t":22.926,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"}
+{"t":23.159,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"],[0,0.01," clock"]]}
+{"t":23.159,"k":"words","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock"}
+{"t":24.359,"k":"heard","text":"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock","conf":0,"open":8.884,"early":true}
+{"t":24.36,"k":"speechend","id":2}
+{"t":24.36,"k":"soundend","id":2}
+{"t":24.36,"k":"audioend","id":2}
+{"t":24.797,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"],[0,0.01," clock feel"]]}
+{"t":24.797,"k":"words","text":"feel"}
+{"t":25.368,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen"],[0,0.01," clock feels"]]}
+{"t":25.368,"k":"words","text":"feels"}
+{"t":25.561,"k":"start","id":3}
+{"t":25.561,"k":"state","state":"listening"}
+{"t":25.707,"k":"audiostart","id":3}
+{"t":26.16,"k":"heard","text":"feels","conf":0,"open":1.362,"early":false}
+{"t":26.309,"k":"soundstart","id":3}
+{"t":26.309,"k":"speechstart","id":3}
+{"t":26.458,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock"],[0,0.01," feels heav"]]}
+{"t":26.592,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"could"]]}
+{"t":26.592,"k":"words","text":"could"}
+{"t":26.732,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"could be"]]}
+{"t":26.732,"k":"words","text":"could be"}
+{"t":26.876,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock"],[0,0.01," feels heavier"]]}
+{"t":26.946,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"could be TW"]]}
+{"t":26.946,"k":"words","text":"could be TW"}
+{"t":27.053,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"could be twice"]]}
+{"t":27.053,"k":"words","text":"could be twice"}
+{"t":27.298,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"could be twice as"]]}
+{"t":27.298,"k":"words","text":"could be twice as"}
+{"t":27.32,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could"],[0,0.01," be twice as"]]}
+{"t":27.32,"k":"words","text":"could be twice as"}
+{"t":27.335,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be"],[0,0.01," twice as"]]}
+{"t":27.335,"k":"words","text":"could be twice as"}
+{"t":27.453,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock"],[0,0.01," feels heavier than"]]}
+{"t":27.545,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be"],[0,0.01," twice as large"]]}
+{"t":27.545,"k":"words","text":"could be twice as large"}
+{"t":27.571,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice"],[0,0.01," as large"]]}
+{"t":27.571,"k":"words","text":"could be twice as large"}
+{"t":27.659,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as"],[0,0.01," large"]]}
+{"t":27.659,"k":"words","text":"could be twice as large"}
+{"t":27.77,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels"],[0,0.01," heavier than"]]}
+{"t":27.949,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as"],[0,0.01," large you"]]}
+{"t":27.949,"k":"words","text":"could be twice as large you"}
+{"t":28.027,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large"],[0,0.01," you"]]}
+{"t":28.027,"k":"words","text":"could be twice as large you"}
+{"t":28.133,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large"],[0,0.01," you know"]]}
+{"t":28.133,"k":"words","text":"could be twice as large you know"}
+{"t":28.377,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large"],[0,0.01," you know my"]]}
+{"t":28.377,"k":"words","text":"could be twice as large you know my"}
+{"t":28.615,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you"],[0,0.01," know my"]]}
+{"t":28.616,"k":"words","text":"could be twice as large you know my"}
+{"t":28.668,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you"],[0,0.01," know my left"]]}
+{"t":28.668,"k":"words","text":"could be twice as large you know my left"}
+{"t":28.784,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels"],[0,0.01," heavier than it"]]}
+{"t":28.913,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know"],[0,0.01," my left arm"]]}
+{"t":28.913,"k":"words","text":"could be twice as large you know my left arm"}
+{"t":28.943,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my"],[0,0.01," left arm"]]}
+{"t":28.944,"k":"words","text":"could be twice as large you know my left arm"}
+{"t":29.156,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my"],[0,0.01," left arm get"]]}
+{"t":29.156,"k":"words","text":"could be twice as large you know my left arm get"}
+{"t":29.511,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my"],[0,0.01," left arm gets"]]}
+{"t":29.511,"k":"words","text":"could be twice as large you know my left arm gets"}
+{"t":29.757,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left"],[0,0.01," arm gets"]]}
+{"t":29.757,"k":"words","text":"could be twice as large you know my left arm gets"}
+{"t":29.767,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier"],[0,0.01," than it did"]]}
+{"t":29.833,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left"],[0,0.01," arm gets in"]]}
+{"t":29.834,"k":"words","text":"could be twice as large you know my left arm gets in"}
+{"t":29.952,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm"],[0,0.01," gets in the"]]}
+{"t":29.952,"k":"words","text":"could be twice as large you know my left arm gets in the"}
+{"t":29.978,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm"],[0,0.01," gets in the way"]]}
+{"t":29.978,"k":"words","text":"could be twice as large you know my left arm gets in the way"}
+{"t":30.081,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm"],[0,0.01," gets in the way when"]]}
+{"t":30.081,"k":"words","text":"could be twice as large you know my left arm gets in the way when"}
+{"t":30.089,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets"],[0,0.01," in the way when"]]}
+{"t":30.089,"k":"words","text":"could be twice as large you know my left arm gets in the way when"}
+{"t":30.27,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier than"],[0,0.01," it did"]]}
+{"t":30.365,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in"],[0,0.01," the way when"]]}
+{"t":30.365,"k":"words","text":"could be twice as large you know my left arm gets in the way when"}
+{"t":30.379,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in"],[0,0.01," the way when I"]]}
+{"t":30.379,"k":"words","text":"could be twice as large you know my left arm gets in the way when I"}
+{"t":30.389,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the"],[0,0.01," way when I"]]}
+{"t":30.389,"k":"words","text":"could be twice as large you know my left arm gets in the way when I"}
+{"t":30.636,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way"],[0,0.01," when I"]]}
+{"t":30.636,"k":"words","text":"could be twice as large you know my left arm gets in the way when I"}
+{"t":30.747,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way"],[0,0.01," when I sit"]]}
+{"t":30.747,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit"}
+{"t":30.792,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when"],[0,0.01," I sit down"]]}
+{"t":30.792,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down"}
+{"t":30.834,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I"],[0,0.01," sit down"]]}
+{"t":30.834,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down"}
+{"t":30.854,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I"],[0,0.01," sit down you"]]}
+{"t":30.854,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you"}
+{"t":30.915,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit"],[0,0.01," down you"]]}
+{"t":30.915,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you"}
+{"t":30.935,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down"],[0,0.01," you"]]}
+{"t":30.935,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you"}
+{"t":30.978,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down"],[0,0.01," you know"]]}
+{"t":30.978,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know"}
+{"t":31.127,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier than"],[0,0.01," it did last"]]}
+{"t":31.414,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down"],[0,0.01," you know my"]]}
+{"t":31.415,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my"}
+{"t":31.424,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you"],[0,0.01," know my"]]}
+{"t":31.424,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my"}
+{"t":31.629,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you"],[0,0.01," know my old"]]}
+{"t":31.63,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old"}
+{"t":31.696,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know"],[0,0.01," my old"]]}
+{"t":31.696,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old"}
+{"t":31.788,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier than"],[0,0.01," it did last week"]]}
+{"t":31.803,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier than it"],[0,0.01," did last week"]]}
+{"t":31.818,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.97,"also the wooden box gets in the way when I sit down also the kitchen clock could be twice as large I mean the kitchen clock feels heavier than it did last week"]]}
+{"t":31.818,"k":"end","id":2}
+{"t":32.149,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know"],[0,0.01," my old shoes"]]}
+{"t":32.149,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes"}
+{"t":32.31,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my"],[0,0.01," old shoes"]]}
+{"t":32.31,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes"}
+{"t":32.731,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my"],[0,0.01," old shoes should"]]}
+{"t":32.731,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should"}
+{"t":32.879,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old"],[0,0.01," shoes should"]]}
+{"t":32.879,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should"}
+{"t":33.175,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old"],[0,0.01," shoes should move"]]}
+{"t":33.175,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move"}
+{"t":33.54,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes"],[0,0.01," should move"]]}
+{"t":33.54,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move"}
+{"t":33.672,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes"],[0,0.01," should move before"]]}
+{"t":33.673,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before"}
+{"t":33.981,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should"],[0,0.01," move before the"]]}
+{"t":33.981,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"}
+{"t":34.016,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move"],[0,0.01," before the"]]}
+{"t":34.016,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"}
+{"t":34.419,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before"],[0,0.01," the"]]}
+{"t":34.419,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"}
+{"t":34.502,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before"],[0,0.01," the count"]]}
+{"t":34.502,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count"}
+{"t":35.04,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"],[0,0.01," count"]]}
+{"t":35.041,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count"}
+{"t":35.24,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"],[0,0.01," count begin"]]}
+{"t":35.24,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begin"}
+{"t":35.645,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the"],[0,0.01," count begins"]]}
+{"t":35.645,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins"}
+{"t":35.67,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count"],[0,0.01," begins"]]}
+{"t":35.67,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins"}
+{"t":36.123,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count"],[0,0.01," begins because"]]}
+{"t":36.123,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because"}
+{"t":36.145,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins"],[0,0.01," because"]]}
+{"t":36.145,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because"}
+{"t":36.61,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins"],[0,0.01," because the"]]}
+{"t":36.61,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the"}
+{"t":37.026,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because"],[0,0.01," the floor"]]}
+{"t":37.026,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor"}
+{"t":37.382,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because"],[0,0.01," the floor is"]]}
+{"t":37.382,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is"}
+{"t":37.546,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the"],[0,0.01," floor is"]]}
+{"t":37.546,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is"}
+{"t":37.645,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the"],[0,0.01," floor is not"]]}
+{"t":37.645,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not"}
+{"t":37.876,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor"],[0,0.01," is not"]]}
+{"t":37.876,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not"}
+{"t":38.168,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor"],[0,0.01," is not level"]]}
+{"t":38.168,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"}
+{"t":38.371,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is"],[0,0.01," not level"]]}
+{"t":38.371,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"}
+{"t":38.387,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not"],[0,0.01," level"]]}
+{"t":38.387,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"}
+{"t":38.703,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"]]}
+{"t":38.703,"k":"words","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"}
+{"t":38.869,"k":"heard","text":"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level","conf":0,"open":12.277,"early":true}
+{"t":38.869,"k":"speechend","id":3}
+{"t":38.869,"k":"soundend","id":3}
+{"t":38.869,"k":"audioend","id":3}
+{"t":38.941,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"],[0,0.01," like"]]}
+{"t":38.941,"k":"words","text":"like"}
+{"t":39.323,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"],[0,0.01," like my"]]}
+{"t":39.323,"k":"words","text":"like my"}
+{"t":39.425,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level"],[0,0.01," like my water"]]}
+{"t":39.425,"k":"words","text":"like my water"}
+{"t":39.578,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like"],[0,0.01," my water bottle"]]}
+{"t":39.578,"k":"words","text":"like my water bottle"}
+{"t":39.738,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my"],[0,0.01," water bottle"]]}
+{"t":39.738,"k":"words","text":"like my water bottle"}
+{"t":39.86,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water"],[0,0.01," bottle"]]}
+{"t":39.861,"k":"words","text":"like my water bottle"}
+{"t":39.876,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water"],[0,0.01," bottle would"]]}
+{"t":39.876,"k":"words","text":"like my water bottle would"}
+{"t":39.942,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water"],[0,0.01," bottle would be"]]}
+{"t":39.942,"k":"words","text":"like my water bottle would be"}
+{"t":39.964,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle"],[0,0.01," would be"]]}
+{"t":39.965,"k":"words","text":"like my water bottle would be"}
+{"t":40.07,"k":"start","id":4}
+{"t":40.07,"k":"state","state":"listening"}
+{"t":40.192,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle"],[0,0.01," would be Nic"]]}
+{"t":40.21,"k":"audiostart","id":4}
+{"t":40.344,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle"],[0,0.01," would be nicer"]]}
+{"t":40.426,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would"],[0,0.01," be nicer"]]}
+{"t":40.669,"k":"heard","text":"like my water bottle would be","conf":0,"open":1.728,"early":false}
+{"t":40.684,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be"],[0,0.01," nicer"]]}
+{"t":40.775,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be"],[0,0.01," nicer in"]]}
+{"t":40.775,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be"],[0,0.01," nicer in the"]]}
+{"t":40.812,"k":"soundstart","id":4}
+{"t":40.812,"k":"speechstart","id":4}
+{"t":41.078,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be"],[0,0.01," nicer in the morning"]]}
+{"t":41.111,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer"],[0,0.01," in the morning"]]}
+{"t":41.128,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer in"],[0,0.01," the morning"]]}
+{"t":41.13,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer in the"],[0,0.01," morning"]]}
+{"t":41.134,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer in the morning"]]}
+{"t":41.276,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer in the morning"],[0,0.01," you"]]}
+{"t":41.462,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"I meant to"]]}
+{"t":41.462,"k":"words","text":"I meant to"}
+{"t":41.604,"k":"result","id":3,"i":0,"n":1,"got":[[1,0.97,"could be twice as large you know my left arm gets in the way when I sit down you know my old shoes should move before the count begins because the floor is not level like my water bottle would be nicer in the morning you"]]}
+{"t":41.604,"k":"end","id":3}
+{"t":41.829,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"woman to set"]]}
+{"t":41.829,"k":"words","text":"woman to set"}
+{"t":41.962,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"woman to settle"]]}
+{"t":41.962,"k":"words","text":"woman to settle"}
+{"t":42.235,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to"],[0,0.01," settle"]]}
+{"t":42.235,"k":"words","text":"woman to settle"}
+{"t":42.282,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"woman to settle"]]}
+{"t":42.282,"k":"words","text":"woman to settle"}
+{"t":42.695,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle"],[0,0.01," like"]]}
+{"t":42.695,"k":"words","text":"woman to settle like"}
+{"t":42.982,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle"],[0,0.01," like this"]]}
+{"t":42.982,"k":"words","text":"woman to settle like this"}
+{"t":43.087,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like"],[0,0.01," this"]]}
+{"t":43.087,"k":"words","text":"woman to settle like this"}
+{"t":43.327,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like"],[0,0.01," this blue"]]}
+{"t":43.327,"k":"words","text":"woman to settle like this blue"}
+{"t":43.427,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this"],[0,0.01," blue"]]}
+{"t":43.427,"k":"words","text":"woman to settle like this blue"}
+{"t":43.566,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this"],[0,0.01," blue tow"]]}
+{"t":43.566,"k":"words","text":"woman to settle like this blue tow"}
+{"t":43.75,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this"],[0,0.01," blue towel"]]}
+{"t":43.75,"k":"words","text":"woman to settle like this blue towel"}
+{"t":43.991,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this"],[0,0.01," blue towel need"]]}
+{"t":43.991,"k":"words","text":"woman to settle like this blue towel need"}
+{"t":44.008,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this"],[0,0.01," blue towel needs"]]}
+{"t":44.008,"k":"words","text":"woman to settle like this blue towel needs"}
+{"t":44.162,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue"],[0,0.01," towel needs"]]}
+{"t":44.162,"k":"words","text":"woman to settle like this blue towel needs"}
+{"t":44.199,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue"],[0,0.01," towel needs more"]]}
+{"t":44.199,"k":"words","text":"woman to settle like this blue towel needs more"}
+{"t":44.231,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel"],[0,0.01," needs more"]]}
+{"t":44.231,"k":"words","text":"woman to settle like this blue towel needs more"}
+{"t":44.405,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel"],[0,0.01," needs more room"]]}
+{"t":44.405,"k":"words","text":"woman to settle like this blue towel needs more room"}
+{"t":44.421,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs"],[0,0.01," more room"]]}
+{"t":44.421,"k":"words","text":"woman to settle like this blue towel needs more room"}
+{"t":44.522,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs"],[0,0.01," more room under"]]}
+{"t":44.522,"k":"words","text":"woman to settle like this blue towel needs more room under"}
+{"t":44.537,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more"],[0,0.01," room under"]]}
+{"t":44.537,"k":"words","text":"woman to settle like this blue towel needs more room under"}
+{"t":44.648,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more"],[0,0.01," room under the"]]}
+{"t":44.648,"k":"words","text":"woman to settle like this blue towel needs more room under the"}
+{"t":44.835,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more"],[0,0.01," room under the window"]]}
+{"t":44.836,"k":"words","text":"woman to settle like this blue towel needs more room under the window"}
+{"t":44.861,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room"],[0,0.01," under the window"]]}
+{"t":44.861,"k":"words","text":"woman to settle like this blue towel needs more room under the window"}
+{"t":44.874,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under"],[0,0.01," the window"]]}
+{"t":44.874,"k":"words","text":"woman to settle like this blue towel needs more room under the window"}
+{"t":44.89,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the"],[0,0.01," window"]]}
+{"t":44.89,"k":"words","text":"woman to settle like this blue towel needs more room under the window"}
+{"t":44.966,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window"]]}
+{"t":44.966,"k":"words","text":"woman to settle like this blue towel needs more room under the window"}
+{"t":45.481,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window"],[0,0.01," Maybe"]]}
+{"t":45.481,"k":"words","text":"woman to settle like this blue towel needs more room under the window Maybe"}
+{"t":45.951,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window"],[0,0.01," maybe the"]]}
+{"t":45.951,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the"}
+{"t":46.524,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window"],[0,0.01," maybe the Ben"]]}
+{"t":46.524,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the Ben"}
+{"t":46.636,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window"],[0,0.01," maybe the bench"]]}
+{"t":46.636,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench"}
+{"t":47.036,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe"],[0,0.01," the bench"]]}
+{"t":47.036,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench"}
+{"t":47.148,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe"],[0,0.01," the bench get"]]}
+{"t":47.148,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench get"}
+{"t":47.582,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe"],[0,0.01," the bench gets"]]}
+{"t":47.582,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets"}
+{"t":47.749,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the"],[0,0.01," bench gets in"]]}
+{"t":47.749,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in"}
+{"t":47.891,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the"],[0,0.01," bench gets in the"]]}
+{"t":47.891,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the"}
+{"t":47.952,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench"],[0,0.01," gets in the way"]]}
+{"t":47.952,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way"}
+{"t":48.114,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets"],[0,0.01," in the way when"]]}
+{"t":48.114,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when"}
+{"t":48.502,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in"],[0,0.01," the way when"]]}
+{"t":48.502,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when"}
+{"t":48.899,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the"],[0,0.01," way when"]]}
+{"t":48.899,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when"}
+{"t":48.914,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the"],[0,0.01," way when I"]]}
+{"t":48.914,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I"}
+{"t":49.256,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way"],[0,0.01," when I"]]}
+{"t":49.256,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I"}
+{"t":49.278,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way"],[0,0.01," when I sit"]]}
+{"t":49.278,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit"}
+{"t":49.569,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way"],[0,0.01," when I sit down"]]}
+{"t":49.569,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"}
+{"t":49.583,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when"],[0,0.01," I sit down"]]}
+{"t":49.583,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"}
+{"t":49.606,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I"],[0,0.01," sit down"]]}
+{"t":49.607,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"}
+{"t":49.624,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit"],[0,0.01," down"]]}
+{"t":49.624,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"}
+{"t":49.637,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"]]}
+{"t":49.637,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"}
+{"t":49.733,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"],[0,0.01," the"]]}
+{"t":49.733,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the"}
+{"t":50.277,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"],[0,0.01," the thing"]]}
+{"t":50.277,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing"}
+{"t":50.377,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down"],[0,0.01," the thing is"]]}
+{"t":50.377,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is"}
+{"t":50.748,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the"],[0,0.01," thing is"]]}
+{"t":50.749,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is"}
+{"t":50.767,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the"],[0,0.01," thing is the"]]}
+{"t":50.767,"k":"words","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the"}
+{"t":51.467,"k":"heard","text":"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the","conf":0,"open":10.004,"early":true}
+{"t":51.468,"k":"speechend","id":4}
+{"t":51.468,"k":"soundend","id":4}
+{"t":51.468,"k":"audioend","id":4}
+{"t":51.496,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing"],[0,0.01," is the picture"]]}
+{"t":51.496,"k":"words","text":"picture"}
+{"t":52.13,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is"],[0,0.01," the picture"]]}
+{"t":52.13,"k":"words","text":"picture"}
+{"t":52.669,"k":"start","id":5}
+{"t":52.669,"k":"state","state":"listening"}
+{"t":52.675,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is"],[0,0.01," the picture of"]]}
+{"t":52.727,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is"],[0,0.01," the picture of the"]]}
+{"t":52.818,"k":"audiostart","id":5}
+{"t":53.204,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the"],[0,0.01," picture of the"]]}
+{"t":53.268,"k":"heard","text":"picture","conf":0,"open":1.772,"early":false}
+{"t":53.609,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture"],[0,0.01," of the"]]}
+{"t":54.108,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture"],[0,0.01," of the rack"]]}
+{"t":54.125,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of"],[0,0.01," the rack"]]}
+{"t":54.378,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the"],[0,0.01," rack"]]}
+{"t":54.399,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the"],[0,0.01," rack makes"]]}
+{"t":54.798,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the"],[0,0.01," rack makes a"]]}
+{"t":54.932,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack"],[0,0.01," makes a small"]]}
+{"t":55.17,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes"],[0,0.01," a small"]]}
+{"t":55.332,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes"],[0,0.01," a small noise"]]}
+{"t":55.353,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a"],[0,0.01," small noise"]]}
+{"t":55.75,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small"],[0,0.01," noise"]]}
+{"t":56.415,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small"],[0,0.01," noise at"]]}
+{"t":56.729,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small"],[0,0.01," noise at the"]]}
+{"t":56.944,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small"],[0,0.01," noise at the top"]]}
+{"t":56.96,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small noise"],[0,0.01," at the top"]]}
+{"t":57.002,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"woman to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small noise at"],[0,0.01," the top"]]}
+{"t":57.027,"k":"result","id":4,"i":0,"n":1,"got":[[1,0.94,"I meant to settle like this blue towel needs more room under the window maybe the bench gets in the way when I sit down the thing is the picture of the rack makes a small noise at the top"]]}
+{"t":57.027,"k":"end","id":4}
+{"t":60.701,"k":"audioend","id":5}
+{"t":60.701,"k":"error","id":5,"error":"no-speech","message":""}
+{"t":60.701,"k":"end","id":5}
+{"t":60.702,"k":"start","id":6}
+{"t":60.702,"k":"state","state":"listening"}
+{"t":60.851,"k":"audiostart","id":6}
+{"t":68.735,"k":"audioend","id":6}
+{"t":68.735,"k":"error","id":6,"error":"no-speech","message":""}
+{"t":68.735,"k":"end","id":6}
+{"t":68.737,"k":"start","id":7}
+{"t":68.737,"k":"state","state":"listening"}
+{"t":68.885,"k":"audiostart","id":7}
+{"t":69.487,"k":"soundstart","id":7}
+{"t":69.487,"k":"speechstart","id":7}
+{"t":70.031,"k":"result","id":7,"i":0,"n":1,"got":[[0,0.01,"hello"]]}
+{"t":70.031,"k":"words","text":"hello"}
+{"t":70.371,"k":"result","id":7,"i":0,"n":1,"got":[[0,0.01,"hello can"]]}
+{"t":70.371,"k":"words","text":"hello can"}
+{"t":70.543,"k":"result","id":7,"i":0,"n":1,"got":[[0,0.01,"hello can you"]]}
+{"t":70.543,"k":"words","text":"hello can you"}
+{"t":70.655,"k":"result","id":7,"i":0,"n":1,"got":[[0,0.01,"hello can you hear"]]}
+{"t":70.655,"k":"words","text":"hello can you hear"}
+{"t":70.663,"k":"result","id":7,"i":0,"n":2,"got":[[0,0.9,"hello"],[0,0.01," can you hear"]]}
+{"t":70.663,"k":"words","text":"hello can you hear"}
+{"t":70.757,"k":"result","id":7,"i":0,"n":2,"got":[[0,0.9,"hello"],[0,0.01," can you hear me"]]}
+{"t":70.757,"k":"words","text":"hello can you hear me"}
+{"t":70.836,"k":"result","id":7,"i":0,"n":2,"got":[[0,0.9,"hello can"],[0,0.01," you hear me"]]}
+{"t":70.836,"k":"words","text":"hello can you hear me"}
+{"t":70.936,"k":"result","id":7,"i":0,"n":2,"got":[[0,0.9,"hello can you"],[0,0.01," hear me"]]}
+{"t":70.936,"k":"words","text":"hello can you hear me"}
+{"t":71.137,"k":"result","id":7,"i":0,"n":2,"got":[[0,0.9,"hello can you hear"],[0,0.01," me"]]}
+{"t":71.137,"k":"words","text":"hello can you hear me"}
+{"t":71.344,"k":"result","id":7,"i":0,"n":1,"got":[[1,0.96,"hello can you hear me"]]}
+{"t":71.344,"k":"words","text":"hello can you hear me"}
+{"t":71.545,"k":"heard","text":"hello can you hear me","conf":0.9640070796012878,"open":1.514,"early":false}
+{"t":75.324,"k":"result","id":7,"i":1,"n":2,"got":[[0,0.01," test"]]}
+{"t":75.324,"k":"words","text":"test"}
+{"t":75.691,"k":"result","id":7,"i":1,"n":2,"got":[[0,0.01," testing"]]}
+{"t":75.692,"k":"words","text":"testing"}
+{"t":75.91,"k":"result","id":7,"i":1,"n":2,"got":[[0,0.01," testing one"]]}
+{"t":75.91,"k":"words","text":"testing one"}
+{"t":76.086,"k":"result","id":7,"i":1,"n":2,"got":[[0,0.01," testing one two"]]}
+{"t":76.086,"k":"words","text":"testing one two"}
+{"t":76.289,"k":"result","id":7,"i":1,"n":3,"got":[[0,0.9," testing"],[0,0.01," one two three"]]}
+{"t":76.289,"k":"words","text":"testing one two three"}
+{"t":76.325,"k":"result","id":7,"i":1,"n":3,"got":[[0,0.9," testing one"],[0,0.01," two three"]]}
+{"t":76.325,"k":"words","text":"testing one two three"}
+{"t":76.348,"k":"result","id":7,"i":1,"n":3,"got":[[0,0.9," testing one two"],[0,0.01," three"]]}
+{"t":76.348,"k":"words","text":"testing one two three"}
+{"t":76.647,"k":"result","id":7,"i":1,"n":2,"got":[[1,0.84," testing 1 2 3"]]}
+{"t":76.647,"k":"words","text":"testing 1 2 3"}
+{"t":76.848,"k":"heard","text":"testing 1 2 3","conf":0.8436250686645508,"open":1.523,"early":false}
+{"t":80.236,"k":"result","id":7,"i":2,"n":3,"got":[[0,0.01," the"]]}
+{"t":80.236,"k":"words","text":"the"}
+{"t":80.63,"k":"result","id":7,"i":2,"n":3,"got":[[0,0.01," the thing"]]}
+{"t":80.63,"k":"words","text":"the thing"}
+{"t":80.705,"k":"result","id":7,"i":2,"n":3,"got":[[0,0.01," the thing is"]]}
+{"t":80.705,"k":"words","text":"the thing is"}
+{"t":80.887,"k":"result","id":7,"i":2,"n":3,"got":[[0,0.01," the thing is my"]]}
+{"t":80.887,"k":"words","text":"the thing is my"}
+{"t":80.902,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the"],[0,0.01," thing is my"]]}
+{"t":80.902,"k":"words","text":"the thing is my"}
+{"t":81.086,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing"],[0,0.01," is my"]]}
+{"t":81.086,"k":"words","text":"the thing is my"}
+{"t":81.147,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing"],[0,0.01," is my left"]]}
+{"t":81.147,"k":"words","text":"the thing is my left"}
+{"t":81.156,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is"],[0,0.01," my left"]]}
+{"t":81.156,"k":"words","text":"the thing is my left"}
+{"t":81.558,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is"],[0,0.01," my left arm"]]}
+{"t":81.558,"k":"words","text":"the thing is my left arm"}
+{"t":81.576,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my"],[0,0.01," left arm"]]}
+{"t":81.576,"k":"words","text":"the thing is my left arm"}
+{"t":81.944,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my"],[0,0.01," left arm get"]]}
+{"t":81.944,"k":"words","text":"the thing is my left arm get"}
+{"t":82.389,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my"],[0,0.01," left arm gets"]]}
+{"t":82.39,"k":"words","text":"the thing is my left arm gets"}
+{"t":82.543,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left"],[0,0.01," arm gets in"]]}
+{"t":82.543,"k":"words","text":"the thing is my left arm gets in"}
+{"t":82.688,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left"],[0,0.01," arm gets in the"]]}
+{"t":82.688,"k":"words","text":"the thing is my left arm gets in the"}
+{"t":82.704,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm"],[0,0.01," gets in the"]]}
+{"t":82.704,"k":"words","text":"the thing is my left arm gets in the"}
+{"t":82.806,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm"],[0,0.01," gets in the way"]]}
+{"t":82.806,"k":"words","text":"the thing is my left arm gets in the way"}
+{"t":83.166,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm"],[0,0.01," gets in the way when"]]}
+{"t":83.166,"k":"words","text":"the thing is my left arm gets in the way when"}
+{"t":83.174,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets"],[0,0.01," in the way when"]]}
+{"t":83.174,"k":"words","text":"the thing is my left arm gets in the way when"}
+{"t":83.188,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in"],[0,0.01," the way when"]]}
+{"t":83.188,"k":"words","text":"the thing is my left arm gets in the way when"}
+{"t":83.403,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the"],[0,0.01," way when I"]]}
+{"t":83.403,"k":"words","text":"the thing is my left arm gets in the way when I"}
+{"t":83.608,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way"],[0,0.01," when I"]]}
+{"t":83.608,"k":"words","text":"the thing is my left arm gets in the way when I"}
+{"t":83.831,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way"],[0,0.01," when I sit"]]}
+{"t":83.831,"k":"words","text":"the thing is my left arm gets in the way when I sit"}
+{"t":84.008,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way"],[0,0.01," when I sit down"]]}
+{"t":84.008,"k":"words","text":"the thing is my left arm gets in the way when I sit down"}
+{"t":84.018,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when"],[0,0.01," I sit down"]]}
+{"t":84.018,"k":"words","text":"the thing is my left arm gets in the way when I sit down"}
+{"t":84.035,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I"],[0,0.01," sit down"]]}
+{"t":84.035,"k":"words","text":"the thing is my left arm gets in the way when I sit down"}
+{"t":84.102,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit"],[0,0.01," down"]]}
+{"t":84.102,"k":"words","text":"the thing is my left arm gets in the way when I sit down"}
+{"t":84.111,"k":"result","id":7,"i":2,"n":3,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down"]]}
+{"t":84.111,"k":"words","text":"the thing is my left arm gets in the way when I sit down"}
+{"t":84.372,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down"],[0,0.01," so"]]}
+{"t":84.372,"k":"words","text":"the thing is my left arm gets in the way when I sit down so"}
+{"t":84.639,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down"],[0,0.01," so I"]]}
+{"t":84.639,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I"}
+{"t":84.791,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down"],[0,0.01," so I think"]]}
+{"t":84.792,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think"}
+{"t":85.174,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down"],[0,0.01," so I think my"]]}
+{"t":85.174,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my"}
+{"t":85.184,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so"],[0,0.01," I think my"]]}
+{"t":85.184,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my"}
+{"t":85.394,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I"],[0,0.01," think my"]]}
+{"t":85.394,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my"}
+{"t":85.583,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I"],[0,0.01," think my old"]]}
+{"t":85.583,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old"}
+{"t":85.591,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think"],[0,0.01," my old"]]}
+{"t":85.591,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old"}
+{"t":85.832,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think"],[0,0.01," my old shoes"]]}
+{"t":85.832,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes"}
+{"t":85.956,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my"],[0,0.01," old shoes"]]}
+{"t":85.956,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes"}
+{"t":86.399,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my"],[0,0.01," old shoes makes"]]}
+{"t":86.399,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes"}
+{"t":86.467,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old"],[0,0.01," shoes makes"]]}
+{"t":86.467,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes"}
+{"t":86.787,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes"],[0,0.01," makes a"]]}
+{"t":86.787,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a"}
+{"t":86.968,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes"],[0,0.01," makes a small"]]}
+{"t":86.968,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"}
+{"t":87.356,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes"],[0,0.01," a small"]]}
+{"t":87.356,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"}
+{"t":87.548,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes"],[0,0.01," a small noise"]]}
+{"t":87.548,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise"}
+{"t":88.046,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a"],[0,0.01," small noise"]]}
+{"t":88.046,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise"}
+{"t":88.152,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"],[0,0.01," noise"]]}
+{"t":88.152,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise"}
+{"t":88.63,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"],[0,0.01," noise at"]]}
+{"t":88.63,"k":"words","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at"}
+{"t":89.331,"k":"heard","text":"the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at","conf":0,"open":9.095,"early":true}
+{"t":89.331,"k":"speechend","id":7}
+{"t":89.331,"k":"soundend","id":7}
+{"t":89.331,"k":"audioend","id":7}
+{"t":89.551,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"],[0,0.01," noise at the"]]}
+{"t":89.551,"k":"words","text":"the"}
+{"t":89.941,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small"],[0,0.01," noise at the top"]]}
+{"t":89.941,"k":"words","text":"the top"}
+{"t":90.232,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise"],[0,0.01," at the top"]]}
+{"t":90.232,"k":"words","text":"the top"}
+{"t":90.519,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at"],[0,0.01," the top"]]}
+{"t":90.519,"k":"words","text":"the top"}
+{"t":90.532,"k":"start","id":8}
+{"t":90.532,"k":"state","state":"listening"}
+{"t":90.674,"k":"audiostart","id":8}
+{"t":91.131,"k":"heard","text":"the top","conf":0,"open":1.58,"early":false}
+{"t":91.327,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the"],[0,0.01," top"]]}
+{"t":91.536,"k":"soundstart","id":8}
+{"t":91.536,"k":"speechstart","id":8}
+{"t":91.536,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.01,"a little"]]}
+{"t":91.536,"k":"words","text":"a little"}
+{"t":91.751,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.01,"a little too"]]}
+{"t":91.751,"k":"words","text":"a little too"}
+{"t":91.813,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top"],[0,0.01," hon"]]}
+{"t":91.855,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.01,"a little too far"]]}
+{"t":91.856,"k":"words","text":"a little too far"}
+{"t":91.962,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.01,"a little too far to"]]}
+{"t":91.962,"k":"words","text":"a little too far to"}
+{"t":92.034,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little"],[0,0.01," too far to"]]}
+{"t":92.034,"k":"words","text":"a little too far to"}
+{"t":92.197,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little"],[0,0.01," too far to the"]]}
+{"t":92.197,"k":"words","text":"a little too far to the"}
+{"t":92.328,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little"],[0,0.01," too far to the left"]]}
+{"t":92.328,"k":"words","text":"a little too far to the left"}
+{"t":92.347,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too"],[0,0.01," far to the left"]]}
+{"t":92.347,"k":"words","text":"a little too far to the left"}
+{"t":92.421,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far"],[0,0.01," to the left"]]}
+{"t":92.421,"k":"words","text":"a little too far to the left"}
+{"t":92.577,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to"],[0,0.01," the left"]]}
+{"t":92.577,"k":"words","text":"a little too far to the left"}
+{"t":92.838,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the"],[0,0.01," left"]]}
+{"t":92.838,"k":"words","text":"a little too far to the left"}
+{"t":92.88,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the"],[0,0.01," left and"]]}
+{"t":92.88,"k":"words","text":"a little too far to the left and"}
+{"t":92.894,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left"],[0,0.01," and"]]}
+{"t":92.894,"k":"words","text":"a little too far to the left and"}
+{"t":93.113,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left"],[0,0.01," and I"]]}
+{"t":93.113,"k":"words","text":"a little too far to the left and I"}
+{"t":93.225,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top"],[0,0.01," honestly"]]}
+{"t":93.332,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left"],[0,0.01," and I would"]]}
+{"t":93.333,"k":"words","text":"a little too far to the left and I would"}
+{"t":93.552,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and"],[0,0.01," I would"]]}
+{"t":93.552,"k":"words","text":"a little too far to the left and I would"}
+{"t":93.691,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and"],[0,0.01," I would keep"]]}
+{"t":93.691,"k":"words","text":"a little too far to the left and I would keep"}
+{"t":93.921,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I"],[0,0.01," would keep it"]]}
+{"t":93.921,"k":"words","text":"a little too far to the left and I would keep it"}
+{"t":93.999,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I"],[0,0.01," would keep it that"]]}
+{"t":93.999,"k":"words","text":"a little too far to the left and I would keep it that"}
+{"t":94.014,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would"],[0,0.01," keep it that"]]}
+{"t":94.014,"k":"words","text":"a little too far to the left and I would keep it that"}
+{"t":94.054,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would"],[0,0.01," keep it that way"]]}
+{"t":94.054,"k":"words","text":"a little too far to the left and I would keep it that way"}
+{"t":94.067,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep"],[0,0.01," it that way"]]}
+{"t":94.067,"k":"words","text":"a little too far to the left and I would keep it that way"}
+{"t":94.195,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top"],[0,0.01," honestly the"]]}
+{"t":94.312,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it"],[0,0.01," that way"]]}
+{"t":94.312,"k":"words","text":"a little too far to the left and I would keep it that way"}
+{"t":94.443,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly"],[0,0.01," the garage"]]}
+{"t":94.467,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that"],[0,0.01," way"]]}
+{"t":94.467,"k":"words","text":"a little too far to the left and I would keep it that way"}
+{"t":94.577,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.9,"a little too far to the left and I would keep it that way"]]}
+{"t":94.577,"k":"words","text":"a little too far to the left and I would keep it that way"}
+{"t":94.761,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way"],[0,0.01," like"]]}
+{"t":94.761,"k":"words","text":"a little too far to the left and I would keep it that way like"}
+{"t":94.954,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the"],[0,0.01," garage"]]}
+{"t":95.009,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way"],[0,0.01," like the"]]}
+{"t":95.009,"k":"words","text":"a little too far to the left and I would keep it that way like the"}
+{"t":95.031,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the"],[0,0.01," garage fan"]]}
+{"t":95.149,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way"],[0,0.01," like the garage"]]}
+{"t":95.149,"k":"words","text":"a little too far to the left and I would keep it that way like the garage"}
+{"t":95.338,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage"],[0,0.01," fan"]]}
+{"t":95.341,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like"],[0,0.01," the garage"]]}
+{"t":95.341,"k":"words","text":"a little too far to the left and I would keep it that way like the garage"}
+{"t":95.482,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage"],[0,0.01," fan would"]]}
+{"t":95.588,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the"],[0,0.01," garage"]]}
+{"t":95.588,"k":"words","text":"a little too far to the left and I would keep it that way like the garage"}
+{"t":95.654,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the"],[0,0.01," garage fan"]]}
+{"t":95.654,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan"}
+{"t":95.785,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage"],[0,0.01," fan would be"]]}
+{"t":95.819,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage"],[0,0.01," fan"]]}
+{"t":95.819,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan"}
+{"t":95.959,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage"],[0,0.01," fan remind"]]}
+{"t":95.959,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan remind"}
+{"t":96.207,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage"],[0,0.01," fan reminds me"]]}
+{"t":96.207,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me"}
+{"t":96.294,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan"],[0,0.01," reminds me"]]}
+{"t":96.294,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me"}
+{"t":96.333,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan"],[0,0.01," would be"]]}
+{"t":96.353,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan"],[0,0.01," would be Nic"]]}
+{"t":96.477,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan"],[0,0.01," reminds me of"]]}
+{"t":96.478,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of"}
+{"t":96.735,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan"],[0,0.01," reminds me of the"]]}
+{"t":96.735,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the"}
+{"t":97.038,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan"],[0,0.01," would be nicer"]]}
+{"t":97.09,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me"],[0,0.01," of the one"]]}
+{"t":97.09,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one"}
+{"t":97.36,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me"],[0,0.01," of the one that"]]}
+{"t":97.361,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that"}
+{"t":97.56,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of"],[0,0.01," the one that the"]]}
+{"t":97.56,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the"}
+{"t":97.632,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the"],[0,0.01," one that the station"]]}
+{"t":97.632,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"}
+{"t":97.648,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one"],[0,0.01," that the station"]]}
+{"t":97.648,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"}
+{"t":97.712,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that"],[0,0.01," the station"]]}
+{"t":97.712,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"}
+{"t":97.722,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the"],[0,0.01," station"]]}
+{"t":97.722,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"}
+{"t":97.87,"k":"result","id":8,"i":0,"n":1,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"]]}
+{"t":97.87,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"}
+{"t":98.001,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"],[0,0.01," at"]]}
+{"t":98.001,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at"}
+{"t":98.19,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"],[0,0.01," at least"]]}
+{"t":98.19,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least"}
+{"t":98.201,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would"],[0,0.01," be nicer"]]}
+{"t":98.455,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be"],[0,0.01," nicer in"]]}
+{"t":98.473,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station"],[0,0.01," at least from"]]}
+{"t":98.473,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from"}
+{"t":98.587,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at"],[0,0.01," least from"]]}
+{"t":98.587,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from"}
+{"t":98.65,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at"],[0,0.01," least from over"]]}
+{"t":98.65,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over"}
+{"t":98.66,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least"],[0,0.01," from over"]]}
+{"t":98.66,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over"}
+{"t":98.708,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be"],[0,0.01," nicer in the"]]}
+{"t":98.854,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be"],[0,0.01," nicer in the morning"]]}
+{"t":98.885,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be nicer"],[0,0.01," in the morning"]]}
+{"t":98.898,"k":"result","id":7,"i":2,"n":4,"got":[[0,0.9," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be nicer in"],[0,0.01," the morning"]]}
+{"t":98.98,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least"],[0,0.01," from over here"]]}
+{"t":98.98,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here"}
+{"t":99.035,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from"],[0,0.01," over here"]]}
+{"t":99.035,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here"}
+{"t":99.054,"k":"result","id":7,"i":2,"n":3,"got":[[1,0.97," the thing is my left arm gets in the way when I sit down so I think my old shoes makes a small noise at the top honestly the garage fan would be nicer in the morning"]]}
+{"t":99.054,"k":"end","id":7}
+{"t":99.134,"k":"result","id":8,"i":0,"n":2,"got":[[0,0.9,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over"],[0,0.01," here"]]}
+{"t":99.134,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here"}
+{"t":99.433,"k":"result","id":8,"i":0,"n":1,"got":[[1,0.95,"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here"]]}
+{"t":99.433,"k":"words","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here"}
+{"t":99.633,"k":"heard","text":"a little too far to the left and I would keep it that way like the garage fan reminds me of the one that the station at least from over here","conf":0.9483081102371216,"open":8.098,"early":false}
+{"t":103.574,"k":"result","id":8,"i":1,"n":2,"got":[[0,0.01," done"]]}
+{"t":103.574,"k":"words","text":"done"}
+{"t":104.124,"k":"result","id":8,"i":1,"n":2,"got":[[1,0.96," done"]]}
+{"t":104.124,"k":"words","text":"done"}
+{"t":104.325,"k":"heard","text":"done","conf":0.9597979187965393,"open":0.75,"early":false}
+{"t":118.639,"k":"speechend","id":8}
+{"t":118.639,"k":"soundend","id":8}
+{"t":118.639,"k":"audioend","id":8}
+{"t":118.7,"k":"end","id":8}
+{"t":118.701,"k":"start","id":9}
+{"t":118.702,"k":"state","state":"listening"}
+{"t":118.939,"k":"audiostart","id":9}

@@ -1,0 +1,111 @@
+{
+ "fit": {
+  "heard": 0.69,
+  "soon": 3.2,
+  "deaf": 5.9,
+  "deafAt": 86.1
+ },
+ "no": [
+  "heard 69 of 100 lines, not 80",
+  "one line in ten took over 3.2 s to show, not 3"
+ ],
+ "plan": [
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "test",
+   2,
+   4
+  ],
+  [
+   "ramble",
+   25,
+   0.6
+  ],
+  [
+   "quiet",
+   4
+  ],
+  [
+   "say",
+   "done",
+   3
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 26,
+  "heard": 22,
+  "half": 0.44,
+  "nine": 3.21,
+  "worst": 6.83,
+  "missed": [
+   24,
+   38,
+   74,
+   89
+  ]
+ },
+ "listener": {
+  "lines": 26,
+  "heard": 18,
+  "half": 4.36,
+  "nine": 8.86,
+  "worst": 8.93,
+  "missed": [
+   11,
+   21,
+   24,
+   38,
+   48,
+   74,
+   86,
+   89
+  ]
+ },
+ "results": 443,
+ "counts": {
+  "start": 9,
+  "state": 9,
+  "audiostart": 9,
+  "play": 1,
+  "soundstart": 6,
+  "speechstart": 6,
+  "result": 443,
+  "words": 365,
+  "heard": 14,
+  "speechend": 6,
+  "soundend": 6,
+  "audioend": 8,
+  "end": 8,
+  "error": 2
+ },
+ "scraps": 4,
+ "heard": 14,
+ "errors": [
+  {
+   "t": 60.701,
+   "k": "error",
+   "id": 5,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 68.735,
+   "k": "error",
+   "id": 6,
+   "error": "no-speech",
+   "message": ""
+  }
+ ]
+}
