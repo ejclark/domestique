@@ -44,20 +44,42 @@ const plain = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).fil
 /** At this share of its words a line counts as heard: a word or two written wrong is still his remark. */
 export const HEARD = 0.6;
 
+/** Every word in the order it was written down, with the second it first stood there. A session's text only grows, so a word's place in it says when it came. @param {{k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string}[]} events @param {'result'|'heard'} from the browser's own words, or the lines our listener passed on */
+export function written(events, from = 'result') {
+  if (from === 'heard') return events.filter((e) => e.k === 'heard').flatMap((e) => plain(e.text).map((w) => ({ w, t: e.t })));
+  const all = [];
+  let id = null, parts = [], mine = [];
+  for (const e of events) {
+    if (e.k !== 'result') continue;
+    if (e.id !== id) { all.push(...mine); id = e.id; parts = []; mine = []; }
+    parts = [...parts.slice(0, e.i), ...e.got.map((g) => g[2])];
+    const now = plain(parts.join(' '));
+    mine = now.map((w, j) => ({ w, t: mine[j]?.t ?? e.t }));
+  }
+  return [...all, ...mine];
+}
+
 /**
- * How each line fared: how long after its last word the page had it, or that it never did.
- * @param {{text: string, from: number, to: number}[]} said seconds @param {{t: number, text: string}[]} got every scrap as it came in, whole or not
+ * How each line fared: how long after its last word it stood written down, or that it never did. Words are matched in order, and none before it was said.
+ * @param {{text: string, from: number, to: number}[]} said seconds @param {{w: string, t: number}[]} got from written()
  * @param {number} [wait] a line that takes longer is not heard @returns {{from: number, to: number, words: number, right: number, lag: number|null}[]}
  */
-export function fared(said, got, wait = 30) {
-  return said.filter((l) => l.text).map((l) => {
-    const want = plain(l.text), seen = new Set();
-    let lag = null;
-    for (const g of got) {
-      if (g.t < l.from || g.t > l.to + wait) continue;
-      for (const w of plain(g.text)) seen.add(w);
-      if (want.filter((w) => seen.has(w)).length >= want.length * HEARD) { lag = Math.max(0, g.t - l.to); break; }
-    }
-    return { from: l.from, to: l.to, words: want.length, right: want.filter((w) => seen.has(w)).length / want.length, lag };
+export function fared(said, got, wait = Infinity) {
+  const want = said.filter((l) => l.text).flatMap((l, k) => plain(l.text).map((w, j, all) => ({ w, k, at: l.from + ((l.to - l.from) * j) / all.length })));
+  const n = want.length, m = got.length, best = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  const same = (i, j) => want[i].w === got[j].w && got[j].t >= want[i].at - 0.5;
+  for (let i = n - 1; i >= 0; i -= 1) for (let j = m - 1; j >= 0; j -= 1) best[i][j] = same(i, j) ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const when = new Array(n).fill(null);
+  for (let i = 0, j = 0; i < n && j < m;) if (same(i, j)) { when[i] = got[j].t; i += 1; j += 1; } else if (best[i + 1][j] >= best[i][j + 1]) i += 1; else j += 1;
+  return said.filter((l) => l.text).map((l, k) => {
+    const mine = when.filter((_, i) => want[i].k === k), in_ = mine.filter((t) => t !== null && t <= l.to + wait).sort((x, y) => x - y);
+    const lag = in_.length >= mine.length * HEARD ? Math.max(0, in_[Math.ceil(mine.length * HEARD) - 1] - l.to) : null;
+    return { from: l.from, to: l.to, words: mine.length, right: in_.length / mine.length, lag: lag === null ? null : Math.round(lag * 100) / 100 };
   });
+}
+
+/** The whole of it in a few numbers. @param {ReturnType<typeof fared>} r */
+export function sum(r) {
+  const lag = r.map((x) => x.lag).filter((x) => x !== null).sort((a, b) => a - b), at = (q) => lag[Math.min(lag.length - 1, Math.floor(lag.length * q))] ?? null;
+  return { lines: r.length, heard: lag.length, half: at(0.5), nine: at(0.9), worst: lag.at(-1) ?? null, missed: r.filter((x) => x.lag === null).map((x) => Math.round(x.from)) };
 }

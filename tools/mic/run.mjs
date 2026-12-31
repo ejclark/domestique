@@ -9,7 +9,7 @@
  *   ... --coach 0.3       a second voice counts aloud beside him, as the speakers do
  *   ... --net '[[60,90,"off"],[120,200,"24kbit"]]'   the line out is dead, or that narrow, from second to second
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
- *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service)
+ *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  * Linux only (GitHub's machine): it needs a sound card it can make up.
@@ -19,7 +19,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, serve } from '../e2e/run.mjs';
-import { fared, lines } from './talk.mjs';
+import { fared, lines, sum, written } from './talk.mjs';
 
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), has = (f) => a.includes(f);
 const out = resolve(opt('--out', 'mic')), RATE = 16000;
@@ -80,7 +80,7 @@ function record(plan, dir) {
 
 function card() {
   root('apt-get', 'update', '-qq');
-  root('apt-get', 'install', '-y', '-qq', 'pulseaudio', 'pulseaudio-utils', 'libttspico-utils', 'espeak-ng', 'ffmpeg');
+  root('apt-get', 'install', '-y', '-qq', 'pulseaudio', 'pulseaudio-utils', 'libttspico-utils', 'espeak-ng', 'ffmpeg', 'xvfb');
   try { sh('pulseaudio', ['--start', '--exit-idle-time=-1']); } catch { /* it runs already */ }
   sh('pactl', ['load-module', 'module-null-sink', 'sink_name=mouth', 'rate=48000']);
   sh('pactl', ['load-module', 'module-remap-source', 'master=mouth.monitor', 'source_name=mic', 'source_properties=device.description=Mic']);
@@ -154,7 +154,7 @@ async function main() {
   if (!chrome) throw new Error('no Chrome here');
   console.log(sh(chrome, ['--version']), `| ${Math.round(seconds)} s of talk, ${said.length} lines`);
   const netlog = join(dir, 'net.json');
-  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(err.slice(-400))), 30000).unref(); });
   const site = await serve(has('--root') ? resolve(opt('--root')) : undefined), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   let log = [];
@@ -183,11 +183,10 @@ async function main() {
     const raw = readFileSync(netlog, 'utf8'), calls = [...raw.matchAll(/speech-api\/full-duplex\/v1\/(up|down)/g)].length; // the address holds Chrome's own key: only the count is kept
     writeFileSync(join(out, 'calls.json'), JSON.stringify({ calls, megabytes: raw.length / 1e6 }));
   } catch (e) { console.log(`no net log: ${e.message}`); }
-  const how = (k) => { const r = fared(said, ev.filter((x) => x.k === k)), lag = r.map((x) => x.lag).filter((x) => x !== null).sort((x, y) => x - y); return { lines: r.length, heard: lag.length, half: lag[Math.floor(lag.length / 2)] ?? null, nine: lag[Math.floor(lag.length * 0.9)] ?? null, worst: lag.at(-1) ?? null, missed: r.filter((x) => x.lag === null).map((x) => Math.round(x.from)) }; };
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
   const heard = ev.filter((x) => x.k === 'heard');
-  const summary = { plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), onScreen: how('words'), taken: how('heard'), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
+  const summary = { plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
   writeFileSync(join(out, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   console.log(JSON.stringify(summary));
   return raw ? 0 : 1;
