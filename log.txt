@@ -1,0 +1,4 @@
+pass  by key: what is pressed keeps its place, a box holds it and gives it back  75863 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":83965,"results":[{"name":"by key: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":75863,"detail":{"screens":6,"known":0}}]}
+(node:2691) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
