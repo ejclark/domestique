@@ -63,7 +63,8 @@ export const commands = {
   command(cmd, text) {
     if (STEPS.includes(cmd.type) || /\bwrong\b/.test(normal(text ?? ''))) {
       const said = STEPS.includes(cmd.type) ? JSON.stringify(cmd) : normal(text ?? ''), t = this.now(), first = this.stepped?.said === said ? this.stepped.at : -Infinity; // by what is asked: a copy may be spelled another way
-      if (t - first < TWICE_MS || this.saidFrom < first + KNOWS_MS || (this.saidWhole && t - first < COPY_MS)) return true;
+      if (t - first < TWICE_MS || this.saidFrom < first + KNOWS_MS) return true;
+      if (this.saidWhole && t - first < COPY_MS) return this.repeat() || true; // most likely a copy; if it was meant, they hear where it stands
       this.stepped = { said, at: t };
     }
     if (cmd.type === 'back' || cmd.type === 'undo') return this.back(cmd.type);

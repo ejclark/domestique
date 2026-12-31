@@ -12,8 +12,9 @@ import { Cdp, findChrome, launch } from './run.mjs';
 const SAID = 'the clock is hard to read from down here';
 const PLAN = { '1:rest': [SAID], '2:rest': ['five pounds lighter'], '4:rest': ['more time'] };
 const ready = `document.documentElement.dataset.ready === 'strength' && window.rehearsal`;
-/** Without its first lines, which say when it was made, and without what Copy alone gives: the question about what hurts. */
-const bare = (text) => text.slice(text.indexOf('\n## ')).split('\n').filter((l) => !l.includes('(what hurts: kept out of the report)')).join('\n').trim();
+/** Without its first lines, which say when it was made, and without what Copy alone gives: the question about what hurts, and the words of an echo or a noise. */
+const bare = (text) => text.slice(text.indexOf('\n## ')).split('\n').filter((l) => !l.includes('(what hurts: kept out of the report)'))
+  .map((l) => (/^[\d.]+ heard .*"act":"(echo|noise)"/.test(l) ? l.replace(/"(text|mine)":"(\\.|[^"\\])*",?/g, '') : l.replace(/: heard \d+,/, ': heard,'))).join('\n').trim();
 const COPY = `[...document.querySelectorAll('#buddy-report button, #buddy-reports button')].find((b) => b.textContent === 'Copy report').click()`;
 
 /** @param {{cut: boolean}} o */
@@ -56,10 +57,13 @@ async function one({ cdp, base, home, person, cut }) {
     await was.go('about:blank');
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source });
     if (stored().length) throw new Error('it is there before there was signal');
+    await was.send('Network.setBlockedURLs', { urls: [] });
     await p.go(`${base}strength.html?back`);
     await p.waitFor(ready, 'the lifting page, opened again');
   }
   const copy = await copied(p);
+  const state = `JSON.stringify([Date.now(), Object.keys(localStorage), JSON.parse(localStorage.getItem('domestique:strength:buddy') ?? '[]').map((w) => [w.at, w.of, w.whole, w.over, w.filed, w.lines.length]), document.getElementById('buddy-reports')?.textContent.slice(0, 200)])`;
+  if (cut) await wait(p, () => stored().length === 1, 'signal again, the page open, and nothing came').catch(async (e) => { throw new Error(`${e.message}: ${await p.evaluate(state)} ${p.lost.join(', ')} ${p.requests.filter((u) => u.startsWith(home.url)).join(' ')}`); });
   await wait(p, () => stored().some((r) => bare(r.text) === copy), `the account has not what Copy report gives: ${stored().map((r) => bare(r.text).length)} letters, not ${copy.length}`);
   const rows = stored(), [{ text }] = rows;
   if (rows.length !== 1) throw new Error(`${rows.length} reports of one workout`);

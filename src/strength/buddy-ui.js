@@ -208,7 +208,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
-  words.back().then((n) => report.tick({ all: true }).then((did) => (n || did) && drawReport())); // said before the page closed, or with no signal then
+  const reportsGo = (n) => report.tick({ all: true }).then((did) => (n || did) && drawReport()); // from before the page closed, or with no signal then
+  reportsGo();
+  words.back().then(reportsGo); // and what the record had lost
   globalThis.addEventListener?.('online', () => sendAll().then((n) => n && drawReport()));
 
   globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) sendAll().then(() => drawReport()); }); // back from signing in

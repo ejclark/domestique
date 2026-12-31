@@ -26,7 +26,7 @@ import { commands } from './buddy-commands.js';
 import { REST_NOW, asks } from './buddy-asks.js';
 import { why } from './why.js';
 import { tried } from './step-back.js';
-import { aboutHealth } from '../stays.js';
+import { aboutHealth, aboutThem } from '../stays.js';
 import { HIDDEN as OWN } from './buddy-log.js'; // in place of anything about what hurts before the workout: that answer stays on the phone (hurt-ask.js)
 import { plainHurt } from './hurt.js';
 import * as W from './buddy-words.js';
@@ -885,7 +885,7 @@ export class Buddy {
       if (over) this.cutOff();
       this.talked = { text: mine, end };
       keep('technique', { note: told === NO_NOTE ? 'none' : 'found' });
-      return this.reply(told);
+      return this.reply(told, { stays: aboutThem(mine) });
     }
     if (this.session.phase === 'set' && !this.turn && wordsIn(mine) < TALK_WORDS && !DIRECT.test(normal(mine)) && !(!unsure && wantsIn(mine))) {
       this.aside = [...this.aside, mine].slice(-6);
@@ -1026,6 +1026,7 @@ export class Buddy {
       return void this.reply(W.WRITTEN_LINE);
     }
     if (turn.loose && isPrivate(turn.loose.join(' '))) { // a number said in two breaths
+      this.log.keepBack(turn.loose);
       this.log.add('heard', { act: 'private' });
       texts = texts.filter((x) => !turn.loose.includes(x));
       said = texts.join(' ');

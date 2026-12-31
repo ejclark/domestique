@@ -37,6 +37,7 @@ export class BuddyLog {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.js)
     this.waits = () => false; // one whose whole report still has to go to the account (report-out.js): kept as it is
+    this.quiet = () => false; // is the switch off now: a line from then stays, whoever says it
     this.wrote = () => {}; // each line heard, as it is; and the record taken out by hand (words-safe.js)
     this.wiped = () => {};
     this.open = null;
@@ -92,7 +93,7 @@ export class BuddyLog {
   add(type, detail = {}) {
     const w = this.ensure();
     if (!w) return;
-    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
+    w.lines.push([this.now() - w.at, type, Object.fromEntries(Object.entries({ ...detail, ...(this.quiet() && { sent: 'off' }) }).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== ''))]);
     if (type === 'heard') this.wrote(w, w.lines.at(-1));
     if (w.lines.length > KEEP_LINES) {
       const i = w.lines.findIndex(([, t]) => !THEIRS.has(t));
@@ -102,6 +103,11 @@ export class BuddyLog {
       }
     }
     this.save();
+  }
+
+  /** Lines just heard that turn out to be private once taken together: they stay on this device (words-out.js, report-out.js). @param {string[]} said */
+  keepBack(said) {
+    this.change(() => { for (const [, type, d] of this.open?.lines.slice(-20) ?? []) if (type === 'heard' && !d.sent && said.includes(d.mine ?? d.text)) d.sent = 'stays'; });
   }
 
   all() { return this.workouts; }
@@ -125,7 +131,7 @@ export class BuddyLog {
 
   end(detail) {
     if (this.open) {
-      Object.assign(this.open, detail);
+      Object.assign(this.open, detail, { over: true });
       this.figure();
       this.save();
     }

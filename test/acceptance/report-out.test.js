@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym, says, WORKOUT } from '../strength/buddy-gym.js';
 import { BuddyLog, HIDDEN, reportText } from '../../src/strength/buddy-log.js';
-import { FILED, GOING, NO_DOOR, RETRY_MS, ReportOut, TOO_BIG, WAITING, outOf } from '../../src/strength/report-out.js';
+import { FILED, GOING, NO_DOOR, RETRY_MS, ReportOut, STILL_ON_MS, TOO_BIG, WAITING, outOf } from '../../src/strength/report-out.js';
+import { restLine } from '../../src/strength/buddy-words.js';
 import { WordsOut } from '../../src/words-out.js';
 import { Safe } from '../../src/words-safe.js';
 import { K, memoryRows } from '../../src/saved.js';
@@ -125,7 +126,7 @@ test('the page closed in the middle and I went on: one report with both halves',
   await lift(d, { end: false });
   const page = d.again();
   await page.report.tick({ all: true });
-  assert.equal(d.all().length, 1, 'the first half, in case nothing follows');
+  assert.equal(d.all().length, 0, 'another tab, or this one again: the workout may still be on');
   await d.wait(60);
   page.log.begin({ name: WORKOUT.name, build: 'made-up' });
   page.log.add('heard', { text: 'the clock is too small', act: 'talk' });
@@ -227,11 +228,98 @@ test('no signal: the page says it still has to go, and Copy is back beside Done'
   assert.deepEqual([d.first.report.line(), d.first.report.away()], [GOING, false]);
 });
 
-test('a short line to the coach goes; a longer one about my body stays, whatever it was taken for', () => {
-  const heard = (text, act) => outOf([{ at: 1, name: 'T', build: 'x', dropped: 0, sets: [], lines: [[1, 'heard', { text, act }]] }]).stays;
-  assert.equal(heard('okay I am ready now go', 'ready'), 0, 'six words');
-  assert.equal(heard('I am ready but my knee hurts a lot today', 'ready'), 1);
-  assert.equal(heard('my knee hurts', 'talk'), 1);
+test('the page closed and I never came back: it goes once nobody has been in the workout for a while', async () => {
+  const d = await device();
+  await lift(d, { end: false });
+  d.log.add = () => {}; // the page is gone: it writes nothing more
+  await d.wait(STILL_ON_MS / 1000 - 30);
+  await d.again().report.tick({ all: true });
+  assert.equal(d.all().length, 0);
+  await d.wait(60);
+  await d.again().report.tick({ all: true });
+  assert.equal(d.all().length, 1);
+});
+
+const line = (type, d) => outOf([{ at: 1, name: 'T', build: 'x', dropped: 0, sets: [], lines: [[1, type, d]] }]).parts[0].lines[0]?.[2] ?? null;
+
+test('a bare order goes as I said it; with a word about me in it, it stays, whatever it was taken for', () => {
+  for (const text of ['I’m ready', 'okay I am ready', 'I’m done', 'can I get a minute']) assert.equal(line('heard', { text, act: 'ready', sent: 'stays' })?.text, text);
+  for (const text of ['I’m done I hate my life', 'hold on I’m seeing double', 'hold on I’m shaking all over', 'I’m done I can’t go on', 'my knee hurts']) assert.equal(line('heard', { text, act: 'done' }), null, text);
+  assert.equal(line('heard', { text: 'the clock is late', act: 'talk', sent: 'stays' }), null, 'what words-out kept');
+});
+
+test('what the microphone heard of the coach, or of a noise, goes without its words; of a mix, mine alone', () => {
+  assert.deepEqual(line('heard', { text: 'skip the last one and book that appointment', act: 'echo', conf: 0.9 }), { act: 'echo', conf: 0.9 });
+  assert.deepEqual(line('heard', { text: 'the neighbours again', act: 'noise' }), { act: 'noise' });
+  assert.deepEqual(line('heard', { text: 'book that appointment the clock is late', mine: 'the clock is late', act: 'talk' }), { text: 'the clock is late', act: 'talk' });
+});
+
+test('a lift that spares something stays light, and nobody reads why', () => {
+  const next = { ex: 'goblet-squat', name: 'Goblet squat', load: 'one', weight: 20, light: true, told: true, kind: 'work', set: 1, of: 3, low: 8, high: 10 };
+  const said = restLine({ sec: 90, next, kit: {}, move: true, gate: true, changed: false });
+  assert.match(said, /light/i);
+  assert.equal(line('spoke', { kind: 'cue', text: said }), null);
+  assert.equal(line('weight', { lift: 'Row', why: 'this one stays light today' }).why, undefined);
+});
+
+test('the switch was off for a while: nothing from then goes, also not what the coach said', async () => {
+  const d = await device();
+  await d.wait(8); await d.say('ready'); await d.wait(30); await d.say('done'); await d.wait(15);
+  d.first.words.set(false);
+  await d.say('five pounds lighter'); await d.wait(5);
+  const off = d.log.open.lines.filter((l) => l[2].sent === 'off').length;
+  assert.ok(off >= 2, 'the order and the answer');
+  d.first.words.set(true);
+  await d.say('the rest is too long'); await d.wait(5);
+  d.buddy.finished('That was it.');
+  await d.first.report.ended();
+  const [{ text }] = d.all();
+  assert.doesNotMatch(text, /lighter/);
+  assert.match(text, /the rest is too long/);
+});
+
+test('a code said in two breaths stays, in the report and in what I said', async () => {
+  const d = await device();
+  await lift(d, { say: ['the door is four four one', 'seven two nine'] });
+  await d.first.report.ended();
+  assert.doesNotMatch(d.all()[0].text, /four four|seven two/, 'some seconds between them');
+  const q = await device();
+  await q.wait(8); await q.say('ready'); await q.wait(30); await q.say('done'); await q.wait(15);
+  await q.say('the door is four four one'); await q.say('seven two nine'); await q.wait(8);
+  await q.first.words.tick({ all: true });
+  q.buddy.finished('That was it.');
+  await q.first.report.ended();
+  assert.equal(q.all().length, 1);
+  assert.doesNotMatch(JSON.stringify(q.h.db.prepare('SELECT body FROM notes').all()), /four four|seven two/, 'in one go');
+});
+
+test('a new account after a deleted one: the next workout goes, and no part of what the first one had', async () => {
+  const d = await device();
+  await lift(d);
+  await d.first.report.ended();
+  await d.h.fetch(`${HOME}/me`, { method: 'DELETE', headers: { authorization: `Bearer ${d.me.token}` } });
+  d.log.end({});
+  await d.signIn(ME);
+  await d.wait(600);
+  const page = d.again();
+  page.log.begin({ name: WORKOUT.name, build: 'made-up' });
+  page.log.add('heard', { text: 'the clock is too small', act: 'talk' });
+  await page.report.ended();
+  assert.deepEqual(d.all().map((r) => [/clock is too small/.test(r.text), /rest is too long/.test(r.text)]), [[true, false]]);
+});
+
+test('workouts that wait take no more than their share of the storage: the oldest go first', async () => {
+  const d = await device();
+  d.signOut();
+  const { log } = d.first;
+  for (let i = 0; i < 8; i += 1) {
+    log.end({}); await d.wait(4 * 3600); log.begin({ name: `Day ${i}`, build: 'made-up' });
+    for (let k = 0; k < 300; k += 1) log.add('heard', { text: `the clock ${'is too small '.repeat(80)}`, act: 'talk', sent: 'x' });
+  }
+  log.end({}); await d.wait(4 * 3600); log.begin({ name: 'Last', build: 'made-up' }); log.add('mic', { state: 'listening' });
+  const full = log.workouts.filter((w) => w.lines.length >= 300);
+  assert.ok(full.length >= 3 && full.length <= 5, `${full.length} kept`);
+  assert.equal(full.at(-1).name, 'Day 7');
 });
 
 test('nor by what ended a set, and what was said while it was off stays off', () => {
