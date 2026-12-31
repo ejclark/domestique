@@ -1,10 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>lesson</title><style>html,body{margin:0;background:#02050b;height:100%}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 import { SHADES } from '/src/lifter3d/lifts/shades.js';
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { makeStage } from '/src/lifter3d/stage.js';
+import { fit } from '/src/lifter3d/views.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { settle, undersides, SEAT, onBench, lying, PRESS } from '/src/lifter3d/poses.js';
-import * as L from '/src/lifter3d/lessons.js';
+import * as L from '/tools/lifter3d/lessons.js';
 import { BENCH } from '/src/lifter3d/bench.js';
 const W = innerWidth, H = innerHeight, gl = document.createElement('canvas'), body = await loadBody(), stage = makeStage(gl, body, { width: W, height: H }), low = undersides(body);
 const c = document.querySelector('#c'); c.width = W; c.height = H; const x = c.getContext('2d');

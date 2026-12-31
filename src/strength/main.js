@@ -17,14 +17,14 @@ import { buildSteps, checksGuess } from './planner.js';
 import { DAYS, dayFromQuery, nameNow, withNumbers } from './program.js';
 import { DID, dayAt, keepsDays, nextUp } from './week-plan.js';
 import { Session } from './session.js';
-import { speechFor, finishLine, targetParts, fixedLine, startText, minLeft, clockAt, paceWord, offerSay, liftChange, turned, LOCK_LINE } from './words.js';
+import { speechFor, finishLine, targetParts, fixedLine, clockAt, paceWord, offerSay, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC, repSec } from './count.js';
 import { countSay, sayAfter, DONE_SEC } from './out-of-sight.js';
 import { putDown, putsDown, handsFull, downMs, downSolid, DOWN_SAY, DOWN_MS, STUCK_SAY, outLine } from './put-down.js';
 import { Pace, ownPace, planSec } from './pace.js';
 import { benchChange } from './bench-set.js';
 import { filmFor, filmOf, countdown, repShown } from './film.js';
-import { dress, prepare as prepare3d, has as in3d } from './in3d.js';
+import { dress, prepare as prepare3d, has as in3d, lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
 import { Lessons } from './lesson/live.js';
 import { speechMs } from '../director.js';
 import { film3d } from './lesson3d.js';
@@ -35,7 +35,6 @@ import { pairOver, pairReady } from './pair-over.js';
 import { underOf } from './teaching/under.js';
 import { restWire } from './rest-wire.js';
 import { mark } from '../marks.js';
-import { lightNow, spotNow, goesRound, turnView, dragView, zoomView, viewNow, canTurn, showBeside, turnBeside } from './in3d.js';
 import { wirePeek } from './peek-ui.js';
 import { drawsNow, wireLook, LOOK_REPS } from './look-round.js';
 import { Asker } from './ask-lift.js';
@@ -109,7 +108,8 @@ import { restFoot, drawFoot, drawLate, drawClock, drawKept, didText, setupLines,
 import { setCheckHtml } from './set-check.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
 import { savedPicks } from '../part-picks.js';
 import { setupUpdateNote } from '../update-note.js';
-import { K, phone, records } from '../saved.js';
+import { phone, records } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
 const asker = new Asker();

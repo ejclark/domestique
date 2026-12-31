@@ -1,6 +1,8 @@
 /** Ankle rocks: the same knee down; the front knee glides over the toes and back, its heel staying on the floor. */
 import { trunk } from '../lifts/family-squats.js';
-import { ahead, frontKnee, hipOverKnee, hipsAt, kneeling, mix, onThigh, OUT, restingHands, SOLE } from './half-kneel.js';
+import { ahead, frontKnee, hipOverKnee, kneeling, onThigh, restingHands } from './half-kneel.js';
+import { hipsAt } from '../lifts/kit.js';
+import { mix } from '../maths.js';
 
 const BACK = 0.3, FROM = -2, TO = 21;
 export default {

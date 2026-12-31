@@ -1,5 +1,5 @@
 /** The made-up lifter's last workout, brought to its end on a real page: for the pictures (shoot.mjs) and the browser check (tools/e2e/lift-end.mjs). PRETEND. */
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 export const SIZES = { laptop: [1440, 789, 1], mac: [1512, 860, 1], tv: [1920, 1080, 1], phone: [412, 785, 2, true], side: [785, 360, 2, true] };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));

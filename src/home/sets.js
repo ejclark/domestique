@@ -3,7 +3,8 @@
  * changes, so nothing here decides by the clock which is right: a group moves whole, a device takes what is online before it sends
  * anything, and where two devices both changed one, the person is asked. What was replaced is kept, here and online.
  */
-import { K, changeTime } from '../saved.js';
+import { changeTime } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { DEFAULT_ANCHORS } from '../coach-ui.js';
 import { DEFAULT_KIT } from '../strength/library.js';
 import { DEFAULT_DAYS, SPLITS } from '../strength/program.js';

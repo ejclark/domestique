@@ -1,6 +1,7 @@
 /** Kickstand Romanian deadlift: the left leg does the hinge, the right toes only touch the floor by its heel, one dumbbell in the right hand, the left arm hangs free a little out to the side for balance. */
-import { rounded, mix, smooth, fold, hinged, shinsFront, rope, hug, offBell, HEAD, legTo, flat, onBall, hipsAt, hipOver, SOLE } from './family-hinges.js';
-import { limb, swung, way } from './kit.js';
+import { rounded, fold, hinged, shinsFront, rope, hug, offBell, HEAD } from './family-hinges.js';
+import { mix, smooth } from '../maths.js';
+import { legTo, flat, onBall, hipsAt, hipOver, SOLE, limb, swung, way } from './kit.js';
 import { fingers } from './hands.js';
 
 const ANKLE = [0, SOLE], STAND = 0.085, KICK = 0.075; // how far each foot is from the middle line

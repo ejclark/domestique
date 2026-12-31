@@ -6,7 +6,6 @@ import * as T from './vendor/three.js';
 import { makeDialBell, numbers } from './dial-bell.js';
 import { tube, rod, slab, turned, moved, mesh } from './shapes.js';
 
-export { makeBench, prop, rungs, moving, slotSeat } from './bench-frame.js';
 const both = (f) => [f(1), f(-1)].flat();
 
 /** Pounds -> [whole length, head across] in inches: a maker's published table for fixed dumbbells (README). */
@@ -29,7 +28,6 @@ function roundBell(lb, paint) {
   g.add(mesh(head, paint.plate), mesh([turned([[HANDLE.r * 0.93, -a], [HANDLE.r, -a * 0.6], [HANDLE.r, a * 0.6], [HANDLE.r * 0.93, a]], 24), ...both((s) => rod([0, 0, s * (a - 0.007)], [0, 0, s * (a + 0.004)], 0.021, 28)), ...cap], paint.bright));
   g.userData.lb = lb; return g;
 }
-export { makeStand } from './dial-bell.js';
 /** A fixed one with its weight on both ends, the way the adjustable one shows it. */
 function fixedBell(lb, paint) { const g = roundBell(lb, paint), { r, half } = bellSize(lb), turning = numbers(lb, r * 0.55, half - 0.001, paint); if (turning.length) g.add(...turning); g.userData.turning = turning; return g; }
 const MAKE = { round: roundBell, dial: makeDialBell, fixed: fixedBell };

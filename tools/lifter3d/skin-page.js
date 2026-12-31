@@ -5,7 +5,8 @@
  *   node tools/look/ask.mjs run tools/lifter3d/film.mjs "{out}/a.png" "/tools/lifter3d/swing.html?lift=curl" "import('/tools/lifter3d/skin-page.js').then((m)=>m.skins(m.EVERY))" 0 0 24 480 480
  */
 import { HemisphereLight } from '/src/lifter3d/vendor/three.js';
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { makeStage } from '/src/lifter3d/stage.js';
+import { fit } from '/src/lifter3d/views.js';
 import { camera } from '/src/lifter3d/swing.js';
 import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
 import { loadBody } from '/src/lifter3d/body.js';

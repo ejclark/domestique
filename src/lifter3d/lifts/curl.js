@@ -1,5 +1,7 @@
 /** Dumbbell curl, standing, palms up: the elbows hang by the ribs and only the forearms turn round them. */
-import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './family-arms.js';
+import { hinged, standing, reachAhead, curlWork } from './family-arms.js';
+import { mix, clamp } from '../maths.js';
+import { SIDES } from '../rig.js';
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,

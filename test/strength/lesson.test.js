@@ -9,8 +9,8 @@ import { REPS_AFTER_SEC } from '../../src/strength/film.js';
 import { fromStart } from '../../src/strength/leadin.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { AREAS } from '../../src/strength/areas.js';
-import { SOURCES as SHEET_SOURCES } from '../../src/strength/technique-sheets/index.js';
-import { SOURCES as CUE_SOURCES } from '../../src/strength/teaching/index.js';
+import { SOURCES as SHEET_SOURCES } from '../../tools/strength/sheet-sources/index.js';
+import { SOURCES as CUE_SOURCES } from '../../tools/strength/teaching-sources.js';
 
 const DAY = 86400000;
 const NOW = new Date(2030, 0, 11, 8).getTime();

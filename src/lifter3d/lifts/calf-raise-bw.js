@@ -1,5 +1,6 @@
 /** Calf raise on both feet off the edge of a plate, no weight, both palms on a wall. */
-import { facing, mix, clamp, SIDES } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp } from '../maths.js';
 import { PLATE, plateAt, calfLeg, onWall, palmsOnWall } from './family-core.js';
 
 const WALL = -0.55, OUT = 0.07, HIP = -0.018; // the wall; each foot out from the middle line, close together on the round plate; the hip joints, behind the balls of the feet

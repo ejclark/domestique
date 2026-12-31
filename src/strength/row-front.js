@@ -4,10 +4,10 @@
  * ribs, not out wide. The same joints as the side view's Top card, given their
  * place across the body, seen from in front of the lifter's head (solid.js).
  */
-import { brush, press, path } from './ink-brush.js';
+import { brush, path, solid } from './ink-brush.js';
 import { smooth } from './anatomy.js';
 import { rad } from './figure.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 
 const HALF = 18; // middle of the body to a shoulder
 const BENCH = { mid: -15, half: 14, top: 140, x0: 6, x1: 172 };

@@ -12,7 +12,7 @@ import { open } from './film.mjs';
 const [list, up = '12'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), json = process.argv.includes('--json'), site = await serve(), W = 240, H = 192;
 /** In the page: how much changes from each side; the last row is the main view the lift has now. */
 const look = async (stage, lift, W, H, up) => {
-  const load = (f) => import(`/src/lifter3d/${f}.js`), [{ fit }, { camera }, { headUp }, { SPOTS, PLAIN }] = await Promise.all(['stage', 'swing', 'lifts/family-ways', 'spots'].map(load));
+  const load = (f) => import(`/src/lifter3d/${f}.js`), [{ fit }, { camera }, { headUp }, { SPOTS, PLAIN }] = await Promise.all(['views', 'swing', 'lifts/family-ways', 'spots'].map(load));
   const r = stage.renderer, gl = r.getContext(), pts = lift.keep(), id = new URLSearchParams(location.search).get('lift'); r.setPixelRatio(1); r.shadowMap.enabled = false; stage.size(W, H);
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, [a, b] = [0, 0].map(() => new Uint8Array(w * h * 4)), far = lift.when.far;
   const draw = (s, c, light, into) => { stage.draw(s, c, { load: 1, light, held: lift.held }); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, into); };

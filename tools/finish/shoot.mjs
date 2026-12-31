@@ -5,7 +5,7 @@
  *
  *   CHROME=/path/to/chrome node tools/finish/shoot.mjs --out dir [--day 60] [--size laptop|tv|phone|side] [--theme day] [--hard 9,9] [--away 3,4,5]
  *   --hard: how hard the last ones were, the newest answered on the page; --moment start: the start page after it; not: "Don't count this workout" pressed;
- *   back: and taken back; open, open-left: a workout the page was closed on, all of it done or not; last: the last workouts under Your progress; button: scrolled to the button
+ *   back: and taken back; open, open-left: a workout the page was closed on, all of it done or not; last: the last workouts under Your progress; button: scrolled to the button; climb: to the drawing, on a phone
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +27,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (opt('--moment') === 'back') { await press('sum-not'); await p.evaluate(`document.getElementById('sum-not').scrollIntoView({ block: 'center' })`); }
     if (opt('--moment') === 'last') { await press('sum-progress'); await p.evaluate(`document.getElementById('progress-last').open = true; document.getElementById('progress-last').scrollIntoView({ block: 'center' })`); await wait(300); }
     if (opt('--moment') === 'button') { await p.evaluate(`document.getElementById('sum-not').scrollIntoView({ block: 'center' })`); await wait(300); }
+    if (opt('--moment') === 'climb') { await p.evaluate(`document.querySelector('.finish-scene[data-shape="tall"]').scrollIntoView({ block: 'start' })`); await wait(300); }
     if (hard.length) { await p.evaluate(`document.querySelectorAll('.st-hard-row button')[${hard.at(-1) - 1}].click()`); await wait(300); }
     if (opt('--moment') === 'start') { await p.evaluate(`document.getElementById('again').click()`); await wait(500); }
     const { data } = await p.shot({ format: 'png' }), file = join(out, `${opt('--moment', 'finish')}-day${day}-${size}${theme === 'day' ? '-day' : ''}${hard.length ? '-hard' : ''}${away.length ? '-away' : ''}.png`);

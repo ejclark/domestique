@@ -19,7 +19,7 @@ hold no trained muscle ("tube arms", "boyish"). None passed for a photograph. So
 3. **Skin and light** (`face.md`): the largest gain here for the least work.
 4. **Muscles.** The map in `src/lifter3d/muscles.js` stays the authority on what is where. Soften its edges where fat lies thicker; let none have the same groove all round.
 5. **Motion.** From every side, at rest and at the hardest point of a row, a split squat and a curl. Look for pits at the hip crease, dents beside the
-   kneecap and a lump on the shoulder. Joint ranges: `src/lifter3d/limits.js`.
+   kneecap and a lump on the shoulder. Joint ranges: `tools/lifter3d/limits.js`.
 6. **What makes him a person:** navel, nipples, cloth that is cloth, shoes, hair. All five viewers named the bald head; three named the navel or nipples.
 
 7. **Skin seen from two metres** gets its depth from patches of 3 to 40 mm (blood, tan, grain), not from pores. A seamless tile of scanned skin laid on

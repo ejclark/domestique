@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Asker } from '../../src/strength/ask-lift.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 import { gym } from './buddy-gym.js';
 
 const asker = new Asker(); await asker.prepare(Object.keys(SHEETS));

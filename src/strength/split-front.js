@@ -9,9 +9,9 @@
  * this picture. ink-stance.js shows them, before the set only.
  */
 import { joints } from './figure.js';
-import { brush, press, path } from './ink-brush.js';
+import { brush, press, path, solid } from './ink-brush.js';
 import { smooth } from './anatomy.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 import splitSquat from './moves/split-squat.js';
 import reverseLunge from './moves/reverse-lunge.js';
 import raised from './moves/rfe-split-squat.js';

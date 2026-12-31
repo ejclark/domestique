@@ -16,9 +16,9 @@ const three = join(from, 'node_modules/three');
 const { version } = JSON.parse(readFileSync(join(three, 'package.json'), 'utf8'));
 mkdirSync(join(root, 'vendor'), { recursive: true });
 const out = await need('esbuild').build({
-  entryPoints: [join(root, 'three-parts.js')], bundle: true, minify: true, format: 'esm', write: false, legalComments: 'none',
+  entryPoints: [fileURLToPath(new URL('three-parts.js', import.meta.url))], bundle: true, minify: true, format: 'esm', write: false, legalComments: 'none',
   alias: { three: join(three, 'build/three.module.js') },
-  banner: { js: `/* three.js ${version}, MIT, only the parts named in ../three-parts.js. License: three.LICENSE. Made by tools/lifter3d/vendor.mjs */` },
+  banner: { js: `/* three.js ${version}, MIT, only the parts named in tools/lifter3d/three-parts.js. License: three.LICENSE. Made by tools/lifter3d/vendor.mjs */` },
 });
 const text = out.outputFiles[0].text;
 writeFileSync(join(root, 'vendor/three.js'), text);

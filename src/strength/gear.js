@@ -11,7 +11,7 @@
  * (gear-ui.js): a compact row near the top until it has been opened once,
  * then a button under today's plan.
  */
-import { PIC, FULL_H, CAP_LINES, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
+import { PIC, FULL_H, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
 import { FLOOR } from './figure.js';
 import { PIECES, list } from './kit.js';
 import { DEFAULT_KIT, fixedOf } from './library.js';
@@ -184,4 +184,3 @@ export function gearView(kit = DEFAULT_KIT) {
   };
 }
 
-export { CAP_LINES };

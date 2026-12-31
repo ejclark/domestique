@@ -1,5 +1,7 @@
 /** Glute bridge on the floor: feet and shoulders stay down, the hips rise from just off the floor until knees, hips and shoulders are one straight slope. */
-import { facing, mix, smooth, flat, onBall, legTo, SIDES } from './kit.js';
+import { flat, onBall, legTo } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, smooth } from '../maths.js';
 import { hipsUnder, armDown } from './family-core.js';
 import { brace } from './family-hinges.js';
 import { fingers } from './hands.js';

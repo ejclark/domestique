@@ -17,7 +17,8 @@
  * and Settings → Copy diagnostics carries its summary (diag.js).
  */
 
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** The vocabulary. Each reason means one thing; record() refuses any other word. */
 export const REASONS = Object.freeze({

@@ -13,7 +13,7 @@ import { DEFAULT_DAYS, SPLITS } from './program.js';
 import { dayAt, startOf } from './week-plan.js';
 import { partOf } from './kit.js';
 import { whole } from './visits.js';
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 export const KEY = K.strength;
 export const KEEP = 60;

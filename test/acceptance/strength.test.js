@@ -3,12 +3,12 @@
  * asks, each with the answer the screen must give, written before the
  * build (LESSONS.md). The lifter's need: "structure in what lifts to do,
  * how many reps". Screens are the page's own view models as text
- * (src/strength/batch.js), the same text blind lifters are shown.
+ * (tools/strength/batch.js), the same text blind lifters are shown.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { strengthScreens, BATCH_NOW } from '../../src/strength/batch.js';
+import { strengthScreens, BATCH_NOW } from '../../tools/strength/batch.js';
 import { DemoDriver } from '../../src/strength/demo.js';
 import { speechFor } from '../../src/strength/words.js';
 import { programView, toText } from '../../src/strength/render.js';

@@ -11,7 +11,7 @@
  *   motion    how bodies move, measured
  *   coaching  what a professional body, a clinic or a coaching text teaches
  */
-import { SOURCES as TEACHING } from '../../teaching/index.js';
+import { SOURCES as TEACHING } from '../teaching-sources.js';
 import bandCurl from './band-curl.js';
 import bandLateralRaise from './band-lateral-raise.js';
 import bandPullApart from './band-pull-apart.js';

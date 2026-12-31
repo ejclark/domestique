@@ -1,5 +1,8 @@
 /** EZ-bar Romanian deadlift: the dumbbell hinge with one bar, hands on its outer bends just outside the legs, sliding down thighs and shins. */
-import { SIDES, fold, hinged, shinsFront, rope, hug, offBar, ezBar, SLOPE, legTo, flat, hipsAt, hipOver, SOLE, smooth, rounded } from './family-hinges.js';
+import { fold, hinged, shinsFront, rope, hug, offBar, ezBar, SLOPE, rounded } from './family-hinges.js';
+import { SIDES } from '../rig.js';
+import { legTo, flat, hipsAt, hipOver, SOLE } from './kit.js';
+import { smooth } from '../maths.js';
 
 const ANKLE = [0, SOLE];
 function pose(k, clear, push = 0, breath = 1, wrong = 0) {

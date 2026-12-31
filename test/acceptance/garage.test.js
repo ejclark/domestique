@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { TOKENS, pairChecks, parseTheme } from '../../tools/parts/theme-tokens.js';
 import { LOOKS, measure } from '../../tools/palette/check.mjs';
 import { ICONS } from '../../tools/palette/marks.mjs';
-import { HELD, nibOf, sweep, wideAt } from '../../src/hand.js';
+import { HELD, nibOf, sweep, wideAt } from '../../tools/palette/hand.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), read = (f) => readFileSync(root + f, 'utf8'), plain = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const block = read('theme.css').split(':root[data-room="garage"] {')[1].split('}')[0], own = Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));

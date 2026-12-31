@@ -271,7 +271,7 @@ async function lift(p, base) {
 }
 /** What the page itself wrote down, on the same clock: each line it heard and what it said of the microphone; and where the workout stands at the end. */
 async function told(p) {
-  const { K } = await import('../../src/saved.js');
+  const { K } = await import('../../src/saved-keys.js');
   const r = await p.evaluate(`({ origin: performance.timeOrigin, kept: JSON.parse(localStorage.getItem(${JSON.stringify(K.buddyLog)}) ?? '[]'), end: { screen: document.getElementById('live').dataset.screen, over: !document.getElementById('summary').hidden, mic: document.getElementById('buddy-mic').dataset.state } })`);
   console.log(`the page at the end: ${JSON.stringify(r.end)}`);
   return r.kept.flatMap((w) => w.lines.filter(([, k]) => k === 'heard' || k === 'mic').map(([ms, k, d]) => ({ t: Math.round(w.at + ms - r.origin) / 1000, k: k === 'mic' ? 'state' : k, ...(k === 'mic' ? { state: d.state } : { text: d.mine ?? d.text ?? '', act: d.act }) })));

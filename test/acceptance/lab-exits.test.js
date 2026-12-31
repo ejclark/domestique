@@ -4,8 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHOICES, EXPERIMENTS, GRADUATED, RETIRED, loadLab } from '../../src/lab.js';
-import { WAITING } from '../../src/lab-state.js';
+import { CHOICES, EXPERIMENTS, GRADUATED, RETIRED, loadLab, WAITING } from '../../src/lab-state.js';
 import { pagesHtml, rowsHtml } from '../../src/experiments.js';
 
 const DOORS = [GRADUATED, RETIRED, CHOICES];

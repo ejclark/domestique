@@ -6,7 +6,7 @@
  */
 import { unit, sub, dot, deg, qmul, qinv, swing, turn } from '../../../src/lifter3d/maths.js';
 import { SIDES, solve } from '../../../src/lifter3d/rig.js';
-import { readJoints } from '../../../src/lifter3d/limits.js';
+import { readJoints } from '../limits.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
 

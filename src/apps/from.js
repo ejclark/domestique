@@ -5,7 +5,8 @@
  * On the ride page `?play=ride` starts the guided demo (show.js), and says what comes next when it ends.
  */
 import { VIEWS } from '../views.js';
-import { K, phone, tab } from '../saved.js';
+import { phone, tab } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { action } from '../part-action.js';
 
 const TOUR_KEY = K.tour;

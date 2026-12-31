@@ -16,7 +16,7 @@ import { perform, settleOn } from '../../../src/lifter3d/lifts/move.js';
 import { liftClock } from '../../../src/lifter3d/lifts/kit.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
-import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
+import { readJoints, overLimit, WRIST } from '../limits.js';
 import { body, solid, tipping, passing } from './measure.mjs';
 
 /** What is varied: how much either way, and in what. */

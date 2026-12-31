@@ -160,7 +160,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     const all = await rows?.all().catch(() => null) ?? [];
     if (shown !== mine || mine.not) return; // they have moved on, or it isn't counted
     const list = !w.row ? all : all.some((r) => r.at === w.at) ? all.map((r) => (r.at === w.at ? { ...r, ...w.row } : r)) : [...all, w.row]; // a device that keeps no rows still shows this one
-    const d = finishView(list, { name: w.name, plan: { ...store.data, sessions: store.sessions }, now: Date.now(), body: { then: figure(), now: figure() } });
+    const d = finishView(list, { name: w.name, plan: { ...store.data, sessions: store.sessions }, now: Date.now(), body: figure() });
     if (!d || (d.view.first && store.sessions.length > 1)) return; // a device that keeps no sets can't call this day one
     hosts.climb.hidden = false;
     paint(d);

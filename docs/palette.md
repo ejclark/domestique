@@ -26,7 +26,7 @@ A new color goes through `node tools/palette/check.mjs` first.
 **Blue is for buttons here.** A pale electric blue (#a8e4ff) passes on the lifting pages, but on a ride it is too close to the effort zones for color-blind eyes (6.5 apart where 15 is the least), so it is not for rides.
 
 ## The hand
-One flat brush, held at -32 degrees, half as thick as it is broad (`src/hand.js`). It is broad one way, thin the other, and both ends are cut on the same slant.
+One flat brush, held at -32 degrees, half as thick as it is broad (`tools/palette/hand.js`). It is broad one way, thin the other, and both ends are cut on the same slant.
 Chalk and paint are that brush with something else on it. The idea of paint for "finished": a mechanic stripes a bolt once it is tight.
 - **Icons**: `tools/palette/marks.mjs` draws them all into `marks.css`; `garage.css` says where they stand. How to add one: below.
 - **Paint**: `tools/palette/paint.mjs`, two passes. One per lift, small, off the lifter, because eight can stand on one page.

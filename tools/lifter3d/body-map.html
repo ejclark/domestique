@@ -2,7 +2,7 @@
 <script type="module">
 // The day's muscles on the lifter: turned(degrees) for a still with a clear background. ?play turns him slowly, front, back, front. ?hue=9a6cff
 import { loadBody } from '/src/lifter3d/body.js';
-import { makeBodyMap, dayLevels } from '/src/lifter3d/body-map.js';
+import { makeBodyMap, dayLevels } from '/tools/lifter3d/body-map.js';
 import { LEVELS } from '/tools/lifter3d/body-map-day.js';
 const q = new URLSearchParams(location.search), spec = window.mapSpec ?? {}, W = innerWidth, H = innerHeight, body = await loadBody();
 const map = makeBodyMap(document.querySelector('#c'), body, { width: W, height: H, levels: spec.levels ?? LEVELS, hue: parseInt(q.get('hue') ?? spec.hue ?? '9a6cff', 16), ratio: q.has('play') || spec.play ? Math.min(devicePixelRatio, 1.5) : 1, bend: q.get('bend') ?? 'own' });

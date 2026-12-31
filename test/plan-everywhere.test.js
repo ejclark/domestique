@@ -5,13 +5,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { programView } from '../src/strength/render.js';
 import { oneRound } from '../src/home/follow.js';
 import { asker } from '../src/home/sync.js';
 import { setsNews, setsPage } from '../src/home/sets.js';
-import { takeCard } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test', DAY = 86400000;

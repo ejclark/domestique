@@ -5,7 +5,7 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { EDGE } from '../../src/lifter3d/lifts/family-hinges.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { slideIn } from '../../src/lifter3d/way-in/hip-thrust.js';
 import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
 import { after, begin, LESSONS, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';

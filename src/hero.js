@@ -16,7 +16,6 @@ import { buzz } from './haptics.js';
 import { setupZones, renderZones, resetZones } from './zone-panel.js';
 import { pickHero, resetFocus } from './focus.js';
 
-export { noteStroke, demoStroke } from './stroke.js';
 export const HEROES = ['hr', 'power'];
 export const TILE = { hr: 'tile-hr', power: 'tile-watts' };
 const SWEET = [80, 95]; // rpm

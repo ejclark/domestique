@@ -8,7 +8,7 @@
 import { gym } from '../../test/strength/buddy-gym.js';
 import { BuddyLog } from '../../src/strength/buddy-log.js';
 import { WordsOut } from '../../src/words-out.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { home } from '../home/stand-in.mjs';
 
 const HOME = 'http://home.test';

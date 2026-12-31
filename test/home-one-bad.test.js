@@ -4,11 +4,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage } from '../src/strength/store.js';
 import { asker, markOf, mayForget, onlyHere, signedIn, sync } from '../src/home/sync.js';
 import { doubt, homeWay } from '../src/home/follow.js';
-import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
+import { leave, pageHtml, roundLine } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';
