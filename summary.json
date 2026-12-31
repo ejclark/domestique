@@ -1,0 +1,216 @@
+{
+ "how": {
+  "heard": 0.57,
+  "soon": 0.3,
+  "deaf": 10.4,
+  "deafAt": 6
+ },
+ "no": [
+  "heard 57 of 100 lines, not 80"
+ ],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 405.788125,
+  "drawnBy": {
+   "card": null,
+   "canvases": []
+  },
+  "pictures": {
+   "pictures": 24714,
+   "aSecond": 59.9,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.7,
+   "worst": 16.7,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.004,
+    "mb": 242
+   },
+   "renderer": {
+    "aSecond": 0.293,
+    "mb": 1059
+   },
+   "GPU": {
+    "aSecond": 0.005,
+    "mb": 72
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.001,
+    "mb": 117
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 47
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.005,
+    "mb": 89
+   }
+  }
+ },
+ "orders": {
+  "quiet": {
+   "voice": {
+    "n": 14,
+    "ok": 11,
+    "half": 0.63,
+    "worst": 0.71
+   },
+   "people": {
+    "n": 14,
+    "ok": 12,
+    "half": 0.34,
+    "worst": 0.53
+   },
+   "wrong": 0,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "*no -> Now.",
+    "ten reps -> Congrats",
+    "I got twelve -> I'm back now.",
+    "skip this one -> Steep this one",
+    "*eight -> It."
+   ]
+  },
+  "gym": {
+   "voice": {
+    "n": 14,
+    "ok": 8,
+    "half": 0.66,
+    "worst": 1.05
+   },
+   "people": {
+    "n": 14,
+    "ok": 7,
+    "half": 0.51,
+    "worst": 0.74
+   },
+   "wrong": 1,
+   "strayLines": 4,
+   "strayWords": 4,
+   "strayOrders": [],
+   "missed": [
+    "*go -> go go.",
+    "skip this one -> This is one. | Uhhhhhhhh",
+    "*five -> -",
+    "*nine -> Nah.",
+    "go up five -> Go outside",
+    "I got twelve -> I got well",
+    "ten reps -> And rest.",
+    "*no -> -",
+    "pause -> Awesome.",
+    "*nine -> Ryan.",
+    "*two -> Uh...",
+    "I got eight -> I'm back.",
+    "*eight -> Hey"
+   ]
+  }
+ },
+ "made": {
+  "t": -0.196,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 6.456
+ },
+ "passes": {
+  "t": 405.309,
+  "k": "pass",
+  "busy": 45.329,
+  "sound": 405.5000000000237
+ },
+ "plan": "orders",
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 56,
+  "heard": 32,
+  "half": 0.09,
+  "nine": 0.27,
+  "worst": 0.36,
+  "missed": [
+   6,
+   11,
+   16,
+   34,
+   43,
+   63,
+   72,
+   87,
+   119,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   271,
+   282,
+   287,
+   292,
+   306,
+   316,
+   320,
+   324,
+   333
+  ]
+ },
+ "listener": {
+  "lines": 56,
+  "heard": 32,
+  "half": 0.57,
+  "nine": 0.74,
+  "worst": 0.85,
+  "missed": [
+   6,
+   11,
+   16,
+   34,
+   43,
+   63,
+   72,
+   87,
+   119,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   271,
+   282,
+   287,
+   292,
+   306,
+   316,
+   320,
+   324,
+   333
+  ]
+ },
+ "results": 227,
+ "counts": {
+  "loading": 166,
+  "engine": 1,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "pass": 386,
+  "speechstart": 66,
+  "result": 227,
+  "words": 227,
+  "cut": 98,
+  "heard": 66
+ },
+ "scraps": 60,
+ "heard": 66,
+ "errors": []
+}
