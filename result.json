@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--out",
+  "{out}",
+  "--faults",
+  "test/faults/open.json",
+  "--do",
+  "walk",
+  "--ids",
+  "none",
+  "--version",
+  "21182602d1ebb6573b98be031e908a1fabcea8b5"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 118
+}

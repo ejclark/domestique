@@ -1,0 +1,3 @@
+none: promise: the rest announced weight 20, and weight 8 came
+(node:2659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
