@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { PLACES } from '../../src/strength/places.js';
 import { finishOn } from '../finish/open.mjs';
 import { seedOf } from '../finish/seed.mjs';
+import { notebook } from '../pieces/note.mjs';
 import { MISSED, middleOf } from './taps.mjs';
 
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -16,10 +17,10 @@ const SIZES = [['phone', 412, 866, true], ['laptop', 1512, 860, false]];
 export const liftTapsScenario = {
   name: 'a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop',
   async run(p, base) {
-    const seen = new Map(), tapped = new Set(); let looked = 0, visit = 0;
+    const seen = new Map(), tapped = new Set(); let looked = 0, visit = 0; const pieces = notebook();
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/taps-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async ([, width, height, mobile]) => { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile }); await wait(150); };
-    const look = async (what) => { p.doing = what; await p.waitFor(`!document.documentElement.matches(':active-view-transition')`, 'the page to stand still'); const bad = await p.evaluate(MISSED); looked += 1; for (const b of bad) seen.set(b, [...(seen.get(b) ?? []), what]); if (bad.length) await shot(what); };
+    const look = async (what) => { p.doing = what; await p.waitFor(`!document.documentElement.matches(':active-view-transition')`, 'the page to stand still'); await pieces.look(p, `lifting, ${what}`); const bad = await p.evaluate(MISSED); looked += 1; for (const b of bad) seen.set(b, [...(seen.get(b) ?? []), what]); if (bad.length) await shot(what); };
     /** A finger, or a mouse: where it is put, not the button it is meant for. */
     const press = async ({ x, y }, finger) => {
       if (finger) { await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] }); await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
@@ -60,6 +61,7 @@ export const liftTapsScenario = {
     for (const s of SIZES) { await size(s); await look(`${s[0]}, the finish`); }
     await p.evaluate('localStorage.clear(); sessionStorage.clear()');
     if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/taps.json`, JSON.stringify([...seen], null, 1));
+    pieces.keep('taps');
     if (seen.size) throw new Error(`${seen.size}: ${[...seen].slice(0, 12).map(([b, at]) => `${b} [${at.slice(0, 3).join('; ')}${at.length > 3 ? ` and ${at.length - 3} more` : ''}]`).join('\n')}`);
     return { looked };
   },

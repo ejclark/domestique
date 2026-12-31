@@ -4,6 +4,7 @@
  * Written after a "Ready?" ran off the right edge of one screen the old check never opened: this one opens each kind.
  */
 import { worldSource } from '../rehearse/world.js';
+import { notebook } from '../pieces/note.mjs';
 import { MISSED } from './taps.mjs';
 
 /** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
@@ -99,7 +100,7 @@ const walk = (name, store) => ({
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
     const at = () => p.evaluate(`(() => { const l = document.getElementById('live'); return l.hidden ? {} : { ...l.dataset, now: (document.getElementById('exercise').textContent || document.getElementById('next').textContent).slice(0, 40) }; })()`);
-    const bad = new Map(); const looked = new Set(); let most = 0;
+    const bad = new Map(); const looked = new Set(); let most = 0; const pieces = notebook();
     const look = async (what) => {
       for (const size of SIZES) {
         await p.send('Emulation.setDeviceMetricsOverride', size);
@@ -107,6 +108,7 @@ const walk = (name, store) => ({
         await p.evaluate('rehearsal.run(300)');
         const v = await p.evaluate(LOOK);
         if (/^(set|rest)/.test(v.screen)) most = Math.max(most, v.words.length);
+        if (size.width === 412 || size.width === 1512) await pieces.look(p, `lifting, ${what}, ${size.width} wide`);
         const missed = size.width === 412 || size.width === 1512 ? await p.evaluate(MISSED) : []; // a tap on what is drawn (taps.mjs)
         for (const f of [...faults(v), ...missed]) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
       }
@@ -161,6 +163,7 @@ const walk = (name, store) => ({
         if (s.held === 'true') { await once(`held ${s.now}`, 'waiting for them'); await say('ready'); await run(1200); } else await run(6000);
       } else { await once('last', 'after the last set'); await say('two left'); await run(9000); }
     }
+    pieces.keep(store ? 'known' : 'new');
     if (looked.size < 20) throw new Error(`only ${looked.size} moments looked at: the walk stopped early`);
     if (bad.size) throw new Error([...bad].slice(0, 16).map(([f, at]) => `${f} [${at.join(' ')}]`).join('\n'));
     return { looked: looked.size, sizes: SIZES.length, most };

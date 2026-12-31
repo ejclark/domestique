@@ -24,6 +24,7 @@ import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { rideSpec, EPOCH } from '../pixel-eval/shoot.mjs';
 import { storageFor, RIDE, AT } from '../deploy-shots/shots.mjs';
+import { notebook } from '../pieces/note.mjs';
 import { ROOM } from './check.mjs';
 
 /** Every threshold, with its reason. Lengths in CSS px on a 412 px wide phone unless they are shares. */
@@ -368,7 +369,7 @@ export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === '
 /** A button may take this long to come, seconds of the page's own clock: the way into a set counts down. */
 const UNTIL_THERE = 60;
 /** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
-async function walk(cdp, base, w, stills, shots) {
+async function walk(cdp, base, w, stills, shots, pieces) {
   const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
   try {
     const storage = { ...(w.seed === 'none' ? {} : storageFor(w.ride === 'hr' ? 'hr' : 'ride', 'night')), ...(w.coach ? { 'ride-coach:claude': 'sk-ant-made-up' } : {}), ...w.storage };
@@ -392,6 +393,7 @@ async function walk(cdp, base, w, stills, shots) {
       await p.evaluate(`window.__px.advance(${wait - LIMITS.answer}, 50).then(() => true)`);
       const now = await snap(p);
       findings.push(...judgeStill(now));
+      await pieces.look(p, s.id);
       if (s.change) findings.push(...judgeChange(last, now, { drift, soon, acted: Boolean(s.spoke) || Boolean(s.go) && !/[('"]/.test(s.go) }));
       if (shots) writeFileSync(join(shots, `${s.id.replace(/\W+/g, '-')}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       last = now; stills.set(s.id, now); out.push({ id: s.id, findings: findings.filter((f, i) => findings.findIndex((x) => x.check === f.check && x.what === f.what) === i) });
@@ -404,10 +406,11 @@ async function walk(cdp, base, w, stills, shots) {
 export async function screens({ chrome = findChrome(), walks = WALKS, base, shots } = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now(); const local = base ? null : await serve(); const browser = await launch(chrome); const cdp = await Cdp.open(browser.ws);
-  const stills = new Map(); const done = [];
+  const stills = new Map(); const done = []; const pieces = notebook();
   try {
     let next = 0;
-    await Promise.all(Array.from({ length: 3 }, async () => { while (next < walks.length) { const i = next++; done[i] = await walk(cdp, base ?? local.url, walks[i], stills, shots); } }));
+    await Promise.all(Array.from({ length: 3 }, async () => { while (next < walks.length) { const i = next++; done[i] = await walk(cdp, base ?? local.url, walks[i], stills, shots, pieces); } }));
+    if (shots) { process.env.SHOTS = shots; pieces.keep('screens'); }
   } finally { cdp.ws.close(); await browser.stop(); local?.close(); }
   const results = done.flat();
   // two pages, so no element is the same one: match by words
