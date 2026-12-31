@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--out",
+  "{out}",
+  "--faults",
+  "test/faults/sealed.json",
+  "--do",
+  "walk",
+  "--errands",
+  "--ids",
+  "H13,H14,H07"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 54
+}
