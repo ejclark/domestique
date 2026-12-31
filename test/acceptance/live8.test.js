@@ -15,7 +15,8 @@ import { Plan, PLANS } from '../../src/plan.js';
 import { hotHeart, easeTarget } from '../../src/heart-guard.js';
 import { correctionText } from '../../src/coach.js';
 import { effortBandText } from '../../src/coach-ui.js';
-import { HOLD_MS, holdWords, stopLabel, stopNote } from '../../src/start-stop.js';
+import { stopNote } from '../../src/ride-bar.js';
+import { HOLD_MS, holdLabel, holdWords } from '../../src/kit/hold/end.js';
 
 const main = (screen) => screen.slice(screen.indexOf('[Main panel]'), screen.indexOf('[Effort control]'));
 const line = (screen, k) => screen.split('\n').find((l) => l.startsWith(k)) ?? '';
@@ -117,7 +118,7 @@ test('F-6: next to Hold to stop, how long to hold and that you then save or disc
   assert.equal(stopNote(false), 'Then save it or discard it');
   assert.equal(HOLD_MS, 900);
   assert.equal(holdWords, '1 second');
-  assert.equal(stopLabel(true), 'Hold 1 second to finish');
+  assert.equal(holdLabel('finish'), 'Hold 1 second to finish');
   assert.equal(stopNote(true), 'Practice ride: not saved'); // a practice ride never promises saving
 });
 

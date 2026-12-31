@@ -315,13 +315,13 @@
     <!-- Ask the coach how it is going, beside the workout it is about (talk-ui.js; Overview draws its place: overview-steps.js) -->
     <button id="coach-me" class="coach-me" type="button" hidden aria-label="Ask the coach: how am I doing, and what next?" data-ask="Coach, how is my ride going so far, and what should I focus on next?">How am I doing?</button>
     <section id="effort-bar" class="effort-bar" aria-label="This step's target">
-      <button id="effort-down" class="effort-btn" aria-label="This step 1 percent easier">&minus;1%</button>
+      <button id="effort-down" class="effort-btn">&minus;1%</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
         <span id="effort-pct" class="effort-pct">--%</span>
         <span class="effort-meta"><span id="effort-band" class="effort-band"></span><small class="effort-again">Opens from your big number, too</small></span>
         <span class="track" aria-hidden="true"><i class="track-band"></i><i class="track-dot"></i></span>
       </button>
-      <button id="effort-up" class="effort-btn" aria-label="This step 1 percent harder">+1%</button>
+      <button id="effort-up" class="effort-btn">+1%</button>
     </section>
 
     <!-- This ride and Fatigue, compact while riding -->
@@ -350,7 +350,7 @@
     <!-- Up only while paused, joined to the bar under it: what every view says the same way (paused.css, src/paused.js) -->
     <p id="paused-sign" class="paused-sign"><i aria-hidden="true"></i><b>Paused</b><span>for <time id="paused-for">0:00</time></span></p>
 
-    <!-- mid-ride, one bar: Pause and Stop (start-stop.js, ride-bar.css), the same on every view -->
+    <!-- mid-ride, one bar: Pause and Stop (src/ride-bar.js, ride-bar.css), the same on every view -->
     <section class="controls">
       <!-- how long I've ridden, of how long, in the same place on every view; a tap on it is a tap on Pause (Eric, Dec 22: at the top left it felt "out of place") -->
       <span class="ride-clock ride-only"><span class="clock-now"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span></span><small id="clock-of">ride time</small><span id="demo-badge" class="badge" hidden>Sim</span></span>
@@ -365,9 +365,9 @@
     <section class="sheet-body" role="dialog" aria-label="Adjust">
       <header class="sheet-head"><span class="sheet-title">Adjust</span><span id="coach-state" class="coach-state"></span><button id="adjust-done" class="sheet-done">Done</button></header>
       <div class="effort">
-        <button id="sheet-down" class="effort-btn" aria-label="Easier by 1 percent">&minus;</button>
+        <button id="sheet-down" class="effort-btn">&minus;</button>
         <div id="gauge" class="gauge"></div>
-        <button id="sheet-up" class="effort-btn" aria-label="Harder by 1 percent">+</button>
+        <button id="sheet-up" class="effort-btn">+</button>
       </div>
       <div class="adj-row"><span class="adj-k">Workout</span>
         <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
@@ -376,7 +376,7 @@
       <div class="adj-row"><span class="adj-k">Coach by</span>
         <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
       <div class="adj-row"><span class="adj-k">Band width</span>
-        <div class="seg"><button id="adj-narrow" aria-label="Narrower band">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen" aria-label="Wider band">+</button></div></div>
+        <div class="seg"><button id="adj-narrow">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen">+</button></div></div>
       <div class="adj-row"><span class="adj-k">Status cues</span>
         <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
       <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
