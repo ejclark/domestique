@@ -109,7 +109,9 @@ const onOffGone = (where, sizes) => ({
           const left = await p.evaluate(`(() => { const [m, s] = document.getElementById('clock').textContent.split(':').map(Number); return m * 60 + s; })()`); // no number: a word stands there
           if (v.held !== 'true' && left > HOLD_SEC && left <= HOLD_SEC + 6 && !done.has(TURN)) {
             for (let k = 0; k < 80 && await p.evaluate(`document.getElementById('clock').textContent !== ${JSON.stringify(clock(HOLD_SEC + 1))}`); k += 1) await run(100);
+            const n = turns.length;
             await flip(TURN);
+            if (turns.length === n) done.delete(TURN); // this rest didn't stop to wait: the next one
             continue;
           }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
