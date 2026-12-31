@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "[[\"quiet\",20.8],[\"ramble\",2,0.6],[\"quiet\",8.9],[\"ramble\",11.7,1.0],[\"quiet\",73.6],[\"ramble\",36.2,1.0],[\"quiet\",5.9],[\"ramble\",4.9,0.6],[\"quiet\",5.2],[\"ramble\",159.0,1.0],[\"quiet\",38.0],[\"ramble\",4.2,0.6],[\"quiet\",45.9],[\"ramble\",47.2,1.0],[\"quiet\",50.8],[\"say\",\"done\",0.5],[\"quiet\",40.5],[\"say\",\"ready\",0.5],[\"quiet\",57.8],[\"say\",\"done\",0.5],[\"quiet\",10.3],[\"ramble\",2,0.6],[\"quiet\",4.7],[\"say\",\"okay then\",0.5],[\"quiet\",7.7],[\"ramble\",13.4,0.6],[\"quiet\",82.0],[\"ramble\",10.5,0.6],[\"quiet\",22.4],[\"ramble\",6.6,0.6],[\"quiet\",61.0],[\"say\",\"done\",0.5],[\"quiet\",40.8],[\"say\",\"okay then\",0.5],[\"quiet\",79.1],[\"say\",\"done\",0.5],[\"quiet\",28.0],[\"say\",\"okay then\",0.5],[\"quiet\",5.6],[\"ramble\",7.7,1.0],[\"quiet\",41.4],[\"say\",\"ready\",0.5],[\"quiet\",51.0],[\"say\",\"done\",0.5],[\"quiet\",19.1],[\"ramble\",16.3,0.6],[\"quiet\",37.7],[\"ramble\",3.2,0.6],[\"quiet\",51.1],[\"ramble\",5.3,1.0],[\"quiet\",8.9],[\"say\",\"okay then\",0.5],[\"quiet\",23.1],[\"ramble\",10.9,0.6],[\"quiet\",12.0],[\"ramble\",30.0,1.0],[\"quiet\",29.3],[\"say\",\"done\",0.5],[\"quiet\",5.5],[\"ramble\",40.4,1.0],[\"quiet\",71.0],[\"ramble\",17.8,1.0],[\"quiet\",13.3],[\"ramble\",20.2,0.6],[\"quiet\",74.0],[\"say\",\"done\",0.5],[\"quiet\",2.8],[\"ramble\",32,0.6],[\"quiet\",2],[\"test\",3,3],[\"quiet\",2.7],[\"ramble\",9.6,1.0],[\"quiet\",16.7],[\"say\",\"ready\",0.5],[\"quiet\",41.0],[\"say\",\"okay then\",0.5],[\"quiet\",6.3],[\"ramble\",22.3,1.0],[\"quiet\",65.8],[\"say\",\"ready\",0.5],[\"quiet\",83.6],[\"say\",\"done\",0.5],[\"quiet\",15.0],[\"say\",\"okay then\",0.5],[\"quiet\",44.1],[\"say\",\"okay then\",0.5],[\"quiet\",91.0],[\"say\",\"done\",0.5],[\"quiet\",99.6],[\"say\",\"done\",0.5],[\"quiet\",17.1],[\"ramble\",2,1.0],[\"quiet\",6.3],[\"ramble\",24.4,1.0]]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 2166
+}
