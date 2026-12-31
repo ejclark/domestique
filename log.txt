@@ -1,0 +1,57 @@
+pass  icu connect (mock)  559 ms
+pass  coach asks first (mock)  22567 ms
+pass  a newcomer finds the way to the coach (mock)  409 ms
+pass  laps by voice (mock)  9187 ms
+pass  coach strip keeps every view clear (vo2, group)  28805 ms
+pass  coach strip keeps every view clear (steady, group)  29910 ms
+pass  coach strip keeps every view clear (vo2)  21720 ms
+pass  stop, resume, done  7269 ms
+pass  discard a saved ride  3893 ms
+pass  copying cut short on two devices  41574 ms
+pass  the phone’s workout on the laptop, signed out and in  7804 ms
+pass  the workout open on the phone, on the laptop  43470 ms
+pass  today page  862 ms
+pass  front door  12457 ms
+FAIL  the hearing test, start to verdict  120347 ms  timed out waiting for the reader, ready, /hear.html complete: The test stopped Take a screenshot and send it to Claude. It stopped at: Cannot find module 'blob:http://127.0.0.1:36327; waiting for nothing; idle
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  283013 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:36327/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:36327/favicon.ico
+pass  a page that loads again in the middle of a lift goes on by itself  2206 ms
+FAIL  every lifting screen at its own address: Back, refresh, links, a second tab  283014 ms  no end after 280 s, at loading #workout, waiting for Page.navigate http://127.0.0.1:36327/strength.html#workout; idle; 3 did not load, first 404 http://127.0.0.1:36327/favicon.ico
+pass  a how-to page shows right beside wrong, in step  6618 ms
+pass  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  18919 ms
+pass  Back comes back to the spot, from every lifting screen  50216 ms
+FAIL  a tired lifter: every screen between two sets whole, and "back" keeps the set  283002 ms  no end after 280 s, waiting for Page.navigate http://127.0.0.1:36327/strength.html; idle
+FAIL  any file of the lifting page lost once: it comes up, and Start starts  283011 ms  no end after 280 s, waiting for nothing; idle
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  50083 ms
+pass  a new version  21495 ms
+pass  a new version mid-ride, by voice  39118 ms
+pass  from the live version, mid-workout  30239 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":656403,"results":[{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":559,"detail":{"head":"Connected. Read today at 6:29 AM.","calls":5,"blobBytes":3410}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":22567,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":409,"detail":{"found":true}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":9187,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":28805,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":29910,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":21720,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":7269,"detail":{"h":915,"page":915,"last":875}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":3893,"detail":{"best":210}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":41574,"detail":{"from":"a1089df","rides":9,"lifts":2}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":7804,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":43470,"detail":{"late":1011,"apart":1}},{"name":"today page","device":"pixel6","ok":true,"ms":862,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"front door","device":"pixel6","ok":true,"ms":12457,"detail":{"wide":0}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":false,"ms":120347,"why":"timed out waiting for the reader, ready, /hear.html complete: The test stopped Take a screenshot and send it to Claude. It stopped at: Cannot find module 'blob:http://127.0.0.1:36327; waiting for nothing; idle","errors":[]},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":false,"ms":283013,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:36327/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:36327/favicon.ico","errors":[]},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":2206,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":false,"ms":283014,"why":"no end after 280 s, at loading #workout, waiting for Page.navigate http://127.0.0.1:36327/strength.html#workout; idle; 3 did not load, first 404 http://127.0.0.1:36327/favicon.ico","errors":[]},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":6618,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":true,"ms":18919,"detail":{"screens":64,"firstPictureAt":142}},{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":50216,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}},{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":false,"ms":283002,"why":"no end after 280 s, waiting for Page.navigate http://127.0.0.1:36327/strength.html; idle","errors":[]},{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":false,"ms":283011,"why":"no end after 280 s, waiting for nothing; idle","errors":[]},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":50083,"detail":{"looked":42,"sizes":7,"most":13}},{"name":"a new version","device":"pixel6","ok":true,"ms":21495,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":39118,"detail":{"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":30239,"detail":{"live":"a1089df","sets":6}}]}
+(node:2702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 16 s  the phone’s workout on the laptop, signed out and in  7804 ms
+ended after 30 s  coach strip keeps every view clear (vo2)  21720 ms
+ended after 31 s  coach asks first (mock)  22567 ms
+ended after 37 s  coach strip keeps every view clear (vo2, group)  28805 ms
+ended after 38 s  coach strip keeps every view clear (steady, group)  29910 ms
+ended after 50 s  copying cut short on two devices  41574 ms
+ended after 60 s  the workout open on the phone, on the laptop  43470 ms
+ended after 60 s  a new version  21495 ms
+ended after 61 s  icu connect (mock)  559 ms
+ended after 61 s  a newcomer finds the way to the coach (mock)  409 ms
+ended after 71 s  laps by voice (mock)  9187 ms
+ended after 78 s  stop, resume, done  7269 ms
+ended after 82 s  discard a saved ride  3893 ms
+ended after 83 s  today page  862 ms
+ended after 87 s  every lifting screen: a dozen words, nothing cut, lifts they know  50083 ms
+ended after 89 s  a new version mid-ride, by voice  39118 ms
+ended after 90 s  from the live version, mid-workout  30239 ms
+ended after 91 s  a page that loads again in the middle of a lift goes on by itself  2206 ms
+ended after 96 s  front door  12457 ms
+ended after 98 s  a how-to page shows right beside wrong, in step  6618 ms
+ended after 115 s  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  18919 ms
+ended after 149 s  Back comes back to the spot, from every lifting screen  50216 ms
+ended after 211 s  the hearing test, start to verdict  120347 ms  FAIL timed out waiting for the reader, ready, /hear.html complete: The test stopped Take a screenshot and send it to Claude. It stopped at: Cannot find module 'blob:http://127.0.0.1:36327; waiting for nothing; idle
+ended after 313 s  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  283013 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:36327/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:36327/favicon.ico
+ended after 314 s  a tired lifter: every screen between two sets whole, and "back" keeps the set  283002 ms  FAIL no end after 280 s, waiting for Page.navigate http://127.0.0.1:36327/strength.html; idle
+ended after 373 s  every lifting screen at its own address: Back, refresh, links, a second tab  283014 ms  FAIL no end after 280 s, at loading #workout, waiting for Page.navigate http://127.0.0.1:36327/strength.html#workout; idle; 3 did not load, first 404 http://127.0.0.1:36327/favicon.ico
+ended after 656 s  any file of the lifting page lost once: it comes up, and Start starts  283011 ms  FAIL no end after 280 s, waiting for nothing; idle
