@@ -1,0 +1,57 @@
+pass  icu connect (mock)  4322 ms
+pass  coach asks first (mock)  23837 ms
+pass  a newcomer finds the way to the coach (mock)  1947 ms
+pass  laps by voice (mock)  7059 ms
+pass  coach strip keeps every view clear (vo2, group)  30909 ms
+pass  coach strip keeps every view clear (steady, group)  29951 ms
+pass  coach strip keeps every view clear (vo2)  23857 ms
+pass  stop, resume, done  6003 ms
+pass  discard a saved ride  12466 ms
+pass  copying cut short on two devices  52286 ms
+pass  the phone’s workout on the laptop, signed out and in  10151 ms
+pass  the workout open on the phone, on the laptop  50826 ms
+pass  today page  1701 ms
+pass  front door  21508 ms
+pass  the hearing test, start to verdict  67426 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  163945 ms
+pass  a page that loads again in the middle of a lift goes on by itself  7114 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  31746 ms
+pass  a how-to page shows right beside wrong, in step  15348 ms
+pass  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  35051 ms
+pass  Back comes back to the spot, from every lifting screen  56653 ms
+pass  a tired lifter: every screen between two sets whole, and "back" keeps the set  103622 ms
+FAIL  any file of the lifting page lost once: it comes up, and Start starts  23086 ms  timed out waiting for the line, with b/c-5302cce489.js gone, /strength.html complete: Lifting Starter plan. Sign in › Plan Day A Thu, Dec 31 TODAY, THURSDAY · Day A · Split squat, bench, row · 22 sets About; waiting for nothing; ? :1
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  152366 ms
+pass  a new version  30317 ms
+pass  a new version mid-ride, by voice  93613 ms
+pass  from the live version, mid-workout  61941 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":231225,"results":[{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":4322,"detail":{"head":"Connected. Read today at 7:34 AM.","calls":5,"blobBytes":3412}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":23837,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":1947,"detail":{"found":true}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":7059,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":30909,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":29951,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":23857,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":6003,"detail":{"h":915,"page":915,"last":875}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":12466,"detail":{"best":210}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":52286,"detail":{"from":"cc08165","rides":9,"lifts":2}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":10151,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":50826,"detail":{"late":2441,"apart":1}},{"name":"today page","device":"pixel6","ok":true,"ms":1701,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"front door","device":"pixel6","ok":true,"ms":21508,"detail":{"wide":0}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":67426},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":true,"ms":163945,"detail":{"flips":24}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":7114,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":31746,"detail":{"screens":10}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":15348,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":true,"ms":35051,"detail":{"screens":64,"firstPictureAt":142}},{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":56653,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,880,880,880,880,880,1060,880,880,880,880,880,880]}}},{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":true,"ms":103622,"detail":{"looked":17}},{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":false,"ms":23086,"why":"timed out waiting for the line, with b/c-5302cce489.js gone, /strength.html complete: Lifting Starter plan. Sign in › Plan Day A Thu, Dec 31 TODAY, THURSDAY · Day A · Split squat, bench, row · 22 sets About; waiting for nothing; ? :1","errors":[]},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":152366,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"a new version","device":"pixel6","ok":true,"ms":30317,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":93613,"detail":{"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":61941,"detail":{"live":"cc08165","sets":5}}]}
+(node:3241) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 12 s  the phone’s workout on the laptop, signed out and in  10151 ms
+ended after 26 s  coach asks first (mock)  23837 ms
+ended after 26 s  coach strip keeps every view clear (vo2)  23857 ms
+ended after 32 s  coach strip keeps every view clear (steady, group)  29951 ms
+ended after 33 s  coach strip keeps every view clear (vo2, group)  30909 ms
+ended after 56 s  copying cut short on two devices  52286 ms
+ended after 63 s  the workout open on the phone, on the laptop  50826 ms
+ended after 63 s  a new version  30317 ms
+ended after 68 s  icu connect (mock)  4322 ms
+ended after 71 s  a newcomer finds the way to the coach (mock)  1947 ms
+ended after 78 s  laps by voice (mock)  7059 ms
+ended after 84 s  stop, resume, done  6003 ms
+ended after 97 s  discard a saved ride  12466 ms
+ended after 99 s  today page  1701 ms
+ended after 121 s  front door  21508 ms
+ended after 126 s  from the live version, mid-workout  61941 ms
+ended after 130 s  a tired lifter: every screen between two sets whole, and "back" keeps the set  103622 ms
+ended after 133 s  a page that loads again in the middle of a lift goes on by itself  7114 ms
+ended after 149 s  a how-to page shows right beside wrong, in step  15348 ms
+ended after 150 s  a new version mid-ride, by voice  93613 ms
+ended after 162 s  every lifting screen at its own address: Back, refresh, links, a second tab  31746 ms
+ended after 184 s  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  35051 ms
+ended after 184 s  every lifting screen: a dozen words, nothing cut, lifts they know  152366 ms
+ended after 189 s  the hearing test, start to verdict  67426 ms
+ended after 190 s  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  163945 ms
+ended after 208 s  Back comes back to the spot, from every lifting screen  56653 ms
+ended after 231 s  any file of the lifting page lost once: it comes up, and Start starts  23086 ms  FAIL timed out waiting for the line, with b/c-5302cce489.js gone, /strength.html complete: Lifting Starter plan. Sign in › Plan Day A Thu, Dec 31 TODAY, THURSDAY · Day A · Split squat, bench, row · 22 sets About; waiting for nothing; ? :1
