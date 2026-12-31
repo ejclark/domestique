@@ -19,7 +19,7 @@ export const liftTapsScenario = {
     const seen = new Map(), tapped = new Set(); let looked = 0, visit = 0;
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/taps-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async ([, width, height, mobile]) => { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile }); await wait(150); };
-    const look = async (what) => { p.doing = what; await p.waitFor(`!document.documentElement.matches(':active-view-transition')`, 'the page to stand still'); const bad = await p.evaluate(MISSED); looked += 1; for (const b of bad) seen.set(b, [...(seen.get(b) ?? []), what]); if (bad.length) await shot(what); };
+    const look = async (what) => { p.doing = what; await p.waitFor(`!document.documentElement.matches(':active-view-transition')`, 'the page to stand still'); await p.meet?.(what); const bad = await p.evaluate(MISSED); looked += 1; for (const b of bad) seen.set(b, [...(seen.get(b) ?? []), what]); if (bad.length) await shot(what); };
     /** A finger, or a mouse: where it is put, not the button it is meant for. */
     const press = async ({ x, y }, finger) => {
       if (finger) { await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] }); await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }

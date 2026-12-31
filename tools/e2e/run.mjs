@@ -113,6 +113,7 @@ import { updateScenario } from './update.mjs';
 import { fromLiveLiftScenario, fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
+import { notebook } from '../pieces/note.mjs';
 import { pausedScenario } from './paused.mjs';
 import { sensorViewsScenario } from './sensor-views.mjs';
 import { swapScenario, swapFailsScenario, swapBareScenario, swapDemoScenario } from './swap.mjs';
@@ -1082,11 +1083,14 @@ export function turns(list) {
   return { queue: all.filter((i) => !list[i].alone).sort((a, b) => (list[b].long ? 1 : 0) - (list[a].long ? 1 : 0)), alone: all.filter((i) => list[i].alone) };
 }
 
+/** The one answer that belongs to no walk: all of them met it. */
+const ACCOUNTED = 'every piece on every screen is accounted for';
 /**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
+ * accounted: ask about the pieces too (--pieces), as the gate does.
  */
-export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS } = {}) {
+export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS, accounted = Boolean(part) } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -1101,11 +1105,12 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const picked = part ? shares(all, part.of)[part.n - 1] : all;
     const runs = devices.flatMap((d) => picked.map((s) => ({ s, d, name: devices.length > 1 ? `${s.name} [${d.id}]` : s.name })));
     const { queue, alone } = turns(runs.map((r) => r.s));
-    const results = [];
+    const results = [], pieces = notebook();
     // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
     const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.waited ? `  ${r.waited}` : ''}${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
+      if (accounted) p.meet = (where) => pieces.look(p, where); // every piece on it is written down (tools/pieces, ADR 0135)
       const ts = Date.now();
       try {
         // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
@@ -1113,6 +1118,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
         const limit = new Promise((_, no) => { late = setTimeout(async () => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}, ${await p.where().catch(() => '')}`)), LONGEST_MS); });
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
+        if (accounted) await pieces.last(p, `the end of "${s.name}"`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail, waited: waited(p) };
       } catch (err) {
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
@@ -1130,6 +1136,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = ended(await runOne(runs[i]));
     }));
     for (const i of alone) results[i] = ended(await runOne(runs[i]));
+    if (accounted) { let r; try { r = pieces.judge(); } catch (e) { r = { stops: [e.message], ms: 0 }; } results.push(ended({ name: ACCOUNTED, device: devices[0].id, ok: !r.stops.length, ms: r.ms, why: r.stops.join('\n') })); }
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();
@@ -1145,7 +1152,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.env.SHOTS = opt('--shots');
     mkdirSync(process.env.SHOTS, { recursive: true });
   }
-  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined });
+  const report = await e2e({ url: opt('--url'), only: opt('--only'), device: opt('--device'), part: args.includes('--part') ? partOf(opt('--part')) : undefined, ...(args.includes('--pieces') && { accounted: true }) });
   if (report.skipped) {
     console.log(`e2e skipped: ${report.skipped}.`);
     process.exit(args.includes('--require') ? 1 : 0);
