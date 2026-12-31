@@ -12,8 +12,10 @@ import { mainNames } from './names.mjs';
 import { notebook } from './note.mjs';
 
 const add = (into, html) => `document.querySelector(${JSON.stringify(into)}).insertAdjacentHTML('beforeend', ${JSON.stringify(html)})`;
+/** Something of ours that stands there now, found by what it is: a plant that knew one of our names broke the day that name left. */
+const visible = (css, then) => `{ const e = [...document.querySelectorAll(${JSON.stringify(css)})].find((x) => x.checkVisibility() && x.getClientRects().length); ${then} }`;
 const PAGES = {
-  'index.html': `document.readyState === 'complete' && Boolean(document.querySelector('.ap-tile'))`,
+  'index.html': `document.readyState === 'complete' && Boolean(document.querySelector('main a[class]'))`,
   'strength.html?day=u4a': `document.documentElement.dataset.ready === 'strength'`,
   'ride.html': `document.readyState === 'complete' && Boolean(document.getElementById('demo'))`,
 };
@@ -33,29 +35,29 @@ export const PLANTS = [
   [lift, 'a list to pick from', add('main', '<label>How often <select class="zz-pick"><option>Daily</option></select></label>'), 'zz-pick'],
   [lift, 'a box that is pressed like a button', add('main', '<div class="zz-press" role="button" tabindex="0">Press here</div>'), 'zz-press'],
   [lift, 'a sheet over the page', add('body', `<div class="zz-sheet" role="dialog" style="${BOX}position:fixed;top:90px">Are you sure of it?</div>`), 'zz-sheet'],
-  [lift, 'an old button under a new name', `{ const b = document.querySelector('.st-tile-how'); b.className = b.className.replace('st-tile-how', 'zz-tile-how'); }`, 'zz-tile-how'],
-  [lift, 'an old button dressed as a new one', add('main', '<button class="zz-ask st-ghost">Ask a friend</button>'), 'zz-ask'],
-  [lift, 'a button with no name where only a link was', add('.st-below > .st-sub:has(> a)', '<button>Hide this line</button>'), 'st-sub button'],
+  [lift, 'an old button under a new name', visible('main button[class]', `e.classList.replace(e.classList[0], 'zz-renamed');`), 'zz-renamed'],
+  [lift, 'an old button dressed as a new one', visible('main button[class]', `const c = e.cloneNode(); c.className = 'zz-ask ' + e.className; c.removeAttribute('id'); c.textContent = 'Ask a friend'; document.querySelector('main').append(c);`), 'zz-ask'],
+  [lift, 'a button with no name where only a link was', visible('main p[class] > a:not([class], [id])', `e.insertAdjacentHTML('afterend', '<button>Hide this line</button>');`), 'Hide this line'],
   [ride, 'a part copied by hand', add('body', `<div class="pt-gauge" style="${BOX}background:#246">Power 212 W</div>`), 'pt-gauge'],
   [ride, 'a part under a name the catalog doesn\'t have', add('body', `<div data-part="gauge.powr" style="${BOX}">Power 212 W</div>`), 'gauge.powr'],
-  [ride, 'a button a screen reader can\'t name', add('body', '<button class="lap">×</button>'), 'no name a screen reader can say'],
-  [ride, 'two buttons that do different things, called the same', add('body', '<button class="lap" id="zz-1">Go on now</button><button class="lap" id="zz-2">Go on now</button>'), 'all called "Go on now"'],
-  [lift, 'a new kind of an old button', add('main', '<button class="st-ghost zz-late">Later today</button>'), 'zz-late', 'blind: a variant belongs to its family'],
-  [lift, 'one more button with no name where buttons already are', add('.st-lbs', '<button>Reset it</button>'), 'Reset it', 'blind: it looks like its neighbors, in their box'],
+  [ride, 'a button a screen reader can\'t name', visible('button[class]', `for (const id of ['zz-0']) document.body.insertAdjacentHTML('beforeend', '<button class="' + e.className + '" id="' + id + '">×</button>');`), 'no name a screen reader can say'],
+  [ride, 'two buttons that do different things, called the same', visible('button[class]', `for (const id of ['zz-1', 'zz-2']) document.body.insertAdjacentHTML('beforeend', '<button class="' + e.className + '" id="' + id + '">Go on now</button>');`), 'all called "Go on now"'],
+  [lift, 'a new kind of an old button', visible('main button[class]:not(.zz-renamed)', `e.classList.add('zz-late');`), 'zz-late', 'blind: a variant belongs to its family'],
+  [lift, 'one more button with no name where buttons already are', visible('main [class] > button:not([class], [id])', `e?.insertAdjacentHTML('afterend', '<button>Reset it</button>');`), 'Reset it', 'blind: it looks like its neighbors, in their box'],
 ];
 
 /** What may change every day without a word from here. */
 export const HARMLESS = [
-  [front, 'other words on every tile', `for (const e of document.querySelectorAll('.ap-tile b, .ap-tile span')) if (!e.children.length) e.textContent = 'Quite other words';`],
+  [front, 'other words on every tile', `for (const e of document.querySelectorAll('main b, main span')) if (!e.children.length) e.textContent = 'Quite other words';`],
   [front, 'by day', `document.documentElement.dataset.theme = 'day'`],
-  [front, 'a tile more, and in another order', `{ const t = document.querySelector('.ap-tile'), c = t.cloneNode(true); c.setAttribute('href', 'other.html'); for (const e of c.querySelectorAll('*')) if (!e.children.length && e.textContent.trim()) { e.textContent = 'One more'; break; } t.parentElement.append(c, t); }`],
+  [front, 'a tile more, and in another order', visible('main a[class]', `const t = e, c = t.cloneNode(true); c.setAttribute('href', 'other.html'); for (const e of c.querySelectorAll('*')) if (!e.children.length && e.textContent.trim()) { e.textContent = 'One more'; break; } t.parentElement.append(c, t);`)],
   [lift, 'other weights and reps', `for (const n of (() => { const w = document.createTreeWalker(document.querySelector('main'), 4), o = []; while (w.nextNode()) o.push(w.currentNode); return o; })()) if (!n.parentElement.closest('option')) n.data = n.data.replace(/\\d+/g, (d) => String(Number(d) + 105));`],
   [lift, 'kilos for pounds', `for (const e of document.querySelectorAll('main span, main b, main small')) if (e.textContent.trim() === 'lb') e.textContent = 'kg';`],
-  [lift, 'a button in another state', `{ const b = document.querySelector('.st-primary'); b.classList.add('zz-busy'); b.disabled = true; b.dataset.zz = '1'; }`],
-  [lift, 'a tile less', `document.querySelector('.st-lift-card').remove()`],
+  [lift, 'a button in another state', visible('main button[class]', `e.classList.add('zz-busy'); e.disabled = true; e.dataset.zz = '1';`)],
+  [lift, 'a button less', visible('main button', 'e.remove();')],
   [lift, 'larger letters', `document.documentElement.style.fontSize = '130%'`],
-  [ride, 'another workout picked', `document.querySelectorAll('.wk-card')[1]?.click()`],
-  [ride, 'a sensor found', `for (const e of document.querySelectorAll('.pf-row')) e.dataset.tone = 'ok';`],
+  [ride, 'another workout picked', `document.querySelectorAll('[data-plan]')[1]?.click()`],
+  [ride, 'a sensor found', `for (const e of document.querySelectorAll('.sensor')) e.dataset.tone = 'ok';`],
   [ride, 'other words on the buttons', `for (const e of document.querySelectorAll('button')) if (!e.children.length && e.textContent.trim()) e.textContent += ' now';`],
 ];
 
@@ -71,7 +73,7 @@ export async function plant({ main, pages = Object.keys(PAGES) }) {
     await Promise.all(pages.flatMap((page) => [open(page, async (p) => {
       const mine = here(PLANTS, page); for (const [, , code] of mine) await does(p, code);
       const { list, stops } = await look(p, page), named = (s) => mine.some(([, , , name]) => s.includes(name)); of += mine.length;
-      for (const [, what, , name, why] of mine) if (list.some((x) => x.fresh && x.name === name) || stops.some((s) => s.includes(name))) seen += 1; else if (why) blind.push(`${what} (${why})`); else missed.push(`${what}${list.some((x) => x.name === name) ? '' : ': it never came on the screen, so mend the plant'}`);
+      for (const [, what, , name, why] of mine) if (list.some((x) => x.fresh && x.name === name) || stops.some((s) => s.includes(name))) seen += 1; else if (why) blind.push(`${what} (${why})`); else missed.push(`${what}${list.some((x) => x.name === name || x.say === name) ? '' : ': it never came on the screen, so mend the plant'}`);
       wolf.push(...stops.filter((s) => !named(s)));
     }), open(page, async (p) => {
       for (const [, what, code] of here(HARMLESS, page)) { await does(p, code); const [no] = (await look(p, page)).stops; if (no) wolf.push(`${what}: ${no}`); else quiet += 1; }
