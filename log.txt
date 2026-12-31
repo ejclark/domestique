@@ -1,0 +1,13 @@
+L10: see: "#:#" and "Pause" are printed over each other
+    see: "of #:#" and "Pause to finish" are printed over each other
+    see: "#:#" and "Resume" are printed over each other
+    see: "of #:#" and "or just pedal" are printed over each other
+    see: "#:#" and "Pause" are printed over each other
+    see: "of #:#" and "Pause to finish" are printed over each other
+    see: "#:#" and "Resume" are printed over each other
+    see: "of #:#" and "or just pedal" are printed over each other
+L11: nothing stops it
+L12: nothing stops it
+L13: nothing stops it
+(node:2428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
