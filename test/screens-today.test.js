@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, screens } from '../tools/layout/screen-checks.mjs';
 
-test("today's screens: no new fault in distance or movement", { skip: !process.env.SCREENS ? 'set SCREENS=1 to run it' : false }, async () => {
+test("today's screens: no new fault in distance or movement, and no piece nobody accounted for", { skip: !process.env.SCREENS ? 'set SCREENS=1 to run it' : false }, async () => {
   const r = await screens();
   assert.ok(r.results, r.skipped); // asked for and not run is a failure
   for (const x of r.results) assert.deepEqual(fresh(x), [], x.id);
+  assert.deepEqual(r.pieces.judge().stops, []); // every piece on them is one we know of (tools/pieces, ADR 0135)
 });

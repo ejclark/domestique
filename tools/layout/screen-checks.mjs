@@ -402,7 +402,7 @@ async function walk(cdp, base, w, stills, shots, pieces) {
   } finally { await p.close(); }
 }
 
-/** Every walk, three at a time. @returns {Promise<{pass: boolean, seconds: number, results: Array<{id: string, findings: object[]}>} | {skipped: string}>} */
+/** Every walk, three at a time. @returns {Promise<{pass: boolean, seconds: number, results: Array<{id: string, findings: object[]}>, pieces: object} | {skipped: string}>} */
 export async function screens({ chrome = findChrome(), walks = WALKS, base, shots } = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now(); const local = base ? null : await serve(); const browser = await launch(chrome); const cdp = await Cdp.open(browser.ws);
@@ -410,12 +410,11 @@ export async function screens({ chrome = findChrome(), walks = WALKS, base, shot
   try {
     let next = 0;
     await Promise.all(Array.from({ length: 3 }, async () => { while (next < walks.length) { const i = next++; done[i] = await walk(cdp, base ?? local.url, walks[i], stills, shots, pieces); } }));
-    if (shots) { process.env.SHOTS = shots; pieces.keep('screens'); }
   } finally { cdp.ws.close(); await browser.stop(); local?.close(); }
   const results = done.flat();
   // two pages, so no element is the same one: match by words
   for (const s of walks.flatMap((w) => w.stops)) if (s.against && stills.has(s.against)) results.find((r) => r.id === s.id).findings.push(...judgeMoves(stills.get(s.against), elsewhere(stills.get(s.id))).map((f) => ({ ...f, what: `${f.what} (against ${s.against})` })));
-  return { pass: results.every((r) => fresh(r).length === 0), seconds: Math.round((Date.now() - t0) / 1000), results };
+  return { pass: results.every((r) => fresh(r).length === 0), seconds: Math.round((Date.now() - t0) / 1000), results, pieces };
 }
 /** The same snapshot with element numbers no other page has. */
 export const elsewhere = (s) => ({ ...s, texts: s.texts.map((t) => ({ ...t, uid: -t.uid, ctl: -t.ctl })), controls: s.controls.map((c) => ({ ...c, uid: -c.uid })) });
