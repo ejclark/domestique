@@ -110,7 +110,7 @@ const LONG_REST = 60;
 const TALK_WORDS = 8;
 
 /** For the report: how long the line was open and how long it stood still before it was passed on, seconds. Is a slow microphone ours, or the browser's? */
-const lateness = (when) => (when ? { open: Math.round(when.openMs / 100) / 10, still: Math.round((when.passed - when.grew) / 100) / 10 } : {});
+const lateness = (when) => (when ? { open: Math.round(when.openMs / 100) / 10, still: Math.round((when.passed - when.grew) / 100) / 10, ...Object.fromEntries(Object.entries(when.renewed ?? {}).filter(([, n]) => n > 0)) } : {}); // long, slow, dead: how often the page closed a line or a session itself since the last one
 const wordsIn = (t) => normal(t).split(' ').filter(Boolean).length;
 /** In place of anything about what hurts before the workout: the report can be shared, and that answer stays on the phone (hurt-ask.js). */
 const OWN = '(what hurts: kept out of the report)';

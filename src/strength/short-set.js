@@ -36,3 +36,12 @@ export function shortIn(t) {
   const w = WHICH.exec(t)?.[1];
   return { n: w === 'few' || w === 'reps' ? null : w === 'rep' ? 1 : num(w) };
 }
+
+/** How many numbers a count is offered as: the likely ones, and another way to any (our own number). */
+const COUNTS = 5;
+
+/** The set ended before its last rep (short-set.js): beside how many more there were. */
+export const SHORTS = [['s2', '2+ short'], ['s1', '1 short']];
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+/** The likely counts of a set, as it is kept now. fewer: it was less than that. @param {number} reps @param {boolean} [fewer] */
+export const likely = (reps, fewer = false) => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));

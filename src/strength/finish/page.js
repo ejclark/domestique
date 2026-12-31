@@ -6,7 +6,7 @@
 import { HARD, rateHard, readBody } from '../body-log.js';
 import { finishView, nextWorkout } from './view.js';
 import { climbSvg } from './scene.js';
-import { likely } from '../buddy-asks.js';
+import { likely } from '../short-set.js';
 import { sayThis } from '../ask-ui.js';
 import { WORDS, setNotCounted } from '../not-counted.js';
 

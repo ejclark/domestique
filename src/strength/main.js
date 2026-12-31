@@ -53,6 +53,7 @@ import { Limits } from './limits-live.js';
 import { HurtAsk, soreNow, fitLift } from './hurt-ask.js';
 import { askBox, questionOf, typedWeight, usualLine } from './ask-ui.js';
 import { liftName, shortName, FIND_LINE, IN_ALL_LINE, QUICK_LINE } from './buddy-words.js';
+import { SHORTS, likely } from './short-set.js';
 import { StrengthStore } from './store.js';
 import { isStarter, whosePlan } from './whose-plan.js';
 import { copyNow, hasSets, isPhone } from '../home/follow.js';
@@ -1650,13 +1651,7 @@ function draw() {
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
     if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
-    if (!$('rir-row').childElementCount) {
-      $('rir-row').replaceChildren(...ask.options.map((o, n) => {
-        const b = el('button', { type: 'button', textContent: o, ariaLabel: `${o} reps left` });
-        b.addEventListener('click', () => answer(n));
-        return b;
-      }));
-    }
+    drawAnswers(ask.options);
   }
   if (offer) {
     drawOffer($('load-pick'), offer, (id) => { if (settled()) { buzz('tap'); paceDo(id); } });
@@ -1849,6 +1844,20 @@ function askEnd(v, spoken = false) {
     onStay: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); draw(); },
     onOut: () => { if (run?.buddy && buddy.view()?.ending) buddy.tapped('no'); leave(); }, // the arrow undoes the last thing (step-back.js), so the way out that ends nothing is here
   });
+}
+
+/** The answers to "how many more?": how many, or that the set ended before its last rep, and then how many it was (short-set.js). */
+function drawAnswers(options) {
+  const { session } = run, at = session.pending, row = session.log[at], host = $('rir-row'), counts = run.shortAt === at && at !== null;
+  if (counts) $('question').textContent = FIND_LINE;
+  const key = counts ? `counts${at}` : row?.toldReps ? 'left' : 'all';
+  if (host.dataset.key === key && host.childElementCount) return;
+  host.dataset.key = key;
+  const way = (text, label, fn) => { const b = el('button', { type: 'button', textContent: text, ariaLabel: label }); b.addEventListener('click', fn); return b; };
+  if (counts) return host.replaceChildren(...likely(row.reps, true).map((n) => way(String(n), `${n} reps`, () => { session.fix(at, { reps: n }); session.pending = at; answer(0); })));
+  const [some, one] = SHORTS, can = !row?.toldReps && !row?.open && row?.reps > 2;
+  host.replaceChildren(...options.map((o, n) => way(o, `${o} reps left`, () => answer(n))),
+    ...(can ? [way(some[1], 'Two or more short of the plan', () => { run.shortAt = at; draw(); }), way(one[1], 'One rep short of the plan', () => { session.cutBy(at, 1); answer(0); })] : [])); // drawn before the zero (strength.css)
 }
 
 function answer(n) {

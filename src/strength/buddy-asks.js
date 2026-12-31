@@ -8,6 +8,7 @@ import { ANSWER_MS } from './buddy.js';
 import { liftName } from './buddy-words.js';
 import { eachLeft, moreLeft } from './heard.js';
 import { followSet } from './next-load.js';
+import { SHORTS, likely } from './short-set.js';
 
 /** "How many more could you have done?", or a question they brought back, may go unanswered, so it gives the rest back after this long, ms (our own number). */
 export const TANK_MS = 20000;
@@ -15,15 +16,6 @@ export const TANK_MS = 20000;
 const ASKED_MS = 2500;
 /** The set is counted through and nobody has said so. Not "done": theirs, said over ours, would pass for the echo. */
 export const REST_NOW = 'Rest now?';
-/** How many numbers a count is offered as: the likely ones, and another way to any (our own number). */
-const COUNTS = 5;
-
-/** The set ended before its last rep (short-set.js): beside how many more there were. */
-export const SHORTS = [['s2', '2+ short'], ['s1', '1 short']];
-const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
-/** The likely counts of a set, as it is kept now. fewer: it was less than that. @param {number} reps @param {boolean} [fewer] */
-export const likely = (reps, fewer = false) => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));
-
 /** Methods of Buddy; `this` is the buddy. */
 export const asks = {
   /** The set or sets "how many more?" is about, the first of them first. @returns {number[]} places in the log */

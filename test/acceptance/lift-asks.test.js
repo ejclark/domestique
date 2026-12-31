@@ -5,7 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
-import { likely, TANK_MS } from '../../src/strength/buddy-asks.js';
+import { TANK_MS } from '../../src/strength/buddy-asks.js';
+import { likely } from '../../src/strength/short-set.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { handsFree } from '../../src/strength/hands-free.js';

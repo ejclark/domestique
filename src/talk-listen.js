@@ -36,8 +36,17 @@ export const LONG_MS = 8000;
 const BREATH_MS = 700;
 /** Asked to close, the browser has this long to hand over what it still had; then it is cut off. */
 const CLOSE_MS = 1200;
-/** Listening, and not a sound or an end from it for this long: a session can die without a word. A new one costs a third of a second. */
-export const DEAD_MS = 60000;
+/**
+ * Words handed over one or two at a time, each after the last had stood still for STILL_MS, this close together: the browser is behind (in the workout of
+ * Dec 31 eight words came at once the moment such a line was finished). The second such scrap closes the line, however young it is. Our own numbers.
+ */
+const SCRAP_WORDS = 2;
+const SCRAP_MS = 3500;
+/**
+ * Listening, and not a sound, a word or an end from it for this long: a session can die without saying so (Dec 31: 52 seconds of it, until the microphone was
+ * pressed off and on). From here a quiet room looks the same, so it is replaced either way: that costs a third of a second of listening, and no sound.
+ */
+export const DEAD_MS = 20000;
 /** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
 const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
@@ -68,7 +77,8 @@ export class Listener {
     this.on = false;
     this.starts = 0;
     this.wait = 0;
-    this.renewed = { long: 0, dead: 0 }; // sessions we closed ourselves, and why, for the report
+    this.renewed = { long: 0, slow: 0, dead: 0 }; // sessions we closed ourselves since the last line, and why, for the report
+    this.scraps = { n: 0, at: -Infinity }; // one or two words at a time, how many in a row
     this.good = false; // it has listened before: a "not allowed" now is no answer to the browser's question
     this.gaps = { n: 0, ms: 0 }; // between one session's end and the next one listening: what is said then is lost
     this.grows = false; // this phone made a longer copy of a line it was sure of
@@ -128,9 +138,11 @@ export class Listener {
     };
     /** Close the line: what is still in it comes first, and then the next session begins. */
     this.close = () => {
-      if (!this.tends || !mine() || from === null || this.now() - from < LONG_MS || !rec.stop) return;
+      const slow = this.scraps.n > 1;
+      if (!this.tends || !mine() || from === null || (this.now() - from < LONG_MS && !slow) || !rec.stop) return;
       from = null;
-      this.renewed.long += 1;
+      this.scraps.n = 0;
+      this.renewed[slow ? 'slow' : 'long'] += 1;
       this.clearTimer(this.closing);
       this.closing = this.setTimer(() => { if (mine()) { rec.abort?.(); rec.onend(); } }, CLOSE_MS);
       rec.stop();
@@ -246,6 +258,8 @@ export class Listener {
     const { partial } = this;
     if (!this.on || !partial || !this.soon(partial)) return;
     this.partial = null;
+    const t = this.now(), scrap = partial.split(/\s+/).length <= SCRAP_WORDS && !this.brief(partial);
+    this.scraps = { n: !scrap ? 0 : t - this.scraps.at < SCRAP_MS ? this.scraps.n + 1 : 1, at: t };
     this.hold(partial, 0, null);
     this.held.early = true;
     this.taken = [...(this.taken ?? []), ...partial.split(/\s+/).map(plain)];
@@ -304,6 +318,7 @@ export class Listener {
     if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return void this.onSame();
     this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
     if (!h.early) this.whole = '';
-    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early) });
+    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early), renewed: this.renewed });
+    this.renewed = { long: 0, slow: 0, dead: 0 };
   }
 }

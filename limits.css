@@ -38,6 +38,10 @@
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) button { padding: 0; font: 700 28px/1 var(--font-num); }
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: 1 / -1; min-height: 44px; font: 600 17px/1 var(--font-text); }
+/* The set ended before its last rep, then how many more there were: one row from fewer to more, the first two in words */
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] { grid-template-columns: repeat(2, minmax(0, 1.5fr)) repeat(5, minmax(0, 1fr)); gap: 6px; }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button { padding: 0; font: 700 26px/1 var(--font-num); }
+.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button:nth-child(-n + 2) { padding: 0 2px; font: 600 16px/17px var(--font-text); }
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
   .st-lift #live[data-screen="set"][data-count="finished"][data-buttons="true"] > .st-set-say { font-size: var(--say); } /* the way out of a set that waits is read from the mat, buttons or not */
