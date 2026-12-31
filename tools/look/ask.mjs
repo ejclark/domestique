@@ -10,6 +10,7 @@
  *   node tools/look/ask.mjs run tools/rehearse/laptop.mjs --out "{out}"        any tool of ours that needs a browser
  *   node tools/look/ask.mjs fetch <key>                                       a look asked for before
  *   ... --camera                                                              the tool of --from's branch looks at --ref's page: before and after with one camera
+ *   ... --minutes 45                                                          a look longer than 20 minutes, 60 at most
  *   ... --ref <commit> (HEAD)   --to <dir>   --wait <seconds> (480; 0: only ask)   --from <branch> (main: whose browser.yml runs)
  *
  * The commit has to be on GitHub: a held draft may go up unread (`node tools/ci/push.mjs --draft`). Exit 0: it ran and passed; 1: it ran and failed; 2: not done.
@@ -24,7 +25,7 @@ import { askProblem, keyOf, keyProblem, refOf } from './look.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const REPO = process.env.PIXEL_REPO || 'ejclark/domestique';
-const OURS = ['--ref', '--to', '--wait', '--from'];
+const OURS = ['--ref', '--to', '--wait', '--from', '--minutes'];
 
 /** What is told to this tool, and what goes on to the one that is asked for. @param {string[]} argv */
 export function split(argv) {
@@ -78,7 +79,7 @@ async function main(argv, nth = 1) {
     if (page && !mine.ref && run('git', ['status', '--porcelain'])) throw new Error('commit first: the walk is of the commit, and its receipt only fits that');
     key = keyOf({ branch: run('git', ['rev-parse', '--abbrev-ref', mine.ref ?? 'HEAD']), sha, now: Date.now() });
     if (keyProblem(key)) throw new Error(`${key}: ${keyProblem(key)}`);
-    run('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/browser.yml/dispatches`, '-f', `ref=${mine.from ?? 'main'}`, '-f', `inputs[ref]=${sha}`, '-f', `inputs[key]=${key}`, '-f', `inputs[ask]=${JSON.stringify(want.ask)}`]);
+    run('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/browser.yml/dispatches`, '-f', `ref=${mine.from ?? 'main'}`, '-f', `inputs[ref]=${sha}`, '-f', `inputs[key]=${key}`, '-f', `inputs[ask]=${JSON.stringify(want.ask)}`, ...(mine.minutes ? ['-f', `inputs[minutes]=${mine.minutes}`] : [])]);
     console.log(`asked: ${key}\nlater: node tools/look/ask.mjs fetch ${key}`);
   }
   const to = resolve(mine.to ?? join(tmpdir(), 'looks', key));

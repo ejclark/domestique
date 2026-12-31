@@ -21,6 +21,9 @@ on:
       key:
         description: 'The name to keep it under: small letters, digits and -'
         required: true
+      minutes:
+        description: 'Cut off after so many minutes, 60 at most'
+        default: '20'
   # GitHub starts a workflow by name only once it has seen it run: this is how a change to it gets seen before it is on main
   push:
     branches-ignore: [main]
@@ -33,7 +36,7 @@ jobs:
   look:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +53,7 @@ jobs:
       - name: Look
         env:
           ASK: ${{ inputs.ask }}
+          MINUTES: ${{ inputs.minutes }}
         run: node tool/tools/look/run.mjs --root job --out out
       - uses: actions/upload-artifact@v4
         if: always()
