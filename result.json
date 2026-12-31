@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/lifter3d/stills.mjs",
+  "curl,row,goblet-squat,rdl",
+  "--outfit",
+  "bare",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 38
+}
