@@ -1,0 +1,96 @@
+{
+ "fit": {
+  "heard": 0.83,
+  "soon": 0,
+  "deaf": 18.7,
+  "deafAt": 30.5
+ },
+ "no": [
+  "deaf for 18.7 s from 30.5 s in, without a word about it"
+ ],
+ "plan": [
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "test",
+   2,
+   4
+  ],
+  [
+   "ramble",
+   25,
+   0.6
+  ],
+  [
+   "quiet",
+   4
+  ],
+  [
+   "say",
+   "done",
+   3
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 29,
+  "heard": 21,
+  "half": 0,
+  "nine": 0,
+  "worst": 0.42,
+  "missed": [
+   30,
+   34,
+   37,
+   39,
+   42,
+   45,
+   47,
+   73
+  ]
+ },
+ "listener": {
+  "lines": 29,
+  "heard": 24,
+  "half": 12.67,
+  "nine": 25.56,
+  "worst": 30.34,
+  "missed": [
+   30,
+   34,
+   37,
+   39,
+   73
+  ]
+ },
+ "results": 422,
+ "counts": {
+  "start": 3,
+  "state": 3,
+  "audiostart": 3,
+  "play": 1,
+  "soundstart": 2,
+  "speechstart": 2,
+  "result": 422,
+  "words": 420,
+  "heard": 6,
+  "same": 2,
+  "speechend": 2,
+  "soundend": 2,
+  "audioend": 2,
+  "end": 2
+ },
+ "scraps": 1,
+ "heard": 6,
+ "errors": []
+}
