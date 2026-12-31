@@ -8,7 +8,7 @@
  *   part      something the library drew (data-part): one piece, whatever is in it
  * Left out, because nobody would build them as a part of their own: plain words and headings, boxes that only hold others, bars and lines with no words, what is inside a button, a
  * number inside a sentence or one the drawing it is in gives no name, and the window's own ground.
- * Each: { sort, tag, cls, id, up (who holds it, nearest first), look (how it is drawn, in rough steps), say, box }, a control also { name, act }: what a screen reader calls it, and what tells two of them apart.
+ * Each: { sort, tag, cls, id, up (who holds it, nearest first), look (how it is drawn, in rough steps), say, box }, a control, and a part that is one itself (atom.action), also { name, act }: what a screen reader calls it, and what tells two of them apart.
  */
 export const THINGS = `(() => {
   if (/\\/docs\\//.test(location.pathname)) return []; /* a page of ours for looking at pictures, not the app */
@@ -31,7 +31,7 @@ export const THINGS = `(() => {
   const act = (e) => e.matches('a') ? e.getAttribute('href') : e.id ? '#' + e.id : JSON.stringify({ ...e.dataset, ...(e.type === 'radio' && { value: e.value }) });
   const out = [], took = new Set();
   const put = (sort, e, more) => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; took.add(e); out.push({ sort, tag: e.tagName.toLowerCase(), cls: cls(e), id: e.id, up: up(e), say: flat(e.innerText ?? e.textContent).slice(0, 60), box: [r.x, r.y, r.width, r.height].map(Math.round), ...more(e, r) }); };
-  for (const e of document.querySelectorAll('[data-part]:not([role=button])')) if (part(e) === e && !e.parentElement.closest('[data-part]:not([role=button])') && seen(e)) put('part', e, () => ({ part: e.dataset.part }));
+  for (const e of document.querySelectorAll('[data-part]:not([role=button])')) if (part(e) === e && !e.parentElement.closest('[data-part]:not([role=button])') && seen(e)) put('part', e, (n) => ({ part: n.dataset.part, ...(n.matches(CTL) && { name: name(n), act: act(n) }) }));
   for (const e of document.querySelectorAll(CTL)) if (!part(e) && !theirs(e) && seen(e) && !hushed(e)) put('control', e, (n, r) => ({ look: [...looks(n, r), ['small', 'low', 'tall', 'big'][step(r.height, [24, 44, 72])], ...(n.querySelector('svg, img, canvas') ? ['drawn'] : [])].join(' '), role: n.getAttribute('role') ?? '', name: name(n), act: act(n), ...(n.disabled && { dead: 1 }) }));
   const inCtl = (e) => e.closest(CTL);
   const NUM = /^[\\u2212+~\\u2248<>\\u00b1-]?\\s?\\d[\\d.,:]*(\\s?[\\u2013/\\u00d7-]\\s?\\d[\\d.,:]*)?\\s?(W|[a-z%\\u00b0]{1,5})?$/;

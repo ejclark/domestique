@@ -17,6 +17,7 @@
 
 import { watchDialog } from './close-reasons.js';
 import { K, phone } from './saved.js';
+import { action } from './part-action.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
@@ -95,13 +96,13 @@ function sheetHtml() {
     ${rows}
     <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
     <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
-    <div class="fb-actions"><button type="submit" value="back" class="fb-quiet">Back to the summary</button><button type="submit" value="save" class="fb-save">Save answers</button></div>
+    <div class="fb-actions">${action('Back to the summary', { type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
     <p class="fb-lead">Send these to the owner: Share or Copy. Nothing was sent anywhere.</p>
     <textarea class="fb-json" rows="6" readonly></textarea>
-    <div class="fb-actions"><button type="button" class="fb-copy">Copy</button><button type="button" class="fb-share">Share</button><button type="button" class="fb-close fb-quiet">Done</button></div>
+    <div class="fb-actions">${action('Copy', { type: 'button', class: 'fb-copy' })}${action('Share', { type: 'button', class: 'fb-share' })}${action('Done', { type: 'button', class: 'fb-close fb-quiet' })}</div>
   </div>`;
 }
 

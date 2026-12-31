@@ -9,6 +9,7 @@
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
 import { drawOnly } from './home/follow.js';
+import { action } from './part-action.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -58,7 +59,7 @@ function shapeSvg({ bars, by }) {
 
 /** @param {ReturnType<typeof finishModel>} m */
 export function finishHtml(m) {
-  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${a === 'done' && !m.read ? 'Done' : WORDS[a]}</button>`;
+  const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { type: 'button', class: cls, 'data-finish-act': a });
   const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
   return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
@@ -82,7 +83,7 @@ export function noteHtml(what, time) {
     unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
     discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
   }[what];
-  return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;
+  return `<p data-what="${what}">${text}</p>${action(word, { type: 'button', 'data-note-act': act })}`;
 }
 
 /**

@@ -7,6 +7,8 @@
  * Shared helpers (esc, fmt) are exported for the other part modules.
  */
 
+import { action } from './part-action.js';
+
 /** Escape text for HTML. */
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -100,6 +102,18 @@ export const ATOMS = {
     variants: {
       tag: { label: 'Tag', render: ({ name }) => (name ? `<span class="pt-source">from ${esc(name)}</span>` : '<span class="pt-source">source unknown</span>') },
       line: { label: 'Footnote', render: ({ name }) => `<span class="pt-source pt-line">${name ? `Source: ${esc(name)}` : 'Source unknown'}</span>` },
+    },
+  },
+  'atom.action': {
+    id: 'atom.action',
+    level: 'atom',
+    fidelity: 'standard',
+    title: 'Button with words',
+    question: 'What happens when I press this?',
+    default: 'words',
+    samples: [{ words: 'Try again' }, { words: 'Back', disabled: true }],
+    variants: {
+      words: { label: 'Words', render: ({ words, disabled = false }) => action(esc(words), { type: 'button', disabled }) },
     },
   },
 };
