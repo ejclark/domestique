@@ -1,0 +1,13 @@
+(node:2615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:67
+      const f = filmOf(key), { sec, from: begins } = roundOf(f.lift, f.angles), from = f.at ?? begins, fps = fpsOf(f), n = Math.round(sec * fps), dir = join(out, key), words = []; mkdirSync(dir, { recursive: true });
+                                                               ^
+
+TypeError: Cannot read properties of undefined (reading 'lift')
+    at lane (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:67:64)
+    at shoot (file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:72:24)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/domestique/domestique/job/tools/lifter3d/loops.mjs:117:81
+
+Node.js v22.24.0
