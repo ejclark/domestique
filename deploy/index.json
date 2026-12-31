@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4c2b63c",
+    "at": "2026-12-31T20:22:07.492Z",
+    "run": "53032274851",
+    "note": "Try the time between two sets as one clock, on a page of its own; Show the gap to the plan and keep the lifter clear of the clock; Keep the between-sets words off the lifter on small phones; +14 more. Look at screens: lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-watch, lift-taps, lift-taps-rest."
+  },
+  {
     "sha": "7fa0ea3",
     "at": "2026-12-31T19:34:30.778Z",
     "run": "53026084095",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T04:42:03.214Z",
     "run": "52902846711",
     "note": "Catch the move that a second tap cuts short, and say a lost word again. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "3af993c",
-    "at": "2026-12-31T04:22:06.730Z",
-    "run": "52900395899",
-    "note": "Tap the middle of what is drawn on every Lifting screen; Make How to a button of its own, and leave the film bare; Read the lifting page with How to as a button: nothing worse than before; +1 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
