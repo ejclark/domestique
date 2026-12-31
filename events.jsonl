@@ -1,0 +1,181 @@
+{"t":-0.854,"k":"engine","name":"moonshine-small","took":25.354,"bytes":{"adapter.ort":165489086,"cross_kv.ort":165489086,"decoder_kv.ort":165489086,"encoder.ort":165489086,"frontend.ort":165489086,"streaming_config.json":165489086,"tokenizer.bin":165489086}}
+{"t":-0.018,"k":"start","id":1}
+{"t":-0.017,"k":"state","state":"listening"}
+{"t":-0.016,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":4.203,"k":"speechstart","id":1}
+{"t":4.204,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Another"]]}
+{"t":4.942,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Another thing that I"]]}
+{"t":5.865,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Another thing that long arrow looks"]]}
+{"t":6.914,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":8.02,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":8.273,"k":"heard","text":"Another thing that long arrow looks better from the other side","act":"talk"}
+{"t":9.391,"k":"speechstart","id":1}
+{"t":9.391,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"So I think the garage fan"]]}
+{"t":10.504,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"So I think the garage fan is easy to miss when I"]]}
+{"t":11.727,"k":"heard","text":"So I think the garage fan is easy to miss when I","act":"talk"}
+{"t":12.968,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What that?"]]}
+{"t":12.968,"k":"pass","busy":9.7,"sound":10.499999999999979,"behind":0}
+{"t":14.174,"k":"heard","text":"am tired. What that?","act":"talk"}
+{"t":15.398,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":16.617,"k":"heard","text":"noticed is the green button looks better from the other side.","act":"talk"}
+{"t":16.782,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":19.718,"k":"speechstart","id":1}
+{"t":19.718,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":19.719,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":19.921,"k":"heard","text":"I mean the bench makes a small noise at the top when the light is low","act":"talk"}
+{"t":20.9,"k":"speechstart","id":1}
+{"t":20.9,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"The way it was on Sunday,"]]}
+{"t":20.901,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.9,"The way it was on Sunday,"]]}
+{"t":21.131,"k":"heard","text":"The way it was on Sunday,","act":"aside"}
+{"t":22.881,"k":"speechstart","id":1}
+{"t":22.881,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"I mean the kitchen clock takes a moment"]]}
+{"t":22.883,"k":"pass","busy":19.589,"sound":21.400000000000034,"behind":0}
+{"t":24.056,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"I mean the kitchen clock takes a moment to settle."]]}
+{"t":24.057,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.9,"I mean the kitchen clock takes a moment to settle."]]}
+{"t":24.301,"k":"heard","text":"I mean the kitchen clock takes a moment to settle.","act":"talk"}
+{"t":25.982,"k":"speechstart","id":1}
+{"t":25.982,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Another thing the garage fan feels heavy is"]]}
+{"t":27.202,"k":"heard","text":"Another thing the garage fan feels heavy is","act":"talk"}
+{"t":27.494,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Another thing the garage fan feels heavier than it did last week."]]}
+{"t":27.494,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.9,"Another thing the garage fan feels heavier than it did last week."]]}
+{"t":27.713,"k":"heard","text":"it did last week.","act":"talk"}
+{"t":28.373,"k":"speechstart","id":1}
+{"t":28.373,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"So I think my old shoes"]]}
+{"t":29.286,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"So I think my old shoes reminds me of the"]]}
+{"t":30.501,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"So I think my old shoes reminds me of the one at the station."]]}
+{"t":30.501,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.9,"So I think my old shoes reminds me of the one at the station."]]}
+{"t":30.731,"k":"heard","text":"So I think my old shoes reminds me of the one at the station.","act":"talk"}
+{"t":31.591,"k":"speechstart","id":1}
+{"t":31.591,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Honestly, the"]]}
+{"t":32.617,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Honestly, the garage fan"]]}
+{"t":33.735,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Honestly, the garage fan takes a moment to"]]}
+{"t":33.735,"k":"pass","busy":29.315,"sound":31.400000000000176,"behind":0}
+{"t":34.972,"k":"heard","text":"Honestly, the garage fan takes a moment to","act":"talk"}
+{"t":35.313,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Honestly, the garage fan takes a moment to settle, so I"]]}
+{"t":36.516,"k":"heard","text":"settle, so I","act":"talk"}
+{"t":37.231,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Honestly, the garage fan takes a moment to settle, so I think the venture's easy to miss"]]}
+{"t":37.231,"k":"result","id":1,"i":7,"n":8,"got":[[1,0.9,"Honestly, the garage fan takes a moment to settle, so I think the venture's easy to miss"]]}
+{"t":37.459,"k":"heard","text":"think the venture's easy to miss","act":"talk"}
+{"t":39.081,"k":"speechstart","id":1}
+{"t":39.081,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.9,"And I would keep it that way."]]}
+{"t":39.082,"k":"result","id":1,"i":8,"n":9,"got":[[1,0.9,"And I would keep it that way."]]}
+{"t":39.292,"k":"heard","text":"And I would keep it that way.","act":"aside"}
+{"t":40.793,"k":"speechstart","id":1}
+{"t":40.793,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights."]]}
+{"t":42.028,"k":"heard","text":"Before I pick up the weights.","act":"aside"}
+{"t":42.874,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move."]]}
+{"t":44.092,"k":"heard","text":"maybe my left arm should move.","act":"aside"}
+{"t":45.755,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"I. Before I pick up the weights, maybe my left arm should move before the compigants. I"]]}
+{"t":46.986,"k":"heard","text":"before the compigants. I","act":"aside"}
+{"t":48.187,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"I. Before I pick up the weights, maybe my left arm should move before the compigants, I guess this blue towel needs more room"]]}
+{"t":49.389,"k":"heard","text":"guess this blue towel needs more room","act":"aside"}
+{"t":49.39,"k":"audioend","id":1}
+{"t":49.391,"k":"end","id":1}
+{"t":49.391,"k":"start","id":2}
+{"t":49.391,"k":"audiostart","id":2}
+{"t":50.749,"k":"speechstart","id":2}
+{"t":50.749,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"I. Before I pick up the weights, maybe my left arm should move before the compigants, I guess this blue towel needs more room under the window, so I think my"]]}
+{"t":51.98,"k":"heard","text":"I. Before I pick up the weights, maybe my left arm should move before the compigants, I guess this blue towel needs more room under the window, so I think my","act":"talk"}
+{"t":53.088,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"I. Before I pick up the weights, maybe my left arm should move before the gump begins. I guess this blue towel needs more room under the window, so I think my butter bottle could be"]]}
+{"t":53.088,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.9,"I. Before I pick up the weights, maybe my left arm should move before the gump begins. I guess this blue towel needs more room under the window, so I think my butter bottle could be"]]}
+{"t":53.18,"k":"speechstart","id":2}
+{"t":53.18,"k":"result","id":2,"i":1,"n":2,"got":[[1,0.9,"Yeah"]]}
+{"t":53.18,"k":"heard","text":"butter bottle could be","act":"aside"}
+{"t":53.182,"k":"pass","busy":45.482,"sound":41.800000000000324,"behind":0}
+{"t":53.41,"k":"heard","text":"Yeah","act":"aside"}
+{"t":61.202,"k":"audioend","id":2}
+{"t":61.202,"k":"end","id":2}
+{"t":61.202,"k":"start","id":3}
+{"t":61.202,"k":"audiostart","id":3}
+{"t":65.539,"k":"speechstart","id":3}
+{"t":65.539,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"Also, be careful."]]}
+{"t":66.752,"k":"heard","text":"Also, be careful.","act":"aside"}
+{"t":66.761,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"Also the green button takes away"]]}
+{"t":67.976,"k":"heard","text":"Also the green button takes away","act":"aside"}
+{"t":68.247,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"Also the green button takes a moment to set up your new menu"]]}
+{"t":68.841,"k":"pass","busy":48.253,"sound":51.800000000000466,"behind":0}
+{"t":69.493,"k":"heard","text":"moment to set up your new menu","act":"aside"}
+{"t":70.754,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"Also the green button takes a moment to set up you know the kitchen clock makes a small moment"]]}
+{"t":71.96,"k":"heard","text":"kitchen clock makes a small moment","act":"aside"}
+{"t":72.631,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"Also the green button takes a moment to set up. You know the kitchen clock makes a small noise at the top. I mean the ven"]]}
+{"t":73.846,"k":"heard","text":"at the top. I mean the ven","act":"aside"}
+{"t":73.847,"k":"audioend","id":3}
+{"t":73.847,"k":"end","id":3}
+{"t":73.847,"k":"start","id":4}
+{"t":73.847,"k":"audiostart","id":4}
+{"t":74.718,"k":"speechstart","id":4}
+{"t":74.718,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"Also the green button takes a moment to set up. You know the kitchen clock makes a small noise at the top. I mean the vengeance needs more room under the window"]]}
+{"t":74.718,"k":"result","id":4,"i":0,"n":1,"got":[[1,0.9,"Also the green button takes a moment to set up. You know the kitchen clock makes a small noise at the top. I mean the vengeance needs more room under the window"]]}
+{"t":74.954,"k":"heard","text":"Also the green button takes a moment to set up. You know the kitchen clock makes a small noise at the top. I mean the vengeance needs more room under the window","act":"talk"}
+{"t":75.666,"k":"speechstart","id":4}
+{"t":75.666,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.9,"I guess the garage fan would be nicer"]]}
+{"t":76.802,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.9,"I guess the garage fan would be nicer in the morning because the"]]}
+{"t":78.005,"k":"heard","text":"I guess the garage fan would be nicer in the morning because the","act":"talk"}
+{"t":78.325,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.9,"I guess the garage fan would be nicer in the morning because the floor is not level."]]}
+{"t":78.326,"k":"result","id":4,"i":1,"n":2,"got":[[1,0.9,"I guess the garage fan would be nicer in the morning because the floor is not level."]]}
+{"t":78.533,"k":"heard","text":"floor is not level.","act":"talk"}
+{"t":79.788,"k":"speechstart","id":4}
+{"t":79.788,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9,"When the light is low, what I"]]}
+{"t":80.969,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9,"When the light is low, what I noticed is the giraffe'"]]}
+{"t":82.17,"k":"heard","text":"When the light is low, what I noticed is the giraffe'","act":"talk"}
+{"t":82.427,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9,"When the light is low, what I noticed is the garage fan reminds me of."]]}
+{"t":82.429,"k":"pass","busy":60.267,"sound":62.10000000000061,"behind":0}
+{"t":83.637,"k":"heard","text":"fan reminds me of.","act":"talk"}
+{"t":84.233,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9,"When the light is low, what I noticed is the garage fan reminds me of the one at the station, when the light is"]]}
+{"t":85.454,"k":"heard","text":"the one at the station, when the light is","act":"talk"}
+{"t":85.985,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9,"When the light is low, what I noticed is the garage fan reminds me of the one at the station, when the light is low."]]}
+{"t":85.986,"k":"result","id":4,"i":2,"n":3,"got":[[1,0.9,"When the light is low, what I noticed is the garage fan reminds me of the one at the station, when the light is low."]]}
+{"t":86.19,"k":"heard","text":"low.","act":"talk"}
+{"t":87.087,"k":"speechstart","id":4}
+{"t":87.087,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.9,"Oh, the thing is this blue towel reminds me of"]]}
+{"t":88.145,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.9,"Oh, the thing is this blue towel reminds me of the one at the station."]]}
+{"t":88.145,"k":"result","id":4,"i":3,"n":4,"got":[[1,0.9,"Oh, the thing is this blue towel reminds me of the one at the station."]]}
+{"t":88.366,"k":"heard","text":"Oh, the thing is this blue towel reminds me of the one at the station.","act":"talk"}
+{"t":88.993,"k":"speechstart","id":4}
+{"t":88.993,"k":"result","id":4,"i":4,"n":5,"got":[[0,0.9,"Maybe my waterfall."]]}
+{"t":89.729,"k":"result","id":4,"i":4,"n":5,"got":[[0,0.9,"Maybe my water bottle makes a"]]}
+{"t":90.518,"k":"result","id":4,"i":4,"n":5,"got":[[0,0.9,"Maybe my water bottle makes a small noise"]]}
+{"t":91.721,"k":"heard","text":"Maybe my water bottle makes a small noise","act":"talk"}
+{"t":91.821,"k":"result","id":4,"i":4,"n":5,"got":[[0,0.9,"Maybe my water bottle makes a small noise at the top."]]}
+{"t":91.822,"k":"result","id":4,"i":4,"n":5,"got":[[1,0.9,"Maybe my water bottle makes a small noise at the top."]]}
+{"t":92.026,"k":"heard","text":"at the top.","act":"talk"}
+{"t":92.986,"k":"speechstart","id":4}
+{"t":92.986,"k":"result","id":4,"i":5,"n":6,"got":[[0,0.9,"Ah, I mean my old shoes look"]]}
+{"t":94.231,"k":"heard","text":"Ah, I mean my old shoes look","act":"talk"}
+{"t":94.268,"k":"result","id":4,"i":5,"n":6,"got":[[0,0.9,"Ah, I mean my old shoes looks better from the other side."]]}
+{"t":94.955,"k":"result","id":4,"i":5,"n":6,"got":[[1,0.9,"Ah, I mean my old shoes looks better from the other side."]]}
+{"t":95.189,"k":"heard","text":"better from the other side.","act":"talk"}
+{"t":95.622,"k":"pass","busy":72.008,"sound":72.20000000000017,"behind":0}
+{"t":96.773,"k":"speechstart","id":4}
+{"t":96.773,"k":"result","id":4,"i":6,"n":7,"got":[[0,0.9,"And then my old shoes looks better for me."]]}
+{"t":97.792,"k":"result","id":4,"i":6,"n":7,"got":[[0,0.9,"And then my old shoes looks better for the other side."]]}
+{"t":97.792,"k":"result","id":4,"i":6,"n":7,"got":[[1,0.9,"And then my old shoes looks better for the other side."]]}
+{"t":97.996,"k":"heard","text":"And then my old shoes looks better for the other side.","act":"talk"}
+{"t":98.213,"k":"speechstart","id":4}
+{"t":98.213,"k":"result","id":4,"i":7,"n":8,"got":[[0,0.9,"Another thing about"]]}
+{"t":98.764,"k":"result","id":4,"i":7,"n":8,"got":[[0,0.9,"Another thing the green button"]]}
+{"t":99.54,"k":"result","id":4,"i":7,"n":8,"got":[[0,0.9,"Another thing the green button takes away"]]}
+{"t":100.752,"k":"heard","text":"Another thing the green button takes away","act":"talk"}
+{"t":100.9,"k":"result","id":4,"i":7,"n":8,"got":[[0,0.9,"Another thing the green button takes a moment to settle."]]}
+{"t":100.901,"k":"result","id":4,"i":7,"n":8,"got":[[1,0.9,"Another thing the green button takes a moment to settle."]]}
+{"t":101.105,"k":"heard","text":"moment to settle.","act":"talk"}
+{"t":101.87,"k":"speechstart","id":4}
+{"t":101.87,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"I mean the picture of the"]]}
+{"t":102.716,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"I mean the picture of the rag looks better than the"]]}
+{"t":103.93,"k":"heard","text":"I mean the picture of the rag looks better than the","act":"talk"}
+{"t":104.493,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"No, I mean the picture of the rag looks better from the other side."]]}
+{"t":105.71,"k":"heard","text":"other side.","act":"talk"}
+{"t":106.391,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"No. I mean the picture of the rag looks better from the other side, when the light is low."]]}
+{"t":107.602,"k":"heard","text":"when the light is low.","act":"talk"}
+{"t":108.303,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"No. I mean the picture of the rag looks better from the other side, when the light is low, I mean the picture of the rag should move away."]]}
+{"t":109.507,"k":"heard","text":"I mean the picture of the rag should move away.","act":"talk"}
+{"t":110.856,"k":"result","id":4,"i":8,"n":9,"got":[[0,0.9,"I mean the picture of the rag looks better from the other side. When the light is low, I mean the picture of the rag should move before the count begins."]]}
+{"t":110.856,"k":"result","id":4,"i":8,"n":9,"got":[[1,0.9,"I mean the picture of the rag looks better from the other side. When the light is low, I mean the picture of the rag should move before the count begins."]]}
+{"t":110.864,"k":"pass","busy":85.611,"sound":82.3999999999996,"behind":0}
+{"t":111.061,"k":"heard","text":"the count begins.","act":"aside"}
+{"t":118.86,"k":"audioend","id":4}
+{"t":118.86,"k":"end","id":4}
+{"t":118.86,"k":"start","id":5}
+{"t":118.86,"k":"audiostart","id":5}
+{"t":125.349,"k":"pass","busy":85.838,"sound":92.49999999999902,"behind":0}

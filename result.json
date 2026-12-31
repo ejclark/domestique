@@ -1,0 +1,23 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--app",
+  "--tap",
+  "[\"No\",\"Not sure\",\"Ready\",\"I\",\"Start\"]",
+  "--plan",
+  "[[\"ramble\",60,0.6],[\"quiet\",15],[\"ramble\",60,0.6],[\"quiet\",5]]",
+  "--engine",
+  "moonshine-small",
+  "--tune",
+  "{\"vad_window_duration\":\"0.2\",\"transcription_interval\":\"0.1\",\"vad_threshold\":\"0.3\"}",
+  "--every",
+  "0.1",
+  "--cut",
+  "3"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 234
+}
