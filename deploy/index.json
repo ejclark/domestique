@@ -1,5 +1,11 @@
 [
   {
+    "sha": "bdfd144",
+    "at": "2026-12-31T21:55:37.373Z",
+    "run": "53044174494",
+    "note": "Teach the lifter the gentle moves of a rest; Say which rests get a gentle move, and never at a rest's cost; Soften the lit muscle, and show the calf from behind; +46 more. Look at screens: lift-today."
+  },
+  {
     "sha": "4c2b63c",
     "at": "2026-12-31T20:22:07.492Z",
     "run": "53032274851",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T07:25:21.382Z",
     "run": "52923030641",
     "note": "Read a small ride change with one reader, and open only what changed; Compare ride walks by what stood on the screen, not by lines; Plant four faults in the ride page for one reader to find; +2 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "a1089df",
-    "at": "2026-12-31T04:42:03.214Z",
-    "run": "52902846711",
-    "note": "Catch the move that a second tap cuts short, and say a lost word again. Nothing to rate: no screen or spoken line differs."
   }
 ]
