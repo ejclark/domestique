@@ -1,0 +1,53 @@
+pass  a page that loads again in the middle of a lift goes on by itself #1  13193 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #2  13359 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #3  13463 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #4  13447 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #5  12702 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #6  14129 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #7  12565 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #8  13827 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #9  12125 ms  {"sets":1}
+FAIL  a page that loads again in the middle of a lift goes on by itself #10  9863 ms  "ready" after the reload is not heard
+pass  a page that loads again in the middle of a lift goes on by itself #11  11663 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #12  12594 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #13  13373 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #14  12061 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #15  12060 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #16  14234 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #17  13679 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #18  13667 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #19  12283 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #20  12323 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #21  14048 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #22  12805 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #23  11332 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #24  11118 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #25  13002 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #26  13020 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #27  11800 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #28  11577 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #29  11498 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #30  13246 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #31  13238 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #32  11698 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #33  11673 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #34  13165 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #35  11406 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #36  12127 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #37  11670 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #38  12891 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #39  13065 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #40  11379 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #41  9625 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #42  13090 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #43  13793 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #44  12514 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #45  12756 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #46  9322 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #47  11043 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #48  11240 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #49  4996 ms  {"sets":1}
+pass  a page that loads again in the middle of a lift goes on by itself #50  3842 ms  {"sets":1}
+1 of 50 went wrong
+(node:2609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
