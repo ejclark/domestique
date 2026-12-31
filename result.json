@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/phone.mjs",
+  "slow",
+  "--json",
+  "--files"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 24
+}
