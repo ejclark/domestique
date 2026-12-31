@@ -1,0 +1,11 @@
+(node:2758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/proto/gear/walk.mjs:14
+    const press = async (t) => { const did = await p.evaluate(`(() => { const b = [...document.querySelectorAll('button, [data-piece="bench"] input')].find((n) => n.checkVisibility() && (n.type === 'checkbox' ? 'bench' : n.textContent.trim()) === ${JSON.stringify(t)}); b?.click(); return Boolean(b); })()`); if (!did) throw new Error(`no ${t} at ${size}`); await wait(); };
+                                                                                                                                                                                                                                                                                                                                     ^
+
+Error: no Until I change it at 412x785
+    at press (file:///home/runner/work/domestique/domestique/job/tools/proto/gear/walk.mjs:14:326)
+    at async file:///home/runner/work/domestique/domestique/job/tools/proto/gear/walk.mjs:19:71
+
+Node.js v22.24.0

@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/proto/gear/walk.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 19
+}
