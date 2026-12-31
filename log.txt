@@ -1,0 +1,4 @@
+FAIL  the connection is slow: the lifting page says it is catching up, and nothing moves for it  283007 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:46529/strength.html?day=easy; idle; 9 did not load, first 404 http://127.0.0.1:46529/apps.html
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":283930,"results":[{"name":"the connection is slow: the lifting page says it is catching up, and nothing moves for it","device":"pixel6","ok":false,"ms":283007,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:46529/strength.html?day=easy; idle; 9 did not load, first 404 http://127.0.0.1:46529/apps.html","errors":[]}]}
+(node:2442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
