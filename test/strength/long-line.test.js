@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Listener, LONG_MS, DEAD_MS } from '../../src/talk-listen.js';
+import { Listener, LONG_MS, DEAD_MS, MUTE_MS } from '../../src/talk-listen.js';
 
 const STORY = 'we painted the shed on sunday and then the ladder broke so my neighbour came over with his own one . and we finished the door together before it got dark and cold . after that we made soup with everything left in the kitchen and it was good . I think the fence is next but only if the paint holds over the winter months'.split(' ');
 const WORD = 330, SLOW_AFTER = 10000, SLOW = 2000;
@@ -14,7 +14,7 @@ const WORD = 330, SLOW_AFTER = 10000, SLOW = 2000;
 function talk({ tends, behind = true, slowFrom = SLOW_AFTER, says = STORY }) {
   let t = 0, id = 0, q = [];
   const setTimer = (fn, ms) => { q.push({ id: (id += 1), at: t + ms, fn }); return id; }, clearTimer = (h) => { q = q.filter((x) => x.id !== h); };
-  const heard = [], states = [], sessions = [], told = { long: 0, slow: 0, dead: 0 };
+  const heard = [], states = [], sessions = [], told = { mute: 0, long: 0, slow: 0, dead: 0 };
   class R {
     start() { sessions.push(this); this.words = []; this.line = []; this.from = null; this.open = true; this.at = t; setTimer(() => { if (this.open) { this.live = true; this.onstart?.(); } }, 150); this.next(); }
     /** The words it has been given come out one by one, slower once the line is old. */
@@ -102,6 +102,26 @@ test('Q: The microphone stops and the browser says nothing about it. Do I have t
   r.wind(5000);
   assert.equal(r.heard.at(-1).text, 'done');
   assert.ok(!r.states.includes('no-mic'), 'and it is no trouble to tell him about');
+});
+
+test('Q: The browser hears me speak and writes nothing. Do I have to press it again? No: the next one listens after five seconds, later each time in a row, and what the old one still writes counts', () => {
+  const r = talk({ tends: true, says: ['ready'] }), last = () => r.sessions.at(-1), mute = (ms) => { const s = last(); s.onspeechstart(); r.wind(ms - 500); assert.equal(last(), s, `not yet, ${ms} ms`); r.wind(1500); assert.notEqual(last(), s, `by now, ${ms} ms`); return s; };
+  last().stop();
+  r.wind(1000); // a fresh one
+  mute(MUTE_MS);
+  mute(2 * MUTE_MS);
+  last().words.push({ text: 'done' });
+  r.wind(5000);
+  assert.equal(r.heard.at(-1).text, 'done');
+  last().stop();
+  r.wind(1000);
+  mute(MUTE_MS); // a word came in between: it starts from five again
+  assert.equal(r.renewed('mute'), 3);
+  assert.ok(MUTE_MS >= 4700 && MUTE_MS <= 8000, 'not before the slowest first word of a session that did work, nor when he has said two lines to nobody');
+  const phone = talk({ tends: false, says: ['ready'] }), n = phone.sessions.length;
+  phone.sessions.at(-1).onspeechstart();
+  phone.wind(MUTE_MS * 2);
+  assert.equal(phone.sessions.length, n, 'a phone tends its own');
 });
 
 test('Q: Another program takes the microphone for a moment, and the browser calls that "not allowed". Does it come back by itself? Yes, where it had listened before; one that was never allowed stays off', () => {
