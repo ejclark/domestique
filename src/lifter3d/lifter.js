@@ -1,7 +1,9 @@
 /**
- * WHAT HE IS FOR: he teaches form. He is muscular and lean because that shows a movement best, not because anyone looks like that. He is never
- * the person lifting: his build never follows saved sets, weights, body data or weeks, up or down, not as an extra and not behind a switch.
- * Asked to show progress on him? Say so, and show it on the progress page (../strength/progress-ui.js). Held by test/strength/lifter3d-teacher.test.js.
+ * WHAT HE IS FOR: someone looks at him and can copy the lift with good form. That is a first-class job of the app, and everything about him may
+ * change to do it better: his build, a muscle drawn larger while it works, the camera, the light, the gear in his hands from today's plan.
+ * What works against it: a body that stands for the user's own fitness. Then he is as clear a teacher as they are fit, and he is read as a score.
+ * How someone is getting on has a page made for it (../strength/progress-ui.js).
+ * Judge a change by its goal: is the form easier to copy? A fresh reader answers that from the picture alone: tools/critic/clip.mjs --ask "Could you copy this?"
  */
 /** The lifter himself on screen: his skin with the light in his working muscles, what he wears, hair, headband and shoes. three.js, so only a 3D page loads it. */
 import { creaseCode, creaseOf } from './knee.js';

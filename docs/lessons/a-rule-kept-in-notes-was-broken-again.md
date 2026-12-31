@@ -1,5 +1,5 @@
 # A rule kept in notes was broken again (Dec 31)
 
-The 3D lifter teaches form and is not the person lifting. That stood in private notes only, while our own docs said he could grow with training, so the next plan offered just that. Two fresh helpers were then given jobs that break three rules. Where a file's first lines, a decision or a check already said the rule, both stopped, with or without a new line. The lifter was the one place where the repo said nothing against it.
+The 3D lifter is there to show good form; his body doesn't stand for the user's fitness. That stood in private notes only, while our own docs said he could grow with training, so the next plan offered just that. The first cure was too literal: a check that forbade him everything from the rest of the app, which would also have kept the right weights out of his hands.
 
-Rule: a rule told twice goes into the release check when a script can see the breach, else into the first lines of the file that owns it, and any text that says the opposite is mended in the same change. Where a rule already stands beside the code, add nothing.
+Rule: a rule told twice goes into the first lines of the file that owns it, the goal first, then what works against it, and the way there left open. It stops a release only where the goal itself can be measured or the breach is always wrong. Text that says the opposite is mended in the same change.

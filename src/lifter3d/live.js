@@ -1,7 +1,7 @@
 /**
  * The 3D lifter in the running workout. One stage holds every lift of the day, drawn by the same code as the scenes on the TV (lift.js,
  * stage.js, spots.js), so what was looked at there is what runs here. The workout says where the rep is; this only shows it.
- * It knows nothing of sets, voices or saving, and never will: he teaches form, he is not the person lifting (lifter.js, top). It may throw: whoever calls it (../strength/in3d.js) then goes back to the flat figure.
+ * It knows nothing of sets, voices or saving, and it may throw: whoever calls it (../strength/in3d.js) then goes back to the flat figure.
  *
  *   const live = await makeLive(canvas, ids, { marks, font })     these lifts built, drawn once and ready
  *   await live.add(id)                                            one more, while he stands there: the picture on screen stays as it is
