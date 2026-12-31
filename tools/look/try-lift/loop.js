@@ -9,6 +9,9 @@ const mix = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
 /** him, all of him, in the pair's own film */
 const WHOLE = [0.03, 0.02, 0.97, 0.98];
 
+/** A close box in a wide frame: moved toward the middle of him as far as the frame has room beside it, so the place that matters stays in and he isn't pushed to a side. */
+const centred = (box, w, h) => { const [sx, , sw] = sourceOf(box, w, h), room = Math.max(0, (sw - (box[2] - box[0])) / 2), by = Math.max(-room, Math.min(room, 0.5 - (sx + sw / 2))); return [box[0] + by, box[1], box[2] + by, box[3]]; };
+
 /** How far the mistake is in, c seconds into the round, from a moment the two are alike. A round is a good rep, then one with the mistake, then getting in, where a lift has that. @param {boolean} clean he comes from a clean rep or is just opened, nothing to fold away @returns {number} 1 all of it, 0 none */
 export const splitAt = (c, sec, clean) => (c < sec ? (clean ? 0 : 1 - ease(c / FOLD)) : ease((c - sec) / FOLD));
 
@@ -41,7 +44,7 @@ export function technique(l, { box, say, still = false, after = false, times = I
   let dpr = 2;
   function draw(split) {
     dpr = Math.min(devicePixelRatio || 1, 2); const W = Math.round(node.clientWidth * dpr), H = Math.round(node.clientHeight * dpr); if (!W || !film.videoWidth) return; if (canvas.width !== W || canvas.height !== H) Object.assign(canvas, { width: W, height: H });
-    x.clearRect(0, 0, W, H); const gap = GAP * dpr * split, half = (W - GAP * dpr) / 2, w = W - (half + GAP * dpr) * split, show = mix(WHOLE, box, split);
+    x.clearRect(0, 0, W, H); const gap = GAP * dpr * split, half = (W - GAP * dpr) / 2, w = W - (half + GAP * dpr) * split, show = mix(WHOLE, after ? centred(box, W, H) : box, split);
     if (after) return pane(split > 0.001 ? 'wrong' : 'right', split > 0.001 ? 1 : 0, 0, W, H, show, split);
     if (split > 0.001) pane('wrong', 1, w + gap, half, H, box, split); pane('right', 0, 0, w, H, show, split);
   }

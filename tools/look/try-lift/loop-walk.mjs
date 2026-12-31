@@ -12,7 +12,7 @@ mkdirSync(out, { recursive: true });
 const site = await serve(ROOT), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), times = {};
 try {
   const open = async (at, size = '412x860') => { const p = await cdp.page(deviceOf(size)); await p.go(`${site.url}${TRY}${at}`); await p.waitFor("document.readyState === 'complete'", at); return p; };
-  const jobs = [['loop', 'incline-press'], ['after', 'incline-press'], ['loop', 'curl'], ['after', 'curl'], ['loop', 'cs-row'], ['after', 'cs-row'], ['after', 'lateral-raise'], ['after', 'triceps'], ['after', 'incline-press', '360x640']];
+  const jobs = [['loop', 'incline-press'], ['loop', 'curl'], ['loop', 'cs-row'], ['loop', 'lateral-raise'], ['beside', 'curl'], ['loop', 'incline-press', '360x640']];
   const one = async ([way, id, size]) => {
     const p = await open(`${way}-${id}`, size), name = `${way}-${id}${size ? '.small' : ''}`;
     await p.waitFor("document.querySelector('.tech')?.where().part", name, 30000).catch((e) => { console.log(name, e.message, JSON.stringify(p.errors)); });

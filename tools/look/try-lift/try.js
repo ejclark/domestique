@@ -14,7 +14,7 @@ const LIFTS = [
 ];
 const LBS = [5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40, 45, 50];
 /** The structures with three levels: the workout, one lift, how deep to look at it. switch: two words, one lit. tabs and tap were tried against it and lost (README). */
-const LEVELS = { loop: ['lift'], after: ['lift'], every: ['lift'],  switch: ['lift', 'how'], tap: ['lift', 'how'], tabs: ['lift', 'getin', 'right'] };
+const LEVELS = { loop: ['lift'], beside: ['lift'],  switch: ['lift', 'how'], tap: ['lift', 'how'], tabs: ['lift', 'getin', 'right'] };
 const DAY = { word: 'Incline', name: 'Incline and curls', fit: 0.24 };
 const at = { way: 'loop', i: 0, open: false, step: 0, all: false, deep: 'lift' };
 const levels = () => at.way in LEVELS, looks = (l) => LEVELS[at.way].filter((v) => v !== 'getin' || l.way);
@@ -46,7 +46,7 @@ function shown(l, o = {}) {
 const STAGE = {
   button: (l) => (at.open ? says(el('div', { className: 'all' }, el('div', { className: 'get' }, l.way ? wayIn(l) : null, el('p', {}, l.bench ? el('b', { textContent: l.bench }) : null, l.way ?? null, ...(l.way ? l.cues.slice(0, 1) : l.cues).map((c) => el('span', { textContent: c })))), pair(l)), `The mistake: ${l.no}`) : him(l)),
   steps: (l) => { if (!at.open) return him(l); const s = stepsOf(l)[at.step], n = el('div', { className: 'step' }, el('div', { className: 'see' }, s.see()), el('p', {}, ...s.say())); swipe(n); return n; },
-  loop: (l) => shown(l, { times: 2 }), after: (l) => shown(l, { after: true, times: 2 }), every: (l) => shown(l),
+  loop: (l) => shown(l, { after: true, times: 2 }), beside: (l) => shown(l, { times: 2 }),
   switch: (l) => (at.deep === 'how' ? lesson(l) : him(l)),
   tap: (l) => (at.deep === 'how' ? lesson(l) : him(l)),
   tabs: (l) => { if (at.deep === 'lift') return him(l); const n = el('div', { className: 'step' }, el('div', { className: 'see' }, at.deep === 'getin' ? wayIn(l) : loop(l.id, 'pair')), el('p', {}, at.deep === 'getin' ? l.way : l.cues[0])); return n; },
@@ -114,7 +114,7 @@ for (const id of ['plan', 'start', 'mic']) $(id).addEventListener('click', () =>
 $('less').addEventListener('click', () => weigh(LBS[LBS.indexOf(lift().lb) - 1])); $('more').addEventListener('click', () => weigh(LBS[LBS.indexOf(lift().lb) + 1]));
 $('pick').addEventListener('change', (e) => weigh(Number(e.target.value)));
 function read() { // #switch, #switch-curl, #switch-curl-how, #steps-incline-press-2
-  const [, way, id, on] = /^#(loop|after|every|switch|tabs|tap|button|steps|always)(?:-([a-z-]+?))?(?:-(open|how|getin|right|\d))?$/.exec(location.hash) ?? []; if (!way) return; const deep = way in LEVELS;
+  const [, way, id, on] = /^#(loop|beside|switch|tabs|tap|button|steps|always)(?:-([a-z-]+?))?(?:-(open|how|getin|right|\d))?$/.exec(location.hash) ?? []; if (!way) return; const deep = way in LEVELS;
   Object.assign(at, { way, i: Math.max(0, LIFTS.findIndex((l) => l.id === id)), all: deep && !id, deep: deep && on ? on : 'lift', open: !deep && Boolean(on) && way !== 'always', step: Number(on) ? Number(on) - 1 : 0 });
 }
 addEventListener('hashchange', () => { read(); if (at.all) inside = false; draw(true, 'fade'); });
