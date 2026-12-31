@@ -23,7 +23,7 @@ export const LEAD = 3;
 /** "Go" is now: only a tick before it, seconds. */
 const GO_SEC = 1;
 /** "Wait", before the first rep or between two arms: this much more time, seconds (our own number). */
-export const WAIT_SEC = 10;
+export const WAIT_SEC = 15;
 /** The figure's pause at each end of a rep (card.js repPhase). */
 const HOLD = 0.5;
 /** Said, heard and turned into words takes about this long: they are that much further than the number they said. */

@@ -9,7 +9,7 @@
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > :is(#rest-ctl, .st-done) { position: absolute; z-index: 1; top: calc(100% + 20px); right: 60px; left: 0; width: auto; height: 56px; min-height: 0; margin: 0; padding: 0; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live:is([data-screen="set"], [data-screen="rest"]) > #rest-ctl button { height: 56px; min-height: 56px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > #rest-ctl { right: auto; width: 92px; }
-  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done { left: 100px; border-radius: 18px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done { left: 100px; }
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="set"] > .st-done[data-asks="true"] { white-space: pre-line; font-size: 20px; line-height: 23px; } /* what it asks, and what it does: both on it */
 
   .st-lift main:has(> .st-buddy:not([hidden])) > #live[data-screen="rest"][data-fix="true"]:has(> .st-ask:not([hidden])) { grid-template-rows: auto auto 24px 64px auto minmax(100px, 1fr) auto auto auto auto; }
