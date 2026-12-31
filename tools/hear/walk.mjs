@@ -83,7 +83,7 @@ export async function walk(p, url, { shot = async () => {}, music = true } = {})
 }
 
 export const hearScenario = {
-  name: 'the hearing test, start to verdict',
+  name: 'the hearing test, start to verdict', here: true, // its made-up reader asks for a script as written, which only a local run has
   async run(p, base) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC};${READER}` });
     const got = await walk(p, `${base}hear.html`);

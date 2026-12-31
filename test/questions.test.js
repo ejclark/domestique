@@ -1,4 +1,4 @@
-// The eight questions a script asks of every moment of a walk (tools/critic/questions.mjs, ADR 0131): each says no to a fault a reader or the owner once found, and yes to the page as it should be.
+// The eight questions a script asks of every moment of a walk (tools/critic/questions.mjs, ADR 0132): each says no to a fault a reader or the owner once found, and yes to the page as it should be.
 // The faults themselves, put into the real pages: test/faults, tools/critic/hunt.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';

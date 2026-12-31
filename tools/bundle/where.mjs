@@ -20,6 +20,7 @@ export function where(site, place) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [commit, ...places] = process.argv.slice(2), dir = mkdtempSync(join(tmpdir(), 'where-'));
   try {
+    if (!/^[\w][\w./~^-]*$/.test(commit)) throw new Error(`not a commit: ${commit}`); // it goes to a shell, and a version can come from anyone's report
     run('bash', ['-c', `git archive ${JSON.stringify(commit)} | tar -x -C ${dir}`], { cwd: ROOT }); run('bash', [join(ROOT, '.github/workflows/build-site.sh'), dir, join(dir, '_site'), commit], { env: { ...process.env, MAPS: '1' }, stdio: ['ignore', 'ignore', 'inherit'] });
     for (const p of places) console.log(`${p}  ${where(join(dir, '_site'), p)}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }

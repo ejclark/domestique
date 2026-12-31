@@ -50,7 +50,7 @@ const NAMES = `(async () => {
 })()`;
 
 export const liftEndScenario = {
-  name: 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing',
+  name: 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', here: true, // it draws tiles from scripts as written, which only a local run has
   long: true,
   async run(p, base) {
     const bad = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
