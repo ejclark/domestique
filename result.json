@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/critic/questions.mjs",
+  "--walk",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 139
+}
