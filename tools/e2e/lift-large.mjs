@@ -18,7 +18,7 @@ const FAULTS = (hand) => `(() => {
   const bad = [], $ = (id) => document.getElementById(id), W = innerWidth, H = innerHeight, box = (e) => e.getBoundingClientRect(), ink = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
   const l = ${LESSON}; if (!l) return ['he does not teach']; if (!l.dataset.drawn) bad.push('nothing is drawn');
   const pic = box(l.querySelector('.ll-pic')), line = l.querySelector('.ll-line'), words = ink(line), row = box($('plan-row')), start = box($('start')), name = ink($('front-name')), lb = box(document.querySelector('#plan [data-on="true"] :is(.st-lbs, .st-tile-load)'));
-  if (pic.height < H * (W > H ? 0.68 : 0.4)) bad.push('his picture is ' + Math.round(pic.height) + ' of ' + H + ' high'); if (words.height > box(line).height + 1) bad.push('his line takes more room than it has');
+  if (pic.height < (W > H ? H * 0.68 : W * 0.45)) bad.push('his picture is ' + Math.round(pic.height) + ' of ' + H + ' high'); if (words.height > box(line).height + 1) bad.push('his line takes more room than it has');
   if (parseFloat(getComputedStyle(line).fontSize) * (Number(getComputedStyle(document.body).zoom) || 1) < H * 0.055 && W > H) bad.push('his line is small for the bench');
   const all = [['his picture', pic], ['his line', words], ['the others', row], ['Start', start], ['his name', name], ['his sets', ink($('front-date'))], ['the weight', lb], ['the way back', box($('front-back'))]];
   for (const [what, q] of all) if (q.width < 2 || q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) bad.push(what + ' is not on the screen ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round)));
@@ -58,7 +58,8 @@ export const liftLargeScenario = {
     // what he does there: well, the mistake, held by a click; every lift's words fit their line
     await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
     const part = async (want) => { await p.waitFor(`${LESSON}?.dataset.part === '${want}'`, `him: ${want}`, 20000); await wait(1500); await shot(`laptop, ${want}`); return p.evaluate(`${LESSON}.querySelector('.ll-line').textContent`); };
-    await p.tap('.st-day-lifts li:nth-child(4) .st-day-sets'); await drawn('hammer-curl'); await p.waitFor(`${LESSON}.dataset.state === 'plays'`, 'his film', 15000);
+    must(await p.evaluate(`['li:nth-child(4) b', 'li:nth-child(4) .st-day-sets'].every((s) => { const e = document.querySelector('.st-day-lifts ' + s), q = e.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.matches('.st-day-go'); })`), 'a click on a name of the list does not land on its row');
+    await p.tap('.st-day-lifts li:nth-child(4) .st-day-go'); await drawn('hammer-curl'); await p.waitFor(`${LESSON}.dataset.state === 'plays'`, 'his film', 15000);
     await p.evaluate(`(() => { const n = ${LESSON}, h = n.parentElement; n.remove(); h.append(n); })()`);
     const said = [await part('rep'), await part('wrong')]; if (said.join() !== 'Elbows stay put,Elbows drifting') bad.push(`good form, then the mistake: ${said}`);
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${LESSON}.dataset.state === 'held'`, 'a click to hold him');

@@ -7,7 +7,9 @@
 .st-lift .st-day-lifts .st-day-go:hover { background: color-mix(in srgb, var(--track) 70%, transparent); }
 .st-day-lifts li > span { pointer-events: none; position: relative; }
 .st-day-lifts li > span > :is(.st-lbs, .st-lbs-ask) { pointer-events: auto; }
-.st-day-lifts li > span > b:first-child::after { content: ' ›'; color: var(--muted); }
+/* a small play mark in the margin says so: the row itself has no room to spare */
+.st-day-lifts li > span > b:first-child::before { content: ''; position: absolute; left: -15px; top: 0.42em; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: var(--muted); }
+.st-day-lifts li:hover > span > b:first-child::before { border-left-color: var(--strong); }
 
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"])) { box-sizing: border-box; height: calc(100 * var(--dvh)); padding-bottom: 12px; overflow: hidden; }
@@ -31,6 +33,7 @@
     & .st-tile-words > .st-lbs { --step: 58px; --high: 52px; --lb: 25px; grid-area: load; width: 100%; max-width: none; margin: 14px 0 0; }
     & .st-tile-words > .st-tile-load { grid-area: load; margin-top: 14px; font-size: 18px; }
     & .st-tile-words > .st-note { grid-area: load; align-self: end; margin-bottom: -20px; font-size: 14px; }
+    & .st-tile-words > .st-note:not(.st-went-up) { color: var(--text); } /* a guess is no fault */
     &:has([data-on="true"] .st-note) > .st-now > #start { margin-top: 34px; }
     & > .st-now > #start { grid-area: start; width: 100%; min-height: 66px; margin-top: 16px; padding: 0 8px; font-size: 25px; }
     & > .st-now > #start > span { display: none; }
@@ -56,6 +59,10 @@
   }
   /* the workout open on the phone has its line at the top: under it */
   .st-lift main:has(> .st-follow:not([hidden])) > #pick[data-one]:not([data-one=""]) .st-lift-card[data-on="true"] > :is(.st-tile-pic, .st-tile-go) { height: calc(100% - 56px); align-self: end; }
+}
+/* Half a laptop's window, a tablet held upright: as high as he is wide, not a dark tower */
+@media (orientation: portrait) and (min-width: 600px) {
+  .st-lift #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"]) { & .st-lift-card[data-on="true"] > :is(.st-tile-pic, .st-tile-go) { height: 520px; align-self: start; } & > .st-today-lifts > .st-plan-row { align-self: start; } }
 }
 /* A phone on its side: a third less height, the same places */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
