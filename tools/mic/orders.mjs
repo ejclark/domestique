@@ -12,10 +12,10 @@ export const ROOMS = ['quiet', 'gym', 'music', 'song'];
 /** Nobody speaks to the coach for this long at the end of each room, s. */
 const ALONE = 60;
 
-/** @param {number} seed @returns {{text: string, gap: number, kind: string, room: string, human?: boolean, pitch?: number}[]} */
-export function orders(seed) {
+/** @param {number} seed @param {string[]} [rooms] @returns {{text: string, gap: number, kind: string, room: string, human?: boolean, pitch?: number}[]} */
+export function orders(seed, rooms = ROOMS) {
   const rnd = dice(seed);
-  return ROOMS.flatMap((room) => {
+  return rooms.flatMap((room) => {
     const all = [...SPOKEN.map((text) => ({ text, pitch: [0.88, 1, 1.1][Math.floor(rnd() * 3)] })), ...PEOPLE.map((text) => ({ text, human: true }))].map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]);
     return [{ text: '', gap: 3, kind: 'quiet', room }, ...all.map(([, x]) => ({ ...x, kind: 'order', room, gap: 3 + rnd() * 2 })), { text: '', gap: ALONE, kind: 'quiet', room }];
   });
@@ -29,7 +29,9 @@ const LATE = 5;
 export function obeyed(said, events) {
   const heard = events.filter((e) => e.k === 'heard' || e.k === 'words'), out = {};
   for (const room of ROOMS) {
-    const mine = said.filter((l) => l.room === room), near = (t) => said.some((l) => t >= l.from - 0.3 && t <= l.to + 3);
+    const mine = said.filter((l) => l.room === room);
+    if (!mine.length) continue;
+    const near = (t) => said.some((l) => t >= l.from - 0.3 && t <= l.to + 3);
     const rows = mine.map((l, i) => {
       const end = Math.min(l.to + LATE, mine[i + 1]?.from ?? Infinity), then = heard.filter((e) => e.t >= l.from && e.t <= end), hit = then.find((e) => means(e.text) === means(l.text)), taken = then.find((e) => e.k === 'heard' && means(e.text) === means(l.text));
       return { text: l.text, human: Boolean(l.human), shown: hit ? Math.round((hit.t - l.to) * 100) / 100 : null, taken: taken ? Math.round((taken.t - l.to) * 100) / 100 : null, got: [...new Set(then.filter((e) => e.k === 'heard').map((e) => e.text))].join(' | ') };

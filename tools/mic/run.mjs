@@ -18,7 +18,7 @@
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
- *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready
+ *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1
  *   ... --plan orders     short orders in four rooms, judged by what the app makes of them (orders.mjs)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
@@ -106,7 +106,7 @@ function record(plan, dir) {
   const parts = [], said = [];
   let at = RATE * 3;
   const seed = Number(opt('--seed', '1')), luck = dice(seed + 50), rooms = [];
-  for (const l of plan === 'orders' ? orders(seed) : lines(plan, seed)) {
+  for (const l of plan === 'orders' ? orders(seed, opt('--rooms')?.split(',')) : lines(plan, seed)) {
     const w = !l.text ? new Int16Array(0) : l.human ? person(l.text, luck, dir) : bend(read(l.text, opt('--voice', 'pico'), dir), l.pitch ?? 1);
     if (l.room && rooms.at(-1)?.room !== l.room) rooms.push({ room: l.room, from: at });
     if (l.text) said.push({ text: l.text, kind: l.kind, room: l.room, human: l.human, from: at / RATE, to: (at + w.length) / RATE });
@@ -274,7 +274,7 @@ async function told(p) {
 }
 
 /** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
-const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(',') })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
+const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')) })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
 /** The engine as its makers give it out, and our worker around it, beside the page. */
 function fit(home, dir) {
   const to = join(home, 'tools/mic'), box = join(dir, 'box');

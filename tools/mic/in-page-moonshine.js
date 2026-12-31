@@ -14,9 +14,9 @@ function pass() {
 onmessage = async ({ data: d }) => {
   try {
     if (d.k === 'load') {
-      const t = await Transcriber.load({ language: 'en', modelArch: ARCH[d.size], onProgress: (got, all, file) => { files[file] = all ?? got; } });
+      const t = await Transcriber.load({ language: 'en', modelArch: ARCH[d.size], options: d.tune, onProgress: (got, all, file) => { files[file] = all ?? got; } });
       if (d.terms) t.setKeyterms(d.terms);
-      stream = t.createStream({ updateInterval: 0.3 });
+      stream = t.createStream({ updateInterval: d.every });
       const tell = (done) => ({ line }) => postMessage({ k: 'line', text: line.text ?? '', done });
       stream.addListener({ onLineTextChanged: tell(false), onLineCompleted: tell(true), onError: (e) => postMessage({ k: 'fail', why: String(e.error) }) });
       stream.start();
