@@ -1,0 +1,4 @@
+FAIL  two microphones, start to result  20057 ms  timed out waiting for the first line, /two-mics.html complete: This one needs your laptop The new microphone takes about 1 GB of memory, more than a phone can spare. Nothing was downl; waiting for nothing; next :34; 1 did not load, first 404 http://127.0.0.1:35761/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":23589,"results":[{"name":"two microphones, start to result","device":"pixel6","ok":false,"ms":20057,"why":"timed out waiting for the first line, /two-mics.html complete: This one needs your laptop The new microphone takes about 1 GB of memory, more than a phone can spare. Nothing was downl; waiting for nothing; next :34; 1 did not load, first 404 http://127.0.0.1:35761/favicon.ico","errors":[]}]}
+(node:2997) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
