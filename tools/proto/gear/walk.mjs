@@ -18,9 +18,9 @@ try {
     await p.waitFor(`document.querySelectorAll('#plan li').length === 5`, 'the plan'); await wait(); await shot('t0');
     await press('Your gear'); await shot('t1'); await press('bench'); await press('Until I change it'); await shot('t2');
     await press('Do it, until I change it'); await press('Close'); await shot('t3');
-    if (!/Floor press/.test(await plan())) throw new Error(`the plan stayed: ${await plan()}`);
+    if (!/^Dumbbell floor press/.test(await plan())) throw new Error(`the plan stayed: ${await plan()}`);
     await press('Your gear'); await press('Undo'); await press('Close');
-    if (!/bench press/i.test(await plan())) throw new Error('undo left it out');
+    if (!/^Dumbbell bench press/.test(await plan())) throw new Error('undo left it out');
     if (p.errors.length) throw new Error(JSON.stringify(p.errors));
     console.log(size, 'ok');
   }
