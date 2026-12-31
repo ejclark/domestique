@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--file",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--rooms",
+  "quiet,gym"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 430
+}
