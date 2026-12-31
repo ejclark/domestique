@@ -1,0 +1,15 @@
+{"kind":"ride","after":1,"died":1024,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1023,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1025,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1025,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1030,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1028,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1022,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1028,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1029,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1026,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1067,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1042,"device":true,"online":false,"lost":false}
+ride, 1 s after the line: 0 of 12 lost; on the device 12, in the account 0
+(node:2650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
