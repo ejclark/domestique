@@ -36,7 +36,7 @@ export class Flow {
     this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false; this.askedSet = false;
   }
   say(text, kind = 'cue') { return { say: text, kind }; }
-  nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Other arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
+  nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Right arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
   tick(dt) {
     const out = []; this.t += dt; if (this.talking) this.quiet = 0; else this.quiet += dt;
     if (this.phase === 'done') return out;

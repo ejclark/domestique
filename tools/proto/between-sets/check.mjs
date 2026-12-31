@@ -15,7 +15,7 @@ const out = arg('out', '/tmp/between-sets'), looks = arg('v', 'road,tank').split
 /** Where to stand: which set comes next, seconds into its rest, and what is done there. */
 const MOMENTS = [
   ['start', 0, 1], ['gear-change', 1, 3], ['get-in-place', 1, 18], ['how-many-more', 2, 4], ['answered', 2, 8, "tryout.do_('left', 1)"], ['long-talk', 2, 21], ['beeps', 2, 23.6],
-  ['pace', 3, 17, "tryout.do_('left', 0)"], ['hold-gear', 3, 48], ['waiting', 3, 12, "tryout.do_('left', 2); tryout.do_('wait')"], ['weight-changed', 3, 14, "tryout.do_('left', 2); document.getElementById('heavier').click()"],
+  ['pace', 3, 9, "tryout.do_('left', 0)"], ['hold-gear', 3, 48], ['waiting', 3, 12, "tryout.do_('left', 2); tryout.do_('wait')"], ['weight-changed', 3, 14, "tryout.do_('left', 2); document.getElementById('heavier').click()"],
   ['real-talk', 3, 13, "tryout.do_('left', 2); tryout.heard('I want to say something long about this one because the bench was in the way and I had to move it twice before I could start', false, '7')"],
   ['other-arm', 4, 2], ['deaf', 5, 4, "tryout.do_('left', 2)"], ['set-go', 2, 25.4], ['set-mid', 2, 33], ['set-over', 2, 41], ['last-open', 6, 60],
 ];

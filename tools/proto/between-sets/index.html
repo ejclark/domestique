@@ -69,6 +69,7 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 #chips{display:flex;gap:6px}#chips .btn{flex:1;padding:0 4px;font:700 22px/1 var(--num)}
 #ends{display:flex;justify-content:space-between;font:600 14px/16px var(--words);color:var(--muted)}
 #chips[data-pace=true] .btn{font:700 15px/1.2 var(--words);min-height:74px;display:grid;gap:6px;align-content:center;padding:0 8px}
+#chips small{font:600 14px/1 var(--words);color:var(--text)}
 #chips u{display:block;height:8px;border-radius:4px;background:linear-gradient(to right,var(--strong) var(--w),var(--track) var(--w));position:relative}
 @media(max-width:380px){#facts{font-size:15px}#step .btn{width:44px}#step b{min-width:58px;font-size:34px}}
 #bar{grid-area:bar;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}
@@ -167,7 +168,7 @@ class Flow {
     this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false; this.askedSet = false;
   }
   say(text, kind = 'cue') { return { say: text, kind }; }
-  nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Other arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
+  nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Right arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
   tick(dt) {
     const out = []; this.t += dt; if (this.talking) this.quiet = 0; else this.quiet += dt;
     if (this.phase === 'done') return out;
@@ -293,15 +294,15 @@ function play(cues) {
     if (c.beep === 'last' && !f.now?.open) speak(`That's ${f.now.reps}.`); if (c.beep === 'last' && f.now?.open) speak('Keep going if you can.');
     if (c.beep === 'rest') { lampsOn = 0; if (f.phase === 'done') setTimeout(finish, 900); }
     if (c.say && c.kind === 'next') { const n = f.next; const said = c.say; speak(`${c.say}${f.q === 'left' ? ' How many more could you do?' : n.warm || f.i < 0 ? ` I'll count you in.` : ''}`); if (f.q === 'left') coachText = said; }
-    else if (c.say) speak(c.say === 'Set?' ? "Tell me when you're set." : "Say ready, or tap I'm set.");
+    else if (c.say) speak(c.say === 'Set?' ? "Tell me when you're set." : real ? 'Say ready.' : "Tap I'm set.");
   }
 }
 let cued = -2;
 function extras() { // one coach line at a time, and only where the rest is long enough
   const n = f.next; if (f.phase !== 'rest' || !n || f.held || f.talking) return;
   if (cued !== f.i && n.cue && n.side !== 'right' && f.now?.ex !== n.ex && f.left < 11 && f.left > 7 && n.gate !== 'gear') { cued = f.i; speak(n.cue); }
-  if (f.i === 2 && !paceAsked && !f.q && f.restT > 14 && f.left > 16) { paceAsked = 'open'; draw(); }
-  if (paceAsked === 'open' && (f.left < 8 || f.i !== 2)) { paceAsked = true; coachAt = performance.now(); coachText = 'Kept the plan as it is.'; }
+  if (f.i === 2 && !paceAsked && !f.q && f.restT > 2 && f.left > 28) { paceAsked = 'open'; draw(); }
+  if (paceAsked === 'open' && (f.left < 22 || f.i !== 2)) { paceAsked = true; coachAt = performance.now(); coachText = 'Kept the plan as it is.'; }
 }
 const TALK = 'That one felt lighter than I thought it would and my grip was the first thing to go, so keep the weight where it is and ask me for one more rep next time';
 function pretender() { // with no microphone: the look of a long sentence, and of a microphone that is behind and then deaf. Always tagged
@@ -340,15 +341,15 @@ function draw() {
   $('lb').textContent = s.lb; $('facts').textContent = `${s.warm ? 'Warm-up, ' : ''}${s.open ? `${s.reps} or more` : `${s.reps} reps`}${s.side ? `, ${s.side} arm` : ''}${s.bench && f.now?.ex !== s.ex && !set ? `. ${s.bench}` : s.last && !s.warm ? `. Last time ${s.last}` : ''}`;
   const part = set ? 'set' : f.q === 'left' ? 'back' : left > (f.next?.getIn ?? 5) + LEAD + (gear ? f.next.gear * 0.4 : 0) ? 'turn' : 'ready'; a.dataset.part = part;
   $('num').textContent = set ? (f.setT < 0.9 ? 'Go' : f.n) : f.held && f.held !== 'talk' ? '' : Math.ceil(left);
-  $('what').textContent = set ? (f.setT < 0.9 ? '' : f.n >= f.now.reps ? (f.now.open ? 'Keep going' : 'Put it down') : `of ${f.now.reps}`) : f.held === 'wait' ? 'Holding for you' : f.held === 'gear' ? 'Set? Say ready' : f.held === 'talk' ? 'Go on, I\'m listening' : left <= LEAD ? '' : f.next?.side === 'right' ? 'Other arm' : gear && left > (f.next.getIn ?? 5) + LEAD ? `Get the ${s.lb}s` : left <= (f.next?.getIn ?? 5) + LEAD ? 'Get in place' : 'Rest';
+  $('what').textContent = set ? (f.setT < 0.9 ? '' : f.n >= f.now.reps ? (f.now.open ? 'Keep going' : 'Put it down') : `of ${f.now.reps}`) : f.held === 'wait' ? 'Holding for you' : f.held === 'gear' ? real ? 'Set? Say ready' : "Tap I'm set" : f.held === 'talk' ? 'Go on, I\'m listening' : left <= LEAD ? '' : f.next?.side === 'right' ? 'Right arm' : gear && left > (f.next.getIn ?? 5) + LEAD ? `Get the ${s.lb}${s.hands === 'one hand' ? '' : 's'}` : left <= (f.next?.getIn ?? 5) + LEAD ? 'Get in place' : 'Rest';
   $('dots').hidden = !set; [...$('dots').children].forEach((e, k) => { e.dataset.on = k < f.n; });
   $('lamps').hidden = set ? f.setT > 1.4 : left > 12 || (!!f.held && f.held !== 'talk'); [...$('lamps').children].forEach((e, k) => { e.dataset.on = k < lampsOn; }); if (!set && left > LEAD) lampsOn = 0;
-  const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(calc(-50% + ${(set ? ($('hero').clientWidth < 700 ? 34 : 0) : (vx(left) - 0.5) * $('hero').clientWidth + near(left) ** 3 * ($('hero').clientWidth < 700 ? 34 : 0)).toFixed(1)}px)) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
+  const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(calc(-50% + ${(set ? ($('hero').clientWidth < 700 ? 34 : 0) : (vx(left) - 0.5) * $('hero').clientWidth + near(left) ** 3 * ($('hero').clientWidth < 700 ? 34 : 0)).toFixed(1)}px)) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${s.side === 'left' ? -size.toFixed(3) : size.toFixed(3)}, ${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
   $('step').querySelectorAll('.btn').forEach((b) => { b.style.visibility = set ? 'hidden' : ''; });
   const askNow = !set && (f.q === 'left' && f.restT < 14 && !f.talking ? 'left' : paceAsked === 'open' ? 'pace' : ''); $('ask').hidden = !askNow; $('say').hidden = !!askNow;
   if ($('ask').dataset.q !== askNow) { $('ask').dataset.q = askNow; $('chips').dataset.pace = askNow === 'pace'; $('ends').hidden = askNow !== 'left';
     if (askNow === 'left') { $('ask').firstElementChild.textContent = 'How many more could you do?'; $('chips').innerHTML = [[-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2'], [3, '3+']].map(([v, t]) => `<button class="btn" data-left="${v}">${t}</button>`).join(''); }
-    if (askNow === 'pace') { $('ask').firstElementChild.textContent = '3 minutes behind'; $('chips').innerHTML = [['Shorter rests', 74], ['Drop a lift', 66], ['Carry on', 96]].map(([t, w]) => `<button class="btn" data-pace="${t}">${t}<u style="--w:${w}%"></u></button>`).join(''); } }
+    if (askNow === 'pace') { $('ask').firstElementChild.textContent = '3 minutes behind'; $('chips').innerHTML = [['Shorter rests', 18], ['Drop a lift', 16], ['Carry on', 21]].map(([t, w]) => `<button class="btn" data-pace="${t}">${t}<u style="--w:${Math.round(w * 4.6)}%"></u><small>${w} min left</small></button>`).join(''); } }
   if (f.q === 'left' && f.restT >= 14) f.q = null;
   $('you').hidden = !youText || set && performance.now() - heardAt > 6000; $('you').firstElementChild.textContent = youText; $('coach').hidden = !coachText || set || f.talking || (youText && coachAt < heardAt); $('coach').firstElementChild.textContent = coachText;
   $('main').textContent = set ? 'Done' : f.held === 'wait' ? 'Carry on' : f.held === 'gear' ? "I'm set" : f.sure || !gear && f.next?.side !== 'right' && f.restT > 3 ? 'Go now' : "I'm set";
