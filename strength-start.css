@@ -41,6 +41,7 @@
     & #buddy-row { align-self: start; }
     &:has(:is(#left-row, #easy-row, #bonus-row, #notes-out):not([hidden])) #buddy-row span { display: none; }
     &:has(#left-row:not([hidden])) #today-next { display: none; } /* what is left of today comes before tomorrow */
+    &:has(#left-row:not([hidden])) :is(#easy-row, #left-row > span) { display: none; } /* a workout half done says enough on the left: more lay over it (Dec 31) */
     & :is(#easy-row, #bonus-row) b { font-size: 14px; white-space: nowrap; }
     & #notes-out { margin: 3px 0 0; font-size: 12.5px; line-height: 1.3; }
     &:has(#today-did:not(:empty)) #week-note:has(p > a) { display: none; } /* whose plan it is, is for before the first workout */

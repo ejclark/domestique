@@ -87,6 +87,22 @@ export const DAYS = {
 };
 
 /**
+ * Lifts a piece of gear brings into a day once it is there: `put` goes in first, while they are fresh, in place of `instead` where it names a
+ * lift. Without that piece the day is as written above. One line a day and piece, so the next piece of gear joins here too.
+ * Pull-ups: four short sets well under the most they can (pull-up-start), palms away at shoulder width (teaching/pulls.js pull-up-grip); the row
+ * stays on the bench day, since rows work the middle of the back harder (rows-and-pull-ups). A rep a set more each time all land (rep-climb).
+ */
+const PULL_UPS = S('pull-up', 4, 3, 10, 0, { reps: 3, keep: true });
+export const JOINS = [
+  { kit: 'pullbar', day: 'u4a', put: PULL_UPS, less: { 'hammer-curl': 2 } }, // the pull-ups work the same arms: the day keeps its length, the arms their week (tools/season)
+  { kit: 'pullbar', day: 'u4b', put: PULL_UPS, instead: 'cs-row' },
+  { kit: 'pullbar', day: 'f3b', put: PULL_UPS, instead: 'cs-row' },
+  { kit: 'pullbar', day: 'f2b', put: PULL_UPS, instead: 'cs-row' },
+];
+/** A day's lifts with what their gear brings in. @param {{id: string, items: object[]}} day @param {object} kit */
+export const joined = (day, kit) => JOINS.filter((j) => j.day === day.id && kit[j.kit]).reduce((items, j) => [j.put, ...items.filter((it) => it.ex !== j.instead).map((it) => (j.less?.[it.ex] ? { ...it, sets: it.sets - j.less[it.ex] } : it))], day.items);
+
+/**
  * A day outside the week, for a first lift or the first one back: few lifts, one at a time. It opens with the one that
  * needs no gear, so Start is the only thing between the lifter and the first rep; then the order moves the bench and the
  * dials least (flat, then the incline; one dial change; warm-up and curls with the fixed dumbbells). Nothing needs the bar
@@ -239,7 +255,7 @@ function startLike(ex, weight, lifts, kit) {
 export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh = told }) {
   const day = DAYS[dayId];
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
-  const items = day.items.map((slot) => {
+  const items = joined(day, kit).map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed

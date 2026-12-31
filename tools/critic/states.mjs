@@ -64,7 +64,7 @@ function lastGo(now) {
 }
 
 /** Somebody five weeks in, as the page keeps them. */
-function lifterSaved(now, o = {}) {
+export function lifterSaved(now, o = {}) {
   const { rows, body } = madeUpLifter(now, o);
   const start = Date.UTC(2026, 11, 26);
   return {
@@ -120,8 +120,8 @@ function plain(mobile) {
 }
 
 /** The page open at a moment, with what was saved before. */
-export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark' }) {
-  const p = await cdp.page(device);
+export async function open(cdp, base, { device, now, saved = {}, path = 'strength.html', deaf = false, theme = 'dark', warmUp = false }) {
+  const p = await cdp.page(device, { warmUp });
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   const seed = Object.entries({ ...saved, ...(saved.body && { 'domestique:strength:body': saved.body }) }).filter(([k]) => k !== 'body').map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('');
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${now}'); ${seed} }${worldSource()};${deaf ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition;' : ''}` });

@@ -44,7 +44,10 @@ for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   if (attrs.id) byId[attrs.id] = e;
   else extra.push(e);
 }
+/** A device whose lifter has the warm-up switched off, also when it is emptied: it has tests of its own. */
 export const storage = new Map();
+storage.clear = () => { Map.prototype.clear.call(storage); storage.set('domestique:strength:warm-up', 'off'); };
+storage.clear();
 globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
 globalThis.document = {
   getElementById: (id) => byId[id] ?? null,

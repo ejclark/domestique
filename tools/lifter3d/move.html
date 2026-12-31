@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>a gentle move</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden}canvas{position:absolute;left:0;top:0;width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas><canvas id="m"></canvas>
+<script type="module">
+// A gentle move of a rest as the running workout draws it (src/lifter3d/moves). ?move=hip-hold  &taught  &mirrored  &man=drawn  picture(seconds)  ?play
+import { makeLive } from '/src/lifter3d/live.js';
+const q = new URLSearchParams(location.search), id = q.get('move') ?? 'hip-hold', $ = (s) => document.querySelector(s), wide = innerWidth > innerHeight * 1.2, side = wide ? 0.2 : 0.03;
+const live = await makeLive($('#c'), [id], { marks: $('#m'), quality: q.get('quality') ?? 'laptop', wait: Infinity, outfit: q.get('outfit') ?? 'tank' });
+const at = (t, by = 0) => live.draw({ ex: id, lb: null, move: { t, taught: q.has('taught') } }, { width: innerWidth, height: innerHeight, room: [side, side, 0.05, 0.05], by, mirrored: q.has('mirrored') });
+const flat = document.createElement('canvas'); window.picture = (t) => { at(t); const x = flat.getContext('2d'); flat.width = innerWidth; flat.height = innerHeight; for (const c of ['#c', '#m']) x.drawImage($(c), 0, 0, innerWidth, innerHeight); return flat.toDataURL('image/jpeg', 0.93); };
+window.total = 20; at(0); window.live = live; window.ready = true;
+if (q.has('play')) { const from = performance.now(); let was = from; const go = (now) => { at(((now - from) / 1000) % 20, now - was); was = now; requestAnimationFrame(go); }; requestAnimationFrame(go); }
+</script>

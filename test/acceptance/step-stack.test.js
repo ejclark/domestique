@@ -9,6 +9,7 @@ import { Plan, PLANS } from '../../src/plan.js';
 import { standIn, stackModel, stackSvg, stackSaid, stackFit, repTicks, SOON_MS, STACK_MIN } from '../../src/step-stack.js';
 import { overviewStepsSvg, STEPS_MIN } from '../../src/overview-steps.js';
 import { overviewSvg } from '../../src/cluster-draw.js';
+import { fallbackTarget } from '../../src/spotlight.js';
 import { SpeedMoment } from '../../src/speed-moment.js';
 import { Ride, powerCluster, hrCluster, coreStrip } from '../../src/clusters.js';
 
@@ -197,4 +198,17 @@ test('Q: The pedals went quiet in an interval. What do I ride by now? The step s
   const svg = stackSvg(m, { h: 340 });
   assert.match(svg, /class="ss-aim"[^>]*>Feel 6\u20137 of 10</);
   assert.match(svg, /Interval 2[\s\S]*212\u2013240 W/, 'the next ones keep theirs: it may be back by then');
+});
+
+test('Q: My pedals are gone and my heart is near max: can I read what to do instead?', () => { // it was drawn into "1 of 3" (a rehearsed ride, Dec 31)
+  const lost = (hr) => standIn(fallbackTarget({ mode: 'power', kind: 'power', step: new Plan(PLANS.threshold.steps).steps[1], ftp: 200, recentHr: hr, anchors: { hr: 185, power: 200, lthr: 170 } }));
+  assert.equal(lost(174), 'Easy spin, 2\u20133 of 10');
+  for (const id of ['threshold', 'vo2', 'sweetspot']) for (const hr of [150, 174]) {
+    const m = at(id, 700, { fallback: { by: 'feel', detail: lost(hr).toLowerCase() } });
+    const svg = stackSvg(m, { h: 340 });
+    const [, end, aim] = /class="ss-aim" x="([\d.]+)"[^>]*>([^<]+)</.exec(svg);
+    const count = /class="ss-word" x="([\d.]+)"[^>]*>([^<]+)</.exec(svg);
+    if (count) assert.ok(Number(count[1]) + count[2].length * 7 < Number(end) - aim.length * 10, `${id}: "${count[2]}" runs into "${aim}"`);
+    assert.ok(hr > 170 || count || /ss-tick/.test(svg), `${id}: which interval it is has gone, with room for it`);
+  }
 });

@@ -46,7 +46,7 @@ export const sayGreat = (t) => !PAIN.test(t.replace(/\b(no|not any|without|zero)
 /** "It's only tired muscle", "I'm fine": the question answered with a no. */
 export const isJustTired = (text) => /\b(just|only) (the )?(tired|sore|muscle|muscles|burn|burning|fatigue|a burn|a cramp)\b|\b(its|im|i am|its all|that was) (fine|ok|okay|good|alright|nothing)\b|^(no|nope|nah)\b|\bnot (sharp|a joint|in (a|the) joint)\b/.test(normal(text));
 
-const uses = (ex, a) => EXERCISES[ex].muscles.some((m) => AREAS[a].muscles.includes(m)) || Boolean(LEANS[a]?.includes(ex));
+const uses = (ex, a) => EXERCISES[ex].muscles.some((m) => AREAS[a].muscles.includes(m)) || Boolean(LEANS[a]?.includes(ex) || EXERCISES[ex].leans?.includes(a));
 const helps = (ex, a) => EXERCISES[ex].also.some((m) => AREAS[a].muscles.includes(m));
 
 /** One step down, and two where one is hardly any: the same as "too heavy" after a set. */
