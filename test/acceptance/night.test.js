@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { contrast, pairChecks, parseTheme } from '../../src/tokens.js';
+import { contrast, pairChecks, parseTheme } from '../../tools/parts/theme-tokens.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const theme = read('theme.css'), sheet = read('night.css');

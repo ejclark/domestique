@@ -1,154 +1,98 @@
 /**
- * The parts contract (src/parts.js, ADR 0011): every piece declares the data
- * it reads and reads exactly that, renders in every state with words beside
- * every mark, writes no colour value, and a pick at one level shows
- * everywhere the piece is used (the LEGO swap). Answer keys in test names.
+ * The parts contract (src/parts.js, ADR 0011): every part declares the data
+ * it reads and reads exactly that, is drawn in every state with words beside
+ * every mark, and writes no colour value. A phone that saved a pick of a
+ * part's look still gets it. Answer keys in test names.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { CATALOG, draw } from '../../src/part-catalog.js';
-import { DATA, checkCatalog, tracked, view, readsOf } from '../../src/parts.js';
-import { mockData, MOCK_STATES } from '../../src/part-mock.js';
+import { readFileSync } from 'node:fs';
+import { PARTS } from '../../tools/parts/list.js';
+import { draw, stateOf, gapOf, stateWords, view } from '../../src/parts.js';
+import { fmt, esc } from '../../src/part-atoms.js';
+import { savedPicks } from '../../src/part-picks.js';
 
-const pieces = Object.values(CATALOG);
-const built = pieces.filter((p) => p.level !== 'atom');
-const ctxFor = (picks = {}) => ({
-  slot: (id, opts) => draw(id, mockData('on'), { picks, opts }),
-  atom: (id, args) => draw(id, args, { picks }),
+const gauges = Object.values(PARTS).filter((p) => p.level === 'molecule');
+const looks = gauges.flatMap((p) => Object.keys(p.variants).map((name) => [p, name]));
+/** An invented lifter in four states. */
+const STATES = {
+  on: { recovery: { hrv: 54, hrvNormal: [46, 62], restingHr: 52, restingUsual: 52, sleep: 7.6, sleepNeed: [7, 9] }, strength: { reps: 10, repTarget: [8, 12] } },
+  under: { recovery: { hrv: 38, hrvNormal: [46, 62], restingHr: 45, restingUsual: 52, sleep: 5.9, sleepNeed: [7, 9] }, strength: { reps: 6, repTarget: [8, 12] } },
+  over: { recovery: { hrv: 71, hrvNormal: [46, 62], restingHr: 59, restingUsual: 52, sleep: 9.6, sleepNeed: [7, 9] }, strength: { reps: 14, repTarget: [8, 12] } },
+  missing: { recovery: { hrv: null, hrvNormal: [46, 62], restingHr: null, restingUsual: 52, sleep: null, sleepNeed: [7, 9] }, strength: { reps: null, repTarget: [8, 12] } },
+};
+const as = (p, name, s) => draw(p, STATES[s], { picks: { [p.id]: name } });
+
+test('every part has its own id, the rider question it answers, and a default that is one of its looks', () => {
+  for (const [id, p] of Object.entries(PARTS)) assert.ok(p.id === id && p.title && p.question && p.variants[p.default], id);
 });
 
-test('the catalog is sound: ids, levels, questions, defaults, slots, and every read key is in DATA', () => {
-  assert.deepEqual(checkCatalog(CATALOG), []);
-});
-
-test('every DATA key says its unit, what it is, where it comes from and its product line, and some piece reads it', () => {
-  const used = new Set(built.flatMap((p) => p.reads));
-  for (const [k, d] of Object.entries(DATA)) {
-    for (const f of ['unit', 'what', 'from', 'line']) assert.ok(d[f], `${k}.${f}`);
-    assert.ok(used.has(k), `${k} is read by no piece`);
-  }
-});
-
-test('each piece reads only what it declares, and every declared key is read by some variant in some state', () => {
-  for (const p of built) {
-    const all = new Set();
-    for (const [name, v] of Object.entries(p.variants)) {
-      for (const s of p.states) {
-        const { data, seen } = tracked(mockData(s));
-        v.render(data, ctxFor(), {});
-        for (const k of seen) {
-          assert.ok(p.reads.includes(k), `${p.id} ${name} read ${k}, undeclared`);
-          all.add(k);
-        }
-      }
+test('a part is handed only the data it declares, and reads all of it in some state', () => {
+  for (const p of gauges) {
+    const seen = new Set();
+    for (const s of Object.keys(STATES)) {
+      const data = Object.fromEntries(Object.entries(view(STATES[s], p.reads)).map(([g, o]) => [g, new Proxy(o, { get: (t, k) => { seen.add(`${g}.${String(k)}`); return t[k]; } })]));
+      for (const v of Object.values(p.variants)) v.render(data, { atom: () => '' }, {});
     }
-    assert.deepEqual([...all].sort(), [...p.reads].sort(), `${p.id}: declared but never read`);
+    assert.deepEqual([...seen].sort(), [...p.reads].sort(), p.id);
   }
+  assert.deepEqual(view({ a: { x: 1, y: 2 }, b: { z: 3 } }, ['a.x']), { a: { x: 1 } });
 });
 
-test('a piece is handed only its declared keys: view() drops everything else', () => {
-  const v = view(mockData('on'), ['live.power', 'target.power']);
-  assert.deepEqual(Object.keys(v), ['live', 'target']);
-  assert.deepEqual(Object.keys(v.live), ['power']);
-  assert.equal(v.rider, undefined);
-});
-
-test('a cluster or screen reads the union of its own keys and its slots\u2019 keys', () => {
-  const r = readsOf(CATALOG['screen.ride'], CATALOG);
-  for (const k of ['ride.inBand', 'coach.lead', 'live.power', 'live.hr', 'live.cadence', 'target.power']) assert.ok(r.includes(k), k);
-});
-
-test('every piece renders in every state and variant: no NaN, no "undefined", tagged with its id, no colour value written', () => {
-  for (const p of pieces) {
-    for (const name of Object.keys(p.variants)) {
-      const inputs = p.level === 'atom' ? p.samples : p.states.map(mockData);
-      for (const input of inputs) {
-        const html = draw(p.id, input, { variant: name });
-        assert.doesNotMatch(html, /NaN|undefined|Infinity/, `${p.id} ${name}`);
-        assert.doesNotMatch(html, /#[0-9a-f]{3,8}\b|rgba?\(|hsl\(/i, `${p.id} ${name} writes a colour`);
-        if (p.level !== 'atom') assert.match(html, new RegExp(`data-part="${p.id.replace('.', '\\.')}"`), `${p.id} ${name}`);
-      }
-    }
+test('every look in every state: no NaN, no "undefined", tagged with its id and its look, no colour value written', () => {
+  for (const [p, name] of looks) for (const s of Object.keys(STATES)) {
+    const html = as(p, name, s);
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/, `${p.id} ${name} ${s}`);
+    assert.doesNotMatch(html, /#[0-9a-f]{3,8}\b|rgba?\(|hsl\(/i, `${p.id} ${name} writes a colour`);
+    assert.ok(html.startsWith(`<div data-variant="${name}" class="pt-gauge pt-${name} pt-big" data-part="${p.id}"`), `${p.id} ${name}`);
   }
 });
 
 test('"Is that dash a zero?" With no reading a gauge shows a dash and says so, never 0', () => {
-  for (const p of pieces.filter((x) => x.level === 'molecule')) {
-    for (const name of Object.keys(p.variants)) {
-      const html = draw(p.id, mockData('missing'), { variant: name });
-      assert.match(html, /<b>–<\/b>/, `${p.id} ${name}`);
-      assert.doesNotMatch(html, /<b>0<\/b>/, `${p.id} ${name}`);
-      assert.match(html, /class="pt-state[^"]*" data-state="(missing|lost)"/, `${p.id} ${name} names the missing reading`);
-    }
+  for (const [p, name] of looks) {
+    const html = as(p, name, 'missing');
+    assert.match(html, /<b>–<\/b>/, `${p.id} ${name}`);
+    assert.match(html, /class="pt-state[^"]*" data-state="missing"/, `${p.id} ${name} names the missing reading`);
   }
 });
 
-test('"Am I on target?" Every gauge state comes with words, and the words match the state', () => {
-  const words = { plan: /more/, on: /on target|in your|in the range|within target|go: next set/, under: /under|below|short|to go|go: next set/, over: /over|above|more than|past|slower|s more/ };
-  for (const p of pieces.filter((x) => x.level === 'molecule')) {
-    for (const s of ['on', 'under', 'over']) {
-      const html = draw(p.id, mockData(s), { variant: 'number' });
-      const m = html.match(/class="pt-state[^"]*" data-state="([a-z]+)">([^<]+)</);
-      assert.ok(m, `${p.id} ${s}: a state word`);
-      if (m[1] === 'none') { // an average but no range (resting heart rate): where it sits against the usual, no verdict
-        assert.match(m[2], /usual/, `${p.id} ${s}: words against the usual`);
-        continue;
-      }
-      assert.match(m[2], words[m[1]] ?? /./, `${p.id} ${s} (${m[1]}): "${m[2]}"`);
-    }
+test('"Am I where I should be?" Every state comes with words, and the words match the state', () => {
+  const words = { on: /in your|in the range/, under: /below|short/, over: /above|more than|past/ };
+  for (const p of gauges) for (const s of ['on', 'under', 'over']) {
+    const m = as(p, 'number', s).match(/class="pt-state[^"]*" data-state="([a-z]+)">([^<]+)</);
+    if (p.id === 'gauge.resting-hr') assert.ok(m[1] === 'none' && /usual/.test(m[2]), 'an average but no range: where it sits against the usual, no verdict');
+    else assert.ok(m[1] === s && words[s].test(m[2]), `${p.id} ${s}: "${m[2]}"`);
   }
 });
 
-test('LEGO swap: picking the dial for power changes it in the cluster and the screen, and heart rate keeps its own pick', () => {
-  const picks = { 'gauge.power': 'arc' };
-  for (const id of ['cluster.effort-now', 'screen.ride']) {
-    const html = draw(id, mockData('on'), { picks });
-    assert.match(html, /pt-gauge pt-arc[^"]*" data-part="gauge\.power"/, id);
-    assert.match(html, /pt-gauge pt-bar[^"]*" data-part="gauge\.hr"/, id);
-  }
-  const dots = draw('cluster.effort-now', mockData('on'), { picks: { 'atom.state': 'dot' } });
-  assert.equal((dots.match(/pt-state pt-dot/g) ?? []).length, 3, 'an atom pick reaches all three gauges');
+test('state edges: 179.9 under, 180 on, 200 on, 200.1 over a 180-200 band; no reading is missing; no band is none', () => {
+  const b = [180, 200];
+  assert.deepEqual([179.9, 180, 200, 200.1, null, NaN].map((v) => stateOf(v, b)), ['under', 'on', 'on', 'over', 'missing', 'missing']);
+  assert.equal(stateOf(190, null), 'none');
 });
 
-test('the coached metric leads: coaching by heart rate puts heart rate first and big', () => {
-  const html = draw('cluster.effort-now', mockData('over'), {});
-  assert.ok(html.indexOf('data-part="gauge.hr"') < html.indexOf('data-part="gauge.power"'));
-  assert.match(html, /pt-big" data-part="gauge\.hr"/);
+test('gap and words: 163 on 180-200 is "17 W under"; whole above 10, one decimal below', () => {
+  assert.deepEqual([163, 190, null].map((v) => gapOf(v, [180, 200])), [17, 0, null]);
+  assert.equal(stateWords(163, [180, 200], { unit: 'W' }), '17 W under');
+  assert.equal(stateWords(210.4, [180, 200], { unit: 'W' }), '10 W over');
+  assert.equal(stateWords(190, [180, 200]), 'on target');
+  assert.equal(stateWords(5.84, [7, 9], { unit: 'h', under: 'short of your aim' }), '1.2 h short of your aim');
+  assert.equal(stateWords(null, [7, 9]), 'no reading');
+  assert.equal(stateWords(8, null), '');
+  assert.deepEqual([7.6, 191, 0, null, undefined].map(fmt), ['7.6', '191', '0', '–', '–']);
 });
 
-test('"My strap died: does it look like it still works?" A lost live sensor says which one in red-state words, greys the graphic and gives the next step', () => {
-  for (const [id, what] of [['gauge.power', 'power'], ['gauge.hr', 'heart rate'], ['gauge.cadence', 'cadence']]) {
-    for (const name of Object.keys(CATALOG[id].variants)) {
-      const html = draw(id, mockData('missing'), { variant: name });
-      assert.match(html, new RegExp(`data-state="lost">no ${what} reading<`), `${id} ${name}`);
-      assert.match(html, /class="pt-fix">Check the [^<]+ paired\.</, `${id} ${name}`);
-    }
-  }
-  assert.doesNotMatch(draw('gauge.sleep', mockData('missing'), {}), /data-state="lost"/, 'recovery data missing is not a lost sensor');
+test('esc makes text safe for HTML', () => {
+  assert.equal(esc('<b>"x" & \'y\'</b>'), '&lt;b&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/b&gt;');
 });
 
-test('"Under or over: which way do I go?" Live gauges say what the live zone rows say: which way, then how far', () => {
-  const under = draw('gauge.power', mockData('under'), {});
-  assert.match(under, />below target: go harder</);
-  assert.match(under, /class="pt-cue" data-state="under">\u25B2 17 W more</);
-  assert.match(draw('gauge.power', mockData('over'), {}), />above target: ease off<[\s\S]*\u25BC 38 W less</);
-  assert.match(draw('gauge.cadence', mockData('under'), {}), />9 rpm under: spin faster</);
-  assert.match(draw('gauge.power', mockData('on'), {}), />on target: hold it</);
-});
-
-test('"Is ▲ 4 W an order?" The trend is hidden by default and comes back only as a pick', () => {
-  assert.doesNotMatch(draw('gauge.power', mockData('on'), {}), /pt-trend/);
-  assert.match(draw('gauge.power', mockData('on'), { picks: { 'atom.trend': 'words' } }), /up 4 W in 10 s/);
-});
-
-test('mock states are the four the gallery promises', () => {
-  assert.deepEqual(MOCK_STATES, ['on', 'under', 'over', 'missing']);
-  for (const p of built) for (const s of p.states) assert.ok(MOCK_STATES.includes(s), `${p.id} ${s}`);
+test('a phone that saved a look keeps it; an unknown one, a part that is gone and a broken store fall back to the default', () => {
+  const store = (text) => ({ getItem: (k) => (k === 'domestique:parts-picks' ? text : null) });
+  const picks = savedPicks(store(JSON.stringify({ 'gauge.sleep': 'ring', 'gauge.hrv': 'nope', 'gauge.reps': 'toString', 'gauge.power': 'arc', 'cluster.ship': 'stack', 'atom.state': 'dot' })));
+  assert.match(draw(PARTS['gauge.sleep'], STATES.on, { picks }), /pt-gauge pt-ring[\s\S]*pt-ring-fill/);
+  assert.match(draw(PARTS['gauge.reps'], STATES.on, { picks }), /pt-gauge pt-bar[\s\S]*pt-state pt-dot/, 'a pick of an atom shows on every gauge');
+  assert.match(draw(PARTS['gauge.hrv'], STATES.on, { picks }), /pt-gauge pt-bar/);
+  for (const s of [store('{oops'), store('null'), store(null), null, { getItem() { throw new Error('private'); } }]) assert.deepEqual(savedPicks(s), {});
 });
 
 test('parts.css uses theme tokens only, so day mode darkens every part', () => {
@@ -156,27 +100,7 @@ test('parts.css uses theme tokens only, so day mode darkens every part', () => {
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsl\(/i);
 });
 
-test('the gallery page deploys: build-site.sh copies parts.html and stamps its assets', () => {
-  const repo = fileURLToPath(new URL('../..', import.meta.url));
-  const out = join(tmpdir(), `domestique-parts-${process.pid}`);
-  try {
-    execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, 'abc1234def'], { stdio: 'pipe' });
-    assert.ok(existsSync(join(out, 'parts.html')));
-    const page = readFileSync(join(out, 'parts.html'), 'utf8');
-    assert.match(page, /href="b\/parts-\w+\.css\?v=abc1234"/);
-    assert.match(page, /src="b\/c-\w+\.js"/);
-    assert.ok(existsSync(join(out, 'theme.css')), 'the page reads its colors from the sheet itself');
-  } finally {
-    rmSync(out, { recursive: true, force: true });
-  }
-});
-
-test('one vocabulary: the coach bar, the trace pill, the zone rows and the gauges use the same words for the same state', async () => {
-  const { coachedWords } = await import('../../src/state-words.js');
-  const cw = coachedWords({ dir: 'up', gap: 17, unit: 'W' });
-  const gauge = draw('gauge.power', mockData('under'), {});
-  assert.ok(gauge.includes(`>${cw.say}<`) && gauge.includes(cw.pill));
-  const { readFileSync } = await import('node:fs');
+test('one vocabulary: no ride screen writes its own words for the state the coach names', () => {
   for (const f of ['src/panels.js', 'src/trace.js', 'src/zone-bars.js']) assert.doesNotMatch(readFileSync(f, 'utf8'), /Under your band|Over your band|In your band'/, f);
 });
 

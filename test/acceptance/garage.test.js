@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { TOKENS, pairChecks, parseTheme } from '../../src/tokens.js';
+import { TOKENS, pairChecks, parseTheme } from '../../tools/parts/theme-tokens.js';
 import { LOOKS, measure } from '../../tools/palette/check.mjs';
 import { ICONS } from '../../tools/palette/marks.mjs';
 import { HELD, nibOf, sweep, wideAt } from '../../src/hand.js';

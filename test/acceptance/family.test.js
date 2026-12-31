@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { APPS } from '../../src/apps/list.js';
-import { contrast, parseTheme } from '../../src/tokens.js';
+import { contrast, parseTheme } from '../../tools/parts/theme-tokens.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const PAGES = ['index.html', 'ride.html', 'strength.html', 'today.html', 'dinner.html', 'devices.html'];

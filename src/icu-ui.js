@@ -15,7 +15,8 @@ import { readinessView } from './readiness.js';
 import { comebackOffer, comebackState, easeNow, isEased, loadComeback, COMEBACK } from './comeback.js';
 
 import { stampAnchor } from './baseline.js';
-import { mountReady, storedPicks } from './part-adapt.js';
+import { mountReady } from './ready-parts.js';
+import { savedPicks } from './part-picks.js';
 import { phone } from './saved.js';
 
 export { ICU_LAST };
@@ -84,7 +85,7 @@ function renderReadyToday(read, now) {
   $('ready-today-sum').textContent = call;
   $('ready-today-more').textContent = `${more.join(' \u00b7 ')}, from Garmin`;
   $('ready-today-lines').replaceChildren(...g.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, storedPicks(phone)); // parts library, blind round 3
+  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, savedPicks(phone)); // parts library, blind round 3
 }
 
 /**
