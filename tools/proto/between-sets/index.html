@@ -60,16 +60,17 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 #step b{min-width:74px;text-align:center;font:700 40px/1 var(--num);color:var(--strong)}#step small{display:block;font:600 14px/1.1 var(--words);color:var(--muted)}
 #step .btn{width:50px;min-height:56px;padding:0;font:700 28px/1 var(--num);background:var(--track);border:0}
 #talk{grid-area:talk;display:grid;grid-template-rows:20px minmax(0,1fr);gap:6px;align-content:start}
-#say{display:grid;gap:6px;align-content:end;overflow:hidden}
+#say{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;overflow:hidden;min-height:0}
 #you,#coach{border-radius:14px;padding:7px 12px;font:600 17px/22px var(--words);max-width:92%;overflow:hidden}
-#you{justify-self:end;background:var(--track);color:var(--strong)}#coach{justify-self:start;border:1px solid var(--rule);color:var(--text)}
-#you span,#coach span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#say[data-one=true] #you span{-webkit-line-clamp:4}
+#you{align-self:flex-end;flex:0 1 auto;min-height:36px;display:flex;align-items:flex-end;background:var(--track);color:var(--strong)}#coach{align-self:flex-start;flex:none;border:1px solid var(--rule);color:var(--text)}
+#coach span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* a long sentence keeps its newest words in sight: it is cut at the top, never at the end */
 #ask{display:grid;gap:8px;align-content:start}#ask p{font:700 19px/24px var(--words);color:var(--strong)}
 #chips{display:flex;gap:6px}#chips .btn{flex:1;padding:0 4px;font:700 22px/1 var(--num)}
 #ends{display:flex;justify-content:space-between;font:600 14px/16px var(--words);color:var(--muted)}
 #chips[data-pace=true] .btn{font:700 15px/1.2 var(--words);min-height:74px;display:grid;gap:6px;align-content:center;padding:0 8px}
 #chips u{display:block;height:8px;border-radius:4px;background:linear-gradient(to right,var(--strong) var(--w),var(--track) var(--w));position:relative}
+@media(max-width:380px){#facts{font-size:15px}#step .btn{width:44px}#step b{min-width:58px;font-size:34px}}
 #bar{grid-area:bar;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}
 /* ---- a laptop or a TV: the same six places, side by side ---- */
 @media(min-width:800px) and (min-aspect-ratio:1/1){
@@ -78,7 +79,7 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 #lamps{right:26px;top:26px;gap:12px}#lamps i{width:clamp(38px,6vh,70px);height:clamp(38px,6vh,70px)}
 #next{grid-template:auto auto 1fr/minmax(0,1fr);align-content:start;padding:18px 22px;gap:8px}#name{font-size:clamp(34px,5.4vh,66px)}#facts{font-size:clamp(20px,2.8vh,32px)}
 #step{grid-row:3;grid-column:1;align-self:end;justify-content:space-between}#step b{font-size:clamp(64px,10vh,130px)}#step small{font-size:clamp(18px,2.4vh,28px)}#step .btn{width:84px;min-height:84px;font-size:44px}
-#talk{background:none;grid-template-rows:26px minmax(0,1fr)}.note{font-size:clamp(17px,2.2vh,24px);line-height:26px}#you,#coach{font-size:clamp(20px,2.7vh,32px);line-height:1.3;padding:10px 16px}#you span{-webkit-line-clamp:4}#coach span{-webkit-line-clamp:3}
+#talk{background:none;grid-template-rows:26px minmax(0,1fr)}.note{font-size:clamp(17px,2.2vh,24px);line-height:26px}#you,#coach{font-size:clamp(20px,2.7vh,32px);line-height:1.3;padding:10px 16px}#coach span{-webkit-line-clamp:3}
 #ask p{font-size:clamp(22px,3.2vh,38px);line-height:1.2}#chips .btn{font-size:30px;min-height:68px}#chips[data-pace=true] .btn{font-size:18px;min-height:92px}#ends{font-size:18px}
 .btn{font-size:24px}.btn[data-kind=main]{font-size:30px}#strip,#flag{height:52px}}
 @media(min-width:1700px) and (min-aspect-ratio:1/1){#app{zoom:1.35;height:calc(100dvh/1.35);max-width:none}}
@@ -230,7 +231,7 @@ const PLAN = [
 
 const $ = (i) => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 const Q = new URLSearchParams(location.search);
-let frozen = false, f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
+let frozen = false, f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachAt = performance.now(); coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, coachAt = 0, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
 /* ---------- sound: made here, no files. It can only start inside a tap ---------- */
 let ac = null, out = null;
 function sound() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createDynamicsCompressor(); out.connect(ac.destination); } ac.resume?.(); }
@@ -238,7 +239,7 @@ function tone(hz, at = 0, len = 0.12, vol = 0.5, type = 'triangle') { if (!ac) r
 const BEEP = { lead: () => { tone(392, 0, 0.2, 0.7, 'square'); }, go: () => { tone(784, 0, 0.75, 0.75, 'square'); tone(1176, 0, 0.75, 0.25); }, rep: () => tone(1050, 0, 0.05, 0.3, 'sine'), last: () => { tone(660, 0, 0.12, 0.5); tone(990, 0.13, 0.3, 0.5); }, rest: () => { tone(523, 0, 0.16, 0.4); tone(392, 0.16, 0.3, 0.4); }, mark: (c) => { tone(587, 0, 0.09, 0.3); if (c.at === 10) tone(587, 0.18, 0.09, 0.3); }, hold: () => tone(294, 0, 0.3, 0.45), ok: () => tone(880, 0, 0.06, 0.25) };
 /* the coach's voice: the phone's own; Claude's where the phone has none */
 let claudeVoice = null; const synth = window.speechSynthesis;
-function speak(text) { coachText = text; lastSaid.push([performance.now(), text.toLowerCase()]); lastSaid = lastSaid.slice(-4); if (synth && window.SpeechSynthesisUtterance && (synth.getVoices?.().length || !claudeVoice)) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.08; u.lang = 'en-US'; synth.speak(u); } catch { /* the words are on the screen */ } } else claudeVoice?.speak(text, { rate: 1.1, language: 'en' }).catch(() => {}); }
+function speak(text) { coachText = text; coachAt = performance.now(); lastSaid.push([performance.now(), text.toLowerCase()]); lastSaid = lastSaid.slice(-4); if (synth && window.SpeechSynthesisUtterance && (synth.getVoices?.().length || !claudeVoice)) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.08; u.lang = 'en-US'; synth.speak(u); } catch { /* the words are on the screen */ } } else claudeVoice?.speak(text, { rate: 1.1, language: 'en' }).catch(() => {}); }
 /* ---------- the microphone ---------- */
 let rec = null, wantMic = false, quietT = 0, acted = -1;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -273,7 +274,7 @@ function heard(text, final, id) {
   if (c && (final || ['wait', 'done', 'ready'].includes(c[0])) && id !== acted) { acted = final ? -1 : id; f.act('talk', false); do_(c[0], c[1], 'voice'); return; }
   if (id === acted) { if (final) acted = -1; return; }
   f.act('talk', true); clearTimeout(quietT); quietT = setTimeout(() => { f?.act('talk', false); mic('hears', 'Listening'); }, final ? 300 : 1800);
-  if (final) { note(text, 'said'); if (text.split(' ').length > 3) { coachText = 'Got it, saved.'; } }
+  if (final) { note(text, 'said'); if (text.split(' ').length > 3) { coachText = 'Got it, saved.'; coachAt = now + 1; } }
 }
 /* ---------- notes: kept in the browser and, where the page can, for Claude to read ---------- */
 const where = () => (!f ? 'before the start' : f.phase === 'set' ? `in set ${f.i + 1}, ${f.now.name}` : `${Math.round(f.left)} s before set ${f.i + 2}${f.next ? `, ${f.next.name}` : ''}${f.held ? `, held: ${f.held}` : ''}`);
@@ -282,13 +283,13 @@ async function note(text, kind) { const n = { run, kind, text: String(text).slic
 function do_(name, v, by = 'tap') {
   if (!f || !on) return; if (name === 'wait') waits++;
   const cues = f.act(name, v); if (name === 'left') { BEEP.ok(); } if (name === 'weight') { BEEP.ok(); if (by === 'voice') speak(`${v} it is.`); }
-  if (name === 'ready' && cues.some((c) => c.ok === 'set')) { BEEP.ok(); if (by === 'voice') coachText = `Set. ${Math.ceil(f.left)} seconds. Say go to start now.`; }
+  if (name === 'ready' && cues.some((c) => c.ok === 'set')) { BEEP.ok(); if (by === 'voice') coachAt = performance.now(); coachText = `Set. ${Math.ceil(f.left)} seconds. Say go to start now.`; }
   play(cues); draw();
 }
 function play(cues) {
   for (const c of cues) {
     if (c.beep) BEEP[c.beep]?.(c); if (c.held) BEEP.hold();
-    if (c.beep === 'lead') lampsOn = 4 - c.at; if (c.beep === 'go') { lampsOn = 4; youText = ''; coachText = ''; }
+    if (c.beep === 'lead') lampsOn = 4 - c.at; if (c.beep === 'go') { lampsOn = 4; youText = ''; coachAt = performance.now(); coachText = ''; }
     if (c.beep === 'last' && !f.now?.open) speak(`That's ${f.now.reps}.`); if (c.beep === 'last' && f.now?.open) speak('Keep going if you can.');
     if (c.beep === 'rest') { lampsOn = 0; if (f.phase === 'done') setTimeout(finish, 900); }
     if (c.say && c.kind === 'next') { const n = f.next; const said = c.say; speak(`${c.say}${f.q === 'left' ? ' How many more could you do?' : n.warm || f.i < 0 ? ` I'll count you in.` : ''}`); if (f.q === 'left') coachText = said; }
@@ -300,12 +301,12 @@ function extras() { // one coach line at a time, and only where the rest is long
   const n = f.next; if (f.phase !== 'rest' || !n || f.held || f.talking) return;
   if (cued !== f.i && n.cue && n.side !== 'right' && f.now?.ex !== n.ex && f.left < 11 && f.left > 7 && n.gate !== 'gear') { cued = f.i; speak(n.cue); }
   if (f.i === 2 && !paceAsked && !f.q && f.restT > 14 && f.left > 16) { paceAsked = 'open'; draw(); }
-  if (paceAsked === 'open' && (f.left < 8 || f.i !== 2)) { paceAsked = true; coachText = 'Kept the plan as it is.'; }
+  if (paceAsked === 'open' && (f.left < 8 || f.i !== 2)) { paceAsked = true; coachAt = performance.now(); coachText = 'Kept the plan as it is.'; }
 }
 const TALK = 'That one felt lighter than I thought it would and my grip was the first thing to go, so keep the weight where it is and ask me for one more rep next time';
 function pretender() { // with no microphone: the look of a long sentence, and of a microphone that is behind and then deaf. Always tagged
   if (real || !f || f.phase !== 'rest') return; const w = TALK.split(' ');
-  if (f.i === 1 && !f.q && f.restT > 5) { const k = Math.floor((f.restT - 5) * 3.2); if (k < w.length + 3) { f.act('talk', k < w.length); youText = w.slice(0, Math.max(1, k - 2)).join(' '); mic('behind', 'Pretend talk, writing it down'); return; } if (pretend !== 'said') { pretend = 'said'; f.act('talk', false); coachText = 'Got it. Same weight, one more rep next time.'; mic('hears', 'Pretend talk, all heard'); } }
+  if (f.i === 1 && !f.q && f.restT > 5) { const k = Math.floor((f.restT - 5) * 3.2); if (k < w.length + 3) { f.act('talk', k < w.length); youText = w.slice(0, Math.max(1, k - 2)).join(' '); heardAt = performance.now(); mic('behind', 'Pretend talk, writing it down'); return; } if (pretend !== 'said') { pretend = 'said'; f.act('talk', false); coachAt = performance.now(); coachText = 'Got it. Same weight, one more rep next time.'; mic('hears', 'Pretend talk, all heard'); } }
   if (f.i === 4) { mic('deaf', f.restT < 9 ? "Pretend: can't hear you. Tap instead." : 'Taps only'); }
 }
 /* ---------- drawing ---------- */
@@ -341,7 +342,7 @@ function draw() {
   $('num').textContent = set ? (f.setT < 0.9 ? 'Go' : f.n) : f.held && f.held !== 'talk' ? '' : Math.ceil(left);
   $('what').textContent = set ? (f.setT < 0.9 ? '' : f.n >= f.now.reps ? (f.now.open ? 'Keep going' : 'Put it down') : `of ${f.now.reps}`) : f.held === 'wait' ? 'Holding for you' : f.held === 'gear' ? 'Set? Say ready' : f.held === 'talk' ? 'Go on, I\'m listening' : left <= LEAD ? '' : f.next?.side === 'right' ? 'Other arm' : gear && left > (f.next.getIn ?? 5) + LEAD ? `Get the ${s.lb}s` : left <= (f.next?.getIn ?? 5) + LEAD ? 'Get in place' : 'Rest';
   $('dots').hidden = !set; [...$('dots').children].forEach((e, k) => { e.dataset.on = k < f.n; });
-  $('lamps').hidden = set ? f.setT > 1.4 : left > 12 && !f.held; [...$('lamps').children].forEach((e, k) => { e.dataset.on = k < lampsOn; }); if (!set && left > LEAD) lampsOn = 0;
+  $('lamps').hidden = set ? f.setT > 1.4 : left > 12 || (!!f.held && f.held !== 'talk'); [...$('lamps').children].forEach((e, k) => { e.dataset.on = k < lampsOn; }); if (!set && left > LEAD) lampsOn = 0;
   const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(calc(-50% + ${(set ? ($('hero').clientWidth < 700 ? 34 : 0) : (vx(left) - 0.5) * $('hero').clientWidth + near(left) ** 3 * ($('hero').clientWidth < 700 ? 34 : 0)).toFixed(1)}px)) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
   $('step').querySelectorAll('.btn').forEach((b) => { b.style.visibility = set ? 'hidden' : ''; });
   const askNow = !set && (f.q === 'left' && f.restT < 14 && !f.talking ? 'left' : paceAsked === 'open' ? 'pace' : ''); $('ask').hidden = !askNow; $('say').hidden = !!askNow;
@@ -349,7 +350,7 @@ function draw() {
     if (askNow === 'left') { $('ask').firstElementChild.textContent = 'How many more could you do?'; $('chips').innerHTML = [[-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2'], [3, '3+']].map(([v, t]) => `<button class="btn" data-left="${v}">${t}</button>`).join(''); }
     if (askNow === 'pace') { $('ask').firstElementChild.textContent = '3 minutes behind'; $('chips').innerHTML = [['Shorter rests', 74], ['Drop a lift', 66], ['Carry on', 96]].map(([t, w]) => `<button class="btn" data-pace="${t}">${t}<u style="--w:${w}%"></u></button>`).join(''); } }
   if (f.q === 'left' && f.restT >= 14) f.q = null;
-  $('you').hidden = !youText || set && performance.now() - heardAt > 6000; $('you').firstElementChild.textContent = youText; $('coach').hidden = !coachText || set; $('coach').firstElementChild.textContent = coachText; $('say').dataset.one = !coachText;
+  $('you').hidden = !youText || set && performance.now() - heardAt > 6000; $('you').firstElementChild.textContent = youText; $('coach').hidden = !coachText || set || f.talking || (youText && coachAt < heardAt); $('coach').firstElementChild.textContent = coachText;
   $('main').textContent = set ? 'Done' : f.held === 'wait' ? 'Carry on' : f.held === 'gear' ? "I'm set" : f.sure || !gear && f.next?.side !== 'right' && f.restT > 3 ? 'Go now' : "I'm set";
   $('wait').dataset.on = f.held === 'wait'; $('wait').textContent = f.held === 'wait' ? 'Waiting' : 'Wait'; for (const b of [$('wait'), $('more')]) b.style.visibility = set && !(b.id === 'wait' && f.setT < 4) ? 'hidden' : '';
 }
@@ -372,7 +373,7 @@ addEventListener('click', async (e) => {
   else if (b.id === 'wait') do_(f.held === 'wait' ? 'go on' : 'wait'); else if (b.id === 'more') do_('more');
   else if (b.id === 'less' || b.id === 'heavier') do_('weight', Math.max(0, f.next.lb + (b.id === 'less' ? -1 : 1) * (f.next.lb < 15 ? 2 : 5)));
   else if (d.left !== undefined) do_('left', Number(d.left));
-  else if (d.pace) { pace = d.pace === 'Carry on' ? 0 : 1; if (pace) f.o.shorten = 0.8; paceAsked = true; coachText = { 'Shorter rests': 'Shorter rests from here. Back on plan.', 'Drop a lift': 'Dropped the last extra. Back on plan.', 'Carry on': 'The plan stays as it is.' }[d.pace]; BEEP.ok(); note(`Pace: ${d.pace}`, 'choice'); was = ''; draw(); }
+  else if (d.pace) { pace = d.pace === 'Carry on' ? 0 : 1; if (pace) f.o.shorten = 0.8; paceAsked = true; coachAt = performance.now(); coachText = { 'Shorter rests': 'Shorter rests from here. Back on plan.', 'Drop a lift': 'Dropped the last extra. Back on plan.', 'Carry on': 'The plan stays as it is.' }[d.pace]; BEEP.ok(); note(`Pace: ${d.pace}`, 'choice'); was = ''; draw(); }
   else if (b.id === 'off') { on = false; $('sheet').hidden = false; $('saved').textContent = ''; $('words').value = ''; $('picks').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); }
   else if (d.pick || d.which) { if (d.which) $('which').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); d.on = d.on !== 'true'; }
   else if (b.id === 'send' || b.id === 'keep') { const box = b.id === 'send' ? $('words') : $('last'), got = [...(b.id === 'send' ? $('picks') : $('which')).querySelectorAll('[data-on=true]')].map((x) => x.textContent); const say = b.id === 'send' ? $('saved') : $('kept'); if (!got.length && !box.value.trim()) { say.textContent = 'Tap one, or write a word.'; return; } const ok = await note([...got, box.value.trim()].filter(Boolean).join('. '), b.id === 'send' ? 'off' : 'answer'); say.textContent = ok ? 'Saved. Claude can read it.' : 'Kept on this device. Press Copy my notes at the end and paste them in the chat.'; if (b.id === 'send') setTimeout(back, 900); }
