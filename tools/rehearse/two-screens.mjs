@@ -62,6 +62,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
   const h = await serveHome(new URL(base).origin);
   const main = scene.laptop ? { ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, deviceScaleFactor: 1 } } : { ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } };
   const a = await cdp.page(main, { warmUp: true }), b = scene.laptop ? null : await cdp.page({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, deviceScaleFactor: 1 } }, { warmUp: true }); // each a browser of its own
+  if (b) await a.send('Emulation.setUserAgentOverride', { userAgent: PIXEL_6.userAgent, platform: PIXEL_6.platform, userAgentMetadata: { platform: 'Android', platformVersion: '14', architecture: '', model: 'Pixel 6', mobile: true } }); // the page asks Chrome whether it is a phone, not only its name
   const saved = savedOf(now, scene), log = [], began = real();
   for (const p of [a, b].filter(Boolean)) {
     const seed = p === a ? Object.entries(saved).map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('') : '';

@@ -11,6 +11,7 @@
   asks under 400 times; an hour followed is about 3,600 of the 100,000 requests a day Cloudflare's free plan has (its limits page, read Dec 30).
 - **Both clocks agree** by the least difference seen between the phone's word of the time and the home's, and the quickest answer the screen had. Only moments are sent, so the rest runs on by itself between two answers.
 - **By name what goes** (`STEP`, `ITEM`, `DONE`, `STANDS`): never what hurts, a lift held light for it, a set cut short, or what the coach said.
+- **A device never follows the workout it began** (`liftOwn`, Dec 31): it shows the way to carry on. Before, a laptop he lifted on, loaded again, followed itself and had nothing to press.
 - **The word in the clock's place goes too** (`waits`, Dec 31): while the phone waits for "ready" its clock stands, and a clock that ran on here would begin a set that nobody begins.
 - **A workout whose times move and nothing else** (its page open behind it) is told less and less often, and one that lost the screen to a later workout stays quiet until something is done in it: an outside reader measured 1,200 questions in ten minutes from each.
 - Signing out on any device takes the row away; a phone still lifting puts it back within 20 s.

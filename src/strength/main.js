@@ -1105,8 +1105,8 @@ function openLive() {
   drawFollow();
   if (!me) return;
   const ask = askHome(WHERE.home, me.token);
-  liveOut = new LiveOut({ ask });
-  if (!isPhone()) liveIn = new LiveIn({ ask, onNews: heardLive });
+  liveOut = new LiveOut({ ask, onBegun: (at) => { try { phone.setItem(K.liftOwn, String(at)); } catch { /* a full device: it may follow itself for a moment, that is all */ } } });
+  if (!isPhone()) liveIn = new LiveIn({ ask, onNews: heardLive, own: () => Number(phone.getItem(K.liftOwn)) });
 }
 /** How this workout stands, to whoever follows it; nothing here waits for it. */
 function passOn() {
