@@ -76,7 +76,7 @@ try {
       await h.run(h.want.length || moves ? 0.5 : 2);
     } else { was = now.screen; if (now.screen === 'ready') await h.say('ready'); else { await h.until(`document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`, 100); await h.run(1); await h.say('done'); } }
   }
-  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, times, taken, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
+  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, times, taken, gentle: await p.evaluate("JSON.parse(localStorage.getItem('domestique:strength:buddy') ?? '[]').at(-1)?.gentle ?? null"), state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
   console.log(`${rows.length} pictures, ${rest + 1} rests${times.length ? `, the light takes ${times.map((t) => t.ms).join(', ')} ms` : ''}`);
 } finally { await browser.stop(); site.close(); }
 process.exit(0);
