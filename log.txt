@@ -1,0 +1,4 @@
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop  58166 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":65396,"results":[{"name":"a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop","device":"pixel6","ok":true,"ms":58166,"detail":{"looked":46}}]}
+(node:2428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
