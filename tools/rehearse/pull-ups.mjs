@@ -82,14 +82,18 @@ const WALKS = [
     await begin(h);
     await h.say('I have a pull-up bar now'); await h.run(10);
     await snap('said-bar', 'You told the coach that you have a pull-up bar now.');
-    await h.toLift(/pull-up/i); await h.run(8); await h.say('done'); await h.run(6);
-    const was = await p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session?.log?.length ?? -1`);
+    await h.toLift(/pull-up/i); await h.run(14); await h.say('done'); await h.run(6);
+    await must(h.until(`${live}.screen === 'set' && /set 1 of/i.test(document.getElementById('live').textContent) && /pull-up/i.test(${lift})`, 1).then(async (ok) => { for (let n = 0; n < 20 && !ok; n += 1) { if (await p.evaluate(`${live}.screen === 'set'`)) { await h.run(14); await h.say('done'); } else await h.say('ready'); await h.run(2); ok = await p.evaluate(`${live}.screen === 'set' && /set 1 of/i.test(document.getElementById('live').textContent) && /pull-up/i.test(${lift})`); } return ok; }), 'never got to the first set of pull-ups');
+    await h.run(14); await h.say('I got two'); await h.run(4);
+    const kept = `JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session`, was = await p.evaluate(`[${kept}.log.length, ${kept}.steps.filter((x) => x.lower).length]`);
     await p.go(await p.evaluate('location.href')); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(2000)');
     await snap('said-again', 'The app updated itself in the middle of your workout.');
     if (await h.up('open-go')) await h.tap('open-go');
     await h.run(3);
-    await must(p.evaluate(`/pull-up|bench/i.test(document.getElementById('live').textContent)`), 'the workout was gone after the page loaded again'); console.log('sets kept over the reload:', was);
-    await toTheEnd(h, p);
+    await must(p.evaluate(`/pull-up|bench/i.test(document.getElementById('live').textContent)`), 'the workout was gone after the page loaded again'); const is = await p.evaluate(`[${kept}.log.length, ${kept}.steps.filter((x) => x.lower).length]`);
+    await must(was[1] === 3 && String(is) === String(was), `sets and slow lowers before the page loaded again: ${was}, after: ${is}`); console.log('sets and slow lowers kept over the reload:', String(is));
+    await toTheEnd(h, p); await h.run(8);
+    const sets = await p.evaluate(SETS); await must(count(sets, 'pull-up') === 4 && count(sets, 'pull-up slow') === 3, `saved after the page loaded again: ${sets.join(', ')}`);
   } },
 ];
 

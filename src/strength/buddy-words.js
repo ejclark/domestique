@@ -102,7 +102,7 @@ export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(
 export const LOWER_LINE = 'Step up on a chair, chin over the bar. Five seconds down, then step up again.';
 export const HELP_LINE = 'Feet on a chair, let your legs help.';
 /** The rest of this lift is slow lowerings from here. */
-export const LOWERS_NEXT = `Slow lowers from here. ${LOWER_LINE}`;
+export const LOWERS_NEXT = 'Slow lowers from here: a chair up, five seconds down.'; // short: it stands on the screen too; the whole of it comes with the set
 /** The same, asked for in the middle of a set. */
 export const LOWERS_AFTER = 'Finish this set as it is. The ones after it are slow lowers.';
 /** Their pull-up bar is there, or gone. today: this workout was laid out again around it. */

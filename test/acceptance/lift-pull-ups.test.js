@@ -114,6 +114,11 @@ test('Q: I say "I got two" and nothing else. Does it notice?', async () => {
   }
 });
 
+test('Q: it asked whether I got them all, and I said how many. Is the question gone? On every lift', async () => {
+  const g = gym({ key: null, workout: { name: 'Day T', items: [{ ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] } }); await g.wait(20); await g.say('ready'); await g.wait(9);
+  await g.say('done'); await g.wait(3); assert.equal(g.b.openAsk()?.id, 'all'); await g.say('I got eight'); await g.wait(5); assert.notEqual(g.b.openAsk()?.id, 'all');
+});
+
 test('Q: can I just say it? The bar, and the slow lowers', () => {
   const bar = (t) => { const c = parseHeard(t); return c?.type === 'bar' ? c.on : null; };
   for (const t of ['I have a pull-up bar now', 'the pull up bar is up', 'I brought down the pull-up bar', 'add pull ups']) assert.equal(bar(t), true, t);
