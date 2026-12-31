@@ -1,0 +1,1 @@
+H01+H04+H07+H10+H13: numbers and lifting setup on two devices :: online there is [{"id":"numbers","changed":1798704420804},{"id":"program","changed":1798704420821},{"id":"weight","changed":1798704420811},{"id":"weights","changed":1798704420817}], at the first copy; 1 did not load, first 404 http://127.0.0.1:45399/favicon.ico
