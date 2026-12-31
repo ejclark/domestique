@@ -1,0 +1,6 @@
+1: words 80d08ee9, looks 11a79c67, as it was at K-7ce9f559, 131 s
+2: words 750e6975, looks 11a79c67, as it was at K-7ce9f559, 122 s
+3: words e7e47a02, looks 11a79c67, as it was at K-7ce9f559, 122 s
+✗ ride.html: 3 different walks
+(node:2913) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
