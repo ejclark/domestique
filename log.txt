@@ -1,0 +1,13 @@
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #1  218028 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #2  220958 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #3  218186 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #4  220957 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #5  220958 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #6  217938 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #7  139429 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #8  141280 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #9  141371 ms  {"screens":6,"known":0}
+pass  by key: what is pressed keeps its place, a box holds it and gives it back #10  139180 ms  {"screens":6,"known":0}
+0 of 10 went wrong
+(node:2947) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
