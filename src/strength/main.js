@@ -46,7 +46,7 @@ import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, c
 import { moveFor } from './technique.js';
 import { WARM, WarmUp, setWarm, warmDue, warmOn } from './warm-up.js';
 import { drawWarm, moveFigure } from './gentle-ui.js';
-import { moveLine, moveNow, skipMove, tickMove } from './between.js';
+import { MOVE_WORDS, moveLine, moveNow, movesFor, skipMove, tickMove } from './between.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
@@ -977,7 +977,7 @@ function begin(demo, picked = null, open = null, rest = null) {
   }
   asker.prepare(run.session.steps.map((x) => x.ex));
   pairReady(run.session.steps.map((x) => x.ex));
-  prepare3d([...run.session.steps.map((x) => x.ex), ...(run.warms || run.hurt?.shows ? Object.keys(WARM) : [])]);
+  prepare3d([...run.session.steps.map((x) => x.ex), ...(run.warms || run.hurt?.shows ? Object.keys(WARM) : []), ...movesFor(run.session)]);
   isHere(!demo);
   readPast(run);
   $('pick').hidden = true;
@@ -1134,7 +1134,7 @@ function startFollow(snap) {
   run.hurt = WarmUp.of(snap.warm);
   run.limits = limitsFor(session, snap.workout, {});
   run.lessons = lessonsFor(session, now);
-  prepare3d([...session.steps.map((x) => x.ex), ...(run.hurt ? Object.keys(WARM) : [])]);
+  prepare3d([...session.steps.map((x) => x.ex), ...(run.hurt ? Object.keys(WARM) : []), ...movesFor(session)]);
   readPast(run);
   $('pick').hidden = true;
   $('live').hidden = false;
@@ -1635,7 +1635,8 @@ function draw() {
   if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0), shortName(v.step));
   else $('label').textContent = vm.label ?? '';
   const after = vm.screen === 'checkin' && framed(); // the last set is in, its question is up: he and the set keep their places
-  drawName($('exercise'), after ? shortName(v.step) : isSet ? (framed() ? shortName(v.step) : vm.exercise) : ''); // in the frame, the rest's own name for it
+  const easy = v.phase === 'rest' && !run.demo ? moveNow(run.session, now) : null; // the gentle move of this rest has the name's place while it lasts (lift-look.css)
+  drawName($('exercise'), after ? shortName(v.step) : isSet ? (framed() ? shortName(v.step) : vm.exercise) : easy ? MOVE_WORDS[easy.id].name : ''); // in the frame, the rest's own name for it
   const into = v.phase === 'rest' && !single && $('live').dataset.soon === 'true' && counting() && !v.next.own && !question ? aboutToCount(v.next, v.restLeftSec) : null; // the last seconds run on into the count: its place is there, empty
   $('live').dataset.into = String(Boolean(into));
   drawTarget($('target'), $('plates'), isSet || after ? v.step : into ? v.next : null, run.kit, into ? countCell(into, v.next) : after ? { n: v.asking?.reps ?? v.step.reps, dim: false, of: v.step.reps, sub: '' } : countCell(c, v.step));

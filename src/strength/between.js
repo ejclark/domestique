@@ -53,7 +53,7 @@ export const MOVE_WORDS = {
 export const moveName = ({ id, side }) => `${MOVE_WORDS[id].name}${side ? `, ${side}` : ''}`;
 export const moveLine = ({ id, side }) => MOVE_WORDS[id].say.replace('{Side}', side === 'left' ? 'Left' : 'Right');
 
-const works = (ex) => [...EXERCISES[ex].muscles, ...EXERCISES[ex].also];
+const works = (ex) => !EXERCISES[ex] ? [] : [...EXERCISES[ex].muscles, ...EXERCISES[ex].also];
 /** Every muscle with a set still to come. */
 const toCome = (session) => new Set(session.steps.slice(session.i + 1).filter((s) => EXERCISES[s.ex] && s.kind !== 'skipped').flatMap((s) => works(s.ex)));
 const kept = (session) => session.moves ?? [];
@@ -63,6 +63,12 @@ export const skipsToday = (session) => kept(session).filter((m) => m.did === 'sk
 function turn(session, sore) {
   const busy = toCome(session), times = (o) => kept(session).filter((m) => m.id === o.id && m.side === o.side).length;
   return ORDER.filter((o) => !o.spares.some((m) => busy.has(m)) && !o.uses.some((a) => sore.includes(a))).reduce((best, o) => (!best || times(o) < times(best) ? o : best), null);
+}
+
+/** The moves this workout can come to, for whoever has to fetch them first: those that leave alone every muscle of its last lift. @returns {string[]} */
+export function movesFor(session) {
+  const last = new Set(works(session.steps.at(-1)?.ex));
+  return [...new Set(ORDER.filter((o) => !o.spares.some((m) => last.has(m))).map((o) => o.id))];
 }
 
 /** Did a set end early, or go to the last rep they had? */

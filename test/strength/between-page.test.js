@@ -68,6 +68,7 @@ test('Q: bench and rows: which rests have a move, and does it say what to do in 
     const line = await setThenRest(110);
     if (!line) continue;
     seen.push(line);
+    assert.equal(text('exercise'), 'Hip hold');
     assert.match(line, /Left knee down\. Tuck your hips under/);
     assert.equal(text('more'), 'Skip this move');
     await advance(2500);

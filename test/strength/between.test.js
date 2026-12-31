@@ -5,7 +5,7 @@ import { Session } from '../../src/strength/session.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
-import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, gentleOut, skipMove, tickMove } from '../../src/strength/between.js';
+import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, gentleOut, movesFor, skipMove, tickMove } from '../../src/strength/between.js';
 import { isMove } from '../../src/lifter3d/moves/index.js';
 
 const START = 1_000_000;
@@ -165,4 +165,11 @@ test('every move has a film and one short line that says which side', () => {
   for (const id of ['hip-hold', 'ankle-rock', 'bench-reach']) assert.ok(isMove(id));
   assert.equal(moveLine({ id: 'hip-hold', side: 'right' }), 'Right knee down. Tuck your hips under, then ease them forward.');
   for (const id of ['hip-hold', 'ankle-rock', 'bench-reach']) assert.ok(moveLine({ id, side: 'left' }).length <= 64);
+});
+
+test('every move that a workout comes to was fetched before it', () => {
+  for (const id of Object.keys(DAYS)) for (const pairs of [true, false]) {
+    const steps = day(id, pairs), had = movesFor(new Session(steps));
+    for (const m of lift(steps, { dice: luck(3) }).moves) assert.ok(had.includes(m.id), `${id}: ${m.id}`);
+  }
 });
