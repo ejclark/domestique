@@ -1,0 +1,11 @@
+pass  a new version mid-ride, by voice [pixel6]  127649 ms
+pass  a new version mid-ride that fails [pixel6]  126345 ms
+pass  a new version mid-ride, no sensors [pixel6]  44804 ms
+pass  from the live version, mid-ride [pixel6]  63945 ms
+pass  a new version mid-ride, by voice [mac]  125193 ms
+pass  a new version mid-ride that fails [mac]  126652 ms
+pass  a new version mid-ride, no sensors [mac]  49938 ms
+pass  from the live version, mid-ride [mac]  49277 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":136772,"results":[{"name":"a new version mid-ride, by voice [pixel6]","device":"pixel6","ok":true,"ms":127649,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride that fails [pixel6]","device":"pixel6","ok":true,"ms":126345,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors [pixel6]","device":"pixel6","ok":true,"ms":44804,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-ride [pixel6]","device":"pixel6","ok":true,"ms":63945,"detail":{"live":"4c2b63c","readings":1048,"step":"1 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride, by voice [mac]","device":"mac","ok":true,"ms":125193,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"a new version mid-ride that fails [mac]","device":"mac","ok":true,"ms":126652,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version mid-ride, no sensors [mac]","device":"mac","ok":true,"ms":49938,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-ride [mac]","device":"mac","ok":true,"ms":49277,"detail":{"live":"4c2b63c","readings":1048,"step":"1 / 1 / 0,1,0,1,0,1,0"}}]}
+(node:2732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
