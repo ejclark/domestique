@@ -118,6 +118,7 @@ test('Q: I was looking away. Can I read what it heard me say, all of it, and onl
   assert.equal(micLook(v, 6000).title, `“${said}”`); assert.equal(micLook(v, 60000).title, `“${said}”`, 'and it stays'); assert.equal(micLook(v, 60000).sign, '');
   assert.equal(micLook({ ...v, rest: 8000 }, 8500).title, 'Got that', 'the last rest\'s words are not this one\'s');
   assert.equal(micLook({ ...v, rest: null }, 6000).title, 'Got that', 'in a set there is no time to read');
+  assert.equal(micLook({ ...v, secret: true }, 6000).title, 'Got that', 'a number or a code in it is not put on a television');
   const long = micLook({ rest: 0, coming: `${said} and ${said} and ${said}` }, 1).title; assert.ok(long.length < 120 && long.startsWith('“… ') && long.endsWith('hurt”'), long);
 });
 

@@ -38,7 +38,7 @@ export function micLook(v, now) {
   if (v.passed) return { sign: 'missed', title: v.passed === 'theirs' ? LEFT_LINE : OTHERS_LINE, moving };
   const got = v.heardAt != null && v.heard && now - v.heardAt < GOT_MS && v.took !== false;
   if (v.behind && !got) return { sign: 'behind', title: BEHIND_LINE, moving };
-  if (v.rest != null && v.heard?.length > SHORT && v.heardAt >= v.rest) return { sign: got ? 'noted' : moving ? 'you' : '', title: whole(v.heard), moving, whole: true };
+  if (v.rest != null && !v.secret && v.heard?.length > SHORT && v.heardAt >= v.rest) return { sign: got ? 'noted' : moving ? 'you' : '', title: whole(v.heard), moving, whole: true };
   if (v.heardAt != null && v.heard && v.took === false && now - v.heardAt < GOT_MS) return { sign: moving ? 'you' : '', title: v.heard.length <= SHORT ? `Heard “${v.heard}”` : 'Heard you', moving }; // nothing came of it: no tick, and never "Got"
   if (got) return { sign: 'noted', title: v.heard.length <= SHORT ? `Got “${v.heard}”` : 'Got that', moving };
   return { sign: moving ? 'you' : '', title: '', moving };
