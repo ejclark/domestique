@@ -139,7 +139,7 @@ export function findChrome(env = process.env) {
  * from the checkout's commit). Refuses paths outside the root.
  * @param {string} [root] @returns {Promise<{url: string, close: () => void}>}
  */
-export function serve(root = ROOT) {
+export function serve(root = ROOT, headers = {}) {
   let down = false; // no signal, for a test that wants none
   let slow = 0; // ms before each answer
   const server = createServer((req, res) => (down ? req.socket.destroy() : slow ? setTimeout(answer, slow, req, res) : answer(req, res)));
@@ -151,7 +151,7 @@ export function serve(root = ROOT) {
     if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(readFileSync(file));
   };
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
