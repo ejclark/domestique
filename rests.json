@@ -1,0 +1,726 @@
+{
+ "rows": [
+  {
+   "name": "warm-ask",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-3",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-12",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-22",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-43",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-50",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-83",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-over",
+   "screen": "ready",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "move-1-begins",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:44",
+   "left": 44,
+   "next": "Bench press",
+   "bar": "--left: 58.7%; --part: 44.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-1-mistake",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:40",
+   "left": 40,
+   "next": "Bench press",
+   "bar": "--left: 53.3%; --part: 44.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "low back arching",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-1-right",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Bench press",
+   "bar": "--left: 49.3%; --part: 44.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-1-close",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:34",
+   "left": 34,
+   "next": "Bench press",
+   "bar": "--left: 45.3%; --part: 44.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-1-held",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Bench press",
+   "bar": "--left: 36.0%; --part: 44.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-1-over",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Bench press",
+   "bar": "--left: 32.0%; --part: 44.5%",
+   "lit": "",
+   "steps": [
+    "Feet flat"
+   ],
+   "foot": "",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-begins",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:44",
+   "left": 44,
+   "next": "Bench press",
+   "bar": "--left: 58.7%; --part: 43.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Right knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-mistake",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:41",
+   "left": 41,
+   "next": "Bench press",
+   "bar": "--left: 54.7%; --part: 43.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Right knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-right",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Bench press",
+   "bar": "--left: 49.3%; --part: 43.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Right knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-close",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:34",
+   "left": 34,
+   "next": "Bench press",
+   "bar": "--left: 45.3%; --part: 43.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Right knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-held",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Bench press",
+   "bar": "--left: 36.0%; --part: 43.5%",
+   "lit": "",
+   "steps": [],
+   "foot": "Right knee down. Tuck your hips under, then ease them forward.",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-2-over",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Bench press",
+   "bar": "--left: 32.0%; --part: 43.5%",
+   "lit": "",
+   "steps": [
+    "Shoulders back and down"
+   ],
+   "foot": "",
+   "kept": "Last setRow10 reps · 20 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-begins",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:44",
+   "left": 44,
+   "next": "Close-grip press",
+   "bar": "--left: 58.7%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left foot in front, heel down. Rock your knee over your toes.",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-mistake",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:40",
+   "left": 40,
+   "next": "Close-grip press",
+   "bar": "--left: 53.3%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "heel coming up",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-right",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:37",
+   "left": 37,
+   "next": "Close-grip press",
+   "bar": "--left: 49.3%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left foot in front, heel down. Rock your knee over your toes.",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-close",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:34",
+   "left": 34,
+   "next": "Close-grip press",
+   "bar": "--left: 45.3%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left foot in front, heel down. Rock your knee over your toes.",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-held",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:27",
+   "left": 27,
+   "next": "Close-grip press",
+   "bar": "--left: 36.0%; --part: 0.0%",
+   "lit": "",
+   "steps": [],
+   "foot": "Left foot in front, heel down. Rock your knee over your toes.",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  },
+  {
+   "name": "move-3-over",
+   "screen": "rest",
+   "held": "false",
+   "wired": "false",
+   "busy": "false",
+   "clock": "0:24",
+   "left": 24,
+   "next": "Close-grip press",
+   "bar": "--left: 32.0%; --part: 0.0%",
+   "lit": "Elbows close to your ribs",
+   "steps": [
+    "Elbows close to your ribs",
+    "Finish over your shoulders",
+    "Tuck elbows and touch chest",
+    "Avoid: elbows flaring out"
+   ],
+   "foot": "Elbows close to your ribs",
+   "kept": "Last setHammer curl11 reps · 12.5 lbFix: “I got 8”"
+  }
+ ],
+ "times": [],
+ "taken": [
+  [
+   "00-bench-press",
+   43,
+   "talk",
+   ""
+  ],
+  [
+   "00-bench-press",
+   42,
+   "",
+   ""
+  ],
+  [
+   "00-bench-press",
+   35,
+   "talk",
+   ""
+  ],
+  [
+   "00-bench-press",
+   32,
+   "",
+   ""
+  ],
+  [
+   "00-bench-press",
+   22,
+   "",
+   "Elbows halfway out"
+  ],
+  [
+   "00-bench-press",
+   17,
+   "",
+   ""
+  ],
+  [
+   "01-bench-press",
+   43,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "01-bench-press",
+   35,
+   "talk",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "01-bench-press",
+   28,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "01-bench-press",
+   18,
+   "",
+   "Shoulders back and down"
+  ],
+  [
+   "01-bench-press",
+   14,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "02-row",
+   30,
+   "",
+   "Last set: how many more could you have done?“Two left”, or s"
+  ],
+  [
+   "02-row",
+   20,
+   "",
+   "Palm faces the bench."
+  ],
+  [
+   "03-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "03-bench-press",
+   69,
+   "",
+   ""
+  ],
+  [
+   "03-bench-press",
+   55,
+   "talk",
+   "Palms face your feet."
+  ],
+  [
+   "03-bench-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "03-bench-press",
+   45,
+   "talk",
+   "Left knee down. Tuck your hips under, then ease them forward"
+  ],
+  [
+   "03-bench-press",
+   23,
+   "talk",
+   ""
+  ],
+  [
+   "03-bench-press",
+   22,
+   "",
+   ""
+  ],
+  [
+   "05-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "05-bench-press",
+   69,
+   "",
+   ""
+  ],
+  [
+   "05-bench-press",
+   55,
+   "talk",
+   "Palms face your feet."
+  ],
+  [
+   "05-bench-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "05-bench-press",
+   45,
+   "talk",
+   "Right knee down. Tuck your hips under, then ease them forwar"
+  ],
+  [
+   "05-bench-press",
+   23,
+   "talk",
+   ""
+  ],
+  [
+   "05-bench-press",
+   22,
+   "",
+   ""
+  ],
+  [
+   "07-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "07-bench-press",
+   69,
+   "",
+   ""
+  ],
+  [
+   "07-bench-press",
+   55,
+   "talk",
+   "Palms face your feet."
+  ],
+  [
+   "07-bench-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "07-bench-press",
+   45,
+   "",
+   ""
+  ],
+  [
+   "07-bench-press",
+   34,
+   "",
+   "Elbows halfway out"
+  ],
+  [
+   "07-bench-press",
+   32,
+   "",
+   "Palms face your feet."
+  ],
+  [
+   "07-bench-press",
+   25,
+   "talk",
+   ""
+  ],
+  [
+   "07-bench-press",
+   21,
+   "",
+   ""
+  ],
+  [
+   "09-close-grip-press",
+   73,
+   "lesson",
+   ""
+  ],
+  [
+   "09-close-grip-press",
+   55,
+   "lesson",
+   "Elbows close to your ribs"
+  ],
+  [
+   "09-close-grip-press",
+   46,
+   "lesson",
+   "Finish over your shoulders"
+  ],
+  [
+   "09-close-grip-press",
+   43,
+   "lesson",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "09-close-grip-press",
+   41,
+   "lesson",
+   "Finish over your shoulders"
+  ],
+  [
+   "09-close-grip-press",
+   39,
+   "lesson",
+   ""
+  ],
+  [
+   "09-close-grip-press",
+   19,
+   "lesson",
+   "Finish over your shoulders"
+  ],
+  [
+   "09-close-grip-press",
+   15,
+   "lesson",
+   "Palms face each other."
+  ],
+  [
+   "09-close-grip-press",
+   13,
+   "",
+   "Palms face each other."
+  ],
+  [
+   "10-hammer-curl",
+   30,
+   "",
+   "Last set: how many more could you have done?“Two left”, or s"
+  ],
+  [
+   "10-hammer-curl",
+   20,
+   "",
+   "Palms face each other the whole time."
+  ],
+  [
+   "11-close-grip-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "11-close-grip-press",
+   69,
+   "",
+   ""
+  ],
+  [
+   "11-close-grip-press",
+   55,
+   "talk",
+   "Elbows close to your ribs"
+  ],
+  [
+   "11-close-grip-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "11-close-grip-press",
+   45,
+   "talk",
+   "Left foot in front, heel down. Rock your knee over your toes"
+  ]
+ ],
+ "gentle": {
+  "warmUp": "done",
+  "moves": [
+   {
+    "move": "Hip hold, left",
+    "did": "done",
+    "after": "One-arm dumbbell row 1/4",
+    "next": "Dumbbell bench press 2/4",
+    "nextShort": false
+   },
+   {
+    "move": "Hip hold, right",
+    "did": "done",
+    "after": "One-arm dumbbell row 2/4",
+    "next": "Dumbbell bench press 3/4",
+    "nextShort": false
+   },
+   {
+    "move": "Ankle rocks, left",
+    "did": "done",
+    "after": "Hammer curl 1/4",
+    "next": "Close-grip dumbbell press 2/4"
+   }
+  ]
+ },
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--full",
+  "--day",
+  "u4a",
+  "--warm",
+  "--moves",
+  "3"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 100
+}
