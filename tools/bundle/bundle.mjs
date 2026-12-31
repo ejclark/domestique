@@ -68,7 +68,7 @@ export async function bundle(site, version, { maps = false, split = {} } = {}) {
   for (const p of pages) {
     const mine = asked[p].map((src) => name(p, src)), sheets = [...html[p].matchAll(SHEET)].map((m) => m[1]); let text = html[p];
     if (sheets.length) { // in the order the page has them: a later rule wins
-      const css = sheets.map((s) => slimCss(readFileSync(join(site, s), 'utf8'))).join('\n').replace(/url\((["']?)(?!data:|https?:|\/|#)/g, 'url($1../'), file = `${DIR}/${basename(p, '.html')}-${short(css)}.css`;
+      const css = sheets.map((s) => slimCss(readFileSync(join(site, s), 'utf8'))).join('\n').replace(/url\((?!["']?(?:data:|https?:|\/|#|%23))(["']?)/g, 'url($1../'), file = `${DIR}/${basename(p, '.html')}-${short(css)}.css`;
       writeFileSync(join(site, file), css); let n = 0; text = text.replace(SHEET, () => (n++ ? '' : `<link rel="stylesheet" href="${file}?v=${version}">`));
     }
     ever[p] = [...new Set(mine.flatMap(later))];
