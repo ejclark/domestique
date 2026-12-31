@@ -1,0 +1,119 @@
+[
+ [
+  "\"How to ›\" looks like a button and a tap on it does nothing (.st-tile-pic)",
+  [
+   "phone, u4a, db-bench large",
+   "phone, u4a, row large",
+   "phone, u4a, close-press large",
+   "phone, u4a, lateral-raise large",
+   "phone, l4a, leg-curl large",
+   "phone, l4a, leg-extension large",
+   "phone, l4a, calf-raise large",
+   "phone, u4b, incline-press large",
+   "phone, u4b, lateral-raise large",
+   "phone, l4b, db-hip-thrust large",
+   "phone, l4b, calf-raise large",
+   "phone, l4b, reverse-lunge large",
+   "phone, easy, db-bench large",
+   "phone, easy, row large",
+   "phone, easy, incline-press large"
+  ]
+ ],
+ [
+  "a finger on \"How to\" does not open the lift's page",
+  [
+   "db-bench at 138,636: .st-tile-pic",
+   "row at 174,636: .st-tile-pic",
+   "close-press at 136,636: .st-tile-pic",
+   "hammer-curl at 136,636: img",
+   "lateral-raise at 137,636: .st-tile-pic",
+   "db-squat at 137,636: img",
+   "leg-curl at 137,636: .st-tile-pic",
+   "rdl at 137,637: img",
+   "leg-extension at 137,636: .st-tile-pic",
+   "calf-raise at 174,636: .st-tile-pic",
+   "incline-press at 138,636: .st-tile-pic",
+   "curl at 136,636: img",
+   "cs-row at 138,636: img",
+   "lateral-raise at 137,636: .st-tile-pic",
+   "triceps at 137,636: img",
+   "db-hip-thrust at 138,636: .st-tile-pic",
+   "calf-raise at 174,636: .st-tile-pic",
+   "reverse-lunge at 174,636: .st-tile-pic",
+   "sl-rdl at 173,636: img",
+   "db-bench at 138,636: .st-tile-pic",
+   "row at 174,636: .st-tile-pic",
+   "incline-press at 138,636: .st-tile-pic",
+   "curl at 137,636: img"
+  ]
+ ],
+ [
+  "\"How to ›\" looks like a button and a tap on it does nothing (img)",
+  [
+   "phone, u4a, hammer-curl large",
+   "phone, l4a, db-squat large",
+   "phone, l4a, rdl large",
+   "phone, u4b, curl large",
+   "phone, u4b, cs-row large",
+   "phone, u4b, triceps large",
+   "phone, l4b, sl-rdl large",
+   "phone, easy, curl large"
+  ]
+ ],
+ [
+  "\"How to ›\" is no button itself: a tap on it falls through to .st-tile-go",
+  [
+   "phone, u4b, band-pull-apart large",
+   "phone, l4b, reverse-crunch large",
+   "phone, easy, bodyweight-squat large"
+  ]
+ ],
+ [
+  "a tap on \"Today Easy Fri Thighs Sat Incline Sun Hi\" lands on #start",
+  [
+   "phone, #plan"
+  ]
+ ],
+ [
+  "a tap on \"CC BY 3.0\" lands on #top-credit",
+  [
+   "phone, #settings"
+  ]
+ ],
+ [
+  "a tap on \"Sign in By invite\" lands on #position-fig",
+  [
+   "phone, #position-split-squat"
+  ]
+ ],
+ [
+  "a tap on \"2 Dumbbell bench press: 3 × 8-12 (aim 10\" lands on button",
+  [
+   "laptop, #plan"
+  ]
+ ],
+ [
+  "a tap on \"3 One-arm dumbbell row: 2 × 8-12 each si\" lands on button",
+  [
+   "laptop, #plan"
+  ]
+ ],
+ [
+  "a tap on \"4 Incline dumbbell press: 3 × 8-12 (aim \" lands on button",
+  [
+   "laptop, #plan"
+  ]
+ ],
+ [
+  "a tap on \"5 Dumbbell curl: 2 × 10-15 (aim 13) · 8 \" lands on button",
+  [
+   "laptop, #plan"
+  ]
+ ],
+ [
+  "a tap on \"Sign in By invite\" lands on #position-round",
+  [
+   "laptop, #position-split-squat"
+  ]
+ ]
+]
