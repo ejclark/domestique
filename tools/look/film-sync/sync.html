@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta name=viewport content="width=device-width"><style>body{margin:0;background:#000}#s{position:relative;width:360px;height:640px}video,canvas{position:absolute;left:0;top:0;width:360px;height:640px}</style><div id=s></div><script>
+const mode=new URLSearchParams(location.search).get('m'), W=360,H=640,N=96, s=document.getElementById('s'); window.stat={drawn:0,late:0,mode};
+const c=document.createElement('canvas'); c.width=W;c.height=H; const g=c.getContext('2d');
+const mark=(f)=>{const t=f/N*2*Math.PI,x=180+110*Math.sin(t),y=300-150*Math.cos(t); g.strokeStyle='#cf3';g.lineWidth=3;g.beginPath();g.arc(x,y,16,0,7);g.stroke(); for(let b=0;b<8;b++){g.fillStyle=f>>b&1?'#fff':'#000';g.fillRect(20+b*40,560,32,32);} stat.drawn++; stat.f=f;};
+const frameAt=(t)=>Math.min(N-1,Math.max(0,Math.round(t*24)))%N;
+(async()=>{
+ if(mode==='webcodecs'){
+  s.append(c); const idx=await (await fetch('film.json')).json(), buf=await (await fetch('film.vp9')).arrayBuffer(); const at=[];let o=0;for(const [k,n] of idx){at.push(o);o+=n;}
+  const got=new Map(); const d=new VideoDecoder({output:v=>{got.get(v.timestamp)?.close();got.set(v.timestamp,v);},error:e=>{stat.error=String(e)}}); d.configure({codec:'vp09.00.10.08',codedWidth:W,codedHeight:H}); let next=0; const t0=performance.now(); let last=-1;
+  const loop=()=>{ const n=Math.floor((performance.now()-t0)/1000*24); // endless count, the seam is only a number
+   while(next<n+6&&d.decodeQueueSize<8){const i=next%N;d.decode(new EncodedVideoChunk({type:idx[i][0]?'key':'delta',timestamp:next,data:new Uint8Array(buf,at[i],idx[i][1])}));next++;}
+   let best=-1; for(const k of got.keys()) if(k<=n&&k>best)best=k; if(best>last){for(const k of [...got.keys()])if(k<best){got.get(k).close();got.delete(k);} g.drawImage(got.get(best),0,0,W,H);mark(best%N);last=best;stat.late=Math.max(stat.late,n-best);} requestAnimationFrame(loop);}; loop(); return; }
+ const v=document.createElement('video'); v.muted=v.loop=v.playsInline=true; v.src='film.webm';
+ if(mode!=='canvas')s.append(v); s.append(c); await v.play();
+ if(mode==='naive'){const l=()=>{g.clearRect(0,0,W,H);mark(frameAt(v.currentTime));requestAnimationFrame(l)};l();return;}
+ const cb=(now,m)=>{ if(mode==='canvas')g.drawImage(v,0,0,W,H); else g.clearRect(0,0,W,H); mark(frameAt(m.mediaTime)); v.requestVideoFrameCallback(cb)}; v.requestVideoFrameCallback(cb);
+})().catch(e=>stat.error=String(e));
+</script>
