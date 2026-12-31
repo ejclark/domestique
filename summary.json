@@ -1,0 +1,185 @@
+{
+ "how": {
+  "heard": 0,
+  "soon": 10.2,
+  "deaf": 20.4,
+  "deafAt": 57.8
+ },
+ "no": [
+  "heard 0 of 100 lines, not 80",
+  "one line in ten took over 10.2 s to show, not 3",
+  "deaf for 20.4 s from 57.8 s in, and the page said it was listening"
+ ],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 109.1160625,
+  "drawnBy": {
+   "card": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "canvases": [
+    [
+     300,
+     150,
+     "wire"
+    ],
+    [
+     300,
+     150,
+     "st-peek-fig"
+    ]
+   ]
+  },
+  "pictures": {
+   "pictures": 3163,
+   "aSecond": 27.3,
+   "half": 33.3,
+   "nineteen": 66.7,
+   "ninetyNine": 83.3,
+   "worst": 150,
+   "stuckMs": 1000
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.058,
+    "mb": 229
+   },
+   "renderer": {
+    "aSecond": 0.698,
+    "mb": 1248
+   },
+   "GPU": {
+    "aSecond": 0.029,
+    "mb": 137
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.005,
+    "mb": 69
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0.001,
+    "mb": 36
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.025,
+    "mb": 52
+   }
+  }
+ },
+ "made": {
+  "t": -1.013,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 12.886,
+  "bytes": {
+   "adapter.ort": 165489086,
+   "cross_kv.ort": 165489086,
+   "decoder_kv.ort": 165489086,
+   "encoder.ort": 165489086,
+   "frontend.ort": 165489086,
+   "streaming_config.json": 165489086,
+   "tokenizer.bin": 165489086
+  }
+ },
+ "passes": {
+  "t": 104.295,
+  "k": "pass",
+  "busy": 77.761,
+  "sound": 84.59999999999947,
+  "behind": 0
+ },
+ "plan": [
+  [
+   "say",
+   "ready",
+   2
+  ],
+  [
+   "ramble",
+   45,
+   0.6
+  ],
+  [
+   "say",
+   "done",
+   4
+  ],
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   10
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 31,
+  "heard": 31,
+  "half": 4.7,
+  "nine": 10.2,
+  "worst": 12.79,
+  "missed": []
+ },
+ "listener": {
+  "lines": 31,
+  "heard": 0,
+  "half": null,
+  "nine": null,
+  "worst": null,
+  "missed": [
+   3,
+   5,
+   9,
+   12,
+   16,
+   18,
+   20,
+   21,
+   24,
+   28,
+   32,
+   34,
+   38,
+   40,
+   44,
+   46,
+   49,
+   52,
+   55,
+   58,
+   61,
+   64,
+   66,
+   69,
+   70,
+   74,
+   75,
+   79,
+   82,
+   85,
+   88
+  ]
+ },
+ "results": 43,
+ "counts": {
+  "engine": 1,
+  "start": 3,
+  "audiostart": 3,
+  "state": 1,
+  "play": 1,
+  "speechstart": 17,
+  "result": 43,
+  "heard": 29,
+  "pass": 8,
+  "audioend": 2,
+  "end": 2
+ },
+ "scraps": 0,
+ "heard": 29,
+ "errors": []
+}

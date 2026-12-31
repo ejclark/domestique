@@ -1,0 +1,110 @@
+{"t":-1.013,"k":"engine","name":"moonshine-small","took":12.886,"bytes":{"adapter.ort":165489086,"cross_kv.ort":165489086,"decoder_kv.ort":165489086,"encoder.ort":165489086,"frontend.ort":165489086,"streaming_config.json":165489086,"tokenizer.bin":165489086}}
+{"t":-0.154,"k":"start","id":1}
+{"t":-0.154,"k":"audiostart","id":1}
+{"t":-0.147,"k":"state","state":"listening"}
+{"t":0,"k":"play"}
+{"t":4.838,"k":"speechstart","id":1}
+{"t":4.839,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Ready."]]}
+{"t":4.84,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.9,"Ready."]]}
+{"t":5.054,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":7.282,"k":"speechstart","id":1}
+{"t":7.282,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that"]]}
+{"t":8.298,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks"]]}
+{"t":9.513,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":10.085,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":10.086,"k":"pass","busy":5.381,"sound":10.19999999999998,"behind":0}
+{"t":11.328,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":12.3,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":14.203,"k":"speechstart","id":1}
+{"t":14.203,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired."]]}
+{"t":15.43,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":17.068,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button was"]]}
+{"t":18.334,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":21.275,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":21.276,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":21.505,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":24.449,"k":"speechstart","id":1}
+{"t":24.449,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":24.449,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":24.449,"k":"pass","busy":19.479,"sound":21.300000000000033,"behind":0}
+{"t":24.675,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":26.928,"k":"speechstart","id":1}
+{"t":26.928,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"The way it was on Sunday, I mean the kitchen clock takes a moment to settle."]]}
+{"t":28.159,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":29.428,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.9,"The way it was on Sunday, I mean the kitchen clock takes a moment to settle."]]}
+{"t":31.949,"k":"speechstart","id":1}
+{"t":31.949,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Another thing the garage fan feels heavier than it did last week, so I think my"]]}
+{"t":32.21,"k":"pass","busy":26.807,"sound":31.300000000000175,"behind":0}
+{"t":33.177,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":35.297,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Another thing the garage fan feels heavier than it did last week, so I think my old shoes reminds me of the one at the station."]]}
+{"t":35.298,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.9,"Another thing the garage fan feels heavier than it did last week, so I think my old shoes reminds me of the one at the station."]]}
+{"t":35.532,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":37.867,"k":"speechstart","id":1}
+{"t":37.867,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"Honestly the garage fan takes a moment to settle, so I think the video"]]}
+{"t":39.112,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":40.254,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"Honestly the garage fan takes a moment to settle, so I think the bench is easy to miss when I am tired."]]}
+{"t":40.255,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.9,"Honestly the garage fan takes a moment to settle, so I think the bench is easy to miss when I am tired."]]}
+{"t":40.522,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":41.837,"k":"speechstart","id":1}
+{"t":41.837,"k":"result","id":1,"i":7,"n":8,"got":[[1,0.9,"And I would keep it that way."]]}
+{"t":42.074,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":42.447,"k":"speechstart","id":1}
+{"t":42.447,"k":"result","id":1,"i":8,"n":9,"got":[[0,0.9,"Done."]]}
+{"t":42.447,"k":"result","id":1,"i":8,"n":9,"got":[[1,0.9,"Done."]]}
+{"t":42.68,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":45.994,"k":"pass","busy":33.919,"sound":41.30000000000032,"behind":0}
+{"t":47.012,"k":"speechstart","id":1}
+{"t":47.012,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weight,"]]}
+{"t":48.265,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":48.502,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights, maybe not."]]}
+{"t":49.738,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":50.404,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move before the door."]]}
+{"t":51.64,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":53.183,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move before the cup begins. I guess this bloody"]]}
+{"t":54.433,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":56.637,"k":"result","id":1,"i":9,"n":10,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move before the cup begins. I guess this blue towel needs more room under the window, so I think my right arm should move before the cup begins."]]}
+{"t":57.354,"k":"audioend","id":1}
+{"t":57.355,"k":"end","id":1}
+{"t":57.355,"k":"start","id":2}
+{"t":57.356,"k":"audiostart","id":2}
+{"t":57.389,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":60.961,"k":"speechstart","id":2}
+{"t":60.961,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move before the cup begins. I guess this blue towel needs more room under the window, so I think my water bottle could be twice as large. Also the green button takes the"]]}
+{"t":60.971,"k":"pass","busy":44.971,"sound":52.00000000000047,"behind":0}
+{"t":62.202,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":68.176,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"Before I pick up the weights, maybe my left arm should move before the cup begins. I guess this blue towel needs more room under the window, so I think my water bottle could be twice as large. Also the green button takes a moment to set up."]]}
+{"t":68.177,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.9,"Before I pick up the weights, maybe my left arm should move before the cup begins. I guess this blue towel needs more room under the window, so I think my water bottle could be twice as large. Also the green button takes a moment to set up."]]}
+{"t":68.45,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":73.483,"k":"speechstart","id":2}
+{"t":73.483,"k":"result","id":2,"i":1,"n":2,"got":[[0,0.9,"I'm just subtle. You know the kid in clock makes a small noise at the top. I mean the bench needs more room under the window."]]}
+{"t":73.483,"k":"result","id":2,"i":1,"n":2,"got":[[1,0.9,"I'm just subtle. You know the kid in clock makes a small noise at the top. I mean the bench needs more room under the window."]]}
+{"t":73.742,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":77.793,"k":"speechstart","id":2}
+{"t":77.793,"k":"result","id":2,"i":2,"n":3,"got":[[0,0.9,"I guess a Raj fan would be nicer in the morning, because the floor is not level."]]}
+{"t":77.793,"k":"result","id":2,"i":2,"n":3,"got":[[1,0.9,"I guess a Raj fan would be nicer in the morning, because the floor is not level."]]}
+{"t":78.046,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":80.896,"k":"speechstart","id":2}
+{"t":80.896,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.9,"When the light is low, what noticed is the garage fan reminds me of the one at the station, when the light is low, the thing is this blue toy reminds me of."]]}
+{"t":80.897,"k":"pass","busy":64.122,"sound":64.20000000000063,"behind":0}
+{"t":82.156,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":85.46,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.9,"When the light is low, what noticed is the garage fan reminds me of the one at the station, when the light is low, the thing is this blue toy reminds me of the one at the station. Maybe my water bottle makes a small noise."]]}
+{"t":86.714,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":91.217,"k":"result","id":2,"i":3,"n":4,"got":[[0,0.9,"When the light is low, what noticed is the garage fan reminds me of the one at the station. When the light is low, the thing is this blue toy reminds me of the one at the station. Maybe my water bottle makes a small noise at the top."]]}
+{"t":91.218,"k":"result","id":2,"i":3,"n":4,"got":[[1,0.9,"When the light is low, what noticed is the garage fan reminds me of the one at the station. When the light is low, the thing is this blue toy reminds me of the one at the station. Maybe my water bottle makes a small noise at the top."]]}
+{"t":91.218,"k":"speechstart","id":2}
+{"t":91.218,"k":"result","id":2,"i":4,"n":5,"got":[[1,0.9,"Tough. I mean my old shoes looks better from the other side."]]}
+{"t":91.271,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":91.507,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":94.316,"k":"speechstart","id":2}
+{"t":94.316,"k":"result","id":2,"i":5,"n":6,"got":[[1,0.9,"And then my old shoes looks better from the other side"]]}
+{"t":94.317,"k":"pass","busy":76.608,"sound":74.50000000000004,"behind":0}
+{"t":94.601,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":95.791,"k":"speechstart","id":2}
+{"t":95.791,"k":"result","id":2,"i":6,"n":7,"got":[[0,0.9,"Another thing the green button takes a moment to settle."]]}
+{"t":95.793,"k":"result","id":2,"i":6,"n":7,"got":[[1,0.9,"Another thing the green button takes a moment to settle."]]}
+{"t":96.049,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":103.798,"k":"audioend","id":2}
+{"t":103.799,"k":"end","id":2}
+{"t":103.799,"k":"start","id":3}
+{"t":103.799,"k":"audiostart","id":3}
+{"t":104.295,"k":"pass","busy":77.761,"sound":84.59999999999947,"behind":0}
