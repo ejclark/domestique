@@ -1,49 +1,28 @@
 {
-  "before": "5ca249a170fb554221c72898eb18a6761e242447",
-  "after": "147b4cda9b239df5e915fbe22f3f19a872abaa03",
-  "paths": 47,
+  "before": "4d28c6ace31e260d7aa2523b04580c4076d009d7",
+  "after": "314af1424b71d9ba40eb909496baf191d9707bf8",
+  "paths": 9,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/a-fix-for-one-moment-left-the-others.md",
-      "metrics/critic/K-200e07bd.json",
-      "metrics/critic/K-200e07bd.txt",
-      "metrics/critic/K-ca536a74.json",
-      "metrics/critic/K-ca536a74.txt",
-      "metrics/critic/newest/strength.txt",
-      "metrics/critic/rows/K-200e07bd.1.json",
-      "metrics/critic/rows/K-200e07bd.2.json",
-      "metrics/critic/rows/K-200e07bd.json",
-      "metrics/critic/rows/K-ca536a74.1.json",
-      "metrics/critic/rows/K-ca536a74.3.json",
-      "metrics/critic/rows/K-ca536a74.4.json",
-      "metrics/critic/rows/K-ca536a74.5.json",
-      "metrics/critic/rows/K-ca536a74.6.json",
-      "metrics/critic/rows/K-ca536a74.7.json",
-      "metrics/critic/rows/K-ca536a74.json",
-      "test/acceptance/lift-asks.test.js",
-      "test/acceptance/lift-weight-control.test.js",
-      "test/ship/e2e.test.js",
-      "test/strength/live-ui.test.js",
-      "tools/critic/states.mjs",
-      "tools/deploy-shots/lift.mjs",
-      "tools/e2e/lift-mic.mjs",
-      "tools/e2e/lift-phone-rest.mjs",
-      "tools/e2e/lift-rest-words.mjs",
-      "tools/e2e/lift-top.mjs",
-      "tools/e2e/lift-weights.mjs",
-      "tools/e2e/run.mjs",
-      "tools/e2e/second-screen.mjs"
+      "docs/lessons/the-practice-room-was-silent.md",
+      "docs/lessons/three-good-workouts-hid-a-rare-fault.md",
+      "test/mic-fitness.test.js",
+      "test/mic.test.js",
+      "test/strength/long-line.test.js",
+      "tools/mic/chrome.mjs",
+      "tools/mic/run.mjs",
+      "tools/mic/talk.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 114775,
-    "total": 116207
+    "screens": 87264,
+    "total": 89550
   },
   "skipped": [],
   "screens": [
@@ -275,100 +254,65 @@
     {
       "screen": "lift-rest",
       "theme": "day",
-      "kept": true,
-      "changed": 20786,
-      "strong": 18726,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 266,
-        "y0": 72,
-        "x1": 937,
-        "y1": 1829
-      }
+      "box": null
     },
     {
       "screen": "lift-remark",
       "theme": "day",
-      "kept": true,
-      "changed": 19455,
-      "strong": 17428,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 266,
-        "y0": 72,
-        "x1": 937,
-        "y1": 1829
-      }
+      "box": null
     },
     {
       "screen": "lift-next",
       "theme": "day",
-      "kept": true,
-      "changed": 200242,
-      "strong": 37208,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 45,
-        "y0": 72,
-        "x1": 951,
-        "y1": 2041
-      }
+      "box": null
     },
     {
       "screen": "lift-bar",
       "theme": "day",
-      "kept": true,
-      "changed": 13547,
-      "strong": 12334,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 377,
-        "y0": 1694,
-        "x1": 703,
-        "y1": 1789
-      }
+      "box": null
     },
     {
       "screen": "lift-last",
       "theme": "day",
-      "kept": true,
-      "changed": 329,
-      "strong": 210,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 564,
-        "y0": 123,
-        "x1": 581,
-        "y1": 149
-      }
+      "box": null
     },
     {
       "screen": "lift-done",
       "theme": "day",
-      "kept": true,
-      "changed": 5538,
-      "strong": 4197,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 336,
-        "y0": 1208,
-        "x1": 675,
-        "y1": 1239
-      }
+      "box": null
     },
     {
       "screen": "lift-watch",
       "theme": "day",
-      "kept": true,
-      "changed": 213115,
-      "strong": 125266,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 42,
-        "y0": 117,
-        "x1": 1026,
-        "y1": 1918
-      }
+      "box": null
     },
     {
       "screen": "lift-taps",
@@ -382,16 +326,11 @@
     {
       "screen": "lift-taps-rest",
       "theme": "day",
-      "kept": true,
-      "changed": 2707,
-      "strong": 2189,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 435,
-        "y0": 72,
-        "x1": 937,
-        "y1": 1635
-      }
+      "box": null
     },
     {
       "screen": "apps",
@@ -406,47 +345,58 @@
       "screen": "dinner-start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 833,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 53,
+        "y0": 1816,
+        "x1": 795,
+        "y1": 2298
+      }
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 62,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 907,
+        "y0": 196,
+        "x1": 996,
+        "y1": 225
+      }
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 681,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 130,
+        "y0": 1076,
+        "x1": 820,
+        "y1": 2313
+      }
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 1845,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 104,
+        "y0": 1023,
+        "x1": 979,
+        "y1": 2063
+      }
     }
   ],
-  "kept": [
-    "lift-rest-day:changed",
-    "lift-remark-day:changed",
-    "lift-next-day:changed",
-    "lift-bar-day:changed",
-    "lift-last-day:changed",
-    "lift-done-day:changed",
-    "lift-watch-day:changed",
-    "lift-taps-rest-day:changed"
-  ]
+  "kept": []
 }

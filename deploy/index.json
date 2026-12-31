@@ -1,5 +1,11 @@
 [
   {
+    "sha": "314af14",
+    "at": "2026-12-31T14:07:04.568Z",
+    "run": "52978272110",
+    "note": "Replace a connection that hears him and writes nothing; Let the old connection finish its word when noise goes on; Say something at every moment of a change of connection; +3 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4d28c6a",
     "at": "2026-12-31T12:50:00.086Z",
     "run": "52967481688",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T11:05:58.394Z",
     "run": "52736719852",
     "note": "Check a microphone lost mid-rest, and name a run that hangs. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "147b4cd",
-    "at": "2026-12-30T10:50:38.544Z",
-    "run": "52734007871",
-    "note": "Let any weight be changed at every moment of a workout; Start from main's receipts; Show the last set beside its own lift's weight only; +24 more. Look at screens: lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-done, lift-watch, lift-taps-rest."
   }
 ]
