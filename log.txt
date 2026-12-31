@@ -1,0 +1,15 @@
+pass  a new version mid-ride, by voice #1  145597 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #2  125609 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #3  113141 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #4  136088 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #5  139065 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #6  130453 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #7  107189 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #8  121002 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #9  112645 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #10  110328 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #11  110462 ms  {"minutes":52,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+pass  a new version mid-ride, by voice #12  102038 ms  {"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}
+0 of 12 went wrong
+(node:2672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
