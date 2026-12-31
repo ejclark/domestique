@@ -13,7 +13,7 @@
  *   safe     Does what can't be undone look like the one to press?       it never stands out more than the way on
  *
  *   node tools/critic/questions.mjs <walk folder> [--json]       exit 1 when a question is answered with no
- *   node tools/critic/questions.mjs --walk [--out <dir>]         walks first: one workout of each that kinds.mjs picks, and a ride. A no counts once a second walk says it too
+ *   node tools/critic/questions.mjs --walk [--out <dir>]         walks first: one workout of each that kinds.mjs picks, one with detours on a phone (errands.mjs), and a ride. A no counts once a second walk says it too
  *
  * Each fault: {q, s, state, what}. The moment is in it, so a broad question still says where. Today's pages pass all of them; what is let through is in ALLOWED, with why.
  */
@@ -28,6 +28,7 @@ export const LIMITS = {
   /** Seconds a fault has to stand to be met: less is a screen changing over. */ met: 1,
   /** Words against their ground, 1 to 21. WCAG 2.2 asks 3 for large letters and 4.5 for others; what is dead or decoration may be fainter. */ faint: 3,
   /** Smallest letters, px. */ small: 10,
+  /** Lowest button, px: WCAG 2.2 asks for 24 (2.5.8). */ low: 24,
   /** Share of the smaller of two lines that may lie on the other. */ printed: 0.25,
   /** Seconds to hear or see that something was heard. */ answer: 4,
   /** Words a second that somebody reads on a screen: 238 a minute (Brysbaert 2019), and half a second to look up. */ read: 4,
@@ -81,6 +82,7 @@ export function see({ moments }) {
       if (l.cut) bad.push(`"${cutTo(l.t)}" is cut off`);
       if (l.con !== null && l.con < LIMITS.faint && !l.dead) bad.push(`"${cutTo(l.t.replace(/\d+/g, '#'))}" is too faint`);
       if (l.px < LIMITS.small) bad.push(`"${cutTo(l.t.replace(/\d+/g, '#'))}" is ${l.px} px small`);
+      if (l.h < LIMITS.low && !l.dead) bad.push(`the button "${cutTo(l.t)}" is ${l.h} px high`);
     }
     for (let i = 0; i < on.length; i += 1) for (let j = i + 1; j < on.length; j += 1) {
       const [a, b] = [on[i], on[j]];
@@ -131,9 +133,16 @@ const asks = (t) => /\?( \||$)/.test(t) && !/how many more/i.test(t);
 const covers = (m) => m.lines.some((l) => l.c !== undefined && /^(Close|Done reading|Back to (the )?(set|rest|workout))$/i.test(l.t) && !l.off);
 
 const near = (moments, a, b) => moments.filter((m) => m.s >= a && m.s <= b);
+/** The large clock of a moment, in seconds. */
+const clockIn = (m) => { const l = m?.lines.filter((x) => !x.off && /^\d+:\d\d$/.test(x.t)).sort((a, b) => b.px - a.px)[0]; return l ? secOf(l.t) : null; };
 /** Do the voice and the screen say the same? */
 export function agree({ rows, moments }) {
   const out = [];
+  // told to stop, every clock stops
+  for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'pause')) {
+    const all = near(moments, r.s + 2, (rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s) - 0.5).map(clockIn).filter((c) => c !== null);
+    if (all.length > 1 && Math.abs(all.at(-1) - all[0]) > 2) out.push({ s: r.s, state: 'paused', what: `stopped, and the clock goes on from ${clock(all[0])} to ${clock(all.at(-1))}` });
+  }
   for (const r of rows) {
     if (r.who !== 'IT SAYS') continue;
     const all = near(moments, r.s - 6, r.s + 8), text = all.map((m) => m.lines.map((l) => l.t).join(' ')).join(' ');
@@ -149,6 +158,10 @@ export function agree({ rows, moments }) {
     const go = t.map((x) => /^(\d+) to go$/.exec(x)?.[1]).find(Boolean), goal = /\b(\d+) reps\b/.exec(t.join(' | '))?.[1], did = t.find((x) => /^\d+$/.test(x));
     if (go && goal && did !== undefined && m.state === 'lift set' && Number(go) + Number(did) !== Number(goal)) bad.push(`${did} done and ${go} to go don't make ${goal}`);
     return bad;
+  }));
+  out.push(...standing(moments, (m) => { // so many minutes from now is the time it names; the walk begins on the hour (walk.mjs)
+    const [, min, end] = /\babout (\d+) min\b.*?\bdone by \d+:(\d\d)/i.exec(textOf(m)) ?? [], off = end && (((Number(end) - m.s / 60 - Number(min)) % 60) + 60) % 60;
+    return end && Math.min(off, 60 - off) > 3 ? [`about ${min} min from now isn't the time it says it is done by`] : [];
   }));
   // one workout is one length, wherever the page says it before the start; a button may offer another
   const start = moments.findIndex((m) => m.state), told = new Map();
@@ -195,6 +208,11 @@ const still = (t) => t.replace(/\d+/g, '#');
 /** Does everything I say or press get an answer? */
 export function answer({ rows, moments }) {
   const out = [];
+  for (const r of rows.filter((x) => x.who === 'I CHOOSE' && x.was === x.is)) out.push({ s: r.s, state: 'settings', what: `chose "${cutTo(r.what)}", and it stays as it was` });
+  for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'more time')) {
+    const [a, b] = [near(moments, r.s - 8, r.s).map(clockIn).findLast((c) => c !== null), near(moments, r.s + 1, r.s + LIMITS.answer).map(clockIn).findLast((c) => c !== null)];
+    if (a != null && b != null && b <= a) out.push({ s: r.s, state: 'lift rest', what: `asked for more time, and the clock says ${clock(b)} after ${clock(a)}` });
+  }
   for (const r of rows) { // before: the last moment seen without it
     if (!['I SAY', 'I TAP', 'I HOLD'].includes(r.who)) continue;
     const i = r.m ?? moments.filter((m) => m.s < (r.t ?? r.s)).length, before = moments[i - 1], after = moments.slice(i).filter((m) => m.s <= r.s + LIMITS.answer);
@@ -242,7 +260,7 @@ export function safe({ moments }) {
 
 /** Is everything I did there at the end? What was lifted is counted from outside, set by set, and held against what was written down. */
 export function kept({ rows, moments, kept: store }) {
-  const out = [], did = [];
+  const out = rows.filter((r) => r.lost?.length).map((r) => ({ s: r.s, state: 'settings', what: `not kept when the page is opened again: ${r.lost.join(', ')}` })), did = [];
   for (let i = 1; i < moments.length; i += 1) {
     const [a, b] = [moments[i - 1], moments[i]];
     if (a.state !== 'lift set' || b.state === 'lift set' || !rows.some((r) => r.who === 'I SAY' && r.what === 'done' && Math.abs(b.s - r.s) < 6)) continue;
@@ -298,6 +316,7 @@ export async function askAll(out) {
     told[name] = first.filter((b) => again.has(sameFault(b)));
   };
   for (const { id } of cover()) await go(`workout ${id}`, { as: 'lift', size: '1512x860', onLaptop: true, day: id }); // one at a time: side by side on one machine a walk loses its way
+  await go('workout with detours, on a phone', { as: 'lift', errands: true });
   await go('ride', { as: 'ride' });
   return told;
 }

@@ -117,3 +117,18 @@ test('a fault goes into the code where its text stands once, and says so when th
   assert.equal(readFileSync(join(root, 'a.js'), 'utf8'), 'const n = 2;');
   assert.throws(() => plant(root, [{ id: 'x', edits: [{ file: 'a.js', from: 'n = 1', to: '' }] }]), /not in a.js once/);
 });
+
+test('somebody who does as he likes: a switch that springs back, a choice forgotten, a pause that runs on, more time that adds none', () => {
+  const at = (s, t, state = 'lift rest') => ({ s, state, missed: [], w: 412, h: 700, lines: [{ t, b: [10, 10, 100, 60], k: 1, px: 60, w: 700, con: 9 }] });
+  const row = (s, who, what, more = {}) => ({ s, who, what, ...more });
+  const no = (q, rows, moments = [], kept = {}) => QUESTIONS[q]({ rows, moments, kept }).map((x) => x.what).join(' / ');
+  assert.match(no('answer', [row(1, 'I CHOOSE', 'Lifts in pairs', { was: 'true', is: 'true' })]), /stays as it was/);
+  assert.equal(no('answer', [row(1, 'I CHOOSE', 'Lifts in pairs', { was: 'true', is: 'false' })]), '');
+  assert.match(no('kept', [row(1, 'I COME BACK', '', { lost: ['4 days'] })]), /4 days/);
+  assert.match(no('agree', [row(10, 'I SAY', 'pause'), row(20, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, '0:58'), at(19, '0:51')]), /goes on/);
+  assert.equal(no('agree', [row(10, 'I SAY', 'pause'), row(20, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, '0:59'), at(19, '0:59')]), '');
+  assert.match(no('answer', [row(10, 'I SAY', 'more time')], [at(9, '1:00'), at(12, '0:57')]), /more time/);
+  assert.equal(no('answer', [row(10, 'I SAY', 'more time'), row(11, 'IT SAYS', 'Thirty more.')], [at(9, '1:00'), at(12, '1:27')]), '');
+  assert.match(no('agree', [], [at(60, 'About 48 min. Start now, done by 3:01 PM.', ''), at(63, 'About 48 min. Start now, done by 3:01 PM.', '')]), /isn't the time/);
+  assert.equal(no('agree', [], [at(60, 'About 48 min. Start now, done by 3:49 PM.', ''), at(63, 'About 48 min. Start now, done by 3:49 PM.', '')]), '');
+});

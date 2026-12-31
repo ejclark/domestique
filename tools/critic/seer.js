@@ -99,7 +99,7 @@ export function seer() {
       const ctl = e.closest('button,a[href],summary,label,input,select,[role=tab],[role=switch]'), s = getComputedStyle(e);
       const block = e.closest('svg text') ?? e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,dt,dd,div') ?? e;
       const m = e.closest('svg') ? Math.hypot(e.getScreenCTM?.()?.b ?? 0, e.getScreenCTM?.()?.d ?? 1) : 1;
-      return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && over && { lid: over }), ...(ctl?.disabled && { dead: 1 }) };
+      return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl), ...(ctl.tagName === 'BUTTON' && { h: Math.round(ctl.getBoundingClientRect().height) }) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && over && { lid: over }), ...(ctl?.disabled && { dead: 1 }) };
     });
     solid.remove();
     /** Controls in the window whose middle belongs to something else. */

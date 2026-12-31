@@ -8,6 +8,7 @@
  *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
  *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
  *   --day f3a: another workout than the easy day; kinds.mjs says which show every kind of lift
+ *   --errands: by somebody who doesn't do as planned, on a phone (errands.mjs); for the questions, no reader is given it
  *   --solid: with the 3D lifter, as his laptop draws him, not the flat figure that stands in where there is no graphics card
  *
  * Leaves seen.gz.txt (every moment as an eye meets it: questions.mjs) and kept.json (what the page saved), walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
@@ -23,6 +24,7 @@ import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { LIFT, RIDE } from './scripts.mjs';
+import { MESSY_LIFT } from './errands.mjs';
 import { looker } from './look.js';
 import { seer } from './seer.js';
 import { talkText } from './talk.mjs';
@@ -65,7 +67,7 @@ export async function laptop(root, { practice = true } = {}) {
 }
 
 /** @param {{root?: string, out: string, as?: 'lift'|'ride', size?: string, onLaptop?: boolean, minutes?: number, chrome?: string|null}} o @returns {Promise<{moments: number, pictures: number, seconds: number}>} */
-export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, solid = false, day = 'easy', chrome = findChrome() }) {
+export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, solid = false, day = 'easy', errands = false, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const from = Date.now();
   const device = deviceFor(size ?? (as === 'lift' && onLaptop ? '1512x860' : `412x${PAGE_HEIGHT}`));
@@ -114,7 +116,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
     const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
-    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day, count: () => seen.length });
+    await (errands ? MESSY_LIFT : as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day, count: () => seen.length });
     kept = await p.evaluate('Object.fromEntries(Object.entries(localStorage))');
     const errors = await p.evaluate('rehearsal.errors');
     if (errors.length || p.errors.length) add({ s: 0, who: 'PAGE ERROR', what: [...errors, ...p.errors][0] });
@@ -142,6 +144,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
-  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), solid: a.includes('--solid'), day: opt('--day', 'easy'), minutes: Number(opt('--minutes', 14)) })
+  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), solid: a.includes('--solid'), day: opt('--day', 'easy'), errands: a.includes('--errands'), minutes: Number(opt('--minutes', 14)) })
     .then((r) => { console.log(JSON.stringify(r)); process.exit(0); }, (e) => { console.error(e.message); process.exit(1); });
 }

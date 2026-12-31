@@ -2,7 +2,7 @@
 /**
  * Which faults do the free checks stop by themselves? Each fault of a list goes into a checkout of its own and the checks a release waits for run on it:
  *
- *   node tools/critic/hunt.mjs --faults <list.json> --do unit|e2e|ride|walk [--ids H01,H02] [--together] [--only "<a scenario>"] [--part 1/3] [--out <dir>]
+ *   node tools/critic/hunt.mjs --faults <list.json> --do unit|e2e|ride|walk [--ids H01,H02] [--together] [--only "<a scenario>"] [--part 1/3] [--errands] [--out <dir>]
  *
  * A fault: {id, page, kind, what, edits: [{file, from, to}]}; from null: at the end of the file. --together puts all of them into one checkout: what passes there passes for
  * each, and only what fails is run again one by one. "none" among the ids is the page as it stands. e2e, ride and walk need a browser: node tools/look/ask.mjs run tools/critic/hunt.mjs ...
@@ -55,12 +55,12 @@ const DO = {
 };
 
 /** A walk, without its pictures: a look brings home a few MB. */
-async function walked(root, page, out) {
+async function walked(root, page, out, errands = false) {
   const { walk } = await import('./walk.mjs');
   const { load } = await import('./gate.mjs');
   const s = load(ROOT).screens[page];
   for (let n = 0; ; n += 1) {
-    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return [{ q: 'walk', s: 0, state: '', what: `the walk itself broke: ${e.message}` }]; } }
+    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop), ...(errands && { errands, size: undefined, onLaptop: false }) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return [{ q: 'walk', s: 0, state: '', what: `the walk itself broke: ${e.message}` }]; } }
   }
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
   const { ask } = await import('./questions.mjs');
@@ -75,10 +75,10 @@ async function main(a) {
   const of = (id) => (id === 'none' ? [] : list.filter((f) => f.id === id));
   const jobs = a.includes('--together') ? [{ id: ids.join('+'), faults: ids.flatMap(of) }] : ids.map((id) => ({ id, faults: of(id), page: of(id)[0]?.page }));
   mkdirSync(out, { recursive: true });
-  const told = {};
+  const told = {}, errands = a.includes('--errands');
   for (const j of jobs) {
     const root = copy(j.faults);
-    if (what === 'walk') { told[j.id] = []; for (const page of j.page ? [j.page] : ['strength.html', 'ride.html']) told[j.id].push(...(await walked(root, page, join(out, j.page ? j.id : `${j.id}-${page.replace('.html', '')}`))).map((b) => `${b.q}: ${b.what}`)); }
+    if (what === 'walk') { told[j.id] = []; for (const page of errands ? ['strength.html'] : j.page ? [j.page] : ['strength.html', 'ride.html']) told[j.id].push(...(await walked(root, page, join(out, j.page ? j.id : `${j.id}-${page.replace('.html', '')}`), errands)).map((b) => `${b.q}: ${b.what}`)); }
     else told[j.id] = [...new Set(DO[what](root, { files: opt('--files')?.split(',') ?? ['test/*.test.js', 'test/*/*.test.js', 'test/*/*/*.test.js'], only: opt('--only'), part: opt('--part') }))];
     rmSync(root, { recursive: true, force: true });
     if (told[j.id]) console.log(`${j.id}: ${told[j.id].length ? told[j.id].join('\n    ') : 'nothing stops it'}`);
