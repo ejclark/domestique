@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--only",
+  "a tap on what is drawn"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 63
+}

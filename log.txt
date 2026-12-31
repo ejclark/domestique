@@ -1,0 +1,4 @@
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop  50579 ms
+{"ok":true,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":59184,"results":[{"name":"a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop","device":"pixel6","ok":true,"ms":50579,"detail":{"looked":46}}]}
+(node:3471) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
