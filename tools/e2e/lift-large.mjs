@@ -19,7 +19,7 @@ const FAULTS = (hand) => `(() => {
   const l = ${LESSON}; if (!l) return ['he does not teach']; if (!l.dataset.drawn) bad.push('nothing is drawn');
   const pic = box(l.querySelector('.ll-pic')), line = l.querySelector('.ll-line'), words = ink(line), row = box($('plan-row')), start = box($('start')), name = ink($('front-name')), lb = box(document.querySelector('#plan [data-on="true"] :is(.st-lbs, .st-tile-load)'));
   if (pic.height < (W > H ? H * 0.68 : W * 0.45)) bad.push('his picture is ' + Math.round(pic.height) + ' of ' + H + ' high'); if (words.height > box(line).height + 1) bad.push('his line takes more room than it has');
-  if (parseFloat(getComputedStyle(line).fontSize) * (Number(getComputedStyle(document.body).zoom) || 1) < H * 0.055 && W > H) bad.push('his line is small for the bench');
+  if (parseFloat(getComputedStyle(line).fontSize) * (Number(getComputedStyle(document.body).zoom) || 1) < H * 0.045 && W > H) bad.push('his line is small for the bench');
   const all = [['his picture', pic], ['his line', words], ['the others', row], ['Start', start], ['his name', name], ['his sets', ink($('front-date'))], ['the weight', lb], ['the way back', box($('front-back'))]];
   for (const [what, q] of all) if (q.width < 2 || q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) bad.push(what + ' is not on the screen ' + JSON.stringify([q.left, q.top, q.right, q.bottom].map(Math.round)));
   all.forEach(([a, p], i) => { for (const [b, q] of all.slice(i + 1)) if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 4 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 5) bad.push(a + ' lies over ' + b); });

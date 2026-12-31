@@ -47,7 +47,7 @@
     & .st-lift-card[data-on="true"] > .st-tile-pic > img { visibility: hidden; }
     & .st-tile-pic > lift-lesson { position: absolute; inset: 0; grid-template-rows: minmax(0, 1fr) var(--line); }
     & .st-tile-pic > lift-lesson { container-type: size; }
-    & .ll-line { padding: 0; font-size: min(var(--say), calc(100cqw / (var(--c, 20) * 0.58))); white-space: nowrap; } /* one line, whatever it says */
+    & .ll-line { padding: 0; font-size: min(var(--say), calc(100cqw / (var(--c, 20) * 0.55))); white-space: nowrap; } /* one line, whatever it says */
 
     /* Right: the others, one under the other, two and two from seven on */
     & > .st-today-lifts > .st-plan-row { grid-area: row; align-self: center; display: grid; grid-template-columns: var(--thumb); gap: 8px; }

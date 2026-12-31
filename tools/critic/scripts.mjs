@@ -39,7 +39,7 @@ export async function LIFT(w) {
     await tap(closes);
     await pass(1);
   }
-  for (const [opens, by, closes, why] of [['tech', "[...document.querySelectorAll('#lead button, #plan button')]", 'tech-close', 'how to do the first lift'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
+  for (const [opens, by, closes, why] of [['front-back', "[...document.querySelectorAll('#plan .st-tile-go')]", 'front-back', 'the first lift, large: he shows how it is done'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
     let named = '', m;
     for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
       const now = await p.evaluate(`(() => { const b = ${by}[${i}]; if (!b?.getClientRects().length) return ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
