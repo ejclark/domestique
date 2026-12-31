@@ -1,0 +1,21 @@
+H03+H06+H09+H12: Q: I take a number back: "I mean three". Is it the one I just said that changes? And "six more" is for the lift it asks about
+    Q: The page loaded again while I had it paused. What does the coach say, and does it leave me alone after that?
+    Q: I said a number, it was wrong, and I put it right. Which one is kept?
+    Q: I pause mid-set and talk to someone for ten minutes. Does it stay quiet, keep what I said, and give me the same set back?
+    Q: phone, in a set: I say "pause". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: phone, in a set: I say "pause". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: phone, in a set: I say "stop". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: phone, in a set: I say "stop". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: phone, in a rest: I say "pause". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: phone, in a rest: I say "pause". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: phone, in a rest: I say "stop". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: phone, in a rest: I say "stop". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: laptop, in a set: I say "pause". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: laptop, in a set: I say "pause". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: laptop, in a set: I say "stop". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: laptop, in a set: I say "stop". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: laptop, in a rest: I say "pause". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: laptop, in a rest: I say "pause". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    Q: laptop, in a rest: I say "stop". Does everything stand still for as long as I like, and does "carry on" take me back to where I was?
+    Q: laptop, in a rest: I say "stop". Does everything stand still for as long as I like, and does "ready" take me back to where I was?
+    no rule is broken in a fixed set of workouts where things go wrong and two where nothing does
