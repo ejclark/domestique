@@ -1,0 +1,121 @@
+RIDE 1. Coached by power, a workout of 5 times 3 minutes hard. The rider does what is asked, except where it says otherwise.
+0:13  THE RIDER TAPS: Set up my bike
+0:16  THE RIDER TAPS: Change (the workout)
+0:18  THE RIDER TAPS: the same button again
+0:19  THE RIDER TAPS: Menu
+0:21  THE RIDER TAPS: Settings
+0:23  THE RIDER TAPS: Back
+0:25  THE RIDER TAPS: Heart rate strap
+0:28  THE RIDER TAPS: Power pedals
+0:31  THE RIDER TAPS: Start ride
+0:31  [riding 0 W, heart 88; first line]  Rolling. 5 × 3 min VO2. Warm-up. 10 minutes at 112 to 150 watts.
+0:47  [riding 133 W, asked for 112 to 150 W, heart 107; quiet 11 s]  Are you on the trainer, or out on the road?
+1:31  [riding 127 W, asked for 112 to 150 W, heart 130; quiet 40 s]  I heard no answer. A call may have the microphone.
+1:46  THE RIDER TAPS: the arrow to the next view
+1:55  THE RIDER TAPS: the arrow to the next view
+2:04  THE RIDER TAPS: the arrow to the next view
+2:13  THE RIDER TAPS: the arrow to the next view
+2:22  THE RIDER TAPS: the arrow to the next view
+2:31  THE RIDER TAPS: the arrow to the next view
+2:52  THE RIDER TAPS: the arrows back to the first view
+2:52  THE RIDER TAPS: ±
+2:54  THE RIDER TAPS: ± again
+3:03  THE RIDER SAYS: how long is left in this one
+3:06  [riding 127 W, asked for 112 to 150 W, heart 134; quiet 2 min]  7 minutes left in this one. 44 left in all.
+3:15  THE RIDER SAYS: should I ease off a little
+3:19  [riding 132 W, asked for 112 to 150 W, heart 134; quiet 9 s]  Hold it here. You are in the middle of your target.
+3:29  THE RIDER SAYS: stop talking
+3:49  THE RIDER TAPS: the megaphone
+3:49  [riding 132 W, asked for 112 to 150 W, heart 134; quiet 26 s]  I'm back.
+3:59  (the heart rate strap stops sending)
+4:03  [riding 127 W, asked for 112 to 150 W, heart unknown; quiet 13 s]  Heart rate lost. Keep riding.
+4:21  (the strap is back)
+4:22  [riding 127 W, asked for 112 to 150 W, heart 134; quiet 17 s]  Heart rate back.
+4:41  (I drift: my legs give about 45 watts too little)
+5:00  [riding 83 W, asked for 112 to 150 W, heart 121; quiet 37 s]  Push above 112 watts. Add resistance.
+6:31  [riding 128 W, asked for 112 to 150 W, heart 134; quiet 89 s]  Can you hear the class and me at the same time?
+8:31  [riding 131 W, asked for 112 to 150 W, heart 134; quiet 2 min]  Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes.
+10:21  [riding 128 W, asked for 112 to 150 W, heart 134; quiet 2 min]  Interval 1 of 5 in 10 seconds. Then 212 to 240 watts, for 3 minutes.
+10:31  [riding 133 W, asked for 112 to 150 W, heart 135; quiet 4 s]  Go. 212 to 240 watts.
+11:11  THE RIDER TAPS: Pause
+11:11  [riding 226 W, asked for 212 to 240 W, heart 177; quiet 38 s]  Paused.
+11:35  THE RIDER TAPS: Resume
+11:35  [riding 1 W, asked for 212 to 240 W, heart 108; quiet 24 s]  Back on. Build to 212 watts.
+11:50  (the pedals drop out)
+11:55  [riding unknown W, asked for 212 to 240 W, heart 148; quiet 18 s]  Keep riding, power lost. Go by feel: 6 to 7 out of 10.
+12:12  (the pedals are back)
+12:13  [riding 208 W, asked for 212 to 240 W, heart 169; quiet 13 s]  Power back: 212 to 240 watts.
+12:22  (I overcook it: about 35 watts too much)
+12:25  [riding 253 W, asked for 212 to 240 W, heart 176; quiet 10 s]  Halfway, 90 seconds left.
+12:42  [riding 264 W, asked for 212 to 240 W, heart 183; quiet 16 s]  Ease under 240 watts.
+13:45  [riding 223 W, asked for 212 to 240 W, heart 188; quiet 62 s]  Rest in 10 seconds. You get 3 minutes.
+13:55  [riding 230 W, asked for 212 to 240 W, heart 188; quiet 7 s]  Rest. Ease under 110 watts. That one averaged 220 watts, on target.
+14:39  [riding 94 W, asked for under 110 W, heart 128; quiet 40 s]  What do you wish you could see or hear from me right now?
+16:45  [riding 99 W, asked for under 110 W, heart 114; quiet 2 min]  Interval 2 of 5 in 10 seconds. Then 212 to 240 watts, for 3 minutes.
+16:55  [riding 91 W, asked for under 110 W, heart 114; quiet 4 s]  Go. 212 to 240 watts.
+17:15  THE RIDER TAPS: Pause
+17:15  [riding 222 W, asked for 212 to 240 W, heart 153; quiet 18 s]  Paused.
+17:18  THE RIDER HOLDS: the button to finish, for just over a second
+17:19  [quiet 4 s]  Ride done. Moderate ride. Check the numbers on screen.
+17:23  THE RIDER TAPS: Save ride
+
+RIDE 2. The rider is coached by heart rate; starts each interval right and fades. (Only what the coach says by itself; this one asks nothing.)
+0:00  [riding 89 W, heart 81; first line]  Rolling. 5 × 3 min VO2. Warm-up. 10 minutes at heart rate 114 to 133.
+9:50  [riding 118 W, heart 124; quiet 10 min]  Interval 1 of 5 in 10 seconds. Then 6 to 7 out of 10, for 3 minutes.
+10:00  [riding 136 W, heart 125; quiet 4 s]  Go. Feel 6 to 7 of 10. Stay under 181 beats.
+11:30  [riding 185 W, heart 165; quiet 86 s]  Halfway, 90 seconds left.
+12:05  [riding 174 W, heart 163; quiet 34 s]  You're fading. Push a little.
+12:50  [riding 171 W, heart 159; quiet 43 s]  Rest in 10 seconds. You get 3 minutes.
+13:00  [riding 165 W, heart 158; quiet 7 s]  Rest. Spin easy.
+15:50  [riding 104 W, heart 121; quiet 3 min]  Interval 2 of 5 in 10 seconds. Then 6 to 7 out of 10, for 3 minutes.
+16:00  [riding 131 W, heart 122; quiet 4 s]  Go. Feel 6 to 7 of 10. Stay under 181 beats.
+17:30  [riding 185 W, heart 166; quiet 86 s]  Halfway, 90 seconds left.
+18:06  [riding 175 W, heart 163; quiet 35 s]  You're fading. Push a little.
+18:50  [riding 167 W, heart 160; quiet 42 s]  Rest in 10 seconds. You get 3 minutes.
+19:00  [riding 164 W, heart 158; quiet 7 s]  Rest. Spin easy.
+21:50  [riding 107 W, heart 122; quiet 3 min]  Interval 3 of 5 in 10 seconds. Then 6 to 7 out of 10, for 3 minutes.
+22:00  [riding 126 W, heart 123; quiet 4 s]  Go. Feel 6 to 7 of 10. Stay under 181 beats.
+23:30  [riding 187 W, heart 166; quiet 86 s]  Halfway, 90 seconds left.
+24:07  [riding 178 W, heart 164; quiet 36 s]  You're fading. Push a little.
+24:50  [riding 171 W, heart 160; quiet 41 s]  Rest in 10 seconds. You get 3 minutes.
+25:00  [riding 172 W, heart 159; quiet 7 s]  Rest. Spin easy.
+
+RIDE 3. The rider is coached by power; goes out too hard and rides the rests too hard. (Only what the coach says by itself; this one asks nothing.)
+0:00  [riding 95 W, heart 81; first line]  Rolling. 3 × 8 min threshold. Warm-up. 10 minutes at 112 to 150 watts.
+9:50  [riding 138 W, heart 135; quiet 10 min]  Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.
+10:00  [riding 165 W, heart 135; quiet 4 s]  Go. 190 to 210 watts.
+10:43  [riding 213 W, heart 177; quiet 41 s]  Heart rate 177, near your max of 190. Ease to about 150 watts.
+14:05  [riding 219 W, heart 177; quiet 3 min]  Heart rate 177, near your max of 190. Ease to about 150 watts.
+17:24  [riding 215 W, heart 177; quiet 3 min]  Heart rate 177, near your max of 190. Ease to about 150 watts.
+17:50  [riding 178 W, heart 171; quiet 21 s]  Rest in 10 seconds. You get 4 minutes.
+18:00  [riding 165 W, heart 169; quiet 7 s]  Rest. Ease under 110 watts. That one averaged 193 watts, on target.
+18:45  [riding 124 W, heart 140; quiet 41 s]  Ease under 110 watts.
+20:39  [riding 125 W, heart 127; quiet 2 min]  Ease under 110 watts.
+21:50  [riding 110 W, heart 123; quiet 70 s]  Interval 2 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.
+22:00  [riding 142 W, heart 124; quiet 4 s]  Go. 190 to 210 watts.
+22:46  [riding 223 W, heart 177; quiet 44 s]  Heart rate 177, near your max of 190. Ease to about 150 watts.
+26:07  [riding 222 W, heart 178; quiet 3 min]  Ease under 210 watts.
+26:23  [riding 217 W, heart 181; quiet 15 s]  Heart rate 181, still near your max. Ease to about 150 watts.
+29:50  [riding 220 W, heart 176; quiet 3 min]  Rest in 10 seconds. You get 4 minutes.
+30:00  [riding 183 W, heart 177; quiet 7 s]  Rest. Ease under 110 watts. That one averaged 192 watts, on target.
+30:45  [riding 125 W, heart 142; quiet 41 s]  Ease under 110 watts.
+31:37  [riding 121 W, heart 128; quiet 51 s]  Ease under 110 watts.
+
+RIDE 4. The rider is coached by power; stands still for half a minute every five. (Only what the coach says by itself; this one asks nothing.)
+0:00  [riding 92 W, heart 81; first line]  Rolling. 20 min tempo. Warm-up. 10 minutes at 112 to 150 watts.
+4:36  [riding 0 W, heart 119; quiet 5 min]  Stopped. On hold until you pedal.
+5:01  [riding 128 W, heart 96; quiet 23 s]  Back on.
+9:36  [riding 0 W, heart 120; quiet 5 min]  Stopped. On hold until you pedal.
+10:01  [riding 132 W, heart 96; quiet 23 s]  Back on.
+10:40  [riding 136 W, heart 127; quiet 38 s]  Interval in 10 seconds. Then 152 to 174 watts, for 20 minutes.
+10:50  [riding 131 W, heart 129; quiet 6 s]  Go. 152 to 174 watts.
+14:36  [riding 0 W, heart 133; quiet 4 min]  Stopped. On hold until you pedal.
+15:01  [riding 158 W, heart 102; quiet 23 s]  Back on.
+19:36  [riding 0 W, heart 134; quiet 5 min]  Stopped. On hold until you pedal.
+20:01  [riding 166 W, heart 102; quiet 23 s]  Back on.
+21:40  [riding 166 W, heart 152; quiet 2 min]  Halfway, 10 minutes left.
+
+RIDE 5. The rider is no workout, coached by heart rate; does what is asked. (Only what the coach says by itself; this one asks nothing.)
+0:00  [riding 97 W, heart 81; first line]  Rolling. Keep your heart rate 133 to 151.
+
+(The end. The code is ZEVU.)
