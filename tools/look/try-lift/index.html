@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Three ways to show a lift</title>
+<meta name="claude:search" content="Three versions of a lifting app's screen for one lift, to tap on a phone: a How to button that opens in place, a lesson step by step, and a screen where right and wrong are always there. A dark app mock-up with a moving 3D lifter, a weight control and a row of today's lifts.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="try.css">
+</head>
+<body>
+<nav id="which" aria-label="Which version"><button data-way="button">1. How to button</button><button data-way="steps">2. Step by step</button><button data-way="always">3. Always there</button></nav>
+<main id="app">
+  <header><button id="back">‹ All lifts</button><button id="plan">Plan</button><h1 id="name"></h1><p id="reps"></p></header>
+  <section id="stage" aria-live="polite"></section>
+  <div id="ctl"><button id="how">How to</button><div id="lbs"><button id="less" aria-label="Lighter">−</button><label><b id="lb"></b><span id="unit"></span><select id="pick" aria-label="Weight"></select></label><button id="more" aria-label="Heavier">+</button></div></div>
+  <div id="row"></div>
+  <footer><button id="start">Start<span>27 min</span></button><button id="mic" aria-label="Gym buddy"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></footer>
+</main>
+<p id="note" role="status"></p>
+<script type="module" src="try.js"></script>
+</body>
+</html>
