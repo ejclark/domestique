@@ -108,7 +108,7 @@ export const liftTopScenario = {
       const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/top-${n}-${width}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-      await fresh(p, base);
+      await fresh(p, base); await p.letters();
       await p.evaluate(`rehearsal.ear.die(); document.getElementById('start').click()`);
       const on = () => p.evaluate(`document.getElementById('live').dataset.screen`);
       for (let i = 0; i < 40 && await on() !== 'rest'; i += 1) { await p.evaluate(TAP); await p.evaluate('rehearsal.run(2000)'); }

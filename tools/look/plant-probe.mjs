@@ -6,9 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const DOOR = 'front door', TOP = 'nothing lies over';
+const DOOR = 'front door', TOP = 'nothing lies over', TIPS = 'the tips on', LEFT = 'a workout left';
 const PLANTS = [
-  ['sound', DOOR], ['sound', TOP],
+  ['sound', DOOR], ['sound', TOP], ['sound', TIPS], ['sound', LEFT],
+  ['the second tip stands 6 px lower', TIPS, 'strength.css', (s) => `${s}\n.st-tips:has(.st-tips-dots > :nth-child(2)[data-on="true"]) { margin-top: 6px !important; }`],
+  ['the names in larger type', LEFT, 'strength.css', (s) => `${s}\n#left-menu .st-tile-name b { font-size: 23px !important; }`],
   ['doors 26 px lower', DOOR, 'front.css', (s) => `${s}\n.ap .ap-lead { margin-bottom: 26px; }`],
   ['room for the words cut by 30 px', DOOR, 'front.css', (s) => s.replace('--rest: 616px', '--rest: 586px')],
   ['the tag 40 px to the right', TOP, 'lift-mic.css', (s) => s.replace('max-width: 162px; margin-right: 0;', 'max-width: 202px; margin-right: 0;')],

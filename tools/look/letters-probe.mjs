@@ -5,10 +5,10 @@ import { execSync } from 'node:child_process';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { PRIMARY } from '../e2e/devices.mjs';
 const out = process.argv[process.argv.indexOf('--out') + 1]; mkdirSync(out, { recursive: true });
-const site = await serve(), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
+const site = await serve(), browser = await launch(findChrome() ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'), cdp = await Cdp.open(browser.ws);
 const said = [];
 const log = (x) => { said.push(x); console.log(JSON.stringify(x)); };
-try { log({ sans: execSync('fc-match sans-serif; fc-match system-ui; fc-match ui-sans-serif; fc-list | grep -ic roboto || true', { encoding: 'utf8', shell: '/bin/bash' }) }); } catch (e) { log({ e: e.message }); }
+try { log({ sans: execSync('uname -a; fc-match system-ui || true', { encoding: 'utf8', shell: '/bin/bash' }) }); } catch (e) { log({ e: e.message }); }
 const roboto = process.argv.includes('--roboto');
 /** An Android phone's own letters stand in while ours are on their way: every word in Roboto. */
 const dress = async (p) => { if (!roboto) return; await p.evaluate(`(async () => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@500;600;700;800&display=block'; const there = new Promise((ok) => { l.onload = ok; }); document.head.append(l); await there; const s = document.createElement('style'); s.textContent = ':root { --font-text: Roboto !important; --font-num: Roboto !important; }'; document.head.append(s); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); await document.fonts.ready; })()`); };
@@ -17,7 +17,7 @@ const DOOR = `(() => { const b = (s) => { const r = document.querySelector(s)?.g
   top: b('.ap-top'), home: b('[data-home]'), h1: b('h1'), lead: b('.ap-lead'), apps: b('#apps'), big: b('.ap-big'), bigB: b('.ap-big b'), line: b('.ap-big .ap-line'), go: b('.ap-big .ap-go'), demo: b('.ap-big .ap-demo'), tile: b('.ap-pair') }; })()`;
 const TAG = `(() => { const ink = (id) => { const e = document.getElementById(id); if (!e) return null; const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return [q.left, q.right, q.top, q.bottom].map((x) => Math.round(x * 10) / 10); }; const box = (id) => { const q = document.getElementById(id).getBoundingClientRect(); return [q.left, q.right, q.top, q.bottom].map((x) => Math.round(x * 10) / 10); };
   return { fonts: document.fonts.status, ok: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + f.weight).join(), screen: document.getElementById('live').dataset.screen, left: document.getElementById('left').textContent, tag: ink('demo-tag'), track: box('track'), leave: box('leave'), time: [ink('left'), box('left')], over: Math.round((ink('demo-tag')[1] - box('track')[0]) * 10) / 10 }; })()`;
-for (const none of roboto ? [false] : [true, false]) {
+for (const none of roboto ? [false] : [true]) {
   const p = await cdp.page(PRIMARY);
   if (none) await p.send('Network.setBlockedURLs', { urls: ['*fonts.gstatic.com*'] });
   for (const [w, h] of [[412, 815], [412, 813], [412, 732], [360, 640], [390, 844]]) {

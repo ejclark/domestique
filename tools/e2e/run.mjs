@@ -208,18 +208,11 @@ function start(chrome, { profile: own, solid = false } = {}) {
 const LETTERS = 'https://fonts.gstatic.com/';
 const LETTERS_LATE_MS = process.argv.includes('--letters-late') ? Number(process.argv[process.argv.indexOf('--letters-late') + 1]) || 0 : 0;
 
-/** In-page: each lettering the words in sight ask for, fetched and drawn; what comes back is what never came. `fonts.ready` alone won't do: before the first word is laid out it is ready, with nothing fetched. */
+/** In-page: every weight of our lettering fetched, also those no word in sight asks for yet, since a check may draw the next words itself. What comes back is what never came. `fonts.ready` alone won't do: before the first word is laid out it is ready, with nothing fetched. */
 const ALL_LETTERS = `(async () => {
-  const asked = new Set(), words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (words.nextNode()) {
-    const e = words.currentNode.parentElement;
-    if (!words.currentNode.data.trim() || !e.getClientRects().length) continue;
-    const look = getComputedStyle(e), first = look.fontFamily.split(',')[0].trim();
-    if (!/^(ui-|system-ui|sans-serif|serif|monospace)/.test(first)) asked.add(look.fontWeight + ' 16px ' + first);
-  }
-  const came = await Promise.all([...asked].map((f) => Promise.race([document.fonts.load(f).then((got) => (got.length ? '' : f), () => f), new Promise((ok) => setTimeout(() => ok(f), 10000))])));
-  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-  return came.filter(Boolean);
+  const ours = [...new Set([...document.fonts].map((f) => f.weight + ' 16px ' + f.family))];
+  const came = await Promise.all(ours.map((f) => document.fonts.load(f).then((got) => (got.length ? '' : f), () => f)));
+  return ours.length ? came.filter(Boolean) : ['not even its names'];
 })()`;
 
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
@@ -310,10 +303,12 @@ export class Cdp {
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
       // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
       tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
-      /** Our lettering is on every word in sight: only then is anything measured that a word's width moves. Lettering that never came is said by name, not called a fault of the page. */
+      /** Our lettering is on every word: only then is anything measured that a word's width moves. Lettering that never came is said by name, not called a fault of the page. */
       letters: async () => {
-        const without = await evaluate(ALL_LETTERS);
+        let late; // kept here: a rehearsal turns the page's own clock by hand
+        const without = await Promise.race([evaluate(ALL_LETTERS), new Promise((ok) => { late = setTimeout(() => ok(['nothing in 12 s']), 12000); })]).finally(() => clearTimeout(late));
         if (without.length) throw new Error(`the lettering never came, so nothing was measured: ${without.join(', ')}`);
+        await new Promise((ok) => setTimeout(ok, 60)); // and the page has put its words where they go with it
       },
       /** Where a page that never answers stands: the last thing asked of it, and its script stopped as it is, or 'idle' when none runs. */
       where: async () => {
