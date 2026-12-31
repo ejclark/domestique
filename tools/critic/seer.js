@@ -115,16 +115,15 @@ export function seer() {
     /** Two things to press whose places run into each other: a thumb at the edge of one gets the other, whichever lies on top. */
     const press = [...document.querySelectorAll('button, a[href], select, [role=switch]')].filter((c) => (!front?.getClientRects().length || front.contains(c)) && c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !hushed(c)).map((c) => ({ c, b: through(c, c.getBoundingClientRect()) }))
       .filter(({ b }) => b.r - b.l > 8 && b.b - b.t > 8 && b.b > 0 && b.t < innerHeight);
+    /** Only where the larger one is filled: a card that opens when it is pressed carries its own buttons, and nobody sees two things there. */
+    const filled = (c) => (rgba(getComputedStyle(c).backgroundColor)?.a ?? 0) > 0.5 || /gradient/.test(getComputedStyle(c).backgroundImage);
     const nameOf = (c) => (c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40);
     const laid = press.flatMap(({ c, b }, i) => press.slice(i + 1).flatMap(({ c: d, b: e }) => {
       const w = Math.min(b.r, e.r) - Math.max(b.l, e.l), h = Math.min(b.b, e.b) - Math.max(b.t, e.t), least = Math.min((b.r - b.l) * (b.b - b.t), (e.r - e.l) * (e.b - e.t));
-      if (w < 6 || h < 6 || w * h < least * 0.25 || c.contains(d) || d.contains(c) || c.parentElement === d.parentElement?.closest('button,a') || sheet(c) !== sheet(d) || Boolean(fixed(c)) !== Boolean(fixed(d))) return [];
+      if (w < 6 || h < 6 || w * h < least * 0.25 || !filled((b.r - b.l) * (b.b - b.t) > (e.r - e.l) * (e.b - e.t) ? c : d) || c.contains(d) || d.contains(c) || c.parentElement === d.parentElement?.closest('button,a') || sheet(c) !== sheet(d) || Boolean(fixed(c)) !== Boolean(fixed(d))) return [];
       return [`${nameOf(c)} and ${nameOf(d)}`];
     }));
-    /** Every drawing as large as a thumb or larger, and where it stands: what isn't words. */
-    const drawn = [...document.querySelectorAll('canvas, img, video, svg')].filter((e) => !e.closest('button svg') && !e.parentElement?.closest('svg') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ k: idOf(e), r: e.getBoundingClientRect() }))
-      .filter(({ r }) => r.width > 100 && r.height > 100 && r.bottom > 0 && r.top < innerHeight).map(({ k, r }) => ({ k, b: [r.left, r.top, r.right, r.bottom].map(Math.round) }));
-    window.seenRows.push({ at: now, missed, laid, drawn, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
+    window.seenRows.push({ at: now, missed, laid, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
   };
   /** A style's own fading runs on the real clock and ours on another: seen where it ends, and put back at once, or the page takes it for ended and goes on sooner than it did for the readers. */
   window.seer = () => {
