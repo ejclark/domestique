@@ -1,0 +1,1008 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "location.hash='#settings'; 1",
+    "wait": 2
+   },
+   "got": 1,
+   "coach": [],
+   "screen": {
+    "top": "settings-panel",
+    "stage": "none",
+    "words": "Plan settings | Your next workout | Incline and curls, today, about 38 min, 20 sets | Changes count from here on. Past workouts and weights stay. | Close | Days a week | 2 days | full body | 55 min | 3 days | full body | 47 min | 4 days | upper, lower | 36 min | Goal | Build | gain muscle | Lean out | lose fat | Build: the weight goes up each time you get all the reps. | Your weights | Weights, plan and equipment are on this device only. | Sign in to keep a copy | What you usually lift › | Nothing filled in: new lifts start light. | Shorter or lighter | Shorter workouts | Every workout from now on: main lifts only, about 28 min. | Supersets | Two lifts take turns, so one muscle rests while the other works. Saves about 13 min.",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#settings"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 4
+  },
+  {
+   "step": {
+    "js": "(() => { const b=[...document.querySelectorAll('#kit-boxes label')].find((l)=>/pull-up bar/i.test(l.textContent)); if(!b) return 'no bar'; b.closest('details')?.setAttribute('open',''); b.querySelector('input').click(); b.scrollIntoView({block:'center'}); return b.innerText; })()",
+    "wait": 2,
+    "pic": "gear"
+   },
+   "got": " Pull-up bar",
+   "coach": [],
+   "screen": {
+    "top": "settings-panel",
+    "stage": "none",
+    "words": "Plan settings | Your next workout | Incline and curls, today, about 38 min, 20 sets | Changes count from here on. Past workouts and weights stay. | Close | Days a week | 2 days | full body | 55 min | 3 days | full body | 48 min | 4 days | upper, lower | 37 min | Goal | Build | gain muscle | Lean out | lose fat | Build: the weight goes up each time you get all the reps. | Your weights | Weights, plan and equipment are on this device only. | Sign in to keep a copy | What you usually lift › | Nothing filled in: new lifts start light. | Shorter or lighter | Shorter workouts | Every workout from now on: main lifts only, about 24 min. | Supersets | Two lifts take turns, so one muscle rests while the other works. Saves about 11 min.",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#settings"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 6,
+   "pic": "phone-01-gear.png"
+  },
+  {
+   "step": {
+    "js": "setTimeout(()=>{location.href='strength.html?day=u4a&lifter=3d-any'},50); 1",
+    "wait": 0.1
+   },
+   "got": 1,
+   "coach": [],
+   "error": "page: TypeError: Failed to execute 'createTreeWalker' on 'Document': parameter 1 is not of type 'Node'."
+  },
+  {
+   "step": {
+    "run": 0.1
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Gym buddy can't chat › | Plan | Bench | Start | Your plan | Tap a lift to see how. | Pull-up | no weight | 4 × 3 | Bench press | − | 20 | lb each | + | 4 × 10 | One-arm | row | − | 20 | lb | + | 4 × 10 | Close-grip | press | − | 12.5 | lb each | + | 4 × 11 | Hammer curl | − | 12.5 | lb each | + | 2 × 11 | Lateral raise | − | 5 | lb each | + | 3 × 16",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 0,
+   "words": [
+    "\"Start\" lies over \"Tap a lift to see how.\""
+   ]
+  },
+  {
+   "step": {
+    "js": "new Promise((ok)=>{const t=setInterval(()=>{if(document.documentElement.dataset.ready==='strength'&&window.rehearsal){clearInterval(t);ok(document.title)}},100)})",
+    "wait": 4,
+    "pic": "day"
+   },
+   "got": "Domestique · Lifting",
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Gym buddy can't chat › | Plan | Bench | Start | Your plan | Tap a lift to see how. | Pull-up | no weight | 4 × 3 | Bench press | − | 20 | lb each | + | 4 × 10 | One-arm | row | − | 20 | lb | + | 4 × 10 | Close-grip | press | − | 12.5 | lb each | + | 4 × 11 | Hammer curl | − | 12.5 | lb each | + | 2 × 11 | Lateral raise | − | 5 | lb each | + | 3 × 16",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 4,
+   "words": [
+    "\"Start\" lies over \"Tap a lift to see how.\""
+   ],
+   "pic": "phone-02-day.png"
+  },
+  {
+   "step": {
+    "js": "location.hash='#lift-pull-up'; 1",
+    "wait": 8,
+    "pic": "large"
+   },
+   "got": 1,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Gym buddy can't chat › | Plan | Bench | Start | Your plan | Tap a lift to see how. | Pull-up | no weight | 4 × 3 | Bench press | − | 20 | lb each | + | 4 × 10 | One-arm | row | − | 20 | lb | + | 4 × 10 | Close-grip | press | − | 12.5 | lb each | + | 4 × 11 | Hammer curl | − | 12.5 | lb each | + | 2 × 11 | Lateral raise | − | 5 | lb each | + | 3 × 16",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#lift-pull-up"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 13,
+   "words": [
+    "\"Start\" lies over \"Tap a lift to see how.\""
+   ],
+   "pic": "phone-03-large.png"
+  },
+  {
+   "step": {
+    "js": "document.getElementById('start').click(); 1",
+    "wait": 4
+   },
+   "got": 1,
+   "coach": [
+    "0.0 s: Bench and rows.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 17
+  },
+  {
+   "step": {
+    "js": "document.querySelector('#ask-box .st-ask-ways button')?.click(); 1",
+    "wait": 8,
+    "pic": "warm"
+   },
+   "got": 1,
+   "coach": [
+    "0.2 s: First up, pull-up. Hands on the bar, shoulder width. Palms face away. Say ready.",
+    "6.0 s: No Claude key, so I run the sets and write down what you say."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:32 | End workout | Say “ready” | Pull-up | Side | Front | Closer | 5 | reps | No weight | feet on a chair to help | How to do it | Swap this lift | Skip this lift | I'm ready",
+    "bar": "No Claude key, so I run the sets and write down what you say.",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 25,
+   "pic": "phone-04-warm.png"
+  },
+  {
+   "step": {
+    "say": "skip",
+    "wait": 6,
+    "pic": "ready"
+   },
+   "coach": [
+    "0.9 s: No Claude key, so I run the sets and write down what you say."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:32 | End workout | Say “ready” | Pull-up | Elbows down to your ribs | Side | Front | Closer | 5 | reps | No weight | feet on a chair to help | How to do it | Swap this lift | Skip this lift | I'm ready",
+    "bar": "No Claude key, so I run the sets and write down what you say.",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 32,
+   "pic": "phone-05-ready.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 5,
+     "lift": "",
+     "waited": 165
+    }
+   ],
+   "coach": [
+    "-26.0 s: 5 reps. Say done.",
+    "-0.3 s: Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:34 | Rest | 0:43 | Bench press | Warm-up 1 of 2 | 8 | reps | bench flat | Palms face your feet. Dial both ends in the cradle. Shake it: no plate moves. | Palms face your feet.",
+    "bar": "Got “done”",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 24,
+     "next": "warmup db-bench 8 10",
+     "log": [
+      "pull-up 5 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 225
+  },
+  {
+   "step": {
+    "until": "set|held|ready",
+    "max": 120
+   },
+   "came": true,
+   "coach": [
+    "7.1 s: Bench press next. Bench flat. Warm-up first. Dial both to 10. Dial both ends in the cradle. Shake it: no plate moves. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:34 | In place? | Rep 5 | Say “ready” | Bench press | Warm-up 1 of 2 | 8 | reps | bench flat | Palms face your feet. Dial both ends in the cradle. Shake it: no plate moves. | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 24,
+     "next": "warmup db-bench 8 10",
+     "log": [
+      "pull-up 5 0 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 256
+  },
+  {
+   "step": {
+    "all": true
+   },
+   "sets": [
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 8,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 5,
+     "lift": "",
+     "waited": 31
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 3,
+     "lift": "",
+     "waited": 32
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 14
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 3,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 3,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 3,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 61
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 11
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 63
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 1
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 10,
+     "lift": "",
+     "waited": 62
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 0
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 61
+    },
+    {
+     "tries": {
+      "ready": 1,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 11
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 11,
+     "lift": "",
+     "waited": 72
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 33
+    },
+    {
+     "tries": {
+      "ready": 0,
+      "done": 1
+     },
+     "reps": 16,
+     "lift": "",
+     "waited": 72
+    }
+   ],
+   "coach": [
+    "-1764.4 s: 8 reps. Follow my count.",
+    "-1758.9 s: Go.",
+    "-1755.4 s: 1.",
+    "-1751.4 s: 2.",
+    "-1747.4 s: 3.",
+    "-1743.4 s: 4.",
+    "-1739.4 s: 5.",
+    "-1735.4 s: 6.",
+    "-1731.4 s: 7.",
+    "-1728.9 s: Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45.",
+    "-1718.9 s: Get the fixed pair of 15s.",
+    "-1694.9 s: 5 reps.",
+    "-1689.9 s: Go.",
+    "-1686.4 s: 1.",
+    "-1682.4 s: 2.",
+    "-1678.4 s: 3.",
+    "-1674.4 s: 4.",
+    "-1670.4 s: 5. (CUT OFF)",
+    "-1669.1 s: Put the 15s down. Rest 45.",
+    "-1659.1 s: Then pull-up.",
+    "-1643.9 s: Pull-up. 3 reps. Leave 2 or 3 in the tank.",
+    "-1614.4 s: Logged.",
+    "-1613.6 s: Did you get them all?",
+    "-1598.4 s: Now bench press, 20 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. 10 reps. Leave 2 or 3 in the tank.",
+    "-1584.6 s: Go.",
+    "-1581.1 s: 1.",
+    "-1577.1 s: 2.",
+    "-1573.1 s: 3.",
+    "-1569.1 s: 4.",
+    "-1565.1 s: 5.",
+    "-1561.1 s: 6.",
+    "-1556.4 s: Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 75.",
+    "-1549.6 s: Did you get them all?",
+    "-1536.6 s: Then pull-up.",
+    "-1501.4 s: Pull-up. 3 reps.",
+    "-1472.1 s: Logged.",
+    "-1471.4 s: Did you get them all? (CUT OFF)",
+    "-1468.6 s: Now bench press. 10 reps.",
+    "-1463.1 s: Go.",
+    "-1459.6 s: 1.",
+    "-1455.6 s: 2.",
+    "-1451.6 s: 3.",
+    "-1447.6 s: 4.",
+    "-1443.6 s: 5.",
+    "-1439.6 s: 6.",
+    "-1435.6 s: 7.",
+    "-1431.6 s: 8.",
+    "-1426.9 s: Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 75.",
+    "-1420.1 s: Did you get them all?",
+    "-1406.9 s: Then pull-up.",
+    "-1371.6 s: Pull-up. 3 reps.",
+    "-1342.4 s: Logged.",
+    "-1341.6 s: Did you get them all? (CUT OFF)",
+    "-1338.9 s: Now bench press. 10 reps.",
+    "-1333.4 s: Go.",
+    "-1329.9 s: 1.",
+    "-1325.9 s: 2.",
+    "-1321.9 s: 3.",
+    "-1317.9 s: 4.",
+    "-1313.9 s: 5.",
+    "-1309.9 s: 6.",
+    "-1305.9 s: 7.",
+    "-1301.9 s: 8.",
+    "-1297.9 s: 9.",
+    "-1297.1 s: Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 75.",
+    "-1290.4 s: Did you get them all?",
+    "-1277.4 s: Then pull-up.",
+    "-1242.1 s: Pull-up. 3 reps. Last set.",
+    "-1212.9 s: Logged.",
+    "-1212.1 s: Did you get them all? (CUT OFF)",
+    "-1209.4 s: Now bench press. 10 reps.",
+    "-1203.9 s: Go.",
+    "-1200.4 s: 1.",
+    "-1196.4 s: 2.",
+    "-1192.4 s: 3.",
+    "-1188.4 s: 4.",
+    "-1184.4 s: 5.",
+    "-1180.4 s: 6.",
+    "-1176.4 s: 7.",
+    "-1172.4 s: 8.",
+    "-1168.4 s: 9. (CUT OFF)",
+    "-1167.6 s: Weights to your chest, then knees up, sit up. Put one down. Rest 75.",
+    "-1161.6 s: Did you get them all?",
+    "-1147.6 s: One-arm row next. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench.",
+    "-1103.9 s: 10 reps each side. Leave 2 or 3 in the tank.",
+    "-1096.1 s: Go.",
+    "-1092.6 s: 1.",
+    "-1088.6 s: 2.",
+    "-1084.6 s: 3.",
+    "-1080.6 s: 4.",
+    "-1076.6 s: 5.",
+    "-1072.6 s: 6.",
+    "-1068.6 s: 7.",
+    "-1064.6 s: 8.",
+    "-1061.9 s: Logged.",
+    "-1061.1 s: Did you get them all?",
+    "-1047.9 s: Now close-grip press, 12.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. 11 reps. Leave 2 or 3 in the tank.",
+    "-1034.1 s: Go.",
+    "-1030.6 s: 1.",
+    "-1026.6 s: 2.",
+    "-1022.6 s: 3.",
+    "-1018.6 s: 4.",
+    "-1014.6 s: 5.",
+    "-1010.6 s: 6.",
+    "-1006.6 s: 7.",
+    "-1002.9 s: Weights to your chest, then knees up, sit up. Rest 75.",
+    "-996.9 s: Did you get them all?",
+    "-982.9 s: Then one-arm row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-947.6 s: One-arm row. 10 reps each side at 20.",
+    "-937.6 s: I'll count you in.",
+    "-927.9 s: Go.",
+    "-924.4 s: 1.",
+    "-920.4 s: 2.",
+    "-916.4 s: 3.",
+    "-912.4 s: 4.",
+    "-908.4 s: 5.",
+    "-904.4 s: 6.",
+    "-900.4 s: 7.",
+    "-896.4 s: 8.",
+    "-895.6 s: Logged.",
+    "-894.9 s: Did you get them all? (CUT OFF)",
+    "-892.4 s: Now close-grip press. Dial both ends in the cradle. Shake it: no plate moves. 11 reps.",
+    "-882.6 s: Go.",
+    "-879.1 s: 1.",
+    "-875.1 s: 2.",
+    "-871.1 s: 3.",
+    "-867.1 s: 4.",
+    "-863.1 s: 5.",
+    "-859.1 s: 6.",
+    "-855.1 s: 7.",
+    "-851.1 s: 8.",
+    "-847.4 s: Weights to your chest, then knees up, sit up. Rest 75.",
+    "-841.4 s: Did you get them all?",
+    "-827.4 s: Then one-arm row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-792.1 s: One-arm row. 10 reps each side at 20.",
+    "-782.1 s: I'll count you in.",
+    "-772.4 s: Go.",
+    "-768.9 s: 1.",
+    "-764.9 s: 2.",
+    "-760.9 s: 3.",
+    "-756.9 s: 4.",
+    "-752.9 s: 5.",
+    "-748.9 s: 6.",
+    "-744.9 s: 7.",
+    "-740.9 s: 8.",
+    "-740.1 s: Logged.",
+    "-739.4 s: Did you get them all? (CUT OFF)",
+    "-736.9 s: Now close-grip press. Dial both ends in the cradle. Shake it: no plate moves. 11 reps.",
+    "-727.1 s: Go.",
+    "-723.6 s: 1.",
+    "-719.6 s: 2.",
+    "-715.6 s: 3.",
+    "-711.6 s: 4.",
+    "-707.6 s: 5.",
+    "-703.6 s: 6.",
+    "-699.6 s: 7.",
+    "-695.6 s: 8.",
+    "-692.1 s: Weights to your chest, then knees up, sit up. Rest 75.",
+    "-686.1 s: Did you get them all?",
+    "-672.1 s: Then one-arm row. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-636.9 s: One-arm row. 10 reps each side at 20. Last set.",
+    "-626.9 s: I'll count you in.",
+    "-617.1 s: Go.",
+    "-613.6 s: 1.",
+    "-609.6 s: 2.",
+    "-605.6 s: 3.",
+    "-601.6 s: 4.",
+    "-597.6 s: 5.",
+    "-593.6 s: 6.",
+    "-589.6 s: 7.",
+    "-585.6 s: 8.",
+    "-584.9 s: Logged.",
+    "-584.1 s: Did you get them all? (CUT OFF)",
+    "-581.6 s: Now close-grip press. Dial both ends in the cradle. Shake it: no plate moves. 11 reps.",
+    "-571.9 s: Go.",
+    "-568.4 s: 1.",
+    "-564.4 s: 2.",
+    "-560.4 s: 3.",
+    "-556.4 s: 4.",
+    "-552.4 s: 5.",
+    "-548.4 s: 6.",
+    "-544.4 s: 7.",
+    "-540.4 s: 8.",
+    "-536.6 s: Weights to your chest, then knees up, sit up. Rest 75.",
+    "-530.6 s: Did you get them all?",
+    "-516.6 s: Hammer curl next, 12.5 pounds each hand. One dumbbell in each hand. Palms face each other the whole time.",
+    "-472.6 s: 11 reps. Leave 2 or 3 in the tank.",
+    "-427.6 s: Logged.",
+    "-413.6 s: Now lateral raise, 5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. 16 reps. Leave 2 or 3 in the tank.",
+    "-352.6 s: Rest 75.",
+    "-332.6 s: Then hammer curl. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-326.9 s: Lateral raise first: how many were left on each?",
+    "-287.4 s: Hammer curl. 11 reps at 12.5. Last set.",
+    "-232.6 s: Logged.",
+    "-212.6 s: Now lateral raise, 16 reps. Both arms out and a little forward, elbows leading, thumbs level or slightly up. Dial both ends in the cradle. Shake it: no plate moves.",
+    "-136.1 s: Rest 75.",
+    "-115.9 s: Lateral raise first: how many were left on each?",
+    "-70.9 s: Same again. 16 reps. Last set.",
+    "-0.1 s: Last set done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 21 of 21 sets · 30:32 | End workout | Last set done | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | 2+ short | 1 short | Most people guess about one rep low. | Logged Lateral raise: 16 reps × 5 lb each hand | − | 16 | reps | + | − | 5 | lb | + | in the range | range 12–20 reps",
+    "bar": "Last set done.",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 23,
+     "of": 24,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "pull-up 5 0 left null",
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 2028
+  },
+  {
+   "step": {
+    "run": 3,
+    "pic": "end"
+   },
+   "coach": [
+    "0.3 s: Lateral raise first: how many were left on each?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "checkin",
+    "words": "Back | All sets done | 21 of 21 sets · 30:35 | End workout | Last set done | How many more could you have done? | 0 | 1 | 2 | 3 | 4+ | 2+ short | 1 short | Most people guess about one rep low. | Logged Lateral raise: 16 reps × 5 lb each hand | − | 16 | reps | + | − | 5 | lb | + | in the range | range 12–20 reps",
+    "bar": "Lateral raise first: how many were left on each?",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "checkin",
+     "i": 23,
+     "of": 24,
+     "next": "work lateral-raise 16 5",
+     "log": [
+      "pull-up 5 0 left null",
+      "db-bench 8 10 left null",
+      "db-bench 5 15 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "pull-up 3 0 left null",
+      "db-bench 10 20 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "row 10 20 left null",
+      "close-press 11 12.5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "hammer-curl 11 12.5 left null",
+      "lateral-raise 16 5 left null",
+      "lateral-raise 16 5 left null"
+     ]
+    },
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 2031,
+   "pic": "phone-06-end.png"
+  }
+ ],
+ "errors": []
+}

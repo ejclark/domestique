@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop",
+  "--solid",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"js\":\"location.hash='#settings'; 1\",\"wait\":2},\n{\"js\":\"(() => { const b=[...document.querySelectorAll('#kit-boxes label')].find((l)=>/pull-up bar/i.test(l.textContent)); if(!b) return 'no bar'; b.closest('details')?.setAttribute('open',''); b.querySelector('input').click(); b.scrollIntoView({block:'center'}); return b.innerText; })()\",\"wait\":2,\"pic\":\"gear\"},\n{\"js\":\"setTimeout(()=>{location.href='strength.html?day=u4a&lifter=3d-any'},50); 1\",\"wait\":0.1},\n{\"run\":0.1},\n{\"js\":\"new Promise((ok)=>{const t=setInterval(()=>{if(document.documentElement.dataset.ready==='strength'&&window.rehearsal){clearInterval(t);ok(document.title)}},100)})\",\"wait\":4,\"pic\":\"day\"},\n{\"js\":\"location.hash='#lift-pull-up'; 1\",\"wait\":8,\"pic\":\"large\"},\n{\"js\":\"document.getElementById('start').click(); 1\",\"wait\":4},\n{\"js\":\"document.querySelector('#ask-box .st-ask-ways button')?.click(); 1\",\"wait\":8,\"pic\":\"warm\"},\n{\"say\":\"skip\",\"wait\":6,\"pic\":\"ready\"},\n{\"set\":1},\n{\"until\":\"set|held|ready\",\"max\":120},\n{\"all\":true},\n{\"run\":3,\"pic\":\"end\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 250
+}

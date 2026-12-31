@@ -1,0 +1,30 @@
+live: {"version":"bdfd144 2026-12-31T21:51Z","carries":1}
+
+laptop 1/13 5 s 
+phone 1/13 5 s 
+phone 2/13 8 s 
+phone 3/13 8 s page: TypeError: Failed to execute 'createTreeWalker' on 'Document': parameter 1 is not of type 'Node'.
+phone 4/13 8 s 
+laptop 2/13 10 s 
+laptop 3/13 10 s page: TypeError: Failed to execute 'createTreeWalker' on 'Document': parameter 1 is not of type 'Node'.
+laptop 4/13 10 s 
+phone 5/13 13 s 
+phone 6/13 14 s 
+phone 7/13 14 s 
+laptop 5/13 17 s 
+phone 8/13 17 s 
+laptop 6/13 17 s 
+laptop 7/13 18 s 
+phone 9/13 19 s 
+laptop 8/13 22 s 
+laptop 9/13 25 s 
+phone 10/13 41 s 
+laptop 10/13 45 s 
+phone 11/13 46 s 
+laptop 11/13 48 s 
+phone 12/13 238 s 
+phone 13/13 238 s 
+laptop 12/13 242 s 
+laptop 13/13 244 s 
+(node:2426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
