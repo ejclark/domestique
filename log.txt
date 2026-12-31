@@ -1,0 +1,4 @@
+FAIL  signed in, back where it began  5458 ms  back on strength.html?end, and the spot that changed is out of sight: {"spot":{"says":"Signed in Syncing…","seen":false,"state":"going"},"was":0,"now":0}; the page wasn't kept: no reason given; 1 did not load, first 404 http://127.0.0.1:38013/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":19484,"results":[{"name":"signed in, back where it began","device":"pixel6","ok":false,"ms":5458,"why":"back on strength.html?end, and the spot that changed is out of sight: {\"spot\":{\"says\":\"Signed in Syncing…\",\"seen\":false,\"state\":\"going\"},\"was\":0,\"now\":0}; the page wasn't kept: no reason given; 1 did not load, first 404 http://127.0.0.1:38013/favicon.ico","errors":[]}]}
+(node:2533) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
