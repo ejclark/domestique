@@ -76,7 +76,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   if (existsSync(out)) rmSync(join(out, 'walk.jsonl'), { force: true });
   mkdirSync(out, { recursive: true });
   const site = onLaptop ? await laptop(root) : await serve(root);
-  const browser = await launch(solid ? drawsSolid(chrome) : chrome);
+  const browser = await launch(solid ? drawsSolid(chrome) : chrome, { more: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] }); // each step of our clock waits for one frame (steady.js), so frames come as fast as they can
   const cdp = await Cdp.open(browser.ws);
   const rows = [], seen = [];
   let kept = {}, pics = 0;
@@ -87,7 +87,10 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     p.waitFor = async (is, what) => {
       for (let i = 0; i < 1200 && !await p.evaluate(`document.readyState === 'complete' && location.protocol !== 'about:'`).catch(() => false); i += 1) await new Promise((ok) => setTimeout(ok, 25));
       await p.evaluate(`Promise.all(${JSON.stringify(files)}.map((f) => new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/' + f, onload: ok, onerror: ok })))))`); // what the page fetches later is there the moment it asks
-      for (let i = 0; i < 240; i += 1) { if (await p.evaluate(`Boolean(${is})`)) return; await p.evaluate('rehearsal.run(125)'); }
+      for (let i = 0; i < 240; i += 1) {
+        for (let n = 0; n < 12; n += 1) { if (await p.evaluate(`steady.step().then(() => Boolean(${is}))`)) return; await new Promise((ok) => setTimeout(ok, 25)); } // the machine first, for a third of a second: our clock moves only when the page waits for it
+        await p.evaluate('rehearsal.run(125)');
+      }
       throw new Error(`${what} never came (tools/critic/walk.mjs)`);
     };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');if (location.protocol.startsWith('http')) (${steady})();${worldSource()}if (window.rehearsal) rehearsal.held = true;` }); // our clock stands from the first line on: how long a page takes to load changes nothing
@@ -125,7 +128,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
       return got.stopped;
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
-    const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
+    const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(1, Math.ceil((rehearsal.now() - ${DAY}) / 10000)) * 10000 - (rehearsal.now() - ${DAY}))`);
     await (errands ? MESSY_LIFT : as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day, count: () => seen.length });
     kept = await p.evaluate('Object.fromEntries(Object.entries(localStorage))');
     const errors = await p.evaluate('rehearsal.errors');

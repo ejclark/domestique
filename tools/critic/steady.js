@@ -1,5 +1,5 @@
 /**
- * The same page, walked twice, gives the same walk (walk.mjs). Our clock is turned by hand (tools/rehearse/world.js), but three things ran on the machine's own: styles that fade and move, what comes
+ * The same page, walked twice, gives the same walk (walk.mjs). Our clock is turned by hand (tools/rehearse/world.js), but four things ran on the machine's own: styles that fade and move, what watches for a size, what comes
  * from the disk or the server, and the page's timers while it loaded. On Dec 31 nine walks of one version of the ride page gave eight texts, and a page nobody had changed asked for a paid reader.
  * Here a step of our clock waits for what is under way, and every style moves by our clock.
  */
@@ -36,9 +36,13 @@ export function steady() {
     for (const a of moving.keys()) if (a.playState === 'idle' || a.playState === 'finished') moving.delete(a);
     return ended;
   };
+  // while the page loads nobody turns the clock: a fade that begins then waits at its beginning
+  let begun = false;
+  const early = () => { if (begun) return; if (window.rehearsal) move(); frame(early); };
+  frame(early);
   const still = async () => {
     const from = real();
-    for (let quiet = 0; quiet < 4;) {
+    for (let quiet = 0; quiet < 8;) {
       await turn();
       quiet = open.size ? 0 : quiet + 1;
       if (open.size) await new Promise((ok) => { later(ok, 1); });
@@ -46,7 +50,11 @@ export function steady() {
     }
   };
   window.steady = {
-    async step() { await still(); if (move()) { await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); await still(); } },
+    async step() {
+      begun = true;
+      await still();
+      for (let n = 0; n < 3; n += 1) { const ended = move(); await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); await still(); if (!ended) break; } // a frame: what watches for sizes and what waits for a fade to end hear of it now
+    },
     /** For a picture: a fade is over, an endless one at its beginning. */
     rest() { for (const a of [...moving.keys()]) if (Number.isFinite(endOf(a))) { moving.delete(a); a.finish(); } else { a.currentTime = 0; moving.set(a, window.rehearsal.now()); } },
   };
