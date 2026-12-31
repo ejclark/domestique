@@ -25,7 +25,7 @@ leg attachment (leg extension; leg curl and a preacher pad are "if yours has
 it" boxes, off by default), two bands. No rack, so bar lifts start from the
 floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
 Every lift has a swap (`alt`) for a missing piece, down to bodyweight. That is only where it starts: whose gear it is, and what a change
-of it does, is on Your gear (`#gear`; `kit.js`, `gear-words.js`, `gear-change.js`, ADR 0142).
+of it does, is on Your gear (`#gear`; `kit.js`, `gear-words.js`, `gear-change.js`, ADR 0144).
 
 ## The program
 - **Days a week** is a setting: 3 full-body days (a new phone's start, about 37 to

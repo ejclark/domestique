@@ -1,4 +1,4 @@
-# 0142 Gear is one record, a change is shown before it counts, and the lifts stay
+# 0144 Gear is one record, a change is shown before it counts, and the lifts stay
 
 - Status: accepted
 - Date: 2026-12-31
