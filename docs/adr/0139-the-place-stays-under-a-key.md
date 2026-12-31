@@ -10,7 +10,7 @@ Screens here are written by AI. Names and contrast are checked, behavior by key 
 Plan settings lose the place: the choice is drawn anew, and the next key starts at the top of the page. A finger never shows it. Whoever goes by key, by switch or by ear meets it at every press.
 
 ## Decision
-- **The release check presses every button of six screens by key, and "End workout" in a workout.** What is pressed keeps its place. A box over the page takes the place, holds it against Tab, shuts by Escape and gives it back.
+- **The release check presses every button of six screens by key, and "End workout" in a workout; Tab goes round a stopped one.** What is pressed keeps its place. A box over the page takes the place, holds it against Tab, shuts by Escape and gives it back.
 - **Known faults are a list that only gets shorter** (`KNOWN`): a new one stops the release, and so does a line that no longer holds. It starts empty.
 - **Whether to take a component library stays open.** The trial below covered one easy screen, built once each way. The walk is worth having with a library or without one.
 
@@ -22,6 +22,6 @@ Plan settings lose the place: the choice is drawn anew, and the next key starts 
 ## Consequences
 - Easier: a fault of this kind is named before it ships, with the screen and the button.
 - Harder: about 80 s of browser time in two walks, more when the machine is full.
-- It doesn't hear what a screen reader says, press the arrows inside a choice, or press anything in a workout but "End workout", whose question let Tab out and ignored Escape until this change. A button that goes away with its screen isn't called a fault, though the place is lost there too.
+- It doesn't hear what a screen reader says, press the arrows inside a choice, or press anything else in a workout than "End workout", whose question let Tab out and ignored Escape until this change. A button that goes away with its screen isn't called a fault, though the place is lost there too. One it can't find again after other presses is named in the run's record, not called a fault.
 - Tried: 6 of 6 planted faults seen, 5 of 5 harmless changes let through (`by-keys-plants.mjs`), 20 of 20 runs of one version alike.
 - Delete it when a year brings no stop.

@@ -20,7 +20,8 @@ const lift = `document.documentElement.dataset.ready === 'strength'`, there = `d
 /** Where, and when it stands; how to get further in, when that stands, and the one button walked there: in a workout most of the others are the workout itself. */
 export const SCREENS = [
   ['today', 'today.html', there], ['lifting', 'strength.html?day=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
-  ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?day=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
+  ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?day=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }],
+  ['a stopped workout', 'strength.html?day=u4a', lift, { then: `{ const $ = (id) => document.getElementById(id), t = setInterval(() => { if (!$('still').hidden) clearInterval(t); else if ($('count-wait').checkVisibility()) $('count-wait').click(); }, 200); $('start').click(); }`, stands: `!document.getElementById('still').hidden`, round: '#still, #buddy-mic' }], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
 ];
 /**
  * What is wrong today, said by its name. The list only gets shorter: one that is no longer wrong stops the release too, until its line is taken out here.
@@ -43,7 +44,7 @@ const EYES = `(() => {
   }; return true; })()`;
 
 /** @returns {Promise<string[]>} every fault of one screen, in words */
-async function walk(p, base, [where, at, ready, { then, stands, only } = {}], plant) {
+async function walk(p, base, [where, at, ready, { then, stands, only, round } = {}], plant) {
   const bad = new Set(), url = `${base}${at}`;
   /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
   const open = async () => {
@@ -53,12 +54,17 @@ async function walk(p, base, [where, at, ready, { then, stands, only } = {}], pl
     if (then) { await p.evaluate(then, { userGesture: true }); await p.waitFor(stands, `${where}, further in`); await wait(500); } if (plant) await p.evaluate(plant); await p.evaluate(EYES);
   };
   await open();
+  if (round) { // a screen over the page nobody opened by a button of its own: Tab goes round it, there and back
+    const at = []; for (let i = 0; i < 9; i += 1) { await press(p, 'Tab'); at.push(await p.evaluate(`document.activeElement.closest(${JSON.stringify(round)}) ? document.activeElement.id : ''`)); }
+    return { bad: at.every(Boolean) && new Set(at).size > 1 ? [] : [`${where}: Tab leaves it, or stands still: ${at.map((x) => x || 'outside').join(', ')}`], missed: [] };
+  }
   const all = await p.evaluate('window.__keys2.list()');
   if (only && !all.some((c) => c.same === only)) throw new Error(`${where}: nothing there is ${only}`);
+  const missed = [], /* the same button by its name, wherever it stands now */ to = (n, c) => p.evaluate(`(() => { const l = window.__keys2.list().map((x) => x.same), same = ${JSON.stringify(c.same)}, n = l[${n}] === same ? ${n} : l.indexOf(same); return n < 0 ? null : window.__keys2.to(n); })()`);
   for (const [n, c] of all.entries()) {
     if (c.leaves || c.words || c.pick || (only && c.same !== only)) continue;
     p.doing = `${where}, "${c.name}" by key`;
-    if (!(await p.evaluate(`Boolean(window.__keys2)`).catch(() => false)) || (await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) { await open(); if ((await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) continue; }
+    if (!(await p.evaluate(`Boolean(window.__keys2)`).catch(() => false)) || (await to(n, c)) !== c.same) { await open(); if ((await to(n, c)) !== c.same) { missed.push(`${where}: "${c.name}"`); continue; } }
     await press(p, c.tick ? 'Space' : 'Enter'); await wait(260);
     const r = await p.evaluate('window.__keys2?.after() ?? null').catch(() => null);
     if (!r) { await open(); continue; } // on to another page
@@ -77,7 +83,8 @@ async function walk(p, base, [where, at, ready, { then, stands, only } = {}], pl
     } else if (r.moved) { await p.evaluate('history.back()'); await wait(350); } // a screen of the same page: back again, a load less for the walks beside this one. Wasn't it one, the next round opens the page anew
     else if (r.opened) await open();
   }
-  return [...bad];
+  await open(); // left as it was found: the look at every piece on the page comes after
+  return { bad: [...bad], missed };
 }
 
 /** The walk over some of the screens. Two, because on a full machine one of all of them took 220 s, near where the run gives a walk up. */
@@ -85,12 +92,12 @@ const byKeys = (name, own) => ({
   name,
   async run(p, base, _device, { screens = own, plant, known = KNOWN } = {}) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(WEEK)})) if (!localStorage.getItem(k)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
-    const found = []; for (const s of screens) found.push(...(await walk(p, base, s, plant)));
+    const found = [], missed = []; for (const s of screens) { const w = await walk(p, base, s, plant); found.push(...w.bad); missed.push(...w.missed); }
     const fresh = found.filter((f) => !Object.hasOwn(known, f)), gone = Object.keys(known).filter((k) => !found.includes(k) && screens.some(([w]) => k.startsWith(`${w}:`)));
     if (fresh.length || gone.length) throw Object.assign(new Error([...fresh, ...gone.map((g) => `mended, so take its line out of KNOWN in tools/e2e/by-keys.mjs: ${g}`)].join('\n')), { found });
-    return { screens: screens.length, known: found.length };
+    return { screens: screens.length, known: found.length, missed };
   },
 });
 const LIFTING = SCREENS.filter(([, at]) => at.startsWith('strength'));
 export const byKeysLiftScenario = byKeys('by key, on Lifting: what is pressed keeps its place, a box holds it and gives it back', LIFTING);
-export const byKeysScenario = byKeys('by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back', SCREENS.filter((s) => !LIFTING.includes(s)));
+export const byKeysScenario = byKeys('by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back', SCREENS.filter((s) => !LIFTING.includes(s)).reverse());

@@ -88,22 +88,25 @@ export function drawWhere(pic, words, step, kit) {
   );
 }
 
-/** By key a question over the page is all there is: Tab goes round its own buttons, and Escape is its quiet way out. @param {HTMLElement} box @param {() => void} [out] */
-function holds(box, out) {
-  box.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && out) { e.preventDefault(); return out(); }
-    if (e.key !== 'Tab') return;
-    const ways = [...box.querySelectorAll('button')].filter((b) => !b.hidden), end = e.shiftKey ? ways[0] : ways.at(-1);
-    if (document.activeElement !== end) return;
-    e.preventDefault();
-    (e.shiftKey ? ways.at(-1) : ways[0]).focus();
-  });
+/**
+ * By key a question over the page is all there is, wherever the place is just then: Tab goes round its own buttons (and the microphone, which stands beside a stopped workout) and Escape is its quiet way out.
+ * @param {KeyboardEvent} e
+ */
+function holds(e) {
+  const box = [$('sure'), $('still')].find((b) => !b.hidden);
+  if (!box || document.activeElement?.closest('dialog[open]')) return;
+  if (e.key === 'Enter' && e.repeat) return e.preventDefault(); // held down it would answer the question it has just asked
+  if (e.key === 'Escape' && box === $('sure')) { e.preventDefault(); return $('sure-stay').click(); }
+  if (e.key !== 'Tab') return;
+  const ways = [...(box === $('still') ? [$('buddy-mic')] : []), ...box.querySelectorAll('button')].filter((b) => b.checkVisibility());
+  e.preventDefault();
+  const at = ways.indexOf(document.activeElement);
+  ways.at(at < 0 ? (e.shiftKey ? -1 : 0) : (at + (e.shiftKey ? -1 : 1)) % ways.length)?.focus();
 }
 
 /** @param {{carryOn: () => void, done: () => void, finish: () => void}} act */
 export function wireStill(act) {
-  holds($('still'));
-  holds($('sure'), () => $('sure-stay').click());
+  document.addEventListener?.('keydown', holds);
   $('still-go').addEventListener('click', act.carryOn);
   $('still-done').addEventListener('click', act.done);
   $('still-finish').addEventListener('click', act.finish);
