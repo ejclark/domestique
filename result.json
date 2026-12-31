@@ -1,0 +1,19 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--faults",
+  "test/faults/sealed.json",
+  "--do",
+  "e2e",
+  "--together",
+  "--ids",
+  "H16,H18,H20,H22,H24",
+  "--part",
+  "2/3",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 225
+}
