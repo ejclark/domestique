@@ -11,10 +11,10 @@ export const OPENING = 'Rolling.';
 /**
  * Opening for a ride with no workout: the fixed words, then what to do. "Heart rate band" was heard as the strap (critics, ADR 0094).
  * @param {'hr'|'power'} mode
- * @param {string} bandText e.g. "150 to 180"
+ * @param {string} bandText the coach's own (coach.js bandText), which names watts itself: "150 to 180 watts"
  */
 export function freeStartLine(mode, bandText) {
-  return mode === 'hr' ? `${OPENING} Keep your heart rate ${bandText}.` : `${OPENING} Hold ${bandText} watts.`;
+  return mode === 'hr' ? `${OPENING} Keep your heart rate ${bandText}.` : `${OPENING} Hold ${bandText}.`;
 }
 
 /**
