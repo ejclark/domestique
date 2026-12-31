@@ -1,0 +1,31 @@
+{
+ "curl": {
+  "log": [
+   [
+    "rep",
+    0
+   ],
+   [
+    "pair",
+    3.8
+   ],
+   [
+    "rep",
+    7.8
+   ],
+   [
+    "pair",
+    11.8
+   ],
+   [
+    "calm",
+    15.9
+   ]
+  ],
+  "perSecond": 60,
+  "slow": 0,
+  "tapHolds": true,
+  "tapGoesOn": true,
+  "wide": 412
+ }
+}

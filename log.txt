@@ -1,0 +1,3 @@
+{"curl":{"log":[["rep",0],["pair",3.8],["rep",7.8],["pair",11.8],["calm",15.9]],"perSecond":60,"slow":0,"tapHolds":true,"tapGoesOn":true,"wide":412}}
+(node:2654) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
