@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Three ways to show what a change of gear does (sketch)</title>
+<base href="../../"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="strength.css"><link rel="stylesheet" href="week.css">
+<style>body{margin:0;background:var(--bg);color:var(--text)}main{display:flex;gap:40px;padding:24px;align-items:flex-start}section{width:412px;flex:none}h2{color:var(--muted);font:600 14px var(--font-text)}.st-gear-foot:not([hidden]){position:static;max-height:none;margin:0;border:0;border-top:2px solid var(--mark-cyan)}
+.wk{display:grid;gap:10px}.wk h3{margin:0;color:var(--strong);font:700 15px var(--font-text)}.wk ul{margin:2px 0 0;padding:0;list-style:none;font:500 14px/1.4 var(--font-text)}.wk b{color:var(--strong)}.wk s{color:var(--muted)}</style>
+<main class="st-lift"></main>
+<script type="module">
+import { effectOf, headline, sayEffect, nameOf } from './src/strength/gear-change.js';
+import { changed, changeWords } from './src/strength/kit.js';
+import { DEFAULT_KIT } from './src/strength/library.js';
+import { DAYS, SPLITS } from './src/strength/program.js';
+import { dayPlan } from './src/strength/build-up.js';
+import { changeRows } from './src/strength/gear-ui.js';
+import { el } from './src/strength/week-ui.js';
+import { MADE } from './tools/proto/gear-made.js';
+const s = MADE(Date.now());
+const ways = {
+  list: (e) => [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e)],
+  week: (e, to) => [el('p', { className: 'st-gc-head', textContent: headline(e) }), el('div', { className: 'wk' }, ...SPLITS[4].days.map((id) => { const [a, b] = [DEFAULT_KIT, to].map((kit) => dayPlan(id, { ...s, kit }).items); return el('div', {}, el('h3', { textContent: DAYS[id].name }), el('ul', {}, ...b.map((i) => { const was = a.find((x) => x.ex === i.ex); const from = !was && a.find((x) => x.ex === i.swappedFrom || x.slot === i.slot); return el('li', {}, ...(was ? [`${nameOf(i.ex)} ${i.weight || ''}`] : [...(from ? [el('s', { textContent: nameOf(from.ex) }), ' → '] : []), el('b', { textContent: `${nameOf(i.ex)} ${i.weight || ''}` })])); }))); }))],
+  line: (e) => [el('p', { className: 'st-gc-head', textContent: sayEffect(e) }), el('details', {}, el('summary', { textContent: 'See every change' }))],
+};
+const cases = [['bench', [{ id: 'bench', on: false }]], ['leg extension', [{ id: 'legext', on: false }, { id: 'legcurl', on: false }]], ['pull-up bar', [{ id: 'pullbar', on: true }]]];
+const at = Number(new URLSearchParams(location.search).get('case') ?? 0);
+Object.entries(ways).forEach(([name, draw], k) => {
+  const to = changed(DEFAULT_KIT, cases[at][1]), e = effectOf(s, DEFAULT_KIT, to);
+  document.querySelector('main').append(el('section', {}, el('h2', { textContent: `Picture ${'ABC'[k]}` }), el('div', { className: 'st-gear-foot' }, el('p', { className: 'st-gear-diff', textContent: `${changeWords(DEFAULT_KIT, to).join('. ')}.` }), ...draw(e, to))));
+});
+window.sizes = [...document.querySelectorAll('.st-gear-foot')].map((n) => ({ px: Math.round(n.getBoundingClientRect().height), words: n.innerText.split(/\s+/).length }));
+</script>

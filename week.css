@@ -193,11 +193,12 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
 .st-gear-foot .st-seg { margin: 0; }
 .st-gear-foot .st-seg b { display: block; font: 700 16px/1.25 var(--font-text); }
 .st-gear-foot .st-seg span { color: var(--text); font: 500 13px/1.3 var(--font-text); }
-.st-gc { display: grid; gap: 10px; }
+.st-gc { display: grid; gap: 6px; }
+.st-gc-group small { display: block; margin: 2px 0 4px; color: var(--text); font: 600 13px/1.35 var(--font-text); }
+.st-lift .st-gc-group summary { padding: 10px 0; font: 700 15px/1.3 var(--font-text); }
 .st-gc-what { color: var(--strong); font: 500 16px/1.35 var(--font-text); }
 .st-gc-what s { color: var(--muted); }
 .st-gc-what span { color: var(--text); }
-.st-gc small { color: var(--text); font: 500 13px/1.35 var(--font-text); }
 .st-gear-do { position: sticky; bottom: -16px; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 6px 0 0; background: var(--panel-solid); }
 .st-gear-do button:disabled { opacity: 0.55; }
 @media (min-width: 900px) {

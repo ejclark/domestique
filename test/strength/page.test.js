@@ -301,7 +301,7 @@ test('Your gear: unticked, a piece moves nothing until they say for how long; th
   assert.match(text('gear-foot'), /No bench/);
   assert.match(text('plan'), /2A Dumbbell bench press/, 'nothing has changed yet');
   press($('gear-foot'), 'From now on');
-  assert.match(text('gear-foot'), /Dumbbell bench press.*Dumbbell floor press.*Needs the bench/s);
+  assert.match(text('gear-foot'), /Needs the bench.*Dumbbell bench press.*Dumbbell floor press/s);
   press($('gear-foot'), 'Do it, from now on');
   assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your gear\)/);
   assert.match(text('gear-now'), /Saved: No bench/);

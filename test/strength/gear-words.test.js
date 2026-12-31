@@ -30,11 +30,13 @@ const LINES = {
   'all I have today is my bodyweight': 'No adjustable dumbbells; No fixed dumbbells; No EZ bar; No bench; No leg extension; No leg curl; No bands | today',
   'I only have dumbbells up to 50 here today': 'No adjustable dumbbells; Fixed dumbbells: now 5 to 50 lb; No EZ bar; No bench; No leg extension; No leg curl; No bands | today',
   'I got a kettlebell': '? kettlebell',
+  'we have a cable machine here': '? cable machine',
+  'my wife is using the dumbbells': 'No adjustable dumbbells; No fixed dumbbells | today',
 };
 for (const [line, want] of Object.entries(LINES)) test(`Q: "${line}": what does it take from that?`, () => assert.equal(said(line), want));
 
 test('Q: Is it still talk when it is talk?', () => {
-  for (const line of ['how do I set the bench', 'bench 40', 'I got eight', 'got 12', 'I got 30 pound dumbbells', 'the bench press felt good', 'what weight is the bar', 'I just did bench', 'no', 'no more reps', 'I have two left', 'is the bench flat', 'the band is too light', 'my back is broken', 'take 5 pounds off the bar', 'I got the bar up', 'only 8', 'just 10 reps', 'I have to move the bench', 'leave two in the tank', 'skip the bench press', 'no curls today', 'not today']) assert.equal(said(line), null, line);
+  for (const line of ['how do I set the bench', 'bench 40', 'I got eight', 'got 12', 'I got 30 pound dumbbells', 'the bench press felt good', 'what weight is the bar', 'I just did bench', 'no', 'no more reps', 'I have two left', 'is the bench flat', 'the band is too light', 'my back is broken', 'take 5 pounds off the bar', 'I got the bar up', 'only 8', 'just 10 reps', 'I have to move the bench', 'leave two in the tank', 'skip the bench press', 'no curls today', 'not today', 'only got 6, had nothing left', 'coach, thirty on bench', 'carry on bench and rows', 'no rest before the bench', 'no bands of pain today just tired legs', 'dumbbells down at the chest', 'lying on the flat bench']) assert.equal(said(line), null, line);
 });
 test('Q: A piece that came back', () => {
   assert.equal(said('the bench is back', { ...DEFAULT_KIT, bench: false }), 'Adjustable bench added | always');

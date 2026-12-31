@@ -73,11 +73,18 @@ const load = (it) => (EXERCISES[it.ex].load === 'body' ? `${it.reps} reps` : EXE
 export function lines(e) {
   const days = (ids) => (e.day ? '' : list(ids.map((id) => DAYS[id].name)));
   return [
-    ...e.swaps.map((x) => ({ kind: 'swap', out: x.out && nameOf(x.out), in: nameOf(x.in), load: `${load(x.to)}${x.known || EXERCISES[x.in].load === 'body' ? '' : ', a first guess'}`, why: x.why, days: days(x.days) })),
+    ...e.swaps.map((x) => ({ kind: 'swap', out: x.out && nameOf(x.out), in: nameOf(x.in), load: `${x.known || ['body', 'band'].includes(EXERCISES[x.in].load) ? '' : 'about '}${load(x.to)}`, why: x.why, days: days(x.days) })),
     ...e.loads.map((x) => ({ kind: 'load', out: null, in: nameOf(x.ex), load: load(x.to), was: load(x.from), why: 'the nearest weight you have, with reps to match', days: days(x.days) })),
     ...e.sets.map((x) => ({ kind: 'sets', out: null, in: nameOf(x.ex), load: `${x.to} sets`, was: `${x.from} sets`, why: 'the new lift works the same muscles', days: days(x.days) })),
     ...e.gone.map((x) => ({ kind: 'gone', out: nameOf(x.ex), in: null, load: '', why: `${x.why}, and no other lift here is for ${x.area}`, days: days(x.days) })),
   ];
+}
+
+/** The same, each reason said once: { why, rows }. The lifts that only move to a near weight come last, as one group. @param {ReturnType<typeof effectOf>} e */
+export function byReason(e) {
+  const groups = new Map();
+  for (const l of lines(e)) groups.set(l.why, [...(groups.get(l.why) ?? []), l]);
+  return [...groups].map(([why, rows]) => ({ why, kind: rows[0].kind, rows }));
 }
 
 /** What the coach says of it, before it is done: at most two changes by name, the rest as a number. */

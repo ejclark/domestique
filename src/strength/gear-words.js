@@ -19,9 +19,13 @@ const IN_USE = /\b(?:using|in use|taken|occupied|busy|being used)\b/;
 const HAVE = /^(?:(?:i|we) )?(?:(?:just|finally|now|also|have|ve|got|have got) )*(?:bought|got|have|picked up|ordered|own|added|add|put up|set up|hung(?: up)?|installed|brought(?: down)?|turn on|use|theres|there is|there are|found|borrowed)\b(?! to\b)/;
 const GONE = /^(?:(?:i|we) )?(?:(?:just|really|also) )*(?:dont have|do not have|havent got|have no|got no|no|without|sold|got rid of|gave away|threw (?:out|away)|returned|donated|lost|broke|take out|take away|remove|turn off|minus|cant (?:use|get to|find|reach)|cannot use|leave out|theres no|there is no|there are no)\b/;
 const ONLY = /^(?:(?:only|just|nothing but)(?: (?:have|got|use))?|(?:i|we) (?:only (?:have|got|ve got)|just have|(?:have|got|ve got|have got|can use|can only use) (?:only|just)|can only use)|all (?:i|we) (?:have|got|ve got)(?: here)? (?:is|are))\b(?! (?:did|do|done|want|need|a second|one more))/;
-const IS_GONE = /\b(?:is|are|s|got|has|have|just|isnt|arent|was)? ?(?:broken|broke|gone|bust(?:ed)?|missing|upstairs|downstairs|away|out|lent out|in the (?:garage|car|shop)|at (?:my|the) \w+|not (?:here|there|around|available|working)|isnt (?:here|there|working|available)|arent (?:here|there|working|available)|in use|taken|occupied|busy|being used)$/;
+const IS_GONE = /\b(?:is|are|s|got|has|have|just|isnt|arent|was)? ?(?:broken|broke|gone|bust(?:ed)?|missing|upstairs|downstairs|away|out|lent out|in the (?:garage|car|shop)|not (?:here|there|around|available|working)|isnt (?:here|there|working|available)|arent (?:here|there|working|available)|in use|taken|occupied|busy|being used)$/;
 const IS_BACK = /\b(?:is|are|s|came|got)? ?(?:back|fixed|repaired|here|there|up|in|ready|set up|free|available|arrived|came|in place)(?: again| now)?$/;
-const USING = /^(?!i |we |you |it |that |this )(?:(?:my |the )?\w+|someone|somebody)(?: else)?(?: is|s)? (?:using|on|has|got) (?=\w)/;
+const USING = /^(?:(?:someone|somebody|my \w+|the \w+)(?: else)?|\w+)(?: is|s) (?:using|on) (?=\w)|^(?:someone|somebody|my \w+)(?: else)? (?:has|got|took) (?=\w)/;
+
+/** Words that add nothing: a sentence about gear has a verb, a piece, a number and these. Two others, and it is about something else. */
+const FILLER = /\b(?:the|a|an|my|our|your|some|any|that|those|these|new|other|another|second|one|pairs?|sets?|of|and|or|with|to|in|for|from|at|up|down|by|each|both|only|just|pounds?|lbs?|dumb ?bells?|bells?|weights?|plates?|heavy|medium|light|i|we|it|is|are|isnt|arent|was|s|ve|got|have|has|all|here|there|home|hotel|gym|now|also|too|but|no|either|again|yet|steps?|every|over|online|today|goes?|weighs|body ?weight|body|floor|mat|this|me|us)\b/g;
+const others = (left, ...verbs) => verbs.reduce((s, r) => s.replace(r, ' '), left).replace(/#+|\d+/g, ' ').replace(FILLER, ' ').split(/\s+/).filter(Boolean).length;
 
 /** Which pieces a line names, the longest name first so that "leg curl" is no curl bar. @returns {{id: string, at: number}[]} */
 function piecesIn(t) {
@@ -66,7 +70,8 @@ export function gearIn(text, kit = DEFAULT_KIT) {
   const { found, left } = piecesIn(t);
   const ids = found.map((f) => f.id);
   const scope = said.today && !said.always ? 'today' : said.always && !said.today ? 'always' : null;
-  const other = Object.entries(NOT_HERE).find(([, r]) => new RegExp(`\\b(?:${r})\\b`).test(left));
+  const other = Object.entries(NOT_HERE).map(([name, r]) => [name, new RegExp(`\\b(?:${r})\\b`)]).find(([, r]) => r.test(left));
+  if (others(left, ...(other ? [other[1]] : []), USING, ONLY, GONE, HAVE, IS_GONE, IS_BACK) > 1) return null;
   if (other && !ids.length) return { unknown: other[0] };
 
   const bells = /\bdumb ?bells?\b/.test(left), plates = /\bplates?\b/.test(left);
@@ -76,7 +81,8 @@ export function gearIn(text, kit = DEFAULT_KIT) {
     const keep = new Set(ids);
     if (bells) keep.add(ns.length ? 'lightdb' : 'dumbbells');
     if (keep.has('ezbar') === false && plates) return null;
-    if (!keep.size && !/\b(?:body ?weight|my body|the floor|nothing|a mat)\b/.test(t)) return null;
+    if (ns.length && !bells) return null; // "only got 6" is a count
+    if (!keep.size && !/\b(?:body ?weight|my body|the floor|a mat)\b/.test(t)) return null;
     for (const { id } of PIECES) {
       const mine = keep.has(id);
       if (id === 'lightdb' && mine && ns.length) changes.push({ id, on: true, set: ns });

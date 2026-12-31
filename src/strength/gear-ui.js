@@ -6,7 +6,7 @@
 import { gearDescribe, gearSvg, gearView, cardsFor } from './gear.js';
 import { PIECES, changed, changeWords, haveWords, plateWords, sameKit, usesPlates } from './kit.js';
 import { gearIn } from './gear-words.js';
-import { changesPlan, effectOf, headline, lines } from './gear-change.js';
+import { byReason, changesPlan, effectOf, headline, lines } from './gear-change.js';
 import { el, wireSheet } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,11 +21,16 @@ function button(className, text, onPress, more = {}) {
   return b;
 }
 
-/** The changes in the plan, a row each. @param {ReturnType<typeof effectOf>} e */
+/** More lifts than this that only move to a near weight are folded away: they stay, and the count says so. */
+const FOLD = 2;
+const row = (l) => el('li', { className: 'st-gc-what' }, ...(l.out ? [el('s', { textContent: l.out }), l.in ? ' → ' : ''] : []), l.in ? el('b', { textContent: l.in }) : null, l.load ? el('span', { textContent: ` ${l.was ? `${l.was} → ` : ''}${l.load}` }) : null);
+/** The changes in the plan, by reason, each reason said once. @param {ReturnType<typeof effectOf>} e */
 export function changeRows(e) {
-  return lines(e).map((l) => el('li', { className: `st-gc-${l.kind}` },
-    el('p', { className: 'st-gc-what' }, ...(l.out ? [el('s', { textContent: l.out }), l.in ? ' → ' : ''] : []), l.in ? el('b', { textContent: l.in }) : el('b', { textContent: 'left out' }), l.load && el('span', { textContent: l.was ? ` ${l.was} → ${l.load}` : ` ${l.load}` })),
-    el('small', { textContent: [l.why && `${l.why[0].toUpperCase()}${l.why.slice(1)}`, l.days].filter(Boolean).join(' · ') })));
+  return byReason(e).map(({ why, kind, rows }) => {
+    const list = el('ul', { className: 'st-gc' }, ...rows.map(row));
+    if (kind === 'load' && rows.length > FOLD) return el('details', { className: 'st-gc-group' }, el('summary', { textContent: `${rows.length} lifts stay, at the nearest weight you have` }), list);
+    return el('div', { className: 'st-gc-group' }, el('small', { textContent: `${why[0].toUpperCase()}${why.slice(1)}` }), list);
+  });
 }
 
 /**
@@ -57,7 +62,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
       id === 'bands' ? null : add,
       id === 'ezbar' ? el('p', { className: 'st-sub', textContent: 'EZ bars run from 16 to 35 lb. Put yours on a bathroom scale.' }) : null);
   }
-  function row({ id, name, field, note: check }) {
+  function piece({ id, name, field, note: check }) {
     const kit = now(), on = id === 'plates' || Boolean(kit[id]);
     const more = id === 'plates' ? plateWords(kit.plates ?? []) : on ? haveWords(id, kit) : '';
     const words = [el('b', { textContent: name }), more && el('span', { textContent: more }), on && check && id === 'pullbar' && !store.kit.pullbar ? el('span', { textContent: check }) : null].filter(Boolean);
@@ -84,12 +89,14 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
       b.setAttribute('aria-checked', String(when === id));
       return b;
     };
-    const ask = el('div', { className: 'st-seg', role: 'radiogroup', ariaLabel: 'For how long' }, pick('today', 'Just today'), pick('always', 'From now on'));
+    const ask = el('div', { className: 'st-seg' }, pick('today', 'Just today'), pick('always', 'From now on'));
+    ask.setAttribute('role', 'radiogroup');
+    ask.setAttribute('aria-label', 'For how long');
     const e = when && both[when];
     const kept = e && e.swaps.some((x) => x.out) ? el('p', { className: 'st-sub', textContent: when === 'today' ? 'Tomorrow your plan is as it was.' : 'Your weights for what goes are kept, for when it comes back.' }) : null;
     return [
       el('p', { className: 'st-gear-diff', textContent: `${changeWords(store.kit, next).join('. ')}.` }), ask,
-      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), el('ul', { className: 'st-gc' }, ...changeRows(e)), kept] : []),
+      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), kept] : []),
       el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', () => { note = ''; next = when = null; draw(); }), button('st-primary', when === 'today' ? 'Do it, just today' : when ? 'Do it, from now on' : 'Pick one above', save, { disabled: !when })),
     ].filter(Boolean);
   }
@@ -111,7 +118,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
   function draw() {
     line();
     const rows = PIECES.flatMap((p) => (p.id === 'legcurl' && usesPlates(now()) ? [p, { id: 'plates', name: 'Plates', field: 'plates' }] : [p]));
-    $('gear-list').replaceChildren(...rows.map(row));
+    $('gear-list').replaceChildren(...rows.map(piece));
     $('gear-foot').replaceChildren(...(next ? foot() : []));
     $('gear-foot').hidden = !next;
     const vm = gearView(store.kit);
