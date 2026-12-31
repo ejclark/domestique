@@ -54,14 +54,9 @@ export default {
   grip: 'One dumbbell, palm facing in. Other hand and knee on the bench.',
   bench: 'Bench flat.',
   sides: ['right arm', 'left arm'],
-  setup: 'Back pad flat. Left knee and hand on the bench, dumbbell in your right hand. Bend the standing knee to lift it.',
   depth: 'elbow by your back pocket, close to your side; dumbbell beside your lowest ribs, shoulder away from your ear',
   up: 'pull your elbow to your back pocket, close to your side; the dumbbell ends beside your lowest ribs.',
-  down: 'let the dumbbell down until your arm is long, a stretch across your back.',
-  finish: 'Set it down gently: bend the standing knee, back flat. Change weight with it in its cradle. Stand up, then switch sides.',
-  perSide: 'All reps with the right arm, then switch: right knee and hand on the bench, dumbbell in your left hand.',
   mistake: { fault: 'Chest swings up to heave it', fix: 'chest still, or 2.5 lb lighter', parts: ['shoulder'] },
-  tooHeavy: 'the torso twists or the chest swings up: 2.5 lb lighter. Put it back in its cradle and turn the dial.',
   supports: [BENCH],
   sources: [],
   kit: () => bench(BENCH),
@@ -69,21 +64,10 @@ export default {
   cards: {
     setup: {
       pose: reach,
-      cues: [
-        { word: 'Left knee,\nleft hand', part: 'knee', side: 'far', at: [8, 54] },
-        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
-        { word: 'Dumbbell under\nyour shoulder', part: 'hands', at: [96, 62] },
-      ],
       extra: flatEdge,
     },
     start: {
       pose: long,
-      say: 'Arm long under your shoulder, palm in. Brace. Stop each set while you could still do 2-3 more good reps.',
-      cues: [
-        { word: 'Arm long', part: 'hands', at: [140, 172] },
-        { word: 'Back flat,\nhip to head', part: 'back', at: [96, 44] },
-        { word: 'Hand flat,\narm long', part: 'hands', side: 'far', at: [8, 60] },
-      ],
       extra: flatEdge,
     },
     top: {
@@ -91,30 +75,17 @@ export default {
       verb: 'row',
       ghost: 'start',
       depthAt: { x0: 82, x1: 112, y: 112 },
-      cues: [
-        { word: 'Shoulder away\nfrom your ear', part: 'shoulder', at: [96, 44] },
-        { word: 'Elbow to\nback pocket', part: 'elbow', at: [8, 50] },
-        { word: 'Dumbbell by\nlowest ribs', part: 'hands', at: [128, 172] },
-      ],
       // the path: an arc back to the hip, not straight up to the armpit
       extra: () => arrow([132, 146], [104, 121], { w: 4, bow: -6 }),
-      arrows: [{ a: [186, 146], b: [186, 98], label: 'row\n1 s', at: [178, 112], anchor: 'end' }],
     },
     down: {
       pose: tween(top, long, 0.5),
       verb: 'lower',
       ghost: 'top',
-      cues: [{ word: 'Slow, arm\ngets long', part: 'hands', at: [140, 160] }, { word: 'Chest\nstays down', part: 'chest', at: [8, 50] }],
-      arrows: [{ a: [186, 96], b: [186, 144], label: 'lower\n2 s', at: [178, 126], anchor: 'end' }],
     },
     finish: {
       pose: reach,
       title: 'Set it down',
-      cues: [
-        { word: 'Bend this\nknee', part: 'knee', at: [60, 160] },
-        { word: 'Back flat', part: 'back', at: [40, 60] },
-        { word: 'Down to\nthe floor', part: 'hands', at: [128, 86] },
-      ],
       extra: (j) => [...flatEdge(j), ...arrow([176, 128], [176, 164], { w: 4 })],
     },
     mistake: {

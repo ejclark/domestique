@@ -25,6 +25,9 @@
 /* Upright, a rest has a row for what is asked, under the lifter, who makes room (strength.css) */
 @media (orientation: portrait) and (max-width: 599px) {
   #live[data-screen="rest"] > .st-ask-box:not([hidden]) { grid-area: said; margin-top: 0; }
+  #live[data-screen="set"] > .st-ask-box:not([hidden]) { grid-area: ctl; margin-top: 0; } /* a weight asked about in a set stood in the first column, a word a line */
+  #live[data-screen="set"] > .st-ask-box .st-ask-ways[data-n="2"] { grid-template-columns: 1fr 1fr; }
+  #live[data-screen="set"][data-options="true"] > .st-ask-box { display: none; }
 }
 
 #live[data-screen="rest"]:not([data-wait="true"]):has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { display: none; } /* its answers have their place; they are back once it is answered or gone. Not in a rest that waits: "I'm ready" is the only way on */

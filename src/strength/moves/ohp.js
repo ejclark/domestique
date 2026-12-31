@@ -31,11 +31,8 @@ export default {
   starts: 'bottom',
   muscles: [],
   tempo: { down: 2, up: 1 },
-  setup: 'Feet hip-width, dumbbells at your sides. Curl them to your shoulders, palms forward. Squeeze glutes, brace your belly.',
   depth: 'arms straight, the dumbbells over your shoulders',
   up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
-  down: 'lower to chin height or just below, as far as is comfortable; forearms upright.',
-  finish: 'Lower the dumbbells to your shoulders, then to your sides, knees soft. Never drop them from overhead.',
   mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
   supports: [],
   sources: [],
@@ -46,36 +43,26 @@ export default {
   cards: {
     setup: {
       pose: sides,
-      cues: [{ word: 'Feet\nhip-width', part: 'foot', at: [128, 150] }, { word: 'Glutes\ntight', part: 'glutes', at: [6, 110] }],
-      arrows: [{ a: [124, 96], b: [124, 52], bow: -8, label: 'curl\nup', at: [134, 62] }],
     },
     start: {
       pose: low,
-      say: 'Dumbbells at your shoulders, palms forward, forearms upright, elbows a little in front. Brace before each rep.',
-      cues: [{ word: 'Forearms\nupright', part: 'elbow', at: [128, 92] }, { word: 'Glutes\ntight', part: 'glutes', at: [6, 110] }],
       extra: lime(delts),
     },
     top: {
       pose: top,
       depthAt: { x0: 82, x1: 118, y: up[1] },
       ghost: 'start',
-      cues: [{ word: 'Arms\nstraight', part: 'hands', at: [128, 46] }, { word: 'Stand\ntall', part: 'hips', at: [128, 110] }],
-      arrows: [{ a: [36, 60], b: [36, 6], label: 'up\n1 s', at: [46, 26] }],
       extra: lime(delts),
     },
     down: {
       pose: blend(top, low, 0.45),
       ghost: 'top',
-      cues: [{ word: 'Forearms\nupright', part: 'elbow', at: [128, 92] }, { word: 'Glutes\ntight', part: 'glutes', at: [6, 110] }],
-      arrows: [{ a: [36, 6], b: [36, 60], label: 'down\n2 s', at: [46, 22] }],
       extra: lime(delts),
     },
     finish: {
       pose: sides,
       title: 'Finish safely',
       ghost: 'start',
-      cues: [{ word: 'Dumbbells\nto sides', part: 'hands', at: [128, 120] }, { word: 'Soft\nknees', part: 'knee', at: [128, 160] }],
-      arrows: [{ a: [76, 64], b: [76, 106], bow: -8, label: 'shoulders,\nthen sides', at: [0, 36] }],
     },
     mistake: {
       // hips pushed forward, chest tipped back: the press leans on the lower back

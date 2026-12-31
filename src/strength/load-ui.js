@@ -47,6 +47,12 @@ function gear({ load, weight }, kit) {
   return { svg: `<g opacity="0.5">${dumbbell(4, 8, false)}</g><path d="M18 50L70 2" stroke="var(--bg)" stroke-width="12"/><path d="M18 50L70 2" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, w: 86 };
 }
 
+/** The thing alone, where its number stands somewhere else. @param {object} step @param {object} kit */
+export function gearSvg(step, kit = DEFAULT_KIT) {
+  const { svg, w } = gear(step, kit);
+  return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(w)} 52" aria-hidden="true" focusable="false">${svg}</svg>`;
+}
+
 /** Is something else in the hands (or on the bar) for the next set? A lift with no weight before or after it is no change to draw. */
 const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from.load) && !['body', 'band'].includes(next.load) && from.weight !== next.weight;
 

@@ -14,7 +14,7 @@
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results (no source in sources.js covers form).
  */
-import { leg, arm, add, arrow } from '../figure.js';
+import { arm, add, arrow } from '../figure.js';
 import { ezEndSmall, onLegs, HINGE_FEET, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
 import { tween } from '../tween.js';
 import { HINGE } from './rdl.js';
@@ -35,12 +35,9 @@ export default {
   short: 'Romanian deadlift',
   muscles: ['hamstrings', 'glutes'],
   tempo: { down: 2, up: 1 }, // the same lowering time as every other lift
-  setup: 'After the dumbbell RDL feels easy. Load on the floor. Clips on. Hands shoulder-width on the angled grips, palms to you.',
   depth: 'stop at a strong stretch behind your thighs, or hands just below your knees, whichever comes first',
   up: 'drive the hips forward, squeeze your glutes and stand tall. Don\'t lean back at the top.',
-  finish: 'Stand tall, walk to the bench end, then bend your knees to set the bar back on the pad, back flat. Plates off on the floor.',
   mistake: { fault: 'Back rounds', fix: 'long spine, proud chest, stop higher', parts: ['back'] },
-  tooHeavy: 'the back rounds or the bar drifts off your legs: take off the 5s, 40 lb total.',
   supports: [],
   sources: [],
   kit: (j, card) => (card === 'finish' ? padEnd() : []), // set up: the pad is in the step-1 panel
@@ -48,7 +45,6 @@ export default {
   cards: {
     setup: {
       pose: start, // 2: the big figure, standing tall with the bar on the thighs (the true start)
-      cues: [{ word: 'Stand tall', part: 'shoulder', at: [128, 140] }, { word: 'Feet\nhip-width', part: 'foot', at: [128, 160] }],
       extra: () => [
         // 1: the knees bend to take the bar off the end of the bench pad, bar close; never a stiff-legged reach for it
         ...miniSide(pickup, 4, 34, 74, 86, { label: 'bar close', src: [62, 64, 200, 182], more: (j) => [...padEnd(), ...bar(j)] }),
@@ -60,36 +56,20 @@ export default {
     },
     start: {
       pose: start,
-      say: 'Tighten your stomach as if bracing for a poke. Stop while you could still do 2-3 more good reps.',
-      cues: [{ word: 'Small knee\nbend,\nkeep it', part: 'knee', at: [124, 124] }, { word: 'Bar on\nyour legs', part: 'hands', at: [128, 60] }],
-      arrows: [{ a: [82, 92], b: [36, 92], label: 'hips back\n2 s', at: [30, 66] }],
     },
     bottom: {
       pose: bottom,
       depthAt: { x0: 90, x1: 136, y: 145 },
-      cues: [
-        { word: 'Bar touches\nyour legs', part: 'hands', at: [130, 108] },
-        { word: 'Same small\nknee bend', part: 'knee', at: [124, 162] },
-      ],
       // see your own back (fix list r7): plain words across the top, a phone on a stand at hip height
       extra: (j) => [...flatEdge(j), ...planWords([6, 41], PHONE_WORDS), ...phoneStand(20, j.hip[1])],
     },
     up: {
       pose: stand(mid.hip, mid.lean, null, { head: mid.head }),
       ghost: 'bottom',
-      cues: [{ word: 'Squeeze\nglutes', part: 'glutes', at: [8, 150] }, { word: 'No lean\nback', part: 'shoulder', at: [8, 52] }],
-      arrows: [
-        { a: [44, 116], b: [80, 116], label: 'hips\nforward', at: [12, 96] },
-        { a: [182, 124], b: [182, 70], label: 'stand tall\n1 s', at: [196, 50], anchor: 'end' },
-      ],
     },
     finish: {
       pose: pickup,
       title: 'Put it back',
-      cues: [
-        { word: 'Knees bend', part: 'knee', at: [8, 150] },
-        { word: 'Back flat,\nchest up', part: 'back', at: [8, 60] },
-      ],
     },
     mistake: {
       pose: stand([82, 112], 60, [124, 160], { upper: 108, head: 25 }),

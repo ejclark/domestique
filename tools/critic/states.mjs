@@ -367,7 +367,7 @@ export const WALKS = [
     await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
     await h.toLift(/bench press/i);
     await h.until(counts('follow'), 60); await h.run(9); await h.say('done');
-    await must('did you get all', asks('/did you get all/'));
+    await must('did they get them all', asks('/Last set: all/'));
     await snap('asked-all', 'You stopped the bench press early and said done. The coach has just asked "Did you get them all?".');
     await pick('No'); await h.run(3);
     await must('how many', asks('/How many did you get/'));
@@ -579,9 +579,9 @@ export const WALKS = [
   } },
   { name: 'day-list', now: FIRST, saved: { [KEY]: lastSetIn(FIRST, {})[KEY] }, async go(h, snap) { // the day before it starts: names, weights, and a weight changed on its tile (lift-tile.js, tile-weight.js)
     await snap('day-list', 'You are about to lift and look at what is coming.');
-    await h.press('#plan .st-tile-set'); await h.run(1);
-    await snap('day-list-weight', 'You tapped the weight of the first lift.');
-    await h.press('#plan .st-tile-more'); await h.run(1); await h.press('#plan .st-tile-more'); await h.run(1);
+    await h.press('#plan [data-aim="split-squat+"]'); await h.run(1);
+    await snap('day-list-weight', 'You tapped + on the weight of the first lift.');
+    await h.press('#plan [data-aim="split-squat+"]'); await h.run(1);
     await snap('day-list-big-step', 'You tapped + twice on the first lift.');
   } },
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {

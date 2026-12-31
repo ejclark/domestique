@@ -105,6 +105,7 @@ const OURS = {
   'db-bench': { 'Elbows halfway out': 'armToTorso' }, 'incline-press': { 'Elbows halfway out': 'armToTorso' }, 'bodyweight-squat': { 'Knees over your toes': 'kneeOverFoot' },
   row: { 'Back flat as the bench': 'backBend', 'Chest faces the floor': 'torsoLean' }, 'goblet-squat': { 'Keep your chest up': 'torsoLean' }, 'db-squat': { 'Knees over your toes': 'kneeOverFoot' },
   'split-squat': { 'Chest tall, hips straight down': 'torsoLean' }, rdl: { 'Back stays flat': 'backBend', 'Shins stay upright': 'shinLean' },
+  triceps: { 'Low back on the pad': 'backBend' }, 'band-pull-apart': { 'Keep your arms long': 'elbowBend' },
   'calf-raise': { 'Ankle straight over your toes': 'handleSideways', 'Knee stays straight': 'kneeBend' },
 };
 test('every step comes from the lift\'s technique sheet or its own cues', () => {
@@ -115,10 +116,12 @@ test('every step comes from the lift\'s technique sheet or its own cues', () => 
   }
 });
 /** Lessons whose mistake is not the one the sheet's red picture shows: the second view's, which a side view hides. */
-const SECOND = ['bodyweight-squat', 'row', 'triceps', 'band-pull-apart'];
+const SECOND = ['bodyweight-squat', 'row'];
+/** Lessons that show another check of the sheet than its red picture: the one every coaching source there calls the main fault. */
+const OTHER = { rdl: { measure: 'backBend', min: 30 }, curl: { measure: 'armSway', min: 25 }, 'band-pull-apart': { measure: 'elbowBend', min: 45 }, 'reverse-crunch': { measure: 'torsoSway', max: 5 } };
 test('the mistake he shows is the one on the sheet, far enough in to be it; done right, he is clear of it', async () => {
   for (const id of TAUGHT) {
-    const { dont } = SHEETS[id] ?? {}; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.js, held to the sheet in lifter3d-hold
+    const dont = OTHER[id] ?? SHEETS[id]?.dont; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.js, held to the sheet in lifter3d-hold
     const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body), k = TOURS[id].stops.find((s) => s.wrong).at, first = solid(show.by(0), lift);
     const read = (off) => MEASURES[dont.measure](solid(show.by(k, 0, 1, null, 0, off), lift), dont.side ?? 'near', first, lift, k), is = (v) => v >= (dont.min ?? -Infinity) && v <= (dont.max ?? Infinity);
     assert.ok(is(read(1)), `${id}: ${dont.measure} reads ${read(1)}`); assert.ok(!is(read(0)), `${id} done right: ${read(0)}`);

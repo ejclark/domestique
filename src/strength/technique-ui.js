@@ -1,9 +1,9 @@
 /**
  * Technique pictures on the strength page (picture first, text second):
  *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
- *    sets x reps and the weight. Tap opens the sheet. A lift with no move
+ *    sets x reps and the weight. Tap opens the sheet, unless onTap has a use for it (front.js). A lift with no move
  *    file yet gets a plain "picture coming" tile, never a broken image.
- *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short cue a rep under it. What else there is to see (the way in, the
+ *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short tip under it and dots that say there are more (tips.js). What else there is to see (the way in, the
  *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.js says what is shown. All of it fits one screen.
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Lifts are moves/ (docs/strength-moves.md).
@@ -18,6 +18,8 @@ import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
 import { standIn, wrongIn } from './how-pics.js';
 import { CREDIT, stillOf as loopStill } from '../lift-loop.js';
+import { credit } from './credit.js';
+import { tipsOf } from './tips.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,8 +37,8 @@ const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 
 /** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
-export function liftCard(l, kit, { day, aim = null } = {}) {
-  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}`, ...(aim?.ask && { brief: aim.ask, up: false }) }, kit, { day, aim, onTap: () => openSheet(l.id) });
+export function liftCard(l, kit, { day, aim = null, grows = '', onTap = () => false } = {}) {
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, grows, onTap: () => onTap(l.id) || openSheet(l.id) });
 }
 
 /** What the page shows (how-show.js), the big one first. A small one, tapped, changes places with it. */
@@ -47,16 +49,17 @@ function picture(id, { film, still: url }, big) {
   const loop = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', film], ['lead', '']]) loop.setAttribute(k, v);
   return loop;
 }
-/** The big one: its words under it, one cue a round, changing while he stands still. For less motion they all stand there. */
+/** The big one: its tips under it, one at a time, moved by hand (tips.js). A tip that belongs to one moment of the rep has him stand there a beat longer. */
+let tips = null;
 function bigOne(id, show) {
-  const pic = picture(id, show, true), said = el('p', { className: 'st-show-say', textContent: still() ? show.say.join('. ') : show.say[0] ?? '' }); let n = 0;
-  if (show.film && !still()) pic.addEventListener('round', () => { said.textContent = show.say[(n += 1) % show.say.length] ?? ''; });
-  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? said : null);
-  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. '));
+  const pic = picture(id, show, true), calm = still(), seen = (i) => { if (!show.film) return; if (calm) pic.still && show.stills?.[i] && (pic.still.src = show.stills[i]); else pic.waitAt = show.when?.[i] ?? (show.kind === 'pair' ? 0 : null); };
+  tips = tipsOf(show.say, (i) => { seen(i); if (!calm) pic.hurry?.(); });
+  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? tips.node : null);
+  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...(show.hears ?? show.say)].join('. ')); tips.swipe(node); seen(0);
   return node;
 }
 function smallOne(id, show, i) {
-  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'rep' ? 'The lift' : show.say[0] }));
+  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'pair' && shows.some((s) => s.kind === 'rep') ? 'Right and wrong' : ['rep', 'pair'].includes(show.kind) ? 'The lift' : show.say[0] }));
   node.dataset.kind = show.kind;
   if (show.kind === 'wrong') node.setAttribute('aria-label', `The mistake to avoid: ${show.say[0]}`);
   node.addEventListener('click', () => { [shows[0], shows[i]] = [shows[i], shows[0]]; lay(id); });
@@ -68,8 +71,7 @@ function lay(id) {
 }
 /** Whose work is in the rep from close by. */
 function credits() {
-  const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-  const says = CREDIT.map((c) => `<p>${c.what}: “${c.at ? link(c.at, c.from) : c.from}” by ${c.by}, ${c.url ? link(c.url, c.license) : c.license}, changed.</p>`).join('');
+  const says = CREDIT.map((c) => `<p>${credit(c)}</p>`).join('');
   return el('details', { className: 'st-show-credits', innerHTML: `<summary>Credits</summary><div>${says}</div>` });
 }
 
@@ -112,6 +114,7 @@ export function wireTechnique() {
   onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
+  document.addEventListener?.('keydown', (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && openId && !e.altKey && !e.ctrlKey && !e.metaKey) tips?.step(by); });
   framed(document); // a picture that doesn't come (no signal on a first visit) leaves its words
   document.addEventListener?.('error', (e) => { if (e.target?.className === 'st-how') e.target.remove(); }, true);
 }
@@ -164,7 +167,7 @@ export function showDemo(id, where = null, solid = {}) {
       const at = Date.now(), by = figureClock.frame(at);
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
-      host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      host.filmed = { id, t: w.t ?? sec, at, k: w.solid?.k ?? w.at ?? repPhase(move.tempo, w.solid?.sec ?? w.sec ?? 0, move.starts) }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
       const ex = id.split('|')[0], wrong = w.card === 'mistake' ? wrongIn(move) : null;
       from ||= now;
       const in3d = !isFlat && paint(host, wrong ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);

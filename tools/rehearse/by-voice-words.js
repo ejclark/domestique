@@ -11,7 +11,7 @@ export const CONTROLS = [
   { id: 'start', what: 'Ready, before the first set', say: ['go ahead', 'okay go ahead'], at: { ready: ({ after }) => after.phase === 'set' } }, // in a rest it may be said to someone else, until the last seconds
   { id: 'done', what: 'Set done', say: ['done', "I'm done", 'finished', "that's it", 'set done', 'set complete', 'okay done', 'done with that set', 'got ten', 'done, nine reps', "that's ten"], at: { set: ({ after }) => after.phase === 'rest' && after.sets === 1 } },
   { id: 'more', what: 'Wait 30 s', say: ['wait', 'more time', 'more rest', 'I need more time', 'give me a minute', 'thirty more seconds', 'hold on', 'not ready yet', 'add thirty seconds', 'a little more rest', 'add a minute', 'one more minute'], at: { rest: ({ before, after }) => after.phase === 'rest' && after.restEnd > before.restEnd } },
-  { id: 'leave', what: 'Back (undoes the last thing)', say: ['back', 'go back', 'undo', 'undo that', 'take that back', 'go back one', 'previous', 'last screen', 'go back to the last set', 'I pressed the wrong thing', 'go back a set', 'oops go back'], at: { rest: ({ after }) => after.phase === 'set' } },
+  { id: 'ways leave', what: 'Back (undoes the last thing)', say: ['back', 'go back', 'undo', 'undo that', 'take that back', 'go back one', 'previous', 'last screen', 'go back to the last set', 'I pressed the wrong thing', 'go back a set', 'oops go back'], at: { rest: ({ after }) => after.phase === 'set' } },
   { id: 'options', what: 'Options', say: ['options', 'show options', 'what can I say', 'menu', 'show me the options', 'show the buttons'] /* "help" is danger, never a menu */, at: { rest: ({ did }) => did.some((d) => ['teach:options', 'teach:words'].includes(d)), set: ({ did }) => did.some((d) => ['teach:options', 'teach:words'].includes(d)) } },
   { id: 'how', what: 'How to do it', say: ['show me', 'show me how', 'how do I do this', 'how do I do it', 'how to do it', 'show me the lift', 'how do you do this one', 'what does it look like', 'show me again', 'play it again'], at: { rest: ({ did }) => did.some((d) => /^teach:(show|that)/.test(d)), ready: ({ did }) => did.some((d) => /^teach:(show|that)/.test(d)) } },
   { id: 'swap', what: 'Swap this lift', say: ['swap', 'swap this', 'swap this lift', 'switch exercises', 'give me a different exercise', 'something else', 'can I do something else instead', "let's do a different one", 'swap it for another one', 'change the exercise'], at: { rest: pressed('swap'), ready: pressed('swap') } },
@@ -45,10 +45,11 @@ export const CONTROLS = [
 
 /** Before Start or after the finish, or only a way to reach the page by hand: seen once a workout, with the phone in the hand. */
 export const NOT_IN_A_WORKOUT = [
-  'update-note', 'open-go', 'open-done', 'open-not', 'open-drop', 'left-go', 'left-later', 'left-end', 'left-row', 'start-day', 'day-more', 'buddy-row', 'easy-row', 'bonus-row', 'gear-row', 'show-row', 'strip', 'progress-row', 'week-row', 'settings-row', 'body-row', 'mark', 'gear-later', 'show', // the start screen: the microphone opens with Start
+  'update-note', 'open-go', 'open-done', 'open-not', 'open-drop', 'left-go', 'left-later', 'left-end', 'left-row', 'start-day', 'day-more', 'front-back', 'front-line', 'front-plan', 'buddy-row', 'easy-row', 'bonus-row', 'gear-row', 'show-row', 'strip', 'progress-row', 'week-row', 'settings-row', 'body-row', 'mark', 'gear-later', 'show', // the start screen: the microphone opens with Start
   'settings-close', 'position-part', 'week-close', 'usual-row', 'usual-close', 'usual-light', 'usual-go', 'body-close', 'body-shoulders', 'body-arms', 'body-core', 'body-chest', 'body-back', 'body-legs', 'body-turn', 'progress-close', 'tape-open', 'tape-save', 'tech-position', 'tech-close', 'tech-done', 'position-close', 'position-next', 'position-again', 'position-mic', 'gear-close', 'gear-done', // sheets over the start screen
   'buddy-mic', // off by a word, it could not be turned on by one
   'still-done', 'sure-out', // "ready" and "done" after "stop", "no" to the question: said another way
   'sum-copy', // the report holds other people's words too: only a finger lets it out
+  'follow-go', // on the laptop that follows the phone: no microphone listens there
   'sum-next', 'sum-under', 'sum-progress', // reading, after the last set
 ];

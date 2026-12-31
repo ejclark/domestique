@@ -131,6 +131,17 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - A question by tap has the place it has by voice: the answers on the line of words, the question over them. What is wrong with the microphone stands beside the number in a
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
+### Upright on the phone: the lifts are the first screen (`lift-phone-start.css`, `src/strength/front.js`, ADR 0123)
+All of the day's lifts, each with its picture, name, sets and weight; pairs stand together. A tap makes one large (`#lift-<id>`), the others in a row; a second tap is its how-to. Start and the microphone's
+switch stay under the thumb. One line on top at most (`frontLine`); the week, its note, the gear, settings and progress stand below, where Plan goes. A picture is framed by the whole rep
+(`rep-box.js`; `LOW` is measured in the films: a film drawn anew is measured anew). Checked by `tools/e2e/lift-front.mjs`.
+
+### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`)
+- The name, the lifter, one row for whatever is said or asked, the weight ("Get two 15s", "Same two 15s": `live-ui.js loadSay`), the time and the reps. Each keeps its place and its size
+  from rest to rest. A new part goes into the row for words (`said`, 98 px high, the page's width), where the weights to choose from are, or says why not.
+- Eric's pick of three, Dec 29. A sideways phone, a laptop and a TV can't match the sheet. Look again when he can't find the way out, or walks up to the phone to read the weight.
+- Back and End workout are behind the corner button (`rest-ways.js`). `tools/e2e/lift-phone-rest.mjs` draws every lift and 240 rests of workouts that went wrong into the real page and measures them.
+
 ### One frame, on a laptop or a TV (`lift-frame.css`, ADR 0106)
 - **Each thing has one place from the rest to the set to the end**: the number top left (seconds left, or reps), the bar beside it, then the next lift's name or how many reps are to go, with its weight and reps
   under it, words on the left, the lifter on the right. Only what is lit changes. `tools/e2e/lift-frame.mjs` measures it in a browser.
@@ -139,7 +150,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   his arms work (`cutAt`); the room behind stays.
 - **In a set** the lift's name is small and quiet over the reps. The seconds, "Go" and how to end it stand on the left under the number; under them one quiet cue, the last step the rest showed, while the lift is still taught.
 - **Technique inside the reps**, on the easy day's five lifts (`src/strength/set-cues.js`, Eric, Dec 26; yes to the squat's clip Dec 27). That quiet line is another cue each set, two to four of the lift's own checked words. In two or three reps of the set it lights on the way down, and a ring closes on the spot on him it names (`src/lifter3d/set-spots.js`, `set-ring.js`); it is dark again before the rep is counted, so the number and the cue never change together. The line on him is drawn whole and only at the bottom, where what it shows is true: growing on the way down, the knee's hung beside his ankle. It is in the garage's chalk (`--cue`, docs/palette.md): red means wrong, and pink can pass for red. It needs him in 3D: the flat figure can't show it, so there the line stays the last one the rest taught. No sound: he asked for less talk, and has music or a podcast on. It reminds and never judges, since nobody sees how he moves. It leaves as the teaching does: three reps while a lift is new, one while it is getting known, none after.
-  - Where chalk beside him shows the thing already (the row's pull and how high the elbow goes, `drawn.js`), the words light in the same reps and no second mark is drawn. A lift the camera watches
+  - Where the light beside him shows the thing already (the row's pull and how high the elbow goes, `light-line.js`), the words light in the same reps and no second mark is drawn. A lift the camera watches
     from the side for two reps (`OPENS`) gets its marks from the fourth rep on, when the picture stands still. A lifter turned by hand has no mark, only the words: it is made for the set's own view.
   - **The rest right before it teaches it** (the rest is where they look; in the set it is a reminder). Between two sets of a lift the lifter does the coming set's own step, big and alone on the
     page (`rounds.js roundsOf` `say`, `rounds-film.js` `one`), where it was the same step before every set. The first set's cue is one of the three steps of the walk before the lift. Those that are not
@@ -245,14 +256,12 @@ and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
 `haptics.js`, `wake.js` read-only.
 
 ## Technique pictures
-Today's list is picture cards (each lift's Start and Bottom, big, then sets x
-reps x weight); a tap opens the lift's sheet: 0 Set up, 1 Start, 2 Bottom,
-3 Up, Don't, left to right, then the same steps in words. The set screen loops
-the lift's rep above Done (a still with reduced motion). Engine: `figure.js`
-(body, kit, marks) and `card.js` (layout, SVG); one file per lift in
-`moves/` (format: `docs/strength-moves.md`, ADR 0013). Review PNGs:
-`node tools/strength/frames.mjs <dir> --thumb --morph`. Cues are standard
-coaching cues, not trial results, and the sheet says so.
+Today's list is picture cards (each lift's picture, big, then sets x reps x
+weight); a tap opens how to do it: the lift going round, one cue a rep
+(`how-show.js`, ADR 0114). The flat drawing behind the set screen and the way in:
+`figure.js` (body, kit, marks) and `card.js` (a pose in its picture, SVG); one
+file of poses per lift in `moves/` (format: `docs/strength-moves.md`, ADR 0013).
+Review PNGs: `node tools/strength/frames.mjs <dir> --morph`.
 
 "Your gear" (`gear.js`, drawings `gear-draw.js`, DOM `gear-ui.js`): one card
 a kit piece naming the parts the lift cards' words assume (dial and cradle,

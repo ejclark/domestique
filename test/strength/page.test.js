@@ -36,7 +36,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
   assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
-  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand1ASplit squat3 × 10each side/);
+  assert.match(text('plan'), /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair(Picture coming)?1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand1ASplit squat−10lb each(?:[\d.]+ lb)+\+3 × 10each side/);
   assert.equal(text('start'), 'Start Day A');
   assert.match(text('guess'), /^How heavy: weights are starting guesses\. After set 1/);
   assert.match(text('effort'), /^How hard: stop each set while you could still do 2 to 3 more good reps/);
@@ -52,7 +52,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
   assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
   assert.equal($('strip').hidden, true, 'no calendar on three days');
-  assert.equal($('week-note').hidden, true);
+  assert.equal(text('note-title'), 'Starter weights, not yours yet', 'signed out, and every weight is a guess: it says so, with the way to his own');
   assert.equal($('superset').checked, true);
   assert.equal($('rules').childElementCount, 4);
   assert.match(text('weekly'), /quads 14/);
@@ -104,14 +104,14 @@ test('the short-day switch and the plan show the same minutes', () => {
   $('short').change();
 });
 
-test('tapping a lift opens its how-to: the lift going round, the mistake beside it; Close comes back and nothing goes on moving', () => {
+test('tapping a lift opens its how-to: right beside wrong going round, and the mistake is said; Close comes back and nothing goes on moving', () => {
   $('plan').all().find((e) => e.dataset.lift === 'split-squat').click();
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Split squat');
   const loops = () => $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
-  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
-  assert.match(text('tech-cards'), /Chest folding forward/);
+  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'pair', true]]);
+  assert.match($('tech-cards').children[0].attrs['aria-label'], /The mistake: Chest folding over/);
   $('tech-close').click();
   assert.equal(loops().length, 0, 'the loop goes with the page: nothing goes round under a workout');
   assert.equal($('tech').hidden, true);
@@ -144,10 +144,10 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal($('pick').hidden, false);
 });
 
-test('with less motion nothing plays by itself: his picture, and all the cues at once', async () => {
+test('with less motion the tips move by hand as they do for everyone, and nothing is asked of the clip', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
-  try { openSheet('db-squat'); assert.match(text('tech-cards'), /Thighs level with the floor\. Keep your chest up/); } finally { delete globalThis.matchMedia; }
+  try { openSheet('db-squat'); const all = () => $('tech-cards').all(); all().find((e) => e.tagName === 'BUTTON' && e.dataset.kind === 'rep').click(); assert.equal(all().filter((e) => e.dataset.on).length, 2); assert.equal(all().find((e) => e.dataset.side === 'here').textContent, 'Thighs level with the floor'); assert.equal(all().find((e) => e.tagName === 'LIFT-LOOP').waitAt, undefined); } finally { delete globalThis.matchMedia; }
   closeSheet();
 });
 

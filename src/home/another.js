@@ -60,6 +60,6 @@ export async function useAnother({ ask, storage, rows, now = Date.now() }) {
     return { said: 'That didn’t finish. Your lifts are all still here. Try again in a minute.' };
   }
   await ask('/signin', { method: 'DELETE' }).catch(() => {}); // signed out here either way
-  for (const k of [K.homeSignIn, K.homeMark, K.homeWas]) storage.removeItem(k);
+  for (const k of [K.homeSignIn, K.homeMark, K.homeWas, K.homeSets]) storage.removeItem(k);
   return { said: '', lifts: mine.filter((r) => !r.discarded).length };
 }

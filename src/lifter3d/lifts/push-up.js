@@ -6,6 +6,7 @@ import { fingers } from './hands.js';
 
 const TOP = 72.5, LOW = 86.8; // the line's tip from upright at straight arms and at the bottom, degrees
 const LEG = 0.8638; // hip to ankle with the knees a hair off locked
+const SAG = 5.8; // degrees his legs hang lower when the hips sag
 const HAND = { x: -1.337, y: 0.034, out: 0.255 };
 export default {
   id: 'push-up', starts: 'top', still: ['feet'],
@@ -13,7 +14,8 @@ export default {
   bench: null, kg: 0, gear: [{ kind: 'toes' }], muscles: ['chest', 'triceps'],
   track: (s) => s.joints.neck,
   work: (s) => clamp(0.3 + s.off.L.elbowBend / 130),
-  pose(k, { push, breath }) {
+  wrong: 'His hips sag.',
+  pose(k, { push, breath, wrong = 0 }) {
     // the ribs lead by a degree on the way up and the hips follow; low down the hips give a degree to the pull and come back
     const { fill, give } = braced(k, push, breath), tip = mix(TOP, LOW, k), d = [-Math.sin(rad(tip)), Math.cos(rad(tip)), 0], legs = {}, arms = {};
     for (const s of SIDES) {
@@ -21,8 +23,8 @@ export default {
       legs[s] = { ...foot, pole: [d[1] * -1, d[0], sign(s) * 0.05] };
       arms[s] = { ...reachTo([HAND.x, HAND.y, sign(s) * HAND.out], way(s, -0.7, 0.35, 0.72)), ...openHand(way(s, 1, 0.03, 0.06), way(s, -0.04, -1, 0), -0.09) };
     }
-    const A = legs.L.ankle, pelvis = facing(-tip + 0.9 * give), hip = [A[0] + d[0] * LEG, A[1] + d[1] * LEG];
-    return { hips: hipsAt(hip, pelvis), pelvis, chest: facing(-tip + 1.2 * push - 0.8 * fill), head: facing(-tip + 6 + 1.5 * push), blades: { back: mix(-6, 12, k), up: 1 - 2 * give }, legs, arms };
+    const A = legs.L.ankle, pelvis = facing(-tip + 0.9 * give), leg = rad(tip + SAG * wrong), hip = [A[0] - Math.sin(leg) * LEG, A[1] + Math.cos(leg) * LEG]; // wrong: the hips hang under the line, shoulders and feet where they were
+    return { hips: hipsAt(hip, pelvis), pelvis, chest: facing(-tip + 1.2 * push - 0.8 * fill + 18 * wrong), head: facing(-tip + 6 + 4 * wrong + 1.5 * push), blades: { back: mix(-6, 12, k), up: 1 - 2 * give }, legs, arms };
   },
   hands: (rig, solved) => SIDES.reduce((b, s) => fingers(rig, b, s, FLAT), solved),
   camera: {},

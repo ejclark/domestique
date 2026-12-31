@@ -7,12 +7,18 @@
  *   DELETE /signin            this device signs out
  *   GET    /since/41          what changed after number 41: [{kind, id, changed, seq, gone}]
  *   GET    /row/ride/<id>     one row; PUT keeps it (x-changed, x-gone: when)
+ *   PUT    /row/set/kit?was=9 numbers and lifting setup: kept only if version 9 is still the one here (0: none is)
+ *   PUT    /live/<begun>      the workout open on the phone, for a second screen; no body: still there. DELETE when it is over
+ *   GET    /live/<seen>       that workout, its body only where it is newer than version <seen>
  *   POST   /note              what is said on a ride or in a workout, kept here (notes.js)
  *   DELETE /me                everything of this person's, now
  */
 import { takeNote } from './notes.js';
 
-const KINDS = ['ride', 'lift'];
+const KINDS = ['ride', 'lift', 'set'];
+/** The numbers and lifting setup (ADR 0127): five rows a person, each small, each replaced only by a device that names the version it saw. */
+const SETS = ['numbers', 'weight', 'kit', 'weights', 'program', 'today'];
+const SET_MAX = 20_000;
 /** A row may be 2 MB (Cloudflare's D1 limits, read Dec 22, 2026); 3.5 hours of made-up riding squeezes to 0.13. */
 const MAX = 1_500_000;
 const WEEK = 7 * 24 * 3600_000;
@@ -87,6 +93,59 @@ async function keepRow(req, env, me, kind, id) {
   return say({ kept: meta.changes > 0 });
 }
 
+/** One of the five settings rows. A device that hasn't seen what is here can't write over it, whatever its page gets wrong: then kept is false. */
+async function keepSet(req, env, me, id) {
+  const changed = Number(req.headers.get('x-changed'));
+  const was = Number(new URL(req.url).searchParams.get('was') ?? NaN);
+  if (!SETS.includes(id)) return say({ error: 'no such place' }, 404);
+  if (!Number.isSafeInteger(changed) || !Number.isSafeInteger(was) || was < 0 || changed <= was) return say({ error: 'when?' }, 400);
+  const body = await req.arrayBuffer();
+  if (body.byteLength > SET_MAX) return say({ error: 'too big' }, 413);
+  if (!body.byteLength) return say({ error: 'empty' }, 400);
+  const { meta } = await env.DB.prepare(`INSERT INTO rows (person, kind, id, changed, seq, gone, body)
+    SELECT ?1, 'set', ?2, ?3, (SELECT coalesce(max(seq), 0) + 1 FROM rows WHERE person = ?1), NULL, ?4 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?1)
+    ON CONFLICT (person, kind, id) DO UPDATE SET changed = excluded.changed, seq = excluded.seq, body = excluded.body
+    WHERE rows.changed = ?5`).bind(me, id, changed, body, was).run();
+  return say({ kept: meta.changes > 0 });
+}
+
+/** One open workout is kept this small, and this long after its phone was last heard. */
+const LIVE_MAX = 60_000;
+const LIVE_MS = 3 * 3600_000;
+/** A workout begun earlier may take the place of a later one only once that has been silent this long: a phone left open somewhere. */
+const LIVE_SILENT = 120_000;
+const b64 = (bytes) => { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s); };
+
+/**
+ * The workout open on the phone, passed on to a second screen: one row a person, replaced as it changes, gone when it is over. skew: the least this server's clock was
+ * ahead of the phone's word of the time, over the workout; a screen works out the phone's clock from it. Only the phone writes; a screen that follows only reads.
+ */
+async function live(req, env, me, at, now) {
+  const n = Number(at);
+  if (!Number.isSafeInteger(n) || n < 0) return say({ error: 'when?' }, 400);
+  if (req.method === 'GET') {
+    const row = await env.DB.prepare('SELECT begun, v, at, skew, CASE WHEN v <> ?2 THEN body END AS body FROM live WHERE person = ?1 AND at > ?3').bind(me, n, now - LIVE_MS).first();
+    return say(row ? { now, begun: row.begun, v: row.v, at: row.at, skew: row.skew, ...(row.body && { body: b64(row.body) }) } : { now });
+  }
+  if (req.method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM live WHERE (person = ?1 AND begun <= ?2) OR at < ?3').bind(me, n, now - LIVE_MS).run();
+    return say({ over: true });
+  }
+  if (req.method !== 'PUT') return say({ error: 'no' }, 405);
+  const skew = now - Number(req.headers.get('x-changed'));
+  if (!Number.isSafeInteger(skew)) return say({ error: 'when?' }, 400);
+  const body = await req.arrayBuffer();
+  if (body.byteLength > LIVE_MAX) return say({ error: 'too big' }, 413);
+  if (!body.byteLength) {
+    const { meta } = await env.DB.prepare('UPDATE live SET at = ?3, skew = min(skew, ?4) WHERE person = ?1 AND begun = ?2').bind(me, n, now, skew).run();
+    return say({ kept: meta.changes > 0 });
+  }
+  const { meta } = await env.DB.prepare(`INSERT INTO live (person, begun, v, at, skew, body) SELECT ?1, ?2, ?3, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM people WHERE id = ?1)
+    ON CONFLICT (person) DO UPDATE SET v = max(live.v + 1, excluded.v), at = excluded.at, body = excluded.body, begun = excluded.begun, skew = CASE WHEN live.begun = excluded.begun THEN min(live.skew, excluded.skew) ELSE excluded.skew END
+    WHERE excluded.begun >= live.begun OR live.at < ?6`).bind(me, n, now, skew, body, now - LIVE_SILENT).run();
+  return say({ kept: meta.changes > 0 });
+}
+
 async function answer(req, env, now) {
   const [, what, kind, id, ...rest] = new URL(req.url).pathname.split('/');
   if (!what && req.method === 'GET') return say({ home: 'domestique' });
@@ -100,13 +159,14 @@ async function answer(req, env, now) {
   const me = who.id;
 
   if (what === 'signin' && req.method === 'DELETE') {
-    await env.DB.prepare('DELETE FROM devices WHERE token = ?1').bind(mine).run();
+    await env.DB.batch([env.DB.prepare('DELETE FROM devices WHERE token = ?1').bind(mine), env.DB.prepare('DELETE FROM live WHERE person = ?1').bind(me)]); // a phone still lifting puts its workout back by itself
     return say({ out: true });
   }
   if (what === 'me' && req.method === 'DELETE') {
-    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
+    await env.DB.batch(['DELETE FROM rows WHERE person = ?1', 'DELETE FROM live WHERE person = ?1', 'DELETE FROM notes WHERE person = ?1', 'DELETE FROM devices WHERE person = ?1', 'DELETE FROM people WHERE id = ?1'].map((q) => env.DB.prepare(q).bind(me)));
     return say({ gone: true });
   }
+  if (what === 'live' && !id) return live(req, env, me, kind, now);
   if (what === 'note' && req.method === 'POST') {
     const said = await req.text();
     const m = said.length <= NOTE_MAX ? await Promise.resolve(said).then(JSON.parse).catch(() => null) : null;
@@ -121,6 +181,7 @@ async function answer(req, env, now) {
     return say(results);
   }
   if (what !== 'row' || !KINDS.includes(kind) || !/^[\w-]{1,40}$/.test(id ?? '') || rest.length) return say({ error: 'no such place' }, 404);
+  if (req.method === 'PUT' && kind === 'set') return keepSet(req, env, me, id);
   if (req.method === 'PUT') return keepRow(req, env, me, kind, id);
   if (req.method !== 'GET') return say({ error: 'no' }, 405);
   const row = await env.DB.prepare('SELECT body FROM rows WHERE person = ?1 AND kind = ?2 AND id = ?3').bind(me, kind, id).first();

@@ -43,40 +43,55 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # On main, right after a merge: did these very files pass `test` in the pull request? Then the tests below aren't run a second time and the
+  # ship starts at once (docs/adr/0126). Anything not certain is a no, and so is a run started by hand. If this job itself fails, all is tested.
+  same:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tested: ${{ steps.look.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge, and the pull request's last commit beside it
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/tested.mjs
+
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
   # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
   # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
         part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    outputs:
-      # every part works it out from the same commit, so it doesn't matter whose word GitHub keeps.
-      # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
-      cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # A draft goes up before the critics have read it (ADR 0103), so owing that is no failure. Only here, and only for a draft: what this
-      # names is all that waits below, and naming anything takes the name `test` from this commit's check (ADR 0110).
-      - name: Reading a draft still owes
-        id: reading
-        if: github.event.pull_request.draft == true
+      # Whether a page without a reading may go is the next job's word, `reading`, with a browser. What this names is all that waits below.
+      - name: Pages that have no reading of their own
+        id: unread
         run: |
           owed=$(node tools/critic/gate.mjs --owed)
           echo "owed=$owed" >> "$GITHUB_OUTPUT"
-          [ -z "$owed" ] || echo "::notice title=Held::the critics have not read $owed yet. Everything else is tested; it can't merge until they have."
       - name: Gate
         env:
-          CRITIC_OWED: ${{ steps.reading.outputs.owed }}
+          CRITIC_OWED: ${{ steps.unread.outputs.owed }}
           TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
@@ -106,16 +121,38 @@ jobs:
           floor=$(node -p "Math.ceil(0.75 * require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
+  # The critics' gate where it needs a browser (docs/adr/0129). A judged page nobody has read is walked here and held against the ones that were: the same
+  # words and pictures stand on that reading, so a finished change needs no new push because another went in first. Not the same: a draft is held
+  # (its green is no `test`), anything else is red, a merge on main too, and nothing goes live.
+  reading:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    outputs:
+      # said only when nothing is owed, so a word that gets lost on the way, or a step that never ran, means held, never cleared
+      cleared: ${{ steps.walk.outcome == 'success' && steps.walk.outputs.owed == '' && 'yes' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: walk
+        run: timeout 420 node tools/critic/same.mjs ${{ github.event.pull_request.draft && '--draft' || '' }}
+
   # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
   # `needs.e2e` is a success only when every part was
   e2e:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
         part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -132,9 +169,11 @@ jobs:
   # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
   # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
   faults:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -152,6 +191,7 @@ jobs:
     if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -180,25 +220,64 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Several drafts often go out as one, and the ones that went in stood open for days (docs/adr/0124). A pull request says which it closes.
+  inside:
+    if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      # a draft was told of some, or it was started by hand and has no text to read: nobody has answered yet
+      unsaid: ${{ steps.look.outputs.unsaid || (github.event_name != 'pull_request' && 'yes') || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          filter: blob:none # only the files it looks into are fetched
+      - id: look
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/inside.mjs ${{ github.event.pull_request.number }} ${{ github.event.pull_request.draft && '--tell' || '' }}
+
   # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
   # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103).
-  # A draft that passed all but the reading it owes ends under another name. The rule on main then waits for a `test` that commit doesn't
-  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Failed: `test`, and red.
+  # A draft that passed all but what it owes (a reading, a word for a draft that goes live inside it) ends under another name. The rule on main then waits for a `test` that commit doesn't
+  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Ready and failed: `test`, and red.
+  # While it is a draft it is never `test`, and `continue-on-error` above lets a part of it fail without failing the run: the part stays red on the
+  # pull request for the job that is building it, and nobody gets a mail. Marking it ready runs everything again with none of that.
+  # Opened again (`reopened`) it is strict too: the same commit may still carry a green `test` from when it was ready, and only a new `test` replaces it.
   test:
     if: always() && github.ref != 'refs/heads/main'
-    needs: [unit, e2e, faults, home]
-    name: ${{ (needs.unit.outputs.cleared == 'yes' || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success') && 'test' || 'held, a reading is owed' }}
+    needs: [unit, reading, e2e, faults, home, inside]
+    name: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' && (needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    permissions:
+      actions: read
     steps:
-      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ]'
+      # GitHub calls a job that was let off a success, here and in `needs`. So a draft's last check asks how each part really ended, and is
+      # red when one failed: the job that is building it must never see green on something broken. No answer is red too.
+      - name: How each part of a draft really ended
+        if: github.event.pull_request.draft == true && github.event.action != 'reopened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 10 ]
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
-    # All passed, or it is a rollback to a commit that passed when it shipped.
+    # All passed, here or in the pull request with these very files, or it is a rollback to a commit that passed when it shipped.
     # `!cancelled()` lets a rollback through with them skipped; without it a
     # skipped job skips whatever needs it.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
-    needs: [unit, e2e, faults]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || needs.same.outputs.tested == 'yes' || (needs.unit.result == 'success' && needs.reading.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
+    needs: [same, unit, reading, e2e, faults]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

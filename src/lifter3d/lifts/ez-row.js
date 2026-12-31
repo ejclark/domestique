@@ -14,10 +14,11 @@ export default {
   beat: { down: 2.2, turn: 0.2, up: 1.25, top: 0.3 },
   bench: null, kg: 20, gear: [{ kind: 'bar', hand: 'both', lies: true }], muscles: ['back'],
   work: (s) => { const j = s.joints.L; return clamp(0.4 + 0.6 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
-  pose(k, { push, breath }) {
-    const arms = {}, legs = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 });
-    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5, u), mix(4, 27, k), mix(1, 10.5, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
-    const pelvis = facing(LEAN - 3);
+  wrong: 'His chest swings up to help the bar.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const arms = {}, legs = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 }) + 12 * wrong;
+    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5 - 20 * wrong, u), mix(4, 27, k), mix(1, 10.5 + 9 * wrong, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
+    const pelvis = facing(LEAN - 3 + 7 * wrong);
     return { hips: hipsAt(hipOver([0, 0.0715], 0, 19), pelvis), pelvis, chest: facing(lean), head: facing(lean + 2), blades: glide(k, { from: -13, to: 19 }), arms, legs };
   },
   camera: {},

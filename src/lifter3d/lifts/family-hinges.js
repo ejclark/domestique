@@ -3,7 +3,7 @@
  * piece, and the arms hang from the shoulders like ropes with the weight kept just off the front of the legs.
  */
 import { solve, reach } from '../rig.js';
-import { slerp, swing, NONE, between, qinv } from '../maths.js';
+import { slerp, swing, NONE, between, qinv, qmul, about } from '../maths.js';
 import { BENCH } from '../bench.js';
 import { skinOf } from './skin.js';
 import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
@@ -151,3 +151,5 @@ export function drape(body, id, pose, spot, { r, thick = 0.02, long = 0.36, reac
     return { points: ways.map((w, j) => { const t = rad(w) + aim, h = mix(a.d[j], b.d[j], u); return onPelvis(solved, [0, c[1] - Math.sin(t) * h, c[2] - Math.cos(t) * h]); }), axis: turn(solved.bones[0].q, [1, 0, 0]), long, thick };
   };
 }
+/** The mistake of a hinge, u of the way into it: he rounds his back to reach down: the hips stop tipping and the chest hangs over. */
+export const rounded = ({ pelvis, chest, head }, u) => { const tip = (q, by) => qmul(about([0, 0, 1], by * u), q); return { pelvis: tip(pelvis, -36), chest: tip(chest, 28), head: tip(head, 34) }; };

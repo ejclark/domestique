@@ -1,0 +1,31 @@
+/**
+ * Which man is on the screen: the film man (film-man.js) or the drawn one. One switch for the live lifter, the lessons and every picture made beforehand (tools/lifter3d), so a page never
+ * shows two men. Loads nothing heavy by itself.
+ */
+/** The film man in place of the drawn one, for everybody. In the address, for one page: ?man=film or ?man=drawn. */
+export const FILMED = true;
+/** @param {string} [search] the address's own part */
+export function filmed(search = globalThis.location?.search, on = FILMED) { const v = new URLSearchParams(search ?? '').get('man'); return v === 'film' || (v !== 'drawn' && on); }
+/** ms a page waits for the film man's files once everything else is here. Later than that he is there the next time: his files are kept by then, and nobody sees one man turn into another. */
+export const MAN_MS = 2500;
+/** On a laptop he is waited for longer: the page says he is on the way, a workout is still being set up, and after an update his files come down afresh. At 2.5 s a whole workout was watched with the drawn man in his place (Dec 30). */
+export const waitsFor = (quality) => (sizeOf(quality) === 'laptop' ? 9000 : MAN_MS);
+const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun = {};
+/** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
+const fetched = (size, late) => Promise.all([import('./film-man.js'), import('./film-man-file.js')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);
+/** late: nobody waits for him any more. His files still come down and are kept for the next time, but they aren't worked out now: the drawn man is being put together, and a phone has one pair of hands. */
+const ask = (size, load) => { const on = { late: false }; on.files = load(size, () => on.late); return on; };
+/** Begin with his files now, for whoever asks for him next: once the body he rides on is here, the line is free while the rest is still being worked out. */
+export function early(quality, man = filmed(), load = fetched) { if (man) begun[sizeOf(quality)] ??= ask(sizeOf(quality), load); }
+/** His files, on their way: nothing for the drawn man, or where they can't be had. @param {boolean} man @param {string} quality of the stage: a phone gets the small ones @returns {(ms?: number) => Promise<object | null>} ask with how long to wait */
+export function coming(man, quality, load = fetched) {
+  const size = sizeOf(quality), on = man ? begun[size] ?? ask(size, load) : null; delete begun[size]; // not kept: once he stands, nobody needs them again
+  return (ms = MAN_MS) => (on ? Promise.race([on.files, ...(Number.isFinite(ms) ? [new Promise((ok) => setTimeout(() => { on.late = true; ok(null); }, ms))] : [])]) : Promise.resolve(null));
+}
+/** For a picture made beforehand: he is on the stage, or it is no picture. */
+export async function stand(stage, quality = 'laptop', man = filmed()) { if (!man) return null; const files = await coming(true, quality)(Infinity); if (!files) throw new Error('the film man has no files here'); return stage.be(files); }
+/** Whose work he is made with. CC BY asks for the name, the license and that it was changed, where he is shown. */
+export const CREDIT = [
+  { what: 'His head', from: 'GNM head', at: 'https://github.com/google/gnm', by: 'Google', license: 'Apache 2.0', url: 'https://www.apache.org/licenses/LICENSE-2.0' },
+  { what: 'Skin detail', from: 'Infinite, 3D Head Scan', at: 'https://www.triplegangers.com', by: 'Lee Perry-Smith', license: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' },
+];

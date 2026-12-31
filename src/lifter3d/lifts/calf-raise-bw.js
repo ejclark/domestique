@@ -10,8 +10,9 @@ export default {
   gear: [{ kind: 'plate', at: plateAt() }, { kind: 'wall', x: WALL }, { kind: 'toes', height: PLATE.top }],
   track: (s) => s.joints.hips,
   work: (s, k) => clamp(0.4 + 0.5 * k),
-  pose(k, { push, breath }) {
-    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4 })]));
+  wrong: 'His knees bend to push him up.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4, knee: 8 + 34 * wrong })]));
     return { hips: both.L.hips, pelvis, chest: facing(mix(-3.8, -1.8, k) + 1.2 * push - 1.6 * out), head: facing(-2.5 * out - 1.5 * (1 - k)), blades: { back: 1 - 1.5 * out, up: -2 * out - push },
       legs: { L: both.L.leg, R: both.R.leg },
       arms: Object.fromEntries(SIDES.map((s) => [s, onWall(s, WALL, s === 'L' ? 1.42 : 1.435, 0.225)])) };

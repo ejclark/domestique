@@ -27,7 +27,7 @@ test('changing a notch lifts the pin out, along and down into the next one, and 
 });
 test('the bench has the notches the drawings have, and showing a lift stays a small download', () => {
   assert.deepEqual([BACK_NOTCHES, SEAT_NOTCHES], [DRAWN.BACK_NOTCHES, DRAWN.SEAT_NOTCHES]);
-  const { all, files } = weigh(); assert.ok(all < 585, // 560 until he got his tank: 20 KB of cloth and 5 of code
+  const { all, files } = weigh(); assert.ok(all < 590, // 560 until he got his tank: 20 KB of cloth and 5 of code; 3 more so that its straps stay on his trunk; 2 so that a knee and an elbow don't roll near straight
      `${Math.round(all)} KB in ${files} files: something heavy came along`);
 });
 test('the bench keeps to the published size', () => { assert.ok(Math.abs(BENCH.back + BENCH.seat + BENCH.gap - BENCH.long) < 0.02); assert.ok(BENCH.top > 0.42 && BENCH.top < 0.44); });
@@ -81,7 +81,7 @@ test('a set with the light fixed pair shows that pair with its own number, not t
 /** Every lift's name, from the files. */
 const ids = () => readdirSync(new URL('../../src/lifter3d/lifts/', import.meta.url)).filter((f) => !/^(family|index|kit|move|gear|where|skin|hands|README|green|strip|brace)/.test(f)).map((f) => f.slice(0, -3));
 /** Lifts whose dumbbell stands on end or hangs so that no level view shows its number: there the words under the name carry it. */
-const WORDS_ONLY = ['goblet-squat', 'triceps', 'kickback', 'db-bench', 'row', 'incline-press', 'calf-raise', 'rfe-split-squat', 'rfe-1half']; // from the bench press on: a set is watched from where the working muscle, or the foot on the bench, shows best, and there the handles lie across the picture
+const WORDS_ONLY = ['goblet-squat', 'triceps', 'kickback', 'row', 'calf-raise', 'rfe-split-squat', 'rfe-1half']; // from the row on: a set is watched from where the working muscle, or the foot on the bench, shows best, and there the handles lie across the picture
 test('in the main view of every dumbbell lift the number on at least one weight can be read at some moment of the rep', async () => {
   const [{ loadLifts }, { perform }, { whereIs }, { readBody }, { camera }, { SPOTS, PLAIN }] = await Promise.all([import('../../src/lifter3d/lifts/index.js'), import('../../src/lifter3d/lifts/move.js'), import('../../src/lifter3d/lifts/where.js'), import('../../tools/lifter3d/body.mjs'), import('../../src/lifter3d/swing.js'), import('../../src/lifter3d/spots.js')]);
   const body = await readBody(), bad = [];
@@ -134,4 +134,27 @@ test('leg lifts on the attachment: the bench is one slope, his knees stay on the
     }
     assert.ok(swings.every((v, i) => !i || v > swings[i - 1]) && swings.at(-1) - swings[0] > 80, `${id} swings ${swings.map(Math.round)}`);
   }
+});
+
+/** Q: "Why are his toes bent up for no reason?" The shoes are his and every lift shares them: a lift on the balls of his feet bent them, the next one had no word on shoes, and they stayed bent for a whole workout. */
+test('a lift that bends his shoes never leaves them bent for the next one, and one that is built meanwhile takes no bent shoe for a flat one', async () => {
+  const T = await import('../../src/lifter3d/vendor/three.js'), { liftFor } = await import('../../src/lifter3d/lift.js'), { bends } = await import('../../src/lifter3d/shoe-bend.js'), { readBody } = await import('../../tools/lifter3d/body.mjs'), body = await readBody();
+  const shoe = () => { const g = new T.Group(); g.add(new T.Mesh(new T.BoxGeometry(0.1, 0.06, 0.3, 1, 1, 12).translate(0, 0.03, 0.08))); return g; }, group = new T.Group(), shoes = [shoe(), shoe()]; group.add(...shoes);
+  const points = () => shoes.map((s) => [...s.children[0].geometry.attributes.position.array].map((v) => v.toFixed(4)).join()), flat = points();
+  const stage = { scene: new T.Scene(), set() {}, bell: () => new T.Group(), words: () => '', lifter: { group, meshes: { skin: {} }, work() {}, tense() {} } };
+  const up = await liftFor('cs-row', body, stage); up.solved(0); assert.ok(Math.min(...bends(stage)) > 10, 'on the balls of his feet'); assert.notDeepEqual(points(), flat);
+  for (const id of ['hammer-curl', 'row', 'lateral-raise', 'db-bench']) { up.use(true); up.solved(0); const l = await liftFor(id, body, stage); up.use(false); l.use(true); l.solved(0); assert.deepEqual(bends(stage), [0, 0], id); assert.deepEqual(points(), flat, id); }
+  up.use(true); up.solved(0); const second = await liftFor('push-up', body, stage); up.use(false); second.use(true); second.use(false); (await liftFor('curl', body, stage)).use(true); assert.deepEqual(points(), flat, 'built on bent shoes');
+});
+test('in every lift a shoe on the floor lies flat, or he is up on the ball of it and the shoe bends there: never a sole at a slant', async () => {
+  const [{ loadLifts }, { perform }, { whereIs }, { readBody }, { turn, add }] = await Promise.all([import('../../src/lifter3d/lifts/index.js'), import('../../src/lifter3d/lifts/move.js'), import('../../src/lifter3d/lifts/where.js'), import('../../tools/lifter3d/body.mjs'), import('../../src/lifter3d/maths.js')]), body = await readBody(), bad = [];
+  for (const [id, lift] of Object.entries(await loadLifts())) { if (!lift) continue; const show = perform(lift, body), toes = (lift.gear ?? []).find((g) => g.kind === 'toes');
+    for (const k of [0, 0.5, 1]) { const v = show.by(k); for (const s of ['L', 'R']) { const q = v.feet?.[s]; if (!q) continue; const at = (z) => add(v.joints[s].ankle, turn(q, [0, -0.0715, z]))[1], heel = at(-0.06), ball = at(0.135), tip = at(0.2); if (Math.min(ball, tip) > 0.03) continue; // clear of the floor, or on his heels with his legs out
+      const slant = (Math.asin((heel - ball) / 0.195) * 180) / Math.PI, bent = toes ? whereIs(toes, v, k).lift(s, toes.height ?? 0) : 0; if (Math.abs(slant - bent) > 7 && !(toes?.height)) bad.push(`${id} ${s} at ${k}: the sole slants ${slant.toFixed(0)}, the shoe bends ${bent.toFixed(0)}`); } } }
+  assert.deepEqual(bad, []);
+});
+test('on the way down after a close grip press the weights stay in his hands', async () => {
+  const T = await import('../../src/lifter3d/vendor/three.js'), { liftFor } = await import('../../src/lifter3d/lift.js'), { lieBack } = await import('../../src/lifter3d/way-in/lie-back.js'), { LIFTS } = await import('../../src/lifter3d/lifts/index.js'), { readBody } = await import('../../tools/lifter3d/body.mjs'), body = await readBody(), bells = [];
+  const stage = { scene: new T.Scene(), set() {}, bell: () => { const g = new T.Group(); bells.push(g); return g; }, words: () => '', lifter: { group: new T.Group(), meshes: { skin: {} }, work() {}, tense() {} } };
+  const l = await liftFor('close-press', body, stage), way = lieBack(body, LIFTS['close-press']); for (const sec of [0, 1.5, 3, 6]) { const { solved } = way.down(sec); l.carry(solved); for (const [i, s] of ['L', 'R'].entries()) assert.ok(bells[i].position.distanceTo(new T.Vector3(...solved.grip[s].at)) < 0.03, `${s} at ${sec}`); }
 });

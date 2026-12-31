@@ -33,7 +33,7 @@ test('the first screen is today: header, Start, every lift with its numbers, the
 });
 
 test('Q1 "What do I do today?" Today\'s day as a plain list: each lift with sets x reps, weight and rest, no coach needed', () => {
-  has('pick', /^# Today, \w+day · Day A · about 49 min$/m, /^Split squat, bench, row · 22 sets$/m, /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses: change them after set 1\./m);
+  has('pick', /^# Today, \w+day · Day A · about 49 min$/m, /^Split squat, bench, row · 22 sets$/m, /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses: set your own, or find them in set 1\./m);
   has('pick', /1\. Superset \(alternate 1A and 1B\) · rest 25 s between, 75 s after each pair/);
   has('pick', /1A Split squat: 3 × 8-12 each side \(aim 10\) · 10 lb each hand/);
   has('pick', /1B One-arm dumbbell row: 3 × 8-12 each side \(aim 10\) · 20 lb dumbbell/);
@@ -116,12 +116,12 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
   assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
 });
 
-test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the way in is a picture beside him', () => {
-  has('tech', /^# Split squat \[Close\]$/m, /^Big: the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
+test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the lift from two sides and the way in are pictures beside it', () => {
+  has('tech', /^# Split squat \[Close\]$/m, /^Big: right beside wrong, moving/m, /^\[Small picture, a tap makes it big\] the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
 });
 
-test('T2 "What should I avoid on it?" The mistake is a picture with its name', () => {
-  has('tech', /^\[Small picture, a tap makes it big\] the mistake to avoid: Chest folding forward$/m);
+test('T2 "What should I avoid on it?" He does it beside himself doing it right, and it has its name', () => {
+  has('tech', /^Big: right beside wrong, moving: Right and wrong together\. The mistake: Chest folding over$/m);
 });
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {
@@ -161,7 +161,7 @@ test('Q: "I have trained for weeks. Why does it call my weights guesses?" Only a
   assert.match(see([]).today.hint, /^The weights are guesses/);
   assert.equal(see([at(all)]).today.hint, '');
   assert.doesNotMatch(toText(see([at(all)])), /a guess|guesses/i);
-  assert.equal(see([at(all.slice(1))]).today.hint, 'Change a guessed weight after set 1.');
+  assert.equal(see([at(all.slice(1))]).today.hint, '', 'its tile says so');
   assert.match(see([{ ...at(all), coached: false }]).today.hint, /guesses/, 'marked done by hand: nobody told it a weight');
   assert.equal(see([at(all)]).workout.items.some((it) => it.known), false, 'words only: the workout itself is untouched');
 });

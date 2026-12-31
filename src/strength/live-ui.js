@@ -10,6 +10,7 @@ import { formCue, shortName } from './buddy-words.js';
 import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
+import { weightWays } from './lift-tile.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
@@ -211,7 +212,7 @@ export function drawCount(v, on, { beat = null, say = '', showing = false } = {}
 export function drawOffer(host, offer, onPick) {
   host.hidden = false;
   show(host, JSON.stringify(offer.choices.map((c) => [c.id, c.doneAt])), () => [el('p', 'st-q', `About ${offer.behindMin} minutes behind`), el('div', 'st-loads st-offer', ...offer.choices.map((c) => {
-    const b = el('button', 'st-load', el('b', '', choiceText(c)), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
+    const b = el('button', 'st-load', el('b', '', choiceText(c, c.lift && shortName(c.lift))), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
     b.type = 'button';
     b.addEventListener('click', () => onPick(c.id));
     return b;
@@ -344,6 +345,29 @@ export function getWord(from, next) {
   return next.load === 'each' ? `Get two ${next.weight}s` : next.load === 'one' ? `Get one ${next.weight}` : 'Get';
 }
 
+/**
+ * The weight of the coming set as one line that is read from two steps away, on a phone held upright (lift-phone-rest.css): "Get two 15s", or
+ * "Same two 15s" when it is in their hands already. Only the first word and the color tell the two apart: its place and size never change. Never "15s" alone:
+ * beside a clock a reader took it for seconds.
+ * @returns {{say: string, fresh: boolean}} fresh: something to fetch or to put back
+ */
+export function loadSay(from, next) {
+  if (next.load === 'body') return { say: 'No weight', fresh: false };
+  const same = Boolean(from) && from.load === next.load && from.weight === next.weight && from.band === next.band;
+  if (!same && from?.load === 'each' && next.load === 'one' && from.weight === next.weight) return { say: `Just one ${next.weight}`, fresh: true };
+  const { load } = targetParts(next);
+  const what = next.load === 'each' ? `two ${next.weight}s` : next.load === 'one' ? (same ? `${next.weight} lb` : `one ${next.weight}`) : next.load === 'ez' ? `${next.weight} lb bar` : next.load === 'plates' ? `${next.weight} lb plate` : load.word ?? `${load.n} lb`;
+  return { say: `${same ? 'Same' : 'Get'} ${what}`, fresh: !same };
+}
+/** That line, for the eye: a screen reader has the whole of it already (drawNext). */
+function sayKid(from, next) {
+  const { say, fresh } = loadSay(from, next);
+  const line = Object.assign(el('span', 'st-load-say'), { ariaHidden: 'true' });
+  Object.assign(line.dataset, { say, fresh: String(fresh) }); // painted by the sheet, as the word over the weight's picture is
+  line.setAttribute('style', `--n: ${say.length}`);
+  return line;
+}
+
 /** Under the weight's picture, what neither it nor the word over it says: that the number is for each hand, or what goes on the bar. */
 const loadNote = (step, kit, get) => (step.load === 'each' ? (get ? '' : 'each hand') : ['ez', 'plates'].includes(step.load) ? loadHow(step, kit) : '');
 
@@ -357,21 +381,32 @@ function handled(pic, step, kit, from) {
 /** Does what they did last time still fit after the weight and the reps, on a laptop's one line of 467 px? Their letters are 10.4 and 8 px wide, measured, and two gaps stand between. */
 const roomForLast = (held, last) => 10.4 * held.length + 8 * last.length + 48 <= 467;
 
+/** The coming weight is itself the way to change it: any other is on its list, also while a question has the place of the − and the + (lift-weight-now.css). @param {object} kid where it is written @param {object|null} pick next-load.js comingAim */
+function onWeight(kid, step, pick) {
+  if (!pick || !kid) return kid;
+  const list = el('select', 'st-on-weight', ...pick.weights.map((w) => Object.assign(el('option'), { value: String(w), label: `${w} lb`, selected: w === pick.weight })));
+  list.value = String(pick.weight);
+  list.setAttribute('aria-label', `Change the weight of the ${shortName(step).toLowerCase()}`);
+  list.addEventListener('change', () => pick.set(Number(list.value)));
+  kid.ariaHidden = null;
+  kid.append(Object.assign(el('i', 'st-on-weight-go'), { ariaHidden: 'true' }), list);
+  return kid;
+}
 /** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [] }) {
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [], pick = null }) {
   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = gearStep(from, step, kit);
   const { reps, load, tempo } = targetParts(step);
   words.dataset.tight = String(!roomForLast(underName(step).join(''), last)); // no room beside them on one line: left out there, never cut (lift-rest.css)
-  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}`, () => {
+  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}|${Boolean(pick)}`, () => {
     const none = step.load === 'body';
-    const pic = none ? [] : [handled(loadMark(step, kit), step, kit, from)];
+    const pic = none ? [] : [onWeight(handled(loadMark(step, kit), step, kit, from), step, pick)];
     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
     return [
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), cell(load, none ? 'st-cell' : 'st-cell st-off'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), onWeight(sayKid(from, step), step, pick),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });
@@ -409,7 +444,7 @@ export function restFoot({ ms, voice = false, soon = false, first = false, wait 
   if (down) return { say: down.replace(/\.$/, ''), hint: '' };
   if (wait) return { say: wait, hint: '' };
   const all = /all\?$/.test(asked);
-  const theirs = voice && asked && !soon ? ofLastSet(all ? `did you get all ${reps}?` : asked, all ? `“Yes” or “I got ${fewer(reps)}”` : '“Ten”') : null;
+  const theirs = voice && asked && !soon ? ofLastSet(all ? `all ${reps}?` : asked, all ? `“Yes” or “I got ${fewer(reps)}”` : '“Ten”') : null;
   if (theirs && askedMs < FRESH_MS) return theirs;
   if (answer && answerMs < FRESH_MS) return { say: answer, hint: '' };
   if (voice && fixing) return { say: '', hint: `Say “I got ${fewer(reps)}”, or “two left”`, asks: true };
@@ -484,20 +519,14 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
 }
 
 /**
- * The other weights the lift could go on with (next-load.js), a button each: what it felt like, then the weight and its reps.
- * The one it will use already stands in what comes next, so it isn't offered: two buttons, one of them lit, left it open which was on.
- * @param {(weight: number) => void} onPick @param {boolean} [after] the other lift of the pair comes first, so the name is said
+ * The weight of the lift's next set, to change by a step or by a jump (next-load.js loadAim): the same control as on the day's list, with what each step
+ * is for and the reps to shoot for at the weight that stands there. @param {object|null} aim null: nothing to choose
+ * @param {boolean} [after] the other lift of the pair comes first, so the name is said
  */
-export function drawLoads(host, name, loads, onPick, after = false) {
-  const others = loads.filter((l) => !l.on);
-  host.hidden = !others.length;
-  const why = (l) => (l.way === 'down' ? 'Too heavy?' : l.way === 'up' ? 'Too easy?' : 'Or stay at');
-  show(host, others.length ? JSON.stringify([name, others, after]) : '', () => (others.length ? [...(after ? [el('p', 'st-q', `${name} after this`)] : []), el('div', 'st-loads', ...others.map((l) => {
-    const b = el('button', 'st-load', el('span', 'st-aim', why(l)), el('b', 'st-n', String(l.weight)), el('span', 'st-u', ' lb'), el('span', 'st-aim', `about ${l.reps} reps`));
-    b.type = 'button';
-    b.addEventListener('click', () => onPick(l.weight));
-    return b;
-  }))] : []));
+export function drawLoads(host, name, aim, after = false) {
+  host.hidden = !aim;
+  show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after, aim.fresh, aim.warm, aim.from]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
+    weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */

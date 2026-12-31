@@ -17,7 +17,7 @@ const el = (tag, className, ...kids) => {
 
 /** "3 of 20 sets": the number big, the rest beside it small. */
 const fact = (t) => {
-  const [, n, u] = /^(\d+)( .*)$/.exec(t);
+  const [, n, u] = /^(\d+\??)( .*)$/.exec(t);
   return el('span', 'st-cell', el('b', 'st-n', n), el('span', 'st-u', u));
 };
 

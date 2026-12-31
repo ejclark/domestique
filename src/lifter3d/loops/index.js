@@ -1,90 +1,38 @@
-/** Written by tools/lifter3d/loops.mjs: what each film shows, how long its round is, and the words that stand on it. */
+/** Written by tools/lifter3d/loops.mjs: how long each film's round is, and the words that stand on it. What it was made of: shows.json. */
 export const LOOPS = {
- "row-angles": {
-  "sec": 10,
-  "says": "One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.",
-  "words": [
-   {
-    "text": "elbow close to your ribs",
-    "x": 0.544,
-    "y": 0.86,
-    "from": 0.633,
-    "to": 2.9
-   },
-   {
-    "text": "elbow level with your back",
-    "x": 0.5,
-    "y": 0.867,
-    "from": 5.9,
-    "to": 7.317
-   }
-  ],
-  "views": [
-   {
-    "text": "From the front",
-    "from": 9.75,
-    "to": 3.85
-   },
-   {
-    "text": "From the side",
-    "from": 4.75,
-    "to": 8.85
-   }
-  ],
-  "shows": {
-   "bare": "393219d2cd9e",
-   "tank": "974870a93f0d"
-  }
- },
- "split-squat-angles": {
-  "sec": 10,
-  "says": "Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.",
-  "words": [
-   {
-    "text": "feet under hips",
-    "x": 0.513,
-    "y": 0.882,
-    "from": 0.583,
-    "to": 3.65
-   },
-   {
-    "text": "knee under hip",
-    "x": 0.489,
-    "y": 0.882,
-    "from": 6.633,
-    "to": 8.217
-   }
-  ],
-  "views": [
-   {
-    "text": "From the front",
-    "from": 9.75,
-    "to": 3.85
-   },
-   {
-    "text": "From the side",
-    "from": 4.75,
-    "to": 8.85
-   }
-  ],
-  "shows": {
-   "bare": "c0bbb61e5d9b",
-   "tank": "4ac2b56a89cf"
-  }
- }
-};
-/** The other side as a still, for less motion. */
-export const SIDES = {
- "row-side": {
-  "shows": {
-   "bare": "b3b1608c35be",
-   "tank": "082eefdb9c21"
-  }
- },
- "split-squat-side": {
-  "shows": {
-   "bare": "217b8cde4ea1",
-   "tank": "0ddff2831eb8"
-  }
- }
+ "row-angles": {"sec":10,"says":"One-arm row, going round: one rep from the front, the elbow close to the ribs, then one from the side, the weight back and up and the elbow level with the back.","words":[{"text":"elbow close to your ribs","x":0.544,"y":0.86,"from":0.633,"to":2.9},{"text":"elbow level with your back","x":0.5,"y":0.867,"from":5.9,"to":7.3}]},
+ "split-squat-angles": {"sec":10,"says":"Split squat, going round: one rep from the front, each foot under its own hip, then one from the side, the back knee under the hip.","words":[{"text":"feet under hips","x":0.513,"y":0.882,"from":0.583,"to":3.65},{"text":"knee under hip","x":0.489,"y":0.882,"from":6.633,"to":8.217}]},
+ "incline-press-angles": {"sec":10,"says":"Incline dumbbell press, going round: one rep from the front, then one from the side.","words":[]},
+ "bodyweight-squat-angles": {"sec":10,"says":"Bodyweight squat, going round: one rep from the front, then one from the side.","words":[]},
+ "db-squat-angles": {"sec":10,"says":"Dumbbell squat, going round: one rep from the front, then one from the side.","words":[]},
+ "curl-angles": {"sec":10,"says":"Dumbbell curl, going round: one rep from the front, then one from the side.","words":[]},
+ "cs-row-angles": {"sec":10,"says":"Chest-supported row (incline bench), going round: one rep from the front, then one from the side.","words":[]},
+ "triceps-angles": {"sec":10,"says":"Overhead dumbbell triceps extension, going round: one rep from the front, then one from the side.","words":[]},
+ "band-pull-apart-angles": {"sec":10,"says":"Band pull-apart, going round: one rep from the front, then one from the side.","words":[]},
+ "reverse-lunge-angles": {"sec":10,"says":"Reverse lunge, going round: one rep from the front, then one from the side.","words":[]},
+ "sl-rdl-angles": {"sec":10,"says":"Single-leg Romanian deadlift, going round: one rep from the front, then one from the side.","words":[]},
+ "rdl-angles": {"sec":10,"says":"Dumbbell Romanian deadlift, going round: one rep from the front, then one from the side.","words":[]},
+ "db-bench-angles": {"sec":10,"says":"Dumbbell bench press, going round: one rep from the front, then one from the side.","words":[]},
+ "close-press-angles": {"sec":10,"says":"Close-grip dumbbell press, going round: one rep from the front, then one from the side.","words":[]},
+ "hammer-curl-angles": {"sec":10,"says":"Hammer curl, going round: one rep from the front, then one from the side.","words":[]},
+ "lateral-raise-angles": {"sec":10,"says":"Lateral raise, going round: one rep from the front, then one from the side.","words":[]},
+ "rfe-split-squat-angles": {"sec":10,"says":"Bulgarian split squat, going round: one rep from the front, then one from the side.","words":[]},
+ "rfe-1half-angles": {"sec":10,"says":"Bulgarian split squat, 1½ reps, going round: one rep from the front, then one from the side.","words":[]},
+ "goblet-squat-angles": {"sec":10,"says":"Goblet squat, going round: one rep from the front, then one from the side.","words":[]},
+ "ez-rdl-angles": {"sec":10,"says":"EZ-bar Romanian deadlift, going round: one rep from the front, then one from the side.","words":[]},
+ "lean-lateral-raise-angles": {"sec":10,"says":"Lean-away lateral raise, going round: one rep from the front, then one from the side.","words":[]},
+ "band-lateral-raise-angles": {"sec":10,"says":"Band lateral raise, going round: one rep from the front, then one from the side.","words":[]},
+ "skull-crusher-angles": {"sec":10,"says":"EZ-bar skull crusher, going round: one rep from the front, then one from the side.","words":[]},
+ "ez-row-angles": {"sec":10,"says":"EZ-bar bent-over row, going round: one rep from the front, then one from the side.","words":[]},
+ "band-row-angles": {"sec":10,"says":"Band row, going round: one rep from the front, then one from the side.","words":[]},
+ "rear-delt-fly-angles": {"sec":10,"says":"Rear-delt fly (light dumbbells), going round: one rep from the front, then one from the side.","words":[]},
+ "incline-curl-angles": {"sec":10,"says":"Incline dumbbell curl, going round: one rep from the front, then one from the side.","words":[]},
+ "preacher-curl-angles": {"sec":10,"says":"Preacher curl (EZ bar on the preacher pad), going round: one rep from the front, then one from the side.","words":[]},
+ "ez-curl-angles": {"sec":10,"says":"EZ-bar curl, going round: one rep from the front, then one from the side.","words":[]},
+ "ez-reverse-curl-angles": {"sec":10,"says":"EZ-bar reverse curl, going round: one rep from the front, then one from the side.","words":[]},
+ "band-curl-angles": {"sec":10,"says":"Band curl, going round: one rep from the front, then one from the side.","words":[]},
+ "seated-ohp-angles": {"sec":10,"says":"Seated dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[]},
+ "ohp-angles": {"sec":10,"says":"Standing dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[]},
+ "ez-ohp-angles": {"sec":10,"says":"EZ-bar overhead press, going round: one rep from the front, then one from the side.","words":[]},
+ "push-up-angles": {"sec":10,"says":"Push-up, going round: one rep from the front, then one from the side.","words":[]}
 };

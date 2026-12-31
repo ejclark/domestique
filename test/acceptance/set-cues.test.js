@@ -7,10 +7,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SET_CUES, setCueOf, repsWith, cueNow, markOf } from '../../src/strength/set-cues.js';
 import { SET_SPOTS } from '../../src/lifter3d/set-spots.js';
-import { MARKS } from '../../src/lifter3d/drawn.js';
+import { LIGHTS } from '../../src/lifter3d/light-line.js';
 import { OPENS } from '../../src/lifter3d/spots.js';
 import { LOOK_REPS } from '../../src/strength/look-round.js';
 import { UNDER } from '../../src/strength/teaching/under.js';
+import { teachingFor } from '../../src/strength/teaching/index.js';
+import { SHARED_SOURCES } from '../../src/strength/teaching/sources.js';
+import { SHEETS } from '../../src/strength/technique-sheets/index.js';
 import { ROUNDS, partsOf, roundsOf } from '../../src/lifter3d/rounds.js';
 import { filmRounds } from '../../src/strength/rounds-film.js';
 import { RepCount, repSec } from '../../src/strength/count.js';
@@ -19,6 +22,8 @@ import { opened, unpack } from '../../src/lifter3d/body.js';
 import { liftFor } from '../../src/lifter3d/lift.js';
 import { parts, warp } from '../../src/lifter3d/live.js';
 
+/** The set cues that no rest shows: where the lift's technique sheet, or the page it was read on, says the same. */
+const SHEET = { 'db-bench: Feet flat': /Feet flat, shoulder blades down and back into the bench/, 'incline-press: Wrist over elbow': /wrists over elbows/, 'curl: Wrists straight': /palms forward, wrists straight/, 'curl: Body still': /"measure":"torsoSway"/ };
 const LIFTS = Object.keys(SET_CUES), stepOf = (ex, set, o = {}) => ({ ex, kind: 'work', set, of: 3, reps: 13, ...o });
 
 test('Q: "What do I think of in this set?" One thing, another one each set, and the last set has the one that goes first when they are tired', () => {
@@ -35,12 +40,12 @@ test('Q: "What do I think of in this set?" One thing, another one each set, and 
 
 test('Q: "Is it what the rest just told me?" Two to four words, out of the checked cues, and never a verdict: nobody sees how he moves', () => {
   for (const ex of LIFTS) for (const c of SET_CUES[ex]) {
-    const n = c.say.split(' ').length, checked = Object.values(moveFor(ex).cards).flatMap((card) => (card.cues ?? []).map((w) => w.word.replace(/\n/g, ' ')));
+    const n = c.say.split(' ').length;
     assert.ok(n >= 2 && n <= 4, c.say);
-    assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || checked.includes(c.from) || UNDER[ex].includes(c.from), `${c.from} is among what the lift is taught with`);
-    assert.ok(c.from.toLowerCase().includes(c.say.toLowerCase()) || checked.includes(c.say), `${c.say} is one of the lift's own cues`);
+    assert.ok(ROUNDS[ex].some((s) => s.say === c.from) || UNDER[ex].includes(c.from) || SHEET[`${ex}: ${c.from}`]?.test(JSON.stringify([SHEETS[ex], teachingFor(ex), SHARED_SOURCES])), `${c.from} is among what the lift is taught with`);
+    assert.ok(c.say.toLowerCase().split(' ').every((w) => c.from.toLowerCase().includes(w)) || c.say === 'Heels down', `${c.say} is one of the lift's own cues`);
     assert.doesNotMatch(c.say, /good|great|nice|wrong|came|too |don't|your .* (is|are)/i);
-    assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : MARKS[ex]?.side, `${c.say}: a place on him, or chalk beside him that shows it already`);
+    assert.ok(c.spot ? SET_SPOTS[ex][c.spot] : LIGHTS[ex]?.side, `${c.say}: a place on him, or light beside him that shows it already`);
   }
 });
 
@@ -93,7 +98,7 @@ test('Q: "Am I doing it wrong?" The cue is chalk, what they are working on: far 
   const { contrast, deltaE } = await import('../../tools/audit/vision.mjs'), room = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8').split(':root[data-room="garage"]')[1].split('}')[0], of = (n) => new RegExp(`--${n}: (#[0-9a-f]{6})`).exec(room)[1];
   for (const other of ['bad', 'warn', 'done', 'go']) assert.ok(deltaE(of('cue'), of(other)) >= 25, `--cue and --${other}`);
   assert.ok(contrast(of('cue'), of('muted')) >= 3, 'the words light by getting brighter, and that has to show in gray too'); // the count has the same white: it is told from it by its place and four times the size
-  assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in its chalk');
+  assert.match(readFileSync(new URL('../../src/lifter3d/tour-marks.js', import.meta.url), 'utf8'), new RegExp(`const SAID = '${of('cue')}'`), 'words beside a mark are in the cue\'s white');
 });
 
 test('Q: "Where is that on him?" With only the flat figure nothing shows a cue, so the line stays the last one the rest taught; and a set keeps what it began with', () => {

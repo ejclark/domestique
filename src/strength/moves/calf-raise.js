@@ -29,26 +29,19 @@ const lime = (j) => calf(j);
 const cards = {
   setup: {
     pose: low,
-    cues: [{ word: 'Hand on\nthe wall', part: 'hands', side: 'far', at: [130, 45] }, { word: 'Plate flat,\nheel off it', part: 'foot', at: [16, 140] }],
   },
   start: {
     pose: low,
-    say: 'Heel below the plate, knee straight, standing tall, hand on the wall.',
-    cues: [{ word: 'Heel\nlow', part: 'heel', at: [20, 148] }, { word: 'Knee\nstraight', part: 'knee', at: [120, 112] }],
     extra: (j) => [...lime(j), ...heelLens([4, 76], j)],
   },
   top: {
     pose: up,
     depthAt: { x0: 70, x1: 99, y: ankleAt(HIGH)[1] },
-    cues: [{ word: 'Up high,\nsqueeze', part: 'heel', at: [8, 64] }, { word: 'Ball of\nyour foot', part: 'foot', at: [124, 156] }],
-    arrows: [{ a: [60, 172], b: [60, 126], label: 'up\n1 s', at: [24, 140] }],
     extra: lime,
   },
   down: {
     pose: halfway,
     ghost: 'top',
-    cues: [{ word: 'Lower\nslowly', part: 'heel', at: [8, 64] }, { word: 'Knee\nstraight', part: 'knee', at: [120, 112] }],
-    arrows: [{ a: [60, 126], b: [60, 172], label: 'down\n2 s', at: [16, 142] }],
     extra: lime,
   },
   mistake: {
@@ -63,11 +56,8 @@ export default {
   muscles: [],
   starts: 'bottom',
   tempo: { down: 2, up: 1 },
-  setup: 'Lay a 45 lb plate flat by a wall. Ball of one foot on it, heel off the edge, dumbbell on that side, other hand on the wall.',
   depth: 'up as high as you can onto the ball of your foot',
   up: 'rise as high as you can onto the ball of your foot and squeeze your calf.',
-  perSide: 'All reps on one leg, then switch.',
-  down: 'lower your heel below the edge of the plate.',
   mistake: { fault: 'Knee bends to push up', fix: 'knee straight; bends? go lighter', parts: ['knee'] },
   supports: [PLATE, ...hangs(cards, 'far')],
   sources: [],

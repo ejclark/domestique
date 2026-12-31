@@ -7,9 +7,10 @@ export default {
   bench: null, kg: 0, gear: underfoot(), muscles: ['shoulders'],
   /** The band pulls more the longer it is. */
   work: (s, k) => clamp(0.2 + 0.8 * k),
-  pose(k, { push }) {
-    const up = mix(12, 87, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
-    const blade = { back: mix(4, 2, k), up: mix(-6, 3, clamp((up - 30) / 57) ** 1.2) };
+  wrong: 'His arms go past shoulder height.',
+  pose(k, { push, wrong = 0 }) {
+    const up = mix(12, 87 + 33 * wrong, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
+    const blade = { back: mix(4, 2, k), up: mix(-6, 3, Math.max((up - 30) / 57, 0) ** 1.2) };
     for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 17, k), bend: 13, droop: mix(20, 42, k) + 6 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
     return { ...body, arms };
   },

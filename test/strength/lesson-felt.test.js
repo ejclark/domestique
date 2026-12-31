@@ -239,3 +239,26 @@ test('kept short, on this phone, and only what it says it is', () => {
   assert.equal(saveFelt({ getItem: () => null, setItem() { throw new Error('full'); } }, { at: AT, ex: 'calf-raise', where: 'calf' }), false);
   for (const l of Object.values(LESSONS)) assert.ok(l.felt.length >= 3);
 });
+
+test('the muscle a lift is for is a hit, the usual wrong place gets its cue', () => {
+  const says = (ex, text) => { const g = ask(ex); g.q.hear(text); return g.said[0] ?? g.q.view()?.title; };
+  for (const [ex, text, line] of [
+    ['hammer-curl', 'top of my forearm', "That's the one."], ['hammer-curl', 'my forearms', "That's the one."], ['hammer-curl', 'my grip', 'Hammer curl, next time: hold it only as tight as needed.'],
+    ['row', 'top of my shoulder', 'One-arm row, next time: shoulder away from your ear.'], ['cs-row', 'my neck', 'Chest-supported row, next time: shoulder away from your ear.'], ['row', 'my lats', "That's the one."],
+    ['rdl', 'my glutes', "That's the one."], ['rdl', 'front of my thighs', 'Romanian deadlift, next time: knees stay a little bent.'],
+    ['split-squat', 'my back leg', 'Some of that is normal. Split squat, next time: push through your front heel.'],
+  ]) assert.equal(says(ex, text), line, `${ex}: ${text}`);
+});
+
+test('bench felt in the shoulder, and it doesn\'t hurt: the one moment to say blades back and down', () => {
+  const g = ask('db-bench');
+  g.q.tap('shoulder');
+  assert.equal(g.q.view().title, 'When do your shoulders hurt?');
+  g.q.tap('not');
+  assert.deepEqual(g.said, ['Bench press, next time: blades back and down.']);
+});
+
+test('pain is never taken for an answer: it goes to whoever asks about pain', () => {
+  for (const [ex, text] of [['row', 'my neck hurts'], ['row', 'sharp pain at the top of my shoulder'], ['hammer-curl', 'my forearm hurts'], ['split-squat', 'my back knee hurts'], ['leg-extension', 'my hip hurts']]) assert.equal(ask(ex).q.mine(text), false, text);
+  for (const [ex, text] of [['row', 'top of my shoulder'], ['hammer-curl', 'mostly my forearm']]) assert.equal(ask(ex).q.mine(text), true, text);
+});

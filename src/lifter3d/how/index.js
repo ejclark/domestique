@@ -10,33 +10,52 @@ export const HOW = {
    "mistake": "split-squat-mistake"
   },
   "film": false,
-  "shows": {
-   "bare": "e16556c04a57",
-   "tank": "cee2114e3122"
+  "pair": {
+   "box": [
+    0.221,
+    0.041,
+    0.572,
+    0.833
+   ],
+   "says": "Chest folding over"
   },
   "box": [
-   0.5,
-   0.533,
-   0.535,
-   0.906
-  ]
+   0.503,
+   0.536,
+   0.516,
+   0.9
+  ],
+  "shows": {
+   "bare": "4dcd0f019440",
+   "tank": "680f69526b2d"
+  }
  },
  "rfe-split-squat": {
   "steps": {
    "setup": "rfe-split-squat-start",
    "start": "rfe-split-squat-start",
-   "bottom": "rfe-split-squat-bottom"
+   "bottom": "rfe-split-squat-bottom",
+   "mistake": "rfe-split-squat-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.18,
+    0.402,
+    0.608,
+    1
+   ],
+   "says": "Front heel lifting"
+  },
   "box": [
    0.609,
    0.533,
-   0.729,
+   0.754,
    0.894
   ],
   "shows": {
-   "bare": "75aaeba8ff35",
-   "tank": "d31a8cb6fa4c"
+   "bare": "266ced7a2f98",
+   "tank": "1127ebefffc9"
   }
  },
  "rfe-1half": {
@@ -46,15 +65,24 @@ export const HOW = {
    "bottom": "rfe-1half-bottom"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.194,
+    0.394,
+    0.608,
+    1
+   ],
+   "says": "Stopping too high"
+  },
   "box": [
-   0.609,
+   0.613,
    0.533,
-   0.729,
+   0.723,
    0.894
   ],
   "shows": {
-   "bare": "75aaeba8ff35",
-   "tank": "d31a8cb6fa4c"
+   "bare": "7ff48f713032",
+   "tank": "e99d7a5512a2"
   }
  },
  "goblet-squat": {
@@ -64,15 +92,24 @@ export const HOW = {
    "mistake": "goblet-squat-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.317,
+    0.041,
+    0.7,
+    0.805
+   ],
+   "says": "Chest dropping"
+  },
   "box": [
-   0.5,
+   0.519,
    0.533,
-   0.348,
+   0.36,
    0.906
   ],
   "shows": {
-   "bare": "0b53f2bc9435",
-   "tank": "0c9a28ae57a8"
+   "bare": "ce5f8d2daa8b",
+   "tank": "a98f8f0d65e3"
   }
  },
  "db-squat": {
@@ -82,16 +119,25 @@ export const HOW = {
    "mistake": "db-squat-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "05104fb7386b",
-   "tank": "022a76ca7c3e"
+  "pair": {
+   "box": [
+    0.3,
+    0.041,
+    0.721,
+    0.886
+   ],
+   "says": "Chest dropping"
   },
   "box": [
-   0.5,
-   0.53,
-   0.523,
-   0.913
-  ]
+   0.503,
+   0.533,
+   0.504,
+   0.906
+  ],
+  "shows": {
+   "bare": "e0b48324ddeb",
+   "tank": "c5d48f6cb94a"
+  }
  },
  "bodyweight-squat": {
   "steps": {
@@ -100,15 +146,24 @@ export const HOW = {
    "mistake": "bodyweight-squat-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.298,
+    0.423,
+    0.708,
+    0.954
+   ],
+   "says": "Knees caving in"
+  },
   "box": [
-   0.494,
+   0.506,
    0.533,
-   0.573,
+   0.56,
    0.906
   ],
   "shows": {
-   "bare": "636cfeaec729",
-   "tank": "8dc5477146fb"
+   "bare": "79f5792b9ea7",
+   "tank": "5d6592e7c93a"
   }
  },
  "reverse-lunge": {
@@ -118,15 +173,24 @@ export const HOW = {
    "mistake": "reverse-lunge-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.192,
+    0.395,
+    0.64,
+    0.987
+   ],
+   "says": "Front heel lifting"
+  },
   "box": [
-   0.503,
-   0.539,
-   0.504,
-   0.919
+   0.519,
+   0.524,
+   0.473,
+   0.888
   ],
   "shows": {
-   "bare": "a89d633db661",
-   "tank": "200cb74802fb"
+   "bare": "788df9b38732",
+   "tank": "560f2e24b2a5"
   }
  },
  "leg-extension": {
@@ -136,16 +200,25 @@ export const HOW = {
    "mistake": "leg-extension-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "5a6a11566ad3",
-   "tank": "fec77ecf2300"
+  "pair": {
+   "box": [
+    0.26,
+    0.041,
+    0.731,
+    0.579
+   ],
+   "says": "Hips lifting"
   },
   "box": [
    0.615,
-   0.508,
+   0.502,
    0.77,
-   0.844
-  ]
+   0.831
+  ],
+  "shows": {
+   "bare": "3dc80e544589",
+   "tank": "fb56c5bc9acd"
+  }
  },
  "leg-curl": {
   "steps": {
@@ -154,16 +227,25 @@ export const HOW = {
    "mistake": "leg-curl-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "13fc9375212c",
-   "tank": "157038484966"
+  "pair": {
+   "box": [
+    0.226,
+    0.512,
+    0.784,
+    0.744
+   ],
+   "says": "Hips lifting"
   },
   "box": [
    0.516,
-   0.539,
-   0.929,
-   0.856
-  ]
+   0.552,
+   0.941,
+   0.831
+  ],
+  "shows": {
+   "bare": "e7cae8044e00",
+   "tank": "c40473a58725"
+  }
  },
  "calf-raise": {
   "steps": {
@@ -172,23 +254,42 @@ export const HOW = {
    "mistake": "calf-raise-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "2464f6a1f480",
-   "tank": "263933c0be9e"
+  "pair": {
+   "box": [
+    0.45,
+    0.397,
+    0.711,
+    0.949
+   ],
+   "says": "Knee bending"
   },
   "box": [
    0.516,
    0.521,
    0.391,
    0.881
-  ]
+  ],
+  "shows": {
+   "bare": "50aae1dd4765",
+   "tank": "f877b3dce71a"
+  }
  },
  "calf-raise-bw": {
   "steps": {
    "start": "calf-raise-bw-start",
-   "top": "calf-raise-bw-top"
+   "top": "calf-raise-bw-top",
+   "mistake": "calf-raise-bw-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.472,
+    0.399,
+    0.735,
+    0.958
+   ],
+   "says": "Knees bending"
+  },
   "box": [
    0.513,
    0.527,
@@ -196,8 +297,8 @@ export const HOW = {
    0.894
   ],
   "shows": {
-   "bare": "155914a32cba",
-   "tank": "c2764d25c2b8"
+   "bare": "6bee43cec6ee",
+   "tank": "7dd282138965"
   }
  },
  "rdl": {
@@ -207,32 +308,51 @@ export const HOW = {
    "mistake": "rdl-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "5a6c21878e39",
-   "tank": "48d72579a6f4"
+  "pair": {
+   "box": [
+    0.299,
+    0.047,
+    0.716,
+    0.656
+   ],
+   "says": "Rounding your back"
   },
   "box": [
-   0.503,
-   0.543,
-   0.454,
-   0.914
-  ]
+   0.525,
+   0.521,
+   0.41,
+   0.869
+  ],
+  "shows": {
+   "bare": "df7514174539",
+   "tank": "ae57d2b57cb3"
+  }
  },
  "ez-rdl": {
   "steps": {
    "start": "ez-rdl-start",
-   "bottom": "ez-rdl-bottom"
+   "bottom": "ez-rdl-bottom",
+   "mistake": "ez-rdl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.277,
+    0.046,
+    0.777,
+    0.615
+   ],
+   "says": "Rounding your back"
+  },
   "box": [
-   0.5,
-   0.533,
-   0.435,
-   0.894
+   0.522,
+   0.536,
+   0.479,
+   0.888
   ],
   "shows": {
-   "bare": "9eb0faef4f23",
-   "tank": "daf895c677cc"
+   "bare": "f4ebc485b6a4",
+   "tank": "30c482340537"
   }
  },
  "sl-rdl": {
@@ -242,15 +362,24 @@ export const HOW = {
    "mistake": "sl-rdl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.242,
+    0.046,
+    0.747,
+    0.618
+   ],
+   "says": "Rounding your back"
+  },
   "box": [
+   0.503,
+   0.53,
    0.491,
-   0.546,
-   0.516,
-   0.906
+   0.875
   ],
   "shows": {
-   "bare": "f64213cd1514",
-   "tank": "378e8f96ee5b"
+   "bare": "75e6df970056",
+   "tank": "4cb13a6c5a99"
   }
  },
  "db-hip-thrust": {
@@ -265,6 +394,15 @@ export const HOW = {
    "mistake": "db-hip-thrust-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.273,
+    0.176,
+    1,
+    0.779
+   ],
+   "says": "Low back arching"
+  },
   "box": [
    0.5,
    0.543,
@@ -272,43 +410,63 @@ export const HOW = {
    0.9
   ],
   "shows": {
-   "bare": "6a50619a3096",
-   "tank": "346b4140556d"
+   "bare": "60b2fc24be85",
+   "tank": "b600a1e784cf"
   }
  },
  "ez-hip-thrust": {
   "steps": {
    "setup": "ez-hip-thrust-start",
    "start": "ez-hip-thrust-start",
-   "top": "ez-hip-thrust-top"
+   "top": "ez-hip-thrust-top",
+   "mistake": "ez-hip-thrust-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.273,
+    0.176,
+    1,
+    0.779
+   ],
+   "says": "Low back arching"
+  },
   "box": [
-   0.501,
-   0.559,
-   0.999,
-   0.883
+   0.513,
+   0.571,
+   0.974,
+   0.857
   ],
   "shows": {
-   "bare": "673c8a234547",
-   "tank": "cbbaac8e3467"
+   "bare": "a9179e76be3f",
+   "tank": "b78b81d8a17f"
   }
  },
  "glute-bridge": {
   "steps": {
    "start": "glute-bridge-start",
-   "top": "glute-bridge-top"
+   "top": "glute-bridge-top",
+   "mistake": "glute-bridge-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.054,
+    0.463,
+    0.551,
+    1
+   ],
+   "says": "Heels lifting"
+  },
   "box": [
-   0.462,
-   0.705,
-   0.924,
-   0.575
+   0.475,
+   0.699,
+   0.898,
+   0.588
   ],
   "shows": {
-   "bare": "3da3dc423ca4",
-   "tank": "f812f2e59a5e"
+   "bare": "42358eb36d16",
+   "tank": "5399e9b0d73d"
   }
  },
  "reverse-crunch": {
@@ -318,15 +476,24 @@ export const HOW = {
    "mistake": "reverse-crunch-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.335,
+    0.478,
+    0.886,
+    0.951
+   ],
+   "says": "Hips staying down"
+  },
   "box": [
-   0.462,
-   0.584,
-   0.924,
-   0.833
+   0.459,
+   0.628,
+   0.918,
+   0.745
   ],
   "shows": {
-   "bare": "17acf9c5fef0",
-   "tank": "549a6fc71c8a"
+   "bare": "1586e00cb7e1",
+   "tank": "0bb7a302683c"
   }
  },
  "dead-bug": {
@@ -336,15 +503,24 @@ export const HOW = {
    "mistake": "dead-bug-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.428,
+    0.633,
+    0.833,
+    0.965
+   ],
+   "says": "Low back arching"
+  },
   "box": [
    0.516,
-   0.605,
+   0.618,
    0.954,
-   0.65
+   0.625
   ],
   "shows": {
-   "bare": "392c2a565f9e",
-   "tank": "05e3cbc8307c"
+   "bare": "e40849c69641",
+   "tank": "d8a3003478c7"
   }
  },
  "db-bench": {
@@ -357,16 +533,25 @@ export const HOW = {
    "mistake": "db-bench-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "09980ebfd6e4",
-   "tank": "3fd9a0f4d38d"
+  "pair": {
+   "box": [
+    0.448,
+    0.107,
+    0.793,
+    0.479
+   ],
+   "says": "Elbows too wide"
   },
   "box": [
    0.5,
    0.552,
    0.86,
-   0.894
-  ]
+   0.881
+  ],
+  "shows": {
+   "bare": "1fb80fc658fc",
+   "tank": "2fd5cd1e5906"
+  }
  },
  "incline-press": {
   "steps": {
@@ -378,15 +563,24 @@ export const HOW = {
    "mistake": "incline-press-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.442,
+    0.076,
+    0.778,
+    0.464
+   ],
+   "says": "Elbows flaring out"
+  },
   "box": [
-   0.506,
-   0.49,
-   0.86,
-   0.98
+   0.513,
+   0.499,
+   0.898,
+   0.999
   ],
   "shows": {
-   "bare": "2683080cf8a2",
-   "tank": "5a08c6acd18a"
+   "bare": "d6acc048bfba",
+   "tank": "af5c9c38b261"
   }
  },
  "close-press": {
@@ -398,42 +592,71 @@ export const HOW = {
    "mistake": "close-press-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "be0770519206",
-   "tank": "e63c7315aba8"
+  "pair": {
+   "box": [
+    0.46,
+    0.037,
+    0.843,
+    0.478
+   ],
+   "says": "Elbows flaring out"
   },
   "box": [
-   0.541,
+   0.544,
    0.487,
-   0.904,
+   0.898,
    0.974
-  ]
+  ],
+  "shows": {
+   "bare": "d3a43e51e4ed",
+   "tank": "0881953245fa"
+  }
  },
  "floor-press": {
   "steps": {
    "setup": "floor-press-start",
    "start": "floor-press-start",
-   "bottom": "floor-press-bottom"
+   "bottom": "floor-press-bottom",
+   "mistake": "floor-press-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.431,
+    0.036,
+    0.831,
+    0.459
+   ],
+   "says": "Elbows too wide"
+  },
   "box": [
-   0.487,
-   0.496,
-   0.974,
-   0.993
+   0.499,
+   0.508,
+   0.999,
+   0.969
   ],
   "shows": {
-   "bare": "c444e46a1395",
-   "tank": "5b1f67b5d187"
+   "bare": "4cf5b2b95a3d",
+   "tank": "c73a34f8dae0"
   }
  },
  "ez-floor-press": {
   "steps": {
    "setup": "ez-floor-press-start",
    "start": "ez-floor-press-start",
-   "bottom": "ez-floor-press-bottom"
+   "bottom": "ez-floor-press-bottom",
+   "mistake": "ez-floor-press-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.431,
+    0.035,
+    0.819,
+    0.468
+   ],
+   "says": "Elbows too wide"
+  },
   "box": [
    0.484,
    0.596,
@@ -441,25 +664,35 @@ export const HOW = {
    0.808
   ],
   "shows": {
-   "bare": "d01c63c2945b",
-   "tank": "eb92b7a6d8ae"
+   "bare": "7fef6303e87e",
+   "tank": "ac122becdbda"
   }
  },
  "push-up": {
   "steps": {
    "start": "push-up-start",
-   "bottom": "push-up-bottom"
+   "bottom": "push-up-bottom",
+   "mistake": "push-up-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.036,
+    0.48,
+    0.569,
+    0.87
+   ],
+   "says": "Hips sagging"
+  },
   "box": [
    0.528,
-   0.543,
+   0.568,
    0.941,
-   0.688
+   0.638
   ],
   "shows": {
-   "bare": "a5ab821920f3",
-   "tank": "f0197f0a0746"
+   "bare": "9613e32cbae6",
+   "tank": "bebef4e68c78"
   }
  },
  "seated-ohp": {
@@ -472,6 +705,15 @@ export const HOW = {
    "mistake": "seated-ohp-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.502,
+    0.218,
+    0.697,
+    0.723
+   ],
+   "says": "Low back arching"
+  },
   "box": [
    0.51,
    0.496,
@@ -479,42 +721,62 @@ export const HOW = {
    0.993
   ],
   "shows": {
-   "bare": "a05fa0034c8a",
-   "tank": "c7f1a55867ba"
+   "bare": "6836dd368dfb",
+   "tank": "712b1892fe4f"
   }
  },
  "ohp": {
   "steps": {
    "start": "ohp-start",
-   "top": "ohp-top"
+   "top": "ohp-top",
+   "mistake": "ohp-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.457,
+    0.088,
+    0.641,
+    0.614
+   ],
+   "says": "Leaning back"
+  },
   "box": [
-   0.494,
-   0.49,
-   0.448,
-   0.98
+   0.506,
+   0.487,
+   0.41,
+   0.974
   ],
   "shows": {
-   "bare": "aefe85f90c94",
-   "tank": "8af7e6d88ac3"
+   "bare": "7066a1d5d064",
+   "tank": "6ac0f46d9ac7"
   }
  },
  "ez-ohp": {
   "steps": {
    "start": "ez-ohp-start",
-   "top": "ez-ohp-top"
+   "top": "ez-ohp-top",
+   "mistake": "ez-ohp-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.418,
+    0.084,
+    0.606,
+    0.623
+   ],
+   "says": "Leaning back"
+  },
   "box": [
-   0.5,
+   0.503,
    0.49,
-   0.51,
+   0.529,
    0.98
   ],
   "shows": {
-   "bare": "1f24cec38b4f",
-   "tank": "76b057512290"
+   "bare": "12401b9051e5",
+   "tank": "8600694e4419"
   }
  },
  "lateral-raise": {
@@ -524,40 +786,69 @@ export const HOW = {
    "mistake": "lateral-raise-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "19846432b1a1",
-   "tank": "2570079f2e6e"
+  "pair": {
+   "box": [
+    0.321,
+    0.013,
+    0.923,
+    0.62
+   ],
+   "says": "Lifting too high"
   },
   "box": [
    0.506,
-   0.514,
+   0.524,
    0.86,
-   0.931
-  ]
+   0.913
+  ],
+  "shows": {
+   "bare": "b3830fc1b59c",
+   "tank": "c1b6926d1e5e"
+  }
  },
  "lean-lateral-raise": {
   "steps": {
    "start": "lean-lateral-raise-start",
-   "top": "lean-lateral-raise-top"
+   "top": "lean-lateral-raise-top",
+   "mistake": "lean-lateral-raise-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.292,
+    0.011,
+    0.903,
+    0.697
+   ],
+   "says": "Lifting too high"
+  },
   "box": [
-   0.509,
+   0.513,
    0.49,
-   0.791,
+   0.823,
    0.98
   ],
   "shows": {
-   "bare": "0ae8e78a40e2",
-   "tank": "ec52bab89837"
+   "bare": "9ab6d5160ea3",
+   "tank": "14c729de3504"
   }
  },
  "band-lateral-raise": {
   "steps": {
    "start": "band-lateral-raise-start",
-   "top": "band-lateral-raise-top"
+   "top": "band-lateral-raise-top",
+   "mistake": "band-lateral-raise-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.34,
+    0.012,
+    0.918,
+    0.631
+   ],
+   "says": "Lifting too high"
+  },
   "box": [
    0.5,
    0.53,
@@ -565,8 +856,8 @@ export const HOW = {
    0.9
   ],
   "shows": {
-   "bare": "424269b4de56",
-   "tank": "23ec68828b4b"
+   "bare": "1648ce16508c",
+   "tank": "a0ed1cb08cc9"
   }
  },
  "triceps": {
@@ -579,6 +870,15 @@ export const HOW = {
    "mistake": "triceps-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.493,
+    0.186,
+    0.668,
+    0.716
+   ],
+   "says": "Low back arching"
+  },
   "box": [
    0.475,
    0.521,
@@ -586,17 +886,27 @@ export const HOW = {
    0.931
   ],
   "shows": {
-   "bare": "6139e4371817",
-   "tank": "7e081ca22109"
+   "bare": "d6bd2e25383b",
+   "tank": "c29fbb29f75b"
   }
  },
  "skull-crusher": {
   "steps": {
    "setup": "skull-crusher-start",
    "start": "skull-crusher-start",
-   "bottom": "skull-crusher-bottom"
+   "bottom": "skull-crusher-bottom",
+   "mistake": "skull-crusher-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.55,
+    0.284,
+    0.921,
+    0.735
+   ],
+   "says": "Bar to your face"
+  },
   "box": [
    0.496,
    0.549,
@@ -604,8 +914,8 @@ export const HOW = {
    0.9
   ],
   "shows": {
-   "bare": "48569daa3a09",
-   "tank": "7c68f58c7c6c"
+   "bare": "5f3b02c548d7",
+   "tank": "3cdc83ce2283"
   }
  },
  "kickback": {
@@ -615,15 +925,24 @@ export const HOW = {
    "mistake": "kickback-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.284,
+    0.165,
+    0.969,
+    0.625
+   ],
+   "says": "Upper arm dropping"
+  },
   "box": [
    0.472,
-   0.58,
+   0.586,
    0.941,
-   0.813
+   0.8
   ],
   "shows": {
-   "bare": "267ab99172f8",
-   "tank": "d895ba20f531"
+   "bare": "940ceadbf64c",
+   "tank": "d1ae99637eb6"
   }
  },
  "row": {
@@ -634,16 +953,25 @@ export const HOW = {
    "mistake": "row-mistake"
   },
   "film": false,
-  "shows": {
-   "bare": "0a5e8c8df56c",
-   "tank": "ab916f97237a"
+  "pair": {
+   "box": [
+    0.304,
+    0.046,
+    0.999,
+    0.628
+   ],
+   "says": "Chest swinging up"
   },
   "box": [
-   0.469,
-   0.489,
-   0.898,
-   0.931
-  ]
+   0.481,
+   0.524,
+   0.798,
+   0.875
+  ],
+  "shows": {
+   "bare": "3ccea9804916",
+   "tank": "ca712bb57f8a"
+  }
  },
  "cs-row": {
   "steps": {
@@ -653,50 +981,79 @@ export const HOW = {
    "mistake": "cs-row-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.406,
+    0.02,
+    0.903,
+    0.554
+   ],
+   "says": "Chest lifting"
+  },
   "box": [
    0.516,
-   0.508,
-   0.591,
-   0.844
+   0.518,
+   0.604,
+   0.838
   ],
   "shows": {
-   "bare": "daddbacd275c",
-   "tank": "49e861c65cf6"
+   "bare": "7f1da1099147",
+   "tank": "d952664acbc8"
   }
  },
  "ez-row": {
   "steps": {
    "setup": "ez-row-start",
    "start": "ez-row-start",
-   "top": "ez-row-top"
+   "top": "ez-row-top",
+   "mistake": "ez-row-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.248,
+    0.04,
+    0.808,
+    0.543
+   ],
+   "says": "Chest swinging up"
+  },
   "box": [
-   0.5,
-   0.524,
-   0.648,
-   0.913
+   0.497,
+   0.543,
+   0.604,
+   0.875
   ],
   "shows": {
-   "bare": "42ac418191b4",
-   "tank": "c9602451bd11"
+   "bare": "82b55a8ee5a4",
+   "tank": "c744bb328ec4"
   }
  },
  "band-row": {
   "steps": {
    "start": "band-row-start",
-   "top": "band-row-top"
+   "top": "band-row-top",
+   "mistake": "band-row-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.296,
+    0.214,
+    0.981,
+    0.964
+   ],
+   "says": "Rocking back"
+  },
   "box": [
    0.506,
-   0.486,
-   0.923,
-   0.663
+   0.555,
+   0.96,
+   0.788
   ],
   "shows": {
-   "bare": "9701ba843cf7",
-   "tank": "3acf4a977273"
+   "bare": "0d5ce23998b2",
+   "tank": "1da603eece41"
   }
  },
  "band-pull-apart": {
@@ -706,23 +1063,42 @@ export const HOW = {
    "mistake": "band-pull-apart-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "77afa68d3001",
-   "tank": "0971a33766f9"
+  "pair": {
+   "box": [
+    0.431,
+    0.43,
+    0.927,
+    0.907
+   ],
+   "says": "Elbows bending"
   },
   "box": [
-   0.503,
-   0.536,
-   0.841,
-   0.9
-  ]
+   0.506,
+   0.539,
+   0.835,
+   0.894
+  ],
+  "shows": {
+   "bare": "4bf7acb72d4a",
+   "tank": "98810538fdfc"
+  }
  },
  "face-pull": {
   "steps": {
    "start": "face-pull-start",
-   "top": "face-pull-top"
+   "top": "face-pull-top",
+   "mistake": "face-pull-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.145,
+    0.051,
+    0.609,
+    0.472
+   ],
+   "says": "Elbows dropping"
+  },
   "box": [
    0.494,
    0.49,
@@ -730,26 +1106,36 @@ export const HOW = {
    0.98
   ],
   "shows": {
-   "bare": "8f27d09fe233",
-   "tank": "35ded438d930"
+   "bare": "9640feb23807",
+   "tank": "c05289a43017"
   }
  },
  "rear-delt-fly": {
   "steps": {
    "setup": "rear-delt-fly-start",
    "start": "rear-delt-fly-start",
-   "top": "rear-delt-fly-top"
+   "top": "rear-delt-fly-top",
+   "mistake": "rear-delt-fly-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.378,
+    0.02,
+    0.877,
+    0.554
+   ],
+   "says": "Chest lifting"
+  },
   "box": [
-   0.506,
-   0.486,
-   0.885,
-   0.875
+   0.509,
+   0.514,
+   0.816,
+   0.844
   ],
   "shows": {
-   "bare": "4b3092308d25",
-   "tank": "ff68a34cfbb3"
+   "bare": "132b570135b1",
+   "tank": "922ee1099720"
   }
  },
  "curl": {
@@ -759,15 +1145,24 @@ export const HOW = {
    "mistake": "curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.344,
+    0.046,
+    0.654,
+    0.582
+   ],
+   "says": "Elbows swinging"
+  },
   "box": [
-   0.506,
-   0.533,
-   0.585,
-   0.919
+   0.525,
+   0.53,
+   0.548,
+   0.9
   ],
   "shows": {
-   "bare": "01dfd17f24b5",
-   "tank": "28097d249070"
+   "bare": "ca6adb0ed6f6",
+   "tank": "9e506c174723"
   }
  },
  "hammer-curl": {
@@ -777,49 +1172,78 @@ export const HOW = {
    "mistake": "hammer-curl-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "15c2a82093ee",
-   "tank": "f32ee9990c82"
+  "pair": {
+   "box": [
+    0.353,
+    0.046,
+    0.657,
+    0.592
+   ],
+   "says": "Elbows drifting"
   },
   "box": [
-   0.503,
-   0.533,
-   0.504,
-   0.919
-  ]
+   0.5,
+   0.53,
+   0.46,
+   0.9
+  ],
+  "shows": {
+   "bare": "01a7c514e18c",
+   "tank": "38c4503fc252"
+  }
  },
  "incline-curl": {
   "steps": {
    "start": "incline-curl-start",
-   "top": "incline-curl-top"
+   "top": "incline-curl-top",
+   "mistake": "incline-curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.346,
+    0.038,
+    0.886,
+    0.816
+   ],
+   "says": "Elbows swinging"
+  },
   "box": [
    0.485,
-   0.524,
+   0.527,
    0.73,
-   0.925
+   0.919
   ],
   "shows": {
-   "bare": "f1accfa84a1b",
-   "tank": "e2825876ad24"
+   "bare": "0048c068736f",
+   "tank": "cc36b62122ca"
   }
  },
  "preacher-curl": {
   "steps": {
    "start": "preacher-curl-start",
-   "top": "preacher-curl-top"
+   "top": "preacher-curl-top",
+   "mistake": "preacher-curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.3,
+    0.043,
+    0.834,
+    0.698
+   ],
+   "says": "Elbows lifting"
+  },
   "box": [
-   0.563,
-   0.549,
-   0.874,
-   0.888
+   0.56,
+   0.521,
+   0.88,
+   0.944
   ],
   "shows": {
-   "bare": "2f321d77d325",
-   "tank": "00c318db9ed6"
+   "bare": "4c3ef0aa7c2c",
+   "tank": "22a2c87ea10f"
   }
  },
  "ez-curl": {
@@ -829,49 +1253,78 @@ export const HOW = {
    "mistake": "ez-curl-mistake"
   },
   "film": true,
-  "shows": {
-   "bare": "b5a075236301",
-   "tank": "91b017078d48"
+  "pair": {
+   "box": [
+    0.359,
+    0.045,
+    0.685,
+    0.584
+   ],
+   "says": "Swinging your back"
   },
   "box": [
-   0.503,
+   0.528,
    0.53,
-   0.641,
+   0.591,
    0.9
-  ]
+  ],
+  "shows": {
+   "bare": "5dc68839be7a",
+   "tank": "cc5a66e54803"
+  }
  },
  "ez-reverse-curl": {
   "steps": {
    "start": "ez-reverse-curl-start",
-   "top": "ez-reverse-curl-top"
+   "top": "ez-reverse-curl-top",
+   "mistake": "ez-reverse-curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.356,
+    0.046,
+    0.68,
+    0.591
+   ],
+   "says": "Elbows swinging"
+  },
   "box": [
-   0.5,
-   0.533,
-   0.648,
-   0.906
+   0.516,
+   0.536,
+   0.616,
+   0.9
   ],
   "shows": {
-   "bare": "6840295a0238",
-   "tank": "7ddddd966eb1"
+   "bare": "635e025b3295",
+   "tank": "f435bcc3276c"
   }
  },
  "band-curl": {
   "steps": {
    "start": "band-curl-start",
-   "top": "band-curl-top"
+   "top": "band-curl-top",
+   "mistake": "band-curl-mistake"
   },
   "film": true,
+  "pair": {
+   "box": [
+    0.356,
+    0.045,
+    0.667,
+    0.604
+   ],
+   "says": "Elbows swinging"
+  },
   "box": [
-   0.506,
-   0.533,
-   0.448,
-   0.906
+   0.538,
+   0.536,
+   0.385,
+   0.9
   ],
   "shows": {
-   "bare": "798e7feda31f",
-   "tank": "4fd8f629914d"
+   "bare": "dc8bb549b58f",
+   "tank": "f33b1f8dfffd"
   }
  }
 };

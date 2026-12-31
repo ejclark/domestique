@@ -10,6 +10,7 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-lift h2, .st-key, .st-group { font: 700 13px/1.35 var(--font-text); color: var(--muted); text-transform: uppercase; letter-spacing: 0.09em; }
 .st-lift h2 { margin: 26px 0 8px; }
 .st-lift .st-sub { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 6px 0; }
+.st-lift .st-sub[data-only] a { display: inline-block; }
 .st-lift a { color: var(--accent); }
 .st-off, .st-target > .st-by, #live[data-over="true"] .st-next > :not(.st-over) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; } /* joins the pieces for a screen reader */
 
@@ -69,6 +70,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 @media (orientation: portrait) and (min-width: 400px) { .st-time b { font-size: 23px; white-space: nowrap; } } /* "Done by 10:58" is a figure longer than "Done by 9:58", and stays on one line: on two it took its height from the lifter */
 .st-time span { font: 600 14px/1.3 var(--font-text); }
 .st-time { position: relative; }
+.st-now { display: none; } /* a phone has the time over the page; a laptop's whole screen and a TV don't (lift-rest.css) */
 .st-time #progress { position: absolute; top: calc(100% - 1px); left: 0; line-height: 1.1; white-space: nowrap; } /* "2 min behind" comes and goes: it hangs under the time and never pushes it up (9 px, until Dec 26) */
 .st-lift .st-bar button { min-height: 48px; padding: 6px 16px; font-size: 15px; }
 .st-tag { color: var(--warn); font-size: 14px; }
@@ -297,6 +299,19 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-adj .st-cell:has(.st-long) { white-space: normal; line-height: 1.1; }
 .st-adj .st-n.st-long { font-size: 16px; }
 .st-lift .st-adj button { min-height: 48px; min-width: 48px; padding: 0; font-size: 22px; }
+/* A weight that can be set (lift-tile.js weightWays): filled like what else can be picked, a step on each side and the number between
+   them, under it the phone's own list. As wide as its place, never as its number: + stays under the finger from 9.5 to 100 */
+.st-lbs { position: relative; display: grid; grid-template-columns: var(--step, 46px) minmax(0, 1fr) var(--step, 46px); border-radius: 13px; background: var(--track); }
+.st-lift .st-lbs > button { min-height: var(--high, var(--step, 46px)); padding: 0; border: 0; border-radius: inherit; color: var(--strong); font: 700 calc(var(--lb, 26px) * 0.96)/1 var(--font-num); }
+.st-lift .st-lbs > button:active { background: var(--rule); }
+.st-lift .st-lbs > button:disabled { opacity: 0.3; }
+.st-lbs-n { position: relative; display: grid; grid-auto-flow: column; align-items: baseline; align-content: center; justify-content: center; gap: 4px; padding: 0 2px; border-inline: 2px solid var(--bg); white-space: nowrap; color: var(--text); font: 600 calc(var(--lb, 26px) * 0.54)/1 var(--font-text); }
+.st-lbs-n > b { color: var(--strong); font: 700 var(--lb, 26px)/1 var(--font-num); }
+.st-lbs-n::after { content: ''; width: 0.36em; height: 0.36em; margin-left: 0.15em; border: solid var(--text); border-width: 0 2px 2px 0; transform: translateY(-0.2em) rotate(45deg); }
+@media (max-width: 385px) { .st-tile-words > .st-lbs { --step: 44px; --lb: 22px; } .st-tile-words .st-lbs-n { gap: 3px; } } /* "12.5 lb each" stays whole */
+.st-lbs-n > select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.st-lbs-n:has(> select:focus-visible) { outline: 3px solid var(--mark-cyan); outline-offset: -1px; border-radius: 4px; }
+.st-lift .st-lbs-ask > button { min-height: 0; margin: -8px 0 -8px 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--track); color: var(--strong); font: inherit; }
 /* The reps gauge (parts), without its frame or its number: the number is the one just above it */
 .st-set-check > [data-variant="bar"] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 0; border: 0; background: none; }
 .st-set-check > [data-variant="bar"] > span:nth-child(1) { grid-area: 1 / 2; }
@@ -331,6 +346,12 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-lift .st-lift-ctl button[hidden] { display: none; }
 /* Another weight for the next set, a button each (drawLoads); and the ways to get time back */
 .st-load-pick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+/* The next set's weight, in a rest: each step says what it is for, and the reps to shoot for stand under the number */
+.st-load-pick > .st-lbs { --step: minmax(72px, 1fr); --high: 66px; --lb: 27px; grid-template-columns: var(--step) minmax(118px, 1.3fr) var(--step); }
+.st-lift .st-load-pick > .st-lbs > button { min-height: var(--high); font-size: 25px; }
+.st-lbs small { display: block; margin-top: 4px; font: 600 13.5px/1.1 var(--font-text); color: var(--text); }
+.st-lbs-n:has(> small) { padding-bottom: 20px; }
+.st-lbs-n > small { position: absolute; inset: auto 0 11px; margin: 0; text-align: center; }
 .st-loads { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .st-lift .st-loads button { display: block; min-height: 76px; padding: 8px 4px; text-align: center; background: var(--track); border: 2px solid transparent; }
 .st-loads .st-n { font-size: 28px; }

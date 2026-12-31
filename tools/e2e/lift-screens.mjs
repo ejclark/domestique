@@ -4,6 +4,7 @@
  * Written after a "Ready?" ran off the right edge of one screen the old check never opened: this one opens each kind.
  */
 import { worldSource } from '../rehearse/world.js';
+import { MISSED } from './taps.mjs';
 
 /** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
 export const MOST_WORDS = 13;
@@ -52,8 +53,8 @@ export const LOOK = `(() => {
   const onto = live.dataset.screen === 'rest' ? texts.filter((n) => n.parentElement.closest('.st-next, #clock, #foot, #ask') && !n.parentElement.closest('svg')).filter((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return ink.some((k) => Math.min(b.right, k.right) - Math.max(b.left, k.left) > 6 && Math.min(b.bottom, k.bottom) - Math.max(b.top, k.top) > b.height * 0.3); }).map((n) => n.textContent.trim()) : [];
   /** The one line at the foot of a rest; an answer they asked for may be as long as it is. */
   const foot = document.getElementById('talk').hidden ? document.getElementById('foot').textContent.trim() : '';
-  /** The way to end it stays, and Back (strength-places.css, lift-mic.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
-  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
+  /** The way to end it stays, and Back (strength-places.css, lift-mic.css), or the one button they are behind in a rest on a phone held upright (#ways, lift-phone-rest.css). A question and its answers are no controls, and what the last set is kept as is drawn as a line of text. */
+  const buttons = [...live.querySelectorAll('button')].filter((e) => !e.closest('[hidden], #finish, #leave, #ways, #ask, #ask-box, #set-was, .st-load-pick:has(.st-offer)') && seen(e)).map((e) => e.id || e.textContent.trim());
   return { old: [...document.querySelectorAll('[data-drawn]')].filter(seen).length, avoid, say: live.dataset.screen === 'set' ? document.getElementById('set-say').textContent : '', under, twice, onto, lines, lit, lesson, steps, foot, buttons, options: live.dataset.options === 'true', asked: texts.filter((n) => n.parentElement.closest('#ask-box') && !n.parentElement.closest('button')).flatMap((n) => n.textContent.match(/[A-Za-z][A-Za-z\u2019'-]*/g) ?? []), screen: live.dataset.screen + ' ' + (live.dataset.count || '') + (live.dataset.stills === 'true' ? ' new' : '') + (live.dataset.held === 'true' ? ' waiting' : ''), lift: document.getElementById('exercise').textContent || document.querySelector('.st-next-name')?.textContent || '', words, cut, left: Math.round(Math.min(...across.map((b) => b.left))), right: Math.round(W - Math.max(...across.map((b) => b.right))) };
 })()`;
 
@@ -106,7 +107,8 @@ const walk = (name, store) => ({
         await p.evaluate('rehearsal.run(300)');
         const v = await p.evaluate(LOOK);
         if (/^(set|rest)/.test(v.screen)) most = Math.max(most, v.words.length);
-        for (const f of faults(v)) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
+        const missed = size.width === 412 || size.width === 1512 ? await p.evaluate(MISSED) : []; // a tap on what is drawn (taps.mjs)
+        for (const f of [...faults(v), ...missed]) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
       }
     };
     /** One lifter uses the buttons, the other never touches the page after Start: a word does what each button does. */
@@ -140,11 +142,13 @@ const walk = (name, store) => ({
         await once(`rest ${s.now}`, 'a rest');
         if (s.felt === 'true') await once('felt', 'how many more, asked in a rest'); // it comes some seconds in and goes again: met by luck, it was cut off on one run and passed the next
         if (!looked.has('part 3') && await p.evaluate(`document.querySelectorAll('#steps:not([hidden]) li[data-part]').length === 4`)) for (const [n, words] of [[1, 'step two'], [3, 'what should I avoid']]) { // to a part of the lift: tapped, or asked for
+          await p.evaluate('rehearsal.held = true'); // he goes on to the next step by himself some seconds later: on a slow machine those passed between the words and the look
           if (store) await p.evaluate(`document.querySelector('#steps li[data-part="${n}"]').click()`); else {
             await heard(words);
           }
           await run(2500);
           const lit = await p.evaluate(`document.querySelector('#steps li[data-on="true"]')?.dataset.part`); if (lit !== String(n)) bad.set(`${words}: line ${lit} is lit, not ${n}${store ? '' : `; the microphone was closed for: ${await p.evaluate("rehearsal.ear.lost.slice(-4).join(' ')")}`}`, ['1512x860']);
+          await p.evaluate('rehearsal.held = false');
           await once(`part ${n}`, n === 3 ? 'what to avoid' : 'one step of it');
         }
         if (!looked.has('options')) {
@@ -211,7 +215,7 @@ export const liftHandsScenario = {
         if (screen === 'set') inSet = size; else must(Math.abs(size - inSet) < inSet * 0.15, `the lifter is ${Math.round(inSet)} px in the set and ${Math.round(size)} in the rest, on ${await p.evaluate('innerWidth + "x" + innerHeight')}: ${await rows()}`);
         const none = await look();
         must(!none.buttons.length, `${screen}: ${none.buttons.join(', ')} drawn while it listens`);
-        must(await p.evaluate(`(() => { const e = document.getElementById('finish'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })()`), `${screen}: no way to end it in sight`);
+        must(await p.evaluate(`(() => { const ways = document.getElementById('ways'), e = ways.getClientRects().length ? ways : document.getElementById('finish'), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })()`), `${screen}: no way to end it in sight`);
         const before = await place();
         await p.evaluate(`dispatchEvent(new PointerEvent('pointermove'))`);
         await run(300);
@@ -267,7 +271,9 @@ export const liftReloadScenario = {
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
     const at = () => p.evaluate(`({ open: Boolean(document.getElementById('open-go').getClientRects().length), live: !document.getElementById('live').hidden, words: document.getElementById('open-lift').innerText, ...document.getElementById('live').dataset, done: document.querySelectorAll('#track [data-at="done"]').length })`);
-    const load = async () => { await p.go(page); await p.waitFor(ready, 'the lifting page'); await run(1500); };
+    // the page before this one held the workout by a lock of the browser's own (one-tab.js), and Chrome lets go of it in its own time, not in the made-up clock's: 1500 ms of that can pass in five real ones, and then the page rightly still waited (1 run in 30, Dec 30)
+    const free = `navigator.locks.query().then(({ held }) => !document.getElementById('live').hidden || !held.some((l) => l.name.startsWith('one-lift-one-tab')))`;
+    const load = async () => { await p.go(page); await p.waitFor(ready, 'the lifting page'); await p.waitFor(free, 'Chrome to let go of the page before'); await run(1500); };
     await load();
     await p.evaluate(`document.getElementById('start').click()`);
     await run(12000);
@@ -282,8 +288,10 @@ export const liftReloadScenario = {
     const after = await at();
     must(after.live && !after.open && after.screen === 'rest' && after.done === 1, `loaded again, it doesn't go on: ${JSON.stringify(after)}`);
     await run(4000);
+    const lost = () => p.evaluate('rehearsal.ear.lost.length'), had = await lost();
     await say('ready');
     await run(1500);
+    if (await lost() > had) { await say('ready'); await run(1500); } // it fell between two sessions of the microphone (world.js): anyone would say it once more
     must((await at()).screen === 'set', '"ready" after the reload is not heard');
     // the microphone not allowed any more: one tap, and a line that says what it does
     await p.evaluate(`sessionStorage.setItem('mic', 'prompt')`);

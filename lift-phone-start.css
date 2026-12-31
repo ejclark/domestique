@@ -1,0 +1,155 @@
+/* The first screen of a phone held upright: today's lifts are the page (Eric, Dec 29: "way to much text on the main page, before users can see the thumbnails"; ADR 0123; src/strength/front.js).
+   All lifts: what is done together stands together, each with its picture, its name and its weight. One large (#pick[data-one]): he has the screen, the others one row under him. Start and the
+   microphone's switch keep one place in both, under the thumb. All that is needed sometimes stands under it, in the page's own parts. A laptop, a TV and a phone on its side: not a line of this. */
+.st-front, .st-front-week, .st-front-why, .st-plan-row, .st-lift .st-tile-how { display: none; }
+
+/* A picture framed by the whole rep (rep-box.js): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
+.st-lift .st-rep { position: absolute; inset: 0; place-self: stretch; aspect-ratio: auto; overflow: hidden; container-type: size; }
+.st-lift .st-rep > :is(img, lift-loop) { --free: calc(100cqh - var(--clear, 0px)); --side: min((100cqw - 10px) / (var(--r) - var(--l)), (var(--free) - 10px) / (var(--low) - var(--t)));
+  position: absolute; inset: auto; width: var(--side); height: var(--side); max-width: none; border-radius: 0; object-fit: fill;
+  left: calc(50cqw - var(--side) * (var(--l) + var(--r)) / 2); top: calc(5px - var(--side) * var(--t) + max(0px, (var(--free) - 10px - var(--side) * (var(--b) - var(--t))) * 0.45));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 94%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 94%, transparent); mask-composite: intersect; }
+.st-lift .st-rep > lift-loop { background: none; }
+.st-rep[data-film="true"]:has(video) > img { display: none; } /* the still stands until his film is there */
+
+@media (orientation: portrait) and (max-width: 599.98px) {
+  .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --name: clamp(40px, calc(8.4 * var(--dvh, 1dvh)), 76px); --top: calc(58px + var(--name)); max-width: none; padding: 0 0 calc(var(--foot) + 20px); }
+  .st-lift #pick:not([hidden], [data-open="true"]) { display: flex; flex-direction: column;
+    & > .st-now { display: contents; }
+    & > *, & > .st-now > * { margin-inline: 16px; }
+
+    /* What the title says stays for whoever hears the page; the big word is for the eye */
+    & > .st-now > :is(#today-title, #today-did, #today-next), & .st-how-line > b { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    & > .st-now > #day-more { display: none; }
+
+    /* ---------- the top ---------- */
+    & > .st-front { display: grid; grid-template: "line plan" 58px "name date" var(--name) / minmax(0, 1fr) auto; align-items: center; margin: 0; view-transition-name: front-top; }
+    & > .fr-bar { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
+    & > .fr-bar .fr-name { gap: 0; padding: 0; font-size: 0; }
+    & > .fr-bar .fr-home { width: 44px; height: 44px; margin: 6px 0 0 12px; } /* a button to look at: it is the way home */
+    &:has(> .fr-bar) > .st-front > :is(#front-back, #front-line) { padding-left: 68px; }
+    & > .st-front > button { min-height: 46px; padding: 0 16px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 600 15px/1.15 var(--font-text); text-align: left; }
+    & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
+    & > .st-front > #front-back { color: var(--strong); font-weight: 700; font-size: 17px; }
+    & > .st-front > #front-plan { grid-area: plan; justify-self: end; color: var(--strong); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    & > .st-front .st-mk { width: 14px; height: 14px; margin: 0 6px 0 0; }
+    & > .st-front > #front-plan .st-mk { margin: 0 0 0 6px; transform: rotate(90deg); }
+    & > .st-front > #front-line[data-done="true"] { color: var(--done); }
+    & .st-front-name { grid-area: name; align-self: end; margin: 0; padding: 0 14px 0.06em; color: var(--strong); font: 700 var(--name)/1 var(--font-num); letter-spacing: -0.04em; white-space: nowrap; }
+    & .st-front-date { grid-area: date; align-self: end; padding: 0 16px 9px 0; color: var(--text); font: 600 15px/1 var(--font-text); white-space: nowrap; }
+    & .st-front-name[data-long="true"] { font-size: min(var(--name), 11vw); }
+
+    /* ---------- all lifts ---------- */
+    & > .st-today-lifts { order: 2; display: flex; flex-direction: column; margin: 8px 12px 0; }
+    & .st-plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; grid-auto-rows: minmax(164px, 1fr); min-height: calc(100dvh - var(--top) - var(--foot) - 8px); }
+    & .st-plan > li { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; border: 0; }
+    & .st-plan > li:not([data-place="half"]) { grid-column: 1 / -1; }
+    /* two done in turn stand in one frame: both readers of Dec 29 missed that they belong together */
+    & .st-plan > li[data-place="pair"] { position: relative; }
+    & .st-plan > li[data-place="pair"]::after { content: ''; position: absolute; z-index: 2; inset: -2px; border: 1.5px solid var(--muted); border-radius: 14px; opacity: 0.5; pointer-events: none; }
+    & .st-lift-card { --clear: 72px; display: block; min-height: 0; height: 100%; padding: 0; border-radius: 12px; overflow: hidden; background: #070b14; }
+    & .st-lift-card::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(6, 10, 18, 0.9) 62%); pointer-events: none; }
+    & .st-lift-card > .st-tile-go { border-radius: 12px; }
+    & .st-lift-card:has(.st-lbs) > .st-tile-go { bottom: 56px; } /* a thumb that misses − or + opens nothing */
+    & .st-lift-card > .st-tile-go:active { background: rgba(255, 255, 255, 0.05); }
+    & .st-lift-card > .st-tile-words { position: absolute; z-index: 2; inset: auto 6px 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 6px; align-items: baseline; justify-items: stretch; pointer-events: none; }
+    & .st-tile-words > * { pointer-events: auto; }
+    & .st-tile-words > .st-tile-name, & .st-tile-words > .st-tile-dose { pointer-events: none; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+    & .st-tile-name { padding-left: 4px; font-size: 17px; line-height: 1.08; }
+    & .st-tile-dose { grid-area: 1 / 2; margin: 0; padding-right: 4px; color: var(--text); font-size: 13px; }
+    & :is(.st-ptag, .st-tile-gear, .st-tile-dose > span:not(.st-tile-gear)) { display: none; } /* what is done together stands together; the picture has the weight in his hands; which side the workout says */
+    & .st-tile-words > .st-lbs { --step: 46px; --high: 46px; --lb: 21px; grid-column: 1 / -1; max-width: none; margin: 0; background: color-mix(in srgb, var(--panel-solid) 88%, transparent); box-shadow: inset 0 0 0 1.5px var(--rule); }
+    & .st-tile-words .st-lbs-n { grid-template: "n go" 20px "lb go" 13px / auto auto; justify-items: center; row-gap: 0; border-inline: 1.5px solid var(--rule); font-size: 11.5px; } /* the unit under its number, so 52.5 has room */
+    & .st-tile-words .st-lbs-n > span { grid-area: lb; }
+    & .st-tile-words .st-lbs-n::after { grid-area: go; align-self: center; }
+    & .st-tile-words > .st-tile-load { grid-column: 1 / -1; padding-left: 4px; }
+    & .st-tile-words > .st-note { grid-area: 2 / 1 / 3 / -1; padding-left: 4px; font-size: 13px; }
+    & .st-tile-words > .st-note:not(.st-went-up) { color: var(--text); } /* a guess is no fault */
+    & .st-tile-words > .st-note ~ *, & .st-tile-words:has(> .st-note) > :is(.st-lbs, .st-tile-load) { grid-row: 3; }
+    & .st-lift-card:has(> .st-tile-words > .st-note) { --clear: 92px; }
+
+    /* A lift with nobody beside him: he stands on the right, as tall as his place, and the words beside him */
+    &:is([data-one=""], :not([data-one])) .st-plan > [data-place="whole"] > .st-lift-card { --clear: 0px !important;
+      & > .st-rep { left: 47%; }
+      &::after { display: none; }
+      & > .st-tile-words { inset: 0 calc(53% + 6px) 0 6px; align-content: center; } }
+
+    /* ---------- one large ---------- */
+    &:not([data-one=""], :not([data-one])) .st-plan { display: block; min-height: 0; }
+    &:not([data-one=""], :not([data-one])) .st-plan > li::after { display: none; }
+    &:not([data-one=""], :not([data-one])) .st-plan > li:not(:has(> [data-on="true"])), &:not([data-one=""], :not([data-one])) .st-lift-card:not([data-on="true"]) { display: none; }
+    &:not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px) + 30px); --clear: 60px; height: calc(100dvh - var(--top) - var(--foot) - 14px - var(--row)); width: auto; margin-inline: -12px; border-radius: 0; background: none;
+      &:has(~ *), & { min-height: 200px; }
+      &::after { inset: auto 0 0; height: 84px; background: linear-gradient(transparent, var(--bg) 78%); }
+      & > .st-tile-words { inset: auto 16px 4px; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 44vw); gap: 2px 10px; }
+      & .st-tile-name { grid-column: 1 / 3; align-self: end; padding: 0; font-size: 22px; }
+      & .st-tile-dose { grid-area: 2 / 1; padding: 0; font-size: 15px; }
+      & .st-tile-dose > span:not(.st-tile-gear) { display: inline; margin-left: 4px; }
+      & .st-tile-words > .st-tile-how { grid-area: 2 / 2; position: relative; display: block; justify-self: start; align-self: center; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--strong); font: 700 15px/1.25 var(--font-text); white-space: nowrap; }
+      & .st-tile-how::before { content: ''; position: absolute; inset: -26px -10px -4px; } /* a thumb's height, up to the picture's foot */
+      & .st-tile-words > .st-lbs { --step: 50px; --high: 50px; grid-area: 1 / 3 / 3 / 4; align-self: center; --lb: 23px; }
+      & .st-tile-words > .st-tile-load { grid-area: 1 / 3 / 3 / 4; justify-self: end; align-self: center; }
+      & .st-tile-words > .st-note { grid-area: 3 / 1 / 4 / -1; padding: 0; } }
+    &:has(.st-plan-row[data-rows="2"]):not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(2 * (clamp(44px, calc(7 * var(--dvh, 1dvh)), 60px) + 30px)); }
+    &:not([data-one=""], :not([data-one])) .st-plan-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 8px 4px 0; }
+    & .st-plan-row > button { display: grid; gap: 5px; justify-items: center; align-content: start; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+    & .st-plan-row > button > .st-rep { position: relative; inset: auto; width: 100%; height: clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px); border-radius: 9px; background: #0a0f1a; }
+    & .st-plan-row[data-rows="2"] > button > .st-rep { height: clamp(44px, calc(7 * var(--dvh, 1dvh)), 60px); }
+    & .st-plan-row > button > b { font: 600 14px/1.2 var(--font-num); white-space: nowrap; }
+    & .st-plan-row > [aria-current="true"] { color: var(--strong); }
+    & .st-plan-row > [aria-current="true"] > .st-tile-pic { box-shadow: 0 0 0 2.5px var(--strong); view-transition-name: none !important; }
+
+    /* ---------- under the thumb ---------- */
+    & > .st-now > #start { position: fixed; z-index: 5; left: 16px; right: 84px; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; min-height: 64px; margin: 0; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 28px; view-transition-name: front-start; }
+    & #start:not(:disabled) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the day's name stands on top; a screen reader hears it here too */
+    & #start:not(:disabled)[data-min]::after { content: attr(data-min); font: 700 18px var(--font-num); opacity: 0.92; white-space: nowrap; }
+    & #start.st-early { font-size: 21px; background: var(--bg); }
+    & #start.st-early::before { content: none; }
+    & > .st-now > #buddy-row { position: fixed; z-index: 5; right: 16px; bottom: max(12px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 58px; min-height: 64px; margin: 0; padding: 0; border: 1.5px solid var(--rule); border-radius: 18px; background: var(--panel-solid); view-transition-name: front-mic; }
+    & > .st-now > #buddy-row > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    & > .st-now > #buddy-row::before { position: static; width: 26px; height: 26px; margin: 0; border: 0; border-radius: 0; background: var(--muted); -webkit-mask: var(--mic-off) center / contain no-repeat; mask: var(--mic-off) center / contain no-repeat; }
+    & > .st-now > #buddy-row[data-tone="on"]::before { background: var(--strong); -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+    & > .st-now > #buddy-row[data-tone="warn"]::before { background: var(--warn); -webkit-mask-image: var(--mic); mask-image: var(--mic); }
+    & > .st-now > #buddy-row:not([data-tone]) { display: none; } /* nothing behind it yet */
+    /* the page ends in the dark behind them */
+    &::after { content: ''; position: fixed; z-index: 4; inset: auto 0 0; height: calc(var(--foot) - 2px); margin: 0; background: linear-gradient(transparent, var(--bg) 14px); pointer-events: none; view-transition-name: front-dark; }
+
+    /* ---------- what is needed sometimes ---------- */
+    & > .st-now > #boot-failed { order: 1; margin-block: 6px; }
+    & .st-how-line { order: 3; margin: 34px 4px 0; } /* not half seen over Start */
+    & > .st-now > .st-front-week { order: 4; display: block; margin-block: 0 10px; padding-top: 26px; color: var(--strong); font: 700 24px/1.2 var(--font-num); }
+    & > .st-now > .st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--text); font: 600 16px/1.35 var(--font-text); }
+    & > .st-now > #strip { order: 5; width: auto; }
+    & > .st-now > #week-note { order: 6; }
+    & > .st-now > #notes-out { order: 7; }
+    & > .st-now > #build-up { order: 8; color: var(--text); }
+    & > .st-now > :is(#today-meta, #done-by) { order: 8; margin-top: 4px; font: 600 15px/1.35 var(--font-text); color: var(--text); }
+    & > .st-now > #dropped { order: 9; }
+    & > .st-now > #today-gear { order: 10; margin-block: 4px 10px; }
+    & > .st-now > :is(#left-row, #start-day) { order: 11; width: auto; }
+    & > .st-now > :is(#easy-row, #bonus-row) { order: 12; width: auto; }
+    & > .st-now > .st-looks { order: 13; }
+    & > .st-now > #watch-pick { order: 14; }
+    & > .st-rows { order: 15; }
+    & > .st-below { order: 16; }
+  }
+  /* not on a rest day, when nothing is to be fetched */
+  .st-lift #pick:not([data-rest=""], [data-open="true"]) > .st-now > .st-get { display: none; }
+
+  /* The tile turning into the large one, and back: one man, never two. What is said beside him just changes */
+  ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
+  ::view-transition-old(*), ::view-transition-new(*) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+  ::view-transition-group(front-dark) { z-index: 8; }
+  ::view-transition-group(front-start), ::view-transition-group(front-mic), ::view-transition-group(front-top) { z-index: 9; }
+}
+/* A narrow phone: the step beside the number gives way, never the number */
+@media (orientation: portrait) and (max-width: 379.98px) {
+  .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-words > .st-lbs { --step: 44px; --lb: 19px; }
+  .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-name { font-size: 15.5px; }
+  .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-dose > span { display: none !important; } /* no room beside How to: the workout says it */
+}
+@media (orientation: portrait) and (max-width: 339.98px) {
+  .st-lift #pick:not([hidden], [data-open="true"]) .st-tile-words > .st-lbs { --step: 40px; --lb: 18px; }
+  .st-lift #pick:not([hidden], [data-open="true"])[data-one]:not([data-one=""]) .st-tile-name { font-size: 18px; }
+}

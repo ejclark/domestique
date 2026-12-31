@@ -429,6 +429,17 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });
 
+/** Dec 26: Google's button showed the name of someone who wasn't signed in, and the page read as signed in. */
+test('"Am I signed in here?" Signed out, the page says no and that nothing is copied, before Google’s button, which names nobody', () => {
+  const html = page({ me: null });
+  assert.ok(html.indexOf('You’re not signed in') < html.indexOf('Nothing is being copied') && html.indexOf('Nothing is being copied') < html.indexOf('dv-google'));
+  assert.doesNotMatch(html, /You’re signed in/);
+  assert.match(html, /data-in="out"/);
+  assert.match(page(), /data-in="in"/);
+  const src = readFileSync(new URL('../src/home/page.js', import.meta.url), 'utf8');
+  assert.ok(Number(/PLAIN_PX = (\d+)/.exec(src)[1]) < 200 && /renderButton\([^)]*width: PLAIN_PX/.test(src), 'from 200 px up Google writes a name and an address on it');
+});
+
 test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
   assert.match(page(), /role="switch" data-do="auto" checked/);
   const off = page({ off: true });
@@ -438,8 +449,8 @@ test('"Can a ride stay on this phone only?" One switch, said where it shows; sig
   assert.doesNotMatch(page({ me: null }), /role="switch"/);
 });
 
-test('a device that was signed out says that at the door, not "By invite" as to a stranger', () => {
-  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Signed out');
+test('a device that was signed out says what that means at the door, not "By invite" as to a stranger', () => {
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Nothing is copied');
   assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 
@@ -492,4 +503,18 @@ test('a release with no usable invite list stops at once, saying so, with a fail
     assert.doesNotMatch(stderr + stdout, /sam-pretend/);
   }
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
+});
+
+// Eric, Dec 29: signed in, "synced just now", and the laptop showed another workout than his phone.
+test('"Is all my data in there?" It says synced where all he sets goes; the laptop\u2019s own page, which copies lifts alone, says what doesn\u2019t', () => {
+  const now = T + 60_000, mark = { at: T, only: 0 }, me = { person: 1, email: 'rider@example.com' };
+  const page = (where) => pageHtml({ where, me, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
+  assert.match(homeWay({ home: HOME }, me, mark, null, now).note, /^Synced/);
+  assert.match(page({ home: HOME }), /Copied too:<\/b> your lifting plan, days, weights and equipment/);
+  assert.match(page({ home: HOME }), /Passed on while it lasts:<\/b> a workout you have open/);
+  assert.doesNotMatch(page({ home: HOME }), /lift still open/, 'since the second screen (ADR 0128) an open workout leaves the phone');
+  assert.match(page({ home: HOME }), /Stays here:.*body or health.*still open.*ride screens, sensors and dinner picks/, 'and what stays is named');
+  const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
+  assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
+  assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
 });

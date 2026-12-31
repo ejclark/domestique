@@ -16,7 +16,7 @@ test('one round: a rep from the front and a rep from the side, 9 to 11 seconds, 
 });
 test('nothing jumps, he stands still while the camera moves, and no mark is drawn then', () => {
   let was = sidesAt(0);
-  for (const t of all) { const s = sidesAt(t); assert.ok(Math.abs(s.k - was.k) < 0.03 && Math.abs(s.turn - was.turn) < 0.05, `${t} s`); if (s.turn > 0 && s.turn < 1) assert.deepEqual([s.k, s.chalk], [0, false], `${t} s`); was = s; }
+  for (const t of all) { const s = sidesAt(t); assert.ok(Math.abs(s.k - was.k) < 0.03 && Math.abs(s.turn - was.turn) < 0.05, `${t} s`); if (s.turn > 0 && s.turn < 1) assert.deepEqual([s.k, s.lit], [0, false], `${t} s`); was = s; }
   const [side, front] = [wayTo(0, 0.14), wayTo(1, 0.14)]; assert.ok(Math.abs(side[0]) < 1e-9 && side[2] === 1); assert.ok(front[0] === -1 && Math.abs(front[2]) < 1e-3);
 });
 test('the lesson: he goes down and holds it for a breath first, then goes on from that very picture; the next step goes straight on only from there', async () => {

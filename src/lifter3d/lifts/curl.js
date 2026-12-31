@@ -1,5 +1,5 @@
 /** Dumbbell curl, standing, palms up: the elbows hang by the ribs and only the forearms turn round them. */
-import { hinged, standing, reachAhead, curlWork, mix, clamp, smooth, SIDES } from './family-arms.js';
+import { hinged, standing, reachAhead, curlWork, mix, clamp, SIDES } from './family-arms.js';
 
 export default {
   id: 'curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,
@@ -7,13 +7,13 @@ export default {
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['biceps'],
   work: curlWork,
   pose(k, { push, wrong = 0 }) {
-    const bend = mix(13, 137, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10, lean: mix(1.2, 30, wrong * smooth(0, 0.22, k) * (1 - 0.15 * smooth(0.6, 1, k))) });
+    const bend = mix(13, 137 - 3 * wrong, k), arms = {}, body = standing({ ahead: reachAhead(bend), push, knee: 10 });
     // the hands start turned in a little, handles beside the thighs, and finish turning up in the first third
-    const palm = mix(8, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 26 * wrong * k;
+    const palm = mix(8, 5, clamp(k * 2.2)), ahead = mix(9.5, 10, k) + 32 * wrong * k; // the mistake is the elbows' alone: the body stands as still as in a good rep
     for (const s of SIDES) arms[s] = hinged(s, { ahead, wide: mix(10, 5, k), out: mix(16, 5, clamp(k * 1.8)) }, bend, palm, { cock: 8 });
     return { ...body, arms };
   },
-  wrong: 'He leans back and swings his elbows forward to get the weight up.',
+  wrong: 'His elbows swing forward as the weight comes up.',
   camera: { three: [-0.9, 0.04, 0.42] }, // from in front and low: both biceps stay in sight all the way up, under the weights
   sourced: [
     'elbow near straight at the bottom, 0 to 15 off (curl-initial-range, curl-extended-angle, ace-hammer-curl)',

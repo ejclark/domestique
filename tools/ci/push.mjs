@@ -29,7 +29,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { check, readLedgers } from './ledgers.mjs';
-import { check as unjudged } from '../critic/gate.mjs';
+import { check as unjudged, filesOf } from '../critic/gate.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
 const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
@@ -140,6 +140,20 @@ export function unreadProblem(open) {
 /** Of what the critics' gate holds against a page: only that nobody has read this version, not a stop without an answer or a screen nobody judges. @param {{unread?: boolean}} r */
 export const unreadOnly = (r) => r.unread === true;
 
+/**
+ * Did only main change this page since the branch was last on GitHub? Then a ready pull request may take the joined page up: GitHub walks it, and it passes only
+ * if it shows what a read one did (ADR 0129). @param {{page: string[], since: string[], main: string[]}} o files the page is made of; files that differ from the branch's last push; files main brought
+ */
+export const joinedOnly = ({ page, since, main }) => since.filter((f) => page.includes(f)).every((f) => main.includes(f));
+function mainAlone(root, branch, page) {
+  try {
+    const names = (range) => sh(`git diff --name-only ${range}`, { cwd: root }).split('\n').filter(Boolean);
+    const last = `origin/${branch}`, { also } = JSON.parse(readFileSync(join(root, 'tools/critic/screens.json'), 'utf8')).pages[page];
+    sh(`git fetch -q origin "${branch}"`, { cwd: root });
+    return joinedOnly({ page: filesOf(root, page, also), since: names(`${last} HEAD`), main: names(`${last}...origin/main`) });
+  } catch { return false; }
+}
+
 /** This branch's open pull requests, or null. */
 function pullsOf(branch, root) {
   try {
@@ -185,8 +199,9 @@ function main({ dry, draft }) {
     return 1;
   }
   const unread = unjudged(root); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
-  const waits = draft ? unread.filter(unreadOnly) : []; // the one point a held draft may leave open
-  const no = waits.length ? unreadProblem(pullsOf(branch, root)) : null;
+  const joined = draft ? [] : unread.filter((r) => unreadOnly(r) && mainAlone(root, branch, r.page));
+  const waits = draft ? unread.filter(unreadOnly) : joined; // the one point a held draft may leave open, or a page that only main's part changed
+  const no = draft && waits.length ? unreadProblem(pullsOf(branch, root)) : null;
   if (no) { console.error(`Refusing: ${no}`); return 1; }
   const dirty = [...hygiene(root), ...unread.filter((r) => !waits.includes(r)).map((r) => r.why)];
   if (dirty.length) {
@@ -215,7 +230,8 @@ function main({ dry, draft }) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub calls it held, and it can't merge, until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  if (joined.length) console.log(`pushed ${head} to ${branch}. Main's part changed ${joined.map((r) => r.page).join(', ')}: GitHub walks the joined page, and passes it if it shows what a read one did. If not: node tools/look/ask.mjs critic`);
+  else if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub walks the page: like one that was read, it passes; else it is held, and can't merge, until the critics have read it. Next: node tools/look/ask.mjs critic`);
   else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }
