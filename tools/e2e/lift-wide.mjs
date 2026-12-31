@@ -14,7 +14,7 @@ const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** His MacBook's window on Dec 30, with Chrome's bars and without them, a laptop, a larger one, a TV. */
 const SIZES = [[1270, 730], [1280, 800], [1440, 813], [1512, 860], [1920, 1080]];
 /** Page code: what is wrong with the screen that is up. All of it has to be in the window where the page can't scroll. */
-const LOOK = `(() => {
+export const LOOK = `(() => {
   const W = innerWidth, H = innerHeight, root = document.querySelector('main'), PX = 4;
   const gone = (e) => !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || (() => { for (let n = e; n && n !== root; n = n.parentElement) if (/inset\\(50%\\)/.test(getComputedStyle(n).clipPath)) return true; return false; })();
   const stuck = (e) => { for (let n = e; n && n !== root; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return true; return false; };

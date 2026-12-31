@@ -80,12 +80,13 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
 
 @media (orientation: landscape), (min-width: 600px) {
   .st-stopped { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 34px; padding: 26px 30px 24px; }
-  .st-stop-say { grid-column: 2; align-self: center; }
+  .st-stop-say { grid-column: 2; align-self: safe center; } /* whatever doesn't fit goes at the foot, never his title */
   .st-stop-pic { grid-area: 1 / 1 / 3 / 2; }
   .st-ways { grid-column: 2; grid-row: 2; }
   .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) { grid-template-columns: minmax(0, 560px); justify-content: center; align-content: center; grid-template-rows: auto auto; row-gap: 26px; }
   .st-stopped:not(:has(> .st-stop-pic:not([hidden]))) > * { grid-column: 1; }
   .st-lift .st-stopped h1 { font-size: 48px; }
+  .st-lift #pick[data-going="true"] .st-stopped h1 { font-size: 34px; } /* one line: with two the reps and the weight were behind the button */
   .st-lift #open-lift h1 { font-size: 40px; }
   .st-lift .st-stopped:has(> .st-stop-pic) .st-ways button { min-height: 58px; }
   .st-lift .st-stopped:has(> .st-stop-pic) .st-ways button.st-primary { min-height: 68px; }

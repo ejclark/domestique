@@ -7,11 +7,12 @@ export default {
   beat: { down: 2.3, turn: 0.2, up: 1.35, top: 0.45 },
   bench: { incline: 0, seat: 0 }, kg: 12, gear: [ezBar(GRIPS.inner)], muscles: ['triceps'],
   rest: lyingOn(), once: true,
+  wrong: 'The bar comes down to his face.',
   /** The forearms' own weight arm. */
   work: (s) => { const j = s.joints.L; return clamp((j.wrist[0] - j.elbow[0]) / 0.262); },
-  pose(k, { push, body }) {
+  pose(k, { push, body, wrong = 0 }) {
     // the upper arms give a few degrees toward the head as the weight goes back, and come up again with it
-    const b = breath(k, push), tilt = mix(9, 14, k), a = rad(tilt + mix(3, 100, k)), t = rad(tilt), out = 0.05;
+    const b = breath(k, push), tilt = mix(9, 14, k) - 32 * wrong * k, a = rad(tilt + mix(3, 100, k)), t = rad(tilt), out = 0.05;
     return onBar(body.rig, {
       hips: [0.1, 0.53, 0], pelvis: facing(84), chest: facing(92.5 - 1.2 * b), head: facing(97), blades: { back: 8 - 3 * k, up: 2 + 4 * k }, legs: footing(-0.36, 0.24),
     }, { upper: (s) => [Math.sin(t), Math.cos(t), -sign(s) * out], fore: [Math.sin(a), Math.cos(a)], flex: [Math.cos(a), -Math.sin(a)], over: true, grip: GRIPS.inner, cock: 8 });

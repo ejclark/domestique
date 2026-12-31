@@ -12,7 +12,8 @@
  *   shown   false: the drawn mistake is another one, or can't be seen from this side, so only the right way is shown
  *   src     what the mistake and the why rest on (technique-sheets/sources, teaching/)
  *   felt    where they may say they felt it, top of the body first: { id, name, words, hit | next | joint }
- *             again: with no pain there, the lesson's own fix is the answer
+ *             again: with no pain there, the lesson's own fix is the answer. easy: the same, in words of its own
+ *             normal: some feeling there is part of the lift, and that is said first
  *             hit: the muscle the lift is for.  next: { right, why, src } the cue for next time.  joint: the area (areas.js) to ask about pain
  */
 /** Not "back of my knees", "my back foot", "front of my back hip": those are a leg, and the pain question about the lower back is no answer to them. */
@@ -21,6 +22,13 @@ const HURTS_BACK = { ...BACK, again: false };
 const SHOULDER = { id: 'shoulder', name: 'Shoulder', words: /\b(shoulders?|delts?)\b/, joint: 'shoulders', again: true };
 const FOREARM = { id: 'forearm', name: 'Forearms', words: /\b(forearms?|grip|hands?|wrists?)\b/, next: { right: 'Hold it only as tight as needed', why: 'A crushing grip tires your forearms first.', src: ['ace-hammer-curl'] } };
 const ARMS = [{ id: 'arm', name: 'Upper arm', words: /\b(biceps?|upper arms?|front of (my |the )?arms?)\b/, hit: true }, FOREARM];
+/** Hammer curl: the top of the forearm by the elbow is what it is for. Only the grip or the wrist is a miss. */
+const HAMMER_ARMS = [
+  { id: 'arm', name: 'Upper arm or forearm', words: /\b(biceps?|upper arms?|front of (my |the )?arms?|((top|outside|side) of (my |the )?)?forearms?( (by|near) (my |the )?elbows?)?)\b/, hit: true },
+  { ...FOREARM, name: 'Grip or wrist', words: /\b(grip|hands?|wrists?|whole forearms?)\b/ },
+];
+/** The shrug: the usual wrong place in a row. */
+const SHRUG = { id: 'neck', name: 'Neck, top of shoulder', words: /\b(neck|traps?|tops? of (my |the )?shoulders?)\b/, next: { right: 'Shoulder away from your ear', why: 'A shrug gives the pull to your neck.', src: ['ace-one-arm-row', 'youdas-strap-rows'] } };
 const BACK_MUSCLES = { id: 'upper-back', name: 'Upper back', words: /\b(lats?|upper back|shoulder blades?|side of (my |the )?back)\b/, hit: true };
 const HAMS = { id: 'back-thigh', name: 'Back of thighs', words: /\b(hamstrings?|hammies|((back|backs) of|behind) (my |the )?(thighs?|legs?|knees?))\b/, hit: true }; // they end below the knee: a stretch is often felt there
 const KNEE = { id: 'knee', name: 'Knee', words: /\bknees?\b/, joint: 'legs', again: true };
@@ -85,7 +93,7 @@ Object.assign(LESSONS, {
     wrong: 'Weights end over your face', right: 'Press up over your shoulders', why: 'There your bones help hold the weight up.', look: 'hands',
     src: ['hk-db-bench', 'nasm-bench-elbow'],
     felt: [
-      { ...SHOULDER, again: false },
+      { ...SHOULDER, again: false, easy: 'Blades back and down' },
       { id: 'chest', name: 'Chest', words: /\b(chest|pecs?)\b/, hit: true },
       { id: 'triceps', name: 'Back of arms', words: /\b(triceps?|(back|backs) of (my |the )?arms?)\b/, next: { right: 'Point your elbows out a little', why: 'Tight elbows hand the work to your arms.', src: ['ace-chest-press', 'grip-width-emg'] } },
     ],
@@ -95,6 +103,7 @@ Object.assign(LESSONS, {
     src: ['cleveland-row', 'ace-one-arm-row', 'nfpt-row'],
     felt: [
       BACK_MUSCLES,
+      SHRUG,
       { id: 'arm', name: 'Arm', words: /\b(biceps?|arms?|forearms?)\b/, next: { right: 'Elbow to your back pocket', why: 'Lead with the elbow and your arm just holds on.', src: ['gentilcore-row', 'lifetime-row'] } },
       HURTS_BACK,
     ],
@@ -104,6 +113,7 @@ Object.assign(LESSONS, {
     src: ['ace-machine-row', 'peloton-cs-row'],
     felt: [
       BACK_MUSCLES,
+      SHRUG,
       { id: 'arm', name: 'Arms', words: /\b(biceps?|arms?|forearms?)\b/, next: { right: 'Elbows back past your ribs', why: 'Lead with the elbows and your arms just hold on.', src: ['ptq-rows', 'ace-machine-row'] } },
       BACK,
     ],
@@ -117,14 +127,14 @@ Object.assign(LESSONS, {
   'hammer-curl': {
     wrong: 'Elbows swing forward', cue: 'avoid', why: 'Then your arms lift it, not your shoulders.', look: 'elbow',
     src: ['ace-hammer-curl', 'curl-arm-flex-activity'],
-    felt: [...ARMS, SHOULDER],
+    felt: [...HAMMER_ARMS, SHOULDER],
   },
   'split-squat': {
     wrong: 'Chest folds over your thigh', right: 'Chest up, drop straight down', why: 'That is easier on your lower back.', risk: 'low back', look: 'shoulder',
     src: ['rear-leg-pull', 'lunge-lean-emg'],
     felt: [
       { id: 'front-leg', name: 'Front leg', words: /\b(front leg|front thigh|quads?|glutes?|butt|thighs?)\b/, hit: true },
-      { id: 'back-leg', name: 'Back leg', words: /\b((front of (my |the )?)?(back|rear) (leg|thigh|foot|hip|knee|heel)|hip flexors?)\b/, next: { right: 'Push through your front heel', why: 'Then the front leg does the work.', src: ['split-errors', 'hk-split-squat'] } },
+      { id: 'back-leg', name: 'Back leg', words: /\b((front of (my |the )?)?(back|rear) (leg|thigh|foot|hip|knee|heel)|hip flexors?)\b/, normal: true, next: { right: 'Push through your front heel', why: 'Then the front leg does the work.', src: ['split-errors', 'hk-split-squat'] } },
       { ...KNEE, again: false },
       BACK,
     ],
@@ -142,7 +152,7 @@ Object.assign(LESSONS, {
     wrong: 'Knees bend into a squat', cue: 'feel', why: 'Then the backs of your thighs do the work.', look: 'hips',
     src: ['ace-rdl', 'nasm-db-rdl', 'lee-rdl-2018'],
     felt: [
-      HAMS,
+      { ...HAMS, name: 'Back of thighs or glutes', words: /\b(hamstrings?|hammies|((back|backs) of|behind) (my |the )?(thighs?|legs?|knees?)|glutes?|butt)\b/ },
       { id: 'front-thigh', name: 'Front of thighs', words: /\b(quads?|(front|fronts) of (my |the )?(thighs?|legs?)|thighs?)\b/, next: { right: 'Knees stay a little bent', why: 'If they keep bending, it turns into a squat.', src: ['ace-rdl', 'lee-rdl-2018'] } },
       HURTS_BACK,
     ],
@@ -157,7 +167,7 @@ Object.assign(LESSONS, {
     src: ['leg-extension-course', 'leg-extension-hip-angle', 'grady-leg-extension'],
     felt: [
       { id: 'front-thigh', name: 'Front of thighs', words: /\b(quads?|thighs?|front of (my |the )?legs?)\b/, hit: true },
-      { id: 'hips', name: 'Front of hips', words: /\b(hip flexors?|hips?)\b/, next: { right: 'Lean back into the pad', why: 'Then your thighs do more of it.', src: ['leg-extension-hip-angle'] } },
+      { id: 'hips', name: 'Front of hips', words: /\b(hip flexors?|hips?)\b/, next: { right: 'Sit tall, hips down', why: 'Then your thighs do more of it.', src: ['grady-leg-extension'] } },
       { ...KNEE, again: false },
     ],
   },

@@ -10,7 +10,7 @@ const lies = (solved, k, clear) => ({ at: onPelvis(solved, spot(k, clear)), axis
 let room = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
 function thrust(k, clear, push, breath, body, wrong = 0) {
   const arch = wrong * smooth(0.5, 1, k); // only near the top, where he looks for more height
-  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 26 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 20 * arch), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
+  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 14 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 10 * arch), head = facing(lean - mix(27, 33, k) + 10 * arch - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
   const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms = {}, legs = {};
   for (const s of SIDES) {
     const o = sign(s);

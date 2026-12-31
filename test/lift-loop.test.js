@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { whoPlays, wordAt, passed, loopKey, hasLoop } from '../src/lift-loop.js';
-import { LOOPS, SIDES } from '../src/lifter3d/loops/index.js';
-import { FILMS, STILLS, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
-import { anglesOf, seenFrom } from '../tools/lifter3d/angles.js';
+import { LOOPS } from '../src/lifter3d/loops/index.js';
+import { FILMS, STILLS, made, meanIn, roundOf, stale, wordsOf } from '../tools/lifter3d/loops.mjs';
+import { anglesOf } from '../tools/lifter3d/angles.js';
 import { PACE } from '../src/lifter3d/around.js';
 import { makeHand } from '../src/lifter3d/drawn.js';
 
@@ -45,11 +45,12 @@ test('the light of the third round is the light of the fourth: the line has no s
     for (let i = 480; i < 720; i++) assert.equal(seen[i], seen[i + 240], `${ex} ${front ? 'front' : 'side'}, picture ${i - 480}`);
   }
 });
+test('a round that closes to the pixel is not refused: the mean is read whole', () => { assert.ok(meanIn('frame:0\nlavfi.signalstats.YAVG=1.45748e-05\n') < 0.001); assert.equal(meanIn('lavfi.signalstats.YAVG=16.5987\n'), 16.5987); });
 test('every film is there, light enough for a phone, and shows the lift as it is now', async () => {
   for (const top of ['tank', 'bare']) assert.deepEqual(await stale(top), [], `${top}: node tools/lifter3d/loops.mjs says how to film them again`);
-  assert.deepEqual([Object.keys(LOOPS), Object.keys(SIDES)], [Object.keys(FILMS), Object.keys(STILLS)]); for (const { lift } of Object.values(FILMS)) assert.ok(SIDES[`${lift}-side`], `${lift}: the other side as a still`);
-  for (const k of Object.keys(LOOPS)) for (const top of Object.keys(LOOPS[k].shows)) { const b = readFileSync(new URL(`../src/lifter3d/loops/${top === 'bare' ? 'bare/' : ''}${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k} ${top}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k} ${top}: begins at once`); }
-  assert.ok(hasLoop('row', { view: 'angles' }) && hasLoop('split-squat', { view: 'angles' }) && !hasLoop('row') && !hasLoop('curl', { view: 'angles' })); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
+  const shows = made(); assert.deepEqual([Object.keys(LOOPS), Object.keys(shows)], [Object.keys(FILMS), [...Object.keys(FILMS), ...Object.keys(STILLS)]]); for (const { lift } of Object.values(FILMS)) assert.ok(shows[`${lift}-side`], `${lift}: the other side as a still`);
+  for (const k of Object.keys(LOOPS)) for (const top of Object.keys(shows[k])) { const b = readFileSync(new URL(`../src/lifter3d/loops/${top === 'bare' ? 'bare/' : ''}${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k} ${top}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k} ${top}: begins at once`); }
+  assert.ok(hasLoop('row', { view: 'angles' }) && hasLoop('split-squat', { view: 'angles' }) && !hasLoop('row') && !hasLoop('leg-curl', { view: 'angles' })); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
 });
 
 test('a round from two sides: the camera moves only while he stands still, and the round closes', () => {
@@ -60,8 +61,13 @@ test('a round from two sides: the camera moves only while he stands still, and t
     for (let u = 0; u <= PACE.go - 0.02; u += 0.05) assert.equal(a.lit(at + u), false, 'no light sweeps through him on the way'); assert.ok(!a.lit(at - 0.45), 'half a second to go in'); }
   for (let t = 0; t < a.rep; t += 0.05) { assert.ok(a.repAt(t + 0.05) > a.repAt(t)); assert.ok(Math.abs(a.repAt(t + a.sec) - a.repAt(t) - 8) < 1e-6); }
   assert.ok(Math.abs(a.repAt(a.rep) - 4) < 1e-6);
-  const [front, side] = seenFrom(tempo, ['front', 'side'], -0.15), says = (t) => [front, side].map((w) => wordAt(w, t, a.sec));
-  assert.deepEqual(says(0), [1, 0], 'it begins from the front'); assert.deepEqual(says(a.rep + 0.15), [0, 1]); assert.deepEqual(says(moves + PACE.go / 2 + 0.2 + 0.15), [0, 0], 'no name on the way');
+});
+// Eric, Dec 30, of "From the side" in the corner of the film: "thanks Captain obvious.- what value does this add for the real estate taken and complexity added?"
+test('Q: "What does that word tell me?" Nothing stands on a film that he can see for himself; who can\'t see it hears which side comes first', () => {
+  for (const [k, { words, says, ...rest }] of Object.entries(LOOPS)) {
+    assert.deepEqual(Object.keys(rest), ['sec'], k); assert.ok(!words.some((w) => /^from the/i.test(w.text)), k);
+    assert.match(says, /from the front.*from the side/, k);
+  }
 });
 test('he stands a beat longer at the second a page asks for: once a round, also when a picture comes late or the round begins in between', () => {
   assert.equal(passed(null, 1, 2), false); assert.equal(passed(1.25, 1.2, 1.25), true); assert.equal(passed(1.25, 1.25, 1.3), false, 'not twice'); assert.equal(passed(1.25, 1.1, 1.24), false);

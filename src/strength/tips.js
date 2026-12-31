@@ -3,7 +3,7 @@
  * second one. Dots say how many there are and which this is; a swipe over the clip or the words, a tap on the words or an arrow, or the arrow keys bring the next.
  *
  *   tipsOf(says)                     { node, to(i), step(by), swipe(on), at }: node goes under the clip; one tip alone has no dots and no arrows
- *   momentOf(move, { at, say })      when in the clip that tip can be seen, in seconds from its start, or null: it holds all the way, or is the movement itself
+ *   momentOf(move, { at, say }, view)   when in the clip that tip can be seen, in seconds from its start, or null: it holds all the way, or is the movement itself
  */
 import { holdAt } from './teaching/index.js';
 import { farCard } from './card.js';
@@ -12,11 +12,14 @@ import { farCard } from './card.js';
 const SEEN_AT = { 'Finish over your shoulders': 'start', 'Heel sinks below the plate': 'start', 'Stop before your elbows lock': 'start', 'Weight stays off your head': 'far' };
 /** How long he stands still at each end of the rep in the clips (card.js repPhase). */
 const STAND = 0.5;
+/** Seconds a round that goes from his front to his side stands before its first rep (tools/lifter3d/angles.js BEFORE). */
+export const BEFORE = 0.15;
 
-/** @param {{at: string|number, say: string}} tip @returns {number|null} */
-export function momentOf(move, { at, say }) {
+/** @param {{at: string|number, say: string}} tip @param {string} [view] the clip's: 'angles' begins while he stands, and after a rep the camera is on its way @returns {number|null} */
+export function momentOf(move, { at, say }, view = 'rep') {
   const seen = SEEN_AT[say] ?? at; if (seen !== 'start' && seen !== 'far') return null;
   const { down, up } = move.tempo, [go, back] = move.starts === 'bottom' ? [up, down] : [down, up];
+  if (view === 'angles') return holdAt(seen).t ? BEFORE + go + STAND / 2 : 0;
   return holdAt(seen).t ? go + STAND / 2 : go + STAND + back + STAND / 2;
 }
 /** The still that shows it, where nothing moves. */

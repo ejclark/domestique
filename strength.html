@@ -90,6 +90,7 @@
   <link rel="stylesheet" href="lift-visits.css"><!-- what is left of a workout they stopped, on the first screen -->
   <link rel="stylesheet" href="lift-strip.css"><!-- a phone held upright: the buttons beside the microphone, so nothing above makes room for them -->
   <link rel="stylesheet" href="lift-phone-rest.css"><!-- a rest on a phone held upright: the lifter first, what he does about the weight under him, time and reps along the foot -->
+  <link rel="stylesheet" href="lift-weight-now.css"><!-- the weight can be changed at every moment: before the first set, in a set's options, and on the coming weight itself -->
   <link rel="stylesheet" href="lift-phone-start.css"><!-- a phone held upright: today's lifts are the first screen, and one tapped has all of it -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
   <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
@@ -231,7 +232,7 @@
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
-      <div class="st-bar"><button id="ways" class="st-ghost" type="button" aria-label="Back, or end the workout" aria-expanded="false"></button><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><i class="st-mk" data-mark="back" aria-hidden="true"></i>Back</button><p class="st-time"><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+      <div class="st-bar"><button id="ways" class="st-ghost" type="button" aria-label="Back, or end the workout" aria-expanded="false"></button><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><i class="st-mk" data-mark="back" aria-hidden="true"></i>Back</button><p class="st-time"><i id="now" class="st-now"></i><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
@@ -241,6 +242,7 @@
       <p id="shown" class="st-shown" aria-hidden="true" hidden></p>
       <div id="stage" class="st-stage" hidden>
         <div id="demo-fig" class="st-demo-fig" role="img" hidden></div>
+        <div id="pair-over" class="st-pair-over" aria-hidden="true" hidden></div><!-- right beside wrong, while "Avoid" is the line that is on (pair-over.js) -->
       </div>
       <!-- The reps done, and nothing else ever (strength-set.css). Under them the bar that says the same, and on it last time's reps -->
       <p id="target" class="st-target"></p>

@@ -12,16 +12,16 @@ export default {
   gear: [{ kind: 'band', at: acrossChest }, { kind: 'band', at: tail('L') }, { kind: 'band', at: tail('R') }],
   track: (s) => s.grip.L.at,
   work: (s, k) => clamp(0.3 + 0.7 * k),
-  wrong: 'His shoulders creep up to his ears.',
+  wrong: 'His elbows bend and it turns into a row.',
   pose(k, { push, breath, wrong = 0 }) {
     const arms = {}, legs = {}, open = mix(8, 81, mix(k, early(k), 0.25)), drop = mix(9, 8, k), lean = 1.4 + braced(k, { push: -push, breath }, { give: 2 });
     for (const s of SIDES) {
       const u = (d, low) => way(s, Math.cos(rad(d)) * Math.cos(rad(low)), -Math.sin(rad(low)), Math.sin(rad(d)) * Math.cos(rad(low)));
-      const f = u(open - 10, drop - 3);
-      arms[s] = limb(u(open, drop), f, { handle: way(s, -Math.sin(rad(open - 10)), 0, Math.cos(rad(open - 10))) });
+      const fore = open - 10 - 36 * wrong, f = u(fore, drop - 3); // wrong: the elbows bend and go back, as in a row
+      arms[s] = limb(u(open + 14 * wrong, drop), f, { handle: way(s, -Math.sin(rad(fore)), 0, Math.cos(rad(fore))) });
       legs[s] = legTo(s, flat(s, 0, 0.13, 10));
     }
-    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: ((b) => ({ ...b, up: b.up + 42 * wrong }))(glide(k, { from: -8, to: 18, up: 0, down: -5 })), arms, legs };
+    return { hips: hipsAt(hipOver([0, 0.0715], 4, 6), PEL), pelvis: PEL, chest: facing(lean), head: facing(lean * 0.5 - 1.5), blades: glide(k, { from: -8, to: 18, up: 0, down: -5 }), arms, legs };
   },
   camera: { three: [-0.8, 0.45, 0.65] },
   sourced: [

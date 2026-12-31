@@ -21,5 +21,3 @@ export function anglesOf({ down, up, hold }, views) {
     turns: (to) => [{ name: views[0], at: 0 }, ...Array.from({ length: Math.ceil(to / rep) }, (_, n) => ({ name: views[(n + 1) % views.length], at: n * rep + moves + LEAVES }))],
   };
 }
-/** When each view is still, for the word that names it. @returns {{view: string, from: number, to: number}[]} seconds into a round that begins at `from` in the first rep */
-export const seenFrom = (tempo, views, from) => { const { rep, sec } = anglesOf(tempo, views), moves = tempo.down + tempo.up + tempo.hold, on = (t) => +(((t % sec) + sec) % sec).toFixed(3); return views.map((view, n) => ({ view, from: on(n * rep - 0.4 - from), to: on(n * rep + moves + LEAVES - from) })); };

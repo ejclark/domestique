@@ -40,7 +40,7 @@ export const homeLine = (mark, now = Date.now(), only = 0, what = '') => (mark.u
  */
 export function homeWay(where, me, mark, round = null, now = Date.now(), { off = false, was = false, sets = '' } = {}) {
   if (!where.home) return null;
-  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Signed out' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
+  if (!me) return { state: 'out', title: 'Sign in', note: was ? 'Nothing is copied' : where.door ? 'See lifts on your phone' : 'By invite' }; // a stranger is turned away while the list is short: said before the tap
   const title = 'Signed in';
   if (off) return { state: 'waits', title, note: 'Copying is off' };
   if (sets === 'ask') return { state: 'waits', title, note: 'Two devices differ' };

@@ -43,6 +43,21 @@ test('Q: "How is it done?" The large one, tapped, opens its how-to; Close is the
   $('tech-close').click(); assert.deepEqual([here(), $('pick').dataset.one, $('pick').hidden], ['#lift-db-bench', 'db-bench', false]); leave();
 });
 
+// Eric, Dec 30: "The 'how to' button is not clickable.. the click area is an invisible area above the link". The words were the style sheet's, on a line no finger can touch.
+test('Q: "Do the words How to open it?" They are a button of their own, on every lift, whether its weight can be set here or not', () => {
+  const hows = $('plan').all().filter((e) => e.className === 'st-tile-how'); assert.equal(hows.length, $('plan').all().filter((e) => e.className === 'st-lift-card').length);
+  for (const b of hows) { assert.deepEqual([b.tagName, b.textContent], ['BUTTON', 'How to ›']); assert.match(b.attrs['aria-label'], /^How to do it: \S/); }
+  tile('db-bench').click(); hows[0].click(); assert.deepEqual([here(), $('tech').hidden], ['#how-db-bench', false]);
+  $('tech-close').click(); assert.equal(here(), '#lift-db-bench'); leave();
+  assert.doesNotMatch(css, /content: '[^']*›/, 'a word that looks like a button is never the style sheet\'s');
+});
+
+test('Q: "I tapped a second lift while the first was still growing: did something break?" No, the first move is cut short and that is all', async () => {
+  const short = () => Promise.reject(new DOMException('Transition was skipped', 'AbortError')); // as Chrome does it; one nobody catches fails this test
+  document.startViewTransition = (move) => { move(); return { ready: short(), finished: Promise.resolve() }; };
+  try { tile('hammer-curl').click(); row()[0].click(); await new Promise((ok) => setImmediate(ok)); assert.equal($('pick').dataset.one, 'db-bench'); } finally { delete document.startViewTransition; leave(); }
+});
+
 test('Q: "Does + open the picture?" No: the weight changes, and the page stays as it is', () => {
   const more = () => $('plan').all().find((e) => e.dataset.aim === 'db-bench+');
   more().click(); assert.deepEqual([here(), $('pick').dataset.one, row()[0].children[1].textContent], ['', '', '22.5 lb']);

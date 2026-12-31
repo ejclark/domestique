@@ -11,6 +11,9 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-show-pic { flex: 0 1 auto; width: 100%; aspect-ratio: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .st-show-pic > * { width: min(100cqw, 100cqh); aspect-ratio: 1; object-fit: cover; }
 .st-show-pic > [view="close"] { width: min(100cqw, 64cqh); aspect-ratio: 768 / 1200; }
+.st-show-big[data-kind="pair"] { background: none; border-radius: 0; overflow: visible; }
+.st-show-big[data-kind="pair"] > .st-show-pic { flex: 1 1 0; aspect-ratio: auto; }
+.st-show-pic > [view="pair"] { width: 100cqw; height: 100cqh; aspect-ratio: auto; }
 .st-tips { display: grid; grid-template: auto auto / 48px minmax(0, 1fr) 48px; align-items: center; padding: 6px 4px 12px; color: #f2f5fa; }
 .st-tips:not(:has(> .st-tips-dots)) { grid-template: auto / minmax(0, 1fr); }
 .st-show-say { display: grid; margin: 0; padding: 4px 0; overflow: clip; font: 700 24px/1.2 var(--font-num); text-align: center; text-wrap: balance; }
@@ -43,6 +46,7 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
   .st-tips { padding: 2px 4px 8px; }
   .st-show { grid-template: none / minmax(0, 1fr) clamp(150px, calc(26 * var(--vw, 1vw)), 230px); grid-template-rows: repeat(var(--n, 1), minmax(0, 1fr)); gap: 14px; }
   .st-show-big { grid-column: 1; grid-row: 1 / span var(--n, 1); }
+  .st-show:not(:has(> .st-show-small)) > [data-kind="pair"] { grid-column: 1 / -1; } /* nothing stands beside them: the whole width */
   .st-show-small, .st-show-small:last-of-type:nth-of-type(odd), .st-show-credits { grid-column: 2; }
   .st-lift .st-show-small { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; }
   .st-show-small > img { height: 100%; min-height: 0; }
@@ -54,5 +58,9 @@ body.st-lift:has(#tech:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-stop-pic > .st-still { width: min(100cqw, 100cqh); height: auto; aspect-ratio: 1; } /* all of him, never his head cut off */
 @media (min-width: 900px) and (min-height: 560px) { .st-wk-pic > .st-still { width: auto; margin: 0 auto; aspect-ratio: 1; } }
 /* A set or a rest where he can't be drawn live: his picture, round at the corners like the others. */
+/* Right beside wrong in a workout (src/strength/pair-over.js): in his place, over him, and nothing there takes a finger from him */
+.st-pair-over:not([hidden]) { position: absolute; inset: 0; z-index: 1; display: grid; padding: 0 12px; background: var(--bg); pointer-events: none; }
+.st-pair-over .lift-half > i { top: auto; bottom: 8px; left: 8px; width: 26px; height: 26px; } /* smaller here than on his own page: clear of his face */
+@media (orientation: portrait) and (max-width: 599px) { .st-pair-over:not([hidden]) { padding: 22px 0 0; } } /* under the last set's second line, which reaches into his place there */
 #live .st-demo-fig svg.st-stand-in { height: auto; max-height: 100%; clip-path: inset(0 round 12px); }
 .st-demo-fig:has(> .st-stand-in) { display: grid; grid-template-rows: minmax(0, 1fr); align-items: end; } /* on the same floor in a rest as in a set: he keeps his place and his size */

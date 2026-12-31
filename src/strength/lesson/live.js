@@ -149,9 +149,9 @@ export class Lessons {
   }
 
   /** What is left of the day, around what hurts. @returns {string} what comes next, when that changed */
-  fit({ out, less }) {
+  fit({ out, held }) {
     const was = this.session.next?.ex;
-    for (const it of less) this.session.setWeight(it.ex, it.weight);
+    this.session.holdLight(held);
     for (const ex of out) this.drop(ex);
     const { next } = this.session;
     return next && next.ex !== was ? `Next, the ${liftName(next).toLowerCase()}.` : '';

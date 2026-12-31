@@ -33,3 +33,7 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
   155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
 - New files move the turns, so the parts won't stay this even. The worst they can do is what two parts did badly: about 215 s on a slow machine.
+
+## Update, 2026-12-30: one that runs alone counts four times
+Three scenarios run by themselves, last. They were counted like the rest, all three fell to part 1, and it took up to 350 s against a limit of
+330 (three pull requests cut off in one afternoon, nothing wrong). In the shares such a one now counts as the whole machine it holds.

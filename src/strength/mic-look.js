@@ -27,6 +27,7 @@ export const LEFT_LINE = 'Heard you, but not as mine. Say “coach” first.';
 export function micLook(v, now) {
   const moving = Boolean(v.sounding);
   if (v.passed) return { sign: 'missed', title: v.passed === 'theirs' ? LEFT_LINE : OTHERS_LINE, moving };
+  if (v.heardAt != null && v.heard && v.took === false && now - v.heardAt < GOT_MS) return { sign: moving ? 'you' : '', title: v.heard.length <= SHORT ? `Heard “${v.heard}”` : 'Heard you', moving }; // nothing came of it: no tick, and never "Got"
   if (v.heardAt != null && v.heard && now - v.heardAt < GOT_MS) return { sign: 'noted', title: v.heard.length <= SHORT ? `Got “${v.heard}”` : 'Got that', moving };
   return { sign: moving ? 'you' : '', title: '', moving };
 }

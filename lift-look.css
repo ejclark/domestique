@@ -11,5 +11,6 @@
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) { /* one under the other at the left end of his place, narrow, the same for every lift: over the middle of it they lay on his head; wider or farther in, on a bench press's dumbbells; farther out, on the steps of a rest */
   .st-look, .st-look-now { left: -16px; right: auto; translate: none; }
   .st-look { flex-direction: column; gap: 4px; }
+  #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) :is(.st-look, .st-look-now) { top: 152px; } /* where he has all the height, his name, the weight and the reps stand in that corner */
   .st-lift .st-look-to { padding: 0 8px; font-size: 15px; }
 }

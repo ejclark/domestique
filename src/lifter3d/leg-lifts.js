@@ -43,10 +43,10 @@ function sitting(k, push, h0, body, wrong = 0) {
 }
 /** Face down on the slope, head at the low end, hands on the end of the seat. wrong: 0..1 into the mistake: his hips come up off the pad. */
 function lying(k, push, h0, breath, wrong = 0) {
-  const h = h0 + 0.12 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 20 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
+  const h = h0 + 0.075 * wrong, pelvis = facing(-90 - SLOPE + 1.5 * push - 10 * wrong), { x, rise } = thighs(h, pelvis), legs = {}, arms = {}, hips = [x, h, 0];
   for (const s of SIDES) { const a = rad(rise + mix(8, 100, k)), shin = [Math.cos(a), Math.sin(a)], way = [Math.cos(rad(rise)), Math.sin(rad(rise))], o = sign(s) * 0.03; legs[s] = legBy(s, hips, pelvis, [...way, o], inPlane(shin, way, o), [shin[1], -shin[0], sign(s) * 0.06], mix(2, 12, k)); }
   for (const s of SIDES) arms[s] = reachTo([-0.13, 0.406, sign(s) * 0.182], [-0.2, -0.1, sign(s)], openHand([-0.5, -0.85, -sign(s) * 0.12], [0, -0.1, -sign(s)], 0.85)); // over the edge of the seat, the fingers under it
-  return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 12 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
+  return { hips, pelvis, chest: facing(-88 - SLOPE + 3 * breath - 9 * wrong), head: facing(-96 - SLOPE * 0.6), blades: { back: 3, up: 14 }, legs, arms };
 }
 const EXTENSION = { wrong: 'He comes up off the seat and rocks back to swing the weight.', bench: LEG_BENCH, faces: 'head', gear: [{ kind: 'legs', side: 10, at: lever('ext', FRONT, 1) }, { kind: 'toes' }], hands: undefined,
   track: (s) => [...legAt(lever('ext', FRONT, 1)(s).swing).ext, 0], pose: (k, { push, body, wrong }) => sitting(k, push, rest(body, 'ext', (h) => sitting(0, 0, h), /root|pelvis|upperleg01/, 0.02), body, wrong) };
