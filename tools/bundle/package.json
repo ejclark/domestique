@@ -1,0 +1,8 @@
+{
+  "name": "domestique-bundle",
+  "private": true,
+  "description": "What a release needs to bundle the site (docs/adr/0131). Nothing in the app needs it.",
+  "devDependencies": {
+    "@rspack/core": "2.3.7"
+  }
+}

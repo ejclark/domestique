@@ -47,7 +47,7 @@ What gets easier, what gets harder, what to watch.
 | [0005](0005-blind-measurement.md) | Measurement: frozen tasks, blind riders, separate key judge | accepted |
 | [0006](0006-workstreams-own-files.md) | Parallel workstreams own files; full tests after every rebase | accepted |
 | [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
-| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
+| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted; what goes live is bundled since 0131 |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
 | [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | superseded by 0117 |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
@@ -156,4 +156,6 @@ What gets easier, what gets harder, what to watch.
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |
 | [0128](0128-a-second-screen-follows-the-phone.md) | A second screen follows the workout open on the phone | accepted |
+| [0130](0130-nothing-goes-out-bigger-than-it-has-to-be.md) | Every sent file is packed again in each release; one that could be smaller with nothing lost, or a kind nobody has a rule for, stops it. The build takes our notes out | accepted |
+| [0131](0131-a-release-is-bundled.md) | A release is bundled with Rspack into pieces named by what is in them, and a phone fetches only the ones that changed. The source stays plain files | accepted |
 | [0131](0131-plain-questions-before-a-paid-reader.md) | Eight plain questions are asked by a script of every moment of a workout of each kind and of a ride, in the release check and before any paid reader; shared code may name no more single lifts | accepted |

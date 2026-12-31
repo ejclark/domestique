@@ -105,7 +105,7 @@ import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
-import { fromLiveScenario } from './from-live.mjs';
+import { fromLiveLiftScenario, fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
 import { pausedScenario } from './paused.mjs';
@@ -151,7 +151,7 @@ export function serve(root = ROOT) {
     if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(readFileSync(file));
   };
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
@@ -243,6 +243,7 @@ export class Cdp {
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
     const requests = [];
+    const unkept = []; // why this Chrome loaded a page again on the way back, where it could have kept it as it was
     const lost = []; // "429 https://…": what a server turned away, or the network dropped
     const asked = new Map();
     this.listeners.push((m) => {
@@ -251,6 +252,7 @@ export class Cdp {
       if (m.method === 'Inspector.targetCrashed') { errors.push('the page crashed'); for (const [id, w] of this.pending) if (w.sessionId === sessionId) { this.pending.delete(id); w.reject(new Error('the page crashed')); } }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
       if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
+      if (m.method === 'Page.backForwardCacheNotUsed') unkept.push(...m.params.notRestoredExplanations.map((x) => x.reason));
       if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
       if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
@@ -279,6 +281,7 @@ export class Cdp {
       errors,
       requests,
       lost,
+      unkept,
       evaluate,
       waitFor,
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
@@ -295,8 +298,18 @@ export class Cdp {
       longest: () => this.longest.get(sessionId),
       /** Which page it is and the first of what it says, or that it doesn't answer. */
       shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
-      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
-      go: (url) => this.send('Page.navigate', { url }, sessionId),
+      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours: told to leave in the instant the front door came, it hung the second time, the live version's files too; two seconds later, or once that page had loaded, never (Dec 31). A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
+      go: async (url) => {
+        if (!process.env.AS_RELEASED || (await evaluate('location.origin')) !== new URL(url).origin) return this.send('Page.navigate', { url }, sessionId);
+        let seen; const there = new Promise((ok) => { this.listeners.push(seen = (m) => {
+          if (m.sessionId !== sessionId) return;
+          if (m.method === 'Page.navigatedWithinDocument' || (m.method === 'Page.frameNavigated' && !m.params.frame.parentId)) ok(true);
+          if (m.method === 'Page.javascriptDialogOpening' && m.params.type === 'beforeunload') this.send('Page.handleJavaScriptDialog', { accept: true }, sessionId).catch(() => {}); // "Leave site?" Yes
+        }); });
+        await evaluate(`void setTimeout(() => location.assign(${JSON.stringify(url)}))`); // as-released.mjs: from page to page as a person goes, by a link
+        const went = await Promise.race([there, new Promise((ok) => setTimeout(ok, 5000))]); this.listeners.splice(this.listeners.indexOf(seen), 1);
+        return went ? undefined : this.send('Page.navigate', { url }, sessionId); // the very address it is on is no way anywhere by a link
+      },
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
       close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
@@ -991,7 +1004,7 @@ export const SCENARIOS = [
   swapBareScenario(serve),
   swapDemoScenario(serve),
   sensorViewsScenario(serve),
-  releaseShotsScenario, fromLiveScenario(serve),
+  releaseShotsScenario, fromLiveScenario(serve), fromLiveLiftScenario(serve),
 ];
 
 /**
