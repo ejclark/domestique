@@ -77,8 +77,9 @@ export const lostFileScenario = {
       }));
       must(!bad.length, `${bad.length} of ${mine.length}, lost once, leave the page broken: ${bad.slice(0, 4).join('; ')}`);
       // one that stays lost, then comes back
-      for (const name of ['src/strength/main.js', 'src/strength/session.js']) {
-        const url = files.find((u) => short(u).split('?')[0] === name);
+      const own = ['src/strength/main.js', 'src/strength/session.js'], html = await first.evaluate(`fetch('strength.html').then((r) => r.text())`), named = files.map(short).filter((f) => f.endsWith('.js') && html.includes(`src="${f}"`));
+      for (const name of files.some((u) => short(u).startsWith(own[0])) ? own : [named.at(-1), files.map(short).find((f) => f.endsWith('.js') && !named.includes(f))]) { // bundled, they have other names
+        const url = files.find((u) => short(u).split('?')[0] === name); must(url, `no ${name} among the files`);
         let times = Infinity;
         const p = await losing(cdp, device, url, () => times);
         await p.go(page);

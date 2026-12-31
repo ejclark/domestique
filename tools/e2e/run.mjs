@@ -147,7 +147,7 @@ export function serve(root = ROOT) {
     if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(readFileSync(file));
   };
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
@@ -296,7 +296,7 @@ export class Cdp {
       shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
       /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours: told to leave in the instant the front door came, it hung the second time, the live version's files too; two seconds later, or once that page had loaded, never (Dec 31). A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: async (url) => {
-        if (!process.env.BY_LINK || (await evaluate('location.origin')) !== new URL(url).origin) return this.send('Page.navigate', { url }, sessionId);
+        if (!process.env.AS_RELEASED || (await evaluate('location.origin')) !== new URL(url).origin) return this.send('Page.navigate', { url }, sessionId);
         let seen; const there = new Promise((ok) => { this.listeners.push(seen = (m) => {
           if (m.sessionId !== sessionId) return;
           if (m.method === 'Page.navigatedWithinDocument' || (m.method === 'Page.frameNavigated' && !m.params.frame.parentId)) ok(true);
