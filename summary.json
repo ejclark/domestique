@@ -1,0 +1,422 @@
+{
+ "how": {
+  "heard": 0.55,
+  "soon": 0.8,
+  "deaf": 30.6,
+  "deafAt": 658.1
+ },
+ "no": [
+  "heard 55 of 100 lines, not 80",
+  "deaf for 30.6 s from 658.1 s in, and the page said it was listening"
+ ],
+ "engine": "chrome",
+ "load": {
+  "seconds": 807.8194375,
+  "pictures": {
+   "pictures": 48837,
+   "aSecond": 60,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.8,
+   "worst": 16.8,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.005,
+    "mb": 242
+   },
+   "renderer": {
+    "aSecond": 0.017,
+    "mb": 447
+   },
+   "GPU": {
+    "aSecond": 0.008,
+    "mb": 69
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.003,
+    "mb": 115
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 48
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.003,
+    "mb": 91
+   }
+  }
+ },
+ "orders": {
+  "quiet": {
+   "voice": {
+    "n": 14,
+    "ok": 10,
+    "half": 1.33,
+    "worst": 2.1
+   },
+   "people": {
+    "n": 14,
+    "ok": 13,
+    "half": 0.95,
+    "worst": 1.26
+   },
+   "wrong": 0,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "ten reps -> -",
+    "*eight -> -",
+    "eight reps -> eight racks",
+    "ready -> -",
+    "skip this one -> stick this one"
+   ]
+  },
+  "gym": {
+   "voice": {
+    "n": 14,
+    "ok": 6,
+    "half": 1.5,
+    "worst": 1.88
+   },
+   "people": {
+    "n": 14,
+    "ok": 11,
+    "half": 1.11,
+    "worst": 1.78
+   },
+   "wrong": 2,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "skip this one -> -",
+    "*five -> tired",
+    "go up five -> go outside",
+    "eight reps -> -",
+    "thirty pounds -> lb",
+    "ten reps -> penrax",
+    "*no -> Note",
+    "*yes -> games",
+    "twenty five pounds -> -",
+    "pause -> -",
+    "I got eight -> I got a"
+   ]
+  },
+  "music": {
+   "voice": {
+    "n": 14,
+    "ok": 7,
+    "half": 1.33,
+    "worst": 1.99
+   },
+   "people": {
+    "n": 14,
+    "ok": 12,
+    "half": 1.01,
+    "worst": 1.43
+   },
+   "wrong": 0,
+   "strayLines": 1,
+   "strayWords": 2,
+   "strayOrders": [],
+   "missed": [
+    "*three -> sweetie",
+    "eight reps -> gate rats",
+    "go up five -> -",
+    "I got eight -> I got",
+    "*eight -> hey",
+    "fifteen pounds -> -",
+    "I got twelve -> I thought",
+    "pause -> -",
+    "ten reps -> -"
+   ]
+  },
+  "song": {
+   "voice": {
+    "n": 14,
+    "ok": 4,
+    "half": 2.09,
+    "worst": 2.44
+   },
+   "people": {
+    "n": 14,
+    "ok": 6,
+    "half": 1.56,
+    "worst": 4.15
+   },
+   "wrong": 2,
+   "strayLines": 15,
+   "strayWords": 40,
+   "strayOrders": [
+    "ready"
+   ],
+   "missed": [
+    "ready -> Bradley",
+    "*no -> -",
+    "fifteen pounds -> -",
+    "eight reps -> eight rags",
+    "ten reps -> Beatrix",
+    "I got twelve -> we are | rude",
+    "pause -> -",
+    "*eight -> tomorrow",
+    "skip this one -> -",
+    "*go -> -",
+    "*eight -> -",
+    "go up five -> 4 miles",
+    "*no -> no no",
+    "ready -> no",
+    "*nine -> -",
+    "*three -> please",
+    "I got eight -> I got",
+    "*five -> four five"
+   ]
+  }
+ },
+ "plan": "orders",
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 112,
+  "heard": 62,
+  "half": 0.31,
+  "nine": 0.77,
+  "worst": 1.38,
+  "missed": [
+   6,
+   16,
+   43,
+   58,
+   63,
+   87,
+   212,
+   217,
+   236,
+   251,
+   255,
+   260,
+   265,
+   271,
+   282,
+   287,
+   292,
+   306,
+   310,
+   401,
+   410,
+   420,
+   424,
+   437,
+   473,
+   492,
+   505,
+   514,
+   519,
+   524,
+   603,
+   607,
+   613,
+   623,
+   633,
+   637,
+   642,
+   647,
+   658,
+   663,
+   668,
+   673,
+   679,
+   684,
+   688,
+   698,
+   707,
+   713,
+   718,
+   724
+  ]
+ },
+ "listener": {
+  "lines": 112,
+  "heard": 62,
+  "half": 1.2,
+  "nine": 1.94,
+  "worst": 2.36,
+  "missed": [
+   6,
+   16,
+   34,
+   43,
+   58,
+   63,
+   87,
+   212,
+   217,
+   236,
+   251,
+   255,
+   260,
+   265,
+   271,
+   282,
+   287,
+   292,
+   306,
+   310,
+   401,
+   410,
+   420,
+   424,
+   437,
+   473,
+   492,
+   505,
+   514,
+   519,
+   524,
+   603,
+   607,
+   613,
+   623,
+   633,
+   637,
+   642,
+   647,
+   658,
+   663,
+   668,
+   673,
+   679,
+   684,
+   688,
+   698,
+   707,
+   713,
+   724
+  ]
+ },
+ "results": 416,
+ "counts": {
+  "start": 35,
+  "state": 35,
+  "audiostart": 34,
+  "play": 1,
+  "soundstart": 20,
+  "speechstart": 20,
+  "result": 416,
+  "words": 355,
+  "heard": 113,
+  "same": 36,
+  "speechend": 20,
+  "soundend": 20,
+  "audioend": 34,
+  "end": 33,
+  "error": 14
+ },
+ "scraps": 99,
+ "heard": 113,
+ "errors": [
+  {
+   "t": 151.601,
+   "k": "error",
+   "id": 3,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 159.635,
+   "k": "error",
+   "id": 4,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 167.666,
+   "k": "error",
+   "id": 5,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 175.704,
+   "k": "error",
+   "id": 6,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 183.735,
+   "k": "error",
+   "id": 7,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 191.767,
+   "k": "error",
+   "id": 8,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 547.293,
+   "k": "error",
+   "id": 19,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 555.326,
+   "k": "error",
+   "id": 20,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 563.361,
+   "k": "error",
+   "id": 21,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 571.395,
+   "k": "error",
+   "id": 22,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 579.432,
+   "k": "error",
+   "id": 23,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 587.467,
+   "k": "error",
+   "id": 24,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 595.502,
+   "k": "error",
+   "id": 25,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 813.801,
+   "k": "error",
+   "id": 34,
+   "error": "no-speech",
+   "message": ""
+  }
+ ]
+}
