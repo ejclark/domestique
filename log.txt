@@ -1,0 +1,12 @@
+b1: 29 of 36, 153 KB, a tap works after 1679, 1670, 1639 ms
+   F2  not kept
+   N3  the range is not said with it
+   T1  on is not told
+   T3  the field is not told to be wrong
+   H2  and a real tap does nothing
+   V4  the letters stay 16 px whatever the browser is set to
+   V5  on and off differ by 0 dots
+c1: 35 of 36, 97 KB, a tap works after 1142, 1137, 1136 ms
+   V4  out of the window: Dumbbells; scrolls sideways by 42
+(node:2687) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
