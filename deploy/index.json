@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b372939",
+    "at": "2026-12-31T10:11:17.562Z",
+    "run": "52945354582",
+    "note": "Offer the likeliest number after \"2+ short\"; Tell a test run that was cut off from one that is red. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "be383ad",
     "at": "2026-12-31T09:27:32.784Z",
     "run": "52939188945",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T08:13:44.366Z",
     "run": "52709265413",
     "note": "Take done and ready the first time, with one short count (#243). Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "33891db",
-    "at": "2026-12-30T07:55:29.899Z",
-    "run": "52706701017",
-    "note": "Ask whether a rest's last line is whole, and a question off his feet; Keep a rest's last line whole, and a question off his shoes; Give a question its row and no more on a phone; +8 more. Look at screens: lift-next."
   }
 ]
