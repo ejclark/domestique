@@ -1,0 +1,8 @@
+{
+ "D06+D08+D11+D22+D24": [
+  "ride bar, every view :: focus overview: a tap on Pause: riding, not riding paused; sent at 0, 165 ms; click 2847 heard 2847, pointerdown 4494 heard 4501, pointerup 4554 heard 4562, now 4681",
+  "paused, every view :: overview: the sign is not one piece with the bar: [{\"top\":0,\"bottom\":0,\"left\":0,\"right\":0,\"height\":0},{\"top\":829,\"bottom\":905,\"left\":12,\"right\":400,\"height\":76}]",
+  "a new version mid-ride that fails :: a pause: the newer version was never offered; 10 did not load, first 404 http://127.0.0.1:36845/src/coach.js?v=bbbbbbb",
+  "a new version in a practice ride, by tap :: demo-workout: the newer version was never offered"
+ ]
+}
