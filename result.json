@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifter3d/way-in.mjs",
+  "--out",
+  "{out}",
+  "--page",
+  "move.html",
+  "--query",
+  "move=ankle-rock",
+  "--at",
+  "0,2,4,5.5,8,10,15",
+  "--size",
+  "412x732"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 41
+}
