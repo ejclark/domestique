@@ -1,0 +1,4 @@
+FAIL  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  51887 ms  page: TypeError: lessonOf is not a function; 1 did not load, first 404 https://ejclark.github.io/favicon.ico
+{"ok":false,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":52854,"results":[{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":false,"ms":51887,"why":"page: TypeError: lessonOf is not a function; 1 did not load, first 404 https://ejclark.github.io/favicon.ico","errors":[]}]}
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
