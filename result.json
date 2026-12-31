@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "[[\"say\",\"ready\",2],[\"quiet\",420],[\"test\",3,4],[\"quiet\",60],[\"test\",3,4]]",
+  "--music",
+  "0.4",
+  "--gym",
+  "1"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 557
+}
