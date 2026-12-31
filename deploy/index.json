@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5e89b08",
+    "at": "2026-12-31T15:16:59.984Z",
+    "run": "52988728051",
+    "note": "Look at two pages before their letters came; Hold our lettering back on purpose in the browser checks; Measure the front door and the workout's top line in our own letters; +3 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "314af14",
     "at": "2026-12-31T14:07:04.568Z",
     "run": "52978272110",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T11:45:35.499Z",
     "run": "52742870083",
     "note": "Show three lifts right and wrong side by side, in step; Look at right beside wrong in a real browser, on every size; Show right beside wrong between two sets, while Avoid is the line that is on; +14 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "da886e7",
-    "at": "2026-12-30T11:05:58.394Z",
-    "run": "52736719852",
-    "note": "Check a microphone lost mid-rest, and name a run that hangs. Nothing to rate: docs/test/tooling only."
   }
 ]
