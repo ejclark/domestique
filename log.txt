@@ -1,0 +1,7 @@
+pull-up: 33 s
+pull-up film: 203 s
+pull-up-wrong film: 188 s
+pull-up-right film: 102 s
+1 lifts
+(node:2452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
