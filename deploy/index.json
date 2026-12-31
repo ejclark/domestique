@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ddea766",
+    "at": "2026-12-31T10:55:52.049Z",
+    "run": "52951694664",
+    "note": "Let a made-up voice talk to real Chrome's microphone; Match what was heard to what was said, word by word in order; Play the same talk on a Mac, to another listener, with what Chrome sent; +6 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "595acc1",
     "at": "2026-12-31T10:38:04.148Z",
     "run": "52949016872",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T09:12:43.238Z",
     "run": "52718339724",
     "note": "Follow the workout open on the phone, big on the laptop; Put the line about the phone where nothing else stands; Lift the line about the phone over the foot of a rest; +2 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "7994f65",
-    "at": "2026-12-30T08:45:12.213Z",
-    "run": "52714096502",
-    "note": "Put the film man on the app's own bones, off for everybody; Keep the shirt on, make the shorts their own thing, time him fairly; Put him in slate blue shorts, and draw 30 even pictures on a phone; +27 more. Look at screens: strength, lift-today, lift-body, lift-set, lift-rest, lift-remark, lift-next, lift-done, lift-taps, lift-taps-rest."
   }
 ]

@@ -1,0 +1,31 @@
+{
+  "before": "595acc109e3f48542cfc21e11d66749df3627203",
+  "after": "ddea76685c6ed0dbda781e7d925f75acf954b4d9",
+  "paths": 11,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".github/workflows/browser.yml",
+      ".gitignore",
+      "docs/adr/0133-a-made-up-voice-talks-to-real-chrome.md",
+      "docs/look.md",
+      "test/mic-fitness.test.js",
+      "test/mic.test.js",
+      "tools/look/ask.mjs",
+      "tools/look/run.mjs",
+      "tools/mic/chrome.mjs",
+      "tools/mic/run.mjs",
+      "tools/mic/talk.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 13
+  },
+  "skipped": [],
+  "kept": []
+}
