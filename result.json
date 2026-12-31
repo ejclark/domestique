@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "tools/look/try-lift/index.html#button-incline-press-open,tools/look/try-lift/index.html#steps-incline-press-1,tools/look/try-lift/index.html#always-incline-press,tools/look/try-lift/index.html#button-triceps",
+  "--size",
+  "360x640"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 13
+}
