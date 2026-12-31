@@ -1,0 +1,26 @@
+dies: BROKE at   0:12: Error: page: TypeError: Cannot read properties of undefined (reading 'split')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:290:37)
+    at async say (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:119:92)
+    at async answers (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:177:25)
+    at async live (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:182:57)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:236:11
+resting: BROKE at   0:12: Error: page: TypeError: Cannot read properties of undefined (reading 'split')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:290:37)
+    at async say (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:119:92)
+    at async answers (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:177:25)
+    at async live (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:182:57)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:236:11
+comesBack: BROKE at   0:12: Error: page: TypeError: Cannot read properties of undefined (reading 'split')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:290:37)
+    at async say (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:119:92)
+    at async answers (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:177:25)
+    at async live (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:182:57)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:236:11
+hushed: BROKE at   0:12: Error: page: TypeError: Cannot read properties of undefined (reading 'split')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:290:37)
+    at async say (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:119:92)
+    at async answers (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:177:25)
+    at async live (file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:182:57)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/two-screens.mjs:236:11
+(node:2703) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

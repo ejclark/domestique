@@ -1,0 +1,14 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Starter weights. Set your own › Plan Thighs Thu, Dec 31 TODAY, THURSDAY · Thighs and calves · Squat, leg curl and extension · 10 sets About 23 min. Start now, done by 11:35. Get out: leg attachment, adjustable dumbbells, fixed dumbbells (15 lb). Week 1 of 2, lighter on purpose: fewer sets while your body gets used to it. Full from week 3. Start Thighs and calves Starter weights, not yours yet Set your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. YOUR 
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Thighs and calves · about 23 min Start Plan and settings Starter weights, not yours yet Set your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Dumbbell squat 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 lb 22.5 lb 25 lb 30 lb 35 
+  0:02  HE TAPS      #start "Start Thighs and calves"
+  0:02  COACH        Thighs and calves.
+  0:03  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:04  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:08  HE SAYS      no
+  0:09  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:09  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:09  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:11  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  HE SAYS      undefined
