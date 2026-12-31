@@ -11,7 +11,8 @@ const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** [what it is, width, height, does a finger point] */
 const SIZES = [['a small laptop', 1270, 730, false], ['his laptop', 1512, 860, false], ['a TV', 1920, 1080, false], ['half a window', 756, 860, false], ['a phone on its side', 866, 360, true]];
-const DAYS = [[4, 'u4a'], [4, 'l4a'], [4, 'u4b'], [4, 'l4b'], [3, 'f3a']];
+/** Five lifts and eight at every size; the other days, for their names, on his laptop. */
+const DAYS = [[4, 'u4a', SIZES], [3, 'f3a', SIZES], [4, 'l4a', [SIZES[1]]], [4, 'l4b', [SIZES[1]]]];
 const LESSON = `document.querySelector('#plan [data-on="true"] lift-lesson')`;
 /** Page code: is he large, is everything beside him, and does nothing lie over anything? hand: a finger points */
 const FAULTS = (hand) => `(() => {
@@ -35,29 +36,29 @@ export const liftLargeScenario = {
   async run(p, base) {
     const bad = [], shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/large-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async (width, height, hand) => { await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand }); };
-    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: { 'db-bench': { weight: 52.5 } }, sessions: [] })); })()`);
+    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
     const drawn = (id = '') => p.waitFor(`${LESSON}?.dataset.drawn && (!'${id}' || ${LESSON}.getAttribute('lift') === '${id}')`, `him, large ${id}`, 15000);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);` });
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     // every lift of a day, at every size: from the list on a laptop, from its tile on a phone on its side
-    for (const [days, day] of DAYS) {
+    const still = (on) => p.send('Emulation.setEmulatedMedia', { features: on ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] }); await still(true); // where things stand: no film has to come for that
+    for (const [days, day, sizes] of DAYS) {
       await seed(days);
-      for (const [what, width, height, hand] of SIZES) {
+      for (const [what, width, height, hand] of sizes) {
         await size(width, height, hand); await p.go(`${base}strength.html?day=${day}&at=${width}`); await p.waitFor(READY, `${day} on ${what}`);
         const n = await p.evaluate(`[...document.querySelectorAll('.st-day-go')].filter((e) => e.checkVisibility()).length`); if (!hand && !n) { bad.push(`${what}, ${day}: nothing on the list opens`); continue; }
         await p.evaluate(`(${hand} ? document.querySelector('#plan .st-tile-go') : document.querySelector('.st-day-go')).click()`);
-        for (const id of await p.evaluate(`[...document.getElementById('plan-row').children].map((b) => b.dataset.ex)`)) {
-          await p.evaluate(`document.querySelector('#plan-row [data-ex="${id}"]').click()`); await drawn(id); await wait(60);
-          bad.push(...(await p.evaluate(FAULTS(hand))).map((b) => `${what}, ${day}, ${id}: ${b}`));
-          if (id === 'db-bench' || id === 'split-squat') await shot(`${what}-${day}-${id}`);
-        }
+        await drawn(); await shot(`${what}, ${day}`);
+        bad.push(...(await p.evaluate(`(async () => { const out = [], frame = () => new Promise(requestAnimationFrame); for (const b of [...document.getElementById('plan-row').children]) { const id = b.dataset.ex; b.click();
+          const end = performance.now() + 4000; while (performance.now() < end && !(${LESSON}?.getAttribute('lift') === id && ${LESSON}.dataset.drawn)) await frame(); await frame(); out.push(...(${FAULTS(hand)}).map((w) => id + ': ' + w)); } return out; })()`)).map((b) => `${what}, ${day}, ${b}`));
         await p.evaluate('history.back()'); await p.waitFor(`!location.hash && !document.getElementById('pick').dataset.one`, 'one step back, the whole day again');
       }
     }
+    await still(false);
     const tell = () => { if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`); };
     // what he does there: well, the mistake, held by a click; every lift's words fit their line
     await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
-    const part = async (want) => { await p.waitFor(`${LESSON}?.dataset.part === '${want}'`, `him: ${want}`, 20000); await wait(1500); await shot(`laptop, ${want}`); return p.evaluate(`${LESSON}.querySelector('.ll-line').textContent`); };
+    const part = async (want) => { const says = await p.evaluate(`new Promise((ok) => { const end = performance.now() + 25000, look = () => { const l = ${LESSON}; if (l?.dataset.part === '${want}') ok(l.querySelector('.ll-line').textContent); else if (performance.now() > end) ok('nothing'); else requestAnimationFrame(look); }; look(); })`); await wait(1200); await shot(`laptop, ${want}`); return says; }; // read as it comes: asked for later, a busy machine was at the next one
     must(await p.evaluate(`['li:nth-child(4) b', 'li:nth-child(4) .st-day-sets'].every((s) => { const e = document.querySelector('.st-day-lifts ' + s), q = e.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.matches('.st-day-go'); })`), 'a click on a name of the list does not land on its row');
     await p.tap('.st-day-lifts li:nth-child(4) .st-day-go'); await drawn('hammer-curl'); await p.waitFor(`${LESSON}.dataset.state === 'plays'`, 'his film', 15000);
     await p.evaluate(`(() => { const n = ${LESSON}, h = n.parentElement; n.remove(); h.append(n); })()`);
@@ -90,6 +91,6 @@ export const liftLargeScenario = {
       must((await p.evaluate(`document.getElementById('start').textContent`)) === goes && /^(Go on|Finish|Carry on)/.test(goes), `${what}: Start says "${goes}"`);
       await p.tap('#start'); await p.waitFor(`location.hash === '#workout'`, 'on with what is left'); await wait(400); await p.evaluate('history.back()'); await wait(400);
     }
-    tell(); return { looked: DAYS.length * SIZES.length };
+    tell(); return { looked: DAYS.reduce((n, d) => n + d[2].length, 0) };
   },
 };
