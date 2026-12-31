@@ -1,0 +1,21 @@
+{
+  "before": "b9627b69d5f7060acd201020a87b3975fa017bed",
+  "after": "ddce5d02bdbabe6d5f1b1234052bcc582ca8c5e2",
+  "paths": 1,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "tools/rehearse/ride-day.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 12
+  },
+  "skipped": [],
+  "kept": []
+}

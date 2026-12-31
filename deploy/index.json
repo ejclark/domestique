@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ddce5d0",
+    "at": "2026-12-31T22:15:05.251Z",
+    "run": "53046743038",
+    "note": "Let the rehearsed ride day take its pictures without waiting on its own clock; Have the stand-in for Claude skip a song, not a question asked after one. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "b9627b6",
     "at": "2026-12-31T22:01:35.581Z",
     "run": "53044961217",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T10:11:17.562Z",
     "run": "52945354582",
     "note": "Offer the likeliest number after \"2+ short\"; Tell a test run that was cut off from one that is red. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "be383ad",
-    "at": "2026-12-31T09:27:32.784Z",
-    "run": "52939188945",
-    "note": "Keep up with long talk, and give the weight its own place; Close a line that trickles, and replace a microphone that has gone deaf; Count into a set once, and hold the finish page still; +8 more. Look at screens: lift-today, lift-last, lift-done, lift-taps-rest."
   }
 ]
