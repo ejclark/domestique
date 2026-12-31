@@ -1,0 +1,34 @@
+the hearing test's files: reader.onnx, tokens.txt, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, moonshine/moonshine.wasm, moonshine/moonshine.mjs, moonshine/agent-flow.js, moonshine/asset-downloader.js, moonshine/embedding-model.js, moonshine/enums.js, moonshine/errors.js, moonshine/events.js, moonshine/grapheme-to-phonemizer.js, moonshine/index.js, moonshine/intent-recognizer.js, moonshine/mic-transcriber.js, moonshine/microphone-transcriber.js, moonshine/module.js, moonshine/stream.js, moonshine/stt-worker-host.js, moonshine/stt-worker-protocol.js, moonshine/text-to-speech.js, moonshine/transcriber.js, moonshine/tts-worker-host.js, moonshine/tts-worker-protocol.js, moonshine/types.js, moonshine/voice-clone.js
+{
+ "seconds": 160,
+ "errors": [],
+ "text": "Two microphones, side by side\nIn quiet: the new one, clearly\nOver music: about the same\nUnderstood in quiet: new 4 of 10, Chrome 0 of 10\nUnderstood over music: new 1 of 10, Chrome 0 of 10\nFrom showing to understood: new –, Chrome –\nWords taken from the music, fewer is better: new 0, Chrome 0\nThe page stayed smooth: 60 pictures a second.\nTwenty lines can still be luck. Once more adds to these.\nNew one at work 57% of the time, told to expect 18 words of the app\nNew one missed: done (quiet): Thank you.; I got eight (quiet): I got this.; go up five (quiet): Go up next.; no (quiet): Thank you.; pause (quiet): you; skip this one (quiet): Stick this one up.; ready (music): Hello.; ten reps (music): Ten,; thirty pounds (music): Thirty-five.; no (music): you; I got twelve (music): I got one.; skip this one (music): Steep this way; yes (music): Thank you.; fifteen pounds (music): Fifteen.; pause (music): you\nChrome missed: done (quiet): nothing; eight reps (quiet): nothing; ready (quiet): nothing; twenty five pounds (quiet): nothing; yes (quiet): nothing; I got eight (quiet): nothing; go up five (quiet): nothing; no (quiet): nothing; pause (quiet): nothing; skip this one (quiet): nothing; ready (music): nothing; ten reps (music): nothing; done (music): nothing; thirty pounds (music): nothing; no (music): nothing; I got twelve (music): nothing; skip this one (music): nothing; yes (music): nothing; fifteen pounds (music): nothing; pause (music): nothing",
+ "seen": "In quiet: the new one, clearly\nOver music: about the same\n\tNew\tChrome\nUnderstood in quiet\t4 of 10\t0 of 10\nUnderstood over music\t1 of 10\t0 of 10\nFrom showing to understood\t–\t–\nWords taken from the music, fewer is better\t0\t0\n\nThe page stayed smooth: 60 pictures a second. Twenty lines can still be luck. Once more adds to these.\n\nCopy it, or take a screenshot, and send it to Claude.\n\nCopy the result\nOnce more\nDelete the 165 MB",
+ "open": 0,
+ "wide": false,
+ "tall": true
+}
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/hear/walk.mjs:5
+export const must = (ok, why) => { if (!ok) throw new Error(why); };
+                                                  ^
+
+Error: the real one hardly heard the computer voice
+    at must (file:///home/runner/work/domestique/domestique/job/tools/hear/walk.mjs:5:51)
+    at file:///home/runner/work/domestique/domestique/job/tools/hear/two-real.mjs:47:3
+
+Node.js v22.24.0
