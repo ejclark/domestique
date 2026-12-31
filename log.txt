@@ -1,0 +1,5 @@
+pass  by key, on Lifting: what is pressed keeps its place, a box holds it and gives it back  44705 ms
+pass  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  10752 ms
+{"ok":true,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":64048,"results":[{"name":"by key, on Lifting: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":44705,"detail":{"screens":5,"known":0,"missed":["lifting: \"Back to 3 days\""]}},{"name":"by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":10752,"detail":{"screens":3,"known":0,"missed":["dinner: \"About this page\"","the ride’s start: \"Show me a ride Try it now: a guided ride of abou\"","the ride’s start: \"Talk with the coach Ask it anything out loud as \""]}}]}
+(node:2826) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
