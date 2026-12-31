@@ -35,14 +35,15 @@ export const rideBarScenario = {
     const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(({ x, y }, id) => ({ x, y, id })) });
     /**
      * A finger down on a button for this long, then up. The browser times it, not this side: the other checks share this process, and one of
-     * them held it up so long that a brush of 0.2 s lasted 1.7 (GitHub, Dec 27). One that slides is timed here, and is long either way.
+     * them held it up so long that a brush of 0.2 s lasted 1.7 (GitHub, Dec 27). One that slides goes down and
+     * off in one go, and only then lies there: with 0.15 s between the two, a machine that stood still for 4.6 s left the finger on Finish as long
+     * as a real hold, and the ride rightly ended (issue 209). How long it lies there after is timed here: longer changes nothing.
      */
     const press = async (id, ms, slide) => {
       const from = await at(id), t0 = Date.now(); sent = [];
       if (!slide) await p.send('Input.synthesizeTapGesture', { x: from.x, y: from.y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
       else {
-        const going = [touch('touchStart', [from])];
-        await wait(150); going.push(touch('touchMove', [slide]));
+        const going = [touch('touchStart', [from]), touch('touchMove', [slide])];
         await wait(ms); await Promise.all([...going, touch('touchEnd', [])]);
       }
       sent.push(Date.now() - t0);
