@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--engine",
+  "moonshine-tiny"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 856
+}

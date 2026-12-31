@@ -1,0 +1,398 @@
+{
+ "how": {
+  "heard": 0.46,
+  "soon": 3,
+  "deaf": 129.3,
+  "deafAt": 524
+ },
+ "no": [
+  "heard 46 of 100 lines, not 80",
+  "deaf for 129.3 s from 524 s in, and the page said it was listening"
+ ],
+ "engine": "moonshine-tiny",
+ "load": {
+  "seconds": 807.8194375,
+  "pictures": {
+   "pictures": 48949,
+   "aSecond": 59.9,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.7,
+   "worst": 16.7,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.002,
+    "mb": 241
+   },
+   "renderer": {
+    "aSecond": 0.156,
+    "mb": 736
+   },
+   "GPU": {
+    "aSecond": 0.005,
+    "mb": 69
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.001,
+    "mb": 116
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 47
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.028,
+    "mb": 97
+   }
+  }
+ },
+ "orders": {
+  "quiet": {
+   "voice": {
+    "n": 14,
+    "ok": 8,
+    "half": 2.87,
+    "worst": 3.15
+   },
+   "people": {
+    "n": 14,
+    "ok": 11,
+    "half": 2.58,
+    "worst": 2.91
+   },
+   "wrong": 1,
+   "strayLines": 3,
+   "strayWords": 4,
+   "strayOrders": [
+    "Thirty pounds.",
+    "Ready."
+   ],
+   "missed": [
+    "*no -> Now,",
+    "ten reps -> Ten rats,",
+    "eight reps -> Ape rats,",
+    "I got twelve -> I'm back well.",
+    "*two -> -",
+    "fifteen pounds -> -",
+    "skip this one -> Fifteen pounds.",
+    "go up five -> Go outside,",
+    "*eight -> It's..."
+   ]
+  },
+  "gym": {
+   "voice": {
+    "n": 14,
+    "ok": 7,
+    "half": 3.09,
+    "worst": 3.44
+   },
+   "people": {
+    "n": 14,
+    "ok": 10,
+    "half": 2.71,
+    "worst": 2.89
+   },
+   "wrong": 0,
+   "strayLines": 7,
+   "strayWords": 11,
+   "strayOrders": [
+    "Ready.",
+    "30 pounds",
+    "Pause.",
+    "Done.",
+    "Fifteen pounds."
+   ],
+   "missed": [
+    "skip this one -> This is right. | uh",
+    "*five -> I'll",
+    "*nine -> uh",
+    "go up five -> -",
+    "I got twelve -> Go of fight, | I'm Gus Lowe.",
+    "eight reps -> Hey, brats.",
+    "ten reps -> In rest.",
+    "twenty five pounds -> One before I found.",
+    "*six -> Uh... | Fix.",
+    "*two -> Thank you.",
+    "I got eight -> uh | I think that's a..."
+   ]
+  },
+  "music": {
+   "voice": {
+    "n": 14,
+    "ok": 4,
+    "half": 2.93,
+    "worst": 3.09
+   },
+   "people": {
+    "n": 14,
+    "ok": 4,
+    "half": 2.74,
+    "worst": 2.89
+   },
+   "wrong": 0,
+   "strayLines": 4,
+   "strayWords": 9,
+   "strayOrders": [
+    "15 pounds"
+   ],
+   "missed": [
+    "thirty pounds -> Early pounds.",
+    "*go -> -",
+    "*three -> -",
+    "done -> -",
+    "eight reps -> A brand.",
+    "go up five -> So aside,",
+    "I got eight -> I think I'm eight.",
+    "*eight -> -",
+    "skip this one -> Stick this one.",
+    "*yes -> -",
+    "*two -> -",
+    "*nine -> -",
+    "*nine -> -",
+    "*go -> -",
+    "*eight -> -",
+    "I got twelve -> I got real.",
+    "pause -> Pass.",
+    "twenty five pounds -> Only five pounds.",
+    "ten reps -> And rats.",
+    "*no -> -"
+   ]
+  },
+  "song": {
+   "voice": {
+    "n": 14,
+    "ok": 1,
+    "half": 3.1,
+    "worst": 3.1
+   },
+   "people": {
+    "n": 14,
+    "ok": 1,
+    "half": 3.74,
+    "worst": 3.74
+   },
+   "wrong": 0,
+   "strayLines": 20,
+   "strayWords": 92,
+   "strayOrders": [
+    "Thirty pounds.",
+    "Two."
+   ],
+   "missed": [
+    "done -> -",
+    "ready -> Brockle.",
+    "twenty five pounds -> It's a good time.",
+    "*no -> -",
+    "*yes -> -",
+    "fifteen pounds -> We're making a smoothie.",
+    "*nine -> Yeah, I will talk and roll up. | Snow.",
+    "eight reps -> I'm not a law, I'm not a law.",
+    "ten reps -> Oh, he brought the toys. Oh, I love it, boy. | And that,",
+    "I got twelve -> We are ready to go.",
+    "pause -> I'm not going to do it. | I'm going to go. | on the road.",
+    "*go -> ♪ The night is long, but the world is ghost ♪",
+    "*eight -> And we are ready. | to go.",
+    "skip this one -> Yeah, I'll be right back. | Here are your other girls. It is one.",
+    "*six -> Hi, this is my math first.",
+    "*go -> Die, die, die. | The bull of the tithe or another one.",
+    "*eight -> And we are ready.",
+    "go up five -> for it. | Here i will",
+    "*no -> save you! | Oh, it is not.",
+    "ready -> -",
+    "*yes -> The cold, cold, tight, far-out everyone.",
+    "*nine -> Yes, our ready to go. | I'm sorry.",
+    "*three -> fire party, roll up slow",
+    "I got eight -> Tonight is long but a happy",
+    "*five -> we are ready to go",
+    "done -> Hi, smile on the floor."
+   ]
+  }
+ },
+ "made": {
+  "t": -0.336,
+  "k": "engine",
+  "name": "moonshine-tiny",
+  "took": 4.384,
+  "bytes": {
+   "adapter.ort": 51441771,
+   "cross_kv.ort": 51441771,
+   "decoder_kv.ort": 51441771,
+   "encoder.ort": 51441771,
+   "frontend.ort": 51441771,
+   "streaming_config.json": 51441771,
+   "tokenizer.bin": 51441771
+  }
+ },
+ "passes": {
+  "t": 813.679,
+  "k": "pass",
+  "busy": 48.055,
+  "sound": 812.0000000001161,
+  "behind": 0
+ },
+ "plan": "orders",
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 112,
+  "heard": 51,
+  "half": 2.54,
+  "nine": 2.95,
+  "worst": 39.03,
+  "missed": [
+   11,
+   16,
+   43,
+   63,
+   72,
+   82,
+   91,
+   104,
+   119,
+   212,
+   217,
+   227,
+   236,
+   240,
+   251,
+   255,
+   260,
+   287,
+   310,
+   320,
+   324,
+   401,
+   405,
+   410,
+   416,
+   420,
+   424,
+   437,
+   457,
+   473,
+   478,
+   487,
+   492,
+   496,
+   501,
+   514,
+   524,
+   529,
+   598,
+   607,
+   613,
+   618,
+   623,
+   628,
+   633,
+   637,
+   642,
+   647,
+   652,
+   663,
+   673,
+   679,
+   684,
+   693,
+   698,
+   703,
+   707,
+   713,
+   718,
+   729,
+   735
+  ]
+ },
+ "listener": {
+  "lines": 112,
+  "heard": 51,
+  "half": 2.85,
+  "nine": 3.16,
+  "worst": 42.62,
+  "missed": [
+   11,
+   16,
+   43,
+   63,
+   72,
+   82,
+   91,
+   104,
+   119,
+   212,
+   217,
+   227,
+   236,
+   240,
+   251,
+   255,
+   260,
+   287,
+   310,
+   320,
+   324,
+   401,
+   405,
+   410,
+   416,
+   420,
+   424,
+   437,
+   457,
+   473,
+   478,
+   487,
+   492,
+   496,
+   501,
+   514,
+   524,
+   529,
+   598,
+   607,
+   613,
+   618,
+   623,
+   628,
+   633,
+   637,
+   642,
+   647,
+   652,
+   663,
+   673,
+   679,
+   684,
+   693,
+   698,
+   703,
+   707,
+   713,
+   718,
+   729,
+   735
+  ]
+ },
+ "results": 399,
+ "counts": {
+  "engine": 1,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "speechstart": 117,
+  "result": 399,
+  "words": 395,
+  "heard": 128,
+  "pass": 81,
+  "same": 4
+ },
+ "scraps": 75,
+ "heard": 128,
+ "errors": []
+}
