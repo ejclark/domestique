@@ -1,0 +1,43 @@
+laptop: 38 pictures, 20 to look at
+  front door: covered: CC BY 2.0 by A
+  choosing a workout: "Workout" lies over "60 min endurance"
+  choosing a workout: "Done" lies over "60 min · load 41"
+  warm-up: covered: effort-tap by [object SVGAnimatedString]
+  warm-up, view Overview: covered: effort-tap by [object SVGAnimatedString]
+  warm-up, view Data: "Cadence average" lies over "5:06"
+  warm-up, view Data: "Speed now (estimated from power)" lies over "of 52:00"
+  before or in interval 1: covered: effort-tap by [object SVGAnimatedString]
+  strap gone: covered: effort-tap by [object SVGAnimatedString]
+  strap back: covered: effort-tap by [object SVGAnimatedString]
+  pedals gone: covered: effort-tap by [object SVGAnimatedString]
+  pedals gone: "Easy spin, 2–3 of 10" lies over "1 of 3"
+  pedals back: covered: effort-tap by [object SVGAnimatedString]
+  before the page goes: covered: effort-tap by [object SVGAnimatedString]
+  gone on: covered: effort-tap by [object SVGAnimatedString]
+  gone on: "Z1" lies over "under 110 W"
+  near the end: covered: effort-tap by [object SVGAnimatedString]
+  free ride, view Data: "Elapsed" lies over "9:06"
+  free ride, view Data: "Moving" lies over "ride time"
+  front door, after: covered: CC BY 2.0 by A
+phone: 39 pictures, 19 to look at
+  choosing a workout: "Workout" lies over "top Z2, easy"
+  choosing a workout: "What FTP, load and the zones mean" lies over "clock and voice cues only, not saved"
+  warm-up: covered: effort-tap by [object SVGAnimatedString]
+  warm-up, view Overview: covered: effort-tap by [object SVGAnimatedString]
+  warm-up, view Data: "Cadence now" lies over "5:06"
+  before or in interval 1: covered: effort-tap by [object SVGAnimatedString]
+  strap gone: covered: effort-tap by [object SVGAnimatedString]
+  strap back: covered: effort-tap by [object SVGAnimatedString]
+  pedals gone: covered: effort-tap by [object SVGAnimatedString]
+  pedals gone: "Easy spin, 2–3 of 10" lies over "1 of 3"
+  pedals back: covered: effort-tap by [object SVGAnimatedString]
+  before the page goes: covered: effort-tap by [object SVGAnimatedString]
+  gone on: covered: effort-tap by [object SVGAnimatedString]
+  gone on: "--" lies over "−2"
+  gone on: "no strap" lies over "+2"
+  gone on: "Z2" lies over "Opens from your big number, too"
+  near the end: covered: effort-tap by [object SVGAnimatedString]
+  free ride, view Data: "Ride so far" lies over "9:06"
+  free ride, view Data: "Ride so far" lies over "ride time"
+(node:2650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
