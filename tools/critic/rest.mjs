@@ -49,7 +49,8 @@ try {
   if (opt('--css')) await p.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(opt('--css', ''))} }))`);
   await h.tap('start'); await h.run(3);
   if (a.includes('--warm')) {
-    await h.say('no'); await h.run(4); await snap('warm-ask'); await h.say('go');
+    const asks = (what) => h.until(`${what}.test(document.getElementById('exercise').textContent + document.getElementById('ask-box').textContent)`, 20);
+    await h.run(7); await h.say('no'); if (!await asks('/warm-up first/')) throw new Error('the warm-up was not offered'); await h.run(4); await snap('warm-ask'); await h.say('go');
     for (const [at, sec] of [[3, 2], [12, 9], [22, 10], [43, 21], [50, 7], [83, 33]]) { await h.run(sec); await snap(`warm-${at}`); }
     await h.until(`document.getElementById('live').dataset.screen !== 'warm'`, 60); await h.run(1); await snap('warm-over');
   } else await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');

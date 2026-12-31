@@ -8,6 +8,9 @@ import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { len, sub } from '../../src/lifter3d/maths.js';
 import { MOVES, PACE, isMove, loadMove, moveAt } from '../../src/lifter3d/moves/index.js';
 import { FILES } from '../../src/lifter3d/lifts/index.js';
+import { existsSync } from 'node:fs';
+import { standIn } from '../../src/strength/how-pics.js';
+import { gentle } from '../../src/strength/gentle.js';
 
 const ids = Object.keys(MOVES), moves = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await loadMove(id)]))), shows = Object.fromEntries(ids.map((id) => [id, perform(moves[id], body)]));
 const stretches = ids.filter((id) => MOVES[id].glow), KS = [0, 0.25, 0.5, 0.75, 1];
@@ -41,4 +44,10 @@ test('the light lies on his skin, over the muscle that is named, on the side tha
   const near = (p) => { let best = 9; for (let i = 0; i < body.pos.length; i += 3) best = Math.min(best, Math.hypot(body.pos[i] - p[0], body.pos[i + 1] - p[1], body.pos[i + 2] - p[2])); return best; };
   for (const id of stretches) { const { glow, side } = MOVES[id]; assert.ok(['L', 'R'].includes(side)); assert.equal(glow.path.length, 4); for (const p of glow.path) assert.ok(near(p) < glow.wide * 0.6, `${id}: ${p} is ${near(p).toFixed(3)} from his skin`); }
   const { hip } = shows['hip-hold'].by(1).joints.L; assert.ok(MOVES['hip-hold'].near(shows['hip-hold'].by(1).joints).some((p) => len(sub(p, hip)) < 0.45));
+});
+
+test('where he cannot be drawn live, each move has two pictures of him, in the tank and without it', () => {
+  for (const id of Object.keys(MOVES)) for (const folder of ['', 'bare/']) for (const w of ['in', 'held']) assert.ok(existsSync(new URL(`../../src/lifter3d/moves/stills/${folder}${id}-${w}.webp`, import.meta.url)), `${folder}${id}-${w}`);
+  assert.match(standIn(gentle('hip-hold'), 0), /hip-hold-in\.webp" [^>]*opacity="1"[^]*hip-hold-held\.webp" [^>]*opacity="0"/);
+  assert.match(standIn(gentle('hip-hold'), 1), /hip-hold-held\.webp" [^>]*opacity="1"/);
 });
