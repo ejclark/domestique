@@ -72,7 +72,7 @@ test('the new column changes nothing that was saved before it', () => {
   assert.equal(db.prepare('SELECT body FROM notes').get().body, null);
 });
 
-// ---- the report of a whole workout (ADR 0132) ----
+// ---- the report of a whole workout (ADR 0134) ----
 const report = (text, last, more = {}) => ({ op: 'report', id: 'report-lift-900', by: 'lift', text, last, workout: 900, ...more });
 
 test('a report is one row a workout: made again it takes the place of the last, and an older, shorter copy doesn’t', async () => {

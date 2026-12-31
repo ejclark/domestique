@@ -1,5 +1,5 @@
 /**
- * The whole report of a workout, on its way to the lifter's private account once the workout is over (ADR 0132): the text Copy report gives, with when the microphone opened, how late each
+ * The whole report of a workout, on its way to the lifter's private account once the workout is over (ADR 0134): the text Copy report gives, with when the microphone opened, how late each
  * line came and what was done about it. Nothing to tap. The record on the device (buddy-log.js) is what waits: it is marked (`filed`) only when the account says it has it, so no signal, a
  * closed tab or a lost answer costs another try. One row a workout, all its parts in it, put in place of the one before when there is more to tell.
  *

@@ -107,7 +107,7 @@ export function setupBuddy({ storage, voice, wanted }) {
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const words = new WordsOut({ log, kind: 'lift', storage, build: () => build }); // what they say, on its way to their account (ADR 0120)
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
-  const report = new ReportOut({ log, words, env, onNews: () => drawReport() }); // the whole of it, once a workout is over (ADR 0132)
+  const report = new ReportOut({ log, words, env, onNews: () => drawReport() }); // the whole of it, once a workout is over (ADR 0134)
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
   const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => report.line(), away: () => report.away(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   const drawReport = () => {

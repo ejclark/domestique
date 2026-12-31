@@ -1,5 +1,5 @@
 /**
- * Done, and nothing to copy (ADR 0132): two made-up lifters go through a whole workout by voice, each in a real browser with nothing shared, against the real server on
+ * Done, and nothing to copy (ADR 0134): two made-up lifters go through a whole workout by voice, each in a real browser with nothing shared, against the real server on
  * this computer. One presses Done with signal. The other's account can't be reached from before the end; Done, the tab is closed, and only then is there signal again:
  * the page is opened once more. What the account holds is then held against what Copy report gives. Made-up lines only.
  */

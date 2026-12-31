@@ -1,4 +1,4 @@
-# 0132 The report of a workout goes by itself
+# 0134 The report of a workout goes by itself
 
 - Status: accepted (the owner, Dec 31, 2026: he pressed Done and expected the report to be uploaded, and asked why he has to copy it by hand)
 - Date: 2026-12-31

@@ -4,7 +4,7 @@
 /** Rows kept in a day, for one person: more than a long day of talk, and a page gone wrong can't fill the database. Our own number. */
 const KEPT_A_DAY = 500;
 /** The day in the owner's zone. @param {number} now */
-/** The report of a whole workout, sent when it is over (ADR 0132): longer than any remark, so it has room of its own and few a day. In bytes: a row of D1 holds 2 MB. Our own numbers. */
+/** The report of a whole workout, sent when it is over (ADR 0134): longer than any remark, so it has room of its own and few a day. In bytes: a row of D1 holds 2 MB. Our own numbers. */
 const REPORT_BYTES = 600_000;
 const REPORTS_A_DAY = 12;
 /** Ids of reports. No remark can take one, or its time would keep the report out. */
