@@ -1,0 +1,82 @@
+[
+ {
+  "size": "1920x1080",
+  "slower": 1,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 1.2014558818332803,
+   "longest": 933.2999999999993,
+   "late": 100,
+   "pictures": 18
+  },
+  "clip": {
+   "fps": 29.964161970050714,
+   "longest": 50,
+   "late": 0,
+   "pictures": 404
+  },
+  "ready": {
+   "live": 11407,
+   "clip": 753.8000000000466
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "No graphics chip draws the 3D here. The clip is smooth",
+  "errors": []
+ },
+ {
+  "size": "1280x720",
+  "slower": 1,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 2.0923184913708734,
+   "longest": 616.5999999999985,
+   "late": 96.7741935483871,
+   "pictures": 32
+  },
+  "clip": {
+   "fps": 30.001217233157433,
+   "longest": 33.5,
+   "late": 0,
+   "pictures": 420
+  },
+  "ready": {
+   "live": 9070.699999999953,
+   "clip": 507.4000000000233
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "No graphics chip draws the 3D here. The clip is smooth",
+  "errors": []
+ },
+ {
+  "size": "1920x1080",
+  "slower": 4,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 1.1486952173736773,
+   "longest": 1666.5999999999985,
+   "late": 94.11764705882354,
+   "pictures": 18
+  },
+  "clip": {
+   "fps": 30.00135344451629,
+   "longest": 33.5,
+   "late": 0,
+   "pictures": 400
+  },
+  "ready": {
+   "live": 13786.699999999953,
+   "clip": 844
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "No graphics chip draws the 3D here. The clip is smooth",
+  "errors": []
+ }
+]
+(node:2495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
