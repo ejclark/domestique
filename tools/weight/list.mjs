@@ -9,7 +9,7 @@ import { filesIn } from './slim.mjs';
 /** 72 bits: two files with the same one won't happen in our lifetime. */
 export const hashOf = (bytes) => createHash('sha256').update(bytes).digest().subarray(0, 9).toString('base64url');
 /** Not on it: what always comes fresh, our own numbers, and the hearing test, which isn't kept. */
-const OFF = /^(version\.json|files\.json|pages\.json|sw\.js|(metrics|test|voice)\/)/;
+const OFF = /^(version\.json|files\.json|pages\.json|sw\.js|(metrics|test|voice|two-mics)\/)/;
 export function list(site, version) {
   const pages = join(site, 'pages.json'), files = Object.fromEntries(filesIn(site).map((f) => relative(site, f)).filter((f) => !OFF.test(f)).sort().map((f) => [f, hashOf(readFileSync(join(site, f)))]));
   writeFileSync(join(site, 'files.json'), JSON.stringify({ version, files, pages: existsSync(pages) ? JSON.parse(readFileSync(pages, 'utf8')) : {} })); rmSync(pages, { force: true });
