@@ -36,7 +36,7 @@ onmessage = async ({ data: d }) => {
       stream.addAudio(d.x, 16000);
       sound += d.x.length / 16000;
       waiting += 1;
-      if (cut && ended(d.x)) { const at = performance.now(); stream.stop(); stream.start(); busy += performance.now() - at; }
+      if (cut && ended(d.x)) { postMessage({ k: 'cut' }); const at = performance.now(); stream.stop(); stream.start(); busy += performance.now() - at; }
       if (!due) { due = true; setTimeout(pass, 0); }
     }
   } catch (e) { postMessage({ k: 'fail', why: String(e.stack ?? e).slice(0, 400) }); }

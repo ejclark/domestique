@@ -2,10 +2,25 @@
  * A recogniser that runs inside the page, dressed as the browser's own (start, stop, result, end), so src/talk-listen.js and the whole app use it not
  * knowing. A test only: nothing of the app loads it, and it fetches its model from its maker. Runs in the page; the engine runs in a worker.
  */
-const BLOCK = `registerProcessor('take', class extends AudioWorkletProcessor {
-  constructor() { super(); this.a = new Float32Array(1600); this.n = 0; }
-  process([[x]]) { if (x) for (const v of x) { this.a[this.n++] = v; if (this.n === 1600) { this.port.postMessage(this.a); this.a = new Float32Array(1600); this.n = 0; } } return true; }
-});`;
+/**
+ * The track's own sound, a tenth of a second at a time at 16 kHz, straight from the microphone. Not through an AudioContext: that one runs on the clock of the
+ * loudspeaker, and on a machine whose loudspeaker takes its time each word came a second and a half late (Dec 31).
+ */
+async function flow(track, give) {
+  const from = new MediaStreamTrackProcessor({ track }).readable.getReader();
+  let out = new Float32Array(1600), n = 0, left = 0, sum = 0, k = 0;
+  for (let r; !(r = await from.read()).done;) {
+    const a = r.value, x = new Float32Array(a.numberOfFrames), step = a.sampleRate / 16000;
+    a.copyTo(x, { planeIndex: 0, format: 'f32-planar' });
+    a.close();
+    for (const v of x) {
+      sum += v; k += 1; left += 1;
+      if (left < step) continue;
+      out[n] = sum / k; n += 1; left -= step; sum = 0; k = 0;
+      if (n === 1600) { give(out); out = new Float32Array(1600); n = 0; }
+    }
+  }
+}
 
 let one = null;
 /** The engine, once for the page: model loaded, sound flowing into it. */
@@ -19,16 +34,13 @@ function engine({ name, terms, tune, every, cut, track }) {
         if (d.k === 'ready') { add('engine', { name, took: Math.round(performance.now() - at) / 1000, bytes: d.bytes }); ok(); }
         else if (d.k === 'fail') { add('engine', { name, fail: d.why }); no(new Error(d.why)); }
         else if (d.k === 'pass') add('pass', { busy: Math.round(d.busy) / 1000, sound: d.sound, behind: d.behind });
+        else if (d.k === 'cut') add('cut');
         else e.on?.(d);
       };
       w.postMessage({ k: 'load', size, terms, tune, every, cut });
     });
-    const ac = new AudioContext({ sampleRate: 16000 });
-    await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([BLOCK], { type: 'text/javascript' })));
-    const stream = track ? new MediaStream([track]) : await navigator.mediaDevices.getUserMedia({ audio: true }), node = new AudioWorkletNode(ac, 'take');
-    node.port.onmessage = ({ data }) => w.postMessage({ k: 'sound', x: data }, [data.buffer]);
-    ac.createMediaStreamSource(stream).connect(node).connect(ac.destination);
-    await ac.resume();
+    const mine = track ?? (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0];
+    flow(mine, (x) => w.postMessage({ k: 'sound', x }, [x.buffer]));
     return e;
   })();
   return one;
