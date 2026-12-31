@@ -58,14 +58,15 @@ export function looker() {
   };
   /** Seconds since the walk's day began (walk.mjs). */
   const DAY = Date.UTC(2035, 0, 1, 15);
+  const exact = (t) => Math.round((t - DAY) / 10) / 100;
   const at = (t) => Math.round((t - DAY) / 1000);
   let up = new Map(); // line -> since when
   let heardAt = 0;
   let saidAt = 0;
   const news = (rows) => {
     const r = window.rehearsal;
-    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text, now: window.walkNow?.() });
-    for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', what: r.heard[heardAt].text });
+    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', t: exact(r.says[saidAt].at), what: r.says[saidAt].text, now: window.walkNow?.() });
+    for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', t: exact(r.now()), what: r.heard[heardAt].text });
     const now = lines();
     const were = new Set([...up.values()].map((v) => mask(v.line)));
     for (const l of now) if (!up.has(still(l)) && /\d/.test(l) && were.has(mask(l))) ticks.set(mask(l), (ticks.get(mask(l)) ?? 0) + 1);
@@ -77,6 +78,7 @@ export function looker() {
     const next = new Map();
     for (const l of now) next.set(still(l), up.get(still(l)) ?? { line: l, at: r.now() });
     up = next;
+    window.seer?.();
     return fresh.length + gone.length;
   };
   /**
@@ -119,6 +121,7 @@ export function looker() {
       await document.fonts.ready;
       await Promise.all([...document.images].filter((i) => i.checkVisibility()).map((i) => (i.loading = 'eager', i.decode().catch(() => 0))));
       // a style's own motion runs on the real clock, not on ours: show where it ends, or where an endless one begins
+      window.steady?.rest();
       for (const a of document.getAnimations()) {
         const end = a.effect?.getComputedTiming().endTime;
         if (a.playState !== 'running') continue;

@@ -11,6 +11,10 @@
 .st-hears i:nth-child(4) { --up: 0.7; animation-delay: -0.5s !important; }
 .st-hears i:nth-child(5) { --up: 0.4; animation-delay: -0.25s !important; }
 @keyframes hears { from { transform: scaleY(0.18); } to { transform: scaleY(var(--up, 1)); } }
+/* The browser is behind: the bars go, since they look like live listening, and the microphone wears the three dots of "it's being worked on" (gear.css) */
+.st-lift .st-buddy .st-hears[data-behind="true"] { visibility: hidden; }
+.st-lift .st-buddy button.st-mic[data-sign="behind"] { --g: var(--sign-dots); }
+@media (prefers-reduced-motion: no-preference) { .st-lift .st-buddy button.st-mic[data-sign="behind"]::before { animation: coming 1s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .st-hears[data-moving="true"] i { animation: none; transform: scaleY(var(--up, 1)); } }
 
 .st-lift .st-buddy button.st-mic[data-sign="noted"] { background: var(--mark-cyan); color: var(--bg); }
@@ -22,7 +26,7 @@
 
 /* The words that always work, each with what it does; the rest of them in one line. Over everything: it is what they asked for */
 .st-lift #live > .st-can-say { z-index: 6; max-width: 100%; box-sizing: border-box; }
-.st-can-say .st-say-row { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; align-items: baseline; }
+.st-can-say .st-say-row { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; align-items: baseline; }
 .st-can-say .st-say-row small { color: var(--muted); font: 500 15px/1.2 var(--font-text); }
 .st-can-say .st-say-also { margin-top: 3px; max-width: 330px; color: var(--muted); font: 500 15px/1.35 var(--font-text); }
 .st-can-say :is(.st-say-row, .st-say-also) { grid-column: 1 / -1; }

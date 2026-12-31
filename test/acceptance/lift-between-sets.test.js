@@ -98,7 +98,7 @@ test('Q: "Maybe one or two", after either lift of a pair, asked aloud or not. Is
     await g.say(line);
     await g.wait(4);
     assert.deepEqual(lefts(g), { 'incline-press': null, curl: 1 }, `${line}, ${wait} s in${room ? ', others may be heard' : ''}`);
-    assert.ok(g.since(from).includes('Curl, 1 left.'));
+    assert.ok(g.since(from).some((x) => /^Curl, 1 left\. And the incline press\?$/.test(x)), 'said back, and the other one asked by name');
   }
 });
 

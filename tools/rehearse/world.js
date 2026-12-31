@@ -58,12 +58,15 @@ export function world(opts = {}) {
   const run = async (ms) => {
     turning = true;
     const end = t + ms;
+    await window.steady?.step();
     while (t < end) {
       const upTo = Math.min(end, t + 125);
       let n = 0;
       while (step(upTo)) if ((n += 1) > 20000) throw new Error('a timer asks for no time again and again, last ' + String(last).slice(0, 300));
       paint();
+      window.steady?.now();
       await breathe();
+      await window.steady?.step(); // a walk that has to be the same every time (tools/critic/steady.js)
     }
     turning = false;
     sessionStorage.setItem('rehearsal:clock', String(t));
@@ -142,12 +145,19 @@ export function world(opts = {}) {
       if (error) this.onerror?.({ error });
       this.onend?.();
     }
-    stop() { this.finish(); }
+    stop() {
+      if (!ear.slow || rec !== this) return this.finish();
+      rec = null; // a slow connection: the microphone is closed, and the end comes when all is written (ADR 0133)
+      window.clearTimeout(this.quiet);
+      this.onaudioend?.();
+      window.setTimeout(() => this.onend?.(), ear.slow);
+    }
     abort() { this.finish('aborted'); }
   }
   window.SpeechRecognition = window.webkitSpeechRecognition = Recognition;
   const send = (r, text, isFinal) => r.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });
   const ear = {
+    slow: 0, // ms a closed session goes on writing; 0: it ends at once
     get open() { return Boolean(rec); },
     lost,
     /** Say something out loud, a word at a time. @returns when it is over, by the clock */
@@ -163,7 +173,7 @@ export function world(opts = {}) {
         send(on, got.join(' '), false);
         if (i === w.length - 1) {
           const r = on;
-          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => r.finish(), 700); } }, 450);
+          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => (ear.slow ? r.stop() : r.finish()), 700); } }, 450);
         }
       }, i * 330));
       heard.push({ at: t, text });

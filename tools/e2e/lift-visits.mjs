@@ -34,7 +34,7 @@ export const liftVisitsScenario = {
     await p.waitFor(`document.querySelector('a[href$="strength.html"]')`, 'the front door');
     await p.tap('a[href$="strength.html"]');
     await lands('from the front door');
-    await refresh(); await lands('after a refresh');
+    await refresh(); await lands('after a refresh'); await p.letters();
     const { width, height } = await p.evaluate('({ width: innerWidth, height: innerHeight })');
     for (const [name, w, h, mobile] of [['a phone', 412, 785, true], ['a phone on its side', 785, 360, true], ['a laptop', 1512, 860, false], ['a TV', 1920, 1080, false]]) { // each name on one line, inside its tile (Eric, Dec 27)
       await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });

@@ -75,6 +75,7 @@ export const liftTopScenario = {
       await p.go(`${base}apps.html`);
       await p.go(`${base}strength.html#demo`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'ready' || document.getElementById('live').dataset.screen === 'set'`, 'the made-up workout');
+      await p.letters(); // the machine's own, while ours were on their way, are wider: "Made-up workout" ran 10 px into the strip for that moment (issue 277)
       const tag = async (when) => {
         must(await p.evaluate(seen('demo-tag')), `${size}, ${when}: nothing says it is made up`);
         for (const id of ['track', 'left', 'finish']) if (await p.evaluate(touch('demo-tag', id))) say(`${when}: "Made-up workout" lies over ${id}`);
@@ -107,7 +108,7 @@ export const liftTopScenario = {
       const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/top-${n}-${width}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
       await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
-      await fresh(p, base);
+      await fresh(p, base); await p.letters();
       await p.evaluate(`rehearsal.ear.die(); document.getElementById('start').click()`);
       const on = () => p.evaluate(`document.getElementById('live').dataset.screen`);
       for (let i = 0; i < 40 && await on() !== 'rest'; i += 1) { await p.evaluate(TAP); await p.evaluate('rehearsal.run(2000)'); }

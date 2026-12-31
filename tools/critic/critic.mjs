@@ -28,6 +28,8 @@ import { codeHash, walk } from './walk.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const KINDS = ['missing', 'words', 'layout', 'timing', 'flow', 'teaching', 'idea'];
 const MOST_RECHECKS = 3;
+/** Percent of a page's phrases that differ before the whole of it is read again. */
+const BIG = 20;
 const MOST_GLANCES = 11;
 const LIFT = 'strength.html';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -140,6 +142,32 @@ export function stoodAlike(was, is) {
   return [...a].every(([k, s]) => !b.has(k) || Math.abs(b.get(k) - s) <= STAY);
 }
 
+/** What every picture of a walk shows, a short hash each, kept with the receipt so the next reader opens only what changed. */
+export const shotsOf = (rows) => rows.filter((r) => r.who === 'PICTURE').map((r) => r.look.slice(0, 8));
+
+/** The pictures that show something the version before never showed. */
+export const redrawn = (rows, was) => { const old = new Set(was ?? []); return was ? rows.filter((r) => r.who === 'PICTURE' && !old.has(r.look.slice(0, 8))).map((r) => r.what) : []; };
+
+/**
+ * The pictures a reader of a change opens: those that show something else than before, those beside a line that came, and the neighbours of each.
+ * Nine releases in a row changed none or one of 37, and every reader opened them all (Dec 29). All of them when it isn't known what the version
+ * before showed, when nothing visible explains the change, or when over half would be opened anyway.
+ * @param {object[]} rows the walk @param {string[]|undefined} was shotsOf the version before @param {string} text walk.txt @param {string[]} come lines new in it
+ */
+export function touched(rows, was, text, come) {
+  const names = rows.filter((r) => r.who === 'PICTURE').map((r) => r.what), now = shotsOf(rows);
+  if (!was) return names;
+  const old = new Set(was), hit = new Set(now.flatMap((h, i) => (old.has(h) ? [] : [i])));
+  const lines = text.split('\n'), fresh = new Set(come), pic = (l) => names.findIndex((n) => /  PICTURE\b/.test(l) && l.includes(n));
+  lines.forEach((l, i) => {
+    if (/^\d+:\d\d  GONE AGAIN/.test(l) || !fresh.has(l.replace(/^\d+:\d\d  /, ''))) return; // how long a line stood never falls twice alike, and the reader has it in words
+    const after = lines.slice(i).map(pic).find((k) => k >= 0);
+    if (after !== undefined) hit.add(after);
+  });
+  const open = new Set([...hit].flatMap((i) => [i - 1, i, i + 1]).filter((i) => i >= 0 && i < names.length));
+  return !open.size || open.size > names.length / 2 ? names : names.filter((_, i) => open.has(i));
+}
+
 /** Which readers a change needs, on a page whose talk is read by itself. @param {object} sig @param {object} was the receipt it came from @param {boolean} seen the screens showed the same */
 export const needed = (sig, was, seen) => (sig.talk === undefined ? ['recheck'] : [...(seen && sig.looks === was.looks ? [] : ['recheck']), ...(sig.talk === was.talk ? [] : ['talk'])]);
 
@@ -166,14 +194,32 @@ export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2
 const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
 export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
 
-/** How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike? */
-export function modeFor(rows, page, sig, full = false, seen = () => false) {
+/** The lines of a ride's walk that show a phrase the version before never showed. Line by line the clock makes nearly all of them new. */
+export function newOnes(was, is) {
+  const had = phrases(was, 4, true).all;
+  return is.split('\n').filter((l) => /^\d+:\d\d  ON SCREEN NOW/.test(l) && [...phrases(l, 4, true).all].some((p) => !had.has(p))).map((l) => l.replace(/^\d+:\d\d  /, ''));
+}
+
+/** How much of what stood on the screen differs between two walks, in percent of their phrases. Not by lines: the ride's clock and legs make 15% of those new in the same version. */
+export function share(was, is) {
+  const [a, b] = [phrases(was, 4, true), phrases(is, 4, true)];
+  const apart = a.stayed.filter((p) => !b.all.has(p)).length + b.stayed.filter((p) => !a.all.has(p)).length;
+  return Math.round((100 * apart) / Math.max(1, a.stayed.length + b.stayed.length));
+}
+
+/**
+ * How this version gets judged, going by the receipts of its page so far. seen: did that receipt's walk show the same, where the words never fall twice alike?
+ * far: how much of the page (percent) differs from the whole reading nearest to it. With that known, size decides when the whole page is read again and not a count:
+ * on the ride page every whole reading of a small change named the points of the one before (docs/critics.md). It measures from a whole reading, so small steps add up.
+ */
+export function modeFor(rows, page, sig, full = false, seen = () => false, far = null) {
   const mine = rows.filter((r) => r.page === page);
   const same = mine.filter((r) => r.kind !== 'same' && r.unseen === sig.unseen && r.looks === sig.looks && r.talk === sig.talk && (r.walk === sig.walk || seen(r.id))).at(-1);
   if (same) return { kind: 'same', of: same };
   const judged = mine.filter((r) => r.kind !== 'same');
   const whole = judged.map((r) => r.kind).lastIndexOf('full');
-  if (full || whole < 0 || judged.length - 1 - whole >= MOST_RECHECKS) return { kind: 'full' };
+  const due = far ? far(judged.filter((r) => r.kind === 'full')) >= BIG : judged.length - 1 - whole >= MOST_RECHECKS;
+  if (full || whole < 0 || due) return { kind: 'full' };
   return { kind: 'recheck', of: judged };
 }
 
@@ -195,8 +241,8 @@ export function changed(was, is) {
 }
 
 /** The version this one came from: of those judged, the one whose walk differs least. Several builders judge side by side, so the last row may be somebody else's. */
-export function closest(judged, walkOf, now) {
-  const far = (r) => { const t = walkOf(r.id); if (!t) return Infinity; const d = changed(t, now); return d.gone.length + d.come.length; };
+export function closest(judged, walkOf, now, apart = (was, is) => { const d = changed(was, is); return d.gone.length + d.come.length; }) {
+  const far = (r) => { const t = walkOf(r.id); return t ? apart(t, now) : Infinity; };
   return judged.map((r) => ({ r, d: far(r) })).sort((x, y) => x.d - y.d)[0].r;
 }
 
@@ -265,8 +311,21 @@ export async function hold({ root, ledger, page, full = false, walked, dir = nul
   const kept = (id) => (existsSync(join(ledger, `metrics/critic/${id}.txt`)) ? read(join(ledger, `metrics/critic/${id}.txt`)) : null);
   const text = read(join(dir, 'walk.txt'));
   const showed = (id) => { const was = (kept(id) ?? '').split('\nROOM ON THE SCREEN')[0]; return spoken !== null ? alike(was, text) : alike(was, text, LIFT_LIKE) && saidAlike(was, text) && stoodAlike(was, text); };
+  const far = (whole) => Math.min(...whole.map((r) => kept(r.id)).filter(Boolean).map((was) => share(was.split('\nROOM ON THE SCREEN')[0], text)));
   const sections = [...new Set(seen.flatMap((r) => r.sections ?? []))].sort();
-  return { mode: modeFor(rows, page, sig, full, showed), seen, sig, text, sections, dir, now, spoken, kept, showed };
+  return { mode: modeFor(rows, page, sig, full, showed, s.whole === 'by size' ? far : null), seen, sig, text, sections, dir, now, spoken, kept, showed };
+}
+
+/**
+ * The reading a change is held against. A page judged by size (screens.json) gets one reader for a small change, and that is enough only when the reader is told
+ * which pictures the change drew differently: one who wasn't called a planted fault small, and small holds nothing back (Dec 30, ADR 0094). So where that
+ * reading kept no picture hashes (`shots`), the whole page is read, and that keeps them for the next.
+ */
+export function heldTo(judged, { kept, sig, text, heard, ride, bySize }) {
+  // the ride's clock and legs make noise of their own, so there phrases decide, and among equals the newest that said and showed the same
+  const like = (r) => (r.talk === sig.talk) + (r.looks === sig.looks);
+  const of = ride ? closest(judged.map((r, i) => ({ r, i })).sort((x, y) => like(y.r) - like(x.r) || y.i - x.i).map((x) => x.r), kept, text, (was, is) => share(was.split('\nROOM ON THE SCREEN')[0], is)) : closest(judged, kept, heard);
+  return bySize && !of.shots?.length ? { kind: 'full', of: undefined } : { kind: 'recheck', of };
 }
 
 /** Walk the page: the same as one that was read, or the prompts. */
@@ -280,7 +339,7 @@ async function run({ root, ledger, page, full, at, walked }) {
     const open = openStops(had, rows);
     return `${page} as it stands has a receipt (${had.id}). ${open.length ? `Still to answer:\n${open.map((x) => `  ${x.n}. ${x.moment}: ${x.what}`).join('\n')}` : 'Nothing to do.'}`;
   }
-  const { mode, seen, sig, text, sections, dir, now, kept, showed } = await hold({ root, ledger, page, full, walked });
+  const { mode, seen, sig, text, sections, dir, now, spoken, kept, showed } = await hold({ root, ledger, page, full, walked });
   const file = join(dir, 'walks.json'), walks = [...(existsSync(file) ? JSON.parse(read(file)) : []), { sig, text }]; // every walk of this version so far: no two fall quite alike
   writeFileSync(file, JSON.stringify(walks));
   const of = standsOn(rows, page, walks, kept);
@@ -292,8 +351,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
-  if (mode.kind === 'recheck') mode.of = closest(mode.of, kept, heard);
-  const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, sections, readers: {} };
+  if (mode.kind === 'recheck') Object.assign(mode, heldTo(mode.of, { kept, sig, text, heard, ride: spoken !== null, bySize: s.whole === 'by size' }));
+  const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');
     writeFileSync(join(dir, `${name}.md`), prompt);
@@ -308,7 +367,8 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('recheck')) {
     const d = changed(kept(mode.of.id) ?? '', heard);
     writeFileSync(join(dir, 'changed.txt'), `GONE SINCE THE VERSION BEFORE\n${d.gone.join('\n')}\n\nNEW IN THIS VERSION\n${d.come.join('\n')}\n`);
-    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'recheck.json'), before: before.recheck }), codes);
+    const open = touched(seen, mode.of.unseen === sig.unseen ? mode.of.shots : undefined, text, spoken === null ? d.come : newOnes(kept(mode.of.id) ?? '', text));
+    set('recheck', recheckPrompt({ as: s.walk, ship, dir, pictures: open, alike: names.length - open.length, redrawn: redrawn(seen, mode.of.shots), out: join(dir, 'recheck.json'), before: before.recheck }), Object.fromEntries(open.map((n) => [n, codes[n]])));
   }
   if (who.includes('looks')) set('looks', looksPrompt({ as: s.walk, ship, dir, pictures: names, out: join(dir, 'looks.json') }), codes);
   if (who.includes('bones')) {
@@ -326,8 +386,9 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, before: before.talk, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
+  const plain = existsSync(join(dir, 'asked.json')) ? JSON.parse(read(join(dir, 'asked.json'))) : []; // what a script can answer comes before anybody is paid to read (ADR 0132)
   const more = WALKS[s.walk] - walks.length;
-  return [...(more > 0 && !full ? [`${AGAIN} ${walks.length} walk(s) of this version so far, and up to ${WALKS[s.walk]} are held together: walk it again first, that is free.`] : []), `${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
+  return [...(more > 0 && !full ? [`${AGAIN} ${walks.length} walk(s) of this version so far, and up to ${WALKS[s.walk]} are held together: walk it again first, that is free.`] : []), ...(plain.length ? [`Mend these first, a script saw them and the release check stops on them (tools/critic/questions.mjs):`, ...plain.map((b) => `  ${b.q}, at ${b.s} s${b.state ? ` (${b.state})` : ''}: ${b.what}`)] : []), `${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');
 }
 

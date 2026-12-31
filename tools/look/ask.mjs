@@ -10,6 +10,8 @@
  *   node tools/look/ask.mjs run tools/rehearse/laptop.mjs --out "{out}"        any tool of ours that needs a browser
  *   node tools/look/ask.mjs fetch <key>                                       a look asked for before
  *   ... --camera                                                              the tool of --from's branch looks at --ref's page: before and after with one camera
+ *   ... --minutes 45                                                          a look longer than 20 minutes, 60 at most
+ *   ... --machine mac                                                       on a Mac, not on Linux
  *   ... --ref <commit> (HEAD)   --to <dir>   --wait <seconds> (480; 0: only ask)   --from <branch> (main: whose browser.yml runs)
  *
  * The commit has to be on GitHub: a held draft may go up unread (`node tools/ci/push.mjs --draft`). Exit 0: it ran and passed; 1: it ran and failed; 2: not done.
@@ -24,7 +26,7 @@ import { askProblem, keyOf, keyProblem, refOf } from './look.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const REPO = process.env.PIXEL_REPO || 'ejclark/domestique';
-const OURS = ['--ref', '--to', '--wait', '--from'];
+const OURS = ['--ref', '--to', '--wait', '--from', '--minutes', '--machine'];
 
 /** What is told to this tool, and what goes on to the one that is asked for. @param {string[]} argv */
 export function split(argv) {
@@ -39,7 +41,7 @@ export function askFor([kind, ...rest], pages = {}) {
     const page = rest.includes('--page') ? rest[rest.indexOf('--page') + 1] : 'strength.html';
     const s = pages[page];
     if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
-    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : []), ...(rest.includes('--solid') ? ['--solid'] : [])] };
+    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : []), ...(rest.includes('--solid') ? ['--solid'] : []), '--ask'] };
   }
   if (kind === 'e2e') return { ask: ['tools/e2e/run.mjs', '--require', ...rest] };
   if (kind === 'states') return { ask: ['tools/critic/states.mjs', '--out', '{out}', ...rest] };
@@ -72,13 +74,15 @@ async function main(argv, nth = 1) {
     if (mine.camera) want.ask.push('--root', '{root}');
     const wrong = askProblem(want.ask);
     if (wrong) throw new Error(wrong);
+    if (mine.machine && mine.machine !== 'mac') throw new Error(`--machine ${mine.machine}: mac, or leave it out for Linux`);
+    if (mine.minutes && !(Number(mine.minutes) >= 1 && Number(mine.minutes) <= 60)) throw new Error(`--minutes ${mine.minutes}: 1 to 60`);
     page = want.page ?? null;
     const sha = run('git', ['rev-parse', mine.ref ?? 'HEAD']);
     try { run('gh', ['api', `repos/${REPO}/commits/${sha}`, '--jq', '.sha']); } catch { throw new Error(`${sha.slice(0, 8)} isn't on GitHub yet. A held draft may go up unread: node tools/ci/push.mjs --draft`); }
     if (page && !mine.ref && run('git', ['status', '--porcelain'])) throw new Error('commit first: the walk is of the commit, and its receipt only fits that');
     key = keyOf({ branch: run('git', ['rev-parse', '--abbrev-ref', mine.ref ?? 'HEAD']), sha, now: Date.now() });
     if (keyProblem(key)) throw new Error(`${key}: ${keyProblem(key)}`);
-    run('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/browser.yml/dispatches`, '-f', `ref=${mine.from ?? 'main'}`, '-f', `inputs[ref]=${sha}`, '-f', `inputs[key]=${key}`, '-f', `inputs[ask]=${JSON.stringify(want.ask)}`]);
+    run('gh', ['api', '-X', 'POST', `repos/${REPO}/actions/workflows/browser.yml/dispatches`, '-f', `ref=${mine.from ?? 'main'}`, '-f', `inputs[ref]=${sha}`, '-f', `inputs[key]=${key}`, '-f', `inputs[ask]=${JSON.stringify(want.ask)}`, ...(mine.minutes ? ['-f', `inputs[minutes]=${mine.minutes}`] : []), ...(mine.machine ? ['-f', `inputs[machine]=${mine.machine}`] : [])]);
     console.log(`asked: ${key}\nlater: node tools/look/ask.mjs fetch ${key}`);
   }
   const to = resolve(mine.to ?? join(tmpdir(), 'looks', key));

@@ -251,7 +251,7 @@ blind lifters). Buddy: `buddy.js` (turns, clock, asking), `buddy-commands.js`,
 `plain-talk.js` (what people say to a trainer), `room.js` (who a line is for, on the laptop),
 `buddy-plan.js` (what may
 change a weight), `buddy-echo.js`, `buddy-words.js`, `buddy-claude.js` (prompt
-and fields), `buddy-log.js` (report); DOM and sound: `buddy-ui.js`,
+and fields), `buddy-log.js` (report), `report-out.js` (the report on its way to the account, ADR 0134); DOM and sound: `buddy-ui.js`,
 `buddy-report.js`, `buddy-voice.js`. DOM: `main.js`, `live-ui.js`, `technique-ui.js` and `gear-ui.js`; reuses `voice.js`,
 `haptics.js`, `wake.js` read-only.
 

@@ -5,7 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
-import { likely, TANK_MS } from '../../src/strength/buddy-asks.js';
+import { TANK_MS } from '../../src/strength/buddy-asks.js';
+import { likely } from '../../src/strength/short-set.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { handsFree } from '../../src/strength/hands-free.js';
@@ -100,7 +101,7 @@ test('Q: "How many more could you have done?" Can I press it, and does it go by 
   const out = await find();
   for (let k = 0; k < 40 && !/How many/.test(out.spoken.at(-1).text); k += 1) await out.wait(1);
   assert.match(out.spoken.at(-1).text, /How many (more could you have done|were left on each)\?/, 'and out loud once they have their breath');
-  assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['0', '1', '2', '3', '4+']);
+  assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['2+ short', '1 short', '0', '1', '2', '3', '4+'], 'a set cut short has an answer too');
   const row = last(g);
   assert.ok(g.buddy.tapped('r2'));
   assert.equal(row.rir, 2);
@@ -134,14 +135,14 @@ test('Q: "Pounds or reps?" Can I press it?', async () => {
   assert.notEqual(view(g).ask?.id, 'unit', 'answered, and gone');
 });
 
-test('Q: The set is counted through and it asks "Through?" Is there a button?', async () => {
+test('Q: The set is counted through and it asks "Rest now?" Is there a button?', async () => {
   const g = await rested();
   for (let k = 0; k < 40 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(2); }
   await g.wait(30);
   g.buddy.countedOut();
   await g.wait(3);
-  assert.match(g.spoken.at(-1).text, /Through\?$/);
-  assert.equal(view(g).setAsk, 'Through?');
+  assert.match(g.spoken.at(-1).text, /Rest now\?$/);
+  assert.equal(view(g).setAsk, 'Rest now?');
   assert.equal(handsFree({ phase: 'set', hears: true, touchedAt: null, now: 0, asks: true }).buttons, true);
   assert.equal(handsFree({ phase: 'set', hears: true, touchedAt: null, now: 0 }).buttons, false, 'and none while nothing is asked');
   await g.say('done');
