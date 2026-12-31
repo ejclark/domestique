@@ -1,6 +1,6 @@
 # 0123. On a phone the lifts are the first screen, and one of them has all of it
 
-Status: accepted, his pick of three on Dec 29, 2026: "C, both in one"; what a tap on the large lift does: 0135
+Status: accepted, his pick of three on Dec 29, 2026: "C, both in one"; what a tap on the large lift does: 0141
 
 ## Context
 "There is way to much text on the main page, before users can see the thumbnails is the workout, which is the main content on this page" (Dec 29). On his phone eight blocks of words stood over

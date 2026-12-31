@@ -34,7 +34,7 @@
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mjs, ADR 0119)
- *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mjs, ADR 0135)
+ *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mjs, ADR 0140)
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
