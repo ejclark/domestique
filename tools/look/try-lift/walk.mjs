@@ -11,18 +11,14 @@ import { deviceOf } from '../shots.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), out = resolve(process.argv[process.argv.indexOf('--out') + 1]);
 const TRY = 'tools/look/try-lift/index.html#', NOW = 'strength.html?day=u4b#';
-const SCREENS = {
-  'today-press': `${NOW}lift-incline-press`, 'today-press-how': `${NOW}how-incline-press`, 'today-curl': `${NOW}lift-curl`, 'today-curl-how': `${NOW}how-curl`,
-  ...Object.fromEntries(['press', 'curl'].flatMap((s) => { const id = s === 'press' ? 'incline-press' : 'curl', n = s === 'press' ? 3 : 2;
-    return [[`button-${s}`, `${TRY}button-${id}`], [`button-${s}-open`, `${TRY}button-${id}-open`], [`steps-${s}`, `${TRY}steps-${id}`], ...Array.from({ length: n }, (_, i) => [`steps-${s}-${i + 1}`, `${TRY}steps-${id}-${i + 1}`]), [`always-${s}`, `${TRY}always-${id}`]]; })),
-};
+const SCREENS = Object.fromEntries(['switch', 'switch-incline-press', 'switch-incline-press-how', 'switch-curl', 'switch-curl-how', 'switch-cs-row-how', 'switch-triceps-how', 'tabs-incline-press', 'tabs-incline-press-right', 'tap-incline-press', 'button-incline-press', 'steps-curl-1'].flatMap((n) => [[n, `${TRY}${n}`], ...(n.startsWith('switch') ? [[`${n}.small`, `${TRY}${n}`, '360x640']] : [])]).map(([n, at, size]) => [n, [at, size]]));
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 mkdirSync(out, { recursive: true });
 const site = await serve(ROOT), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws);
 try {
   const open = async (at, size = '412x860') => { const p = await cdp.page(deviceOf(size)); await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "localStorage.setItem('domestique:strength:v2', JSON.stringify({ days: 4, gearSeen: true, buddy: false }));" }); await p.go(`${site.url}${at}`); await p.waitFor("document.readyState === 'complete'", at); return p; };
-  await Promise.all(Object.entries(SCREENS).map(async ([name, at]) => {
-    const p = await open(at); await wait(2500); await p.evaluate("for (const l of document.querySelectorAll('lift-loop')) l.hold?.(true)"); await wait(/steps-\w+-2|today-\w+$/.test(name) ? 9000 : 5500);
+  await Promise.all(Object.entries(SCREENS).map(async ([name, [at, size]]) => {
+    const p = await open(at, size); await wait(2500); await p.evaluate("for (const l of document.querySelectorAll('lift-loop')) l.hold?.(true)"); await wait(5500);
     writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); await p.close();
   }));
   const holds = {};
@@ -36,6 +32,20 @@ try {
       const was = document.querySelector('#lb').textContent; document.querySelector('#more').click(); const small = [...document.querySelectorAll('#row b')].map((b) => b.textContent);
       return { boxes: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, [...v]])), weight: [was, document.querySelector('#lb').textContent], small, agree: agree.filter(Boolean).length + ' of ' + agree.length, wide: document.documentElement.scrollWidth, cut: document.querySelector('#name').scrollWidth > document.querySelector('#name').clientWidth }; })()`);
     await p.close();
+  }
+  { // the levels: what stays put, what Back does, what is kept
+    const p = await open(`${TRY}switch`); await wait(800);
+    holds.levels = await p.evaluate(`(async () => { const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], rest = (ms = 350) => new Promise((r) => setTimeout(r, ms)), boxes = {}, said = {};
+      const look = () => { for (const s of ['#back', '#name', '#reps', '#stage', '#deep', '#lbs', '#row', '#start']) { const r = $(s).getBoundingClientRect(); (boxes[s] ??= new Set()).add([r.x, r.y, r.height].map(Math.round).join(' ')); } };
+      const lit = () => all('#deep [aria-selected="true"]').map((b) => b.textContent).join();
+      all('.go')[1].click(); await rest(); said.intoCurl = [location.hash, lit()]; look();
+      all('#deep button')[1].click(); await rest(); said.howTo = [location.hash, lit()]; look();
+      for (const i of [0, 2, 3, 4]) { all('#row button')[i].click(); await rest(); look(); } said.keptOnOtherLifts = [location.hash, lit()];
+      $('#more').click(); said.weightAgrees = all('#row b')[4].textContent === $('#lb').textContent + ' lb';
+      history.back(); await rest(600); said.phoneBackFromHowTo = [location.hash, $('#app').dataset.all];
+      all('.go')[0].click(); await rest(); said.inAgain = [location.hash, lit()]; $('#stage .rep').click(); await rest(); said.tapOnHim = lit(); $('#back').click(); await rest(600); said.topBackFromHowTo = [location.hash, $('#app').dataset.all];
+      return { said, boxes: Object.fromEntries(Object.entries(boxes).map(([k, v]) => [k, v.size])), wide: document.documentElement.scrollWidth }; })()`);
+    await p.close(); const q = await open(`${TRY}switch-curl-how`); await wait(500); holds.reopened = await q.evaluate("[document.querySelector('#name').textContent, document.querySelector('#deep [aria-selected=\"true\"]').textContent, history.length]"); await q.close();
   }
   writeFileSync(join(out, 'holds.json'), JSON.stringify(holds, null, 1)); console.log(JSON.stringify(holds, null, 1));
 } finally { await browser.stop(); site.close(); }
