@@ -175,7 +175,7 @@ let reveal = false; // true for the one drawing where the lid comes off
 function draw(keep) {
   const id = document.activeElement?.id, open = [...document.querySelectorAll('details[open]')].map(d => d.id), y = scrollY;
   document.documentElement.classList.toggle('testing', TEST);
-  $('app').innerHTML = (TEST ? `<div class="test" role="region" aria-label="Test round"><b>Test round</b>${action('Fill it in', { does: 'run', 'data-act': 'fill' })}${action('Restart', { does: 'delete', 'data-act': 'retest' })}${action('Leave', { does: 'open', 'data-act': 'real' })}</div>` : '') + VIEW[S.step]();
+  $('app').innerHTML = (TEST ? `<div class="test" role="region" aria-label="Test round"><b>Test round</b>${action('Fill it in', { does: 'delete', 'data-act': 'fill' })}${action('Restart', { does: 'delete', 'data-act': 'retest' })}${action('Leave', { does: 'open', 'data-act': 'real' })}</div>` : '') + VIEW[S.step]();
   open.forEach(o => $(o) && ($(o).open = true));
   if (keep) { scrollTo(0, y); id && $(id)?.focus({ preventScroll: true }); }
   else { scrollTo(0, 0); document.querySelector('h1[tabindex]')?.focus({ preventScroll: true }); }

@@ -48,12 +48,12 @@ test('a lie is refused: each of these could be written when the button took any 
   assert.equal(action('Go', { does: 'run', class: 'a" aria-pressed="true' }), `<button class="a&quot; aria-pressed=&quot;true"${END('run')}>Go</button>`, 'a quote ends no value');
 });
 
-/** From an opening bracket to the one that closes it, over strings and the ${…} in them. */
+/** From an opening bracket to the one that closes it, over strings and the ${…} in them. A lone apostrophe, in a comment, ends with its line. */
 function through(t, at) {
   let deep = 0;
   for (let i = at; i < t.length; i += 1) {
     const c = t[i];
-    if (c === "'" || c === '"') { for (i += 1; t[i] !== c; i += 1) if (t[i] === '\\') i += 1; } else if (c === '`') { for (i += 1; t[i] !== '`'; i += 1) if (t[i] === '\\') i += 1; else if (t[i] === '$' && t[i + 1] === '{') i = through(t, i + 1); } else if ('({['.includes(c)) deep += 1; else if (')}]'.includes(c) && (deep -= 1) === 0) return i;
+    if (c === "'" || c === '"') { for (i += 1; i < t.length && t[i] !== c && t[i] !== '\n'; i += 1) if (t[i] === '\\') i += 1; } else if (c === '`') { for (i += 1; i < t.length && t[i] !== '`'; i += 1) if (t[i] === '\\') i += 1; else if (t[i] === '$' && t[i + 1] === '{') i = through(t, i + 1); } else if ('({['.includes(c)) deep += 1; else if (')}]'.includes(c) && (deep -= 1) === 0) return i;
   }
   return t.length;
 }
@@ -71,6 +71,9 @@ test('every call in the app says what its press does, so no button waits for its
   assert.ok(n > 50, `only ${n} calls found: does this still read them?`);
 });
 
+/** Buttons that read like plain ones here and aren't, such as one whose picture is in a value: a piece of its text, and why. None today. */
+const OTHERS = {};
+
 /** The plain buttons that a script writes by hand as HTML text: a tag that says nothing of staying pressed, round nothing but words. */
 function byHand(t) {
   const out = [];
@@ -78,15 +81,19 @@ function byHand(t) {
     let bare = '';
     for (let i = m.index; i < t.length && !bare.endsWith('</button>'); i += 1) if (t[i] === '$' && t[i + 1] === '{') { const to = through(t, i + 1); bare += `{${/\b(icon|svg|picture\w*)\(|<\w/i.test(t.slice(i, to)) ? '<i' : ''}}`; i = to; } else bare += t[i];
     const [, tag, words] = /^<button((?:"[^"]*"|[^">])*)>([^]*)<\/button>$/.exec(bare) ?? [];
-    if (tag === undefined || /aria-(pressed|current)|role=/.test(tag) || !words.trim() || /<\w/.test(words) || /<i\}/.test(tag)) continue;
+    if (tag === undefined || /aria-(pressed|current|haspopup)|role=/.test(tag) || !words.trim() || /<\w/.test(words) || /<i\}/.test(tag)) continue;
     out.push(bare);
   }
   return out;
 }
 
+test('a script it can\'t follow doesn\'t hold it up', () => {
+  for (const t of ['`<button>${x /* it\'s */}Go</button>`', '`<button>${x // it\'s\n}Go</button>`', '`<button>${', '`<button']) byHand(t);
+});
+
 test('no script writes a plain button by hand: the library draws it', () => {
   assert.equal(byHand('`<p>a</p><button type="button" class="${on ? "a" : "b"}"${x > 1 ? \' disabled\' : \'\'}>Go ${n}</button>`').length, 1);
   assert.equal(byHand('`<button type="button" aria-pressed="${on}">Go</button><button>${icon(\'a\')}Go</button><button><b>a</b></button><button-row>x</button-row><button aria-label="x"></button>`').length, 0, 'these are other parts');
-  const found = scripts.flatMap(([f, t]) => byHand(t).map((b) => `${f}: ${b.slice(0, 100)}`));
-  assert.deepEqual(found, [], 'draw it with action() from src/part-action.js');
+  const found = scripts.flatMap(([f, t]) => byHand(t).filter((b) => !Object.keys(OTHERS).some((k) => b.includes(k))).map((b) => `${f}: ${b.slice(0, 100)}`));
+  assert.deepEqual(found, [], 'draw it with action() from src/part-action.js, or, if it holds more than words, name it in OTHERS here with why');
 });
