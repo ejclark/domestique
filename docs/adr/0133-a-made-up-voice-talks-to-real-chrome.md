@@ -15,6 +15,8 @@ listening had never been tested. Eric: "shouldn't that be something that we shou
 - **It goes deaf because of the crawl.** After 14.3 s of silence Chrome closes the microphone (`audioend`). On a good connection `end` comes 0.1 s later and our listener starts again.
   On a crawling one `end` waits for the backlog, 35 s and more, while the page says it listens and records nothing. All three test lines fell in there, each time.
   A new session gets a new connection, which is why turning the microphone off and on helped at once.
+- **Two sessions overlap.** After `stop()` the next session can start at once and hears him, while the old one goes on writing its backlog beside it to its `end`. Aborting it throws those words away.
+- **On the device itself** (`processLocally`) the 60 MB pack installs in 8 to 12 s and the engine takes the sound in, but not one word came back, on Linux or on a Mac, from a microphone or a track, with any setting tried. Not understood, so not used.
 - **A dead line out** ends the session with `network` and the next one catches up: no deafness.
 - Music without words did no harm. A second voice counting aloud leaves Chrome no silence, so nothing ends a slow connection.
 

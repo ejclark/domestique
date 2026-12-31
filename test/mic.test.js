@@ -18,6 +18,8 @@ test('the same seed says the same made-up things, and a ramble lasts about as lo
 test('a word came when it first stood there, not each time the line is sent again', () => {
   const w = written([grows(1, 2, 'the blue'), grows(1, 4, 'the blue towel is wet'), grows(2, 7, 'hello')]);
   assert.deepEqual(w.map((x) => x.t), [2, 2, 4, 4, 4, 7]);
+  const both = written([grows(1, 2, 'the blue'), grows(2, 7, 'hello'), grows(1, 8, 'the blue towel is wet')]);
+  assert.equal(both.map((x) => x.w).join(' '), 'the blue towel is wet hello', 'a session that is still writing while the next one listens');
 });
 
 test('heard at once, heard late and never heard are told apart', () => {

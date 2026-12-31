@@ -47,16 +47,15 @@ export const HEARD = 0.6;
 /** Every word in the order it was written down, with the second it first stood there. A session's text only grows, so a word's place in it says when it came. @param {{k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string}[]} events @param {'result'|'heard'} from the browser's own words, or the lines our listener passed on */
 export function written(events, from = 'result') {
   if (from === 'heard') return events.filter((e) => e.k === 'heard').flatMap((e) => plain(e.text).map((w) => ({ w, t: e.t })));
-  const all = [];
-  let id = null, parts = [], mine = [];
+  const by = new Map(); // a session asked to stop goes on writing beside the next one
   for (const e of events) {
     if (e.k !== 'result') continue;
-    if (e.id !== id) { all.push(...mine); id = e.id; parts = []; mine = []; }
-    parts = [...parts.slice(0, e.i), ...e.got.map((g) => g[2])];
-    const now = plain(parts.join(' '));
-    mine = now.map((w, j) => ({ w, t: mine[j]?.t ?? e.t }));
+    const s = by.get(e.id) ?? { parts: [], words: [] };
+    s.parts = [...s.parts.slice(0, e.i), ...e.got.map((g) => g[2])];
+    s.words = plain(s.parts.join(' ')).map((w, j) => ({ w, t: s.words[j]?.t ?? e.t }));
+    by.set(e.id, s);
   }
-  return [...all, ...mine];
+  return [...by.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, s]) => s.words);
 }
 
 /**
