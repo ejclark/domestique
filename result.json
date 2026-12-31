@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--app",
+  "--plan",
+  "[[\"say\",\"no\",4],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",12,0.6],[\"quiet\",20],[\"ramble\",36,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",160,0.6],[\"quiet\",20],[\"ramble\",5,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",47,0.6],[\"quiet\",20],[\"ramble\",14,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",13,0.6],[\"quiet\",20],[\"ramble\",40,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",30,0.6],[\"quiet\",20],[\"ramble\",25,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",6,0.6],[\"quiet\",20],[\"ramble\",8,1],[\"quiet\",18],[\"ramble\",32,0.6],[\"quiet\",20],[\"test\",3,4],[\"quiet\",8],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",16,0.6],[\"quiet\",20],[\"ramble\",10,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",5,0.6],[\"quiet\",20],[\"ramble\",20,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",30,0.6],[\"quiet\",20],[\"ramble\",40,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",40,0.6],[\"quiet\",20],[\"ramble\",18,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",20,0.6],[\"quiet\",20],[\"ramble\",32,1],[\"quiet\",18],[\"say\",\"ready\",1],[\"quiet\",38],[\"say\",\"done\",6],[\"ramble\",10,0.6],[\"quiet\",20],[\"ramble\",22,1],[\"quiet\",18]]",
+  "--seed",
+  "7",
+  "--gym",
+  "1"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 1691
+}
