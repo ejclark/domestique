@@ -10,6 +10,7 @@ import { facing, points, ribbons, unfold } from './film-man-file.js';
 import { finer, fitted, lain, lieCode, overCode } from './film-man-bend.js';
 import { under as hidden } from './tank-file.js';
 import { OVER } from './tank.js';
+import { GLOW, GLOWS, SHINES } from './glow.js';
 
 const HERE = new URL('./man/', import.meta.url);
 /** A part of him with its places in metres. */
@@ -69,20 +70,20 @@ export function makeMan(files, lifter, body, { hairs = 1, lamps = [] } = {}) {
   const skin = new T.MeshStandardMaterial({ map: texture(files.color, { color: true }), normalMap: texture(files.normal), roughness: 1 });
   skin.onBeforeCompile = (sh) => {
     moves(sh, ' attribute float grow; attribute float under; varying float vGrow; uniform float wearing;', ` vGrow = grow; ${INSIDE} transformed -= vRestN * (${TUCK} * wearing * smoothstep(0.002, 0.014, under) + ${TUCK_LEG} * smoothstep(0.0, 0.012, min(low, over)) * step(at.x, 0.26));`); Object.assign(sh.uniforms, { shadeMap: shade, poreMap: pores, wearing });
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN; varying float vGrow; uniform sampler2D shadeMap; uniform sampler2D poreMap; uniform vec3 cloth; uniform vec3 sockColor; uniform float sockTop; uniform vec3 sore; uniform float hurt; uniform vec3 red; vec3 broadN; vec3 midN; float open1;\n' + KNIT)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; varying vec3 vRestN; varying float vGrow; uniform sampler2D shadeMap; uniform sampler2D poreMap; uniform vec3 cloth; uniform vec3 sockColor; uniform float sockTop; uniform vec3 sore; uniform float hurt; uniform vec3 red; vec3 broadN; vec3 midN; float open1;\n' + KNIT + GLOW)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.72) * 1.3; // the app's picture keeps every color as strong as it is, where a film's lets bright ones pale
 ${INSIDE} ${COVERED}
 diffuseColor.rgb = mix(diffuseColor.rgb, cloth, smoothstep(0.0, 0.004, min(covered, over)) * step(at.x, 0.26)); // under the shorts his skin has their color, so a fold that bends too far never shows him through
 diffuseColor.rgb = mix(diffuseColor.rgb, sockColor * (0.9 + 0.1 * knit(2600.0)), 1.0 - smoothstep(sockTop - 0.001, sockTop + 0.001, vRest.y));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.027, 0.014), smoothstep(0.05, 0.9, vGrow) * 0.82);
-diffuseColor.rgb = mix(diffuseColor.rgb, red, hurt * (1.0 - smoothstep(0.028, 0.06, distance(at, sore)))); }`)
+diffuseColor.rgb = mix(diffuseColor.rgb, red, hurt * (1.0 - smoothstep(0.028, 0.06, distance(at, sore)))); ${GLOWS} }`)
       .replace('#include <roughnessmap_fragment>', 'vec2 sr = texture2D(shadeMap, vMapUv).rg; open1 = sr.r; float roughnessFactor = clamp(sr.g * 0.9 + (texture2D(poreMap, vMapUv * 5.0).x - 0.5) * 0.25, 0.3, 1.0);')
       .replace('#include <normal_fragment_maps>', `vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0, mapB = texture2D(normalMap, vNormalMapUv, 2.5).xyz * 2.0 - 1.0; vec2 pore = texture2D(poreMap, vNormalMapUv * 34.0).xy * 2.0 - 1.0;
 broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * vec3(mapN.xy * 1.5 + pore * 0.12, mapN.z)); normal = normalize(tbn * vec3(mapN.xy * 1.5 + pore, mapN.z));`)
       .replace('#include <lights_physical_pars_fragment>', () => UNDER(T.ShaderChunk.lights_physical_pars_fragment)).replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 0.75;')
       .replace('#include <aomap_fragment>', 'vec3 ao3 = pow(vec3(open1), vec3(0.62, 0.95, 1.1)); reflectedLight.indirectDiffuse *= ao3; reflectedLight.directDiffuse *= mix(vec3(1.0), ao3, 0.55); reflectedLight.indirectSpecular *= open1 * open1; reflectedLight.directSpecular *= smoothstep(0.1, 0.7, open1);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += red * hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))) * 0.9;' + SHINES);
   };
   const whole = files.fits?.skin ?? finer(read(parts.skin), body), near = whole.A;
   solid('skin', skin, { made: whole });
@@ -100,9 +101,9 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
 ${lieCode} objectNormal = normalize(mix(objectNormal, skinWay, 0.6 * lie));`)
       .replace('#include <skinning_vertex>', `transformed += (onSkin + skinWay * ${overCode} - position) * lie; vRest = position;\n#include <skinning_vertex>`)
       .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 * smoothstep(0.95, 0.80, vRest.y)')}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cloth; uniform vec3 trim; uniform vec3 stripe; uniform float striped;\n' + KNIT).replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform vec3 cloth; uniform vec3 trim; uniform vec3 stripe; uniform float striped; varying vec3 vRestN;\n' + KNIT + GLOW).replace('#include <color_fragment>', `#include <color_fragment>
 { float band = smoothstep(${(waist - 0.036).toFixed(4)}, ${(waist - 0.034).toFixed(4)}, vRest.y), seam = smoothstep(0.0012, 0.0004, abs(vRest.y - 0.672)), line = striped * smoothstep(0.0125, 0.0115, abs(vRest.z - 0.036)) * smoothstep(0.1, 0.12, abs(vRest.x));
-diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500.0)), band) * (1.0 - 0.45 * seam); }`);
+diffuseColor.rgb = mix(mix(cloth, stripe, line), trim * (0.85 + 0.15 * knit(3500.0)), band) * (1.0 - 0.45 * seam); ${GLOWS} }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${SHINES}`);
   };
   solid('shorts', shorts, { made: { ...sewn, Q: laid.Q, W: laid.W } }); for (const [name, a, wide] of [['onSkin', laid.at, 3], ['skinWay', laid.out, 3], ['mayLie', laid.lies, 1]]) out.shorts.geometry.setAttribute(name, new T.BufferAttribute(a, wide));
   solid('white', new T.MeshStandardMaterial({ color: 0x8d7f77, roughness: 0.3 })); solid('iris', new T.MeshStandardMaterial({ map: texture(files.iris, { color: true }), color: 0x9a9a9a, roughness: 0.6 }), { shadow: false });

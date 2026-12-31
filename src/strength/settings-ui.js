@@ -26,7 +26,7 @@ const TOP = [['tank', 'In a tank', 'dressed for a gym'], ['bare', 'Bare', 'every
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 
 /** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */
-export function wireSettings({ store, onChange }) {
+export function wireSettings({ store, onChange, warm = () => true }) {
   const say = (id, name, line) => $(`${id}-line`).replaceChildren(el('b', { textContent: name }), el('span', { textContent: line }));
   for (const [id, [name, line]] of Object.entries(SWITCHES)) say(id, name, line);
   $('top-credit').innerHTML = filmed() ? CREDIT.map(credit).join('<br>') : ''; // whose work he is made with: here, by the choice of him, since he is on every page
@@ -53,6 +53,7 @@ export function wireSettings({ store, onChange }) {
     $('ease-row').hidden = vm.ease === null;
     $('ease').checked = Boolean(vm.ease);
     $('count').checked = store.data.count !== false;
+    $('warm').checked = warm();
     $('usual-row-sub').textContent = s.usual;
     $('kit-line').textContent = s.kit;
   }

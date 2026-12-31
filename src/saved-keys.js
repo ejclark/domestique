@@ -72,6 +72,7 @@ const LIST = {
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
   liftSend: ['domestique:strength:send-notes', 'device', '"off" when what is said on a ride or in a workout is not to go to the account'],
   liftBody: ['domestique:strength:body', 'device', 'energy after each workout, tape readings and what hurt before one, on this phone only'],
+  liftWarm: ['domestique:strength:warm-up', 'device', '"off", or when the warm-up before a workout last ended'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
   dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],
   // can be thrown away

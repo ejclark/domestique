@@ -221,6 +221,8 @@ const ALL_LETTERS = `(async () => {
 })()`;
 
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
+/** The lifting page as a check opens it begins a workout without the two minutes before it, as somebody who switched them off has it: what it checks comes after them. `page(device, { warmUp: true })` has them. After any seed that clears the storage, before the page's own scripts. */
+export const NO_WARM_UP = `document.addEventListener('readystatechange', () => { try { if (document.readyState === 'interactive' && /\\/strength/.test(location.pathname) && !localStorage.getItem('domestique:strength:warm-up')) localStorage.setItem('domestique:strength:warm-up', 'off'); } catch { /* a page with no storage */ } });`;
 export class Cdp {
   static open(url) {
     const c = new Cdp();
@@ -254,7 +256,7 @@ export class Cdp {
   }
 
   /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser; kept: in the browser's own profile, which outlives it. */
-  async page(device, { beside, kept } = {}) {
+  async page(device, { beside, kept, warmUp = false } = {}) {
     const browserContextId = kept ? undefined : beside?.context ?? (await this.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
@@ -274,6 +276,7 @@ export class Cdp {
       if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
+    if (!warmUp) await this.send('Page.addScriptToEvaluateOnNewDocument', { source: NO_WARM_UP }, sessionId);
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
     if (LETTERS_LATE_MS) {
       this.listeners.push((m) => { if (m.sessionId === sessionId && m.method === 'Fetch.requestPaused' && m.params.request.url.startsWith(LETTERS)) setTimeout(() => this.send('Fetch.continueRequest', { requestId: m.params.requestId }, sessionId).catch(() => {}), LETTERS_LATE_MS); });

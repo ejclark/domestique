@@ -23,6 +23,7 @@
  * side marks a lift done one side at a time (reps are per side).
  * fixedOnly marks a lift that only a light fixed dumbbell fits: an adjustable one is too long for it (overhead
  * behind the head it meets the pad on the way down and the head on the way up), so past the heaviest the reps climb.
+ * easy marks a lift that is also a step of the warm-up (warm-up.js), light and slow: its name and line there, the parts of the body it uses, its tempo, and the band.
  * alt is the swap when a piece of kit is missing; harder is where the lift
  * moves once it tops out at the heaviest weight (progression.js): only to a
  * lift in SAFE_ALONE.
@@ -30,7 +31,7 @@
 
 /**
  * @typedef {{id: string, name: string, kit: string[], load: 'each'|'one'|'ez'|'plates'|'band'|'body',
- *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number, climbs?: 'reps', leans?: string[]}} Exercise
+ *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number, climbs?: 'reps', leans?: string[], easy?: {name: string, line: string, uses: string[], tempo: object, lb?: number}}} Exercise
  */
 
 const X = (id, name, kit, load, kind, muscles, more = {}) => ({ id, name, kit, load, kind, muscles, also: [], ...more });
@@ -75,7 +76,7 @@ export const EXERCISES = Object.fromEntries([
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('pull-up', 'Pull-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
   X('chin-up', 'Chin-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
-  X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
+  X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly', easy: { name: 'Band pull-aparts', line: 'Light band. Pull it apart, arms straight.', uses: ['shoulders', 'arms', 'back'], tempo: { down: 1.5, up: 1.5, hold: 0.5 }, lb: 1 } }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['dumbbells'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 5 }),
   X('ez-curl', 'EZ-bar curl', ['ezbar'], 'ez', 'isolation', ['biceps'], { alt: 'curl' }),
@@ -88,7 +89,7 @@ export const EXERCISES = Object.fromEntries([
   X('band-row', 'Band row', ['bands'], 'band', 'compound', ['back'], { also: ['biceps'], alt: 'push-up' }),
   X('band-lateral-raise', 'Band lateral raise', ['bands'], 'band', 'isolation', ['shoulders'], { alt: 'push-up' }),
   X('band-curl', 'Band curl', ['bands'], 'band', 'isolation', ['biceps'], { alt: 'push-up' }),
-  X('bodyweight-squat', 'Bodyweight squat', [], 'body', 'compound', ['quads', 'glutes']),
+  X('bodyweight-squat', 'Bodyweight squat', [], 'body', 'compound', ['quads', 'glutes'], { easy: { name: 'Slow squats', line: 'Slow squats, as deep as feels easy.', uses: ['legs', 'back'], tempo: { down: 2, up: 2, hold: 0.5 } } }),
   X('glute-bridge', 'Glute bridge', [], 'body', 'compound', ['glutes'], { also: ['hamstrings'] }),
   X('calf-raise-bw', 'Bodyweight calf raise', [], 'body', 'isolation', ['calves']),
   X('push-up', 'Push-up', [], 'body', 'compound', ['chest'], { also: ['triceps'] }),

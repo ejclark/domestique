@@ -69,11 +69,11 @@ export async function LIFT(w) {
   const on = (what) => p.evaluate(`[...document.querySelectorAll('#live button, #live p, #live h2')].some((e) => e.getClientRects().length && e.checkVisibility() && ${what}.test(e.textContent))`);
   const go = `/ready/i.test(${text('wait')}) || [...document.querySelectorAll('#live button')].some((e) => e.textContent.trim() === "I'm ready" && e.getClientRects().length)`; // it waits for my word
   let heard = 0;
-  /** Answer what the coach asked just now, as anyone would: nothing hurts, no idea what I usually lift, yes I did them all. */
+  /** Answer what the coach asked just now, as anyone would: nothing hurts, no idea what I usually lift, yes to two easy minutes, yes I did them all. */
   const answer = async () => {
     const said = await p.evaluate(`rehearsal.says.slice(${heard}).map((x) => x.text).join(' ')`);
     heard = await p.evaluate('rehearsal.says.length');
-    for (const [ask, reply] of [[/hurting/i, 'no'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']]) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
+    for (const [ask, reply] of [[/hurting/i, 'no'], [/warm-up first/i, 'go'], [/usually lift/i, 'start light'], [/\bAll \d+\?|did you (get|do) (them )?all/i, 'yes'], [/minutes behind/i, 'keep going']]) if (ask.test(said)) { await take('the coach asks something'); await pass(25, { until: quiet }); await pass(1); await say(reply); return true; }
     return false;
   };
   const seen = new Set();
@@ -84,6 +84,7 @@ export async function LIFT(w) {
     if (await answer()) continue;
     const at = await p.evaluate(`document.getElementById('live').dataset.screen`);
     const now = await p.evaluate(`document.getElementById('live').dataset.screen + '|' + ${text('exercise')} + '|' + ${text('label')} + '|' + ${text('next')}`);
+    if (at === 'warm') { const move = await p.evaluate(text('exercise')); if (move !== key && !/first/.test(move)) { await pass(6); await take('the warm-up'); } key = move; if (await pass(5, { until: `document.getElementById('live').dataset.screen !== 'warm'` })) await pass(4); continue; } // over: what the coach says next is heard first
     if (now === key) { await pass(5, { until: `document.getElementById('live').dataset.screen !== '${at}'` }); if (at === 'ready' || await p.evaluate(go)) await say('ready'); continue; }
     key = now;
     if (at === 'ready') { await pass(20); await say('ready'); await pass(1); continue; }
@@ -126,6 +127,8 @@ export async function LIFT(w) {
       if (await on(/left in the tank|many more/i) || await p.evaluate(`/left in|tank|many more/.test(rehearsal.says.at(-1)?.text ?? '')`)) await say('two left'); // only when asked: said into the blue it would go to the stand-in brain
       if (rests === 1) { await pass(4); await say("what's next and why"); await pass(3); await take("just after the coach's answer"); await pass(6); await take('six seconds later'); }
       await pass(12);
+      const move = `document.getElementById('live').dataset.move === 'true'`;
+      if (at === 'rest' && !seen.has('a gentle move')) { await pass(40, { until: `${move} || document.getElementById('live').dataset.screen !== 'rest' || (${go})` }); if (await p.evaluate(move)) { seen.add('a gentle move'); await pass(3); await take('something to do in the rest'); await pass(9); await take('and close by'); } }
       if (await answer()) continue;
       if (at === 'rest') await pass(110, { until: `(${go}) || document.getElementById('live').dataset.screen !== 'rest'` });
       if (await p.evaluate(go)) { await pass(6); await take('ready to start'); await pass(25, { until: quiet }); await pass(1); await say('ready'); }

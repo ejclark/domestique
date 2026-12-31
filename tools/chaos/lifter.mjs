@@ -85,7 +85,7 @@ export class Lifter {
     if (s.sheet) return void (t >= (this.reading ?? 0) && this.press('tech-close'));
     if (this.wants === 'stop') return this.getOut(t);
     if (s.still) return this.carryOn(s, t);
-    const does = { ready: this.onReady, set: this.onSet, rest: this.onRest, checkin: this.onCheckin }[s.phase];
+    const does = { warm: this.onWarm, ready: this.onReady, set: this.onSet, rest: this.onRest, checkin: this.onCheckin }[s.phase];
     does?.call(this, s, t);
   }
 
@@ -116,6 +116,18 @@ export class Lifter {
     if (this.s.open) { this.press(this.pickBy ?? 'open-go', 'resume') || ['open-go', 'open-done', 'open-not'].some((id) => this.press(id, 'resume')); this.pickBy = null; }
     else if (!this.started) { this.started = t; this.press('start'); }
     else this.over = true;
+  }
+
+  /** The two minutes before the first lift: most take them, some send them away at once, some halfway, by voice; where nobody hears that, by the button. */
+  onWarm(s, t) {
+    const { roll } = this, going = s.exercise && !/warm-up first/.test(s.exercise), way = roll.pick('warm', ['go', 'go', 'skip', 'half']);
+    if (going && way !== 'half') return;
+    if (!this.waited(t, going ? 18 : roll.between('warmly', 3, 9)) || t < (this.warmAt ?? 0)) return;
+    this.warmAt = t + 8000;
+    this.warmTries = (this.warmTries ?? 0) + 1;
+    const go = !going && way !== 'skip';
+    if (this.warmTries % 3) return void this.say(go ? 'coach, go' : 'coach, skip', { cmd: 'warm' });
+    this.tab?.press(find(this.tab.byId['ask-box'], go || going ? 0 : 1));
   }
 
   onReady(s, t) {
@@ -238,6 +250,8 @@ export class Lifter {
   }
 }
 
+/** The nth button of a question. */
+const find = (box, n) => { const all = (e) => (e.children ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c, ...all(c)])); return all(box).filter((e) => /button/i.test(e.tagName ?? ''))[n]; };
 const SOUNDS = [[/\bdone\b/, ['dawn', 'dun', 'down', 'Don']], [/\bready\b/, ['Freddy', 'red', 'already', 'steady']], [/\bcoach\b/, ['couch', 'coats', 'roach', 'Koch']], [/\btwo\b/, ['to', 'too', 'tool']], [/\bthree\b/, ['tree', 'free']], [/\bone\b/, ['won', 'run']], [/\bleft\b/, ['laughed', 'lift']], [/\bten\b/, ['tin', 'then']], [/\bsix\b/, ['sex', 'sticks']], [/\bskip\b/, ['ship', 'Skype']], [/\bcarry on\b/, ['Kerry on', 'carry']], [/\blift\b/, ['left', 'list']]];
 /** What speech recognition makes of a tired voice: one word of it wrong. */
 function garble(text, roll, name) {

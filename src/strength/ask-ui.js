@@ -173,6 +173,7 @@ const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
 export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }, { view = null, hears = false } = {}) {
   const h = hurt?.view();
   const say = (words) => (!view ? '' : hears ? sayThis(words) : 'Tap your answer');
+  if (h && hurt.shows) return { kind: 'warm', line: h.title, say: hears ? say(h.say) : '', buttons: h.options, plain: true }; // the warm-up (warm-up.js): its two ways, none brighter
   if (h && hurt.inRest) return { line: h.title, buttons: h.options, plain: true }; // where they felt a lift, asked in a rest (lesson/felt.js): a line and its answers, like the limits
   if (h) {
     const point = h.options.some(([id]) => AREAS[id]);

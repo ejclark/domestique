@@ -5,4 +5,5 @@
  */
 export const ON_PURPOSE = {
   lowers: 'one more plain button in the row under Options, for a pull-up alone ("Slow lowers"); its neighbours how, swap and drop are not library parts yet either',
+  warm: 'the plan settings’ switch for the two-minute warm-up: drawn like its neighbors, which are not in the library yet either',
 };
