@@ -21,7 +21,7 @@ export const onBar = (id, short, grip) => ({
   grip,
   depth: 'chin over the bar, chest close to it',
   up: 'pull your elbows down to your ribs until your chin is over the bar.',
-  mistake: { fault: 'Swinging up with the legs', fix: 'knees still; tired? lower slowly instead', parts: ['hips'] },
+  mistake: { fault: 'Swinging your legs', fix: 'knees still; tired? lower slowly instead', parts: ['hips'] },
   supports: [CHAIR],
   hangs: true, // his hands hold him up: no foot has to stand on anything
   sources: ['bar-maker'],

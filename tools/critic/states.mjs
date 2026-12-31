@@ -64,7 +64,7 @@ function lastGo(now) {
 }
 
 /** Somebody five weeks in, as the page keeps them. */
-function lifterSaved(now, o = {}) {
+export function lifterSaved(now, o = {}) {
   const { rows, body } = madeUpLifter(now, o);
   const start = Date.UTC(2026, 11, 26);
   return {

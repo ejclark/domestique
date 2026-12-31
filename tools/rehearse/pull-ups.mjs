@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * Workouts of a made-up lifter with a pull-up bar, and the same one without: from the tick in Equipment to the finish, by voice. PRETEND.
+ *
+ *   node tools/look/ask.mjs run tools/rehearse/pull-ups.mjs --out "{out}" --size phone,laptop,tv     (needs a browser)
+ *
+ * Pictures and states.json as tools/critic/states.mjs leaves them. It fails when a workout doesn't get to its end, or was not what this lifter did.
+ */
+import { resolve } from 'node:path';
+import { states, lifterSaved } from '../critic/states.mjs';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
+
+const NOW = Date.UTC(2027, 1, 4, 6), KEY = 'domestique:strength:v2';
+/** Five weeks in, the usual lifts known; o: what else is saved. */
+const saved = (o = {}) => { const s = lifterSaved(NOW); return { ...s, [KEY]: { ...s[KEY], buddy: true, ease: false, ...o } }; };
+const withBar = { kit: { ...DEFAULT_KIT, pullbar: true } };
+const lift = `document.getElementById('exercise').textContent`, live = `document.getElementById('live').dataset`;
+const must = async (ok, what) => { if (!await ok) throw new Error(what); };
+/** Every set the page saved in this workout: "pull-up 3", in order. */
+const SETS = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); const all = (await records('lift').all()).sort((a, b) => a.at - b.at); return (all.at(-1)?.log ?? []).filter((l) => l.kind === 'work').map((l) => \`\${l.ex} \${l.lower ? 'slow ' : ''}\${l.reps}\`); })()`;
+
+/** On to the finish: every set done, every rest cut short, what is asked answered. */
+async function toTheEnd(h, p) {
+  for (let n = 0; n < 400 && !(await h.up('summary')); n += 1) {
+    const at = await p.evaluate(`({ screen: ${live}.screen, held: ${live}.held })`);
+    if (at.screen === 'set') { await h.run(16); await h.say('done'); } else if (await h.up('ask')) await h.say('two left');
+    else if (at.held === 'true' || at.screen === 'ready') await h.say('ready');
+    else { await h.tap('skip'); await h.run(2); }
+  }
+  await must(h.up('summary'), 'the workout never ended');
+}
+async function begin(h) { await h.tap('start'); await h.run(3); await h.press('#ask-box .st-ask-ways button:nth-of-type(1)'); await h.run(10); }
+const count = (sets, ex) => sets.filter((s) => s.startsWith(ex)).length;
+
+const WALKS = [
+  { name: 'gear', now: NOW, path: 'strength.html#settings', saved: saved(), async go(h, snap, p) {
+    const box = `[...document.querySelectorAll('#kit-boxes label')].find((l) => /pull-up bar/i.test(l.textContent))`;
+    await must(p.evaluate(`Boolean(${box})`), 'no pull-up bar among the gear');
+    await p.evaluate(`(() => { const b = ${box}; b.closest('details')?.setAttribute('open', ''); b.scrollIntoView({ block: 'center' }); })()`); await h.run(1);
+    await snap('gear-off', 'You own a pull-up bar and look for it in your equipment.');
+    await p.evaluate(`${box}.querySelector('input').click()`, { userGesture: true }); await h.run(1);
+    await p.evaluate(`${box}.scrollIntoView({ block: 'center' })`); await h.run(1);
+    await snap('gear-on', 'You ticked the pull-up bar.');
+    await must(p.evaluate(`/feet on the floor/i.test(${box}.textContent)`), 'no word about checking the bar');
+    await p.go(`${await p.evaluate('location.origin + location.pathname')}?day=u4a`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
+    await snap('start', 'You open today\'s workout after ticking the bar.');
+  } },
+  { name: 'bar-on', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(withBar), async go(h, snap, p) {
+    await snap('on-start', 'You open today\'s workout. You own a pull-up bar.');
+    await begin(h);
+    await snap('on-ready', 'You pressed Start. The first thing is a warm-up.');
+    await h.toLift(/pull-up/i); await h.run(9);
+    await snap('on-warm-up', 'You are in the first set.');
+    await h.say('done'); await h.run(5);
+    await snap('on-rest', 'You finished the warm-up on the bar and rest.');
+    for (let n = 0; n < 30 && !(await p.evaluate(`${live}.screen === 'set' && /pull-up/i.test(${lift}) && !/warm/i.test(document.getElementById('live').textContent)`)); n += 1) { if (await p.evaluate(`${live}.screen === 'set'`)) { await h.run(12); await h.say('done'); } else { await h.say('ready'); await h.run(2); } }
+    await h.run(9);
+    await snap('on-set', 'You are in the first real set of pull-ups.');
+    await h.say('done'); await h.run(4);
+    if (await h.up('ask')) await h.say('two left');
+    await h.toLift(/pull-up/i); await h.run(8); await h.say('done'); await h.run(3); await h.say('I got two'); await h.run(5);
+    await snap('on-short', 'You meant to do three and got two.');
+    await h.tap('how'); await h.run(3);
+    await snap('on-how', 'You asked how a pull-up goes.');
+    if (await h.up('how')) await h.tap('how');
+    await h.toLift(/pull-up/i); await h.run(8);
+    await snap('on-lowers', 'You could not get three, so the next set is slow lowerings.');
+    await toTheEnd(h, p); await h.run(8);
+    await snap('on-finish', 'You finished the workout.');
+    const sets = await p.evaluate(SETS); console.log('bar on:', sets.join(', '));
+    await must(count(sets, 'pull-up') === 4 && count(sets, 'pull-up slow') === 2 && count(sets, 'db-bench') === 4 && count(sets, 'hammer-curl') === 2, `saved with the bar: ${sets.join(', ')}`);
+  } },
+  { name: 'bar-off', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) {
+    await snap('off-start', 'You open today\'s workout.');
+    await begin(h); await toTheEnd(h, p); await h.run(8);
+    await snap('off-finish', 'You finished the workout.');
+    const sets = await p.evaluate(SETS); console.log('bar off:', sets.join(', '));
+    await must(!count(sets, 'pull-up') && count(sets, 'db-bench') === 4 && count(sets, 'hammer-curl') === 4, `saved without the bar: ${sets.join(', ')}`);
+  } },
+  { name: 'said', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) { // the bar told to the coach before the first set, and the page loaded again halfway, as an update does
+    await begin(h);
+    await h.say('I have a pull-up bar now'); await h.run(10);
+    await snap('said-bar', 'You told the coach that you have a pull-up bar now.');
+    await h.toLift(/pull-up/i); await h.run(8); await h.say('done'); await h.run(6);
+    const was = await p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session?.log?.length ?? -1`);
+    await p.go(await p.evaluate('location.href')); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(2000)');
+    await snap('said-again', 'The app updated itself in the middle of your workout.');
+    if (await h.up('open-go')) await h.tap('open-go');
+    await h.run(3);
+    await must(p.evaluate(`/pull-up|bench/i.test(document.getElementById('live').textContent)`), 'the workout was gone after the page loaded again'); console.log('sets kept over the reload:', was);
+    await toTheEnd(h, p);
+  } },
+];
+
+const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+const r = await states({ out: resolve(opt('--out', 'pull-ups')), sizes: opt('--size', 'phone,laptop,tv').split(','), walks: WALKS.filter((w) => opt('--walk', w.name).split(',').includes(w.name)) });
+console.log(JSON.stringify(r, null, 1)); process.exit(r.trouble.length ? 1 : 0);

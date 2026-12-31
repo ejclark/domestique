@@ -78,7 +78,7 @@ export const lifts = {
     also: { at: 'setup', say: 'Pull hard on it first', src: ['bar-maker'] },
     first: 'avoid',
     more: 'You should feel it down the sides of your back. When the reps run out, step up on a chair and take five seconds down.',
-    moreSrc: ['rows-and-pull-ups', 'ace-pull-up'],
+    moreSrc: ['rows-and-pull-ups', 'ace-pull-up', 'pull-up-trial'],
   },
 
   'chin-up': {
