@@ -67,6 +67,8 @@ test('named on purpose, it passes and is counted as that', () => {
 
 test('every control has a name that can be said, and no two that differ share one', () => {
   const on = (...things) => misnamed([{ where: 'here', things: things.map(thing) }]);
+  assert.equal(on({ sort: 'part', part: 'atom.action', name: '', act: '#b' }).length, 1, 'a button drawn by the library still has to say its name');
+  assert.equal(on({ sort: 'part', part: 'atom.action', name: 'Copy', act: '#b' }, { name: 'Copy', act: '#c' }).length, 1, 'and is compared with those drawn by hand');
   assert.deepEqual(on({ name: 'Go on' }, { name: 'Go back', act: '#b' }), []);
   assert.deepEqual(on({ name: 'Go on' }, { name: 'Go on' }), []); // the same thing twice
   assert.deepEqual(on({ name: 'Copy report' }, { name: 'Copy report', act: '{}' }), []); // nobody can tell from the page whether it is another

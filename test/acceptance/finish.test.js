@@ -281,7 +281,7 @@ test('5. A ride filed later, because its save failed, has its report too', async
 test('5. The list: Discard beside each ride, then Undo in its place, then Put back under Discarded', () => {
   const r = { id: T0, sum: { moving: '0:41', title: '<b>' } };
   const tz = { timeZone: 'America/Chicago' };
-  assert.match(rowHtml(r, tz), /data-past="open">Wed, Dec 23.*&lt;b&gt;.*data-past="discard" aria-label="Discard: Wed, Dec 23, 0:41">Discard</);
+  assert.match(rowHtml(r, tz), /data-past="open">Wed, Dec 23.*&lt;b&gt;.*data-past="discard" aria-label="Discard: Wed, Dec 23, 0:41"[^>]*>Discard</);
   assert.match(rowHtml({ ...r, discarded: 1 }, { ...tz, here: true }), /0:41 discarded<.*data-past="back"[^>]*>Undo</);
   assert.match(rowHtml({ ...r, discarded: 1 }, tz), /0:41<\/p>.*data-past="back"[^>]*>Put back</);
   assert.match(rowHtml(r, { ...tz, missing: true }), /Not on Garmin yet/);

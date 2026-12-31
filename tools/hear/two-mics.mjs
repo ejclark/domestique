@@ -1,5 +1,5 @@
 /**
- * The test with two microphones (two-mics.html, ADR 0135), walked from its first screen to its result on a laptop. In the release check both microphones are
+ * The test with two microphones (two-mics.html, ADR 0140), walked from its first screen to its result on a laptop. In the release check both microphones are
  * made up: they read the line off the screen, the new one's download fails once first. With the real engine: two-real.mjs.
  */
 import { MAC_LAPTOP, PIXEL_6 } from '../e2e/devices.mjs';
