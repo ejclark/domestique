@@ -105,12 +105,15 @@ const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore
  * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
  * Returns the tail of the output or throws.
  */
+/** The whole suite takes four to five minutes on a slow machine: at five, two green runs were cut off and called red (Dec 31). */
+const MOST_MS = 9 * 60000;
+
 function cleanTest(root, unread) {
   const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
   const head = sh('git rev-parse HEAD', { cwd: root }).trim();
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
+    const out = sh('npm test 2>&1', { cwd: dir, timeout: MOST_MS, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
     const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
     const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
     // the deploy gate fails under the floor too (P-319); say so here, before the queue
@@ -213,6 +216,7 @@ function main({ dry, draft }) {
     console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
     const all = String(e.stdout || e.message);
+    if (e.code === 'ETIMEDOUT') { console.error(`Not pushed: the tests on a clean checkout of ${head} were cut off after ${MOST_MS / 60000} minutes, so nobody knows whether they pass. Run them as three (TEST_PART=1/3 npm test, 2/3, 3/3) and see which one hangs.`); return 1; }
     console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
     return 1;
   }

@@ -102,7 +102,7 @@ export const asks = {
     }
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
-    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps + Number(s.shorts.has(row)), this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
     if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     if (back || this.hurried) return { id: 'all', line: `Last set: all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };

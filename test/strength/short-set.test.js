@@ -57,7 +57,7 @@ test('Q: The same by tap, and "2+ short" wants the number', async () => {
   const h = await after(1, { workout: single });
   h.b.tapped('s2');
   assert.equal(h.b.openAsk().line, 'How many did you get?');
-  assert.ok(h.b.openAsk().buttons.some(([id]) => id === 'n6'));
+  assert.deepEqual(h.b.openAsk().buttons.map(([, t]) => t), ['4', '5', '6', '7', '8', 'Other'], 'of ten: eight is the likeliest, nine has its own button');
   h.b.tapped('n6');
   assert.deepEqual([last(h), h.b.openAsk()], [[6, 0], null]);
   const v = await after(1, { workout: single });
