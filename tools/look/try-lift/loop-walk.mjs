@@ -12,20 +12,20 @@ mkdirSync(out, { recursive: true });
 const site = await serve(ROOT), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), times = {};
 try {
   const open = async (at, size = '412x860') => { const p = await cdp.page(deviceOf(size)); await p.go(`${site.url}${TRY}${at}`); await p.waitFor("document.readyState === 'complete'", at); return p; };
-  const jobs = [['loop', 'incline-press'], ['loop', 'curl'], ['loop', 'cs-row'], ['loop', 'lateral-raise'], ['loop', 'triceps'], ['loop', 'incline-press', '360x640']];
+  const jobs = [['loop', 'incline-press'], ['after', 'incline-press'], ['loop', 'curl'], ['after', 'curl'], ['loop', 'cs-row'], ['after', 'cs-row'], ['after', 'lateral-raise'], ['after', 'triceps'], ['after', 'incline-press', '360x640']];
   const one = async ([way, id, size]) => {
     const p = await open(`${way}-${id}`, size), name = `${way}-${id}${size ? '.small' : ''}`;
     await p.waitFor("document.querySelector('.tech')?.where().part", name, 30000).catch((e) => { console.log(name, e.message, JSON.stringify(p.errors)); });
-    for (const [n, c, part] of [['1open', 0.6, 'pair'], ['2wrong', 2.1, 'pair'], ['3fold', 4.3, 'rep'], ['4rep', 6, 'rep'], ['5in', -1, 'in'], ['6back', 0.25, 'rep']]) {
-      if (n === (['incline-press', 'triceps'].includes(id) ? '6back' : '5in')) continue;
+    for (const [n, c, part] of [['1open', 0.5, 'rep'], ['2good', 2.1, 'rep'], ['3comes', 4.35, 'pair'], ['4wrong', 6.1, 'pair'], ['5in', -1, 'in'], ['6calm', 2.1, 'calm']]) {
+      if (part === 'in' && !['incline-press', 'triceps'].includes(id)) continue;
       const got = await p.evaluate(`(async () => { const he = document.querySelector('.tech'), end = performance.now() + 24000; while (performance.now() < end) { const w = he.where(); if (w.part === '${part}' && (${c} < 0 ? performance.now() - w.inAt > 1700 && w.part === 'in' : w.c >= ${c} && w.c < ${c} + 0.2)) { he.hold(true); await new Promise((r) => setTimeout(r, 120)); return he.where().c; } await new Promise((r) => requestAnimationFrame(r)); } return null; })()`);
       if (got === null) { console.log(name, n, 'never came'); continue; }
       writeFileSync(join(out, `${name}.${n}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); await p.evaluate("document.querySelector('.tech').hold(false)");
     }
     if (p.errors.length) console.log(name, JSON.stringify(p.errors)); await p.close();
   };
-  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); }));
-  for (const id of ['incline-press', 'curl']) {
+  await Promise.all([0, 1, 2, 3, 4].map(async () => { while (jobs.length) await one(jobs.shift()); }));
+  for (const id of ['curl']) {
     const p = await open(`loop-${id}`);
     times[id] = await p.evaluate(`(async () => { const he = document.querySelector('.tech'), began = performance.now(), log = []; let slow = 0, was = began, frames = 0; while (performance.now() - began < 24000) { const now = performance.now(), { part } = he.where(); if (part && part !== log.at(-1)?.[0]) log.push([part, Math.round((now - began) / 100) / 10]); if (now - was > 50) slow += 1; was = now; frames += 1; await new Promise((r) => requestAnimationFrame(r)); }
       he.click(); const a = he.where().c; await new Promise((r) => setTimeout(r, 700)); const held = he.where().held && Math.abs(he.where().c - a) < 0.1; he.click(); await new Promise((r) => setTimeout(r, 700)); return { log, perSecond: Math.round(frames / 24), slow, tapHolds: held, tapGoesOn: !he.where().held, wide: document.documentElement.scrollWidth }; })()`);

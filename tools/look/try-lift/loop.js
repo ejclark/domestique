@@ -1,4 +1,4 @@
-// One lifter who is the lesson: right beside wrong, then the two fold into one and he does the whole rep, then he shows how to get in. No button. A tap holds him still, a swipe goes on to the next part.
+// One lifter who is the lesson: he does the rep well, then the mistake comes in, then well again. After a few rounds he just lifts. No button. A tap holds him still, a swipe goes on to the next part.
 // One film holds both men (src/lift-pair.js). They are alike at the start of the rep, so that is where one becomes two and two become one: nothing is cut.
 import { lineAt, sourceOf } from '../../../src/lift-pair.js';
 import { file } from '../../../src/lift-loop.js';
@@ -9,16 +9,16 @@ const mix = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
 /** him, all of him, in the pair's own film */
 const WHOLE = [0.03, 0.02, 0.97, 0.98];
 
-/** How much he is two, c seconds into the round, from a moment the two are alike. A round is a rep as two, a rep as one, then getting in, where a lift has that. @returns {number} 1 two, 0 one */
-export const splitAt = (c, sec, open) => (c < sec ? (open ? 1 : ease(c / FOLD)) : 1 - ease((c - sec) / FOLD));
+/** How far the mistake is in, c seconds into the round, from a moment the two are alike. A round is a good rep, then one with the mistake, then getting in, where a lift has that. @param {boolean} clean he comes from a clean rep or is just opened, nothing to fold away @returns {number} 1 all of it, 0 none */
+export const splitAt = (c, sec, clean) => (c < sec ? (clean ? 0 : 1 - ease(c / FOLD)) : ease((c - sec) / FOLD));
 
-/** @param {object} l a lift @param {{box: number[], say: (part: string) => void, still?: boolean}} o box: what the pair shows close */
-export function technique(l, { box, say, still = false }) {
+/** @param {object} l a lift @param {{box: number[], say: (part: string) => void, still?: boolean, after?: boolean, times?: number}} o after: the mistake takes his place instead of coming in beside him; times: how many rounds show the mistake before he just lifts; box: what the pair shows close */
+export function technique(l, { box, say, still = false, after = false, times = Infinity }) {
   const node = document.createElement('div'), canvas = document.createElement('canvas'), film = document.createElement('video'); node.className = 'tech'; node.append(film, canvas);
   Object.assign(film, { muted: true, playsInline: true, loop: true }); film.setAttribute('aria-hidden', 'true');
   const way = l.way ? document.createElement('div') : null;
   if (way) { way.className = 'way'; for (const n of [1, 2]) way.append(Object.assign(new Image(), { src: `../../../src/lifter3d/how/${l.id}-setup-${n}.webp`, alt: '' })); node.append(way); }
-  const x = canvas.getContext('2d'); let lines = null, alike = 0, rounds = 0, was = 0, held = false, dead = false, inAt = 0, open = true, split = 1, part = '', skip = 0;
+  const x = canvas.getContext('2d'); let lines = null, alike = 0, rounds = 0, was = 0, held = false, dead = false, inAt = 0, clean = true, split = 0, part = '', skip = 0, left = times;
 
   const pane = (kind, side, px, w, h, show, edge) => {
     if (w < 2) return; const [sx, sy, sw, sh] = sourceOf(show, w, h), k = w / sw, one = film.videoWidth / 2, FH = film.videoHeight, t = film.currentTime;
@@ -42,6 +42,7 @@ export function technique(l, { box, say, still = false }) {
   function draw(split) {
     dpr = Math.min(devicePixelRatio || 1, 2); const W = Math.round(node.clientWidth * dpr), H = Math.round(node.clientHeight * dpr); if (!W || !film.videoWidth) return; if (canvas.width !== W || canvas.height !== H) Object.assign(canvas, { width: W, height: H });
     x.clearRect(0, 0, W, H); const gap = GAP * dpr * split, half = (W - GAP * dpr) / 2, w = W - (half + GAP * dpr) * split, show = mix(WHOLE, box, split);
+    if (after) return pane(split > 0.001 ? 'wrong' : 'right', split > 0.001 ? 1 : 0, 0, W, H, show, split);
     if (split > 0.001) pane('wrong', 1, w + gap, half, H, box, split); pane('right', 0, 0, w, H, show, split);
   }
   const tell = (p) => { if (p !== part) { part = p; node.dataset.part = p; say(p); } };
@@ -51,15 +52,16 @@ export function technique(l, { box, say, still = false }) {
   function begin() { inAt = performance.now(); film.pause(); wind(0); tell('in'); way.dataset.on = 'true'; }
   function frame(now) {
     if (dead || !node.isConnected) return; requestAnimationFrame(frame); if (held && !skip) return draw(split);
-    if (inAt) { split = now - inAt < 600 ? 0 : 1; if (!skip && now - inAt < IN * 1000) return draw(split); skip = inAt = 0; way.dataset.on = 'false'; open = true; if (!held) film.play().catch(() => {}); }
+    if (inAt) { split = now - inAt < 600 ? 1 : 0; if (!skip && now - inAt < IN * 1000) return draw(split); skip = inAt = 0; way.dataset.on = 'false'; clean = true; if (!held) film.play().catch(() => {}); }
     if (film.currentTime < was - 1) rounds += 1; was = film.currentTime; const sec = film.duration;
-    if (skip) { wind(clock() < sec ? 1 : 2); skip = 0; }
-    if (clock() >= 2 * sec) { rounds = 0; open = false; if (way) return begin(); }
-    const c = Math.max(0, clock()); split = splitAt(c, sec, open); tell(c < sec && split > 0.5 ? 'pair' : 'rep'); draw(split);
+    if (skip) { if (left <= 0) left = 1; wind(clock() < sec ? 1 : 2); skip = 0; }
+    if (clock() >= 2 * sec) { rounds = 0; left -= 1; clean = false; if (way) return begin(); }
+    if (left <= 0 && clock() >= sec) { rounds = 0; clean = true; }
+    const c = Math.max(0, clock()); split = splitAt(c, sec, clean); tell(c >= sec ? 'pair' : left <= 0 ? 'calm' : 'rep'); draw(split);
   }
   const url = file(`${l.id}-pair`, 'mp4'); film.addEventListener('error', () => { film.src = url; }, { once: true });
   fetch(url).then((r) => r.blob()).then((b) => { film.src = URL.createObjectURL(b); }, () => { film.src = url; });
-  fetch(file(`${l.id}-pair`, 'json')).then((r) => r.json()).then((j) => { lines = j; const n = j.fold.length, i = j.fold.findIndex((v, k) => v === 0 && j.fold[(k + n - 1) % n] !== 0); let m = 0; while (m < n && j.fold[(i + m) % n] === 0) m += 1; alike = ((((i + m / 2) / n) % 1) * j.sec); /* the middle of it: he stands at the start of the rep */ const go = () => { film.currentTime = was = alike + 0.5; if (still) { film.currentTime = 0; tell('pair'); return void film.addEventListener('seeked', () => { draw(1); }, { once: true }); } film.play().catch(() => {}); requestAnimationFrame(frame); }; if (film.readyState > 1) go(); else film.addEventListener('loadeddata', go, { once: true }); });
+  fetch(file(`${l.id}-pair`, 'json')).then((r) => r.json()).then((j) => { lines = j; const n = j.fold.length, i = j.fold.findIndex((v, k) => v === 0 && j.fold[(k + n - 1) % n] !== 0); let m = 0; while (m < n && j.fold[(i + m) % n] === 0) m += 1; alike = ((((i + m / 2) / n) % 1) * j.sec); /* the middle of it: he stands at the start of the rep */ const go = () => { film.currentTime = was = alike + 0.4; if (still) { film.currentTime = 0; tell('pair'); return void film.addEventListener('seeked', () => { draw(1); }, { once: true }); } film.play().catch(() => {}); requestAnimationFrame(frame); }; if (film.readyState > 1) go(); else film.addEventListener('loadeddata', go, { once: true }); });
   node.hold = (on = !held) => { held = on; node.dataset.held = String(held); if (held) film.pause(); else if (inAt) inAt = performance.now(); else film.play().catch(() => {}); };
   node.next = () => { skip = 1; };
   node.stop = () => { dead = true; film.pause(); URL.revokeObjectURL(film.src); };
