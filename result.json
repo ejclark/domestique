@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "no word of a rest meets"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 15
+}
