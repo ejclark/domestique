@@ -1,0 +1,15 @@
+(node:2629) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:284
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+                                    ^
+
+Error: page: TypeError: Cannot read properties of null (reading 'className')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:284:37)
+    at async file:///home/runner/work/domestique/domestique/job/tools/pieces/plants.mjs:72:71
+    at async open (file:///home/runner/work/domestique/domestique/job/tools/pieces/plants.mjs:68:212)
+    at async Promise.all (index 2)
+    at async plant (file:///home/runner/work/domestique/domestique/job/tools/pieces/plants.mjs:71:5)
+    at async file:///home/runner/work/domestique/domestique/job/tools/pieces/plants.mjs:84:29
+
+Node.js v22.24.0
