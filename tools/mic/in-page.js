@@ -11,10 +11,10 @@ let one = null;
 /** The engine, once for the page: model loaded, sound flowing into it. */
 function engine({ name, terms, track }) {
   one ??= (async () => {
-    const at = performance.now(), add = window.micAdd, [kind, size] = name.split('-');
-    const w = new Worker(`/tools/mic/in-page-${kind}.js`, kind === 'moonshine' ? { type: 'module' } : {}), e = { w, on: null, passes: 0, busy: 0 };
+    const at = performance.now(), add = window.micAdd, size = name.split('-')[1];
+    const w = new Worker('/tools/mic/in-page-moonshine.js', { type: 'module' }), e = { w, on: null, passes: 0, busy: 0 };
     await new Promise((ok, no) => {
-      w.onerror = (x) => no(new Error(`engine: ${x.message}`));
+      w.onerror = (x) => { add('engine', { name, fail: x.message ?? 'the worker never started' }); no(new Error('engine')); };
       w.onmessage = ({ data: d }) => {
         if (d.k === 'ready') { add('engine', { name, took: Math.round(performance.now() - at) / 1000, bytes: d.bytes }); ok(); }
         else if (d.k === 'fail') { add('engine', { name, fail: d.why }); no(new Error(d.why)); }

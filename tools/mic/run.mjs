@@ -18,7 +18,7 @@
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
- *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, sherpa-en; in-page.js); --terms done,ready
+ *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready
  *   ... --plan orders     short orders in four rooms, judged by what the app makes of them (orders.mjs)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
@@ -276,15 +276,14 @@ async function told(p) {
 /** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
 const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(',') })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
 /** The engine as its makers give it out, and our worker around it, beside the page. */
-function fit(name, home, dir) {
+function fit(home, dir) {
   const to = join(home, 'tools/mic'), box = join(dir, 'box');
   mkdirSync(join(to, 'engine'), { recursive: true });
   mkdirSync(box);
-  for (const f of ['in-page-moonshine.js', 'in-page-sherpa.js']) if (!existsSync(join(to, f))) copyFileSync(join(import.meta.dirname, f), join(to, f));
-  if (name.startsWith('moonshine')) sh('npm', ['pack', '@moonshine-ai/moonshine-wasm@0.1.6', '--pack-destination', dir, '--silent']), sh('tar', ['xzf', join(dir, 'moonshine-ai-moonshine-wasm-0.1.6.tgz'), '-C', box]);
-  else sh('curl', ['-sSfL', '-o', join(dir, 's.tbz'), 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.2/sherpa-onnx-wasm-simd-v1.13.2-en-asr-zipformer.tar.bz2']), sh('tar', ['xjf', join(dir, 's.tbz'), '-C', box]);
-  const at = join(box, readdirSync(box)[0]);
-  cpSync(name.startsWith('moonshine') ? join(at, 'dist') : at, join(to, 'engine'), { recursive: true });
+  if (!existsSync(join(to, 'in-page-moonshine.js'))) copyFileSync(join(import.meta.dirname, 'in-page-moonshine.js'), join(to, 'in-page-moonshine.js'));
+  sh('npm', ['pack', '@moonshine-ai/moonshine-wasm@0.1.6', '--pack-destination', dir, '--silent']);
+  sh('tar', ['xzf', join(dir, 'moonshine-ai-moonshine-wasm-0.1.6.tgz'), '-C', box]);
+  cpSync(join(box, 'package/dist'), join(to, 'engine'), { recursive: true });
 }
 /** Page code: when each picture was drawn, as gaps between them. */
 function pictures() {
@@ -292,6 +291,8 @@ function pictures() {
   let at = 0;
   requestAnimationFrame(function next(t) { if (at) gaps.push(Math.round((t - at) * 10) / 10); at = t; requestAnimationFrame(next); });
 }
+/** Page code: what draws in 3D here, and the 3D pictures on the page now, by their size. */
+const drawnBy = `(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'); return { card: g ? g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null, canvases: [...document.querySelectorAll('canvas')].map((c) => [c.width, c.height, c.id || c.className]) }; })()`;
 /** How evenly it was drawn: gaps in ms, half of them shorter, and so on. */
 function even(gaps) {
   const g = [...gaps].sort((a, b) => a - b), at = (q) => g[Math.floor(g.length * q)] ?? null, all = g.reduce((s, x) => s + x, 0);
@@ -319,7 +320,7 @@ async function main() {
   const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
   const from = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..'), app = has('--app'), home = app ? build(from, dir) : from;
   if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
-  if (engine && engine !== 'none') fit(engine, home, dir);
+  if (engine && engine !== 'none') fit(home, dir);
   const site = await serve(home, engine ? { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   let log = [], before = null, load = null;
   process.once('SIGTERM', () => { if (net.length) line(null); process.exit(124); }); // cut off, out of time: the machine still has to send home what there is
@@ -338,8 +339,10 @@ async function main() {
     const jobs = net.map(async ([from, to, how]) => { await rest(from * 1000 - (Date.now() - t0)); await p.evaluate(`micMark('net ${how}')`); line(how); await rest(to * 1000 - (Date.now() - t0)); line(null); await p.evaluate(`micMark('net back')`); });
     await Promise.all([ended, ...jobs]);
     await rest(6000);
+    const shot = await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null);
+    if (shot) writeFileSync(join(out, 'end.jpg'), Buffer.from(shot.data, 'base64'));
     const after = await used(cdp), gaps = await p.evaluate('micGaps');
-    load = { seconds, pictures: even(gaps), cpu: Object.fromEntries(Object.entries(after).map(([k, v]) => [k, { aSecond: Math.round(((v.cpu - (before[k]?.cpu ?? 0)) / (seconds + 6)) * 1000) / 1000, mb: v.mb }])) };
+    load = { seconds, drawnBy: await p.evaluate(drawnBy), pictures: even(gaps), cpu: Object.fromEntries(Object.entries(after).map(([k, v]) => [k, { aSecond: Math.round(((v.cpu - (before[k]?.cpu ?? 0)) / (seconds + 6)) * 1000) / 1000, mb: v.mb }])) };
   } finally {
     if (net.length) line(null);
     log = await p.evaluate('window.micLog').catch(() => []);
