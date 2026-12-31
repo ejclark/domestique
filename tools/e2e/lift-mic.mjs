@@ -5,6 +5,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.js';
+import { HOLD_SEC } from '../../src/strength/buddy.js';
+import { clock } from '../../src/strength/words.js';
 import { CUT } from './words.mjs';
 
 /** px: rounding in a zoomed page. */
@@ -12,7 +14,7 @@ const SAME = 1.5;
 const SIZES = [['phone', 412, 780, true], ['phone, address bar gone', 412, 844, true], ['phone on its side', 780, 328, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 
 /** Page code: everything drawn in the workout, by what it is: a box by its four sides, words by their top or their middle, and by their size. */
-const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t) ? '' : e.id + ' (' + (t?.id || t?.className || t?.tagName) + ')'; }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+export const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t) ? '' : e.id + ' (' + (t?.id || t?.className || t?.tagName) + ')'; }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
   const seen = (e) => { if (!e.getClientRects().length) return false; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || s.opacity === '0' || s.clipPath === 'inset(50%)') return false; } return true; };
   const top = document.getElementById('live').hidden ? document.getElementById('summary') : document.getElementById('live');
   const all = [...top.querySelectorAll('[id], [class], button, li')].filter((e) => !e.closest('svg') && seen(e)).concat(document.getElementById('buddy-mic'));
@@ -42,6 +44,12 @@ export async function fresh(p, base) {
   }
 }
 
+/**
+ * The switch pressed just as a rest comes to wait for them (HOLD_SEC): its word takes the time's place between two looks. By luck a look fell
+ * there once in five runs, and the check took that for a fault of the switch (issue 273). Now it goes there every time, and only looks at one state are compared: each has to be, once.
+ */
+const TURN = 'a rest, as it comes to wait';
+
 /** Page code: what the way on out of a rest says, where a thumb can press it; '' where it can't. */
 const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoundingClientRect(); return r.width > 0 && e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : ''; })()`;
 /** Two halves, held in the hand and standing in the room: in one it took up to 179 s and a slow machine cut it off at 280 (run.mjs LONGEST_MS), red with nothing wrong. */
@@ -50,7 +58,7 @@ const onOffGone = (where, sizes) => ({
   long: true,
   async run(p, base) {
     const only = (process.env.MIC_SIZES ?? '').split(',').filter(Boolean);
-    const bad = []; let flips = 0;
+    const bad = [], turns = []; let flips = 0;
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     for (const [size, width, height, mobile] of sizes.filter(([s]) => !only.length || only.includes(s))) {
@@ -60,7 +68,7 @@ const onOffGone = (where, sizes) => ({
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       await run(12000);
-      const done = new Set();
+      const done = new Set(), compared = new Set();
       /** A rest that waits for them goes on waiting, whatever the microphone does: it used to let go, and a set began by itself. Off for longer than its last call. */
       const waits = async () => {
         const see = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, held: document.getElementById('live').dataset.held, clock: document.getElementById('clock').textContent, press: ${PRESS} })`);
@@ -80,12 +88,15 @@ const onOffGone = (where, sizes) => ({
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
         const again = await p.evaluate(PLACES);
         flips += 1;
+        if (what !== TURN && on.screen === 'rest' && [off, again].some((v) => v.screen === 'rest' && (v.held !== on.held || v.gate !== on.gate))) done.delete(what); // it changed under the look: the next one like it
         if (on.screen === 'rest') { // how far behind they are comes and goes by the clock, switch or no switch
           const by = await p.evaluate(`(() => { const t = document.getElementById('left'), w = document.getElementById('progress'), was = w.textContent, y = (s) => { w.textContent = s; return t.getBoundingClientRect().y; }, d = y('') - y('12 min behind'); w.textContent = was; return d; })()`);
           if (Math.abs(by) > SAME) bad.push(`${size}, ${what}: "12 min behind" moves the time by ${by} px`);
         }
-        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const talk = on.held && !on.gate && !v.held; // held only while the coach talked, and it has finished: the clock's own word went, switch or no switch
-          const m = moved(on, v).filter((x) => !(talk && x.startsWith('clock '))); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')}`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
+        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const own = on.held !== v.held || on.gate !== v.gate; // the rest came to wait, or its wait ended, between two looks: another screen, by the clock and not by the switch
+          const m = own ? [] : moved(on, v);
+          if (own) turns.push(`${size}, ${what}, ${to}: "${on.clock}", then "${v.clock}", ${moved(on, v).join(', ') || 'nothing moved'}`); else if (on.screen === 'rest') compared.add(`${what}, ${to}`);
+          if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')} (clock "${on.clock}", then "${v.clock}")`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
       for (let i = 0; i < 900; i += 1) {
@@ -96,6 +107,13 @@ const onOffGone = (where, sizes) => ({
           if (v.count === '' || v.reps) if (!done.has('a set, shown how')) { await say('show me'); await run(1500); await flip('a set, shown how'); await say('show me'); await run(800); continue; }
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { await say('done'); await run(1500); } else await run(2000);
         } else if (v.screen === 'rest') {
+          const left = await p.evaluate(`(() => { const [m, s] = document.getElementById('clock').textContent.split(':').map(Number); return m * 60 + s; })()`); // no number: a word stands there
+          if (v.held !== 'true' && left > HOLD_SEC && left <= HOLD_SEC + 6 && !done.has(TURN)) {
+            for (let k = 0; k < 80 && await p.evaluate(`document.getElementById('clock').textContent !== ${JSON.stringify(clock(HOLD_SEC + 1))}`); k += 1) await run(100);
+            await flip(TURN);
+            if (!turns.some((t) => t.startsWith(`${size}, ${TURN}`))) done.delete(TURN); // this rest didn't stop to wait: the next one
+            continue;
+          }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
           if (v.held === 'true' && v.wait === 'true' && !done.has('a long wait')) { done.add('a long wait'); await waits(); continue; }
           for (const [id, what] of [['options', 'its options open'], ['set-was', 'putting the last set right']]) {
@@ -106,6 +124,8 @@ const onOffGone = (where, sizes) => ({
             await run(1500); } else await run(5000);
         } else { if (!done.has('after the last set')) { await flip('after the last set'); await say('two left'); } await run(5000); }
       }
+      if (!done.has(TURN)) bad.push(`${size}: the switch was never pressed as a rest came to wait`);
+      for (const what of ['a rest', 'a rest, waiting']) for (const to of ['off', 'on again']) if (!compared.has(`${what}, ${to}`)) bad.push(`${size}, ${what}, ${to}: never seen before and after in the same state`);
       if (!done.has('a long wait')) bad.push(`${size}: no rest waited for them, so nothing of that was seen`);
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
       // paused by voice, and the microphone turned off: it stands still, and the way on is a button
@@ -138,7 +158,7 @@ const onOffGone = (where, sizes) => ({
       if (size === 'laptop' && !await p.evaluate(`(() => { const t = document.getElementById('track'); t.style.visibility = 'visible'; const m = t.querySelector('.st-mark').getBoundingClientRect(), w = document.createRange(); w.selectNodeContents(document.getElementById('buddy-state')); const r = w.getBoundingClientRect(); t.style.transform = 'translate(' + (r.x + 4 - m.x) + 'px,' + (r.y + 4 - m.y) + 'px)'; const n = ${onStrip}; t.style.visibility = t.style.transform = ''; return n; })()`)) bad.push('the strip put back under those words, and this check says nothing');
     }
     if (bad.length) throw new Error(`${flips} flips. ${bad.join('\n')}`);
-    return { flips };
+    return { flips, turns }; // where the clock's own word came or went between two looks, for whoever wonders how often
   },
 });
 export const liftMicScenarios = [onOffGone('on a phone', SIZES.filter((s) => s[3])), onOffGone('on a laptop and a TV', SIZES.filter((s) => !s[3]))];

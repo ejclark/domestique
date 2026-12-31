@@ -22,17 +22,17 @@ test('without Chrome the run is skipped with a clear line, not failed', async ()
 test('the gate runs the end-to-end check before anything goes live, on a push and on a PR, and a run that was skipped fails it (ADR 0049)', () => {
   assert.throws(() => execFileSync('node', ['tools/e2e/run.mjs', '--require'], { env: { ...process.env, CHROME: '' }, stdio: 'pipe' }), { status: 1 });
   const jobs = shipJobs();
-  assert.match(jobs.e2e, /npm run -s e2e -- --require/);
+  assert.match(jobs.e2e, /node tools\/e2e\/as-released\.mjs --part/); assert.match(readFileSync('tools/e2e/as-released.mjs', 'utf8'), /'--require', '--root', site/, 'on the bundled app, and a run without a browser fails');
   assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
-  for (const job of ['unit', 'reading', 'e2e', 'faults']) {
+  for (const job of ['unit', 'reading', 'e2e', 'questions', 'faults']) {
     const rule = jobs[job].match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
     const runs = ({ sha = '', tested = '', stopped = false } = {}) => Boolean(new Function('inputs', 'needs', 'cancelled', `return ${rule}`)({ sha }, { same: { outputs: { tested } } }, () => stopped));
     assert.deepEqual([runs(), runs({ sha: 'abc1234' }), runs({ tested: 'yes' })], [true, false, false], `${job} runs on every pull request, push and drill; without it go only a rollback, and a merge whose very files passed in the pull request (ADR 0126)`);
     assert.match(rule, /cancelled\(\)/, 'a status word: with the look itself failed or skipped, everything is tested');
     assert.deepEqual(jobs[job].match(/continue-on-error.*/g), ['continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != \'reopened\' }}'], `${job} can say no to everything but a draft, which can't be merged (ADR 0110)`);
   }
-  assert.match(jobs.test, /needs: \[unit, reading, e2e, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
+  assert.match(jobs.test, /needs: \[unit, reading, e2e, questions, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.reading\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when they did');
 });
 
@@ -40,7 +40,7 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   const { e2e: job } = shipJobs();
   const parts = job.match(/part: \[(.*)\]/)[1].split(', ');
   assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
-  assert.match(job, /--require --part \$\{\{ matrix\.part \}\}/);
+  assert.match(job, /as-released\.mjs --part \$\{\{ matrix\.part \}\}/);
   assert.match(job, /fail-fast: false/, 'a part that fails lets the others say what they found');
   const names = (list) => list.map((s) => s.name).sort();
   const got = shares(SCENARIOS, parts.length);
@@ -66,15 +66,16 @@ function shipJobs() {
 // jobs it needs; without one, a needed job that failed or was skipped skips it. The ship's rule, worked through as he'd meet it.
 test('the ship goes live only when all passed on main, and a rollback needs neither (ADR 0049)', () => {
   const { ship } = shipJobs();
-  assert.match(ship, /^    needs: \[same, unit, reading, e2e, faults\]$/m);
+  assert.match(ship, /^    needs: \[same, unit, reading, e2e, questions, faults\]$/m);
   const rule = ship.match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
   assert.match(rule, /cancelled\(\)/, 'a status word, or a rollback is skipped with the tests it skips');
-  const goes = (unit, e2e, { faults = 'success', reading = unit, sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false, tested = '' } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, reading: { result: reading }, e2e: { result: e2e }, faults: { result: faults }, same: { outputs: { tested } } }, { sha }, () => stopped));
+  const goes = (unit, e2e, { faults = 'success', questions = faults, reading = unit, sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false, tested = '' } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, reading: { result: reading }, e2e: { result: e2e }, faults: { result: faults }, questions: { result: questions }, same: { outputs: { tested } } }, { sha }, () => stopped));
   assert.equal(goes('success', 'success'), true);
   for (const bad of ['failure', 'cancelled', 'skipped']) {
     assert.equal(goes(bad, 'success'), false, `tests: ${bad}`);
     assert.equal(goes('success', bad), false, `end to end: ${bad}`);
     assert.equal(goes('success', 'success', { reading: bad }), false, `two changes met in a page nobody read: ${bad}`);
+    assert.equal(goes('success', 'success', { questions: bad }), false, `a plain question answered with no: ${bad}`);
     assert.equal(goes('success', 'success', { faults: bad }), false, `an old bug that got through: ${bad}`);
   }
   assert.equal(goes('skipped', 'skipped', { faults: 'skipped', event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
@@ -121,7 +122,8 @@ test('the local server serves the page, modules, fixtures and a build stamp, and
 // The strip scenarios guard F-87 (Pause and Stop slid under the coach's strip as the address bar appeared: fails every run
 // on the build before the fix) and, at laptop size (`--device mac`, by hand), F-88 (no main gauge in Power and Heart rate).
 test('the scenarios cover the core paths', () => {
-  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'a newcomer finds the way to the coach (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'night riders, before a ride only', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'the browser killed right after a word: the word is kept', 'numbers and lifting setup on two devices', 'the phone’s workout on the laptop, signed out and in', 'the workout open on the phone, on the laptop', 'today page', 'front door', 'lifting from the laptop', 'new looks in a real lift, and the old ones back', 'lifts from the laptop, on the phone', 'the hearing test, start to verdict', 'signed in, back where it began', 'the big screen', 'one frame for a whole workout: nothing changes places from set to set to the end', 'the microphone on, off or gone: nothing on the lifting page moves, on a phone', 'the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV', 'stop a workout now and copy the report, from a set and from a rest', 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', 'every moving figure: never back, never a jump, on a slow computer', 'one skin on the lifter, working or not, from every side', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'the flat figure is never swapped for the 3D one while it is being read', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen at its own address: Back, refresh, links, a second tab', 'the tips on a how-to page: they stay, a swipe moves them, nothing shifts', 'a how-to page shows right beside wrong, in step', 'in a rest, what to avoid is right beside wrong in his place, and nothing else moves', 'on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift', 'nothing lies over anything else at the edges of a set and a rest', 'a phone\'s rest, lifter first: every lift and 240 messy rests keep their places', 'the lifts first: every lift on the first screen of a phone, and the one tapped has all of it', 'Back comes back to the spot, from every lifting screen', 'no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size', 'a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop', 'a tired lifter: every screen between two sets whole, and "back" keeps the set', 'someone new sets their weights: seen at once, a little or a lot, and kept', 'a rest is read at a glance', 'a workout left halfway: every way into Lifting lands on what is left', 'any file of the lifting page lost once: it comes up, and Start starts', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride']);
+  assert.deepEqual(SCENARIOS.map((s) => s.name), ['first run', 'demo ride', 'group ride sheet opens where it can be tapped', 'icu connect (mock)', 'icu refused (mock)', 'wrong key box (mock)', 'talk (mock)', 'voice check (mock)', 'open mic (mock)', 'coach asks first (mock)', 'a newcomer finds the way to the coach (mock)', 'laps by voice (mock)', 'coach strip keeps every view clear (vo2, group)', 'coach strip keeps every view clear (steady, group)', 'coach strip keeps every view clear (vo2)', 'an open ride waits', 'stop, resume, done', 'ride bar, every view', 'night riders, before a ride only', 'paused, every view', 'the Lab, in Settings and on the ride', 'discard a saved ride', 'what the phone already holds', 'a ride on two devices', 'copying cut short on two devices', 'the browser killed right after a word: the word is kept', 'Done sends the whole report, from two devices, one with the signal cut', 'numbers and lifting setup on two devices', 'the phone’s workout on the laptop, signed out and in', 'the workout open on the phone, on the laptop', 'today page', 'front door', 'lifting from the laptop', 'new looks in a real lift, and the old ones back', 'lifts from the laptop, on the phone', 'the hearing test, start to verdict', 'signed in, back where it began', 'the big screen', 'one frame for a whole workout: nothing changes places from set to set to the end', 'the microphone on, off or gone: nothing on the lifting page moves, on a phone', 'the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV', 'the connection is slow: the lifting page says it is catching up, and nothing moves for it', 'stop a workout now and copy the report, from a set and from a rest', 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', 'every moving figure: never back, never a jump, on a slow computer', 'one skin on the lifter, working or not, from every side', 'the 3D lifter stands soon on a slow phone, whatever day is picked', 'the flat figure is never swapped for the 3D one while it is being read', 'no buttons while the microphone works, and back at once when it dies', 'a page that loads again in the middle of a lift goes on by itself', 'every lifting screen at its own address: Back, refresh, links, a second tab', 'the tips on a how-to page: they stay, a swipe moves them, nothing shifts', 'a how-to page shows right beside wrong, in step', 'in a rest, what to avoid is right beside wrong in his place, and nothing else moves', 'on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift', 'nothing lies over anything else at the edges of a set and a rest', 'a phone\'s rest, lifter first: every lift and 240 messy rests keep their places', 'the lifts first: every lift on the first screen of a phone, and the one tapped has all of it', 'Back comes back to the spot, from every lifting screen', 'no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size',
+    'menus, notices and questions never lie on one pile in a workout, on a laptop or a TV', 'a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop', 'a tired lifter: every screen between two sets whole, and "back" keeps the set', 'someone new sets their weights: seen at once, a little or a lot, and kept', 'a rest is read at a glance', 'a workout left halfway: every way into Lifting lands on what is left', 'any file of the lifting page lost once: it comes up, and Start starts', 'every lifting screen: a dozen words, nothing cut, lifts still new', 'every lifting screen: a dozen words, nothing cut, lifts they know', 'dinner game', 'a whole lift, closed midway', 'a whole ride, closed midway', 'hush the coach (mock)', 'a new version', 'a new version mid-ride, by voice', 'a new version mid-ride that fails', 'a new version mid-ride, no sensors', 'a new version in a practice ride, by tap', 'views wait for their sensor', 'the release\'s workout pictures', 'from the live version, mid-ride', 'from the live version, mid-workout']);
 });
 
 // Dec 30: the three that run by themselves all stood on one part. It took 230 to 350 s, the others 170 to 290, and was cut off at 330 with nothing wrong.
@@ -191,4 +193,18 @@ test('a walk that waited long for one answer says which', async (t) => {
   assert.equal(waited(page), 'one answer took 171 s: Runtime.evaluate slow()');
   assert.equal(waited({ beside: page }), 'one answer took 171 s: Runtime.evaluate slow()', 'the other device counts too');
   assert.equal(waited({}), undefined);
+});
+
+// Dec 31, issue 277: a page measured in the machine's own letters, for the moment before ours came, was called a fault of the layout by chance
+test('a page is measured in our own lettering, and lettering that never came is said by name', async () => {
+  const c = new Cdp();
+  let without = [];
+  Object.assign(c, { next: 1, pending: new Map(), longest: new Map(), listeners: [], ws: { send(text) {
+    const { id, method } = JSON.parse(text);
+    queueMicrotask(() => c.pending.get(id).resolve(method === 'Runtime.evaluate' ? { result: { value: without } } : { browserContextId: 'b', targetId: 't', sessionId: 's' }));
+  } } });
+  const p = await c.page();
+  await p.letters();
+  without = ['700 16px Manrope'];
+  await assert.rejects(p.letters(), /^Error: the lettering never came, so nothing was measured: 700 16px Manrope$/);
 });

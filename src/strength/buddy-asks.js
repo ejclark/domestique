@@ -8,16 +8,14 @@ import { ANSWER_MS } from './buddy.js';
 import { liftName } from './buddy-words.js';
 import { eachLeft, moreLeft } from './heard.js';
 import { followSet } from './next-load.js';
+import { SHORTS, likely } from './short-set.js';
 
 /** "How many more could you have done?", or a question they brought back, may go unanswered, so it gives the rest back after this long, ms (our own number). */
 export const TANK_MS = 20000;
-/** How many numbers a count is offered as: the likely ones, and another way to any (our own number). */
-const COUNTS = 5;
-
-const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
-/** The likely counts of a set, as it is kept now. fewer: it was less than that. @param {number} reps @param {boolean} [fewer] */
-export const likely = (reps, fewer = false) => (fewer ? range(Math.max(1, reps - COUNTS), Math.max(1, reps - 1)) : range(Math.max(1, reps - 1), Math.max(1, reps - 1) + COUNTS - 1));
-
+/** With the voice off, the screen has asked about the other of a pair by then (our own number). */
+const ASKED_MS = 2500;
+/** The set is counted through and nobody has said so. Not "done": theirs, said over ours, would pass for the echo. */
+export const REST_NOW = 'Rest now?';
 /** Methods of Buddy; `this` is the buddy. */
 export const asks = {
   /** The set or sets "how many more?" is about, the first of them first. @returns {number[]} places in the log */
@@ -43,8 +41,9 @@ export const asks = {
     return this.tankOf().at(-1) ?? this.leftRows().at(-1);
   },
 
-  /** The set whose reps left were told last, while it is still one of the last two: "I mean three" is about that. @returns {number|null} */
-  toldNow() {
+  /** The set whose reps left were told last, while it is still one of the last two: "I mean three" is about that. @param {number|null} [now] it has just been told, this one @returns {number|null} */
+  toldNow(now = null) {
+    if (now !== null) Object.assign(this, { toldRow: now, toldAt: this.now(), pairAskedAt: this.hush ? this.now() + ASKED_MS : Infinity }); // the other of a pair is asked about next (buddy.js speak)
     const k = this.toldRow ?? -1, { log } = this.session;
     return k >= Math.max(0, log.length - 2) && log[k]?.rir != null ? k : null;
   },
@@ -96,21 +95,21 @@ export const asks = {
   openAsk() {
     const s = this.session;
     if (s.phase !== 'rest' || this.ending || this.limits.open || this.hurt?.open) return null;
-    const row = this.lastWork();
+    const row = this.countFor ?? this.lastWork();
     if (this.wantUnit != null) {
       const n = this.wantUnit;
       return { id: 'unit', line: `${n}: pounds or reps?`, words: ['pounds', 'reps'], buttons: [['pounds', `${n} lb`], ['reps', `${n} reps`]] };
     }
     if (!row) return null;
     const count = this.wantReps && (this.inAll || this.askedCount || this.fewer);
-    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps, this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
+    if (count) return { id: 'count', line: this.inAll ? 'How many in all?' : 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps + Number(s.shorts.has(row)), this.fewer && !this.inAll).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     const back = this.again?.i === s.i && this.now() - this.again.at < TANK_MS && this.openRow() === row; // they pressed "10? reps"
     if (back && (row.byCount || row.cut)) return { id: 'count', line: 'How many did you get?', words: ['I got eight'], buttons: [...likely(row.reps).map((n) => [`n${n}`, String(n)]), ['other', 'Other']] };
     if (back || this.hurried) return { id: 'all', line: `Last set: all ${row.reps}?`, words: ['yes', 'I got eight'], buttons: [['yes', `Yes, all ${row.reps}`], ['no', 'No, fewer']] };
     const k = this.tankOf().at(-1); // of a pair, the one just done first
     if (k == null) return null;
     const both = this.tank.rows.length > 1 || Boolean(this.tank.pair);
-    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left'], buttons: [0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)]) };
+    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left'], buttons: [...(s.log[k].toldReps || s.log[k].open || s.log[k].reps < 3 ? [] : SHORTS), ...[0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)])] };
   },
 
   /** The question about the last set once more, big: its line was pressed. @returns {boolean} false: it has its answer */
@@ -123,7 +122,7 @@ export const asks = {
   setAsk() {
     if (this.session.phase !== 'set' || this.session.stillFrom !== null) return '';
     if (this.doubt === this.session.i && this.now() - this.doubtAt < 2 * ANSWER_MS) return 'Over so soon?';
-    return this.nudged ? (this.through === this.session.i ? 'Through?' : 'Still going?') : '';
+    return this.nudged ? (this.through === this.session.i ? REST_NOW : 'Still going?') : '';
   },
 
   /** An answer by tap. @param {string} id @returns {boolean} false: that question is gone, or it wants the stepper */
@@ -140,12 +139,15 @@ export const asks = {
       this.inAll = this.fewer = this.wantReps = false;
       return true;
     }
+    if (SHORTS.some(([s]) => s === id)) return this.shortSet(id === 's1' ? 1 : null);
     if (open.id === 'tank') {
       const k = this.tankOf().at(-1); // of a pair, the one just done first
       if (this.tankOf().length < 2) this.tank = null;
       else this.tank.at = this.now(); // the other one has its time as well
       this.session.fix(k, { rir: n });
-      Object.assign(this, { toldRow: k, lastSaid: 'rir' });
+      this.toldNow(k);
+      this.pairAskedAt = this.now(); // a tap is what it is, and the question on the screen is the other one's from here
+      this.lastSaid = 'rir';
       this.log.sets(this.session.log);
       this.limitSays(this.limits.follow(this.session.log[k]));
       return true;

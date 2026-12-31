@@ -32,6 +32,7 @@
   "a tired lifter: every screen between two sets whole, and \"back\" keeps the set": 131,
   "Back comes back to the spot, from every lifting screen": 56,
   "from the live version, mid-ride": 60,
+  "from the live version, mid-workout": 60,
   "front door": 32,
   "coach strip keeps every view clear (vo2)": 29,
   "new looks in a real lift, and the old ones back": 26,
@@ -43,6 +44,7 @@
   "stop a workout now and copy the report, from a set and from a rest": 25,
   "signed in, back where it began": 23,
   "views wait for their sensor": 17,
+  "Done sends the whole report, from two devices, one with the signal cut": 60,
   "the browser killed right after a word: the word is kept": 19,
   "a new version mid-ride, no sensors": 26,
   "talk (mock)": 15,
@@ -78,6 +80,7 @@
   "a phone's rest, lifter first: every lift and 240 messy rests keep their places": 48,
   "a rest is read at a glance": 34,
   "the hearing test, start to verdict": 68,
-  "nothing lies over anything else at the edges of a set and a rest": 50
+  "nothing lies over anything else at the edges of a set and a rest": 50,
+  "menus, notices and questions never lie on one pile in a workout, on a laptop or a TV": 90
  }
 }

@@ -11,6 +11,8 @@ npm run e2e                                                  # this checkout, lo
 npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site
 npm run e2e -- --only icu                                    # scenarios matching "icu"
 npm run e2e -- --part 2/3                                    # one of the gate's three shares (ADR 0105)
+npm run e2e -- --letters-late 1500                           # our lettering comes 1.5 s late: which checks measure before it is there (then `await p.letters()` first)
+node tools/look/ask.mjs run tools/e2e/as-released.mjs --part 1/3   # the app as a release bundles it (ADR 0131)
 npm run e2e -- --device all                                  # Pixel 6 and the Mac laptop
 ```
 

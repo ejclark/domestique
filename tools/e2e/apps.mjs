@@ -23,6 +23,7 @@ export const appsScenario = {
     };
     await p.go(base); // the link that gets shared
     await p.waitFor(`document.querySelectorAll('#apps a').length > 1`, 'the apps');
+    await p.letters(); // before it, GitHub's machine shows its own, and the line under the title takes two lines in place of one: the doors stood 2 px too low for as long as that took, by chance (issue 277)
     const wide = await p.evaluate('document.documentElement.scrollWidth - innerWidth');
     if (wide > 0) throw new Error(`the page is ${wide} px too wide`);
     // riding leads (ADR 0057): the big button is first, on the first screen, taller and in larger type than the demo's link
@@ -32,8 +33,10 @@ export const appsScenario = {
     // every app whole on a Pixel's first screen, and on a short one, under the night picture (Eric's front door, Dec 27)
     for (const height of [815, 732]) {
       await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height, deviceScaleFactor: 2, mobile: true });
-      const cut = await p.evaluate(`(() => { const r = document.documentElement; const was = r.dataset.theme; r.dataset.theme = 'night'; const out = [...document.querySelectorAll('#apps .ap-tile')].slice(0, 4).map((e) => Math.round(innerHeight - e.getBoundingClientRect().bottom)); r.dataset.theme = was; return out; })()`);
+      const [cut, low] = await p.evaluate(`(() => { const r = document.documentElement; const was = r.dataset.theme; r.dataset.theme = 'night'; const lead = document.querySelector('.ap-lead'), under = () => [...document.querySelectorAll('#apps .ap-tile')].slice(0, 4).map((e) => Math.round(innerHeight - e.getBoundingClientRect().bottom));
+        const now = under(); lead.style.marginBottom = '22px'; const low = under(); lead.style.marginBottom = ''; r.dataset.theme = was; return [now, low]; })()`);
       if (cut.length < 4 || cut.some((left) => left < 0)) throw new Error(`412x${height}: a door is cut off, room left under each: ${cut}`);
+      if (low.every((left) => left >= 0)) throw new Error(`412x${height}: a line more over the doors cuts none off, and this check would say nothing: ${low}`); // one line, 22 px: the very fault of issue 277
     }
     for (const spot of ['.ap-big .ap-go', '.ap-big .ap-pic']) { // the button, and the tile around it
       await p.tap(spot);

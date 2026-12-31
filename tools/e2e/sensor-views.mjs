@@ -47,7 +47,7 @@ export const sensorViewsScenario = (serve) => ({
       await p.evaluate(`{ const back = document.querySelector('[data-view-step="-1"]'); while (${VIEW} !== 'heart') back.click(); }`);
       at('the update');
       await s.run(30000);
-      s.release('bbbbbbb');
+      await s.release('bbbbbbb');
       await p.tap('#pause');
       await s.offer('a pause');
       await p.evaluate(`window.old = true; ${note}.click()`);
@@ -59,7 +59,7 @@ export const sensorViewsScenario = (serve) => ({
       at('an update from a screen that is gone');
       await p.tap('#pause');
       await s.run(3000);
-      s.release('ccccccc');
+      await s.release('ccccccc');
       await p.tap('#pause');
       await s.offer('a second pause');
       await p.evaluate(`localStorage.setItem('ride-coach:view', 'lab'); window.old = true; ${note}.click()`);

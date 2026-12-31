@@ -66,11 +66,12 @@ test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or f
   await g.wait(6);
   assert.equal(g.session.log.at(-1).kind, 'warmup');
   const weight = g.session.next.weight;
-  for (const line of ['I got eight', 'eight reps', 'I did 9']) {
+  for (const [line, reps] of [['I got eight', 8], ['eight reps', 8], ['I did 9', 9], ['14x', 14]]) {
     const from = g.now();
     await g.say(line);
     await g.wait(4);
-    assert.ok(g.since(from).includes("That was a warm-up, so it isn't counted."), line);
+    assert.ok(g.since(from).includes(`${reps} on the warm-up.`), line);
+    assert.equal(g.session.log.at(-1).reps, reps, 'kept with the warm-up');
   }
   assert.equal(g.session.next.weight, weight);
 });
@@ -106,6 +107,18 @@ test('one line written twice by the phone is one step; "finish workout" written 
   assert.equal((await twice('take a rep off')).session.log.at(-1).reps, 9);
   assert.equal((await twice('five pounds lighter')).session.next.weight, 20);
   assert.notEqual((await twice('finish workout')).session.phase, 'done');
+});
+
+test('Q: I said "five pounds lighter" once and the phone wrote it down twice, the second time seconds later. Did my weight drop twice? And when I do ask again?', async () => {
+  const kept = async (first, again) => { const { g } = await at('rest'), was = g.session.next.weight; await g.say(first); await again(g); await g.wait(3); return was - g.session.next.weight; };
+  assert.equal(await kept('five pounds lighter', (g) => g.say('five pounds lighter')), 5, 'the copy began before the change was made');
+  assert.equal(await kept('five pounds lighter', async (g) => { await g.wait(0.5); await g.say('5 lb lighter'); }), 5, 'and spelled another way');
+  assert.equal(await kept('five pounds lighter', async (g) => { await g.wait(4); g.b.heard('five pounds lighter', 0.9); }), 5, 'whole, with no word of it on the way: nobody said that');
+  for (const sec of [1, 2, 6]) assert.equal(await kept('five pounds lighter', async (g) => { await g.wait(sec); await g.say('five pounds lighter'); }), 10, `asked again ${sec} s after it changed: that is two`);
+  assert.equal(await kept('five pounds lighter', async (g) => { await g.wait(1); await g.say('go back'); g.b.heard('five pounds lighter', 0.9); }), 5, 'taken back, and asked anew');
+  const { g } = await at('rest'), was = g.session.restEnd;
+  await g.say('more time'); await g.say('more time');
+  assert.equal(g.session.restEnd - was, 30000, 'nor half a minute twice');
 });
 
 test('Q: "Yeah, I failed the last one." Is that a rep that got away, and no call for help?', async () => {

@@ -17,7 +17,7 @@ node tools/look/ask.mjs run tools/x/y.mjs --out "{out}"             # any tool o
 node tools/look/ask.mjs fetch <key>                                 # one asked for before
 ```
 
-`--ref <commit>` looks at another commit, `--to <dir>` says where it lands (else the temp folder, `looks/<key>`), `--wait 0` only asks.
+`--ref <commit>` looks at another commit, `--to <dir>` says where it lands (else the temp folder, `looks/<key>`), `--wait 0` only asks, `--minutes 45` gives a long one its time (20 without it, 60 at most).
 Until this is on main, or to try a change to `browser.yml`, add `--from <branch>`: whose workflow runs.
 
 `--camera` has the tools of `--from`'s branch look at `--ref`'s page: a before and an after taken by one camera, or an older version whose own
@@ -26,7 +26,7 @@ tools can't take the picture (not for `e2e`).
 Two jobs may ask at once: each ask has a name of its own, and a name that is taken is refused, never written over.
 
 What comes home: the tool's own files, `log.txt` (all it said) and `result.json` (how it ended, how long). Exit 0 passed, 1 failed, 2 not done.
-A look that fails is an answer: you get it here, and the run on GitHub is green. So is one that was cut off after 20 minutes: you get code 124 and what it said until then. It is red only when the tool never ran.
+A look that fails is an answer: you get it here, and the run on GitHub is green. So is one that was cut off when its time was up: you get code 124 and what it said until then. It is red only when the tool never ran.
 Pictures, words and numbers are kept for a week; `LEFT-OUT.txt` names what wasn't. All of it is public: made-up data only.
 
 ## From a changed page to a released one

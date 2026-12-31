@@ -81,6 +81,7 @@ export class Session {
     this.i = 0;
     this.log = [];
     this.pending = null; // index in log awaiting a reps-in-reserve answer
+    this.shorts = new Map(); // sets kept as so many short of the plan: the row, and how many (short-set.js)
     this.restEnd = 0;
     this.restSec = 0;
     this.fired = new Set();
@@ -162,20 +163,24 @@ export class Session {
    * come first, and where they can say so it waits for "ready".
    */
   get leadSec() {
-    if (this.phase !== 'rest' || this.waitsFor() || !this.asBefore) return 0;
-    return this.joined || getInRest(this.step, this.next, this.getIn, this.restSec, true);
+    if (this.phase !== 'rest' || this.waitsFor() || !this.doneBefore) return 0;
+    return this.joined || (this.sameWeight ? getInRest(this.step, this.next, this.getIn, this.restSec, true) : 0);
   }
 
-  /** Was the lift ahead last done at the weight it has now? */
-  get asBefore() {
-    const { next } = this;
-    return Boolean(next) && this.log.findLast((r) => r.ex === next.ex)?.weight === next.weight;
+  /** Is the lift ahead at the weight it was last done with? */
+  get sameWeight() {
+    return this.log.findLast((r) => r.ex === this.next?.ex)?.weight === this.next?.weight;
   }
 
-  /** The clock of a rest that begins: as long as was said, and for a short move to a lift done before, the getting in with it. */
+  /** Was the lift ahead done before in this workout, so that only its dials can be new? */
+  get doneBefore() {
+    return this.log.some((r) => r.ex === this.next?.ex);
+  }
+
+  /** The clock of a rest that begins: as long as was said, and where that is too short to hold the getting in, with it put on (Dec 31: a rest of 25 seconds ran out and a second countdown began). */
   restClock(sec, now) {
-    const { next, step } = this;
-    this.joined = sec > 0 && sec < REST_FIRST && next?.ex !== step.ex && next?.set > 1 && !next.own ? this.getIn(next) : 0;
+    const { next } = this, lead = this.doneBefore && !next.own ? this.getIn(next) : 0;
+    this.joined = sec > 0 && sec - lead < REST_FIRST ? lead : 0;
     this.restSec = sec + this.joined;
     this.restAt = now;
     this.restEnd = now + this.restSec * 1000;
@@ -390,6 +395,7 @@ export class Session {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
+    if (n > 0) this.whole(this.log[this.pending]);
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
     return [{ type: 'rir-logged', n }];
@@ -405,7 +411,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) told(row, reps);
+    if (reps != null) told(row, reps), this.shorts.delete(row);
     if (reps != null) this.short();
     if (weight != null) row.weight = Math.max(0, weight);
   }
@@ -480,11 +486,45 @@ export class Session {
   fix(i, { reps = null, rir = null }) {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
-    if (reps != null) told(row, reps);
+    if (reps != null) told(row, reps), this.shorts.delete(row);
+    else if (rir > 0) this.whole(row);
     if (reps != null && i === this.log.length - 1) this.short();
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
     row.told = true;
     if (rir != null && this.pending === i) this.pending = null;
+    return true;
+  }
+
+  /** The reps the plan had for a set that is done. @param {object} row */
+  planned(row) {
+    return this.steps.find((x) => x.ex === row.ex && x.kind === row.kind && x.set === row.set)?.reps ?? row.reps;
+  }
+
+  /**
+   * Set i ended so many reps before the plan's last one. A count somebody gave stays: it already says so. @param {number} i @param {number} n
+   * @returns {number|null} the reps it is kept with; null: the count stays as it is
+   */
+  cutBy(i, n) {
+    const row = this.log[i];
+    if (!row || (row.toldReps && !this.shorts.has(row))) return null;
+    const reps = Math.max(0, this.planned(row) - n);
+    told(row, reps);
+    this.shorts.set(row, n);
+    return reps;
+  }
+
+  /** "Two left" after "one short": the set was whole after all. */
+  whole(row) {
+    if (!this.shorts.delete(row)) return;
+    row.reps = this.planned(row);
+    delete row.toldReps;
+  }
+
+  /** The reps of the warm-up just done, as they were told: kept with it, and counted for nothing. @param {number} reps @returns {boolean} */
+  warmedUp(reps) {
+    const row = this.log.at(-1);
+    if (row?.kind !== 'warmup') return false;
+    told(row, reps);
     return true;
   }
 

@@ -8,6 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --letters-late 2500           # our lettering comes so many ms late: is a check red for the letters that stand in meanwhile? (issue 277)
  *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
@@ -37,11 +38,14 @@
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the mic, behind   a slow connection: every lifting screen on a laptop and a TV says it is catching up, and nothing moves for it (lift-behind.mjs)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
+ *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mjs)
  *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mjs)
  *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
+ *   the report    a whole workout by voice, twice: Done puts its whole report in the account, also when the signal was cut and the tab closed (report-sent.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
@@ -67,6 +71,7 @@ import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
 import { killedScenario } from './killed.mjs';
+import { reportSentScenario } from './report-sent.mjs';
 import { homeSetsScenario, sameWorkoutScenario } from './home-sets.mjs';
 import { secondScreenScenario } from './second-screen.mjs';
 import { savedScenario } from './saved.mjs';
@@ -79,6 +84,7 @@ import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
+import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
@@ -89,6 +95,7 @@ import { liftTopScenario } from './lift-top.mjs';
 import { liftFrontScenario } from './lift-front.mjs';
 import { liftBackScenario } from './lift-back.mjs';
 import { liftWideScenario } from './lift-wide.mjs';
+import { liftPileupsScenario } from './lift-pileups.mjs';
 import { liftTapsScenario } from './lift-taps.mjs';
 import { liftBetweenScenario } from './lift-between.mjs';
 import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
@@ -101,7 +108,7 @@ import { lostFileScenario } from './lost-file.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
-import { fromLiveScenario } from './from-live.mjs';
+import { fromLiveLiftScenario, fromLiveScenario } from './from-live.mjs';
 import { releaseShotsScenario } from './release-shots.mjs';
 import { labScenario } from './lab.mjs';
 import { pausedScenario } from './paused.mjs';
@@ -147,7 +154,7 @@ export function serve(root = ROOT) {
     if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(readFileSync(file));
   };
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
@@ -199,6 +206,17 @@ function start(chrome, { profile: own, solid = false } = {}) {
   });
 }
 
+/** Where the pages' lettering comes from. Until it is there the machine's own stands in, and on GitHub's that is far wider than a phone's or a Mac's. */
+const LETTERS = 'https://fonts.gstatic.com/';
+const LETTERS_LATE_MS = process.argv.includes('--letters-late') ? Number(process.argv[process.argv.indexOf('--letters-late') + 1]) || 0 : 0;
+
+/** In-page: every weight of our lettering fetched, also those no word in sight asks for yet, since a check may draw the next words itself. What comes back is what never came. `fonts.ready` alone won't do: before the first word is laid out it is ready, with nothing fetched. */
+const ALL_LETTERS = `(async () => {
+  const ours = [...new Set([...document.fonts].map((f) => f.weight + ' 16px ' + f.family))];
+  const came = await Promise.all(ours.map((f) => document.fonts.load(f).then((got) => (got.length ? '' : f), () => f)));
+  return ours.length ? came.filter(Boolean) : ['not even its names'];
+})()`;
+
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
 export class Cdp {
   static open(url) {
@@ -239,6 +257,7 @@ export class Cdp {
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [];
     const requests = [];
+    const unkept = []; // why this Chrome loaded a page again on the way back, where it could have kept it as it was
     const lost = []; // "429 https://…": what a server turned away, or the network dropped
     const asked = new Map();
     this.listeners.push((m) => {
@@ -247,11 +266,16 @@ export class Cdp {
       if (m.method === 'Inspector.targetCrashed') { errors.push('the page crashed'); for (const [id, w] of this.pending) if (w.sessionId === sessionId) { this.pending.delete(id); w.reject(new Error('the page crashed')); } }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
       if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
+      if (m.method === 'Page.backForwardCacheNotUsed') unkept.push(...m.params.notRestoredExplanations.map((x) => x.reason));
       if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
       if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
+    if (LETTERS_LATE_MS) {
+      this.listeners.push((m) => { if (m.sessionId === sessionId && m.method === 'Fetch.requestPaused' && m.params.request.url.startsWith(LETTERS)) setTimeout(() => this.send('Fetch.continueRequest', { requestId: m.params.requestId }, sessionId).catch(() => {}), LETTERS_LATE_MS); });
+      await this.send('Fetch.enable', { patterns: [{ urlPattern: `${LETTERS}*` }] }, sessionId);
+    }
     const evaluate = async (expression, { userGesture = false } = {}) => {
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
@@ -275,11 +299,19 @@ export class Cdp {
       errors,
       requests,
       lost,
+      unkept,
       evaluate,
       waitFor,
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
       // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
       tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
+      /** Our lettering is on every word: only then is anything measured that a word's width moves. Lettering that never came is said by name, not called a fault of the page. */
+      letters: async () => {
+        let late; // kept here: a rehearsal turns the page's own clock by hand
+        const without = await Promise.race([evaluate(ALL_LETTERS), new Promise((ok) => { late = setTimeout(() => ok(['nothing in 12 s']), 12000); })]).finally(() => clearTimeout(late));
+        if (without.length) throw new Error(`the lettering never came, so nothing was measured: ${without.join(', ')}`);
+        await new Promise((ok) => setTimeout(ok, 60)); // and the page has put its words where they go with it
+      },
       /** Where a page that never answers stands: the last thing asked of it, and its script stopped as it is, or 'idle' when none runs. */
       where: async () => {
         const last = [...this.pending.values()].filter((w) => w.sessionId === sessionId).map((w) => w.asked).at(-1) ?? 'nothing';
@@ -291,8 +323,18 @@ export class Cdp {
       longest: () => this.longest.get(sessionId),
       /** Which page it is and the first of what it says, or that it doesn't answer. */
       shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
-      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
-      go: (url) => this.send('Page.navigate', { url }, sessionId),
+      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours: told to leave in the instant the front door came, it hung the second time, the live version's files too; two seconds later, or once that page had loaded, never (Dec 31). A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
+      go: async (url) => {
+        if (!process.env.AS_RELEASED || (await evaluate('location.origin')) !== new URL(url).origin) return this.send('Page.navigate', { url }, sessionId);
+        let seen; const there = new Promise((ok) => { this.listeners.push(seen = (m) => {
+          if (m.sessionId !== sessionId) return;
+          if (m.method === 'Page.navigatedWithinDocument' || (m.method === 'Page.frameNavigated' && !m.params.frame.parentId)) ok(true);
+          if (m.method === 'Page.javascriptDialogOpening' && m.params.type === 'beforeunload') this.send('Page.handleJavaScriptDialog', { accept: true }, sessionId).catch(() => {}); // "Leave site?" Yes
+        }); });
+        await evaluate(`void setTimeout(() => location.assign(${JSON.stringify(url)}))`); // as-released.mjs: from page to page as a person goes, by a link
+        const went = await Promise.race([there, new Promise((ok) => setTimeout(ok, 5000))]); this.listeners.splice(this.listeners.indexOf(seen), 1);
+        return went ? undefined : this.send('Page.navigate', { url }, sessionId); // the very address it is on is no way anywhere by a link
+      },
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
       close: () => this.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}),
@@ -937,6 +979,7 @@ export const SCENARIOS = [
   homeScenario,
   homeCutScenario(serve),
   killedScenario(),
+  reportSentScenario(),
   homeSetsScenario,
   sameWorkoutScenario,
   secondScreenScenario,
@@ -950,6 +993,7 @@ export const SCENARIOS = [
   bigScreenScenario,
   liftFrameScenario,
   ...liftMicScenarios,
+  liftBehindScenario,
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,
@@ -967,6 +1011,7 @@ export const SCENARIOS = [
   liftFrontScenario,
   liftBackScenario,
   liftWideScenario,
+  liftPileupsScenario,
   liftTapsScenario,
   liftBetweenScenario,
   liftWeightsScenario,
@@ -985,7 +1030,7 @@ export const SCENARIOS = [
   swapBareScenario(serve),
   swapDemoScenario(serve),
   sensorViewsScenario(serve),
-  releaseShotsScenario, fromLiveScenario(serve),
+  releaseShotsScenario, fromLiveScenario(serve), fromLiveLiftScenario(serve),
 ];
 
 /**

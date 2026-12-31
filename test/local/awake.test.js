@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ const until = async (is, ms = 8000) => { for (const from = Date.now(); Date.now(
 /** A Mac, as far as the server can tell. calls: each caffeinate that was started, as [its own process, what it was told]. */
 function mac() {
   const at = mkdtempSync(join(tmpdir(), 'awake-'));
+  process.once('exit', () => rmSync(at, { recursive: true, force: true })); // half a GB each: 58 of them filled a machine on Dec 31
   mkdirSync(join(at, 'bin'));
   writeFileSync(join(at, 'bin/caffeinate'), `#!/bin/sh\necho "$$ $*" >> "${at}/calls"\nwhile kill -0 "$3" 2>/dev/null; do sleep 0.1; done\n`);
   chmodSync(join(at, 'bin/caffeinate'), 0o755);

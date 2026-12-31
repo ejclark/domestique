@@ -61,7 +61,6 @@
   body.st-lift .st-recap.st-recap [data-did="true"] .st-tile-pic::after { -webkit-mask-size: 14px; mask-size: 14px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:not([hidden]) { width: var(--left); }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-weights { max-width: var(--left); }
-  body.st-lift #summary[data-scene="true"]:not([hidden], [data-not="true"], :has(> .st-open:not([hidden]))):has(> .st-hard [aria-pressed="true"]) > #sum-weights { margin-top: 65px; } /* answered, the question stands a line higher */
   /* three buttons under the words, never under a lift */
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #again { width: 92px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > #sum-under { margin-left: 98px; padding-inline: 8px; }
