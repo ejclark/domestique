@@ -42,6 +42,9 @@ export async function fresh(p, base) {
   }
 }
 
+/** The switch pressed as the time runs out: the clock's own word comes in the time's place meanwhile, and nothing else may move for it. By luck this fell between two looks once in five runs (Dec 31). */
+const OUT = 'a rest, in its last second';
+
 /** Page code: what the way on out of a rest says, where a thumb can press it; '' where it can't. */
 const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoundingClientRect(); return r.width > 0 && e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : ''; })()`;
 /** Two halves, held in the hand and standing in the room: in one it took up to 179 s and a slow machine cut it off at 280 (run.mjs LONGEST_MS), red with nothing wrong. */
@@ -85,7 +88,7 @@ const onOffGone = (where, sizes) => ({
           if (Math.abs(by) > SAME) bad.push(`${size}, ${what}: "12 min behind" moves the time by ${by} px`);
         }
         for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const talk = on.held && !on.gate && !v.held; // held only while the coach talked, and it has finished: the clock's own word went, switch or no switch
-          const m = moved(on, v).filter((x) => !(talk && x.startsWith('clock '))); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')}`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
+          const m = moved(on, v).filter((x) => !(talk && x.startsWith('clock '))); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')} (clock "${on.clock}", then "${v.clock}")`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
       for (let i = 0; i < 900; i += 1) {
@@ -96,6 +99,8 @@ const onOffGone = (where, sizes) => ({
           if (v.count === '' || v.reps) if (!done.has('a set, shown how')) { await say('show me'); await run(1500); await flip('a set, shown how'); await say('show me'); await run(800); continue; }
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { await say('done'); await run(1500); } else await run(2000);
         } else if (v.screen === 'rest') {
+          const [min, sec] = (await p.evaluate(`document.getElementById('clock').textContent`)).split(':').map(Number), left = min * 60 + sec;
+          if (v.held !== 'true' && left > 0 && left <= 6 && !done.has(OUT)) { await run(Math.max(0, left * 1000 - 1400)); await flip(OUT); continue; }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
           if (v.held === 'true' && v.wait === 'true' && !done.has('a long wait')) { done.add('a long wait'); await waits(); continue; }
           for (const [id, what] of [['options', 'its options open'], ['set-was', 'putting the last set right']]) {
