@@ -1,5 +1,11 @@
 [
   {
+    "sha": "be383ad",
+    "at": "2026-12-31T09:27:32.784Z",
+    "run": "52939188945",
+    "note": "Keep up with long talk, and give the weight its own place; Close a line that trickles, and replace a microphone that has gone deaf; Count into a set once, and hold the finish page still; +8 more. Look at screens: lift-today, lift-last, lift-done, lift-taps-rest."
+  },
+  {
     "sha": "cc08165",
     "at": "2026-12-31T07:25:21.382Z",
     "run": "52923030641",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T07:55:29.899Z",
     "run": "52706701017",
     "note": "Ask whether a rest's last line is whole, and a question off his feet; Keep a rest's last line whole, and a question off his shoes; Give a question its row and no more on a phone; +8 more. Look at screens: lift-next."
-  },
-  {
-    "sha": "8ef2854",
-    "at": "2026-12-30T07:47:34.385Z",
-    "run": "52705706102",
-    "note": "Test the same files once, and ship them at once. Nothing to rate: docs/test/tooling only."
   }
 ]
