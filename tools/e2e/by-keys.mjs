@@ -17,10 +17,10 @@ async function press(p, key) {
   await wait(60);
 }
 const lift = `document.documentElement.dataset.ready === 'strength'`, there = `document.readyState === 'complete'`;
-/** Where, and when it stands. */
+/** Where, and when it stands; how to get further in, when that stands, and the one button walked there: in a workout most of the others are the workout itself. */
 export const SCREENS = [
   ['today', 'today.html', there], ['lifting', 'strength.html?day=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
-  ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
+  ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?day=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
 ];
 /**
  * What is wrong today, said by its name. The list only gets shorter: one that is no longer wrong stops the release too, until its line is taken out here.
@@ -43,18 +43,20 @@ const EYES = `(() => {
   }; return true; })()`;
 
 /** @returns {Promise<string[]>} every fault of one screen, in words */
-async function walk(p, base, [where, at, ready], plant) {
+async function walk(p, base, [where, at, ready, { then, stands, only } = {}], plant) {
   const bad = new Set(), url = `${base}${at}`;
   /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
   const open = async () => {
     const bare = (u) => u.split('#')[0], now = await p.evaluate('window.__old = 1, location.href');
     if (bare(now) === bare(url)) { if (now !== url) await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
-    await p.waitFor(`!window.__old && ${ready}`, where); await wait(500); if (plant) await p.evaluate(plant); await p.evaluate(EYES);
+    await p.waitFor(`!window.__old && ${ready}`, where); await wait(500);
+    if (then) { await p.evaluate(then, { userGesture: true }); await p.waitFor(stands, `${where}, further in`); await wait(500); } if (plant) await p.evaluate(plant); await p.evaluate(EYES);
   };
   await open();
   const all = await p.evaluate('window.__keys2.list()');
+  if (only && !all.some((c) => c.same === only)) throw new Error(`${where}: nothing there is ${only}`);
   for (const [n, c] of all.entries()) {
-    if (c.leaves || c.words || c.pick) continue;
+    if (c.leaves || c.words || c.pick || (only && c.same !== only)) continue;
     p.doing = `${where}, "${c.name}" by key`;
     if (!(await p.evaluate(`Boolean(window.__keys2)`).catch(() => false)) || (await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) { await open(); if ((await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) continue; }
     await press(p, c.tick ? 'Space' : 'Enter'); await wait(260);
@@ -72,12 +74,13 @@ async function walk(p, base, [where, at, ready], plant) {
         else if (s.on !== c.same) bad.add(`${where}: the box "${c.name}" opened is shut, and the place isn't back on it`);
       }
       await open();
-    } else if (r.moved || r.opened) await open();
+    } else if (r.moved) { await p.evaluate('history.back()'); await wait(350); } // a screen of the same page: back again, a load less for the walks beside this one. Wasn't it one, the next round opens the page anew
+    else if (r.opened) await open();
   }
   return [...bad];
 }
 
-/** The walk over some of the screens. Two, because on a full machine one of all six took 220 s, near where the run gives a walk up. */
+/** The walk over some of the screens. Two, because on a full machine one of all of them took 220 s, near where the run gives a walk up. */
 const byKeys = (name, own) => ({
   name,
   async run(p, base, _device, { screens = own, plant, known = KNOWN } = {}) {
