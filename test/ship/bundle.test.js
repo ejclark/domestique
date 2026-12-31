@@ -28,6 +28,7 @@ test('what is found at run time is still found: scripts by name, the worker, and
   const src = readdirSync(join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && !f.includes('vendor')), all = src.map((f) => readFileSync(join(root, 'src', f), 'utf8')).join('\n');
   for (const m of all.matchAll(/\bimport\(`([^`]*)`\)/g)) assert.match(m[1], /^(\.\/|\$\{at\})/, `the bundler can't see what ${m[1]} is`);
   assert.deepEqual([...code.matchAll(/\bimport\((?!"\.\/[\w-]+\.js"\))[^)]{0,40}/g)].map((m) => m[0]).filter((x) => !/ort\.wasm|import\(\w+\("ort|^import\(`\.\/`\+\w+\.u\(\w+$/.test(x)), [], 'asked for by a name that nobody rewrote');
+  assert.match(code, /await import\(\w+\("ort\.wasm\.min\.mjs"\)\)/, 'the hearing test asks the browser itself for its reader: it is made on the page'); // Dec 31: the bundler had put a "Cannot find module" there
   for (const f of ['goblet-squat', 'index', 'family-presses', 'ask/rfe-1half']) assert.ok(code.includes(`"./${f}.js":[`), f);
   const paint = stats.chunks.filter((c) => c.modules.some((m) => m.nameForCondition?.endsWith('/lifter3d/painter.js'))); assert.equal(paint.length, 1); assert.ok(scripts.includes(paint[0].files[0]));
   assert.match(code, /new Worker\(new URL\((\w+)\.p\+\1\.u\(\d+\),\1\.b\)/); assert.ok(code.includes(`${paint[0].files[0].slice(2, 12)}`), 'and the page knows its name');

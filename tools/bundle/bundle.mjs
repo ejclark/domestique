@@ -20,9 +20,10 @@ const short = (text) => createHash('sha256').update(text).digest('hex').slice(0,
 /** In bytes of our own source, notes included. Smaller pieces: less again after a release, more files and a little more on a first visit. Weighed on 13 real releases (docs/adr/0131). */
 const SPLIT = { chunks: 'all', minSize: 10000, maxSize: 70000, maxInitialRequests: 100, maxAsyncRequests: 100, enforceSizeThreshold: 1e9 };
 
-/** Two things a bundler can't know by itself: which scripts are meant by a name put together at run time, and where a picture, film or shape beside a script is once the script has moved. */
+/** Three things a bundler can't know by itself: which scripts are meant by a name put together at run time, and where a picture, film or shape beside a script is once the script has moved. */
 function places(js, file, from) {
   js = js.replace(/import\(`\$\{(\w+)\}/g, (all, name) => { const at = new RegExp(`\\b${name} = '([^']*)'`).exec(js)?.[1]; return at === undefined ? all : `import(\`${at}`; });
+  js = js.replace(/import\((?=[\w$])/g, 'import(/* webpackIgnore: true */ '); // an address worked out on the page (the hearing test's reader): the browser finds it, not the bundler
   js = js.replace(/(new Worker\(new URL\('[^']+', )import\.meta\.url/g, '$1import.meta.here'); // a worker is a script: the bundler finds it
   return js.replaceAll('import.meta.url', `new URL(${JSON.stringify(relative(from, file))}, import.meta.here).href`).replaceAll('import.meta.here', 'import.meta.url');
 }
@@ -54,7 +55,7 @@ export async function bundle(site, version, { maps = false, split = {} } = {}) {
       plugins: [readable(rspack)],
       optimization: { runtimeChunk: { name: (e) => `run~${e.name.split('~')[0]}` }, splitChunks: { ...SPLIT, ...split }, minimizer: [new rspack.SwcJsMinimizerRspackPlugin({ extractComments: false, minimizerOptions: { module: true, format: { comments: false } } })] },
     });
-    all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true }); all.close(() => (e || j.errors.length ? no(e ?? new Error(j.errors.map((x) => x.message).join('\n'))) : ok(j))); });
+    all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, warnings: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true }); all.close(() => (e || j.errors.length || j.warnings.length ? no(e ?? new Error([...j.errors, ...j.warnings].map((x) => x.message).join('\n'))) : ok(j))); });
   }).catch((e) => { for (const [f, js] of was) writeFileSync(f, js); throw e; }); // as it was: build-site.sh then sends the scripts themselves
   const by = new Map(stats.chunks.map((c) => [c.id, c])), js = (c) => c.files.filter((f) => f.endsWith('.js')).map((f) => `${DIR}/${f}`), code = (l) => l.flatMap((m) => (m.modules ? code(m.modules) : m.moduleType?.startsWith('javascript/') && m.nameForCondition ? [relative(site, m.nameForCondition)] : []));
   /** The piece that an entry begins in: the last to be asked for, it asks for the others. */
