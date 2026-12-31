@@ -62,6 +62,14 @@ export const STRENGTH_SOURCES = {
     url: 'https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0007114599001348',
     note: 'Ulijaszek and Kerr 1999, a review of body measuring errors: the same person measuring an upper arm twice is off by about 0.26 cm on average (16 studies, 0.1 to 0.6). A change under about 2.8 times that, 0.3 inches, can be the tape. It gives no figure for the chest.',
   },
+  'many-short-sets': {
+    url: 'https://mtntactical.com/research/the-best-way-to-improve-pull-ups-part-iii-the-results-and-the-verdict/',
+    note: 'Mountain Tactical Institute, 19 athletes retested after six weeks of pull-ups twice a week: many short sets well under the most they could took 8 of them from 9.9 to 14.5; slow lowerings of 5 seconds took 8 others from 7.8 to 11.3, and two who could do none got their first. A gym\'s own small trial, no control group. Four sets of three, for someone who can do about five, is our own number in that spirit.',
+  },
+  'rep-climb': {
+    url: 'https://peerj.com/articles/14142/',
+    note: 'Plotkin et al. 2022: 38 trained lifters, 8 weeks: adding reps at one weight built muscle and strength about as well as adding weight. Legs only; we use it for a lift whose weight is your own.',
+  },
   'dumbbell-steps': {
     url: 'https://download.bowflex.com/supportdocs/OM/Bowflex/BFX.BD552.OM.EN.pdf',
     note: 'Bowflex SelectTech 552 owner\'s manual: 15 settings, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50 and 52.5 lb (the maker calls them estimated values). It says to look the dumbbells over before each use, and to test that the handle locks once it is lifted off its base.',
@@ -91,6 +99,9 @@ export const STRENGTH_CUES = {
   'warm-up': 'time-efficient',
   progression: 'double-progression',
   'maxed-load': 'time-efficient',
+  'rep-climb': 'rep-climb',
+  'pull-up-start': 'many-short-sets',
+  'slow-lowers': 'many-short-sets',
   'reps-at-weight': 'reps-at-weight',
   'weekly-sets': 'acsm-2026',
   'tape-change': 'tape-error',

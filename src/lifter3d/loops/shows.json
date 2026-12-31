@@ -34,6 +34,8 @@
  "ohp-angles": {"tank":"b30f84df6005","bare":"a92ede883c3e"},
  "ez-ohp-angles": {"tank":"1e00e2a2d22d","bare":"fd8ff5ea71be"},
  "push-up-angles": {"tank":"3a59d95413b9","bare":"47cc93fcac8d"},
+ "pull-up-angles": {"tank":"ec86f5377cb4","bare":"e98d508df7df"},
+ "chin-up-angles": {"tank":"fab3d8e8b43a","bare":"868d89c24781"},
  "row-side": {"bare":"74bd0fca9a46","tank":"0d49d16880d0"},
  "split-squat-side": {"bare":"d7a72c4d7863","tank":"dfd933d0a216"},
  "incline-press-side": {"tank":"1cfbed195069","bare":"c2bc7a15f34e"},
@@ -68,5 +70,7 @@
  "seated-ohp-side": {"tank":"786383b092c6","bare":"77adcebc8711"},
  "ohp-side": {"tank":"8cc9da891e10","bare":"064a071ac761"},
  "ez-ohp-side": {"tank":"dcefd806eb2e","bare":"fb872174ade4"},
- "push-up-side": {"tank":"5153534e8809","bare":"4ddb69996658"}
+ "push-up-side": {"tank":"5153534e8809","bare":"4ddb69996658"},
+ "pull-up-side": {"tank":"abe2f57b601f","bare":"ce182f8ff224"},
+ "chin-up-side": {"tank":"2a3fb38160d6","bare":"2145c8ed022d"}
 }

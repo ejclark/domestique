@@ -104,8 +104,16 @@ test('the short-day switch and the plan show the same minutes', () => {
   $('short').change();
 });
 
-test('tapping a lift opens its how-to: right beside wrong going round, and the mistake is said; Close comes back and nothing goes on moving', () => {
-  $('plan').all().find((e) => e.dataset.lift === 'split-squat').click();
+test('tapping a lift, on the pictures or on the laptop\'s list: he has the screen, no other page, and one step back is the first screen (what he teaches there: test/acceptance/lift-front.test.js)', async () => {
+  const { leave } = await import('../../src/strength/places.js');
+  $('plan').all().find((e) => e.dataset.lift === 'split-squat').click(); assert.deepEqual([$('tech').hidden, $('pick').hidden, $('pick').dataset.one], [true, false, 'split-squat']);
+  leave(); assert.equal($('pick').dataset.one, '');
+  const rows = $('day-lifts').all().filter((e) => e.className === 'st-day-go'); assert.equal(rows.length, $('day-lifts').children.length, 'every lift of the list opens');
+  assert.match(rows[0].attrs['aria-label'], /: see how it is done$/); rows[0].click(); assert.equal($('pick').dataset.one, 'split-squat'); leave();
+});
+
+test('a link to a lift\'s how-to: right beside wrong going round, and the mistake is said; Close comes back and nothing goes on moving', async () => {
+  const { go } = await import('../../src/strength/places.js'); go('#how-split-squat');
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Split squat');

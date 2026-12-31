@@ -32,6 +32,7 @@
     & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
     & > .st-front > #front-back { color: var(--strong); font-weight: 700; font-size: 17px; }
     & > .st-front > #front-plan { grid-area: plan; justify-self: end; color: var(--strong); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    & > .st-front > #front-position { grid-area: date; z-index: 1; justify-self: end; align-self: center; min-height: 44px; color: var(--strong); font-weight: 700; }
     & > .st-front .st-mk { width: 14px; height: 14px; margin: 0 6px 0 0; }
     & > .st-front > #front-plan .st-mk { margin: 0 0 0 6px; transform: rotate(90deg); }
     & > .st-front > #front-line[data-done="true"] { color: var(--done); }
@@ -96,7 +97,7 @@
       & .st-tile-words > .st-note { grid-area: 2 / 1; padding: 0; } }
     &:has(.st-plan-row[data-rows="2"]):not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(2 * (clamp(44px, calc(7 * var(--dvh, 1dvh)), 60px) + 30px)); }
     &:not([data-one=""], :not([data-one])) .st-plan-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 8px 4px 0; }
-    & .st-plan-row > button { display: grid; gap: 5px; justify-items: center; align-content: start; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+    & .st-plan-row > button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; justify-items: center; align-content: start; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
     & .st-plan-row > button > .st-rep { position: relative; inset: auto; width: 100%; height: clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px); border-radius: 9px; background: #0a0f1a; }
     & .st-plan-row[data-rows="2"] > button > .st-rep { height: clamp(44px, calc(7 * var(--dvh, 1dvh)), 60px); }
     & .st-plan-row > button > b { font: 600 14px/1.2 var(--font-num); white-space: nowrap; }

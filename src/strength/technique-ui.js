@@ -9,6 +9,7 @@
  * Lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor } from './technique.js';
+import { gentle } from './gentle.js';
 import { repPhase, tempoLine } from './card.js';
 import { benchSays } from './bench-set.js';
 import { showsOf } from './how-show.js';
@@ -142,7 +143,7 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
  */
 export function showDemo(id, where = null, solid = {}) {
   const host = $('demo-fig');
-  const move = id ? moveFor(id.split('|')[0]) : null; // "lift|which film"
+  const move = id ? moveFor(id.split('|')[0]) ?? gentle(id.split('|')[0]) : null; // "lift|which film", or a gentle move
   if (demo) Object.assign(demo, { where, solid });
   if (demo?.id === id) return;
   if (demo) unraf(demo.raf);
@@ -150,7 +151,7 @@ export function showDemo(id, where = null, solid = {}) {
   demo = { id, raf: 0, where, solid };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
-  host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
+  host.setAttribute('aria-label', move.gentle ? move.name : `${move.name}: ${tempoLine(move).toLowerCase()}`);
   if (standsStill()) { host.innerHTML = (where?.(Date.now(), 0)?.asks === 'mistake' && wrongIn(move)) || standIn(move, 1) || emptyFrame(move); return; }
   const mine = demo;
   let sec = 0;

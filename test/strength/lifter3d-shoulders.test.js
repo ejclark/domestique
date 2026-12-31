@@ -15,7 +15,7 @@ const MOVES = {
   ohp: [9, 'the blade turns up under a raised arm'], 'ez-ohp': [9, 'the blade turns up under a raised arm'], 'seated-ohp': [9, 'the blade turns up under a raised arm'],
   row: [8.5, 'the blade slides forward and back'], 'cs-row': [8.5, 'the blade slides forward and back'], 'band-row': [8.5, 'the blade slides forward and back'], 'ez-row': [8.5, 'the blade slides forward and back'],
   'face-pull': [7.5, 'the blades close at the end'], 'band-pull-apart': [7.5, 'the blades close at the end'], 'rear-delt-fly': [6, 'the blades close at the end'], 'push-up': [5.5, 'the blades draw together on the way down and spread at the top'],
-  'dead-bug': [7.5, 'an arm goes overhead'], 'close-press': [2, 'the blades give a little at the top'], 'floor-press': [2, 'the blades give a little at the top'], 'ez-floor-press': [2, 'the blades give a little at the top'],
+  'pull-up': [7.5, 'the blades come down off a long hang'], 'chin-up': [7.5, 'the blades come down off a long hang'], 'dead-bug': [7.5, 'an arm goes overhead'], 'close-press': [2, 'the blades give a little at the top'], 'floor-press': [2, 'the blades give a little at the top'], 'ez-floor-press': [2, 'the blades give a little at the top'],
   'glute-bridge': [2, 'he rolls up onto his shoulders'], 'bodyweight-squat': [2, 'his arms come up in front'],
 };
 /** The one that still does it, and what it waits for. */
