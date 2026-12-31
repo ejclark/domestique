@@ -1,7 +1,8 @@
 {
  "about": "Seconds each scenario took on GitHub, the mean of two runs in three parts, Dec 30, late morning. Only for sharing them out over the gate's machines (parts.mjs): a scenario that isn't here counts as 20, and a wrong number makes the gate slower, or puts too much beside a check that watches time. One marked long has to be here (test/ship/e2e.test.js).",
  "seconds": {
-  "by key: what is pressed keeps its place, a box holds it and gives it back": 74,
+  "by key, on Lifting: what is pressed keeps its place, a box holds it and gives it back": 60,
+  "by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back": 25,
   "one skin on the lifter, working or not, from every side": 154,
   "the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV": 212,
   "the microphone on, off or gone: nothing on the lifting page moves, on a phone": 151,

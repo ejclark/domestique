@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Does the walk by key (tools/e2e/by-keys.mjs) see what it is for, and keep quiet about the rest? Faults put into running pages, one at a time, and changes that harm nobody.
- *   node tools/look/ask.mjs run tools/access/plants.mjs       exit 1 when a fault isn't seen or a harmless change is
+ * Does the walk by key (by-keys.mjs) see what it is for, and keep quiet about the rest? Faults put into running pages, one at a time, and changes that harm nobody.
+ *   node tools/look/ask.mjs run tools/e2e/by-keys-plants.mjs       exit 1 when a fault isn't seen or a harmless change is
  */
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PIXEL_6 } from '../e2e/devices.mjs';
-import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
-import { SCREENS, byKeysScenario } from '../e2e/by-keys.mjs';
+import { PIXEL_6 } from './devices.mjs';
+import { Cdp, findChrome, launch, serve } from './run.mjs';
+import { SCREENS, byKeysScenario } from './by-keys.mjs';
 
 const today = SCREENS.filter(([w]) => w === 'today'), dinner = SCREENS.filter(([w]) => w === 'dinner');
 const put = (html, js = '') => `{ const h = document.createElement('div'); h.id = 'zz'; h.innerHTML = ${JSON.stringify(html)}; (document.querySelector('main') ?? document.body).prepend(h); const $z = (s) => h.querySelector(s); ${js} }`;

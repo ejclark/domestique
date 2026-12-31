@@ -2,13 +2,20 @@
  * By key, on every screen a person opens before and after a workout: what is pressed keeps its place, and a box over the page takes it, holds it, shuts by Escape and gives it back. Nobody could see this
  * go wrong: a tap by a finger doesn't show it, no name or color is wrong, and the checker most people use (axe) finds nothing on a page that loses the place at every press (Dec 31, 2026). Whoever goes
  * by key, by switch or by ear starts again at the top each time.
- *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "by key"        node tools/look/ask.mjs run tools/access/plants.mjs puts faults in: each has to be seen
+ *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "by key"        node tools/look/ask.mjs run tools/e2e/by-keys-plants.mjs puts faults in: each has to be seen
  */
 import { readFileSync } from 'node:fs';
-import { press } from '../access/keys.mjs';
 
 const WEEK = JSON.parse(readFileSync(new URL('../look/lifting-week.json', import.meta.url), 'utf8'));
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+const CODES = { Tab: 9, Enter: 13, Escape: 27, Space: 32 };
+/** One press, as a keyboard sends it. */
+async function press(p, key) {
+  const text = { Enter: '\r', Space: ' ' }[key], ev = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: CODES[key] };
+  await p.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, ...(text && { text }) });
+  await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev });
+  await wait(60);
+}
 const lift = `document.documentElement.dataset.ready === 'strength'`, there = `document.readyState === 'complete'`;
 /** Where, and when it stands. */
 export const SCREENS = [
@@ -70,13 +77,17 @@ async function walk(p, base, [where, at, ready], plant) {
   return [...bad];
 }
 
-export const byKeysScenario = {
-  name: 'by key: what is pressed keeps its place, a box holds it and gives it back',
-  async run(p, base, _device, { screens = SCREENS, plant, known = KNOWN } = {}) {
+/** The walk over some of the screens. Two, because on a full machine one of all six took 220 s, near where the run gives a walk up. */
+const byKeys = (name, own) => ({
+  name,
+  async run(p, base, _device, { screens = own, plant, known = KNOWN } = {}) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(WEEK)})) if (!localStorage.getItem(k)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
     const found = []; for (const s of screens) found.push(...(await walk(p, base, s, plant)));
     const fresh = found.filter((f) => !Object.hasOwn(known, f)), gone = Object.keys(known).filter((k) => !found.includes(k) && screens.some(([w]) => k.startsWith(`${w}:`)));
     if (fresh.length || gone.length) throw Object.assign(new Error([...fresh, ...gone.map((g) => `mended, so take its line out of KNOWN in tools/e2e/by-keys.mjs: ${g}`)].join('\n')), { found });
     return { screens: screens.length, known: found.length };
   },
-};
+});
+const LIFTING = SCREENS.filter(([, at]) => at.startsWith('strength'));
+export const byKeysLiftScenario = byKeys('by key, on Lifting: what is pressed keeps its place, a box holds it and gives it back', LIFTING);
+export const byKeysScenario = byKeys('by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back', SCREENS.filter((s) => !LIFTING.includes(s)));
