@@ -2,10 +2,10 @@
 /**
  * Which faults do the free checks stop by themselves? Each fault of a list goes into a checkout of its own and the checks a release waits for run on it:
  *
- *   node tools/critic/hunt.mjs --faults <list.json> --do unit|e2e|ride|walk [--ids H01,H02] [--together] [--only "<a scenario>"] [--part 1/3] [--errands] [--out <dir>]
+ *   node tools/critic/hunt.mjs --faults <list.json> --do unit|e2e|ride|walk [--ids H01,H02] [--together] [--only "<a scenario>"] [--part 1/3] [--errands] [--version <commit>] [--out <dir>]
  *
  * A fault: {id, page, kind, what, edits: [{file, from, to}]}; from null: at the end of the file. --together puts all of them into one checkout: what passes there passes for
- * each, and only what fails is run again one by one. "none" among the ids is the page as it stands. e2e, ride and walk need a browser: node tools/look/ask.mjs run tools/critic/hunt.mjs ...
+ * each, and only what fails is run again one by one. "none" among the ids is the page as it stands, --version another commit's page (asked by today's walk and questions). e2e, ride and walk need a browser: node tools/look/ask.mjs run tools/critic/hunt.mjs ...
  */
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,9 +25,10 @@ export function plant(root, faults) {
 }
 
 /** A checkout of its own. The history goes along: some tests ask git. */
-function copy(faults) {
+function copy(faults, ref) {
   const root = join(mkdtempSync(join(tmpdir(), 'hunt-')), 'app');
   cpSync(ROOT, root, { recursive: true, filter: (f) => !/node_modules/.test(f) });
+  if (ref) for (const args of [['fetch', '-q', '--depth', '1', 'origin', ref], ['checkout', '-qf', 'FETCH_HEAD']]) { const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' }); if (r.status) throw new Error(`git ${args[0]} ${ref}: ${r.stderr}`); }
   plant(root, faults);
   return root;
 }
@@ -77,7 +78,7 @@ async function main(a) {
   mkdirSync(out, { recursive: true });
   const told = {}, errands = a.includes('--errands');
   for (const j of jobs) {
-    const root = copy(j.faults);
+    const root = copy(j.faults, opt('--version'));
     if (what === 'walk') { told[j.id] = []; for (const page of errands ? ['strength.html'] : j.page ? [j.page] : ['strength.html', 'ride.html']) told[j.id].push(...(await walked(root, page, join(out, j.page ? j.id : `${j.id}-${page.replace('.html', '')}`), errands)).map((b) => `${b.q}: ${b.what}`)); }
     else told[j.id] = [...new Set(DO[what](root, { files: opt('--files')?.split(',') ?? ['test/*.test.js', 'test/*/*.test.js', 'test/*/*/*.test.js'], only: opt('--only'), part: opt('--part') }))];
     rmSync(root, { recursive: true, force: true });
