@@ -18,6 +18,8 @@ const SIZES = [[1270, 730], [1512, 860], [1856, 988], [1873, 1079]];
 const PHONE = `(() => { const f = document.getElementById('follow'); f.hidden = false; document.getElementById('follow-say').textContent = 'Your phone has a workout open'; document.getElementById('follow-go').textContent = 'Follow it here'; })()`;
 /** Page code: the two steps beside the weight: what is wrong with them, or ''. */
 const STEPS = `(() => { const all = [...document.querySelectorAll('#live .st-by-step')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+  for (const e of document.querySelectorAll('#live :is(.st-target, .st-set-what, .st-next-target, .st-bench-say, .st-next-lb, .st-warm-for)')) { if (!e.checkVisibility({ visibilityProperty: true })) continue;
+    const r = document.createRange(); r.selectNodeContents(e); if (r.getBoundingClientRect().right > innerWidth - 4) return 'the line "' + e.innerText.replace(/\\s+/g, ' ').slice(0, 60) + '" runs off the screen'; }
   if (all.length !== 2) return all.length + ' of the two steps beside the weight';
   for (const b of all) { const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (hit !== b) return 'a press on ' + b.textContent + ' lands on ' + (hit?.id || hit?.className || 'nothing'); if (r.height < 40) return b.textContent + ' is only ' + Math.round(r.height) + ' high'; }
   return ''; })()`;
@@ -67,19 +69,20 @@ export const liftPileupsScenario = {
     await say('what can I say', 1); await look('before the first set, the words to say'); await run(10);
     const go = async () => { for (let k = 0; k < 6 && await stage() !== 'set'; k += 1) { await say('ready', 1); for (let s = 0; s < 12 && await stage() !== 'set'; s += 1) await run(1); } if (await stage() !== 'set') throw new Error(`never a set, but ${await stage()}`); };
     const over = async () => { for (let k = 0; k < 6 && await stage() === 'set'; k += 1) await say('done', 1); };
-    for (const which of ['a warm-up', 'a set']) {
+    for (const which of ['a warm-up', 'a set', 'a set of two sides']) { // the first two of a day are a pair: how many more is asked about both, after the second
       await go(); await both(`${which}, getting in`);
       await run(14); await both(`${which}, counting`);
-      await run(45); await both(`${which}, counted through and nobody says so`);
+      await run(which === 'a set of two sides' ? 110 : 45); await both(`${which}, counted through and nobody says so`);
       await over(); await run(3); await both(`the rest after ${which}`);
-      if (which === 'a warm-up') { while (await p.evaluate(`/Warm-up/.test(document.querySelector('.st-next-set')?.textContent ?? '')`)) { await go(); await run(55); await over(); await run(3); } continue; }
-      await run(14); await look('how many more could you have done');
-      if (await tap('#ask-box button')) await look('how many did you get'); // "2+ short" wants the number
-      await tap('#ask-box button'); await run(1);
-      await say('make it a hundred', 3); await both('a big jump asked about'); await say('no', 3);
-      await run(120); await both('the rest is over, waiting for ready');
-      await run(700); await both('minutes behind'); await say('keep going', 3);
+      if (which === 'a warm-up') while (await p.evaluate(`/Warm-up/.test(document.querySelector('.st-next-set')?.textContent ?? '')`)) { await go(); await run(55); await over(); await run(3); }
     }
+    await run(8); await both('how many more could you have done');
+    if (!(await tap('#ask-box button'))) throw new Error('nothing asks how many more after a pair');
+    await look('how many did you get'); // "2+ short" wants the number
+    for (let k = 0; k < 4 && await tap('#ask-box button'); k += 1) await run(1);
+    await say('make it a hundred', 3); await both('a big jump asked about'); await say('no', 3);
+    await run(100); await both('the rest is over, waiting for ready');
+    await run(300); await both('minutes behind');
     if (seen.size) throw new Error(`${seen.size} piles in ${looked} looks: ${[...seen].map(([what, at]) => `${what} (${at.join(', ')})`).join('; ')}`);
     return { looked };
   },
