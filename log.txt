@@ -1,0 +1,4 @@
+FAIL  front door  282 ms  412x815: a door is cut off, room left under each: 142,-2,-2,-2
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":1931,"results":[{"name":"front door","device":"pixel6","ok":false,"ms":282,"why":"412x815: a door is cut off, room left under each: 142,-2,-2,-2","errors":[]}]}
+(node:2438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
