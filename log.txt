@@ -1,0 +1,13 @@
+(node:2719) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:269
+        if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}`);
+                                        ^
+
+Error: timed out waiting for the page
+    at Object.waitFor (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:269:41)
+    at async file:///home/runner/work/domestique/domestique/job/tools/proto/between-sets/check.mjs:35:63
+    at async Promise.all (index 2)
+    at async file:///home/runner/work/domestique/domestique/job/tools/proto/between-sets/check.mjs:34:3
+
+Node.js v22.24.0
