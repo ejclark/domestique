@@ -12,10 +12,10 @@ Plan settings lose the place: the choice is drawn anew, and the next key starts 
 ## Decision
 - **The release check presses every button of six screens by key, and "End workout" in a workout.** What is pressed keeps its place. A box over the page takes the place, holds it against Tab, shuts by Escape and gives it back.
 - **Known faults are a list that only gets shorter** (`KNOWN`): a new one stops the release, and so does a line that no longer holds. It starts empty.
-- **No component library, and no set of our own built ahead.** Ordinary HTML controls first. One that a second screen needs becomes an open web component (light DOM) around the same HTML. React Aria's documented behavior is the yardstick.
+- **Whether to take a component library stays open.** The trial below covered one easy screen, built once each way. The walk is worth having with a library or without one.
 
 ## Options weighed
-- **React Aria or Web Awesome.** One settings screen built once with each and once by hand: 33, 35 and 33 of 36 questions on behavior, a tie by the rule set beforehand. Sent compressed: 153, 97 and 9 KB.
+- **React Aria or Web Awesome.** One settings screen built once with each and once by hand: 33, 35 and 33 of 36 questions on behavior, a tie by the rule set beforehand, and too easy a screen to settle it. Sent compressed: 153, 97 and 9 KB.
 - **axe in the gate.** It found nothing of this kind, and it has to be fetched for each run. Names are asked already (0135). Contrast at every stop would be what it adds; left open.
 - **Focus set by the walks that are there already.** It would show rings where those walks compare pictures.
 
