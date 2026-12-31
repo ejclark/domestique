@@ -118,7 +118,7 @@ test('Q: I said "five pounds lighter" once and the phone wrote it down twice, th
   assert.equal(await kept('five pounds lighter', async (g) => { await g.wait(1); await g.say('go back'); g.b.heard('five pounds lighter', 0.9); }), 5, 'taken back, and asked anew');
   const { g } = await at('rest'), was = g.session.restEnd;
   await g.say('more time'); await g.say('more time');
-  assert.equal(g.session.restEnd - was, 30000, 'nor half a minute twice');
+  assert.equal(g.session.restEnd - was, 15000, 'nor more time twice');
 });
 
 test('Q: "Yeah, I failed the last one." Is that a rep that got away, and no call for help?', async () => {

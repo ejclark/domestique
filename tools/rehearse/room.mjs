@@ -34,7 +34,7 @@ const UNDERSTOOD = {
   heavy: () => ({ weight: 'lighter' }), light: () => ({ weight: 'heavier' }), left_n: (n, sets) => ({ sets: [{ n: sets, reps: null, left: n }] }),
 };
 /** What a line can move, as it stands. */
-const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, rest: g.session.restEnd ?? 0 });
+const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, rest: g.session.restEnd ?? 0, stands: Boolean(g.b.rest?.still) });
 /** What changed between two of them, worst first. */
 function moved(a, b) {
   if (a.phase !== b.phase) return b.phase.startsWith('set') ? 'a set began' : a.phase.startsWith('set') ? 'a set ended' : 'the workout moved on';
@@ -43,7 +43,7 @@ function moved(a, b) {
   if (a.paused !== b.paused) return 'paused or went on';
   if (a.hush !== b.hush) return 'hushed';
   if (b.calls > a.calls) return 'sent to Claude';
-  if (b.rest > a.rest + 20000) return 'more rest';
+  if (b.rest > a.rest + 12000 || (b.stands && !a.stands)) return 'more rest'; // an amount, or "wait": it stands until they say so (ADR 0136)
   return null;
 }
 const SERIOUS = ['a set began', 'a set ended', 'the workout moved on', 'the record changed', 'the plan changed', 'paused or went on', 'hushed'];
@@ -213,7 +213,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
       if (extra < 0.18) { const n = Math.floor(d.from(0, 5)); await tell('left_n', d.one(say.left_n).replace('{n}', n), () => last()?.rir === Math.min(4, n), null, n); }
       else if (extra < 0.3) await tell('heavy', d.one(say.heavy), () => state(g).plan !== was.plan || /as light as it goes|Staying at/.test(g.last()) || !g.session.steps.slice(g.session.i + 1).some((x) => x.ex === last()?.ex));
       else if (extra < 0.36) await tell('light', d.one(say.light), () => state(g).plan !== was.plan || answered());
-      else if (extra < 0.46) await tell('more', d.one(say.more), () => (g.session.restEnd ?? 0) > was.rest + 15000 || phase() !== 'rest');
+      else if (extra < 0.46) await tell('more', d.one(say.more), () => (g.session.restEnd ?? 0) > was.rest + 12000 || state(g).stands || phase() !== 'rest');
       else if (extra < 0.58) await tell('next', d.one(say.next), answered);
       else if (extra < 0.72) await tell('chat', d.one(say.chat), () => g.calls.length > was.calls);
       else if (extra < 0.77) { await tell('pause', d.one(say.pause), () => g.session.stillFrom !== null); await wait(d.from(10, 40)); if (g.session.stillFrom !== null) await tell('resume', d.one(say.resume), () => g.session.stillFrom === null, () => g.play(g.session.carryOn(g.now()))); }

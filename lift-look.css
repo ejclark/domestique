@@ -14,3 +14,29 @@
   #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) :is(.st-look, .st-look-now) { top: 152px; } /* where he has all the height, his name, the weight and the reps stand in that corner */
   .st-lift .st-look-to { padding: 0 8px; font-size: 15px; }
 }
+
+/* The lift once more, small, beside the lifter in a set (src/strength/peek-ui.js). It stands where the one quiet cue stands, and the cue waits. */
+.st-lift .st-peek { display: flex; align-items: center; gap: 14px; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--strong); text-align: left; cursor: pointer; }
+.st-lift .st-peek[hidden] { display: none; }
+.st-peek-fig { display: block; flex: none; width: 132px; height: 148px; border-radius: 12px; border: 1px solid var(--rule); }
+.st-lift .st-peek:focus-visible { outline: none; }
+.st-lift .st-peek:focus-visible .st-peek-fig { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
+.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue); max-width: 9em; }
+/* upright: over the corner of his picture, where nothing of him is */
+@media (orientation: portrait) {
+  .st-lift .st-peek { position: absolute; z-index: 3; right: 12px; top: 96px; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .st-peek-say { text-align: right; font-size: 15px; }
+}
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  body.st-lift #live[data-screen="set"] > .st-peek { grid-area: say; justify-self: start; align-self: end; margin: 0 0 20px; } /* the button under it is taller than its row and reaches 12 px up into this one */
+  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 192px; }
+  body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
+  #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
+  #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */
+  /* with the options open it stands over their buttons */
+  body.st-lift #live[data-screen="set"][data-options="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
+  body.st-lift #live[data-screen="set"][data-options="true"] .st-peek-fig { height: 146px; }
+}
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { .st-lift .st-peek { position: absolute; z-index: 3; left: 12px; bottom: 12px; } }
+/* the last rep is done: how to end the set is all there is to say */
+#live[data-count="finished"] > .st-peek { visibility: hidden; }
