@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "tools/proto/gear-previews.html,tools/proto/gear-previews.html?case=1,tools/proto/gear-previews.html?case=2",
+  "--size",
+  "1400x900",
+  "--long"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 21
+}
