@@ -1,0 +1,4 @@
+FAIL  two microphones, start to result  16054 ms  the real worker doesn’t start under the headers; 1 did not load, first 404 http://127.0.0.1:43367/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":16870,"results":[{"name":"two microphones, start to result","device":"pixel6","ok":false,"ms":16054,"why":"the real worker doesn’t start under the headers; 1 did not load, first 404 http://127.0.0.1:43367/favicon.ico","errors":[]}]}
+(node:2437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
