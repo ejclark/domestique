@@ -53,6 +53,13 @@ test('no screen times a press by itself', () => {
   assert.deepEqual(ours.flatMap((f) => { let text; try { text = readFileSync(new URL(f, root), 'utf8'); } catch { return []; } return wrong(f, text); }), [], HOW);
 });
 
+/** Who may take the bare press: it says nothing of what it does, so a screen's hold comes from end.js or repeat.js. */
+const BARE = { 'src/kit/hold/end.js': 'hold to end', 'src/kit/hold/repeat.js': 'hold to repeat', 'src/ride-bar.js': 'Pause: a tap that also acts when it is held, so nobody has to hold it' };
+test('only these take the bare press, which says nothing of what it does', () => {
+  const takes = ours.filter((f) => { try { return /['"][^'"]*hold\/press\.js['"]|^import[^;]*'\.\/press\.js'/m.test(readFileSync(new URL(f, root), 'utf8')); } catch { return false; } });
+  assert.deepEqual(takes.sort(), Object.keys(BARE).sort(), HOW);
+});
+
 test('what is named here is still there', () => {
   for (const [file, [n, what]] of Object.entries(NOT_A_HOLD)) {
     assert.equal([...bare(readFileSync(new URL(file, root), 'utf8')).matchAll(DOWN)].length, n, `${file}: put its number right, or take its line out`);

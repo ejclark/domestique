@@ -56,10 +56,19 @@ both('sliding off lets go, past every edge, and not before', ({ t, btn, s, kind,
   }
 });
 
-both('a second finger adds nothing, and its lift ends nothing', ({ t, btn, s, kind, lie, over }) => {
-  lie(); btn.fire('pointerdown', { pointerId: 2 }); assert.equal(s.acts, kind.first, 'a second finger is no second press');
-  btn.fire('pointerup', { pointerId: 2 }); assert.equal(btn.dataset.holding, true, 'the first is still down');
-  btn.fire('pointerup'); over('and its own lift ends it');
+test('end: a second finger adds nothing, and its lift ends nothing', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
+  const btn = fakeBtn(); let ends = 0; holdToEnd(btn, { ...END, live: () => true, onEnd: () => { ends += 1; } });
+  btn.fire('pointerdown'); wait(t, 300); btn.fire('pointerdown', { pointerId: 2 }); btn.fire('pointerup', { pointerId: 2 }); assert.equal(btn.dataset.holding, true, 'the first is still down');
+  btn.fire('pointerup'); wait(t, 3000); assert.equal(ends, 0);
+});
+
+test('repeat: two thumbs drumming on it are heard as often as they land, and the first one\'s lift doesn\'t stop the second', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
+  const btn = fakeBtn(); let n = 0; repeats(btn, () => { n += 1; });
+  for (let i = 1; i <= 6; i += 1) { btn.fire('pointerdown', { pointerId: i }); wait(t, 40); btn.fire('pointerup', { pointerId: i - 1 }); wait(t, 40); }
+  assert.deepEqual([n, btn.dataset.holding], [6, true]); wait(t, 310); assert.equal(n, 7, 'the last one is still down, so it goes on');
+  btn.fire('pointerup', { pointerId: 6 }); wait(t, 3000); assert.deepEqual([n, btn.dataset.holding], [7, false]);
 });
 
 both('a scroll, a call, or a page that goes behind another lets go', ({ btn, s, lie, over }) => {

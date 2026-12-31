@@ -1,7 +1,7 @@
 /**
  * Hold, the shared half: one press on one button, and how long it lasts (ADR 0143). Both kinds are made of it, hold to end (end.js) and hold to repeat (repeat.js),
  * so a sweaty thumb, a slip, a second finger or a call is handled once. The rules are tests: test/kit/hold.test.js. No other file may time a press (test/kit/one-home.test.js).
- * - It follows the first finger, key or mouse button, and no second one.
+ * - It follows one finger, key or mouse button. A second finger changes nothing where it acts once; where it repeats, that is a new press, and the first one's lift ends nothing.
  * - Sliding off lets go, with as much slack as the kind gives. So does a scroll, a call, a page that goes behind another, and a button that is taken away or turned off.
  * - A long press selects no words and brings up no menu.
  * - A key held down is a finger held down. A press nobody can hold, as a screen reader's, comes as `onPress`.
@@ -67,11 +67,12 @@ export function press(btn, { ms, next, live = () => true, slip = SLIP_PX, onDown
   const mine = (e) => finger === e.pointerId;
 
   btn.addEventListener('pointerdown', (e) => {
-    if (finger !== null || e.button > 0) return; // a second finger, or a mouse's other button, changes nothing
+    if (e.button > 0 || (finger !== null && !next)) return; // a mouse's other button changes nothing, nor does a second finger
     ours = live();
     if (!ours) return;
     // Keep the press on the button through a small finger drift: without
     // capture, sliding a few pixels off fired pointerleave and dropped the hold
+    if (finger !== null) letGo(); // where each press counts, two thumbs drumming on it are two presses: it follows the newer one
     try { btn.setPointerCapture?.(e.pointerId); } catch { /* a made-up press has no pointer to capture */ }
     begin(e.pointerId, e);
   });
