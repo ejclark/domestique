@@ -1,0 +1,138 @@
+H13: agree: the workout takes about 49 min in one place and 61 in another
+    agree: the workout takes about 49 min in one place and 27 in another
+    time: "Your next workout Bench and rows, today, about # min, # s..." is gone after 1.4 s, and takes 5.0 to read
+    time: "Lean out: same lifts, same sets and reps, keep pushing th..." is gone after 1.4 s, and takes 5.8 to read
+    agree: the workout takes about 49 min in one place and 29 in another
+    agree: the workout takes about 49 min in one place and 64 in another
+    time: "Supersets Two lifts take turns, so one muscle rests while..." is gone after 1.4 s, and takes 4.3 to read
+    agree: the workout takes about 49 min in one place and 40 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    agree: the workout takes about 49 min in one place and 52 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    kept: not kept when the page is opened again: 
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    time: "Did you get them all?" is said again after 6 s
+    see: the button "Last set" is 20 px high
+    see: the button "13? reps" is 20 px high
+    see: the button "Say “yes” or “I got 8”" is 20 px high
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift rest: nothing says how many reps are next
+    know: lift rest: nothing says which set comes
+    kept: NaN reps were done, and 35 are kept
+H14: agree: the workout takes about 49 min in one place and 61 in another
+    agree: the workout takes about 49 min in one place and 27 in another
+    time: "Your next workout Bench and rows, today, about # min, # s..." is gone after 1.4 s, and takes 5.0 to read
+    time: "Lean out: same lifts, same sets and reps, keep pushing th..." is gone after 1.4 s, and takes 5.8 to read
+    agree: the workout takes about 49 min in one place and 29 in another
+    agree: the workout takes about 49 min in one place and 64 in another
+    time: "Supersets Two lifts take turns, so one muscle rests while..." is gone after 1.4 s, and takes 4.3 to read
+    agree: the workout takes about 49 min in one place and 40 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    agree: the workout takes about 49 min in one place and 52 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    kept: not kept when the page is opened again: 
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    time: "Did you get them all?" is said again after 6 s
+    see: the button "Last set" is 20 px high
+    see: the button "13? reps" is 20 px high
+    see: the button "Say “yes” or “I got 8”" is 20 px high
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift rest: nothing says how many reps are next
+    know: lift rest: nothing says which set comes
+    kept: NaN reps were done, and 35 are kept
+H07: agree: the workout takes about 49 min in one place and 61 in another
+    agree: the workout takes about 49 min in one place and 27 in another
+    time: "Your next workout Bench and rows, today, about # min, # s..." is gone after 1.4 s, and takes 5.0 to read
+    time: "Lean out: same lifts, same sets and reps, keep pushing th..." is gone after 1.4 s, and takes 5.8 to read
+    agree: the workout takes about 49 min in one place and 29 in another
+    agree: the workout takes about 49 min in one place and 64 in another
+    time: "Supersets Two lifts take turns, so one muscle rests while..." is gone after 1.4 s, and takes 4.3 to read
+    agree: the workout takes about 49 min in one place and 40 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    agree: the workout takes about 49 min in one place and 52 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    kept: not kept when the page is opened again: 
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    time: "Did you get them all?" is said again after 6 s
+    see: the button "Last set" is 20 px high
+    see: the button "13? reps" is 20 px high
+    see: the button "Say “yes” or “I got 8”" is 20 px high
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift rest: nothing says how many reps are next
+    know: lift rest: nothing says which set comes
+    kept: NaN reps were done, and 35 are kept
+H03: agree: the workout takes about 49 min in one place and 61 in another
+    agree: the workout takes about 49 min in one place and 27 in another
+    time: "Your next workout Bench and rows, today, about # min, # s..." is gone after 1.4 s, and takes 5.0 to read
+    time: "Lean out: same lifts, same sets and reps, keep pushing th..." is gone after 1.4 s, and takes 5.8 to read
+    agree: the workout takes about 49 min in one place and 29 in another
+    agree: the workout takes about 49 min in one place and 64 in another
+    time: "Supersets Two lifts take turns, so one muscle rests while..." is gone after 1.4 s, and takes 4.3 to read
+    agree: the workout takes about 49 min in one place and 40 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    agree: the workout takes about 49 min in one place and 52 in another
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    answer: chose "", and it stays as it was
+    kept: not kept when the page is opened again: 
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    time: "Did you get them all?" is said again after 6 s
+    see: the button "Last set" is 20 px high
+    see: the button "13? reps" is 20 px high
+    see: the button "Say “yes” or “I got 8”" is 20 px high
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift set: nothing says how heavy
+    know: lift set: nothing says how many
+    know: lift rest: nothing says how heavy the next set is
+    know: lift rest: nothing says how many reps are next
+    know: lift rest: nothing says which set comes
+    kept: NaN reps were done, and 35 are kept
+(node:2750) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
