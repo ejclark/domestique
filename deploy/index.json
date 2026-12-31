@@ -1,5 +1,11 @@
 [
   {
+    "sha": "4bc7791",
+    "at": "2026-12-31T15:30:09.376Z",
+    "run": "52990637105",
+    "note": "Say beside the microphone that it is catching up; Look at a slow connection as a laptop does; Say catching up in white: red is for what is broken; +1 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "5e89b08",
     "at": "2026-12-31T15:16:59.984Z",
     "run": "52988728051",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T14:37:04.163Z",
     "run": "52771139813",
     "note": "Say which answer a slow browser walk waited for; Time what the two-device walk stands still on (to be taken out); Count only the home's requests in the two-device walk; +12 more. Look at screens: lift-remark, lift-next."
-  },
-  {
-    "sha": "ca5bb4d",
-    "at": "2026-12-30T11:45:35.499Z",
-    "run": "52742870083",
-    "note": "Show three lifts right and wrong side by side, in step; Look at right beside wrong in a real browser, on every size; Show right beside wrong between two sets, while Avoid is the line that is on; +14 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

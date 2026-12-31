@@ -1,44 +1,27 @@
 {
-  "before": "da886e78fe88e747ee082f3d46e407fdc8d03814",
-  "after": "ca5bb4da2ce31616a85e4c5b5c4956338d7f4a45",
-  "paths": 50,
+  "before": "5e89b08a0ad820d033aa91f6d16b1ef3756d52a4",
+  "after": "4bc779197c936ee8d917bb5f312f3703a7a93400",
+  "paths": 11,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/adr/0114-a-lift-in-a-loop-is-a-film.md",
-      "docs/lessons/the-strongest-picture-lost-to-two-side-by-side.md",
-      "metrics/critic/K-6aa2f1a7.json",
-      "metrics/critic/K-6aa2f1a7.txt",
-      "metrics/critic/newest/strength.txt",
-      "metrics/critic/rows/K-6aa2f1a7.1.json",
-      "metrics/critic/rows/K-6aa2f1a7.2.json",
-      "metrics/critic/rows/K-6aa2f1a7.json",
-      "test/acceptance/clip-teaches.test.js",
-      "test/acceptance/rest-screen.test.js",
-      "test/acceptance/tap-a-step.test.js",
+      "docs/lessons/four-small-questions-cost-580k.md",
       "test/ship/e2e.test.js",
-      "test/strength/close-up.test.js",
-      "test/strength/how-pics.test.js",
-      "test/strength/lift-pair.test.js",
-      "test/strength/pair-over.test.js",
-      "tools/e2e/lift-back.mjs",
-      "tools/e2e/lift-pair.mjs",
-      "tools/e2e/lift-rest-words.mjs",
-      "tools/e2e/lift-tips.mjs",
+      "test/strength/mic-behind.test.js",
+      "tools/e2e/lift-behind.mjs",
+      "tools/e2e/lift-mic.mjs",
       "tools/e2e/run.mjs",
-      "tools/lifter3d/how.html",
-      "tools/lifter3d/how.mjs",
-      "tools/lifter3d/how/pair.js"
+      "tools/rehearse/world.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 70076,
-    "total": 71488
+    "screens": 75103,
+    "total": 77240
   },
   "skipped": [],
   "screens": [
