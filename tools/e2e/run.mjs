@@ -248,7 +248,7 @@ export class Cdp {
       if (m.method === 'Inspector.targetCrashed') { errors.push('the page crashed'); for (const [id, w] of this.pending) if (w.sessionId === sessionId) { this.pending.delete(id); w.reject(new Error('the page crashed')); } }
       if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
       if (m.method === 'Network.requestWillBeSent') { requests.push(m.params.request.url); asked.set(m.params.requestId, m.params.request.url); }
-      if (m.method === 'Page.backForwardCacheNotUsed') unkept.push(...m.params.notRestoredExplanations.filter((x) => x.type !== 'Circumstantial').map((x) => x.reason));
+      if (m.method === 'Page.backForwardCacheNotUsed') unkept.push(...m.params.notRestoredExplanations.map((x) => x.reason));
       if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) lost.push(`${m.params.response.status} ${m.params.response.url}`);
       if (m.method === 'Network.loadingFailed' && !m.params.canceled) lost.push(`${m.params.errorText} ${asked.get(m.params.requestId) ?? ''}`);
     });
