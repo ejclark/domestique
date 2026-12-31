@@ -43,8 +43,8 @@ const downloader = (AssetDownloader, onProgress) => new (class extends AssetDown
       const r = await fetch(url, { signal: ctl.signal });
       if (!r.ok) throw new Error(`the download answered ${r.status}`);
       const bytes = await this.readWithProgress(r, url), b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-      const size = Number(r.headers.get('content-length'));
-      if (size && !r.headers.get('content-encoding') && size !== b.byteLength) throw new Error('the download broke off');
+      const size = Number(r.headers.get('content-length')); // of a packed answer the packed size, less than what comes out; whether it was packed isn't told across sites
+      if (b.byteLength < size) throw new Error('the download broke off');
       this.finishFile(b.byteLength);
       await store?.put(url, new Response(b.slice())).catch(() => {});
       return b;

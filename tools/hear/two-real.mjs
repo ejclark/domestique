@@ -42,7 +42,7 @@ try {
   await shot('1-start');
   const at = Date.now();
   await p.tap('#start');
-  const got = await walk(p, { shot, wait: 240000 });
+  const got = await walk(p, { shot, wait: 240000 }).catch(async (e) => { await shot('failed'); console.log(JSON.stringify({ errors: p.errors, seen: await p.evaluate('document.body.innerText') })); throw e; });
   console.log(JSON.stringify({ seconds: Math.round((Date.now() - at) / 1000), errors: p.errors, ...got }, null, 1));
   must(/new (9|10|[78]) of 10/.test(got.text), 'the real one hardly heard the computer voice');
   must(!p.errors.length, p.errors.join('; '));

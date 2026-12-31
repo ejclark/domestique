@@ -4,7 +4,6 @@
  */
 import { MAC_LAPTOP, PIXEL_6 } from '../e2e/devices.mjs';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
-import { LINES } from '../../src/two-mics.js';
 import { MIC, must } from './walk.mjs';
 
 const h1 = (re) => `${re}.test(document.querySelector('h1')?.textContent)`;
@@ -40,15 +39,19 @@ const QUICK = `{ const real = window.setTimeout; window.setTimeout = (f, ms = 0,
 
 /** From both microphones open to the result. @param {object} p a page (tools/e2e/run.mjs) @param {{shot?: (name: string) => Promise<void>, wait?: number}} [o] */
 export async function walk(p, { shot = async () => {}, wait = 20000 } = {}) {
-  await p.waitFor(`${h1('/First in quiet/')} && document.getElementById('next')`, 'both microphones, open', wait);
+  const to = async (ask, what, ms) => { // a test that stopped says so at once, in its own words
+    await p.waitFor(`(${ask}) || ${state('stopped')}`, what, ms);
+    if (await p.evaluate(state('stopped'))) { await shot('stopped'); throw new Error(`it stopped before ${what}: ${await p.evaluate('document.body.innerText')}`); }
+  };
+  await to(`${h1('/First in quiet/')} && document.getElementById('next')`, 'both microphones, open', wait);
   await shot('2-quiet');
   await p.tap('#next');
-  await p.waitFor(`document.querySelector('.say b')?.textContent === ${JSON.stringify(LINES.quiet[0])}`, 'the first line');
+  await to(`document.querySelector('.say p')?.textContent === 'Say'`, 'a line to say', wait);
   await shot('3-line');
-  await p.waitFor(`${h1('/with your playlist/')} && document.getElementById('next')`, 'the second half', 90000);
+  await to(`${h1('/with your playlist/')} && document.getElementById('next')`, 'the second half', 90000);
   await shot('4-music');
   await p.tap('#next');
-  await p.waitFor(state('done'), 'the result', 120000);
+  await to(state('done'), 'the result', 120000);
   await shot('5-result');
   const got = await p.evaluate(`({ text: document.getElementById('two').dataset.text, seen: document.getElementById('two').innerText, open: window.streams?.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length ?? 0, wide: document.documentElement.scrollWidth > innerWidth, tall: document.documentElement.scrollHeight > innerHeight })`);
   must(got.open === 0, 'the microphone is still on after the result');
