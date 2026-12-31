@@ -28,9 +28,10 @@ import { LIFT, RIDE } from './scripts.mjs';
 import { MESSY_LIFT } from './errands.mjs';
 import { looker } from './look.js';
 import { seer } from './seer.js';
+import { steady } from './steady.js';
 import { talkText } from './talk.mjs';
 import { sizesText, toText } from './text.mjs';
-import { fingerprint, load } from './gate.mjs';
+import { filesOf, fingerprint, load } from './gate.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -80,8 +81,20 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   const rows = [], seen = [];
   let kept = {}, pics = 0;
   try {
-    const p = await cdp.page(device);
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
+    const p = await cdp.page(device), page = as === 'ride' ? 'ride.html' : 'strength.html';
+    const held = asked || load(ROOT).screens[page].steady; // the lifting page's last reading was of a walk on the machine's clock: it turns with its next one (docs/critics.md)
+    const files = filesOf(root, page, load(ROOT).screens[page].also).filter((f) => /\.m?js$/.test(f));
+    /** Until the page says so: what it loads comes in by the machine's clock, what it waits for by ours. */
+    if (held) p.waitFor = async (is, what) => {
+      for (let i = 0; i < 1200 && !await p.evaluate(`document.readyState === 'complete' && location.protocol !== 'about:'`).catch(() => false); i += 1) await new Promise((ok) => setTimeout(ok, 25));
+      await p.evaluate(`Promise.all(${JSON.stringify(files)}.map((f) => new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/' + f, onload: ok, onerror: ok })))))`); // what the page fetches later is there the moment it asks
+      for (let i = 0; i < 240; i += 1) {
+        for (let n = 0; n < 12; n += 1) { if (await p.evaluate(`steady.step().then(() => Boolean(${is}))`)) return; await new Promise((ok) => setTimeout(ok, 25)); } // the machine first, for a third of a second: our clock moves only when the page waits for it
+        await p.evaluate('rehearsal.run(125)');
+      }
+      throw new Error(`${what} never came (tools/critic/walk.mjs)`);
+    };
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${held ? `if (location.protocol.startsWith('http')) (${steady})();` : ''}${worldSource()}${held ? 'if (window.rehearsal) rehearsal.held = true;' : ''}` }); // our clock stands from the first line on: how long a page takes to load changes nothing
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();${asked ? `(${seer})()` : ''}` });
     if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
@@ -116,7 +129,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
       return got.stopped;
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
-    const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
+    const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(1, Math.ceil((rehearsal.now() - ${DAY}) / 10000)) * 10000 - (rehearsal.now() - ${DAY}))`);
     await (errands ? MESSY_LIFT : as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day, count: () => seen.length });
     kept = await p.evaluate('Object.fromEntries(Object.entries(localStorage))');
     const errors = await p.evaluate('rehearsal.errors');
