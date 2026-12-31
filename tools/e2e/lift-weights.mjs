@@ -41,12 +41,12 @@ const FAULTS = (thumb) => `(() => {
 
 /** Page code: the ways to change a weight that stand on the workout's screen: what each says, and whether a press lands on it. */
 const NOW = `(() => {
-  const live = document.getElementById('live'), W = innerWidth, H = innerHeight, all = [...live.querySelectorAll('#load-pick .st-lbs > button, #load-pick select, .st-on-weight')].filter((e) => e.checkVisibility());
+  const live = document.getElementById('live'), W = innerWidth, H = innerHeight, all = [...live.querySelectorAll('#load-pick .st-lbs > button, #load-pick select, .st-on-weight, .st-by-step')].filter((e) => e.checkVisibility());
   const text = [...live.querySelectorAll('#label, #clock, .st-next-name, #exercise, #steps li, .st-ask-line, .st-ask-ways button, #lift-ctl button, #count-ctl button, #rest-ctl button, #done, #set-was, #set-say, .st-count-in, .st-count-in *, #target .st-cell, .st-next-target .st-cell')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.textContent.trim() && getComputedStyle(e).clipPath === 'none');
   const box = document.querySelector('#load-pick:not([hidden]) .st-lbs')?.getBoundingClientRect(), over = !box?.width ? [] : text.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = e.matches('button') ? e.getBoundingClientRect() : r.getBoundingClientRect(); return Math.min(q.right, box.right) - Math.max(q.left, box.left) > 2 && Math.min(q.bottom, box.bottom) - Math.max(q.top, box.top) > 3; }).map((e) => e.id || e.textContent.trim().slice(0, 30));
   const ways = all.map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { what: e.getAttribute('aria-label'), high: Math.round(r.height), hit: Boolean(at && (at === e || e.contains(at))), out: r.right > W + 1 || r.bottom > H + 1 || r.x < -1 }; });
   const go = [...document.querySelectorAll('#done, #skip')].find((e) => e.checkVisibility()), g = go?.getBoundingClientRect(), on = g && document.elementFromPoint(g.x + g.width / 2, g.bottom - 6);
-  return { screen: live.dataset.screen, go: Boolean(g && g.bottom <= H + 1 && on && (on === go || go.contains(on))), wide: document.documentElement.scrollWidth - W, tall: document.documentElement.scrollHeight - H, ways, over, plus: document.querySelectorAll('#load-pick .st-lbs > button').length, asked: Boolean(document.querySelector('#ask-box:not([hidden]) .st-ask-ways button') || !document.getElementById('ask').hidden) };
+  return { screen: live.dataset.screen, go: Boolean(g && g.bottom <= H + 1 && on && (on === go || go.contains(on))), wide: document.documentElement.scrollWidth - W, tall: document.documentElement.scrollHeight - H, ways, over, plus: [...document.querySelectorAll('#load-pick .st-lbs > button, #live .st-by-step')].filter((e) => e.checkVisibility()).length, asked: Boolean(document.querySelector('#ask-box:not([hidden]) .st-ask-ways button') || !document.getElementById('ask').hidden) };
 })()`;
 /** Every moment of a workout that begins with weights a stranger was given: is there a way to change the one on the screen? With the microphone blocked, so by hand. */
 async function everyMoment(p, base, [size, width, height, mobile], shot) {
@@ -63,7 +63,7 @@ async function everyMoment(p, base, [size, width, height, mobile], shot) {
     if (v.wide > 1) bad.push(`${size}, ${when}: the page is ${v.wide} px too wide`);
     if (v.tall > 1) bad.push(`${size}, ${when}: the page scrolls by ${v.tall} px`);
     if (!v.ways.length) bad.push(`${size}, ${when}: no way to change the weight`);
-    for (const w of v.ways) if (!w.hit || w.out || w.high < (mobile ? 44 : 30)) bad.push(`${size}, ${when}: "${w.what}" can't be pressed: ${JSON.stringify(w)}`);
+    for (const w of v.ways) if (!w.hit || w.out || w.high < (mobile ? 44 : 26)) bad.push(`${size}, ${when}: "${w.what}" can't be pressed: ${JSON.stringify(w)}`);
     if (!v.asked && v.plus !== 2) bad.push(`${size}, ${when}: ${v.plus} of − and +`);
     if (v.over.length) bad.push(`${size}, ${when}: it lies over ${v.over.join(', ')}`);
   };

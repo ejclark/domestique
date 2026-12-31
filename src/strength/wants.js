@@ -19,6 +19,8 @@ const ASK = '(?:need(?:s|ed)?|want(?:s|ed)?|like to|should(?: be| say| have| rea
 const DENIED = /(?<!\bshould )\b(not|dont|doesnt|didnt|isnt|cant|cannot|couldnt|wont|never|no|says|say|saying|said its|shows?|showing|seeing|see|reads|from|instead of|than|was|were|did)( (it|its|its at|at|the|a|like|about|still|only|just|with|to|do|lift|need|want|even|set|weight|weights))*$/;
 /** So many up or down is a step, not a weight (by-steps.js takes the plain ones), or it is their own body. */
 const BY = /\b(drop(ping)?|cut(ting)?|shed|lower|raise|raising|add|up|down|bump)( (it|that|the|weights?|by|another|like|about))*$/;
+/** Not asked for now: "if I wanted 30", "when I said 35", "there should be a way to see 30". */
+const SUPPOSE = /\b(?:(?:if|when|whenever|like|the time|until|unless|because) (?:i|we|you) (?:\w+ )?(?:said|say|want(?:ed)?|need(?:ed)?|ask(?:ed)?|told|used?|put|set|change[ds]?)\b(?: \w+){0,4}|there (?:should|could|ought to|needs? to|has to) be(?: \w+){0,9})$/;
 const UNIT = '(?: ?(?:pounds?|lbs?)\\b|s\\b| (?:in |on |for )?(?:each|both|per|a|either) (?:hands?|sides?|arms?)\\b)';
 const POUNDS = new RegExp(`\\b(\\d{1,3})( 5)?(?=${UNIT})`, 'g');
 const TO = /\bweights?(?: \w+){0,2} (?:to|at|be) (?:be )?(\d{1,3})( 5)?\b(?! (?:reps?|seconds?|secs?|minutes?|mins?|sets?|times?|more|percent)\b)/g;
@@ -45,7 +47,7 @@ export function wantsIn(text) {
   if (!t || t.split(' ').length > MOST_WORDS || NOT_THIS.test(t)) return null;
   const asked = [...t.matchAll(POUNDS), ...t.matchAll(TO)]
     .map((m) => ({ at: m.index + m[0].search(/\d/), n: Number(m[1]) + (m[2] ? 0.5 : 0) }))
-    .filter(({ at, n }) => n > 0 && HAS_ASK.test(t.slice(0, at)) && !DENIED.test(t.slice(0, at).trim()) && !BY.test(t.slice(0, at).trim()) && !/\bmy$/.test(t.slice(0, at).trim()))
+    .filter(({ at, n }) => n > 0 && HAS_ASK.test(t.slice(0, at)) && !DENIED.test(t.slice(0, at).trim()) && !BY.test(t.slice(0, at).trim()) && !SUPPOSE.test(t.slice(0, at).trim()) && !/\bmy$/.test(t.slice(0, at).trim()))
     .sort((a, b) => a.at - b.at).at(-1); // the last one: "not 20, 30 pounds", and the one after "but"
   if (asked) {
     const lift = LIFT.exec(t)?.[1].replace(' ', '-');

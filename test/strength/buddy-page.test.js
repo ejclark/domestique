@@ -22,8 +22,8 @@ globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } 
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
   constructor() { super(); recs.push(this); }
-  start() { this.onstart?.(); }
-  abort() { this.aborted = true; this.onend?.(); }
+  start() { this.onstart?.(); this.room = setInterval(() => this.onsoundstart?.(), 5000); } // a room is never still: a session that hears nothing at all is replaced (talk-listen.js DEAD_MS)
+  abort() { this.aborted = true; clearInterval(this.room); this.onend?.(); }
 };
 const asked = [];
 globalThis.fetch = async (url, o) => {

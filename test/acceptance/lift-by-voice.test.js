@@ -66,11 +66,12 @@ test('Q: I tell it my reps after a warm-up. Does it take them for a weight, or f
   await g.wait(6);
   assert.equal(g.session.log.at(-1).kind, 'warmup');
   const weight = g.session.next.weight;
-  for (const line of ['I got eight', 'eight reps', 'I did 9']) {
+  for (const [line, reps] of [['I got eight', 8], ['eight reps', 8], ['I did 9', 9], ['14x', 14]]) {
     const from = g.now();
     await g.say(line);
     await g.wait(4);
-    assert.ok(g.since(from).includes("That was a warm-up, so it isn't counted."), line);
+    assert.ok(g.since(from).includes(`${reps} on the warm-up.`), line);
+    assert.equal(g.session.log.at(-1).reps, reps, 'kept with the warm-up');
   }
   assert.equal(g.session.next.weight, weight);
 });
