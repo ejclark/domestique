@@ -1,0 +1,118 @@
+{
+ "button": {
+  "boxes": {
+   "#name": [
+    "16 88 380 66"
+   ],
+   "#reps": [
+    "18 157 378 23"
+   ],
+   "#stage": [
+    "12 187 388 415"
+   ],
+   "#how": [
+    "16 610 184 52"
+   ],
+   "#lbs": [
+    "212 610 184 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "10",
+   "12.5"
+  ],
+  "small": [
+   "15 lb",
+   "12.5 lb",
+   "20 lb",
+   "5 lb",
+   ""
+  ],
+  "wide": 412,
+  "cut": false
+ },
+ "steps": {
+  "boxes": {
+   "#name": [
+    "16 88 380 66"
+   ],
+   "#reps": [
+    "18 157 378 23"
+   ],
+   "#stage": [
+    "12 187 388 415"
+   ],
+   "#how": [
+    "16 610 184 52"
+   ],
+   "#lbs": [
+    "212 610 184 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "10",
+   "12.5"
+  ],
+  "small": [
+   "15 lb",
+   "12.5 lb",
+   "20 lb",
+   "5 lb",
+   ""
+  ],
+  "wide": 412,
+  "cut": false
+ },
+ "always": {
+  "boxes": {
+   "#name": [
+    "16 88 380 66"
+   ],
+   "#reps": [
+    "18 157 378 23"
+   ],
+   "#stage": [
+    "12 187 388 415"
+   ],
+   "#how": [
+    "0 0 0 0"
+   ],
+   "#lbs": [
+    "91 610 230 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "10",
+   "12.5"
+  ],
+  "small": [
+   "15 lb",
+   "12.5 lb",
+   "20 lb",
+   "5 lb",
+   ""
+  ],
+  "wide": 412,
+  "cut": false
+ }
+}
+(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
