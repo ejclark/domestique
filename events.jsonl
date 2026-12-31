@@ -1,0 +1,224 @@
+{"t":-2.241,"k":"start","id":1}
+{"t":-2.239,"k":"state","state":"listening"}
+{"t":-0.037,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":3.182,"k":"soundstart","id":1}
+{"t":3.183,"k":"speechstart","id":1}
+{"t":3.762,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"ready"]]}
+{"t":4.214,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":4.301,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.84,"ready"]]}
+{"t":18.789,"k":"speechend","id":1}
+{"t":18.789,"k":"soundend","id":1}
+{"t":18.789,"k":"audioend","id":1}
+{"t":18.833,"k":"end","id":1}
+{"t":18.835,"k":"start","id":2}
+{"t":18.965,"k":"audiostart","id":2}
+{"t":26.872,"k":"audioend","id":2}
+{"t":26.872,"k":"error","id":2,"error":"no-speech","message":""}
+{"t":26.872,"k":"end","id":2}
+{"t":26.873,"k":"start","id":3}
+{"t":27.021,"k":"audiostart","id":3}
+{"t":34.628,"k":"soundstart","id":3}
+{"t":34.628,"k":"speechstart","id":3}
+{"t":35.315,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"done"]]}
+{"t":35.76,"k":"result","id":3,"i":0,"n":1,"got":[[1,0.71,"done"]]}
+{"t":35.96,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":40.291,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," another"]]}
+{"t":40.602,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," another thing"]]}
+{"t":40.885,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.01," another thing that"]]}
+{"t":40.895,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another"],[0,0.01," thing that"]]}
+{"t":41.191,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing"],[0,0.01," that long"]]}
+{"t":41.487,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing"],[0,0.01," that long AR"]]}
+{"t":41.543,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that"],[0,0.01," long AR"]]}
+{"t":41.727,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that"],[0,0.01," long Arrow"]]}
+{"t":41.912,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long"],[0,0.01," arrow look"]]}
+{"t":42.066,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long"],[0,0.01," Arrow looks"]]}
+{"t":42.218,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long"],[0,0.01," Arrow looks better"]]}
+{"t":42.36,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long"],[0,0.01," Arrow looks better from"]]}
+{"t":42.397,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow"],[0,0.01," looks better from"]]}
+{"t":42.455,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow"],[0,0.01," looks better from the"]]}
+{"t":42.497,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks"],[0,0.01," better from the other"]]}
+{"t":42.507,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better"],[0,0.01," from the other"]]}
+{"t":42.701,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from"],[0,0.01," the other"]]}
+{"t":42.856,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the"],[0,0.01," other side"]]}
+{"t":43.06,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other"],[0,0.01," side"]]}
+{"t":43.476,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.9," another thing that long Arrow looks better from the other side"]]}
+{"t":43.818,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side"],[0,0.01," so"]]}
+{"t":44.07,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side"],[0,0.01," so I"]]}
+{"t":44.153,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side"],[0,0.01," so I think"]]}
+{"t":44.375,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so"],[0,0.01," I think the"]]}
+{"t":44.624,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so"],[0,0.01," I think the garage"]]}
+{"t":44.645,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I"],[0,0.01," think the garage"]]}
+{"t":44.666,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think"],[0,0.01," the garage"]]}
+{"t":45.241,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the"],[0,0.01," garage fan"]]}
+{"t":45.368,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is"]]}
+{"t":45.697,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy"]]}
+{"t":45.872,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy to"]]}
+{"t":45.931,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan"],[0,0.01," is easy to"]]}
+{"t":46.001,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to"]]}
+{"t":46.184,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to miss"]]}
+{"t":46.319,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss"]]}
+{"t":46.413,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss when"]]}
+{"t":46.424,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when"]]}
+{"t":46.625,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I"]]}
+{"t":47.007,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I am"]]}
+{"t":47.14,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am"]]}
+{"t":47.223,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am tired"]]}
+{"t":47.245,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"],[0,0.01," I am tired"]]}
+{"t":47.255,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I"],[0,0.01," am tired"]]}
+{"t":47.266,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"],[0,0.01," tired"]]}
+{"t":47.323,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"]]}
+{"t":47.481,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what"]]}
+{"t":47.713,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I"]]}
+{"t":47.924,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I not"]]}
+{"t":48.389,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I notic"]]}
+{"t":48.567,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I noticed"]]}
+{"t":48.581,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed"]]}
+{"t":48.693,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed is"]]}
+{"t":48.939,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is"]]}
+{"t":49.012,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is the"]]}
+{"t":49.151,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is the green"]]}
+{"t":49.291,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green"]]}
+{"t":49.479,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green but"]]}
+{"t":49.498,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green but"]]}
+{"t":49.582,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green button"]]}
+{"t":49.609,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"],[0,0.01," green button"]]}
+{"t":49.863,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button look"]]}
+{"t":50.15,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks"]]}
+{"t":50.172,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks better"]]}
+{"t":50.192,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better"]]}
+{"t":50.432,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from"]]}
+{"t":50.501,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from the"]]}
+{"t":50.562,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks"],[0,0.01," better from the"]]}
+{"t":50.573,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"],[0,0.01," from the other"]]}
+{"t":50.66,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other"]]}
+{"t":50.676,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other side"]]}
+{"t":50.686,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"],[0,0.01," other side"]]}
+{"t":50.711,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"],[0,0.01," side"]]}
+{"t":50.868,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"]]}
+{"t":50.994,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I"]]}
+{"t":51.2,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean"]]}
+{"t":51.43,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the"]]}
+{"t":51.811,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the Ben"]]}
+{"t":51.901,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the bench"]]}
+{"t":52.072,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I"],[0,0.01," mean the bench"]]}
+{"t":52.25,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean"],[0,0.01," the bench"]]}
+{"t":52.528,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean"],[0,0.01," the bench makes"]]}
+{"t":52.845,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the"],[0,0.01," bench makes"]]}
+{"t":52.925,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the"],[0,0.01," bench makes a"]]}
+{"t":52.958,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench"],[0,0.01," makes a small"]]}
+{"t":53.154,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"],[0,0.01," a small"]]}
+{"t":53.183,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"],[0,0.01," a small noise"]]}
+{"t":53.373,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a"],[0,0.01," small noise"]]}
+{"t":53.392,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise"]]}
+{"t":53.664,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise at"]]}
+{"t":53.906,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise at the"]]}
+{"t":54.174,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise"],[0,0.01," at the top"]]}
+{"t":54.474,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at"],[0,0.01," the top"]]}
+{"t":54.595,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the"],[0,0.01," top when"]]}
+{"t":54.736,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when"]]}
+{"t":55.036,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the"]]}
+{"t":55.184,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the light"]]}
+{"t":55.369,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the light is"]]}
+{"t":55.379,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"],[0,0.01," the light is"]]}
+{"t":55.497,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"],[0,0.01," the light is low"]]}
+{"t":55.51,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the"],[0,0.01," light is low"]]}
+{"t":55.523,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light"],[0,0.01," is low"]]}
+{"t":55.54,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is"],[0,0.01," low"]]}
+{"t":55.558,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":55.611,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"],[0,0.01," the"]]}
+{"t":55.965,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"],[0,0.01," the way"]]}
+{"t":56.308,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the"],[0,0.01," way it"]]}
+{"t":56.75,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the"],[0,0.01," way it was"]]}
+{"t":56.922,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way"],[0,0.01," it was"]]}
+{"t":57.451,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":57.452,"k":"speechend","id":3}
+{"t":57.452,"k":"soundend","id":3}
+{"t":57.452,"k":"audioend","id":3}
+{"t":57.453,"k":"start","id":4}
+{"t":57.479,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way"],[0,0.01," it was on"]]}
+{"t":57.596,"k":"audiostart","id":4}
+{"t":57.985,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it"],[0,0.01," was on Sunday"]]}
+{"t":58.03,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was"],[0,0.01," on Sunday"]]}
+{"t":58.166,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on"],[0,0.01," Sunday"]]}
+{"t":58.294,"k":"result","id":3,"i":1,"n":2,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"]]}
+{"t":58.732,"k":"soundstart","id":4}
+{"t":58.732,"k":"speechstart","id":4}
+{"t":58.732,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"block"]]}
+{"t":58.951,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"block takes"]]}
+{"t":59.079,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I"]]}
+{"t":59.203,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"block takes a"]]}
+{"t":59.326,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"block takes a moment"]]}
+{"t":59.437,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"block takes a moment to"]]}
+{"t":59.478,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes"],[0,0.01," a moment to"]]}
+{"t":59.533,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes"],[0,0.01," a moment to set"]]}
+{"t":59.549,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean"]]}
+{"t":59.556,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a"],[0,0.01," moment to set"]]}
+{"t":59.568,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a"],[0,0.01," moment to settle"]]}
+{"t":59.581,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment"],[0,0.01," to settle"]]}
+{"t":59.749,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to"],[0,0.01," settle"]]}
+{"t":60.054,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"block takes a moment to settle"]]}
+{"t":60.177,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle"],[0,0.01," another"]]}
+{"t":60.23,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the"]]}
+{"t":60.495,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle"],[0,0.01," another thing"]]}
+{"t":60.524,"k":"result","id":3,"i":1,"n":3,"got":[[0,0.9," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the kitchen"]]}
+{"t":60.545,"k":"result","id":3,"i":1,"n":2,"got":[[1,0.97," another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"]]}
+{"t":60.546,"k":"end","id":3}
+{"t":60.546,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":60.753,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another"],[0,0.01," thing"]]}
+{"t":60.869,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another"],[0,0.01," thing the"]]}
+{"t":61.166,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another"],[0,0.01," thing the garage"]]}
+{"t":61.186,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing"],[0,0.01," the garage"]]}
+{"t":61.533,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the"],[0,0.01," garage"]]}
+{"t":61.592,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the"],[0,0.01," garage fan"]]}
+{"t":61.65,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage"],[0,0.01," fan"]]}
+{"t":61.943,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage"],[0,0.01," fan feel"]]}
+{"t":62.075,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage"],[0,0.01," fan feels"]]}
+{"t":62.338,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage"],[0,0.01," fan feels heav"]]}
+{"t":62.462,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan"],[0,0.01," feels heavier"]]}
+{"t":62.561,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan"],[0,0.01," feels heavier than"]]}
+{"t":62.585,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels"],[0,0.01," heavier than"]]}
+{"t":62.751,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels"],[0,0.01," heavier than if"]]}
+{"t":63.212,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier"],[0,0.01," than if"]]}
+{"t":63.391,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than"],[0,0.01," if did"]]}
+{"t":63.667,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than"],[0,0.01," if did last"]]}
+{"t":63.878,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than if"],[0,0.01," did last week"]]}
+{"t":63.918,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than if did"],[0,0.01," last week"]]}
+{"t":63.929,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than if did last"],[0,0.01," week"]]}
+{"t":63.946,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.9,"block takes a moment to settle another thing the garage fan feels heavier than if did last week"]]}
+{"t":63.953,"k":"result","id":4,"i":0,"n":1,"got":[[1,0.94,"block takes a moment to settle another thing the garage fan feels heavier than it did last week"]]}
+{"t":64.153,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":78.282,"k":"speechend","id":4}
+{"t":78.282,"k":"soundend","id":4}
+{"t":78.282,"k":"audioend","id":4}
+{"t":78.331,"k":"end","id":4}
+{"t":78.332,"k":"start","id":5}
+{"t":78.462,"k":"audiostart","id":5}
+{"t":83.363,"k":"soundstart","id":5}
+{"t":83.363,"k":"speechstart","id":5}
+{"t":84.089,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"hello"]]}
+{"t":84.472,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"hello can"]]}
+{"t":84.63,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"hello can you"]]}
+{"t":84.778,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"hello"],[0,0.01," can you hear"]]}
+{"t":84.867,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"hello"],[0,0.01," can you hear me"]]}
+{"t":84.931,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"hello can"],[0,0.01," you hear me"]]}
+{"t":85.102,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"hello can you"],[0,0.01," hear me"]]}
+{"t":85.23,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"hello can you hear"],[0,0.01," me"]]}
+{"t":85.405,"k":"result","id":5,"i":0,"n":1,"got":[[1,0.96,"hello can you hear me"]]}
+{"t":85.606,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":89.316,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.01," test"]]}
+{"t":89.526,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.01," testing"]]}
+{"t":89.739,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.01," testing 1"]]}
+{"t":89.967,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.01," testing 1 2"]]}
+{"t":90.092,"k":"result","id":5,"i":1,"n":3,"got":[[0,0.9," testing"],[0,0.01," 1 2 3"]]}
+{"t":90.303,"k":"result","id":5,"i":1,"n":3,"got":[[0,0.9," testing 1"],[0,0.01," 2 3"]]}
+{"t":90.43,"k":"result","id":5,"i":1,"n":3,"got":[[0,0.9," testing 1 2"],[0,0.01," 3"]]}
+{"t":90.519,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.9," testing 1 2 3"]]}
+{"t":90.72,"k":"result","id":5,"i":1,"n":2,"got":[[1,0.85," testing 1 2 3"]]}
+{"t":90.92,"k":"heard","text":"(what hurts: kept out of the report)","act":"asked"}
+{"t":105.223,"k":"speechend","id":5}
+{"t":105.223,"k":"soundend","id":5}
+{"t":105.223,"k":"audioend","id":5}
+{"t":105.286,"k":"end","id":5}
+{"t":105.287,"k":"start","id":6}
+{"t":105.523,"k":"audiostart","id":6}

@@ -1,0 +1,6 @@
+Google Chrome 159.0.8154.58 | 102 s of talk, 12 lines
+the page at the end: {"screen":"ready","over":false,"mic":"on"}
+{"fit":{"heard":0,"soon":0.6,"deaf":1.3,"deafAt":88.5},"no":["heard 0 of 100 lines, not 80"],"plan":[["say","ready",1],["quiet",30],["say","done",5],["ramble",30,0.6],["quiet",20],["test",2,4]],"net":[],"way":"service","music":"0","coach":"0","browser":{"lines":12,"heard":11,"half":0.16,"nine":0.6,"worst":1.11,"missed":[88]},"listener":{"lines":12,"heard":0,"half":null,"nine":null,"worst":null,"missed":[3,34,40,43,47,50,53,55,57,60,83,88]},"results":176,"counts":{"start":6,"state":1,"audiostart":6,"play":1,"soundstart":4,"speechstart":4,"result":176,"heard":7,"speechend":4,"soundend":4,"audioend":5,"end":5,"error":1},"scraps":0,"heard":7,"errors":[{"t":26.872,"k":"error","id":2,"error":"no-speech","message":""}]}
+NOT FIT: heard 0 of 100 lines, not 80
+(node:2443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
