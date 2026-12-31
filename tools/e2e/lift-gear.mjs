@@ -41,7 +41,9 @@ export async function walk(p, base, { shot = async () => {} } = {}) {
   await p.go(`${base}strength.html`);
   await p.waitFor(READY, 'the lifting page'); await wait(300);
   const before = await plan('u4a');
-  await shot('0-first'); await p.evaluate(`document.getElementById('gear-later').scrollIntoView({ block: 'center', behavior: 'instant' })`); await wait(150); await shot('0-door');
+  await shot('0-first');
+  if (await p.evaluate(`document.getElementById('day-more').checkVisibility()`)) await tap(`document.getElementById('day-more')`, 'Plan and settings, on a laptop'); // there the rest waits behind it
+  await p.evaluate(`document.getElementById('gear-later').scrollIntoView({ block: 'center', behavior: 'instant' })`); await wait(150); await shot('0-door');
   await tap(`document.getElementById('gear-later')`, 'Your gear, from the first screen');
   await p.waitFor(`!document.getElementById('gear').hidden`, 'Your gear'); await wait(300);
   await shot('1-list'); await count('open');
@@ -49,6 +51,8 @@ export async function walk(p, base, { shot = async () => {} } = {}) {
   await tap(tick('bench'), 'the bench unticked'); await shot('2-asks');
   if (!/bench/i.test(await text('.st-gear-diff'))) bad.push('unticked, and nothing says what changed');
   if (!(await state()).kit.bench) bad.push('the tick alone already changed the plan');
+  const marked = await p.evaluate(`[...document.querySelectorAll('.st-gear-piece[data-new="true"]')].map((n) => n.dataset.piece).join()`);
+  if (marked !== 'bench') bad.push(`marked as changed: ${marked || 'nothing'}, and it is the bench`);
   await tap(by('From now on'), 'from now on'); await shot('3-from-now-on');
   if (!/floor press/i.test(await text('.st-gc'))) bad.push('no word of what comes in for the bench press');
   await tap(by('Just today'), 'just today'); await shot('4-just-today');

@@ -4,7 +4,7 @@
  * list, the cards that name each part (gear.js), of the pieces they have. Words and rules: kit.js, gear-words.js, gear-change.js.
  */
 import { gearDescribe, gearSvg, gearView, cardsFor } from './gear.js';
-import { PIECES, changed, changeWords, haveWords, plateWords, sameKit, usesPlates } from './kit.js';
+import { PIECES, changed, changeWords, haveWords, partOf, plateWords, sameKit, usesPlates } from './kit.js';
 import { gearIn } from './gear-words.js';
 import { byReason, changesPlan, effectOf, headline, lines } from './gear-change.js';
 import { el, wireSheet } from './week-ui.js';
@@ -75,7 +75,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
       has ? button('st-ghost', open === id ? 'Done' : 'Change', () => { open = open === id ? null : id; draw(); }, { ariaExpanded: String(open === id), ariaLabel: `Change ${name.toLowerCase()}` }) : null,
       has && open === id ? weights(id) : null);
     li.dataset.piece = id;
-    li.dataset.new = String(Boolean(next) && !sameKit({ [id]: kit[id], [FIELD[id]]: kit[FIELD[id]] }, { [id]: store.kit[id], [FIELD[id]]: store.kit[FIELD[id]] }));
+    li.dataset.new = String([id, id === 'ezbar' ? 'ezBar' : FIELD[id]].some((k) => k in partOf(store.kit, kit)));
     return li;
   }
 
