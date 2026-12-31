@@ -1,0 +1,12 @@
+a1: 33 of 36, 9 KB, a tap works after 439, 438, 439 ms
+   N3  lb is not said with it: "ez bar weight"
+   V4  out of the window: 7 of 7 ticked, EZ bar 25 lb; out of the window: lb; out of the window: What you usually lift; out of the window: Start the plan over; scrolls sideways by 219
+   A1  2: page: label-content-name-mismatch on .fold (Text inside the element is not included in the accessible name) | page: label-content-name-mismatch on #usual (Text inside the element is not included in the accessible name)
+b1: 33 of 36, 153 KB, a tap works after 1484, 1491, 1502 ms
+   N3  the range is not said with it
+   T3  the field is not told to be wrong
+   V4  the letters stay 16 px whatever the browser is set to
+c1: 35 of 36, 97 KB, a tap works after 1031, 1031, 1030 ms
+   V4  out of the window: Dumbbells; scrolls sideways by 42
+(node:2706) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

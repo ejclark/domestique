@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/access-trial/judge.mjs",
+  "--out",
+  "{out}",
+  "--cells",
+  "a1,b1,c1"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 106
+}
