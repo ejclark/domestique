@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--only",
+  "pull-up-angles",
+  "--outfit",
+  "tank",
+  "--frames",
+  "151-301",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 170
+}
