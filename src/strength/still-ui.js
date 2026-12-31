@@ -88,8 +88,25 @@ export function drawWhere(pic, words, step, kit) {
   );
 }
 
+/**
+ * By key a question over the page is all there is, wherever the place is just then: Tab goes round its own buttons (and the microphone, which stands beside a stopped workout) and Escape is its quiet way out.
+ * @param {KeyboardEvent} e
+ */
+function holds(e) {
+  const box = [$('sure'), $('still')].find((b) => !b.hidden);
+  if (!box || document.activeElement?.closest('dialog[open]')) return;
+  if (e.key === 'Enter' && e.repeat) return e.preventDefault(); // held down it would answer the question it has just asked
+  if (e.key === 'Escape' && box === $('sure')) { e.preventDefault(); return $('sure-stay').click(); }
+  if (e.key !== 'Tab') return;
+  const ways = [...(box === $('still') ? [$('buddy-mic')] : []), ...box.querySelectorAll('button')].filter((b) => b.checkVisibility());
+  e.preventDefault();
+  const at = ways.indexOf(document.activeElement);
+  ways.at(at < 0 ? (e.shiftKey ? -1 : 0) : (at + (e.shiftKey ? -1 : 1)) % ways.length)?.focus();
+}
+
 /** @param {{carryOn: () => void, done: () => void, finish: () => void}} act */
 export function wireStill(act) {
+  document.addEventListener?.('keydown', holds);
   $('still-go').addEventListener('click', act.carryOn);
   $('still-done').addEventListener('click', act.done);
   $('still-finish').addEventListener('click', act.finish);
@@ -120,7 +137,7 @@ export function drawStill(session, v = null, { kit, say = '' } = {}) {
 let sure = null;
 /** @param {ReturnType<typeof endWords>} words @param {{onGo: () => void, session?: object|null, about?: string, loses?: boolean}} o about: the moment it was asked in; loses: something is thrown away, so its button is in the caution colour. Staying is the bright one either way: green never ends anything */
 export function askSure(words, { onGo, onStay = null, onOut = null, session = null, about = '', loses = false, spoken = false }) {
-  sure = { onGo, onStay, onOut, about, spoken };
+  sure = { onGo, onStay, onOut, about, spoken, from: document.activeElement };
   $('sure-title').textContent = words.title;
   $('sure-sub').textContent = words.sub;
   $('sure-marks').hidden = !session;
@@ -135,8 +152,10 @@ export function askSure(words, { onGo, onStay = null, onOut = null, session = nu
   $('sure-stay').focus?.({ preventScroll: true }); // a key pressed twice stays
 }
 export function sureOff() {
+  const from = $('sure').contains?.(document.activeElement) ? sure?.from : null;
   sure = null;
   $('sure').hidden = true;
+  from?.focus?.({ preventScroll: true }); // back to what asked, for whoever goes by key
 }
 /** What it was asked about, or null when it isn't up. */
 export const sureAbout = () => sure?.about ?? null;

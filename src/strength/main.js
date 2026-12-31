@@ -105,9 +105,8 @@ import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } fro
 import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawLate, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
-import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
-import { load as loadPicks } from '../part-picks.js';
-import { CATALOG } from '../part-catalog.js';
+import { setCheckHtml } from './set-check.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
+import { savedPicks } from '../part-picks.js';
 import { setupUpdateNote } from '../update-note.js';
 import { K, phone, records } from '../saved.js';
 
@@ -1105,14 +1104,15 @@ function openLive() {
   drawFollow();
   if (!me) return;
   const ask = askHome(WHERE.home, me.token);
-  liveOut = new LiveOut({ ask });
-  if (!isPhone()) liveIn = new LiveIn({ ask, onNews: heardLive });
+  liveOut = new LiveOut({ ask, onBegun: (at) => { try { phone.setItem(K.liftOwn, String(at)); } catch { /* a full device: it may follow itself for a moment, that is all */ } } });
+  if (!isPhone()) liveIn = new LiveIn({ ask, onNews: heardLive, own: () => Number(phone.getItem(K.liftOwn)) });
 }
 /** How this workout stands, to whoever follows it; nothing here waits for it. */
 function passOn() {
   if (run?.hurt?.open && !run.hurt.shows) return; // while they say what hurts, the screen stays as it was
   try {
-    liveOut?.tick(run && !run.demo && !run.follows ? run : null, Date.now(), Boolean(run?.buddy && buddy.view()?.gate));
+    const b = run?.buddy ? buddy.view() : null;
+    liveOut?.tick(run && !run.demo && !run.follows ? run : null, Date.now(), Boolean(b?.gate), b ? heldWord(b) : '');
   } catch (err) {
     console.warn('second screen', err); // never a reason for the workout to stop
   }
@@ -1138,7 +1138,7 @@ function heardLive(snap) {
 /** Drawn on the workout's own screens, with nothing to press: no word, no sound and nothing kept comes from here. */
 function startFollow(snap) {
   const now = Date.now(), { session, count } = standsAs(snap);
-  run = { demo: false, follows: true, session, workout: snap.workout, kit: store.kit, dayId: snap.dayId, partOf: null, watch: false, swapped: {}, count, gate: snap.gate, buddy: null, pace: new Pace(session.steps, now), past: [] };
+  run = { demo: false, follows: true, session, workout: snap.workout, kit: store.kit, dayId: snap.dayId, partOf: null, watch: false, swapped: {}, count, gate: snap.gate, waits: snap.waits, buddy: null, pace: new Pace(session.steps, now), past: [] };
   paceOfPhone(snap);
   run.hurt = WarmUp.of(snap.warm);
   run.limits = limitsFor(session, snap.workout, {});
@@ -1157,7 +1157,7 @@ function startFollow(snap) {
 function followAs(snap) {
   const { count } = standsAs(snap, run.session);
   run.count = count && run.count?.start === count.start ? Object.assign(run.count, count) : count;
-  Object.assign(run, { workout: snap.workout, gate: snap.gate, hurt: WarmUp.of(snap.warm) });
+  Object.assign(run, { workout: snap.workout, gate: snap.gate, waits: snap.waits, hurt: WarmUp.of(snap.warm) });
   paceOfPhone(snap);
 }
 /** "Done by" as the phone has it; one from before it said so: from what is still to come here. */
@@ -1566,7 +1566,7 @@ function draw() {
   const short = v.phase === 'rest' && v.step.ex === lift?.ex && (lastSet()?.reps ?? Infinity) < v.step.reps;
   pairOver($('pair-over'), lesson && list.length && up === AVOID_AT && !run.look && (before || setUp || short || film.own) ? lift.ex : null); // what to avoid: right beside wrong, in his place, before another lift, after a set that fell short, or when they ask
   if (!list.length || setUp) drawSteps($('steps'), list.length ? list : steps, up, Boolean(list.length), slow?.done ?? 0, { avoid, under, part }); // the list waits for what the foot line has to say (footNow)
-  const counted = v.phase === 'rest' && !run.look && !lesson && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
+  const counted = v.phase === 'rest' && !run.look && !lesson && !moveNow(run.session, now) && v.toGoSec > SOON_SEC && !standsStill() && run.film?.line ? repShown(film, run.film.line, lift.reps, run.film.t) : 0; // the last seconds have a count of their own
   $('shown').textContent = counted ? `Rep ${counted}` : '';
   $('shown').hidden = !counted;
   $('live').dataset.wait = String(Boolean(run.follows ? run.gate : run.buddy && buddy.view()?.gate));
@@ -1657,7 +1657,7 @@ function draw() {
     $('sets-done').textContent = vm.progress; // the marks beside it show it
     $('live').dataset.late = String(paceWord(behindMin).endsWith('behind'));
   }
-  $('live').dataset.soon = String(Boolean(vm.soon) && !(run.buddy && buddy.view()?.gate));
+  $('live').dataset.soon = String(Boolean(vm.soon) && !(run.follows ? run.gate : run.buddy && buddy.view()?.gate));
   $('live').dataset.long = String(Boolean(vm.long));
   const isSet = vm.screen === 'set';
   if (isSet && !run.demo) drawLabel($('label'), countWords(c, v.step, c?.state === 'finished' ? (now - (run.countedAt ?? now)) / 1000 : 0), shortName(v.step));
@@ -1685,11 +1685,11 @@ function draw() {
   $('rest').hidden = vm.screen !== 'rest';
   $('rest-ctl').hidden = Boolean(run.demo && isSet); // a set shows only its Options (strength.css)
   if (vm.screen === 'rest') {
-    const held = b ? heldWord(b) : '';
+    const held = b ? heldWord(b) : run.waits ?? ''; // on a second screen the word that stands on the phone
     drawClock($('clock'), held || vm.clock, !single && $('live').dataset.soon === 'true' && !held);
     $('live').dataset.held = String(Boolean(held));
     $('clock').classList.toggle('st-soon', v.toGoSec <= SOON_SEC);
-    if (held) $('label').textContent = heldOver(b, v.next?.ex); // the word in the clock's place says the rest
+    if (held) $('label').textContent = heldOver(b ?? run, v.next?.ex); // the word in the clock's place says the rest
     drawRest($('next'), v); // its name comes up as the rest runs out (lift-rest.css)
     drawRest($('rest-line'), v, slow ? film.part + run.session.leadSec : 0);
     $('rest-line').dataset.lit = String(Boolean(slow && (run.film.t >= 0 || film.own)));
@@ -1739,7 +1739,7 @@ function draw() {
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
-    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
+    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, savedPicks(phone));
     drawAnswers(ask.options);
   }
   if (offer) {

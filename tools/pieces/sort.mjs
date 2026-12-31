@@ -60,7 +60,7 @@ export function misnamed(looks) {
 const places = (at) => `${at.slice(0, 2).join('; ')}${at.length > 2 ? ` and ${at.length - 2} more` : ''}`;
 /** What stops a release, a line each. @param {ReturnType<typeof sorted>} list @param {Look[]} looks */
 export const stops = (list, looks) => [
-  ...list.filter((x) => x.fresh).map((x) => `a new piece: ${x.sort} "${x.name}"${x.say ? ` ("${x.say.slice(0, 40)}")` : ''} on ${places(x.where)}: ${x.fresh}. Draw it with a part from src/part-catalog.js, or name it in tools/pieces/on-purpose.js with why it isn't one yet.`),
+  ...list.filter((x) => x.fresh).map((x) => `a new piece: ${x.sort} "${x.name}"${x.say ? ` ("${x.say.slice(0, 40)}")` : ''} on ${places(x.where)}: ${x.fresh}. Draw it with a part from tools/parts/list.js, or name it in tools/pieces/on-purpose.js with why it isn't one yet.`),
   ...misnamed(looks),
 ];
 /** One line for the log. @param {ReturnType<typeof sorted>} list */

@@ -149,7 +149,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/3, 2/3, 3/3]
+        part: [1/4, 2/4, 3/4, 4/4]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
@@ -285,7 +285,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
-          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 11 ]
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 12 ]
       - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.questions.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:

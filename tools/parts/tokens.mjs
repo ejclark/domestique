@@ -2,8 +2,7 @@
 /**
  * Colour jobs for agents: every theme.css token with its kind, job, night and
  * day value, and each declared pair's contrast (ratio, need, pass or known
- * failure). The same registry (src/tokens.js) the gallery's "Colour jobs"
- * section shows people, so the two can't drift.
+ * failure), from theme-tokens.js.
  *
  *   npm run parts:tokens                   JSON (default)
  *   npm run parts:tokens -- --text         one fact per line
@@ -13,7 +12,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { tokenTable, KINDS } from '../../src/tokens.js';
+import { tokenTable, KINDS } from './theme-tokens.js';
 
 const THEME = new URL('../../theme.css', import.meta.url);
 

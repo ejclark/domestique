@@ -1,6 +1,6 @@
 # 0011 Metric displays as a parts library: atoms, gauges, clusters, screens
 
-- Status: accepted
+- Status: accepted; the levels above a gauge, the gallery, fidelity and DATA were taken out by 0142
 - Date: 2026-12-19
 
 ## Context
