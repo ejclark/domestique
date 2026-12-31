@@ -1,0 +1,57 @@
+pass  icu connect (mock)  2355 ms
+pass  coach asks first (mock)  22779 ms
+pass  a newcomer finds the way to the coach (mock)  1133 ms
+pass  laps by voice (mock)  14812 ms
+pass  coach strip keeps every view clear (vo2, group)  41986 ms
+pass  coach strip keeps every view clear (steady, group)  35087 ms
+pass  coach strip keeps every view clear (vo2)  27982 ms
+pass  stop, resume, done  6962 ms
+pass  discard a saved ride  7460 ms
+pass  copying cut short on two devices  53256 ms
+pass  the phone’s workout on the laptop, signed out and in  18159 ms
+pass  the workout open on the phone, on the laptop  52453 ms
+pass  today page  2319 ms
+pass  front door  31829 ms
+pass  the hearing test, start to verdict  67942 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  191429 ms
+pass  a page that loads again in the middle of a lift goes on by itself  10251 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  48108 ms
+pass  a how-to page shows right beside wrong, in step  18618 ms
+pass  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  62369 ms
+pass  Back comes back to the spot, from every lifting screen  68636 ms
+pass  a tired lifter: every screen between two sets whole, and "back" keeps the set  111981 ms
+pass  any file of the lifting page lost once: it comes up, and Start starts  16950 ms
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  176086 ms
+pass  a new version  32955 ms
+pass  a new version mid-ride, by voice  77615 ms
+pass  from the live version, mid-workout  55570 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":255243,"results":[{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":2355,"detail":{"head":"Connected. Read today at 7:55 AM.","calls":5,"blobBytes":3401}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":22779,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":1133,"detail":{"found":true}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":14812,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":41986,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":35087,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":27982,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":6962,"detail":{"h":915,"page":915,"last":875}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":7460,"detail":{"best":210}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":53256,"detail":{"from":"cc08165","rides":9,"lifts":2}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":18159,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":52453,"detail":{"late":886,"apart":0}},{"name":"today page","device":"pixel6","ok":true,"ms":2319,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"front door","device":"pixel6","ok":true,"ms":31829,"detail":{"wide":0}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":67942},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":true,"ms":191429,"detail":{"flips":24}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":10251,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":48108,"detail":{"screens":10}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":18618,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":true,"ms":62369,"detail":{"screens":64,"firstPictureAt":142}},{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":68636,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,880,880,939,939,939,1119,821,821,821,821,821,821]}}},{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":true,"ms":111981,"detail":{"looked":17}},{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":true,"ms":16950,"detail":{"files":379,"lost":12,"loadedAgain":8}},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":176086,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"a new version","device":"pixel6","ok":true,"ms":32955,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":77615,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":55570,"detail":{"live":"cc08165","sets":5}}]}
+(node:2725) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 26 s  the phone’s workout on the laptop, signed out and in  18159 ms
+ended after 31 s  coach asks first (mock)  22779 ms
+ended after 36 s  coach strip keeps every view clear (vo2)  27982 ms
+ended after 43 s  coach strip keeps every view clear (steady, group)  35087 ms
+ended after 50 s  coach strip keeps every view clear (vo2, group)  41986 ms
+ended after 61 s  copying cut short on two devices  53256 ms
+ended after 78 s  the workout open on the phone, on the laptop  52453 ms
+ended after 85 s  a new version  32955 ms
+ended after 88 s  icu connect (mock)  2355 ms
+ended after 89 s  a newcomer finds the way to the coach (mock)  1133 ms
+ended after 104 s  laps by voice (mock)  14812 ms
+ended after 112 s  stop, resume, done  6962 ms
+ended after 119 s  discard a saved ride  7460 ms
+ended after 122 s  today page  2319 ms
+ended after 134 s  from the live version, mid-workout  55570 ms
+ended after 139 s  a new version mid-ride, by voice  77615 ms
+ended after 148 s  a tired lifter: every screen between two sets whole, and "back" keeps the set  111981 ms
+ended after 150 s  a page that loads again in the middle of a lift goes on by itself  10251 ms
+ended after 154 s  front door  31829 ms
+ended after 169 s  a how-to page shows right beside wrong, in step  18618 ms
+ended after 196 s  every lifting screen at its own address: Back, refresh, links, a second tab  48108 ms
+ended after 203 s  the hearing test, start to verdict  67942 ms
+ended after 217 s  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  62369 ms
+ended after 219 s  every lifting screen: a dozen words, nothing cut, lifts they know  176086 ms
+ended after 222 s  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  191429 ms
+ended after 238 s  Back comes back to the spot, from every lifting screen  68636 ms
+ended after 255 s  any file of the lifting page lost once: it comes up, and Start starts  16950 ms
