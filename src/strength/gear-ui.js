@@ -28,7 +28,7 @@ function button(className, text, onPress, { key, ...more } = {}) {
 const FOLD = 2;
 const row = (l) => el('li', { className: 'st-gc-what' }, ...(l.out ? [el('s', { textContent: l.out }), l.in ? ' → ' : ''] : []), l.in ? el('b', { textContent: l.in }) : null, l.load ? el('span', { textContent: ` ${l.was ? `${l.was} → ` : ''}${l.load}` }) : null);
 /** The changes in the plan, by reason, each reason said once. @param {ReturnType<typeof effectOf>} e */
-export function changeRows(e) {
+function changeRows(e) {
   return byReason(e).map(({ why, kind, rows }) => {
     const list = el('ul', { className: 'st-gc' }, ...rows.map(row));
     if (kind === 'load' && rows.length > FOLD) return el('details', { className: 'st-gc-group' }, el('summary', { textContent: `${rows.length} lifts stay, at the nearest weight you have` }), list);
