@@ -1,0 +1,950 @@
+{
+ "fit": {
+  "heard": 0.91,
+  "soon": 0.3,
+  "deaf": 3.3,
+  "deafAt": 582.5
+ },
+ "no": [],
+ "plan": [
+  [
+   "say",
+   "no",
+   4
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   12,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   36,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   160,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   5,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   47,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   14,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   13,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   40,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   30,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   25,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   6,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   8,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "ramble",
+   32,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "test",
+   3,
+   4
+  ],
+  [
+   "quiet",
+   8
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   16,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   10,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   5,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   20,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   30,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   40,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   40,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   18,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   20,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   32,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   22,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 224,
+  "heard": 218,
+  "half": 0,
+  "nine": 0.27,
+  "worst": 0.53,
+  "missed": [
+   3,
+   233,
+   259,
+   583,
+   666,
+   845
+  ]
+ },
+ "listener": {
+  "lines": 224,
+  "heard": 203,
+  "half": 3.76,
+  "nine": 9.39,
+  "worst": 15.7,
+  "missed": [
+   3,
+   7,
+   47,
+   53,
+   57,
+   60,
+   84,
+   87,
+   90,
+   93,
+   96,
+   100,
+   104,
+   105,
+   108,
+   129,
+   169,
+   233,
+   259,
+   666,
+   845
+  ]
+ },
+ "results": 3678,
+ "counts": {
+  "start": 132,
+  "state": 1,
+  "audiostart": 132,
+  "play": 1,
+  "soundstart": 66,
+  "speechstart": 66,
+  "result": 3678,
+  "heard": 115,
+  "speechend": 66,
+  "soundend": 66,
+  "audioend": 132,
+  "end": 132,
+  "error": 66
+ },
+ "scraps": 26,
+ "heard": 115,
+ "errors": [
+  {
+   "t": 24.676,
+   "k": "error",
+   "id": 2,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 32.733,
+   "k": "error",
+   "id": 3,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 40.793,
+   "k": "error",
+   "id": 4,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 80.031,
+   "k": "error",
+   "id": 6,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 128.135,
+   "k": "error",
+   "id": 10,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 146.655,
+   "k": "error",
+   "id": 12,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 154.711,
+   "k": "error",
+   "id": 13,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 162.768,
+   "k": "error",
+   "id": 14,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 312.608,
+   "k": "error",
+   "id": 25,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 338.524,
+   "k": "error",
+   "id": 27,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 357.253,
+   "k": "error",
+   "id": 29,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 365.31,
+   "k": "error",
+   "id": 30,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 373.367,
+   "k": "error",
+   "id": 31,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 440.556,
+   "k": "error",
+   "id": 36,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 475.672,
+   "k": "error",
+   "id": 38,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 494.612,
+   "k": "error",
+   "id": 40,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 502.668,
+   "k": "error",
+   "id": 41,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 510.725,
+   "k": "error",
+   "id": 42,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 543.162,
+   "k": "error",
+   "id": 44,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 551.218,
+   "k": "error",
+   "id": 45,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 606.473,
+   "k": "error",
+   "id": 49,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 625.503,
+   "k": "error",
+   "id": 51,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 633.556,
+   "k": "error",
+   "id": 52,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 641.612,
+   "k": "error",
+   "id": 53,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 693.008,
+   "k": "error",
+   "id": 56,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 735.807,
+   "k": "error",
+   "id": 59,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 754.531,
+   "k": "error",
+   "id": 61,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 762.586,
+   "k": "error",
+   "id": 62,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 770.641,
+   "k": "error",
+   "id": 63,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 804.755,
+   "k": "error",
+   "id": 65,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 831.174,
+   "k": "error",
+   "id": 67,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 878.361,
+   "k": "error",
+   "id": 71,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 922.964,
+   "k": "error",
+   "id": 74,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 931.02,
+   "k": "error",
+   "id": 75,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 939.075,
+   "k": "error",
+   "id": 76,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 979.561,
+   "k": "error",
+   "id": 79,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1007.482,
+   "k": "error",
+   "id": 81,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1026.206,
+   "k": "error",
+   "id": 83,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1034.261,
+   "k": "error",
+   "id": 84,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1042.316,
+   "k": "error",
+   "id": 85,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1078.352,
+   "k": "error",
+   "id": 87,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1114.784,
+   "k": "error",
+   "id": 89,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1133.899,
+   "k": "error",
+   "id": 91,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1141.954,
+   "k": "error",
+   "id": 92,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1150.01,
+   "k": "error",
+   "id": 93,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1203.844,
+   "k": "error",
+   "id": 96,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1247.267,
+   "k": "error",
+   "id": 99,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1255.319,
+   "k": "error",
+   "id": 100,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1274.344,
+   "k": "error",
+   "id": 102,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1282.398,
+   "k": "error",
+   "id": 103,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1290.452,
+   "k": "error",
+   "id": 104,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1350.507,
+   "k": "error",
+   "id": 108,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1387.206,
+   "k": "error",
+   "id": 111,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1406.442,
+   "k": "error",
+   "id": 113,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1414.497,
+   "k": "error",
+   "id": 114,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1422.552,
+   "k": "error",
+   "id": 115,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1468.389,
+   "k": "error",
+   "id": 118,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1514.767,
+   "k": "error",
+   "id": 121,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1533.495,
+   "k": "error",
+   "id": 123,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1541.548,
+   "k": "error",
+   "id": 124,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1549.604,
+   "k": "error",
+   "id": 125,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1588.829,
+   "k": "error",
+   "id": 127,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1618.738,
+   "k": "error",
+   "id": 129,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1626.793,
+   "k": "error",
+   "id": 130,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1634.848,
+   "k": "error",
+   "id": 131,
+   "error": "no-speech",
+   "message": ""
+  },
+  {
+   "t": 1642.952,
+   "k": "error",
+   "id": 132,
+   "error": "no-speech",
+   "message": ""
+  }
+ ]
+}
