@@ -51,7 +51,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   words = {}; ways = [];
   connectedCallback() {
     this.lift = this.getAttribute('lift'); if (!hasLesson(this.lift) || this.pic) return;
-    Object.assign(this, { round: 0, was: 0, left: TIMES, clean: true, much: 0, turn: 0, inAt: 0, skip: false, held: false, ticks: false, part: '' });
+    Object.assign(this, { round: 0, was: 0, left: TIMES, clean: true, much: 0, turn: 0, inAt: 0, skip: false, held: false, ticks: false, shown: '' });
     this.pic = el('div', 'll-pic'); this.canvas = document.createElement('canvas'); this.line = el('p', 'll-line'); this.still = Object.assign(new Image(), { alt: '', decoding: 'async', src: file(`${this.lift}-pair`, 'webp') });
     this.way = this.ways.length ? el('div', 'll-way') : null; this.way?.append(...this.ways.map((src) => Object.assign(new Image(), { src, alt: '', decoding: 'async' })));
     this.pic.append(this.canvas, ...(this.way ? [this.way] : [])); this.replaceChildren(this.pic, this.line); this.red = getComputedStyle(this).getPropertyValue('--warn').trim() || '#ff5a76';
@@ -69,11 +69,12 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   /** The whole film before he moves, as every film here (lift-loop.js): it never waits halfway, and can be wound to any second. */
   load() {
     const get = (end, as) => fetch(file(`${this.lift}-pair`, end)).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r[as](); });
+    const place = this.pic, off = () => this.pic !== place; // taken off the page, or put back anew, while it came
     return (this.coming ??= Promise.all([get('mp4', 'blob'), get('json', 'json')]).then(([b, lines]) => new Promise((ok, no) => {
-      if (!this.isConnected) return; this.lines = lines; this.alike = alikeAt(lines.fold, lines.sec); this.blob = URL.createObjectURL(b);
+      if (off()) return no(new Error('gone')); this.lines = lines; this.alike = alikeAt(lines.fold, lines.sec); this.blob = URL.createObjectURL(b);
       const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, loop: true, src: this.blob, disablePictureInPicture: true }); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-      v.addEventListener('error', no, { once: true }); v.addEventListener('loadeddata', () => { this.film = v; this.pic.prepend(v); this.wind(0, EARLY); ok(); }, { once: true });
-    })).catch(() => { this.coming = null; })); // no film: his still stays
+      v.addEventListener('error', no, { once: true }); v.addEventListener('loadeddata', () => { if (off()) return no(new Error('gone')); this.film = v; this.pic.prepend(v); this.wind(0, EARLY); ok(); }, { once: true });
+    })).catch(() => { if (!off()) this.coming = null; })); // no film: his still stays
   }
   async go() {
     if (this.held || (calm() && !this.asked)) return; await this.load(); if (!this.film || this.held || this.seen === false) return;
@@ -88,7 +89,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   }
   next() { this.skip = true; if (this.held) this.hold(false); }
   tell(part) {
-    if (part === this.part) return; this.part = part; this.dataset.part = part; const { right, wrong, cue, way } = this.words, kind = { wrong: 'no', in: 'way' }[part] ?? (part === 'rep' && this.turn % 2 && cue ? 'way' : 'yes');
+    if (part === this.shown) return; this.shown = part; this.dataset.part = part; const { right, wrong, cue, way } = this.words, kind = { wrong: 'no', in: 'way' }[part] ?? (part === 'rep' && this.turn % 2 && cue ? 'way' : 'yes');
     if (part === 'rep') this.turn += 1; this.line.dataset.kind = kind; const s = document.createElement('span'); s.textContent = { no: wrong, yes: right, way: part === 'in' ? way : cue }[kind] ?? ''; this.line.replaceChildren(s);
   }
   tick = () => {
