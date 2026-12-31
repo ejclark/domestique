@@ -1,0 +1,468 @@
+  0:02  IT SAYS      Bench and rows.
+  0:02  SCREEN       ready|||
+  0:02  THE MUSIC    stop
+  0:04  IT SAYS      Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:28  IT SAYS      I haven't heard you yet. Check which microphone the laptop uses, or press the buttons.
+  0:34  I SAY        no
+  0:34  SCREEN       ready||Bench press|Say “ready”
+  0:35  IT SAYS      First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+  0:52  IT SAYS      No Claude key, so I run the sets and write down what you say.
+  1:19  I SAY        ready
+  1:20  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 1 of 2
+  1:20  IT SAYS      8 reps. Say done. Follow my count.
+  1:26  IT SAYS      Go.
+  1:30  IT SAYS      1.
+  1:34  IT SAYS      2.
+  1:38  IT SAYS      3.
+  1:42  IT SAYS      4.
+  1:46  IT SAYS      5.
+  1:50  IT SAYS      6.
+  1:54  IT SAYS      7.
+  1:58  IT SAYS      8.
+  1:59  IT SAYS      Weights to your chest.
+  2:01  IT SAYS      Knees up, sit up.
+  2:11  I SAY        done
+  2:11  SCREEN       rest|0 of 19 sets||Same lift: Bench press, Warm-up 2 of 2: 5 reps × 15 lb each hand15lbPut both back in their cradles. Get the fixed pair of 15s.
+  2:12  IT SAYS      Put both back in their cradles. Rest 45.
+  2:22  IT SAYS      Get the fixed pair of 15s.
+  2:47  IT SAYS      Warm-up. 5 reps. Say ready.
+  3:06  I SAY        ready
+  3:07  SCREEN       set|0 of 19 sets|Dumbbell bench press|Warm-up 2 of 2
+  3:12  IT SAYS      Go.
+  3:16  IT SAYS      1.
+  3:20  IT SAYS      2.
+  3:24  IT SAYS      3.
+  3:28  IT SAYS      4.
+  3:32  IT SAYS      5.
+  3:32  IT SAYS      Weights to your chest.
+  3:34  IT SAYS      Knees up, sit up.
+  3:45  I SAY        done
+  3:45  WRITTEN DOWN TWICE done
+  3:46  SCREEN       rest|0 of 19 sets||Same lift: Bench press, set 1 of 4: 10 reps × 20 lb each hand20lbPut the 15s down. Dial both dumbbells to 20 lb.
+  3:46  IT SAYS      Put the 15s down. Rest 45.
+  3:49  IT SAYS      Put the 15s down. Rest 45.
+  3:56  IT SAYS      Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  4:21  IT SAYS      First real set. 10 reps. Leave 2 or 3 in the tank. Say ready.
+  4:28  I SAY        two left
+  4:30  IT SAYS      That was a warm-up, so it isn't counted.
+  4:31  THE MUSIC    one more time
+  4:32  IT SAYS      30 more seconds.
+  4:59  I SAY        ready
+  4:59  SCREEN       set|0 of 19 sets|Dumbbell bench press|Set 1 of 4
+  5:04  IT SAYS      Go.
+  5:08  IT SAYS      1.
+  5:12  IT SAYS      2.
+  5:16  IT SAYS      3.
+  5:19  THE MUSIC    oh no no no
+  5:24  IT SAYS      5.
+  5:28  IT SAYS      6.
+  5:32  IT SAYS      7.
+  5:36  IT SAYS      8.
+  5:40  IT SAYS      9.
+  5:44  IT SAYS      10.
+  5:45  IT SAYS      Weights to your chest.
+  5:47  IT SAYS      Knees up, sit up.
+  5:58  I SAY        done
+  5:59  SCREEN       rest|1 of 19 sets||New lift: Row, set 1 of 4: 10 reps each side × 20 lb dumbbell20lbPalm faces the bench.Put one down. You need just one now.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  5:59  IT SAYS      Put one down.
+  6:07  I SAY        take a rep off
+  6:09  IT SAYS      9 reps.
+  6:19  IT SAYS      Now one-arm row. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready.
+  6:36  THE MUSIC    stop
+  6:37  IT SAYS      Paused. Say carry on.
+  6:57  I SAY        carry on
+  6:58  I SAY        ready
+  6:58  SCREEN       set|1 of 19 sets|One-arm dumbbell row|Set 1 of 4
+  6:59  IT SAYS      10 reps each side. Leave 2 or 3 in the tank.
+  6:59  THE MUSIC    take it back
+  7:00  SCREEN       rest|1 of 19 sets||New lift: Row, set 1 of 4: 10 reps each side × 20 lb dumbbell20lbPalm faces the bench.Put one down. You need just one now.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+  7:01  IT SAYS      Back to the rest.
+  7:02  I SAY        two left
+  7:02  THE MICROPHONE MISSED two left
+  7:10  IT SAYS      2 left.
+  7:11  IT SAYS      About 4 minutes behind. Say shorter rests, or drop the last lift, or keep going.
+  7:55  I SAY        ready
+  7:56  SCREEN       set|1 of 19 sets|One-arm dumbbell row|Set 1 of 4
+  7:56  IT SAYS      10 reps each side. Leave 2 or 3 in the tank.
+  8:04  IT SAYS      Go.
+  8:07  IT SAYS      1.
+  8:11  IT SAYS      2.
+  8:15  IT SAYS      3.
+  8:19  IT SAYS      4.
+  8:23  IT SAYS      5.
+  8:27  IT SAYS      6.
+  8:31  IT SAYS      7.
+  8:35  IT SAYS      8.
+  8:39  IT SAYS      9.
+  8:43  IT SAYS      10.
+  8:44  IT SAYS      Left arm.
+  8:49  IT SAYS      Go.
+  8:52  IT SAYS      1.
+  8:55  I SAY        done
+  8:55  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 9 reps × 20 lb each hand20lbGet the second dumbbell and dial it to 20 lb too.One dumbbell in each hand. Palms face your feet.
+  8:56  IT SAYS      Rest 75.
+  8:57  IT SAYS      Did you get them all?
+  9:03  I SAY        five pounds lighter
+  9:03  "FIVE POUNDS LIGHTER" WAS WRITTEN DOWN AS 5 lb lighter
+  9:05  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 9 reps × 15 lb each hand15lbPut it back in its cradle. Get the fixed pair of 15s.One dumbbell in each hand. Palms face your feet.
+  9:05  IT SAYS      Bench press, 15 pounds each hand.
+  9:16  IT SAYS      Then bench press.
+  9:40  THE MUSIC    yeah yeah
+ 10:00  I SAY        ready
+ 10:00  SCREEN       set|2 of 19 sets|Dumbbell bench press|Set 2 of 4
+ 10:01  IT SAYS      9 reps.
+ 10:06  IT SAYS      Go.
+ 10:08  THE MUSIC    take it back
+ 10:09  IT SAYS      1.
+ 10:10  SCREEN       rest|2 of 19 sets||Switch lift: Bench press, set 2 of 4: 9 reps × 15 lb each hand15lbPut it back in its cradle. Get the fixed pair of 15s.One dumbbell in each hand. Palms face your feet.
+ 10:10  IT SAYS      Back to the rest.
+ 10:30  IT SAYS      Bench press. 9 reps at 15. Say ready.
+ 11:05  I SAY        ready
+ 11:05  THE MICROPHONE MISSED ready
+ 11:13  THE MICROPHONE WAS CLOSED ready
+ 11:13  I SAY        ready
+ 11:14  SCREEN       set|2 of 19 sets|Dumbbell bench press|Set 2 of 4
+ 11:19  IT SAYS      Go.
+ 11:22  IT SAYS      1.
+ 11:26  IT SAYS      2.
+ 11:30  IT SAYS      3.
+ 11:31  THE MUSIC    I'm not done with you
+ 11:34  IT SAYS      4.
+ 11:38  IT SAYS      5.
+ 11:42  IT SAYS      6.
+ 11:46  IT SAYS      7.
+ 11:50  IT SAYS      8.
+ 11:54  IT SAYS      9.
+ 11:55  IT SAYS      Weights to your chest.
+ 11:57  IT SAYS      Knees up, sit up.
+ 12:09  I SAY        done
+ 12:09  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 20 lb dumbbell20lbPut the 15s down. Dial one dumbbell to 20 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 12:09  IT SAYS      Put the 15s down.
+ 12:17  I SAY        five pounds heavier
+ 12:17  WRITTEN DOWN TWICE five pounds heavier
+ 12:19  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 25 lb dumbbell25lbPut the 15s down. Dial one dumbbell to 25 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 12:20  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 5 lb dumbbell5lbPut the 15s down. Dial one dumbbell to 5 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 12:20  IT SAYS      One-arm row, one dumbbell, 5 pounds.
+ 12:29  IT SAYS      Now one-arm row, 10 reps each side. Pull your elbow to your back pocket, close to your side. Dial both ends in the cradle. Shake it: no plate moves.
+ 12:40  I SAY        go back
+ 12:41  SCREEN       rest|3 of 19 sets||Switch lift: Row, set 2 of 4: 10 reps each side × 25 lb dumbbell25lbPut the 15s down. Dial one dumbbell to 25 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 12:42  IT SAYS      Undone. Dial both ends in the cradle. Shake it: no plate moves.
+ 13:36  I SAY        ready
+ 13:37  SCREEN       set|3 of 19 sets|One-arm dumbbell row|Set 2 of 4
+ 13:42  IT SAYS      Go.
+ 13:42  THE MUSIC    I'm not done with you
+ 13:46  IT SAYS      1.
+ 13:50  IT SAYS      2.
+ 13:54  IT SAYS      3.
+ 13:57  I SAY        pause
+ 13:58  IT SAYS      4.
+ 13:58  IT SAYS      Paused. Say carry on.
+ 14:13  THE MUSIC    one more time
+ 14:18  I SAY        carry on
+ 14:20  IT SAYS      Carrying on.
+ 14:22  IT SAYS      Go.
+ 14:26  IT SAYS      5.
+ 14:30  IT SAYS      6.
+ 14:34  IT SAYS      7.
+ 14:37  I SAY        done
+ 14:37  SCREEN       rest|4 of 19 sets||Switch lift: Bench press, set 3 of 4: 9 reps × 15 lb each hand15lbPut it back in its cradle. Get the fixed pair of 15s.One dumbbell in each hand. Palms face your feet.
+ 14:38  IT SAYS      Put it back in its cradle. Rest 75.
+ 14:41  IT SAYS      Did you get them all?
+ 14:58  IT SAYS      Then bench press.
+ 15:03  THE MUSIC    ready or not
+ 15:28  IT SAYS      Bench press. 9 reps at 15.
+ 15:37  SCREEN       set|4 of 19 sets|Dumbbell bench press|Set 3 of 4
+ 15:38  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+ 15:53  IT SAYS      Go.
+ 15:55  I SAY        how many more
+ 15:56  IT SAYS      1.
+ 15:57  IT SAYS      Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set 3 of 4, 9 reps.
+ 16:12  IT SAYS      5.
+ 16:16  IT SAYS      6.
+ 16:20  IT SAYS      7.
+ 16:24  IT SAYS      8.
+ 16:28  IT SAYS      9.
+ 16:29  IT SAYS      Weights to your chest.
+ 16:31  IT SAYS      Knees up, sit up.
+ 16:32  I SAY        done
+ 16:33  SCREEN       rest|5 of 19 sets||Switch lift: Row, set 3 of 4: 10 reps each side × 25 lb dumbbell25lbPut the 15s down. Dial one dumbbell to 25 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 16:33  IT SAYS      Put the 15s down.
+ 16:48  SCREEN       set|5 of 19 sets|One-arm dumbbell row|Set 3 of 4
+ 16:48  IT SAYS      Now one-arm row. 10 reps each side.
+ 16:58  IT SAYS      Go.
+ 17:02  IT SAYS      1.
+ 17:06  IT SAYS      2.
+ 17:10  IT SAYS      3.
+ 17:14  IT SAYS      4.
+ 17:18  IT SAYS      5.
+ 17:22  IT SAYS      6.
+ 17:26  IT SAYS      7.
+ 17:30  IT SAYS      8.
+ 17:34  IT SAYS      9.
+ 17:38  IT SAYS      10.
+ 17:38  IT SAYS      Left arm.
+ 17:43  IT SAYS      Go.
+ 17:47  IT SAYS      1.
+ 17:47  I SAY        done
+ 17:47  THE MICROPHONE MISSED done
+ 17:51  IT SAYS      2.
+ 17:55  IT SAYS      3.
+ 17:56  THE MUSIC    let's go
+ 17:57  I SAY        done
+ 17:57  I SAY        done
+ 17:58  I SAY        done
+ 17:58  I SAY        done
+ 17:58  I SAY        done
+ 17:58  SCREEN       rest|6 of 19 sets||Switch lift: Bench press, set 4 of 4: 9 reps × 15 lb each hand15lbPut it back in its cradle. Get the fixed pair of 15s.One dumbbell in each hand. Palms face your feet.
+ 17:58  "DONE" WAS WRITTEN DOWN AS done done
+ 17:58  "DONE" WAS WRITTEN DOWN AS I'm done
+ 18:00  IT SAYS      Put it back in its cradle. Rest 75.
+ 18:03  IT SAYS      Did you get them all?
+ 18:06  I SAY        what's next
+ 18:08  IT SAYS      Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set 4 of 4, 9 reps.
+ 18:23  THE MUSIC    oh no no no
+ 18:25  IT SAYS      How many did you get?
+ 18:27  IT SAYS      One-arm row first: how many were left on each?
+ 18:32  I SAY        two left
+ 18:34  IT SAYS      One-arm row, 2 left.
+ 18:49  IT SAYS      Bench press. 9 reps at 15. Last set.
+ 18:58  SCREEN       set|6 of 19 sets|Dumbbell bench press|Set 4 of 4
+ 18:59  IT SAYS      Sit, kick, lie down, weights up. I'll count you in.
+ 19:14  IT SAYS      Go.
+ 19:17  IT SAYS      1.
+ 19:21  IT SAYS      2.
+ 19:25  IT SAYS      3.
+ 19:29  IT SAYS      4.
+ 19:33  IT SAYS      5.
+ 19:37  IT SAYS      6.
+ 19:41  IT SAYS      7.
+ 19:45  IT SAYS      8.
+ 19:49  IT SAYS      9.
+ 19:50  IT SAYS      Weights to your chest.
+ 19:52  IT SAYS      Knees up, sit up.
+ 19:53  I SAY        done
+ 19:54  SCREEN       rest|7 of 19 sets||Switch lift: Row, set 4 of 4: 10 reps each side × 25 lb dumbbell25lbPut the 15s down. Dial one dumbbell to 25 lb.10 right arm, then 10 left arm, then Done. One dumbbell. Palm faces the bench.
+ 19:54  IT SAYS      Put the 15s down.
+ 20:02  I SAY        I got eight
+ 20:04  IT SAYS      8 reps.
+ 20:14  IT SAYS      Now one-arm row, 10 reps each side. Pull your elbow to your back pocket, close to your side.
+ 20:25  SCREEN       set|7 of 19 sets|One-arm dumbbell row|Set 4 of 4
+ 20:25  IT SAYS      I'll count you in.
+ 20:30  THE MUSIC    yeah yeah
+ 20:35  IT SAYS      Go.
+ 20:39  IT SAYS      1.
+ 20:43  IT SAYS      2.
+ 20:46  THE MUSIC    one more time
+ 20:47  IT SAYS      3.
+ 20:51  IT SAYS      4.
+ 20:55  IT SAYS      5.
+ 20:59  IT SAYS      6.
+ 21:03  IT SAYS      7.
+ 21:07  IT SAYS      8.
+ 21:11  IT SAYS      9.
+ 21:15  IT SAYS      10.
+ 21:15  IT SAYS      Left arm.
+ 21:20  IT SAYS      Go.
+ 21:24  IT SAYS      1.
+ 21:24  I SAY        done
+ 21:24  SCREEN       rest|8 of 19 sets||Done: RowNew lift: Close-grip press, set 1 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand, close together. Palms face each other. Dial both ends in the cradle. Shake it: no plate moves.Put it back in its cradle. Dial both dumbbells to 12.5 lb.One dumbbell in each hand, close together. Palms face each other.
+ 21:25  IT SAYS      Rest 75.
+ 21:26  IT SAYS      Did you get them all?
+ 21:26  SCREEN       rest|8 of 19 sets||New lift: Close-grip press, set 1 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand, close together. Palms face each other. Dial both ends in the cradle. Shake it: no plate moves.Put it back in its cradle. Dial both dumbbells to 12.5 lb.One dumbbell in each hand, close together. Palms face each other.
+ 21:34  I SAY        more time
+ 21:36  IT SAYS      30 more seconds.
+ 21:45  IT SAYS      Close-grip press next. Dial both to 12.5. Dial both ends in the cradle. Shake it: no plate moves. Close together. Palms face each other. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+ 22:14  THE MUSIC    oh no no no
+ 22:16  IT SAYS      How many did you get?
+ 22:34  THE MUSIC    come on now
+ 22:35  SCREEN       set|8 of 19 sets|Close-grip dumbbell press|Set 1 of 4
+ 22:35  IT SAYS      11 reps. Leave 2 or 3 in the tank.
+ 22:42  IT SAYS      Go.
+ 22:46  IT SAYS      1.
+ 22:50  IT SAYS      2.
+ 22:54  IT SAYS      3.
+ 22:58  IT SAYS      4.
+ 23:02  IT SAYS      5.
+ 23:06  IT SAYS      6.
+ 23:09  THE MUSIC    here we go again
+ 23:10  IT SAYS      7.
+ 23:11  IT SAYS      Close-grip press, 12.5 pounds each hand. One dumbbell in each hand, close together. Palms face each other. Knees kick them up, one, then the other. Set 1 of 4, 11 reps.
+ 23:26  IT SAYS      11.
+ 23:27  IT SAYS      Weights to your chest.
+ 23:29  IT SAYS      Knees up, sit up.
+ 23:38  I SAY        done
+ 23:39  SCREEN       rest|9 of 19 sets||New lift: Hammer curl, set 1 of 4: 11 reps × 12.5 lb each hand12.5lbPalms face each other the whole time.One dumbbell in each hand. Palms face each other the whole time.
+ 23:39  IT SAYS      Logged.
+ 23:47  I SAY        stop
+ 23:48  IT SAYS      Paused. Say carry on.
+ 24:08  I SAY        carry on
+ 24:08  WRITTEN DOWN TWICE carry on
+ 24:11  THE MUSIC    ready or not
+ 24:14  IT SAYS      Carrying on.
+ 24:35  I SAY        ready
+ 24:35  SCREEN       set|9 of 19 sets|Hammer curl|Set 1 of 4
+ 24:36  IT SAYS      Now hammer curl, 12.5 pounds each hand. 11 reps. Leave 2 or 3 in the tank.
+ 25:14  THE MUSIC    oh no no no
+ 25:39  I SAY        done
+ 25:39  THE MICROPHONE MISSED done
+ 25:49  I SAY        done
+ 25:49  I SAY        done
+ 25:49  SCREEN       rest|10 of 19 sets||Switch lift: Close-grip press, set 2 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand, close together. Palms face each other.
+ 25:49  IT SAYS      Rest 75.
+ 25:57  I SAY        how long is left in the workout
+ 26:00  IT SAYS      Close-grip press, 12.5 pounds each hand. One dumbbell in each hand, close together. Palms face each other. Knees kick them up, one, then the other. Set 2 of 4, 11 reps.
+ 26:12  IT SAYS      Hammer curl first: how many were left on each?
+ 26:17  I SAY        two left
+ 26:19  IT SAYS      Hammer curl, 2 left.
+ 26:21  THE MUSIC    one more time
+ 26:23  IT SAYS      30 more seconds.
+ 26:52  THE MUSIC    stop
+ 26:53  IT SAYS      Paused. Say carry on.
+ 27:13  I SAY        carry on
+ 27:15  IT SAYS      Carrying on.
+ 27:34  IT SAYS      Close-grip press. 11 reps at 12.5.
+ 27:39  THE MUSIC    yeah yeah
+ 27:44  SCREEN       set|10 of 19 sets|Close-grip dumbbell press|Set 2 of 4
+ 27:44  IT SAYS      Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
+ 27:56  IT SAYS      Go.
+ 27:59  IT SAYS      1.
+ 28:03  IT SAYS      2.
+ 28:04  THE MUSIC    here we go again
+ 28:06  IT SAYS      Close-grip press, 12.5 pounds each hand. One dumbbell in each hand, close together. Palms face each other. Knees kick them up, one, then the other. Set 2 of 4, 11 reps.
+ 28:19  IT SAYS      6.
+ 28:23  IT SAYS      7.
+ 28:27  IT SAYS      8.
+ 28:29  THE MUSIC    let's go
+ 28:31  IT SAYS      9.
+ 28:35  IT SAYS      10.
+ 28:39  IT SAYS      11.
+ 28:40  IT SAYS      Weights to your chest.
+ 28:42  IT SAYS      Knees up, sit up.
+ 28:47  I SAY        done
+ 28:57  I SAY        done
+ 28:57  I SAY        done
+ 28:57  SCREEN       rest|11 of 19 sets||Switch lift: Hammer curl, set 2 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand. Palms face each other the whole time.
+ 28:58  IT SAYS      Logged.
+ 29:12  SCREEN       set|11 of 19 sets|Hammer curl|Set 2 of 4
+ 29:13  IT SAYS      Now hammer curl. 11 reps.
+ 30:16  I SAY        done
+ 30:16  SCREEN       rest|12 of 19 sets||Switch lift: Close-grip press, set 3 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand, close together. Palms face each other.
+ 30:16  IT SAYS      Rest 75.
+ 30:18  THE MUSIC    here we go again
+ 30:20  IT SAYS      Close-grip press, 12.5 pounds each hand. One dumbbell in each hand, close together. Palms face each other. Knees kick them up, one, then the other. Set 3 of 4, 11 reps.
+ 30:37  IT SAYS      Hammer curl first: how many were left on each?
+ 30:42  I SAY        two left
+ 30:43  IT SAYS      Hammer curl, 2 left.
+ 30:49  THE MUSIC    oh no no no
+ 31:10  IT SAYS      Close-grip press. 11 reps at 12.5.
+ 31:19  SCREEN       set|12 of 19 sets|Close-grip dumbbell press|Set 3 of 4
+ 31:20  IT SAYS      Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
+ 31:31  IT SAYS      Go.
+ 31:35  IT SAYS      1.
+ 31:39  IT SAYS      2.
+ 31:43  IT SAYS      3.
+ 31:47  IT SAYS      4.
+ 31:51  IT SAYS      5.
+ 31:55  IT SAYS      6.
+ 31:59  IT SAYS      7.
+ 32:03  IT SAYS      8.
+ 32:07  IT SAYS      9.
+ 32:11  IT SAYS      10.
+ 32:15  IT SAYS      11.
+ 32:16  IT SAYS      Weights to your chest.
+ 32:18  IT SAYS      Knees up, sit up.
+ 32:22  I SAY        done
+ 32:23  SCREEN       rest|13 of 19 sets||Switch lift: Hammer curl, set 3 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand. Palms face each other the whole time.
+ 32:23  IT SAYS      Logged.
+ 32:38  SCREEN       set|13 of 19 sets|Hammer curl|Set 3 of 4
+ 32:38  IT SAYS      Now hammer curl. 11 reps.
+ 33:41  I SAY        done
+ 33:41  THE MICROPHONE MISSED done
+ 33:43  THE MUSIC    take it back
+ 33:44  SCREEN       rest|13 of 19 sets||Switch lift: Hammer curl, set 3 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand. Palms face each other the whole time.
+ 33:44  IT SAYS      Back to the rest.
+ 34:39  I SAY        ready
+ 34:40  SCREEN       set|13 of 19 sets|Hammer curl|Set 3 of 4
+ 34:40  IT SAYS      11 reps.
+ 35:38  THE MUSIC    let's go
+ 35:43  I SAY        done
+ 35:43  SCREEN       rest|14 of 19 sets||Switch lift: Close-grip press, set 4 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand, close together. Palms face each other.
+ 35:44  IT SAYS      Rest 75.
+ 36:04  IT SAYS      Then close-grip press.
+ 36:05  IT SAYS      Hammer curl first: how many were left on each?
+ 36:10  I SAY        two left
+ 36:10  THE MICROPHONE MISSED two left
+ 36:18  IT SAYS      Hammer curl, 2 left.
+ 36:37  IT SAYS      Close-grip press. 11 reps at 12.5. Last set.
+ 36:46  SCREEN       set|14 of 19 sets|Close-grip dumbbell press|Set 4 of 4
+ 36:47  IT SAYS      Sit, kick, lie down, weights up. I'll count you in. Say wait if you need longer.
+ 36:47  THE MUSIC    all night
+ 36:59  IT SAYS      Go.
+ 37:02  IT SAYS      1.
+ 37:06  IT SAYS      2.
+ 37:10  IT SAYS      3.
+ 37:14  IT SAYS      4.
+ 37:18  IT SAYS      5.
+ 37:22  IT SAYS      6.
+ 37:26  IT SAYS      7.
+ 37:30  IT SAYS      8.
+ 37:31  THE MUSIC    stop
+ 37:32  IT SAYS      Paused. Say carry on.
+ 37:52  I SAY        carry on
+ 37:53  I SAY        done
+ 37:54  SCREEN       rest|15 of 19 sets||Switch lift: Hammer curl, set 4 of 4: 11 reps × 12.5 lb each hand12.5lbOne dumbbell in each hand. Palms face each other the whole time.
+ 37:54  IT SAYS      Logged.
+ 37:55  IT SAYS      Did you get them all?
+ 38:09  SCREEN       set|15 of 19 sets|Hammer curl|Set 4 of 4
+ 38:09  IT SAYS      Now hammer curl. 11 reps.
+ 38:38  THE MUSIC    oh no no no
+ 39:12  I SAY        done
+ 39:12  SCREEN       rest|16 of 19 sets||New lift: Lateral raise, set 1 of 3: 16 reps × 5 lb each hand5lbA light dumbbell in each hand. Palms face your thighs. Dial both ends in the cradle. Shake it: no plate moves.Put both back in their cradles. Dial both dumbbells to 5 lb.A light dumbbell in each hand. Palms face your thighs.
+ 39:13  IT SAYS      Rest 75.
+ 39:33  IT SAYS      Lateral raise next. Dial both to 5. Dial both ends in the cradle. Shake it: no plate moves. A light dumbbell in each hand. Palms face your thighs.
+ 39:41  THE MUSIC    I'm not done with you
+ 39:43  SCREEN       set|15 of 19 sets|Hammer curl|Set 4 of 4
+ 39:44  IT SAYS      Back to the set.
+ 40:20  THE MUSIC    turn it up
+ 40:47  I SAY        done
+ 40:47  SCREEN       rest|16 of 19 sets||New lift: Lateral raise, set 1 of 3: 16 reps × 5 lb each hand5lbA light dumbbell in each hand. Palms face your thighs. Dial both ends in the cradle. Shake it: no plate moves.Put both back in their cradles. Dial both dumbbells to 5 lb.A light dumbbell in each hand. Palms face your thighs.
+ 40:47  IT SAYS      Rest 75.
+ 41:07  IT SAYS      Lateral raise next. Dial both to 5. A light dumbbell in each hand. Palms face your thighs.
+ 41:14  IT SAYS      Hammer curl first: how many were left on each?
+ 41:19  I SAY        two left
+ 41:19  "TWO LEFT" WAS WRITTEN DOWN AS too left
+ 41:21  IT SAYS      Hammer curl, 2 left.
+ 41:50  I SAY        ready
+ 41:50  "READY" WAS WRITTEN DOWN AS I'm ready
+ 41:51  SCREEN       set|16 of 19 sets|Lateral raise|Set 1 of 3
+ 41:51  IT SAYS      16 reps. Leave 2 or 3 in the tank.
+ 42:01  THE MUSIC    oh no no no
+ 43:15  I SAY        done
+ 43:15  SCREEN       rest|17 of 19 sets||Same lift: Lateral raise, set 2 of 3: 16 reps × 5 lb each hand5lb
+ 43:16  IT SAYS      Rest 60.
+ 43:23  THE MUSIC    ready or not
+ 44:06  IT SAYS      Same again. 16 reps.
+ 44:15  SCREEN       set|17 of 19 sets|Lateral raise|Set 2 of 3
+ 45:39  I SAY        done
+ 45:39  THE MICROPHONE MISSED done
+ 45:49  I SAY        done
+ 45:49  I SAY        done
+ 45:49  "DONE" WAS WRITTEN DOWN AS dun
+ 45:49  WRITTEN DOWN TWICE dun
+ 45:50  I SAY        done
+ 45:50  I SAY        done
+ 45:50  SCREEN       rest|18 of 19 sets||Same lift: Lateral raise, set 3 of 3: 16 reps × 5 lb each hand5lb
+ 45:50  IT SAYS      Rest 60.
+ 45:50  THE MICROPHONE MISSED done
+ 45:50  "DONE" WAS WRITTEN DOWN AS dun
+ 46:22  THE MUSIC    stop
+ 46:23  IT SAYS      Paused. Say carry on.
+ 46:43  I SAY        carry on
+ 46:43  WRITTEN DOWN TWICE carry on
+ 46:49  IT SAYS      Carrying on.
+ 47:02  IT SAYS      Same again. 16 reps. Last set.
+ 47:12  SCREEN       set|18 of 19 sets|Lateral raise|Set 3 of 3
+ 47:42  THE MUSIC    yeah yeah
+ 48:35  I SAY        done
+ 48:36  SCREEN       checkin|||Last set done
+ 48:36  IT SAYS      Last set done.
