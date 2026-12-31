@@ -28,17 +28,28 @@ const spied = (js) => said + js
 const site = join(mkdtempSync(join(tmpdir(), 'dn-')), 'site'), b = spawnSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, site, 'a5'.repeat(20)], { encoding: 'utf8' }); console.log(b.stderr.slice(0, 300));
 const swNew = readFileSync(join(site, 'sw.js'), 'utf8'), kinds = {
   bundle: () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')),
-  'no ahead': () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')).replace('setTimeout(ok, 8000)', 'setTimeout(ok, 8e6)'),
-  'no worker': () => null,
-  'pass-through worker': () => `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', (e) => { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });`,
+  noahead: () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')).replace('setTimeout(ok, 8000)', 'setTimeout(ok, 8e6)'),
+  noworker: () => null,
+  pass: () => `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', (e) => { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request)); });`,
+  // each thing the answer to a page waits for, or does after it, left out in turn
+  nowait: () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')).replace("e.waitUntil(ahead(list, path)", "(ahead(list, path)"),
+  noputs: () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')).replace(/await Promise\.all\(\[setPage\(id[^\n]*/, ''),
+  main: () => execFileSync('curl', ['-s', 'https://ejclark.github.io/domestique/sw.js'], { encoding: 'utf8' }),
   source: 'source',
 };
-const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), [device] = pickDevices(), only = process.argv[2]?.split(',');
+const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), [device] = pickDevices(), only = process.argv[2]?.split('+');
 for (const [kind, make] of Object.entries(kinds)) {
   if (only && !only.includes(kind)) continue;
   if (make !== 'source') { const js = make(); if (js) writeFileSync(join(site, 'sw.js'), js); else rmSync(join(site, 'sw.js')); }
   const { s, url } = await serve(make === 'source' ? repo : site); open.clear(); log = []; t0 = Date.now(); const out = [];
-  for (const how of ['address', 'address, no film', 'link']) {
+  if (process.argv.includes('--bf')) for (const rest of [1500, 11000]) {
+    const p = await cdp.page(device), why = []; cdp.listeners.push((m) => { if (m.method === 'Page.backForwardCacheNotUsed') why.push(...m.params.notRestoredExplanations.map((x) => `${x.type} ${x.reason} ${x.context ?? ''} ${JSON.stringify(x.details ?? '').slice(0, 200)}`)); });
+    await p.go(`${url}strength.html?end`); await p.waitFor(`document.documentElement?.dataset.ready === 'strength'`, 'ready'); await wait(rest); await p.evaluate('window.mark = 1');
+    await p.evaluate(`setTimeout(() => location.assign('devices.html'))`, { userGesture: true }); await p.waitFor(`location.pathname.endsWith('devices.html') && document.readyState === 'complete'`, 'devices'); await wait(1500);
+    await p.evaluate('setTimeout(() => history.back())', { userGesture: true }); await p.waitFor(`location.pathname.endsWith('strength.html') && document.readyState === 'complete'`, 'back'); await wait(1000);
+    console.log(`=== ${kind}, ${rest} ms: kept ${await p.evaluate('Boolean(window.mark)')} ${why.join(' | ')}`); await p.close();
+  }
+  if (!process.argv.includes('--bf')) for (const how of ['address', 'address, no film', 'link']) {
     const p = await cdp.page(device); await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     const got = (what, x, ms = 20000) => Promise.race([x.then(() => 'ok'), wait(ms).then(() => 'HANGS')]).then((r) => { L(`${what}: ${r}; open: ${[...open.values()].slice(0, 9).join(' , ')}`); return r; });
     const ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
@@ -54,8 +65,8 @@ for (const [kind, make] of Object.entries(kinds)) {
         await p.evaluate(`window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true)`);
       }
     } catch (e) { res.push(e.message.slice(0, 200)); }
-    out.push(`${how}: ${res.join(' ')}`); await Promise.race([p.close(), wait(3000)]);
+    out.push(`${how}: ${res.join(' ')}`); if (/HANGS/.test(res.join())) console.log(kind, how, '\n', log.slice(-70).join('\n')); log = []; await Promise.race([p.close(), wait(3000)]);
   }
-  console.log(`=== ${kind}\n${out.join('\n')}`); if (/HANGS/.test(out.join())) console.log(log.slice(-90).join('\n')); s.close();
+  if (out.length) console.log(`=== ${kind}\n${out.join('\n')}`);  s.close();
 }
 process.exit(0);
