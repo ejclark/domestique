@@ -3,6 +3,8 @@
  * (165 MB for "small") from its makers, download.moonshine.ai, who keep it in the browser's own store for the next time. A file of its own beside sw.js, not in
  * the bundle: with a second worker in it, the bundler gave the same code other names from one build to the next (Dec 31).
  */
+/** Their name for the store of what was downloaded. */
+const STORE = 'moonshine-models-v1';
 const ARCH = { tiny: 2, small: 4, medium: 5 };
 let stream = null, due = false, sound = 0, busy = 0, told = 0;
 /** Our own ear for the end of a line: loud, and then so many tenths of a second quiet. Its makers' waits longer (cut, 0: only theirs). */
@@ -30,7 +32,7 @@ const STALL_MS = 30000;
 /** Their downloader shows a file only once it is stored whole, and gives up when there is no room to store it. This one shows it as it comes, and storing is a bonus. */
 const downloader = (AssetDownloader, onProgress) => new (class extends AssetDownloader {
   async fetchFile(url) {
-    const store = await caches.open('moonshine-models-v1').catch(() => null);
+    const store = await caches.open(STORE).catch(() => null);
     if (await store?.match(url).catch(() => null)) return super.fetchFile(url);
     const ctl = new AbortController(), wait = () => { clearTimeout(this.late); this.late = setTimeout(() => ctl.abort(new Error('the download stopped')), STALL_MS); };
     this.onProgress = (...a) => { wait(); onProgress(...a); };
@@ -66,5 +68,6 @@ function hear(x) {
   if (!due) { due = true; setTimeout(pass, 0); }
 }
 onmessage = async ({ data: d }) => {
+  if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: await (d.k === 'have' ? caches.has(STORE) : caches.delete(STORE)).catch(() => false) }); return; }
   try { if (d.k === 'load') await load(d); else if (stream) hear(d.x); } catch (e) { postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) }); }
 };

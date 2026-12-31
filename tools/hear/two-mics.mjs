@@ -27,10 +27,12 @@ const CHROME = `window.SpeechRecognition = window.webkitSpeechRecognition = clas
 }`;
 /** The new one's worker, made up: the first one's download breaks off; the second hears each line, and two words of the song. */
 const WORKER = `window.workers = 0; window.Worker = class {
-  constructor(url) { window.workers += 1; this.n = window.workers; window.workerAsked = String(url); }
+  constructor(url) { window.workerAsked = String(url); }
   say(d) { setTimeout(() => this.onmessage?.({ data: d }), 0); }
   postMessage(d) {
+    if (d.k === 'have') return this.say({ k: 'have', is: false });
     if (d.k !== 'load') return;
+    this.n = window.workers += 1;
     this.say({ k: 'loading', got: 80e6, all: 165e6 });
     if (this.n === 1) return this.say({ k: 'fail', why: 'the download stopped' });
     this.say({ k: 'ready' }); let was = '';
