@@ -117,3 +117,53 @@ test('Q: Another program takes the microphone for a moment, and the browser call
   never.start();
   assert.equal(never.on, false);
 });
+
+/** Two sessions by hand: what each was told, and what the listener passed on. */
+function byHand() {
+  const recs = [], heard = [], timers = []; let t = 0;
+  class R { constructor() { recs.push(this); } start() { this.onstart?.(); } stop() { this.stopped = true; } abort() { this.cut = true; } }
+  const l = new Listener({ Recognition: R, tends: true, onHeard: (text, _c, _o, when) => heard.push([text, Boolean(when.late)]), onState: () => {}, now: () => t, setTimer: (f, ms) => { const x = { at: t + ms, f }; timers.push(x); return x; }, clearTimer: (x) => { if (x) x.f = null; } });
+  const wait = (ms) => { for (const end = t + ms; ;) { const x = timers.filter((o) => o.f && o.at <= end).sort((a, b) => a.at - b.at)[0]; if (!x) { t = end; return; } t = Math.max(t, x.at); const { f } = x; x.f = null; f(); } };
+  const says = (rec, text, isFinal = false) => rec.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });
+  l.start();
+  return { l, recs, heard, wait, says };
+}
+
+test('Q: The browser lets go of the microphone and goes on writing for half a minute. Am I heard meanwhile? Yes: the next session listens at once, and what the old one still writes counts too', () => {
+  const g = byHand(), [old] = g.recs;
+  g.says(old, 'the ladder');
+  g.wait(1300);
+  old.onaudioend();
+  g.wait(600);
+  assert.equal(g.recs.length, 2, 'half a second later, not when the old one ends');
+  assert.equal(old.cut, undefined, 'and the old one is not cut off');
+  g.says(g.recs[1], 'make it twenty', true);
+  g.wait(1500);
+  g.says(old, 'the ladder is in the shed', true);
+  old.onend();
+  assert.deepEqual(g.heard, [['the ladder', false], ['make it twenty', false], ['is in the shed', true]]);
+  g.wait(3000);
+  assert.equal(g.recs.length, 2, 'the end of the old one starts nothing');
+});
+
+test('Q: On a good connection, is there ever a session too many? No: the end comes right after the microphone closes, and one follows one', () => {
+  const g = byHand(), [first] = g.recs;
+  first.onaudioend();
+  g.wait(100);
+  first.onend();
+  g.wait(2000);
+  assert.equal(g.recs.length, 2);
+  g.l.stop();
+  g.wait(70000);
+  assert.equal(g.recs.length, 2);
+});
+
+test('switched off, an old session that still writes is cut off too', () => {
+  const g = byHand(), [old] = g.recs;
+  g.says(old, 'the paint');
+  old.onaudioend();
+  g.wait(600);
+  g.l.stop();
+  assert.equal(old.cut, true);
+  assert.equal(old.onresult, null);
+});
