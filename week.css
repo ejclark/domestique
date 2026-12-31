@@ -176,6 +176,7 @@ body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(
 .st-gear-piece { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; min-height: 56px; border-bottom: 1px solid var(--rule); }
 .st-gear-piece[data-new="true"] { box-shadow: inset 4px 0 0 var(--mark-cyan); padding-left: 12px; }
 .st-gear-piece .st-switch > span > span { display: block; color: var(--text); font: 500 14px/1.35 var(--font-text); }
+.st-gear-piece .st-switch { box-sizing: border-box; min-height: 48px; align-items: center; }
 .st-gear-piece div.st-switch { padding-left: 38px; cursor: default; }
 #gear input[type="checkbox"] { appearance: none; display: grid; place-items: center; box-sizing: border-box; width: 26px; height: 26px; margin: 0; flex: none; border: 2px solid var(--muted); border-radius: 8px; background: none; }
 #gear input[type="checkbox"]:checked { border-color: var(--mark-cyan); background: var(--mark-cyan); }

@@ -25,7 +25,7 @@ export async function walk(p, base, { shot = async () => {} } = {}) {
   /** Presses the middle of what is drawn; what lies over it gets the press, as under a finger. */
   const tap = async (js, what) => {
     p.doing = what;
-    const at = await p.evaluate(`(() => { const b = ${js}; if (!b?.checkVisibility()) return null; b.scrollIntoView({ block: 'nearest', behavior: 'instant' }); let r = b.getBoundingClientRect(); const foot = document.getElementById('gear-foot'); if (foot && !foot.hidden && !foot.contains(b) && r.bottom > foot.getBoundingClientRect().top) { scrollBy(0, r.bottom - foot.getBoundingClientRect().top + 8); r = b.getBoundingClientRect(); } return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; })()`);
+    const at = await p.evaluate(`(() => { const b = ${js}; if (!b?.checkVisibility()) return null; b.scrollIntoView({ block: 'center', behavior: 'instant' }); let r = b.getBoundingClientRect(); const foot = document.getElementById('gear-foot'); if (foot && !foot.hidden && !foot.contains(b) && r.bottom > foot.getBoundingClientRect().top) { scrollBy(0, r.bottom - foot.getBoundingClientRect().top + 8); r = b.getBoundingClientRect(); } return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; })()`);
     if (!at) return void bad.push(`${what}: nothing to press`);
     if (at.h < 44) bad.push(`${what}: ${Math.round(at.h)} px high`);
     for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
