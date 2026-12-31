@@ -49,6 +49,10 @@ export function seer() {
     return { ...b, cut };
   };
   /** What lies over these words: its name, where two of five points or more are under something painted that isn't theirs. */
+  const fixed = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return n; return null; };
+  const scrolls = (e) => { for (let n = e.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 4 && (n === document.documentElement || /auto|scroll/.test(getComputedStyle(n).overflowY))) return true; return false; };
+  /** A sheet with something to press, over a third of the window or more: what is under it waits, it isn't covered. */
+  const sheet = (o) => { for (let n = o; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(); if (/fixed|absolute/.test(getComputedStyle(n).position) && r.width * r.height > innerWidth * innerHeight / 3 && n.querySelector('button')) return true; } return false; };
   const lid = (e, b) => {
     const by = new Map();
     for (const fx of [0.08, 0.3, 0.5, 0.7, 0.92]) {
@@ -62,18 +66,22 @@ export function seer() {
       }
     }
     const [o, n] = [...by].sort((x, y) => y[1] - x[1])[0] ?? [];
+    if (n > 1 && sheet(o)) return 'sheet';
+    if (n > 1 && fixed(o) && !fixed(e) && scrolls(e)) return ''; // it scrolls out from under it
     return n > 1 ? (o.innerText || o.id || o.className?.baseVal || o.className || o.tagName).toString().replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   };
   let last = '', lastAt = -1e9;
   window.seenRows = [];
   const see = () => {
     const now = window.rehearsal.now();
+    // a style's own fading runs on the real clock and ours on another: shown where it ends, as for the pictures (look.js)
+    for (const a of document.getAnimations()) if (/^CSS/.test(a.constructor.name) && a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
     const front = document.querySelector('[role="dialog"]:not([hidden])');
     const walker = document.createTreeWalker(front?.getClientRects().length ? front : document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange(), got = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = n.data.replace(/\s+/g, ' ').trim(), e = n.parentElement;
-      if (!t || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE|OPTION|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e)) continue;
+      if (!t || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE|OPTION|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e) || /^Practice: nothing is saved/.test(t)) continue; // the walk's own note, not the page's
       range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
@@ -84,11 +92,11 @@ export function seer() {
     last = key; lastAt = now;
     const ids = new Map(), idOf = (x) => { if (!ids.has(x)) ids.set(x, ids.size); return ids.get(x); };
     const lines = got.map(({ e, t, r }) => {
-      const b = through(e, r), on = b.b > 1 && b.t < innerHeight - 1 && b.r > 1 && b.l < innerWidth - 1 && b.r - b.l > 1 && b.b - b.t > 1;
+      const b = through(e, r), over = r.width && lid(e, b), on = over !== 'sheet' && b.b > 1 && b.t < innerHeight - 1 && b.r > 1 && b.l < innerWidth - 1 && b.r - b.l > 1 && b.b - b.t > 1;
       const ctl = e.closest('button,a[href],summary,label,input,select,[role=tab],[role=switch]'), s = getComputedStyle(e);
       const block = e.closest('svg text') ?? e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,dt,dd,div') ?? e;
       const m = e.closest('svg') ? Math.hypot(e.getScreenCTM?.()?.b ?? 0, e.getScreenCTM?.()?.d ?? 1) : 1;
-      return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && lid(e, b) && { lid: lid(e, b) }), ...(ctl?.disabled && { dead: 1 }) };
+      return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && over && { lid: over }), ...(ctl?.disabled && { dead: 1 }) };
     });
     /** Controls in the window whose middle belongs to something else. */
     const missed = [...document.querySelectorAll('button, a[href], summary, select')].flatMap((c) => {
@@ -97,7 +105,8 @@ export function seer() {
       const r = c.getBoundingClientRect(), b = through(c, r);
       if (b.b - b.t < r.height * 0.7 || b.r - b.l < r.width * 0.7 || b.t < 0 || b.b > innerHeight || r.width < 4) return [];
       const hit = document.elementFromPoint((b.l + b.r) / 2, (b.t + b.b) / 2);
-      return !hit || c.contains(hit) || hit.contains(c) || hit.id === 'critic-code' ? [] : [`${(c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40)} under ${(hit.closest('button,a')?.innerText || hit.closest('[id]')?.id || hit.tagName).replace(/\s+/g, ' ').trim().slice(0, 40)}`];
+      const row = c.closest('li,tr');
+      return !hit || c.contains(hit) || hit.contains(c) || hit.id === 'critic-code' || (row && row === hit.closest('li,tr')) || sheet(hit) || (fixed(hit) && !fixed(c) && scrolls(c)) ? [] : [`${(c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40)} under ${(hit.closest('button,a')?.innerText || hit.closest('[id]')?.id || hit.tagName).replace(/\s+/g, ' ').trim().slice(0, 40)}`];
     });
     window.seenRows.push({ at: now, missed, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
   };

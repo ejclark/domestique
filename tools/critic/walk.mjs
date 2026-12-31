@@ -81,7 +81,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();(${seer})()` });
     if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
-    const add = (row) => { rows.push(row); return row; };
+    const add = (row) => { rows.push({ m: seen.length, ...row }); return row; }; // m: how many moments were seen before it (questions.mjs)
     const take = async (why, { spoilt = false } = {}) => {
       await p.evaluate('rehearsal.held = true');
       await p.evaluate('looker.loaded()');
@@ -113,7 +113,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
     const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
-    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day });
+    await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid, day, count: () => seen.length });
     kept = await p.evaluate('Object.fromEntries(Object.entries(localStorage))');
     const errors = await p.evaluate('rehearsal.errors');
     if (errors.length || p.errors.length) add({ s: 0, who: 'PAGE ERROR', what: [...errors, ...p.errors][0] });

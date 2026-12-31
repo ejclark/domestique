@@ -40,13 +40,13 @@ export async function LIFT(w) {
     await pass(1);
   }
   for (const [opens, by, closes, why] of [['tech', "[...document.querySelectorAll('#lead button, #plan button')]", 'tech-close', 'how to do the first lift'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
-    let named = '';
+    let named = '', m;
     for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
       const now = await p.evaluate(`(() => { const b = ${by}[${i}]; if (!b?.getClientRects().length) return ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
-      if (now) { named = now; await pass(1); }
+      if (now) { named = now; m = w.count(); await pass(1); }
     }
     if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mjs)`);
-    add({ s: await sec(), who: 'I TAP', what: named });
+    add({ s: await sec(), who: 'I TAP', what: named, m });
     await pass(2);
     await take(why);
     await pass(4);
