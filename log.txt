@@ -1,0 +1,224 @@
+D06: nothing stops it
+D07: agree: the voice says 0:45 and no clock on the screen does
+    agree: the voice says 0:45 and no clock on the screen does
+    agree: the voice says 1:30 and no clock on the screen does
+    agree: the voice says 1:30 and no clock on the screen does
+D08: see: "off" is too faint
+    see: "Today, Monday" is too faint
+    see: "Runs your sets by voice. Tap to turn off." is too faint
+    see: "The weights are guesses: set your own, or find them in se..." is too faint
+    see: "# × #" is too faint
+    see: "each side" is too faint
+    see: "Tap a part of the body to pick what to work" is too faint
+    see: "Extras, not in the plan" is too faint
+    see: "Do them in this order, with a day off after each: Mon, We..." is too faint
+    see: "In # weeks a few of the smaller lifts change for variety...." is too faint
+    see: "Today, Monday" is too faint
+    see: "Runs your sets by voice. Tap to turn off." is too faint
+    see: "The weights are guesses: set your own, or find them in se..." is too faint
+    see: "# × #" is too faint
+    see: "each side" is too faint
+    see: "Tap a part of the body to pick what to work" is too faint
+    see: "Days a week" is too faint
+    see: "Goal" is too faint
+    see: "Build: the weight goes up each time you get all the reps." is too faint
+    see: "Your weights" is too faint
+    see: "Nothing filled in: new lifts start light." is too faint
+    see: "Shorter or lighter" is too faint
+    see: "During a workout" is too faint
+    see: "To Google:" is too faint
+    see: "the sound, to turn it into words." is too faint
+    see: "To Claude:" is too faint
+    see: "what sounds meant for the coach, at times a line of a cal..." is too faint
+    see: "To your account, if you’re signed in:" is too faint
+    see: "what you say to the coach." is too faint
+    see: "Stays here:" is too faint
+    see: "words that sound like they’re about your body or health (..." is too faint
+    see: "Today, Monday" is too faint
+    see: "Runs your sets by voice. Tap to turn off." is too faint
+    see: "The weights are guesses: set your own, or find them in se..." is too faint
+    see: "# × #" is too faint
+    see: "each side" is too faint
+    see: "Tap a part of the body to pick what to work" is too faint
+    see: "Today, Monday" is too faint
+    see: "Runs your sets by voice. Tap to turn off." is too faint
+    see: "The weights are guesses: set your own, or find them in se..." is too faint
+    see: "# × #" is too faint
+    see: "each side" is too faint
+    see: "Tap a part of the body to pick what to work" is too faint
+    see: "Days a week" is too faint
+    see: "Goal" is too faint
+    see: "Build: the weight goes up each time you get all the reps." is too faint
+    see: "Your weights" is too faint
+    see: "Nothing filled in: new lifts start light." is too faint
+    see: "Shorter or lighter" is too faint
+    see: "During a workout" is too faint
+    see: "To Google:" is too faint
+    see: "the sound, to turn it into words." is too faint
+    see: "To Claude:" is too faint
+    see: "what sounds meant for the coach, at times a line of a cal..." is too faint
+    see: "To your account, if you’re signed in:" is too faint
+    see: "what you say to the coach." is too faint
+    see: "Stays here:" is too faint
+    see: "words that sound like they’re about your body or health (..." is too faint
+    see: "Goal" is too faint
+    see: "Build: the weight goes up each time you get all the reps." is too faint
+    see: "Your weights" is too faint
+    see: "Nothing filled in: new lifts start light." is too faint
+    see: "To Google:" is too faint
+    see: "the sound, to turn it into words." is too faint
+    see: "To Claude:" is too faint
+    see: "what sounds meant for the coach, at times a line of a cal..." is too faint
+    see: "To your account, if you’re signed in:" is too faint
+    see: "what you say to the coach." is too faint
+    see: "Stays here:" is too faint
+    see: "words that sound like they’re about your body or health (..." is too faint
+    see: "Your lifter" is too faint
+    see: "off" is too faint
+    see: "Back" is too faint
+    see: "upper, lower" is too faint
+    see: "neck" is too faint
+    see: "ribs" is too faint
+    see: "elbow, wrist" is too faint
+    see: "stomach, side" is too faint
+    see: "hip, knee, ankle" is too faint
+    see: "lb each hand" is too faint
+    see: "lb one hand" is too faint
+    see: "#:#" is too faint
+    see: "start" is too faint
+    see: "more time" is too faint
+    see: "undo the last thing" is too faint
+    see: "Set # of #" is too faint
+    see: "#" is too faint
+    see: "Heels stay on the floor" is too faint
+    see: "Heels stay on the floor" is too faint
+    see: "Rest" is too faint
+    see: "set # of #" is too faint
+    see: "# reps" is too faint
+    see: "Rest" is too faint
+    see: "Rest" is too faint
+    see: "Set # of #" is too faint
+    see: "#" is too faint
+    see: "Heels stay on the floor" is too faint
+    see: "Rest" is too faint
+    see: "set # of #" is too faint
+    see: "Say “ready” to go now, or “options”" is too faint
+    see: "# reps" is too faint
+    see: "Set # of #" is too faint
+    see: "#" is too faint
+    see: "Heels stay on the floor" is too faint
+    see: "Options" is too faint
+    see: "Rest" is too faint
+    see: "Warm-up" is too faint
+    see: "Squat" is too faint
+    see: "# reps" is too faint
+    see: "Shoulders back and down" is too faint
+    see: "Breathe out as you push" is too faint
+    see: "Finish over your shoulders" is too faint
+    see: "Avoid: elbows too wide" is too faint
+    see: "#" is too faint
+    see: "Rest" is too faint
+    see: "set # of #" is too faint
+    see: "Set # of #" is too faint
+    see: "#" is too faint
+    see: "Finish over your shoulders" is too faint
+    see: "Rest" is too faint
+    see: "set # of #" is too faint
+    see: "#? reps" is too faint
+    see: "Set # of #" is too faint
+    see: "#" is too faint
+    see: "Finish over your shoulders" is too faint
+    see: "Rest" is too faint
+    see: "set # of #" is too faint
+    see: "# reps" is too faint
+    see: "Done at #:#" is too faint
+    see: "Bench press" is too faint
+    see: "# more set" is too faint
+    see: "One-arm" is too faint
+    see: "row" is too faint
+    see: "# sets" is too faint
+    see: "Incline press" is too faint
+    see: "Curl" is too faint
+    see: "Open today" is too faint
+    see: "off" is too faint
+    see: "Today, Monday" is too faint
+    see: "Get out: bench, leg attachment, EZ bar and plates, adjust..." is too faint
+    see: "# × #" is too faint
+    see: "each side" is too faint
+    see: "Tape" is too faint
+    see: "# weeks left, to Mar #" is too faint
+    see: "Workouts, week # of #" is too faint
+    see: "#" is too faint
+    see: "No reading yet. The first one is your start." is too faint
+    see: "Main lifts" is too faint
+    see: "The first weights are in. The second time shows a change." is too faint
+    see: "Still to come: Split squat, One-arm dumbbell row, Dumbbel..." is too faint
+    see: "How hard it was" is too faint
+    see: "Not rated yet. It asks once after each workout." is too faint
+    see: "Hard sets, last # days" is too faint
+D09: agree: 1 done and 13 to go don't make 13
+    agree: 2 done and 13 to go don't make 13
+    agree: 3 done and 13 to go don't make 13
+    agree: 4 done and 13 to go don't make 13
+    agree: 5 done and 13 to go don't make 13
+    agree: 6 done and 13 to go don't make 13
+    agree: 7 done and 13 to go don't make 13
+    agree: 8 done and 13 to go don't make 13
+    agree: 9 done and 13 to go don't make 13
+    agree: 1 done and 13 to go don't make 13
+    agree: 2 done and 13 to go don't make 13
+    agree: 3 done and 13 to go don't make 13
+    agree: 4 done and 13 to go don't make 13
+    agree: 5 done and 13 to go don't make 13
+    agree: 6 done and 13 to go don't make 13
+    agree: 7 done and 13 to go don't make 13
+    agree: 8 done and 13 to go don't make 13
+    agree: 9 done and 13 to go don't make 13
+    agree: 10 done and 13 to go don't make 13
+    agree: 11 done and 13 to go don't make 13
+    agree: 1 done and 13 to go don't make 13
+    agree: 2 done and 13 to go don't make 13
+    agree: 3 done and 13 to go don't make 13
+    agree: 4 done and 13 to go don't make 13
+    agree: 5 done and 13 to go don't make 13
+    agree: 6 done and 13 to go don't make 13
+    agree: 7 done and 13 to go don't make 13
+    agree: 8 done and 13 to go don't make 13
+    agree: 9 done and 13 to go don't make 13
+    agree: 10 done and 13 to go don't make 13
+    agree: 11 done and 13 to go don't make 13
+    agree: 12 done and 13 to go don't make 13
+    agree: 1 done and 10 to go don't make 10
+    agree: 2 done and 10 to go don't make 10
+    agree: 3 done and 10 to go don't make 10
+    agree: 4 done and 10 to go don't make 10
+    agree: 5 done and 10 to go don't make 10
+    agree: 6 done and 10 to go don't make 10
+    agree: 7 done and 10 to go don't make 10
+    agree: 8 done and 10 to go don't make 10
+    agree: 1 done and 10 to go don't make 10
+    agree: 2 done and 10 to go don't make 10
+    agree: 3 done and 10 to go don't make 10
+    agree: 4 done and 10 to go don't make 10
+    agree: 5 done and 10 to go don't make 10
+    agree: 6 done and 10 to go don't make 10
+    agree: 7 done and 10 to go don't make 10
+    agree: 8 done and 10 to go don't make 10
+    agree: 1 done and 10 to go don't make 10
+    agree: 2 done and 10 to go don't make 10
+    agree: 3 done and 10 to go don't make 10
+    agree: 4 done and 10 to go don't make 10
+    agree: 5 done and 10 to go don't make 10
+    agree: 6 done and 10 to go don't make 10
+    agree: 7 done and 10 to go don't make 10
+    agree: 8 done and 10 to go don't make 10
+    agree: 9 done and 10 to go don't make 10
+D11: nothing stops it
+D12: time: "Stuck? Weights to your chest, knees up, sit up." is gone after 1.8 s, and takes 2.3 to read
+    time: "Can't? Let go, one out to each side." is gone after 1.7 s, and takes 2.0 to read
+    time: "Dial both ends in the cradle. Shake it: no plate moves." is gone after 1.8 s, and takes 2.8 to read
+    time: "Stuck? Weights to your chest, knees up, sit up." is gone after 1.7 s, and takes 2.3 to read
+    time: "Dial both ends in the cradle. Shake it: no plate moves." is gone after 1.8 s, and takes 2.8 to read
+    time: "Stuck? Weights to your chest, knees up, sit up." is gone after 1.7 s, and takes 2.3 to read
+(node:2449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
