@@ -36,12 +36,13 @@ const swNew = readFileSync(join(site, 'sw.js'), 'utf8'), kinds = {
   noputs: () => spied(readFileSync(join(repo, 'sw.js'), 'utf8')).replace(/await Promise\.all\(\[setPage\(id[^\n]*/, ''),
   main: () => execFileSync('curl', ['-s', 'https://ejclark.github.io/domestique/sw.js'], { encoding: 'utf8' }),
   source: 'source',
+  live: 'live',
 };
 const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), [device] = pickDevices(), only = process.argv[2]?.split('+');
 for (const [kind, make] of Object.entries(kinds)) {
   if (only && !only.includes(kind)) continue;
-  if (make !== 'source') { const js = make(); if (js) writeFileSync(join(site, 'sw.js'), js); else rmSync(join(site, 'sw.js')); }
-  const { s, url } = await serve(make === 'source' ? repo : site); open.clear(); log = []; t0 = Date.now(); const out = [];
+  if (typeof make !== 'string') { const js = make(); if (js) writeFileSync(join(site, 'sw.js'), js); else rmSync(join(site, 'sw.js')); }
+  const { s, url } = make === 'live' ? { s: { close() {} }, url: 'https://ejclark.github.io/domestique/' } : await serve(make === 'source' ? repo : site); open.clear(); log = []; t0 = Date.now(); const out = [];
   if (process.argv.includes('--bf')) for (const rest of [1500, 11000]) {
     const p = await cdp.page(device), why = []; cdp.listeners.push((m) => { if (m.method === 'Page.backForwardCacheNotUsed') why.push(...m.params.notRestoredExplanations.map((x) => `${x.type} ${x.reason} ${x.context ?? ''} ${JSON.stringify(x.details ?? '').slice(0, 200)}`)); });
     await p.go(`${url}strength.html?end`); await p.waitFor(`document.documentElement?.dataset.ready === 'strength'`, 'ready'); await wait(rest); await p.evaluate('window.mark = 1');
@@ -49,7 +50,7 @@ for (const [kind, make] of Object.entries(kinds)) {
     await p.evaluate('setTimeout(() => history.back())', { userGesture: true }); await p.waitFor(`location.pathname.endsWith('strength.html') && document.readyState === 'complete'`, 'back'); await wait(1000);
     console.log(`=== ${kind}, ${rest} ms: kept ${await p.evaluate('Boolean(window.mark)')} ${why.join(' | ')}`); await p.close();
   }
-  if (!process.argv.includes('--bf')) for (const how of ['address', 'address, no film', 'link']) {
+  if (!process.argv.includes('--bf')) for (const how of ['address', 'address, 2 s between', 'address, front read first']) {
     const p = await cdp.page(device); await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     const got = (what, x, ms = 20000) => Promise.race([x.then(() => 'ok'), wait(ms).then(() => 'HANGS')]).then((r) => { L(`${what}: ${r}; open: ${[...open.values()].slice(0, 9).join(' , ')}`); return r; });
     const ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
@@ -57,11 +58,12 @@ for (const [kind, make] of Object.entries(kinds)) {
     try {
       for (let i = 0; i < 4; i += 1) {
         L(`-- ${how} ${i}`);
-        res.push(await got('front', p.go(`${url}apps.html`)));
+        res.push(await got('front', p.go(`${url}${make === 'source' ? 'index.html' : 'apps.html'}`)));
+        if (how.endsWith('between')) await wait(2000); if (how.endsWith('first')) await got('front read', p.waitFor(`document.readyState === 'complete' && document.querySelector('#apps a')`, 'front'));
         res.push(await got('lifting', how === 'link' ? p.evaluate(`setTimeout(() => location.assign('strength.html?day=easy'))`, { userGesture: true }).then(() => p.waitFor(ready, 'lifting')) : p.go(`${url}strength.html?day=easy`)));
         if (res.at(-1) === 'HANGS') { await got('and by itself, later', p.waitFor(ready, 'later'), 45000); break; }
         await p.waitFor(ready, 'the page');
-        if (how !== 'address, no film') { await p.evaluate(`document.getElementById('start').click()`); await p.evaluate('rehearsal.run(12000)'); await wait(4000); L(`films ${await p.evaluate(`JSON.stringify([...document.querySelectorAll('video')].map((v) => [v.src.slice(0, 5), v.paused, v.currentTime]))`)}`); await p.evaluate(`localStorage.clear()`); } else await wait(4000);
+        if (true) { await p.evaluate(`document.getElementById('start').click()`); await p.evaluate('rehearsal.run(12000)'); await wait(4000); L(`films ${await p.evaluate(`JSON.stringify([...document.querySelectorAll('video')].map((v) => [v.src.slice(0, 5), v.paused, v.currentTime]))`)}`); await p.evaluate(`localStorage.clear()`); } else await wait(4000);
         await p.evaluate(`window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true)`);
       }
     } catch (e) { res.push(e.message.slice(0, 200)); }
