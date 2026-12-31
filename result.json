@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/critic/ten.mjs",
+  "--out",
+  "{out}",
+  "--times",
+  "3"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 145
+}
