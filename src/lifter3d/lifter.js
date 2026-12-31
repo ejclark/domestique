@@ -1,10 +1,3 @@
-/**
- * WHAT HE IS FOR: someone looks at him and can copy the lift with good form. That is a first-class job of the app, and everything about him may
- * change to do it better: his build, a muscle drawn larger while it works, the camera, the light, the gear in his hands from today's plan.
- * What works against it: a body that stands for the user's own fitness. Then he is as clear a teacher as they are fit, and he is read as a score.
- * How someone is getting on has a page made for it (../strength/progress-ui.js).
- * Judge a change by its goal: is the form easier to copy? A fresh reader answers that from the picture alone: tools/critic/clip.mjs --ask "Could you copy this?"
- */
 /** The lifter himself on screen: his skin with the light in his working muscles, what he wears, hair, headband and shoes. three.js, so only a 3D page loads it. */
 import { creaseCode, creaseOf } from './knee.js';
 import * as T from './vendor/three.js';
