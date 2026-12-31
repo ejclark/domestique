@@ -73,8 +73,8 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     const key = loopKey({ lift: this.getAttribute('lift'), view: this.getAttribute('view'), plain: this.hasAttribute('plain') }); this.is_ = ALL[key]; this.key = key; if (!this.is_) return;
     this.asks.lead = this.hasAttribute('lead');
     this.still = Object.assign(new Image(...(this.is_.size ?? [1080, 1080])), { src: file(key, 'webp'), alt: this.is_.says, decoding: 'async' });
-    this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; }); this.called = (this.is_.views ?? []).map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text, className: 'view' }); n.setAttribute('aria-hidden', 'true'); return n; });
-    this.replaceChildren(this.still, ...this.words, ...this.called); if (this.is_.pair) this.twice(key);
+    this.words = this.is_.words.map((w) => { const n = Object.assign(document.createElement('span'), { textContent: w.text }); n.setAttribute('aria-hidden', 'true'); n.style.cssText = `left:${w.x * 100}%;top:${w.y * 100}%`; return n; });
+    this.replaceChildren(this.still, ...this.words); if (this.is_.pair) this.twice(key);
     this.say(0); this.dataset.state = 'still';
     if (!this.wired) {
       this.wired = true; const touch = (on) => { Object.assign(this.asks, { touched: on ? performance.now() : 0, rested: false }); settle(); };
@@ -97,7 +97,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
   /** Something else moves on the page: this one ends its round and rests, or may go on. */
   hold(on) { Object.assign(this.asks, { touched: 0, rested: on }); settle(); }
   disconnectedCallback() { page.all.delete(this); this.fits?.disconnect(); this.pair = this.fits = null; page.eye?.unobserve(this.frame ?? this); this.film?.pause(); clearTimeout(this.stands); this.stands = null; if (this.blob) URL.revokeObjectURL(this.blob); this.film = this.blob = this.coming = null; this.asks.seen = false; settle(); }
-  say(t) { this.pair?.draw(this.film?.readyState > 1 ? this.film : this.still, t); [[this.is_.words, this.words], [this.is_.views ?? [], this.called]].forEach(([when, on]) => when.forEach((w, i) => { on[i].style.opacity = wordAt(w, t, this.is_.sec); })); }
+  say(t) { this.pair?.draw(this.film?.readyState > 1 ? this.film : this.still, t); this.is_.words.forEach((w, i) => { this.words[i].style.opacity = wordAt(w, t, this.is_.sec); }); }
   /** The whole film before the first picture moves: it never waits halfway round, and it is kept for a gym with no signal (sw.js). */
   load() {
     return (this.coming ??= fetch(file(this.key, 'mp4')).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }).then((b) => {
@@ -113,7 +113,7 @@ class LiftLoop extends (globalThis.HTMLElement ?? Object) {
     v.loop = true; try { await v.play(); } catch { this.dataset.state = 'still'; return; }
     this.watch(v);
   }
-  /** The words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and "From the front" would stand on the side. */
+  /** The words follow the picture that is on the screen, not the film's clock: a slow device shows a picture late, and a word for one side would stand on the other. */
   watch(v) {
     const mine = (this.ticks = {}), next = (f) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f)); let was = v.currentTime;
     const tick = (_, shown) => {
