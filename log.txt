@@ -1,0 +1,46 @@
+H02: time: "Get out: bench, adjustable dumbbells, fixed dumbbells (# ..." is gone after 2.0 s, and takes 2.3 to read
+    time: "New to this gear? #-second look › dials, notches, pegs, c..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Watch a #-minute made-up workout › It plays by itself. No..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Gym buddy can't chat. Add the Claude key: ride page, Pref..." is gone after 2.0 s, and takes 3.3 to read
+    time: "The weights are guesses: set your own, or find them in se..." is gone after 2.0 s, and takes 4.3 to read
+    time: "This week › # of # done · Easy day today, then Day A" is gone after 2.0 s, and takes 2.3 to read
+    time: "Pick what to work › Tap a part of the body to pick what t..." is gone after 2.0 s, and takes 3.5 to read
+    see: the button "Fix: “I got 8”" is 20 px high
+    answer: asked for more time, and the clock says 0:31 after 0:35
+    see: the button "Fix: “I got 8”" is 20 px high
+    time: "How many more could you have done?" is said again after 4 s
+    agree: stopped, and the clock went on from 0:31 to 0:21
+    see: "Squat" is too faint
+    see: "set # of #" is too faint
+    see: "#" is too faint
+H09: answer: chose "Supersets", and it stays as it was
+    time: "Get out: bench, adjustable dumbbells, fixed dumbbells (# ..." is gone after 2.0 s, and takes 2.3 to read
+    time: "New to this gear? #-second look › dials, notches, pegs, c..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Watch a #-minute made-up workout › It plays by itself. No..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Gym buddy can't chat. Add the Claude key: ride page, Pref..." is gone after 2.0 s, and takes 3.3 to read
+    time: "The weights are guesses: set your own, or find them in se..." is gone after 2.0 s, and takes 4.3 to read
+    time: "This week › # of # done · Easy day today, then Day A" is gone after 2.0 s, and takes 2.3 to read
+    time: "Pick what to work › Tap a part of the body to pick what t..." is gone after 2.0 s, and takes 3.5 to read
+    see: the button "Fix: “I got 8”" is 20 px high
+    see: the button "Fix: “I got 8”" is 20 px high
+    time: "How many more could you have done?" is said again after 4 s
+    agree: stopped, and the clock went on from 0:31 to 0:21
+    see: "Squat" is too faint
+    see: "set # of #" is too faint
+    see: "#" is too faint
+H10: time: "Get out: bench, adjustable dumbbells, fixed dumbbells (# ..." is gone after 2.0 s, and takes 2.3 to read
+    time: "New to this gear? #-second look › dials, notches, pegs, c..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Watch a #-minute made-up workout › It plays by itself. No..." is gone after 2.0 s, and takes 2.8 to read
+    time: "Gym buddy can't chat. Add the Claude key: ride page, Pref..." is gone after 2.0 s, and takes 3.3 to read
+    time: "The weights are guesses: set your own, or find them in se..." is gone after 2.0 s, and takes 4.3 to read
+    time: "This week › # of # done · Easy day today, then Day A" is gone after 2.0 s, and takes 2.3 to read
+    time: "Pick what to work › Tap a part of the body to pick what t..." is gone after 2.0 s, and takes 3.5 to read
+    see: the button "Fix: “I got 8”" is 20 px high
+    see: the button "Fix: “I got 8”" is 20 px high
+    time: "How many more could you have done?" is said again after 4 s
+    agree: stopped, and the clock went on from 0:31 to 0:21
+    see: "Squat" is too faint
+    see: "set # of #" is too faint
+    see: "#" is too faint
+(node:2903) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
