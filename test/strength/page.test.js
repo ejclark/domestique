@@ -305,6 +305,9 @@ test('Your gear: unticked, a piece moves nothing until they say for how long; th
   press($('gear-foot'), 'Do it, until I change it');
   assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your gear\)/);
   assert.match(text('gear-now'), /Saved: No bench/);
+  $('gear-close').click();
+  $('gear-later').click();
+  assert.match(text('gear-now'), /Last change: no bench/, 'closed and opened again, the way back is still there');
   press($('gear-now'), 'Undo');
   assert.match(text('plan'), /2A Dumbbell bench press/);
   $('gear-close').click();

@@ -13,6 +13,8 @@ const $ = (id) => document.getElementById(id);
 const FIELD = { dumbbells: 'dbWeights', lightdb: 'fixed', plates: 'plates', bands: 'bandSet' };
 /** What to call one more of them, in its box. */
 const ASK = { dumbbells: 'Another setting, lb', lightdb: 'Another pair, lb', plates: 'Another pair of plates, lb', ezbar: 'What the bar weighs, lb' };
+/** So long the last change is still named at the top, with its way back. Closed and opened again, it was gone (Dec 31). */
+const BACK_MS = 14 * 864e5;
 const HINTS = ['no bench today', 'I got 60 lb dumbbells', 'the leg curl broke'];
 export const NOT_A_CHANGE = 'I didn’t get a change of gear from that. Try “no bench today” or “I got 60 lb dumbbells”.';
 function button(className, text, onPress, { key, ...more } = {}) {
@@ -117,8 +119,9 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
   /** What stands now, or what was just done, with the way back. */
   function line() {
     const away = store.away();
-    const words = note || (away ? `${justToday(store.data.kit, store.kit)}. Tomorrow your plan is as it was.` : 'Your plan uses what is ticked.');
-    $('gear-now').replaceChildren(el('span', { textContent: words }), ...(store.data.gearWas && !next && (note.startsWith('Saved') || away) ? [button('st-ghost', 'Undo', () => { store.undoGear(); note = 'Put back as it was.'; onChange(); draw(); })] : []));
+    const was = store.data.gearWas, last = was && Date.now() - was.at < BACK_MS ? changeWords(was.kit, store.data.kit).join('. ') : '';
+    const words = note || (away ? `${justToday(store.data.kit, store.kit)}. Tomorrow your plan is as it was.` : last ? `Last change: ${last[0].toLowerCase()}${last.slice(1)}.` : 'Your plan uses what is ticked.');
+    $('gear-now').replaceChildren(el('span', { textContent: words }), ...(was && !next && (note.startsWith('Saved') || (!note && (away || last))) ? [button('st-ghost', 'Undo', () => { store.undoGear(); note = 'Put back as it was.'; onChange(); draw(); })] : []));
   }
   /** Drawn anew at each press; what was pressed keeps its place, for whoever goes by key (ADR 0139), and where it is gone, the line that says what stands now has it. */
   function draw() {
