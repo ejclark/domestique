@@ -184,12 +184,14 @@ export class Listener {
       alive();
       this.onState('listening');
     };
-    rec.onaudioend = () => {
+    const shut = () => { // the microphone is closed
       if (!this.tends || !mine()) return;
       if (asked) return handOver();
       this.clearTimer(this.closing);
       this.closing = this.setTimer(handOver, HANDOVER_MS);
     };
+    if (rec.addEventListener) rec.addEventListener('audioend', shut); // tools/mic listens in on real Chrome this way
+    else rec.onaudioend = shut;
     rec.onresult = (e) => {
       if (old) return this.late(old, e);
       if (!mine()) return;
