@@ -17,7 +17,7 @@ export const THINGS = `(() => {
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const hushed = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) if (/inset\\((50|100)%/.test(getComputedStyle(n).clipPath)) return true; return false; };
   const alpha = (c) => { const m = /\\(([^)]*)\\)/.exec(c); if (!m) return c === 'none' || c === 'transparent' ? 0 : 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p.at(-1)) : 1; };
-  const part = (e) => { const n = e.closest('[data-part]:not([role=button])'); return n && !/^\\d*$/.test(n.dataset.part) ? n : null; };
+  const part = (e) => { const n = e.closest('[data-part]:not([role=button])'); return n && n.dataset.part.includes('.') ? n : null; }; /* gauge.power: a name with a dot is the library's, other marks use data-part too */
   const theirs = (e) => Boolean(e.closest('#google')); /* Google draws its own button; in a walk something stands in for it */
   const cls = (e) => [...e.classList];
   const up = (e) => { const out = []; for (let n = e.parentElement; n && n !== document.body && out.length < 4; n = n.parentElement) { const data = Object.keys(n.dataset).map((k) => 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())); if (n.localName.includes('-')) data.unshift(n.localName); /* an element of our own names itself */ if (n.classList.length || n.id || data.length) out.push({ id: n.id, cls: cls(n), data }); } return out; };
@@ -28,7 +28,7 @@ export const THINGS = `(() => {
   const name = (e) => { const by = (e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)?.textContent).filter(Boolean).join(' ');
     const inner = (n) => n.nodeType === 3 ? n.data : n.nodeType !== 1 || n.getAttribute('aria-hidden') === 'true' || getComputedStyle(n).display === 'none' || getComputedStyle(n).visibility === 'hidden' ? '' : n.getAttribute('aria-label') ?? (n.matches('img') ? n.alt : n.matches('svg') ? n.querySelector(':scope > title')?.textContent ?? '' : [...n.childNodes].map(inner).join(getComputedStyle(n).display === 'inline' ? '' : ' '));
     return flat(by) || flat(e.getAttribute('aria-label')) || flat([...(e.labels ?? [])].map(inner).join(' ')) || (e.matches('input, select, textarea') ? '' : flat([...e.childNodes].map(inner).join(''))) || flat(e.title); };
-  const act = (e) => e.matches('a') ? e.getAttribute('href') : e.id ? '#' + e.id : JSON.stringify({ ...e.dataset }) + (e.value ?? '');
+  const act = (e) => e.matches('a') ? e.getAttribute('href') : e.id ? '#' + e.id : JSON.stringify({ ...e.dataset, ...(e.type === 'radio' && { value: e.value }) });
   const out = [], took = new Set();
   const put = (sort, e, more) => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; took.add(e); out.push({ sort, tag: e.tagName.toLowerCase(), cls: cls(e), id: e.id, up: up(e), say: flat(e.innerText ?? e.textContent).slice(0, 60), box: [r.x, r.y, r.width, r.height].map(Math.round), ...more(e, r) }); };
   for (const e of document.querySelectorAll('[data-part]:not([role=button])')) if (part(e) === e && !e.parentElement.closest('[data-part]:not([role=button])') && seen(e)) put('part', e, () => ({ part: e.dataset.part }));

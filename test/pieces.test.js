@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { namesIn } from '../tools/pieces/names.mjs';
+import { heldAgainst, namesIn } from '../tools/pieces/names.mjs';
 import { ON_PURPOSE } from '../tools/pieces/on-purpose.js';
 import { misnamed, nameOf, sorted, stops, summary } from '../tools/pieces/sort.mjs';
 
@@ -27,8 +27,8 @@ test('a piece main has passes, and a new one is named with where it stands and b
 });
 
 test('names put together as the page runs, and elements of our own, are read too', () => {
-  const m = namesIn([{ file: 'src/b.js', text: "for (const k of ['cook', 'order']) h += `<button id=\"w-${k}\">`; customElements.define('lift-loop', X)" }, { file: 'b.css', text: 'lift-loop > video { top: 0 }' }]);
-  assert.deepEqual(['w-cook', 'w-order', 'w-share', 'w-', 'x-cook'].map(m.has), [true, true, false, true, false]);
+  const m = namesIn([{ file: 'src/b.js', text: "for (const k of ['cook', 'order']) h += `<button id=\"w-${k}\">`; customElements.define('lift-loop', X)" }, { file: 'src/c.js', text: "export const FOOD = { onions: 1, tacos: 3, slaw: 4, 'salt (sea)': 2 }; x = `<i id=\"x-${f}\"><b id=\"z-${f}-${g}\">`" }, { file: 'b.css', text: 'lift-loop > video { top: 0 }' }, { file: 'b.html', text: '<style>.in-page { top: 0 }</style><script>a.filter(b)</script>' }]);
+  assert.deepEqual(['w-cook', 'w-order', 'w-share', 'x-onions', 'z-tacos-slaw', 'z-tacos-new', 'x-salt (sea', 'y-cook', 'in-page', 'filter'].map(m.has), [true, true, false, true, true, false, false, false, true, false]);
   assert.equal(m.styles('lift-loop', 'video'), true);
   assert.equal(m.styles('lift-loop', 'canvas'), false);
 });
@@ -43,6 +43,18 @@ test('a part of the library is known; a name the catalog lacks, or its clothes w
   assert.ok(fresh({ sort: 'part', part: 'gauge.powr' }));
   assert.ok(fresh({ sort: 'part', part: 'toString' }));
   assert.ok(fresh({ sort: 'card', cls: ['pt-gauge'] }));
+});
+
+test('which of two alike comes first makes no difference', () => {
+  const old = thing({ cls: ['st-ghost'] }), copy = thing({ cls: ['st-ghost', 'pt-gauge'], say: 'the copy' });
+  for (const two of [[old, copy], [copy, old]]) assert.deepEqual(ask(two).map((x) => [Boolean(x.fresh), x.say]), [[true, 'the copy']]);
+});
+
+test('a release is held against the main it was merged with, not the one that came after', () => {
+  const [a, b] = ['a', 'b'].map((c) => c.repeat(40)), merge = `tree ${b}\nparent ${a}\nparent ${b}\nauthor x\n\nMerge\n\nparent ${b}\n`;
+  for (const event of ['pull_request', 'push']) assert.equal(heldAgainst({ event, commit: merge }), a);
+  assert.equal(heldAgainst({ event: 'workflow_dispatch', commit: merge }), 'main'); // a branch that took main in: its first parent is itself
+  assert.equal(heldAgainst({ event: 'pull_request', commit: `tree ${b}\nparent ${a}\n\nOne` }), 'main');
 });
 
 test('named on purpose, it passes and is counted as that', () => {

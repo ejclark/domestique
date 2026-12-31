@@ -1110,7 +1110,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.waited ? `  ${r.waited}` : ''}${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
-      p.meet = (where) => pieces.look(p, where); // every piece on it is written down (tools/pieces, ADR 0135)
+      if (accounted) p.meet = (where) => pieces.look(p, where); // every piece on it is written down (tools/pieces, ADR 0135)
       const ts = Date.now();
       try {
         // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
@@ -1118,7 +1118,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
         const limit = new Promise((_, no) => { late = setTimeout(async () => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}, ${await p.where().catch(() => '')}`)), LONGEST_MS); });
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
-        if (!url) await pieces.last(p, `the end of "${s.name}"`);
+        if (accounted) await pieces.last(p, `the end of "${s.name}"`);
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail, waited: waited(p) };
       } catch (err) {
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
@@ -1136,7 +1136,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) results[i] = ended(await runOne(runs[i]));
     }));
     for (const i of alone) results[i] = ended(await runOne(runs[i]));
-    if (accounted) { const r = pieces.judge(); results.push(ended({ name: ACCOUNTED, device: devices[0].id, ok: !r.stops.length, ms: r.ms, why: r.stops.join('\n') })); }
+    if (accounted) { let r; try { r = pieces.judge(); } catch (e) { r = { stops: [e.message], ms: 0 }; } results.push(ended({ name: ACCOUNTED, device: devices[0].id, ok: !r.stops.length, ms: r.ms, why: r.stops.join('\n') })); }
     return { ok: results.length > 0 && results.every((r) => r.ok), base: url ? base : 'local', localOnly: asked.filter((s) => !all.includes(s)).map((s) => s.name), devices: devices.map((d) => d.id), ms: Date.now() - t0, results };
   } finally {
     cdp.ws.close();

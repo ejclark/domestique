@@ -31,14 +31,13 @@ const inMain = (t, main) => (t.cls[0] || t.id ? main.has(t.cls[0] ?? t.id) : hel
  */
 export function sorted(looks, { catalog, purpose, main }) {
   const all = new Map();
+  /** Why this one is new, or null. Asked of every one, not of the first with its name: which comes first is chance. */
+  const freshOf = (t) => (t.part ? 'it says it is a part, and the catalog has none of that name' : t.cls.some((c) => COPY.test(c)) ? 'it wears the library\'s clothes and doesn\'t say which part it is (data-part)' : main && !inMain(t, main) ? 'nobody has accounted for it' : null);
   for (const { where, things } of looks) for (const t of things) {
     const name = nameOf(t), key = `${t.sort} ${name}`;
-    if (!all.has(key)) {
-      const is = t.part && Object.hasOwn(catalog, t.part) ? 'known' : Object.hasOwn(purpose, name) ? 'purpose' : 'unknown';
-      const fresh = is !== 'unknown' ? null : t.part ? 'it says it is a part, and the catalog has none of that name' : t.cls.some((c) => COPY.test(c)) ? 'it wears the library\'s clothes and doesn\'t say which part it is (data-part)' : main && !inMain(t, main) ? 'nobody has accounted for it' : null;
-      all.set(key, { name, sort: t.sort, tag: t.tag, is, fresh, look: [], where: [], times: 0, say: t.say });
-    }
-    const o = all.get(key); o.times += 1; if (!o.where.includes(where)) o.where.push(where); if (t.look && !o.look.includes(t.look)) o.look.push(t.look);
+    if (!all.has(key)) all.set(key, { name, sort: t.sort, tag: t.tag, is: t.part && Object.hasOwn(catalog, t.part) ? 'known' : Object.hasOwn(purpose, name) ? 'purpose' : 'unknown', fresh: null, look: [], where: [], times: 0, say: t.say });
+    const o = all.get(key), was = o.fresh; if (o.is === 'unknown') o.fresh ??= freshOf(t); if (o.fresh && !was) { o.say = t.say; o.where.unshift(...(o.where.includes(where) ? [] : [where])); }
+    o.times += 1; if (!o.where.includes(where)) o.where.push(where); if (t.look && !o.look.includes(t.look)) o.look.push(t.look);
   }
   return [...all.values()].sort((a, b) => b.where.length - a.where.length || (a.name < b.name ? -1 : 1));
 }

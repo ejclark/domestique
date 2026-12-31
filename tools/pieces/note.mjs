@@ -17,8 +17,8 @@ export function notebook({ main, log = console.log } = {}) {
     looks,
     /** @param {{evaluate: (code: string) => Promise<object[]>}} p an open page @param {string} where in words */
     async look(p, where) { const t = Date.now(); looks.push({ where, things: await p.evaluate(THINGS) }); ms += Date.now() - t; },
-    /** Where a walk ended: a page that is gone or on its way elsewhere is counted, never a failure. */
-    async last(p, where) { try { await this.look(p, where); } catch { lost += 1; } },
+    /** Where a walk ended: a page that is gone, on its way elsewhere or doesn't answer is counted, never a failure. */
+    async last(p, where) { let late; try { await Promise.race([this.look(p, where), new Promise((_, no) => { late = setTimeout(no, 5000, new Error('no answer')); })]); } catch { lost += 1; } finally { clearTimeout(late); } },
     /** All of it, sorted. @returns {{list: ReturnType<typeof sorted>, stops: string[], ms: number}} */
     judge() {
       const t = Date.now(), list = sorted(looks, { catalog: CATALOG, purpose: ON_PURPOSE, main: main ?? mainNames(ROOT) }), no = stops(list, looks);
