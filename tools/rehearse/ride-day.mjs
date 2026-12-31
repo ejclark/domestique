@@ -47,7 +47,7 @@ async function day(size) {
   const tap = async (sel, what) => { if (!(await shown(sel))) { wrong(`nothing to tap for ${what} (${sel})`); return false; } write('I tap', what); await p.tap(sel); return true; };
   const heard = async () => { const s = await p.evaluate(`rehearsal.says.slice(${said}).map((x) => [x.text, x.cut])`); said += s.length; for (const [text, cut] of s) write('coach', `${text}${cut ? '  (CUT OFF)' : ''}`); return s.map((x) => x[0]); };
   const look = async (name) => {
-    await p.evaluate(`window.rehearsal && (rehearsal.held = true); for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); new Promise((ok) => setTimeout(ok, 0))`); // the page's clock is ours and its fades aren't: a view just opened was still see-through
+    await p.evaluate(`window.rehearsal && (rehearsal.held = true); for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); 0`); // the page's clock is ours and its fades aren't: a view just opened was still see-through
     n += 1;
     const file = `${size}-${String(n).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '-')}`;
     writeFileSync(join(out, `${file}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
@@ -59,7 +59,7 @@ async function day(size) {
   };
   const open = async (path) => { await p.go(`${base}${path}`); await p.waitFor(`location.href.endsWith(${JSON.stringify(path)}) && window.rehearsal && document.readyState === 'complete'${path.startsWith('ride') ? ' && window.started' : ''}`, path, 40000); said = 0; await claude(); await run(1.5); };
   /** Claude, told to SKIP what isn't said to it (talk-claude.js OPEN_MIC): does, for a song. */
-  const claude = () => p.evaluate(`rehearsal.claude.reply = (body) => { const said = JSON.stringify(body.messages.at(-1)); return ${JSON.stringify(SUNG)}.some((x) => said.includes(x)) ? 'SKIP' : 'Nice and steady.'; }`);
+  const claude = () => p.evaluate(`rehearsal.claude.reply = (body) => { const said = body.messages.at(-1).content.split('Heard: ').at(-1); return ${JSON.stringify(SUNG)}.some((x) => said.includes(x)) ? 'SKIP' : 'Nice and steady.'; }`);
   /** Ride on, and write down what was said, asked and done. */
   const ride = async (min, script = [], answers = ANSWERS) => {
     const { log } = await p.evaluate(`(${RIDER})(${JSON.stringify({ min, script, answers })})`);
