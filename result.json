@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--app",
+  "--plan",
+  "workout"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 1672
+}
