@@ -1,0 +1,19 @@
+pass  a ride on two devices [pixel6]  75956 ms
+pass  copying cut short on two devices [pixel6]  58040 ms
+pass  Done sends the whole report, from two devices, one with the signal cut [pixel6]  121634 ms
+pass  numbers and lifting setup on two devices [pixel6]  90317 ms
+pass  a ride on two devices [mac]  79886 ms
+pass  copying cut short on two devices [mac]  58978 ms
+pass  Done sends the whole report, from two devices, one with the signal cut [mac]  120487 ms
+pass  numbers and lifting setup on two devices [mac]  89288 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":142130,"results":[{"name":"a ride on two devices [pixel6]","device":"pixel6","ok":true,"ms":75956,"detail":{"readings":900}},{"name":"copying cut short on two devices [pixel6]","device":"pixel6","ok":true,"ms":58040,"detail":{"from":"4c2b63c","rides":9,"lifts":2}},{"name":"Done sends the whole report, from two devices, one with the signal cut [pixel6]","device":"pixel6","ok":true,"ms":121634,"detail":[{"cut":false,"letters":23755,"lines":269,"held":"3"},{"cut":true,"letters":23745,"lines":269,"held":"3"}]},{"name":"numbers and lifting setup on two devices [pixel6]","device":"pixel6","ok":true,"ms":90317,"detail":{"online":5}},{"name":"a ride on two devices [mac]","device":"mac","ok":true,"ms":79886,"detail":{"readings":900}},{"name":"copying cut short on two devices [mac]","device":"mac","ok":true,"ms":58978,"detail":{"from":"4c2b63c","rides":9,"lifts":2}},{"name":"Done sends the whole report, from two devices, one with the signal cut [mac]","device":"mac","ok":true,"ms":120487,"detail":[{"cut":false,"letters":23755,"lines":269,"held":"3"},{"cut":true,"letters":23690,"lines":268,"held":"3"}]},{"name":"numbers and lifting setup on two devices [mac]","device":"mac","ok":true,"ms":89288,"detail":{"online":5}}]}
+(node:2456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+home full
+home full
+home full
+home full
+home full
+home full
+home full
+home full
