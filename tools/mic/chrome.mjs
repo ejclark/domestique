@@ -2,22 +2,27 @@
  * Chrome's recogniser as it was measured on Dec 31 (ADR 0133), on a made-up clock: a workout of talk takes a second. It isn't a guess at speech, it is the
  * timing: words come half a second after they were said; on a slow connection that holds for the first 18 s, and from then on they come one at a time, slower
  * than anybody talks. After 14.3 s of silence Chrome closes the microphone; the session ends when the last word is written, which on a slow one takes
- * as long as it takes, and until then nothing he says is recorded. stop() does the same; abort() ends at once and what was still to come is lost.
+ * as long as it takes, and until then nothing he says is recorded. Once in 510 sessions it says it hears speech and never writes a word (mute); whether such
+ * a one ever ends was not seen, so here it doesn't. stop() closes the microphone the same way; abort() ends at once and what was still to come is lost.
  */
 const LATE = 0.4, SILENCE = 14.3, LINE = 0.9, FINE = 18, EACH = 1.15, OPEN = 0.15;
 
 /**
- * Play what is said to a listener of ours. @param {{Listener: Function, said: {text: string, from: number, to: number}[], slow?: (session: number) => boolean, end: number}} o
+ * Play what is said to a listener of ours. @param {{Listener: Function, said: {text: string, from: number, to: number}[], slow?: (session: number) => boolean, mute?: (session: number) => boolean, noise?: [number, number][], stale?: (session: number) => boolean, end: number}} o
+ *   noise: from second to second something that sounds like speech to Chrome and has no word in it: breath, grunts, iron, music. stale: a session that wrote, then heard only noise for 8 s, writes no more (real Chrome: 6 of 21)
  * @returns {object[]} events, in the shape run.mjs writes them
  */
-export function play({ Listener, said, slow = () => false, end }) {
+export function play({ Listener, said, slow = () => false, mute = () => false, noise = [], stale = () => false, end }) {
   let now = 0, order = 0, sessions = 0;
   const due = [], events = [], at = (t, f) => { const e = { t: Math.max(t, now), n: (order += 1), f }; due.push(e); return e; }, off = (e) => { if (e) e.f = null; };
   const add = (k, d) => events.push({ t: Math.round(now * 1000) / 1000, k, ...d });
-  const words = said.flatMap((l) => l.text.split(' ').map((w, i, all) => ({ w, t: l.from + ((l.to - l.from) * (i + 1)) / all.length })));
+  const spoken = said.flatMap((l) => l.text.split(' ').map((w, i, all) => ({ w, t: l.from + ((l.to - l.from) * (i + 1)) / all.length })));
+  spoken.forEach((x, i) => { x.fresh = i === 0 || x.t - spoken[i - 1].t > LINE + 0.35; x.ends = (spoken[i + 1]?.t ?? Infinity) - x.t > LINE + 0.35; });
+  const words = [...spoken, ...noise.flatMap(([a, b]) => Array.from({ length: Math.ceil((b - a) * 2) }, (_, i) => ({ w: '', t: a + i / 2 })))].sort((x, y) => x.t - y.t);
   class Recognition {
     start() {
-      const id = (this.id = sessions += 1), crawls = slow(id), t0 = now + OPEN;
+      let dumb = mute(this.id = sessions += 1), wroteAt = Infinity, noisy = false;
+      const id = this.id, crawls = slow(id), tired = stale(id), t0 = now + OPEN;
       this.jobs = [];
       const fire = (k, e = {}) => { add(k, { id, ...e }); this[`on${k}`]?.({ type: k, ...e }); };
       this.fire = fire;
@@ -31,22 +36,25 @@ export function play({ Listener, said, slow = () => false, end }) {
         this.closed = true;
         off(this.quiet);
         later(t, () => fire('audioend'));
-        later(Math.max(t, last) + 0.1, () => { this.gone = true; fire('end'); });
+        if (!dumb) later(Math.max(t, last) + 0.1, () => { this.gone = true; fire('end'); });
       };
       const hush = () => { off(this.quiet); this.quiet = at(heard + SILENCE, () => this.close(now)); this.jobs.push(this.quiet); };
       hush();
       const say = (i) => { // one word at a time: a session knows only the next
         const x = words[i];
-        if (x) later(x.t, () => { if (!this.closed) { hear(i, x); say(i + 1); } });
+        if (x) later(x.t, () => { if (!this.closed) { hear(x); say(i + 1); } });
       };
-      const hear = (i, x) => {
+      const hear = (x) => {
         if (first) { fire('soundstart'); fire('speechstart'); first = false; }
         heard = x.t;
         hush();
+        if (!x.w) noisy = true;
+        else if (tired && noisy && x.t - wroteAt > 8) dumb = true;
+        if (dumb || !x.w) return;
+        [wroteAt, noisy] = [x.t, false];
         last = Math.max(x.t + LATE, crawls && x.t - t0 > FINE ? last + EACH : 0);
-        const fresh = i === 0 || x.t - words[i - 1].t > LINE + 0.35, ends = (words[i + 1]?.t ?? Infinity) - x.t > LINE + 0.35;
-        later(last, () => { if (fresh || !lines.length || lines.at(-1).done) lines.push({ w: [], done: false }); lines.at(-1).w.push(x.w); show(); });
-        if (ends) later((last += crawls ? 0.1 : LINE - LATE), () => { if (lines.length && !lines.at(-1).done) { lines.at(-1).done = true; show(); } });
+        later(last, () => { if (x.fresh || !lines.length || lines.at(-1).done) lines.push({ w: [], done: false }); lines.at(-1).w.push(x.w); show(); });
+        if (x.ends) later((last += crawls ? 0.1 : LINE - LATE), () => { if (lines.length && !lines.at(-1).done) { lines.at(-1).done = true; show(); } });
       };
       say(words.findIndex((x) => x.t >= t0) >>> 0); // none left: nothing to say
     }

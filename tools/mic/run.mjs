@@ -6,6 +6,7 @@
  *
  *   node tools/look/ask.mjs run tools/mic/run.mjs --out "{out}" --plan '[["ramble",60,0.6],["quiet",10],["test",3,4]]'
  *   ... --music 0.2       music of our own under it, that loud (1 is as loud as the voice)
+ *   ... --gym 0.5         heavy breath, grunts and iron in every pause, that loud: sounds like speech, and no word in it
  *   ... --coach 0.3       a second voice counts aloud beside him, as the speakers do
  *   ... --net '[[60,90,"off"],[120,200,"24kbit"]]'   the line out is dead, or that narrow, from second to second
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
@@ -25,7 +26,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, serve } from '../e2e/run.mjs';
-import { WORKOUT, fared, fitness, lines, sum, unfit, written } from './talk.mjs';
+import { WORKOUT, dice, fared, fitness, lines, sum, unfit, written } from './talk.mjs';
 
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), has = (f) => a.includes(f);
 const out = resolve(opt('--out', 'mic')), RATE = 16000, MAC = process.platform === 'darwin';
@@ -63,6 +64,24 @@ function band(n) {
   }
   return x;
 }
+/** What a lifter sounds like when he says nothing: a breath in and out, a grunt, iron on iron. Made here. @param {'breath'|'grunt'|'clank'} what */
+function effort(what, rnd) {
+  const long = { breath: 1.6, grunt: 0.6, clank: 0.9 }[what], n = Math.round(long * RATE), x = new Float32Array(n), pitch = 95 + rnd() * 30, tones = [523, 1187, 1911, 2743, 4021].map((f) => f * (0.95 + rnd() * 0.1));
+  let low = 0, a1 = 0, a2 = 0, phase = 0;
+  for (let i = 0; i < n; i += 1) {
+    const t = i / RATE, u = t / long, hiss = rnd() * 2 - 1;
+    if (what === 'breath') { low += 0.35 * (hiss - low); x[i] = low * 0.6 * (u < 0.4 ? Math.sin((Math.PI * u) / 0.4) * 0.6 : Math.sin((Math.PI * (u - 0.4)) / 0.6)); }
+    else if (what === 'clank') x[i] = tones.reduce((s, f, k) => s + Math.sin(2 * Math.PI * f * t) * Math.exp(-t * (6 + k * 4)), 0) * 0.25 + hiss * Math.exp(-t * 90) * 0.5;
+    else { // a buzz of the throat through an open mouth, about 600 Hz
+      phase = (phase + (pitch * (1.15 - 0.3 * u)) / RATE) % 1;
+      const y = (phase < 0.1 ? 1 : 0) + hiss * 0.08 + 1.93 * Math.cos((2 * Math.PI * 600) / RATE) * a1 - 0.93 * a2;
+      [a2, a1] = [a1, y];
+      x[i] = y * Math.sin(Math.PI * Math.min(1, u * 1.1) ** 0.6);
+    }
+  }
+  const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), loud = { breath: 0.35, grunt: 0.6, clank: 0.8 }[what]; // a voice peaks at about 0.6
+  return x.map((v) => (v / top) * loud);
+}
 /** The whole of it as one wave file, and what is said when. */
 function record(plan, dir) {
   const parts = [], said = [];
@@ -73,7 +92,12 @@ function record(plan, dir) {
     parts.push([at, w]);
     at += w.length + Math.round(l.gap * RATE);
   }
-  const n = at + RATE * 8, mix = new Float32Array(n);
+  const n = at + RATE * 8, mix = new Float32Array(n), gym = Number(opt('--gym', '0')), rnd = dice(5);
+  if (gym) for (let k = 0, s = 2; s * RATE < n; s += 1.5 + rnd() * 3) {
+    const what = ['breath', 'grunt', 'breath', 'clank'][(k += 1) % 4];
+    if (said.some((l) => s < l.to + 0.2 && s + 1.6 > l.from - 0.2)) continue; // never over his words: then a line lost could be the noise's doing
+    effort(what, rnd).forEach((v, i) => { if (s * RATE + i < n) mix[Math.round(s * RATE) + i] += v * gym; });
+  }
   for (const [p, w] of parts) for (let i = 0; i < w.length; i += 1) mix[p + i] += w[i] / 32768;
   const music = Number(opt('--music', '0')), coach = Number(opt('--coach', '0'));
   if (music) { const b = band(n); for (let i = 0; i < n; i += 1) mix[i] += b[i] * music * 0.35; }
@@ -270,7 +294,7 @@ async function main() {
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
   const heard = ev.filter((x) => x.k === 'heard');
-  const fit = fitness(said, ev), no = unfit(fit), summary = { fit, no, plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
+  const fit = fitness(said, ev), no = unfit(fit), summary = { fit, no, plan, net, way, music: opt('--music', '0'), gym: opt('--gym', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
   writeFileSync(join(out, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   console.log(JSON.stringify(summary));
   if (!counts.audiostart || !raw) { console.log('nothing was tried: the microphone never opened, or the service wrote no word'); return 2; }
