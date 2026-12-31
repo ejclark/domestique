@@ -1,5 +1,11 @@
 [
   {
+    "sha": "2700196",
+    "at": "2026-12-31T19:14:39.553Z",
+    "run": "53023197246",
+    "note": "Say first where he gets in, so it isn't read as a second fault; Keep the small marks when a release joins the styles. Look at screens: strength."
+  },
+  {
     "sha": "79b1829",
     "at": "2026-12-31T18:52:32.437Z",
     "run": "53020081652",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T20:37:56.346Z",
     "run": "52834765360",
     "note": "Let a draft fail its checks without failing the run; Break one browser part on purpose, as a trial; End a broken draft on a red check, and name what failed; +13 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9198f87",
-    "at": "2026-12-30T19:24:17.828Z",
-    "run": "52822311754",
-    "note": "Carry the poses for a look on GitHub's machine; Carry the poses for a look on GitHub's machine; Carry the poses for a look on GitHub's machine; +11 more. Look at screens: strength, lift-today, lift-rest, lift-remark, lift-next, lift-taps, lift-taps-rest."
   }
 ]
