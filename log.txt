@@ -1,0 +1,5 @@
+sound before a tap: none | after one tap: ["running",1.5209070294784581,"rest",4.535300000000001] | ten seconds on: ["running",10.52154195011338,"set",4,1] 
+road: words up at once, middle 29, most 56; smallest letters 14 px; screens with something covered or cut 0 of 72
+tank: words up at once, middle 29, most 56; smallest letters 14 px; screens with something covered or cut 0 of 72
+(node:2450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,1442 @@
+[
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "start",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "start",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "start",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "start",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "gear-change",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "gear-change",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "gear-change",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "gear-change",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "answered",
+  "words": 33,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "answered",
+  "words": 33,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "long-talk",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "long-talk",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "beeps",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "beeps",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "answered",
+  "words": 33,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "answered",
+  "words": 33,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "waiting",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "waiting",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "long-talk",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "real-talk",
+  "words": 56,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "real-talk",
+  "words": 56,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "long-talk",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "other-arm",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "beeps",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "other-arm",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "beeps",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "deaf",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "deaf",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "set-go",
+  "words": 17,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "set-go",
+  "words": 17,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "set-mid",
+  "words": 18,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "set-mid",
+  "words": 18,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "set-over",
+  "words": 19,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "set-over",
+  "words": 19,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "360x600",
+  "name": "last-open",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1920x1080",
+  "name": "last-open",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "start",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "start",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "waiting",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "waiting",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "gear-change",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "gear-change",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "real-talk",
+  "words": 56,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "answered",
+  "words": 33,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "answered",
+  "words": 33,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "long-talk",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "long-talk",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "real-talk",
+  "words": 56,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "beeps",
+  "words": 24,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Listening | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "beeps",
+  "words": 24,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Listening | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "other-arm",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "other-arm",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "deaf",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "deaf",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "waiting",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "waiting",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "set-go",
+  "words": 17,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "set-go",
+  "words": 17,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "real-talk",
+  "words": 56,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "real-talk",
+  "words": 56,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "other-arm",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "other-arm",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "set-mid",
+  "words": 18,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "set-mid",
+  "words": 18,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "deaf",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "deaf",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "set-go",
+  "words": 17,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "set-go",
+  "words": 17,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "set-over",
+  "words": 19,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "set-mid",
+  "words": 18,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "set-over",
+  "words": 19,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "set-mid",
+  "words": 18,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "set-over",
+  "words": 19,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "set-over",
+  "words": 19,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "1512x780",
+  "name": "last-open",
+  "words": 27,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Listening | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1920x1080",
+  "name": "last-open",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "360x600",
+  "name": "last-open",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "road",
+  "size": "412x700",
+  "name": "last-open",
+  "words": 27,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Listening | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "start",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "start",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 15 | Get the 10s | Bench press | Warm-up, 5 reps. Bench flat | − | 10 | each hand | + | Taps only | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "gear-change",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "gear-change",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 22 | Get the 20s | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "get-in-place",
+  "words": 29,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 7 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Bench press, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "how-many-more",
+  "words": 42,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | How many more could you do? | −2 | −1 | 0 | 1 | 2 | 3+ | came up short | had more in me | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "answered",
+  "words": 33,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "answered",
+  "words": 33,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 17 | Rest | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Pretend talk, writing it down | That one felt lighter than I thought | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "long-talk",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "long-talk",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 4 | Get in place | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "beeps",
+  "words": 25,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "beeps",
+  "words": 25,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | Bench press | 5 reps. Last time 5 | − | 20 | each hand | + | Taps only | Same weight. 5. | Wait | +15 s | Go now",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "pace",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 37 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "hold-gear",
+  "words": 30,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "waiting",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "waiting",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Holding for you | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Taps only | One-arm row, 35 pounds. | Waiting | +15 s | Carry on",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "weight-changed",
+  "words": 47,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 32 | Get the 40 | One-arm row | 5 reps, left arm. Knee on the bench | − | 40 | one hand | + | Taps only | 3 minutes behind | Shorter rests | 18 min left | Drop a lift | 16 min left | Carry on | 21 min left | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "real-talk",
+  "words": 56,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "real-talk",
+  "words": 56,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 33 | Get the 35 | One-arm row | 5 reps, left arm. Knee on the bench | − | 35 | one hand | + | Writing it down | I want to say something long about this one because the bench was in the way and I had to move it twice before I could start | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "other-arm",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "other-arm",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Right arm | One-arm row | 5 reps, right arm. Last time 5 | − | 35 | one hand | + | Taps only | Right arm. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "deaf",
+  "words": 31,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "deaf",
+  "words": 31,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 21 | Get the 20s | Curl | 5 reps. Last time 6 | − | 20 | each hand | + | Pretend: can't hear you. Tap instead. | Curl, 20 pounds. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "set-go",
+  "words": 17,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "set-go",
+  "words": 17,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Go | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Wait | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "set-mid",
+  "words": 18,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "set-mid",
+  "words": 18,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 2 | of 5 | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "set-over",
+  "words": 19,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "set-over",
+  "words": 19,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | 5 | Put it down | Bench press | 5 reps. Last time 5 | 20 | each hand | Taps only | Done",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "1512x780",
+  "name": "last-open",
+  "words": 28,
+  "small": 16,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ },
+ {
+  "v": "tank",
+  "size": "412x700",
+  "name": "last-open",
+  "words": 28,
+  "small": 14,
+  "bad": [],
+  "text": "What's off? | Tap I'm set | Lateral raise | 6 or more. Last time 7 | − | 8 | each hand | + | Taps only | Tap I'm set. | Wait | +15 s | I'm set",
+  "wide": false
+ }
+]
