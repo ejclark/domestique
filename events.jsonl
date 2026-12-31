@@ -1,0 +1,72 @@
+{"t":-0.101,"k":"engine","name":"moonshine-small","took":12.57,"bytes":{"adapter.ort":165489086,"cross_kv.ort":165489086,"decoder_kv.ort":165489086,"encoder.ort":165489086,"frontend.ort":165489086,"streaming_config.json":165489086,"tokenizer.bin":165489086}}
+{"t":-0.081,"k":"start","id":1}
+{"t":-0.081,"k":"state","state":"listening"}
+{"t":-0.081,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":4.509,"k":"speechstart","id":1}
+{"t":4.509,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.9,"Done."]]}
+{"t":4.51,"k":"words","text":"Done."}
+{"t":4.755,"k":"heard","text":"Done.","conf":0.9,"open":0.245,"early":false}
+{"t":7.178,"k":"speechstart","id":1}
+{"t":7.178,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that might"]]}
+{"t":7.178,"k":"words","text":"Another thing that might"}
+{"t":7.713,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow is"]]}
+{"t":7.713,"k":"words","text":"Another thing that long arrow is"}
+{"t":8.456,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks better for"]]}
+{"t":8.456,"k":"words","text":"Another thing that long arrow looks better for"}
+{"t":9.448,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":9.448,"k":"words","text":"Another thing that long arrow looks better from the other side"}
+{"t":10.665,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.9,"Another thing that long arrow looks better from the other side"]]}
+{"t":10.665,"k":"words","text":"Another thing that long arrow looks better from the other side"}
+{"t":10.665,"k":"pass","busy":5.097,"sound":10.599999999999978,"behind":0}
+{"t":10.887,"k":"heard","text":"Another thing that long arrow looks better from the other side","conf":0.9,"open":3.709,"early":false}
+{"t":11.542,"k":"speechstart","id":1}
+{"t":11.542,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is a"]]}
+{"t":11.542,"k":"words","text":"So I think the garage fan is a"}
+{"t":12.752,"k":"heard","text":"So I think the garage fan is a","conf":0,"open":1.21,"early":true}
+{"t":12.986,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I'm in a car"]]}
+{"t":12.986,"k":"words","text":"car"}
+{"t":14.2,"k":"heard","text":"car","conf":0,"open":1.214,"early":true}
+{"t":14.631,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I know is that"]]}
+{"t":14.631,"k":"words","text":"miss when I am tired. What I know is that"}
+{"t":15.838,"k":"heard","text":"miss when I am tired. What I know is that","conf":0,"open":1.207,"early":true}
+{"t":16.48,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better."]]}
+{"t":16.48,"k":"words","text":"green button looks better."}
+{"t":17.681,"k":"heard","text":"green button looks better.","conf":0,"open":1.201,"early":true}
+{"t":18.261,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":18.262,"k":"words","text":"from the other side."}
+{"t":18.262,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":18.262,"k":"words","text":"from the other side."}
+{"t":18.494,"k":"heard","text":"from the other side.","conf":0.9,"open":0.232,"early":false}
+{"t":19.242,"k":"speechstart","id":1}
+{"t":19.242,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I mean the bench makes a small noise at the top"]]}
+{"t":19.242,"k":"words","text":"I mean the bench makes a small noise at the top"}
+{"t":20.163,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I mean the bench makes a small noise at the top when the light is open"]]}
+{"t":20.163,"k":"words","text":"I mean the bench makes a small noise at the top when the light is open"}
+{"t":21.265,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":21.265,"k":"words","text":"I mean the bench makes a small noise at the top when the light is low"}
+{"t":21.265,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.9,"I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":21.265,"k":"words","text":"I mean the bench makes a small noise at the top when the light is low"}
+{"t":21.265,"k":"pass","busy":15.369,"sound":21.20000000000003,"behind":0}
+{"t":21.47,"k":"heard","text":"I mean the bench makes a small noise at the top when the light is low","conf":0.9,"open":2.228,"early":false}
+{"t":21.942,"k":"speechstart","id":1}
+{"t":21.942,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Hello can you hear me?"]]}
+{"t":21.942,"k":"words","text":"Hello can you hear me?"}
+{"t":22.436,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Hello can you hear me"]]}
+{"t":22.436,"k":"words","text":"Hello can you hear me"}
+{"t":22.437,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.9,"Hello can you hear me"]]}
+{"t":22.437,"k":"words","text":"Hello can you hear me"}
+{"t":22.645,"k":"heard","text":"Hello can you hear me","conf":0.9,"open":0.703,"early":false}
+{"t":26.01,"k":"speechstart","id":1}
+{"t":26.01,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Testing one two three"]]}
+{"t":26.01,"k":"words","text":"Testing one two three"}
+{"t":26.58,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.9,"Testing one two three"]]}
+{"t":26.58,"k":"words","text":"Testing one two three"}
+{"t":26.787,"k":"heard","text":"Testing one two three","conf":0.9,"open":0.777,"early":false}
+{"t":30.875,"k":"speechstart","id":1}
+{"t":30.875,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"What is the next lift?"]]}
+{"t":30.875,"k":"words","text":"What is the next lift?"}
+{"t":30.875,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.9,"What is the next lift?"]]}
+{"t":30.875,"k":"words","text":"What is the next lift?"}
+{"t":31.078,"k":"heard","text":"What is the next lift?","conf":0.9,"open":0.203,"early":false}
+{"t":32.647,"k":"pass","busy":19.583,"sound":31.200000000000173,"behind":0}
