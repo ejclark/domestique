@@ -62,8 +62,13 @@ lift-loop[view="pair"] > :is(img, video) { opacity: 0; }
 .always lift-loop[view="pair"] { grid-template: minmax(0, 1fr) / minmax(0, 1.9fr) minmax(0, 1fr); }
 .always[data-way="true"] lift-loop[view="pair"] { grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr); }
 .always[data-way="true"] .lift-half[data-kind="right"] { grid-row: 1 / 3; }
-.always > .way { position: absolute; right: 0; bottom: 0; width: calc((100% - 8px) / 2.9); height: calc((100% - 8px) / 2.75); }
-.always > p { position: absolute; z-index: 1; left: 2px; bottom: 2px; width: calc((100% - 8px) * 1.9 / 2.9 - 4px); margin: 0; padding: 34px 10px 10px; border-radius: 0 0 10px 10px; background: linear-gradient(transparent, #04070ee6 55%); font: 700 18px/1.2 var(--num); text-wrap: balance; pointer-events: none; }
+.always > .getin { position: absolute; right: 0; bottom: 0; width: calc((100% - 8px) / 2.9); height: calc((100% - 8px) / 2.75); }
+.getin > .way { width: 100%; height: 100%; }
+.always > p, .getin > span { position: absolute; z-index: 1; bottom: 2px; margin: 0; padding: 30px 8px 8px; border-radius: 0 0 10px 10px; background: linear-gradient(transparent, #04070ee6 55%); font: 700 18px/1.2 var(--num); text-wrap: balance; pointer-events: none; }
+.always > p { left: 2px; width: calc((100% - 8px) * 1.9 / 2.9 - 4px); }
+.always > p.no { left: auto; right: 2px; width: calc((100% - 8px) / 2.9 - 4px); font-size: 15px; }
+.always[data-way="true"] > p.no { bottom: calc((100% - 8px) / 2.75 + 10px); }
+.getin > span { left: 0; right: 0; bottom: 0; font-size: 15px; }
 
 #ctl { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
 #how { min-height: 52px; border: 1.5px solid var(--rule); border-radius: 14px; background: var(--panel); font: 700 19px var(--txt); }

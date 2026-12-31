@@ -2,13 +2,13 @@
 import '../../../src/lift-loop.js';
 const $ = (id) => document.getElementById(id), HOW = '../../../src/lifter3d/how/';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
-/** box: where he is over his whole rep (src/strength/rep-box.js). bench, cues, way, no: the app's own words (how-show.js). fit: letters as wide as the page */
+/** box: where he is over his whole rep (src/strength/rep-box.js). bench, cues, way, no: the app's own words (how-show.js). yes: what the line on the good half shows, new, from its technique sheet. fit: letters as wide as the page */
 const LIFTS = [
-  { id: 'incline-press', name: 'Incline press', reps: '4 × 8', lb: 15, unit: 'lb each', far: 'bottom', box: [0.049, 0, 0.977, 0.999], bench: 'Back 30, seat 10', cues: ['Shoulders back and down', 'Finish over your shoulders'], way: 'Knees kick the weights up', no: 'Elbows flaring out', fit: 0.166 },
-  { id: 'curl', name: 'Curl', reps: '4 × 10', lb: 12.5, unit: 'lb each', far: 'top', box: [0.236, 0.08, 0.814, 0.98], cues: ['Stop near your shoulders', 'Only your forearms move'], no: 'Elbows swinging', fit: 0.4 },
-  { id: 'cs-row', name: 'Supported row', reps: '4 × 8', lb: 20, unit: 'lb each', far: 'top', box: [0.199, 0.099, 0.833, 0.937], bench: 'Back 45, seat 0', cues: ['Elbows back past your ribs', 'Chest stays on the pad'], no: 'Chest lifting', fit: 0.14 },
-  { id: 'lateral-raise', name: 'Lateral raise', reps: '3 × 12', lb: 5, unit: 'lb each', far: 'top', box: [0.061, 0.068, 0.951, 0.981], cues: ['Keep your shoulders down', 'Stop at shoulder height'], no: 'Lifting too high', fit: 0.17 },
-  { id: 'triceps', name: 'Overhead triceps', reps: '3 × 10', lb: 10, unit: 'lb', far: 'bottom', box: [0.175, 0.055, 0.775, 0.987], bench: 'Back 75, seat 10', cues: ['Stop with forearms level', 'Weight stays off your head'], way: 'Press up past your face', no: 'Low back arching', fit: 0.122 },
+  { id: 'incline-press', name: 'Incline press', reps: '4 × 8', lb: 15, unit: 'lb each', far: 'bottom', box: [0.049, 0, 0.977, 0.999], bench: 'Back 30, seat 10', cues: ['Shoulders back and down', 'Finish over your shoulders'], way: 'Knees kick the weights up', no: 'Elbows flaring out', yes: 'Elbows halfway out', fit: 0.166 },
+  { id: 'curl', name: 'Curl', reps: '4 × 10', lb: 12.5, unit: 'lb each', far: 'top', box: [0.236, 0.08, 0.814, 0.98], cues: ['Only your forearms move', 'Stop near your shoulders'], no: 'Elbows swinging', yes: 'Elbows stay put', fit: 0.4 },
+  { id: 'cs-row', name: 'Supported row', reps: '4 × 8', lb: 20, unit: 'lb each', far: 'top', box: [0.199, 0.099, 0.833, 0.937], bench: 'Back 45, seat 0', cues: ['Elbows back past your ribs', 'Chest stays on the pad'], no: 'Chest lifting', yes: 'Chest stays on the pad', fit: 0.14 },
+  { id: 'lateral-raise', name: 'Lateral raise', reps: '3 × 12', lb: 5, unit: 'lb each', far: 'top', box: [0.061, 0.068, 0.951, 0.981], cues: ['Keep your shoulders down', 'Stop at shoulder height'], no: 'Lifting too high', yes: 'Stop at shoulder height', fit: 0.17 },
+  { id: 'triceps', name: 'Overhead triceps', reps: '3 × 10', lb: 10, unit: 'lb', far: 'bottom', box: [0.175, 0.055, 0.775, 0.987], bench: 'Back 75, seat 10', cues: ['Stop with forearms level', 'Weight stays off your head'], way: 'Press up past your face', no: 'Low back arching', yes: 'Back stays on the pad', fit: 0.122 },
 ];
 const LBS = [5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40, 45, 50];
 const WAYS = ['button', 'steps', 'always'];
@@ -23,14 +23,14 @@ const says = (n, ...words) => { n.setAttribute('aria-label', words.filter(Boolea
 
 const stepsOf = (l) => [
   l.way && { name: 'Get in', pic: `${l.id}-setup-2`, see: () => wayIn(l), say: () => [l.way, el('small', { textContent: l.bench ?? '' })] },
-  { name: 'The lift', pic: `${l.id}-${l.far}`, see: () => loop(l.id, 'angles'), say: () => l.cues.map((c) => el('b', { textContent: c, style: 'font:inherit' })) },
   { name: 'Right and wrong', pic: `${l.id}-mistake`, see: () => { const n = loop(l.id, 'pair'); return n; }, say: () => [el('span', { textContent: l.no })] },
+  { name: 'The lift', pic: `${l.id}-${l.far}`, see: () => loop(l.id, 'angles'), say: () => l.cues.map((c) => el('b', { textContent: c, style: 'font:inherit' })) },
 ].filter(Boolean);
 
 const STAGE = {
   button: (l) => (at.open ? says(el('div', { className: 'all' }, el('div', { className: 'get' }, l.way ? wayIn(l) : null, el('p', {}, l.bench ? el('b', { textContent: l.bench }) : null, l.way ?? null, ...(l.way ? l.cues.slice(0, 1) : l.cues).map((c) => el('span', { textContent: c })))), pair(l)), `The mistake: ${l.no}`) : him(l)),
   steps: (l) => { if (!at.open) return him(l); const s = stepsOf(l)[at.step], n = el('div', { className: 'step' }, el('div', { className: 'see' }, s.see()), el('p', {}, ...s.say())); swipe(n); return n; },
-  always: (l) => { const n = el('div', { className: 'always' }, loop(l.id, 'pair'), l.way ? wayIn(l) : null, el('p', { textContent: l.cues[0] })); n.dataset.way = String(Boolean(l.way)); return says(n, `The mistake: ${l.no}`, l.way); },
+  always: (l) => { const n = el('div', { className: 'always' }, loop(l.id, 'pair'), l.way ? el('div', { className: 'getin' }, wayIn(l), el('span', { textContent: 'Get in' })) : null, el('p', { textContent: l.yes }), el('p', { textContent: l.no, className: 'no' })); n.dataset.way = String(Boolean(l.way)); return says(n, `The mistake: ${l.no}`, l.way); },
 };
 
 function draw(stage = true) {
