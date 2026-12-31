@@ -12,7 +12,7 @@ export const feet = (x, out, toes = 8, y = 0.0715) => Object.fromEntries(SIDES.m
  * The bench press: the numbers of the lift-technique sheet, at this body's own arm lengths.
  *   open  degrees between the upper arm and the trunk at the bottom (0 along the ribs, 90 a T)
  *   dip   degrees the elbow drops behind the back there
- *   turn  degrees the palms are turned in
+ *   turn  degrees the palms are turned in, toward each other: the thumb's end of each dumbbell goes toward his head, the little finger's toward his feet
  *   apart metres each hand is outside its shoulder at the top: at 6 the biggest dialed dumbbells stay 9 cm apart, at 2 they touched
  */
 export const PRESS = { open: 60, dip: 18, turn: 10, apart: 0.062 };
@@ -28,7 +28,7 @@ export function pressArm(S, { l1, l2 }, k, { open, dip, apart }, axes) {
   const flat = Math.cos(o), out = Math.sqrt(Math.max(1 - flat * flat - Math.sin(d) ** 2, 0));
   const low = { a: -flat * l1, u: -Math.sin(d) * l1 + l2, s: out * l1 };
   const top = { a: 0, u: Math.sqrt((l1 + l2 - 0.0022) ** 2 - apart ** 2), s: apart };
-  const slide = 0.45 * k + 0.55 * k * k;
+  const slide = 0.65 * k + 0.35 * k * k;
   const hand = { a: mix(top.a, low.a, slide), u: mix(top.u, low.u, k), s: mix(top.s, low.s, Math.sin((Math.PI / 2) * clamp(k)) * 0.35 + k * 0.65) };
   const r = Math.sqrt(Math.max(l1 * l1 - hand.a ** 2, 0)); // the upper arm's length seen from the feet
   const D = Math.min(Math.hypot(hand.u, hand.s), r + l2 - 1e-5), eu = hand.u / Math.hypot(hand.u, hand.s), es = hand.s / Math.hypot(hand.u, hand.s);
@@ -48,7 +48,7 @@ export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades =
     arms[s] = {
       wrist: (S, arm) => pressArm(S, arm, k, how, axes).wrist,
       pole: (S, arm) => { const p = pressArm(S, arm, k, how, axes); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); },
-      handle: [Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
+      handle: [-Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
     };
   }
   return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 8), chest: facing(lean + 1 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };

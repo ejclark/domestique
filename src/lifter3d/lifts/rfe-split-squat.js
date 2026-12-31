@@ -1,5 +1,5 @@
 /** Split squat with the back foot up: laces down on a bench that lies across behind him, hips straight down over the front foot. */
-import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
+import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, onBall, legTo, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
 import { BENCH } from '../bench.js';
 
 /** He is written facing along the bench and turned a quarter last, so the bench ends up across. PAD: the middle of the pad. */
@@ -11,11 +11,12 @@ export default {
   beat: { down: 2.2, turn: 0.15, up: 1.4, top: 0.45 },
   bench: { incline: 0, seat: 0 }, kg: 22, gear: TWO_BELLS, muscles: ['quads', 'glutes'],
   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
-  pose(at, { push, breath }) {
+  wrong: 'His front heel lifts.',
+  pose(at, { push, breath, wrong = 0 }) {
     const k = gently(at), f = folded(k, 14, 88), t = trunk(mix(5, 16, f) + 2 * push * hump(k), { low: 1, high: -1, look: 0.4, breath, push, turn: -6 }), [x, y] = HIP(k), sway = 1.5 * push * hump(k);
-    return { hips: hipsAt([FRONT + x, y], t.pelvis), ...t, blades: riding(breath, { push }),
+    return { hips: hipsAt([FRONT + x - 0.06 * wrong * k, y], t.pelvis), ...t, blades: riding(breath, { push }),
       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
-      legs: { L: frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
+      legs: { L: wrong ? legTo('L', onBall('L', FRONT - 0.134, WIDE, 28 * wrong * k, { toes: 6 }), { apart: 0.02 }) : frontLeg('L', FRONT, WIDE), R: onLaces('R', PAD + 0.01, WIDE, mix(30, 14, f), BENCH.top) } };
   },
   camera: { side: [1, 0.1, 0.0001], three: [0.8, 0.3, 0.72], front: [0.0001, 0.16, 1], back: [0.8, 0.3, -0.72] },
   sourced: [

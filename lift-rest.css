@@ -11,9 +11,8 @@
     grid-template-areas: "bar bar bar bar bar" ". label line . next" ". clock line . next" ". kept kept kept next" ". said said said stage" ". act act act stage"; }
   #live[data-wired="true"] > .st-wire { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-  /* The lifter, to the page's foot and its right edge. He steps back until the steps begin */
+  /* The lifter, to the page's foot and its right edge. He does the lift from the first second */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage:not([hidden]) { grid-area: var(--fr-him-from, 5) / 5 / -1 / -1; margin: 0 0 0 var(--fr-him-left, var(--him)); visibility: visible; transition: opacity 0.8s; }
-  #live#live[data-screen="rest"][data-idle="true"] > .st-stage { opacity: 0.6; }
   #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-stage::after { display: none; } /* the floor line: the camera goes over and round him here */
 
   /* How long */
@@ -67,8 +66,14 @@
   #live#live[data-screen="rest"][data-tall="true"] .st-last { display: none; } /* it ran across him, and a line lower it meets the steps: the set's bar marks it */
   #live#live[data-tall="true"] .st-next > .st-bench-say { grid-area: 3 / 1; align-self: start; height: 0; margin: 59px 0 0; font: 700 20px/27px var(--font-text); }
 
+  /* Right beside wrong is two frames wide, so there it stands where it does for every lift: under its name and its weight, not beside them */
+  #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) .st-pair-over:not([hidden]) { padding-top: 128px; }
+
   /* What to do: three steps and what to avoid, up from the first second to the last. Under the one he asked for, a little more, where there is room for it all the time */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden]) { grid-area: said; position: static; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; align-self: start; gap: 27px; width: 433px; max-width: none; height: auto; margin: 22px 0 0; overflow: visible; clip-path: none; text-align: left; white-space: normal; animation: none; }
+  /* A step on two lines takes the air over the list, so that the last one's little more stays clear of the line at the foot */
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"]) { height: calc(100% - 21px); margin-top: -7px; }
+  .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"])::before { content: ""; flex: 0 1 29px; margin-bottom: -27px; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }
@@ -90,10 +95,26 @@
   #live#live[data-screen="rest"] > .st-can-say { position: static; }
   .st-lift #live#live[data-screen="rest"] > #rest-ctl:not([hidden]) { position: static; grid-area: act; align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; }
   .st-lift #live#live[data-screen="rest"] > #rest-ctl button { min-height: 36px; }
-  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; justify-self: start; max-width: 433px; margin: 0; font-size: 21px; text-align: left; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  #live#live[data-screen="rest"] .st-foot { grid-area: 6 / 2 / 7 / -1; z-index: 1; justify-self: start; max-width: 433px; margin: 0; font-size: 20px; line-height: 20px; white-space: normal; text-wrap: balance; align-self: center; translate: 0 -3px; text-align: left; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
   #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
   #live#live[data-screen="rest"]:is([data-options="true"], :has(> .st-can-say:not([hidden]))) .st-foot { visibility: hidden; } /* the options, or the words that open them, have its place */
-  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* with the words, on the left: across the middle it ran over his feet and the floor */
+  #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* on the left, one line or two: across the middle it ran over his feet, and the page's end cut the lower one */
+  #live#live[data-screen="rest"] .st-foot[data-long="lines"] { align-self: end; } /* a third line goes up, not off the page */
+
+  /* What time it is, beside when it ends: how long is left is read off the two */
+  body.st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
+  .st-now:not(:empty) { display: block; color: var(--muted); font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; }
+  .st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) ~ .st-track { left: 336px; }
+
+  /* The steps while he goes through them: the one he is at, large, in one place; asked for, all of them stand there to press (part-film.js) */
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) { display: grid; }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li { grid-area: 1 / 1; padding-left: 0; background: none; color: var(--cue); font: 700 40px/43px var(--font-text); }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li::before { display: none; }
+  .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li:not([data-on="true"]) { visibility: hidden; }
+
+  /* What the coach asks: one line in the letters of everything else that is read here, and the answers. What to say is what they say */
+  #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { font: 700 26px/1.2 var(--font-text); letter-spacing: 0; }
+  #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"]:has(.st-ask-ways button) .st-ask-say { display: none; }
 
   /* Before the first set there is no clock yet: what to say has its place */
   .st-lift #live#live[data-screen="ready"] > .st-label { grid-area: 2 / 2 / 4 / 4; align-self: end; margin: 0; font-size: 34px; line-height: 64px; white-space: nowrap; }

@@ -19,7 +19,7 @@ test('the brief carries every rule an orchestrator used to type', () => {
     setup('p999'),
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
     '`Co-Authored-By` trailer your session gives you',
-    'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
+    'node tools/ci/push.mjs', 'node tools/kit/lessons.mjs --rules',
     'node tools/loop/reviewers.mjs --show',
     'node tools/kit/close.mjs --sha <sha>`', 'or a GitHub issue, never a list',
     'Edit only tools/x/*', 'never src/',

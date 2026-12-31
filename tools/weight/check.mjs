@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Does the app send anything twice as big as it has to be? (docs/adr/0123) It runs in every release (test/ship/weight.test.js) on the very folder that is published,
+ * Does the app send anything twice as big as it has to be? (docs/adr/0130) It runs in every release (test/ship/weight.test.js) on the very folder that is published,
  * and stops it. A limit on size only knows a number that somebody chose, and on Dec 29 it was raised past the fault; this one tries to pack each file better.
  *   node tools/weight/check.mjs [<built site>] [--all]     --all: also what is under the mark
  *   node tools/weight/check.mjs --raise <limit>            write down a new size limit, refused while its files could be packed better

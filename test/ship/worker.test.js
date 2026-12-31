@@ -1,5 +1,5 @@
 /**
- * The service worker (sw.js, docs/adr/0124) against a made-up site and phone, with releases, dead spots and damage at the worst moments. What has to hold: a page is
+ * The service worker (sw.js, docs/adr/0131) against a made-up site and phone, with releases, dead spots and damage at the worst moments. What has to hold: a page is
  * never half one version and half another; an update in the middle of a ride keeps the ride; with no signal it opens; only what changed is fetched; a damaged copy heals; an older
  * release takes over like a newer one. The real thing in a real Chrome: tools/e2e/swap.mjs, update.mjs, from-live.mjs.
  */

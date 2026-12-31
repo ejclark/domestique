@@ -12,15 +12,16 @@ import { esc, farCard, title } from './card.js';
 import { moveFor } from './technique.js';
 import { hasStill, bigUrl } from './stills.js';
 import { wears } from './wears.js';
+import { avoids } from './part-film.js';
 
 /** Of him in the tank, or bare if that was chosen (wears.js): only that one is ever fetched. */
 const at = (file) => new URL(`../lifter3d/how/${wears() === 'bare' ? 'bare/' : ''}${file}`, import.meta.url).href;
 export const howUrl = (id, card) => (HOW[id] ? HOW[id].steps[card] && at(`${HOW[id].steps[card]}.webp`) : hasStill(id) && card === farCard(moveFor(id)) && bigUrl(id)) || null;
-const inPlace = (move, card, images) => `<svg class="st-fig st-stand-in" viewBox="0 0 200 200" role="img" aria-label="${esc(`${move.name}, ${title(move, card).toLowerCase()}`)}">${images}</svg>`;
+const inPlace = (move, card, images, says = title(move, card)) => `<svg class="st-fig st-stand-in" viewBox="0 0 200 200" role="img" aria-label="${esc(`${move.name}, ${says.toLowerCase()}`)}">${images}</svg>`;
 const image = (url, on = true) => (url ? `<image href="${esc(url)}" width="200" height="200" opacity="${on ? 1 : 0}"/>` : '');
 /** As an SVG, so it stands on the page just as the live one does. Both pictures are in it, so the change at the turn waits for nothing. */
 export function standIn(move, k) {
   const far = farCard(move), [a, b] = [howUrl(move.id, 'start'), howUrl(move.id, far)], past = !a || k > 0.5;
   return b && inPlace(move, past ? far : 'start', image(a, !past) + image(b, past));
 }
-export const wrongIn = (move) => (howUrl(move.id, 'mistake') ? inPlace(move, 'mistake', image(howUrl(move.id, 'mistake'))) : null);
+export const wrongIn = (move) => (howUrl(move.id, 'mistake') ? inPlace(move, 'mistake', image(howUrl(move.id, 'mistake')), avoids(move.id)) : null);

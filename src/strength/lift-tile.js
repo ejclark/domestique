@@ -7,6 +7,7 @@
 import { moveFor } from './technique.js';
 import { gearSvg, loadSvg } from './load-ui.js';
 import { nearPic, stillPic } from './stills.js';
+import { repPic } from './rep-box.js';
 
 const el = (tag, className, ...kids) => {
   const n = Object.assign(document.createElement(tag), { className });
@@ -24,7 +25,7 @@ const button = (className, label, onTap, ...kids) => {
 /** The same lift with other equipment, for a day that has both: only then does the name say which. */
 const TWINS = {
   rdl: 'Dumbbell RDL', 'ez-rdl': 'EZ-bar RDL', 'db-hip-thrust': 'Dumbbell thrust', 'ez-hip-thrust': 'EZ-bar hip thrust',
-  'rfe-split-squat': 'Bulgarian squat', 'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
+  'db-squat': 'Dumbbell squat', 'bodyweight-squat': 'Bodyweight squat',
 };
 /** Two names that were too long for a tile. */
 const SHORTER = { 'cs-row': 'Supported row', 'ez-ohp': 'Overhead press' };
@@ -43,6 +44,7 @@ export function tileName(l, day = [l]) {
  */
 export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '' }) {
   const step = (label, sign, onTap, what = '') => {
+    if (!onTap && what) return quiet(el('i')); // in a rest, where it asks "Too easy?": no way further is no button, not a gray one to wonder about
     const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign, what ? el('small', '', what) : null);
     b.disabled = !onTap;
     b.dataset.aim = `${aim.id}${sign}`;
@@ -68,11 +70,11 @@ const whole = (name) => name.split(/(\S+-\S+)/).filter(Boolean).map((w) => (w.in
  *   dose: "3 × 10"; brief: a word or two, nothing longer; up: that is good news; said: all of it in words, for a screen reader
  * @param {object} kit
  * @param {{day?: object[], onTap?: (tile: HTMLElement) => void, aim?: object|null}} [o]
- *   near: the picture stands large (stills.js nearPic); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
+ *   near: the picture stands large (stills.js nearPic); grows: framed by its whole rep, and followed by this name when it grows (rep-box.js); day: every lift of the list; onTap: the whole tile is a button; aim: its weight can be changed here, a step at a time (tile-weight.js)
  */
-export function liftTile(l, kit, { day, onTap = null, aim = null, near = false } = {}) {
-  const move = moveFor(l.id), pic = el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
-  if (move) pic.innerHTML = near ? nearPic(move) : stillPic(move);
+export function liftTile(l, kit, { day, onTap = null, aim = null, near = false, grows = '' } = {}) {
+  const move = moveFor(l.id), rep = grows && move ? repPic(l.id, grows, { soon: true }) : null, pic = rep ?? el('span', move ? 'st-tile-pic' : 'st-tile-pic st-ph', move ? '' : 'Picture coming');
+  if (move && !rep) pic.innerHTML = near ? nearPic(move) : stillPic(move);
   const said = `${l.tag ? `${l.tag} ` : ''}${l.name}${l.said ? `: ${l.said}` : ''}`;
   const drawn = () => {
     if (l.load.load === 'body') return el('span', 'st-tile-load', 'no weight');
@@ -84,12 +86,15 @@ export function liftTile(l, kit, { day, onTap = null, aim = null, near = false }
   const gear = aim ? el('span', 'st-tile-gear') : null; // what is lifted stands with how often, where the number has its control
   if (gear) gear.innerHTML = gearSvg(l.load, kit);
   const go = onTap && move ? button('st-tile-go', '', () => onTap(tile), el('span', 'st-off', said)) : null;
+  const how = go && grows ? button('st-tile-how', `How to do it: ${l.name}`, () => onTap(tile), 'How to ›') : null; // seen on the large one only (lift-phone-start.css); a button of its own, since the clear one over the picture ends above the weight's − and +
   const tile = el('div', 'st-lift-card', go, quiet(pic), el('span', 'st-tile-words',
     go ? null : el('span', 'st-off', said),
     quiet(el('span', 'st-tile-name', l.tag ? el('span', 'st-ptag', l.tag) : null, el('b', '', ...whole(tileName(l, day))))),
     load,
     l.dose ? quiet(el('span', 'st-tile-dose', gear, el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
+    how,
     weightNews(aim) ?? (l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null)));
   if (go) go.dataset.lift = l.id;
+  tile.dataset.ex = l.id;
   return tile;
 }

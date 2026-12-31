@@ -3,3 +3,5 @@ metrics/*.jsonl merge=union
 docs/ux-scores.csv merge=union
 # One row a decision, numbers handed out in advance: two new rows are both kept.
 docs/adr/README.md merge=union
+# The newest reading of a page: on GitHub two changes that both alter how it looks clash here on purpose (docs/adr/0129); joined on a machine of ours, both names stand.
+metrics/critic/newest/*.txt merge=union

@@ -28,7 +28,7 @@ import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
 
 /** A how-to page's pictures in words (toText). */
-const SHOWN = { rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
+const SHOWN = { pair: 'right beside wrong', rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
 export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
 /** The switches in Plan settings that are about the workout itself: what each does. */
@@ -182,9 +182,9 @@ function guessLine(workout) {
   return weighted.every(isGuess) ? GUESS_LINE : SOME_GUESS_LINE;
 }
 
-/** The two notes a week can carry, one at a time: the plan changed, or a day was missed. */
-function weekNote(s, planned, range) {
-  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `Upper body Monday and Thursday, legs Tuesday and Friday, ${range} min each${planned.at > s.now ? `. It starts ${whenWord(planned.at, s.now)}` : ''}. ${isEased(s) && buildWeek(s.then) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
+/** The two notes a week can carry, one at a time: the plan changed, or a day was missed. The first names no days and no minutes: the strip beside it has the real ones, and a week begun on a Tuesday, or a lighter one, has others than the plan's. */
+function weekNote(s, planned) {
+  if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `${planned.at > s.now ? `It starts ${whenWord(planned.at, s.now).replace(/^To/, 'to')}. ` : ''}Upper body one day, legs the next. ${isEased(s) && buildWeek(s.then) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
   const miss = missedDay(s);
   if (miss) return { kind: 'miss', day: isoOf(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID, SKIP] };
   const answer = missAnswer(s.misses ?? [], s.now);
@@ -257,7 +257,6 @@ export function programView(s) {
   const dueWhen = !planned ? '' : !dueToday ? nextWhen.trim() : tomorrow.id === today && dayAt(tomorrow.at) === dayAt(s.now, 1) ? 'today or tomorrow' : 'today';
   const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && dayAt(x.at) === dayAt(s.now))?.dayId;
   const own = ownDone ? { id: ownDone, state: 'done' } : outside ? { id: pick, state: 'plan' } : null;
-  const mins = split.days.map((id) => minutesOf(dayPlan(id, { ...then, ease: false }))); // the plan at its full length
   const phase = PHASES[s.phase] ?? PHASES.build;
   const doneCount = week.filter((d) => d.done).length;
   const daysMin = (n) => { const m = SPLITS[n].days.map((id) => minutesOf(dayPlan(id, { ...then, days: n, ease: false }))); return Math.round(m.reduce((a, b) => a + b) / m.length); };
@@ -275,12 +274,13 @@ export function programView(s) {
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `shorter workouts, about ${shortMin} min` : `full workouts, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · shorter' : ''}${s.superset ? ' · supersets' : ''}`,
     strip: stripOf(seven, own),
-    note: cal ? weekNote({ ...cal, then }, planned, `${Math.min(...mins)} to ${Math.max(...mins)}`) : null,
+    note: cal ? weekNote({ ...cal, then }, planned) : null,
     settings,
+    days: s.days,
     today: {
       id: pick,
       // a day with nothing left to do: what was done, and when the lifts on the screen are for
-      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${dayLabelOf(s.now, s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.` },
+      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${dayLabelOf(s.now, s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.`, when: nextWhen.trim() },
       part: part ? `Done today: ${part.setsDone} set${part.setsDone === 1 ? '' : 's'} of ${part.name}, ended early.` : '',
       name: DAYS[pick].name,
       minutes,
@@ -409,7 +409,7 @@ export function summaryView(sum, { demo = false, kept = true, dayId = null, next
     still: rest.still ? rest.still : staysOpen(sum, dayId) ? `${sum.name} is still to do${due?.id === dayId && due.when ? `, ${due.when}` : ''}.` : '',
     any: sum.setsDone > 0,
     whole: rest.title ? !rest.still : sum.setsDone > 0 && sum.setsDone >= sum.setsPlanned, // the long stroke of paint under the title (garage.css)
-    facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
+    facts: [sum.setsDone < sum.setsPlanned ? `${sum.setsDone} of ${sum.setsPlanned} sets` : `${sum.setsDone} set${sum.setsDone === 1 ? '' : 's'}`, `${bothSides(sum)}${sum.lifts.some((l) => l.unsure?.some(Boolean)) ? '?' : ''} reps`, `${sum.minutes} min${sum.spent?.planned ? `, ${sum.spent.planned} planned` : ''}`],
     time: spentLine(sum),
     worked: sum.worked,
     up: [sum.upCount && `${sum.upCount} of ${sum.lifts.length} lifts go up next time`, sum.downCount && `${sum.downCount} of ${sum.lifts.length} start lighter`].filter(Boolean).join(', ') || sameLine(sum.lifts),
@@ -493,7 +493,7 @@ export function toText(vm, { open = [] } = {}) {
   } else if (vm.screen === 'tech') {
     push(`# ${vm.title} [Close]`);
     if (vm.bench) push(vm.bench);
-    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.say.length ? `: ${x.say.join('. ')}` : ''}`));
+    vm.shows.forEach((x, i) => push(`${i ? '[Small picture, a tap makes it big]' : 'Big:'} ${SHOWN[x.kind]}${x.film ? ', moving' : ''}${x.hears ? `: ${x.hears[0]}` : x.say.length ? `: ${x.say.join('. ')}` : ''}`));
     push('[Big button] Back to the workout');
   } else if (vm.screen === 'gear') {
     push(`# ${vm.title} [Close]`);

@@ -17,7 +17,7 @@ import { pinned } from './rspack.mjs';
 export const DIR = 'b';
 const SCRIPT = /<script type="module" src="([^":?]+\.js)(?:\?[^"]*)?"><\/script>/g, SHEET = /<link rel="stylesheet" href="([^":?]+\.css)(?:\?[^"]*)?"\s*\/?>/g;
 const short = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10);
-/** In bytes of our own source, notes included. Smaller pieces: less again after a release, more files and a little more on a first visit. Weighed on 13 real releases (docs/adr/0124). */
+/** In bytes of our own source, notes included. Smaller pieces: less again after a release, more files and a little more on a first visit. Weighed on 13 real releases (docs/adr/0131). */
 const SPLIT = { chunks: 'all', minSize: 10000, maxSize: 70000, maxInitialRequests: 100, maxAsyncRequests: 100, enforceSizeThreshold: 1e9 };
 
 /** Two things a bundler can't know by itself: which scripts are meant by a name put together at run time, and where a picture, film or shape beside a script is once the script has moved. */

@@ -4,7 +4,11 @@
  * somebody has answered every point where they say a person would stop. Plain code, no model, well under a second. It runs inside
  * `npm test` on every push and pull request, and first thing in tools/ci/push.mjs.
  *
- * A receipt (metrics/critic.jsonl) carries the fingerprint of the page's own files: change one letter that can reach the
+ * Each reading and each answer is a file of its own in metrics/critic/rows/ (ADR 0129): in one shared list any two finished changes
+ * clashed, and two branches took the same number. metrics/critic.jsonl holds the older ones and is only read. A page nobody read that shows
+ * and says what a read one did is GitHub's to clear, by a walk of its own (same.mjs).
+ *
+ * A receipt carries the fingerprint of the page's own files: change one letter that can reach the
  * screen or the coach's mouth and the receipt no longer fits. What it can't prove: that the reader read well. critic.mjs
  * makes a lazy one hard (codes only the pictures show, a spoilt picture that must be reported); a liar with the repo open could still write a row.
  *
@@ -68,27 +72,42 @@ export function receipts(text) {
   const byId = new Map();
   for (const line of text.split('\n').filter((l) => l.trim())) {
     const r = JSON.parse(line);
-    if (r.page) byId.set(r.id, { ...r, answers: {} });
-    else if (r.stop && byId.has(r.id)) byId.get(r.id).answers[r.stop] = r.answer;
+    if (r.page) byId.set(byId.has(r.id) ? `${r.id} ${r.fingerprint}` : r.id, { ...r, answers: {} }); // two branches gave the same number: neither pushes the other out
+    else if (r.stop && byId.has(r.id)) {
+      const raised = [...byId.values()].filter((x) => x.id === r.id && x.stops?.some((s) => String(s.n) === String(r.stop))).at(-1); // of two that share a number, the one that raised it
+      (raised ?? byId.get(r.id)).answers[r.stop] = r.answer;
+    }
   }
   return [...byId.values()];
 }
 
 /** A receipt for the same walk stands on the one that was read: its stops and answers are that one's. */
 export function openStops(row, all) {
-  const read = row.kind === 'same' ? all.find((r) => r.id === row.of) : row;
+  const read = row.kind === 'same' ? all.find((r) => r.id === row.of && r.kind !== 'same') : row;
   if (!read) return [{ n: 0, moment: '', what: `receipt ${row.id} stands on ${row.of}, which isn't there` }];
   return (read.stops ?? []).filter((s) => !(row.answers[s.n] ?? read.answers[s.n])).map((s) => ({ ...s, id: read.id }));
 }
 
+/** The old list and the rows that are a file each, as one text receipts() can read: the oldest first, an answer after what it answers. @param {string} list @param {string[]} files what is in them */
+export function together(list, files) {
+  const own = files.map((f) => JSON.parse(f)).sort((a, b) => !a.page - !b.page || (a.made < b.made ? -1 : a.made > b.made ? 1 : a.id < b.id ? -1 : 1));
+  return [list.trimEnd(), ...own.map((r) => JSON.stringify(r))].join('\n');
+}
+const LIST = 'metrics/critic.jsonl', OWN = 'metrics/critic/rows';
+const whole = (root) => {
+  const own = join(root, OWN);
+  return together(existsSync(join(root, LIST)) ? readFileSync(join(root, LIST), 'utf8') : '', existsSync(own) ? readdirSync(own).filter((f) => f.endsWith('.json')).map((f) => readFileSync(join(own, f), 'utf8')) : []);
+};
+
 export const load = (root = ROOT) => ({
   screens: JSON.parse(readFileSync(join(root, 'tools/critic/screens.json'), 'utf8')).pages,
-  rows: existsSync(join(root, 'metrics/critic.jsonl')) ? receipts(readFileSync(join(root, 'metrics/critic.jsonl'), 'utf8')) : [],
+  rows: receipts(whole(root)),
 });
 
-/** @param {string} [root] @returns {{page: string, why: string, unread?: boolean}[]} what may not ship; unread: only a reading is missing */
-export function check(root = ROOT) {
+/** @param {string} [root] @param {object[]} [walked] pages found the same as a read one just now (same.mjs), as receipts @returns {{page: string, why: string, unread?: boolean}[]} what may not ship; unread: only a reading is missing */
+export function check(root = ROOT, walked = []) {
   const { screens, rows } = load(root);
+  rows.push(...walked.map((r) => ({ ...r, answers: {} })));
   const out = [];
   for (const page of readdirSync(root).filter((f) => f.endsWith('.html'))) {
     if (!screens[page]) out.push({ page, why: `${page} is a new page no critic knows. Give it a row in tools/critic/screens.json: a walk, or why none is needed.` });

@@ -7,8 +7,10 @@ breaks. Confidence in the process, not a frozen demo build.
 ## The path of a push (`.github/workflows/deploy.yml`)
 1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
    job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
-   starts only when both pass. A pull request runs the same two.
-2. **Build and deploy**: `.github/workflows/build-site.sh` bundles the site (ADR 0124)
+   starts only when both pass. A pull request runs the same two. A merge that
+   leaves main with the very files its pull request passed `test` with isn't
+   tested again and ships at once (job `same`, `tools/ci/tested.mjs`, ADR 0126).
+2. **Build and deploy**: `.github/workflows/build-site.sh` bundles the site (ADR 0131)
    and lists every file with a hash; the last three days' pieces go with it; then GitHub Pages.
 3. **Smoke** (`tools/smoke/check.mjs`): version.json names this build; every
    page, script and sheet on files.json is there, byte for byte; headless Chrome opens `?smoke=1`, where `src/smoke.js` rides the
@@ -37,14 +39,18 @@ starts; only the newest waiting push runs next, carrying every commit before it.
 ## From draft to live (ADR 0048)
 1. **Shape it**: push the branch with `node tools/ci/push.mjs` and open its
    pull request as a draft. The whole gate runs on every push; a draft can't
-   merge. A page no critic has read yet goes up with `--draft`. If that is all
-   it owes, its run passes and its last check is called "held, a reading is
-   owed", not `test`: no failure, no mail, and nothing can merge it (ADR 0110).
-   A red `test` on a draft means that something is broken.
+   merge. A page no critic has read yet goes up with `--draft`. A draft's run
+   never fails, so it mails nobody; what failed is red by name on the pull
+   request, for the job that pushed to read. Its last check is called "held,
+   still a draft", never `test`, so nothing can merge it (ADR 0110).
 2. **Agree**: the owner says to build it, in his own words, about that change,
    and it is this change's turn to go out.
-3. **Ready**: finish everything but the last commit (the close-out rows), then,
-   without a pause:
+3. **Ready**: does it take other drafts in? `node tools/ci/inside.mjs <n>` names
+   them; put `Closes #12` for each in the text, not set as code (GitHub closes
+   it with the merge, one event, no comment) or `Stays open: #12, why`. One
+   that a join took in and lost: bring its work back, or say `Left out: #12,
+   why` (ADR 0124). A draft that hasn't said is held, not `test`. Finish
+   everything but the last commit (the close-out rows), then, without a pause:
    ```sh
    gh api -X POST repos/ejclark/domestique/pulls/<n>/ccr/ready_for_review
    node tools/ci/push.mjs                    # the close-out commit, with main merged in

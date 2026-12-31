@@ -38,13 +38,29 @@
   .st-lift #live#live[data-screen="rest"] .st-last { grid-area: past; z-index: 2; align-self: start; justify-self: end; margin: 0; color: var(--muted); font: 600 14px/20px var(--font-text); }
   .st-lift #live#live[data-screen="rest"]:has(> .st-kept:not([hidden]) .st-kept-lift) .st-last { margin-top: 20px; } /* the last set names its lift: the line is taken */
 
+  /* That the coach went quiet matters more than what was: its line has theirs. A made-up workout says so where the set stands */
+  .st-lift #live#live[data-screen="rest"] > #voice-note:not([hidden]) { grid-area: past; z-index: 2; align-self: start; justify-self: start; margin: 0; white-space: nowrap; color: var(--text); font: 600 14px/20px var(--font-text); }
+  .st-lift #live#live#live[data-screen="rest"]:has(> #voice-note:not([hidden])) :is(.st-kept, .st-last) { display: none; }
+  .st-lift main:has(> .st-buddy[data-state="trouble"]:not([hidden], [data-told="true"])) > #live#live#live[data-screen="rest"] :is(.st-kept, .st-last, #voice-note) { display: none; } /* what is wrong with the microphone has it first (lift-strip.css) */
+  .st-lift #live#live#live[data-screen="rest"]:has(> .st-bar > .st-tag:not([hidden])) .st-next-set { display: none; }
+
   /* One row for all that is said or asked: the three steps, a line of words, a question with its answers. It is as high in every rest, so he never makes room
      for it: a question that is taller reaches up over the floor he stands on */
   .st-lift #live#live[data-screen="rest"] > .st-foot, .st-lift #live#live[data-screen="rest"] .st-foot, .st-lift #live#live[data-screen="rest"] > :is(.st-steps-3, .st-ask, .st-ask-box, .st-lift-ctl, .st-load-pick, .st-can-say):not([hidden]) { grid-area: said; align-self: center; margin: 0; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([hidden]) { align-self: end; z-index: 2; padding: 0; border: 0; background: none; }
+  /* What it asks takes the row and no more, or its words lie on his shoes: two answers beside each other, and no word that is on a button as well */
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-line { margin: 0 0 3px; font-size: 17px; line-height: 20px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-choice { display: none; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways button { grid-column: span 2; min-height: 44px; padding: 2px 6px; font-size: 16px; line-height: 17px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways:is([data-n="2"], [data-n="4"]) button { grid-column: span 3; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="2"] button { min-height: 50px; font-size: 18px; }
+  .st-lift #live#live[data-screen="rest"] > .st-ask-box:not([data-kind="coach"]) .st-ask-ways[data-n="1"] button { grid-column: 1 / -1; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-line { margin: 0; font-size: 20px; line-height: 24px; }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-say { margin: 0 0 2px; font-size: 14px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"][data-buttons="true"] > .st-ask-box[data-kind="coach"] .st-ask-say { display: none; } /* the answers are there to press */
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways button { min-height: 56px; }
+  .st-lift #live#live[data-screen="rest"]:has(> .st-ask-box:not([hidden])) > .st-shown { display: none; } /* the picture's own count stood in the question's first line */
 
   .st-lift #live#live[data-screen="rest"] > :is(.st-ask, .st-load-pick):not([hidden]) { align-self: end; z-index: 2; margin-bottom: 6px; }
   .st-lift #live#live[data-screen="rest"] > .st-load-pick:not([hidden]) { padding: 0; border: 0; }
@@ -52,11 +68,19 @@
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"] > .st-ask:not([hidden]) { display: grid; gap: 4px; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > :is(.st-past-row, .st-q, .st-rir-row) { grid-area: auto; align-self: auto; justify-self: stretch; height: auto; margin: 0; text-align: left; }
   .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > .st-past-row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 18px; }
+  .st-lift main:has(> .st-buddy) > #live#live[data-screen="rest"]:not([data-fix="true"]) > .st-ask > #hint { display: none; } /* "No answer is fine" pushed the question up over his shoes */
   .st-lift #live#live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"]) > .st-ask { display: none; }
 
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.5fr); }
   .st-lift #live#live[data-screen="rest"] > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: auto; min-height: 56px; }
   .st-lift #live#live[data-screen="rest"]:has(> :is(.st-ask-box, .st-ask, .st-lift-ctl, .st-load-pick):not([hidden]))[data-buttons="true"] .st-foot { visibility: hidden; } /* one thing at a time in it */
+  /* Minutes behind, and three ways: they take the row and no more, and what to say is their first line, not a line over them */
+  .st-lift #live#live[data-screen="rest"]:has(> .st-load-pick:not([hidden]) > .st-offer) .st-foot { visibility: hidden; }
+  .st-lift #live#live[data-screen="rest"][data-buttons="false"] > .st-load-pick:has(> .st-offer) > .st-q::after { content: ". Say one"; }
+  .st-lift #live#live[data-screen="rest"] > .st-load-pick:has(> .st-offer) { margin-bottom: 0; }
+  .st-lift #live#live[data-screen="rest"] .st-offer button { min-height: 72px; padding: 4px 6px; }
+  .st-lift #live#live[data-screen="rest"] .st-offer button b { font-size: 16px; line-height: 18px; }
+  .st-lift #live#live[data-screen="rest"] .st-offer .st-aim { margin: 2px 0 0; font-size: 14px; line-height: 17px; }
 
   /* The weight: one line, one place, one size. New or not is its first word and its color */
   .st-lift #live#live[data-screen="rest"] .st-load-say { grid-area: load; display: block; align-self: center; justify-self: center; margin: 0; white-space: nowrap; font: 700 min(50px, calc((100vw - 32px) / (var(--n, 8) * 0.56)))/54px var(--font-num); letter-spacing: -0.02em; }
@@ -82,7 +106,7 @@
 
   /* The last seconds run on into the count: they stand where the clock did, and the lift, the weight and the reps stay */
   .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in { grid-area: clock; place-self: end start; translate: none; display: flex; align-items: baseline; gap: 10px; font: 600 20px/1 var(--font-text); }
-  .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
+  .st-lift #live#live[data-screen="rest"][data-into="true"] > .st-count-in > b { overflow: visible; color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num); }
 }
 /* A small phone: smaller figures, and the question's row a little lower, so he keeps his room */
 @media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {

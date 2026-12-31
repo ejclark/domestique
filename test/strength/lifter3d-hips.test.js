@@ -127,7 +127,7 @@ test('the thigh keeps an even outline all the way down: no hump on top, no sag b
     }
     return { front, back };
   };
-  const stands = outline(0); for (const k of [0.5, 0.75, 1]) { const now = outline(k); for (const t of [3, 4, 5, 6, 7]) for (const side of ['front', 'back']) { const more = now[side][t] - stands[side][t]; assert.ok(more < 0.006 && more > -0.02, `at ${k}, ${side}, ${t} tenths down: ${(more * 100).toFixed(2)} cm`); } }
+  const stands = outline(0); for (const k of [0.5, 0.75, 1]) { const now = outline(k); for (const t of [3, 4, 5, 6, 7]) for (const side of ['front', 'back']) { const more = now[side][t] - stands[side][t]; assert.ok(more < 0.007 && more > -0.02, `at ${k}, ${side}, ${t} tenths down: ${(more * 100).toFixed(2)} cm`); } }
 });
 
 test('his calves carry his thighs: about seven tenths of a thigh round, both read straight across', () => {

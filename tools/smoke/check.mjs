@@ -8,7 +8,7 @@
  * 1. Polls version.json (cache-busted) until it names the sha.
  * 2. Fetches index.html, ride.html and apps.html; every stamped sheet, script and module import
  *    (?v=<sha7>) must carry this build's stamp and return 200 (retried for
- *    ~90 s, while Pages' edges catch up). A build with files.json (ADR 0124): every page, script and style on that list is there with exactly
+ *    ~90 s, while Pages' edges catch up). A build with files.json (ADR 0131): every page, script and style on that list is there with exactly
  *    the listed bytes, so a release that is only half there is seen.
  * 3. Opens ?smoke=1 in headless Chrome (src/smoke.js rides the demo to the
  *    summary) and reads <html data-smoke> from --dump-dom.

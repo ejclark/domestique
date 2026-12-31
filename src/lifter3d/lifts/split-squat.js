@@ -13,8 +13,8 @@ export default {
   work: (s) => clamp((s.off.L.kneeBend - 10) / 90),
   wrong: 'His chest folds forward over the front thigh.',
   pose(at, { push, breath, wrong = 0 }) {
-    const k = gently(at), f = folded(k, 16, 88), lean = mix(4, 14, f) + 2 * push * hump(k) + 28 * wrong * f;
-    const t = trunk(lean, { low: 1, high: -1, look: 0.4, breath, push, turn: -4 }), sway = 1.5 * push * hump(k);
+    const k = gently(at), f = folded(k, 16, 88), lean = mix(4, 14, f) + 2 * push * hump(k) + 22 * wrong * f;
+    const t = trunk(lean, { low: 1, high: -1, look: mix(0.4, 0.55, wrong * f), breath, push, turn: -4 }), sway = 1.5 * push * hump(k);
     return { hips: hipsAt(HIP(k), t.pelvis), ...t, blades: riding(breath, { push }),
       arms: { L: hangs('L', { swing: 1 + sway }), R: hangs('R', { swing: sway, wide: 12 }) },
       legs: { L: frontLeg('L', 0, STANCE.front), R: backLeg('R', BACK, WIDE, 52 - 5 * hump(f) + 3 * f) } };

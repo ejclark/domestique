@@ -1,32 +1,25 @@
 <!doctype html><meta charset="utf-8"><title>how</title><style>html,body{margin:0;background:#04070e;height:100%;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
 <script type="module">
 // The pictures of a lift's how-to page, one after the other, and its rep as it moves (how.mjs takes them). ?lift=db-squat&quality=laptop[&lb=8&bells=fixed][&outfit=bare]
-//   window.cards: the steps that have a picture of their own      window.picture(card)      window.rep(sec): a second of the rep at the app's own tempo
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+//   window.cards: the steps that have a picture of their own      window.picture(card)      window.rep(sec, wrong, pair): a second of the rep at the app's own tempo; pair: from where the pair is seen (pair.js seatOf); wrong: he folds into the lift's one mistake on the way out and comes out of it on the way back (pair.js foldAt)
+import { makeStage } from '/src/lifter3d/stage.js';
 import { stand } from '/src/lifter3d/who.js';
 import { loadBody } from '/src/lifter3d/body.js';
-import { camera } from '/src/lifter3d/swing.js';
-import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';
 import { makeGear } from '/src/lifter3d/lifts/gear.js';
-import { whereIs, edges as ends } from '/src/lifter3d/lifts/where.js';
-import { edges, liftFor } from '/src/lifter3d/lift.js';
+import { liftFor } from '/src/lifter3d/lift.js';
 import { makeStand } from '/src/lifter3d/dial-bell.js';
-import { pads, BENCH } from '/src/lifter3d/bench.js';
 import { warp, parts } from '/src/lifter3d/live.js';
 import { moveFor } from '/src/strength/technique.js';
 import { unit } from '/src/lifter3d/maths.js';
-import { momentsOf, viewOf } from '/tools/lifter3d/how/scenes.js';
-const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift'), kind = q.get('bells') ?? 'dial', ROOM = [0.04, 0.04, 0.05, 0.05], main = (SPOTS[id] ?? PLAIN).main;
+import { momentsOf } from '/tools/lifter3d/how/scenes.js';
+import { camerasOf } from '/tools/lifter3d/how/frame.js';
+import { foldAt, seatOf } from '/tools/lifter3d/how/pair.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, id = q.get('lift'), kind = q.get('bells') ?? 'dial';
 const body = await loadBody(), stage = makeStage(document.querySelector('#c'), body, { width: W, height: H, quality: q.get('quality') ?? undefined, outfit: q.get('outfit') ?? 'tank' }); await stand(stage);
 stage.set({ bells: kind, lb: q.has('lb') ? +q.get('lb') : undefined, bench: false });
 const all = await momentsOf(id, body), height = Object.values(all).flatMap((m) => m.gear).find((g) => g.kind === 'toes')?.height;
 const plain = (g) => g.traverse((o) => { for (const t of o.userData.turning ?? []) t.visible = false; }); // the page says his weight; a number here would be another one
-/** Everything a picture has to have in it: him, what he holds and what lies there; the bench alone when he isn't there. */
-const over = ({ joints: j }) => [...['L', 'R'].map((s) => j[s].wrist.map((v, i) => v + (v - j[s].elbow[i]) * 0.72)), ...[[j.crown, 0.11], [j.L.knee, 0.09], [j.R.knee, 0.09], [j.L.ankle, 0.12], [j.R.ankle, 0.12]].flatMap(([p, r]) => [[1, 0], [-1, 0], [0, 1]].map(([x, y]) => [p[0] + x * r, p[1] + y * r, p[2]]))]; // his fingers and hair, and knees and shoes in the air, reach past his joints
-const keeps = (m) => [...(m.empty ? [] : [...edges(m.solved, false), ...over(m.solved)]), ...m.gear.filter((g) => g.kind !== 'toes').flatMap((g) => ends(g, whereIs(g, m.solved, m.k))), ...(m.empty && m.bench ? Object.values(pads(m.bench)).flatMap((p) => [p.from, p.from.map((v, i) => v + p.along[i] * p.long)]).flatMap(([x, y]) => [[x, y, BENCH.wide / 2], [x, 0, -0.2]]) : [])];
-/** Everything of every step is in every camera, so he keeps his size on the whole page, and his place in the pictures seen from one side. */
-const points = Object.values(all).flatMap(keeps);
-const camOf = (m) => fit(camera({ at: [0, 0.8, 0], tall: 2, ...viewOf(m, main) }), points, W / H, ROOM);
+const camOf = camerasOf(id, all, W / H);
 // his shoes bend at the ball of the foot in every picture alike: one set of them, or the next picture would begin with the last one's bend
 const shoes = makeGear(stage, { id, muscles: [], gear: [{ kind: 'toes', ...(height && { height }) }] });
 let out = [];
@@ -41,9 +34,9 @@ window.picture = (card) => {
 };
 let moving = null; const tempo = { ...moveFor(id).tempo, hold: 0.5 };
 /** The rep, from the same place as its start. The lift comes with its own gear, so this is asked for on a page that has taken no picture. */
-window.rep = async (sec) => {
-  moving ??= await liftFor(id, body, stage, kind, { even: true }); const l = moving; plain(stage.scene); const own = parts(l.starts, l.beat), t = warp(sec, parts(l.starts, { ...tempo, turn: tempo.hold, top: tempo.hold }), own), s = l.solved(t);
-  stage.draw(s, camOf(all.start), { load: l.load(t), breath: l.breath(t), held: l.held }); return true;
+window.rep = async (sec, wrong = false, pair = wrong) => {
+  moving ??= await liftFor(id, body, stage, kind, { even: true }); const l = moving; plain(stage.scene); const own = parts(l.starts, l.beat), t = warp(sec, parts(l.starts, { ...tempo, turn: tempo.hold, top: tempo.hold }), own), s = l.solved(t, wrong ? foldAt(moveFor(id), sec) : 0);
+  stage.draw(s, camOf(pair ? seatOf(id, all.start) : all.start), { load: l.load(t), breath: l.breath(t), held: l.held }); return true;
 };
 window.secs = tempo.down + tempo.up + 2 * tempo.hold; window.ready = true;
 </script>

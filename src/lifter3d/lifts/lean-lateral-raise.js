@@ -10,10 +10,11 @@ export default {
   bench: null, kg: 4, gear: [{ kind: 'bell', hand: 'L', lb: 10, r: 0.048 }, { kind: 'frame', ...FRAME }], muscles: ['shoulders'], lights: 'L',
   /** How far out from the shoulder the hand is: the weight's own lever. */
   work: (s) => { const j = s.joints.L; return clamp(Math.hypot(j.wrist[0] - j.shoulder[0], j.wrist[2] - j.shoulder[2]) / 0.5); },
-  pose(k, { push }) {
-    const up = mix(6, 74, k), lean = LEAN - 0.8 * push * k; // he gives a hair back toward the frame as the weight pulls him out
-    const left = raised('L', { up, ahead: mix(18, 16, k), bend: 14, droop: mix(20, 42, k) + 6 * push * k, thumb: mix(0, 7, k) }, { blade: { back: mix(3, 1, k), up: mix(-5, 5, clamp((up - 22) / 52) ** 1.2) }, even: 0.75 * (1 - k) });
-    const right = { ...reachTo([FRAME.x - 0.034, 1.345, FRAME.z + 0.04], [0.35, -1, 0], openHand([0.02, 0.06, -1], [1, 0, 0.02], 0.2)), blade: { back: -4, up: -2 } };
+  wrong: 'His arm goes past shoulder height.',
+  pose(k, { push, wrong = 0 }) {
+    const up = mix(6, 74 + 33 * wrong, k), lean = LEAN - 0.8 * push * k; // he gives a hair back toward the frame as the weight pulls him out
+    const left = raised('L', { up, ahead: mix(18, 16, k), bend: 14, droop: mix(20, 42, k) + 6 * push * k, thumb: mix(0, 7, k) }, { blade: { back: mix(3, 1, k), up: mix(-5, 5, Math.max((up - 22) / 52, 0) ** 1.2) }, even: 0.75 * (1 - k) });
+    const right = { ...reachTo([FRAME.x - 0.034, 1.345, FRAME.z + 0.04], [0.8, 0.5, 0], openHand([0.02, 0.06, -1], [1, 0, 0.02], 0.2)), blade: { back: -4, up: -2 } };
     const legs = { L: legTo('L', { ...flat('L', 0, 0, 10) }, { apart: 0.1 }), R: legTo('R', flat('R', 0, 0.115, 6), { apart: 0.02 }) };
     return { hips: [0.005, 0.894, 0.185], pelvis: facing(-1, { roll: 12 }), chest: facing(1 + 0.6 * push, { roll: lean }), head: facing(1, { roll: lean - 7 }), legs, arms: { L: left, R: right } };
   },

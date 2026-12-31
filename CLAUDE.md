@@ -1,14 +1,14 @@
 # Domestique: start here
 
 Domestique is one training app (ADR 0007: Ride coach and Recovery, then Strength, then Fuel),
-led by a live voice ride coach: a static web app (plain files, no dependencies; only a release is bundled, ADR 0124) that reads
+led by a live voice ride coach: a static web app (plain files, no dependencies; only a release is bundled, ADR 0131) that reads
 Bluetooth power, heart rate and cadence, coaches by voice and haptics, and tells the after-ride
 story. The owner (Eric) rides a Peloton and Garmin with a Pixel 6 in Chrome (ADR 0014). `main`
 deploys to Pages on every green push that changes the site (ADR 0009).
 
-Run `npm run info` first (current picture, enforced rules; `--json`). Read the Rules index atop
-`LESSONS.md` before your first edit, every session (open an entry when its rule applies); add
-one entry per miss when you finish.
+Run `npm run info` first (current picture, enforced rules; `--json`). Read the rules,
+`node tools/kit/lessons.mjs --rules`, before your first edit, every session (open an entry when its rule applies); add
+one file per miss when you finish: `docs/lessons/<name>.md` (ADR 0125).
 
 ## The bar (judge every change against it)
 - **90% task success** on the frozen task bank (`test/ux/tasks.json`).

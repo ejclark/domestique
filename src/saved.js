@@ -12,19 +12,21 @@ import { bringUp, formOf } from './form.js';
 export { K, kindOf, mayTravel };
 
 /** The browser's own store, looked up at each call: tests put one in place late, and a blocked one throws where it is used, not where it is named. */
-const shelf = (name) => ({
+const shelf = (name, told = []) => ({
   getItem: (k) => globalThis[name]?.getItem(k) ?? null,
   setItem: (k, v) => {
     if (!globalThis[name]) throw new Error(`no ${name} here`);
+    const news = told.includes(k) && globalThis[name].getItem(k) !== v;
     globalThis[name].setItem(k, v);
+    if (news) globalThis.dispatchEvent?.(new CustomEvent('domestique:set'));
   },
   removeItem: (k) => globalThis[name]?.removeItem(k),
   key: (i) => globalThis[name]?.key(i) ?? null,
   get length() { return globalThis[name]?.length ?? 0; },
 });
 
-/** What stays on the phone until it is taken out. */
-export const phone = shelf('localStorage');
+/** What stays on the phone until it is taken out. A change to the rider's numbers or lifting setup is told to whoever copies them (home/follow.js). */
+export const phone = shelf('localStorage', [K.coach, K.comeback, K.weight, K.strength]);
 /** What goes when the tab closes. */
 export const tab = shelf('sessionStorage');
 

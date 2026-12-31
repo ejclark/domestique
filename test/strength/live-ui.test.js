@@ -128,7 +128,7 @@ test('Q: "Which set does it mean, and do I have to answer?" the question names t
   assert.equal(ask({ setup: ['Bench flat.'], ms: 15000 }).say, 'Bench flat.', 'then what they have to do');
   assert.equal(ask({ voice: false }).say, '', 'by hand it stands with its buttons');
   const asked = (o) => restFoot({ ms: 80000, voice: true, asked: 'Did you get them all?', askedMs: 0, reps: 13, setup: ['Bench flat.'], ...o });
-  assert.deepEqual(asked({}), { say: 'Last set: did you get all 13?', hint: '“Yes” or “I got 8”', asks: true });
+  assert.deepEqual(asked({}), { say: 'Last set: all 13?', hint: '“Yes” or “I got 8”', asks: true });
   assert.equal(asked({ askedMs: 13000 }).say, 'Bench flat.');
   assert.equal(asked({ reps: 6 }).hint, '“Yes” or “I got 4”', 'never a number above what the set had');
   assert.equal(asked({ soon: true, setup: [] }).say, '', 'no question beside the last seconds');
@@ -146,7 +146,8 @@ test('Q: "Too light. What now?" A step each way says what it is for, the weight 
   const pick = mid.children.find((e) => e.tagName === 'SELECT'); pick.value = '40'; pick.change();
   assert.deepEqual(took, [12.5, 17.5, 40]);
   drawLoads(host, 'One-arm row', { ...aim, up: null });
-  assert.equal(host.children[0].children[2].disabled, true, 'a day that keeps it light');
+  const [, , none] = host.children[0].children;
+  assert.deepEqual([none.tagName, none.textContent, host.children[0].children.length], ['I', '', 3], 'no further: nothing gray to press, and the others keep their places');
   drawLoads(host, '', null);
   assert.equal(host.hidden, true);
 });

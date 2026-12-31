@@ -32,13 +32,13 @@ export function moved(a, b) {
   return bad;
 }
 
-/** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page comes between. */
+/** The start screen with nothing kept. Each screen has its own address (places.js), so from one of them the plain one is no new page: another page of ours comes between, never about:blank (lift-places.mjs load). */
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
-    await p.go('about:blank');
-    await p.go(`${base}strength.html?day=easy`);
+    p.doing = 'leaving the page'; await p.go(`${base}apps.html`);
+    p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?day=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
-    if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
+    p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
   }
 }
 
@@ -113,6 +113,7 @@ const onOffGone = (where, sizes) => ({
       await p.evaluate(`document.getElementById('start').click()`); await run(12000);
       for (let i = 0; i < 12 && (await at()).screen !== 'set'; i += 1) { await say((await at()).ask ? 'no' : 'ready'); await run(2500); }
       await run(12000); await say('pause'); await run(3000);
+      if (await p.evaluate(`document.getElementById('still').hidden`)) { await say('pause'); await run(3000); } // it can fall between two sessions of the microphone (world.js): anyone would say it once more
       await p.evaluate(`document.getElementById('buddy-mic').click()`);
       for (const [when, ms] of [['at once', 1500], ['a minute later', 60000]]) {
         await run(ms);

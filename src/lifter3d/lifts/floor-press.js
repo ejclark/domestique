@@ -1,5 +1,5 @@
 /** Dumbbell floor press: on his back on the floor, knees bent; the floor stops the upper arms and he waits there a beat. */
-import { SIDES } from './kit.js';
+import { SIDES, mix } from './kit.js';
 import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing } from './family-presses.js';
 
 const PRESS = { open: 50, dip: 9.5, turn: 14, sweep: 0.3, under: 2, inward: 7 };
@@ -10,11 +10,12 @@ export default {
   bench: null, kg: 14, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['chest'],
   rest: lyingOn(0, 1, 0.006), once: true,
   work: (s) => levered(s),
-  pose(k, { push, breath }) {
+  wrong: 'His elbows go straight out to the sides, a T.',
+  pose(k, { push, breath, wrong = 0 }) {
     const { fill, give } = braced(k, push, breath), b = pinned(k, { back: 9 });
     return {
       hips: [0.1, 0.1, 0], ...onBack(fill, FLOOR), head: facing(99.5 - 0.8 * push), blades: { back: b.back + 1.5 * give, up: b.up + 1.5 * fill - 1.5 * give },
-      arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, PRESS)])), legs: footing(-0.42, 0.17, 12, 0.1),
+      arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, k, { ...PRESS, open: mix(PRESS.open, 86, wrong) })])), legs: footing(-0.42, 0.17, 12, 0.1),
     };
   },
   sourced: [],

@@ -38,6 +38,10 @@
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
+ *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
+ *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
+ *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mjs)
+ *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
@@ -63,6 +67,8 @@ import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
 import { killedScenario } from './killed.mjs';
+import { homeSetsScenario, sameWorkoutScenario } from './home-sets.mjs';
+import { secondScreenScenario } from './second-screen.mjs';
 import { savedScenario } from './saved.mjs';
 import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
@@ -78,9 +84,16 @@ import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftTipsScenario } from './lift-tips.mjs';
+import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './lift-pair.mjs';
 import { liftTopScenario } from './lift-top.mjs';
+import { liftFrontScenario } from './lift-front.mjs';
+import { liftBackScenario } from './lift-back.mjs';
+import { liftWideScenario } from './lift-wide.mjs';
+import { liftTapsScenario } from './lift-taps.mjs';
+import { liftBetweenScenario } from './lift-between.mjs';
 import { liftPhoneRestScenario } from './lift-phone-rest.mjs';
 import { liftWeightsScenario } from './lift-weights.mjs';
+import { liftRestWordsScenario } from './lift-rest-words.mjs';
 import { liftVisitsScenario } from './lift-visits.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
@@ -193,6 +206,7 @@ export class Cdp {
     c.ws = new WebSocket(url);
     c.next = 1;
     c.pending = new Map();
+    c.longest = new Map(); // by page, the one answer it waited longest for
     c.listeners = [];
     c.ws.onmessage = (e) => {
       const msg = JSON.parse(e.data);
@@ -211,7 +225,11 @@ export class Cdp {
   send(method, params = {}, sessionId) {
     const id = this.next++;
     this.ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
-    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId }));
+    const asked = `${method} ${String(params?.expression ?? params?.url ?? '').slice(0, 90)}`, at = Date.now();
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject, sessionId, asked })).finally(() => {
+      const ms = Date.now() - at;
+      if (ms > (this.longest.get(sessionId)?.ms ?? 0)) this.longest.set(sessionId, { ms, asked });
+    });
   }
 
   /** A fresh, empty browser context with one page rendered as `device`, its errors, requests and what never loaded collected. beside: another page, to be a second tab of the same browser; kept: in the browser's own profile, which outlives it. */
@@ -262,6 +280,18 @@ export class Cdp {
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
       // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
       tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
+      /** Where a page that never answers stands: the last thing asked of it, and its script stopped as it is, or 'idle' when none runs. */
+      where: async () => {
+        const last = [...this.pending.values()].filter((w) => w.sessionId === sessionId).map((w) => w.asked).at(-1) ?? 'nothing';
+        const stopped = new Promise((ok) => { this.listeners.push((m) => m.sessionId === sessionId && m.method === 'Debugger.paused' && ok(m.params.callFrames.slice(0, 6).map((f) => `${f.functionName || '?'} ${f.url.split('/').pop()}:${f.location.lineNumber + 1}`).join(' < '))); });
+        this.send('Debugger.enable', {}, sessionId).catch(() => {}); this.send('Debugger.pause', {}, sessionId).catch(() => {});
+        return `waiting for ${last}; ${await Promise.race([stopped, new Promise((ok) => setTimeout(() => ok('idle'), 3000))])}`;
+      },
+      /** The one answer this page took longest over: a walk four times as long as usual that passes says where the time went (Dec 30: 230 s in place of 60, one run in seven). */
+      longest: () => this.longest.get(sessionId),
+      /** Which page it is and the first of what it says, or that it doesn't answer. */
+      shows: () => Promise.race([evaluate("location.pathname + location.search + ' ' + document.readyState + ': ' + (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 120)"), new Promise((ok) => setTimeout(() => ok('no answer from the page'), 3000))]).catch((e) => `no answer: ${e.message}`),
+      /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours once a film has played on it. A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: (url) => this.send('Page.navigate', { url }, sessionId),
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
@@ -907,6 +937,9 @@ export const SCENARIOS = [
   homeScenario,
   homeCutScenario(serve),
   killedScenario(),
+  homeSetsScenario,
+  sameWorkoutScenario,
+  secondScreenScenario,
   todayScenario,
   appsScenario,
   laptopScenario,
@@ -927,9 +960,17 @@ export const SCENARIOS = [
   liftReloadScenario,
   liftPlacesScenario,
   liftTipsScenario,
+  liftPairScenario,
+  liftPairRestScenario, liftPairWideScenario,
   liftTopScenario,
   liftPhoneRestScenario,
+  liftFrontScenario,
+  liftBackScenario,
+  liftWideScenario,
+  liftTapsScenario,
+  liftBetweenScenario,
   liftWeightsScenario,
+  liftRestWordsScenario,
   liftVisitsScenario,
   lostFileScenario,
   liftScreensScenario,
@@ -953,12 +994,19 @@ export const SCENARIOS = [
  */
 const AT_ONCE = Number(process.env.E2E_AT_ONCE) || 6;
 
+const LONG_WAIT_MS = 100000; // a whole workout inside one page takes up to 81 s on a slow machine
+/** The one answer a walk's pages took longest over, when it was long: said also of a walk that passes. @param {{longest?: Function, beside?: object}} p */
+export function waited(p) {
+  const w = [p, p.beside].map((x) => x?.longest?.()).filter(Boolean).sort((a, b) => b.ms - a.ms)[0];
+  return w?.ms > LONG_WAIT_MS ? `one answer took ${Math.round(w.ms / 1000)} s: ${w.asked}` : undefined;
+}
+
 /**
  * The longest, a ride updated by voice, takes 118 to 193 s on GitHub, by which machine it gets (Dec 24: three runs on the slowest
  * ones, where every neighbor was slow too, were cut off at 200 s). It runs beside the others, so the whole run is no longer; the
  * gate itself gives them all 330 s.
  */
-const LONGEST_MS = 280000;
+const LONGEST_MS = 1000 * (Number(process.argv[process.argv.indexOf('--longest') + 1]) || 280); // --longest 60: a quicker answer while looking for what hangs
 
 /**
  * What the live site is asked too: a check that opens the address it is given, and that no stand-in answers. The updates
@@ -994,7 +1042,8 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
-  const local = url ? null : await serve();
+  const other = process.argv.indexOf('--root'); // another checkout's page, walked by this one's scenarios: does a new one fail on the version that had the fault? (ask.mjs --camera)
+  const local = url ? null : await serve(other > 0 ? process.argv[other + 1] : ROOT);
   const base = url ? (url.endsWith('/') ? url : `${url}/`) : local.url;
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);
@@ -1006,22 +1055,22 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const { queue, alone } = turns(runs.map((r) => r.s));
     const results = [];
     // said as each ends: a run that is cut off at the gate's limit had nothing to show for it (Dec 28)
-    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms`); return r; };
+    const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.waited ? `  ${r.waited}` : ''}${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
       const ts = Date.now();
       try {
         // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
         let late;
-        const limit = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}`)), LONGEST_MS); });
+        const limit = new Promise((_, no) => { late = setTimeout(async () => no(new Error(`no end after ${LONGEST_MS / 1000} s${p.doing ? `, at ${p.doing}` : ''}, ${await p.where().catch(() => '')}`)), LONGEST_MS); });
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
-        return { name, device: d.id, ok: true, ms: Date.now() - ts, detail };
+        return { name, device: d.id, ok: true, ms: Date.now() - ts, detail, waited: waited(p) };
       } catch (err) {
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));
         // a page that waited for a file the server never gave says so, or it reads as a fault of the app's
         const lost = p.lost.length ? `; ${p.lost.length} did not load, first ${p.lost[0]}` : '';
-        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${lost}`, errors: p.errors.slice(0, 3) };
+        if (!turnedAway) return { name, device: d.id, ok: false, ms: Date.now() - ts, why: `${err.message}${p.doing && !err.message.includes(p.doing) ? `, at ${p.doing}` : ''}${/^timed out/.test(err.message) ? `, ${await p.shows()}; ${await p.where().catch(() => '')}` : ''}${lost}`, errors: p.errors.slice(0, 3), waited: waited(p) };
         console.log(`turned away, asked again in a minute: ${name}${lost}`);
       } finally {
         await Promise.race([p.close(), new Promise((r) => setTimeout(r, 3000))]);

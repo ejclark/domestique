@@ -1,7 +1,7 @@
 /**
  * Technique pictures on the strength page (picture first, text second):
  *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
- *    sets x reps and the weight. Tap opens the sheet. A lift with no move
+ *    sets x reps and the weight. Tap opens the sheet, unless onTap has a use for it (front.js). A lift with no move
  *    file yet gets a plain "picture coming" tile, never a broken image.
  *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short tip under it and dots that say there are more (tips.js). What else there is to see (the way in, the
  *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.js says what is shown. All of it fits one screen.
@@ -37,8 +37,8 @@ const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 
 /** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
-export function liftCard(l, kit, { day, aim = null } = {}) {
-  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, onTap: () => openSheet(l.id) });
+export function liftCard(l, kit, { day, aim = null, grows = '', onTap = () => false } = {}) {
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, grows, onTap: () => onTap(l.id) || openSheet(l.id) });
 }
 
 /** What the page shows (how-show.js), the big one first. A small one, tapped, changes places with it. */
@@ -52,14 +52,14 @@ function picture(id, { film, still: url }, big) {
 /** The big one: its tips under it, one at a time, moved by hand (tips.js). A tip that belongs to one moment of the rep has him stand there a beat longer. */
 let tips = null;
 function bigOne(id, show) {
-  const pic = picture(id, show, true), calm = still(), seen = (i) => { if (!show.film) return; if (calm) pic.still && show.stills?.[i] && (pic.still.src = show.stills[i]); else pic.waitAt = show.when?.[i] ?? null; };
+  const pic = picture(id, show, true), calm = still(), seen = (i) => { if (!show.film) return; if (calm) pic.still && show.stills?.[i] && (pic.still.src = show.stills[i]); else pic.waitAt = show.when?.[i] ?? (show.kind === 'pair' ? 0 : null); };
   tips = tipsOf(show.say, (i) => { seen(i); if (!calm) pic.hurry?.(); });
   const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? tips.node : null);
-  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. ')); tips.swipe(node); seen(0);
+  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...(show.hears ?? show.say)].join('. ')); tips.swipe(node); seen(0);
   return node;
 }
 function smallOne(id, show, i) {
-  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'rep' ? 'The lift' : show.say[0] }));
+  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'pair' && shows.some((s) => s.kind === 'rep') ? 'Right and wrong' : ['rep', 'pair'].includes(show.kind) ? 'The lift' : show.say[0] }));
   node.dataset.kind = show.kind;
   if (show.kind === 'wrong') node.setAttribute('aria-label', `The mistake to avoid: ${show.say[0]}`);
   node.addEventListener('click', () => { [shows[0], shows[i]] = [shows[i], shows[0]]; lay(id); });
@@ -167,7 +167,7 @@ export function showDemo(id, where = null, solid = {}) {
       const at = Date.now(), by = figureClock.frame(at);
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
-      host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      host.filmed = { id, t: w.t ?? sec, at, k: w.solid?.k ?? w.at ?? repPhase(move.tempo, w.solid?.sec ?? w.sec ?? 0, move.starts) }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
       const ex = id.split('|')[0], wrong = w.card === 'mistake' ? wrongIn(move) : null;
       from ||= now;
       const in3d = !isFlat && paint(host, wrong ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);

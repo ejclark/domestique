@@ -11,6 +11,7 @@
 import { EXERCISES, RIR, atOrBelow, nextWeight, prevWeight, weightsFor } from './library.js';
 import { MOST as FAR } from './program.js';
 import { mayGoUp, lighterTo, missedLow } from './buddy-plan.js';
+import { warmTo, warmWeight } from './planner.js';
 
 /** Nobody is sent past the top of the program's widened range (progression.js CEILING). */
 const MOST = 20;
@@ -56,22 +57,62 @@ export function nextLoads(session, row, kit) {
 /**
  * The same weight as something to set (lift-tile.js weightWays): a step each way, or any weight the kit has, so a first guess that was far
  * off is one pick away and not a set for every step. Whatever is picked goes the way a step does, with its question (limits-live.js).
- * @param {import('./session.js').Session} session @param {object|null} row its last logged set, reps left answered
+ * Nobody has to say first how many more they could have done: the control stood behind that question, and was missed (Dec 30).
+ * @param {import('./session.js').Session} session @param {object|null} row its last logged set
  * @param {(weight: number) => void} take @returns {object|null} null: nothing to choose
  */
 export function loadAim(session, row, kit, take) {
-  const near = nextLoads(session, row, kit);
-  if (!near.length) return null;
-  const ex = EXERCISES[row.ex], plan = later(session, row.ex), at = plan.weight;
-  const most = plan.asIs ? Math.max(at, row.weight) : Infinity; // held for what hurts, or gone on with: never heavier than it was, by tap as by voice (buddy-commands.js weightTo)
+  const plan = row?.kind === 'work' && !['body', 'band'].includes(row.load) ? later(session, row.ex) : null;
+  return plan && aimOf(plan, kit, take, aimAt(row, plan, plan.weight, kit));
+}
+
+/** The most a set can be put to: held for what hurts, or gone on with, never more than the day had, by tap as by voice; a tap down can be taken back. */
+export const mostOf = (step) => (step.asIs ? step.day?.weight ?? step.weight : Infinity);
+
+/** @param {object} plan the coming set @param {number} reps to shoot for */
+function aimOf(plan, kit, take, reps) {
+  const ex = EXERCISES[plan.ex], at = plan.weight, most = mostOf(plan);
   const [up, down] = [nextWeight(ex, kit, at), prevWeight(ex, kit, at)];
-  return {
-    id: row.ex, weight: at, reps: aimAt(row, plan, at, kit), unit: ex.load === 'each' ? 'lb each' : 'lb',
-    weights: [...new Set([...weightsFor(ex, kit), at])].filter((w) => w <= most).sort((a, b) => a - b),
+  const weights = [...new Set([...weightsFor(ex, kit), at])].filter((w) => w <= most).sort((a, b) => a - b);
+  return weights.length < 2 ? null : {
+    id: plan.ex, weight: at, reps, unit: ex.load === 'each' ? 'lb each' : 'lb', weights,
     set: (lb) => { if (lb !== at && lb <= most) take(lb); },
-    up: up == null || up > most || (at >= row.weight && !near.some((l) => l.way === 'up')) ? null : () => take(up), // a day that keeps the lift light offers no step up; picked from the list it is their word
+    up: up == null || up > most ? null : () => take(up), // also on a light day, or a second time: then it asks, and says why (limits-live.js pick)
     down: down < at ? () => take(down) : null,
   };
+}
+
+/**
+ * The same for the lift on the screen, at any moment: the one that comes, before its first set too, or the one under way. A set under way
+ * keeps its weight, so what is logged is what was lifted: the sets after it get the new one (from: 'next'). In a real workout
+ * (Dec 30) the first weights were far off, and until a set of a lift was done nothing on the page could change it.
+ * @param {(ex: string, weight: number) => void} take @returns {object|null} null: it has no weight, or no set left. warm: what it is warmed up with next; fresh: it isn't the lift just done, so "too heavy?" would be read as about that one
+ */
+export function comingAim(session, kit, take) {
+  const now = ['ready', 'set'].includes(session.phase), next = now ? session.step : session.next;
+  const plan = next && comingSet(session, next.ex);
+  if (!plan || ['body', 'band'].includes(plan.load)) return null;
+  const row = session.log.findLast((r) => r.ex === plan.ex && r.kind === 'work') ?? null;
+  const aim = aimOf(plan, kit, (lb) => take(plan.ex, lb), row && !now ? aimAt(row, plan, plan.weight, kit) : plan.reps);
+  const last = session.log.findLast((r) => r.kind === 'work');
+  return aim && { ...aim, fresh: now || last?.ex !== plan.ex, warm: session.phase !== 'set' && next.kind === 'warmup' ? next.weight : null, from: session.phase === 'set' && next.kind === 'work' ? 'next' : '' };
+}
+
+/** The next working set of a lift that hasn't begun. */
+export const comingSet = (session, ex) => session.steps.slice(session.i + (session.phase === 'ready' ? 0 : 1)).find((s) => s.ex === ex && s.kind === 'work') ?? null;
+
+/**
+ * Another weight for a lift's sets still to come, the one being set up included, and for its warm-ups: theirs from here on. By voice and by tap.
+ * @param {{tap?: boolean}} [o] tap: the set under way keeps its weight, where a voice says what is in their hands; and back at the day's weight nothing was said, so a tap by mistake costs nothing
+ */
+export function putOn(session, ex, lb, kit, { tap = false } = {}) {
+  const now = session.phase === 'ready' || (session.phase === 'set' && !tap), step = session.steps.slice(session.i + (now ? 0 : 1)).find((s) => s.ex === ex && s.kind === 'work');
+  const day = step?.day ?? step, back = tap && day?.weight === lb;
+  if (step && lb > step.weight) session.raised.add(ex);
+  if (back && !session.log.some((r) => r.ex === ex && r.kind === 'work')) session.raised.delete(ex);
+  session.setWeight(ex, lb, (n) => warmWeight(ex, kit, lb, n), { now });
+  session.steps = warmTo(session.steps, session.i, session.phase === 'ready', ex, lb, kit)
+    .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })); // limits.js cameFrom
 }
 
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */
@@ -122,7 +163,7 @@ export function found(session, row, kit) {
 export function followSet(session, row, kit) {
   if (!row || row.kind !== 'work' || (row.rir == null && !(row.aim && missedLow(session, row)))) return;
   const plan = later(session, row.ex);
-  if (plan && session.chosen === row.ex) return takeLoad(session, row, plan.weight, kit);
+  if (plan && session.picked(row.ex)) return takeLoad(session, row, plan.weight, kit);
   const down = missedLow(session, row) ? lighterTo(session, row, kit) : null;
   takeLoad(session, row, down ?? row.weight);
 }

@@ -54,9 +54,16 @@ export function putDown(ex, sec) {
   return { way, down: n - way, t: sec, svg: waySvg(moveFor(ex), way, { box: outBox(moveFor(ex), sec) }) };
 }
 
+/** The presses the 3D lifter sits up from, and the seconds he takes (../lifter3d/way-in/lie-back.js DOWN). */
+const SITS_UP = { 'db-bench': 5.1, 'close-press': 5.1 };
 /** How long that takes, ms: a rest that begins with it has that much less for its film. */
-export const downMs = (ex) => (putsDown(ex) ? ((wayIn(moveFor(ex))?.length ?? 1) - 1) * STEP_S * 1000 : 0);
-/** The same for the 3D lifter, who can't sit up yet: 0 arms straight up, 1 the weights at his chest. */
+export const downMs = (ex) => (putsDown(ex) ? Math.max(((wayIn(moveFor(ex))?.length ?? 1) - 1) * STEP_S, SITS_UP[ex] ?? 0) * 1000 : 0);
+/**
+ * The same for the 3D lifter, what live.js draws: down, the seconds, where he sits up with them on his thighs; k for the presses he can't sit up from yet (on a tilted bench, on the floor): 0 arms straight up, 1 the weights at his chest.
+ * @param {string} ex @param {number} sec after the last rep
+ */
+export const downSolid = (ex, sec) => ({ k: downPress(sec), back: false, ...(SITS_UP[ex] && { down: Math.max(0, sec) }) });
+/** 0 arms straight up, 1 the weights at his chest. */
 export const downPress = (sec) => ease(sec / STEP_S);
 
 /** The picture's edges on the way: the rep's own close view opens to the whole lifter, so nothing jumps in size. @param {object} move @param {number} sec */

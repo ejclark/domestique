@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 const { seconds } = JSON.parse(readFileSync(new URL('./times.json', import.meta.url), 'utf8'));
 /** One nobody has timed yet, seconds. */
 const UNTIMED = 20;
+/** One that runs by itself holds the whole machine, where about four others would have run beside each other (Dec 30: three of them on one part made it 100 s longer than the next). */
+const ALONE = 4;
 
 /** @param {string} text "2/3" @returns {{n: number, of: number}} */
 export function partOf(text) {
@@ -15,13 +17,13 @@ export function partOf(text) {
   return { n: Number(m[1]), of: Number(m[2]) };
 }
 
-/** Every scenario in exactly one share. @template {{name: string}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
+/** Every scenario in exactly one share. @template {{name: string, alone?: boolean}} S @param {S[]} list @param {number} of @returns {S[][]} each in the list's own order */
 export function shares(list, of, times = seconds) {
   const cost = (s) => times[s.name] ?? UNTIMED;
   const parts = Array.from({ length: of }, () => ({ sum: 0, has: new Set() }));
   for (const s of list.toSorted((a, b) => cost(b) - cost(a) || (a.name < b.name ? -1 : 1))) {
     const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));
-    least.sum += cost(s);
+    least.sum += cost(s) * (s.alone ? ALONE : 1);
     least.has.add(s);
   }
   return parts.map((p) => list.filter((s) => p.has.has(s)));

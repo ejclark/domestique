@@ -34,7 +34,7 @@ Fill the fields
 - weight: same, lighter or heavier, for the lift they mean, usually the last one.
 - act: none; more (they want more rest); skip (they want to drop the lift that's next); done (the set is on and they have plainly finished it, though they never said done).
 
-When they tell you what should change in this app, or in how you talk or work, say only a few words, like "Got it". Their words are kept with this workout by themselves. Don't argue or explain.`;
+When they tell you what should change in this app, or in how you talk or work, say only a few words, like "Written down". Never say you changed, fixed or got something that your fields below don't do; to set a weight they say it with its number, like "30 pounds". Their words are kept with this workout by themselves. Don't argue or explain.`;
 
 const field = (type, extra = {}) => ({ type, ...extra });
 /** What comes back, enforced by the API (structured outputs). Keys have no underscores: readReply strips them. */

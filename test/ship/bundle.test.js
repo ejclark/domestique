@@ -1,4 +1,4 @@
-/** The bundle a release is made of (tools/bundle, docs/adr/0124): every page has one, nothing is in it twice, nothing it finds by name or place at run time is lost, and it tells nobody anything. */
+/** The bundle a release is made of (tools/bundle, docs/adr/0131): every page has one, nothing is in it twice, nothing it finds by name or place at run time is lost, and it tells nobody anything. */
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';

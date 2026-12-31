@@ -6,12 +6,18 @@
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "someone new sets" --shots "{out}"
  */
 import { writeFileSync } from 'node:fs';
+import { worldSource } from '../rehearse/world.js';
+import { fresh } from './lift-mic.mjs';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** The day with the longest names beside a bench, the one with eight lifts, and the short one, whose names stand large. */
 const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift']];
 const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
+/** Page code: four days a week, and nothing lifted yet. */
+const FOUR = `(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`;
+/** Where every moment of a workout is walked: the three laptop sizes, a TV, and a phone each way. */
+const MOMENTS = [['laptop 1280', 1280, 720, false], ['laptop 1440', 1440, 900, false], ['laptop short', 1440, 700, false], ['TV', 1920, 1080, false], ['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 780, 360, true]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
 const FAULTS = (thumb) => `(() => {
   const seen = [...document.querySelectorAll('.st-lbs')].filter((n) => n.checkVisibility()), bad = [];
@@ -33,6 +39,46 @@ const FAULTS = (thumb) => `(() => {
   return { n: seen.length, bad };
 })()`;
 
+/** Page code: the ways to change a weight that stand on the workout's screen: what each says, and whether a press lands on it. */
+const NOW = `(() => {
+  const live = document.getElementById('live'), W = innerWidth, H = innerHeight, all = [...live.querySelectorAll('#load-pick .st-lbs > button, #load-pick select, .st-on-weight')].filter((e) => e.checkVisibility());
+  const text = [...live.querySelectorAll('#label, #clock, .st-next-name, #exercise, #steps li, .st-ask-line, .st-ask-ways button, #lift-ctl button, #count-ctl button, #rest-ctl button, #done, #set-was, #set-say, .st-count-in, .st-count-in *, #target .st-cell, .st-next-target .st-cell')].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.textContent.trim() && getComputedStyle(e).clipPath === 'none');
+  const box = document.querySelector('#load-pick:not([hidden]) .st-lbs')?.getBoundingClientRect(), over = !box?.width ? [] : text.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const q = e.matches('button') ? e.getBoundingClientRect() : r.getBoundingClientRect(); return Math.min(q.right, box.right) - Math.max(q.left, box.left) > 2 && Math.min(q.bottom, box.bottom) - Math.max(q.top, box.top) > 3; }).map((e) => e.id || e.textContent.trim().slice(0, 30));
+  const ways = all.map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { what: e.getAttribute('aria-label'), high: Math.round(r.height), hit: Boolean(at && (at === e || e.contains(at))), out: r.right > W + 1 || r.bottom > H + 1 || r.x < -1 }; });
+  const go = [...document.querySelectorAll('#done, #skip')].find((e) => e.checkVisibility()), g = go?.getBoundingClientRect(), on = g && document.elementFromPoint(g.x + g.width / 2, g.bottom - 6);
+  return { screen: live.dataset.screen, go: Boolean(g && g.bottom <= H + 1 && on && (on === go || go.contains(on))), wide: document.documentElement.scrollWidth - W, tall: document.documentElement.scrollHeight - H, ways, over, plus: document.querySelectorAll('#load-pick .st-lbs > button').length, asked: Boolean(document.querySelector('#ask-box:not([hidden]) .st-ask-ways button') || !document.getElementById('ask').hidden) };
+})()`;
+/** Every moment of a workout that begins with weights a stranger was given: is there a way to change the one on the screen? With the microphone blocked, so by hand. */
+async function everyMoment(p, base, [size, width, height, mobile], shot) {
+  const bad = [], run = (ms) => p.evaluate(`rehearsal.run(${ms})`), seen = {};
+  await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+  await fresh(p, base); await p.evaluate(FOUR); await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
+  await p.waitFor(`${READY} && window.rehearsal`, 'the lifting page');
+  await p.evaluate(`rehearsal.ear.die(); document.getElementById('start').click()`); await run(1500);
+  const press = (q) => p.evaluate(`(() => { const b = [...document.querySelectorAll('${q}')].filter((e) => e.checkVisibility() && !e.disabled).pop(); b?.click(); return Boolean(b); })()`);
+  for (let i = 0; i < 6 && await press('#ask-box:not([hidden]) .st-ask-ways button'); i += 1) await run(1500);
+  const look = async (when) => {
+    const v = await p.evaluate(NOW); seen[when] = v.ways.length; await shot(`${size}-${when}`);
+    if (!v.go) bad.push(`${size}, ${when}: the button that goes on is off the screen or covered`);
+    if (v.wide > 1) bad.push(`${size}, ${when}: the page is ${v.wide} px too wide`);
+    if (v.tall > 1) bad.push(`${size}, ${when}: the page scrolls by ${v.tall} px`);
+    if (!v.ways.length) bad.push(`${size}, ${when}: no way to change the weight`);
+    for (const w of v.ways) if (!w.hit || w.out || w.high < (mobile ? 44 : 30)) bad.push(`${size}, ${when}: "${w.what}" can't be pressed: ${JSON.stringify(w)}`);
+    if (!v.asked && v.plus !== 2) bad.push(`${size}, ${when}: ${v.plus} of − and +`);
+    if (v.over.length) bad.push(`${size}, ${when}: it lies over ${v.over.join(', ')}`);
+  };
+  await look('before the first set');
+  await press('#done'); await run(3000); await press('#options'); await run(1000); await look('in a set, its options open');
+  await press('#options'); await run(500); await press('#done'); await run(9000); await look('after a warm-up');
+  for (let i = 0; i < 30; i += 1) {
+    const at = await p.evaluate(`(() => { const l = document.getElementById('live'); return [l.dataset.screen, /set 1 of/.test(document.getElementById('next').textContent) && l.dataset.screen === 'rest' && !/Warm-up/.test(document.getElementById('next').textContent) && document.getElementById('sets-done').textContent + document.getElementById('progress').textContent]; })()`);
+    if (at[0] === 'rest' && at[1] && await p.evaluate(`!document.getElementById('set-was').hidden || !document.getElementById('ask').hidden || !document.getElementById('ask-box').hidden`)) { await run(9000); await look('before the next lift, never done today'); break; }
+    await press(at[0] === 'rest' ? '#skip' : '#done'); await run(2500);
+  }
+  if (!seen['before the next lift, never done today']) bad.push(`${size}: no rest before a lift that is new today`);
+  return { bad, seen };
+}
+
 export const liftWeightsScenario = {
   name: 'someone new sets their weights: seen at once, a little or a lot, and kept',
   async run(p, base) {
@@ -52,7 +98,7 @@ export const liftWeightsScenario = {
     };
     for (const [days, day, has] of DAYS) {
       await size(width, height, true);
-      if (days === 4) { await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`); }
+      if (days === 4) { await p.evaluate(FOUR); }
       await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
@@ -79,9 +125,7 @@ export const liftWeightsScenario = {
     must(await number('split-squat') === two && await number('db-bench') === '50', 'gone after a reload');
 
     // with the keys: the focus stays on + through each step
-    // the list is drawn once more when the workouts have been read (main.js readGoes), a moment after the page is ready: on a busy machine that took the focus between two steps (Dec 29)
-    await p.waitFor(`(() => { const n = ${live('row+')}; if (window.rowWas !== n) { window.rowWas = n; window.rowSince = performance.now(); } return performance.now() - window.rowSince > 1000; })()`, 'the list to stand still');
-    await p.evaluate(`${live('row+')}.focus()`);
+    await p.waitFor(`(() => { const b = ${live('row+')}; if (document.activeElement === b && window.focusHeld) return true; window.focusHeld = document.activeElement === b; b.focus(); return false; })()`, 'the focus on +'); // the page draws once more just after it opens
     const row = Number(await number('row'));
     for (let k = 0; k < 2; k += 1) await p.evaluate('document.activeElement.click()');
     must(Number(await number('row')) > row + 2.5, `twice + with the keys: ${row} to ${await number('row')}`);
@@ -92,6 +136,24 @@ export const liftWeightsScenario = {
     const first = await p.evaluate(step), lbs = Number(/([\d.]+) lb/.exec(first)?.[1]);
     must([Number(two), Number(two) / 2].includes(lbs), `the workout begins at "${first}": neither ${two} nor its warm-up of half that`);
     await shot('phone-workout');
-    return { sizes: SIZES.length };
+    // after the first real set at a weight they set: how to change it stands there, and nothing had to be answered or opened first (LESSONS 142)
+    const screen = `document.getElementById('live').dataset.screen`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
+    const trail = `(window.trail ??= [])`;
+    await p.waitFor(`(() => {
+      const at = ${screen}, now = [at, at === 'set' ? ${step} : document.getElementById('next').textContent.slice(0, 40), ${up('ask')} ? 'asked' : ''].filter(Boolean).join(' | ');
+      if (${trail}.at(-1) !== now) ${trail}.push(now);
+      if (at === 'rest' && window.liftedIt) return true;
+      window.liftedIt = at === 'set' && /(^|\\D)${two} lb/.test(${step}); // the set they are in, not "Last set": that line gives way to a blocked microphone or a voice that stopped, as here
+      [...document.querySelectorAll('#skip, #done')].find((b) => b.checkVisibility())?.click();
+      return false;
+    })()`, 'the rest after the first working set', 60000).catch(async (e) => { await shot('phone-rest-after-lost'); throw new Error(`${e.message}: ${(await p.evaluate(trail)).join(' > ')}`); });
+    await shot('phone-rest-after');
+    const ways = await p.evaluate(`[...document.querySelectorAll('#load-pick .st-lbs > button, #load-pick select')].map((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })`);
+    must(!(await p.evaluate(up('ask'))) && ways.length === 3 && ways.every(Boolean), `after a set, the weight can't be changed: ${JSON.stringify(ways)}`);
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    const all = [];
+    for (const it of MOMENTS) { const { bad: b, seen } = await everyMoment(p, base, it, shot); bad.push(...b); all.push(`${it[0]} ${Object.values(seen).join('/')}`); }
+    must(!bad.length, `${bad.length}: ${bad.slice(0, 14).join('; ')}`);
+    return { sizes: SIZES.length, moments: all };
   },
 };

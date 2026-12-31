@@ -42,19 +42,19 @@ export function bracing({ clock, total, drift = null }) {
   return (sec) => ({ effort: read(quick, sec + 0.06), after: read(slow, sec - 0.05), breath: read(air, sec), drift: read(out, sec + 0.02), hips: read(out, sec + 0.12), last: read(out, sec - 0.08) });
 }
 
-/** Put it on a pose. how: { lean, breath } scales for one lift (0 leaves that part out). shrugs: 1 for the one lift whose shoulders still go up and down with the effort, until its own pose is put right (lifts/incline-curl.js). stands: only his feet hold him; lies: a pad or the floor does. */
+/** Put it on a pose. how: { lean, breath } scales for one lift (0 leaves that part out). stands: only his feet hold him; lies: a pad or the floor does. */
 export function braced(pose, b, { stands, lies, how = {} } = {}) {
-  const { lean: L = 1, breath: B = 1, shrugs = 0 } = how, e = clamp(b.effort, 0, 1.3), full = b.breath - 0.5;
+  const { lean: L = 1, breath: B = 1 } = how, e = clamp(b.effort, 0, 1.3), full = b.breath - 0.5;
   // against the weight: his hips go back over his heels first, then the trunk, then the head, never as one plate
   const lean = (d) => (stands ? MOST.lean * Math.tanh(d / LEANS) * L : 0), back = lean(b.drift), first = lean(b.hips), sway = stands ? MOST.sway * Math.tanh(b.hips / LEANS) * L : 0;
   // breath in lifts the ribs, bracing draws them down over the pelvis
-  const ribs = MOST.breath * full * 2 * 0.5 * B - MOST.ribs * (e - 0.4) * B, hips = pose.hips, blades = shrugs ? { back: (pose.blades?.back ?? 0) + 7 * (e - 0.3), up: (pose.blades?.up ?? 0) + 1.4 * full + 22 * (b.after - 0.55) } : pose.blades;
+  const ribs = MOST.breath * full * 2 * 0.5 * B - MOST.ribs * (e - 0.4) * B, hips = pose.hips;
   return {
     ...pose, hips: stands ? add(hips, [sway, -MOST.low * clamp(e) * L, 0]) : lies ? hips : add(hips, [0, -MOST.stir * clamp(b.after), 0]),
     legs: stands ? pose.legs : Object.fromEntries(SIDES.map((s) => { const l = pose.legs[s]; return [s, { ...l, pole: add(l.pole, [0, 0, sign(s) * MOST.drive * (b.after - 0.4) * L]) }]; })), // feet press the floor: the knees open a finger's width
     pelvis: qmul(tip(first * 0.4 - 0.8 * ribs * (stands ? 1 : 0)), pose.pelvis), chest: qmul(tip(back + ribs), pose.chest),
     head: qmul(tip(lean(b.last) * 0.3 + ribs * 0.3 - MOST.nod * (b.after - 0.45)), pose.head ?? pose.chest),
-    blades, curve: pose.curve ?? [0.03, 0.2, 0.48, 0.8, 1],
+    curve: pose.curve ?? [0.03, 0.2, 0.48, 0.8, 1],
   };
 }
 /**

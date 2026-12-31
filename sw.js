@@ -1,5 +1,5 @@
 /**
- * Service worker: makes Domestique installable, lets it open without signal, and after an update fetches only the files that changed (ADR 0124).
+ * Service worker: makes Domestique installable, lets it open without signal, and after an update fetches only the files that changed (ADR 0131).
  *
  * A release brings files.json: the version, and a short hash of every file. A page names its version on its own style sheets (?v=), and is held to that
  * version's list as long as it is open. A file is kept by what is in it, so one that is the same in the next release, or has two names, comes once.

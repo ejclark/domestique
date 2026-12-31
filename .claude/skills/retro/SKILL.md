@@ -23,4 +23,4 @@ check takes and what stopped it: GitHub's own runs of `test-and-deploy`.
 
 ## 3. Act
 Small and safe: a draft now, commit subject starting "Kit:". Anything else that is real: a GitHub issue. The rest is let go, the same day.
-Merge LESSONS rules that say the same thing (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`).
+Merge LESSONS rules that say the same thing (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`). Rules in `docs/lessons/` that say the same become one file.

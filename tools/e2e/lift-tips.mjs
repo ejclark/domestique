@@ -17,8 +17,10 @@ export const liftTipsScenario = {
   name: 'the tips on a how-to page: they stay, a swipe moves them, nothing shifts',
   async run(p, base, device, snap = async () => {}) {
     const look = () => p.evaluate(LOOK), finger = await p.evaluate(`matchMedia('(pointer: coarse)').matches`);
-    await p.go(`${base}strength.html#how-rdl`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
+    await p.go(`${base}strength.html#how-ez-rdl`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.waitFor(`document.querySelector('#tech lift-loop')?.dataset.state === 'plays' && document.querySelector('#tech lift-loop').film?.currentTime > 0`, 'the clip');
+    // right beside wrong is first and has no words: the lift itself, with its tips, is a tap away
+    await p.tap('.st-show-small[data-kind="rep"]'); await p.waitFor(`document.querySelector('.st-show-big').dataset.kind === 'rep' && document.querySelector('.st-show-big lift-loop')?.film?.currentTime > 0`, 'the lift itself');
     const swipe = async (by) => {
       const { clip: [l, t, r, b] } = await look(), y = (t + b) / 2, x = (l + r) / 2, at = (i) => ({ x: x + (by * i) / 6, y });
       for (let i = 0; i <= 6; i += 1) {

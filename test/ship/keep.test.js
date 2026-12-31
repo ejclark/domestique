@@ -1,4 +1,4 @@
-/** A page that was open before a release can still ask for its own pieces after it (tools/weight/keep.mjs, docs/adr/0124). */
+/** A page that was open before a release can still ask for its own pieces after it (tools/weight/keep.mjs, docs/adr/0131). */
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

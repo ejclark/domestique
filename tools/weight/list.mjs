@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Writes files.json: this version, and a short hash of every file a phone may ask for, and which scripts each page can ever need (tools/bundle). The last step of build-site.sh; sw.js holds a page to it (docs/adr/0124). node tools/weight/list.mjs <built site> <version> */
+/** Writes files.json: this version, and a short hash of every file a phone may ask for, and which scripts each page can ever need (tools/bundle). The last step of build-site.sh; sw.js holds a page to it (docs/adr/0131). node tools/weight/list.mjs <built site> <version> */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

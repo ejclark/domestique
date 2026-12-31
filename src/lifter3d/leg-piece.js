@@ -10,7 +10,7 @@ import { tube, rod, slab, moved, mesh, plate } from './shapes.js';
 
 export const LEG_BENCH = { incline: 15, seat: -15 };
 /** Side view, metres. pivot: the lever's axle; ext, curl, horn: how far each sits from it and at what angle the lever hangs at rest, degrees up from straight out; roller, horns: lengths from a size drawing. */
-export const LEG = { pivot: [1.08, 0.75], ext: { far: 0.34, at: -72 }, curl: { far: 0.355, at: 24 }, horn: { far: 0.48, at: -34 }, roller: { r: 0.07, long: 0.24, gap: 0.05 }, horns: { r: 0.025, long: 0.177 }, pad: { x: 1.0, top: 0.7, deep: 0.17, wide: 0.25 } };
+export const LEG = { pivot: [1.165, 0.75], ext: { far: 0.34, at: -72 }, curl: { far: 0.355, at: 24 }, horn: { far: 0.48, at: -34 }, roller: { r: 0.07, long: 0.24, gap: 0.05 }, horns: { r: 0.025, long: 0.177 }, pad: { x: 1.0, top: 0.68, deep: 0.17, wide: 0.25 } };
 /** How far a roller can be moved on its arm, from the pivot, so its height at rest stays in the maker's range: extension 0.318 to 0.445 m over the floor, curl 0.853 to 0.9. */
 export const ROOM = { ext: [0.29, 0.42], curl: [0.3, 0.39] };
 /** Where the three sit when the lever has swung up by so many degrees. */
@@ -41,7 +41,7 @@ export function makeLegPiece(paint) {
   g.add(mesh([rod([px, py, -0.05], [px, py, 0.05], 0.014), rod([post - 0.05, 0.36, 0], [post - 0.032, 0.36, 0], 0.012)], paint.bright));
   const cushion = both((s) => { const c = slab(pad.deep, pad.wide, 0.062, { soft: 0.022, r: 0.03 }); c.rotateZ(rad(6)); return moved(c, pad.x + 0.015, pad.top, s * (0.055 + pad.wide / 2)); }); g.add(mesh(cushion, paint.pad));
   for (const s of [1, -1]) { // the handles, back and down along the bench's slope
-    const a = [pad.x + 0.01, pad.top - 0.09, s * 0.29], b = [pad.x - 0.06, pad.top - 0.105, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
+    const a = [pad.x + 0.01, pad.top - 0.06, s * 0.29], b = [pad.x - 0.06, pad.top - 0.075, s * 0.325], [ex, ey] = down(b[0], b[1], 0.03), [fx, fy] = down(b[0], b[1], 0.24);
     g.add(mesh([rod(a, b, 0.012), rod(b, [ex, ey, b[2]], 0.012)], paint.steel), mesh([rod([ex, ey, b[2]], [fx, fy, b[2]], 0.0165, 22)], paint.dark));
   }
   // the lever, drawn at rest about its axle

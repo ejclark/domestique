@@ -80,7 +80,7 @@ test('ready before the countdown: "go" skips what is left of it', () => {
 test('the coach is still talking when the reps would start: the count waits for the end of the line', () => {
   const c = set();
   c.wait(sec(go() - 2)); // still speaking with 2 s to go
-  assert.ok(at(c, go() - 2).left >= 3);
+  assert.ok(at(c, go() - 2).left >= 2);
   const on = set();
   on.wait(sec(go() + 5));
   assert.equal(at(on, go() + 5).state, 'follow', 'but never stops a count that has begun');

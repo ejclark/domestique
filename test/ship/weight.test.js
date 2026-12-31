@@ -1,5 +1,5 @@
 /**
- * Nothing goes out bigger than it has to be (docs/adr/0123). On Dec 29 a new 3D man went live at twice the size he needed, past
+ * Nothing goes out bigger than it has to be (docs/adr/0130). On Dec 29 a new 3D man went live at twice the size he needed, past
  * a size limit that somebody had just raised. Here the site is built as a release builds it, and every file in it is packed again to see if it gets smaller.
  * Below that: kinds of waste put in on purpose. Each has to be seen, or this check is worth nothing.
  */

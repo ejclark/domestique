@@ -116,12 +116,12 @@ test('P-41 "How hard do I push this set?" Shown big on the set screen and said a
   assert.equal(speechFor({ type: 'go', step: { kind: 'work', set: 1, rir: [1, 3] } }).say, 'Go. Leave 1 to 3 in the tank.');
 });
 
-test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the way in is a picture beside him', () => {
-  has('tech', /^# Split squat \[Close\]$/m, /^Big: the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
+test('T1 "How do I do the first lift, and get into position?" One tap: he does it, moving, and the lift from two sides and the way in are pictures beside it', () => {
+  has('tech', /^# Split squat \[Close\]$/m, /^Big: right beside wrong, moving/m, /^\[Small picture, a tap makes it big\] the lift, moving$/m, /^\[Small picture, a tap makes it big\] getting into it: One long step forward$/m);
 });
 
-test('T2 "What should I avoid on it?" The mistake is a picture with its name', () => {
-  has('tech', /^\[Small picture, a tap makes it big\] the mistake to avoid: Chest folding forward$/m);
+test('T2 "What should I avoid on it?" He does it beside himself doing it right, and it has its name', () => {
+  has('tech', /^Big: right beside wrong, moving: Right and wrong together\. The mistake: Chest folding over$/m);
 });
 
 test('Q12 "How long until my next set, and what is it?" (coach) A huge countdown and the next set\'s target', () => {

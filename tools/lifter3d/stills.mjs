@@ -39,7 +39,7 @@ export const KINDS = ['far'];
 /** Which man it is: the drawn one adds nothing, the film man who he is and his shorts, so a new face asks for new pictures. */
 /** Which man a page draws: the one the app shows, or `--man film` for his pictures before he is switched on (who.js). For a page's address. */
 export const whom = (args = process.argv) => (args.includes('--man') ? `&man=${args[args.indexOf('--man') + 1]}` : '');
-const him = FILMED ? [FILM, JSON.parse(readFileSync(new URL('../../src/lifter3d/man/laptop/shape.json', import.meta.url), 'utf8')).of] : []; // of: who he is, however his files are packed (film-man/squeeze.mjs)
+const him = FILMED ? [FILM, JSON.parse(readFileSync(new URL('../../src/lifter3d/man/laptop/shape.json', import.meta.url), 'utf8')).of, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/film-man-bend.js', import.meta.url))).digest('hex')] : []; // of: who he is, however his files are packed (film-man/squeeze.mjs), and how he bends
 /** What he has on top, for the name of a picture: another cloth or another fit, another picture. @param {string} outfit a name in TOPS */
 export const worn = (outfit) => { const { top } = TOPS[outfit]; return [...him, ...(top ? [top, createHash('sha256').update(readFileSync(new URL('../../src/lifter3d/body/tank.bin', import.meta.url))).digest('hex')] : [])]; };
 
@@ -48,7 +48,7 @@ export async function names(ids = MOVED, outfit = 'tank') {
   const body = await readBody(), lifts = await loadLifts(ids), out = {};
   for (const id of ids) {
     const lift = dialCup(onLegPiece(lifts[id])), show = perform(lift, body), near = (v) => Math.round(v * 200) / 200 + 0;
-    const at = [0, 0.5, 1].map((k) => Object.values(show.by(k).joints).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
+    const at = [0, 0.5, 1].map((k) => [show.by(k)].flatMap((s) => [...Object.values(s.joints), ...Object.values(s.hinge)]).flatMap((j) => (Array.isArray(j) ? j : Object.values(j).flat())).filter(Number.isFinite).map(near));
     out[id] = createHash('sha256').update(JSON.stringify([at, SPOTS[id]?.main, lift.bench ?? null, lift.gear?.map((g) => g.kind) ?? [], SMALL[id] ?? null, SIZE, ...worn(outfit)])).digest('hex').slice(0, 12);
   }
   return out;
