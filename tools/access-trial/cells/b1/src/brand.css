@@ -1,0 +1,4 @@
+/* The app's colors and lettering. Each color has one job: --ok on or chosen, --warn act now, --accent the plan, --bad danger, --go the one button to press first. */
+:root { color-scheme: dark; --bg: #040a16; --panel: #0a1428; --edge: rgba(150, 180, 230, .22); --text: #c8d3e6; --strong: #dbe4f2; --muted: #8a9abb; --accent: #1aa8be; --ok: #a8d936; --warn: #e09a1c; --bad: #e0574f; --go: #a8d936; --on-go: #0b0f1a; --font-num: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; --font-text: Manrope, ui-sans-serif, system-ui, sans-serif; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #eef2f8; --panel: #ffffff; --edge: rgba(20, 40, 80, .28); --text: #26324a; --strong: #0b1426; --muted: #52607c; --accent: #0b6f80; --ok: #4a6b00; --warn: #8a5600; --bad: #b3261e; } }
+body { background: var(--bg); color: var(--text); font-family: var(--font-text); }

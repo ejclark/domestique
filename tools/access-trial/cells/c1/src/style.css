@@ -1,0 +1,213 @@
+@import '@awesome.me/webawesome/dist/styles/webawesome.css';
+@import './brand.css';
+
+/* Web Awesome's tokens, pointed at the app's colors. The brand colors change with light and dark by themselves. */
+:root {
+  --line: color-mix(in srgb, var(--muted) 78%, transparent);
+
+  --wa-font-family-body: var(--font-text);
+  --wa-font-family-heading: var(--font-num);
+
+  --wa-color-surface-default: var(--panel);
+  --wa-color-surface-raised: var(--panel);
+  --wa-color-surface-lowered: var(--bg);
+  --wa-color-surface-border: var(--edge);
+  --wa-color-text-normal: var(--text);
+  --wa-color-text-quiet: var(--muted);
+  --wa-color-focus: var(--accent);
+
+  --wa-color-neutral-fill-quiet: color-mix(in srgb, var(--muted) 14%, var(--panel));
+  --wa-color-neutral-fill-normal: color-mix(in srgb, var(--muted) 24%, var(--panel));
+  --wa-color-neutral-fill-loud: var(--strong);
+  --wa-color-neutral-border-quiet: var(--edge);
+  --wa-color-neutral-border-normal: var(--edge);
+  --wa-color-neutral-border-loud: var(--line);
+  --wa-color-neutral-on-quiet: var(--text);
+  --wa-color-neutral-on-normal: var(--strong);
+  --wa-color-neutral-on-loud: var(--bg);
+
+  --wa-color-brand-fill-quiet: color-mix(in srgb, var(--ok) 12%, var(--panel));
+  --wa-color-brand-fill-loud: var(--go);
+  --wa-color-brand-on-loud: var(--on-go);
+
+  --wa-color-success-fill-loud: var(--ok);
+
+  --wa-color-danger-fill-quiet: color-mix(in srgb, var(--bad) 12%, var(--panel));
+  --wa-color-danger-fill-loud: var(--bad);
+  --wa-color-danger-border-loud: var(--bad);
+  --wa-color-danger-on-quiet: var(--bad);
+  --wa-color-danger-on-loud: var(--bg);
+
+  --wa-form-control-background-color: var(--bg);
+  --wa-form-control-border-color: var(--line);
+  --wa-form-control-activated-color: var(--ok);
+  --wa-form-control-label-color: var(--strong);
+  --wa-form-control-value-color: var(--strong);
+  --wa-form-control-height: 3rem;
+  --wa-form-control-border-radius: .75rem;
+  --wa-panel-border-radius: 1rem;
+  --wa-font-weight-action: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --wa-transition-slow: 1ms; --wa-transition-normal: 1ms; --wa-transition-fast: 1ms; }
+}
+
+/* Nothing half-drawn while the parts load. */
+:not(:defined) { visibility: hidden; }
+
+html { background: var(--bg); scroll-padding-top: 6.5rem; }
+body { line-height: 1.5; }
+h1, h2, p { margin: 0; }
+h2 { font: 600 1.0625rem/1.3 var(--font-num); color: var(--strong); }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.quiet { color: var(--muted); }
+.error { display: block; color: var(--bad); font-weight: 600; }
+.error:empty { display: none; }
+
+/* ---- The page ---- */
+.page { /* a column, not a grid: a sticky line can't leave its own grid row */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 8rem; /* room under the last button for the message */
+}
+.intro { display: contents; }
+h1 { font: 700 1.875rem/1.15 var(--font-num); letter-spacing: -.01em; color: var(--strong); }
+
+/* What the choices make: stays in sight while choosing. */
+.next {
+  position: sticky;
+  top: .5rem;
+  z-index: 5;
+  padding: .75rem 1rem;
+  border: 1px solid var(--edge);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: .75rem;
+  background: var(--panel);
+  box-shadow: 0 .5rem 1rem -.5rem color-mix(in srgb, var(--bg) 85%, transparent);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.next-lead { color: var(--muted); }
+.next strong { font-family: var(--font-num); font-weight: 600; color: var(--strong); }
+
+.settings { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.panel { padding: 1rem; border: 1px solid var(--edge); border-radius: 1rem; background: var(--panel); }
+.panel ::part(form-control-label) { margin-block-end: .75rem; }
+
+/* ---- Pick one: cards ---- */
+.cards::part(form-control-input) { display: grid; gap: .5rem; }
+.cards.three::part(form-control-input) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards.two::part(form-control-input) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards wa-radio {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: .75rem .625rem .75rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--bg);
+  line-height: 1.35;
+  transition: background-color var(--wa-transition-fast), border-color var(--wa-transition-fast);
+}
+.cards wa-radio::part(control) { display: none; }
+.cards wa-radio::part(label) { display: block; }
+.cards wa-radio:focus-visible { outline: var(--wa-focus-ring); outline-offset: 2px; }
+.cards wa-radio[aria-checked='true'] {
+  border-color: var(--ok);
+  box-shadow: inset 0 0 0 1px var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, var(--panel));
+}
+@media (hover: hover) {
+  .cards wa-radio[aria-checked='false']:hover { background: var(--wa-color-neutral-fill-quiet); }
+}
+.card-title { display: block; padding-inline-end: 1rem; font: 600 1.0625rem/1.3 var(--font-num); color: var(--strong); }
+.card-text { display: block; margin-block-start: .125rem; font-size: .875rem; color: var(--muted); }
+[aria-checked='true'] .card-text { color: var(--text); }
+.tick { position: absolute; top: .875rem; right: .5rem; font-size: .8125rem; color: var(--ok); visibility: hidden; }
+[aria-checked='true'] .tick { visibility: visible; }
+
+/* ---- On or off ---- */
+.toggles { --gap: 0; }
+.toggles::part(form-control-label) { margin-block-end: .25rem; }
+.toggles wa-switch {
+  --height: 1.75rem;
+  --width: 3rem;
+  --thumb-size: 1.25rem;
+  display: flex;
+  width: 100%;
+  padding-block: .25rem .75rem;
+}
+.toggles wa-switch + wa-switch { border-block-start: 1px solid var(--edge); }
+.toggles wa-switch:last-of-type { padding-block-end: 0; }
+.toggles wa-switch::part(switch) { flex-direction: row-reverse; justify-content: space-between; gap: 1rem; width: 100%; min-height: 2.75rem; }
+.toggles wa-switch::part(label) { flex: 1; margin: 0; line-height: 1.35; font-weight: 600; }
+.toggles wa-switch::part(hint) { margin-block-start: -.375rem; padding-inline-end: 4rem; font-size: .875rem; line-height: 1.4; }
+
+/* ---- Fields ---- */
+.titled::part(form-control-label) { font: 600 1.0625rem/1.3 var(--font-num); }
+.titled, .number { max-width: 20rem; }
+wa-option { --current-text-color: var(--bg); min-height: 2.75rem; }
+.number::part(input) { font: 600 1.125rem/1.2 var(--font-num); }
+.number [slot='end'] { color: var(--muted); }
+.number::part(hint) { font-size: .875rem; line-height: 1.4; }
+.number.wrong::part(number-input) { border-color: var(--bad); }
+.fields { display: grid; gap: 1.25rem; }
+
+/* ---- Equipment ---- */
+.summary-title { font: 600 1.0625rem/1.3 var(--font-num); color: var(--strong); }
+.summary { display: flex; flex: 1; align-items: baseline; justify-content: space-between; gap: 1rem; }
+#equipment::part(header) { min-height: 3.5rem; }
+#equipment::part(content) { padding-block-start: .25rem; }
+.kit { margin-block-end: 1.25rem; }
+.kit::part(form-control-label) { margin-block-end: .25rem; }
+.kit::part(form-control-input) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }
+.kit wa-checkbox { --checked-icon-color: var(--bg); --wa-form-control-toggle-size: 1.5rem; }
+.kit wa-checkbox::part(checkbox) { align-items: center; min-height: 2.75rem; }
+
+/* ---- Buttons ---- */
+.row-button::part(button) {
+  height: auto;
+  min-height: 4rem;
+  padding: .75rem 1rem;
+  border-color: var(--edge);
+  border-radius: 1rem;
+  background-color: var(--panel);
+  text-align: start;
+  white-space: normal;
+}
+.row-button::part(label) { flex: 1; }
+@media (hover: hover) {
+  .row-button::part(button):hover { background-color: var(--wa-color-neutral-fill-quiet); }
+}
+.row-title { display: block; font: 600 1.0625rem/1.3 var(--font-num); color: var(--strong); }
+.row-text { display: block; font-size: .875rem; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.row-button wa-icon { color: var(--muted); }
+.restart { margin-block-start: .5rem; }
+
+/* ---- Boxes over the page, and the message ---- */
+wa-dialog { --width: 26rem; --spacing: 1.25rem; --wa-color-overlay-modal: rgb(0 0 0 / .6); }
+wa-dialog::part(dialog) { border: 1px solid var(--edge); }
+wa-dialog::part(title) { font-family: var(--font-num); color: var(--strong); }
+.toast-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; color: var(--strong); font-weight: 600; }
+wa-toast { --width: 26rem; }
+wa-toast-item { --padding: .75rem; }
+wa-toast-item::part(toast-item) { border-color: var(--line); border-radius: .75rem; }
+
+/* ---- Laptop: what you get on the left, the choices on the right ---- */
+@media (min-width: 60rem) {
+  html { scroll-padding-top: 2rem; }
+  .page { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 3rem; max-width: 68rem; padding: 3rem 2rem 8rem; }
+  .intro { display: block; position: sticky; top: 3rem; align-self: start; }
+  h1 { font-size: 2.25rem; }
+  .next { position: static; margin-block-start: 1.25rem; padding: 1rem 1.25rem; box-shadow: none; font-size: 1.125rem; }
+  .panel { padding: 1.25rem; }
+  #equipment { --spacing: 1.25rem; }
+  .row-button::part(button) { padding-inline: 1.25rem; }
+  .kit::part(form-control-input) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .restart { align-self: start; }
+}
