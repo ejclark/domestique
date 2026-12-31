@@ -14,7 +14,7 @@ const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects(
 
 /** @param {object} w the walk's own tools (walk.mjs) */
 export async function MESSY_LIFT(w) {
-  const { p, url, pass, add, sec, settle, day, count } = w;
+  const { p, url, pass, take, add, sec, settle, day, count } = w;
   const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   const tap = async (id) => { if (!await p.evaluate(shown(id))) return false; add({ s: await sec(), who: 'I TAP', what: await p.evaluate(text(id)) }); await p.tap(`#${id}`); return true; };
   const open = async (at) => { await p.go(`${url}strength.html${at}`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page'); await settle(); await pass(1); };
@@ -41,7 +41,7 @@ export async function MESSY_LIFT(w) {
 
   await open(`?day=${day}`);
   await pass(3);
-  for (let i = 0; i < 5; i += 1) { await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))).forEach((e) => e.scrollTo({ top: ${i} * e.clientHeight * 0.8, behavior: 'instant' }))`); await pass(2); }
+  for (let i = 0; i < 5; i += 1) { await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))).forEach((e) => e.scrollTo({ top: ${i} * e.clientHeight * 0.8, behavior: 'instant' }))`); add({ s: await sec(), who: 'I LOOK', what: 'further down' }); await pass(2); }
   await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].forEach((e) => { if (e.scrollTop) e.scrollTop = 0; })`);
   if (!await tap('start')) throw new Error('no Start button (tools/critic/errands.mjs)');
   const screen = () => p.evaluate(`document.getElementById('live').dataset.screen`);
@@ -65,7 +65,9 @@ export async function MESSY_LIFT(w) {
   await say('end workout');
   await pass(12);
   await say('no');
-  await pass(3);
+  await pass(40, { until: `document.getElementById('live').dataset.soon === 'true'` });
+  await pass(2);
+  await take('the rest is nearly over');
   await until('set', 'the next set');
   await pass(15);
   await say('pause');

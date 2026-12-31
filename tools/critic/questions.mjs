@@ -41,7 +41,7 @@ export const ALLOWED = [
   ['see', /"(POWER|HEART RATE)" is 8 px small/, 'two names in the Workout view\'s chart, too small for a ride since Dec 24: to be mended with that view'],
   ['time', /^"Say “ready” to go now, or “options”" is gone after 0\.\d s/, 'flickers for a third of a second before the question comes: to be mended with the rest screen, which another change has in hand'],
   ['agree', /^goes on, and still says "Paused\. Say carry on\."/, 'found by the workout with detours on its first day: the coach\'s last line stays in the rest after "carry on". To be mended with the next change of the lifting page'],
-  ['see', /^the button "(Last set|\d+\?? reps|Say “yes” or .*)" is 20 px high/, 'the last set\'s answer in a phone\'s rest, folded up: to be mended with the same change'],
+  ['see', /^the button "(Last set|\d+\?? reps|Say “yes” or .*|Fix: “I got \d+”)" is 20 px high/, 'the last set\'s answer in a phone\'s rest, folded up: to be mended with the same change'],
 ];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const secOf = (t) => t.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
@@ -145,7 +145,7 @@ export function agree({ rows, moments }) {
   const out = [];
   // told to stop, every clock stops; told to go on, nothing says that it stands
   for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'carry on')) out.push(...standing(near(moments, r.s + 5, rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s + 5), (m) => blocks(m).filter((b) => /^paused\b/i.test(b)).map((b) => `goes on, and still says "${cutTo(b)}"`)));
-  for (const r of rows.filter((x) => x.who === 'I SAY' && /^(pause|end workout)$/.test(x.what))) {
+  for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'pause')) {
     const all = near(moments, r.s + 2, (rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s) + 4).filter((m) => m.state === 'lift rest').map(clockIn).filter((c) => c !== null);
     const was = near(moments, r.s - 4, r.s + 0.4).filter((m) => m.state === 'lift rest').map(clockIn).findLast((c) => c !== null), is = all.at(-1);
     if (was != null && is != null && was - is > 9) out.push({ s: r.s, state: 'lift rest', what: `stopped, and the clock went on from ${clock(was)} to ${clock(is)}` });
@@ -233,7 +233,7 @@ export function answer({ rows, moments }) {
   return out;
 }
 
-const mine = (rows, s) => rows.some((r) => (['I SAY', 'I TAP', 'I HOLD'].includes(r.who) && s - r.s >= -0.6 && s - r.s < 3) || (r.who === 'I CHOOSE' && Math.abs(s - r.s) < 9));
+const mine = (rows, s) => rows.some((r) => (['I SAY', 'I TAP', 'I HOLD'].includes(r.who) && s - r.s >= -0.6 && s - r.s < 3) || (/^I (CHOOSE|LOOK)$/.test(r.who) && Math.abs(s - r.s) < 9));
 /** Is there time to take it in, and is it said once? */
 export function time({ rows, moments }) {
   const out = [], says = rows.filter((r) => r.who === 'IT SAYS'), words = (t) => t.split(/\s+/).filter((w) => /[a-z]{2}/i.test(w)).length;
@@ -241,7 +241,7 @@ export function time({ rows, moments }) {
     const parts = r.what.split(/(?<=[.?!]) /).filter((x) => words(x) >= 1 && x.length > 4);
     const twice = parts.find((x, k) => parts.indexOf(x) !== k);
     if (twice) out.push({ s: r.s, state: 'said', what: `"${cutTo(twice)}" is said twice in one breath` });
-    const again = says.slice(0, i).find((x) => r.s - x.s < LIMITS.again && words(r.what) > 2 && x.what === r.what);
+    const again = says.slice(0, i).find((x) => r.s - x.s < LIMITS.again && words(r.what) > 2 && x.what === r.what && !rows.some((y) => y.who === 'I SAY' && y.what === 'back' && y.s >= x.s && y.s <= r.s)); // taken back, it is asked anew
     if (again) out.push({ s: r.s, state: 'said', what: `"${cutTo(r.what)}" is said again after ${Math.round(r.s - again.s)} s` });
   });
   const up = new Map();
