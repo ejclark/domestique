@@ -1,0 +1,58 @@
+pass  demo ride  9084 ms
+pass  icu refused (mock)  1891 ms
+pass  talk (mock)  13415 ms
+pass  voice check (mock)  11284 ms
+pass  open mic (mock)  12383 ms
+pass  a newcomer finds the way to the coach (mock)  3949 ms
+pass  coach strip keeps every view clear (steady, group)  33768 ms
+pass  coach strip keeps every view clear (vo2)  28849 ms
+pass  an open ride waits  8320 ms
+pass  ride bar, every view  53651 ms
+pass  night riders, before a ride only  13578 ms
+pass  paused, every view  21818 ms
+pass  copying cut short on two devices  46085 ms
+pass  numbers and lifting setup on two devices  54911 ms
+pass  new looks in a real lift, and the old ones back  31799 ms
+pass  lifts from the laptop, on the phone  67171 ms
+pass  signed in, back where it began  30726 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  250971 ms
+pass  one skin on the lifter, working or not, from every side  246211 ms
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  22842 ms
+pass  no buttons while the microphone works, and back at once when it dies  45384 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  57028 ms
+pass  menus, notices and questions never lie on one pile in a workout, on a laptop or a TV  97938 ms
+pass  a whole lift, closed midway  131841 ms
+pass  a whole ride, closed midway  106007 ms
+pass  a new version in a practice ride, by tap  61458 ms
+pass  from the live version, mid-ride  57530 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":300017,"results":[{"name":"demo ride","device":"pixel6","ok":true,"ms":9084,"detail":{"smoke":"pass"}},{"name":"icu refused (mock)","device":"pixel6","ok":true,"ms":1891,"detail":{"head":"Couldn't read today at 2:43 PM. intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings."}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":13415,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":11284,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"open mic (mock)","device":"pixel6","ok":true,"ms":12383,"detail":{"heard":"did I go out too hard","report":48}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":3949,"detail":{"found":true}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":33768,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":28849,"detail":{"checked":18}},{"name":"an open ride waits","device":"pixel6","ok":true,"ms":8320,"detail":{"note":"resume, discard, undo, save"}},{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":53651,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"night riders, before a ride only","device":"pixel6","ok":true,"ms":13578,"detail":{"scene":false,"film":false}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":21818,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":46085,"detail":{"from":"314af14","rides":9,"lifts":2}},{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":true,"ms":54911,"detail":{"online":5}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":31799,"detail":{"file":"lift 2026-12-31T14-43-55 1798728235743.json"}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":67171,"detail":{"lifts":2}},{"name":"signed in, back where it began","device":"pixel6","ok":true,"ms":30726,"detail":{"endKept":true}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":250971,"detail":{"flips":39,"turns":["phone, a rest, as it comes to wait, on again: \"0:13\", then \"Say “ready”\", clock 46 px","phone, address bar gone, a rest, as it comes to wait, on again: \"0:13\", then \"Say “ready”\", clock 46 px","phone on its side, a rest, as it comes to wait, on again: \"0:13\", then \"Say “ready”\", clock 38 px"]}},{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":true,"ms":246211,"detail":{"bodyweight-squat":"46,12,15","db-bench":"53,12,15","row":"50,12,15","incline-press":"55,12,15","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":true,"ms":22842,"detail":{"stands":"22.3 s","afterStart":"10.3 s","still":"2.0 s","kb":1749,"pics":429}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":45384,"detail":{"sizes":3}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":57028,"detail":{"screens":10}},{"name":"menus, notices and questions never lie on one pile in a workout, on a laptop or a TV","device":"pixel6","ok":true,"ms":97938,"detail":{"looked":200}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":131841,"detail":{"sets":22,"minutes":38,"missed":[]}},{"name":"a whole ride, closed midway","device":"pixel6","ok":true,"ms":106007,"detail":{"minutes":49,"said":"Ride resumed. Interval 2 of 3, 4 minutes left, 190 to 210 watts. Tap power pedals and heart rate strap at the top of the screen to connect.","asked":"You answered 5 of 5 questions, 2 by tap. Your first word took 3.1 s fresh and 3.1 s mid-effort. New features: 2 worked, 1 to fix, 10 still to try."}},{"name":"a new version in a practice ride, by tap","device":"pixel6","ok":true,"ms":61458,"detail":{"done":["demo-workout free at 78 s","demo free at 49 s","show-ride free at 80 s"],"sha":"ddddddd"}},{"name":"from the live version, mid-ride","device":"pixel6","ok":true,"ms":57530,"detail":{"live":"314af14","readings":1050,"step":"1 / 1 / 0,1,0,1,0,1,0"}}]}
+(node:2684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 15 s  talk (mock)  13415 ms
+ended after 23 s  paused, every view  21818 ms
+ended after 30 s  coach strip keeps every view clear (vo2)  28849 ms
+ended after 35 s  coach strip keeps every view clear (steady, group)  33768 ms
+ended after 48 s  copying cut short on two devices  46085 ms
+ended after 55 s  ride bar, every view  53651 ms
+ended after 70 s  numbers and lifting setup on two devices  54911 ms
+ended after 132 s  a new version in a practice ride, by tap  61458 ms
+ended after 134 s  menus, notices and questions never lie on one pile in a workout, on a laptop or a TV  97938 ms
+ended after 143 s  demo ride  9084 ms
+ended after 146 s  icu refused (mock)  1891 ms
+ended after 157 s  voice check (mock)  11284 ms
+ended after 162 s  a whole ride, closed midway  106007 ms
+ended after 166 s  a newcomer finds the way to the coach (mock)  3949 ms
+ended after 170 s  open mic (mock)  12383 ms
+ended after 175 s  an open ride waits  8320 ms
+ended after 180 s  a whole lift, closed midway  131841 ms
+ended after 184 s  night riders, before a ride only  13578 ms
+ended after 190 s  from the live version, mid-ride  57530 ms
+ended after 207 s  new looks in a real lift, and the old ones back  31799 ms
+ended after 215 s  signed in, back where it began  30726 ms
+ended after 236 s  no buttons while the microphone works, and back at once when it dies  45384 ms
+ended after 248 s  lifts from the laptop, on the phone  67171 ms
+ended after 264 s  every lifting screen at its own address: Back, refresh, links, a second tab  57028 ms
+ended after 275 s  the microphone on, off or gone: nothing on the lifting page moves, on a phone  250971 ms
+ended after 277 s  one skin on the lifter, working or not, from every side  246211 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 300 s  the 3D lifter stands soon on a slow phone, whatever day is picked  22842 ms
