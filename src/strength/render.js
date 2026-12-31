@@ -33,6 +33,7 @@ export const RIR_OPTIONS = ['0', '1', '2', '3', '4+'];
 export const RIR_HINT = 'Most people guess about one rep low.';
 /** The switches in Plan settings that are about the workout itself: what each does. */
 export const SWITCHES = {
+  warm: ['Warm-up first', 'Offers two easy minutes before the first lift. You can always skip it.'],
   count: ['Count my reps', 'The figure on the screen lifts with you and keeps the count.'],
   listen: ['Gym buddy', 'Runs your sets by voice and talks with you between them.'],
   sends: ['Keep what I say', 'Sends what you say to the coach, and each workout’s report when it ends, to your private account. Whoever builds this app reads it there. Nothing is public. Words about your body, your answers about pain and what Claude answers stay here, but some may slip through.'],

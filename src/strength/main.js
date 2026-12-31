@@ -43,6 +43,8 @@ import { setRing } from './set-ring.js';
 import { handsFree, canSay, LIST_MS } from './hands-free.js';
 import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, cueFor, stillsOf, figureNow } from './teach.js';
 import { moveFor } from './technique.js';
+import { WARM, WarmUp, setWarm, warmDue, warmOn } from './warm-up.js';
+import { drawWarm } from './gentle-ui.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
@@ -143,7 +145,7 @@ const progress = wireProgress({ store, rows: liftRows, storage: phone, canOpen, 
 
 const usual = setupUsual({ store, canOpen, onChange: () => drawPick() });
 dress(store.data.top);
-const settings = wireSettings({ store, onChange: () => drawPick() });
+const settings = wireSettings({ store, onChange: () => drawPick(), warm: () => warmOn(phone) });
 wireSheet({ id: 'settings-panel', hash: '#settings', from: ['settings-row'], canOpen, onChange: () => { settings.opened(); drawPick(); } });
 const weekSheet = wireSheet({ id: 'week-panel', hash: '#week', from: ['week-row', 'strip'], canOpen, onChange: () => drawPick() });
 
@@ -666,6 +668,7 @@ function wirePick() {
   $('sends').addEventListener('change', (e) => { buddy.words.set(e.target.checked); drawBuddyRow(); });
   $('count').addEventListener('change', (e) => { store.setPrefs({ count: e.target.checked }); });
   $('watch').addEventListener('change', (e) => { store.setPrefs({ watch: e.target.checked }); });
+  $('warm').addEventListener('change', (e) => setWarm(phone, e.target.checked));
   $('buddy-row').addEventListener('click', () => { store.setPrefs({ buddy: !store.data.buddy }); drawBuddyRow(); });
   $('day-more').addEventListener('click', () => {
     if ($('pick').dataset.more === 'true') leave(); else go('#plan');
@@ -948,19 +951,21 @@ function begin(demo, picked = null, open = null, rest = null) {
     run.lessons = lessonsFor(session, now);
     run.pace = new Pace(session.steps, now, ownPace(store.sessions));
     clocks(session);
-    const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (tried(session, () => play(session.start(Date.now()))), draw());
+    run.warms = !picked && !workout.straight && warmDue(phone, now);
+    if (!hurt.open) warmUp();
+    const go = () => run?.session === session && session.phase === 'ready' && !run.hurt?.open && (tried(session, () => play(session.start(Date.now()))), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt: run.hurt, check: picked ? null : checkFor(session), ...hooks });
     run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
-      speaker.retry(`${workout.name}. ${hurt.open ? hurt.view().title : run.watch ? START_LINE : 'Here we go.'}`);
-      if (!hurt.open) startAlone(go);
+      speaker.retry(`${workout.name}. ${hurt.open ? hurt.view().title : run.hurt.open ? run.hurt.line() : run.watch ? START_LINE : 'Here we go.'}`);
+      if (!run.hurt.open) startAlone(go);
     }
   }
   asker.prepare(run.session.steps.map((x) => x.ex));
   pairReady(run.session.steps.map((x) => x.ex));
-  prepare3d(run.session.steps.map((x) => x.ex));
+  prepare3d([...run.session.steps.map((x) => x.ex), ...(run.warms || run.hurt?.shows ? Object.keys(WARM) : [])]);
   isHere(!demo);
   readPast(run);
   $('pick').hidden = true;
@@ -1016,6 +1021,17 @@ function hurtOver({ go, off }) {
     drawAgain();
     return leave();
   }
+  if (warmUp()) return run.buddy ? buddy.asks(run.hurt) : speaker.say(run.hurt.line(), PRIORITY.choice);
+  onToLift(go);
+}
+/** The two minutes before the first lift, when they are due (warm-up.js): in the place of the question before it, and gone when it is over. @returns {boolean} it is up */
+function warmUp() {
+  const was = run.hurt, warm = run.warms ? new WarmUp({ kit: run.kit, sore: was.sore, storage: phone, onOver: ({ did }) => { if (run?.hurt !== warm) return; run.hurt = was; run.session.warmUp = did; onToLift(false); } }) : null;
+  run.warms = false; // once
+  if (warm?.open) run.hurt = warm;
+  return Boolean(warm?.open);
+}
+function onToLift(go) {
   if (run.buddy) return buddy.hurtDone(go);
   speaker.say(run.watch ? START_LINE : 'Here we go.', PRIORITY.step);
   startAlone(run.go);
@@ -1208,6 +1224,8 @@ function loop() {
   run.limits?.tick();
   const now = Date.now();
   // an offer can wait, where it hurt can't
+  const next = run.hurt?.shows && run.hurt.tick(now); // the warm-up's next move
+  if (next) run.buddy ? buddy.ownWords(next) : speaker.say(next, PRIORITY.choice);
   if (run.lessons?.tick((!run.limits.open || ['hard', 'more'].includes(run.limits.open.why)) && !(run.buddy && buddy.view()?.asks))) draw();
   figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
@@ -1436,6 +1454,7 @@ function draw() {
   if (key !== shown.key) shown = { key, at: Date.now() };
   $('live').dataset.screen = v.phase;
   $('live').dataset.felt = String(Boolean(question && ((run.hurt?.open && run.hurt.inRest) || question.kind === 'coach'))); // where they felt it, or anything the coach asks: in the figure's place where that is beside the clock (strength-lesson.css)
+  if (question?.kind === 'warm') return drawWarm(run.hurt, showDemo);
   if (v.phase === 'ready' && question) {
     for (const id of ['label', 'set-say', 'rir', 'note', 'answered', 'progress', 'left']) $(id).textContent = '';
     drawTarget($('target'), $('plates'), null);

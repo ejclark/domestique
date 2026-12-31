@@ -802,10 +802,11 @@ export class Buddy {
       }
     }
     if (this.hurt?.open && this.hurt.mine?.(mine) !== false) { // before the first lift: an answer to what hurts
-      this.log.add('heard', { text: OWN, phase, act: 'asked' });
+      this.log.add('heard', { text: this.hurt.isPublic ? mine : OWN, phase, act: 'asked' });
       this.wordsAt = -Infinity;
       if (over) this.voice.cut();
-      this.ownWords(this.hurt.hear(mine));
+      const asked = this.hurt, line = asked.hear(mine);
+      if (this.hurt === asked) this.ownWords(line); // else another question has come up in its place, and has said its own line
       return;
     }
     if (!this.room && this.session.stillFrom === null && !parseHeard(mine)) mine = this.due(mine) ?? mine;

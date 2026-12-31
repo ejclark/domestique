@@ -44,7 +44,7 @@ for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   if (attrs.id) byId[attrs.id] = e;
   else extra.push(e);
 }
-export const storage = new Map();
+export const storage = new Map([['domestique:strength:warm-up', 'off']]); // the warm-up has tests of its own
 globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
 globalThis.document = {
   getElementById: (id) => byId[id] ?? null,

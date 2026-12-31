@@ -17,6 +17,7 @@
  */
 import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
+import { isMove } from '../lifter3d/moves/index.js';
 
 export const IN_3D = true;
 export const MOVED = [
@@ -163,7 +164,7 @@ async function loadAll() {
 export function prepare(lifts) {
   mode ??= asked();
   if (mode === 'off' || why) return Promise.resolve();
-  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
+  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id) || isMove(id)).sort((a, b) => isMove(a) - isMove(b)); // the gentle moves after the lifts: a lift is what opens him
   if (want.length) wanted = want;
   if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
   return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));

@@ -93,6 +93,7 @@
   <link rel="stylesheet" href="lift-weight-now.css"><!-- the weight can be changed at every moment: before the first set, in a set's options, and on the coming weight itself -->
   <link rel="stylesheet" href="lift-phone-start.css"><!-- a phone held upright: today's lifts are the first screen, and one tapped has all of it -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
+  <link rel="stylesheet" href="warm-up.css"><!-- the two minutes before the first lift -->
   <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
   <link rel="stylesheet" href="lift-peek.css"><!-- the lift once more, small, in a set -->
   <link rel="stylesheet" href="lift-lesson.css"><!-- a lift that teaches itself: well, then the mistake (lift-lesson.js) -->
@@ -335,6 +336,7 @@
       </div>
       <div class="st-set-part">
         <h2>During a workout</h2>
+        <label class="st-switch"><input type="checkbox" id="warm"><span id="warm-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
         <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>To your account, if you’re signed in:</b> what you say to the coach, and each workout’s report when it ends.<br><b>Stays here:</b> words that sound like they’re about your body or health (some may slip through), your answers about pain, and what Claude answers.</p>
