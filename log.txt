@@ -1,0 +1,9 @@
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #1  100830 ms  {"looked":46}
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #2  101082 ms  {"looked":46}
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #3  100920 ms  {"looked":46}
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #4  100993 ms  {"looked":46}
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #5  100745 ms  {"looked":46}
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #6  100161 ms  {"looked":46}
+0 of 6 went wrong
+(node:2984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
