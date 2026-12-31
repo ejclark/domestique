@@ -1,0 +1,14 @@
+{"slow":1,"mode":"naive","shots":70,"slipped":26,"worst":1,"perSecond":60,"stat":"{\"drawn\":331,\"late\":0,\"mode\":\"naive\",\"f\":36}","errors":[]}
+{"slow":1,"mode":"rvfc","shots":70,"slipped":29,"worst":1,"perSecond":24,"stat":"{\"drawn\":109,\"late\":0,\"mode\":\"rvfc\",\"f\":14}","errors":[]}
+{"slow":1,"mode":"canvas","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":106,\"late\":0,\"mode\":\"canvas\",\"f\":10}","errors":[]}
+{"slow":1,"mode":"webcodecs","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":104,\"late\":0,\"mode\":\"webcodecs\",\"f\":7}","errors":[]}
+{"slow":4,"mode":"naive","shots":70,"slipped":3,"worst":1,"perSecond":60,"stat":"{\"drawn\":307,\"late\":0,\"mode\":\"naive\",\"f\":26}","errors":[]}
+{"slow":4,"mode":"rvfc","shots":70,"slipped":20,"worst":1,"perSecond":24,"stat":"{\"drawn\":114,\"late\":0,\"mode\":\"rvfc\",\"f\":18}","errors":[]}
+{"slow":4,"mode":"canvas","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":105,\"late\":0,\"mode\":\"canvas\",\"f\":9}","errors":[]}
+{"slow":4,"mode":"webcodecs","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":104,\"late\":0,\"mode\":\"webcodecs\",\"f\":7}","errors":[]}
+{"slow":6,"mode":"naive","shots":70,"slipped":29,"worst":1,"perSecond":60,"stat":"{\"drawn\":367,\"late\":0,\"mode\":\"naive\",\"f\":50}","errors":[]}
+{"slow":6,"mode":"rvfc","shots":70,"slipped":31,"worst":1,"perSecond":24,"stat":"{\"drawn\":110,\"late\":0,\"mode\":\"rvfc\",\"f\":14}","errors":[]}
+{"slow":6,"mode":"canvas","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":106,\"late\":0,\"mode\":\"canvas\",\"f\":10}","errors":[]}
+{"slow":6,"mode":"webcodecs","shots":70,"slipped":0,"worst":0,"perSecond":24,"stat":"{\"drawn\":140,\"late\":0,\"mode\":\"webcodecs\",\"f\":43}","errors":[]}
+(node:2673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
