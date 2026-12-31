@@ -52,12 +52,12 @@ export const liftBackScenario = {
         if (!(await p.evaluate(`Boolean((${door})?.checkVisibility())`))) { bad.push(`${width} wide: nothing opens ${name}`); continue; }
         for (const way of ['Back', 'its own button', ...(['the last lift', 'settings'].includes(name) ? ['loaded again', 'late above'] : [])]) await trip(name, door, close, way);
       }
-      // two in: the lift large, its how-to, and out twice
+      // two in: the lift large, a link to its how-to, and out twice
       const [, door] = DOORS[0];
       await p.evaluate(`scrollTo({ top: 160, behavior: 'instant' })`); await wait(120);
       const y = await p.evaluate('Math.round(scrollY)');
       await p.evaluate(`(${door}).click()`); await p.waitFor(`location.hash.length > 1`, 'the lift'); await wait(500);
-      if (await p.evaluate(`location.hash.startsWith('#lift-')`)) { await p.evaluate(`(${door}).click()`); await p.waitFor(`location.hash.startsWith('#how-')`, 'its how-to'); await wait(300); await p.evaluate('history.back()'); await wait(400); }
+      if (await p.evaluate(`location.hash.startsWith('#lift-')`)) { await p.evaluate(`location.hash = location.hash.replace('#lift-', '#how-')`); await p.waitFor(`!document.getElementById('tech').hidden`, 'its how-to'); await wait(300); await p.evaluate('history.back()'); await wait(400); }
       await p.evaluate('history.back()'); await wait(700);
       const back = await p.evaluate('({ y: Math.round(scrollY), hash: location.hash })');
       if (back.hash || Math.abs(back.y - y) > NEAR) bad.push(`${width} wide, two screens in and out: from ${y} to ${JSON.stringify(back)}`);

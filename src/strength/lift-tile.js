@@ -86,13 +86,11 @@ export function liftTile(l, kit, { day, onTap = null, aim = null, near = false, 
   const gear = aim ? el('span', 'st-tile-gear') : null; // what is lifted stands with how often, where the number has its control
   if (gear) gear.innerHTML = gearSvg(l.load, kit);
   const go = onTap && move ? button('st-tile-go', '', () => onTap(tile), el('span', 'st-off', said)) : null;
-  const how = go && grows ? button('st-tile-how', `How to do it: ${l.name}`, () => onTap(tile), 'How to ›') : null; // seen on the large one only (lift-phone-start.css); a button of its own, since the clear one over the picture ends above the weight's − and +
   const tile = el('div', 'st-lift-card', go, quiet(pic), el('span', 'st-tile-words',
     go ? null : el('span', 'st-off', said),
     quiet(el('span', 'st-tile-name', l.tag ? el('span', 'st-ptag', l.tag) : null, el('b', '', ...whole(tileName(l, day))))),
     load,
     l.dose ? quiet(el('span', 'st-tile-dose', gear, el('b', '', l.dose), l.each ? el('span', '', l.each) : null)) : null,
-    how,
     weightNews(aim) ?? (l.brief ? quiet(el('span', `st-note${l.up ? ' st-went-up' : ''}`, l.brief)) : null)));
   if (go) go.dataset.lift = l.id;
   tile.dataset.ex = l.id;

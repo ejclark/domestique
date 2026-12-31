@@ -4,6 +4,7 @@
  * the wrong one folds into the mistake and back: his line goes from white and whole to red and dashed with him. A check and a cross say which is which without color. Where a line goes was worked out from his own body in every picture (tools/lifter3d/how/pair.js).
  *
  *   makePair(host, { box }) -> { draw(from, t), lines, sizes() }     from: the film or its still; lines: set once they have come: { sec, fold, right, wrong, slices }
+ *   paintHalf(x, {...})   one of the two alone: the lesson (lift-lesson.js) shows him well first, then with the mistake
  *   sourceOf(box, w, h)      the part of the whole picture that fills a place of w by h with all of box in it, [x, y, wide, high], shares of the whole picture: more than there is where the place is tall, and there the picture fades into the room
  *   lineAt(times, u)              a line between two of its written moments, u: 0..1 of the round
  */
@@ -28,9 +29,28 @@ function stroke(x, pts, wide, color, dashed) {
 }
 
 /** The range that is good, from its tip out: pale while he is outside it, green once he is in it. pts: tip, edge, middle, edge, in dots. */
-function wedge(x, [tx, ty, ax, ay, mx, my, bx, by], within) {
+function wedge(x, [tx, ty, ax, ay, mx, my, bx, by], within, marks = 1) {
   x.beginPath(); x.moveTo(tx, ty); x.lineTo(ax, ay); x.quadraticCurveTo(2 * mx - (ax + bx) / 2, 2 * my - (ay + by) / 2, bx, by); x.closePath();
-  x.fillStyle = LIGHT; x.globalAlpha = 0.24 * (1 - within); x.fill(); x.fillStyle = GOOD; x.globalAlpha = 0.45 * within; x.fill(); x.globalAlpha = 1;
+  x.fillStyle = LIGHT; x.globalAlpha = 0.24 * (1 - within) * marks; x.fill(); x.fillStyle = GOOD; x.globalAlpha = 0.45 * within * marks; x.fill(); x.globalAlpha = 1;
+}
+
+/**
+ * One of the two, drawn on x as large as w by h lets him be with all of box in it. from: the film or its still, one: how wide a half of it is, side: 0 the right one, 1 the wrong one; t: its second.
+ * marks: how much of the line and the good range shows, 0..1
+ */
+export function paintHalf(x, { from, one, FH, side, kind, box, w, h, t, lines, red, marks = 1 }) {
+  const [sx, sy, sw, sh] = sourceOf(box, w, h), k = w / sw;
+  x.setLineDash([]); x.shadowBlur = 0; x.globalAlpha = 1; x.fillStyle = ROOM; x.fillRect(0, 0, w, h);
+  const [a, b, c, d] = [Math.max(sx, 0), Math.max(sy, 0), Math.min(sx + sw, 1), Math.min(sy + sh, 1)]; // no farther than there is a picture
+  x.drawImage(from, (side + a) * one, b * FH, (c - a) * one, (d - b) * FH, (a - sx) * k, (b - sy) * k, (c - a) * k, (d - b) * k);
+  const dark = (x0, y0, x1, y1, ...at) => { const f = x.createLinearGradient(x0, y0, x1, y1); f.addColorStop(0, ROOM); f.addColorStop(1, `${ROOM}00`); x.fillStyle = f; x.fillRect(...at); }, far = FADE * k;
+  for (const [edge, into] of [[0, 1], [1, -1]]) if (edge ? sy + sh > 1 : sy < 0) { const y = (edge - sy) * k; dark(0, y, 0, y + into * far, 0, Math.min(y - into, y + into * far), w, far + 1); }
+  for (const [edge, into] of [[0, 1], [1, -1]]) if (edge ? sx + sw > 1 : sx < 0) { const at = (edge - sx) * k; dark(at, 0, at + into * far, 0, Math.min(at - into, at + into * far), 0, far + 1, h); }
+  if (!lines || marks < 0.02) return; const u = t / lines.sec, dots = (line) => line.map((v, i) => (v / 1000 - (i % 2 ? sy : sx)) * k), slices = lines.slices && lineAt(lines.slices[kind], u);
+  for (const s of slices ?? []) wedge(x, dots(s.slice(0, 8)), s[8] / 100, marks);
+  const fold = kind === 'right' ? 0 : lineAt(lines.fold.map((v) => [[v]]), u)[0][0] / 100, wide = Math.max(4, k * 0.0115);
+  for (const line of lineAt(lines[kind], u)) for (const [much, color, dashed] of [[1 - fold, LIGHT, false], [fold, red, true]]) if (much > 0.02) { x.globalAlpha = much * marks; stroke(x, dots(line), wide, color, dashed); }
+  x.globalAlpha = 1;
 }
 
 export function makePair(host, { box }) {
@@ -44,18 +64,7 @@ export function makePair(host, { box }) {
     draw(from, t) {
       last = [from, t]; const FW = from.videoWidth || from.naturalWidth, FH = from.videoHeight || from.naturalHeight; if (!FW) return;
       const one = FW / 2;
-      halves.forEach(({ kind, canvas: { width: w, height: h }, canvas }, side) => {
-        if (!w || !h) return; const x = canvas.getContext('2d'), [sx, sy, sw, sh] = sourceOf(box, w, h), k = w / sw;
-        x.setLineDash([]); x.shadowBlur = 0; x.globalAlpha = 1; x.fillStyle = ROOM; x.fillRect(0, 0, w, h);
-        const [a, b, c, d] = [Math.max(sx, 0), Math.max(sy, 0), Math.min(sx + sw, 1), Math.min(sy + sh, 1)]; // no farther than there is a picture
-        x.drawImage(from, (side + a) * one, b * FH, (c - a) * one, (d - b) * FH, (a - sx) * k, (b - sy) * k, (c - a) * k, (d - b) * k);
-        for (const [edge, into] of [[0, 1], [1, -1]]) if (edge ? sy + sh > 1 : sy < 0) { const y = (edge - sy) * k, f = x.createLinearGradient(0, y, 0, y + into * FADE * k); f.addColorStop(0, ROOM); f.addColorStop(1, `${ROOM}00`); x.fillStyle = f; x.fillRect(0, Math.min(y - into, y + into * FADE * k), w, FADE * k + 1); }
-        const { lines } = pair; if (!lines) return; const u = t / lines.sec, dots = (line) => line.map((v, i) => (v / 1000 - (i % 2 ? sy : sx)) * k), slices = lines.slices && lineAt(lines.slices[kind], u);
-        for (const s of slices ?? []) wedge(x, dots(s.slice(0, 8)), s[8] / 100);
-        const fold = kind === 'right' ? 0 : lineAt(lines.fold.map((v) => [[v]]), u)[0][0] / 100, wide = Math.max(4, k * 0.0115);
-        for (const line of lineAt(lines[kind], u)) for (const [much, color, dashed] of [[1 - fold, LIGHT, false], [fold, red, true]]) if (much > 0.02) { x.globalAlpha = much; stroke(x, dots(line), wide, color, dashed); }
-        x.globalAlpha = 1;
-      });
+      halves.forEach(({ kind, canvas: { width: w, height: h }, canvas }, side) => { if (w && h) paintHalf(canvas.getContext('2d'), { from, one, FH, side, kind, box, w, h, t, lines: pair.lines, red }); });
     },
   };
   return pair;

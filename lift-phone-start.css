@@ -1,7 +1,7 @@
 /* The first screen of a phone held upright: today's lifts are the page (Eric, Dec 29: "way to much text on the main page, before users can see the thumbnails"; ADR 0123; src/strength/front.js).
    All lifts: what is done together stands together, each with its picture, its name and its weight. One large (#pick[data-one]): he has the screen, the others one row under him. Start and the
    microphone's switch keep one place in both, under the thumb. All that is needed sometimes stands under it, in the page's own parts. A laptop, a TV and a phone on its side: not a line of this. */
-.st-front, .st-front-week, .st-front-why, .st-plan-row, .st-lift .st-tile-how { display: none; }
+.st-front, .st-front-week, .st-front-why, .st-plan-row { display: none; }
 
 /* A picture framed by the whole rep (rep-box.js): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
 .st-lift .st-rep { position: absolute; inset: 0; place-self: stretch; aspect-ratio: auto; overflow: hidden; container-type: size; }
@@ -78,18 +78,22 @@
     &:not([data-one=""], :not([data-one])) .st-plan { display: block; min-height: 0; }
     &:not([data-one=""], :not([data-one])) .st-plan > li::after { display: none; }
     &:not([data-one=""], :not([data-one])) .st-plan > li:not(:has(> [data-on="true"])), &:not([data-one=""], :not([data-one])) .st-lift-card:not([data-on="true"]) { display: none; }
-    &:not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px) + 30px); --clear: 60px; height: calc(100dvh - var(--top) - var(--foot) - 14px - var(--row)); width: auto; margin-inline: -12px; border-radius: 0; background: none;
-      &:has(~ *), & { min-height: 200px; }
-      &::after { inset: auto 0 0; height: 84px; background: linear-gradient(transparent, var(--bg) 78%); }
-      & > .st-tile-words { inset: auto 16px 4px; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 44vw); gap: 2px 10px; }
-      & .st-tile-name { grid-column: 1 / 3; align-self: end; padding: 0; font-size: 22px; }
-      & .st-tile-dose { grid-area: 2 / 1; padding: 0; font-size: 15px; }
-      & .st-tile-dose > span:not(.st-tile-gear) { display: inline; margin-left: 4px; }
-      & .st-tile-words > .st-tile-how { grid-area: 2 / 2; position: relative; display: block; justify-self: start; align-self: center; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--strong); font: 700 15px/1.25 var(--font-text); white-space: nowrap; }
-      & .st-tile-how::before { content: ''; position: absolute; inset: -26px -10px -4px; } /* a thumb's height, up to the picture's foot */
-      & .st-tile-words > .st-lbs { --step: 50px; --high: 50px; grid-area: 1 / 3 / 3 / 4; align-self: center; --lb: 23px; }
-      & .st-tile-words > .st-tile-load { grid-area: 1 / 3 / 3 / 4; justify-self: end; align-self: center; }
-      & .st-tile-words > .st-note { grid-area: 3 / 1 / 4 / -1; padding: 0; } }
+    /* he teaches it by himself (lift-lesson.css): his picture as high as there is room, one line under it, then his weight in the middle. His name stands on top, with his sets */
+    &:not([data-one=""], :not([data-one])) > .st-front { grid-template: "line plan" 58px "name name" calc(var(--name) - 22px) "date date" 22px / minmax(0, 1fr) auto; }
+    &:not([data-one=""], :not([data-one])) .st-front-name { font-size: min(calc(var(--name) - 20px), calc((100vw - 28px) / (var(--len) * 0.54))); }
+    &:not([data-one=""], :not([data-one])) .st-front-date { align-self: center; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; }
+    &:not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px) + 30px); --clear: 62px; height: calc(100dvh - var(--top) - var(--foot) - 14px - var(--row)); min-height: 200px; width: auto; border-radius: 0; background: none;
+      &:has(.st-note) { --clear: 94px; }
+      &::after { display: none; }
+      & > .st-rep { bottom: var(--clear); }
+      & > .st-rep > lift-lesson { position: absolute; inset: 0; }
+      & > .st-rep:has(> lift-lesson[data-drawn]) > img { visibility: hidden; }
+      & > .st-tile-go { bottom: calc(var(--clear) + 4px); touch-action: pan-y; }
+      & > .st-tile-words { inset: auto 0 4px; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; }
+      & :is(.st-tile-name, .st-tile-dose) { display: none; }
+      & .st-tile-words > .st-lbs { --step: 54px; --high: 50px; --lb: 23px; grid-row: 1; width: 230px; }
+      & .st-tile-words > .st-tile-load { grid-row: 1; padding: 0; min-height: 50px; }
+      & .st-tile-words > .st-note { grid-area: 2 / 1; padding: 0; } }
     &:has(.st-plan-row[data-rows="2"]):not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(2 * (clamp(44px, calc(7 * var(--dvh, 1dvh)), 60px) + 30px)); }
     &:not([data-one=""], :not([data-one])) .st-plan-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 8px 4px 0; }
     & .st-plan-row > button { display: grid; gap: 5px; justify-items: center; align-content: start; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }

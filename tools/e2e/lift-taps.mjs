@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { PLACES } from '../../src/strength/places.js';
 import { finishOn } from '../finish/open.mjs';
 import { seedOf } from '../finish/seed.mjs';
-import { MISSED, middleOf } from './taps.mjs';
+import { MISSED } from './taps.mjs';
 
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
@@ -35,18 +35,17 @@ export const liftTapsScenario = {
       for (const [day, kit] of [['u4a'], ['l4a'], ['l4a', { legcurl: false }], ['u4b'], ['l4b'], ['easy']]) { // no leg curl: another lift stands in for it, and its weight is only told, as on his screen of Dec 30
         await open(`&day=${day}`, kit && { kit }); await look(`${name}, ${day}`);
         if (!finger) continue;
-        // each lift large, and a finger on "How to": its page has to open, whether its weight can be set here or not
+        // each lift large, and a finger on him: he stands still, whether his weight can be set here or not
         const ids = await p.evaluate(`[...document.querySelectorAll('#plan .st-tile-go')].map((b) => b.dataset.lift)`);
         for (const [i, id] of ids.entries()) {
           if (tapped.has(id) && !(kit && id === 'sl-rdl')) continue; tapped.add(id); // the same tile on another day
           await p.evaluate(`location.hash = '#lift-${id}'`); await p.waitFor(`document.getElementById('pick').dataset.one === '${id}' && !document.documentElement.matches(':active-view-transition')`, `${id}, large`); await wait(80);
           if (!i || kit) await look(`${name}, ${day}, ${id} large`); // the rest of the screen is the same for every lift
           if (kit && id === 'sl-rdl') await shot('his screen'); // the one on his picture
-          const how = await p.evaluate(middleOf('How to')), key = 'a finger on "How to" does not open the lift\'s page';
-          if (!how) { seen.set(`${id} large has no "How to"`, [name]); continue; }
-          await press(how, true); await wait(250);
-          if ((await p.evaluate('location.hash')) !== `#how-${id}`) { seen.set(key, [...(seen.get(key) ?? []), `${id} at ${Math.round(how.x)},${Math.round(how.y)}: ${how.hit}`]); } else await p.evaluate('history.back()');
-          await p.waitFor(`document.getElementById('pick').dataset.one === '${id}'`, 'the large one again');
+          const him = `document.querySelector('#plan [data-on="true"] lift-lesson')`, key = 'a finger on him does not hold him still, or opens something'; // Dec 31: no "How to" to press, he shows it himself
+          await p.waitFor(`${him}?.dataset.state === 'plays'`, `${id} to move`, 9000);
+          await press(await p.evaluate(`(() => { const r = ${him}.querySelector('.ll-pic').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.6 }; })()`), true); await wait(150);
+          const now = await p.evaluate(`[${him}?.dataset.state, location.hash].join()`); if (now !== `held,#lift-${id}`) seen.set(key, [...(seen.get(key) ?? []), `${id}: ${now}`]);
         }
       }
       for (const place of [...PLACES.filter((x) => !['workout', 'demo', 'done'].includes(x)), 'how-sl-rdl', 'how-incline-press', 'how-goblet-squat', 'how-curl', 'position-split-squat']) {
