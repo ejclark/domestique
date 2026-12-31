@@ -31,6 +31,8 @@ for?" is `gauge.power`). Reuse and pick a variant before you add.
 - Draw children only through `ctx.slot` / `ctx.atom`, matching `slots` (tree test).
 - No colour values in parts; classes in parts.css on tokens, picked by job
   in src/tokens.js; a new token declares its job and pairs (tokens test, col test).
+- A button comes from `action()` (src/part-action.js) and gets what its press does as a value (`does`); never write its `aria-label`,
+  `aria-expanded`, `role` or `is-on` by hand (action test). One that stays pressed or holds a picture has no part yet.
 - Convention: select parts in tests and CSS by `data-part` (with
   `data-variant`, `data-state`), never by position or attribute order; the
   gallery's Pick buttons also carry `data-variant`, so pair it with `data-part`.

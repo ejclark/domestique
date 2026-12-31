@@ -19,7 +19,7 @@ lift-lesson:not([data-state="plays"]) > .ll-pic::after { opacity: 1; background-
 @media (max-height: 600px) { lift-lesson { grid-template-rows: minmax(0, 1fr) 30px; } .ll-line { font-size: 18px; } }
 @keyframes ll-line { from { opacity: 0; } }
 
-/* One lift large on a laptop, a TV or a phone on its side (src/strength/front.js, docs/adr/0135): he has the screen and teaches himself, as on a phone held upright. Left: the way back, his name, his
+/* One lift large on a laptop, a TV or a phone on its side (src/strength/front.js, docs/adr/0141): he has the screen and teaches himself, as on a phone held upright. Left: the way back, his name, his
    sets, his weight and Start. Right: the others. Sizes are the drawing's (864 by 491, strength-wide.css), so the line under him is read from the bench. */
 
 /* The way in: a whole row of the day's list is one button, its weight lies over it */
