@@ -118,7 +118,7 @@ export function know({ rows, moments }) {
     const t = textOf(m), kind = still(m.s) ? 'ride paused' : m.state.startsWith('ride') ? 'ride' : m.state, bad = [];
     if (kind.startsWith('ride') && taps.some((x) => m.s - x >= 0 && m.s - x < 8)) return []; // another view fades in on the machine's clock, not on ours
     if (!covers(m) && !(kind.startsWith('lift') && asks(t))) for (const [what, there] of NEEDS[kind] ?? []) if (!there(t, m)) bad.push(`${kind}: nothing says ${what}`);
-    for (const l of m.lines) if (!l.off && !l.c && /\bhold\b.*\bto (finish|stop|end|delete)\b/i.test(l.t) && !/\d|second/.test(l.t)) bad.push(`"${cutTo(l.t)}" doesn't say how long`);
+    for (const l of m.lines) if (!l.off && /\bhold\b.*\bto (finish|stop|end|delete)\b/i.test(l.t) && !/\d|second/.test(l.t)) bad.push(`"${cutTo(l.t)}" doesn't say how long`);
     for (const b of blocks(m)) for (const [, n, after] of b.matchAll(/(?<![\d×–-] ?)(?<!\d)\b(\d+(?:\.\d+)?) (each hand|one hand)\b/g)) bad.push(`"${n} ${after}" has no unit`);
     return bad;
   });
@@ -150,6 +150,11 @@ export function agree({ rows, moments }) {
     if (go && goal && did !== undefined && m.state === 'lift set' && Number(go) + Number(did) !== Number(goal)) bad.push(`${did} done and ${go} to go don't make ${goal}`);
     return bad;
   }));
+  // one workout is one length, wherever the page says it before the start; a button may offer another
+  const start = moments.findIndex((m) => m.state), told = new Map();
+  for (const m of moments.slice(0, start < 0 ? moments.length : start)) for (const x of textOf({ lines: m.lines.filter((l) => l.c === undefined) }).matchAll(/\babout (\d+) min\b/gi)) if (!told.has(x[1])) told.set(x[1], m.s);
+  const [first, ...more] = [...told];
+  for (const [n, s] of more) if (Math.abs(n - first[0]) > 1) out.push({ s, state: 'before the start', what: `the workout takes about ${first[0]} min in one place and ${n} in another` });
   // what the voice calls lost isn't asked for, or shown as live, until it is back
   const LOST = [[/^(Heart rate lost|.*\bheart rate lost\b)/i, /heart rate back/i, /^\d+ bpm\b/], [/power lost/i, /power back/i, /\d+[–-]\d+ W\b/]];
   for (const [lost, back, shows] of LOST) for (const r of rows.filter((x) => x.who === 'IT SAYS' && lost.test(x.what))) {

@@ -79,7 +79,7 @@
    {
     "file": "strength.css",
     "from": null,
-    "to": "\n#live #end, #live [id*=\"end\"] { margin-left: -170px !important; }\n"
+    "to": "\n#finish { margin-left: -110px !important; }\n"
    }
   ]
  },

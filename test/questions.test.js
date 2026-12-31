@@ -54,6 +54,9 @@ test('agree: a number said is a number shown, a count adds up, and what is lost 
   assert.match(agree('Push above 232 watts.', ['212–240 W'], 'ride')[0], /232/);
   assert.deepEqual(agree('Push above 212 watts.', ['212–240 W'], 'ride'), []);
   assert.match(no('agree', { moments: at(1, 'lift set', '3', '10 to go', '10 reps') })[0], /don't make 10/);
+  const length = (b) => no('agree', { moments: [...at(1, '', 'Easy day', 'about 34 min'), ...at(5, '', `About ${b} min. Start now.`)] });
+  assert.deepEqual(length(34), []);
+  assert.match(length(51)[0], /34 min in one place and 51/);
   const lost = (now) => no('agree', { rows: [says(1, 'Keep riding, power lost. Go by feel.'), says(20, 'Power back.')], moments: at(9, 'ride', now, 'Next: 212–240 W') });
   assert.deepEqual(lost('Feel 6–7 of 10'), []);
   assert.match(lost('212–240 W')[0], /lost by the voice/);
