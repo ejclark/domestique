@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/critic/ten.mjs",
+  "--out",
+  "{out}",
+  "--page",
+  "ride.html",
+  "--times",
+  "3"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 376
+}
