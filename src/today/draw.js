@@ -62,13 +62,13 @@ const calm = (items) => (items.some((x) => x.done)
 export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false }) {
   // Until the week is set nothing leads: asking for it is the one button
   const c = calm(items);
-  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride, lift and work. Then this page knows what today is.</span>${action('Set your usual week', { type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
+  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride, lift and work. Then this page knows what today is.</span>${action('Set your usual week', { does: 'open', type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
   const from = (x) => (links && x.go && !x.done ? linkList(linksOf(x, items, now)) : '');
   const rows = items.map((x) => (x === lead && set ? card(x, now, from(x)) : from(x) ? `<div>${stop(x, now, '', from(x))}</div>` : stop(x, now))).join('');
   const none = lead ? '' : `<div class="td-calm">${RIDGES}<h2>${c.head}</h2><p>${c.line}</p></div>`;
   const next = tomorrow.length ? tomorrow.map((x) => [x.name, x.when == null ? '' : timeText(x.when)].filter(Boolean).join(', ')).join(' · ') : 'Rest day';
   return `<header><h1 tabindex="-1">Today</h1><span>${esc(date)}</span></header>${ask}${none}<div class="td-list">${rows}</div>`
-    + (set ? `<div class="td-after"><span>Tomorrow</span><b>${esc(next)}</b></div>${action('Change your usual week', { type: 'button', class: 'td-quiet', 'data-open': 'week' })}` : '')
+    + (set ? `<div class="td-after"><span>Tomorrow</span><b>${esc(next)}</b></div>${action('Change your usual week', { does: 'open', type: 'button', class: 'td-quiet', 'data-open': 'week' })}` : '')
     + '<nav class="td-links" aria-label="Pages"><a href="ride.html">Ride page</a><a href="strength.html">Lifting page</a></nav>';
 }
 
@@ -97,5 +97,5 @@ export function drawWeek(week, { failed = false } = {}) {
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}
-${failed ? '<p class="td-warn" role="alert">This phone didn’t keep it. Its storage may be full.</p>' : ''}${action('Save', { type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
+${failed ? '<p class="td-warn" role="alert">This phone didn’t keep it. Its storage may be full.</p>' : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
 }

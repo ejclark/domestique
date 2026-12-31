@@ -96,13 +96,13 @@ function sheetHtml() {
     ${rows}
     <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
     <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
-    <div class="fb-actions">${action('Back to the summary', { type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { type: 'submit', value: 'save', class: 'fb-save' })}</div>
+    <div class="fb-actions">${action('Back to the summary', { does: 'open', type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { does: 'save', type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
     <p class="fb-lead">Send these to the owner: Share or Copy. Nothing was sent anywhere.</p>
     <textarea class="fb-json" rows="6" readonly></textarea>
-    <div class="fb-actions">${action('Copy', { type: 'button', class: 'fb-copy' })}${action('Share', { type: 'button', class: 'fb-share' })}${action('Done', { type: 'button', class: 'fb-close fb-quiet' })}</div>
+    <div class="fb-actions">${action('Copy', { does: 'send', type: 'button', class: 'fb-copy' })}${action('Share', { does: 'send', type: 'button', class: 'fb-share' })}${action('Done', { does: 'open', type: 'button', class: 'fb-close fb-quiet' })}</div>
   </div>`;
 }
 

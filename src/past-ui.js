@@ -16,7 +16,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** @param {{id: number, sum: object, discarded?: number}} r @param {{here?: boolean, missing?: boolean, timeZone?: string}} [o] here: discarded on this visit; missing: not on Garmin yet */
 export function rowHtml(r, { here = false, missing = false, timeZone } = {}) {
   const what = `${dayLabel(r.id, timeZone, { weekday: true })}, ${r.sum.moving}`;
-  const act = (a, word) => action(word, { type: 'button', class: 'history-do', 'data-past': a, 'aria-label': `${word}: ${esc(what)}` });
+  const act = (a, word) => action(word, { does: a === 'back' ? 'undo' : 'discard', type: 'button', class: 'history-do', 'data-past': a, about: `: ${esc(what)}` });
   if (r.discarded) return `<li data-ride="${r.id}" data-gone="true"><p class="history-ride">${esc(what)}${here ? ' discarded' : ''}</p>${act('back', here ? 'Undo' : 'Put back')}</li>`;
   return `<li data-ride="${r.id}"><button type="button" class="history-ride" data-past="open">${esc(listLine(r, timeZone))}${missing ? '<small>Not on Garmin yet</small>' : ''}</button>${act('discard', 'Discard')}</li>`;
 }

@@ -51,7 +51,7 @@ export const rowsHtml = (on) => WAITING.map((e) => `<a class="xp-row" href="#${p
 
 /** Each experiment's page: what you get and where, in words, and its one switch. @param {Record<string, boolean>} on */
 export const pagesHtml = (on) => WAITING.map((e) => `<div class="xp-card" data-xp="${e.id}"><div class="xp-pics"><figure><div>${pic(PICTURES[e.id] ?? '')}</div><figcaption>What you get</figcaption></figure><figure><div>${SPOTS[e.where]}</div><figcaption>${e.where}</figcaption></figure></div><p>${e.what}</p><p class="xp-note">${e.note}</p>`
-  + `${e.id === 'link' ? action('Link the phones', { id: 'link-first', class: 'xp-do', type: 'button' }) : ''}<label class="xp-switch"><span><b>Try it</b><small>On every ride, until you turn it off</small></span>${toggle(`data-lab="${e.id}"`, on[e.id])}</label></div>`).join('');
+  + `${e.id === 'link' ? action('Link the phones', { does: 'open', id: 'link-first', class: 'xp-do', type: 'button' }) : ''}<label class="xp-switch"><span><b>Try it</b><small>On every ride, until you turn it off</small></span>${toggle(`data-lab="${e.id}"`, on[e.id])}</label></div>`).join('');
 
 /** The beaker's list on a ride: only what was on as it opened, each with its switch. @param {Record<string, boolean>} on */
 export const nowHtml = (on) => WAITING.filter((e) => on[e.id]).map((e) => `<label class="lb-row"><span><b>${e.name}</b><small>${e.line}</small></span>${toggle(`data-lab="${e.id}"`, true)}</label>`).join('');

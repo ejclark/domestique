@@ -47,6 +47,8 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
 
 /** What each button does, in its own word, so no line has to explain them. With no reading there is nothing to save or discard: Done only leaves. */
 const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went' };
+/** What each does (part-action.js). Done with nothing to save only shuts the screen. */
+const DOES = { done: 'save', copy: 'send', resume: 'run', discard: 'discard', story: 'open' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The ride's shape: one bar a slice, power (or heart rate) over its own top. */
@@ -59,7 +61,7 @@ function shapeSvg({ bars, by }) {
 
 /** @param {ReturnType<typeof finishModel>} m */
 export function finishHtml(m) {
-  const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { type: 'button', class: cls, 'data-finish-act': a });
+  const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { does: a === 'done' && !m.read ? 'open' : DOES[a], type: 'button', class: cls, 'data-finish-act': a });
   const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
   return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
@@ -77,13 +79,13 @@ export function finishHtml(m) {
  * @param {'saved'|'failed'|'unkept'|'discarded'} what unkept: part of it is only in this page @param {string} time the ride's time
  */
 export function noteHtml(what, time) {
-  const [text, act, word] = {
-    saved: [`${time} ride saved.`, 'see', 'See it'],
-    failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
-    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
-    discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
+  const [text, act, word, does] = {
+    saved: [`${time} ride saved.`, 'see', 'See it', 'open'],
+    failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file', 'send'],
+    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file', 'send'],
+    discarded: [`${time} ride discarded.`, 'undo', 'Undo', 'undo'],
   }[what];
-  return `<p data-what="${what}">${text}</p>${action(word, { type: 'button', 'data-note-act': act })}`;
+  return `<p data-what="${what}">${text}</p>${action(word, { does, type: 'button', 'data-note-act': act })}`;
 }
 
 /**

@@ -111,9 +111,9 @@ export const ATOMS = {
     title: 'Button with words',
     question: 'What happens when I press this?',
     default: 'words',
-    samples: [{ words: 'Try again' }, { words: 'Back', disabled: true }],
+    samples: [{ words: 'Try again', does: 'run' }, { words: 'Back', does: 'open', disabled: true }],
     variants: {
-      words: { label: 'Words', render: ({ words, disabled = false }) => action(esc(words), { type: 'button', disabled }) },
+      words: { label: 'Words', render: ({ words, does, disabled = false }) => action(esc(words), { does, type: 'button', disabled }) },
     },
   },
 };
