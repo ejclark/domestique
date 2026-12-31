@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--faults",
+  "test/faults/open.json",
+  "--do",
+  "walk",
+  "--ids",
+  "D22,D23,D24,D25,D26,D27,D28",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 346
+}
