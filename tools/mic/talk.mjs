@@ -46,6 +46,8 @@ const plain = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).fil
 /** At this share of its words a line counts as heard: a word or two written wrong is still his remark. */
 export const HEARD = 0.6;
 
+/** Chrome goes on with a line within this long, s; what it writes in its place later is another one. */
+const ANOTHER = 2;
 /** Every word in the order it was written down, with the second it first stood there. A session's text only grows, so a word's place in it says when it came. @param {{k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string}[]} events @param {'result'|'heard'} from the browser's own words, or the lines our listener passed on */
 export function written(events, from = 'result') {
   if (from === 'heard') { // a late line comes from the session before: he said it before the one that listens now began
@@ -55,12 +57,19 @@ export function written(events, from = 'result') {
   const by = new Map(); // a session asked to stop goes on writing beside the next one
   for (const e of events) {
     if (e.k !== 'result') continue;
-    const s = by.get(e.id) ?? { parts: [], words: [] };
+    const s = by.get(e.id) ?? { parts: [], words: [], stood: [], at: e.t };
+    const first = (x) => plain(x ?? '')[0];
+    if (s.parts.length > e.i && e.t - s.at > ANOTHER && first(s.parts[e.i]) !== first(e.got[0]?.[2])) { // a short line it never called final makes way for the next one: it stood on the screen all the same
+      s.stood.push(...s.words);
+      s.words = [];
+      s.parts = new Array(e.i).fill('');
+    }
+    s.at = e.t;
     s.parts = [...s.parts.slice(0, e.i), ...e.got.map((g) => g[2])];
     s.words = plain(s.parts.join(' ')).map((w, j) => ({ w, t: s.words[j]?.t ?? e.t }));
     by.set(e.id, s);
   }
-  return [...by.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, s]) => s.words);
+  return [...by.entries()].sort((x, y) => x[0] - y[0]).flatMap(([, s]) => [...s.stood, ...s.words]);
 }
 
 /**

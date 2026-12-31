@@ -35,6 +35,13 @@ test('heard at once, heard late and never heard are told apart', () => {
   assert.deepEqual(sum(late), { lines: 2, heard: 1, half: 37, nine: 37, worst: 37, missed: [5] });
 });
 
+test('a short line that was never called final and made way for the next one stood on the screen all the same', () => {
+  const next = { k: 'result', id: 1, i: 0, t: 6.2, got: [[1, 0.9, 'hello can you hear me']] }, w = written([grows(1, 3.2, 'the blue towel is wet'), next]);
+  assert.deepEqual(fared(said, w).map((r) => r.lag), [0.2, 0.2]);
+  const better = written([grows(1, 3, 'the blue trowel'), grows(1, 3.2, 'a blue towel is wet')]);
+  assert.equal(better.length, 5, 'the same line, read better a moment later');
+});
+
 test('words that stood there before he said them are not his', () => {
   assert.equal(fared([said[1]], written([grows(1, 2, 'hello can you hear me')]))[0].lag, null);
 });
