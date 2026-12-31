@@ -22,6 +22,8 @@ const LINES = {
   'the bench is upstairs': 'No bench | null',
   "someone's using the bench": 'No bench | today',
   'no bands or bench today': 'No bench; No bands | today',
+  'my friend has the bench for a week': 'No bench | always',
+  'no bench till it’s back': 'No bench | always',
   'no dumbbells today': 'No adjustable dumbbells; No fixed dumbbells | today',
   'I got another pair of 45 plates': 'Plates: 45 lb added | always',
   'my heavy band snapped, no heavy band': null,

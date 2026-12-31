@@ -121,7 +121,9 @@
   .st-plan:has(> li:nth-child(4) > .st-lift-card ~ .st-lift-card) { --pad: 1px; --name: 16px; --pic: 22px; }
 
   /* Side by side, three or four of them (progress.css may leave one out), a line between */
-  .st-rows { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 0; overflow: hidden; }
+  .st-rows { display: flex; margin-top: 0; overflow: hidden; }
+  .st-rows > * { flex: 1 1 0; min-width: 0; }
+  .st-rows > .st-bm-row { flex-grow: 1.35; } /* the figure beside its words */
   .st-lift .st-rows > .st-row-btn { min-height: var(--row); margin-left: -1px; padding: 5px 12px; border-bottom: 0; border-left: 1px solid var(--rule); font-size: 15px; }
   .st-row-btn span { font-size: 12.5px; }
   .st-rows .st-row-btn b { white-space: nowrap; }

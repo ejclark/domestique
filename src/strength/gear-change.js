@@ -89,7 +89,7 @@ export function byReason(e) {
 }
 
 /** Lifts that stay though their picture leans on the bench: what the free hand does without one. One line, or ''. */
-export const leanWords = (e) => e.lean.map((ex) => `${nameOf(ex)}: ${NO_BENCH[ex].short}, for want of the bench.`).join(' ');
+export const leanWords = (e) => e.lean.map((ex) => `${nameOf(ex)}: without the bench, ${NO_BENCH[ex].short}.`).join(' ');
 /** New dumbbells that move no lift yet: when they will. '' when that is not what changed. @param {object} from @param {object} to */
 export function comesIn(from, to) {
   const had = [...(from.dumbbells ? from.dbWeights : []), ...(from.lightdb ? from.fixed ?? [] : [])], has = [...(to.dumbbells ? to.dbWeights : []), ...(to.lightdb ? to.fixed ?? [] : [])];

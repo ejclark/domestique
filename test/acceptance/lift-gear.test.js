@@ -8,12 +8,13 @@ import { gym } from '../strength/buddy-gym.js';
 import { DEFAULT_KIT, EXERCISES, fitLoad, perSide, weightsFor } from '../../src/strength/library.js';
 import { SPLITS, resolveDay } from '../../src/strength/program.js';
 import { changeWords, changed, kitLine } from '../../src/strength/kit.js';
-import { effectOf, headline, lines, sayEffect } from '../../src/strength/gear-change.js';
+import { comesIn, effectOf, headline, leanWords, lines, sayEffect } from '../../src/strength/gear-change.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { programView } from '../../src/strength/render.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
 import { FITS } from '../../src/home/sets-fit.js';
 import { gearView } from '../../src/strength/gear.js';
+import { underOf } from '../../src/strength/teaching/under.js';
 
 const NOW = new Date(2026, 5, 15, 9).getTime(); // a Monday
 const L = (weight, reps, more) => ({ weight, reps, guess: false, last: 'up', ...more });
@@ -72,6 +73,16 @@ test('Q: Before I say yes, does it name what goes, what comes in, why, and how m
   assert.equal(headline(e), '3 of today’s 5 lifts stay as they are.');
   assert.deepEqual(lines(e).map((l) => [l.out, l.in, l.why]), [['Bench press', 'Floor press', 'needs the bench'], ['Close-grip press', 'Overhead triceps extension', 'needs the bench']]);
   assert.equal(sayEffect(e), 'Bench press becomes floor press and close-grip press becomes overhead triceps extension. The rest stays.');
+});
+test('Q: The one-arm row stays without the bench. What do I lean on?', () => { // a fresh reader, Dec 31: its picture has a knee on the bench
+  assert.equal(leanWords(effectOf(state(), DEFAULT_KIT, no('bench'), { day: 'u4a' })), 'One-arm row: without the bench, lean a hand on a chair.');
+  assert.equal(leanWords(effectOf(state(), DEFAULT_KIT, no('ezbar'))), '');
+  assert.match(underOf('row', 0, no('bench')), /chair/);
+  assert.match(underOf('row', 0, DEFAULT_KIT), /on the bench/);
+});
+test('Q: I bought 60s and nothing changes. When do I get to use them?', () => {
+  assert.equal(comesIn(DEFAULT_KIT, changed(DEFAULT_KIT, [{ id: 'lightdb', add: [60] }])), 'The 60 lb pair comes in once a lift is past 52.5 lb.');
+  assert.equal(comesIn(DEFAULT_KIT, no('bench')), '');
 });
 test('Q: Heavier dumbbells came. Does that shuffle my lifts?', () => {
   const kit = changed(DEFAULT_KIT, [{ id: 'lightdb', add: [60] }]);
