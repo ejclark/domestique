@@ -1,0 +1,206 @@
+{
+ "over": false,
+ "minutes": 15,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "deaf": "silent",
+  "sets": 3
+ },
+ "setsDone": 3,
+ "setsSaved": 15,
+ "repsDone": "10,10,10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "set",
+  "row": 1
+ },
+ "moves": [
+  {
+   "at": " 11:25",
+   "after": 2,
+   "clock": "0:45",
+   "words": ""
+  }
+ ],
+ "differs": [
+  {
+   "at": "  0:23",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 3
+  },
+  {
+   "at": "  0:23",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 3
+  },
+  {
+   "at": "  5:11",
+   "what": "clock",
+   "phone": "0:0 9",
+   "second": 9,
+   "sec": 10.5
+  },
+  {
+   "at": "  6:59",
+   "what": "clock",
+   "phone": "0:0 9",
+   "second": 9,
+   "sec": 11
+  },
+  {
+   "at": "  8:38",
+   "what": "clock",
+   "phone": "0:0 9",
+   "second": 9,
+   "sec": 10.5
+  }
+ ],
+ "over_each_other": [
+  {
+   "at": "  4:09",
+   "coach": "Knees up, sit up.",
+   "he": "done"
+  },
+  {
+   "at": "  5:57",
+   "coach": "Knees up, sit up.",
+   "he": "done"
+  },
+  {
+   "at": "  8:05",
+   "coach": "Knees up, sit up.",
+   "he": "done"
+  },
+  {
+   "at": " 12:52",
+   "coach": "Knees up, sit up.",
+   "he": "done"
+  }
+ ],
+ "again": [
+  {
+   "at": "  4:36",
+   "name": "Dumbbell bench press",
+   "reps": 8,
+   "warmUp": true,
+   "again": 3
+  },
+  {
+   "at": "  6:24",
+   "name": "Dumbbell bench press",
+   "reps": 5,
+   "warmUp": true,
+   "again": 3
+  },
+  {
+   "at": "  8:32",
+   "name": "Dumbbell bench press",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 10:56",
+   "name": "One-arm dumbbell row",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 13:19",
+   "name": "Dumbbell bench press",
+   "reps": 10,
+   "again": 3
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 14.8,
+   "times": 3
+  },
+  {
+   "at": "  0:27",
+   "said": "go",
+   "sec": 16.8,
+   "times": 3
+  },
+  {
+   "at": "  3:06",
+   "said": "ready",
+   "sec": 14.8,
+   "times": 3
+  }
+ ],
+ "rests": [
+  {
+   "at": "  4:36",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  4:38",
+   "after": 0,
+   "sec": 42
+  },
+  {
+   "at": "  6:24",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  6:27",
+   "after": 0,
+   "sec": 42
+  },
+  {
+   "at": "  8:32",
+   "after": 1,
+   "sec": 3
+  },
+  {
+   "at": "  8:35",
+   "after": 1,
+   "sec": 12
+  },
+  {
+   "at": " 10:56",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": " 10:56",
+   "after": 2,
+   "sec": 59
+  }
+ ],
+ "errors": [],
+ "took": 66
+}

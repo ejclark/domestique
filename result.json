@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "silent",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--shots"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 67
+}
