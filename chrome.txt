@@ -1,0 +1,325 @@
+[4120:4143:1231/073330.084402:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073330.728853:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073330.844574:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4150:1231/073330.975018:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4150:1231/073330.975041:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+[4120:4150:1231/073330.975054:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4150:1231/073330.975063:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073331.172735:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073331.231909:INFO:components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc:247] No machine level policy manager exists.
+[4120:4143:1231/073331.611633:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4158:4158:1231/073331.623750:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+[4158:4158:1231/073331.642245:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+[4158:4158:1231/073331.734563:WARNING:ui/gfx/linux/gbm_support_x11.cc:48] dri3 extension not supported.
+
+DevTools listening on ws://127.0.0.1:35137/devtools/browser/9e278234-ac3e-4ec3-852b-6dcdee3f6d2c
+[4120:4143:1231/073332.808418:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073332.808439:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073333.529083:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073333.529157:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073333.529188:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073333.529210:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073333.530272:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073333.560637:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073333.725145:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073333.826656:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073333.826811:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073334.066902:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073334.066982:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[4120:4120:1231/073334.066989:WARNING:dbus/property.cc:174] GetAll request failed for: org.freedesktop.UPower.Device
+[4120:4143:1231/073334.067000:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4219:4237:1231/073334.114364:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:278] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+[4220:4238:1231/073334.118569:ERROR:gpu/ipc/client/command_buffer_proxy_impl.cc:278] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.
+[4120:4120:1231/073334.200300:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073334.200377:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073334.270012:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073334.270033:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4120:4120:1231/073341.453597:VERBOSE1:chrome/browser/component_updater/soda_component_installer.cc:192] Component ready, version 1.2.13 in /tmp/mic-rQF0Le/profile/SODA/1.2.13
+[4120:4120:1231/073342.859902:VERBOSE1:chrome/browser/component_updater/soda_language_pack_component_installer.cc:126] Component ready, version 1.5075.0 in /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0
+[4120:4143:1231/073343.675358:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073343.675405:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.675552:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073343.675574:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.675585:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4143:1231/073343.675591:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.675591:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4120:1231/073343.675602:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.755101:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.755562:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.755669:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.755750:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.755800:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.755816:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.755835:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.755845:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.807512:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.807553:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.808001:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.808122:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.851305:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.851365:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.851392:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.851408:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[4120:4143:1231/073343.896433:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.896888:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.896962:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.896997:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.911624:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.911745:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073343.911816:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073343.911842:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073344.016570:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073344.016604:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4120:4143:1231/073344.016625:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4120:4120:1231/073344.016633:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+W0000 00:00:1798702425.153265    4538 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+WARNING: Logging before InitGoogle() is written to STDERR
+I0000 00:00:1798702425.153320    4538 soda_async_impl.cc:373] Creating soda_impl.
+I0000 00:00:1798702425.153652    4538 soda_impl.cc:465] Maximum audio history: 30s
+I0000 00:00:1798702425.153660    4538 soda_impl.cc:475] Preamble queue sample rate 16000 and cache size: 1
+I0000 00:00:1798702425.153673    4538 soda_impl.cc:564] Adding Resampler from 16000 to 16000, enable_high_quality: false
+I0000 00:00:1798702425.153765    4538 soda_impl.cc:882] Enabling power evaluator.
+I0000 00:00:1798702425.153770    4538 soda_impl.cc:893] Adding preamble processor.
+I0000 00:00:1798702425.153773    4538 soda_impl.cc:980] Enabling lang-id processor
+WARNING: Read-only tensor #232 (inference/conformer_encoder/extractor/graph_layer/conf_0/sub/StreamStep/lconv/StreamStep/norm_layer/StreamStep/SelectV2) has an unaligned buffer (0x7f8d4afb7684, required alignment 8); copying to an aligned heap buffer. Re-export the model to align buffers in the FlatBuffer and enable zero-copy mmap.
+I0000 00:00:1798702425.161151    4538 langid_processor.cc:129] Initialized LangId with threshold: 0, minimum confidence: 3, reset at end of speech: false, latch duration (ms): 0, allowed languages: all
+I0000 00:00:1798702425.161178    4538 soda_impl.cc:1047] Enabling On Device ASR
+I0000 00:00:1798702425.162580    4538 terse_processor.cc:617] LP details: [locale: en-us, version: 5075, config file: /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/configs/ONDEVICE_LARGE_CONTINUOUS.config, personalized resources dir: <NONE>]
+I0000 00:00:1798702425.162762    4538 terse_processor.cc:233] Loaded PipelineDef.
+I0000 00:00:1798702425.169726    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702425.169743    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702425.170563    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702425.170576    4538 mapped-file.cc:101] File mapping at offset 2325 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702425.170604    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702425.170612    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702425.185160    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702425.185178    4538 mapped-file.cc:101] File mapping at offset 465 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702425.195053    4538 terse_processor.cc:254] Initialized ResourceManager.
+I0000 00:00:1798702425.195138    4538 terse_processor.cc:266] Initialized GoogleRecognizer.
+W0000 00:00:1798702425.195270    4538 terse_processor.cc:388] TISID disabled.
+I0000 00:00:1798702425.195279    4538 terse_processor.cc:1432] Domain: CAPTION
+I0000 00:00:1798702425.195571    4538 terse_processor.cc:1490] Starting session.
+I0000 00:00:1798702425.210218    4538 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702425.210235    4538 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702425.210265    4655 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210291    4652 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210297    4658 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210318    4653 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210353    4654 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210416    4657 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210415    4648 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210477    4660 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210496    4656 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210742    4650 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210812    4659 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.210881    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702425.210893    4538 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702425.210917    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702425.211056    4538 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702425.216771    4538 terse_processor.cc:1482] Setup completed
+I0000 00:00:1798702425.216788    4538 soda_impl.cc:1160] Server ASR Disabled
+I0000 00:00:1798702425.216791    4538 soda_impl.cc:1280] Initializing audio logger
+I0000 00:00:1798702425.216849    4538 soda_impl.cc:1342] Enabled 8 processors: mics, resampler, loopback_resampler, lag_detector, power_evaluator, preamble_processor, lang_id_processor, terse_processor
+I0000 00:00:1798702425.216859    4538 soda_async_impl.cc:542] Will attempt to run SODA at thread priority 0
+I0000 00:00:1798702425.216923    4538 soda_async_impl.cc:676] SODA session starting (require_hotword:0, hotword_timeout_in_millis:0, trigger_type:TRIGGER_TYPE_UNSPECIFIED, hybrid_asr_config.mode:MODE_DEFAULT)
+I0000 00:00:1798702425.218907    4640 soda_async_impl.cc:1421] SODA received first mic audio buffer, size in bytes: 640, format: 1, channels: 1, sample rate: 16000
+W0000 00:00:1798702425.218968    4640 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702425.219993    4640 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702425.220014    4640 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702425.220022    4640 langid_stream.cc:80] has app name: multiclass
+I0000 00:00:1798702425.220054    4640 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702425.220058    4640 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702425.220155    4640 terse_processor.cc:2650] No terse session, starting a new one on input audio.
+I0000 00:00:1798702425.220160    4640 terse_processor.cc:1490] Starting session.
+W0000 00:00:1798702425.220212    4665 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702425.224807    4684 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702425.779567    4640 soda_async_impl.cc:1177] Not receiving any loopback audio in 500ms. Last audio received time: 1970-01-01T00:00:00+00:00, Current time: 2026-12-31T07:33:45.779566429+00:00
+[4120:4139:1231/073402.303471:INFO:chrome/browser/extensions/extension_garbage_collector.cc:212] Garbage collection for extensions on file thread is complete.
+I0000 00:00:1798702454.952161    4640 soda_async_impl.cc:1447] Current audio timestamp: 1798702455196921
+I0000 00:00:1798702471.385268    4640 soda_async_impl.cc:1058] SODA stopped processing audio, mics audio processed in millis: 46300, loopback audio processed in millis: 0
+I0000 00:00:1798702471.385381    4640 soda_async_impl.cc:1070] Audio readers are stopped.
+W0000 00:00:1798702471.385744    4663 langid_processor_utils.cc:71] No voiced samples in the provided audio.
+W0000 00:00:1798702471.385757    4663 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702471.388973    4640 langid_processor.cc:694] LangId processor has reset the session.
+I0000 00:00:1798702471.388983    4640 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702471.388988    4640 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702471.389026    4686 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389030    4683 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389036    4688 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389066    4679 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389074    4687 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389111    4681 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389132    4682 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389132    4677 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389216    4685 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389260    4680 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702471.389553    4640 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702471.389577    4640 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702471.389604    4640 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702471.389614    4640 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702471.393848    4640 soda_async_impl.cc:1133] SODA session stopped due to: STOP_CALLED
+I0000 00:00:1798702471.404615    4538 soda_async_impl.cc:1219] Deleted soda_impl.
+I0000 00:00:1798702476.824747    4538 soda_async_impl.cc:373] Creating soda_impl.
+I0000 00:00:1798702476.825049    4538 soda_impl.cc:465] Maximum audio history: 30s
+I0000 00:00:1798702476.825057    4538 soda_impl.cc:475] Preamble queue sample rate 16000 and cache size: 1
+I0000 00:00:1798702476.825064    4538 soda_impl.cc:564] Adding Resampler from 16000 to 16000, enable_high_quality: false
+I0000 00:00:1798702476.825134    4538 soda_impl.cc:882] Enabling power evaluator.
+I0000 00:00:1798702476.825138    4538 soda_impl.cc:893] Adding preamble processor.
+I0000 00:00:1798702476.825140    4538 soda_impl.cc:980] Enabling lang-id processor
+I0000 00:00:1798702476.832005    4538 langid_processor.cc:129] Initialized LangId with threshold: 0, minimum confidence: 3, reset at end of speech: false, latch duration (ms): 0, allowed languages: all
+I0000 00:00:1798702476.832029    4538 soda_impl.cc:1047] Enabling On Device ASR
+I0000 00:00:1798702476.832142    4538 terse_processor.cc:617] LP details: [locale: en-us, version: 5075, config file: /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/configs/ONDEVICE_LARGE_CONTINUOUS.config, personalized resources dir: <NONE>]
+I0000 00:00:1798702476.832260    4538 terse_processor.cc:233] Loaded PipelineDef.
+I0000 00:00:1798702476.839135    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702476.839153    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702476.839893    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702476.839904    4538 mapped-file.cc:101] File mapping at offset 2325 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702476.839923    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702476.839939    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702476.855093    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702476.855118    4538 mapped-file.cc:101] File mapping at offset 465 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702476.864833    4538 terse_processor.cc:254] Initialized ResourceManager.
+I0000 00:00:1798702476.864912    4538 terse_processor.cc:266] Initialized GoogleRecognizer.
+W0000 00:00:1798702476.865048    4538 terse_processor.cc:388] TISID disabled.
+I0000 00:00:1798702476.865053    4538 terse_processor.cc:1432] Domain: CAPTION
+I0000 00:00:1798702476.865057    4538 terse_processor.cc:1490] Starting session.
+I0000 00:00:1798702476.870248    4538 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702476.870271    4538 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702476.870293    4895 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870301    4892 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870332    4889 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870334    4890 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870338    4897 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870368    4898 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870380    4888 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870383    4894 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870385    4899 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870412    4893 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.870522    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702476.870534    4538 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702476.870561    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702476.870569    4538 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702476.871921    4538 terse_processor.cc:1482] Setup completed
+I0000 00:00:1798702476.871952    4538 soda_impl.cc:1160] Server ASR Disabled
+I0000 00:00:1798702476.871955    4538 soda_impl.cc:1280] Initializing audio logger
+I0000 00:00:1798702476.871972    4538 soda_impl.cc:1342] Enabled 8 processors: mics, resampler, loopback_resampler, lag_detector, power_evaluator, preamble_processor, lang_id_processor, terse_processor
+I0000 00:00:1798702476.871982    4538 soda_async_impl.cc:542] Will attempt to run SODA at thread priority 0
+I0000 00:00:1798702476.871996    4538 soda_async_impl.cc:676] SODA session starting (require_hotword:0, hotword_timeout_in_millis:0, trigger_type:TRIGGER_TYPE_UNSPECIFIED, hybrid_asr_config.mode:MODE_DEFAULT)
+I0000 00:00:1798702476.872151    4878 soda_async_impl.cc:1421] SODA received first mic audio buffer, size in bytes: 640, format: 1, channels: 1, sample rate: 16000
+W0000 00:00:1798702476.872212    4878 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702476.873007    4878 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702476.873030    4878 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702476.873045    4878 langid_stream.cc:80] has app name: multiclass
+I0000 00:00:1798702476.873078    4878 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702476.873083    4878 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702476.873185    4878 terse_processor.cc:2650] No terse session, starting a new one on input audio.
+I0000 00:00:1798702476.873192    4878 terse_processor.cc:1490] Starting session.
+W0000 00:00:1798702476.873242    4904 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702476.877999    4918 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702477.426124    4878 soda_async_impl.cc:1177] Not receiving any loopback audio in 500ms. Last audio received time: 1970-01-01T00:00:00+00:00, Current time: 2026-12-31T07:34:37.426123326+00:00
+I0000 00:00:1798702498.611915    4878 soda_async_impl.cc:1058] SODA stopped processing audio, mics audio processed in millis: 21800, loopback audio processed in millis: 0
+I0000 00:00:1798702498.612058    4878 soda_async_impl.cc:1070] Audio readers are stopped.
+W0000 00:00:1798702498.612377    4902 langid_processor_utils.cc:71] No voiced samples in the provided audio.
+W0000 00:00:1798702498.612391    4902 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702498.614107    4878 langid_processor.cc:694] LangId processor has reset the session.
+I0000 00:00:1798702498.614119    4878 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702498.614123    4878 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702498.614147    4917 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614160    4920 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614168    4923 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614188    4915 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614185    4912 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614230    4914 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614263    4922 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614297    4919 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614340    4916 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614375    4921 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702498.614653    4878 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702498.614684    4878 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702498.614717    4878 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702498.614732    4878 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702498.618236    4878 soda_async_impl.cc:1133] SODA session stopped due to: STOP_CALLED
+I0000 00:00:1798702498.629414    4538 soda_async_impl.cc:1219] Deleted soda_impl.
+I0000 00:00:1798702504.178081    4538 soda_async_impl.cc:373] Creating soda_impl.
+I0000 00:00:1798702504.178377    4538 soda_impl.cc:465] Maximum audio history: 30s
+I0000 00:00:1798702504.178384    4538 soda_impl.cc:475] Preamble queue sample rate 16000 and cache size: 1
+I0000 00:00:1798702504.178394    4538 soda_impl.cc:564] Adding Resampler from 16000 to 16000, enable_high_quality: false
+I0000 00:00:1798702504.178468    4538 soda_impl.cc:882] Enabling power evaluator.
+I0000 00:00:1798702504.178473    4538 soda_impl.cc:893] Adding preamble processor.
+I0000 00:00:1798702504.178476    4538 soda_impl.cc:980] Enabling lang-id processor
+I0000 00:00:1798702504.185315    4538 langid_processor.cc:129] Initialized LangId with threshold: 0, minimum confidence: 3, reset at end of speech: false, latch duration (ms): 0, allowed languages: all
+I0000 00:00:1798702504.185354    4538 soda_impl.cc:1047] Enabling On Device ASR
+I0000 00:00:1798702504.185484    4538 terse_processor.cc:617] LP details: [locale: en-us, version: 5075, config file: /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/configs/ONDEVICE_LARGE_CONTINUOUS.config, personalized resources dir: <NONE>]
+I0000 00:00:1798702504.185612    4538 terse_processor.cc:233] Loaded PipelineDef.
+I0000 00:00:1798702504.192613    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702504.192649    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.phoneme_expander.fst could not be honored, reading instead
+I0000 00:00:1798702504.193444    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702504.193460    4538 mapped-file.cc:101] File mapping at offset 2325 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.pattern_tagger.fst could not be honored, reading instead
+I0000 00:00:1798702504.193483    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702504.193492    4538 mapped-file.cc:101] File mapping at offset 85 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.token_masker.fst could not be honored, reading instead
+I0000 00:00:1798702504.209123    4538 mapped-file.cc:101] File mapping at offset 65 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702504.209153    4538 mapped-file.cc:101] File mapping at offset 465 of file /tmp/mic-rQF0Le/profile/SODALanguagePacks/en-US/1.5075.0/SODAModels/entity_injection/JDQ_ONDEVICE_CONTINUOUS.ONDEVICE_LARGE_CONTINUOUS.blocklist.fst could not be honored, reading instead
+I0000 00:00:1798702504.218861    4538 terse_processor.cc:254] Initialized ResourceManager.
+I0000 00:00:1798702504.218969    4538 terse_processor.cc:266] Initialized GoogleRecognizer.
+W0000 00:00:1798702504.219103    4538 terse_processor.cc:388] TISID disabled.
+I0000 00:00:1798702504.219112    4538 terse_processor.cc:1432] Domain: CAPTION
+I0000 00:00:1798702504.219116    4538 terse_processor.cc:1490] Starting session.
+I0000 00:00:1798702504.224469    4538 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702504.224498    4538 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702504.224515    5001 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224513    4997 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224519    4998 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224560    4995 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224580    5003 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224595    5004 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224599    5005 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224605    5000 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224684    4999 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224690    5007 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.224708    5006 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.225020    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702504.225034    4538 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702504.225061    4538 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702504.225072    4538 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702504.226578    4538 terse_processor.cc:1482] Setup completed
+I0000 00:00:1798702504.226591    4538 soda_impl.cc:1160] Server ASR Disabled
+I0000 00:00:1798702504.226594    4538 soda_impl.cc:1280] Initializing audio logger
+I0000 00:00:1798702504.226611    4538 soda_impl.cc:1342] Enabled 8 processors: mics, resampler, loopback_resampler, lag_detector, power_evaluator, preamble_processor, lang_id_processor, terse_processor
+I0000 00:00:1798702504.226621    4538 soda_async_impl.cc:542] Will attempt to run SODA at thread priority 0
+I0000 00:00:1798702504.226634    4538 soda_async_impl.cc:676] SODA session starting (require_hotword:0, hotword_timeout_in_millis:0, trigger_type:TRIGGER_TYPE_UNSPECIFIED, hybrid_asr_config.mode:MODE_DEFAULT)
+I0000 00:00:1798702504.226790    4986 soda_async_impl.cc:1421] SODA received first mic audio buffer, size in bytes: 640, format: 1, channels: 1, sample rate: 16000
+W0000 00:00:1798702504.226851    4986 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702504.227656    4986 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702504.227668    4986 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702504.227678    4986 langid_stream.cc:80] has app name: multiclass
+I0000 00:00:1798702504.227704    4986 langid_util.h:61] Found app name: multiclass
+W0000 00:00:1798702504.227708    4986 langid_util.h:80] langid_params.default_application_name(), using the alphabetically first application name as default application name.
+I0000 00:00:1798702504.227816    4986 terse_processor.cc:2650] No terse session, starting a new one on input audio.
+I0000 00:00:1798702504.227822    4986 terse_processor.cc:1490] Starting session.
+W0000 00:00:1798702504.227865    5012 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702504.232854    5027 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702504.778200    4986 soda_async_impl.cc:1177] Not receiving any loopback audio in 500ms. Last audio received time: 1970-01-01T00:00:00+00:00, Current time: 2026-12-31T07:35:04.778199793+00:00
+I0000 00:00:1798702506.491467    4986 soda_async_impl.cc:1058] SODA stopped processing audio, mics audio processed in millis: 2400, loopback audio processed in millis: 0
+I0000 00:00:1798702506.491590    4986 soda_async_impl.cc:1070] Audio readers are stopped.
+W0000 00:00:1798702506.491995    5010 langid_processor_utils.cc:71] No voiced samples in the provided audio.
+W0000 00:00:1798702506.492010    5010 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+I0000 00:00:1798702506.492825    4986 langid_processor.cc:694] LangId processor has reset the session.
+I0000 00:00:1798702506.492836    4986 terse_processor.cc:2824] Resetting Terse Processor with reason: 5
+I0000 00:00:1798702506.492841    4986 terse_processor.cc:1649] Cancelling session.
+W0000 00:00:1798702506.494130    5022 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.494321    5033 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.494609    5025 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.494996    5029 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495068    5031 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495099    5032 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495167    5030 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495306    5023 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495429    5026 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495470    5028 cordz_functions.cc:56] RAW: Cordz disabled: not global symbol compliant
+W0000 00:00:1798702506.495602    4986 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702506.495624    4986 decoder_endpointer_stream.cc:246] EndpointerEvent reader thread cancelled.
+W0000 00:00:1798702506.495663    4986 decoder_endpointer_stream.cc:246] Acoustic ep reader thread cancelled.
+W0000 00:00:1798702506.495739    4986 decoder_endpointer_stream.cc:246] Prefetch reader thread cancelled.
+I0000 00:00:1798702506.498135    4986 soda_async_impl.cc:1133] SODA session stopped due to: STOP_CALLED
+I0000 00:00:1798702506.511951    4538 soda_async_impl.cc:1219] Deleted soda_impl.
