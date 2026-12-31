@@ -100,8 +100,7 @@
   #live#live[data-screen="rest"][data-buttons="true"] .st-foot { grid-column: 5; margin-left: var(--him); }
   #live#live[data-screen="rest"]:is([data-options="true"], :has(> .st-can-say:not([hidden]))) .st-foot { visibility: hidden; } /* the options, or the words that open them, have its place */
   #live#live[data-screen="rest"] .st-foot[data-long]:not([data-long=""]) { font-size: 18px; line-height: 20px; white-space: normal; align-self: center; translate: 0 -2px; } /* on the left, one line or two: across the middle it ran over his feet, and the page's end cut the lower one */
-  #live#live[data-screen="rest"] .st-foot[data-long="lines"] { align-self: end; } /* a third line goes up, not off the page */
-  #live#live[data-screen="rest"] .st-foot[data-long="lines"][data-many="true"] { font-size: 15px; line-height: 17px; }
+  #live#live[data-screen="rest"] .st-foot[data-long="lines"]:not([data-long=""]) { align-self: end; } /* a third and a fourth line go up, not off the page: the second :not outranks the row above, which kept them in the middle until Dec 31 */
 
   /* What time it is, beside when it ends: how long is left is read off the two */
   body.st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) > .st-time { display: flex; align-items: baseline; gap: 14px; width: auto; min-width: 236px; }
