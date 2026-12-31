@@ -1,5 +1,7 @@
 // A try-out, not the app. The lifter, his films and right beside wrong are the app's own parts (src/lift-loop.js). Weights and the day are made up.
 import '../../../src/lift-loop.js';
+import { HOW as FILMS } from '../../../src/lifter3d/how/index.js';
+import { technique } from './loop.js';
 const $ = (id) => document.getElementById(id), HOW = '../../../src/lifter3d/how/';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
 /** box: where he is over his whole rep (src/strength/rep-box.js). bench, cues, way, no: the app's own words (how-show.js). yes: what the line on the good half shows, new, from its technique sheet. fit: letters as wide as the page */
@@ -12,9 +14,9 @@ const LIFTS = [
 ];
 const LBS = [5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40, 45, 50];
 /** The structures with three levels: the workout, one lift, how deep to look at it. switch: two words, one lit. tabs and tap were tried against it and lost (README). */
-const LEVELS = { switch: ['lift', 'how'], tap: ['lift', 'how'], tabs: ['lift', 'getin', 'right'] };
+const LEVELS = { loop: ['lift'], looplong: ['lift'], loopcut: ['lift'],  switch: ['lift', 'how'], tap: ['lift', 'how'], tabs: ['lift', 'getin', 'right'] };
 const DAY = { word: 'Incline', name: 'Incline and curls', fit: 0.24 };
-const at = { way: 'switch', i: 0, open: false, step: 0, all: false, deep: 'lift' };
+const at = { way: 'loop', i: 0, open: false, step: 0, all: false, deep: 'lift' };
 const levels = () => at.way in LEVELS, looks = (l) => LEVELS[at.way].filter((v) => v !== 'getin' || l.way);
 const lift = () => LIFTS[at.i];
 const loop = (id, view) => { const n = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', view], ['lead', '']]) n.setAttribute(k, v); return n; };
@@ -33,9 +35,17 @@ const stepsOf = (l) => [
 /** His lesson, in his own place. How the bench is set stands under the title already, so it isn't said again. */
 const lesson = (l) => says(el('div', { className: 'all' }, el('div', { className: 'get' }, l.way ? wayIn(l) : null, el('p', {}, ...[l.way, ...(l.way ? l.cues.slice(0, 1) : l.cues)].filter(Boolean).map((c) => el('span', { textContent: c })))), pair(l)), `The mistake: ${l.no}`);
 
+/** 'New': he shows it all, one part after another, with one short line for each under him. */
+function shown(l, o = {}) {
+  const line = el('p', { className: 'line' }), say = (part) => { line.dataset.part = part; line.replaceChildren(...(part === 'pair' ? [el('span', { textContent: l.yes }), el('span', { textContent: l.no })] : [el('span', { textContent: part === 'in' ? l.way : l.cues[0] })])); };
+  const he = technique(l, { box: FILMS[l.id].pair.box, say, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ...o }), n = el('div', { className: 'shown' }, he, line);
+  he.addEventListener('click', () => { if (performance.now() - swiped > 400) he.hold(); }); n.stop = he.stop; n.next = he.next; return says(n, l.way, ...l.cues, `The mistake: ${l.no}`);
+}
+
 const STAGE = {
   button: (l) => (at.open ? says(el('div', { className: 'all' }, el('div', { className: 'get' }, l.way ? wayIn(l) : null, el('p', {}, l.bench ? el('b', { textContent: l.bench }) : null, l.way ?? null, ...(l.way ? l.cues.slice(0, 1) : l.cues).map((c) => el('span', { textContent: c })))), pair(l)), `The mistake: ${l.no}`) : him(l)),
   steps: (l) => { if (!at.open) return him(l); const s = stepsOf(l)[at.step], n = el('div', { className: 'step' }, el('div', { className: 'see' }, s.see()), el('p', {}, ...s.say())); swipe(n); return n; },
+  loop: (l) => shown(l), looplong: (l) => shown(l, { twice: 2 }), loopcut: (l) => shown(l, { cut: true }),
   switch: (l) => (at.deep === 'how' ? lesson(l) : him(l)),
   tap: (l) => (at.deep === 'how' ? lesson(l) : him(l)),
   tabs: (l) => { if (at.deep === 'lift') return him(l); const n = el('div', { className: 'step' }, el('div', { className: 'see' }, at.deep === 'getin' ? wayIn(l) : loop(l.id, 'pair')), el('p', {}, at.deep === 'getin' ? l.way : l.cues[0])); return n; },
@@ -57,7 +67,7 @@ function draw(stage = true, from = 'in') {
   $('row').dataset.steps = String(stepping);
   $('row').replaceChildren(...(stepping ? stepsOf(l).map((s, k) => tile(s.name, k === at.step, () => { at.step = k; draw(); }, `${HOW}${s.pic}.webp`))
     : LIFTS.map((o, k) => tile(`${o.lb} lb`, k === at.i, () => { at.i = k; at.step = 0; if (at.way === 'steps') at.open = false; draw(true, levels() ? 'fade' : 'in'); }, `${HOW}${o.id}-${o.far}.webp`, `${o.name}, ${o.lb} lb`, o))));
-  if (stage && !all) { const n = STAGE[at.way](l); if (from) n.classList.add(from); if (levels()) swipe(n); $('stage').replaceChildren(n); }
+  if (stage && !all) { $('stage').firstElementChild?.stop?.(); const n = STAGE[at.way](l); if (from) n.classList.add(from); if (levels()) swipe(n); $('stage').replaceChildren(n); }
   history.replaceState(null, '', address());
 }
 /** The place in the address: #switch is the workout, #switch-curl a lift, #switch-curl-how its how-to. */
@@ -90,7 +100,7 @@ let swiped = -1e4;
 function swipe(n) {
   let from = null; n.style.touchAction = 'pan-y';
   n.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; });
-  n.addEventListener('pointerup', (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) < 32 || Math.abs(x) < Math.abs(y)) return; if (levels()) { const ways = looks(lift()), to = ways[ways.indexOf(at.deep) + (x < 0 ? 1 : -1)]; swiped = performance.now(); return to && look(to); } const to = at.step + (x < 0 ? 1 : -1); if (to < 0 || to >= stepsOf(lift()).length) return; at.step = to; draw(); });
+  n.addEventListener('pointerup', (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) < 32 || Math.abs(x) < Math.abs(y)) return; if (levels()) { const ways = looks(lift()), to = ways[ways.indexOf(at.deep) + (x < 0 ? 1 : -1)]; swiped = performance.now(); if (n.next) return x < 0 && n.next(); return to && look(to); } const to = at.step + (x < 0 ? 1 : -1); if (to < 0 || to >= stepsOf(lift()).length) return; at.step = to; draw(); });
 }
 let gone = 0;
 const note = (say) => { $('note').textContent = say; $('note').dataset.on = 'true'; clearTimeout(gone); gone = setTimeout(() => { $('note').dataset.on = 'false'; }, 1800); };
@@ -103,7 +113,7 @@ for (const id of ['plan', 'start', 'mic']) $(id).addEventListener('click', () =>
 $('less').addEventListener('click', () => weigh(LBS[LBS.indexOf(lift().lb) - 1])); $('more').addEventListener('click', () => weigh(LBS[LBS.indexOf(lift().lb) + 1]));
 $('pick').addEventListener('change', (e) => weigh(Number(e.target.value)));
 function read() { // #switch, #switch-curl, #switch-curl-how, #steps-incline-press-2
-  const [, way, id, on] = /^#(switch|tabs|tap|button|steps|always)(?:-([a-z-]+?))?(?:-(open|how|getin|right|\d))?$/.exec(location.hash) ?? []; if (!way) return; const deep = way in LEVELS;
+  const [, way, id, on] = /^#(loop|looplong|loopcut|switch|tabs|tap|button|steps|always)(?:-([a-z-]+?))?(?:-(open|how|getin|right|\d))?$/.exec(location.hash) ?? []; if (!way) return; const deep = way in LEVELS;
   Object.assign(at, { way, i: Math.max(0, LIFTS.findIndex((l) => l.id === id)), all: deep && !id, deep: deep && on ? on : 'lift', open: !deep && Boolean(on) && way !== 'always', step: Number(on) ? Number(on) - 1 : 0 });
 }
 addEventListener('hashchange', () => { read(); if (at.all) inside = false; draw(true, 'fade'); });
