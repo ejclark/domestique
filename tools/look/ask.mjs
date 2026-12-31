@@ -39,7 +39,7 @@ export function askFor([kind, ...rest], pages = {}) {
     const page = rest.includes('--page') ? rest[rest.indexOf('--page') + 1] : 'strength.html';
     const s = pages[page];
     if (!s?.walk) throw new Error(`${page} has no walk (tools/critic/screens.json)`);
-    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : []), ...(rest.includes('--solid') ? ['--solid'] : [])] };
+    return { page, ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', s.walk, ...(s.size ? ['--size', s.size] : []), ...(s.laptop ? ['--laptop'] : []), ...(rest.includes('--solid') ? ['--solid'] : []), '--ask'] };
   }
   if (kind === 'e2e') return { ask: ['tools/e2e/run.mjs', '--require', ...rest] };
   if (kind === 'states') return { ask: ['tools/critic/states.mjs', '--out', '{out}', ...rest] };
