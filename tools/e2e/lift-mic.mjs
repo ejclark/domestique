@@ -5,6 +5,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.js';
+import { HOLD_SEC } from '../../src/strength/buddy.js';
+import { clock } from '../../src/strength/words.js';
 import { CUT } from './words.mjs';
 
 /** px: rounding in a zoomed page. */
@@ -42,8 +44,11 @@ export async function fresh(p, base) {
   }
 }
 
-/** The switch pressed as the time runs out: the clock's own word comes in the time's place meanwhile, and nothing else may move for it. By luck this fell between two looks once in five runs (Dec 31). */
-const OUT = 'a rest, in its last second';
+/**
+ * The switch pressed just as a rest comes to wait for them (HOLD_SEC): its word takes the time's place between two looks, and nothing else may move for it. By
+ * luck a look fell there once in five runs, and the check took the clock's own word for a fault of the switch (issue 273). Now it goes there on purpose, every time.
+ */
+const TURN = 'a rest, as it comes to wait';
 
 /** Page code: what the way on out of a rest says, where a thumb can press it; '' where it can't. */
 const PRESS = `(() => { const e = document.getElementById('skip'), r = e.getBoundingClientRect(); return r.width > 0 && e.contains(document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2)) ? e.textContent : ''; })()`;
@@ -99,8 +104,12 @@ const onOffGone = (where, sizes) => ({
           if (v.count === '' || v.reps) if (!done.has('a set, shown how')) { await say('show me'); await run(1500); await flip('a set, shown how'); await say('show me'); await run(800); continue; }
           if (['finished', 'own', ''].includes(v.count) || v.reps >= 15) { await say('done'); await run(1500); } else await run(2000);
         } else if (v.screen === 'rest') {
-          const [min, sec] = (await p.evaluate(`document.getElementById('clock').textContent`)).split(':').map(Number), left = min * 60 + sec;
-          if (v.held !== 'true' && left > 0 && left <= 6 && !done.has(OUT)) { await run(Math.max(0, left * 1000 - 1400)); await flip(OUT); continue; }
+          const left = await p.evaluate(`(() => { const [m, s] = document.getElementById('clock').textContent.split(':').map(Number); return m * 60 + s; })()`); // no number: a word stands there
+          if (v.held !== 'true' && left > HOLD_SEC && left <= HOLD_SEC + 6 && !done.has(TURN)) {
+            for (let k = 0; k < 80 && await p.evaluate(`document.getElementById('clock').textContent !== ${JSON.stringify(clock(HOLD_SEC + 1))}`); k += 1) await run(100);
+            await flip(TURN);
+            continue;
+          }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
           if (v.held === 'true' && v.wait === 'true' && !done.has('a long wait')) { done.add('a long wait'); await waits(); continue; }
           for (const [id, what] of [['options', 'its options open'], ['set-was', 'putting the last set right']]) {
