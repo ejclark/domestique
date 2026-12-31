@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/lifter3d/loops.mjs",
+  "--only",
+  "pull-up,chin-up",
+  "--outfit",
+  "bare",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
