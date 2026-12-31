@@ -92,7 +92,7 @@ test('no internet for a few seconds is not worth a line', async () => {
 
 /** A microphone by hand: a room that sounds now and then, a level that says what it is told, and how often it was listened to anew. */
 const micOf = (level) => {
-  const m = { n: 0, level, room: true, tries: 0, ears: { sounds: () => m.n, tryAgain: async () => { m.tries += 1; return m.level; } } };
+  const m = { n: 0, anew: 0, level, room: true, tries: 0, ears: { sounds: () => m.n, tryAgain: async (known) => { m.tries += 1; m.anew += m.level === 'dead' || known; return m.level; } } };
   return m;
 };
 const lift = async (m, { room = true, workout = W } = {}) => {
@@ -141,11 +141,11 @@ test('Q: "I was just lifting." Quiet is not dead: a live microphone, no sound in
   assert.equal(m.tries, 1, 'one look is enough');
 });
 
-test('a phone can\'t tell its level: quiet alone says nothing there, it listens anew, and no more than once', async () => {
+test('a phone can\'t tell its level: quiet alone says nothing there, and does nothing: listening anew, just asked, it could miss his answer (the questions walk, Dec 31)', async () => {
   const m = micOf('unknown'), g = await lift(m, { room: false });
   await g.go(600);
   assert.equal(lost(g), 0);
-  assert.equal(m.tries, 1);
+  assert.deepEqual([m.tries, m.anew], [1, 0]);
 });
 
 test('Q: "I said done and had to press it." On a phone the press after its question, with not a sound before it, tells: it says so as the rest begins', async () => {
@@ -158,6 +158,7 @@ test('Q: "I said done and had to press it." On a phone the press after its quest
   await g.go(8);
   assert.equal(lost(g), 1);
   assert.equal(g.b.view().deaf, 'lost');
+  assert.equal(m.anew, 1, 'and now it listens anew');
 });
 
 test('a press with sounds coming in is only a press', async () => {
@@ -169,18 +170,39 @@ test('a press with sounds coming in is only a press', async () => {
   assert.equal(lost(g), 0);
 });
 
-test('Q: "It died while I rested." The clock waits for a ready that can\'t come: told within half a minute of it, and the rest goes on without', async () => {
-  const m = micOf('dead'), g = await lift(m, { workout: { ...W, items: [{ ...W.items[0], sets: 1 }, W.items[1]] } }); // another lift next: that one waits for his word
+/** One bench press, and then a curl: the rest before another lift waits for his word. */
+const OTHER = { ...W, items: [{ ...W.items[0], sets: 1 }, W.items[1]] };
+
+test('Q: "It died while I rested." The clock waits for a ready that can\'t come: he is told, a phone too, and the set waits for the button', async () => {
+  for (const [level, by] of [['dead', 45], ['unknown', 100]]) { // from the end of the set, the rest itself counted
+    const m = micOf(level), g = await lift(m, { workout: OTHER });
+    await g.go(40);
+    await g.say('coach done');
+    m.n += 1;
+    m.room = false;
+    const from = g.now();
+    let stood = null;
+    for (let i = 0; i < 400; i += 1) { await g.go(1); if (stood === null && g.b.rest?.waiting) stood = g.now(); }
+    const said = g.spoken.find((s) => s.text.includes("I can't hear a thing"));
+    assert.ok(said, `${level}: said`);
+    assert.ok(said.at - stood < by * 1000, `${level}: ${(said.at - stood) / 1000} s after the clock stood still, ${(stood - from) / 1000} s into the rest`);
+    assert.equal(said.text.includes('Set done'), false, 'no such button in a rest');
+    assert.equal(lost(g), 1);
+    assert.equal(g.session.phase, 'rest', 'nothing starts to an empty room');
+    assert.equal(g.b.view().gate && g.b.view().byTap, true, 'and the screen asks for a tap');
+  }
+});
+
+test('Q: "I said wait." He takes his time in a rest he stopped himself: no word about the microphone', async () => {
+  const m = micOf('unknown'), g = await lift(m, { workout: OTHER });
   await g.go(40);
   await g.say('coach done');
+  await g.go(10);
+  await g.say('coach wait');
   m.n += 1;
   m.room = false;
-  await g.go(200);
-  const said = g.spoken.find((s) => s.text.includes("I can't hear a thing"));
-  assert.ok(said, 'said');
-  assert.equal(said.text.includes('Set done'), false, 'no such button in a rest');
-  assert.equal(lost(g), 1);
-  assert.notEqual(g.session.phase, 'rest', 'and he is not left standing');
+  await g.go(300);
+  assert.equal(lost(g), 0);
 });
 
 test('a press for "ready" is handy once; the second with not a sound between them tells, and only where the browser counts sounds', () => {

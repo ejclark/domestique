@@ -182,6 +182,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
         m.at = s.now; m.n = (m.n ?? 0) + 1; m.word = word;
         if (m.n <= 2) { await say(word); m.from ??= s.now; return; }
         note('STUCK', `"${word}" twice and nothing; he looks at the screen: ${s.main}; ${s.bar}`);
+        if (s.screen === 'rest') { await a.evaluate(`document.getElementById('live').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`); await tick(250); } // its buttons come with a touch
         await press(id);
       };
       if (/hurting/i.test(s.ask)) { if (t > 1) await answers('no', '#ask-box button'); continue; }

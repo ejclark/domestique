@@ -73,7 +73,7 @@ export class Deaf {
     return this.any && this.state === 'listening' && this.last !== null && now - this.last >= HUSH_MS;
   }
 
-  /** Is it time to look at its level, and to listen anew? @param {number|null} asked its question has stood since then */
+  /** Is it time to look at its level? @param {number|null} asked its question has stood since then */
   wants(now, asked) {
     if (this.why === 'lost') return now - this.triedAt >= AGAIN_MS;
     return !this.why && !this.looked && this.hush(now) && asked !== null && now - asked >= REPLY_MS;

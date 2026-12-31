@@ -192,10 +192,10 @@ export function setupBuddy({ storage, voice, wanted }) {
   let before = 0; // sounds the listeners before this one heard, this workout
   const ears = {
     sounds: () => before + (ear ? ear.ears.sound + ear.ears.speech : 0),
-    /** Its level, and unless that is fine, it listens anew. */
-    async tryAgain() {
+    /** Its level, and it listens anew where that is dead. Where nothing tells, only once it is known to be lost: a word said in the third of a second between is gone, and he has just been asked for one. @param {boolean} lost */
+    async tryAgain(lost) {
       const level = await micLevel();
-      if (level !== 'alive') ear?.anew();
+      if (level === 'dead' || (lost && level === 'unknown')) ear?.anew();
       log.add('mic', { state: `quiet: ${level}` });
       return level;
     },

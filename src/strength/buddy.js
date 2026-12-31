@@ -39,7 +39,7 @@ import { paceOf } from './count.js';
 import { READY_SEC, setMs } from './session.js';
 import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
-import { Deaf } from './deaf.js';
+import { Deaf, TRIED_MS } from './deaf.js';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.js';
 import { dueWord, holdsOn, once } from './due-word.js';
 import { requests, wantsIn } from './wants.js';
@@ -136,7 +136,7 @@ export class Buddy {
    *   handsUp: a set just over left the weights up over them (put-down.js)
    *   technique: { asks, answer }: a question about how a lift is done, answered from the app's own notes (ask-lift.js), or null; turned: is the 3D lifter turned from his own side now (look-round.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
-   *   ears: { sounds, tryAgain }: the sounds the microphone has heard so far, and listening anew: 'dead', 'alive' or 'unknown'
+   *   ears: { sounds, tryAgain }: the sounds the microphone has heard so far, and its level, 'dead', 'alive' or 'unknown'; it listens anew where that is dead, or lost already
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
   constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, ears = NO_EARS, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = () => false, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }) {
@@ -717,14 +717,16 @@ export class Buddy {
     const was = this.deaf.why;
     const set = this.session.phase === 'set', stands = this.session.phase === 'rest' && this.rest?.gate && this.rest.waiting;
     this.standsAt = stands ? this.standsAt ?? t : null;
+    if (stands && this.rest.nudged && !this.rest.still && !this.rest.through && this.rest.held > GATE_NUDGE_MS + TRIED_MS && this.deaf.last <= this.standsAt) this.deaf.byHand(t, TRIED_MS); // asked twice, and in all that time not a sound: a phone shows no button while it thinks it hears
     const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' && !this.hurt?.going, sounds: this.ears.sounds(), set }); // in the warm-up nothing was asked
     if (!speaking && this.deaf.wants(t, set && this.nudged ? this.nudgedAt : this.standsAt)) {
       this.deaf.tries(t);
-      this.ears.tryAgain().then((level) => this.deaf.level(level));
+      this.ears.tryAgain(this.deaf.why === 'lost').then((level) => this.deaf.level(level));
     }
     if (was && !this.deaf.why) this.canHear = true;
     if (!this.deaf.why) return;
     this.canHear = false;
+    if (this.deaf.why === 'lost' && stands) this.rest.tapped = true; // they may be anywhere, with the weights half on: it waits for "I'm ready"
     this.letGo();
     if (line) this.reply(line, { passing: true });
   }
