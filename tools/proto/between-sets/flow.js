@@ -33,7 +33,7 @@ export class Flow {
   get now() { return this.plan[this.i] ?? null; }
   /** a rest begins; gone: seconds of it already behind them */
   begin(sec, gone = 0) {
-    this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false;
+    this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false; this.askedSet = false;
   }
   say(text, kind = 'cue') { return { say: text, kind }; }
   nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Other arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
@@ -53,9 +53,9 @@ export class Flow {
     const to = this.left - dt;
     if (to <= LEAD && this.left > LEAD) { // the line before the beeps
       if (o.talkHold && (this.talking || this.quiet < o.talkQuiet)) { this.left = LEAD + 0.01; this.held = 'talk'; out.push({ held: 'talk' }); return out; }
-      if (!this.sure && (gate === 'ready' || (gate === 'gear' && isGear(this.now, n) && n.side !== 'right'))) { this.left = LEAD + 0.01; this.held = 'gear'; out.push({ held: 'gear' }, this.say('Say ready.', 'gate')); return out; }
+      if (!this.sure && (gate === 'ready' || (gate === 'gear' && isGear(this.now, n) && n.side !== 'right'))) { this.left = LEAD + 0.01; this.held = 'gear'; out.push({ held: 'gear' }); if (!this.talking) out.push(this.say('Say ready.', 'gate')); return out; }
     }
-    if (o.askSet && gate === 'gear' && !this.sure && isGear(this.now, n) && n.side !== 'right' && this.left > o.askSet && to <= o.askSet) out.push(this.say('Set?', 'gate'));
+    if (o.askSet && gate === 'gear' && !this.sure && isGear(this.now, n) && n.side !== 'right' && !this.askedSet && this.left <= o.askSet && !this.talking && this.quiet > 1) { this.askedSet = true; out.push(this.say('Set?', 'gate')); } // never over their voice
     for (const m of [30, 10]) if (o.marks && this.left > m && to <= m && this.total > m + 4) out.push({ beep: 'mark', at: m });
     this.left = to; const b = Math.ceil(this.left);
     if (this.left <= LEAD && b < this.beeped && b > 0) { this.beeped = b; out.push({ beep: 'lead', at: b }); }

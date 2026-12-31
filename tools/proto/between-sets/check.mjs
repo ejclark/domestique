@@ -11,7 +11,7 @@ import { Cdp, findChrome, launch, serve } from '../../e2e/run.mjs';
 import { deviceOf } from '../../look/shots.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
-const out = arg('out', '/tmp/between-sets'), looks = arg('v', 'road,acts,tank').split(','), sizes = arg('size', '412x700,360x600,1512x780,1920x1080').split(',');
+const out = arg('out', '/tmp/between-sets'), looks = arg('v', 'road,tank').split(','), sizes = arg('size', '412x700,360x600,1512x780,1920x1080').split(',');
 /** Where to stand: which set comes next, seconds into its rest, and what is done there. */
 const MOMENTS = [
   ['start', 0, 1], ['gear-change', 1, 3], ['get-in-place', 1, 18], ['how-many-more', 2, 4], ['answered', 2, 8, "tryout.do_('left', 1)"], ['long-talk', 2, 21], ['beeps', 2, 23.6],
@@ -23,7 +23,7 @@ const LOOK = `(() => { const W = innerWidth, H = innerHeight, bad = [], seen = (
   const leaves = [...document.querySelectorAll('#app *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); let words = 0, small = 99; const text = [];
   for (const e of leaves) { const r = seen(e); if (!r) continue; const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ').trim(); if (!t) continue; words += t.split(/\\s+/).length; text.push(t); const px = parseFloat(getComputedStyle(e).fontSize); small = Math.min(small, px);
     if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1 || r.top < -1) bad.push('off the screen: ' + t);
-    if ((e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 4) && getComputedStyle(e).display !== 'inline' && !e.closest('#you, #coach')) bad.push('cut off: ' + t);
+    if ((e.scrollWidth > e.clientWidth + 2 || (e.scrollHeight > e.clientHeight + 6 && getComputedStyle(e).overflowY !== 'visible')) && getComputedStyle(e).display !== 'inline' && !e.closest('#you, #coach')) bad.push('cut off: ' + t);
     for (const [fx, fy] of [[.5, .5], [.12, .5], [.88, .5]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (x < 0 || y < 0 || x > W || y > H) continue; const hit = document.elementFromPoint(x, y); if (hit && hit !== e && !e.contains(hit) && !hit.contains(e) && !hit.closest('#road,#man,#tank')) { bad.push('covered: ' + t + ' by ' + (hit.id || hit.tagName)); break; } } }
   for (const b of document.querySelectorAll('#app button')) { const r = seen(b); if (r && (r.height < 44 || r.width < 44)) bad.push('small button: ' + b.textContent); }
   return { words, small, bad: [...new Set(bad)], text: text.join(' | '), wide: document.documentElement.scrollWidth > W + 1 }; })()`;

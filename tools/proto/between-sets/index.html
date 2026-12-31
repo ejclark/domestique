@@ -37,13 +37,15 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 #strip>i[data-s=done]{background:var(--done)}#strip>i[data-s=done][data-warm=true]{background:none;border-color:var(--done)}
 #strip>i[data-s=now]{outline:2px solid var(--strong);outline-offset:1px}
 #flag{position:absolute;bottom:0;height:44px;width:2px;background:var(--strong);left:0;transition:left .6s}
+#gap{position:absolute;bottom:0;height:9px;border-radius:3px;background:repeating-linear-gradient(115deg,var(--strong) 0 4px,transparent 4px 9px)}
 #flag::before{content:"plan";position:absolute;top:-2px;left:2px;background:var(--strong);color:var(--bg);font:800 13px/16px var(--words);padding:0 5px;border-radius:0 5px 5px 0}
+#app[data-go=true] #hero{box-shadow:inset 0 0 0 6px var(--done)}
 #hero{grid-area:hero;position:relative;overflow:hidden;border-radius:20px;background:#04070d;isolation:isolate}
 #road{position:absolute;inset:0;width:100%;height:100%}
-#man{position:absolute;left:50%;bottom:0;width:min(100%,calc(var(--hh)*1.02));aspect-ratio:1;transform-origin:50% 88%;-webkit-mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%);mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%)}
+#man{position:absolute;left:50%;bottom:0;width:min(100%,calc(var(--hh)*1.02));aspect-ratio:1;transform-origin:50% 84%;-webkit-mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%);mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%)}
 #clock{position:absolute;left:16px;top:10px;z-index:2;text-shadow:0 2px 14px #04070d}
-#num{font:700 92px/.9 var(--num);letter-spacing:-.05em;color:var(--strong);font-variant-numeric:tabular-nums;display:block}
-#what{font:800 24px/1.15 var(--words);color:var(--strong);display:block;margin-top:6px}
+#num{font:700 clamp(96px,calc(var(--hh)*.4),124px)/1 var(--num);letter-spacing:-.05em;color:var(--strong);font-variant-numeric:tabular-nums;display:block}
+#what{font:800 24px/1.15 var(--words);color:var(--strong);display:block;margin-top:2px;max-width:8.2em}
 #lamps{position:absolute;right:14px;top:16px;z-index:2;display:flex;gap:8px}
 #lamps i{width:30px;height:30px;border-radius:50%;border:3px solid var(--rule);background:#04070d}
 #lamps i[data-on=true]{background:var(--strong);border-color:var(--strong);box-shadow:0 0 24px var(--strong)}
@@ -52,7 +54,7 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 #dots i{flex:1;height:12px;border-radius:6px;background:var(--track)}#dots i[data-on=true]{background:var(--strong)}
 #next{grid-area:next;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--panel);border-radius:18px;padding:8px 10px 8px 16px}
 #name{font:700 25px/1.1 var(--num);color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#facts{font:600 16px/1.3 var(--words);color:var(--text)}
+#facts{font:600 16px/1.25 var(--words);color:var(--text);text-wrap:balance}
 #step{display:flex;align-items:center;gap:4px;grid-row:1/3;grid-column:2}
 #step b{min-width:74px;text-align:center;font:700 40px/1 var(--num);color:var(--strong)}#step small{display:block;font:600 14px/1.1 var(--words);color:var(--muted)}
 #step .btn{width:50px;min-height:56px;padding:0;font:700 28px/1 var(--num);background:var(--track);border:0}
@@ -71,16 +73,17 @@ textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--ru
 /* ---- a laptop or a TV: the same six places, side by side ---- */
 @media(min-width:800px) and (min-aspect-ratio:1/1){
 #app{grid-template:60px minmax(0,1fr) minmax(170px,1fr) 72px/minmax(0,1.5fr) minmax(380px,1fr);grid-template-areas:"plan plan" "hero next" "hero talk" "bar bar";gap:14px 18px;padding:16px 22px 18px}
-#num{font-size:clamp(120px,21vh,260px)}#what{font-size:clamp(28px,4.4vh,52px)}#clock{left:26px;top:20px}
+#num{font-size:clamp(130px,25vh,300px)}#what{font-size:clamp(28px,4.4vh,52px)}#clock{left:26px;top:20px}
 #lamps{right:26px;top:26px;gap:12px}#lamps i{width:clamp(38px,6vh,70px);height:clamp(38px,6vh,70px)}
 #next{grid-template:auto auto 1fr/minmax(0,1fr);align-content:start;padding:18px 22px;gap:8px}#name{font-size:clamp(34px,5.4vh,66px)}#facts{font-size:clamp(20px,2.8vh,32px)}
 #step{grid-row:3;grid-column:1;align-self:end;justify-content:space-between}#step b{font-size:clamp(64px,10vh,130px)}#step small{font-size:clamp(18px,2.4vh,28px)}#step .btn{width:84px;min-height:84px;font-size:44px}
 #talk{background:none;grid-template-rows:26px minmax(0,1fr)}.note{font-size:clamp(17px,2.2vh,24px);line-height:26px}#you,#coach{font-size:clamp(20px,2.7vh,32px);line-height:1.3;padding:10px 16px}#you span{-webkit-line-clamp:4}#coach span{-webkit-line-clamp:3}
 #ask p{font-size:clamp(22px,3.2vh,38px);line-height:1.2}#chips .btn{font-size:30px;min-height:68px}#chips[data-pace=true] .btn{font-size:18px;min-height:92px}#ends{font-size:18px}
 .btn{font-size:24px}.btn[data-kind=main]{font-size:30px}#strip,#flag{height:52px}}
+@media(min-width:1700px) and (min-aspect-ratio:1/1){#app{zoom:1.35;height:calc(100dvh/1.35);max-width:none}}
 /* ---- two other ways to draw the same moments, for the comparison ---- */
 #app[data-v=tank] #road,#app[data-v=tank] #man,#app[data-v=acts] #road{display:none}
-#tank{display:none;position:absolute;left:0;right:0;bottom:0;background:#31557a}
+#tank{display:none;position:absolute;left:0;right:0;bottom:0;background:#2a3547}
 #app[data-v=tank] #tank{display:block}
 #app[data-v=tank] #clock{inset:0;display:grid;place-content:center;text-align:center}#app[data-v=tank] #num{font-size:min(46vw,calc(var(--hh)*.6))}
 #app[data-v=acts] #man{transform:none!important;opacity:.28}
@@ -109,6 +112,7 @@ kbd{font:800 16px/1 var(--words);color:var(--strong)}
   <button class="btn" data-kind="main" id="start">Start with my microphone</button>
   <button class="btn" id="tap">Start with taps only</button>
   <div class="row" id="jumps"></div>
+  <button class="btn" data-kind="small" id="look">Look: the road</button>
 </div></div>
 <div class="menu" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sheet-h">
   <h2 id="sheet-h">What's off?</h2><p id="sheet-p">The clock is stopped.</p>
@@ -158,7 +162,7 @@ class Flow {
   get now() { return this.plan[this.i] ?? null; }
   /** a rest begins; gone: seconds of it already behind them */
   begin(sec, gone = 0) {
-    this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false;
+    this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false; this.askedSet = false;
   }
   say(text, kind = 'cue') { return { say: text, kind }; }
   nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Other arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
@@ -178,9 +182,9 @@ class Flow {
     const to = this.left - dt;
     if (to <= LEAD && this.left > LEAD) { // the line before the beeps
       if (o.talkHold && (this.talking || this.quiet < o.talkQuiet)) { this.left = LEAD + 0.01; this.held = 'talk'; out.push({ held: 'talk' }); return out; }
-      if (!this.sure && (gate === 'ready' || (gate === 'gear' && isGear(this.now, n) && n.side !== 'right'))) { this.left = LEAD + 0.01; this.held = 'gear'; out.push({ held: 'gear' }, this.say('Say ready.', 'gate')); return out; }
+      if (!this.sure && (gate === 'ready' || (gate === 'gear' && isGear(this.now, n) && n.side !== 'right'))) { this.left = LEAD + 0.01; this.held = 'gear'; out.push({ held: 'gear' }); if (!this.talking) out.push(this.say('Say ready.', 'gate')); return out; }
     }
-    if (o.askSet && gate === 'gear' && !this.sure && isGear(this.now, n) && n.side !== 'right' && this.left > o.askSet && to <= o.askSet) out.push(this.say('Set?', 'gate'));
+    if (o.askSet && gate === 'gear' && !this.sure && isGear(this.now, n) && n.side !== 'right' && !this.askedSet && this.left <= o.askSet && !this.talking && this.quiet > 1) { this.askedSet = true; out.push(this.say('Set?', 'gate')); } // never over their voice
     for (const m of [30, 10]) if (o.marks && this.left > m && to <= m && this.total > m + 4) out.push({ beep: 'mark', at: m });
     this.left = to; const b = Math.ceil(this.left);
     if (this.left <= LEAD && b < this.beeped && b > 0) { this.beeped = b; out.push({ beep: 'lead', at: b }); }
@@ -225,7 +229,7 @@ const PLAN = [
 
 const $ = (i) => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 const Q = new URLSearchParams(location.search);
-let f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
+let frozen = false, f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
 /* ---------- sound: made here, no files. It can only start inside a tap ---------- */
 let ac = null, out = null;
 function sound() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createDynamicsCompressor(); out.connect(ac.destination); } ac.resume?.(); }
@@ -286,7 +290,7 @@ function play(cues) {
     if (c.beep === 'lead') lampsOn = 4 - c.at; if (c.beep === 'go') { lampsOn = 4; youText = ''; coachText = ''; }
     if (c.beep === 'last' && !f.now?.open) speak(`That's ${f.now.reps}.`); if (c.beep === 'last' && f.now?.open) speak('Keep going if you can.');
     if (c.beep === 'rest') { lampsOn = 0; if (f.phase === 'done') setTimeout(finish, 900); }
-    if (c.say && c.kind === 'next') { const n = f.next; speak(`${c.say}${f.q === 'left' ? ' How many more could you do?' : n.warm || f.i < 0 ? ` I'll count you in.` : ''}`); }
+    if (c.say && c.kind === 'next') { const n = f.next; const said = c.say; speak(`${c.say}${f.q === 'left' ? ' How many more could you do?' : n.warm || f.i < 0 ? ` I'll count you in.` : ''}`); if (f.q === 'left') coachText = said; }
     else if (c.say) speak(c.say === 'Set?' ? "Tell me when you're set." : "Say ready, or tap I'm set.");
   }
 }
@@ -304,35 +308,40 @@ function pretender() { // with no microphone: the look of a long sentence, and o
   if (f.i === 4) { mic('deaf', f.restT < 9 ? "Pretend: can't hear you. Tap instead." : 'Taps only'); }
 }
 /* ---------- drawing ---------- */
+const vx = (z) => 0.5 + ($('hero').clientWidth < 700 ? 0.17 : 0.08) * (f?.phase === 'set' ? 0 : 1 - near(z) ** 2);
+let words = [];
 const X = $('road').getContext?.('2d'); const K = 0.115; const near = (z) => 1 / (1 + Math.max(z, -1.5) * K);
 function road(z) {
   const c = $('road'), W = c.clientWidth, H = c.clientHeight, r = Math.min(devicePixelRatio || 1, 2); if (!X || !W) return; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
-  X.setTransform(r, 0, 0, r, 0, 0); X.clearRect(0, 0, W, H); const hy = H * 0.3, by = H * 1.02, cx = W / 2, half = Math.min(W * 0.62, H * 0.75); const y = (d) => hy + (by - hy) * near(d), x = (d, s) => cx + s * half * near(d);
+  X.setTransform(r, 0, 0, r, 0, 0); X.clearRect(0, 0, W, H); const hy = H * 0.3, by = H * 1.02, cx = W * vx(z), half = Math.min(W * 0.62, H * 0.75); const y = (d) => hy + (by - hy) * near(d), x = (d, s) => cx + s * half * near(d);
   const sky = X.createRadialGradient(cx, hy, 4, cx, hy, W * 0.7); sky.addColorStop(0, 'rgba(120,150,200,.30)'); sky.addColorStop(1, 'rgba(120,150,200,0)'); X.fillStyle = sky; X.fillRect(0, 0, W, H);
   const band = (a, b, fill) => { if (b <= -1) return; a = Math.max(a, -1); X.beginPath(); X.moveTo(x(a, -1), y(a)); X.lineTo(x(a, 1), y(a)); X.lineTo(x(b, 1), y(b)); X.lineTo(x(b, -1), y(b)); X.fillStyle = fill; X.fill(); };
   band(-1, 400, '#0d1420'); const n = f.next, live = f.phase === 'rest';
-  if (live && n) { const lead = LEAD, inn = lead + (n.getIn ?? 5), gear = isGear(f.now, n) && n.side !== 'right' ? inn + n.gear : inn; if (gear > inn) band(z - gear, z - inn, 'rgba(43,108,155,.42)'); band(z - lead, z, 'rgba(243,240,233,.30)'); }
+  if (live && n) { const lead = LEAD, inn = lead + (n.getIn ?? 5), gear = isGear(f.now, n) && n.side !== 'right' ? inn + n.gear : inn; if (gear > inn) band(z - gear, z - inn, 'rgba(243,240,233,.13)'); band(z - lead, z, 'rgba(243,240,233,.30)'); }
+  const paint = (t, d) => { const a = near(d); if (d < 0.5 || a < 0.16) return; X.save(); X.translate(cx, y(d)); X.scale(1, 0.55); X.font = `700 ${Math.round(half * 0.5 * a * (t.length > 5 ? 0.66 : 1))}px ${getComputedStyle($('num')).fontFamily}`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = `rgba(243,240,233,${0.25 + 0.5 * a})`; X.fillText(t, 0, 0); X.restore(); };
+  if (live && n) { const lead = LEAD, inn = lead + (n.getIn ?? 5), g = isGear(f.now, n) && n.side !== 'right'; words = []; if (g) words.push(['SWAP', z - inn - n.gear * 0.55]); words.push(['GET IN', z - lead - (n.getIn ?? 5) * 0.5]); }
   X.strokeStyle = 'rgba(243,240,233,.55)'; for (const s of [-1, 1]) { X.lineWidth = 3; X.beginPath(); X.moveTo(x(-1, s), y(-1)); X.lineTo(x(400, s), y(400)); X.stroke(); }
-  const off = ((live ? z : -f.setT) % 4 + 4) % 4; for (let d = off - 4; d < 90; d += 4) { const a = near(d); X.strokeStyle = `rgba(243,240,233,${0.1 + 0.4 * a})`; X.lineWidth = 7 * a; X.beginPath(); X.moveTo(cx, y(d)); X.lineTo(cx, y(d + 1.7)); X.stroke(); }
+  const off = ((live ? z : -f.setT) % 4 + 4) % 4; for (let d = off - 4; d < 90; d += 4) { const a = near(d); if (live && words.some((w) => Math.abs(w[1] - d - 0.8) < 3)) continue; X.strokeStyle = `rgba(243,240,233,${0.1 + 0.4 * a})`; X.lineWidth = 7 * a; X.beginPath(); X.moveTo(cx, y(d)); X.lineTo(cx, y(d + 1.7)); X.stroke(); }
+  if (live) words.forEach(([t, d]) => paint(t, d));
   if (live) { X.strokeStyle = '#f3f0e9'; X.lineWidth = Math.max(2, 10 * near(z)); X.beginPath(); X.moveTo(x(z, -1), y(z)); X.lineTo(x(z, 1), y(z)); X.stroke(); }
 }
 function strip() {
   const top = { }; for (const s of f.plan) top[s.ex] = Math.max(top[s.ex] ?? 0, s.lb); const cur = f.phase === 'rest' ? f.i + 1 : f.i; const n = f.plan.length;
-  $('strip').innerHTML = f.plan.map((s, k) => `<i data-warm="${!!s.warm}" data-s="${k < f.i || (k === f.i && f.phase !== 'set') ? 'done' : k === cur ? 'now' : 'todo'}" style="--h:${Math.round(30 + 60 * (s.lb / top[s.ex]) * (s.warm ? 0.9 : 1))}%"></i>`).join('') + `<b id="flag" style="left:${(100 * clamp((cur + 0.5 + (pace ? 0.05 : 0.9)) / n)).toFixed(1)}%"></b>`;
+  $('strip').innerHTML = f.plan.map((s, k) => `<i data-warm="${!!s.warm}" data-s="${k < f.i || (k === f.i && f.phase !== 'set') ? 'done' : k === cur ? 'now' : 'todo'}" style="--h:${Math.round(30 + 60 * (s.lb / top[s.ex]) * (s.warm ? 0.9 : 1))}%"></i>`).join('') + `${pace ? '' : `<b id="gap" style="left:${(100 * (cur + 0.5) / n).toFixed(1)}%;width:${(100 * 0.9 / n).toFixed(1)}%"></b>`}<b id="flag" style="left:${(100 * clamp((cur + 0.5 + (pace ? 0.05 : 0.9)) / n, 0, 0.985)).toFixed(1)}%"></b>`;
   $('strip').setAttribute('aria-label', `Set ${cur + 1} of ${n}. The flag is where the plan has you.`);
 }
 let was = '';
 function draw() {
-  if (!f) return; const set = f.phase === 'set', s = set ? f.now : f.next ?? f.now, a = $('app'), left = Math.max(0, f.left), h = $('hero').clientHeight; a.style.setProperty('--hh', `${h}px`); a.dataset.phase = f.phase; a.dataset.held = f.held ?? '';
+  if (!f) return; const set = f.phase === 'set', s = set ? f.now : f.next ?? f.now, a = $('app'), left = Math.max(0, f.left), h = $('hero').clientHeight; a.style.setProperty('--hh', `${h}px`); a.dataset.phase = f.phase; a.dataset.held = f.held ?? ''; a.dataset.go = set && f.setT < 0.9;
   const key = `${f.phase}${f.i}${s.lb}${pace}`; if (key !== was) { was = key; strip(); if (!$('man').src.endsWith(`${s.pic}.webp`)) $('man').src = `${s.pic}.webp`; $('name').textContent = s.name; $('hands').textContent = s.hands; $('dots').innerHTML = '<i></i>'.repeat(s.reps); }
   const gear = isGear(f.now, f.next ?? f.now) && f.next?.side !== 'right';
-  $('lb').textContent = s.lb; $('facts').textContent = `${s.warm ? 'Warm-up, ' : ''}${s.open ? `${s.reps} or more` : `${s.reps} reps`}${s.side ? `, ${s.side} arm` : ''}`;
+  $('lb').textContent = s.lb; $('facts').textContent = `${s.warm ? 'Warm-up, ' : ''}${s.open ? `${s.reps} or more` : `${s.reps} reps`}${s.side ? `, ${s.side} arm` : ''}${s.bench && f.now?.ex !== s.ex && !set ? `. ${s.bench}` : s.last && !s.warm ? `. Last time ${s.last}` : ''}`;
   const part = set ? 'set' : f.q === 'left' ? 'back' : left > (f.next?.getIn ?? 5) + LEAD + (gear ? f.next.gear * 0.4 : 0) ? 'turn' : 'ready'; a.dataset.part = part;
   $('num').textContent = set ? (f.setT < 0.9 ? 'Go' : f.n) : f.held && f.held !== 'talk' ? '' : Math.ceil(left);
   $('what').textContent = set ? (f.setT < 0.9 ? '' : f.n >= f.now.reps ? (f.now.open ? 'Keep going' : 'Put it down') : `of ${f.now.reps}`) : f.held === 'wait' ? 'Holding for you' : f.held === 'gear' ? 'Set? Say ready' : f.held === 'talk' ? 'Go on, I\'m listening' : left <= LEAD ? '' : f.next?.side === 'right' ? 'Other arm' : gear && left > (f.next.getIn ?? 5) + LEAD ? `Get the ${s.lb}s` : left <= (f.next?.getIn ?? 5) + LEAD ? 'Get in place' : 'Rest';
   $('dots').hidden = !set; [...$('dots').children].forEach((e, k) => { e.dataset.on = k < f.n; });
   $('lamps').hidden = set ? f.setT > 1.4 : left > 12 && !f.held; [...$('lamps').children].forEach((e, k) => { e.dataset.on = k < lampsOn; }); if (!set && left > LEAD) lampsOn = 0;
-  const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(-50%) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
+  const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(calc(-50% + ${(set ? ($('hero').clientWidth < 700 ? 34 : 0) : (vx(left) - 0.5) * $('hero').clientWidth + near(left) ** 3 * ($('hero').clientWidth < 700 ? 34 : 0)).toFixed(1)}px)) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
   $('step').querySelectorAll('.btn').forEach((b) => { b.style.visibility = set ? 'hidden' : ''; });
   const askNow = !set && (f.q === 'left' && f.restT < 14 && !f.talking ? 'left' : paceAsked === 'open' ? 'pace' : ''); $('ask').hidden = !askNow; $('say').hidden = !!askNow;
   if ($('ask').dataset.q !== askNow) { $('ask').dataset.q = askNow; $('chips').dataset.pace = askNow === 'pace'; $('ends').hidden = askNow !== 'left';
@@ -344,7 +353,7 @@ function draw() {
   $('wait').dataset.on = f.held === 'wait'; $('wait').textContent = f.held === 'wait' ? 'Waiting' : 'Wait'; for (const b of [$('wait'), $('more')]) b.style.visibility = set && !(b.id === 'wait' && f.setT < 4) ? 'hidden' : '';
 }
 /* ---------- the run ---------- */
-function frame() { const now = performance.now(); let dt = Math.min((now - last) / 1000, 5); last = now; if (on && f) { while (dt > 0) { const d = Math.min(dt, 0.05); play(f.tick(d)); dt -= d; } pretender(); extras(); draw(); } }
+function frame() { const now = performance.now(); let dt = Math.min((now - last) / 1000, 5); last = now; if (on && f && !frozen) { while (dt > 0) { const d = Math.min(dt, 0.05); play(f.tick(d)); dt -= d; } pretender(); extras(); draw(); } }
 function start(withMic, from = 0) {
   sound(); BEEP.ok(); f = new Flow(PLAN, { askSet: 15, gate: 'auto' }); if (from) { f.i = from - 1; f.log = []; f.begin(restSec(f.now, f.next, f.o)); f.q = f.now.warm || f.next.side === 'right' ? null : 'left'; }
   gone = from ? from + 1 : null; paceAsked = false; pace = 0; pretend = null; was = ''; cued = -2; youText = coachText = ''; offs = waits = 0; $('home').hidden = true; $('end').hidden = true; on = true; last = performance.now(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch { /* it may dim */ }
@@ -366,13 +375,13 @@ addEventListener('click', async (e) => {
   else if (b.id === 'off') { on = false; $('sheet').hidden = false; $('saved').textContent = ''; $('words').value = ''; $('picks').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); }
   else if (d.pick || d.which) { if (d.which) $('which').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); d.on = d.on !== 'true'; }
   else if (b.id === 'send' || b.id === 'keep') { const box = b.id === 'send' ? $('words') : $('last'), got = [...(b.id === 'send' ? $('picks') : $('which')).querySelectorAll('[data-on=true]')].map((x) => x.textContent); const say = b.id === 'send' ? $('saved') : $('kept'); if (!got.length && !box.value.trim()) { say.textContent = 'Tap one, or write a word.'; return; } const ok = await note([...got, box.value.trim()].filter(Boolean).join('. '), b.id === 'send' ? 'off' : 'answer'); say.textContent = ok ? 'Saved. Claude can read it.' : 'Kept on this device. Press Copy my notes at the end and paste them in the chat.'; if (b.id === 'send') setTimeout(back, 900); }
-  else if (b.id === 'close') back(); else if (b.id === 'again') { $('end').hidden = true; $('home').hidden = false; run = Math.random().toString(36).slice(2, 8); }
+  else if (b.id === 'look') { const a = $('app'); a.dataset.v = a.dataset.v === 'road' ? 'tank' : 'road'; b.textContent = a.dataset.v === 'road' ? 'Look: the road' : 'Look: the big number'; } else if (b.id === 'close') back(); else if (b.id === 'again') { $('end').hidden = true; $('home').hidden = false; run = Math.random().toString(36).slice(2, 8); }
   else if (b.id === 'copy') { try { await navigator.clipboard.writeText(notes.map((n) => `${n.where}: ${n.text}`).join('\n') || 'No notes.'); $('kept').textContent = 'Copied.'; } catch { $('last').value = notes.map((n) => `${n.where}: ${n.text}`).join('\n'); $('kept').textContent = 'Select the text above and copy it.'; } }
 });
 function back() { $('sheet').hidden = true; last = performance.now(); on = true; }
 addEventListener('keydown', (e) => { if (!on || /TEXTAREA|BUTTON/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); $('main').click(); } if (e.key === 'w') $('wait').click(); });
 if (Q.get('v')) $('app').dataset.v = Q.get('v');
 f = new Flow(PLAN, {}); draw(); addEventListener('resize', draw); setInterval(frame, 40);
-window.tryout = { get f() { return f; }, start, step(sec) { for (let k = 0; k < sec * 20; k++) { play(f.tick(0.05)); pretender(); extras(); } draw(); }, hold() { on = false; }, v(x) { $('app').dataset.v = x; draw(); }, heard, command, get ac() { return ac; }, do_ };
+window.tryout = { get f() { return f; }, start, step(sec) { for (let k = 0; k < sec * 20; k++) { play(f.tick(0.05)); pretender(); extras(); } draw(); }, hold() { frozen = true; }, v(x) { $('app').dataset.v = x; draw(); }, heard, command, get ac() { return ac; }, do_ };
 (async () => { const c = window.claude; if (!c?.use) return; claudeVoice = await c.use('tts').catch(() => null); db = await c.use('db').catch(() => null); })();
 </script></body></html>

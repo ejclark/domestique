@@ -17,16 +17,16 @@ export const VERSIONS = {
   'E2 + asks at 10 s': { gate: 'gear', askSet: 10 },
   'E3 + asks at 15 s': { gate: 'gear', askSet: 15 },
 };
-export function one(o, seed) {
+export function one(o, seed, w = {}) { // w: a harder world: slow (gear), deaf, talks
   const r = rng(seed), between = (a, b) => a + (b - a) * r(); const f = new Flow(REAL, o), dt = 0.25;
   const m = { rests: 0, dead: 0, rush: 0, acts: 0, looks: 0, over: 0, sec: 0, short: 0, lateAsk: 0, asks: 0, unasked: 0 };
   let L = null, deafUntil = 0, queue = [];
   const plan = () => { // what this rest is for this lifter
     const a = f.now, b = f.next, g = isGear(a, b) && b.side !== 'right';
-    const put = b.side === 'right' ? 0 : between(2, 6), gear = g ? b.gear * between(0.6, 1.5) : 0, getIn = b.getIn * between(0.6, 1.4);
-    const talk = b.side !== 'right' && r() < 0.45 ? (r() < 0.25 ? between(25, 70) : between(5, 20)) : 0; const from = between(3, 25);
+    const put = b.side === 'right' ? 0 : between(2, 6), gear = g ? b.gear * between(0.6, 1.5) * (w.slow ?? 1) : 0, getIn = b.getIn * between(0.6, 1.4);
+    const talk = b.side !== 'right' && r() < (w.talks ?? 0.45) ? (r() < 0.25 ? between(25, 70) : between(5, 20)) : 0; const from = between(3, 25);
     const rec = b.side === 'right' ? 0 : a ? a.rest : 0; // the recovery stays whole
-    const deaf = r() < 0.08;
+    const deaf = r() < (w.deaf ?? 0.08);
     return { t: 0, put, need: put + gear + getIn, work: 0, talk, from, rec, deaf, waited: false, asked: false, said: 0, look: 0, gone: false, g };
   };
   L = plan(); m.rests++; let lifting = 0, fin = 0, setAt = 0;
@@ -62,6 +62,6 @@ export function one(o, seed) {
 }
 if (process.argv[1]?.endsWith('sim.mjs')) {
   const runs = Number(process.argv[2] ?? 400);
-  const table = (V) => Object.entries(V).map(([name, o]) => { const s = {}; for (let k = 0; k < runs; k++) { const m = one(o, 1000 + k); for (const x in m) s[x] = (s[x] ?? 0) + m[x]; } const R = s.rests; return { version: name, 'waste s': +(s.dead / R).toFixed(1), 'false starts %': +(100 * s.rush / R).toFixed(1), 'rest cut short %': +(100 * s.short / R).toFixed(1), 'words+taps': +(s.acts / R).toFixed(2), looks: +(s.looks / R).toFixed(2), 'talked over %': +(100 * s.over / R).toFixed(1), 'asked after s': +(s.lateAsk / s.asks).toFixed(0), 'workout min': +(s.sec / runs / 60).toFixed(1) }; });
-  console.table(table(VERSIONS));
+  const table = (V, w) => Object.entries(V).map(([name, o]) => { const s = {}; for (let k = 0; k < runs; k++) { const m = one(o, 1000 + k, w); for (const x in m) s[x] = (s[x] ?? 0) + m[x]; } const R = s.rests; return { version: name, 'waste s': +(s.dead / R).toFixed(1), 'false starts %': +(100 * s.rush / R).toFixed(1), 'rest cut short %': +(100 * s.short / R).toFixed(1), 'words+taps': +(s.acts / R).toFixed(2), looks: +(s.looks / R).toFixed(2), 'talked over %': +(100 * s.over / R).toFixed(1), 'asked after s': +(s.lateAsk / s.asks).toFixed(0), 'workout min': +(s.sec / runs / 60).toFixed(1) }; });
+  if (process.argv.includes('--worlds')) { const V = Object.fromEntries(Object.entries(VERSIONS).filter(([k]) => /^(0|A |B|D|E3)/.test(k))); for (const [n, w] of [['gear takes half as long again', { slow: 1.5 }], ['quick hands', { slow: 0.6 }], ['the microphone is deaf in 3 rests of 10', { deaf: 0.3 }], ['talks in 8 rests of 10', { talks: 0.8 }]]) { console.log(n); console.table(table(V, w)); } } else console.table(table(VERSIONS));
 }
