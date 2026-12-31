@@ -1,0 +1,5 @@
+1: words 5e8481b9, looks 11a79c67, as it was at K-7ce9f559, 38 s
+2: words 5e8481b9, looks 11a79c67, as it was at K-7ce9f559, 34 s
+✓ ride.html: every walk the same
+(node:2450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
