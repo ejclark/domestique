@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040a16">
+  <meta name="robots" content="noindex">
+  <title>Domestique · Cast test</title>
+  <!-- One button: open cast-tv.html on a Chromecast (ADR 0132). A trial: it goes once it is answered. -->
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="cast.css">
+  <script>if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'day';</script>
+  <script type="module" src="src/cast-phone.js"></script>
+</head>
+<body class="cp">
+  <main aria-live="polite"><h1 id="head"></h1><p id="text"></p><button id="go" type="button" hidden></button></main>
+  <noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

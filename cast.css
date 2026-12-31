@@ -1,0 +1,37 @@
+/* The Chromecast test. .ct: the TV's page (cast-tv.html), read from across the room, sized by its height so 720 and 1080 lines look alike, a tenth free at the edges (Google's page on Cast screens). .cp: the phone's (cast.html). */
+.ct { margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font: 500 3.4vh/1.35 Manrope, system-ui, sans-serif; }
+.ct canvas, .ct video { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; object-fit: cover; }
+.ct canvas { visibility: hidden; }
+.ct[data-on="live"] canvas, .ct[data-on="film"] canvas { visibility: visible; }
+.ct[data-on="film"] main { display: none; }
+.ct main { position: fixed; inset: 8vh 8vw; display: flex; flex-direction: column; justify-content: space-between; }
+.ct h1, .ct p, .ct dl, .ct dd { margin: 0; }
+.ct h1 { color: var(--strong); font: 700 6.4vh/1.1 var(--font-num); }
+.ct h1 span { display: none; }
+.ct[data-on="live"] .l, .ct[data-on="clip"] .c, .ct[data-on="start"] .s { display: inline; }
+.ct .now, .ct .done { display: none; }
+.ct[data-on="start"] .now, .ct[data-on="live"] .now, .ct[data-on="clip"] .now { display: grid; gap: 3vh; max-width: 40vw; }
+.ct[data-on="start"] .now > :not(h1), .ct[data-on="start"] .c, .ct[data-on="start"] .l { display: none; }
+.ct[data-on="done"] .done { display: grid; gap: 4vh; }
+.ct .now .big { font-size: 4.4vh; }
+.ct .now .big b { display: block; color: var(--strong); font: 700 24vh/0.95 var(--font-num); font-variant-numeric: tabular-nums; }
+.ct dl { display: flex; gap: 5vw; }
+.ct dd { color: var(--strong); font: 700 7vh/1.1 var(--font-num); font-variant-numeric: tabular-nums; }
+.ct table { border-collapse: collapse; font-size: 4.4vh; }
+.ct th { text-align: left; font-weight: 500; }
+.ct td, .ct th { padding: 1.4vh 3vw 1.4vh 0; }
+.ct td { color: var(--strong); font: 700 5.4vh/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.ct .big td { font-size: 11vh; }
+.ct th small { display: block; color: var(--muted); font-size: 3vh; }
+.ct footer { display: grid; gap: 0.6vh; max-width: 74vw; }
+.ct[data-on="live"] footer, .ct[data-on="clip"] footer { max-width: 40vw; font-size: 2.6vh; }
+.ct #card { color: var(--strong); }
+.ct #why { color: var(--warn); }
+.ct #credit { color: var(--muted); font-size: 1.9vh; }
+
+.cp { margin: 0; background: var(--bg); color: var(--text); font: 500 20px/1.45 Manrope, system-ui, sans-serif; }
+.cp main { box-sizing: border-box; min-height: 100dvh; max-width: 560px; margin: 0 auto; padding: 32px 22px; display: flex; flex-direction: column; gap: 18px; }
+.cp h1 { margin: 0; color: var(--strong); font: 700 34px/1.15 var(--font-num); text-wrap: balance; }
+.cp p { margin: 0; }
+.cp button { margin-top: auto; min-height: 64px; border: 0; border-radius: 18px; background: var(--go); color: var(--on-go); font: 700 22px/1.2 Manrope, system-ui, sans-serif; }
+.cp button:focus-visible { outline: 3px solid var(--strong); outline-offset: 3px; }

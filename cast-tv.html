@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Domestique · TV test</title>
+  <!-- What a Chromecast opens when cast.html asks it to (ADR 0132): can it draw the 3D lifter smoothly, or are recordings the way? A trial: it goes once it is answered. -->
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="cast.css">
+  <script>
+    // First of all, and in plain old JavaScript: tell the Cast software that the page is up, or it closes it. Whatever breaks is written on the TV, the only place anyone can read it.
+    window.castSaid = function (what) { var e = document.getElementById('why'); if (e) e.textContent = what; };
+    window.onerror = function (m) { window.castSaid('Page error: ' + m); };
+    window.onunhandledrejection = function (e) { window.castSaid('Page error: ' + ((e.reason && e.reason.message) || e.reason)); };
+    window.castUp = function () {
+      try {
+        var o = new cast.framework.CastReceiverOptions();
+        o.disableIdleTimeout = true; // nothing is "played", and an idle page would be closed
+        o.skipPlayersLoad = true; // no streaming player: the clip is a plain file
+        o.mediaElement = document.createElement('video'); // its own, never used: by default it takes the page's first video, which is the clip we time
+        o.statusText = 'Domestique TV test';
+        cast.framework.CastReceiverContext.getInstance().start(o);
+      } catch (e) { window.castSaid('Cast didn’t start: ' + e.message); }
+    };
+    if (!Array.prototype.at) Array.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; }; // the lifter asks for it, and Chrome has it since 92
+    // Google's file has to come from Google (its page: never a copy of ours). CrKey is in the name of every Cast browser (Chromium's chromecast/common/user_agent); ?cast in the address asks for it anyway.
+    if (/CrKey/.test(navigator.userAgent) || /[?&]cast\b/.test(location.search)) {
+      var s = document.createElement('script'); s.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'; s.onload = window.castUp;
+      s.onerror = function () { window.castSaid('Google’s Cast file didn’t load'); }; document.head.appendChild(s);
+    }
+  </script>
+  <script type="module" src="src/cast-tv.js"></script>
+</head>
+<body class="ct" data-on="start">
+  <div id="film"></div>
+  <canvas id="live"></canvas>
+  <canvas id="marks"></canvas>
+  <main>
+    <section class="now">
+      <h1><span class="l">3D, drawn live</span><span class="c">Recorded clip</span><span class="s">Getting the 3D lifter ready</span></h1>
+      <p class="big"><b id="fps">–</b> pictures a second</p>
+      <dl><div><dt>Longest gap</dt><dd id="longest">–</dd></div><div><dt>Ready after</dt><dd id="ready">–</dd></div></dl>
+      <p id="left"></p>
+    </section>
+    <section class="done">
+      <h1 id="head"></h1>
+      <table>
+        <tr><td></td><th scope="col">3D, live <small id="live-man"></small></th><th scope="col">Clip</th></tr>
+        <tr class="big"><th scope="row">Pictures a second</th><td id="live-fps"></td><td id="clip-fps"></td></tr>
+        <tr><th scope="row">Longest gap</th><td id="live-longest"></td><td id="clip-longest"></td></tr>
+        <tr><th scope="row">Late pictures</th><td id="live-late"></td><td id="clip-late"></td></tr>
+        <tr><th scope="row">Ready after</th><td id="live-ready"></td><td id="clip-ready"></td></tr>
+      </table>
+    </section>
+    <footer><p id="why"></p><p id="card"></p><p><span id="device"></span> · <span id="size"></span></p><p id="credit"></p></footer>
+  </main>
+</body>
+</html>
