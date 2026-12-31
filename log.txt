@@ -1,0 +1,9 @@
+FAIL  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #1  138059 ms  page error: AbortError: Transition was skipped. New ViewTransition started, at laptop, the finish; 14 did not load, first 404 http://127.0.0.1:33321/favicon.ico
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #2  138233 ms  {"looked":46}
+FAIL  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #3  138518 ms  page error: AbortError: Transition was skipped. New ViewTransition started, at laptop, the finish; 7 did not load, first 404 http://127.0.0.1:33321/favicon.ico
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #4  138011 ms  {"looked":46}
+FAIL  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #5  138232 ms  page error: AbortError: Transition was skipped. New ViewTransition started, at laptop, the finish; 7 did not load, first 404 http://127.0.0.1:33321/favicon.ico
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop #6  138050 ms  {"looked":46}
+3 of 6 went wrong
+(node:2631) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

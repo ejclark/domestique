@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/again.mjs",
+  "--only",
+  "a tap on what is drawn",
+  "--times",
+  "6"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 151
+}
