@@ -1,0 +1,18 @@
+lift.S.play=false, lift.S.t=2.1, lift.S.play=true, 1 -> 1
+lift.S.t=2.25 -> 2.25
+lift.look('c') -> undefined
+lift.ACT.muscle(),lift.sync() -> undefined
+lift.ACT.muscle(),lift.ACT.wrong(),lift.ACT.elbow(),lift.syn -> undefined
+lift.ACT.wrong(),lift.ACT.elbow(),lift.startRest() -> undefined
+errors []
+lift.S.t=2.25 -> 2.25
+lift.look('c'),lift.ACT.muscle() -> undefined
+lift.ACT.muscle(),lift.startRest() -> undefined
+lift.look('today') -> undefined
+errors []
+412x785 slow 4: pictures a second 4, script ms half 2.8, worst 5% 10.3
+lift.ACT.muscle() -> undefined
+412x785 slow 4: pictures a second 3, script ms half 17.7, worst 5% 50.5
+errors []
+(node:2674) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
