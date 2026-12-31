@@ -4,7 +4,7 @@
  * They put the weight down, turn the dials where the weight changed, talk, get into place and lift; each takes their own time and the microphone misses some words.
  * PRETEND: the people, their times and the odds are made up. The same seeds give the same numbers.
  *
- *   node tools/rest/run.mjs [runs] [--worlds] [--json] [--root <checkout>]     --worlds: slow hands, a deaf microphone, a talker, no answers from Claude
+ *   node tools/rest/run.mjs [runs] [--worlds | --only <word>] [--json] [--root <checkout>]     --worlds: slow hands, a deaf microphone, a talker, no answers from Claude
  *
  * wasted: seconds from being in place AND rested to the first rep. A shorter rest never scores better: until the plan's rest is over nothing is wasted.
  * early: rep one came before they were in place. over: the coach spoke or the count beeped while they were talking. words: said to it a rest, repeats and all.
@@ -94,6 +94,6 @@ export async function many(runs, world = {}) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const runs = Number(process.argv.slice(2).find((x) => /^\d+$/.test(x)) ?? 60), out = {};
-  for (const [name, world] of Object.entries(WORLDS).slice(0, process.argv.includes('--worlds') ? 9 : 1)) out[name] = await many(runs, world);
+  for (const [name, world] of Object.entries(WORLDS).filter(([w], i) => (opt('--only') ? w.includes(opt('--only')) : process.argv.includes('--worlds') || !i))) out[name] = await many(runs, world);
   if (process.argv.includes('--json')) console.log(JSON.stringify(out)); else console.table(out);
 }

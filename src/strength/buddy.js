@@ -339,6 +339,7 @@ export class Buddy {
     for (const r of s.log) this.seen.add(r.ex); // set up already
     if (brief) {
       this.rest.gate = brief.gate;
+      if (brief.still != null) Object.assign(this.rest, { still: { left: brief.still }, why: 'wait', stood: true }); // they had said "wait": it still does
       if (brief.gate) s.hold(this.now(), HOLD_SEC); // the rest may be as good as over: then its last call comes once more, and the clock stands at it
       if (brief.answer) this.answer = { text: brief.answer, set: null };
       return this.cue(() => (brief.gate ? `Updated. ${W.READY}` : 'Updated. Your rest is still running.'));
@@ -1510,6 +1511,7 @@ export class Buddy {
       story: Boolean(this.rest?.story) && this.session.phase === 'rest', // it stands still because they are still talking
       dial: Boolean(this.rest?.gate && this.rest.dial && this.seen.has(this.rest.ex)),
       byTap: this.byTap,
+      still: this.session.phase === 'rest' ? this.rest?.still?.left ?? null : null, // they said "wait", with so many seconds on the clock
       waiting: Boolean(this.rest?.waiting) && this.session.phase === 'rest',
       wrap: this.mode === 'wrap',
       rating: this.mode === 'wrap' && Boolean(this.how) && !this.how.rated?.(), // it has just asked how hard: the screen asks that too, and what to change only after

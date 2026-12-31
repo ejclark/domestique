@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { countedGym } from '../strength/counted-gym.js';
 import { AFTER_GEAR, MORE_SEC, OVER_SEC, moreSec, restSums } from '../../src/strength/rest-flow.js';
+import { memoryStorage } from '../../src/strength/store.js';
+import { OPEN_KEY, briefly, keepOpen } from '../../src/strength/open-lift.js';
 import { micLook } from '../../src/strength/mic-look.js';
 import { waitsFor } from '../../src/strength/due-word.js';
 import { reportText } from '../../src/strength/buddy-log.js';
@@ -117,4 +119,14 @@ test('Q: I was looking away. Can I read what it heard me say, all of it, and onl
   assert.equal(micLook({ ...v, rest: 8000 }, 8500).title, 'Got that', 'the last rest\'s words are not this one\'s');
   assert.equal(micLook({ ...v, rest: null }, 6000).title, 'Got that', 'in a set there is no time to read');
   const long = micLook({ rest: 0, coming: `${said} and ${said} and ${said}` }, 1).title; assert.ok(long.length < 120 && long.startsWith('“… ') && long.endsWith('hurt”'), long);
+});
+
+test('Q: The app updates itself while it waits for me. Does it still wait, with the same time left?', async () => {
+  const g = await rest(1); await g.wait(20); await g.say('wait'); await g.wait(2);
+  const storage = memoryStorage(), left = g.b.view().still; assert.ok(left > 40);
+  keepOpen(storage, { session: g.session, workout: {}, dayId: null, watch: false, gate: true, still: left }, g.now());
+  const kept = JSON.parse(storage.getItem(OPEN_KEY)), brief = briefly(kept, g.now() + 900);
+  assert.deepEqual(brief, { gate: true, still: left, answer: '' });
+  g.b.again(brief); await g.wait(120); assert.equal(g.session.phase, 'rest'); assert.equal(g.b.view().waiting, true);
+  await g.say('carry on'); await g.wait(1); assert.ok(Math.abs(g.session.toGo(g.now()) - left) < 20, `${left}, then ${g.session.toGo(g.now())}`);
 });

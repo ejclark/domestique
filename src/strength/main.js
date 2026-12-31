@@ -884,7 +884,7 @@ function teachDo(what) {
 }
 
 /** The workout as it stands, written down so a page that closes here loses nothing. Made-up ones aren't kept. */
-const keep = () => run && !run.demo && !run.follows && keepOpen(phone, { ...run, pace: run.pace?.keep(), gate: Boolean(run.buddy && buddy.view()?.gate), answer: (run.buddy && buddy.view()?.answer) || '' }, Date.now());
+const keep = () => run && !run.demo && !run.follows && keepOpen(phone, { ...run, pace: run.pace?.keep(), gate: Boolean(run.buddy && buddy.view()?.gate), still: run.buddy ? buddy.view()?.still ?? null : null, answer: (run.buddy && buddy.view()?.answer) || '' }, Date.now());
 
 /** The coach's check before the first set (buddy-commands.js checked): the workout is laid out again around the answer. */
 function checkFor(session) {
