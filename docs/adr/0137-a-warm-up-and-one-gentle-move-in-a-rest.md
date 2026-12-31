@@ -26,5 +26,5 @@ pulls, and the light sets of the first lift already warm it up. So there is only
 - The rest a little longer for it: then it is a longer workout, which nobody asked for.
 
 ## Consequences
-On a bench and rows day 5 of 20 rests have one. A day for the whole body has nearly none, since every muscle has a set to come. A new move is a pose, a row in `MOVES`, its two pictures and a row in
+On a bench and rows day 5 of 20 rests have one; in the two lighter first weeks, with three sets a lift, 1 to 3, and a leg day none. A day for the whole body has nearly none, since every muscle has a set to come. A new move is a pose, a row in `MOVES`, its two pictures and a row in
 `ORDER` with the muscles it must leave alone; the 300 pretend workouts of `test/strength/between.test.js` hold it to the rules.

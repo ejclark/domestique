@@ -51,3 +51,11 @@ test('where he cannot be drawn live, each move has two pictures of him, in the t
   assert.match(standIn(gentle('hip-hold'), 0), /hip-hold-in\.webp" [^>]*opacity="1"[^]*hip-hold-held\.webp" [^>]*opacity="0"/);
   assert.match(standIn(gentle('hip-hold'), 1), /hip-hold-held\.webp" [^>]*opacity="1"/);
 });
+
+test('the cross of a mistake is on the part that goes wrong: behind the hip, at the heel, along the back', () => {
+  const j = (id) => shows[id].by(1, 0, 1, null, 0, 1).joints, x = (id) => MOVES[id].cross(j(id));
+  const front = (id) => Math.sign(j(id).R.knee[0] - j(id).hips[0]); // which way he faces
+  assert.ok((x('hip-hold')[0] - j('hip-hold').hips[0]) * front('hip-hold') < -0.08);
+  assert.ok((x('ankle-rock')[0] - j('ankle-rock').R.ankle[0]) * front('ankle-rock') < 0);
+  assert.ok(x('bench-reach')[1] > (j('bench-reach').hips[1] + j('bench-reach').L.shoulder[1]) / 2);
+});
