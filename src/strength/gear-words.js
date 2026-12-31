@@ -12,7 +12,7 @@ import { PIECES, changed, partOf, usesPlates } from './kit.js';
 
 const NOT_HERE = { kettlebell: 'kettlebells?', barbell: '(?:olympic |straight )?barbells?|(?:squat|power) (?:rack|cage)', 'cable machine': 'cables?(?: machine| station)?', 'medicine ball': '(?:medicine|med|slam) balls?', 'ab wheel': 'ab (?:wheel|roller)', 'suspension trainer': 'trx(?: straps?)?|suspension (?:trainer|straps?)|rings', 'weight vest': 'weight(?:ed)? vest', 'dip bars': 'dip (?:bars?|station)' };
 const TODAY = /\b(?:today|tonight|right now|for now|this time|this (?:workout|session|morning|evening|afternoon)|at the moment|just now|for this one)\b/g;
-const ALWAYS = /\b(?:for good|from now on|any ?more|anymore|forever|permanently|for ever)\b/g;
+const ALWAYS = /\b(?:for good|from now on|any ?more|anymore|forever|permanently|for ever|(?:un)?till? (?:i change it|its? (?:s |is )?(?:back|fixed)|i get (?:it|one|another) ?(?:back)?|further notice)|(?:all|this|the rest of the) week|for (?:a|the) (?:while|few days|week))\b/g;
 const GONE_FOR_GOOD = /\b(?:sold|got rid of|gave away|threw (?:out|away)|returned|donated)\b/;
 const IN_USE = /\b(?:using|in use|taken|occupied|busy|being used)\b/;
 

@@ -10,11 +10,11 @@ import { normal } from '../talk.js';
 import * as W from './buddy-words.js';
 
 const TODAY = /\b(today|this time|this (?:one|workout)|for now|tonight)\b/;
-const ALWAYS = /\b(from now on|always|for good|permanently|every time|forever)\b/;
+const ALWAYS = /\b(from now on|always|for good|permanently|every time|forever|(?:un)?till? (?:i|you|we|its?|the)\b.*|(?:all|this|the rest of the) week|for a (?:while|few days|week))\b/;
 /** A question about gear nobody answered is dropped after this long, ms: a later yes is about something else. */
 const OPEN_MS = 45000;
 
-/** An answer to "just today, or from now on?", and no more than that. @param {string} text */
+/** An answer to "just today, or until you change it?", and no more than that. @param {string} text */
 export const saysWhen = (text) => { const t = normal(text ?? ''); return t.split(' ').length <= 6 && (TODAY.test(t) || ALWAYS.test(t)) && !gearIn(text); };
 
 export const gearCommands = {

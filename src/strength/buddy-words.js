@@ -106,8 +106,8 @@ export const LOWERS_NEXT = 'Slow lowers from here: a chair up, five seconds down
 /** The same, asked for in the middle of a set. */
 export const LOWERS_AFTER = 'Finish this set as it is. The ones after it are slow lowers.';
 /** A change of gear (buddy-gear.js): what it does, for how long, and the question. @param {string} does gear-change.js sayEffect */
-export const gearAsks = (does, today) => `${does} ${today ? 'Just today?' : 'From now on?'}`;
-export const GEAR_WHEN = 'Just today, or from now on?';
+export const gearAsks = (does, today) => `${does} ${today ? 'Just today?' : 'Until you change it?'}`;
+export const GEAR_WHEN = 'Just today, or until you change it?';
 export const GEAR_KEPT = 'Okay, your gear stays as it was.';
 export const gearDone = (words, today, check = '', stays = false) => sentence(`${words.join('. ')}${today ? ', just today' : ''}.`, stays ? 'Your lifts stay.' : '', check);
 export const GEAR_BACK = 'Your gear is back as it was.';

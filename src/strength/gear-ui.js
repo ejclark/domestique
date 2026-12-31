@@ -4,9 +4,9 @@
  * list, the cards that name each part (gear.js), of the pieces they have. Words and rules: kit.js, gear-words.js, gear-change.js.
  */
 import { gearDescribe, gearSvg, gearView, cardsFor } from './gear.js';
-import { PIECES, changed, changeWords, haveWords, partOf, plateWords, sameKit, usesPlates } from './kit.js';
+import { PIECES, changed, changeWords, haveWords, justToday, partOf, plateWords, sameKit, usesPlates } from './kit.js';
 import { gearIn } from './gear-words.js';
-import { byReason, changesPlan, effectOf, headline, lines } from './gear-change.js';
+import { byReason, changesPlan, comesIn, effectOf, headline, leanWords, lines } from './gear-change.js';
 import { el, wireSheet } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,10 +15,10 @@ const FIELD = { dumbbells: 'dbWeights', lightdb: 'fixed', plates: 'plates', band
 const ASK = { dumbbells: 'Another setting, lb', lightdb: 'Another pair, lb', plates: 'Another pair of plates, lb', ezbar: 'What the bar weighs, lb' };
 const HINTS = ['no bench today', 'I got 60 lb dumbbells', 'the leg curl broke'];
 export const NOT_A_CHANGE = 'I didn’t get a change of gear from that. Try “no bench today” or “I got 60 lb dumbbells”.';
-function button(className, text, onPress, more = {}) {
+function button(className, text, onPress, { key, ...more } = {}) {
   const b = Object.assign(el('button', { type: 'button', className, textContent: text }), more);
   b.addEventListener('click', onPress);
-  b.dataset.key = more.ariaLabel ?? text;
+  b.dataset.key = key ?? more.ariaLabel ?? text;
   return b;
 }
 
@@ -66,16 +66,17 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
   function piece({ id, name, field, note: check }) {
     const kit = now(), on = id === 'plates' || Boolean(kit[id]);
     const more = id === 'plates' ? plateWords(kit.plates ?? []) : on ? haveWords(id, kit) : '';
-    const words = [el('b', { textContent: name }), more && el('span', { textContent: more }), on && check && id === 'pullbar' && !store.kit.pullbar ? el('span', { textContent: check }) : null].filter(Boolean);
+    const part = [id, id === 'ezbar' ? 'ezBar' : FIELD[id]], isPart = (a, b) => part.some((k) => k in partOf(a, b));
+    const words = [el('b', { textContent: name }), !next && isPart(store.data.kit, kit) ? el('em', { textContent: 'just today' }) : null, more && el('span', { textContent: more }), on && check && id === 'pullbar' && !store.kit.pullbar ? el('span', { textContent: check }) : null].filter(Boolean);
     const box = el('input', { type: 'checkbox', checked: on });
     box.dataset.key = id;
     box.addEventListener('change', () => change({ id, on: box.checked }));
     const has = on && (field || ['plates', 'bands', 'ezbar'].includes(id));
     const li = el('li', { className: 'st-gear-piece' }, id === 'plates' ? el('div', { className: 'st-switch' }, el('span', {}, ...words)) : el('label', { className: 'st-switch' }, box, el('span', {}, ...words)),
-      has ? button('st-ghost', open === id ? 'Done' : 'Change', () => { open = open === id ? null : id; draw(); }, { ariaExpanded: String(open === id), ariaLabel: `Change ${name.toLowerCase()}` }) : null,
+      has ? button('st-ghost', open === id ? 'Hide' : 'Change', () => { open = open === id ? null : id; draw(); }, { ariaExpanded: String(open === id), ariaLabel: `${open === id ? 'Hide' : 'Change'} ${name.toLowerCase()}`, key: `weights-${id}` }) : null,
       has && open === id ? weights(id) : null);
     li.dataset.piece = id;
-    li.dataset.new = String([id, id === 'ezbar' ? 'ezBar' : FIELD[id]].some((k) => k in partOf(store.kit, kit)));
+    li.dataset.new = String(isPart(store.kit, kit));
     return li;
   }
 
@@ -92,21 +93,22 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
       b.setAttribute('aria-checked', String(when === id));
       return b;
     };
-    const ask = el('div', { className: 'st-seg' }, pick('today', 'Just today'), pick('always', 'From now on'));
+    const ask = el('div', { className: 'st-seg' }, pick('today', 'Just today'), pick('always', 'Until I change it'));
     ask.setAttribute('role', 'radiogroup');
     ask.setAttribute('aria-label', 'For how long');
     const e = when && both[when];
-    const kept = e && e.swaps.some((x) => x.out) ? el('p', { className: 'st-sub', textContent: when === 'today' ? 'Tomorrow your plan is as it was.' : 'Your weights for what goes are kept, for when it comes back.' }) : null;
+        const small = e ? [leanWords(e), changesPlan(e) ? '' : comesIn(store.kit, next), lines(e).some((l) => l.load.startsWith('about')) ? '“About” is a first guess: you haven’t done that lift yet.' : '',
+      when === 'today' ? 'Tomorrow your plan is as it was.' : e.swaps.some((x) => x.out) ? 'Your numbers for the lifts that go out are kept. Tick it again and they are back.' : ''] : [];
     return [
       el('p', { className: 'st-gear-diff', textContent: `${changeWords(store.kit, next).join('. ')}.` }), ask,
-      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), kept] : []),
-      el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', () => { note = ''; next = when = null; draw(); }), button('st-primary', when === 'today' ? 'Do it, just today' : when ? 'Do it, from now on' : 'Pick one above', save, { disabled: !when })),
+      ...(e ? [el('p', { className: 'st-gc-head', textContent: headline(e) }), ...changeRows(e), ...small.filter(Boolean).map((textContent) => el('p', { className: 'st-sub', textContent }))] : []),
+      el('div', { className: 'st-gear-do' }, button('st-ghost', 'Never mind', () => { note = ''; next = when = null; draw(); }), button('st-primary', when === 'today' ? 'Do it, just today' : when ? 'Do it, until I change it' : 'Pick one above', save, { disabled: !when })),
     ].filter(Boolean);
   }
   function save() {
     store.setGear(next, { today: when === 'today' });
     const said = changeWords(store.data.gearWas.kit, next).join('. ');
-    note = `Saved${when === 'today' ? ' for today' : ''}: ${said}.`;
+    note = `Saved${when === 'today' ? ' for today' : ''}: ${said}.${when === 'today' ? ' Tomorrow your plan is as it was.' : ''}`;
     next = when = open = null;
     onChange();
     draw();
@@ -115,7 +117,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
   /** What stands now, or what was just done, with the way back. */
   function line() {
     const away = store.away();
-    const words = note || (away ? `Just today: ${changeWords(store.data.kit, store.kit).join('. ').replace(/^./, (c) => c.toLowerCase())}. Tomorrow your plan is as it was.` : 'Your plan uses what is ticked.');
+    const words = note || (away ? `${justToday(store.data.kit, store.kit)}. Tomorrow your plan is as it was.` : 'Your plan uses what is ticked.');
     $('gear-now').replaceChildren(el('span', { textContent: words }), ...(store.data.gearWas && !next && (note.startsWith('Saved') || away) ? [button('st-ghost', 'Undo', () => { store.undoGear(); note = 'Put back as it was.'; onChange(); draw(); })] : []));
   }
   /** Drawn anew at each press; what was pressed keeps its place, for whoever goes by key (ADR 0139), and where it is gone, the line that says what stands now has it. */
@@ -151,7 +153,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
     draw();
   }
   $('gear-say').addEventListener('submit', (ev) => { ev.preventDefault(); if ($('gear-words').value.trim()) said($('gear-words').value); });
-  $('gear-words').placeholder = HINTS[0];
+  $('gear-words').placeholder = `Like: ${HINTS[0]}`;
   $('gear-row').addEventListener('click', onFirst);
   wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row', 'gear-later', 'gear-set'], close: ['gear-close', 'gear-done'], canOpen, onShow: draw, onHide: () => { next = when = open = null; note = ''; } });
   return { said, draw };

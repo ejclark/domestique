@@ -136,8 +136,8 @@ test('Q: I say "no bench today". What do I hear, and does it wait for my yes?', 
 });
 test('Q: "The bench is broken": does it guess for how long?', async () => {
   const c = await coach();
-  assert.match(await c.say('the bench is broken'), /Just today, or from now on\?/);
-  assert.match(await c.say('from now on'), /becomes.*From now on\?/);
+  assert.match(await c.say('the bench is broken'), /Just today, or until you change it\?/);
+  assert.match(await c.say('from now on'), /becomes.*Until you change it\?/);
   await c.say('yes');
   assert.deepEqual(c.done, ['always']);
 });

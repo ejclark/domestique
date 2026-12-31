@@ -300,7 +300,7 @@ function drawPick() {
   $('gear-row').hidden = !vm.gear.first;
   $('gear-row-title').textContent = `${vm.gear.row} ›`;
   $('gear-row-sub').textContent = vm.gear.sub;
-  $('gear-later').textContent = vm.gear.later;
+  $('gear-sub').textContent = vm.gear.later;
   $('show-row').hidden = !vm.fresh;
   $('show-row-title').textContent = `${vm.show} ›`;
   $('show-row-sub').textContent = vm.showSub;
@@ -1564,7 +1564,7 @@ function draw() {
   const slow = film?.rounds && !run.look ? film.moment(run.film.t) : null;
   $('live').dataset.idle = String(Boolean(slow && v.phase === 'rest' && run.film.t < 0 && !film.own));
   const up = film?.parts && !run.look ? (slow ? slow.to ?? slow.step : film.part(run.film.t)) : list.length && lit >= 0 ? list.indexOf(steps[lit]) : lit; // which line of the list
-  const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up) : ''; // the walk they asked for says a little more under the line that is on
+  const under = film?.parts && list.length && up >= 0 ? underOf(lift.ex, up, store.kit) : ''; // the walk they asked for says a little more under the line that is on
   if (up >= 0 && list.length) run.film.last = up;
   const short = v.phase === 'rest' && v.step.ex === lift?.ex && (lastSet()?.reps ?? Infinity) < v.step.reps;
   pairOver($('pair-over'), lesson && list.length && up === AVOID_AT && !run.look && (before || setUp || short || film.own) ? lift.ex : null); // what to avoid: right beside wrong, in his place, before another lift, after a set that fell short, or when they ask

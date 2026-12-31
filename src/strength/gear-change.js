@@ -3,6 +3,7 @@
  * plan's own rules (build-up.js dayPlan), and what is different between the two. Pure; Your gear draws it, the coach says it.
  */
 import { EXERCISES, hasKit } from './library.js';
+import { NO_BENCH } from './teaching/under.js';
 import { DAYS, JOINS, SPLITS } from './program.js';
 import { dayPlan } from './build-up.js';
 import { PIECES, changeWords, list } from './kit.js';
@@ -52,7 +53,7 @@ export function effectOf(s, from, to, { day = null } = {}) {
     }
   }
   const out = new Set([...swaps.values()].map((x) => x.out).concat([...gone.keys()]));
-  return { total: before.size, stay: [...before].filter((ex) => after.has(ex) && !out.has(ex)).length, swaps: [...swaps.values()], loads: [...loads.values()], sets: [...sets.values()], gone: [...gone.values()], gear: changeWords(from, to), day };
+  return { total: before.size, stay: [...before].filter((ex) => after.has(ex) && !out.has(ex)).length, swaps: [...swaps.values()], loads: [...loads.values()], sets: [...sets.values()], gone: [...gone.values()], gear: changeWords(from, to), lean: from.bench && !to.bench ? [...after].filter((ex) => NO_BENCH[ex]) : [], day };
 }
 const firstNew = (from, to) => PIECES.find((p) => to[p.id] && !from[p.id])?.say ?? null;
 
@@ -67,7 +68,7 @@ export function headline(e) {
   const same = stays(e);
   return `${same === 0 ? `None of ${where} ${e.total} lifts stays` : `${same} of ${where} ${e.total} lifts ${same === 1 ? 'stays' : 'stay'}`} as ${same === 1 ? 'it is' : 'they are'}.`;
 }
-const load = (it) => (EXERCISES[it.ex].load === 'body' ? `${it.reps} reps` : EXERCISES[it.ex].load === 'band' ? `band, ${it.reps} reps` : `${it.weight} lb × ${it.reps}`);
+const load = (it) => (EXERCISES[it.ex].load === 'body' ? `${it.reps} reps` : EXERCISES[it.ex].load === 'band' ? `band, ${it.reps} reps` : `${it.weight} lb${EXERCISES[it.ex].load === 'each' ? ' each' : ''} × ${it.reps}`);
 
 /** A line a change: { out, in, why, days }, in words. @param {ReturnType<typeof effectOf>} e */
 export function lines(e) {
@@ -85,6 +86,16 @@ export function byReason(e) {
   const groups = new Map();
   for (const l of lines(e)) groups.set(l.why, [...(groups.get(l.why) ?? []), l]);
   return [...groups].map(([why, rows]) => ({ why, kind: rows[0].kind, rows }));
+}
+
+/** Lifts that stay though their picture leans on the bench: what the free hand does without one. One line, or ''. */
+export const leanWords = (e) => e.lean.map((ex) => `${nameOf(ex)}: ${NO_BENCH[ex].short}, for want of the bench.`).join(' ');
+/** New dumbbells that move no lift yet: when they will. '' when that is not what changed. @param {object} from @param {object} to */
+export function comesIn(from, to) {
+  const had = [...(from.dumbbells ? from.dbWeights : []), ...(from.lightdb ? from.fixed ?? [] : [])], has = [...(to.dumbbells ? to.dbWeights : []), ...(to.lightdb ? to.fixed ?? [] : [])];
+  const more = has.filter((w) => !had.includes(w)).sort((a, b) => a - b), top = Math.max(...had);
+  if (!more.length || !had.length) return '';
+  return more[0] > top ? `The ${more[0]} lb pair comes in once a lift is past ${top} lb.` : `The ${more[0]} lb pair comes in when a lift gets to it.`;
 }
 
 /** What the coach says of it, before it is done: at most two changes by name, the rest as a number. */

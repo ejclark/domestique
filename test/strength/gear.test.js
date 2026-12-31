@@ -137,7 +137,7 @@ test('the sheet in words (blind lifters see this): every card, then each card\'s
   assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, lower roller, upper roller, handle\./m);
   assert.match(t, /\[Big button\] Back to the program$/);
   assert.equal(GEAR_ROW, 'New to this gear? 30-second look');
-  assert.match(GEAR_LATER, /^Your gear/);
+  assert.match(GEAR_LATER, /missing or new/);
 });
 
 test('drawings are our own: the gear modules import only the drawing engine and the move files, no images', () => {

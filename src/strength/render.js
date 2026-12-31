@@ -26,6 +26,7 @@ import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord
 import { sameLine, targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
+import { justToday } from './kit.js';
 
 /** A how-to page's pictures in words (toText). */
 const SHOWN = { pair: 'right beside wrong', rep: 'the lift', in: 'getting into it', close: 'the lift from close by', wrong: 'the mistake to avoid' };
@@ -316,8 +317,8 @@ export function programView(s) {
     show: 'Watch a 1-minute made-up workout',
     showSub: 'It plays by itself. Nothing is saved',
     fresh: !s.sessions.length, // never lifted here: the look round stands by Start
-    // Your gear (gear.js): a compact row near the top until opened once, then only the button under the plan
-    gear: { first: !s.gearSeen, row: GEAR_ROW, sub: GEAR_ROW_SUB, later: GEAR_LATER },
+    // Your gear (gear.js): a compact row near the top until opened once, then a row beside the week
+    gear: { first: !s.gearSeen, row: GEAR_ROW, sub: GEAR_ROW_SUB, later: (s.own && s.away && justToday(s.own, s.kit)) || GEAR_LATER },
     workout: w,
   };
 }

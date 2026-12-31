@@ -20,7 +20,7 @@ const find = (root, label) => root.all().find((e) => e.tagName === 'BUTTON' && e
 
 test('the first screen is today: what it is and Start, every lift, then the rows for the rest (strength.html order); the week and the settings open screens of their own', () => {
   const pos = (id) => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
-  const order = ['today-title', 'done-by', 'today-gear', 'start', 'week-note', 'buddy-row', 'easy-row', 'gear-row', 'show-row', 'strip', 'plan', 'progress-row', 'week-row', 'settings-row', 'body-row', 'guess', 'mark', 'gear-later'].map(pos);
+  const order = ['today-title', 'done-by', 'today-gear', 'start', 'week-note', 'buddy-row', 'easy-row', 'gear-row', 'show-row', 'strip', 'plan', 'progress-row', 'week-row', 'gear-later', 'settings-row', 'body-row', 'guess', 'mark'].map(pos);
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   const panel = (id) => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf('</section><!-- /' + id + ' -->'));
   for (const id of ['days', 'phase', 'short', 'superset', 'count', 'listen', 'watch', 'usual-row', 'gear-set']) assert.match(panel('settings-panel'), new RegExp(`id="${id}"`), `${id} sits in Plan settings`);
@@ -126,12 +126,12 @@ test('a link to a lift\'s how-to: right beside wrong going round, and the mistak
   assert.equal($('pick').hidden, false);
 });
 
-test('Your gear: a compact row near the top until opened once, a sheet of picture cards like the technique sheet, then a button under the plan', () => {
+test('Your gear: a compact row near the top until opened once, a sheet of picture cards like the technique sheet, then a row beside the week', () => {
   assert.equal($('gear-row').hidden, false, 'a first-time lifter sees the row near the top');
   assert.equal(text('gear-row-title'), 'New to this gear? 30-second look ›');
   assert.equal(text('gear-row-sub'), 'dials, notches, pegs, clips, bands');
   assert.match(html, /<button id="gear-row"[^>]*><b id="gear-row-title">[^<]*<\/b><span id="gear-row-sub"><\/span><\/button>/, 'one slim row: title and its few words inside the button');
-  assert.equal(text('gear-later'), 'Your gear: change it, or see what each part is called');
+  assert.equal(text('gear-sub'), 'Something missing or new? Change it here');
   assert.equal($('gear').hidden, true);
   $('gear-row').click();
   assert.equal($('gear').hidden, false);
@@ -300,9 +300,9 @@ test('Your gear: unticked, a piece moves nothing until they say for how long; th
   box.change();
   assert.match(text('gear-foot'), /No bench/);
   assert.match(text('plan'), /2A Dumbbell bench press/, 'nothing has changed yet');
-  press($('gear-foot'), 'From now on');
+  press($('gear-foot'), 'Until I change it');
   assert.match(text('gear-foot'), /Needs the bench.*Bench press.*Floor press/s);
-  press($('gear-foot'), 'Do it, from now on');
+  press($('gear-foot'), 'Do it, until I change it');
   assert.match(text('plan'), /2A Dumbbell floor press.*instead of Dumbbell bench press \(not in your gear\)/);
   assert.match(text('gear-now'), /Saved: No bench/);
   press($('gear-now'), 'Undo');

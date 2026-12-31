@@ -53,7 +53,7 @@ export async function walk(p, base, { shot = async () => {} } = {}) {
   if (!(await state()).kit.bench) bad.push('the tick alone already changed the plan');
   const marked = await p.evaluate(`[...document.querySelectorAll('.st-gear-piece[data-new="true"]')].map((n) => n.dataset.piece).join()`);
   if (marked !== 'bench') bad.push(`marked as changed: ${marked || 'nothing'}, and it is the bench`);
-  await tap(by('From now on'), 'from now on'); await shot('3-from-now-on');
+  await tap(by('Until I change it'), 'until I change it'); await shot('3-from-now-on');
   if (!/floor press/i.test(await text('.st-gc'))) bad.push('no word of what comes in for the bench press');
   await tap(by('Just today'), 'just today'); await shot('4-just-today');
   await count('one piece, just today');

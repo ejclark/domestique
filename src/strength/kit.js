@@ -108,4 +108,5 @@ function moved(was, is, id) {
   if (came.length + went.length > 6) return `now ${said(is)}`;
   return [came.length && `${said(came)} added`, went.length && `${said(went)} gone`].filter(Boolean).join(', ');
 }
-
+/** What is different today alone, in a line; '' when nothing is. @param {object} own @param {object} today */
+export const justToday = (own, today) => { const w = changeWords(own, today).join('. '); return w && `Just today: ${w[0].toLowerCase()}${w.slice(1)}`; };
