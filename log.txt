@@ -1,0 +1,15 @@
+host built: main.js 219 KB
+timed out waiting for host
+  drawn: []
+  first value shown: null
+(node:2666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:286
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+                                    ^
+
+Error: page: TypeError: Cannot read properties of undefined (reading 'click')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:286:37)
+    at async file:///home/runner/work/domestique/domestique/job/tools/access-trial/host.mjs:14:1
+
+Node.js v22.24.0
