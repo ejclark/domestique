@@ -1,0 +1,7 @@
+workout with detours, on a phone-1/walked.json
+workout with detours, on a phone-1/sizes.txt
+workout with detours, on a phone-1/kept.json
+workout with detours, on a phone-1/walk.txt
+workout with detours, on a phone-1/seen.gz.txt
+workout with detours, on a phone-1/walk.jsonl
+workout with detours, on a phone-1/01.png
