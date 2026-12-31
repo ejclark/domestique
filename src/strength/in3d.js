@@ -17,7 +17,7 @@
  */
 import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
-import { isMove } from '../lifter3d/moves/index.js';
+import { isMove } from './gentle.js';
 
 export const IN_3D = true;
 export const MOVED = [

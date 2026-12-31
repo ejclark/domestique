@@ -11,9 +11,11 @@
  */
 import { EXERCISES } from './library.js';
 import { getInSec } from './count.js';
+import { normal } from '../talk.js';
 
-/** Seconds of one move. */
+/** Seconds of one move, and the least worth getting down for, where a word of the coach's took the first of them. */
 export const MOVE_SEC = 20;
+export const LEAST_SEC = 15;
 /** Under this a rest is too short for anything but rest. */
 const LEAST_REST = 60;
 /** Seconds to get in after a move, at the least; and to get up from the floor before a lift's own getting in. */
@@ -33,14 +35,14 @@ export function breatheSec(ex) {
 
 /**
  * The moves in the order they come. spares: the muscles that must have no set left today, helpers counted. The two on one knee are for a day of the upper body, the one at the bench for a leg day;
- * a hip hold pulls what a reverse crunch lifts the legs with, so the core has to be done as well.
+ * a hip hold pulls what a reverse crunch lifts the legs with, so the core has to be done as well. uses: the parts of the body (areas.js) that must not hurt today; all three are done on a knee.
  */
 const ORDER = [
-  { id: 'hip-hold', side: 'left', spares: [...LEGS, 'core'] },
-  { id: 'hip-hold', side: 'right', spares: [...LEGS, 'core'] },
-  { id: 'ankle-rock', side: 'left', spares: LEGS },
-  { id: 'ankle-rock', side: 'right', spares: LEGS },
-  { id: 'bench-reach', side: null, spares: UPPER },
+  { id: 'hip-hold', side: 'left', spares: [...LEGS, 'core'], uses: ['legs', 'back', 'core'] },
+  { id: 'hip-hold', side: 'right', spares: [...LEGS, 'core'], uses: ['legs', 'back', 'core'] },
+  { id: 'ankle-rock', side: 'left', spares: LEGS, uses: ['legs'] },
+  { id: 'ankle-rock', side: 'right', spares: LEGS, uses: ['legs'] },
+  { id: 'bench-reach', side: null, spares: UPPER, uses: ['legs', 'back', 'shoulders', 'arms', 'chest'] },
 ];
 /** One line for each, said as it begins and shown under him. {side} is the knee that goes down for the hold, and the foot in front for the rocks. */
 export const MOVE_WORDS = {
@@ -58,9 +60,9 @@ const kept = (session) => session.moves ?? [];
 export const skipsToday = (session) => kept(session).filter((m) => m.did === 'skipped').length;
 
 /** The move whose turn it is and that leaves alone what is still to be lifted, or null: the one done least so far, in order. */
-function turn(session) {
+function turn(session, sore) {
   const busy = toCome(session), times = (o) => kept(session).filter((m) => m.id === o.id && m.side === o.side).length;
-  return ORDER.filter((o) => !o.spares.some((m) => busy.has(m))).reduce((best, o) => (!best || times(o) < times(best) ? o : best), null);
+  return ORDER.filter((o) => !o.spares.some((m) => busy.has(m)) && !o.uses.some((a) => sore.includes(a))).reduce((best, o) => (!best || times(o) < times(best) ? o : best), null);
 }
 
 /** Did a set end early, or go to the last rep they had? */
@@ -72,7 +74,7 @@ const wasHard = (session, paired) => session.log.slice(paired ? -2 : -1).some((r
  * The move for the rest under way, by the plan alone, or null. @param {import('./session.js').Session} session
  * @returns {{id: string, side: 'left'|'right'|null, after: number, taught: boolean}|null} after: seconds into the rest it may begin; taught: they have seen its mistake today
  */
-export function moveFor(session) {
+export function moveFor(session, sore = []) {
   const { step, next, steps, i } = session;
   if (session.phase !== 'rest' || !step || !next || step.kind !== 'work' || next.kind !== 'work' || step.restSec < LEAST_REST) return null;
   if (skipsToday(session) >= SKIPS || kept(session).some((m) => m.i === i)) return null;
@@ -80,7 +82,7 @@ export function moveFor(session) {
   if (!steps.slice(i + 2).some((s) => s.ex === next.ex && s.kind === 'work')) return null; // its last set takes all the rest there is
   const paired = step.pair === 'B' && steps[i - 1]?.pair === 'A', partner = paired ? steps[i - 1].ex : step.ex;
   if (wasHard(session, paired)) return null;
-  const move = turn(session);
+  const move = turn(session, sore);
   if (!move) return null;
   return { id: move.id, side: move.side, after: Math.max(breatheSec(step.ex), breatheSec(partner)), taught: kept(session).some((m) => m.id === move.id) };
 }
@@ -92,27 +94,28 @@ export function moveNow(session, now) {
   const m = kept(session).at(-1);
   if (session.phase !== 'rest' || !m || m.did || m.i !== session.i) return null;
   const at = (now - session.restAt) / 1000 - m.from;
-  return { ...m, t: Math.min(MOVE_SEC, Math.max(0, at)), left: Math.max(0, MOVE_SEC - at) };
+  return { ...m, t: Math.min(m.sec, Math.max(0, at)), left: Math.max(0, m.sec - at) };
 }
 
 /**
  * The clock moves on. A move begins when its turn has come and nothing else has the rest, and ends by itself; one the lifter leaves (the set began, the workout was ended) is over too.
- * @param {number} now @param {{busy?: boolean}} [o] busy: a question, a talk or a clip has the rest
+ * @param {number} now @param {{busy?: boolean, sore?: string[]}} [o] busy: a question, a talk or a clip has the rest; sore: what hurts today
  * @returns {{type: 'move'|'move-over', move: object}[]}
  */
-export function tickMove(session, now, { busy = false } = {}) {
+export function tickMove(session, now, { busy = false, sore = [] } = {}) {
   const on = kept(session).at(-1);
   if (on && !on.did) {
     if (session.stillFrom != null) return [];
     if (session.phase !== 'rest' || on.i !== session.i) return over(on, on.i < session.i || session.phase === 'set' ? 'cut' : 'done');
-    if ((now - session.restAt) / 1000 - on.from >= MOVE_SEC) return over(on, 'done');
+    if ((now - session.restAt) / 1000 - on.from >= on.sec) return over(on, 'done');
     return [];
   }
   if (busy || session.phase !== 'rest' || session.stillFrom != null) return [];
-  const due = moveFor(session), at = (now - session.restAt) / 1000;
-  if (!due || at < due.after || (session.restEnd - now) / 1000 < MOVE_SEC + getInAfter(session.next)) return [];
+  const due = moveFor(session, sore), at = (now - session.restAt) / 1000;
+  const room = Math.floor((session.restEnd - now) / 1000 - getInAfter(session.next));
+  if (!due || at < due.after || room < LEAST_SEC) return [];
   const { after, ...move } = due;
-  session.moves = [...kept(session), { ...move, i: session.i, from: at }];
+  session.moves = [...kept(session), { ...move, i: session.i, from: at, sec: Math.min(MOVE_SEC, room) }];
   return [{ type: 'move', move: session.moves.at(-1) }];
 }
 const over = (m, did) => { m.did = did; return [{ type: 'move-over', move: m }]; };
@@ -132,9 +135,20 @@ export function keepMove(session, restAt, now, brief) {
   else m.did = 'cut';
 }
 
+const SKIP = /^(ok |okay |no |nah |lets |coach |please )*(skip|skip it|skip this( one)?|skip that|skip the (stretch|move|hold|hip hold|ankle rocks|bench reach|reach)|pass|no|nope|no thanks|not (now|this one)|next)( please| coach| today)?$/;
+const NO_MORE = /\b(no more|no|stop( with)?( the)?|drop the|without( the)?|enough) (stretch(es|ing)?|moves|holds)\b/;
+/** What a line said during a move means for it: 'skip' this one, 'off' for today, or null: it means what it always means. @param {string} text */
+export function moveSays(text) { const t = normal(text); return NO_MORE.test(t) ? 'off' : SKIP.test(t) ? 'skip' : null; }
+/** No more of them today, whether one is on or not. */
+export function movesOff(session) {
+  const out = skipMove(session);
+  while (skipsToday(session) < SKIPS) session.moves = [...kept(session), { id: null, side: null, i: -1, from: 0, sec: 0, taught: false, did: 'skipped' }];
+  return out.map((e) => ({ ...e, last: true }));
+}
+
 /** What the report says of them: one line, or nothing. @param {object} session */
 export function movesLine(session) {
-  const all = kept(session).filter((m) => m.did);
+  const all = kept(session).filter((m) => m.did && m.id);
   if (!all.length) return '';
   const did = all.filter((m) => m.did === 'done').length, skipped = all.filter((m) => m.did === 'skipped').length;
   return `${did} of ${all.length} moves done${skipped ? `, ${skipped} skipped` : ''}`;

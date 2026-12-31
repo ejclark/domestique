@@ -10,7 +10,7 @@
  * leaves out what would use it. Done or skipped, it isn't asked again for a while: the page may load anew before the first set.
  */
 import { normal } from '../talk.js';
-import { K } from '../saved-keys.js';
+import { K } from '../saved.js';
 
 /** Seconds of each. Our own number: three make the two minutes. */
 export const ONE_SEC = 40;

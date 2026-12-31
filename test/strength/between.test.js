@@ -62,7 +62,7 @@ test('he breathes first, longer after a big leg lift, and has time to get in aft
   for (const id of Object.keys(DAYS)) for (const superset of [true, false]) {
     for (const m of lift(day(id, superset)).moves) {
       assert.ok(m.from >= breatheSec(m.step.ex), `${id}: ${m.step.ex} breathes`);
-      assert.ok(m.left - MOVE_SEC >= getInAfter(m.next) - 1 && m.left - MOVE_SEC >= 19, `${id}: time to get in for ${m.next.ex}`);
+      assert.ok(m.sec === MOVE_SEC && m.left - m.sec >= getInAfter(m.next) - 1 && m.left - m.sec >= 19, `${id}: time to get in for ${m.next.ex}`);
     }
   }
 });
@@ -149,7 +149,7 @@ test('300 made-up workouts, with moves and without: not a second longer, not a s
     for (const m of a.moves) {
       given += 1;
       assert.ok(m.row.reps >= m.plan && m.next.set < m.next.of && m.step.restSec >= 60, `workout ${k}: after ${m.step.ex} ${m.step.set}`);
-      assert.ok(m.left >= MOVE_SEC + 19.5, `workout ${k}: room for it`);
+      assert.ok(m.sec >= 15 && m.sec <= MOVE_SEC && m.left >= m.sec + 19.5, `workout ${k}: room for it`);
     }
     assert.ok(a.s.moves.every((m) => m.did), 'none is left open');
   }

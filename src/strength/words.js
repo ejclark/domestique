@@ -5,6 +5,7 @@
  */
 
 import { PAIR_MOVE } from './planner.js';
+import { moveLine } from './between.js';
 import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
@@ -234,6 +235,10 @@ export function speechFor(ev) {
       return { say: `${ev.next.name} is back.`, p: 'step', buzz: 'tap' };
     case 'rest-added':
       return { say: `Added ${ev.sec} seconds.`, p: 'info', buzz: 'tap' };
+    case 'move':
+      return { say: moveLine(ev.move), p: 'step', chime: 'heads', buzz: 'tap' };
+    case 'move-over':
+      return ev.move.did === 'done' ? { p: 'info', chime: 'tick', buzz: 'tap' } : null;
     case 'finished':
       return { p: 'step', chime: 'good', buzz: 'done' };
     default:
