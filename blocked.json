@@ -1,0 +1,84 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "deaf": "blocked",
+  "sets": 3
+ },
+ "setsDone": 0,
+ "setsSaved": 15,
+ "repsDone": "",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "ready",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:24",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 2.25
+  },
+  {
+   "at": "  0:24",
+   "what": "name",
+   "phone": "two minute warm up first",
+   "second": "",
+   "sec": 2.25
+  },
+  {
+   "at": "  2:42",
+   "what": "target",
+   "phone": "8 reps 10 lb each hand 10 lb bench bench flat",
+   "second": "",
+   "sec": 5930.16
+  }
+ ],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:10",
+   "said": "no",
+   "sec": 14.8,
+   "times": 3
+  },
+  {
+   "at": "  0:28",
+   "said": "go",
+   "sec": 14.8,
+   "times": 3
+  }
+ ],
+ "rests": [],
+ "errors": [],
+ "took": 91
+}

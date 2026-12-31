@@ -1,0 +1,227 @@
+{
+ "over": false,
+ "minutes": 9,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "mute": true,
+  "sets": 2
+ },
+ "setsDone": 2,
+ "setsSaved": 15,
+ "repsDone": "10,10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "set",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:03",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 2.58
+  },
+  {
+   "at": "  0:03",
+   "what": "name",
+   "phone": "two minute warm up first",
+   "second": "",
+   "sec": 3.63
+  },
+  {
+   "at": "  2:26",
+   "what": "screen",
+   "phone": "set",
+   "second": "ready",
+   "sec": 2.08
+  },
+  {
+   "at": "  2:06",
+   "what": "target",
+   "phone": "8 reps 10 lb each hand 10 lb bench bench flat",
+   "second": "",
+   "sec": 22.16
+  },
+  {
+   "at": "  3:07",
+   "what": "screen",
+   "phone": "rest",
+   "second": "set",
+   "sec": 2.08
+  },
+  {
+   "at": "  3:07",
+   "what": "name",
+   "phone": "",
+   "second": "bench press",
+   "sec": 2.08
+  },
+  {
+   "at": "  3:07",
+   "what": "target",
+   "phone": "",
+   "second": "8 8 reps 10 lb each hand",
+   "sec": 2.08
+  },
+  {
+   "at": "  3:41",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  4:56",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  5:53",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 9.5
+  },
+  {
+   "at": "  6:02",
+   "what": "screen",
+   "phone": "set",
+   "second": "rest",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:02",
+   "what": "name",
+   "phone": "one arm dumbbell row",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:02",
+   "what": "target",
+   "phone": "0 10 reps right arm 20 lb dumbbell",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:53",
+   "what": "target",
+   "phone": "0 10 reps 20 lb dumbbell",
+   "second": "0 10 reps left arm 20 lb dumbbell",
+   "sec": 8
+  }
+ ],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": "  4:24",
+   "name": "Dumbbell bench press",
+   "reps": 5,
+   "warmUp": true,
+   "again": 1
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:03",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:06",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:19",
+   "said": "ready",
+   "sec": 7.8,
+   "times": 2
+  },
+  {
+   "at": "  3:48",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:04",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:03",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:08",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:09",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:24",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:25",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  5:50",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  5:51",
+   "after": 1,
+   "sec": 12,
+   "stood": 8
+  }
+ ],
+ "errors": [],
+ "took": 56
+}
