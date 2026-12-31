@@ -1,0 +1,4 @@
+pass  two microphones, start to result  16672 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":17496,"results":[{"name":"two microphones, start to result","device":"pixel6","ok":true,"ms":16672}]}
+(node:2447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
