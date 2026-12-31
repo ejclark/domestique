@@ -56,6 +56,8 @@ export class WarmUp {
   isPublic = true;
 
   get open() { return this.step !== null; }
+  /** It runs, and waits for no word. */
+  get going() { return this.step === 'on'; }
   get sec() { return this.list.length * ONE_SEC; }
   /** The day as the question before it left it: nothing here changes a lift. */
   fit = (workout) => workout;

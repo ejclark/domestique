@@ -77,6 +77,7 @@ test('Q: I say go. What do I do, how long, and does the first lift follow by its
   const before = said.length;
   await advance(43_000);
   assert.equal(screen(), 'ready');
+  assert.ok(!said.some((l) => /heard you yet/.test(l)), 'two silent minutes are no broken microphone');
   await advance(6000);
   assert.ok(said.length > before, 'the first lift is said');
   assert.equal($('done').hidden, false);

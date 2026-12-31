@@ -708,7 +708,7 @@ export class Buddy {
   listensInVain(t, speaking) {
     if (this.ear === 'off') return; // it doesn't listen: they turned it off
     const was = this.deaf.why;
-    const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' });
+    const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' && !this.hurt?.going }); // in the warm-up nothing was asked
     if (was && !this.deaf.why) this.canHear = true;
     if (!this.deaf.why) return;
     this.canHear = false;

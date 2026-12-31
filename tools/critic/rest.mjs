@@ -48,12 +48,11 @@ try {
   };
   if (opt('--css')) await p.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(opt('--css', ''))} }))`);
   await h.tap('start'); await h.run(3);
-  await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
   if (a.includes('--warm')) {
-    await h.run(2); await snap('warm-ask'); await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.say('no'); await h.run(4); await snap('warm-ask'); await h.say('go');
     for (const [at, sec] of [[3, 2], [12, 9], [22, 10], [43, 21], [50, 7], [83, 33]]) { await h.run(sec); await snap(`warm-${at}`); }
     await h.until(`document.getElementById('live').dataset.screen !== 'warm'`, 60); await h.run(1); await snap('warm-over');
-  }
+  } else await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
   await h.run(14); await h.say('start light'); await h.run(6);
   if (!only || only.includes(-1)) for (const s of [0, 4, 4, 5, 5, 25]) { await h.run(s); await snap(`ready-${rows.length}`); }
   let rest = -1, was = '', moved = 0;
