@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/as-released.mjs",
+  "--only",
+  "a rest is read at a glance"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 27
+}
