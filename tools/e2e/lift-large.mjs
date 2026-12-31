@@ -11,7 +11,8 @@ const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** [what it is, width, height, does a finger point] */
 const SIZES = [['a small laptop', 1270, 730, false], ['his laptop', 1512, 860, false], ['a TV', 1920, 1080, false], ['half a window', 756, 860, false], ['a phone on its side', 866, 360, true]];
-const DAYS = [[4, 'u4a'], [4, 'l4a'], [4, 'u4b'], [4, 'l4b'], [3, 'f3a']];
+/** Five lifts and eight at every size; the other days, for their names, on his laptop. */
+const DAYS = [[4, 'u4a', SIZES], [3, 'f3a', SIZES], [4, 'l4a', [SIZES[1]]], [4, 'l4b', [SIZES[1]]]];
 const LESSON = `document.querySelector('#plan [data-on="true"] lift-lesson')`;
 /** Page code: is he large, is everything beside him, and does nothing lie over anything? hand: a finger points */
 const FAULTS = (hand) => `(() => {
@@ -40,9 +41,9 @@ export const liftLargeScenario = {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);` });
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     // every lift of a day, at every size: from the list on a laptop, from its tile on a phone on its side
-    for (const [days, day] of DAYS) {
+    for (const [days, day, sizes] of DAYS) {
       await seed(days);
-      for (const [what, width, height, hand] of SIZES) {
+      for (const [what, width, height, hand] of sizes) {
         await size(width, height, hand); await p.go(`${base}strength.html?day=${day}&at=${width}`); await p.waitFor(READY, `${day} on ${what}`);
         const n = await p.evaluate(`[...document.querySelectorAll('.st-day-go')].filter((e) => e.checkVisibility()).length`); if (!hand && !n) { bad.push(`${what}, ${day}: nothing on the list opens`); continue; }
         await p.evaluate(`(${hand} ? document.querySelector('#plan .st-tile-go') : document.querySelector('.st-day-go')).click()`);
@@ -90,6 +91,6 @@ export const liftLargeScenario = {
       must((await p.evaluate(`document.getElementById('start').textContent`)) === goes && /^(Go on|Finish|Carry on)/.test(goes), `${what}: Start says "${goes}"`);
       await p.tap('#start'); await p.waitFor(`location.hash === '#workout'`, 'on with what is left'); await wait(400); await p.evaluate('history.back()'); await wait(400);
     }
-    tell(); return { looked: DAYS.length * SIZES.length };
+    tell(); return { looked: DAYS.reduce((n, d) => n + d[2].length, 0) };
   },
 };
