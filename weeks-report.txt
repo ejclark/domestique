@@ -1,0 +1,86 @@
+domestique-gym-report v1
+build: a1089df 2026-12-31T04:38Z
+made: 2027-01-25T18:53:34.310Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+key saved: no
+lines: seconds since the workout began, type, details
+
+## 1 Bench and rows at 2027-01-25T18:48:21.880Z build a1089df 2026-12-31T04:38Z: heard 22, calls 0, usd 0
+### sets
+{"lift":"Dumbbell bench press","set":"warm-up","reps":8,"weight":10,"load":"each","left":null,"told":false}
+{"lift":"Dumbbell bench press","set":"warm-up","reps":5,"weight":15,"load":"each","left":null,"told":false}
+### the 3D lifter (seconds; tried and gap in ms, late in a hundred)
+{"load":0,"tried":0,"shown":0,"flat":"no graphics card for 3D"}
+### lines
+0.3 mic {"state":"listening"}
+1.5 spoke {"kind":"reply","text":"(what hurts: kept out of the report)"}
+9.7 heard {"text":"(what hurts: kept out of the report)","phase":"ready","act":"asked"}
+9.8 spoke {"kind":"cue","text":"First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."}
+26.5 set {"lift":"Dumbbell bench press","set":1,"of":2,"kind":"warmup","reps":8,"weight":10}
+26.5 cut {"text":"First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."}
+26.5 heard {"text":"ready","conf":0,"over":true,"phase":"ready","about":"before the first set","act":"ready","open":0.5,"still":0.5}
+26.8 spoke {"kind":"cue","text":"8 reps. Say done. Follow my count."}
+33.0 spoke {"kind":"count","text":"Go."}
+36.5 spoke {"kind":"count","text":"1."}
+40.5 spoke {"kind":"count","text":"2."}
+44.5 spoke {"kind":"count","text":"3."}
+48.5 spoke {"kind":"count","text":"4."}
+52.5 spoke {"kind":"count","text":"5."}
+56.5 spoke {"kind":"count","text":"6."}
+59.6 heard {"text":"done","conf":0,"phase":"set","about":"during Dumbbell bench press, warm-up 1 of 2","act":"done","open":0.5,"still":0.5}
+59.8 spoke {"kind":"cue","text":"Weights to your chest, then knees up, sit up. Put both back in their cradles. Rest 45."}
+69.9 weight {"lift":"Dumbbell bench press","asked":15,"from":20,"to":15}
+69.9 heard {"text":"make it fifteen pounds","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"weight","open":1.6,"still":0.7}
+70.0 spoke {"kind":"reply","text":"Bench press, 15 pounds each hand. Warm up with 10 pounds each hand."}
+75.3 spoke {"kind":"cue","text":"Next one's 10 pounds each hand."}
+81.3 back {"to":"put-back","sets":1}
+81.3 heard {"text":"go back","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"back","open":1,"still":0.7}
+81.5 spoke {"kind":"reply","text":"Undone."}
+90.7 heard {"text":"what's next","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"again","open":1,"still":0.7}
+90.8 spoke {"kind":"reply","text":"Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."}
+102.0 spoke {"kind":"cue","text":"Warm-up. 5 reps. Say ready."}
+108.0 heard {"text":"what's next","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"again","open":1,"still":0.7}
+108.3 spoke {"kind":"reply","text":"Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."}
+123.4 heard {"text":"more time","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"more","open":1,"still":0.7}
+123.5 spoke {"kind":"reply","text":"30 more seconds."}
+124.9 cut {"text":"30 more seconds."}
+126.6 heard {"text":"more time","conf":0,"over":true,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"more","open":2.1,"still":1.8}
+126.8 spoke {"kind":"reply","text":"30 more seconds."}
+134.6 heard {"text":"stop","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"pause","open":0.7,"still":0.7}
+134.8 spoke {"kind":"reply","text":"Paused. Say carry on."}
+143.9 heard {"text":"carry on","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"resume","open":1,"still":0.7}
+144.8 spoke {"kind":"reply","text":"Carrying on."}
+160.8 set {"lift":"Dumbbell bench press","set":2,"of":2,"kind":"warmup","reps":5,"weight":15}
+160.8 heard {"text":"ready","conf":0,"phase":"rest","about":"after Dumbbell bench press, warm-up 1 of 2","act":"ready","open":0.5,"still":0.5}
+166.0 spoke {"kind":"count","text":"Go."}
+169.5 spoke {"kind":"count","text":"1."}
+171.0 heard {"text":"ready","conf":0.9,"phase":"set","about":"during Dumbbell bench press, warm-up 2 of 2","act":"ready","open":0.7,"still":0.7}
+173.5 spoke {"kind":"count","text":"2."}
+177.5 spoke {"kind":"count","text":"3."}
+181.5 spoke {"kind":"count","text":"4."}
+185.5 spoke {"kind":"count","text":"5."}
+186.3 spoke {"kind":"reply","text":"Weights to your chest."}
+188.3 spoke {"kind":"reply","text":"Knees up, sit up."}
+203.9 heard {"text":"done","conf":0,"phase":"set","about":"during Dumbbell bench press, warm-up 2 of 2","act":"done","open":0.5,"still":0.5}
+204.0 spoke {"kind":"cue","text":"Put the 15s down. Rest 45."}
+214.1 weight {"lift":"Dumbbell bench press","asked":20,"from":20,"to":20}
+214.1 heard {"text":"make it twenty pounds","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"weight","open":1.6,"still":0.7}
+214.3 spoke {"kind":"reply","text":"Bench press, 20 pounds each hand."}
+217.0 spoke {"kind":"cue","text":"Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves."}
+225.5 heard {"text":"what's next","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"again","open":1,"still":0.7}
+225.8 spoke {"kind":"reply","text":"Bench press, 20 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Set 1 of 4, 10 reps."}
+239.3 spoke {"kind":"cue","text":"First real set. 10 reps. Leave 2 or 3 in the tank. Say ready."}
+239.9 cut {"text":"First real set. 10 reps. Leave 2 or 3 in the tank. Say ready."}
+240.9 heard {"text":"more time","conf":0.9,"over":true,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"more","open":1,"still":0.7}
+241.0 spoke {"kind":"reply","text":"30 more seconds."}
+242.5 spoke {"kind":"cue","text":"First real set. 10 reps. Leave 2 or 3 in the tank. Say ready."}
+250.0 heard {"text":"stop","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"pause","open":0.7,"still":0.7}
+250.3 spoke {"kind":"reply","text":"Paused. Say carry on."}
+259.4 heard {"text":"carry on","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"resume","open":1,"still":0.7}
+260.3 spoke {"kind":"reply","text":"Carrying on."}
+268.8 heard {"text":"end workout","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"finish","open":1,"still":0.7}
+269.0 spoke {"kind":"reply","text":"End the workout here?"}
+276.9 heard {"text":"yes","conf":0.9,"phase":"rest","about":"after Dumbbell bench press, warm-up 2 of 2","act":"yes","open":0.7,"still":0.7}
+277.0 spoke {"kind":"reply","text":"0 sets in 4 minutes. Same weights next time, a rep more. Anything to change next time?"}
+289.9 heard {"text":"don't count this workout","conf":0.9,"phase":"done","about":"after the workout","act":"told","open":1.6,"still":0.7}
+294.0 spoke {"kind":"reply","text":"Written down."}

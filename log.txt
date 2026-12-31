@@ -1,0 +1,29 @@
+weeks line 1, 7 s
+weeks line 7, 8 s
+weeks line 13, 9 s
+weeks line 19, 11 s
+== weeks
+      SCREEN after, page opened again: pick: Lifting | Gym buddy can't chat › | Plan | Bench | Mon, Jan 25 | TODAY, MONDAY | · | Bench and rows | · | Chest, back, arms · 19 sets | About 39 min. Start now, done by 7:32. | Get out: bench, adjustable dumbbells. | Start | Bench and rows | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | YOUR PLAN | Gym buddy can't chat. Add the Claude key: ride page, Preflight, Coach's voice. | Toda  [mic:  | ]
+COPY [{"id":"sum-copy","said":"Copy report","y":74},{"id":"","said":"Copy report","y":317}]
+MOVED
+.domestique:strength:body.hard.0: {"at":1798480800000} -> undefined
+.domestique:strength:body.hard.1: {"at":1798567200000} -> undefined
+.domestique:strength:body.hard.2: {"at":1798740000000} -> undefined
+.domestique:strength:body.hard.3: {"at":1798826400000} -> undefined
+.domestique:strength:body.hard.4: {"at":1799085600000} -> undefined
+.domestique:strength:body.hard.5: {"at":1799172000000} -> undefined
+.domestique:strength:body.hard.6: {"at":1799344800000} -> undefined
+.domestique:strength:body.hard.7: {"at":1799431200000} -> undefined
+.domestique:strength:body.hard.8: {"at":1799690400000} -> undefined
+.domestique:strength:body.hard.9: {"at":1799776800000} -> undefined
+.domestique:strength:body.hard.10: {"at":1799949600000} -> undefined
+.domestique:strength:body.hard.11: {"at":1800036000000} -> undefined
+.domestique:strength:body.hard.12: {"at":1800295200000} -> undefined
+.domestique:strength:body.hard.13: {"at":1800381600000} -> undefined
+.domestique:strength:body.hard.14: {"at":1800554400000} -> undefined
+.domestique:strength:body.hard.15: {"at":1800640800000} -> undefined
+.domestique:strength:body.energy: undefined -> []
+.domestique:strength:body.tape: undefined -> []
+.domestique:strength:body.hurt: undefined -> [{"at":1800902901880,"where":{}}]
+(node:2607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
