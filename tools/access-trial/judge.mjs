@@ -55,7 +55,7 @@ function hands(p) {
       return got;
     },
     async spot(n) { await on(p, n.dom, `function () { (this.nodeType === 1 ? this : this.parentElement).scrollIntoView({ block: 'center' }); }`); await pause(120); const b = await boxOf(p, n.dom); need(b, `"${n.name}" isn't drawn`); return b; },
-    async tap(n) { const b = await h.spot(n), x = b.x + Math.min(b.w / 2, b.w - 4), y = b.y + b.h / 2; for (const t of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type: t, x, y, button: t === 'mouseMoved' ? 'none' : 'left', buttons: t === 'mousePressed' ? 1 : 0, clickCount: t === 'mouseMoved' ? 0 : 1 }); await pause(450); },
+    async tap(n) { const b = await h.spot(n), x = b.x + Math.min(b.w / 2, b.w - 4), y = b.y + b.h / 2; await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await pause(50); await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(450); },
     async tapOn(name, o) { await h.tap(await h.find(name, o)); },
     /** Pick one of a list, however the list is made. */
     async pick(what, word) {
@@ -125,7 +125,7 @@ export const QUESTIONS = {
   P5: async (h) => { await openEquipment(h); const s = await tabWalk(h.p), no = s.filter((x) => x.ring != null && x.ring < 0.5); need(s.length > 8, `only ${s.length} stops`); need(!no.length, `can't be seen on: ${no.map((x) => `"${x.say.slice(0, 24)}" (${x.ring.toFixed(2)})`).join(', ')}`); },
   P6: async (h) => { await openEquipment(h); const s = await tabWalk(h.p, { rings: false }), no = s.filter((x) => !x.shown || x.under); need(!no.length, `under something: ${no.map((x) => `"${x.say.slice(0, 24)}"`).join(', ')}`); },
   H1: async (h) => { await openEquipment(h); const small = []; const ask = async () => { for (const n of controlsOf(await h.all())) { const b = n.role === 'option' ? null : await boxOf(h.p, n.dom); if (b && (b.w < 43.5 || b.h < 43.5)) small.push(`"${n.name.slice(0, 24)}" ${Math.round(b.w)}x${Math.round(b.h)}`); } }; await ask(); await h.tapOn('What you usually lift', OPENER); await pause(400); await ask(); need(!small.length, `under 44: ${[...new Set(small)].join(', ')}`); },
-  H2: async (h) => { const n = await h.find('Supersets', { roles: SWITCH }), b = await h.spot(n), x = b.x + b.w / 2, y = b.y + b.h / 2; const m = (t, a, c) => h.p.send('Input.dispatchMouseEvent', { type: t, x: a, y: c, button: 'left', buttons: t === 'mouseReleased' ? 0 : 1, clickCount: 1 }); await m('mousePressed', x, y); await m('mouseMoved', x, y + 90); await m('mouseMoved', x, y + 200); await m('mouseReleased', x, y + 200); await pause(300); need(!(await h.kept())?.supersets, 'it turned on though the finger slid off'); await h.tap(n); need((await h.kept())?.supersets === true, 'and a real tap does nothing'); },
+  H2: async (h) => { const n = await h.find('Supersets', { roles: SWITCH }), b = await h.spot(n), x = b.x + b.w / 2, y = b.y + b.h / 2; const at = (type, dx) => h.p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x - dx, y: y + dx }] }); await at('touchStart', 0); await pause(60); for (const d of [30, 70, 120]) { await at('touchMove', d); await pause(30); } await at('touchEnd', 0); await pause(300); need(!(await h.kept())?.supersets, 'it turned on though the finger slid off'); await h.tap(n); need((await h.kept())?.supersets === true, 'and a real tap does nothing'); },
   V1: async (_, o) => contrast(await o.open({ theme: 'dark' }), o),
   V2: async (_, o) => contrast(await o.open({ theme: 'light' }), o),
   V3: async (_, o) => { const h = await o.open({ width: 320 }); await openEquipment(h); const w = await h.p.evaluate(WORDS); need(w.sideways <= 1, `scrolls sideways by ${w.sideways}`); need(!w.bad.length, w.bad.slice(0, 4).join('; ')); },
@@ -149,7 +149,7 @@ const SOON = `(() => { ${DEEP} const t = setInterval(() => { if (!document.body)
 export async function judge({ dir, cdp, axe, out, id, change, only }) {
   const site = await serve(dir), answers = {}, open = [];
   const opened = async ({ theme = 'dark', width = 412, plan, media = [], letters, device } = {}) => {
-    const p = await cdp.page(device ?? phone(width)); open.push(p);
+    const p = await cdp.page(device ?? phone(width)); open.push(p); await p.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, ...media] });
     if (letters) await p.send('Page.setFontSizes', { fontSizes: { standard: letters, fixed: letters } });
     if (plan) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !localStorage.getItem('plan')) localStorage.setItem('plan', ${JSON.stringify(JSON.stringify(plan))})` });
