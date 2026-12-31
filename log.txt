@@ -1,0 +1,6 @@
+18 of 21 planted pieces seen; 11 of 11 harmless changes let through; 19015 ms
+missed: a button with no name where only a link was
+cannot see: a new kind of an old button (blind: a variant belongs to its family)
+cannot see: one more button with no name where buttons already are (blind: it looks like its neighbors, in their box)
+(node:2434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
