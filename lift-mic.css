@@ -11,6 +11,10 @@
 .st-hears i:nth-child(4) { --up: 0.7; animation-delay: -0.5s !important; }
 .st-hears i:nth-child(5) { --up: 0.4; animation-delay: -0.25s !important; }
 @keyframes hears { from { transform: scaleY(0.18); } to { transform: scaleY(var(--up, 1)); } }
+/* The browser is behind: the bars go, since they look like live listening, and the microphone wears the three dots of "it's being worked on" (gear.css) */
+.st-lift .st-buddy .st-hears[data-behind="true"] { visibility: hidden; }
+.st-lift .st-buddy button.st-mic[data-sign="behind"] { --g: var(--sign-dots); }
+@media (prefers-reduced-motion: no-preference) { .st-lift .st-buddy button.st-mic[data-sign="behind"]::before { animation: coming 1s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .st-hears[data-moving="true"] i { animation: none; transform: scaleY(var(--up, 1)); } }
 
 .st-lift .st-buddy button.st-mic[data-sign="noted"] { background: var(--mark-cyan); color: var(--bg); }
