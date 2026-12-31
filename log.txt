@@ -1,0 +1,13 @@
+(node:2664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:293
+        if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}`);
+                                        ^
+
+Error: timed out waiting for loop-lateral-raise
+    at Object.waitFor (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:293:41)
+    at async file:///home/runner/work/domestique/domestique/job/tools/look/try-lift/loop-walk.mjs:17:5
+    at async Promise.all (index 3)
+    at async file:///home/runner/work/domestique/domestique/job/tools/look/try-lift/loop-walk.mjs:15:3
+
+Node.js v22.24.0
