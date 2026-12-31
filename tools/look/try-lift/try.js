@@ -46,7 +46,7 @@ function draw(stage = true, from = 'in') {
   const l = lift(), stepping = at.way === 'steps' && at.open, all = levels() && at.all; $('app').dataset.way = at.way; $('app').dataset.all = String(all);
   for (const b of $('which').children) b.setAttribute('aria-current', String(b.dataset.way === at.way));
   $('name').textContent = all ? DAY.word : l.name; $('name').style.setProperty('--fit', all ? DAY.fit : l.fit);
-  $('reps').textContent = all ? DAY.name : (at.way === 'always' || levels()) && l.bench ? `${l.reps} · ${l.bench}` : l.reps;
+  $('reps').textContent = all ? `${LIFTS.length} lifts` : (at.way === 'always' || levels()) && l.bench ? `${l.reps} · ${l.bench}` : l.reps;
   $('back').textContent = levels() ? `‹ ${DAY.name}` : stepping ? '‹ Back' : '‹ All lifts'; $('back').style.visibility = all ? 'hidden' : '';
   if (levels()) deeper(l); if (all) grid();
   $('ctl').hidden = false; $('ctl').style.display = stepping ? 'none' : '';
@@ -72,7 +72,7 @@ function deeper(l) {
 /** The workout: every lift at once, as the app has it. A tap goes into one, and Back comes out here, from the lift and from its how-to alike. */
 let inside = false;
 const enter = (i) => { inside = true; location.hash = address({ all: false, i, deep: 'lift' }); };
-const leave = () => { if (inside) { inside = false; history.back(); } else { at.all = true; at.deep = 'lift'; draw(); } };
+const leave = () => { inside = false; at.all = true; at.deep = 'lift'; draw(true, 'fade'); }; // in the app: places.js leave
 function grid() {
   $('all').replaceChildren(...LIFTS.map((o, i) => {
     const by = (w, sign, say) => { const b = el('button', { type: 'button', textContent: sign, disabled: w === undefined }); b.setAttribute('aria-label', `${say}: ${o.name}`); b.addEventListener('click', () => { o.lb = w; draw(false); }); return b; }, k = LBS.indexOf(o.lb);
