@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/critic/rest.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--full",
+  "--day",
+  "u4a",
+  "--moves",
+  "1"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 60
+}
