@@ -168,13 +168,13 @@ function localSha(root) {
  * Start headless Chrome with a throwaway profile; resolves its DevTools socket URL. A machine just handed to us can take longer
  * than that to load Chrome the first time, and then nothing was checked at all (night of Dec 26): it is started once more, by now read from disk.
  */
-/** solid: with 3D, drawn by the processor. more: further flags for Chrome. */
+/** solid: with 3D, drawn by the processor. */
 export const launch = (chrome, o) => start(chrome, o).catch(() => start(chrome, o));
 
 /** profile: a folder of the caller's own, used again after the browser was killed and theirs to delete. */
-function start(chrome, { profile: own, solid = false, more = [] } = {}) {
+function start(chrome, { profile: own, solid = false } = {}) {
   const profile = own ?? mkdtempSync(join(tmpdir(), 'domestique-e2e-'));
-  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', ...(solid ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), ...more, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
+  const proc = spawn(chrome, ['--headless=new', '--no-sandbox', ...(solid ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']), '--no-first-run', '--no-default-browser-check', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: Boolean(own) });
   const exited = new Promise((r) => proc.once('exit', r));
   /** Kill Chrome, wait for it to let go of the profile, then delete the profile. */
   const stop = async () => {

@@ -76,7 +76,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   if (existsSync(out)) rmSync(join(out, 'walk.jsonl'), { force: true });
   mkdirSync(out, { recursive: true });
   const site = onLaptop ? await laptop(root) : await serve(root);
-  const browser = await launch(solid ? drawsSolid(chrome) : chrome, { more: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] }); // each step of our clock waits for one frame (steady.js), so frames come as fast as they can
+  const browser = await launch(solid ? drawsSolid(chrome) : chrome);
   const cdp = await Cdp.open(browser.ws);
   const rows = [], seen = [];
   let kept = {}, pics = 0;
