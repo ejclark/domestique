@@ -67,6 +67,35 @@ function show(host, key, make) {
 /** One big number with its small words; a load with no number is the word itself. */
 const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 'bodyweight' ? [el('b', 'st-word st-none', 'No weight')] : p.word ? [el('b', 'st-word', p.word)] : [el('b', 'st-n', p.n), el('span', 'st-u', p.u)]), ...(p.sub ? [el('span', 'st-per', p.sub)] : []));
 
+/**
+ * On a laptop or a TV the weight has a step lighter and a step heavier right beside it, before the first set, in a set and in a rest, mouse or
+ * no mouse (lift-weight-now.css). A slab of its own was hidden until the mouse moved, and lay under whatever else came up (Eric, Dec 31).
+ * @param {string} name @param {object|null} aim next-load.js comingAim @returns {HTMLElement[]} lighter, heavier
+ */
+function byStep(name, aim) {
+  return !aim ? [] : [['Lighter', '−', aim.down], ['Heavier', '+', aim.up]].map(([what, sign, go]) => {
+    const b = Object.assign(el('button', 'st-by-step', sign), { type: 'button', disabled: !go });
+    b.setAttribute('aria-label', `${what}: ${name.toLowerCase()}, now ${aim.weight} pounds`);
+    b.addEventListener('click', () => go?.());
+    return b;
+  });
+}
+/** What makes two of them the same. */
+const stepKey = (aim) => (aim ? [aim.id, aim.weight, Boolean(aim.down), Boolean(aim.up)].join() : '');
+/** The weight between its two steps. A warm-up's number is the warm-up's: the step is the lift's, and both follow. */
+function stepped(kid, step, aim) {
+  const [less, more] = byStep(shortName(step), aim);
+  if (!less) return kid;
+  const per = kid.querySelector?.('.st-per');
+  if (per?.textContent === 'each hand') per.replaceChildren('each', el('span', 'st-hand', ' hand')); // the word goes where the bench has to be said too
+  kid.ariaHidden = null;
+  kid.prepend(less);
+  kid.append(more);
+  return kid;
+}
+/** Beside a warm-up, what it is for: half the weight, alone, was taken for a mistake in the plan. */
+const warmFor = (step, aim) => (step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `Warm-up, then ${aim.weight} lb`)] : []);
+
 /** A weight as the thing it is; its words stay for a screen reader. */
 function loadMark(step, kit) {
   const pic = el('span', 'st-load-mark');
@@ -75,11 +104,11 @@ function loadMark(step, kit) {
 }
 
 /** "10 reps each side × 10 lb each hand" as pieces the sheet can size. count: the reps cell while it counts, "5" then "of 13 reps"; dim until the first one is done. */
-function targetKids(step, count = null, { kit } = {}) {
+function targetKids(step, count = null, { kit, aim = null } = {}) {
   const { reps, load, tempo } = targetParts(step);
   const n = count ? cell({ n: String(count.n), u: ` / ${count.of}`, sub: count.sub }, count.dim ? 'st-cell st-dim' : 'st-cell') : cell(reps);
   if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
-  return [n, el('span', 'st-by st-off', ' × '), cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+  return [n, el('span', 'st-by st-off', ' × '), stepped(cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), step, aim), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
 }
 
 /**
@@ -131,11 +160,13 @@ const THATS_IT_SEC = 5;
  * two, and how to end it, when that is of use: near the target in a workout's first two sets, and whenever it is over and nobody has said so.
  * @param {ReturnType<import('./count.js').RepCount['view']>|null} v @param {object} step
  * @param {{done?: string, setsDone?: number, plannedSec?: number, overSec?: number}} [o] done: what to say to end it ("done"), '' while nobody listens: then the
- *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep
+ *   button is there; plannedSec: the time its reps need, for a lift nothing counts; overSec: since the last rep;
+ *   asked: what the coach has just asked about it out loud, the same words
  */
-export function captionFor(v, step, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0 } = {}) {
+export function captionFor(v, step, { done = '', setsDone = 0, plannedSec = Infinity, overSec = 0, asked = '' } = {}) {
   if (v?.state === 'switch' || (isWaiting(v) && v.side > 1)) return `Now the ${sideName(step, v.side)}`;
   if (isWaiting(v)) return v.sides > 1 ? `${upper(sideName(step, 1))} first` : '';
+  if (asked) return done ? `${asked} ${asked.startsWith('Still') ? 'Or say' : 'Say'} “${done}”` : asked;
   if (v?.state === 'finished') return done && overSec >= THATS_IT_SEC ? `Say “${done}”` : putsDown(step.ex) ? downStep(overSec) : 'That’s it'; // the weights come down first: one step at a time, as the figure does it
   const more = done && `More if you can, then say “${done}”`;
   const stop = done && `At ${step.reps}${step.side && v?.state !== 'follow' ? ' each side' : ''}, say “${done}”`; // the number, or it reads as "stop now"
@@ -230,8 +261,8 @@ export function drawGrip(host, step, say = null) {
 }
 
 /** The set's numbers (null clears them), and which plates make the weight. count: where the count is (countCell), or null. */
-export function drawTarget(host, how, step, kit, count = null, bench = null) {
-  show(host, step ? JSON.stringify([targetParts(step), count, bench?.say]) : '', () => (step ? [...targetKids(step, count, { kit }), ...benchKid(bench)] : []));
+export function drawTarget(host, how, step, kit, count = null, bench = null, aim = null) {
+  show(host, step ? JSON.stringify([targetParts(step), count, bench?.say, stepKey(aim)]) : '', () => (step ? [...warmFor(step, aim), ...targetKids(step, count, { kit, aim }), ...benchKid(bench)] : []));
   how.textContent = step ? loadHow(step, kit) : '';
 }
 
@@ -264,15 +295,15 @@ function nameKid(tag, className, step) {
   return kid;
 }
 
-/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] @param {string} [left] how many are to go */
-export function drawUnder(step, cue = '', left = '') {
+/** Under the lift's name in a set, on a laptop or a TV: its weight and reps, and one quiet cue. null puts both away. @param {object|null} step @param {string} [cue] @param {string} [left] how many are to go @param {object|null} [aim] the weight of its next set, to change (next-load.js comingAim) */
+export function drawUnder(step, cue = '', left = '', aim = null) {
   document.getElementById('set-togo').textContent = left || '\u200b'; // its place stays
   const what = document.getElementById('set-what'), said = document.getElementById('set-cue');
   what.hidden = !step;
   said.hidden = !step || !cue;
   if (!step) return;
-  const words = underName(step);
-  show(what, words.join('|'), () => words.map((w) => el('span', '', w)));
+  const words = underName(step), [less, more] = byStep(shortName(step), aim);
+  show(what, `${words.join('|')}|${stepKey(aim)}`, () => [...words.map((w) => el('span', '', w)), ...(less ? [el('span', 'st-next-lb', el('small', '', step.kind === 'warmup' ? 'then' : 'next set'), less, el('b', '', String(aim.weight)), more)] : [])]); // a set under way keeps its weight: this is the one after it
   show(said, cue, () => [cue]);
 }
 
@@ -379,7 +410,7 @@ function handled(pic, step, kit, from) {
 }
 
 /** Does what they did last time still fit after the weight and the reps, on a laptop's one line of 467 px? Their letters are 10.4 and 8 px wide, measured, and two gaps stand between. */
-const roomForLast = (held, last) => 10.4 * held.length + 8 * last.length + 48 <= 467;
+const roomForLast = (held, last, aim) => 10.4 * held.length + 8 * last.length + 48 + (aim ? 84 : 0) <= 467;
 
 /** The coming weight is itself the way to change it: any other is on its list, also while a question has the place of the − and the + (lift-weight-now.css). @param {object} kid where it is written @param {object|null} pick next-load.js comingAim */
 function onWeight(kid, step, pick) {
@@ -393,20 +424,20 @@ function onWeight(kid, step, pick) {
   return kid;
 }
 /** What comes after the rest: its set, its name, how many, the weight as the thing it is, and the bench where it has to move. last: what they did last time (last-time.js), one quiet line. over: first that the lift they leave is done. hold: how to hold it, under its weight while the foot line has the lift's three steps; else that line says it (restFoot). */
-export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [], pick = null }) {
+export function drawNext(words, step, { from = null, kit, say = null, over = false, bench = null, last = '', hold = [], pick = null, aim = null }) {
   const set = step.kind === 'warmup' ? (step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`;
   const change = liftChange(from, step);
   const gear = gearStep(from, step, kit);
   const { reps, load, tempo } = targetParts(step);
-  words.dataset.tight = String(!roomForLast(underName(step).join(''), last)); // no room beside them on one line: left out there, never cut (lift-rest.css)
-  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}|${Boolean(pick)}`, () => {
+  words.dataset.tight = String(!roomForLast(underName(step).join(''), last, aim)); // no room beside them on one line: left out there, never cut (lift-rest.css)
+  show(words, `${over}|${last}|${say}|${hold}|${change}|${bench?.say}|${gear}|${step.name}|${set}|${JSON.stringify([reps, load, tempo])}|${Boolean(pick)}|${stepKey(aim)}`, () => {
     const none = step.load === 'body';
     const pic = none ? [] : [onWeight(handled(loadMark(step, kit), step, kit, from), step, pick)];
     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
     return [
       ...was,
-      el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), onWeight(sayKid(from, step), step, pick),
+      el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set, ...(step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `, then ${aim.weight} lb`)] : [])), el('span', 'st-off', ': '),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), onWeight(sayKid(from, step), step, pick),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });

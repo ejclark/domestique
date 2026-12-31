@@ -101,7 +101,7 @@ export const secondScreenScenario = {
       p.doing = 'put away, and back';
       await laptop.tap('#follow-go');
       await laptop.waitFor(`document.getElementById('live').hidden && !document.getElementById('pick').hidden`, 'the plan on the laptop');
-      check(/On now on your phone/.test(await laptop.evaluate(`document.getElementById('follow').innerText`)), 'nothing says that the workout is still on');
+      check(/Your phone has a workout open/.test(await laptop.evaluate(`document.getElementById('follow').innerText`)), 'nothing says that the workout is still on');
       await wait(2500);
       check(await laptop.evaluate(`document.getElementById('live').hidden`), 'it came back by itself');
       await clear('put away');
