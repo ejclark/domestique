@@ -40,16 +40,17 @@ test('Q: "What do I put on the bar?" the plates are said when the number alone d
   assert.equal(loadHow({ load: 'each', weight: 20 }), '');
 });
 
-test('Q: "How far along am I?" a mark a working set, grouped by superset pair, one lit', () => {
+test('Q: "How far along am I?" a mark a set, warm-ups lower, grouped by superset pair, one lit', () => {
   const steps = daySteps(3, 'f3a');
   const first = steps.findIndex((s) => s.kind === 'work');
-  assert.deepEqual(setMarks(steps, 0, 'set').map((g) => g.length), [6, 6, 6, 4], 'warm-ups have no mark');
-  assert.deepEqual(setMarks(steps, 0, 'set')[0], ['next', 'todo', 'todo', 'todo', 'todo', 'todo'], 'warming up for the first');
-  assert.deepEqual(setMarks(steps, first, 'set')[0].slice(0, 2), ['now', 'todo']);
-  assert.deepEqual(setMarks(steps, first, 'rest')[0].slice(0, 3), ['done', 'next', 'todo'], 'resting: that set is behind you');
-  assert.deepEqual(setMarks(steps, first + 5, 'rest').slice(0, 2).map((g) => g.join(' ')), ['done done done done done done', 'next todo todo todo todo todo'], 'and the next pair starts a group');
-  assert.ok(setMarks(steps, steps.length - 1, 'checkin').flat().every((m) => m === 'done'));
-  assert.deepEqual(setMarks(daySteps(3, 'f3a', false), 0, 'set').map((g) => g.length), [3, 3, 3, 3, 3, 3, 2, 2], 'one lift at a time: a group a lift');
+  const work = (groups) => groups.map((g) => g.filter((m) => !m.startsWith('warm')));
+  assert.deepEqual(work(setMarks(steps, 0, 'set')).map((g) => g.length), [6, 6, 6, 4], 'the sets that count');
+  assert.deepEqual(setMarks(steps, 0, 'set')[0], ['warm now', ...Array(first - 1).fill('warm todo'), ...Array(6).fill('todo')], 'a warm-up has its own mark, so the weight that climbs is no surprise');
+  assert.deepEqual(work(setMarks(steps, first, 'set'))[0].slice(0, 2), ['now', 'todo']);
+  assert.deepEqual(work(setMarks(steps, first, 'rest'))[0].slice(0, 3), ['done', 'next', 'todo'], 'resting: that set is behind you');
+  assert.deepEqual(work(setMarks(steps, first + 5, 'rest')).slice(0, 2).map((g) => g.join(' ')), ['done done done done done done', 'next todo todo todo todo todo'], 'and the next pair starts a group');
+  assert.ok(setMarks(steps, steps.length - 1, 'checkin').flat().every((m) => m.endsWith('done')));
+  assert.deepEqual(work(setMarks(daySteps(3, 'f3a', false), 0, 'set')).map((g) => g.length), [3, 3, 3, 3, 3, 3, 2, 2], 'one lift at a time: a group a lift');
 });
 
 test('a superset partner that was dropped leaves no gap, and a lift alone after a pair starts its own group', () => {

@@ -14,6 +14,7 @@
  */
 
 import { EXERCISES } from './library.js';
+import { OVER_SEC } from './rest-flow.js';
 import { leftSec } from './planner.js';
 import { back, tried } from './step-back.js';
 
@@ -181,11 +182,11 @@ export class Session {
     return this.log.some((r) => r.ex === this.next?.ex);
   }
 
-  /** The clock of a rest that begins: as long as was said, and where that is too short to hold the getting in, with it put on (Dec 31: a rest of 25 seconds ran out and a second countdown began). */
+  /** The clock of a rest that begins: as long as was said, and where that is too short to hold the way over and the getting in, just long enough for both (Dec 31: a rest of 25 seconds ran out and a second countdown began). */
   restClock(sec, now) {
     const { next } = this, lead = this.doneBefore && !next.own ? this.getIn(next) : 0;
     this.joined = sec > 0 && sec - lead < REST_FIRST ? lead : 0;
-    this.restSec = sec + this.joined;
+    this.restSec = this.joined ? Math.max(sec, this.joined + OVER_SEC) : sec; // the getting in is part of it, not on top of it: another muscle rests
     this.restAt = now;
     this.restEnd = now + this.restSec * 1000;
   }
@@ -484,6 +485,11 @@ export class Session {
     this.restEnd = now + (sec + this.leadSec) * 1000;
     const at = { call: this.calls.callSec, 'heads-up': this.calls.headsUpSec };
     for (const k of [...this.fired]) if (sec > (at[k] ?? Number(k.slice(5)))) this.fired.delete(k);
+  }
+
+  /** The clock stands with this much on it, seconds, for as long as this is asked again. */
+  stand(now, left) {
+    if (this.phase === 'rest' && !this.asked) this.restEnd = now + (left + this.leadSec) * 1000;
   }
 
   /** What the lifter said about a logged set (its index in log), in any order and as often as they like. */

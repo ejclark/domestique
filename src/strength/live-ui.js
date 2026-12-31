@@ -26,18 +26,18 @@ import { underName } from './frame.js';
 export function setMarks(steps, i, phase) {
   const over = phase === 'rest' || phase === 'checkin'; // the step on screen is behind them
   const now = phase === 'ready' ? 'next' : 'now'; // nothing is under way before the first rep
-  const next = steps.findIndex((s, k) => s.kind === 'work' && (over ? k > i : k >= i));
+  const next = steps.findIndex((s, k) => (over ? k > i : k >= i));
   const groups = [];
   let lifts = null;
   steps.forEach((s, k) => {
-    if (s.kind !== 'work') return;
+    const warm = s.kind !== 'work' ? 'warm ' : ''; // lower and hollow: a set on the way up to the weight, never one that counts
     const partner = s.pair === 'B' && lifts?.size === 1 && steps[k - 1]?.pair === 'A';
     if (!lifts?.has(s.ex) && !partner) {
       groups.push([]);
       lifts = new Set();
     }
     lifts.add(s.ex);
-    groups.at(-1).push(k < i || (k === i && over) ? 'done' : k !== next ? 'todo' : k === i ? now : 'next');
+    groups.at(-1).push(warm + (k < i || (k === i && over) ? 'done' : k !== next ? 'todo' : k === i ? now : 'next'));
   });
   return groups;
 }
@@ -240,10 +240,18 @@ export function drawCount(v, on, { beat = null, say = '', showing = false } = {}
 }
 
 /** The ways to get time back, one button each: what it is, then when that ends. @param {{behindMin: number, choices: object[]}} offer */
+/** How far behind, as a picture: the line up to the tick is the workout as planned, what goes past it is late. @param {number} late minutes */
+export function paceBar(late) {
+  const bar = el('i', 'st-pace');
+  bar.setAttribute('style', `--late: ${(Math.min(15, Math.max(0, late)) / 15).toFixed(2)}`);
+  bar.setAttribute('aria-hidden', 'true');
+  return bar;
+}
+
 export function drawOffer(host, offer, onPick) {
   host.hidden = false;
   show(host, JSON.stringify(offer.choices.map((c) => [c.id, c.doneAt])), () => [el('p', 'st-q', `About ${offer.behindMin} minutes behind`), el('div', 'st-loads st-offer', ...offer.choices.map((c) => {
-    const b = el('button', 'st-load', el('b', '', choiceText(c, c.lift && shortName(c.lift))), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
+    const b = el('button', 'st-load', el('b', '', choiceText(c, c.lift && shortName(c.lift))), paceBar(c.late ?? 0), el('span', 'st-aim', `done by ${clockAt(c.doneAt)}`));
     b.type = 'button';
     b.addEventListener('click', () => onPick(c.id));
     return b;
@@ -310,11 +318,19 @@ export function drawUnder(step, cue = '', left = '', aim = null) {
 /** The workout so far, one mark a set. waiting: the first rep of this one is still to come. */
 export function drawTrack(host, session, waiting = false) {
   const groups = setMarks(session.steps, session.i, waiting ? 'ready' : session.phase);
-  show(host, JSON.stringify(groups), () => groups.map((g) => el('span', 'st-marks', ...g.map((m) => {
-    const mark = el('i', 'st-mark');
-    mark.dataset.at = m;
-    return mark;
-  }))));
+  show(host, JSON.stringify(groups), () => markRows(groups));
+}
+
+/** Those marks, a row a lift (setMarks). */
+export const markRows = (groups) => groups.map((g) => el('span', 'st-marks', ...g.map((m) => {
+  const mark = el('i', 'st-mark'), at = m.replace('warm ', '');
+  Object.assign(mark.dataset, { at, ...(at !== m && { warm: 'true' }) });
+  return mark;
+})));
+
+/** Under the finish time, only while it is late: how far, as a picture, and in minutes. */
+export function drawLate(host, min) {
+  show(host, String(min > 0 ? min : ''), () => (min > 0 ? [paceBar(min), el('span', '', `${min} min late`)] : []));
 }
 
 /** How many reps to leave, as the five marks the rest screen asks with. */

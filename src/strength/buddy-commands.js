@@ -14,6 +14,8 @@ import { READY_SEC } from './session.js';
 import { askedBack, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.js';
 import * as W from './buddy-words.js';
 import { tried } from './step-back.js';
+import { MORE_SEC, moreSec } from './rest-flow.js';
+import { waitsFor } from './due-word.js';
 import { wantsIn } from './wants.js';
 
 /** "How many did you get?": this long for the number, our own question in it, before the count's goes in (ms, our own number). */
@@ -198,8 +200,9 @@ export const commands = {
         this.play(s.skipRest(this.now(), Boolean(this.rest?.gate)));
         return true;
       case 'more':
-        if (s.phase === 'rest') this.play(s.addRest(30, t));
-        else this.reply({ held: '10 more seconds.', slower: 'Slower.' }[s.phase === 'set' && s.stillFrom === null && this.count('wait')] ?? 'Okay.', { passing: true }); // before the first rep and between two arms it has more time; while it counts, it counts slower
+        if (waitsFor(text ?? '') && this.waits && this.stand()) return true; // "wait" is no amount of time
+        if (s.phase === 'rest') this.more(moreSec(text));
+        else this.reply({ held: `${MORE_SEC} more seconds.`, slower: 'Slower.' }[s.phase === 'set' && s.stillFrom === null && this.count('more')] ?? 'Okay.', { passing: true }); // before the first rep and between two arms it has more time; while it counts, it counts slower
         return true;
       case 'skiplift':
         this.skipLift(s.phase === 'rest' ? s.next.ex : s.step.ex, true);
@@ -258,6 +261,11 @@ export const commands = {
         return true;
       }
       case 'resume':
+        if (s.phase === 'rest' && this.rest?.still) { // "wait" is over: the rest goes on from where it stood
+          this.runs();
+          this.reply('Carrying on.', { passing: true });
+          return true;
+        }
         return this.pace('keep');
       case 'lighter':
       case 'heavier': {

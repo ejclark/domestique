@@ -155,6 +155,6 @@
   #summary[data-scene="true"] > #sum-still:not(:empty) ~ .st-on-next { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-saved[data-failed="true"] { order: 0; grid-area: 5 / 2 / 6 / 5; align-self: center; max-width: var(--left); }
   /* the microphone, where it was all along */
-  body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) > .st-buddy { position: absolute; z-index: 2; top: 8px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; border-top: 0; }
+  body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) > .st-buddy { position: absolute; z-index: 2; top: 2px; right: calc(max(16px, env(safe-area-inset-right)) + 112px); width: 228px; height: var(--head); margin: 0; padding: 0; border-top: 0; }
   body.st-lift main:has(> #summary[data-scene="true"]:not([hidden])) > .st-buddy:not([data-state="trouble"]) .st-buddy-text { visibility: hidden; }
 }

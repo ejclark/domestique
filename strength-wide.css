@@ -37,6 +37,7 @@
     grid-template-areas: "bar bar bar" "label stage next" "clock stage next" "line stage next" "said stage next" "act stage pick" "act foot pick"; }
   #live[data-screen="rest"] > .st-label { margin-top: 8px; }
   .st-mark { height: 11px; border-radius: 4px; }
+  .st-track .st-marks:not(:last-child) .st-mark:last-child { margin-right: 9px; } /* the strip is short here: the room goes to the marks */
   .st-track { gap: 4px; }
   #live[data-screen="rest"] .st-clock { font-size: 88px; line-height: 0.95; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
   #live[data-screen="rest"][data-held="true"] .st-clock { font-size: 42px; line-height: 1.1; margin: 6px 0; }
@@ -56,7 +57,7 @@
   .st-lift #live[data-screen="rest"] > #rest-ctl button, .st-lift #live[data-screen="rest"] > .st-lift-ctl button { min-height: 40px; }
   #live[data-screen="rest"][data-options="true"] > #rest-ctl > :is(#more, #skip) { display: none; } /* what is unfolded needs their room, and "Close" gives it back */
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row { gap: 4px; }
-  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; border-radius: 10px; font-size: 22px; }
+  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; font-size: 22px; }
   #live[data-screen="rest"] > .st-ask .st-q { font-size: 17px; }
   #live[data-screen="rest"] > .st-ask > #hint { margin: 2px 0 0; line-height: 1.2; }
   #live[data-screen="rest"] > .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
@@ -160,6 +161,8 @@
   #live[data-screen="rest"] .st-load-pick .st-lbs small { display: none; }
   #live[data-screen="rest"] .st-load-pick .st-lbs-n { padding-bottom: 0; }
   #live[data-screen="rest"] > .st-shown { grid-area: act; font-size: 18px; } /* no room for it over the floor */
+  #live[data-screen="rest"] .st-foot[data-long="lines"] { font-size: 15.5px; line-height: 16px; translate: 0 -4px; } /* a long line of the coach's stays up through a rest: its second line was cut by the page's end, and the count lay on it */
+  #live[data-screen="rest"]:has(.st-foot[data-long="lines"]:not([hidden])) > .st-shown { display: none; }
 }
 /* One layout, any size of window. It is drawn for 864 by 491 (a laptop's window, where every part has its room) and a bigger
    or smaller window gets the same picture bigger or smaller: --k is how many times that drawing fits. Nobody zooms, and zooming

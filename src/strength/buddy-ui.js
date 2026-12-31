@@ -155,6 +155,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
     const look = micLook(view, Date.now());
     bar.dataset.tell = l.state === 'trouble' || !l.title ? '' : look.title ? 'heard' : buddy.view().first ? 'learn' : ''; // what became of a line stays in sight in a set too (lift-mic.css)
+    bar.dataset.talk = String(l.state !== 'trouble' && Boolean(look.whole));
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
     const b = $('buddy-mic');
@@ -302,8 +303,9 @@ export function setupBuddy({ storage, voice, wanted }) {
     skipLift: (ex) => buddy && tried(buddy.session, () => buddy.skipLift(ex, true)),
     lowers: () => Boolean(buddy && tried(buddy.session, () => buddy.lowers())),
     swapLift: () => Boolean(buddy && tried(buddy.session, () => buddy.swapLift())),
-    /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
-    setUp: () => (buddy ? tried(buddy.session, () => buddy.setUp()) : false),
+    stand: () => (buddy ? buddy.stand() : false),
+    more: () => buddy?.more(),
+    holdsCount: (t) => Boolean(buddy?.holdsCount(t)),
     /** The workout is about to be saved. */
     closing: () => buddy?.closing(),
     /** The workout is over and its summary is showing. @param {string} line */
