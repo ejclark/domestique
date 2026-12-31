@@ -2,13 +2,12 @@
  * What every standing hinge shares: the hips travel back over the heels on nearly still knees, the trunk tips as one
  * piece, and the arms hang from the shoulders like ropes with the weight kept just off the front of the legs.
  */
-import { solve, reach } from '../rig.js';
-import { slerp, swing, NONE, between, qinv, qmul, about } from '../maths.js';
+import { solve, reach, sign, facing } from '../rig.js';
+import { slerp, swing, NONE, between, qinv, qmul, about, add, sub, mul, dot, len, turn, mix, clamp, smooth, rad, unit } from '../maths.js';
 import { BENCH } from '../bench.js';
 import { skinOf } from './skin.js';
-import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
+import { openHand, reachTo, BODY } from './kit.js';
 
-export { SIDES, sign, facing, mix, clamp, smooth, rad, add, sub, mul, unit, legTo, flat, onBall, hipsAt, hipOver, BODY, SOLE };
 
 /** Joint angles of a hinge k of the way down, degrees. The knees unlock and the hips go back first, the trunk tips after; on the way up that same order has the chest leading and the hips coming through last. */
 export function fold(k, { top = {}, low = {}, late = 1.12 } = {}) {

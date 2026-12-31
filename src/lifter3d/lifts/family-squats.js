@@ -1,5 +1,7 @@
 /** Squats and lunges for the 3D lifter: words and shapes they share. Angles in degrees, metres on the floor, k 0 standing and 1 at the bottom. */
-import { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, planted, sign, SIDES } from './kit.js';
+import { way, swung, limb, flat, onBall, legTo } from './kit.js';
+import { turn, mix, clamp, smooth, rad, deg } from '../maths.js';
+import { facing, planted, sign } from '../rig.js';
 
 /** A line drawn smoothly through [k, value] points: slopes shared between neighbours, never past the points at a peak. Values may be numbers or lists. */
 export function through(points) {
@@ -30,7 +32,6 @@ export const trunk = (lean, { low = 2, high = -1, look = 0.55, turn = 0, tip = 0
 export const rounding = (f, bend = 11) => ({ low: mix(1, -0.55 * bend, smooth(0.15, 1, f)), high: mix(-1.5, 0.45 * bend - 1.5, smooth(0.15, 1, f)) });
 /** A dumbbell hanging in a long arm beside the hip, palm in. swing: degrees forward of straight down; dip: how far its front end hangs lower. */
 export const hangs = (s, { swing = 0, wide = 10, soft = 7, toe = 3, dip = 3 } = {}) => limb(swung(s, swing - soft * 0.55, wide + 1), swung(s, swing + soft * 0.45, wide - 3), { handle: way(s, -Math.cos(rad(toe)), Math.sin(rad(dip)), Math.sin(rad(toe))) });
-export { add, sub, mul, unit, turn, mix, clamp, smooth, rad, deg, way, swung, limb, reachTo, openHand, flat, onBall, legTo, hipsAt, facing, sign, SIDES };
 
 /** Shoulders riding on the breath and the weight: they sink as it goes out, and the weights pull them down a touch as he drives. */
 export const riding = (breath, { back = 2, up = -1, push = 0 } = {}) => ({ back: back - 1.5 * (1 - breath), up: up - 3 * (1 - breath) - 2 * push });

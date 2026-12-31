@@ -1,6 +1,8 @@
 /** Bent-over row with an EZ bar: hips back, flat still back, the bar goes from the laces to the belly with the elbows close. */
-import { facing, swung, way, flat, legTo, hipsAt, hipOver, mix, clamp, SIDES, sign, unit, len, sub, add, mul } from './kit.js';
-import { glide, early, braced } from './family-pulls.js';
+import { swung, way, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, unit, len, sub, add, mul } from '../maths.js';
+import { glide, braced } from './family-pulls.js';
 
 const LEAN = -57, GRIP = 0.245, WIDE = 0.13; // GRIP: each hand on the bar, metres from its middle; it never slides
 /** One arm on a bar: the upper arm swings and opens, the forearm hangs from it and goes in to where the hand holds. */

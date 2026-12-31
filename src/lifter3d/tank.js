@@ -7,7 +7,6 @@
 import * as T from './vendor/three.js';
 import { GLOW, GLOWS, SHINES } from './glow.js';
 
-export { layers } from './tank-file.js';
 
 /**
  * Cloth lies over skin, even where a joint folds the two into each other: the card counts it this much nearer to the eye than it stands, metres,

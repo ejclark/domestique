@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { body } from '../../tools/lifter3d/lifts/measure.mjs';
 import { perform } from '../../src/lifter3d/lifts/move.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { len, sub } from '../../src/lifter3d/maths.js';
 import { MOVES, PACE, isMove, loadMove, moveAt } from '../../src/lifter3d/moves/index.js';

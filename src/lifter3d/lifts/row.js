@@ -1,5 +1,7 @@
 /** One-arm dumbbell row: left knee and hand on the flat bench, right foot on the floor; the elbow goes to the back pocket, the weight hangs from it. */
-import { facing, legTo, flat, reachTo, openHand, planted, spin, mix, clamp, rad, deg } from './kit.js';
+import { legTo, flat, reachTo, openHand, spin } from './kit.js';
+import { facing, planted } from '../rig.js';
+import { mix, clamp, rad, deg } from '../maths.js';
 import { fingers } from './hands.js';
 import { rowArm, glide, early, braced, FLAT } from './family-pulls.js';
 

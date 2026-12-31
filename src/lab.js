@@ -88,7 +88,6 @@ export function windReadout(live, sim) {
   };
 }
 
-export { EXPERIMENTS, GRADUATED, RETIRED, CHOICES, loadLab } from './lab-state.js';
 
 /** This phone's group ride room; the pretend partner joins it like a phone would. */
 const room = createRoom('me');

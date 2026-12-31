@@ -5,7 +5,7 @@
  * nobody knows is passed over (src/parts.js draw). Read only. The views saved
  * beside them (K.partViews) are left where they are; no screen ever drew one.
  */
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** The picks this phone saved, or none. @param {Storage|undefined|null} storage @returns {Record<string, string>} */
 export function savedPicks(storage) {

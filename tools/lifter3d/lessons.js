@@ -2,8 +2,8 @@
  * The short lessons, as clocks: at(sec) says where the body is and what is marked, and nothing here draws.
  * Each shows the usual mistake, stops on it, puts it right in place, and ends on right (lift-technique sheet).
  */
-import { mix, smooth, clamp } from './maths.js';
-import { onBench, lying, PRESS, SEAT } from './poses.js';
+import { mix, smooth, clamp } from '../../src/lifter3d/maths.js';
+import { onBench, lying, PRESS, SEAT } from '../../src/lifter3d/poses.js';
 
 export const TONE = { wrong: '#ffab2e', right: '#3dff84' };
 const span = (s, a, b) => smooth(a, b, s);

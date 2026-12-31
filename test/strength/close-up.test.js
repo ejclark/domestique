@@ -22,6 +22,6 @@ test('Q: whose work is in it? Said on the page, with the license and that it was
 });
 test('no other lift has one, and it is only asked for on the how-to', async () => {
   await open(mock, '#how-ez-rdl'); assert.deepEqual(loops().map((l) => l.attrs.view), ['pair']); assert.ok(!cards().all().some((c) => c.className === 'st-show-credits')); assert.equal(hasLoop('ez-rdl', { view: 'close' }), false);
-  const uses = readdirSync(at('.'), { recursive: true }).map(String).filter((f) => f.endsWith('.js') && /lifter3d\/close|film\('close'\)/.test(readFileSync(at(f), 'utf8'))); assert.deepEqual(uses.sort(), ['lift-loop.js', 'strength/how-show.js']);
+  const uses = readdirSync(at('.'), { recursive: true }).map(String).filter((f) => f.endsWith('.js') && /lifter3d\/close|film\('close'\)/.test(readFileSync(at(f), 'utf8'))); assert.deepEqual(uses.sort(), ['lift-loop.js', 'strength/how-show.js', 'strength/technique-ui.js' /* who made them */]);
 });
 test('light enough for a phone: a film under 1.2 MB, its still under 40 KB', () => { for (const k of Object.keys(CLOSE)) { assert.ok(statSync(fileURLToPath(file(k, 'mp4'))).size < 1_200_000); assert.ok(statSync(fileURLToPath(file(k, 'webp'))).size < 40_000); } });

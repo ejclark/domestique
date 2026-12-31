@@ -6,6 +6,8 @@
  * one, and that builds no muscle. A set counts whole for what the lift is for and half for what helps (indirect-half). A week
  * gives at most what WEEK_SETS give (weekly-sets), so a huge week is one full week, and 13 full weeks reach 1. Sets only add
  * up, so weeks away stop him growing and never shrink him. The steady pace is our own rule, not a promise about anyone's body.
+ *
+ * Waits for its screen: the finish page (docs/adr/0099), one body turning from day one to today, by 2027-01-31.
  */
 import { EXERCISES } from '../library.js';
 import { weeklySets } from '../program.js';

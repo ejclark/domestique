@@ -13,7 +13,8 @@
  * a look that failed (a phone waking has no signal for a second) waited three minutes for the next; and the version
  * said to be running was read from the site, not from the page, so an old page could take itself for the new one.
  */
-import { K, tab } from './saved.js';
+import { tab } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const LOOK_MS = 180000;
 /** A look that failed is tried again this soon. */

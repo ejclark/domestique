@@ -115,7 +115,6 @@ export function bandPath(low, high, tq, box = BOX) {
 }
 
 /** Which control closes the gap, in words (fix.js; shared with the voice). */
-export { fixHint };
 
 /**
  * The same fix as fixHint, as arrows for the map's two pills: cadence when

@@ -17,19 +17,18 @@
  * The films are drawn from the live 3D lifter beforehand (tools/lifter3d/loops.mjs; why a film: docs/adr/0114).
  */
 import { LOOPS } from './lifter3d/loops/index.js';
-import { CLOSE, CREDIT } from './lifter3d/close/index.js';
+import { CLOSE } from './lifter3d/close/index.js';
 import { HOW } from './lifter3d/how/index.js';
 import { makePair } from './lift-pair.js';
 import { wears } from './strength/wears.js';
 
-export { CREDIT };
 /** A lift's rep, one side, no words of its own: the films of the how-to pages (tools/lifter3d/how.mjs). */
 const REPS = Object.fromEntries(Object.entries(HOW).filter(([, h]) => h.film).map(([id, h]) => [`${id}-rep`, { mp4: id, webp: h.steps.start, words: [], says: '' }]));
 /** A lift right and wrong together: one film from the far end of the rep round to it again, so its still is the moment that shows the difference. */
 const PAIRS = Object.fromEntries(Object.entries(HOW).filter(([, h]) => h.pair).map(([id, h]) => [`${id}-pair`, { mp4: `${id}-pair`, webp: `${id}-pair`, json: `${id}-pair`, pair: h.pair, words: [], says: '' }]));
 /** The way into a lift, as a film of its own (tools/lifter3d/way-in.mjs): its still is the how-to page's picture of that step. */
 const WAYS = { 'db-bench-in': { mp4: 'db-bench', webp: HOW['db-bench'].steps['setup-2'], words: [], says: '' } };
-const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...PAIRS, ...WAYS };
+/* any of them can be asked for: by the lift he is on */ const ALL = { ...LOOPS, ...CLOSE, ...REPS, ...PAIRS, ...WAYS };
 export const loopKey = ({ lift, view = null, plain = false }) => // view: 'angles': a rep from each side, and the camera's way between them
   [lift, view, plain && 'plain'].filter(Boolean).join('-');
 export const hasLoop = (lift, o = {}) => Boolean(ALL[loopKey({ lift, ...o })]);

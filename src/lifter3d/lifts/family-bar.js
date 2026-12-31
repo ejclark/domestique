@@ -1,6 +1,7 @@
 /** Lifts done hanging from a bar: two hands that never move, and a body that goes up to them. The pull-up and the chin-up share all but the way the palms face. */
-import { solve } from '../rig.js';
-import { SIDES, sign, way, facing, hipsAt, planted, mix, clamp, smooth, rad, add, sub, deg, BODY } from './kit.js';
+import { solve, SIDES, sign, facing, planted } from '../rig.js';
+import { way, hipsAt, BODY } from './kit.js';
+import { mix, clamp, smooth, rad, add, sub, deg } from '../maths.js';
 import { braced, early } from './family-pulls.js';
 
 /** The middle of the bar, metres: high enough that his shoes stay clear of the floor with his knees bent. */

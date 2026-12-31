@@ -1,6 +1,8 @@
 /** Arm swings: standing tall, long loose arms swing across the chest and open wide again. */
 import { standing } from '../lifts/family-arms.js';
-import { limb, mix, openHand, rad, SIDES, way } from '../lifts/kit.js';
+import { limb, openHand, way } from '../lifts/kit.js';
+import { mix, rad } from '../maths.js';
+import { SIDES } from '../rig.js';
 import { fingers } from '../lifts/hands.js';
 
 export default {

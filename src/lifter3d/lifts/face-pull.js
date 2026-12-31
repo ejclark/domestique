@@ -1,5 +1,7 @@
 /** Band face pull: elbows go out and back at shoulder height, hands toward the face, then the hands turn up beside the ears. */
-import { facing, limb, way, flat, legTo, hipsAt, mix, clamp, SIDES, add, mul, dot, rad } from './kit.js';
+import { limb, way, flat, legTo, hipsAt } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp, add, mul, dot, rad } from '../maths.js';
 import { glide, handled, through, braced } from './family-pulls.js';
 
 const POST = [-1.5, 1.55, 0], KNOT = [POST[0] + 0.058, POST[1], 0], PEL = facing(1); // the band goes round a post at face height

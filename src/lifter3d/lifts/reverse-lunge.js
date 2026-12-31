@@ -1,5 +1,7 @@
 /** Reverse lunge: one foot steps back onto its ball while he stays over the other, then the hips go back and down; the front leg brings him and the foot home. */
-import { through, hump, glide, trunk, riding, hangs, backLeg, frontLeg, mix, clamp, smooth, hipsAt, add, onBall, legTo, TWO_BELLS } from './family-squats.js';
+import { through, hump, glide, trunk, riding, hangs, backLeg, frontLeg, TWO_BELLS } from './family-squats.js';
+import { mix, clamp, smooth, add } from '../maths.js';
+import { hipsAt, onBall, legTo } from './kit.js';
 
 const BALL = -0.134; // the ball of the front foot, its ankle at 0
 const WIDE = 0.1, HOME = -0.133, BACK = 0.747, DOWN = 0.54; // the ball of the stepping foot at home and back; DOWN: when it is on the floor

@@ -1,5 +1,7 @@
 /** Chest-supported row: chest down on the back pad at 45 degrees, feet either side of the seat; both elbows go back past the ribs. */
-import { facing, onBall, legTo, spin, mix, clamp, SIDES } from './kit.js';
+import { onBall, legTo, spin } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { clamp } from '../maths.js';
 import { rowArm, glide, lieOn, braced } from './family-pulls.js';
 
 const BENCH = { incline: 45, seat: 0 }, LEAN = -47;

@@ -10,7 +10,8 @@
  * the browser's theme color. pickTheme is pure and tested.
  */
 
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.theme;
 export const PICKS = ['auto', 'day', 'night'];

@@ -1,5 +1,6 @@
 /** EZ-bar reverse curl, standing: palms down on the outer bends, thumbs in, wrists straight; only the forearms turn round the elbows. */
-import { barCurl, ezBar, standing, reachAhead, curlWork, mix } from './family-arms.js';
+import { barCurl, ezBar, standing, reachAhead, curlWork } from './family-arms.js';
+import { mix } from '../maths.js';
 
 export default {
   id: 'ez-reverse-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.045,

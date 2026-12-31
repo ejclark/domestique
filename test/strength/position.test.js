@@ -6,7 +6,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { kneelIn } from '../../src/lifter3d/way-in/split-squat.js';
 import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
 import { LESSONS, after, asksFor, begin, flows, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';

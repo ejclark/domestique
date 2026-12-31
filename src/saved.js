@@ -6,10 +6,9 @@
  * - `records(kind)`: what the rider collects, a row each: `{ id, changed, discarded?, ...its own fields }`. Always awaited,
  *   so the same calls can one day be answered by a server too.
  */
-import { K, kindOf, mayTravel } from './saved-keys.js';
+import { K } from './saved-keys.js';
 import { bringUp, formOf } from './form.js';
 
-export { K, kindOf, mayTravel };
 
 /** The browser's own store, looked up at each call: tests put one in place late, and a blocked one throws where it is used, not where it is named. */
 const shelf = (name, told = []) => ({

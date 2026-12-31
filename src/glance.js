@@ -13,7 +13,8 @@ import { nextLine } from './instructions.js';
 import { loopSvg } from './glance-draw.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 

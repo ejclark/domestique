@@ -1,5 +1,7 @@
 /** Band pull-apart: long arms open from straight ahead to a T at chest height, until the band touches the chest. Hands hold the tube, its ends hang. */
-import { facing, limb, way, flat, legTo, hipsAt, hipOver, mix, clamp, SIDES, rad } from './kit.js';
+import { limb, way, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp, rad } from '../maths.js';
 import { glide, early, tail, braced } from './family-pulls.js';
 
 const PEL = facing(-2);

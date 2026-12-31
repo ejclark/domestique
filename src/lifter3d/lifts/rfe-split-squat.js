@@ -1,5 +1,7 @@
 /** Split squat with the back foot up: laces down on a bench that lies across behind him, hips straight down over the front foot. */
-import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, onBall, legTo, mix, clamp, hipsAt, TWO_BELLS } from './family-squats.js';
+import { through, hump, gently, folded, trunk, riding, hangs, frontLeg, onLaces, TWO_BELLS } from './family-squats.js';
+import { onBall, legTo, hipsAt } from './kit.js';
+import { mix, clamp } from '../maths.js';
 import { BENCH } from '../bench.js';
 
 /** He is written facing along the bench and turned a quarter last, so the bench ends up across. PAD: the middle of the pad. */

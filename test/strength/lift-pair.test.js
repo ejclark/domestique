@@ -9,7 +9,7 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { LIFTS, loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { sub } from '../../src/lifter3d/maths.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 import { mistakeOf } from '../../tools/lifter3d/mistakes.mjs';
 import { report } from '../../tools/lifter3d/lifts/measure.mjs';
 

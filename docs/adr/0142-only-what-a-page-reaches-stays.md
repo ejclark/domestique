@@ -18,12 +18,18 @@ which we would want to remove. This enables effective tree shaking".
 - **The release check refuses new ones** (`tools/bundle/dead.mjs`, in `test/ship/bundle.test.js`, on the bundle that is made there anyway, 0.1 s more): a script no page
   reaches, an export that no page takes and its own file doesn't use, a barrel (a file that hands on what another file has), a list glued together from other files' things.
   The first two are Rspack's own words. The other two hide code from it, so they are read from the source. What stood here on Dec 31 is named in `tools/bundle/old.json`,
-  which only gets shorter. A list whose every entry can be asked for while the app runs says so where it stands.
+  which only gets shorter. A script that is wanted before its screen is there says which screen and by what day (`Waits for its screen`), and passes until then. A list whose every entry can be asked for while the app runs says so where it stands.
+- **An unused piece is weighed before it goes** (Eric, Dec 31: "there may be gestures that never came online that could still be relevant and/or possess knowledge we can
+  leverage"): what it was for and why it never reached a screen. Then it is used, or what it knows is written down, or it goes. The lifter who grows as he trains
+  (`src/strength/finish/growth.js`) stays that way until its day.
 
 ## The numbers (Dec 31, Rspack 2.3.7)
 Each change alone, scripts squeezed. Splitting the catalog: 12.6 KB less at the start of the lifting page. Declaring `sideEffects: false` for all but the files that work on
 load: 2.3 KB less there, 5.5 KB more at the start of the ride page, so it is left out. Declared for every file it "saved" 16 KB by dropping how the figure looks
 (`src/strength/look.js` sets it on load), and the build said nothing.
+Taking the barrels out and moving what only tools and tests use (joint ranges, the sources of the teaching, all technique sheets at once) to tools/: 14 KB less at the start of
+the lifting page, 17 on the list of apps, and 170 to 190 KB less of what each page fetches behind his back after a release, of about a megabyte. One dynamic import,
+`./technique-sheets/${ex}.js`, had taken the folder's `index.js` along, and with it every sheet and source, for every page.
 The last 29 releases, checked one after the other: 28 pass, and the one that would have stopped had brought eight barrels.
 
 ## Options weighed

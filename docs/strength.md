@@ -276,7 +276,7 @@ the two bands). A slim row under This week / Plan settings until opened once
 ```sh
 node --test test/strength/*.test.js test/acceptance/strength.test.js
 node tools/mutate/run.mjs src/strength/progression.js test/strength/progression.test.js
-node -e "import('./src/strength/batch.js').then(m=>console.log(m.strengthScreens().pick))"
+node -e "import('./tools/strength/batch.js').then(m=>console.log(m.strengthScreens().pick))"
 ```
 
 ## Adding a lift: what the screens read

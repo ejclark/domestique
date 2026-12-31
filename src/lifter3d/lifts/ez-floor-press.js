@@ -1,6 +1,6 @@
 /** EZ-bar floor press: on his back on the floor, hands just past the shoulders; the floor stops the upper arms and he waits there a beat. */
-import { SIDES } from './kit.js';
-import { pressingBar, footing, lyingOn, pinned, braced, onBack, levered, facing } from './family-presses.js';
+import { SIDES, facing } from '../rig.js';
+import { pressingBar, footing, lyingOn, pinned, braced, onBack, levered } from './family-presses.js';
 
 const FLOOR = { pelvis: 83, chest: 90 };
 const PRESS = { low: { x: -0.18, y: -0.043 }, topX: 0, wide: 0.305, way: (q) => 1 - 0.45 * (1 - q) - 0.55 * (1 - q) ** 2 };

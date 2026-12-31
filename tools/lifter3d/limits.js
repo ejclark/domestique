@@ -2,7 +2,7 @@
  * How far each joint of a person goes, degrees, and what a solved pose asks of each. Numbers only, so a test can hold every lift to it.
  * `source` is an average out of a table, so a trained person or a joint pressed by a load goes past it: `ours` is what we add, and why.
  */
-import { sub, mul, dot, cross, len, unit, square, turn, qmul, qinv, clamp, deg, between } from './maths.js';
+import { sub, mul, dot, cross, len, unit, square, turn, qmul, qinv, clamp, deg, between } from '../../src/lifter3d/maths.js';
 
 export const FROM = {
   cdc: 'CDC Normal Joint Range of Motion Study, men 20 to 44, means: https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html',

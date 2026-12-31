@@ -1,5 +1,7 @@
 /** Push-up: one straight line from heels to head turns about the toes; the elbows go back at about 45 degrees and the chest stops a fist above the floor. */
-import { SIDES, sign, way, reachTo, openHand, onBall, hipsAt, facing, mix, rad, clamp } from './kit.js';
+import { way, reachTo, openHand, onBall, hipsAt } from './kit.js';
+import { SIDES, sign, facing } from '../rig.js';
+import { mix, rad, clamp } from '../maths.js';
 import { braced } from './family-presses.js';
 import { FLAT } from './family-pulls.js';
 import { fingers } from './hands.js';

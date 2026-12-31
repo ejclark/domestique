@@ -43,7 +43,7 @@ test('closer shows what the lift is about', () => {
   assert.ok(Math.max(...closeTo('split-squat', [s]).map((p) => p[1])) < 0.7); assert.ok(Math.min(...closeTo('row', [s], 'R').map((p) => p[1])) > 0.6);
 });
 test('while he learns a lift the camera stands where its technique sheet says it is judged, unless it does already', async () => {
-  const { OPENS, PLAIN } = await import('../../src/lifter3d/spots.js'), { SHEETS } = await import('../../src/strength/technique-sheets/index.js'), lifts = await loadLifts(), body = await readBody();
+  const { OPENS, PLAIN } = await import('../../src/lifter3d/spots.js'), { SHEETS } = await import('../../tools/strength/sheets.js'), lifts = await loadLifts(), body = await readBody();
   for (const id of Object.keys(lifts)) {
     const main = (SPOTS[id] ?? PLAIN).main, view = SHEETS[id]?.views?.main?.view; if (!['side', 'front'].includes(view)) { assert.equal(OPENS[id], undefined, id); continue; }
     const off = Math.abs(short(main.round, placeOf(view, main, facingOf(perform(lifts[id], body).by(0)).front).round));

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import '../../src/strength/look.js';
 import { MOVES } from '../../src/strength/technique.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from './sheets.js';
 import { misses } from '../../test/strength/technique-truth.js';
 import { MEASURES, picture } from '../../test/strength/technique-measure.js';
 

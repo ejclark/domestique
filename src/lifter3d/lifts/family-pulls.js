@@ -1,6 +1,7 @@
 /** Words the rows and pulls share: an arm that hangs like a rope from its elbow, a shoulder blade that glides, a tube with loose ends. */
 import { handle, meets } from './where.js';
-import { limb, swung, way, mix, rad, clamp, add, mul, unit } from './kit.js';
+import { limb, swung, way } from './kit.js';
+import { mix, rad, clamp, add, mul, unit } from '../maths.js';
 import { pads } from '../bench.js';
 
 /** Shares of the rep for parts that don't move as one: the blade starts first, the elbow follows, the last of the squeeze comes late. */

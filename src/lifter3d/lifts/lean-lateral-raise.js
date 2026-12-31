@@ -1,6 +1,8 @@
 /** Lean-away lateral raise: the right hand holds a door frame, the body is one tilted line away from it, the left arm goes out till it is square with the body. */
-import { raised, legTo, flat, facing, mix, clamp } from './family-arms.js';
-import { reachTo, openHand } from './kit.js';
+import { raised } from './family-arms.js';
+import { legTo, flat, reachTo, openHand } from './kit.js';
+import { facing } from '../rig.js';
+import { mix, clamp } from '../maths.js';
 import { fingers } from './hands.js';
 
 const FRAME = { x: -0.02, z: -0.452 }, LEAN = 17;

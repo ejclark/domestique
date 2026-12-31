@@ -1,21 +1,19 @@
 /** The room: the body, the bench, the dumbbells and the light, drawn with three.js (vendor/three.js, loaded only when a lift is shown in 3D). */
 import * as T from './vendor/three.js';
 import { SIDES, sign } from './rig.js';
-import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
+import { turn, add, sub, mul, unit, cross, fromAxes } from './maths.js';
 import { BENCH } from './bench.js';
 import { slab } from './shapes.js';
 import { upright } from './dial-bell.js';
 import { oneWeight } from './weight.js';
-import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
+import { makeBell, makeMat, makeStep, bellSize } from './gear.js';
+import { makeBench } from './bench-frame.js';
 import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
 import { FILM, outfit as dress } from './outfits.js';
 
-export { fit } from './views.js';
 
-export { MUSCLES } from './muscles.js';
-export { COLOR, makeBody } from './lifter.js';
 
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
 function makeGhost(body, pictures) {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundle } from '../../tools/bundle/bundle.mjs';
 import { where } from '../../tools/bundle/where.mjs';
-import { dead, old, shapes } from '../../tools/bundle/dead.mjs';
+import { dead, old, shapes, waits } from '../../tools/bundle/dead.mjs';
 import { build } from '../../tools/weight/check.mjs';
 
 const root = new URL('../../', import.meta.url).pathname, dirs = [], dir = () => (dirs.push(mkdtempSync(join(tmpdir(), 'bundle-'))), dirs.at(-1)); after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -77,4 +77,8 @@ test('a list that says why it holds everything passes; so does one of its own th
   assert.deepEqual(shapes(`${two}export const ALL = { ...a, ...b };`), ['catalog ALL']); assert.deepEqual(shapes("import * as ALL from './all.js';\nconst BY = Object.fromEntries(Object.values(ALL).map((m) => [m.id, m]));"), ['catalog BY']);
   assert.deepEqual(shapes(`${two}/** any of them can be asked for: by the lift he is on */\nexport const ALL = { ...a, ...b };`), []);
   assert.deepEqual(shapes(`${two}const x = { left: a(1), right: b.width };\nexport { x };`), []);
+});
+test('a script that waits for its screen passes until its day and not after', () => {
+  const js = '/**\n * Waits for its screen: the finish page, by 2027-01-31.\n */';
+  assert.deepEqual([waits(js, '2027-01-31'), waits(js, '2027-02-01'), waits('/** Waits for its screen: some day */', '2027-01-01'), waits('', '2027-01-01')], [true, false, false, false]);
 });

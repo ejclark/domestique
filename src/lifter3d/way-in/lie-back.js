@@ -11,12 +11,12 @@
  *   way.steps -> [{ id, from, to }], way.total
  */
 import { steady } from '../hinge.js';
-import { solve } from '../rig.js';
-import { lerp, slerp, turn, len } from '../maths.js';
+import { solve, sign, SIDES, facing } from '../rig.js';
+import { lerp, slerp, turn, len, add, sub, mul, unit, mix, rad, clamp, smooth } from '../maths.js';
 import { capped } from '../lifts/move.js';
 import { skinOf, gap } from '../lifts/skin.js';
-import { through, glide, hangs, add, sub, mul, unit, mix, rad, clamp, smooth, sign, SIDES } from '../lifts/family-squats.js';
-import { BODY, facing, flat, legTo } from '../lifts/kit.js';
+import { through, glide, hangs } from '../lifts/family-squats.js';
+import { BODY, flat, legTo } from '../lifts/kit.js';
 import { BENCH } from '../bench.js';
 import { DIAL } from '../dial-stack.js';
 

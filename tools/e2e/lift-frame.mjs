@@ -4,7 +4,7 @@
  */
 import { worldSource } from '../rehearse/world.js';
 import { fresh } from './lift-mic.mjs';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 /** px of the window two places may differ by: a hair of rounding in a zoomed page, and its letters twice that. */
 const SAME = 1.5;

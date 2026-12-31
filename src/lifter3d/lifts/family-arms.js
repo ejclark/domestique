@@ -4,9 +4,10 @@
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
 import { handle, meets } from './where.js';
-import { add, sub, mul, dot, mix, rad, clamp, smooth, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
+import { SOLE, BODY, swung, way, limb, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { add, sub, mul, dot, rad, clamp, smooth, unit } from '../maths.js';
+import { SIDES, facing, sign, solve } from '../rig.js';
 import { pads, BENCH } from '../bench.js';
-import { solve } from '../rig.js';
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const square = (a, n) => sub(a, mul(n, dot(a, n)));
@@ -50,7 +51,6 @@ export const forearmOut = (s) => { const j = s.joints.L; return clamp(Math.hypot
  * short, no less than three quarters: a muscle bunched up all the way is at its weakest, so it stays hard at it (our judgment, no number for it).
  */
 export const curlWork = (s) => Math.max(forearmOut(s), 0.78 * smooth(70, 120, s.off.L.elbowBend));
-export { mix, clamp, smooth, rad, SIDES, sign, facing, way, swung, legTo, flat };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
  * @param {string} s side

@@ -11,7 +11,7 @@ import { before } from './home.mjs';
 import { findChrome, launch, Cdp } from './run.mjs';
 import { MAC_LAPTOP } from './devices.mjs';
 import { TAP_MS } from '../../src/home/page.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
