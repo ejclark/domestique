@@ -78,7 +78,7 @@ const cutTo = (t) => (t.length > 60 ? `${t.slice(0, 57)}...` : t);
 /** Can everything on the screen be read and pressed? */
 export function see({ moments }) {
   return standing(moments, (m) => {
-    const bad = m.missed.map((x) => `can't be pressed: ${x}`), on = m.lines.filter((l) => !l.off && !(l.t.length < 3 && l.b[2] - l.b[0] < 6)); // a number drawn on a small plate is part of the picture
+    const bad = [...m.missed.map((x) => `can't be pressed: ${x}`), ...(m.laid ?? []).map((x) => `lie on each other, two things to press: ${x}`)], on = m.lines.filter((l) => !l.off && !(l.t.length < 3 && l.b[2] - l.b[0] < 6)); // a number drawn on a small plate is part of the picture
     for (const l of on) {
       if (l.lid) bad.push(`"${cutTo(l.t)}" lies under ${l.lid}`);
       if (l.cut) bad.push(`"${cutTo(l.t)}" is cut off`);

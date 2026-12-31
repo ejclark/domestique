@@ -28,6 +28,7 @@ test('see: covered, cut, faint, tiny or printed over is a no; a sheet over the p
   assert.match(no('see', { moments: at(1, '', a, { ...b, b: a.b }) })[0], /printed over/);
   assert.deepEqual(no('see', { moments: at(1, '', a, { ...b, b: a.b, off: 1 }) }), [], 'it waits under a sheet');
   assert.match(no('see', { moments: at(1, '', 'x').map((m) => ({ ...m, missed: ['Back under End workout'] })) })[0], /can't be pressed/);
+  assert.match(no('see', { moments: at(1, '', 'x').map((m) => ({ ...m, laid: ['Start and Microphone'] })) })[0], /two things to press: Start and Microphone/);
   assert.deepEqual(no('see', { moments: at(1, '', line('Say done', { con: 1.6 })).slice(0, 1) }), [], 'met for less than a second');
 });
 
