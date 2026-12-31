@@ -285,6 +285,21 @@ function fit(home, dir) {
   sh('tar', ['xzf', join(dir, 'moonshine-ai-moonshine-wasm-0.1.6.tgz'), '-C', box]);
   cpSync(join(box, 'package/dist'), join(to, 'engine'), { recursive: true });
 }
+/** Page code, for the whole page on a machine whose sound card can't be made up: whoever asks for the microphone gets the talk. Chrome's own recogniser never asks, so it hears nothing here. */
+function given() {
+  let ac = null, src = null, box = null;
+  navigator.mediaDevices.getUserMedia = async () => {
+    if (!ac) {
+      ac = new AudioContext();
+      box = ac.createMediaStreamDestination();
+      src = ac.createBufferSource();
+      src.buffer = await ac.decodeAudioData(await (await fetch('/tools/mic/said.wav')).arrayBuffer());
+      src.connect(box);
+    }
+    return new MediaStream(box.stream.getAudioTracks().map((t) => t.clone()));
+  };
+  window.micPlay = () => { src?.start(); };
+}
 /** Page code: when each picture was drawn, as gaps between them. */
 function pictures() {
   const gaps = (window.micGaps = []);
@@ -325,7 +340,7 @@ async function main() {
   let log = [], before = null, load = null;
   process.once('SIGTERM', () => { if (net.length) line(null); process.exit(124); }); // cut off, out of time: the machine still has to send home what there is
   try {
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${engine ? inPage(engine) : ''};(${wear})({ on: ${app} });(${pictures})();` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${engine ? inPage(engine) : ''};(${wear})({ on: ${app} });(${pictures})();${app && file ? `(${given})();` : ''}` });
     if (app) await lift(p, site.url);
     else {
       await p.go(`${site.url}src/talk-listen.js`);
