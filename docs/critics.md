@@ -20,6 +20,10 @@ the page opened again, more time, a pause, a step back, on a phone. On its first
 - **Cost:** no tokens; three workouts and a ride on a machine of their own, done before the browser checks beside them.
 - **Still a reader's:** whether new words are clear, whether a new screen feels calm or crowded, whether the coach sounds right, whether a picture looks like the lift. A question sees that a line
   is there and stays, not that it is a good line. One fault of that kind went by: a rest that no longer says why its clock waits.
+- **The same page has to give the same walk.** Nine walks of one ride page gave eight texts, and 205,000 tokens went to a reader of a ride page nobody had changed. Fades, sizes, the disk and the loading page
+  ran on the machine's clock; `tools/critic/steady.js` turns them by ours. Since then every walk of the ride page, 6 of 6 on three machines, is known as the one that was read, at the first try.
+  `tools/critic/ten.mjs` walks a page many times and compares. The lifting page is as steady (11 of 12 the same to the letter), but shows one tip for 3 s that its last reading's walk missed: it gets
+  `"steady": true` in `screens.json` with its next reading, or that change alone would ask for one.
 - **Of 124 paid second readings on file, 57 were of a walk with the very same words**, only a picture had changed. Together they called two points worse and none mended.
 
 ## The exam

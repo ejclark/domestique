@@ -82,9 +82,10 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   let kept = {}, pics = 0;
   try {
     const p = await cdp.page(device), page = as === 'ride' ? 'ride.html' : 'strength.html';
+    const held = asked || load(ROOT).screens[page].steady; // the lifting page's last reading was of a walk on the machine's clock: it turns with its next one (docs/critics.md)
     const files = filesOf(root, page, load(ROOT).screens[page].also).filter((f) => /\.m?js$/.test(f));
     /** Until the page says so: what it loads comes in by the machine's clock, what it waits for by ours. */
-    p.waitFor = async (is, what) => {
+    if (held) p.waitFor = async (is, what) => {
       for (let i = 0; i < 1200 && !await p.evaluate(`document.readyState === 'complete' && location.protocol !== 'about:'`).catch(() => false); i += 1) await new Promise((ok) => setTimeout(ok, 25));
       await p.evaluate(`Promise.all(${JSON.stringify(files)}.map((f) => new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/' + f, onload: ok, onerror: ok })))))`); // what the page fetches later is there the moment it asks
       for (let i = 0; i < 240; i += 1) {
@@ -93,7 +94,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
       }
       throw new Error(`${what} never came (tools/critic/walk.mjs)`);
     };
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');if (location.protocol.startsWith('http')) (${steady})();${worldSource()}if (window.rehearsal) rehearsal.held = true;` }); // our clock stands from the first line on: how long a page takes to load changes nothing
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${held ? `if (location.protocol.startsWith('http')) (${steady})();` : ''}${worldSource()}${held ? 'if (window.rehearsal) rehearsal.held = true;' : ''}` }); // our clock stands from the first line on: how long a page takes to load changes nothing
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();${asked ? `(${seer})()` : ''}` });
     if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);

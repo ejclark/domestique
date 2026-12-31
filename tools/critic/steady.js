@@ -54,7 +54,10 @@ export function steady() {
     }
   };
   let tapped = false; // what opens on a tap is fetched, read and run: give the machine a moment before our clock goes on
-  for (const n of ['click', 'submit']) window.addEventListener(n, () => { tapped = true; }, true);
+  for (const n of ['click', 'submit']) window.addEventListener(n, () => { tapped = true; Promise.resolve().then(move); turn().then(move); }, true); // and what it sets moving is held at once: a busy machine's next frame came after a short fade was over
+  let changed = 0;
+  new MutationObserver(() => { changed += 1; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  const calm = async () => { const from = real(); for (let was = -1, n = 0; n < 5 && real() - from < 2000;) { n = was === changed && !open.size ? n + 1 : 0; was = changed; await new Promise((ok) => { later(ok, 25); }); } };
   const still = async () => {
     const from = real();
     for (let quiet = 0; quiet < 8;) {
@@ -66,7 +69,7 @@ export function steady() {
   };
   window.steady = {
     async step() {
-      if (tapped) { tapped = false; await new Promise((ok) => { later(ok, 60); }); }
+      if (tapped) { tapped = false; await calm(); }
       await still();
       for (let n = 0; n < 3; n += 1) {
         measure();
