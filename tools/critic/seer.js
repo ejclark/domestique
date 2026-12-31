@@ -4,7 +4,8 @@
  * comes or goes, and once a second; the reader's own material (look.js) is left as it is.
  */
 export function seer() {
-  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] ?? 1 }; };
+  /** A mixed colour comes back as color(srgb 0.4 0.5 0.6 / 0.8), its parts from 0 to 1: read as none at all, the faintest words on a page went by unseen. */
+  const rgba = (c) => { const m = /(rgba?|color)\((?:srgb )?([^)]*)\)/.exec(c); if (!m) return null; const p = m[2].split(/[ ,/]+/).filter(Boolean).map(Number), k = m[1] === 'color' ? 255 : 1; return p.slice(0, 3).some(Number.isNaN) ? null : { r: p[0] * k, g: p[1] * k, b: p[2] * k, a: p[3] ?? 1 }; };
   const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
   const lum = (c) => { const v = [c.r, c.g, c.b].map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const root = () => { for (const e of [document.body, document.documentElement]) { const c = rgba(getComputedStyle(e).backgroundColor); if (c?.a > 0.5) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
@@ -111,7 +112,19 @@ export function seer() {
       const row = c.closest('li,tr');
       return !hit || c.contains(hit) || hit.contains(c) || hit.id === 'critic-code' || (row && row === hit.closest('li,tr')) || sheet(hit) || (fixed(hit) && !fixed(c) && scrolls(c)) ? [] : [`${(c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40)} under ${(hit.closest('button,a')?.innerText || hit.closest('[id]')?.id || hit.tagName).replace(/\s+/g, ' ').trim().slice(0, 40)}`];
     });
-    window.seenRows.push({ at: now, missed, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
+    /** Two things to press whose places run into each other: a thumb at the edge of one gets the other, whichever lies on top. */
+    const press = [...document.querySelectorAll('button, a[href], select, [role=switch]')].filter((c) => (!front?.getClientRects().length || front.contains(c)) && c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !hushed(c)).map((c) => ({ c, b: through(c, c.getBoundingClientRect()) }))
+      .filter(({ b }) => b.r - b.l > 8 && b.b - b.t > 8 && b.b > 0 && b.t < innerHeight);
+    const nameOf = (c) => (c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40);
+    const laid = press.flatMap(({ c, b }, i) => press.slice(i + 1).flatMap(({ c: d, b: e }) => {
+      const w = Math.min(b.r, e.r) - Math.max(b.l, e.l), h = Math.min(b.b, e.b) - Math.max(b.t, e.t), least = Math.min((b.r - b.l) * (b.b - b.t), (e.r - e.l) * (e.b - e.t));
+      if (w < 6 || h < 6 || w * h < least * 0.25 || c.contains(d) || d.contains(c) || c.parentElement === d.parentElement?.closest('button,a') || sheet(c) !== sheet(d) || Boolean(fixed(c)) !== Boolean(fixed(d))) return [];
+      return [`${nameOf(c)} and ${nameOf(d)}`];
+    }));
+    /** Every drawing as large as a thumb or larger, and where it stands: what isn't words. */
+    const drawn = [...document.querySelectorAll('canvas, img, video, svg')].filter((e) => !e.closest('button svg') && !e.parentElement?.closest('svg') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => ({ k: idOf(e), r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 100 && r.height > 100 && r.bottom > 0 && r.top < innerHeight).map(({ k, r }) => ({ k, b: [r.left, r.top, r.right, r.bottom].map(Math.round) }));
+    window.seenRows.push({ at: now, missed, laid, drawn, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
   };
   /** A style's own fading runs on the real clock and ours on another: seen where it ends, and put back at once, or the page takes it for ended and goes on sooner than it did for the readers. */
   window.seer = () => {
