@@ -8,6 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --letters-late 2500           # our lettering comes so many ms late: is a check red for the letters that stand in meanwhile? (issue 277)
  *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
@@ -203,6 +204,10 @@ function start(chrome, { profile: own, solid = false } = {}) {
   });
 }
 
+/** Where the pages' lettering comes from. Until it is there the machine's own stands in, and on GitHub's that is far wider than a phone's or a Mac's. */
+const LETTERS = 'https://fonts.gstatic.com/';
+const LETTERS_LATE_MS = process.argv.includes('--letters-late') ? Number(process.argv[process.argv.indexOf('--letters-late') + 1]) || 0 : 0;
+
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
 export class Cdp {
   static open(url) {
@@ -258,6 +263,10 @@ export class Cdp {
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
+    if (LETTERS_LATE_MS) {
+      this.listeners.push((m) => { if (m.sessionId === sessionId && m.method === 'Fetch.requestPaused' && m.params.request.url.startsWith(LETTERS)) setTimeout(() => this.send('Fetch.continueRequest', { requestId: m.params.requestId }, sessionId).catch(() => {}), LETTERS_LATE_MS); });
+      await this.send('Fetch.enable', { patterns: [{ urlPattern: `${LETTERS}*` }] }, sessionId);
+    }
     const evaluate = async (expression, { userGesture = false } = {}) => {
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
