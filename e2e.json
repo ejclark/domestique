@@ -1,0 +1,8 @@
+{
+ "L01+L02+L03+L04+L05+L06+L07+L08+L09+L10+L11+L12+L13": [
+  "ride bar, every view :: focus overview: the bar moved as it split",
+  "paused, every view :: workout: the sign is not one piece with the bar: [{\"top\":757,\"bottom\":829,\"left\":12,\"right\":400,\"height\":72},{\"top\":789,\"bottom\":905,\"left\":12,\"right\":400,\"height\":116}]",
+  "the microphone on, off or gone: nothing on the lifting page moves, on a phone :: 33 flips. phone, a rest: \"Squat\" lies over \"Last set\"",
+  "no buttons while the microphone works, and back at once when it dies :: the lifter is 642 px in the set and 741 in the rest, on 1512x860: st-bar 28,14,1456,88 | leave 28,23,133,70 | st-time 179,35,413,46 | left 307,35,277,46 \"Done by 11:00\" | finish 1302,23,182,70 \"End workout\" | track 616,47,63,18 | label 84,102,69,46 \"Rest\" | stage 439,102,1045,741 | grip 28,25,2,2 | "
+ ]
+}
