@@ -3,11 +3,12 @@
  * the pilot rehearsal (tools/rehearse/world.js). A whole ride, start to saved, with the update taken by voice in interval 2; the
  * same with the signal gone at the tap, a version that is not all there, and one that doesn't start; and a practice ride, by tap.
  */
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { worldSource } from '../rehearse/world.js';
 import { rider } from '../rehearse/rider.js';
 import { keep } from '../weight/keep.mjs';
@@ -85,8 +86,19 @@ export const same = (a, b, what, keys = ['paused', 'plan', 'band', 'pct', 'lap',
   pauseCounted(a, b, what);
 };
 
-/** A release starts from an empty folder: a page left there from the last one names pieces that are gone. */
-export const clear = (out) => { for (const f of readdirSync(out)) if (f !== 'raw') rmSync(join(out, f), { recursive: true, force: true }); };
+const run = promisify(execFile);
+/** A site as the release script makes it, in a folder of its own. Never a build that this process stands still for: it serves the pages of the walks beside this one, and
+ * a bundle takes five seconds. Three of them, which go by the clock, failed now and then for it (Dec 31, as in lesson 158). */
+export async function build(from, sha) {
+  const made = mkdtempSync(join(tmpdir(), 'domestique-built-')), { stderr } = await run('bash', [join(repo, '.github/workflows/build-site.sh'), from, made, sha], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  check(!/NOT bundled/.test(stderr), stderr); return made; // a version from before the bundler comes out as it is on his phone
+}
+/** It goes live, in one go: a page left there from the last release names pieces that are gone. */
+export function live(made, out) {
+  for (const f of readdirSync(out)) if (f !== 'raw') rmSync(join(out, f), { recursive: true, force: true });
+  for (const f of readdirSync(made)) renameSync(join(made, f), join(out, f));
+  rmSync(made, { recursive: true, force: true });
+}
 /** A site that can be released again in place, and the page driven on it. @param {Function} serve @param {string} [first] the checkout it starts on @param {object} [world] for the made-up one */
 export async function stage(p, serve, first = repo, world = {}) {
   const out = mkdtempSync(join(tmpdir(), 'domestique-swap-'));
@@ -94,13 +106,11 @@ export async function stage(p, serve, first = repo, world = {}) {
   const release = async (sha, broken = {}, from = repo) => {
     const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
     if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
-    const before = mkdtempSync(join(tmpdir(), 'domestique-before-')); cpSync(out, before, { recursive: true, filter: (f) => !/\/raw$|\.(mp4|webp|jpg|png)$/.test(f) });
-    clear(out);
-    const { stderr } = spawnSync('bash', [join(repo, '.github/workflows/build-site.sh'), other ?? from, out, sha], { encoding: 'utf8' }); check(!/NOT bundled/.test(stderr), stderr); // a version from before the bundler comes out as it is on his phone
-    await keep(out, async (f) => (existsSync(join(before, f)) ? readFileSync(join(before, f)) : null), sources); // as deploy.yml does it
-    const had = new Set(filesIn(before).map((f) => relative(before, f))); rmSync(before, { recursive: true, force: true });
+    const made = await build(other ?? from, sha), had = new Set(filesIn(out).map((f) => relative(out, f)));
+    await keep(made, async (f) => (existsSync(join(out, f)) ? readFileSync(join(out, f)) : null), sources); // as deploy.yml does it
     if (other) rmSync(other, { recursive: true, force: true });
-    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(out, [...readFileSync(join(out, file), 'utf8').matchAll(/modulepreload" href="([^"]+)/g)].map((m) => m[1]).find((f) => !had.has(f)))); else if (!file.startsWith('src/')) writeFileSync(join(out, file), text);
+    for (const [file, text] of Object.entries(broken)) if (text === null) rmSync(join(made, [...readFileSync(join(made, file), 'utf8').matchAll(/modulepreload" href="([^"]+)/g)].map((m) => m[1]).find((f) => !had.has(f)))); else if (!file.startsWith('src/')) writeFileSync(join(made, file), text);
+    live(made, out);
   };
   await release('aaaaaaa', {}, first);
   // our own scripts beside the bundled site, for the made-up rider's heart and for a test that reads what was saved with the app's own reader
