@@ -1,0 +1,17 @@
+ok  seen: says it changes something else
+ok  seen: the names of a pair changed round
+ok  seen: says harder and goes easier
+ok  seen: says it repeats and steps once
+ok  seen: no slide off
+ok  seen: Finish ends the ride at a tap
+ok  seen: Finish held does nothing
+ok  seen: runs on after the finger lifted
+ok  seen: Finish takes three times as long as it says
+ok  seen: pressed twice it ends nothing
+ok  seen: it goes on saying that it ends the ride
+ok  quiet: a little quicker
+ok  quiet: two percent a step
+ok  quiet: another name round the same word
+11 lies and 3 harmless changes, 0 wrong
+(node:2444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
