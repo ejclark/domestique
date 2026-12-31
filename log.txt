@@ -1,0 +1,4 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  283007 ms  no end after 280 s, at leaving the page, waiting for Page.navigate http://127.0.0.1:35969/apps.html; idle; 3 did not load, first 404 http://127.0.0.1:35969/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":286327,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":false,"ms":283007,"why":"no end after 280 s, at leaving the page, waiting for Page.navigate http://127.0.0.1:35969/apps.html; idle; 3 did not load, first 404 http://127.0.0.1:35969/favicon.ico","errors":[]}]}
+(node:2801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/as-released.mjs",
+  "--only",
+  "gone: nothing on the lifting page moves, on a laptop"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 289
+}
