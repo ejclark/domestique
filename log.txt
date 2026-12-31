@@ -1,0 +1,58 @@
+pass  first run  2128 ms
+pass  group ride sheet opens where it can be tapped  8019 ms
+pass  laps by voice (mock)  12881 ms
+pass  coach strip keeps every view clear (vo2, group)  57955 ms
+pass  stop, resume, done  8168 ms
+pass  the Lab, in Settings and on the ride  24801 ms
+pass  discard a saved ride  10035 ms
+pass  the browser killed right after a word: the word is kept  32443 ms
+pass  Done sends the whole report, from two devices, one with the signal cut  150669 ms
+pass  the phone’s workout on the laptop, signed out and in  30032 ms
+pass  the workout open on the phone, on the laptop  51990 ms
+pass  one frame for a whole workout: nothing changes places from set to set to the end  154135 ms
+pass  stop a workout now and copy the report, from a set and from a rest  43638 ms
+pass  the finish: every word whole, and "Don't count this workout" in view, over nothing  206121 ms
+pass  every moving figure: never back, never a jump, on a slow computer  59591 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  19916 ms
+pass  a page that loads again in the middle of a lift goes on by itself  22306 ms
+pass  a how-to page shows right beside wrong, in step  23449 ms
+pass  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  34429 ms
+pass  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  82523 ms
+pass  someone new sets their weights: seen at once, a little or a lot, and kept  52370 ms
+pass  a rest is read at a glance  32248 ms
+FAIL  a workout left halfway: every way into Lifting lands on what is left  6248 ms  on a phone on its side: Romanian deadlift runs 15 px out
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  194246 ms
+pass  a new version mid-ride, no sensors  47560 ms
+pass  views wait for their sensor  36850 ms
+pass  the release's workout pictures  113864 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":321784,"results":[{"name":"first run","device":"pixel6","ok":true,"ms":2128,"detail":{"view":"412x915","preflight":"No sensors? See a demo","start":"Start without sensorsclock and voice cues only, not saved"}},{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":8019,"detail":{"note":"demo, build"}},{"name":"laps by voice (mock)","device":"pixel6","ok":true,"ms":12881,"detail":{"said":"Okay, a lap every 10 minutes. Say undo that if I got it wrong."}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":57955,"detail":{"checked":27}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":8168,"detail":{"h":915,"page":915,"last":875}},{"name":"the Lab, in Settings and on the ride","device":"pixel6","ok":true,"ms":24801,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":10035,"detail":{"best":210}},{"name":"the browser killed right after a word: the word is kept","device":"pixel6","ok":true,"ms":32443,"detail":[{"kind":"lift","after":1,"died":1069,"device":true,"online":false,"lost":false},{"kind":"ride","after":1,"died":1149,"device":true,"online":false,"lost":false}]},{"name":"Done sends the whole report, from two devices, one with the signal cut","device":"pixel6","ok":true,"ms":150669,"detail":[{"cut":false,"letters":21746,"lines":246,"held":"3"},{"cut":true,"letters":21736,"lines":246,"held":"3"}]},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":30032,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":51990,"detail":{"late":669,"apart":0}},{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":true,"ms":154135,"detail":{"sets":564,"rests":42}},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":43638,"detail":{"ways":4}},{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"pixel6","ok":true,"ms":206121,"detail":{"looked":26,"drawn":96}},{"name":"every moving figure: never back, never a jump, on a slow computer","device":"pixel6","ok":true,"ms":59591,"detail":{"a set, from picking up to counting":"301 pictures, at most 34 ms apart, slowed 4 to 4 times","a rest between two sets":"110 pictures, at most 40 ms apart, slowed 4 to 4 times","the next lift, from standing to clean reps":"620 pictures, at most 50 ms apart, slowed 4 to 4 times"}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":true,"ms":19916,"detail":{"kept":"flat","next":"3D"}},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":22306,"detail":{"sets":1}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":23449,"detail":{"rdl":[186,551],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift","device":"pixel6","ok":true,"ms":34429,"detail":{"two":{"db-hip-thrust":1,"ez-hip-thrust":1,"glute-bridge":1,"reverse-crunch":1,"face-pull":1,"push-up":1}}},{"name":"no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size","device":"pixel6","ok":true,"ms":82523,"detail":{"looked":195}},{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":true,"ms":52370,"detail":{"sizes":5,"moments":["laptop 1280 2/2/2/3","laptop 1440 2/2/2/3","laptop short 2/2/2/3","TV 2/2/2/3","phone 3/3/3/1","small phone 3/3/3/1","phone on its side 3/3/3/1"]}},{"name":"a rest is read at a glance","device":"pixel6","ok":true,"ms":32248,"detail":{"rests":9}},{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":false,"ms":6248,"why":"on a phone on its side: Romanian deadlift runs 15 px out","errors":[]},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":194246,"detail":{"looked":41,"sizes":7,"most":13}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":47560,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"views wait for their sensor","device":"pixel6","ok":true,"ms":36850,"detail":{"bare":"overview,data"}},{"name":"the release's workout pictures","device":"pixel6","ok":true,"ms":113864,"detail":{"pictures":13}}]}
+(node:2492) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 26 s  the Lab, in Settings and on the ride  24801 ms
+ended after 32 s  the phone’s workout on the laptop, signed out and in  30032 ms
+ended after 34 s  the browser killed right after a word: the word is kept  32443 ms
+ended after 54 s  the workout open on the phone, on the laptop  51990 ms
+ended after 59 s  coach strip keeps every view clear (vo2, group)  57955 ms
+ended after 107 s  a new version mid-ride, no sensors  47560 ms
+ended after 117 s  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  82523 ms
+ended after 144 s  views wait for their sensor  36850 ms
+ended after 147 s  first run  2128 ms
+ended after 152 s  Done sends the whole report, from two devices, one with the signal cut  150669 ms
+ended after 155 s  group ride sheet opens where it can be tapped  8019 ms
+ended after 164 s  stop, resume, done  8168 ms
+ended after 165 s  laps by voice (mock)  12881 ms
+ended after 174 s  discard a saved ride  10035 ms
+ended after 181 s  one frame for a whole workout: nothing changes places from set to set to the end  154135 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 195 s  the flat figure is never swapped for the 3D one while it is being read  19916 ms
+ended after 204 s  a page that loads again in the middle of a lift goes on by itself  22306 ms
+ended after 209 s  stop a workout now and copy the report, from a set and from a rest  43638 ms
+ended after 218 s  a how-to page shows right beside wrong, in step  23449 ms
+ended after 231 s  the release's workout pictures  113864 ms
+ended after 239 s  a workout left halfway: every way into Lifting lands on what is left  6248 ms  FAIL on a phone on its side: Romanian deadlift runs 15 px out
+ended after 239 s  the finish: every word whole, and "Don't count this workout" in view, over nothing  206121 ms
+ended after 239 s  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  34429 ms
+ended after 248 s  every lifting screen: a dozen words, nothing cut, lifts still new  194246 ms
+ended after 251 s  a rest is read at a glance  32248 ms
+ended after 262 s  someone new sets their weights: seen at once, a little or a lot, and kept  52370 ms
+ended after 322 s  every moving figure: never back, never a jump, on a slow computer  59591 ms
