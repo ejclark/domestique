@@ -123,13 +123,15 @@ footer { flex: none; display: grid; grid-template-columns: 1fr 58px; gap: 10px; 
 @media (prefers-reduced-motion: reduce) { .fade, .from-right, .from-left { animation: none; } }
 
 /* he shows it: one picture, one line under it */
-:is([data-way="loop"], [data-way="looplong"]) #how { display: none; }
-:is([data-way="loop"], [data-way="looplong"]) #ctl { grid-template-columns: minmax(0, 230px); justify-content: center; }
+:is([data-way="loop"]) #how { display: none; }
+:is([data-way="loop"]) #ctl { grid-template-columns: minmax(0, 230px); justify-content: center; }
 #which button:first-child { flex-grow: 1.5; }
 .shown { display: flex; flex-direction: column; gap: 6px; } .tech { flex: 1 1 0; min-height: 0; position: relative; cursor: pointer; }
 .tech > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .tech > video { position: absolute; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
 .tech > .way { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; pointer-events: none; } .tech > .way[data-on="true"] { opacity: 1; } .tech > .way > img { inset: 0 auto 0 50%; width: auto; height: 100%; aspect-ratio: 1; translate: -50% 0; object-fit: contain; mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent); }
 .tech > .way > img + img { animation: none; opacity: 0; transition: opacity .3s; } .tech > .way[data-on="true"] > img + img { opacity: 1; transition: opacity .35s .95s; }
-.tech[data-held="true"]::after { content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 30px; translate: -50% -50%; border: solid #f3f0e9; border-width: 0 8px; box-shadow: 0 0 0 20px #04070ebb; background: #04070ebb; }
 .line { flex: none; height: 42px; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: center; text-align: center; font: 700 20px/1.05 var(--num); }
 .line[data-part="pair"] { font-size: 16.5px; } .line[data-part="pair"] > span + span::before { content: '✕ '; color: var(--warn); } .line[data-part="pair"] > span:first-child::before { content: '✓ '; color: var(--done); } .line > span { animation: fade .25s ease-out; text-wrap: balance; }
+/* a small mark says he can be held still */
+.tech::before { content: ''; position: absolute; z-index: 1; right: 9px; bottom: 9px; width: 30px; height: 30px; border-radius: 50%; opacity: .72; pointer-events: none; background: #04070ecc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='%23f3f0e9'%3E%3Cpath d='M10.5 9.5h3v11h-3zM16.5 9.5h3v11h-3z'/%3E%3C/svg%3E"); }
+.tech[data-held="true"]::before { opacity: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='%23f3f0e9'%3E%3Cpath d='M11.5 8.5l10 6.5-10 6.5z'/%3E%3C/svg%3E"); }
