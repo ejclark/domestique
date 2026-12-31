@@ -65,20 +65,16 @@
   <link rel="stylesheet" href="strength.css">
   <link rel="stylesheet" href="strength-wide.css">
   <link rel="stylesheet" href="strength-set.css"><!-- a set, and what stands before the first one -->
-  <link rel="stylesheet" href="lift-coming.css">
   <link rel="stylesheet" href="parts.css">
   <link rel="stylesheet" href="watch.css">
   <link rel="stylesheet" href="body.css">
   <link rel="stylesheet" href="progress.css">
   <link rel="stylesheet" href="limits.css">
-  <link rel="stylesheet" href="asks.css"><!-- the questions before the first set, and the how-to sheet -->
   <link rel="stylesheet" href="strength-lesson.css">
-  <link rel="stylesheet" href="position.css"><!-- practice the position: in and out of a lift, no reps -->
   <link rel="stylesheet" href="strength-places.css"><!-- the way back out of a workout, and its card on the first screen -->
   <link rel="stylesheet" href="strength-finish.css">
   <link rel="stylesheet" href="update.css">
   <link rel="stylesheet" href="lift-finish.css"><!-- the workout over, ended early, paused or left open -->
-  <link rel="stylesheet" href="not-counted.css">
   <link rel="stylesheet" href="gear.css"><!-- the ride page's own microphone switch -->
   <link rel="stylesheet" href="from.css">
   <link rel="stylesheet" href="week.css"><!-- the week, plan settings and what they usually lift -->
@@ -87,14 +83,12 @@
   <link rel="stylesheet" href="lift-frame.css"><!-- one place for each thing from get set to the end, on a laptop or a TV; over the sheets above -->
   <link rel="stylesheet" href="lift-mic.css"><!-- what the microphone shows, "back" by tap -->
   <link rel="stylesheet" href="lift-recap.css"><!-- the lifts of a day in pictures: even rows, and the recap at the end -->
-  <link rel="stylesheet" href="lift-visits.css"><!-- what is left of a workout they stopped, on the first screen -->
   <link rel="stylesheet" href="lift-strip.css"><!-- a phone held upright: the buttons beside the microphone, so nothing above makes room for them -->
   <link rel="stylesheet" href="lift-phone-rest.css"><!-- a rest on a phone held upright: the lifter first, what he does about the weight under him, time and reps along the foot -->
   <link rel="stylesheet" href="lift-weight-now.css"><!-- the weight can be changed at every moment: before the first set, in a set's options, and on the coming weight itself -->
   <link rel="stylesheet" href="lift-phone-start.css"><!-- a phone held upright: today's lifts are the first screen, and one tapped has all of it -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
   <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
-  <link rel="stylesheet" href="lift-peek.css"><!-- the lift once more, small, in a set -->
   <link rel="stylesheet" href="lift-lesson.css"><!-- a lift that teaches itself: well, then the mistake (lift-lesson.js) -->
   <link rel="stylesheet" href="lift-loop.css"><!-- a lift going round for ever, one part for every page -->
   <link rel="stylesheet" href="lift-sides.css"><!-- where it stands on the how-to: a rep from the front, then from the side -->
@@ -406,7 +400,7 @@
       <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
     </section>
 
-    <!-- Getting into a lift and out again, before any reps (position-ui.js, position.css). Nothing here is counted or saved -->
+    <!-- Getting into a lift and out again, before any reps (position-ui.js, strength-lesson.css). Nothing here is counted or saved -->
     <section id="position" class="st-pos" role="dialog" aria-labelledby="position-title" hidden>
       <div class="st-pos-bar"><h1 id="position-title"></h1><button id="position-close" class="st-ghost" type="button">Close</button></div>
       <div id="position-fig" class="st-pos-fig" aria-hidden="true"></div>
