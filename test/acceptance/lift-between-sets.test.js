@@ -125,7 +125,7 @@ test('Q: It asks both: which number goes with which lift? The question says it, 
   await h.say('two');
   await h.wait(3);
   assert.match(h.b.openAsk().line, /^Incline press: how many more\?/);
-  assert.deepEqual(h.b.openAsk().words, ['two left', 'one short']);
+  assert.deepEqual(h.b.openAsk().words, ['two left']);
   await h.wait(30);
   assert.doesNotMatch(h.since(from).join(' '), /left on each/);
   await h.say('one');

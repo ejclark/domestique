@@ -125,7 +125,8 @@
   #summary[data-scene="true"] > .st-open:not([hidden]) ~ .st-on-next, #summary[data-scene="true"]:has(> .st-open:not([hidden])) > #sum-still { display: none; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 { margin: 0 0 4px; font-size: 22px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard h2 > small { display: inline; margin-left: 6px; color: var(--mark-cyan); font: 600 18px/1.2 var(--font-text); }
-  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:has([aria-pressed="true"]) h2 > small { visibility: hidden; } /* answered: its room stays, so nothing moves */
+  body.st-lift #summary[data-scene="true"]:not([hidden]) > .st-hard:has([aria-pressed="true"]) h2 > small { color: var(--muted); font-size: 14px; }
+  #summary[data-scene="true"] > .st-hard > .st-hard-said:not([data-fault="true"]) { display: none; } /* the title's line says where it is kept, so the answer moves nothing */
   /* one line when a question or next time's weights stand right above it: a second one ran into them */
   body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard h2:has(> small) { font-size: 20px; }
   body.st-lift #summary[data-scene="true"]:not([hidden]):has(> :is(.st-open:not([hidden]), #sum-weights:not(:empty))) > .st-hard h2 > small { font-size: 14px; white-space: nowrap; }

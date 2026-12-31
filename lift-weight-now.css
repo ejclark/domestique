@@ -50,9 +50,11 @@
   .st-set-what > .st-next-lb { display: inline-flex; align-items: center; }
   .st-set-what > .st-next-lb > small { margin-right: 10px; color: var(--muted); font: 600 18px/38px var(--font-text); }
   .st-set-what > .st-next-lb > b { font: inherit; }
-  /* Beside him there is no width for one line: the two steps stand under the weight */
-  #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:has(> .st-by-step) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.28em; width: 150px; order: 2; }
-  .st-lift #live#live[data-tall="true"] .st-by-step { order: 1; width: 48px; margin: 5px 8px 0 0; }
+  /* Beside him the line is short: the same, smaller */
+  #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:has(> .st-by-step) :is(.st-n, .st-u, .st-per) { font-size: 18px; }
+  #live#live[data-tall="true"] .st-per > .st-hand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* "20 lb each" */
+  .st-lift #live#live[data-tall="true"] :is(.st-next-target, .st-target) .st-by-step { width: 24px; height: 25px; margin: 0 5px 0 0; font-size: 20px; line-height: 25px; }
+  .st-lift #live#live[data-tall="true"] :is(.st-next-target, .st-target) .st-by-step ~ .st-by-step { margin: 0 0 0 5px; }
   #live[data-tall="true"] > .st-set-what > .st-next-lb { display: flex; flex-wrap: wrap; width: 150px; line-height: 27px; }
   #live[data-tall="true"] > .st-set-what > .st-next-lb > small { font-size: 17px; line-height: 27px; }
 }

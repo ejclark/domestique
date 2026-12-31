@@ -77,12 +77,15 @@ export const liftPileupsScenario = {
       if (which === 'a warm-up') while (await p.evaluate(`/Warm-up/.test(document.querySelector('.st-next-set')?.textContent ?? '')`)) { await go(); await run(55); await over(); await run(3); }
     }
     await run(8); await both('how many more could you have done');
-    if (!(await tap('#ask-box button'))) throw new Error('nothing asks how many more after a pair');
+    await run(2); // a button that has just come up takes no press yet
+    if (!(await tap('#ask-box button', 2))) throw new Error('nothing asks how many more after a pair');
     await look('how many did you get'); // "2+ short" wants the number
-    for (let k = 0; k < 4 && await tap('#ask-box button'); k += 1) await run(1);
+    for (let k = 0; k < 4 && await tap('#ask-box button', 2); k += 1);
     await say('make it a hundred', 3); await both('a big jump asked about'); await say('no', 3);
     await run(100); await both('the rest is over, waiting for ready');
-    await run(300); await both('minutes behind');
+    await run(300);
+    for (let k = 0; k < 3 && await p.evaluate(`!document.getElementById('still').hidden`); k += 1) await say('carry on', 2); // nobody there for minutes: it paused, and that screen lies over the workout on purpose
+    await both('minutes behind');
     if (seen.size) throw new Error(`${seen.size} piles in ${looked} looks: ${[...seen].map(([what, at]) => `${what} (${at.join(', ')})`).join('; ')}`);
     return { looked };
   },

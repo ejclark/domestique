@@ -109,7 +109,7 @@ export const asks = {
     const k = this.tankOf().at(-1); // of a pair, the one just done first
     if (k == null) return null;
     const both = this.tank.rows.length > 1 || Boolean(this.tank.pair);
-    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left', 'one short'], buttons: [...(s.log[k].toldReps || s.log[k].open || s.log[k].reps < 3 ? [] : SHORTS), ...[0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)])] };
+    return { id: 'tank', free: true, early: Boolean(this.tank.shown), line: both ? `${liftName({ ex: s.log[k].ex, name: EXERCISES[s.log[k].ex].name })}: how many more?` : 'How many more could you have done?', words: [this.tankOf().length > 1 ? 'two and one' : 'two left'], buttons: [...(s.log[k].toldReps || s.log[k].open || s.log[k].reps < 3 ? [] : SHORTS), ...[0, 1, 2, 3, 4].map((n) => [`r${n}`, n === 4 ? '4+' : String(n)])] };
   },
 
   /** The question about the last set once more, big: its line was pressed. @returns {boolean} false: it has its answer */
