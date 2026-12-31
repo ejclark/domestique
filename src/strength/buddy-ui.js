@@ -12,6 +12,7 @@ import { WordsOut } from '../words-out.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { ReportOut } from './report-out.js';
+import { gentleOut } from './between.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
@@ -261,6 +262,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       micOff = false;
       seen.clear();
       log.begin({ name, build });
+      log.gentle = () => gentleOut(session);
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.brief);
       else buddy.intro();
@@ -301,6 +303,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     free: () => !buddy || buddy.idle(Date.now()),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy && tried(buddy.session, () => buddy.skipLift(ex, true)),
+    lowers: () => Boolean(buddy && tried(buddy.session, () => buddy.lowers())),
     swapLift: () => Boolean(buddy && tried(buddy.session, () => buddy.swapLift())),
     stand: () => (buddy ? buddy.stand() : false),
     more: () => buddy?.more(),

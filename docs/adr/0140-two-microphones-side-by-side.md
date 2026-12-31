@@ -1,4 +1,4 @@
-# 0138 Two microphones side by side, to find out which one hears a lifter on a laptop
+# 0140 Two microphones side by side, to find out which one hears a lifter on a laptop
 
 - Status: accepted, a trial (the owner found the first test encouraging on Dec 31, 2026)
 - Date: 2026-12-31

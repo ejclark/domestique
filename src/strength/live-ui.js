@@ -108,7 +108,7 @@ function targetKids(step, count = null, { kit, aim = null } = {}) {
   const { reps, load, tempo } = targetParts(step);
   const n = count ? cell({ n: String(count.n), u: ` / ${count.of}`, sub: count.sub }, count.dim ? 'st-cell st-dim' : 'st-cell') : cell(reps);
   if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
-  return [n, el('span', 'st-by st-off', ' × '), stepped(cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), step, aim), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo)] : [])];
+  return [n, el('span', 'st-by st-off', ' × '), stepped(cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), step, aim), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])];
 }
 
 /**
@@ -130,7 +130,7 @@ export const isWaiting = (v) => ['watch', 'lead', 'switch'].includes(v?.state);
  * @returns {[string, string]}
  */
 export function countWords(v, step, since = 0) {
-  const [name, of] = step.kind === 'warmup' ? ['Warm-up', ` ${step.set} of ${step.of}`] : [`Set ${step.set} of ${step.of}`, ''];
+  const [name, of] = step.kind === 'warmup' ? ['Warm-up', ` ${step.set} of ${step.of}`] : [`Set ${step.set} of ${step.of}${step.lower ? ', slow lowers' : ''}`, ''];
   if (!v || ['off', 'own'].includes(v.state)) return [name, `${of}${step.pair ? ` · superset ${step.pair}` : ''}`];
   if (isWaiting(v)) return [name, `${of} · ${v.side > 1 ? `now the ${sideName(step, v.side)}, ` : ''}start in ${v.left}`];
   if (v.state === 'finished') return [name, `${of} · that's ${v.of}${putsDown(step.ex) ? ` · ${downStep(since)}` : ''}`]; // how a press comes down, the step the figure is doing
@@ -453,7 +453,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
     return [
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set, ...(step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `, then ${aim.weight} lb`)] : [])), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo)] : [])), onWeight(sayKid(from, step), step, pick),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])), onWeight(sayKid(from, step), step, pick),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });

@@ -149,7 +149,7 @@ const only = (views) => { for (const [id, [round, up]] of Object.entries(views))
 // both biceps stay in sight all the way up, under the weights (the motion's own camera, lifts/curl.js)
 only({ curl: [65, 3], 'hammer-curl': [65, 3], 'ez-curl': [62, 8], 'ez-reverse-curl': [62, 8], 'band-curl': [62, 8], 'incline-curl': [60, 12], 'preacher-curl': [50, 14] });
 // from behind: hamstrings and glutes, calves, back and the back of the shoulders
-only({ rdl: [-38, 8], 'ez-rdl': [-38, 8], 'calf-raise-bw': [-20, 8], 'ez-row': [-45, 15], 'band-row': [-45, 12], 'rear-delt-fly': [60, 15] });
+only({ rdl: [-38, 8], 'ez-rdl': [-38, 8], 'calf-raise-bw': [-20, 8], 'ez-row': [-45, 15], 'band-row': [-45, 12], 'rear-delt-fly': [60, 15], 'pull-up': [-58, 4], 'chin-up': [-58, 4] });
 // the front of him, the weight clear of his face
 only({ 'ez-ohp': [60, 8], 'band-lateral-raise': [66, 8], 'lean-lateral-raise': [64, 5], 'push-up': [48, 6], 'ez-floor-press': [20, 25], 'skull-crusher': [38, 14], kickback: [6, 8] });
 // on the leg attachment, and hips across the bench
@@ -165,4 +165,4 @@ export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };
  * the working muscle and the number on the weight show. Left out: a main view that stands there already, the two presses he sees from above (his own rule), and the squat with no weight, whose one cue in a set is read from the main view.
  */
 export const OPENS = Object.fromEntries(['row', 'cs-row', 'ez-row', 'band-row', 'split-squat', 'reverse-lunge', 'goblet-squat', 'db-squat', 'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'leg-extension', 'leg-curl',
-  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull'].map((id) => [id, 'side']));
+  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull', 'pull-up', 'chin-up'].map((id) => [id, 'side']));

@@ -1,5 +1,5 @@
 /**
- * Two microphones side by side (explore, ADR 0138): what is said, what counts as understood, and what it comes to. No page and no sound here.
+ * Two microphones side by side (explore, ADR 0140): what is said, what counts as understood, and what it comes to. No page and no sound here.
  * Understood means that the lifting page would have done the right thing (strength/heard.js): "8 reps" and "eight reps" are one order.
  */
 import { parseHeard } from './strength/heard.js';

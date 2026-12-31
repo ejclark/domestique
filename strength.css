@@ -50,6 +50,8 @@ body.st-lift { margin: 0; color: var(--text); font-family: var(--font-text); }
 .st-sheet-foot { position: sticky; bottom: 0; background: var(--bg); padding: 6px 0 10px; }
 
 .st-kit, .st-edit-row { display: grid; gap: 8px; margin-top: 8px; }
+.st-kit-note { display: block; }
+.st-kit label:has(.st-kit-note) { align-items: flex-start; }
 .st-kit label, .st-edit-row label { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .st-lift input[type="number"] { width: 4.5em; font: 600 16px var(--font-num); padding: 8px; border-radius: 10px; border: 1px solid var(--edge); background: var(--bg); color: var(--strong); }
 .st-edit-row { border-top: 1px solid var(--edge); padding-top: 8px; grid-template-columns: repeat(2, auto); }

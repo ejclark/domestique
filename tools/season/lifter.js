@@ -13,6 +13,8 @@ import { numbers } from './numbers.js';
  * bar of the leg attachment (guesses for a made-up 170 lb body; NUMBERS.body scales them all).
  */
 const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, 'db-squat': 55, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
+/** What a bodyweight lift moves: all of them, and how many they have in them the first time (a guess: few). Only their own strength changes it. */
+const HANGS = { 'pull-up': { moves: 170, first: 5 }, 'chin-up': { moves: 170, first: 6 } };
 /** A lift the program swaps in: how strong they are on it beside a lift they already do (guesses; NUMBERS.alike scales them). */
 const LIKE = {
   'lean-lateral-raise': ['lateral-raise', 0.85], kickback: ['triceps', 0.5], 'skull-crusher': ['triceps', 2], 'incline-curl': ['curl', 0.85],
@@ -71,6 +73,7 @@ export class Body {
   /** The load on the body for the app's number. */
   load(ex, weight) {
     const e = this.R.EXERCISES[ex];
+    if (HANGS[ex]) return HANGS[ex].moves * this.n.body;
     if (e.load === 'body') return 1;
     if (e.load === 'band') return BAND[weight] ?? 1;
     return weight + (BODY[ex] ?? 0) * this.n.body;
@@ -82,7 +85,8 @@ export class Body {
     const own = this.first[ex];
     const like = LIKE[ex];
     const wobble = this.who.noise ? 1.5 * this.c.bell('lift', ex) : 0;
-    if (own) this.ten[ex] = tenFrom(Math.max(1, own.reps + this.who.spare + wobble), this.load(ex, own.weight), this.n.curve);
+    if (HANGS[ex]) this.ten[ex] = tenFrom(Math.max(1, HANGS[ex].first + (this.who.pulls ?? 0) + wobble), this.load(ex, 0), this.n.curve);
+    else if (own) this.ten[ex] = tenFrom(Math.max(1, own.reps + this.who.spare + wobble), this.load(ex, own.weight), this.n.curve);
     else if (like) this.ten[ex] = Math.max(0.5, (this.start(like[0]) - this.load(like[0], 0)) * like[1] * this.n.alike + this.load(ex, 0));
     else throw new Error(`the made-up lifter has never seen ${ex}: say in LIKE how strong they are on it`);
     return this.ten[ex];
@@ -174,6 +178,7 @@ export class Body {
 /** What they do with a set. @param {Body} body @param {object} step the app's step @param {number} t @param {string} id for the draw @returns {{reps: number, spare: number, says: number|null}} */
 export function doSet(body, step, t, id) {
   const { who, n, c } = body;
+  if (step.lower) return { reps: step.reps, spare: 1, says: null }; // slow lowerings: a chair does the way up, so these are always there
   const leave = step.rir?.[0] ?? 2; // how many the page says to leave
   const could = Math.max(0, Math.floor(body.could(step.ex, step.weight, t) + 1e-9));
   const wants = { asked: step.open ? could - leave : step.reps, tank: Math.min(step.high, could - leave), last: step.set === step.of ? could - leave : step.reps, grind: Math.max(step.reps, Math.min(20, could)) }[who.does];

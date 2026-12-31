@@ -37,6 +37,7 @@ function ballUp(solved, s, height) {
 export function edges(g, w) {
   if (g.kind === 'legs') return [...w.points, [1.42, 0, 0.15], [-0.34, 0.3, 0.15], [-0.34, 0, 0.1]];
   if (g.kind === 'bell') { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), n = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => { const d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return sub(v, mul(a, d)); }); return [-0.15 * z, 0.15 * z].flatMap((e) => n.flatMap((v) => [-r, r].map((h) => add(add(w.at, mul(a, e)), mul(v, h))))); }
+  if (g.kind === 'pullbar') return [-0.56, 0.56].map((z) => [0, g.y + 0.08, z]);
   if (g.kind === 'bar') return [-0.6, 0.6].map((e) => add(w.at, mul(w.axis, e)));
   if (g.kind === 'band' || g.kind === 'cloth') return w.points;
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];

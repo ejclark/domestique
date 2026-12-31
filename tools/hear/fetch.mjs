@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The hearing tests' files, put into the built site as voice/ (ADR 0119): NVIDIA's reader from the sherpa-onnx release, and Microsoft's onnxruntime-web
- * from npm, and for the laptop's test Moonshine's program (ADR 0138). Fetched while the site is built, so 60 MB never enter the repository. Each has to be the very file that was tested (src/hear-page.js FILES).
+ * from npm, and for the laptop's test Moonshine's program (ADR 0140). Fetched while the site is built, so 60 MB never enter the repository. Each has to be the very file that was tested (src/hear-page.js FILES).
  * A build never fails on it: without them the page says that it stopped, and everything else goes live.
  *   node tools/hear/fetch.mjs <built site>/voice
  */
@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const READER = 'sherpa-onnx-nemo-ctc-en-conformer-small', ORT = 'onnxruntime-web-1.31.1.tgz';
-/** The laptop's test with two microphones (ADR 0138): the engine's own program, 14 MB. Its index.js names the others, so they all come. The 165 MB model isn't here: the page has it from its makers. */
+/** The laptop's test with two microphones (ADR 0140): the engine's own program, 14 MB. Its index.js names the others, so they all come. The 165 MB model isn't here: the page has it from its makers. */
 const LAPTOP = ['moonshine.wasm', 'moonshine.mjs', ...'agent-flow asset-downloader embedding-model enums errors events grapheme-to-phonemizer index intent-recognizer mic-transcriber microphone-transcriber module stream stt-worker-host stt-worker-protocol text-to-speech transcriber tts-worker-host tts-worker-protocol types voice-clone'.split(' ').map((f) => `${f}.js`)];
 export const FROM = [
   { url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${READER}.tar.bz2`, sha256: '83dcb462aece5bef4e8072c267419389f0b8d1f91152d8851765f284ff664caa', take: { 'reader.onnx': `${READER}/model.int8.onnx`, 'tokens.txt': `${READER}/tokens.txt` } },

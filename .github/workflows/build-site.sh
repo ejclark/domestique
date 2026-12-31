@@ -27,7 +27,7 @@ done
 if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi
 # The hearing test's 60 MB (ADR 0119) come from their makers while a real deploy is built, never into the repository and never in a test's build.
 if [ -n "${HEAR_FILES:-}" ] && [ -f "$SRC/tools/hear/fetch.mjs" ]; then node "$SRC/tools/hear/fetch.mjs" "$OUT/voice"; fi
-# The engine of the test with two microphones (ADR 0138) starts workers of its own, so its files stand under the address its helper looks after.
+# The engine of the test with two microphones (ADR 0140) starts workers of its own, so its files stand under the address its helper looks after.
 if [ -d "$OUT/voice/moonshine" ]; then mkdir -p "$OUT/two-mics" && mv "$OUT/voice/moonshine" "$OUT/two-mics/voice"; fi
 # Stamp the commit onto the style sheets and scripts that a page names: it says which version a page is (src/update-note.js, sw.js). The scripts
 # themselves carry no stamp, or every one of them would be a new file in every release; files.json below keeps two builds apart (docs/adr/0131).

@@ -7,7 +7,7 @@ import { GROUPS, pairKey } from './sets.js';
 import { SPLITS } from '../strength/program.js';
 import { action } from '../part-action.js';
 
-const KIT = { dumbbells: 'adjustable dumbbells', lightdb: 'light dumbbells', ezbar: 'EZ bar', bench: 'bench', legext: 'leg extension', legcurl: 'leg curl', preacher: 'preacher pad', bands: 'bands', anchor: 'door anchor' };
+const KIT = { dumbbells: 'adjustable dumbbells', lightdb: 'light dumbbells', ezbar: 'EZ bar', bench: 'bench', legext: 'leg extension', legcurl: 'leg curl', preacher: 'preacher pad', bands: 'bands', anchor: 'door anchor', pullbar: 'pull-up bar' };
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 /** Exercises named before the rest is a number. */
 const NAMED = 3;

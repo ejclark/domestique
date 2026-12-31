@@ -13,9 +13,11 @@
  * several (a sleeping phone), only the latest is fired.
  */
 
+import { EXERCISES } from './library.js';
 import { OVER_SEC } from './rest-flow.js';
 import { leftSec } from './planner.js';
 import { back, tried } from './step-back.js';
+import { keepMove } from './between.js';
 
 /** Rest after a set whose superset partner was dropped (planner.js ROUND_REST). */
 const FULL_REST = 75;
@@ -49,6 +51,9 @@ export const spaced = (steps) => steps.map((s, k) => {
 
 /** A rest gives at least this much before the getting in starts, seconds. */
 const REST_FIRST = 20;
+/** Slow lowerings in a set, once the pull-ups run out: 5 seconds down each (sources.js slow-lowers; three is our own number). */
+export const LOWERS = 3;
+
 /** How much of a rest is the getting in: the next set's own time for it, where nothing has to be set up. @param {object|null} from @param {object|null} next @param {(step: object) => number} getIn */
 export function getInRest(from, next, getIn, sec = from?.restSec ?? 0, done = false) {
   if (!from || !next || next.own || (from.ex === next.ex ? from.weight !== next.weight : !done)) return 0; // own: nothing counts them in, so the clock runs to its end; another lift only where it is `done` before: everything for it is out (the plan's minutes leave that half a minute as spare)
@@ -114,6 +119,8 @@ export class Session {
     this.restAt = 0; // when the rest on screen began
     this.stillFrom = null; // it stands still, and this is when it should have moved on
     this.asked = false; // they asked for that: "pause"
+    this.moves = []; // the gentle moves in the rests so far (between.js), the one going on last
+    this.warmUp = null; // 'done' or 'skipped' (warm-up.js)
     this.trail = []; // how it stood before each thing they did (step-back.js), the newest last
     this.undone = []; // sets taken off the list again: kept, never counted
     this.page = null; // { keep, put }: what the page holds that a step back has to put back as well (a swapped lift)
@@ -126,8 +133,8 @@ export class Session {
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd, joined } = this;
-    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd, ...(joined && { joined }) }) };
+    const { steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd, restAt, moves, warmUp, joined } = this;
+    return { ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, ...(moves.length && { moves: structuredClone(moves) }), ...(warmUp && { warmUp }), raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd, restAt, ...(joined && { joined }) }) };
   }
 
   /**
@@ -137,13 +144,14 @@ export class Session {
   static restore(data, { now, savedAt, restSec = 30 }) {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, undone: data.undone ?? [], taught: data.taught ?? null, chosen: typeof data.chosen === 'string' ? { [data.chosen]: -1 } : data.chosen ?? {}, // one lift's name, before a pair could have two
-       raised: new Set(data.raised), limits: data.limits ?? [], times: data.times ?? {} });
+       raised: new Set(data.raised), moves: data.moves ?? [], warmUp: data.warmUp ?? null, limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'set') s.reopened = s.i;
     if (data.short) Object.assign(s, data.short, { quick: true }); // "did you get them all?" is still open
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed
     s.restAt = s.aliveAt = now; // that time is counted: not once more when they carry on
     if (s.phase === 'rest') Object.assign(s, { restSec, restEnd: now + restSec * 1000 });
     if (s.phase === 'rest' && data.restEnd && wasBrief(now, savedAt)) Object.assign(s, { joined: data.joined ?? 0, restSec: data.restSec, restEnd: Math.max(data.restEnd, now + 10000) }); // with room for the ten-second call
+    keepMove(s, data.restAt, now, wasBrief(now, savedAt));
     if (data.stillFrom != null && wasBrief(now, savedAt)) s.staysStill(data, now);
     return s;
   }
@@ -334,7 +342,7 @@ export class Session {
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.picked(s.ex) && this.chosen[s.ex] !== this.i) this.choose(s.ex, null); // what was picked during this set is for the next one
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
@@ -412,7 +420,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) told(row, reps), this.shorts.delete(row);
+    if (reps != null) told(row, reps), this.shorts.delete(row), this.ranOut(row);
     if (reps != null) this.short();
     if (weight != null) row.weight = Math.max(0, weight);
   }
@@ -492,7 +500,7 @@ export class Session {
   fix(i, { reps = null, rir = null }) {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
-    if (reps != null) told(row, reps), this.shorts.delete(row);
+    if (reps != null) told(row, reps), this.shorts.delete(row), this.ranOut(row);
     else if (rir > 0) this.whole(row);
     if (reps != null && i === this.log.length - 1) this.short();
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
@@ -515,6 +523,7 @@ export class Session {
     if (!row || (row.toldReps && !this.shorts.has(row))) return null;
     const reps = Math.max(0, this.planned(row) - n);
     told(row, reps);
+    this.ranOut(row);
     this.shorts.set(row, n);
     return reps;
   }
@@ -524,6 +533,7 @@ export class Session {
     if (!this.shorts.delete(row)) return;
     row.reps = this.planned(row);
     delete row.toldReps;
+    this.ranOut(row);
   }
 
   /** The reps of the warm-up just done, as they were told: kept with it, and counted for nothing. @param {number} reps @returns {boolean} */
@@ -570,6 +580,22 @@ export class Session {
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, day: dayOf(s), reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
+  }
+
+  /** The working sets of a bodyweight lift still to come, done as slow lowerings: up on a chair, a slow way down, LOWERS of them, at their own pace. fell: the set that ran out of reps. @returns {boolean} false: none left */
+  lowerFrom(ex, { now = false, fell = null } = {}) {
+    const mine = (s, k) => k >= this.i + (now && this.phase === 'ready' ? 0 : 1) && s.ex === ex && s.kind === 'work' && !s.lower;
+    if (!this.steps.some(mine)) return false;
+    this.steps = this.steps.map((s, k) => (mine(s, k) ? { ...s, lower: true, own: true, was: { own: s.own, reps: s.reps, low: s.low, high: s.high, plan: s.plan }, ...(fell != null && { fell }), reps: LOWERS, low: LOWERS, high: LOWERS, plan: s.plan ?? { reps: s.reps, low: s.low, high: s.high } } : s));
+    return true;
+  }
+
+  /** The reps of a set are known: under the fewest of the plan the sets after it are slow lowerings, and put right they are pull-ups again. Those asked for in words stay. */
+  ranOut(row) {
+    if (row.kind !== 'work' || row.lower || !EXERCISES[row.ex]?.climbs) return;
+    const x = this.steps.find((s) => s.ex === row.ex && s.kind === 'work' && s.set === row.set);
+    if (x && row.reps < (x.plan?.low ?? x.low)) return void this.lowerFrom(row.ex, { fell: row.set });
+    this.steps = this.steps.map((s, k) => { if (k <= this.i || s.ex !== row.ex || s.fell !== row.set) return s; const { lower, fell, was, ...rest } = s; return { ...rest, ...was }; });
   }
 
   /** What hurts now holds these lifts for the rest of the day, as it would have from the start (hurt.js dayWith): their weight is the most they go to. @param {{ex: string, weight: number}[]} items */

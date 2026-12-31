@@ -44,6 +44,7 @@ export const warmWeight = (id, kit, weight, set) => atOrBelow(EXERCISES[id], kit
 /** Two light warm-up sets of the first lift, if it takes a weight (warm-up: a short specific warm-up). */
 function warmups(it, kit) {
   const ex = EXERCISES[it?.ex];
+  if (ex?.climbs) return [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: false, set: 1, of: 1, reps: 5, weight: 0, help: true, restSec: TIMING.WARM_REST }]; // the same lift with some of the weight taken off: by the legs
   if (!ex || ex.load === 'body' || ex.load === 'band' || !it.weight) return [];
   const side = Boolean(ex.side);
   return [
@@ -114,8 +115,11 @@ const aloneRest = (it, workout) => (workout.brisk && EXERCISES[it.ex].kind === '
  */
 export function buildSteps(workout, { superset = false, kit, warmup = true }) {
   if (workout.straight) superset = false;
-  const steps = warmup && !workout.straight ? warmups(workout.items[0], kit) : []; // a straight day names its own
+  const [first, second] = workout.items;
+  const steps = warmup && !workout.straight ? warmups(first, kit) : []; // a straight day names its own
+  const next = warmup && !workout.straight && EXERCISES[first?.ex]?.climbs ? warmups(second, kit) : []; // a lift their gear put in front of the day's own first one: that one keeps its warm-up
   for (const g of groups(workout.items, superset)) {
+    if (g.includes(second)) steps.push(...next);
     if (g.length === 1) {
       if (warmup) steps.push(...oneWarm(g[0], kit));
       for (let s = 1; s <= g[0].sets; s++) steps.push({ ...workStep(g[0], s, kit), restSec: workout.straight && EXERCISES[g[0].ex].load === 'body' && s < g[0].sets ? TIMING.WARM_REST : s < g[0].sets ? aloneRest(g[0], workout) : TIMING.REST_STRAIGHT }); // an easy day's bodyweight sets are there to warm up

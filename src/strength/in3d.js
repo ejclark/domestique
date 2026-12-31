@@ -17,6 +17,7 @@
  */
 import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
+import { isMove } from './gentle.js';
 
 export const IN_3D = true;
 export const MOVED = [
@@ -24,7 +25,7 @@ export const MOVED = [
   'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
   'db-bench', 'incline-press', 'close-press', 'floor-press', 'ez-floor-press', 'push-up', 'seated-ohp', 'ohp', 'ez-ohp',
   'lateral-raise', 'lean-lateral-raise', 'band-lateral-raise', 'triceps', 'skull-crusher', 'kickback',
-  'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
+  'pull-up', 'chin-up', 'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
   'curl', 'hammer-curl', 'incline-curl', 'preacher-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl',
 ];
 
@@ -163,7 +164,7 @@ async function loadAll() {
 export function prepare(lifts) {
   mode ??= asked();
   if (mode === 'off' || why) return Promise.resolve();
-  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
+  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id) || isMove(id)).sort((a, b) => isMove(a) - isMove(b)); // the gentle moves after the lifts: a lift is what opens him
   if (want.length) wanted = want;
   if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
   return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));

@@ -10,6 +10,6 @@ export const RIGHT = {
   'floor-press': 'Elbows halfway out', 'ez-floor-press': 'Elbows halfway out', 'push-up': 'Straight, head to heels', 'seated-ohp': 'Back stays on the pad', ohp: 'Stay standing tall', 'ez-ohp': 'Stay standing tall',
   'lateral-raise': 'Stop at shoulder height', 'lean-lateral-raise': 'Stop at shoulder height', 'band-lateral-raise': 'Stop at shoulder height', triceps: 'Back stays on the pad', 'skull-crusher': 'Stop just past your head',
   kickback: 'Elbow high against your ribs', row: 'Chest faces the floor', 'cs-row': 'Chest stays on the pad', 'ez-row': 'Chest stays still', 'band-row': 'Stay sitting tall', 'band-pull-apart': 'Elbows stay straight',
-  'face-pull': 'Elbows stay at shoulder height', 'rear-delt-fly': 'Chest stays on the pad', curl: 'Elbows stay put', 'hammer-curl': 'Elbows stay put', 'incline-curl': 'Elbows stay put', 'preacher-curl': 'Elbows stay on the pad',
+  'pull-up': 'Legs stay still', 'chin-up': 'Legs stay still', 'face-pull': 'Elbows stay at shoulder height', 'rear-delt-fly': 'Chest stays on the pad', curl: 'Elbows stay put', 'hammer-curl': 'Elbows stay put', 'incline-curl': 'Elbows stay put', 'preacher-curl': 'Elbows stay on the pad',
   'ez-curl': 'Back stays still', 'ez-reverse-curl': 'Elbows stay put', 'band-curl': 'Elbows stay put',
 };

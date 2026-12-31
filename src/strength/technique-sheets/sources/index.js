@@ -58,19 +58,19 @@ import triceps from './triceps.js';
 /** What kind each of the teaching's sources is, for those a sheet uses. */
 const KINDS = {
   activity: [
-    'vasconcelos-row-angle', 'bridge-review', 'ez-curl-study', 'handgrip-study', 'reverse-fly-study',
+    'vasconcelos-row-angle', 'bridge-review', 'ez-curl-study', 'handgrip-study', 'reverse-fly-study', 'rows-and-pull-ups',
   ],
   coaching: [
-    'achilles-insertion', 'plate-edge-maker', 'oxford-tennis-elbow', 'ace-band-use', 'ace-bent-row', 'ace-bulgarian', 'ace-calf-wall', 'ace-chest-press', 'ace-dead-bug',
+    'achilles-insertion', 'plate-edge-maker', 'oxford-tennis-elbow', 'ace-band-use', 'ace-bent-row', 'ace-bulgarian', 'ace-calf-wall', 'ace-chest-press', 'ace-chin-ups', 'ace-dead-bug',
     'ace-glute-bridge', 'ace-goblet', 'ace-hammer-curl', 'ace-heel-raise', 'ace-incline-fly', 'ace-incline-press',
     'ace-kickback', 'ace-lateral-raise', 'ace-leg-curl', 'ace-lying-triceps', 'ace-machine-row', 'ace-overhead-triceps',
-    'ace-pad-curl', 'ace-raise-pinch', 'ace-rdl', 'ace-reverse-crunch', 'ace-reverse-lunge', 'ace-seated-curl',
-    'ace-single-leg-rdl', 'ace-squat', 'ace-staggered', 'arm-load-study', 'floor-press-clinic', 'hk-band-raise',
+    'ace-pad-curl', 'ace-pull-up', 'ace-raise-pinch', 'ace-rdl', 'ace-reverse-crunch', 'ace-reverse-lunge', 'ace-seated-curl',
+    'ace-single-leg-rdl', 'ace-squat', 'ace-staggered', 'arm-load-study', 'bar-maker', 'floor-press-clinic', 'hk-band-raise',
     'hk-db-bench', 'hk-face-pull', 'hk-goblet', 'hk-hip-thrust', 'hk-reverse-lunge', 'hk-rfe', 'hk-split-squat',
     'hk-triceps', 'leg-extension-course', 'lifetime-row', 'mayo-band-curl', 'mayo-band-row', 'nasm-bar-rdl',
     'nasm-bench-elbow', 'nasm-bulgarian', 'nasm-close-grip', 'nasm-db-rdl', 'nasm-dead-bug', 'nasm-face-pull',
     'nasm-floor-bridge', 'nasm-goblet', 'nasm-incline', 'nasm-leg-curl', 'nsca-calf', 'nsca-face-pull', 'nsca-lifting',
-    'nsca-lifts', 'nsca-lunge', 'ptq-rows', 'scj-hip-thrust', 'scj-shoulder-mods', 'squat-assessment',
+    'nsca-lifts', 'nsca-lunge', 'ptq-rows', 'pull-up-trial', 'scj-hip-thrust', 'scj-shoulder-mods', 'squat-assessment',
   ],
   growth: [
     'leg-extension-range', 'curl-angle-study', 'low-load-failure',
@@ -82,7 +82,7 @@ const KINDS = {
     'escamilla-review', 'rowing-spine-load', 'step-length',
   ],
   motion: [
-    'lunge-width',
+    'lunge-width', 'pull-up-grip',
   ],
 };
 const kindOf = Object.fromEntries(Object.entries(KINDS).flatMap(([kind, ids]) => ids.map((id) => [id, kind])));

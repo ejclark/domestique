@@ -1,5 +1,5 @@
 /**
- * A lift that teaches itself (Eric, Dec 31, 2026: "an animation looping through technique", "no need for the how to button", then "showing good form followed by showing bad form"; docs/adr/0139).
+ * A lift that teaches itself (Eric, Dec 31, 2026: "an animation looping through technique", "no need for the how to button", then "showing good form followed by showing bad form"; docs/adr/0141).
  * One lifter, one film, one camera: he does the rep well, turns into the mistake in the same frame, shows the way in on a lift that has one, and does it well again. After TIMES rounds he just lifts,
  * so a lift somebody knows stays calm. Under him one line, always about what he does at that moment.
  *
@@ -90,7 +90,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   next() { this.skip = true; if (this.held) this.hold(false); }
   tell(part) {
     if (part === this.shown) return; this.shown = part; this.dataset.part = part; const { right, wrong, cue, way } = this.words, kind = { wrong: 'no', in: 'way' }[part] ?? (part === 'rep' && this.turn % 2 && cue ? 'way' : 'yes');
-    if (part === 'rep') this.turn += 1; this.line.dataset.kind = kind; const s = document.createElement('span'); s.textContent = { no: wrong, yes: right, way: part === 'in' ? way : cue }[kind] ?? ''; this.line.replaceChildren(s);
+    if (part === 'rep') this.turn += 1; this.line.dataset.kind = kind; const s = document.createElement('span'); s.textContent = { no: wrong, yes: right, way: part === 'in' ? way : cue }[kind] ?? ''; this.line.style.setProperty('--c', String(s.textContent.length + 2)); this.line.replaceChildren(s); // how long it is, its mark too: on a wide screen a long one is set smaller (lift-lesson.css)
   }
   tick = () => {
     if (!this.isConnected || !this.film) { this.ticks = false; return; } requestAnimationFrame(this.tick); if (this.held || (this.film.paused && !this.inAt)) return; const now = performance.now(), sec = this.lines.sec;

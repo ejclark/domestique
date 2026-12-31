@@ -70,6 +70,25 @@ function steppedDown(item, sets, ex, kit) {
   return own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR && after.every((s) => s.weight === step && s.reps >= item.low);
 }
 
+/** Reps left on every set but the last before a bodyweight lift gets a rep more; the last one may end with one fewer. */
+const ROOM = 2;
+/**
+ * Next time for a lift that climbs by reps (library.js climbs): all its sets got the number with room to spare, and each gets one more; one rep short
+ * somewhere, the same number again; further off, one above the fewest. Nothing said about reps left counts as room, as everywhere. At the top of
+ * the range the usual ladder goes on without its first rung: slower lowering, then a fifth set. Slow lowerings (`lower`) are no reps of it.
+ */
+function climbReps(item, sets, ex) {
+  const own = sets.filter((s) => !s.lower), aim = item.reps ?? item.low, asked = item.asked ?? item.sets ?? sets.length;
+  const hold = (reps, why) => ({ action: 'hold', weight: 0, reps: Math.max(item.low, Math.min(item.high, reps)), from: 0, why });
+  if (own.length * 2 < asked) return hold(aim, 'short');
+  if (own.some((s) => s.unsure || s.cut)) return hold(aim, sets.some((s) => s.unsure) ? 'unsure' : 'short');
+  const fewest = Math.min(...own.map((s) => s.reps));
+  if (own.length < sets.length || own.length < asked || fewest < aim) return hold(Math.min(aim, fewest + 1), 'short');
+  if (own.some((s, k) => s.rir != null && s.rir < (k === own.length - 1 ? ROOM - 1 : ROOM))) return hold(aim, 'too-close');
+  if (aim < item.high) return { action: 'up', weight: 0, reps: aim + 1, from: 0, by: 'reps' };
+  return { action: 'max', weight: 0, from: 0, reps: item.low, stage: ceilingStage({ tempo: false, ...item, high: CEILING.high, sets: asked }, ex) };
+}
+
 /**
  * What to do next time with one lift.
  * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
@@ -81,6 +100,7 @@ export function nextTime(item, sets, kit) {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
+  if (ex.climbs === 'reps') return climbReps(item, sets, ex);
   const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
   // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others

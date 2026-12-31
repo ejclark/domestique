@@ -13,6 +13,7 @@
  *     draws: true: what a commentator would draw beside him (drawn.js) is drawn, in light; false or left out, or while the lesson points at something: it is wiped
  *   live.turn(name), live.drag([right, down]), live.zoom(by): the camera round the lift that is on (around.js); it stays there for that lift until turn('home')
  *     round: a moment of the lift's slow rounds (rounds.js at()), in place of look: { cam: [from, to], go, step, share, blades }; on: seconds into his way onto the bench instead
+ *     move: { t, taught }: seconds into a gentle move of a rest (moves/index.js), in place of sec and k: ex is the move then
  *     look: a moment of the lift's lesson (tour.js at()), with k: the camera on its way round, and what is drawn on him there, on the canvas `marks`
  */
 import { theBody, turn } from './body.js';
@@ -33,7 +34,8 @@ import { clamp, mix, smooth } from './maths.js';
 import { makeAround, closeTo, placeOf, lensAt, LENS, short } from './around.js';
 import { makeHand } from './drawn.js';
 import { LIGHTS, makeLight } from './light-line.js';
-import { waitsFor, coming, filmed } from './who.js';
+import { waitOn, coming, filmed } from './who.js';
+import { MOVES, moveAt } from './moves/index.js';
 
 export { FILMED, filmed, MAN_MS } from './who.js';
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
@@ -115,8 +117,8 @@ export function calmly(beat = CALM_MS) {
  */
 export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && (round ? round.sec != null && (read || !turned) : read);
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = waitsFor(quality) } = {}) {
-  const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = null } = {}) {
+  const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait ?? waitOn(quality)), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), beam = makeLight(stage.scene);
   let filmMan = Boolean(files && stage.be(files)), calm = quality === 'phone'; const beat = calmly();
   stage.set({ bells: 'dial' }); await turn();
@@ -180,7 +182,16 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   };
   /** What the word stands clear of, and what it stands by: him at the end he drifts to, not on his way, so a word never moves while it is read. The far end of a bench doesn't count. */
   const beside = (l, stop, sec, s) => ({ body: [...near(l.outline(s, sec), s), ...[-0.2, 0.2].map((x) => [s.joints.hips[0] + x, s.joints.hips[1], 0])], by: stop.cross?.(s) ?? [], limbs: limbsOf(s) });
+  /** A gentle move of a rest: all of him, and close by the muscle it pulls, which lights up there. */
+  const showMove = ({ ex, move }, { width, height, room }) => {
+    const l = lifts[ex], m = MOVES[ex], at = { width, height, room }, now = moveAt(ex, move.t, move), key = ['move', width, height, ...room].join(), end = secondAt(1, false, l.clock, l.own);
+    if (!l.seats.has(key)) l.seats.set(key, [frameOf(m.view, [...l.keep(), ...l.outline(l.solved(end, 1), end)], at), m.close && frameOf(m.close, m.near(l.solved(end).joints, width > height * 1.2), at)]);
+    const [far, close] = l.seats.get(key), cam = camera(close ? between(far, close, now.near) : far), solved = l.solved(secondAt(now.k, false, l.clock, l.own), now.drift);
+    stage.mark({}); beam.draw([], cam.from); stage.lifter.glow(m.glow ?? null, now.lit, m.side); stage.draw(solved, cam, { load: 0, breath: now.breath, held: l.held, lens: lensOf(width, room) }); stage.lifter.glow(null);
+    last = { ex, sec: 0, lb: weight, fixed: small, breath: now.breath, solved, turned: false, move: now }; draws(width, height, now.drift > 0.02 ? (x) => { const [a, b] = stage.project(m.cross(solved.joints)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), now.drift); } : null);
+  };
   const show = (want, { width, height, room, by = 0 }) => {
+    if (want.move && MOVES[on]) return showMove(want, { width, height, room });
     const l = lifts[on], ownSec = (s) => warp(s, parts(l.starts, { ...want.tempo, turn: want.tempo.hold, top: want.tempo.hold }), l.own), sec = want.sec != null ? ownSec(want.sec) : secondAt(want.k, want.back, l.clock, l.own);
     const r = want.round ?? null, at = { width, height, room: r ? [...room.slice(0, 3), Math.max(room[3], 0.09), ...room.slice(4)] : room }, m = want.look, // arms straight up: clear of where the picture fades out
        stop = m && m.stop != null ? TOURS[on].stops[m.stop] : null, good = stop && goodAt(l, stop), bad = stop?.wrong && badAt(l, stop), spot = (p) => (Array.isArray(p) ? between(spot(p[0]), spot(p[1]), p[2]) : seat(on, p === 'set' || p === 'on' ? p : `r${p}`, at)); if (r) readyFor(on, l, at);

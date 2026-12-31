@@ -75,6 +75,8 @@ export const HOLD = {
   'lean-lateral-raise': { keep: 'the lean, and the arm level with the shoulder at the top' },
   'ez-floor-press': { keep: 'the angle between ribs and upper arm' },
   'ez-ohp': { keep: 'forearms upright, hands over elbows' },
+  'pull-up': { keep: 'the body still under the bar, no swing', measure: 'torsoSway' },
+  'chin-up': { keep: 'the body still under the bar, no swing', measure: 'torsoSway' },
   'push-up': { keep: 'one straight line from heels to head' },
   'glute-bridge': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },
   'ez-hip-thrust': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },

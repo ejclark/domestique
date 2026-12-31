@@ -1,6 +1,6 @@
 /**
  * A recogniser that runs inside the page, dressed as the browser's own (start, stop, result, end), so src/talk-listen.js uses it not knowing. It works on this
- * device: no line to anybody that can be slow or go stale. A trial (ADR 0138): the test with two microphones (two-mics.html) and tools/mic are all that load it.
+ * device: no line to anybody that can be slow or go stale. A trial (ADR 0140): the test with two microphones (two-mics.html) and tools/mic are all that load it.
  * The engine runs in a worker (two-mics-worker.js), and only on a page that is cross-origin isolated.
  */
 

@@ -945,6 +945,62 @@ export const HOW = {
    "tank": "d1ae99637eb6"
   }
  },
+ "pull-up": {
+  "steps": {
+   "setup": "pull-up-start",
+   "start": "pull-up-start",
+   "top": "pull-up-top",
+   "mistake": "pull-up-mistake"
+  },
+  "film": true,
+  "pair": {
+   "box": [
+    0.252,
+    0.039,
+    0.619,
+    0.808
+   ],
+   "says": "Swinging your legs"
+  },
+  "box": [
+   0.494,
+   0.496,
+   0.385,
+   0.831
+  ],
+  "shows": {
+   "tank": "7c761f501ed3",
+   "bare": "d42c49a4b4bc"
+  }
+ },
+ "chin-up": {
+  "steps": {
+   "setup": "chin-up-start",
+   "start": "chin-up-start",
+   "top": "chin-up-top",
+   "mistake": "chin-up-mistake"
+  },
+  "film": true,
+  "pair": {
+   "box": [
+    0.249,
+    0.039,
+    0.619,
+    0.805
+   ],
+   "says": "Swinging your legs"
+  },
+  "box": [
+   0.491,
+   0.493,
+   0.391,
+   0.838
+  ],
+  "shows": {
+   "tank": "fd925a2fc00b",
+   "bare": "1982f2575e6a"
+  }
+ },
  "row": {
   "steps": {
    "setup": "row-setup",
