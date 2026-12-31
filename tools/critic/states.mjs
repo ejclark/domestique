@@ -444,7 +444,7 @@ export const WALKS = [
     await snap('rest-flow-wait', 'You rest and said "wait". You are not back at the bench yet.');
     await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3);
     await snap('rest-flow-wait-touched', 'The same, and you touched the screen.');
-    await h.run(700); await h.say('ready');
+    await h.run(330); await h.say('ready');
     for (let n = 0; n < 30 && !await p.evaluate(`Boolean(document.querySelector('.st-offer'))`); n += 1) { if (await h.is(`${screen} === 'set'`)) { await h.until(counts('finished'), 120); await h.say('done'); } else if (await h.is(`document.getElementById('live').dataset.held === 'true'`)) await h.say('ready'); else await h.say('two left'); await h.run(4); }
     await snap('rest-flow-late', 'You rest. You took a long break earlier, and the workout is behind its plan.');
   } },

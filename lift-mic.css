@@ -61,10 +61,9 @@
 }
 @media (orientation: portrait) { .st-lift #live > .st-can-say { left: 0; } }
 
-/* In a rest there is time to read: his whole sentence, by the microphone that heard it, till the next set (mic-look.js). On a wide page beside the marks, never over them */
+/* In a rest there is time to read: his whole sentence, by the microphone that heard it, till the next set (mic-look.js). On a wide page it has the place of the marks: which set comes next stands over the lift's name */
 .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { color: var(--text); font: 500 14px/17px var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; text-wrap: wrap; }
 @media (orientation: landscape) and (min-width: 1200px) {
-  .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-talk="true"] { width: min(560px, 100vw - 800px); }
-  .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { font-size: 17px; line-height: 21px; -webkit-line-clamp: 3; }
-  .st-lift main:has(> .st-buddy[data-tell="heard"][data-talk="true"]:not([hidden])) > #live > .st-track { visibility: visible; }
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-talk="true"] { width: 395px; }
+  .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { font-size: 13px; line-height: 15.5px; -webkit-line-clamp: 3; }
 }

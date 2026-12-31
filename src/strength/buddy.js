@@ -1494,7 +1494,8 @@ export class Buddy {
     return {
       usual: this.checking ? { told: this.usual ?? {} } : null, // "What do you usually lift?": asked, and what they have said so far
       rest: this.session.phase === 'rest' && this.mode === 'lift' ? this.rest?.at ?? null : null, // since when, or null: there is time to read then (mic-look.js)
-      coming: this.partial ? this.partial.text : '', // what they are saying, as it comes in
+      coming: this.partial && !isPrivate(this.partial.text) ? this.partial.text : '', // what they are saying, as it comes in; a number or a code never stands on a screen
+      secret: isPrivate(this.last.heard ?? ''),
       hearing: this.hearing && t - this.hearing.at < PARTIAL_MS ? this.hearing.text : '',
       again: t - this.missedAt < AGAIN_MS,
       state: this.mode === 'off' ? 'off' : this.voice.active() ? 'talking' : this.talking(t) ? 'hearing' : this.asking ? 'thinking' : 'listening',

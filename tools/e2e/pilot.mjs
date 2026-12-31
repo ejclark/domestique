@@ -39,7 +39,7 @@ export const liftScenario = {
     await p.tap('#start');
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
-    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
+    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]:not([data-warm])').length`); // the marks along the top, one a set; a warm-up's own don't count
     check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done, the microphone missed: ${(await p.evaluate("rehearsal.ear.lost.join(' ')")) || 'nothing'} (${await p.evaluate(STOOD)}${one.over ? ', the workout left the screen' : one.timedOut ? ', half an hour on' : ''}): ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
