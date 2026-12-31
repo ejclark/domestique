@@ -1,0 +1,176 @@
+(The window is 412 by 813.)
+0:10  ON SCREEN NOW: Plan settings | Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay. | [Close] | Days a week | [2 days full body 58 min] | [3 days full body 49 min] | [4 days upper, lower 38 min] | Goal | [Build gain muscle] | [Lean out lose fat] | Build: the weight goes up each time you get all the reps. | Your weights | Weights, plan and equipment are on this device only. | [Sign in to keep a copy] | [What you usually lift › Nothing filled in: new lifts start light.] | Shorter or lighter | Shorter workouts Every workout from now on: main lifts only, about 29 min. | Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min. | During a workout (below the screen) | Count my reps The figure on the screen lifts with you and keeps the count. (below the screen) | Gym buddy Runs your sets by voice and talks with you between them. (below the screen) | To Google: the sound, to turn it into words. To Claude: what sounds meant for th… (below the screen) | Keep what I say What you say to the coach is kept with your ride or workout, in … (below the screen) | Garmin watch Reminds you to start it. Its reps then come in by themselves, throu… (below the screen) | Your lifter (below the screen) | [In a tank dressed for a gym] (below the screen) | [Bare every muscle shows] (below the screen) | His head: “ (below the screen) | [GNM head] (below the screen) | ” by Google, (below the screen) | [Apache 2.0] (below the screen) | , changed. Skin detail: “ (below the screen) | [Infinite, 3D Head Scan] (below the screen) | ” by Lee Perry-Smith, (below the screen) | [CC BY 3.0] (below the screen) | , changed. (below the screen) | [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:11  I CHOOSE: 2 days
+0:11  ON SCREEN NOW (new): Your next workout Day A, today, about 61 min, 28 sets Changes count from here on. Past workouts and weights stay.
+0:11  GONE AGAIN: "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay." after 1.4 s
+0:13  ON SCREEN NOW (new): Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.
+0:13  GONE AGAIN: "Your next workout Day A, today, about 61 min, 28 sets Changes count from here on. Past workouts and weights stay." after 1.4 s
+0:14  I CHOOSE: 4 days
+0:14  ON SCREEN NOW (new): Your next workout Bench and rows, today, about 27 min, 12 sets Changes count from here on. Past workouts and weights stay. | Lighter start Fewer sets in the first 2 weeks, and again after 2 weeks away. (below the screen)
+0:14  GONE AGAIN: "Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay." after 1.4 s
+0:16  ON SCREEN NOW (new): Your next workout Day A, today, about 49 min, 22 sets Changes count from here on. Past workouts and weights stay.
+0:16  GONE AGAIN: "Your next workout Bench and rows, today, about 27 min, 12 sets Changes count from here on. Past workouts and weights stay." after 1.4 s
+0:17  I CHOOSE: Lean out
+0:17  ON SCREEN NOW (new): Lean out: same lifts, same sets and reps, keep pushing the weights. The training is what holds the muscle while you eat less.
+0:17  GONE AGAIN: "Build: the weight goes up each time you get all the reps." after 7 s
+0:18  ON SCREEN NOW (new): Build: the weight goes up each time you get all the reps.
+0:18  GONE AGAIN: "Lean out: same lifts, same sets and reps, keep pushing the weights. The training is what holds the muscle while you eat less." after 1.4 s
+0:20  I CHOOSE: Shorter workouts
+0:23  I CHOOSE: Supersets
+0:23  ON SCREEN NOW (new): Supersets Two lifts take turns, so one muscle rests while the other works. Would save about 20 min.
+0:24  ON SCREEN NOW (new): Supersets Two lifts take turns, so one muscle rests while the other works. Saves about 20 min.
+0:24  GONE AGAIN: "Supersets Two lifts take turns, so one muscle rests while the other works. Would save about 20 min." after 1.4 s
+0:25  I CHOOSE: Count my reps
+0:28  I CHOOSE: Gym buddy
+0:31  I CHOOSE: Keep what I say
+0:34  I CHOOSE: Garmin watch
+0:37  I CHOOSE: Bare
+0:39  I CHOOSE: 
+0:39  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:41  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:42  I CHOOSE: 
+0:42  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:44  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:45  I CHOOSE: 
+0:45  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:46  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:48  I CHOOSE: 
+0:48  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:49  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:51  I CHOOSE: 
+0:51  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:52  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:53  I CHOOSE: 
+0:53  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:55  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+0:56  I CHOOSE: 
+0:59  I CHOOSE: 
+0:59  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+1:00  ON SCREEN NOW (new): [Equipment Home kit: adjustable dumbbells to 52.5 lb, EZ bar and plates, bench w… (below the screen)
+1:02  I CHOOSE: 
+1:11  I COME BACK: the page opened again
+1:20  ON SCREEN NOW: [Starter weights. Sign in ›] | [Plan] | Easy day | Mon, Jan 1 | Full body, mostly chest and arms · 13 sets (below the screen) | About 34 min. Start now, done by 3:35. (below the screen) | Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb). (below the screen) | [Start] | Starter weights, not yours yet (below the screen) | [Sign in for your own] (below the screen) | [New to this gear? 30-second look › dials, notches, pegs, clips, bands] (below the screen) | [Watch a 1-minute made-up workout › It plays by itself. Nothing is saved] (below the screen) | Your plan (below the screen) | Gym buddy can't chat. Add the Claude key: ride page, Preflight, Coach's voice. (below the screen) | The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. | Squat no weight 3 × 13 | Bench press | [−] | 20 lb each | [+] | 3 × 10 | One-arm row | [−] | 15 lb | [+] | 2 × 10 | Incline press | [−] | 15 lb each | [+] | 3 × 10 | Curl | [−] | 8 lb each | [+] | 2 × 13 | [This week › 0 of 3 done · Easy day today, then Day A] (below the screen) | [Plan settings › 3 days · Build · supersets] (below the screen) | [Pick what to work › Tap a part of the body to pick what to work] (below the screen) | [How heavy, how hard] (below the screen) | How heavy: weights are starting guesses. After set 1: did all the reps with plen… (below the screen) | How hard: stop each set while you could still do 2 to 3 more good reps, on every… (below the screen) | Too heavy: stop 2-3 reps before your form breaks; if you must lean, twist or shr… (below the screen) | [How the weights go up] (below the screen) | [Edit weights] (below the screen) | [Where these rules come from] (below the screen) | [I did Easy day without the coach] (below the screen) | [Your gear: what the cards call each part] (below the screen) | [Ride coach] (below the screen) | [Sign in By invite] (below the screen) | Build dev (below the screen)
+1:24  I TAP: Start Easy day
+1:24  I SAY: ready
+1:24  ON SCREEN NOW: [Back] | [End workout] | Anything hurting, not just tired? | Tap your answer | [No] | [Back upper, lower] | [Shoulders neck] | [Chest ribs] | [Arms elbow, wrist] | [Core stomach, side] | [Legs hip, knee, ankle]
+1:24  IT SAYS: Easy day.
+1:24  ON SCREEN NOW (new): Say “no” or “my shoulder”
+1:24  GONE AGAIN: "Tap your answer" after 0.3 s
+1:25  IT SAYS: Anything hurting, not just tired? Say “no” or “my shoulder”.
+1:30  I SAY: no
+1:30  ON SCREEN NOW (new): “no”
+1:30  GONE AGAIN: "Say “no” or “my shoulder”" after 6 s
+1:31  ON SCREEN NOW (new): What do you usually lift for 10 reps, in each hand? | Say “bench press 40” or “not sure” | Bench press lb each hand | Incline press lb each hand | Row lb one hand | Curl lb each hand | Split squat lb each hand | Romanian deadlift lb each hand | [Not sure, start light]
+1:31  IT SAYS: What do you usually lift for ten reps? Say the lift, and the pounds in each hand. Or say not sure.
+1:36  I SAY: start light
+1:36  ON SCREEN NOW (new): “start”
+1:36  GONE AGAIN: "Say “bench press 40” or “not sure”" after 5.5 s
+1:37  ON SCREEN NOW (new): “start light”
+1:37  GONE AGAIN: "“start”" after 0.3 s
+1:37  ON SCREEN NOW (new): Got “start light” | Done by 3:35 | Say “ready” | Squat | Thighs level with the floor | 13 reps No weight | [How to do it] | [Swap this lift] | [Skip this lift] | [I'm ready]
+1:38  IT SAYS: The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.
+1:41  ON SCREEN NOW (new): The weights start light. The first set of each lift settles its own. First up, squat. Empty hands. Arms straight out in front. Say ready.
+1:41  GONE AGAIN: "Got “start light”" after 4 s
+1:42  ON SCREEN NOW (new): Breathe out as you stand
+1:42  GONE AGAIN: "Thighs level with the floor" after 4.5 s
+1:42  I SAY: ready
+1:43  ON SCREEN NOW (new): Got “ready” | Set 1 of 3 | 0 / 13 | Starts in 5
+1:43  IT SAYS: 13 reps. Leave 2 or 3 in the tank. Say done.
+1:44  ON SCREEN NOW (new): Starts in 4
+1:44  GONE AGAIN: "Starts in 5" after 1 s
+1:47  GONE AGAIN: "Got “ready”" after 4 s
+1:48  ON SCREEN NOW (new): Starts in 3
+1:48  GONE AGAIN: "Starts in 4" after 4 s
+1:51  ON SCREEN NOW (new): Go
+1:51  GONE AGAIN: "Starts in 3" after 3 s
+1:54  ON SCREEN NOW (new): 1 / 13
+1:54  GONE AGAIN: "Go" after 3.5 s
+1:58  ON SCREEN NOW (new): 2 / 13
+1:58  GONE AGAIN: "1 / 13" after 4 s
+2:34  ON SCREEN NOW (new): At 13, say “done”
+2:34  I SAY: done
+2:35  ON SCREEN NOW: Got “done” | Done by 3:35 | Rest | 0:45 | Squat set 2 of 3 13 reps | Last set: all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
+2:35  GONE AGAIN: "At 13, say “done”" after 0.5 s
+2:35  IT SAYS: Rest 45.
+2:36  IT SAYS: Did you get them all?
+2:39  GONE AGAIN: "Got “done”" after 4 s
+2:40  I SAY: two left
+2:41  ON SCREEN NOW (new): Got “two left”
+2:41  IT SAYS: 2 left.
+2:42  IT SAYS: Did you get them all?
+2:45  GONE AGAIN: "Got “two left”" after 4 s
+2:45  I SAY: more time
+2:46  ON SCREEN NOW (new): Got “more time”
+2:46  IT SAYS: 30 more seconds.
+2:50  GONE AGAIN: "Got “more time”" after 4 s
+2:51  I SAY: pause
+2:52  ON SCREEN NOW: Paused | The clock stopped. Say “carry on”. | Set 2 of 3 Bodyweight squat 13 reps | [Carry on] | [End workout Your set is kept]
+2:52  IT SAYS: Paused. Say carry on.
+3:05  I SAY: carry on
+3:06  ON SCREEN NOW: Got “carry on” | Done by 3:35 | Rest | 0:58 | Squat set 2 of 3 13 reps | Last set: all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
+3:07  IT SAYS: Carrying on.
+3:09  ON SCREEN NOW (new): Rep 7 | [Last set 13? reps Say “yes” or “I got 8”]
+3:09  GONE AGAIN: "Last set: all 13?" after 3 s, "Say “yes” or “I got eight”" after 3 s, "[Yes, all 13]" after 3 s, "[No, fewer]" after 3 s
+3:09  ON SCREEN NOW (new): Paused. Say carry on.
+3:10  ON SCREEN NOW (new): Rep 8
+3:10  GONE AGAIN: "Rep 7" after 0.8 s
+3:10  GONE AGAIN: "Got “carry on”" after 4 s
+3:11  I SAY: back
+3:12  ON SCREEN NOW (new): Got “back”
+3:12  IT SAYS: Undone.
+3:14  ON SCREEN NOW (new): Rep 9
+3:14  GONE AGAIN: "Rep 8" after 4 s
+3:16  GONE AGAIN: "Got “back”" after 4 s
+3:18  I SAY: ready
+3:19  ON SCREEN NOW: Got “ready” | [Back] | [End workout] | Set 2 of 3 | 0 / 13 | Starts in 5
+3:19  GONE AGAIN: "Rep 9" after 5 s
+3:19  IT SAYS: 13 reps.
+3:23  GONE AGAIN: "Got “ready”" after 4 s
+3:24  ON SCREEN NOW (new): Go
+3:24  GONE AGAIN: "Starts in 5" after 5 s
+3:27  GONE AGAIN: "Go" after 3.5 s
+4:07  ON SCREEN NOW (new): At 13, say “done”
+4:10  I SAY: done
+4:11  ON SCREEN NOW: Got “done” | Done by 3:35 | Rest | 0:45 | Squat set 3 of 3 13 reps | Last set: all 13? | Say “yes” or “I got eight” | [Yes, all 13] | [No, fewer]
+4:11  GONE AGAIN: "At 13, say “done”" after 3.3 s
+4:11  IT SAYS: Rest 45.
+4:12  IT SAYS: Did you get them all?
+4:15  GONE AGAIN: "Got “done”" after 4 s
+4:19  I SAY: I got 9
+4:21  ON SCREEN NOW (new): Got “I got 9” | Last set: all 9? | [Yes, all 9]
+4:21  IT SAYS: 9 reps.
+4:25  GONE AGAIN: "Got “I got 9”" after 4 s
+4:25  I SAY: two left
+4:26  ON SCREEN NOW (new): Got “two left” | Rep 3
+4:26  GONE AGAIN: "Last set: all 9?" after 5.5 s, "[Yes, all 9]" after 5.5 s
+4:26  IT SAYS: 2 left.
+4:26  ON SCREEN NOW (new): 2 left.
+4:27  I SAY: ready
+4:28  ON SCREEN NOW: Got “ready” | [Back] | [End workout] | Set 3 of 3 | 0 / 13 | Starts in 5
+4:28  GONE AGAIN: "Got “two left”" after 1.8 s, "Rep 3" after 1.8 s, "2 left." after 1.5 s
+4:28  IT SAYS: 13 reps.
+4:32  GONE AGAIN: "Got “ready”" after 4 s
+4:33  ON SCREEN NOW (new): Go
+4:33  GONE AGAIN: "Starts in 5" after 5 s
+4:36  GONE AGAIN: "Go" after 3.5 s
+4:44  I SAY: pause
+4:45  ON SCREEN NOW: Paused | The clock stopped. Say “carry on”. | Set 3 of 3 Bodyweight squat 13 reps | [Carry on] | [I did this set All 13 reps] | [End workout Your 2 sets are kept]
+4:45  IT SAYS: Paused. Say carry on.
+4:56  I SAY: carry on
+4:57  ON SCREEN NOW: Got “carry on” | [Back] | [End workout] | Set 3 of 3 | 3 / 13 | Starts in 3
+4:58  IT SAYS: Carrying on.
+5:00  GONE AGAIN: "Starts in 3" after 3 s
+5:01  GONE AGAIN: "Got “carry on”" after 4 s
+5:38  I SAY: done
+5:39  ON SCREEN NOW: Got “done” | Done by 3:33 | Rest | 1:30 | How many more could you have done? | Say “two left”, or nothing | [0] | [1] | [2] | [3] | [4+]
+5:39  IT SAYS: Rest 90.
+5:40  ON SCREEN NOW (new): Bench press Warm-up 10 reps bench flat Palms face your feet.
+5:43  GONE AGAIN: "Got “done”" after 4 s
+5:46  I SAY: end workout
+5:47  ON SCREEN NOW (new): Got “end workout” | End here? | 3 of 13 sets done. The rest stays open today. Say “yes” or “no”. | [End workout Your 3 sets are kept] | [Keep going] | [Step out It waits for you on today’s page] | [Last set Squat 13 reps Fix: “I got 8”]
+5:47  IT SAYS: End the workout here?
+5:47  ON SCREEN NOW (new): End the workout here?
+5:48  I SAY: yes
+5:49  ON SCREEN NOW: How hard, 1 to 10? Say a number, like “seven” | [Nothing] | Done for now | 4 lifts left, open today. | Squat 13, 9, 13 (aim 10) | Bench press 3 sets | One-arm row 2 sets | Incline press 3 sets | Curl 2 sets | Bodyweight squat, set 1: 13 reps? | Say “I got 12” | [Fewer] | [8] | [9] | [10] | [11] | [12] | [All 13] | How hard was it? | [1] | [2] | [3] | [4] | [5] | [6] | [7] | [8] | [9] | [10] | [Still open Bench press and One-arm row] | [Done] | [Copy report] | [Don’t count this workout] | Saved on this device. | Lifts are kept in this device only. | [Sign in to keep a copy] | Report for the chat (below the screen) | Everything said in your last workout. (below the screen) | [Copy report] (below the screen) | [Delete report] (below the screen) | It holds your words as they were heard, other people's if the microphone caught … (below the screen) | [Read it first] (below the screen)
+5:49  IT SAYS: How hard was it, 1 to 10?
+5:50  ON SCREEN NOW (new): day one still to come Mar 4 Day one is in your climb starts here (below the screen)
