@@ -75,6 +75,7 @@ export const liftTopScenario = {
       await p.go(`${base}apps.html`);
       await p.go(`${base}strength.html#demo`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'ready' || document.getElementById('live').dataset.screen === 'set'`, 'the made-up workout');
+      await p.letters(); // the machine's own, while ours were on their way, are wider: "Made-up workout" ran 10 px into the strip for that moment (issue 277)
       const tag = async (when) => {
         must(await p.evaluate(seen('demo-tag')), `${size}, ${when}: nothing says it is made up`);
         for (const id of ['track', 'left', 'finish']) if (await p.evaluate(touch('demo-tag', id))) say(`${when}: "Made-up workout" lies over ${id}`);
