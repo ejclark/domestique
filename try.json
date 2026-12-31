@@ -1,0 +1,80 @@
+[
+ {
+  "size": "1920x1080",
+  "slower": 1,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 1.5541275600873015,
+   "longest": 1316.7000000000007,
+   "late": 100,
+   "pictures": 24
+  },
+  "clip": {
+   "fps": 30.001156671100574,
+   "longest": 33.5,
+   "late": 0,
+   "pictures": 416
+  },
+  "ready": {
+   "live": 8510.599999999977,
+   "clip": 564
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "3D has no graphics chip here. The clip is smooth",
+  "errors": []
+ },
+ {
+  "size": "1280x720",
+  "slower": 1,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 2.7213412893847773,
+   "longest": 733.3000000000011,
+   "late": 92.6829268292683,
+   "pictures": 42
+  },
+  "clip": {
+   "fps": 30.001002420128593,
+   "longest": 33.5,
+   "late": 0,
+   "pictures": 420
+  },
+  "ready": {
+   "live": 6972.5,
+   "clip": 370.30000000004657
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "3D has no graphics chip here. The clip is smooth",
+  "errors": []
+ },
+ {
+  "size": "1920x1080",
+  "slower": 4,
+  "card": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "no3d": false,
+  "live": {
+   "fps": 1.5208074104797458,
+   "longest": 866.5999999999985,
+   "late": 100,
+   "pictures": 23
+  },
+  "clip": {
+   "fps": 30.001313926157348,
+   "longest": 33.5,
+   "late": 0,
+   "pictures": 412
+  },
+  "ready": {
+   "live": 11310.5,
+   "clip": 633.2000000000116
+  },
+  "man": "plain lifter",
+  "why": "",
+  "head": "3D has no graphics chip here. The clip is smooth",
+  "errors": []
+ }
+]
