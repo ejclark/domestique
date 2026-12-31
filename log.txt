@@ -1,0 +1,4 @@
+pass  the holds do what they say  32227 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":43444,"results":[{"name":"the holds do what they say","device":"pixel6","ok":true,"ms":32227,"detail":{"held":["effort-up","effort-down","sheet-up","adj-widen","sheet-down","adj-narrow","start"]}}]}
+(node:2652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
