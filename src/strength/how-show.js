@@ -9,6 +9,7 @@
  *     in     the way in, on a lift where that has to be learned (teaching `also` at a set-up step) and there is a picture of it
  *     close  the rep from close by
  *     wrong  the one mistake to avoid; a lift with no picture of it has the cue against it in its rep
+ *   lessonOf(id) -> { words, ways }   what a lift that teaches itself says and shows (lift-lesson.js), on a phone's first screen in place of this page
  *   film: a view of <lift-loop>, or null: a still picture (still: its address)
  */
 import { hasLoop, saysItself } from '../lift-loop.js';
@@ -19,6 +20,7 @@ import { avoids } from './part-film.js';
 import { moveFor } from './technique.js';
 import { teachingFor } from './teaching/index.js';
 import { momentOf, stillAt } from './tips.js';
+import { RIGHT } from './right-words.js';
 
 /** The picture of the way in: the step its words are about, or the last one before the rep that isn't the rep's own first picture. */
 function wayIn(id, at) {
@@ -37,4 +39,14 @@ export function showsOf(id) {
     film('close') && { kind: 'close', film: 'close', say: ['Close up'] },
     wrong && !pair && { kind: 'wrong', film: null, still: wrong, say: [avoids(id)] },
   ].filter(Boolean);
+}
+
+/**
+ * The words and the pictures of a lift that teaches itself: what is right, then what is wrong in the same few words, one more cue for the second time round, and the way in where that has to be learned.
+ * @param {string} id a lift with a pair of films
+ */
+export function lessonOf(id) {
+  const right = RIGHT[id], cue = teachingFor(id).taught.find((c) => c.role !== 'breath' && c.say !== right)?.say, into = showsOf(id).find((s) => s.kind === 'in'), steps = HOW[id].steps;
+  const two = ['setup-1', 'setup-2'].filter((c) => steps[c] && steps[c] !== steps.start).map((c) => howUrl(id, c));
+  return { words: { right, wrong: HOW[id].pair.says, cue, way: into?.say[0] }, ways: !into ? [] : two.length ? two : [into.still] };
 }
