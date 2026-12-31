@@ -4,4 +4,5 @@
  * A piece that is gone from our source has to leave here too (test/pieces.test.js).
  */
 export const ON_PURPOSE = {
+  warm: 'the plan settings’ switch for the two-minute warm-up: drawn like its neighbors, which are not in the library yet either',
 };
