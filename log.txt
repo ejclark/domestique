@@ -1,0 +1,8 @@
+Google Chrome 159.0.8154.59 | 109 s of talk, 31 lines
+(node:1601) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Error: the app wasn't built: sed: 1: "s#href="([a-z0-9-]+\.cs ...": \1 not defined in the RE
+
+    at build (file:///Users/runner/work/domestique/domestique/job/tools/mic/run.mjs:257:55)
+    at main (file:///Users/runner/work/domestique/domestique/job/tools/mic/run.mjs:321:129)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
