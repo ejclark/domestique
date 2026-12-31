@@ -1,0 +1,18 @@
+lift.S.intro=0,lift.S.near=false,lift.S.play=false,lift.S.p= -> 1
+(async()=>{for(let i=0;i<24;i++)await lift.turn(0.06);return -> 43
+lift.look('b'),lift.ACT.elbow(),document.getElementById('sta -> 1
+(async()=>{for(let i=0;i<16;i++)await lift.turn(0.06);return -> 21
+lift.ACT.elbow(),lift.ACT.wrong(),lift.S.p=40,1 -> 1
+(async()=>{for(let i=0;i<16;i++)await lift.turn(0.06);return -> 40
+lift.ACT.wrong(),lift.S.focus='forearm',1 -> 1
+(async()=>{for(let i=0;i<34;i++)await lift.turn(0.06);return -> 40
+lift.S.focus='biceps',lift.S.p=33,1 -> 1
+(async()=>{for(let i=0;i<24;i++)await lift.turn(0.06);return -> 33
+lift.S.focus=null,lift.S.play=true,lift.startSet(),lift.S.re -> 1
+(async()=>{for(let i=0;i<52;i++)await lift.turn(0.06);return -> 0
+lift.startRest(),1 -> 1
+(async()=>{for(let i=0;i<66;i++)await lift.turn(0.08);return -> 0.6649036402564876
+(async()=>{for(let i=0;i<35;i++)await lift.turn(0.08);return -> 0.3259239995951982
+errors []
+(node:2443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
