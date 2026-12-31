@@ -12,17 +12,19 @@ mkdirSync(out, { recursive: true });
 const site = await serve(ROOT), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), times = {};
 try {
   const open = async (at, size = '412x860') => { const p = await cdp.page(deviceOf(size)); await p.go(`${site.url}${TRY}${at}`); await p.waitFor("document.readyState === 'complete'", at); return p; };
-  await Promise.all([['loop', 'incline-press'], ['loop', 'curl'], ['loop', 'cs-row'], ['loop', 'lateral-raise'], ['loop', 'triceps'], ['loopcut', 'incline-press'], ['loopcut', 'curl'], ['loop', 'incline-press', '360x640']].map(async ([way, id, size]) => {
+  const jobs = [['loop', 'incline-press'], ['loop', 'curl'], ['loop', 'cs-row'], ['loop', 'lateral-raise'], ['loop', 'triceps'], ['loopcut', 'incline-press'], ['loopcut', 'curl'], ['loop', 'incline-press', '360x640']];
+  const one = async ([way, id, size]) => {
     const p = await open(`${way}-${id}`, size), name = `${way}-${id}${size ? '.small' : ''}`;
-    await p.waitFor("document.querySelector('.tech')?.where().part", name);
+    await p.waitFor("document.querySelector('.tech')?.where().part", name, 30000).catch((e) => { console.log(name, e.message, JSON.stringify(p.errors)); });
     for (const [n, c, part] of [['1in', -1, 'in'], ['2start', 0.2, 'rep'], ['3rep', 2.1, 'rep'], ['4fold', 4.3, 'pair'], ['5wrong', 6.1, 'pair'], ['6alike', 7.7, 'pair']]) {
       if (part === 'in' && !['incline-press', 'triceps'].includes(id)) continue;
       const got = await p.evaluate(`(async () => { const he = document.querySelector('.tech'), end = performance.now() + 24000; while (performance.now() < end) { const w = he.where(); if (w.part === '${part}' && (${c} < 0 ? performance.now() - w.inAt > 1900 : w.c >= ${c} && w.c < ${c} + 0.5)) { he.hold(true); await new Promise((r) => setTimeout(r, 120)); return he.where().c; } await new Promise((r) => requestAnimationFrame(r)); } return null; })()`);
       if (got === null) { console.log(name, n, 'never came'); continue; }
       await p.evaluate("document.querySelector('.tech').dataset.held = 'false'"); writeFileSync(join(out, `${name}.${n}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); await p.evaluate("document.querySelector('.tech').hold(false)");
     }
-    await p.close();
-  }));
+    if (p.errors.length) console.log(name, JSON.stringify(p.errors)); await p.close();
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await one(jobs.shift()); }));
   for (const id of ['incline-press', 'curl']) {
     const p = await open(`loop-${id}`);
     times[id] = await p.evaluate(`(async () => { const he = document.querySelector('.tech'), began = performance.now(), log = []; let slow = 0, was = began, frames = 0; while (performance.now() - began < 24000) { const now = performance.now(), { part } = he.where(); if (part && part !== log.at(-1)?.[0]) log.push([part, Math.round((now - began) / 100) / 10]); if (now - was > 50) slow += 1; was = now; frames += 1; await new Promise((r) => requestAnimationFrame(r)); }
