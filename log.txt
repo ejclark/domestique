@@ -1,0 +1,6 @@
+Google Chrome 159.0.8154.58 | 42 s of talk, 8 lines
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+{"fit":{"heard":0,"soon":null,"deaf":23.3,"deafAt":3},"no":["heard 0 of 100 lines, not 80","one line in ten took over Infinity s to show, not 3","deaf for 23.3 s from 3 s in, without a word about it"],"plan":[["ramble",30,0.6],["quiet",8]],"net":[],"way":"local","music":"0","coach":"0","browser":{"lines":8,"heard":0,"half":null,"nine":null,"worst":null,"missed":[3,6,10,14,16,18,20,23]},"listener":{"lines":8,"heard":0,"half":null,"nine":null,"worst":null,"missed":[3,6,10,14,16,18,20,23]},"results":0,"counts":{"local":2,"start":4,"state":4,"audiostart":4,"play":1,"soundstart":1,"speechstart":1,"speechend":1,"soundend":1,"audioend":3,"end":3,"error":2},"scraps":0,"heard":0,"errors":[{"t":35.645,"k":"error","id":2,"error":"no-speech","message":""},{"t":43.763,"k":"error","id":3,"error":"no-speech","message":""}]}
+NOT FIT: heard 0 of 100 lines, not 80; one line in ten took over Infinity s to show, not 3; deaf for 23.3 s from 3 s in, without a word about it
+(node:2419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
