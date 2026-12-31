@@ -74,7 +74,6 @@
   /* A step on two lines takes the air over the list, so that the last one's little more stays clear of the line at the foot */
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"]) { height: calc(100% - 21px); margin-top: -7px; }
   .st-lift #live#live:is([data-screen="rest"], [data-screen="ready"]) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"])::before { content: ""; flex: 0 1 29px; margin-bottom: -27px; }
-  .st-lift #live#live[data-screen="rest"]:has(.st-bench-say) > .st-steps-3[data-list="true"]:not([hidden], [data-alone="true"], [data-each="true"]) { height: calc(100% - 42px); margin-top: 14px; } /* "bench flat" ends where the first step began */
   .st-lift #live#live > .st-steps-3[data-list="true"] li { position: relative; padding-left: 35px; color: var(--muted); font: 700 27px/31px var(--font-text); text-wrap: balance; transition: color 0.3s; }
   .st-lift #live#live > .st-steps-3[data-list="true"] li::before { position: absolute; left: 0; display: block; margin: 0; color: inherit; font: 700 26px/31px var(--font-num); }
   .st-lift #live#live > .st-steps-3[data-list="true"] li[data-on="true"] { color: var(--cue); }

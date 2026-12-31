@@ -76,7 +76,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 /* How late, as a picture (live-ui.js paceBar): the plain line is the workout as planned, up to the tick; the amber past it is what it runs over. Fifteen minutes fill it */
 .st-pace { flex: none; display: block; width: 90px; height: 6px; background: linear-gradient(var(--muted), var(--muted)) 0 50% / 55% 2px no-repeat, linear-gradient(var(--strong), var(--strong)) 55% 0 / 2px 6px no-repeat, linear-gradient(90deg, transparent 55%, var(--warn) 0 calc(55% + 45% * var(--late, 0)), transparent 0) 0 50% / 100% 4px no-repeat; }
 .st-offer .st-pace { width: 80%; margin: 4px auto; }
-@media (orientation: portrait) and (max-width: 599px) { .st-time .st-pace { width: 48px; } }
+@media (orientation: portrait) and (max-width: 599px) { .st-time .st-pace { width: 20px; } .st-time #progress:not(:empty) { gap: 4px; } } /* "Warm-up 2 of 2" ends the same line */
 .st-lift .st-bar button { min-height: 48px; padding: 6px 16px; font-size: 15px; }
 .st-tag { color: var(--warn); font-size: 14px; }
 /* A mark a set, a gap between lifts */
