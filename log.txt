@@ -1,0 +1,20 @@
+none: see: lie on each other, two things to press: Home, all apps and Starter weights. Sign in ›
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and −
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and +
+L03: see: lie on each other, two things to press: Home, all apps and Starter weights. Sign in ›
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and −
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and +
+    see: "# reps" is too faint
+    see: "# reps" is too faint
+L04: see: lie on each other, two things to press: Home, all apps and Starter weights. Sign in ›
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and −
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and +
+L07: see: lie on each other, two things to press: Home, all apps and Starter weights. Sign in ›
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and −
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and +
+L02: see: lie on each other, two things to press: Home, all apps and Starter weights. Sign in ›
+    see: lie on each other, two things to press: Start Easy day and Gym buddy can't chat Add the Claude key:
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and −
+    see: lie on each other, two things to press: 5 Dumbbell curl: 2 × 10-15 (aim 13) · 8  and +
+(node:2434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
