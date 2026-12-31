@@ -1,5 +1,11 @@
 [
   {
+    "sha": "57e3c07",
+    "at": "2026-12-31T12:34:05.034Z",
+    "run": "52965286362",
+    "note": "Press the microphone in a rest's last second, and talk to the bundled app; Press the microphone just as a rest comes to wait for them; Don't take the clock's own word for a move of the microphone's switch; +4 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "ce3c45f",
     "at": "2026-12-31T11:52:55.942Z",
     "run": "52959541520",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T10:10:15.051Z",
     "run": "52727453017",
     "note": "Give the right answer to where a lift was felt; Hold that pain is never taken for where a lift was felt. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "8c064ee",
-    "at": "2026-12-30T10:01:37.189Z",
-    "run": "52726141878",
-    "note": "Say \"You're not signed in\" before Google's button does; Take the pictures with a rider the made-up home lets in; Name the device, and say copying starts with signing in; +13 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
