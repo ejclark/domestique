@@ -163,9 +163,9 @@ test('the gallery page deploys: build-site.sh copies parts.html and stamps its a
     execFileSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, out, 'abc1234def'], { stdio: 'pipe' });
     assert.ok(existsSync(join(out, 'parts.html')));
     const page = readFileSync(join(out, 'parts.html'), 'utf8');
-    assert.match(page, /href="parts\.css\?v=abc1234"/);
-    assert.match(page, /src="src\/parts-page\.js\?v=abc1234"/);
-    assert.match(readFileSync(join(out, 'src/part-catalog.js'), 'utf8'), /from '\.\/part-gauges\.js\?v=abc1234'/);
+    assert.match(page, /href="b\/parts-\w+\.css\?v=abc1234"/);
+    assert.match(page, /src="b\/c-\w+\.js"/);
+    assert.ok(existsSync(join(out, 'theme.css')), 'the page reads its colors from the sheet itself');
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

@@ -158,13 +158,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The app as it goes out, bundled, never the source: the bundler once left a page broken and all else was green (docs/adr/0131).
       # The layout check it holds failed for a night while changes went live,
       # because only a run at night had it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
-          e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          e=0; timeout 330 node tools/e2e/as-released.mjs --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
-          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (tools/e2e/as-released.mjs)"; exit 1; }
 
   # Eight plain questions, asked of every moment of a workout, of one that shows every other kind of lift, and of a ride (docs/adr/0131). No model reads anything.
   questions:
@@ -336,6 +337,7 @@ jobs:
         run: |
           echo "BUILT=$(git -C "$SRC" rev-parse HEAD)" >> "$GITHUB_ENV"
           HEAR_FILES=1 .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
+          timeout 90 node tools/weight/keep.mjs _site "$SITE_URL" "$SRC" || true
       - uses: actions/upload-pages-artifact@v3
         if: steps.plan.outputs.deploy != 'false'
         with:
@@ -368,7 +370,9 @@ jobs:
       - name: Build last green
         id: build_green
         if: failure() && steps.green.outputs.sha
-        run: .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
+        run: |
+          .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
+          timeout 90 node tools/weight/keep.mjs _site_green "$SITE_URL" _green || true
       - name: Upload last green
         if: failure() && steps.build_green.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
