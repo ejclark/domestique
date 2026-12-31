@@ -1,0 +1,788 @@
+{
+ "rows": [
+  {
+   "name": "warm-ask",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-3",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-12",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-22",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-43",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-50",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-83",
+   "screen": "warm",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  },
+  {
+   "name": "warm-over",
+   "screen": "ready",
+   "clock": "",
+   "left": null,
+   "next": "",
+   "bar": null,
+   "lit": "",
+   "steps": [],
+   "foot": "",
+   "kept": ""
+  }
+ ],
+ "times": [],
+ "taken": [
+  [
+   "00-split-squat",
+   43,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "00-split-squat",
+   38,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "00-split-squat",
+   35,
+   "talk",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "00-split-squat",
+   29,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "00-split-squat",
+   28,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "01-split-squat",
+   38,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "01-split-squat",
+   35,
+   "talk",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "01-split-squat",
+   29,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "01-split-squat",
+   28,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "02-row",
+   23,
+   "",
+   "Last set: how many more could you have done?“Two left”, or s"
+  ],
+  [
+   "02-row",
+   18,
+   "",
+   "Chest faces the floor"
+  ],
+  [
+   "02-row",
+   14,
+   "",
+   "Last set: how many more could you have done?“Two left”, or s"
+  ],
+  [
+   "02-row",
+   13,
+   "",
+   "Palm faces the bench."
+  ],
+  [
+   "03-split-squat",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "03-split-squat",
+   69,
+   "",
+   ""
+  ],
+  [
+   "03-split-squat",
+   55,
+   "talk",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "03-split-squat",
+   50,
+   "talk",
+   ""
+  ],
+  [
+   "03-split-squat",
+   41,
+   "",
+   ""
+  ],
+  [
+   "03-split-squat",
+   29,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "03-split-squat",
+   25,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "03-split-squat",
+   22,
+   "talk",
+   ""
+  ],
+  [
+   "03-split-squat",
+   18,
+   "",
+   ""
+  ],
+  [
+   "04-row",
+   23,
+   "",
+   "Palm faces the bench."
+  ],
+  [
+   "04-row",
+   20,
+   "",
+   ""
+  ],
+  [
+   "05-split-squat",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "05-split-squat",
+   69,
+   "",
+   ""
+  ],
+  [
+   "05-split-squat",
+   55,
+   "talk",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "05-split-squat",
+   50,
+   "talk",
+   ""
+  ],
+  [
+   "05-split-squat",
+   41,
+   "",
+   ""
+  ],
+  [
+   "05-split-squat",
+   29,
+   "",
+   "Chest tall, hips straight down"
+  ],
+  [
+   "05-split-squat",
+   25,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "05-split-squat",
+   22,
+   "talk",
+   ""
+  ],
+  [
+   "05-split-squat",
+   18,
+   "",
+   ""
+  ],
+  [
+   "06-row",
+   23,
+   "",
+   "Palm faces the bench."
+  ],
+  [
+   "06-row",
+   20,
+   "",
+   ""
+  ],
+  [
+   "07-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "07-bench-press",
+   69,
+   "",
+   ""
+  ],
+  [
+   "07-bench-press",
+   55,
+   "question",
+   ""
+  ],
+  [
+   "07-bench-press",
+   20,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "07-bench-press",
+   19,
+   "",
+   "Finish over your shoulders"
+  ],
+  [
+   "07-bench-press",
+   14,
+   "",
+   "Palms face your feet."
+  ],
+  [
+   "08-romanian-deadlift",
+   30,
+   "",
+   "Last set: how many more could you have done?“Two left”, or s"
+  ],
+  [
+   "08-romanian-deadlift",
+   20,
+   "",
+   "A dumbbell in each hand, against your thighs."
+  ],
+  [
+   "08-romanian-deadlift",
+   14,
+   "",
+   "Palms face you."
+  ],
+  [
+   "09-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "09-bench-press",
+   68,
+   "",
+   ""
+  ],
+  [
+   "09-bench-press",
+   55,
+   "talk",
+   "Palms face your feet."
+  ],
+  [
+   "09-bench-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "09-bench-press",
+   45,
+   "",
+   ""
+  ],
+  [
+   "09-bench-press",
+   34,
+   "",
+   "Feet flat"
+  ],
+  [
+   "09-bench-press",
+   29,
+   "",
+   "Palms face your feet."
+  ],
+  [
+   "09-bench-press",
+   25,
+   "talk",
+   ""
+  ],
+  [
+   "09-bench-press",
+   22,
+   "",
+   ""
+  ],
+  [
+   "11-bench-press",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "11-bench-press",
+   68,
+   "",
+   ""
+  ],
+  [
+   "11-bench-press",
+   55,
+   "talk",
+   "Palms face your feet."
+  ],
+  [
+   "11-bench-press",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "11-bench-press",
+   45,
+   "",
+   ""
+  ],
+  [
+   "11-bench-press",
+   34,
+   "",
+   "Elbows halfway out"
+  ],
+  [
+   "11-bench-press",
+   32,
+   "",
+   "Palms face your feet."
+  ],
+  [
+   "11-bench-press",
+   25,
+   "talk",
+   ""
+  ],
+  [
+   "11-bench-press",
+   21,
+   "",
+   ""
+  ],
+  [
+   "13-leg-extension",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "13-leg-extension",
+   68,
+   "",
+   ""
+  ],
+  [
+   "13-leg-extension",
+   55,
+   "talk",
+   "Roller just above your ankles"
+  ],
+  [
+   "13-leg-extension",
+   50,
+   "talk",
+   "Hips stay on the pad"
+  ],
+  [
+   "13-leg-extension",
+   48,
+   "talk",
+   "Hands on the side handles, beside your hips."
+  ],
+  [
+   "13-leg-extension",
+   46,
+   "talk",
+   "Hips stay on the pad"
+  ],
+  [
+   "13-leg-extension",
+   43,
+   "talk",
+   ""
+  ],
+  [
+   "13-leg-extension",
+   34,
+   "",
+   ""
+  ],
+  [
+   "13-leg-extension",
+   22,
+   "",
+   "Hips stay on the pad"
+  ],
+  [
+   "13-leg-extension",
+   18,
+   "",
+   "Palms face in."
+  ],
+  [
+   "13-leg-extension",
+   15,
+   "",
+   "Hands on the side handles, beside your hips."
+  ],
+  [
+   "14-ez-curl",
+   13,
+   "wait",
+   "EZ bar, hands on the outer bends. Palms face forward."
+  ],
+  [
+   "15-leg-extension",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "15-leg-extension",
+   68,
+   "",
+   ""
+  ],
+  [
+   "15-leg-extension",
+   55,
+   "talk",
+   "Hips stay on the pad"
+  ],
+  [
+   "15-leg-extension",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "15-leg-extension",
+   45,
+   "",
+   ""
+  ],
+  [
+   "15-leg-extension",
+   34,
+   "",
+   "Hips stay on the pad"
+  ],
+  [
+   "15-leg-extension",
+   25,
+   "",
+   "Hands on the side handles, beside your hips."
+  ],
+  [
+   "15-leg-extension",
+   21,
+   "",
+   "Palms face in."
+  ],
+  [
+   "15-leg-extension",
+   20,
+   "talk",
+   ""
+  ],
+  [
+   "15-leg-extension",
+   17,
+   "",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   68,
+   "",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   55,
+   "talk",
+   "Hips stay on the pad"
+  ],
+  [
+   "17-leg-extension",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   45,
+   "",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   34,
+   "",
+   "Hips stay on the pad"
+  ],
+  [
+   "17-leg-extension",
+   25,
+   "",
+   "Hands on the side handles, beside your hips."
+  ],
+  [
+   "17-leg-extension",
+   21,
+   "",
+   "Palms face in."
+  ],
+  [
+   "17-leg-extension",
+   20,
+   "talk",
+   ""
+  ],
+  [
+   "17-leg-extension",
+   16,
+   "",
+   ""
+  ],
+  [
+   "19-lateral-raise",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "19-lateral-raise",
+   68,
+   "",
+   ""
+  ],
+  [
+   "19-lateral-raise",
+   55,
+   "talk",
+   "Reach a little in front"
+  ],
+  [
+   "19-lateral-raise",
+   51,
+   "talk",
+   "Stop at shoulder height"
+  ],
+  [
+   "19-lateral-raise",
+   44,
+   "talk",
+   ""
+  ],
+  [
+   "19-lateral-raise",
+   35,
+   "",
+   ""
+  ],
+  [
+   "19-lateral-raise",
+   24,
+   "",
+   "Stop at shoulder height"
+  ],
+  [
+   "19-lateral-raise",
+   21,
+   "",
+   "Dial both ends in the cradle. Shake it: no plate moves."
+  ],
+  [
+   "19-lateral-raise",
+   15,
+   "",
+   "A light dumbbell in each hand. Palms face your thighs."
+  ],
+  [
+   "20-pull-apart",
+   13,
+   "wait",
+   "The band itself, hands shoulder-width."
+  ],
+  [
+   "21-lateral-raise",
+   73,
+   "talk",
+   ""
+  ],
+  [
+   "21-lateral-raise",
+   68,
+   "",
+   ""
+  ],
+  [
+   "21-lateral-raise",
+   55,
+   "talk",
+   "Stop at shoulder height"
+  ],
+  [
+   "21-lateral-raise",
+   54,
+   "talk",
+   ""
+  ],
+  [
+   "21-lateral-raise",
+   46,
+   "",
+   ""
+  ],
+  [
+   "21-lateral-raise",
+   34,
+   "",
+   "Stop at shoulder height"
+  ],
+  [
+   "21-lateral-raise",
+   25,
+   "",
+   "A light dumbbell in each hand. Palms face your thighs."
+  ],
+  [
+   "21-lateral-raise",
+   20,
+   "talk",
+   ""
+  ],
+  [
+   "21-lateral-raise",
+   16,
+   "",
+   ""
+  ]
+ ],
+ "state": {
+  "on": "any",
+  "ready": true,
+  "why": "",
+  "frameMs": 0
+ },
+ "errors": []
+}
