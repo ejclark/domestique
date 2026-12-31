@@ -1,0 +1,7 @@
+curl
+row
+goblet-squat
+rdl
+4 lifts drawn
+(node:3155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
