@@ -1,0 +1,21 @@
+{
+ "H02+H05+H08+H11+H14": [
+  "Q: Can I do with a word whatever a button on the screen does? Every control, every way of saying it",
+  "Q: Five pounds means five pounds, up and down, before the first set and in a rest; back takes it back",
+  "Q: I asked for more rest, or picked another weight in it. Does it still fit?",
+  "Q: \"It said a number at Start. What did it really take?\" Both are kept, and both are on the last screen",
+  "Q: \"Where did the time go?\" Slow sets and rests are one thing, a long stop another, and they add up",
+  "Q: \"Does it learn, or does it promise 28 again?\" After two workouts the plan is made at my pace, long stops left out",
+  "something hurts, or \"hold on\": nothing starts over it",
+  "Q6 \"When do I go up in weight, and by how much?\" Top of the range at the planned effort; the next real setting",
+  "Q: Twenty-four workouts in four rooms: does it hear me, and does it leave everybody else alone?",
+  "Q: I still put \"coach\" in front. Am I understood as well as ever, whoever else is talking?",
+  "a day has one tape reading: a part typed again replaces that part and leaves the other",
+  "Show me runs to a summary with no input, and saves nothing",
+  "+30 s adds rest and re-arms only the calls still ahead",
+  "+30 s from 25 s left re-arms the 30 s call, which is ahead again",
+  "edge: +30 s re-arms a call only when it is ahead again by more than a millisecond",
+  "summary: time, sets, reps, and what goes up next time",
+  "next-time words for up, hold and maxed lifts"
+ ]
+}
