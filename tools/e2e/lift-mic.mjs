@@ -58,7 +58,7 @@ const onOffGone = (where, sizes) => ({
   long: true,
   async run(p, base) {
     const only = (process.env.MIC_SIZES ?? '').split(',').filter(Boolean);
-    const bad = []; let flips = 0;
+    const bad = [], turns = []; let flips = 0;
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
     for (const [size, width, height, mobile] of sizes.filter(([s]) => !only.length || only.includes(s))) {
@@ -94,6 +94,7 @@ const onOffGone = (where, sizes) => ({
         }
         for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const own = on.held !== v.held || on.gate !== v.gate; // the rest came to wait, or its wait ended, between two looks: the clock's own word came or went, switch or no switch. All else is held to its place
           if (on.screen === 'rest' && !own) clockSeen.add(to);
+          if (on.screen === 'rest' && own) turns.push(`${size}, ${what}, ${to}: "${on.clock}", then "${v.clock}", ${moved(on, v).find((x) => x.startsWith('clock ')) ?? 'in its place'}`);
           const m = moved(on, v).filter((x) => !(own && x.startsWith('clock '))); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')} (clock "${on.clock}", then "${v.clock}")`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
@@ -155,7 +156,7 @@ const onOffGone = (where, sizes) => ({
       if (size === 'laptop' && !await p.evaluate(`(() => { const t = document.getElementById('track'); t.style.visibility = 'visible'; const m = t.querySelector('.st-mark').getBoundingClientRect(), w = document.createRange(); w.selectNodeContents(document.getElementById('buddy-state')); const r = w.getBoundingClientRect(); t.style.transform = 'translate(' + (r.x + 4 - m.x) + 'px,' + (r.y + 4 - m.y) + 'px)'; const n = ${onStrip}; t.style.visibility = t.style.transform = ''; return n; })()`)) bad.push('the strip put back under those words, and this check says nothing');
     }
     if (bad.length) throw new Error(`${flips} flips. ${bad.join('\n')}`);
-    return { flips };
+    return { flips, turns }; // where the clock's own word came or went between two looks, for whoever wonders how often
   },
 });
 export const liftMicScenarios = [onOffGone('on a phone', SIZES.filter((s) => s[3])), onOffGone('on a laptop and a TV', SIZES.filter((s) => !s[3]))];
