@@ -1,0 +1,22 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--rooms",
+  "quiet,gym,music",
+  "--engine",
+  "moonshine-small",
+  "--tune",
+  "{\"vad_window_duration\":\"0.2\",\"transcription_interval\":\"0.1\",\"vad_threshold\":\"0.3\"}",
+  "--every",
+  "0.1"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 649
+}
