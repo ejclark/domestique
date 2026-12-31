@@ -1,0 +1,4 @@
+H07: agree: about 34 min from now isn't the time it says it is done by
+H14: see: "Gym buddy can't chat. Add the Claude key: ride page, Pref..." is too faint
+(node:2438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
