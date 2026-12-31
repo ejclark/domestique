@@ -1,0 +1,6 @@
+muted: dead, right (1675 ms)
+still-room: alive, right (185 ms)
+room: alive, right (199 ms)
+voice: alive, right (170 ms)
+(node:2444) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
