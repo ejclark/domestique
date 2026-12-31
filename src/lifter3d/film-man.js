@@ -87,7 +87,7 @@ broadN = normalize(tbn * vec3(mapB.xy * 1.4, mapB.z)); midN = normalize(tbn * ve
   };
   const whole = files.fits?.skin ?? finer(read(parts.skin), body), near = whole.A;
   solid('skin', skin, { made: whole });
-  const many = near.length, g = out.skin.geometry, at = g.attributes.position.array, asMade = at.slice();
+  const many = near.length, g = out.skin.geometry;
   { const n4 = g.attributes.normal.array, grow = new Uint8Array(many), under = new Float32Array(many); for (let i = 0; i < many; i++) { grow[i] = Math.max(n4[i * 4 + 3], 0) * 2; under[i] = flesh.tank ? flesh.tank.edge[near[i]] : -1; } g.setAttribute('grow', new T.BufferAttribute(grow, 1, true)); g.setAttribute('under', new T.BufferAttribute(under, 1)); }
   // while he wears the tank, the skin well under it isn't drawn: the same line as on the app's own body (tank-file.js)
   const all = g.index, left = flesh.tank ? new T.BufferAttribute(all.array.filter((_, i, a) => { const t = i - (i % 3); return [0, 1, 2].some((k) => { const v = near[a[t + k]]; return flesh.tank.edge[v] <= hidden(body.pos, v); }); }), 1) : all;
@@ -146,9 +146,7 @@ float up = 0.5 + 0.5 * clamp(vO.z / max(vO.x, 0.05), -1.0, 1.0); c += vC * mix(g
     suns.forEach((l, i) => { hu.sunD.value[i].copy(l.position).sub(l.target.position).normalize(); hu.sunC.value[i].copy(l.color).multiplyScalar(l.intensity / Math.PI); });
     if (round) { hu.sky.value.copy(round.color).multiplyScalar(round.intensity / Math.PI); hu.ground.value.copy(round.groundColor).multiplyScalar(round.intensity / Math.PI); }
   };
-  /** He has grown (growth.js): his skin moves as far out as the body underneath did there. */
-  const grown = () => { for (let i = 0; i < many; i++) for (let k = 0; k < 3; k++) at[i * 3 + k] = asMade[i * 3 + k] + flesh.pos[near[i] * 3 + k] - body.pos[near[i] * 3 + k]; g.attributes.position.needsUpdate = true; };
   /** He goes, and the drawn one stands there again. */
   const off = () => { group.removeFromParent(); lifter.meshes.skin.visible = true; for (const m of Object.values(out)) { m.geometry.dispose(); m.material.map?.dispose(); m.material.normalMap?.dispose(); m.material.dispose(); } shade.value.dispose(); pores.value.dispose(); };
-  return { group, parts: out, pose, look, grown, off };
+  return { group, parts: out, pose, look, off };
 }

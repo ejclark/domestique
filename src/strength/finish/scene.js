@@ -47,8 +47,8 @@ export function steps(view, end, g = SHAPES.wide) {
 }
 
 /**
- * The climb, built of his workouts, and the two of him. Day one's is only his shape, where he started: twelve weeks add millimetres
- * to a body, so two bodies side by side would show no change and hide the change there is (lifter-3d/growth.md). t: seconds since the page came up.
+ * The climb, built of his workouts, and the lifter from the start screen at both ends of it: only a shape on day one, drawn whole today. It is one body
+ * both times. He shows how a lift is done and never how far anybody has come: the numbers do that (ADR 0096). t: seconds since the page came up.
  */
 function climb({ view, end, body, ahead = [] }, t, g) {
   const { top, x, y, now: nx, t1, home } = layout(view, end, g), pts = view.points, last = pts.at(-1), all = steps(view, end, g), n = pts.length, { x0, x1, base, slab, small } = g, label = base + small * 1.35, wide = (g.man * 440) / 900;

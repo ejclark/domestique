@@ -32,8 +32,8 @@ float tRise = 0.0;`;
  */
 export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own, vertex, uniforms }) {
   const n = tank.edge.length, g = new T.BufferGeometry(), at = new Float32Array(n * 3), cloth = { yarn: { value: new T.Color() }, mark: { value: new T.Color() }, wears: { value: new T.Vector3() }, chalky: { value: 0 } };
-  const lay = () => { for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i]; };
-  lay(); g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
+  for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i];
+  g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
   g.setAttribute('atRest', new T.BufferAttribute(pos, 3)); g.setAttribute('skinN', skinNormal); g.setAttribute('inside', new T.BufferAttribute(tank.edge, 1));
   const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true, side: T.DoubleSide, shadowSide: 1 }); // where a strap stands off him you look in under it; the shadow is cast by its far side (BackSide), or it speckles itself
   material.onBeforeCompile = (sh) => {
@@ -75,9 +75,7 @@ normal = normalize(abs(det) * normal - g); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.05 + red * ts * 0.9;' + SHINES);
   };
   const mesh = skinned(g, material); mesh.name = 'tank';
-  /** He has grown (growth.js): the cloth lies on the new shape. */
-  const fit = () => { lay(); const p = own ? g.attributes.rest : g.attributes.position; if (own) p.array.set(at); p.needsUpdate = true; const f = new T.BufferGeometry(); f.setAttribute('position', new T.BufferAttribute(at, 3)); f.setIndex(new T.BufferAttribute(index, 1)); f.computeVertexNormals(); const to = own ? g.attributes.restN : g.attributes.normal; to.array.set(f.attributes.normal.array); to.needsUpdate = true; f.dispose(); g.attributes.atRest.needsUpdate = true; };
   /** Its colors and how it is worn: { cloth, mark, worn 0..1, heart 0..1, back 0..2 (over 1 it takes the mark's own color), chalk 0..1 }. */
   const wear = ({ cloth: c, mark, worn = 0, heart = 0, back = 0, chalk = 0 }) => { cloth.yarn.value.set(c); cloth.mark.value.set(mark); cloth.wears.value.set(worn, heart, back); cloth.chalky.value = chalk; };
-  return { mesh, wear, fit };
+  return { mesh, wear };
 }

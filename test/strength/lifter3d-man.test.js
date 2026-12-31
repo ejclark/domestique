@@ -101,9 +101,8 @@ test('thirty pictures a second are enough for a lift: every other one at 60, no 
   assert.ok(Math.abs(run(1000 / 60, 61)[1] - 61000 / 60) < 1e-6, 'he moves by the same clock');
   const b = calmly(); assert.ok(b.due(16)); assert.equal(b.due(16), 0); b.next(); assert.equal(b.due(4), 20);
 });
-test('he grows as the body under him does, and goes away without a trace', () => {
-  const him = makeBody(body, { outfit: 'bare' }), man = makeMan(pretend(), him, body), at = man.parts.skin.geometry.attributes.position.array, was = at.slice();
-  him.grown({ chest: 1 }); man.grown(); let far = 0; for (let i = 0; i < many * 3; i++) far = Math.max(far, Math.abs(at[i] - was[i] - (him.flesh.pos[i] - body.pos[i]))); assert.ok(far < 1e-6); assert.ok(at.some((v, i) => Math.abs(v - was[i]) > 0.001), 'his chest is bigger');
+test('he goes away without a trace', () => {
+  const him = makeBody(body, { outfit: 'bare' }), man = makeMan(pretend(), him, body);
   man.off(); assert.equal(man.group.parent, null); assert.equal(him.meshes.skin.visible, true);
 });
 test('"does my workout still start?" without his files, or with a broken one, there is no film man and nothing throws', async () => {

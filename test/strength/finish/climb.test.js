@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { climbView, worth } from '../../../src/strength/finish/climb.js';
 import { SHAPES, climbSvg, finishScene, layout, steps, topOf } from '../../../src/strength/finish/scene.js';
 import { grew, starts } from '../../../src/strength/finish/grew.js';
-import { forLifter, growthOf, WEEK_SETS, MONTHS3 } from '../../../src/strength/finish/growth.js';
 
 // a made-up lifter
 const DAY = 86400000, T0 = Date.UTC(2027, 0, 4, 12);
@@ -52,34 +51,8 @@ test('a lift with no weight counts its reps, and another band is another lift', 
 
 test('nothing saved is changed by looking', () => {
   const rows = [bench(3, 35, 10), bench(0, 30, 10)], was = JSON.stringify(rows);
-  climbView(rows); growthOf(rows);
+  climbView(rows);
   assert.equal(JSON.stringify(rows), was);
-});
-
-test('How far has he grown? Every muscle from 0 to 1, by the sets saved for it', () => {
-  const week = (w) => [0, 2].map((d) => bench(w * 7 + d, 30, [10, 10, 10, 10, 10]));
-  const full = Array.from({ length: MONTHS3 }, (_, w) => week(w)).flat();
-  assert.equal(growthOf([]).chest, 0);
-  assert.ok(Math.abs(growthOf(week(0)).chest - 1 / MONTHS3) < 1e-9);
-  assert.ok(Math.abs(growthOf(full).chest - 1) < 1e-9);
-  assert.equal(growthOf(full).quads, 0);
-  assert.ok(Math.abs(growthOf(full).triceps - 0.5) < 1e-9, 'what helps gets half');
-});
-
-test('a huge week counts as one full week, and nothing goes past 1', () => {
-  assert.ok(Math.abs(growthOf([bench(0, 30, Array(60).fill(10))]).chest - 1 / MONTHS3) < 1e-9);
-  assert.equal(growthOf(Array.from({ length: 40 }, (_, w) => bench(w * 7, 30, Array(WEEK_SETS).fill(10)))).chest, 1);
-});
-
-test('time off stops him growing and never shrinks him', () => {
-  const rows = [bench(0, 30, [10, 10, 10]), bench(7, 30, [10, 10, 10]), bench(60, 20, [8])];
-  const at = rows.map((_, i) => growthOf(rows.slice(0, i + 1)).chest);
-  assert.ok(at[0] < at[1] && at[1] < at[2]);
-});
-
-test('the 3D lifter gets every group he has, and nothing outside 0 to 1', () => {
-  const g = forLifter(growthOf([bench(0, 30, [10, 10, 10])]));
-  for (const m of ['chest', 'shoulders', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'forearms', 'back', 'lower-back', 'core', 'glutes', 'quads', 'hamstrings', 'adductors', 'calves']) assert.ok(g[m] >= 0 && g[m] <= 1, m);
 });
 
 test('the page: one scale from January to February, ending where he stands', () => {

@@ -20,8 +20,8 @@ which we would want to remove. This enables effective tree shaking".
   The first two are Rspack's own words. The other two hide code from it, so they are read from the source. What stood here on Dec 31 is named in `tools/bundle/old.json`,
   which only gets shorter. A script that is wanted before its screen is there says which screen and by what day (`Waits for its screen`), and passes until then. A list whose every entry can be asked for while the app runs says so where it stands.
 - **An unused piece is weighed before it goes** (Eric, Dec 31: "there may be gestures that never came online that could still be relevant and/or possess knowledge we can
-  leverage"): what it was for and why it never reached a screen. Then it is used, or what it knows is written down, or it goes. The lifter who grows as he trains
-  (`src/strength/finish/growth.js`) stays that way until its day.
+  leverage"): what it was for and why it never reached a screen. Then it is used, or what it knows is written down, or it goes. The lifter who grows as
+  the user trains went that way: he shows form, never the user's own fitness (ADR 0096).
 
 ## The numbers (Dec 31, Rspack 2.3.7)
 Each change alone, scripts squeezed. Splitting the catalog: 12.6 KB less at the start of the lifting page. Declaring `sideEffects: false` for all but the files that work on
