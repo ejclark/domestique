@@ -1,0 +1,9 @@
+[
+ [
+  "a tap on \"Sign in By invite\" lands on #start",
+  [
+   "phone, u4a",
+   "phone, u4a, db-bench large"
+  ]
+ ]
+]
