@@ -1,5 +1,7 @@
 /** One-leg calf raise off the edge of a plate: only the ankle moves, the whole straight body goes up and down on it. */
-import { limb, swung, way, facing, mix, clamp, planted, add } from './kit.js';
+import { limb, swung, way } from './kit.js';
+import { facing, planted } from '../rig.js';
+import { mix, clamp, add } from '../maths.js';
 import { PLATE, plateAt, calfLeg, onWall, palmsOnWall } from './family-core.js';
 
 const WALL = -0.54, OUT = 0.03, HIP = -0.021; // the wall; the standing foot, out from the middle line; the hip joint, behind the ball of the foot

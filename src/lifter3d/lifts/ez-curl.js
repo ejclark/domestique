@@ -1,5 +1,6 @@
 /** EZ-bar curl, standing, palms up on the angled grips: the bar leaves the front of the thighs and comes up in a half circle round the elbows. */
-import { barCurl, ezBar, standing, reachAhead, curlWork, mix } from './family-arms.js';
+import { barCurl, ezBar, standing, reachAhead, curlWork } from './family-arms.js';
+import { mix } from '../maths.js';
 
 export default {
   id: 'ez-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.045,

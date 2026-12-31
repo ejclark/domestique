@@ -15,7 +15,7 @@
  * This decides what to ask and when, and keeps what came back; talk-session.js speaks and listens. Pure: no DOM, no voice.
  */
 import { gradeTime, timeSaid, effortSaid, placeSaid, timeChoices, verdictSaid } from './quiz-words.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Asked first, in place of the opening question. Once: a second time was nagging in the warm-up (critics, ADR 0094). */
 export const PLACE = 'Are you on the trainer, or out on the road?';

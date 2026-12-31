@@ -1,5 +1,7 @@
 /** Incline curl: leaning back on a 60 degree pad, arms hanging straight down behind the line of the body; only the forearms move. */
-import { hinged, reclined, seated, curlWork, facing, mix, smooth, SIDES } from './family-arms.js';
+import { hinged, reclined, seated, curlWork } from './family-arms.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, smooth } from '../maths.js';
 
 const SET = { incline: 60, seat: 0 }, LEAN = 30;
 export default {

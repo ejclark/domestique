@@ -19,7 +19,7 @@ import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
 import { dialCup } from '../../../src/lifter3d/dial-cup.js';
 import { warp, parts } from '../../../src/lifter3d/live.js';
 import { moveFor } from '../../../src/strength/technique.js';
-import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../strength/sheets.js';
 import { repPhase } from '../../../src/strength/card.js';
 import { momentOf } from '../../../src/strength/tips.js';
 import { CHECKS } from './pair-checks.js';

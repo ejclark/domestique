@@ -6,7 +6,8 @@
  * writes that one number (0 is off), so the three always agree. Off until it is asked for: on target the coach is quiet, and a rider in
  * the band heard their numbers read out twenty times in twenty minutes (critics, ADR 0094).
  */
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
 
 export const SAYS = [

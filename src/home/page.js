@@ -4,11 +4,12 @@
  * Google's sign-in script loads here and nowhere else, and only while signed out.
  */
 import { WHERE } from './where.js';
-import { K, phone, records } from '../saved.js';
+import { phone, records } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { asker, markOf, onlyHere, signedIn, SignedOut } from './sync.js';
 import { clockLabel, dayLabel } from '../format.js';
 import { alone, copyNow, hasSets, homeLine, homeWay, HOME_KEYS } from './follow.js';
-import { cardEmail, refusal, takeCard } from './signin.js';
+import { cardEmail, takeCard } from './signin.js';
 import { handOver, signInByWindow } from './laptop.js';
 import { leaveOut, putBack } from '../strength/leave-out.js';
 import { choose, putBack as putSetBack, setsPage } from './sets.js';
@@ -35,7 +36,6 @@ export function roundLine({ did, sent = 0, got = 0, sets }) {
   return '';
 }
 
-export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
 /** Said on a ride or in a workout (words-out.js). */

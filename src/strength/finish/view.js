@@ -18,7 +18,7 @@ export function nextWorkout(s, now) {
 }
 
 /**
- * @param {object[]} rows saved workouts (lift-rows.js), this one among them @param {{name: string, plan: object, now: number, body: {then: string, now: string}}} o plan: store.data with sessions
+ * @param {object[]} rows saved workouts (lift-rows.js), this one among them @param {{name: string, plan: object, now: number, body: string}} o body: the lifter's picture; plan: store.data with sessions
  * @returns {import('./scene.js').Finish|null} null: nothing in them to climb by
  */
 export function finishView(rows, { name, plan, now, body }) {

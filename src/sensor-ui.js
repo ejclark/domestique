@@ -6,7 +6,8 @@
 
 import { SensorLink, SensorWatch, impossible, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const $ = (id) => document.getElementById(id);
 const deviceKey = (kind) => K.device + kind;

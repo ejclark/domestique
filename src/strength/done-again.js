@@ -2,7 +2,8 @@
  * The workout just finished, kept for this tab alone, so its summary (strength.html#done) is still there after a refresh or on the way
  * back from Your progress. Only what draws the screen: the workout itself is saved before this is written, and is never saved from here.
  */
-import { K, tab } from '../saved.js';
+import { tab } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 let done = null;
 

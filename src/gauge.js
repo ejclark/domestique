@@ -13,7 +13,8 @@
  */
 
 import { buzz } from './haptics.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Dial scale, in percent of the anchor. */
 export const SCALE = { hr: [50, 100], power: [40, 140] };

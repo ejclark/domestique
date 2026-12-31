@@ -10,12 +10,12 @@
  *   way.moment(step, u, { empty, breath }) -> the same for one moment of one step, with empty hands too (lesson.js)
  *   way.steps -> [{ id, from, to }], way.total, way.kneel: him solved on his knee, way.rest: where the dumbbells wait
  */
-import { solve } from '../rig.js';
-import { lerp, slerp, len } from '../maths.js';
+import { solve, sign, SIDES } from '../rig.js';
+import { lerp, slerp, len, add, sub, mul, unit, mix, clamp, smooth } from '../maths.js';
 import { capped } from '../lifts/move.js';
 import { skinOf } from '../lifts/skin.js';
-import { through, hump, glide, trunk, riding, hangs, hipsAt, flat, onBall, add, sub, mul, unit, mix, clamp, smooth, sign, SIDES } from '../lifts/family-squats.js';
-import { legTo, ramp } from '../lifts/kit.js';
+import { through, hump, glide, trunk, riding } from '../lifts/family-squats.js';
+import { hipsAt, flat, onBall, legTo, ramp } from '../lifts/kit.js';
 import { STANCE } from '../lifts/split-squat.js';
 import { SLOTS } from '../dial-stack.js';
 

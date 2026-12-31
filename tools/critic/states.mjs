@@ -16,7 +16,7 @@ import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
 import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { resolveDay } from '../../src/strength/program.js';
 import { looker } from './look.js';

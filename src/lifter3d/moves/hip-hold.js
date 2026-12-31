@@ -1,6 +1,8 @@
 /** Hip hold: one knee down, tuck the hips under, then let them come forward until the front of the kneeling hip pulls. Trunk stays upright. */
 import { trunk } from '../lifts/family-squats.js';
-import { ahead, frontKnee, hipOverKnee, hipsAt, kneeling, mix, onThigh, OUT, restingHands, SOLE } from './half-kneel.js';
+import { ahead, frontKnee, hipOverKnee, kneeling, onThigh, OUT, restingHands } from './half-kneel.js';
+import { hipsAt, SOLE } from '../lifts/kit.js';
+import { mix } from '../maths.js';
 
 /** Where the back knee is behind the front ankle, metres, and how far past upright the kneeling thigh goes, degrees. */
 const BACK = 0.42, FROM = -1, TO = 19;

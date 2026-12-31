@@ -12,8 +12,8 @@ import { Session } from '../src/strength/session.js';
 import { RepCount } from '../src/strength/count.js';
 import { LiveIn, LiveOut, nextAsk, snapshotOf, standsAs } from '../src/strength/second-screen.js';
 import { asker } from '../src/home/sync.js';
-import { takeCard } from '../src/home/page.js';
-import { K } from '../src/saved.js';
+import { takeCard } from '../src/home/signin.js';
+import { K } from '../src/saved-keys.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test', MIN = 60_000;

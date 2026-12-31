@@ -5,17 +5,18 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { loadCoach, readNumbers, saveCoach } from '../src/coach-ui.js';
 import { loadWeight, saveWeight } from '../src/weight.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { keepLift } from '../src/strength/lift-rows.js';
-import { choose, GROUPS, pairKey, plain, putBack, setsNews, setsNote, syncSets } from '../src/home/sets.js';
+import { choose, GROUPS, pairKey, plain, putBack, setsNews, setsNote, syncSets, setsPage } from '../src/home/sets.js';
 import { oneRound } from '../src/home/follow.js';
 import { setsHtml, setWords } from '../src/home/sets-words.js';
-import { setsPage } from '../src/home/sets.js';
 import { asker, pack, sync, unpack } from '../src/home/sync.js';
-import { leave, takeCard } from '../src/home/page.js';
+import { leave } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';

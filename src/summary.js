@@ -25,7 +25,7 @@ import { baselineCheck, anchorWhen, GUESS } from './baseline.js';
 import { PLANS } from './plan.js';
 import { workKj, totalsLine } from './ride-totals.js';
 import { dayLabel, lengthLabel } from './format.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];

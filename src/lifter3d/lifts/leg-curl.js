@@ -1,8 +1,9 @@
 /** Lying leg curl on the bench's leg lever: face down, hips pressed into the pad, only the shins turn about the knees. */
-import { spin, facing, mix, clamp, rad, add, SIDES, sign } from './kit.js';
+import { spin } from './kit.js';
+import { facing, SIDES, sign, solve } from '../rig.js';
+import { mix, clamp, rad, add } from '../maths.js';
 import { layHand } from './family-hinges.js';
 import { fingers } from './hands.js';
-import { solve } from '../rig.js';
 import { legBy, leverOn, restingAt } from './family-core.js';
 import { pads, BENCH } from '../bench.js';
 

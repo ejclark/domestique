@@ -7,11 +7,12 @@
  *   rest    what holds him up (lifts/move.js settleOn), or none                      stands  where a dumbbell's empty stand is: [{ at, axis }]
  *   view    { round, up } where the lift's own camera is no good for it
  */
-import { solve } from '../../../src/lifter3d/rig.js';
+import { solve, facing, sign, SIDES, planted } from '../../../src/lifter3d/rig.js';
 import { settleOn } from '../../../src/lifter3d/lifts/move.js';
-import { trunk, riding, flat, onBall, legTo, hipsAt, limb, swung, way, reachTo, openHand, facing, add, sub, mul, unit, sign, SIDES } from '../../../src/lifter3d/lifts/family-squats.js';
+import { trunk, riding } from '../../../src/lifter3d/lifts/family-squats.js';
+import { flat, onBall, legTo, hipsAt, limb, swung, way, reachTo, openHand, spin } from '../../../src/lifter3d/lifts/kit.js';
+import { add, sub, mul, unit, about, turn, qmul } from '../../../src/lifter3d/maths.js';
 import { BENCH } from '../../../src/lifter3d/bench.js';
-import { planted, spin, about, turn, qmul } from '../../../src/lifter3d/lifts/kit.js';
 import { footing, leaning, seatedOn, lyingOn, pressing } from '../../../src/lifter3d/lifts/family-presses.js';
 import { lying, PRESS } from '../../../src/lifter3d/poses.js';
 import { DIAL, SLOTS } from '../../../src/lifter3d/dial-stack.js';

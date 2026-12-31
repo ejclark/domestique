@@ -1,6 +1,7 @@
 /** Close grip dumbbell press on a flat bench: palms facing, elbows kept by the ribs. */
-import { SIDES } from './kit.js';
-import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing, mix } from './family-presses.js';
+import { SIDES, facing } from '../rig.js';
+import { pressing, footing, lyingOn, pinned, braced, onBack, levered } from './family-presses.js';
+import { mix } from '../maths.js';
 
 const PRESS = { open: 37, dip: 6, turn: 82, sweep: 0, under: 9, inward: 5, apart: -0.052, out: 2 };
 export default {

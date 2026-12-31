@@ -18,7 +18,7 @@
  * the page is on screen. A checkbox in Settings turns buzzing off.
  */
 
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.buzz;
 

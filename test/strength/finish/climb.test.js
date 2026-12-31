@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { climbView, worth } from '../../../src/strength/finish/climb.js';
 import { SHAPES, climbSvg, finishScene, layout, steps, topOf } from '../../../src/strength/finish/scene.js';
 import { grew, starts } from '../../../src/strength/finish/grew.js';
-import { forLifter, growthOf, WEEK_SETS, MONTHS3 } from '../../../src/strength/finish/growth.js';
 
 // a made-up lifter
 const DAY = 86400000, T0 = Date.UTC(2027, 0, 4, 12);
@@ -52,41 +51,15 @@ test('a lift with no weight counts its reps, and another band is another lift', 
 
 test('nothing saved is changed by looking', () => {
   const rows = [bench(3, 35, 10), bench(0, 30, 10)], was = JSON.stringify(rows);
-  climbView(rows); growthOf(rows);
+  climbView(rows);
   assert.equal(JSON.stringify(rows), was);
-});
-
-test('How far has he grown? Every muscle from 0 to 1, by the sets saved for it', () => {
-  const week = (w) => [0, 2].map((d) => bench(w * 7 + d, 30, [10, 10, 10, 10, 10]));
-  const full = Array.from({ length: MONTHS3 }, (_, w) => week(w)).flat();
-  assert.equal(growthOf([]).chest, 0);
-  assert.ok(Math.abs(growthOf(week(0)).chest - 1 / MONTHS3) < 1e-9);
-  assert.ok(Math.abs(growthOf(full).chest - 1) < 1e-9);
-  assert.equal(growthOf(full).quads, 0);
-  assert.ok(Math.abs(growthOf(full).triceps - 0.5) < 1e-9, 'what helps gets half');
-});
-
-test('a huge week counts as one full week, and nothing goes past 1', () => {
-  assert.ok(Math.abs(growthOf([bench(0, 30, Array(60).fill(10))]).chest - 1 / MONTHS3) < 1e-9);
-  assert.equal(growthOf(Array.from({ length: 40 }, (_, w) => bench(w * 7, 30, Array(WEEK_SETS).fill(10)))).chest, 1);
-});
-
-test('time off stops him growing and never shrinks him', () => {
-  const rows = [bench(0, 30, [10, 10, 10]), bench(7, 30, [10, 10, 10]), bench(60, 20, [8])];
-  const at = rows.map((_, i) => growthOf(rows.slice(0, i + 1)).chest);
-  assert.ok(at[0] < at[1] && at[1] < at[2]);
-});
-
-test('the 3D lifter gets every group he has, and nothing outside 0 to 1', () => {
-  const g = forLifter(growthOf([bench(0, 30, [10, 10, 10])]));
-  for (const m of ['chest', 'shoulders', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'forearms', 'back', 'lower-back', 'core', 'glutes', 'quads', 'hamstrings', 'adductors', 'calves']) assert.ok(g[m] >= 0 && g[m] <= 1, m);
 });
 
 test('the page: one scale from January to February, ending where he stands', () => {
   assert.equal(topOf(0), 40); assert.equal(topOf(0.06), topOf(0.33)); assert.equal(topOf(0.55), 60);
   const end = T0 + 62 * DAY, v = climbView([bench(0, 30, 10), bench(20, 35, 10)]), l = layout(v, end);
   assert.ok(l.now > l.then && l.now < l.x(end)); assert.ok(l.y(0.1) < l.y(0));
-  const draw = (rows) => finishScene({ view: climbView(rows), end, name: 'A <day>', grown: [], next: null, body: { then: 'x', now: 'y' } });
+  const draw = (rows) => finishScene({ view: climbView(rows), end, name: 'A <day>', grown: [], next: null, body: 'him.webp' });
   assert.match(draw([bench(0, 30, 10), bench(20, 35, 10)]), /Lifting about 17% more/);
   assert.match(draw([bench(0, 30, 10)]), /Day one is in/); assert.doesNotMatch(draw([bench(0, 30, 10)]), /%/);
   assert.match(draw([bench(0, 30, 10), bench(3, 30, 10)]), /2 workouts in.*about level with day one/);
@@ -113,7 +86,7 @@ test('the most grown first, one for each part of the body, three at most', () =>
 
 test('a first day shows where he starts: a weight each, and no arrow', () => {
   assert.deepEqual(starts(bench(0, 20, 10)), [{ ex: 'db-bench', unit: 'lb', from: 20, to: null }]);
-  const svg = finishScene({ view: climbView([bench(0, 20, 10)]), end: T0 + 60 * DAY, name: 'Easy day', grown: [{ name: 'Bench press', unit: 'lb', from: 20, to: null }], next: null, body: { then: '', now: '' } });
+  const svg = finishScene({ view: climbView([bench(0, 20, 10)]), end: T0 + 60 * DAY, name: 'Easy day', grown: [{ name: 'Bench press', unit: 'lb', from: 20, to: null }], next: null, body: '' });
   assert.doesNotMatch(svg, /→/); assert.match(svg, /Day one is in/);
 });
 
@@ -123,14 +96,14 @@ test('What is each step? One workout: as many steps as workouts, all one width, 
   assert.ok(all.every((s, i) => !i || s.from >= all[i - 1].to - 0.01), 'none covers another');
   assert.equal(new Set(all.slice(0, 6).map((s) => Math.round(s.to - s.from))).size, 1);
   assert.ok(all[6].from - all[5].to > 200, 'the weeks away stay open');
-  assert.match(finishScene({ view: v, end: T0 + 60 * DAY, name: 'x', grown: [], next: null, body: { then: '', now: '' } }), /8 workouts, a step each/);
+  assert.match(finishScene({ view: v, end: T0 + 60 * DAY, name: 'x', grown: [], next: null, body: '' }), /8 workouts, a step each/);
 });
 
 test('Is every word on the finish whole, and off the lifter, whatever the day and the number? Three digits too', () => {
   const end = T0 + 62 * DAY, view = (day, more) => ({ first: false, more, points: [{ at: T0, more: 0, away: false }, { at: T0 + day * DAY, more, away: false }] });
   const grown = [{ name: 'Single-leg Romanian deadlift', unit: 'lb', from: 100, to: 105 }, { name: 'Incline press', unit: 'reps', from: 10, to: 12 }, { name: 'Bulgarian split squat', unit: 'lb', from: 100, to: 125 }];
   for (const [shape, g] of Object.entries(SHAPES)) for (let day = 1; day <= 62; day += 1) for (const more of [0.02, 0.18, 0.99, 1.08, 2.5]) {
-    const d = { view: view(day, more), end, name: 'x', grown, ahead: [], next: null, body: { then: '', now: '' } }, svg = climbSvg(d, shape), said = `${shape}, day ${day}, ${more}`;
+    const d = { view: view(day, more), end, name: 'x', grown, ahead: [], next: null, body: '' }, svg = climbSvg(d, shape), said = `${shape}, day ${day}, ${more}`;
     const words = [...svg.matchAll(/<text x="([-\d.]+)" y="(\d+)" font-size="([\d.]+)"[^>]*text-anchor="(\w+)" font-family="(\w+)[^>]*>(.*?)<\/text>/g)].map(([, x, y, size, anchor, face, s]) => {
       const n = s.replace(/<tspan[^>]*>|<\/tspan>/g, '').length, w = n * size * (face === 'Space' ? 0.515 : 0.46), x0 = +x - (anchor === 'end' ? w : anchor === 'middle' ? w / 2 : 0); // as wide as they really come out (Space Grotesk 700, Manrope 600)
       return { s, y: +y, size: +size, x0, x1: x0 + w };
@@ -139,5 +112,12 @@ test('Is every word on the finish whole, and off the lifter, whatever the day an
     assert.ok(big.size >= (shape === 'wide' ? 56 : 50), `${said}: the number is ${big.size} high`);
     for (const w of words) assert.ok(w.x0 >= 0 && w.x1 <= g.w, `${said}: "${w.s}" runs off the picture, ${Math.round(w.x0)} to ${Math.round(w.x1)}`);
     for (const w of words.filter((v) => v.y < 300 && !v.s.startsWith('+') && v.y > head)) assert.ok(w.x1 < now - half || w.x0 > now + half, `${said}: "${w.s}" lies over him`);
+  }
+});
+
+test('"is that me, before and after?" one lifter stands on the climb, on its last step, and none over day one', () => {
+  for (const rows of [[bench(0, 20, 10)], [bench(0, 20, 10), bench(20, 25, 10)]]) for (const shape of ['wide', 'tall']) {
+    const svg = climbSvg({ view: climbView(rows), end: T0 + 60 * DAY, name: 'x', grown: [], ahead: [], next: null, body: 'him.webp' }, shape);
+    assert.equal(svg.split('him.webp').length - 1, 1); assert.match(svg, />day one</);
   }
 });

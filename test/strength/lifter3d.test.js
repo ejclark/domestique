@@ -11,8 +11,8 @@ import { onBench, settle, undersides, SEAT, lying, rolling } from '../../src/lif
 import { BENCH, notched, pads, BACK_NOTCHES, SEAT_NOTCHES } from '../../src/lifter3d/bench.js';
 import { LIMITS } from '../../src/lifter3d/rig.js';
 import { sub, len, turn } from '../../src/lifter3d/maths.js';
-import * as lessons from '../../src/lifter3d/lessons.js';
-import { makeBody } from '../../src/lifter3d/stage.js';
+import * as lessons from '../../tools/lifter3d/lessons.js';
+import { makeBody } from '../../src/lifter3d/lifter.js';
 import { statSync } from 'node:fs';
 import { GROUPS, HIDDEN, NAMES, PARTS, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
 import { STROKES } from '../../tools/lifter3d/muscle.mjs';

@@ -7,4 +7,5 @@ import { lift } from './lift.js';
 import { ride } from './ride.js';
 import { work } from './work.js';
 
+/* any of them can be asked for: each is a card of today's page */
 export const SYSTEMS = [sleep, lift, ride, work];

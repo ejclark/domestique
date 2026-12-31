@@ -6,7 +6,7 @@ import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { KEY, memoryStorage, StrengthStore } from '../../src/strength/store.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { WHERE } from '../../src/home/where.js';
 import { asker } from '../../src/home/sync.js';
 import { LiveOut } from '../../src/strength/second-screen.js';
@@ -23,7 +23,7 @@ mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T }); // 
 document.querySelector ??= () => null; // the theme asks for its color as it loads
 await import('../../src/theme.js');
 delete document.querySelector;
-const { takeCard } = await import('../../src/home/page.js');
+const { takeCard } = await import('../../src/home/signin.js');
 const h = home();
 const signIn = async (email) => { const s = memoryStorage(); await takeCard(h.card(email), { home: WHERE.home, storage: s, get: h.fetch }); return s.getItem(K.homeSignIn); };
 const settle = () => new Promise((ok) => { real.wait(ok, 3); }); // squeezing takes real time, whatever the page's clock says

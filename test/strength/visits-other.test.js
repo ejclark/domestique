@@ -3,7 +3,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { KEY } from '../../src/strength/store.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { resolveDay } from '../../src/strength/program.js';
 

@@ -17,7 +17,8 @@
 import { shapeLines, redact } from './shape.js';
 import { voiceErrors } from './voice-errors.js';
 import { closes as closeLog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Close records carried in the blob (the summary covers all kept). */
 const LAST_CLOSES = 20;

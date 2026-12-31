@@ -1,5 +1,7 @@
 /** One-arm kickback: left knee and hand on the flat bench, the right upper arm held level by the ribs; only the forearm swings, back and up until the arm is straight. */
-import { facing, legTo, flat, reachTo, openHand, planted, spin, mix, clamp, limb, swung } from './kit.js';
+import { legTo, flat, reachTo, openHand, spin, limb, swung } from './kit.js';
+import { facing, planted } from '../rig.js';
+import { mix, clamp } from '../maths.js';
 
 // Built facing -x and turned round at the end, so the working right arm is near a camera at +z. The stance is the one-arm row's (row.js).
 const MID = -0.17, LEAN = -78, HIPS = [-0.06, 0.921, MID];

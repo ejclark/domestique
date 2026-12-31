@@ -19,7 +19,6 @@ import { mountReady } from './ready-parts.js';
 import { savedPicks } from './part-picks.js';
 import { phone } from './saved.js';
 
-export { ICU_LAST };
 const $ = (id) => document.getElementById(id);
 
 /** The last read of intervals.icu, and the last one that worked. */

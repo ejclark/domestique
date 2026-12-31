@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>swing</title><style>html,body{margin:0;background:#04070e;height:100%}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 // The rest lesson: reps in the main view, and the camera swinging round to a spot. ?lift=goblet-squat&only=1&look=studio&words=0 &bells=round|fixed|dial&lb=30&even (the rep as the running workout counts it) (only: which of its spots)
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { makeStage } from '/src/lifter3d/stage.js';
+import { fit } from '/src/lifter3d/views.js';
 import { stand } from '/src/lifter3d/who.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { swingClock, swingAt, camera, seatOf, FOV } from '/src/lifter3d/swing.js';

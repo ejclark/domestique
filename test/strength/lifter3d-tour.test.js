@@ -16,7 +16,7 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
 import { whereIs } from '../../src/lifter3d/lifts/where.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { MEASURES, solid } from '../../tools/lifter3d/lifts/measure.mjs';
