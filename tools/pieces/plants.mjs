@@ -35,7 +35,7 @@ export const PLANTS = [
   [lift, 'a sheet over the page', add('body', `<div class="zz-sheet" role="dialog" style="${BOX}position:fixed;top:90px">Are you sure of it?</div>`), 'zz-sheet'],
   [lift, 'an old button under a new name', `{ const b = document.querySelector('.st-tile-how'); b.className = b.className.replace('st-tile-how', 'zz-tile-how'); }`, 'zz-tile-how'],
   [lift, 'an old button dressed as a new one', add('main', '<button class="zz-ask st-ghost">Ask a friend</button>'), 'zz-ask'],
-  [lift, 'a button with no name where only a link was', add('.st-sub', '<button>Hide this line</button>'), 'st-sub button'],
+  [lift, 'a button with no name where only a link was', add('.st-below > .st-sub:has(> a)', '<button>Hide this line</button>'), 'st-sub button'],
   [ride, 'a part copied by hand', add('body', `<div class="pt-gauge" style="${BOX}background:#246">Power 212 W</div>`), 'pt-gauge'],
   [ride, 'a part under a name the catalog doesn\'t have', add('body', `<div data-part="gauge.powr" style="${BOX}">Power 212 W</div>`), 'gauge.powr'],
   [ride, 'a button a screen reader can\'t name', add('body', '<button class="lap">×</button>'), 'no name a screen reader can say'],
@@ -71,7 +71,7 @@ export async function plant({ main, pages = Object.keys(PAGES) }) {
     await Promise.all(pages.flatMap((page) => [open(page, async (p) => {
       const mine = here(PLANTS, page); for (const [, , code] of mine) await does(p, code);
       const { list, stops } = await look(p, page), named = (s) => mine.some(([, , , name]) => s.includes(name)); of += mine.length;
-      for (const [, what, , name, why] of mine) if (list.some((x) => x.fresh && x.name === name) || stops.some((s) => s.includes(name))) seen += 1; else if (why) blind.push(`${what} (${why})`); else missed.push(what);
+      for (const [, what, , name, why] of mine) if (list.some((x) => x.fresh && x.name === name) || stops.some((s) => s.includes(name))) seen += 1; else if (why) blind.push(`${what} (${why})`); else missed.push(`${what}${list.some((x) => x.name === name) ? '' : ': it never came on the screen, so mend the plant'}`);
       wolf.push(...stops.filter((s) => !named(s)));
     }), open(page, async (p) => {
       for (const [, what, code] of here(HARMLESS, page)) { await does(p, code); const [no] = (await look(p, page)).stops; if (no) wolf.push(`${what}: ${no}`); else quiet += 1; }
