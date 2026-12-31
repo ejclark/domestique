@@ -88,6 +88,7 @@ async function run() {
       for (const [i, line] of LINES.entries()) rows.push(await ask(part, line, i + 1));
     }
     show(p('Fifteen seconds', 'small'), el('div', { className: 'say' }, p('Say nothing, let it play'), el('b', { textContent: 'Shh' })));
+    await pause(2500); // the last line may still be on its way
     heard = (who, text, whole) => { if (whole) alone[who].push(text); };
     await pause(ALONE_SEC * 1000);
     heard = () => {};

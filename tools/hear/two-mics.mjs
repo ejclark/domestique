@@ -1,21 +1,14 @@
-#!/usr/bin/env node
 /**
  * The test with two microphones (two-mics.html, ADR 0135), walked from its first screen to its result on a laptop. In the release check both microphones are
- * made up: they read the line off the screen, the new one's download fails once first. With the real engine, its real model and a computer voice, on GitHub's machine:
- *   node tools/look/ask.mjs run tools/hear/two-mics.mjs --out "{out}" --minutes 20            this version, built as a deploy builds it
- *   ... --url https://...                                                                      the live page
+ * made up: they read the line off the screen, the new one's download fails once first. With the real engine: two-real.mjs.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { MAC_LAPTOP, PIXEL_6 } from '../e2e/devices.mjs';
-import { Cdp, findChrome, launch, serve } from '../e2e/run.mjs';
+import { Cdp, findChrome, launch } from '../e2e/run.mjs';
 import { LINES } from '../../src/two-mics.js';
 import { MIC, must } from './walk.mjs';
 
-const h1 = (re) => `${re}.test(document.querySelector('h1')?.textContent)`, state = (s) => `document.documentElement.dataset.state === '${s}'`;
+const h1 = (re) => `${re}.test(document.querySelector('h1')?.textContent)`;
+export const state = (s) => `document.documentElement.dataset.state === '${s}'`;
 /** Chrome's own, made up: it writes the line on the screen, except every third, and nothing while nobody talks. */
 const CHROME = `window.SpeechRecognition = window.webkitSpeechRecognition = class extends EventTarget {
   start() { setTimeout(() => this.onstart?.({}), 0); let was = '', n = 0; const all = []; this.t = setInterval(() => {
@@ -96,40 +89,3 @@ async function both(cdp, here, base) {
   must(after.by === 'sw.js' && !after.apart && after.all.length === 2 && after.all.some((x) => /\/two-mics\.html two-mics-sw\.js$/.test(x)), `the app is no longer on its own helper: ${JSON.stringify(after)}`);
   must(!lap.errors.length, `errors: ${lap.errors.join('; ')}`);
 }
-
-/** Real engine, real model, a computer voice that says each line as it shows. Chrome's own has no microphone here, so its column stays empty. */
-async function real() {
-  const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
-  const out = resolve(opt('--out') ?? mkdtempSync(join(tmpdir(), 'two-'))), dir = mkdtempSync(join(tmpdir(), 'two-voice-'));
-  mkdirSync(out, { recursive: true });
-  execFileSync('sudo', ['apt-get', 'update', '-qq']);
-  execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils']);
-  const voice = Object.fromEntries(LINES.map((l, i) => { const f = join(dir, `${i}.wav`); execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
-  let url = opt('--url'), home = null;
-  if (!url) {
-    const site = mkdtempSync(join(tmpdir(), 'two-site-'));
-    execFileSync('bash', ['.github/workflows/build-site.sh', '.', site, execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()], { env: { ...process.env, HEAR_FILES: '1' }, stdio: 'inherit' });
-    home = await serve(site);
-    url = home.url;
-  }
-  const speaks = `(() => { const V = ${JSON.stringify(voice)}; let ac, box; navigator.mediaDevices.getUserMedia = async () => { ac = new AudioContext(); box = ac.createMediaStreamDestination(); await ac.resume();
-    let was = ''; setInterval(async () => { const now = document.querySelector('.say b')?.textContent ?? ''; if (now === was) return; was = now; if (!V[now]) return; const s = ac.createBufferSource(); s.buffer = await ac.decodeAudioData(Uint8Array.from(atob(V[now]), (c) => c.charCodeAt(0)).buffer); s.connect(box); s.start(ac.currentTime + 0.3); }, 50);
-    return box.stream; };
-    window.SpeechRecognition = window.webkitSpeechRecognition = class extends EventTarget { start() { setTimeout(() => this.onstart?.({}), 0); } stop() { setTimeout(() => this.onend?.({}), 0); } abort() { this.stop(); } }; })()`;
-  const browser = await launch(findChrome());
-  try {
-    const p = await (await Cdp.open(browser.ws)).page(MAC_LAPTOP), shot = async (name) => writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: speaks });
-    await p.go(`${url}strength.html`);
-    await p.go(`${url}two-mics.html`);
-    await p.waitFor(state('start'), 'the first screen', 30000);
-    await shot('1-start');
-    const at = Date.now();
-    await p.tap('#start');
-    const got = await walk(p, { shot, wait: 240000 });
-    console.log(JSON.stringify({ seconds: Math.round((Date.now() - at) / 1000), errors: p.errors, ...got }, null, 1));
-    must(/new (9|10|[78]) of 10/.test(got.text), 'the real one hardly heard the computer voice');
-    must(!p.errors.length, p.errors.join('; '));
-  } finally { await browser.stop(); home?.close(); }
-}
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) real().catch((e) => { console.error(e.message); process.exit(1); });
