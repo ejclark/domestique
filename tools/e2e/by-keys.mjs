@@ -44,7 +44,7 @@ const EYES = `(() => {
   }; return true; })()`;
 
 /** @returns {Promise<string[]>} every fault of one screen, in words */
-async function walk(p, base, [where, at, ready, { then, stands, only, round } = {}], plant) {
+async function walk(p, base, [where, at, ready, { then, stands, only, round } = {}], plant, last) {
   const bad = new Set(), url = `${base}${at}`;
   /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
   const open = async () => {
@@ -76,6 +76,7 @@ async function walk(p, base, [where, at, ready, { then, stands, only, round } = 
         if (out) bad.add(`${where}: Tab leaves the box "${c.name}" opened while it is open`);
         await press(p, 'Escape'); await wait(260);
         const s = await p.evaluate('window.__keys2.after()');
+        if (s.boxes < r.boxes && s.on === c.same && !out) continue; // all as it was: a load less
         if (s.boxes >= r.boxes) bad.add(`${where}: Escape doesn't shut the box "${c.name}" opened`);
         else if (s.on !== c.same) bad.add(`${where}: the box "${c.name}" opened is shut, and the place isn't back on it`);
       }
@@ -83,7 +84,7 @@ async function walk(p, base, [where, at, ready, { then, stands, only, round } = 
     } else if (r.moved) { await p.evaluate('history.back()'); await wait(350); } // a screen of the same page: back again, a load less for the walks beside this one. Wasn't it one, the next round opens the page anew
     else if (r.opened) await open();
   }
-  await open(); // left as it was found: the look at every piece on the page comes after
+  if (last) await open(); // left as it was found: the look at every piece on the page comes after
   return { bad: [...bad], missed };
 }
 
@@ -92,7 +93,7 @@ const byKeys = (name, own) => ({
   name,
   async run(p, base, _device, { screens = own, plant, known = KNOWN } = {}) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(WEEK)})) if (!localStorage.getItem(k)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
-    const found = [], missed = []; for (const s of screens) { const w = await walk(p, base, s, plant); found.push(...w.bad); missed.push(...w.missed); }
+    const found = [], missed = []; for (const s of screens) { const w = await walk(p, base, s, plant, s === screens.at(-1)); found.push(...w.bad); missed.push(...w.missed); }
     const fresh = found.filter((f) => !Object.hasOwn(known, f)), gone = Object.keys(known).filter((k) => !found.includes(k) && screens.some(([w]) => k.startsWith(`${w}:`)));
     if (fresh.length || gone.length) throw Object.assign(new Error([...fresh, ...gone.map((g) => `mended, so take its line out of KNOWN in tools/e2e/by-keys.mjs: ${g}`)].join('\n')), { found });
     return { screens: screens.length, known: found.length, missed };
