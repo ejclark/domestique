@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--engine",
+  "sherpa-en",
+  "--plan",
+  "[[\"say\",\"done\",2],[\"ramble\",20,0.6],[\"test\",3,3]]"
+ ],
+ "code": 2,
+ "ran": true,
+ "seconds": 336
+}
