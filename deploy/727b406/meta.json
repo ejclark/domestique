@@ -1,67 +1,45 @@
 {
-  "before": "aa26b271b336f89eb933ecf5c35666e525c63af5",
-  "after": "0eacc1ec57b84f4971ee63aaa058a44395a85cef",
-  "paths": 48,
+  "before": "f7bfe28385eecfb5fe63e6d3953b829ed3558e3a",
+  "after": "727b406af8e09fe1fffd4626892044a3b262e728",
+  "paths": 87,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      ".claude/skills/adr/SKILL.md",
-      ".claude/skills/critic/SKILL.md",
-      ".gitattributes",
       ".github/workflows/deploy.yml",
-      "docs/adr/0128-break-the-lifting-coach-on-purpose.md",
-      "docs/adr/0129-a-page-is-walked-where-changes-meet.md",
+      "docs/adr/0120-what-you-say-stays-with-the-ride-or-workout.md",
+      "docs/adr/0134-the-report-goes-by-itself.md",
       "docs/adr/README.md",
-      "docs/chaos.md",
-      "docs/lessons/a-check-kept-as-a-draft-catches-nothing.md",
-      "docs/lessons/a-check-was-tried-on-what-it-should-refuse.md",
-      "docs/look.md",
-      "metrics/README.md",
-      "test/acceptance/lift-rehearsal.test.js",
-      "test/acceptance/one-count.test.js",
-      "test/chaos/chaos.test.js",
-      "test/critic-same.test.js",
-      "test/info.test.js",
-      "test/local/laptop.test.js",
-      "test/look.test.js",
+      "docs/lessons/kept-words-came-back-by-another-line.md",
+      "docs/lessons/the-tool-was-already-there.md",
+      "docs/strength.md",
+      "home/notes.js",
+      "home/server.js",
+      "metrics/critic/K-8521c427.json",
+      "metrics/critic/K-8521c427.txt",
+      "metrics/critic/newest/strength.txt",
+      "metrics/critic/rows/K-8521c427.1.json",
+      "metrics/critic/rows/K-8521c427.2.json",
+      "metrics/critic/rows/K-8521c427.3.json",
+      "metrics/critic/rows/K-8521c427.4.json",
+      "metrics/critic/rows/K-8521c427.json",
+      "test/acceptance/lift-by-voice.test.js",
+      "test/acceptance/report-out.test.js",
+      "test/home-private-notes.test.js",
       "test/ship/e2e.test.js",
-      "test/ship/gate.test.js",
-      "tools/chaos/dice.mjs",
-      "tools/chaos/dom.mjs",
-      "tools/chaos/faults.mjs",
-      "tools/chaos/fixed.json",
-      "tools/chaos/judge.mjs",
-      "tools/chaos/known.json",
-      "tools/chaos/lifter.mjs",
-      "tools/chaos/page.mjs",
-      "tools/chaos/picture.mjs",
-      "tools/chaos/plants.mjs",
-      "tools/chaos/rules.mjs",
-      "tools/chaos/run.mjs",
-      "tools/chaos/screen.mjs",
-      "tools/chaos/show.mjs",
-      "tools/chaos/shrink.mjs",
-      "tools/chaos/sim.mjs",
-      "tools/chaos/worker.mjs",
-      "tools/chaos/world.mjs",
-      "tools/ci/push.mjs",
-      "tools/critic/critic.mjs",
-      "tools/critic/gate.mjs",
-      "tools/critic/repeat.mjs",
-      "tools/critic/same.mjs",
+      "tools/e2e/report-sent.mjs",
       "tools/e2e/run.mjs",
-      "tools/info.mjs",
-      "tools/look/ask.mjs"
+      "tools/e2e/times.json",
+      "tools/home/trial.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 92101,
-    "total": 93824
+    "screens": 110178,
+    "total": 112788
   },
   "skipped": [],
   "screens": [
@@ -131,11 +109,16 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 123221,
+      "strong": 5560,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 120,
+        "y0": 1766,
+        "x1": 449,
+        "y1": 2015
+      }
     },
     {
       "screen": "demo-warmup",
@@ -257,11 +240,16 @@
     {
       "screen": "lift-today",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 87810,
+      "strong": 5433,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 120,
+        "y0": 1745,
+        "x1": 449,
+        "y1": 1908
+      }
     },
     {
       "screen": "lift-body",
@@ -338,11 +326,16 @@
     {
       "screen": "lift-done",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 19909,
+      "strong": 940,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 54,
+        "y0": 941,
+        "x1": 222,
+        "y1": 964
+      }
     },
     {
       "screen": "lift-watch",
@@ -417,5 +410,9 @@
       "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed",
+    "lift-today-day:changed",
+    "lift-done-day:changed"
+  ]
 }

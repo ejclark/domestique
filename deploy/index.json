@@ -1,5 +1,11 @@
 [
   {
+    "sha": "727b406",
+    "at": "2026-12-31T11:46:21.958Z",
+    "run": "52958437091",
+    "note": "Send the whole workout report once the workout is over; Take a step once when the phone writes it down twice; Draw a lift's next pose before it goes in; +9 more. Look at screens: strength, lift-today, lift-done."
+  },
+  {
     "sha": "f7bfe28",
     "at": "2026-12-31T11:24:17.960Z",
     "run": "52955720571",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T09:49:50.779Z",
     "run": "52724300046",
     "note": "Show how to get the dumbbells from the floor; Draw the clip of getting onto the bench again, from the floor up; Record the reading of the lifting page (K-226); +3 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "0eacc1e",
-    "at": "2026-12-30T09:33:04.901Z",
-    "run": "52721635185",
-    "note": "Break the lifting coach on purpose with every change; Make every planted lifting bug count, and excuse nothing in the check; Use plainer made-up lines in the count's test; +11 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
