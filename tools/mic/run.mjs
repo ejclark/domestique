@@ -12,20 +12,23 @@
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
- *   ... --app              the whole lifting page, bundled as it goes out, in place of the listener alone
+ *   ... --app              the whole lifting page, bundled as it goes out, in place of the listener alone; --tap '["No"]' presses those buttons first
  *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). For a change
  *                         to the listener; it blocks nothing, since Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
+ *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, src/page-ear.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1 --cut 3 (tenths of a second of quiet that end a line)
+ *   ... --plan orders     short orders in four rooms, judged by what the app makes of them (orders.mjs)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
  */
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, serve } from '../e2e/run.mjs';
+import { ROOMS, obeyed, orders } from './orders.mjs';
 import { WORKOUT, dice, fared, fitness, lines, sum, unfit, written } from './talk.mjs';
 
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), has = (f) => a.includes(f);
@@ -82,13 +85,31 @@ function effort(what, rnd) {
   const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0), loud = { breath: 0.35, grunt: 0.6, clank: 0.8 }[what]; // a voice peaks at about 0.6
   return x.map((v) => (v / top) * loud);
 }
+/** Another pitch and pace of the same voice: another person, or the same one tired. */
+const bend = (x, by) => { const n = Math.floor(x.length / by), y = new Int16Array(n); for (let i = 0; i < n; i += 1) { const p = i * by, k = Math.floor(p); y[i] = x[k] + ((x[k + 1] ?? x[k]) - x[k]) * (p - k); } return y; };
+/** One word said by somebody real: Google's Speech Commands, test set (CC BY 4.0, storage.googleapis.com/download.tensorflow.org). */
+function person(word, rnd, dir) {
+  const box = join(dir, 'people'), one = ['yes', 'no', 'go'].includes(word);
+  if (!existsSync(box)) { mkdirSync(box); sh('curl', ['-sSf', '-o', join(dir, 'p.tgz'), 'https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_test_set_v0.02.tar.gz']); sh('tar', ['xzf', join(dir, 'p.tgz'), '-C', box]); }
+  const at = join(box, one ? word : '_unknown_'), all = readdirSync(at).filter((f) => one || f.startsWith(`${word}_`)).sort(), b = readFileSync(join(at, all[Math.floor(rnd() * all.length)]));
+  const x = new Int16Array(b.buffer.slice(b.byteOffset + 44, b.byteOffset + b.length)), top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 1);
+  return x.map((v) => (v / top) * 16000); // as loud as the computer voice
+}
+/** A song of our own with words in it, some of them his: a voice on four notes. */
+function song(dir) {
+  const WORDS = 'oh we are ready ready to go eight more miles on a road of snow and the night is long but the work is done hold on tight for another one'.split(' '), out = [];
+  WORDS.forEach((w, i) => out.push(...bend(read(w, MAC ? 'Samantha' : 'en-us+f3', dir), 0.62 * [1, 1.12, 1.26, 1.12, 1.33, 1.26, 1, 0.94][i % 8]), ...new Int16Array(i % 8 === 7 ? 9600 : 800)));
+  return Int16Array.from(out);
+}
 /** The whole of it as one wave file, and what is said when. */
 function record(plan, dir) {
   const parts = [], said = [];
   let at = RATE * 3;
-  for (const l of lines(plan, Number(opt('--seed', '1')))) {
-    const w = l.text ? read(l.text, opt('--voice', 'pico'), dir) : new Int16Array(0);
-    if (l.text) said.push({ text: l.text, kind: l.kind, from: at / RATE, to: (at + w.length) / RATE });
+  const seed = Number(opt('--seed', '1')), luck = dice(seed + 50), rooms = [];
+  for (const l of plan === 'orders' ? orders(seed, opt('--rooms')?.split(',')) : lines(plan, seed)) {
+    const w = !l.text ? new Int16Array(0) : l.human ? person(l.text, luck, dir) : bend(read(l.text, opt('--voice', 'pico'), dir), l.pitch ?? 1);
+    if (l.room && rooms.at(-1)?.room !== l.room) rooms.push({ room: l.room, from: at });
+    if (l.text) said.push({ text: l.text, kind: l.kind, room: l.room, human: l.human, from: at / RATE, to: (at + w.length) / RATE });
     parts.push([at, w]);
     at += w.length + Math.round(l.gap * RATE);
   }
@@ -99,6 +120,12 @@ function record(plan, dir) {
     effort(what, rnd).forEach((v, i) => { if (s * RATE + i < n) mix[Math.round(s * RATE) + i] += v * gym; });
   }
   for (const [p, w] of parts) for (let i = 0; i < w.length; i += 1) mix[p + i] += w[i] / 32768;
+  for (const [k, { room, from }] of rooms.entries()) { // each room has its own noise, from its first second to the next room's
+    const to = rooms[k + 1]?.from ?? n, put = (f) => { for (let i = from; i < to; i += 1) mix[i] += f(i - from); };
+    if (room === 'gym') for (let s = from + RATE, j = 0; s < to - 2 * RATE; s += Math.round((1.5 + rnd() * 3) * RATE), j += 1) effort(['breath', 'grunt', 'breath', 'clank'][j % 4], rnd).forEach((v, i) => { mix[s + i] += v * 0.6; });
+    if (room === 'music') { const b = band(to - from); put((i) => b[i] * 0.18); }
+    if (room === 'song') { const b = band(to - from), v = song(dir); put((i) => b[i] * 0.1 + (v[i % (v.length + RATE * 2)] ?? 0) / 32768 * 0.35); }
+  }
   const music = Number(opt('--music', '0')), coach = Number(opt('--coach', '0'));
   if (music) { const b = band(n); for (let i = 0; i < n; i += 1) mix[i] += b[i] * music * 0.35; }
   if (coach) for (let s = 6, k = 1; s * RATE < n - RATE * 4; s += k % 8 ? 4 : 22, k += 1) {
@@ -217,7 +244,7 @@ async function listen({ way, fresh, file, ear, interim, props }) {
     }
   };
   const { Listener } = await import(ear);
-  const make = () => new Listener({ Recognition, tends: true, onHeard: (text, conf, over, w) => add('heard', { text, conf, open: Math.round(w.openMs) / 1000, early: w.early, late: w.late }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }), onSame: () => add('same') });
+  const make = () => new Listener({ Recognition, tends: !window.micEngine, onHeard: (text, conf, over, w) => add('heard', { text, conf, open: Math.round(w.openMs) / 1000, early: w.early, late: w.late }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }), onSame: () => add('same') });
   window.ears = make();
   window.ears.start();
   if (fresh) setInterval(() => { window.ears.stop(); window.ears = make(); window.ears.start(); }, fresh * 1000);
@@ -237,6 +264,10 @@ async function lift(p, base) {
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 60000);
   if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.tap('#buddy-row');
   await p.tap('#start');
+  for (const word of JSON.parse(opt('--tap', '[]'))) { // on past the first questions, without a word: the button that begins with this
+    await rest(2500);
+    console.log(word, await p.evaluate(`(() => { const all = [...document.querySelectorAll('button')].filter((b) => b.checkVisibility()), b = all.find((x) => x.textContent.trim().startsWith(${JSON.stringify(word)})); b?.click(); return b ? 'tapped' : all.map((x) => x.textContent.trim().slice(0, 20)).join(' | '); })()`));
+  }
 }
 /** What the page itself wrote down, on the same clock: each line it heard and what it said of the microphone; and where the workout stands at the end. */
 async function told(p) {
@@ -246,9 +277,58 @@ async function told(p) {
   return r.kept.flatMap((w) => w.lines.filter(([, k]) => k === 'heard' || k === 'mic').map(([ms, k, d]) => ({ t: Math.round(w.at + ms - r.origin) / 1000, k: k === 'mic' ? 'state' : k, ...(k === 'mic' ? { state: d.state } : { text: d.mine ?? d.text ?? '', act: d.act }) })));
 }
 
+/** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
+const inPage = (name) => `window.micEngine = ${JSON.stringify(name)};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : `(() => { ${readFileSync(join(import.meta.dirname, '../../src/page-ear.js'), 'utf8').replace(/^export /gm, '')}
+const tell = (k, d = {}) => window.micAdd(k === 'ready' || k === 'fail' ? 'engine' : k, k === 'ready' ? { name: ${JSON.stringify(name)}, took: d.took } : k === 'pass' ? { busy: Math.round(d.busy * 1000) / 1000, sound: d.sound } : d); window.SpeechRecognition = pageEar({ tell, ...${JSON.stringify({ engine: '/tools/mic/engine/index.js', size: name.split('-')[1], terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')), cut: Number(opt('--cut', '0')) })}, worker: () => new Worker('/tools/mic/page-ear-worker.js', { type: 'module' }) }).Recognition; })()`}`;
+/** The engine as its makers give it out, and our worker around it, beside the page. */
+function fit(home, dir) {
+  const to = join(home, 'tools/mic'), box = join(dir, 'box');
+  mkdirSync(join(to, 'engine'), { recursive: true });
+  mkdirSync(box);
+  copyFileSync(join(import.meta.dirname, '../../two-mics-worker.js'), join(to, 'page-ear-worker.js'));
+  sh('npm', ['pack', '@moonshine-ai/moonshine-wasm@0.1.6', '--pack-destination', dir, '--silent']);
+  sh('tar', ['xzf', join(dir, 'moonshine-ai-moonshine-wasm-0.1.6.tgz'), '-C', box]);
+  cpSync(join(box, 'package/dist'), join(to, 'engine'), { recursive: true });
+}
+/** Page code, for the whole page on a machine whose sound card can't be made up: whoever asks for the microphone gets the talk. Chrome's own recogniser never asks, so it hears nothing here. */
+function given() {
+  let ac = null, src = null, box = null;
+  navigator.mediaDevices.getUserMedia = async () => {
+    if (!ac) {
+      ac = new AudioContext();
+      box = ac.createMediaStreamDestination();
+      src = ac.createBufferSource();
+      src.buffer = await ac.decodeAudioData(await (await fetch('/tools/mic/said.wav')).arrayBuffer());
+      src.connect(box);
+    }
+    return new MediaStream(box.stream.getAudioTracks().map((t) => t.clone()));
+  };
+  window.micPlay = () => { src?.start(); };
+}
+/** Page code: when each picture was drawn, as gaps between them. */
+function pictures() {
+  const gaps = (window.micGaps = []);
+  let at = 0;
+  requestAnimationFrame(function next(t) { if (at) gaps.push(Math.round((t - at) * 10) / 10); at = t; requestAnimationFrame(next); });
+}
+/** Page code: what draws in 3D here, and the 3D pictures on the page now, by their size. */
+const drawnBy = `(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'); return { card: g ? g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) : null, canvases: [...document.querySelectorAll('canvas')].map((c) => [c.width, c.height, c.id || c.className]) }; })()`;
+/** How evenly it was drawn: gaps in ms, half of them shorter, and so on. */
+function even(gaps) {
+  const g = [...gaps].sort((a, b) => a - b), at = (q) => g[Math.floor(g.length * q)] ?? null, all = g.reduce((s, x) => s + x, 0);
+  return { pictures: g.length, aSecond: Math.round((g.length / all) * 10000) / 10, half: at(0.5), nineteen: at(0.95), ninetyNine: at(0.99), worst: g.at(-1) ?? null, stuckMs: Math.round(g.filter((x) => x > 100).reduce((s, x) => s + x, 0)) };
+}
+/** What the browser has used so far: seconds of processor, and memory now, by its parts. */
+async function used(cdp) {
+  const { processInfo } = await cdp.send('SystemInfo.getProcessInfo'), rows = Object.fromEntries(sh('ps', ['-axo', 'pid=,rss=']).split('\n').map((l) => l.trim().split(/\s+/).map(Number)));
+  const by = {};
+  for (const { type, id, cpuTime } of processInfo) { const b = (by[type] ??= { cpu: 0, mb: 0 }); b.cpu += cpuTime; b.mb += Math.round((rows[id] ?? 0) / 1024); }
+  return by;
+}
+
 async function main() {
   if (!process.env.GITHUB_ACTIONS) throw new Error('only on GitHub\'s machine (tools/look/ask.mjs): it installs things, takes over the sound and can cut the line out');
-  const plan = opt('--plan') === 'workout' ? WORKOUT : JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
+  const engine = opt('--engine'), plan = opt('--plan') === 'orders' ? 'orders' : opt('--plan') === 'workout' ? WORKOUT : JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
   const file = has('--file') || MAC;
   if (!file) card(); else if (!MAC) { root('apt-get', 'update', '-qq'); root('apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'espeak-ng', 'ffmpeg', 'xvfb'); }
   const dir = mkdtempSync(join(tmpdir(), 'mic-')), { f, said, seconds } = record(plan, dir);
@@ -258,25 +338,31 @@ async function main() {
   const netlog = join(dir, 'net.json');
   const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), ...(has('--say') ? ['--enable-logging=stderr', '--vmodule=*speech*=2,*soda*=2'] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
-  const from = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..'), app = has('--app'), home = app ? build(from, dir) : from;
+  const from = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..'), app = has('--app'), home = app && !MAC ? build(from, dir) : from; // a Mac's own sed can't bundle it: there it is the same page, file by file
   if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
-  const site = await serve(home), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
-  let log = [];
+  if (engine && engine !== 'none') fit(home, dir);
+  const site = await serve(home, engine ? { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
+  let log = [], before = null, load = null;
   process.once('SIGTERM', () => { if (net.length) line(null); process.exit(124); }); // cut off, out of time: the machine still has to send home what there is
   try {
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${wear})({ on: ${app} });` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${engine ? inPage(engine) : ''};(${wear})({ on: ${app} });(${pictures})();${app && file ? `(${given})();` : ''}` });
     if (app) await lift(p, site.url);
     else {
       await p.go(`${site.url}src/talk-listen.js`);
       await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
       console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
     }
-    await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', 60000).catch((e) => console.log(e.message));
-    await p.evaluate(`micMark('play')`);
+    await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', engine ? 240000 : 60000).catch((e) => console.log(e.message));
+    await p.evaluate(`micMark('play'); micGaps.length = 0`);
+    before = await used(cdp);
     const t0 = Date.now(), ended = file ? (await p.evaluate('micPlay()'), rest(seconds * 1000)) : new Promise((ok) => { spawn('paplay', ['--device=mouth', '--latency-msec=100', f], { stdio: 'ignore' }).once('exit', ok); });
     const jobs = net.map(async ([from, to, how]) => { await rest(from * 1000 - (Date.now() - t0)); await p.evaluate(`micMark('net ${how}')`); line(how); await rest(to * 1000 - (Date.now() - t0)); line(null); await p.evaluate(`micMark('net back')`); });
     await Promise.all([ended, ...jobs]);
     await rest(6000);
+    const shot = await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null);
+    if (shot) writeFileSync(join(out, 'end.jpg'), Buffer.from(shot.data, 'base64'));
+    const after = await used(cdp), gaps = await p.evaluate('micGaps');
+    load = { seconds, drawnBy: await p.evaluate(drawnBy), pictures: even(gaps), cpu: Object.fromEntries(Object.entries(after).map(([k, v]) => [k, { aSecond: Math.round(((v.cpu - (before[k]?.cpu ?? 0)) / (seconds + 6)) * 1000) / 1000, mb: v.mb }])) };
   } finally {
     if (net.length) line(null);
     log = await p.evaluate('window.micLog').catch(() => []);
@@ -294,11 +380,11 @@ async function main() {
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
   const heard = ev.filter((x) => x.k === 'heard');
-  const fit = fitness(said, ev), no = unfit(fit), summary = { fit, no, plan, net, way, music: opt('--music', '0'), gym: opt('--gym', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
+  const how = fitness(said, ev), no = unfit(how), summary = { how, no, engine: engine ?? 'chrome', load, orders: plan === 'orders' ? obeyed(said, ev) : undefined, made: ev.find((x) => x.k === 'engine'), passes: ev.findLast((x) => x.k === 'pass'), plan, net, way, music: opt('--music', '0'), gym: opt('--gym', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
   writeFileSync(join(out, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   console.log(JSON.stringify(summary));
-  if (!counts.audiostart || !raw) { console.log('nothing was tried: the microphone never opened, or the service wrote no word'); return 2; }
-  console.log(no.length ? `NOT FIT: ${no.join('; ')}` : `fit: ${JSON.stringify(fit)}`);
+  if (engine !== 'none' && (!counts.audiostart || !raw)) { console.log('nothing was tried: the microphone never opened, or the service wrote no word'); return 2; }
+  console.log(no.length ? `NOT FIT: ${no.join('; ')}` : `fit: ${JSON.stringify(how)}`);
   return no.length ? 1 : 0;
 }
 

@@ -219,5 +219,6 @@ async function run() {
 show(el('h1', { textContent: 'Can your phone hear you by itself?' }),
   el('p', { textContent: 'A 3-minute test. Put your headset on and have a song with words ready.' }),
   el('p', { className: 'small', textContent: 'It downloads about 60 MB. The sound stays on this phone and isn’t kept.' }),
+  el('p', { className: 'small' }, 'At your laptop? ', el('a', { href: 'two-mics.html', textContent: 'Try two microphones side by side' }), '.'),
   el('button', { type: 'button', id: 'start', className: 'last', textContent: 'Start', onclick: run }));
 document.documentElement.dataset.ready = 'hear';

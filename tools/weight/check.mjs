@@ -20,7 +20,7 @@ export const MARK = { share: 0.05, bytes: 8 * KB, many: 24 * KB };
 /** Asked for only when body.bin is refused (src/lifter3d/body.js). */
 const SPARE = 'src/lifter3d/body/body.txt';
 /** Sent to nobody who trains: our own numbers, and the made-up rides of the tests. */
-const OURS = /^(metrics|test|voice)\//;
+const OURS = /^(metrics|test|voice|two-mics)\//;
 const over = (left, now, bytes) => left > bytes && left > now * MARK.share;
 
 /**
