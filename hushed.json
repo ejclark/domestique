@@ -1,0 +1,172 @@
+{
+ "over": false,
+ "minutes": 19,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "at": {
+   "2:set": "long",
+   "4:set": "long"
+  },
+  "sets": 6,
+  "laptop": true
+ },
+ "setsDone": 6,
+ "setsSaved": 15,
+ "repsDone": "10,10,10,10,10,10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": null,
+ "moves": [
+  {
+   "at": "  8:15",
+   "after": 2,
+   "clock": "0:41",
+   "words": ""
+  },
+  {
+   "at": " 13:14",
+   "after": 4,
+   "clock": "0:41",
+   "words": ""
+  }
+ ],
+ "differs": [],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:31",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:50",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:04",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:11",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  3:13",
+   "after": 0,
+   "sec": 37,
+   "stood": 8
+  },
+  {
+   "at": "  4:19",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  4:21",
+   "after": 0,
+   "sec": 39,
+   "stood": 9
+  },
+  {
+   "at": "  5:50",
+   "after": 1,
+   "sec": 3
+  },
+  {
+   "at": "  5:53",
+   "after": 1,
+   "sec": 12,
+   "stood": 8
+  },
+  {
+   "at": "  7:41",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:42",
+   "after": 2,
+   "sec": 59
+  },
+  {
+   "at": " 10:52",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": " 10:53",
+   "after": 3,
+   "sec": 11
+  },
+  {
+   "at": " 12:40",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 12:40",
+   "after": 4,
+   "sec": 59
+  },
+  {
+   "at": " 15:51",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 15:51",
+   "after": 5,
+   "sec": 11
+  }
+ ],
+ "errors": [],
+ "took": 55
+}
