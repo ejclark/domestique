@@ -13,12 +13,15 @@
  *   safe     Does what can't be undone look like the one to press?       it never stands out more than the way on
  *
  *   node tools/critic/questions.mjs <walk folder> [--json]       exit 1 when a question is answered with no
+ *   node tools/critic/questions.mjs --walk [--out <dir>]         walks first: one workout of each that kinds.mjs picks, and a ride. A no counts once a second walk says it too
  *
  * Each fault: {q, s, state, what}. The moment is in it, so a broad question still says where. Today's pages pass all of them; what is let through is in ALLOWED, with why.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 /** Our own numbers, each set so that today's pages pass and the first set of planted faults doesn't (docs/critics.md). */
 export const LIMITS = {
@@ -260,13 +263,40 @@ export const QUESTIONS = { see, know, agree, promise, answer, time, kept, safe }
 
 /** @param {string} dir a walk's folder @returns {{q: string, s: number, state: string, what: string}[]} */
 export function ask(dir) {
-  const rowsOf = (f) => readFileSync(join(dir, f), 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const text = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : gunzipSync(readFileSync(join(dir, `${f}.gz`))).toString());
+  const rowsOf = (f) => text(f).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const it = { rows: rowsOf('walk.jsonl'), moments: rowsOf('seen.jsonl'), kept: existsSync(join(dir, 'kept.json')) ? JSON.parse(readFileSync(join(dir, 'kept.json'), 'utf8')) : {} };
   return Object.entries(QUESTIONS).flatMap(([q, f]) => f(it).map((x) => ({ q, ...x }))).sort((a, b) => a.s - b.s);
 }
 
+/** A fault without what differs from one walk to the next: its second, and the numbers of a live reading. */
+const sameFault = (b) => `${b.q} ${b.state} ${b.what.replace(/\d+(\.\d+)? s\b/g, '# s')}`;
+const show = (bad) => bad.map((b) => `${b.q.padEnd(8)} ${clock(b.s)} ${b.state ? `(${b.state}) ` : ''}${b.what}`).join('\n');
+
+/** Every walk, and each asked: a page that says no is walked once more, and only what is wrong both times is a fault. @returns {Promise<Record<string, object[]>>} */
+export async function askAll(out) {
+  const [{ walk }, { cover }] = await Promise.all([import('./walk.mjs'), import('./kinds.mjs')]);
+  const told = {};
+  const go = async (name, o) => {
+    const once = async (n) => { const dir = join(out, `${name}-${n}`); await walk({ out: dir, ...o }).catch(() => walk({ out: dir, ...o })); return ask(dir); }; // a walk loses its way now and then
+    const first = await once(1);
+    if (!first.length) { told[name] = []; return; }
+    const again = new Set((await once(2)).map(sameFault));
+    told[name] = first.filter((b) => again.has(sameFault(b)));
+  };
+  for (const { id } of cover()) await go(`workout ${id}`, { as: 'lift', size: '1512x860', onLaptop: true, day: id }); // one at a time: side by side on one machine a walk loses its way
+  await go('ride', { as: 'ride' });
+  return told;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const bad = ask(process.argv[2]);
-  console.log(process.argv.includes('--json') ? JSON.stringify(bad) : bad.map((b) => `${b.q.padEnd(8)} ${clock(b.s)} (${b.state}) ${b.what}`).join('\n') || 'Every question is answered with yes.');
+  const a = process.argv.slice(2);
+  if (a.includes('--walk')) {
+    const told = await askAll(a.includes('--out') ? a[a.indexOf('--out') + 1] : mkdtempSync(join(tmpdir(), 'asked-')));
+    for (const [name, bad] of Object.entries(told)) console.log(`${bad.length ? '✗' : '✓'} ${name}${bad.length ? `\n${show(bad)}` : ''}`);
+    process.exit(Object.values(told).some((b) => b.length) ? 1 : 0);
+  }
+  const bad = ask(a[0]);
+  console.log(a.includes('--json') ? JSON.stringify(bad) : show(bad) || 'Every question is answered with yes.');
   process.exitCode = bad.length ? 1 : 0;
 }

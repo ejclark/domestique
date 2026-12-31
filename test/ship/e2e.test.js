@@ -25,14 +25,14 @@ test('the gate runs the end-to-end check before anything goes live, on a push an
   assert.match(jobs.e2e, /npm run -s e2e -- --require/);
   assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
-  for (const job of ['unit', 'reading', 'e2e', 'faults']) {
+  for (const job of ['unit', 'reading', 'e2e', 'questions', 'faults']) {
     const rule = jobs[job].match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
     const runs = ({ sha = '', tested = '', stopped = false } = {}) => Boolean(new Function('inputs', 'needs', 'cancelled', `return ${rule}`)({ sha }, { same: { outputs: { tested } } }, () => stopped));
     assert.deepEqual([runs(), runs({ sha: 'abc1234' }), runs({ tested: 'yes' })], [true, false, false], `${job} runs on every pull request, push and drill; without it go only a rollback, and a merge whose very files passed in the pull request (ADR 0126)`);
     assert.match(rule, /cancelled\(\)/, 'a status word: with the look itself failed or skipped, everything is tested');
     assert.deepEqual(jobs[job].match(/continue-on-error.*/g), ['continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != \'reopened\' }}'], `${job} can say no to everything but a draft, which can't be merged (ADR 0110)`);
   }
-  assert.match(jobs.test, /needs: \[unit, reading, e2e, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
+  assert.match(jobs.test, /needs: \[unit, reading, e2e, questions, faults, home, inside\]/, 'the one check a pull request has to pass waits for all of them');
   assert.match(jobs.test, /needs\.unit\.result \}\}" = success \] && \[ "\$\{\{ needs\.reading\.result \}\}" = success \] && \[ "\$\{\{ needs\.e2e\.result \}\}" = success/, 'and passes only when they did');
 });
 
@@ -66,15 +66,16 @@ function shipJobs() {
 // jobs it needs; without one, a needed job that failed or was skipped skips it. The ship's rule, worked through as he'd meet it.
 test('the ship goes live only when all passed on main, and a rollback needs neither (ADR 0049)', () => {
   const { ship } = shipJobs();
-  assert.match(ship, /^    needs: \[same, unit, reading, e2e, faults\]$/m);
+  assert.match(ship, /^    needs: \[same, unit, reading, e2e, questions, faults\]$/m);
   const rule = ship.match(/^    if: \$\{\{ (.*) \}\}$/m)[1];
   assert.match(rule, /cancelled\(\)/, 'a status word, or a rollback is skipped with the tests it skips');
-  const goes = (unit, e2e, { faults = 'success', reading = unit, sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false, tested = '' } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, reading: { result: reading }, e2e: { result: e2e }, faults: { result: faults }, same: { outputs: { tested } } }, { sha }, () => stopped));
+  const goes = (unit, e2e, { faults = 'success', questions = faults, reading = unit, sha = '', event_name = 'push', ref = 'refs/heads/main', stopped = false, tested = '' } = {}) => Boolean(new Function('github', 'needs', 'inputs', 'cancelled', `return ${rule}`)({ event_name, ref }, { unit: { result: unit }, reading: { result: reading }, e2e: { result: e2e }, faults: { result: faults }, questions: { result: questions }, same: { outputs: { tested } } }, { sha }, () => stopped));
   assert.equal(goes('success', 'success'), true);
   for (const bad of ['failure', 'cancelled', 'skipped']) {
     assert.equal(goes(bad, 'success'), false, `tests: ${bad}`);
     assert.equal(goes('success', bad), false, `end to end: ${bad}`);
     assert.equal(goes('success', 'success', { reading: bad }), false, `two changes met in a page nobody read: ${bad}`);
+    assert.equal(goes('success', 'success', { questions: bad }), false, `a plain question answered with no: ${bad}`);
     assert.equal(goes('success', 'success', { faults: bad }), false, `an old bug that got through: ${bad}`);
   }
   assert.equal(goes('skipped', 'skipped', { faults: 'skipped', event_name: 'workflow_dispatch', sha: 'abc1234' }), true, 'a rollback');
