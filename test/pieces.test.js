@@ -19,7 +19,7 @@ const fresh = (t, purpose) => ask([thing(t)], purpose)[0].fresh;
 
 test('a piece main has passes, and a new one is named with where it stands and both ways out', () => {
   for (const t of [{ cls: ['st-ghost'] }, { cls: ['st-ghost', 'brand-new-state'] }, { cls: ['st-tile'] }, { id: 'why' }, { up: held('', ['st-row']) }, { tag: 'a', up: held('', [], ['data-home']) }, { tag: 'summary', up: held('why') }]) assert.equal(fresh(t), null, JSON.stringify(t));
-  for (const t of [{ cls: ['share'] }, { cls: ['new', 'st-ghost'] }, { id: 'new' }, { up: held('', ['new-row']) }, { up: held('', ['nameless']) }, { up: [] }]) assert.ok(fresh(t), JSON.stringify(t));
+  for (const t of [{ cls: ['share'] }, { cls: ['new', 'st-ghost'] }, { id: 'new' }, { up: held('', ['new-row']) }, { up: held('', ['nameless']) }, { up: [] }, { tag: 'summary', up: [...held('', ['inner']), ...held('why')] }]) assert.ok(fresh(t), JSON.stringify(t));
   const looks = [{ where: 'the front door', things: [thing({ cls: ['share'], say: 'Share' })] }];
   const [line, ...rest] = stops(sorted(looks, { catalog, purpose: {}, main }), looks);
   assert.equal(rest.length, 0);

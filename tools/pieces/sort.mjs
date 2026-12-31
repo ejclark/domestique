@@ -9,7 +9,8 @@
 /** @typedef {{sort: string, tag: string, cls: string[], id: string, up: {id: string, cls: string[], data: string[]}[], say: string, look?: string, part?: string, name?: string, act?: string}} Thing */
 /** @typedef {{where: string, things: Thing[]}} Look */
 
-const heldBy = (t) => t.up.flatMap((u) => [u.id, ...u.cls, ...u.data]).filter(Boolean);
+/** Who holds it, by any of their names. @param {Thing} t @param {number} [far] how many boxes out */
+const heldBy = (t, far = 4) => t.up.slice(0, far).flatMap((u) => [u.id, ...u.cls, ...u.data]).filter(Boolean);
 /** What a piece is called: the same on every screen it stands on. @param {Thing} t */
 export const nameOf = (t) => t.part ?? t.cls[0] ?? (t.id || `${heldBy(t)[0] ?? 'the page'} ${t.tag}`);
 
@@ -18,10 +19,11 @@ const COPY = /^pt-/;
 
 /**
  * Whether main has this piece. By the first class: that is the family (`st-ghost st-wide` is a wide ghost button); the classes after it are its variants and states.
- * One without a class or id has to be styled inside its holder, or, for something to press, be written there.
+ * One without a class or id has to be styled inside a box that holds it, or, for something to press, be written in the nearest one: a new button in a line of links passed once
+ * because another button stands on the same sheet.
  * @param {Thing} t @param {ReturnType<import('./names.mjs').namesIn>} main
  */
-const inMain = (t, main) => (t.cls[0] || t.id ? main.has(t.cls[0] ?? t.id) : heldBy(t).some((h) => main.styles(h, t.tag) || (t.sort === 'control' && main.writes(h, t.tag))));
+const inMain = (t, main) => (t.cls[0] || t.id ? main.has(t.cls[0] ?? t.id) : heldBy(t).some((h) => main.styles(h, t.tag)) || (t.sort === 'control' && heldBy(t, 1).some((h) => main.writes(h, t.tag))));
 
 /**
  * @param {Look[]} looks @param {{catalog: Record<string, object>, purpose: Record<string, string>, main?: ReturnType<import('./names.mjs').namesIn>}} by

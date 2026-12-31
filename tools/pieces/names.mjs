@@ -48,8 +48,9 @@ export function sourceAt(root, rev) {
 
 /** The names of the main this change goes into, fetched now: GitHub checks out one commit without its past. No answer after three tries is said, never taken for a yes. */
 export function mainNames(root) {
+  const past = Number(git(root, 'rev-list', '--count', '--max-count=3', 'HEAD')) > 2; // a checkout with a past keeps it: --depth would cut it off at main, and the next merge there finds no common ground
   for (let go = 1; ; go += 1) {
-    try { git(root, 'fetch', '-q', '--depth=1', '--no-tags', 'https://github.com/ejclark/domestique', 'main:refs/pieces/main', '--force'); break; } catch (e) { if (go === 3) throw new Error(`main could not be fetched, so nobody can say which pieces are new: ${e.message.split('\n')[0]}`); }
+    try { git(root, 'fetch', '-q', ...(past ? [] : ['--depth=1']), '--no-tags', 'https://github.com/ejclark/domestique', 'main:refs/pieces/main', '--force'); break; } catch (e) { if (go === 3) throw new Error(`main could not be fetched, so nobody can say which pieces are new: ${e.message.split('\n')[0]}`); }
   }
   return namesIn(sourceAt(root, 'refs/pieces/main'));
 }

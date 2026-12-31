@@ -28,5 +28,5 @@ The library names 28 pieces, and its own checks look only at those. Most screens
 - It can't see a new variant of an old family (`st-ghost st-late`), nor one more nameless button among nameless buttons. Both stand in `plants.mjs`, called blind.
 - Left out, because nobody would build them alone: plain words, headings, boxes that only hold others, bars without words, what is inside a button, a number inside a sentence.
 - A screen that no walk opens isn't counted.
-- Over the 82 releases before it, main's names alone would have stopped 12, each a real new piece, and none for words or numbers.
+- Asked of 618 versions of main back to its start, main's names alone would have stopped 39, 36 of them real new pieces; 21 planted ones and 11 harmless changes: see `plants.mjs`.
 - Delete it when every screen is drawn from the library, or when a year brings no stop.
