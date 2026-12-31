@@ -45,7 +45,7 @@ function savedOf(now, { weeks, kit }) {
 
 /** Page code: what he can see and hear now. */
 const NOW = `(() => { const r = window.rehearsal, $ = (id) => document.getElementById(id), up = (id) => Boolean($(id)?.checkVisibility({ visibilityProperty: true, opacityProperty: true })), t = (id) => (up(id) ? $(id).innerText.replace(/\\s+/g, ' ').trim() : ''), l = $('live').dataset, on = !$('live').hidden;
-  return { now: r.now(), screen: on ? l.screen : $('summary') && !$('summary').hidden ? 'summary' : 'first', held: on && l.held === 'true', count: l.count ?? '', going: l.going === 'true', move: l.move === 'true' && l.screen === 'rest', taken: l.taken ?? '',
+  return { now: r.now(), screen: on ? l.screen : $('summary') && !$('summary').hidden ? 'summary' : 'first', held: on && l.held === 'true', count: l.count ?? '', going: on && l.screen === 'warm' && l.going === 'true', move: l.move === 'true' && l.screen === 'rest', taken: l.taken ?? '',
     name: t('exercise'), label: t('label'), target: t('target'), plates: t('plates'), clock: t('clock'), next: document.querySelector('.st-next-name')?.checkVisibility() ? document.querySelector('.st-next-name').innerText : '', say: t('set-say') || t('foot'), ask: t('ask-box'), usual: up('usual'), still: up('still'), follow: t('follow-say'), sets: t('sets-done'),
     bar: t('buddy-bar'), mic: $('buddy-mic')?.getAttribute('aria-label') ?? '', done: up('done') ? $('done').innerText.replace(/\\s+/g, ' ') : '', skip: up('skip') ? $('skip').innerText : '', main: on ? [...document.querySelectorAll('#live button')].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.innerText.replace(/\\s+/g, ' ').trim() || b.getAttribute('aria-label')).join(' / ') : '',
     speaking: speechSynthesis.speaking, says: r.says.map((s) => ({ at: s.at, end: s.end, text: s.text, cut: s.cut })), lost: r.ear.lost.length, errors: r.errors.length }; })()`;
@@ -150,7 +150,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
       troubleOver?.(); await offlineOver?.();
       if (s.screen === 'summary') break;
       if (scene.sets && sets >= scene.sets && s.screen === 'rest') { note('STOPS HERE', 'enough seen'); break; }
-      const k = `${s.screen}|${s.sets}|${s.name}|${s.label.split(' · ')[0].replace(/\d+:\d\d.*/, '')}|${/hurting|warm-up first/i.exec(s.ask + s.name)?.[0] ?? ''}`;
+      const k = [s.screen, done.length, ...(s.screen === 'rest' ? [] : [s.name]), /hurting|warm-up first/i.exec(s.ask + s.name)?.[0]].join('|');
       if (cur && s.screen !== 'set') { // the set is behind him
         if (!cur.said) note('MOVED ON', 'the set ended and he had not said so');
         if (!cur.warmUp) sets += 1;
@@ -161,7 +161,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
         if (m.from) waits.push({ at: stamp(at(m.from)), said: m.word, sec: Math.round((s.now - m.from) / 100) / 10, times: m.n });
         if (key.startsWith('rest|')) rests.push({ at: stamp(at(since)), after: sets, sec: Math.round((s.now - since) / 1000), ...(m.heldAt && { stood: Math.round((s.now - m.heldAt) / 1000) }) });
         key = k; since = s.now; m = {};
-        if (sets < 2 || s.screen === 'warm') await picture(`${stamp(at(s.now)).trim().replace(':', 'm')}-${s.screen}-${s.name}`);
+        if (done.length < 4 || s.screen === 'warm') await picture(`${stamp(at(s.now)).trim().replace(':', 'm')}-${s.screen}-${s.name}`);
       }
       const t = (s.now - since) / 1000, once = (id) => (m[id] ? false : (m[id] = true));
       if (s.usual) { await press('#usual-light'); continue; }
