@@ -17,7 +17,7 @@ says before a change what it does to a plan under way, and one makes a new worko
 3. **A stand-in has numbers of its own**, as every lift does, and climbs with them.
 4. **Shown first**: which lifts go, what comes in, why, and how many stay, worked out by laying the week out twice (`gear-change.js`). It counts on a press or a yes.
    A change that moves no lift needs no yes by voice.
-5. **Just today, or from now on** is asked unless they said so. Today's exception (`away`) is kept beside the gear and is over by itself the next day; a weight
+5. **Just today, or until I change it** is asked unless they said so (a bench lent out for a week is the second: "from now on" read as sold, a fresh reader, Dec 31). Today's exception (`away`) is kept beside the gear and is over by itself the next day; a weight
    used because theirs was away changes nothing about their number (`asIs`).
 6. **One way back**: the gear before the last change is kept until the next.
 7. **No places yet** (a hotel, a gym). "Just today" covers them; a list with a name is `away` with one, when somebody needs the same one twice.
