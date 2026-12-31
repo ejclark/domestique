@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/lift-gear.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 13,
+ "ran": true,
+ "seconds": 1
+}
