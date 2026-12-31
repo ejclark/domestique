@@ -15,8 +15,19 @@ which we would want to remove. This enables effective tree shaking".
 - **No list of all parts in the app.** A screen imports the part it draws and hands it to `draw(PART, data)`. A list by id is for our tools (`tools/parts/list.js`).
 - **Made by a call at load? It carries `/* #__PURE__ */`**, or the bundler has to keep it.
 - **The four gauges keep their four looks**: a phone may have saved one as its pick, and there is no way back to a pick once its look is gone. Nothing saved is deleted.
+- **The release check refuses new ones** (`tools/bundle/dead.mjs`, in `test/ship/bundle.test.js`, on the bundle that is made there anyway, 0.1 s more): a script no page
+  reaches, an export that no page takes and its own file doesn't use, a barrel (a file that hands on what another file has), a list glued together from other files' things.
+  The first two are Rspack's own words. The other two hide code from it, so they are read from the source. What stood here on Dec 31 is named in `tools/bundle/old.json`,
+  which only gets shorter. A list whose every entry can be asked for while the app runs says so where it stands.
+
+## The numbers (Dec 31, Rspack 2.3.7)
+Each change alone, scripts squeezed. Splitting the catalog: 12.6 KB less at the start of the lifting page. Declaring `sideEffects: false` for all but the files that work on
+load: 2.3 KB less there, 5.5 KB more at the start of the ride page, so it is left out. Declared for every file it "saved" 16 KB by dropping how the figure looks
+(`src/strength/look.js` sets it on load), and the build said nothing.
+The last 29 releases, checked one after the other: 28 pass, and the one that would have stopped had brought eight barrels.
 
 ## Options weighed
+- knip: finds unused files and exports too, but has to be told about pages, workers and names put together at run time, which the bundler knows already.
 - Leave the gallery and only split the catalog: the phone downloads less, and we go on testing 20 pieces that nobody sees.
 - One file a part, nothing shared: the four gauges are one drawing with four descriptions.
 
