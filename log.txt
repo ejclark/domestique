@@ -1,0 +1,29 @@
+host built: main.js 219 KB
+timed out waiting for host
+  drawn: []
+  first value shown: null
+  a press reaches React: {"days":"3","on":false}
+  React sets it back to 2: null
+  a fifth day and a new name, from React: []
+  errors: ["TypeError: Cannot set properties of undefined (setting 'checked')"]
+host2 built: main.js 219 KB
+  drawn: ["2 days","3 days","4 days","Supersets"]
+  first value shown: "3"
+  a press reaches React: {"days":"4","on":true}
+  React sets it back to 2: "2"
+  a fifth day and a new name, from React: ["2 days","3 days","4 days","5 days","Supersets, renamed"]
+  errors: []
+a1 built: main.js 12 KB
+  a1 pressed by script on its input: {"what":"input","kept":true}
+a1 built: main.js 12 KB
+  a1 pressed by script on its row or tag: {"what":"label","kept":true}
+b1 built: main.js 494 KB
+  b1 pressed by script on its input: {"what":"input","kept":true}
+b1 built: main.js 494 KB
+  b1 pressed by script on its row or tag: {"what":"label","kept":null}
+c1 built: main.js 315 KB
+  c1 pressed by script on its input: {"what":"input","kept":true}
+c1 built: main.js 315 KB
+  c1 pressed by script on its row or tag: {"what":"wa-switch","kept":true}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
