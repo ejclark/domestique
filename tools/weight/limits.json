@@ -1,0 +1,14 @@
+{
+ "known": [
+  {
+   "file": "src/lifter3d/body/body.bin",
+   "sha": "631f976e33ba395f",
+   "kb": 116,
+   "why": "The drawn body's triangles stand in the maker's order; neighbor after neighbor it is 175 KB, not 283 (tried Dec 30). But the app and the pictures pick every second point by its place in the file, so a new order moves the pictures of every lift. Do it with the next change that draws them all again."
+  }
+ ],
+ "lifter3d": {
+  "kb": 1900,
+  "couldGo": 0
+ }
+}

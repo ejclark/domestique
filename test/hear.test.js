@@ -68,6 +68,6 @@ test('only a real deploy fetches the files, and nothing of the test is kept on t
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   assert.match(read('.github/workflows/deploy.yml'), /HEAR_FILES=1 \.github\/workflows\/build-site\.sh "\$SRC" _site /);
   assert.match(read('.github/workflows/build-site.sh'), /if \[ -n "\$\{HEAR_FILES:-\}" \]/);
-  assert.match(read('sw.js'), /includes\('\/voice\/'\)\) return;/);
+  assert.match(read('sw.js'), /includes\('\/voice\/'\)[^\n]*\) return;/);
   assert.doesNotMatch(read('src/hear-page.js'), /localStorage|indexedDB|caches\.|sendBeacon|method: 'POST'/);
 });

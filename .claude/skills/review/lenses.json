@@ -144,12 +144,12 @@
       "id": "performance",
       "name": "Performance engineer",
       "independent": [],
-      "why": "page weight, start time, frame budget mid-ride, battery",
+      "why": "how fast it starts and moves on a phone, and what that costs the battery; what it weighs is tools/weight/check.mjs",
       "paths": [
         "^sw\\.js$",
-        "^\\.github/workflows/build-site",
         "^src/(app|ble-parse|coach|director|gauge|chart|fx|zone-bars)\\.js$",
-        "\\.(png|jpe?g|svg|woff2?)$"
+        "^src/lifter3d/[^/]+\\.js$",
+        "^src/strength/(in3d|main|live-ui)\\.js$"
       ],
       "content": []
     },
