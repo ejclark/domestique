@@ -16,4 +16,5 @@ lift-lesson:not([data-state="plays"]) > .ll-pic::after { opacity: 1; background-
 .ll-line > span { animation: ll-line 0.25s ease-out; }
 .ll-line[data-kind="yes"] > span::before { content: '✓ '; color: var(--done); }
 .ll-line[data-kind="no"] > span::before { content: '✕ '; color: var(--warn); }
+@media (max-height: 600px) { lift-lesson { grid-template-rows: minmax(0, 1fr) 30px; } .ll-line { font-size: 18px; } }
 @keyframes ll-line { from { opacity: 0; } }

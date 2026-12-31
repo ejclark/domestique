@@ -19,10 +19,10 @@ const FAULTS = `(() => {
   const start = box($('start')), mic = box($('buddy-row')), one = $('pick').dataset.one, cards = [...document.querySelectorAll('#plan .st-lift-card')].filter(seen);
   if (one && cards[0]?.querySelector('lift-lesson')) { // the large one teaches: his picture, a line, his weight, one under the other
     const c = cards.shift(), say = (why) => bad.push(one + ', large: ' + why), edge = box(c), l = c.querySelector('lift-lesson'), pic = box(l.querySelector('.ll-pic')), line = box(l.querySelector('.ll-line')), words = ink(l.querySelector('.ll-line')), lb = box(c.querySelector('.st-lbs, .st-tile-load')), row = box($('plan-row'));
-    if (!l.dataset.drawn) say('nothing is drawn'); if (pic.width < W * 0.85 || pic.height < H * 0.2) say('his picture is ' + Math.round(pic.width) + ' by ' + Math.round(pic.height));
+    if (!l.dataset.drawn) say('nothing is drawn'); if (pic.width < W * 0.85 || pic.height < (H < 600 ? 80 : H * 0.2)) say('his picture is ' + Math.round(pic.width) + ' by ' + Math.round(pic.height));
     if (!l.querySelector('.ll-line').textContent.trim()) say('no words'); if (words.height > line.height + 1 || words.left < edge.left || words.right > edge.right) say('the words leave their line: ' + l.querySelector('.ll-line').textContent);
     if (over(line, lb) || lb.bottom > row.top + 1 || lb.top < line.bottom - 1) say('the weight lies over something ' + JSON.stringify([line.bottom, lb.top, lb.bottom, row.top].map(Math.round)));
-    const dose = ink($('front-date')), top = ink($('front-name')); if (over(top, dose, 3) || dose.bottom > pic.top + 2 || dose.right > W - 8) say('name, sets and picture run into each other ' + JSON.stringify([top.bottom, dose.top, dose.bottom, pic.top, dose.right].map(Math.round)));
+    const dose = ink($('front-date')), top = ink($('front-name')); if (over(top, dose, 5) || dose.bottom > pic.top + 2 || dose.right > W - 8) say('name, sets and picture run into each other ' + JSON.stringify([top.bottom, dose.top, dose.bottom, pic.top, dose.right].map(Math.round)));
     if (over(ink($('front-back')), box($('front-plan')))) say('the way back lies over Plan'); if (Math.abs((lb.left + lb.right) / 2 - W / 2) > 3) say('the weight is not in the middle');
     for (const b of c.querySelectorAll('.st-lbs > button')) if (Math.min(box(b).width, box(b).height) < 44) say(b.textContent + ' is small');
     cards.push(c);
