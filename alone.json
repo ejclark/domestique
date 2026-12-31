@@ -1,0 +1,346 @@
+{
+ "over": true,
+ "minutes": 45,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "laptop": true,
+  "at": {
+   "warm": "reload",
+   "1:rest": "reload",
+   "3:set": "reload"
+  }
+ },
+ "setsDone": 19,
+ "setsSaved": 19,
+ "repsDone": "10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,16,16,16",
+ "saved": {
+  "n": 21,
+  "name": "Bench and rows",
+  "warm": null,
+  "sets": [
+   "db-bench 10 20 left null",
+   "row 10 20 left 2",
+   "db-bench 10 20 left null",
+   "row 10 20 left null",
+   "db-bench 10 20 left null",
+   "row 10 20 left 2",
+   "db-bench 10 20 left null",
+   "row 10 20 left 2",
+   "close-press 11 12.5 left null",
+   "curl 11 12.5 left 2",
+   "close-press 11 12.5 left null",
+   "curl 11 12.5 left 2",
+   "close-press 11 12.5 left null",
+   "curl 11 12.5 left 2",
+   "close-press 11 12.5 left null",
+   "curl 11 12.5 left 2",
+   "lean-lateral-raise 16 5 left 2",
+   "lean-lateral-raise 16 5 left null",
+   "lean-lateral-raise 16 5 left null"
+  ]
+ },
+ "second": null,
+ "moves": [
+  {
+   "at": "  8:29",
+   "after": 2,
+   "clock": "0:38",
+   "words": ""
+  },
+  {
+   "at": " 23:31",
+   "after": 10,
+   "clock": "0:41",
+   "words": ""
+  },
+  {
+   "at": " 26:58",
+   "after": 12,
+   "clock": "0:41",
+   "words": ""
+  },
+  {
+   "at": " 37:11",
+   "after": 17,
+   "clock": "0:40",
+   "words": ""
+  }
+ ],
+ "differs": [],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:37",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  4:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:09",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:16",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 13:09",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 20:42",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 21:46",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 34:32",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:20",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  3:23",
+   "after": 0,
+   "sec": 37,
+   "stood": 8
+  },
+  {
+   "at": "  4:28",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  4:31",
+   "after": 0,
+   "sec": 39,
+   "stood": 9
+  },
+  {
+   "at": "  5:58",
+   "after": 1,
+   "sec": 3
+  },
+  {
+   "at": "  6:01",
+   "after": 1,
+   "sec": 16,
+   "stood": 12
+  },
+  {
+   "at": "  7:52",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:52",
+   "after": 2,
+   "sec": 59
+  },
+  {
+   "at": "  9:52",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": "  9:52",
+   "after": 3,
+   "sec": 11
+  },
+  {
+   "at": " 11:59",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 12:00",
+   "after": 4,
+   "sec": 69,
+   "stood": 8
+  },
+  {
+   "at": " 13:55",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 13:56",
+   "after": 5,
+   "sec": 11
+  },
+  {
+   "at": " 15:43",
+   "after": 6,
+   "sec": 1
+  },
+  {
+   "at": " 15:44",
+   "after": 6,
+   "sec": 59
+  },
+  {
+   "at": " 17:43",
+   "after": 7,
+   "sec": 1
+  },
+  {
+   "at": " 17:44",
+   "after": 7,
+   "sec": 11
+  },
+  {
+   "at": " 19:31",
+   "after": 8,
+   "sec": 1
+  },
+  {
+   "at": " 19:32",
+   "after": 8,
+   "sec": 71,
+   "stood": 9
+  },
+  {
+   "at": " 21:34",
+   "after": 9,
+   "sec": 1
+  },
+  {
+   "at": " 21:35",
+   "after": 9,
+   "sec": 12,
+   "stood": 8
+  },
+  {
+   "at": " 22:58",
+   "after": 10,
+   "sec": 1
+  },
+  {
+   "at": " 22:58",
+   "after": 10,
+   "sec": 62
+  },
+  {
+   "at": " 24:59",
+   "after": 11,
+   "sec": 1
+  },
+  {
+   "at": " 25:00",
+   "after": 11,
+   "sec": 14
+  },
+  {
+   "at": " 26:25",
+   "after": 12,
+   "sec": 1
+  },
+  {
+   "at": " 26:25",
+   "after": 12,
+   "sec": 62
+  },
+  {
+   "at": " 28:26",
+   "after": 13,
+   "sec": 1
+  },
+  {
+   "at": " 28:27",
+   "after": 13,
+   "sec": 14
+  },
+  {
+   "at": " 29:52",
+   "after": 14,
+   "sec": 1
+  },
+  {
+   "at": " 29:52",
+   "after": 14,
+   "sec": 62
+  },
+  {
+   "at": " 31:55",
+   "after": 15,
+   "sec": 1
+  },
+  {
+   "at": " 31:56",
+   "after": 15,
+   "sec": 14
+  },
+  {
+   "at": " 33:21",
+   "after": 16,
+   "sec": 1
+  },
+  {
+   "at": " 33:21",
+   "after": 16,
+   "sec": 71,
+   "stood": 9
+  },
+  {
+   "at": " 36:52",
+   "after": 17,
+   "sec": 1
+  },
+  {
+   "at": " 36:52",
+   "after": 17,
+   "sec": 49
+  },
+  {
+   "at": " 40:05",
+   "after": 18,
+   "sec": 1
+  },
+  {
+   "at": " 40:06",
+   "after": 18,
+   "sec": 49
+  }
+ ],
+ "errors": [],
+ "took": 85
+}
