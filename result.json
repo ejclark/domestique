@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "a tap on what is drawn",
+  "--letters-late",
+  "3500",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 63
+}
