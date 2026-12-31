@@ -1,0 +1,166 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 0,
+  "warm": "go",
+  "at": {
+   "1:rest": "reload",
+   "2:set": "short",
+   "3:rest": "talk",
+   "5:rest": "second"
+  }
+ },
+ "setsDone": 1,
+ "setsSaved": 20,
+ "repsDone": "10",
+ "saved": {
+  "n": 2,
+  "name": "Incline and curls",
+  "warm": null,
+  "sets": [
+   "incline-press 10 15 left 2",
+   "incline-press 10 15 left 2",
+   "incline-press 10 15 left 2",
+   "incline-press 10 15 left 2",
+   "curl 11 12.5 left 2",
+   "curl 11 12.5 left 2",
+   "curl 11 12.5 left 2",
+   "curl 11 12.5 left 2",
+   "cs-row 10 20 left 2",
+   "cs-row 10 20 left 2",
+   "cs-row 10 20 left 2",
+   "cs-row 10 20 left 2",
+   "lateral-raise 16 5 left 2",
+   "lateral-raise 16 5 left 2",
+   "lateral-raise 16 5 left 2",
+   "triceps 13 8 left 2",
+   "triceps 13 8 left 2",
+   "triceps 13 8 left 2",
+   "band-pull-apart 18 1 left 2",
+   "band-pull-apart 18 1 left 2"
+  ]
+ },
+ "second": {
+  "n": 2,
+  "same": true,
+  "stillThere": "first",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:09",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 2.3
+  },
+  {
+   "at": "  0:09",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 2.3
+  },
+  {
+   "at": "  3:43",
+   "what": "clock",
+   "phone": "Say “ready”",
+   "second": 13,
+   "sec": 8.08
+  },
+  {
+   "at": "  4:59",
+   "what": "clock",
+   "phone": "Say “ready”",
+   "second": 12,
+   "sec": 9.58
+  },
+  {
+   "at": "  6:21",
+   "what": "clock",
+   "phone": "0:0 9",
+   "second": 10,
+   "sec": 1775
+  }
+ ],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": "  4:26",
+   "name": "Dumbbell squat",
+   "reps": 5,
+   "warmUp": true,
+   "again": 1
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:32",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:50",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:07",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:11",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  3:13",
+   "after": 0,
+   "sec": 37,
+   "stood": 8
+  },
+  {
+   "at": "  4:26",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  4:29",
+   "after": 0,
+   "sec": 39,
+   "stood": 9
+  },
+  {
+   "at": "  5:54",
+   "after": 1,
+   "sec": 3
+  },
+  {
+   "at": "  5:56",
+   "after": 1,
+   "sec": 1800
+  }
+ ],
+ "errors": [],
+ "took": 92
+}
