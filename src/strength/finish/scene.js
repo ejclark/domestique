@@ -47,8 +47,8 @@ export function steps(view, end, g = SHAPES.wide) {
 }
 
 /**
- * The climb, built of his workouts, and the lifter from the start screen at both ends of it: only a shape on day one, drawn whole today. It is one body
- * both times. He shows how a lift is done and never how far anybody has come: the numbers do that (ADR 0096). t: seconds since the page came up.
+ * The climb, built of the workouts, and one lifter on its last step, the start screen's own. He marks where today is and never how far anybody's body has
+ * come: a second one over day one read as a before and after (ADR 0096, 0099). t: seconds since the page came up.
  */
 function climb({ view, end, body, ahead = [] }, t, g) {
   const { top, x, y, now: nx, t1, home } = layout(view, end, g), pts = view.points, last = pts.at(-1), all = steps(view, end, g), n = pts.length, { x0, x1, base, slab, small } = g, label = base + small * 1.35, wide = (g.man * 440) / 900;
@@ -68,7 +68,7 @@ function climb({ view, end, body, ahead = [] }, t, g) {
   // under the climb, how many workouts made it; under the empty places, what they are
   const span = nx - x0, em = small / 34, count = span > 560 * em ? `${n} workouts, a step each` : span > 340 * em ? `${n} workouts` : '', later = x1 - nx > 520 * em && to.length ? text((nx + x1) / 2, label, 'still to come', small, { fill: MUTE, anchor: 'middle' }) : '';
   return `${scale}<path d="M${g.left} ${base} H${g.right}" stroke="${SLATE}" stroke-width="4"/>${open}${hill}${flag}
-  ${view.first ? '' : `<filter id="was-${g.w}"><feFlood flood-color="${SLATE}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#was-${g.w})">${him(body.then, x0, all[0].top, span < wide * 0.95 ? 0.4 : 0.75)}</g>`}${him(body.now, view.first ? x0 : go, view.first ? all[0].top : gy, 1)}
+  ${him(body, view.first ? x0 : go, view.first ? all[0].top : gy, 1)}
   ${text(x0, label, 'day one', small, { fill: MUTE, anchor: 'middle' })}${span > 150 * em ? text(Math.min(nx, g.right - 60 * em), label, date(last.at), small, { anchor: 'middle' }) : ''}
   ${count && text((all[0].foot + nx) / 2, label, count, small, { anchor: 'middle' })}${later}${x1 - nx > 160 * em ? text(g.right, label, date(t1), small, { fill: MUTE, anchor: 'end' }) : ''}`;
 }
@@ -117,7 +117,7 @@ function lifts(list, t, g) {
     return `${l.unit === 'lb' ? dumbbell(g.left + (30 + to * per) * k, cy, l.from, to, show(l, i), per, k) : strokes(g.left, cy, l.from, to, show(l, i), k)}${text(at, cy + 11, esc(short(l.name)), fit(short(l.name), g.right - long(l, 46) - 16 - at, 31, WORD_EM))}${num(l, g.right, cy + 15, 46, 'end')}`; }).join('');
 }
 
-/** @typedef {{view: object, end: number, name: string, grown: {name: string, unit: string, from: number, to: number|null}[], ahead?: number[], next: {day: string, focus: string}|null, body: {then: string, now: string}}} Finish */
+/** @typedef {{view: object, end: number, name: string, grown: {name: string, unit: string, from: number, to: number|null}[], ahead?: number[], next: {day: string, focus: string}|null, body: string}} Finish body: the lifter's picture */
 
 /** The drawing alone, for the app. @param {Finish} d @param {'wide'|'tall'} shape @param {number} [t] seconds since the page came up; left out: everything in place */
 export function climbSvg(d, shape, t = 99) {
