@@ -212,15 +212,16 @@ test('one over another: usual weights over settings, measuring over progress, a 
   assert.deepEqual([location.hash, seen(), $('tape-form').hidden], ['#progress', ['progress-sheet'], true]);
   back();
   $('plan').all().find((e) => e.dataset.lift).click();
-  assert.match(location.hash, /^#how-[a-z-]+$/);
-  assert.deepEqual(seen(), ['tech']);
+  assert.match(location.hash, /^#lift-[a-z-]+$/); const one = $('pick').dataset.one;
+  assert.deepEqual([seen(), location.hash], [['pick'], `#lift-${one}`]);
   await refresh(mock);
-  assert.deepEqual(seen(), ['tech']);
-  $('tech-close').click(); await later(mock);
+  assert.deepEqual([seen(), $('pick').dataset.one], [['pick'], one]);
+  back(); assert.equal($('pick').dataset.one, '');
+  $('day-more').click(); $('plan').all().find((e) => e.dataset.lift).click(); assert.deepEqual([$('pick').dataset.more, $('pick').dataset.one], ['false', one], 'from Plan and settings too'); back(); assert.equal(location.hash, '#plan'); back();
   assert.deepEqual([location.hash, seen()], ['', ['pick']]);
 });
 
-test('how a lift is done, in a workout: shown on the workout’s own screen; left for the first screen, its pictures open there', async () => {
+test('how a lift is done, in a workout: shown on the workout’s own screen; left for the first screen, a lift there is large and teaches, and the workout is still there', async () => {
   phone();
   await open(mock);
   oneSet();
@@ -230,10 +231,11 @@ test('how a lift is done, in a workout: shown on the workout’s own screen; lef
   assert.deepEqual([location.hash, seen(), lift().session.log.length], ['#workout', ['live'], 1], 'a refresh there is back in the workout');
   back();
   assert.deepEqual([location.hash, seen()], ['', ['pick']]);
-  $('plan').all().find((e) => e.dataset.lift).click(); // left for the first screen, a lift's pictures open there
-  assert.match(location.hash, /^#how-/);
-  assert.deepEqual(seen(), ['tech']);
-  $('tech-close').click(); await later(mock);
+  $('plan').all().find((e) => e.dataset.lift).click(); // left for the first screen, a lift is large there
+  assert.match(location.hash, /^#lift-/);
+  assert.deepEqual([seen(), Boolean($('pick').dataset.one)], [['pick'], true]);
+  $('start').click(); assert.deepEqual([location.hash, seen(), lift().session.log.length], ['#workout', ['live'], 1], 'Start goes on with the workout, nothing lost');
+  back(); back();
   assert.deepEqual([location.hash, seen()], ['', ['pick']]);
 });
 
@@ -314,6 +316,6 @@ test('a tab opened as a copy asks before it goes on', async () => {
 
 test('no address ever holds a weight, a set or a note', () => {
   assert.ok(everySeen.size > 10);
-  for (const u of everySeen) assert.match(new URL(u).hash, /^(#(plan|workout|demo|done|week|settings|usual(-light)?|progress|measure|body|gear|nonsense|how-[a-z-]+))?$/, u);
+  for (const u of everySeen) assert.match(new URL(u).hash, /^(#(plan|workout|demo|done|week|settings|usual(-light)?|progress|measure|body|gear|nonsense|(how|lift)-[a-z-]+))?$/, u);
   for (const u of everySeen) assert.equal(new URL(u).search, '');
 });

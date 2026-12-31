@@ -18,6 +18,7 @@ test('Q: where do I practice it? A button on the split squat\'s how-to, and only
   phone();
   await open(mock, '#how-curl'); assert.equal($('tech-position').hidden, true);
   await open(mock, '#how-split-squat'); assert.deepEqual([seen(), $('tech-position').hidden], [['tech'], false]);
+  await open(mock, '#lift-split-squat'); assert.deepEqual([seen(), $('front-position').hidden], [['pick'], false], 'and on the lift itself, large'); $('front-position').click(); pass(10); assert.equal(location.hash, '#position-split-squat'); back(); assert.deepEqual(seen(), ['pick']); await open(mock, '#how-split-squat');
   $('tech-position').click(); pass(10);
   assert.deepEqual([location.hash, seen()], ['#position-split-squat', ['position']]);
   assert.deepEqual([$('position-title').textContent, said(), $('position-round').textContent], ['Split squat', 'Kneel, hands empty', 'Left foot in front, empty hands']);

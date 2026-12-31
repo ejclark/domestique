@@ -106,6 +106,19 @@ test('two to a row: what is done together stays together, and one with nobody be
   assert.deepEqual(places([2, 2, 1]), ['pair', 'pair', 'whole']); assert.deepEqual(places([1, 1, 1, 1, 1]), ['half', 'half', 'half', 'half', 'whole']); assert.deepEqual(places([1, 2, 1, 1]), ['whole', 'pair', 'half', 'half']);
 });
 
+test('Q: "I lift with the laptop and the TV. How is it done there?" (Dec 31) The same: a tap on the list, he is large and teaches it, his name, sets and weight beside him, the others in a column', () => {
+  turn(false);
+  try {
+    const lesson = () => $('plan').all().filter((e) => e.tagName === 'LIFT-LESSON').map((e) => e.attrs.lift), rows = () => $('day-lifts').all().filter((e) => e.className === 'st-day-go');
+    assert.deepEqual([rows().length, lesson()], [5, []]); rows()[3].click();
+    assert.deepEqual([here(), $('pick').dataset.one, $('tech').hidden, lesson()], ['#lift-hammer-curl', 'hammer-curl', true, ['hammer-curl']], 'no how-to page opens');
+    assert.deepEqual([$('front-name').textContent, $('front-date').textContent, $('front-day').textContent, $('front-back').hidden], ['Hammer curl', '2 × 11', 'Bench and rows', false]);
+    assert.deepEqual(row().map((b) => b.dataset.ex).length, 5); assert.match(row()[0].children[1].textContent, /lb$/);
+    tile('hammer-curl').click(); assert.equal(here(), '#lift-hammer-curl', 'a second tap holds him');
+    row()[0].click(); assert.deepEqual(lesson(), ['db-bench']); leave(); assert.deepEqual([here(), lesson()], ['', []]);
+  } finally { turn(true); }
+});
+
 test('Q: "I turned the phone, where are the words?" On its side the tiles are the list\'s own again, and the large ones come back upright', () => {
   const framed = () => $('plan').all().filter((e) => /st-rep/.test(e.className)).length;
   assert.equal(framed(), 5); turn(false); assert.equal(framed(), 0, 'a picture framed for the first screen lay over the names (seen Dec 29)'); turn(true); assert.equal(framed(), 5);
