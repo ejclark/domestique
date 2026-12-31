@@ -1,0 +1,5 @@
+live: {"version":"9ad42aa 2026-12-31T22:44Z","carries":1}
+
+rough: to the end, 45 min, 19 sets done, 19 saved, 4 gentle moves, 18 times the two screens differed, 1 times the coach spoke over him, 0 errors (131 s)
+(node:2680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
