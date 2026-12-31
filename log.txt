@@ -1,0 +1,6 @@
+Google Chrome 159.0.8154.58 | 94 s of talk, 19 lines
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+{"fit":{"heard":0.58,"soon":44.2,"deaf":60.3,"deafAt":16.3},"no":["heard 58 of 100 lines, not 80","one line in ten took over 44.2 s to show, not 3","deaf for 60.3 s from 16.3 s in, without a word about it"],"plan":[["ramble",60,0.6],["quiet",20],["test",3,4]],"net":[[15,75,"32kbit"]],"way":"service","music":"0","coach":"0","browser":{"lines":19,"heard":11,"half":22.01,"nine":44.21,"worst":46.91,"missed":[30,33,37,39,40,44,70,75]},"listener":{"lines":19,"heard":11,"half":23.27,"nine":45.41,"worst":51.19,"missed":[30,33,37,39,40,44,70,75]},"results":274,"counts":{"start":2,"state":2,"audiostart":2,"play":1,"soundstart":2,"speechstart":2,"result":274,"words":269,"net 32kbit":1,"heard":10,"same":5,"speechend":1,"soundend":1,"audioend":1,"net back":1,"end":1},"scraps":1,"heard":10,"errors":[]}
+NOT FIT: heard 58 of 100 lines, not 80; one line in ten took over 44.2 s to show, not 3; deaf for 60.3 s from 16.3 s in, without a word about it
+(node:2436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
