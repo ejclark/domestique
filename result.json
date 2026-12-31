@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/pull-ups.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop,tv"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 60
+}

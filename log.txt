@@ -1,0 +1,22 @@
+sets kept over the reload: 1
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+bar on: pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+sets kept over the reload: 0
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+bar on: pull-up 2, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+sets kept over the reload: 0
+bar on: pull-up 2, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+{
+ "pictures": 48,
+ "trouble": [
+  "bar-off at phone: saved without the bar: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16",
+  "bar-on at phone: saved with the bar: pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16",
+  "bar-off at laptop: saved without the bar: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16",
+  "bar-on at laptop: saved with the bar: pull-up 2, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16",
+  "bar-on at tv: saved with the bar: pull-up 2, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, pull-up 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16",
+  "bar-off at tv: saved without the bar: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16"
+ ]
+}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
