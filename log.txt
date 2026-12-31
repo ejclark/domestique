@@ -1,0 +1,22 @@
+front door, phone: done
+front door, laptop: done
+today, phone: done
+today, laptop: done
+lifting, first screen, laptop: done
+lifting, progress, phone: done
+lifting, plan settings, phone: done
+lifting, plan settings, laptop: done
+lifting, first screen, phone: done
+lifting, progress, laptop: done
+ride, start, phone: done
+ride, start, laptop: done
+lifting, in a workout, laptop: done
+lifting, in a workout, phone: done
+ride, riding the demo, phone: done
+devices, phone: done
+devices, laptop: done
+ride, riding the demo, laptop: done
+dinner, phone: done
+dinner, laptop: done
+(node:2631) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
