@@ -31,7 +31,8 @@ import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 import { isEased, loadComeback } from './comeback.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const PLAN_KEY = K.plan;

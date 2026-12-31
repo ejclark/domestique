@@ -1,6 +1,7 @@
 /** Incline dumbbell press: back pad at 30 degrees, the weight goes straight up over the shoulders. */
-import { SIDES } from './kit.js';
-import { pressing, footing, leaning, pinned, breath, levered, facing, mix } from './family-presses.js';
+import { SIDES, facing } from '../rig.js';
+import { pressing, footing, leaning, pinned, breath, levered } from './family-presses.js';
+import { mix } from '../maths.js';
 
 const SET = { incline: 30, seat: 10 }, LEAN = 60;
 const PRESS = { open: 50, dip: 7, turn: 9, lean: LEAN };

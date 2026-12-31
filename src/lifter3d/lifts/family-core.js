@@ -1,7 +1,7 @@
 /** Shared words for the calf raises, the two lever lifts and the two floor lifts. Shape of a lift: index.js; words for a pose: kit.js. */
-import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, reachTo, openHand, onBall, legTo, BODY, JOINT } from './kit.js';
-import { align } from '../maths.js';
-import { solve } from '../rig.js';
+import { way, reachTo, openHand, onBall, legTo, BODY, JOINT } from './kit.js';
+import { add, sub, mul, mix, rad, unit, turn, qmul, about, align } from '../maths.js';
+import { sign, solve } from '../rig.js';
 import { skinOf, gap } from './skin.js';
 import { fingers } from './hands.js';
 import { settleOn } from './move.js';

@@ -1,7 +1,8 @@
 /** Overhead triceps extension, seated: one dumbbell on both palms, the forearms go down behind the head and come up again. */
 import { fingers } from './hands.js';
-import { SIDES, sign, add, sub, mul, mix, rad, clamp, turn, about } from './kit.js';
-import { footing, leaning, breath, facing, cupWrist, cupHand, UNDER } from './family-presses.js';
+import { SIDES, sign, facing } from '../rig.js';
+import { add, sub, mul, mix, rad, clamp, turn, about } from '../maths.js';
+import { footing, leaning, breath, cupWrist, cupHand, UNDER } from './family-presses.js';
 
 const SET = { incline: 75, seat: 10 }, LEAN = 3.5, HIPS = [-0.1, 0.55, 0], SIZE = 0.65; // SIZE: a small one-piece dumbbell
 /** The wrists stay this far from the middle line, so the hands stay on the plate. */

@@ -9,7 +9,8 @@ import { PLAN_KEY } from '../start-steps.js';
 import { ICU_LAST } from '../icu.js';
 import { KEY as LIFT_KEY, memoryStorage } from '../strength/store.js';
 import { seen } from './from.js';
-import { K, tab } from '../saved.js';
+import { tab } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 const DAY = 86400000;
 const MIN = 60000;

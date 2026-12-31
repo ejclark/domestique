@@ -3,7 +3,8 @@ import { FOOT_END } from './family-ways.js';
 import { lying, PRESS } from '../poses.js';
 import { BEAT } from '../rep.js';
 import { ELBOWS } from '../drift.js';
-import { lyingOn, levered, footing, mix } from './family-presses.js';
+import { lyingOn, levered, footing } from './family-presses.js';
+import { mix } from '../maths.js';
 
 export default {
   id: 'db-bench', starts: 'top', still: ['feet', 'hips'], beat: BEAT,

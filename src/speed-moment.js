@@ -7,7 +7,7 @@
  * best. "Held" is the slowest of the last five seconds, so one bad reading can't make a record. The first ride with a
  * wheel sensor sets the mark and shows nothing. The margins are design choices, not sourced ones.
  */
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.bestMph;
 const HELD_SEC = 5;

@@ -7,7 +7,7 @@
  */
 import { restSums } from './rest-flow.js';
 import { redact } from '../shape.js';
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { join, unsent } from '../words-out.js';
 
 export const BUDDY_LOG = K.buddyLog;

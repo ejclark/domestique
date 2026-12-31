@@ -41,7 +41,7 @@ test('Q: With power I still get the power load, not the heart rate one', () => {
 });
 
 test('Q: After two rides, can I find both, newest first, and reopen the first one\'s story?', async () => {
-  const { History, memoryBackend, listLine } = await import('../src/history.js');
+  const { History, listLine } = await import('../src/history.js'), { memoryRows: memoryBackend } = await import('../src/saved.js');
   const h = new History(memoryBackend());
   const tues = rideSummary({ samples: ride(3600, { hr: 150, watts: 160 }), np: 160, movingMs: 3600000, ftp: 200, maxHr: 190 });
   const thurs = rideSummary({ samples: ride(1800, { hr: 172, watts: 210 }), np: 210, movingMs: 1800000, ftp: 200, maxHr: 190 });

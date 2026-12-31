@@ -4,7 +4,7 @@
  * Settings boxes and what this phone saved into one checked rule, and a rule back into words. Pure.
  */
 import { normal } from './talk.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Where the rule is kept on this phone: "5" is miles (as first saved, Dec 21), "10min" is minutes, "0" is off. */
 export const AUTO_LAP_KEY = K.autoLap;

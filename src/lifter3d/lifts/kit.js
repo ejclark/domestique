@@ -5,10 +5,9 @@
  * Directions are the lifter's own: f forward (the way he faces), u up, o out to that arm's or leg's own side.
  * Built the way the rig builds a body: he faces -x. A lift that faces the head end is turned as a whole by spin().
  */
-import { add, sub, mul, dot, mix, clamp, smooth, rad, deg, unit, len, turn, qmul, about } from '../maths.js';
-import { SIDES, sign, facing, planted } from '../rig.js';
+import { add, sub, mul, clamp, smooth, rad, unit, len, turn, qmul, about } from '../maths.js';
+import { SIDES, sign, planted } from '../rig.js';
 
-export { add, sub, mul, dot, mix, clamp, smooth, rad, deg, unit, len, turn, qmul, about, SIDES, sign, facing, planted };
 /** Metres in one unit of the technique sheets' drawings (a plate is 45 cm and 41 units wide). */
 export const UNIT = 0.45 / 41;
 /** The ankle joint over a flat sole, metres. */

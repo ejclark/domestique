@@ -11,9 +11,9 @@
 import { rad, SEG } from './figure.js';
 import { jointsOf, repPhase, toSvg, esc, PIC } from './card.js';
 import { smooth } from './anatomy.js';
-import { brush, press, path } from './ink-brush.js';
+import { brush, press, path, solid } from './ink-brush.js';
 import { wake } from './ink-cloth.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;

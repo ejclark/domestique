@@ -1,6 +1,7 @@
 /** Dumbbell floor press: on his back on the floor, knees bent; the floor stops the upper arms and he waits there a beat. */
-import { SIDES, mix } from './kit.js';
-import { pressing, footing, lyingOn, pinned, braced, onBack, levered, facing } from './family-presses.js';
+import { SIDES, facing } from '../rig.js';
+import { mix } from '../maths.js';
+import { pressing, footing, lyingOn, pinned, braced, onBack, levered } from './family-presses.js';
 
 const PRESS = { open: 50, dip: 9.5, turn: 14, sweep: 0.3, under: 2, inward: 7 };
 const FLOOR = { pelvis: 83, chest: 90 };

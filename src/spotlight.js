@@ -19,7 +19,6 @@ import { feelCue, HR_SHORT_SEC } from './instructions.js';
 import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.js';
 import { driftLine, DRIFT_ACT } from './zone-style.js';
 
-export { nearMaxBpm } from './heart-guard.js';
 
 const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
 const CADENCE = { low: 70, high: 115 };

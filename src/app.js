@@ -7,7 +7,7 @@
 
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
-import { statusCue, minuteCue, balanceText } from './cue.js';
+import { statusCue, minuteCue } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
 import { Director } from './director.js';
@@ -19,7 +19,7 @@ import { RideStats, clock } from './metrics.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
-import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
+import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
 import { barClock, pausedFor, pausedSince, resumeHint } from './paused.js';
 import { startStopButton, pauseButton, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './ride-bar.js';
 import { setupEffortPop } from './effort-pop.js';
@@ -33,7 +33,8 @@ import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from '
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
+import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, rideMiles } from './hero.js';
+import { noteStroke, demoStroke } from './stroke.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupIcu, loadLast } from './icu-ui.js';
@@ -84,7 +85,8 @@ import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
-import { K, phone, records as rowsOf, tab } from './saved.js';
+import { phone, records as rowsOf, tab } from './saved.js';
+import { K } from './saved-keys.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;

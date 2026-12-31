@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CANT, KEYS, READINGS, lookOf, open, pictures, verdicts } from './copy/copy.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 
 const answers = (id, change = {}, how = {}, unclear = []) => ({
   picks: { ...Object.fromEntries(KEYS[id].points.map((p) => [p.id, p.right])), ...change },

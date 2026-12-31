@@ -8,7 +8,7 @@
  * "## " line for each session and one line for each event, as seconds, type and JSON.
  */
 import { redact } from './shape.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 import { join, unsent, wordsOf } from './words-out.js';
 
 export const LOG_KEY = K.talkLog;

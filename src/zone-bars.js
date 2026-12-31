@@ -96,7 +96,6 @@ export const STEADY_MS = 5 * 60000;
 /** The next step's kind in the countdown's few words. */
 const KIND_WORD = { work: 'Interval', rest: 'Rest', cooldown: 'Cool-down', warmup: 'Warm-up' };
 
-export { coachedWords } from './state-words.js'; // moved: one vocabulary for every screen (migration plan step 2)
 import { coachedWords } from './state-words.js';
 
 /**

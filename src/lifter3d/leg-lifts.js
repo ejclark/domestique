@@ -3,8 +3,8 @@
  * knees on the lever's axle. onLegPiece(lift) moves the two plain lifts there; every other lift comes back as it is.
  */
 import { add, sub, rad, deg, mix, clamp, turn } from './maths.js';
-import { SIDES, sign, solve } from './rig.js';
-import { facing, spin, reachTo, openHand, BODY, JOINT } from './lifts/kit.js';
+import { SIDES, sign, solve, facing } from './rig.js';
+import { spin, reachTo, openHand, BODY, JOINT } from './lifts/kit.js';
 import { legBy } from './lifts/family-core.js';
 import { skinOf } from './lifts/skin.js';
 import { LEG, LEG_BENCH, ROOM, legAt } from './leg-piece.js';

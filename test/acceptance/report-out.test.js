@@ -11,7 +11,8 @@ import { FILED, GOING, NO_DOOR, RETRY_MS, ReportOut, STILL_ON_MS, TOO_BIG, WAITI
 import { restLine } from '../../src/strength/buddy-words.js';
 import { WordsOut } from '../../src/words-out.js';
 import { Safe } from '../../src/words-safe.js';
-import { K, memoryRows } from '../../src/saved.js';
+import { memoryRows } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { home } from '../../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';

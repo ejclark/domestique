@@ -16,7 +16,7 @@ import { e2e, serve } from '../e2e/run.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);

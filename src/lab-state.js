@@ -4,7 +4,8 @@
  * clean app. An experiment that runs shows in the spot it would live in, marked with the beaker.
  */
 
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Each experiment's own pick, {id: true}. */
 const KEY = K.lab;

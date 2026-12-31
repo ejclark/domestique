@@ -5,11 +5,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage } from '../src/strength/store.js';
 import { asker, markOf, onlyHere, signedIn, sync, unpack } from '../src/home/sync.js';
 import { doubt, homeWay, protect } from '../src/home/follow.js';
-import { onlyHtml, pageHtml, takeCard } from '../src/home/page.js';
+import { onlyHtml, pageHtml } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';

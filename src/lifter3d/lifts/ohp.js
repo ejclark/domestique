@@ -1,6 +1,8 @@
 /** Standing dumbbell shoulder press: from beside the jaw to straight arms overhead, ribs down, hips and knees still. */
-import { SIDES, flat, legTo, hipsAt, hipOver, smooth } from './kit.js';
-import { pressing, braced, levered, reaching, facing, mix } from './family-presses.js';
+import { flat, legTo, hipsAt, hipOver } from './kit.js';
+import { SIDES, facing } from '../rig.js';
+import { smooth, mix } from '../maths.js';
+import { pressing, braced, levered, reaching } from './family-presses.js';
 
 const PRESS = { open: 38, dip: -27, turn: 14, lean: 1, out: 5, apart: 0.025, inward: 5, sweep: 0.35 };
 export default {

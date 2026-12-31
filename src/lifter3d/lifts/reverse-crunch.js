@@ -1,5 +1,6 @@
 /** Reverse crunch on the floor: the belly rolls the pelvis up toward the ribs, one piece of the back after the other; the legs only come along. */
-import { facing, mix, clamp, rad, smooth, SIDES, sign } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, rad, smooth } from '../maths.js';
 import { fingers } from './hands.js';
 import { legBy, restingAt, hipsUnder, armDown } from './family-core.js';
 

@@ -9,7 +9,6 @@ import { readable } from './saved.js';
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
 
-export { memoryRows as memoryBackend } from './saved.js';
 
 /** How long a discarded ride can be put back: our own pick, long enough to miss it. */
 export const GONE_MS = 7 * 24 * 3600000;

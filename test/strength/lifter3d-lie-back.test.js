@@ -6,7 +6,7 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { add, turn } from '../../src/lifter3d/maths.js';
 import { lying, PRESS } from '../../src/lifter3d/poses.js';
 import { DIALED } from '../../src/lifter3d/lifts/where.js';

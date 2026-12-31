@@ -6,7 +6,7 @@ import { storage } from './page-dom.js';
 import { stepsOf } from '../../src/strength/teach.js';
 import { KEY } from '../../src/strength/store.js';
 import { BUDDY_LOG } from '../../src/strength/buddy-log.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 await open({ voice: true });
 await start();

@@ -7,7 +7,7 @@
  *   { hard: [{ at, n }], energy: [{ at, n }], tape: [{ day: '2026-01-31', arm, chest }], hurt: [{ at, where: { arms: 'load' } }] }
  *   at: the workout's own start, or when they answered; inches; where: {} is "nothing hurts"; oldest first
  */
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { AREAS } from './areas.js';
 
 /** The ends of the energy scale in words. Our own scale, for comparing with yourself; not from a study. */

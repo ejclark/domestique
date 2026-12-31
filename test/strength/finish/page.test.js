@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../page-dom.js';
 import { KEY } from '../../../src/strength/store.js';
 import { readBody } from '../../../src/strength/body-log.js';
-import { K } from '../../../src/saved.js';
+import { K } from '../../../src/saved-keys.js';
 import { seedOf } from '../../../tools/finish/seed.mjs';
 import { START } from '../../../tools/finish/pretend.mjs';
 

@@ -20,7 +20,7 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { LIGHT, LIGHTS } from '../../src/lifter3d/light-line.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
 
-const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = join(DIR, 'index.js'), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
+const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = fileURLToPath(new URL('way-in-stills.js', import.meta.url)), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
 /** Every picture there has to be: { file: { lift, part, bells } }. */
 const ALL = Object.fromEntries(Object.entries(LESSONS).flatMap(([lift, l]) => l.rounds.flatMap((r, round) => l.steps(r).map(({ part }, step) => [stepFile({ lift, round, step }), { lift, part, bells: r.bells }]))));
 

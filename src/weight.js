@@ -5,7 +5,7 @@
  * weight, the usual way to compare climbing strength across riders.
  */
 
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.weight;
 export const LB_PER_KG = 2.20462;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { ICONS } from '../../tools/palette/marks.mjs';
 import { faults, measure } from '../../tools/palette/icon-look.mjs';
 import { skeleton } from '../../tools/palette/skeleton.mjs';
-import { nibOf, sweep } from '../../src/hand.js';
+import { nibOf, sweep } from '../../tools/palette/hand.js';
 
 test('Q: "Can I still tell what it is from across the room?" Every icon keeps its gaps, its weight and its margin', () => {
   for (const [k, icon] of Object.entries(ICONS)) assert.deepEqual(faults(measure(icon)), [], k);

@@ -1,5 +1,7 @@
 /** Hammer curl, standing: palms face each other all the way, thumbs on top at the shoulders. */
-import { hinged, standing, reachAhead, curlWork, PALM, mix, clamp, SIDES } from './family-arms.js';
+import { hinged, standing, reachAhead, curlWork, PALM } from './family-arms.js';
+import { mix, clamp } from '../maths.js';
+import { SIDES } from '../rig.js';
 
 export default {
   id: 'hammer-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,

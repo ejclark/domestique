@@ -22,7 +22,7 @@ import { parts } from '../muscles.js';
 import { TINTED } from '../effort.js';
 import * as T from '../vendor/three.js';
 import { makeLegPiece } from '../leg-piece.js';
-import { COLOR } from '../stage.js';
+import { COLOR } from '../lifter.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
 import { bendShoes } from '../shoe-bend.js';
 import { BENCH } from '../bench.js';
@@ -134,5 +134,4 @@ export function makeGear(stage, lift, body = null) {
     list, works,
   };
 }
-export { whereIs } from './where.js';
 import { whereIs } from './where.js';

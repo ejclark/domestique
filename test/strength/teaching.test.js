@@ -1,7 +1,9 @@
 /** The limits on what the coach teaches: few words, a still for each cue, a source for each line. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFTS, FAMILIES, SOURCES, EVERY, ROLES, teachingFor, pictureAt } from '../../src/strength/teaching/index.js';
+import { SOURCES } from '../../tools/strength/teaching-sources.js';
+import { LIFTS, FAMILIES, ROLES, teachingFor, pictureAt } from '../../src/strength/teaching/index.js';
+import { EVERY } from '../../src/strength/teaching/every.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { cardsOf, scene } from '../../src/strength/card.js';
 

@@ -6,7 +6,7 @@
  */
 import { LIFTS, loadLifts, FILES } from '../../src/lifter3d/lifts/index.js';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../strength/sheets.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
 import { smooth } from '../../src/lifter3d/maths.js';
 import { FOLDS, PAIRS } from './how/pair.js';

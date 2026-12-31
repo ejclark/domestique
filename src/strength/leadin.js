@@ -33,7 +33,7 @@ import { SQUAT_LEADS } from './leads/squat.js';
 import { STANDING_LEADS } from './leads/standing.js';
 import { GROUND_LEADS } from './leads/ground.js';
 
-/** Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round?, kit?, says? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees (the keys it is held at, or true for all). kit: what stands in this loop's picture in place of the lift's own (the bench end a bar lies on). says: { key: words } for the lift's own steps and Start: a card's words may start further back than its step now does. */
+/** Any of them can be asked for: by the lift he is on. Every lift's lead-in steps: { id: (move) => ({ steps: [card, ...], then?: [keys], supports?, round?, kit?, says? }) }. then: the move's own keys that follow (default: its whole way in, or just Start). round: a bar, which goes round the knees (the keys it is held at, or true for all). kit: what stands in this loop's picture in place of the lift's own (the bench end a bar lies on). says: { key: words } for the lift's own steps and Start: a card's words may start further back than its step now does. */
 export const LEADS = { ...BENCH_LEADS, ...SQUAT_LEADS, ...STANDING_LEADS, ...GROUND_LEADS };
 
 const made = new WeakMap();

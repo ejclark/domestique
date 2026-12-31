@@ -1,6 +1,7 @@
 /** Bench reach: on both knees before the end of the bench, straight arms, hands on the pad; he sits back until the sides of his back pull. */
-import { hipsAt, mix, sign, openHand, reachTo, SIDES } from '../lifts/kit.js';
-import { facing } from '../rig.js';
+import { hipsAt, openHand, reachTo } from '../lifts/kit.js';
+import { mix } from '../maths.js';
+import { sign, SIDES, facing } from '../rig.js';
 import { fingers } from '../lifts/hands.js';
 import { BENCH } from '../bench.js';
 import { hipOverKnee, kneeling } from './half-kneel.js';
