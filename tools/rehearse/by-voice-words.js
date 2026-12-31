@@ -45,7 +45,7 @@ export const CONTROLS = [
 
 /** Before Start or after the finish, or only a way to reach the page by hand: seen once a workout, with the phone in the hand. */
 export const NOT_IN_A_WORKOUT = [
-  'update-note', 'open-go', 'open-done', 'open-not', 'open-drop', 'left-go', 'left-later', 'left-end', 'left-row', 'start-day', 'day-more', 'front-back', 'front-line', 'front-plan', 'buddy-row', 'easy-row', 'bonus-row', 'gear-row', 'show-row', 'strip', 'progress-row', 'week-row', 'settings-row', 'body-row', 'mark', 'gear-later', 'show', // the start screen: the microphone opens with Start
+  'update-note', 'open-go', 'open-done', 'open-not', 'open-drop', 'left-go', 'left-later', 'left-end', 'left-row', 'start-day', 'day-more', 'front-back', 'front-line', 'front-plan', 'front-position', 'buddy-row', 'easy-row', 'bonus-row', 'gear-row', 'show-row', 'strip', 'progress-row', 'week-row', 'settings-row', 'body-row', 'mark', 'gear-later', 'show', // the start screen: the microphone opens with Start
   'settings-close', 'position-part', 'week-close', 'usual-row', 'usual-close', 'usual-light', 'usual-go', 'body-close', 'body-shoulders', 'body-arms', 'body-core', 'body-chest', 'body-back', 'body-legs', 'body-turn', 'progress-close', 'tape-open', 'tape-save', 'tech-position', 'tech-close', 'tech-done', 'position-close', 'position-next', 'position-again', 'position-mic', 'gear-close', 'gear-done', // sheets over the start screen
   'buddy-mic', // off by a word, it could not be turned on by one
   'still-done', 'sure-out', // "ready" and "done" after "stop", "no" to the question: said another way
