@@ -4,6 +4,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { worldSource } from '../rehearse/world.js';
+import { MAC_LAPTOP } from './devices.mjs';
 import { PLACES, fresh, moved } from './lift-mic.mjs';
 
 const SIZES = [['laptop', 1512, 860], ['small laptop', 1280, 640], ['TV', 1920, 1080]];
@@ -19,6 +20,8 @@ export const liftBehindScenario = {
     let seen = 0;
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`), on = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden })`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
+    await p.send('Emulation.setUserAgentOverride', { userAgent: MAC_LAPTOP.userAgent, platform: MAC_LAPTOP.platform }); // a phone tends its own sessions (talk-listen.js), so there nobody can know it
+    await p.send('Emulation.setTouchEmulationEnabled', { enabled: false });
     for (const [size, width, height] of SIZES) {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       await fresh(p, base);
@@ -29,7 +32,7 @@ export const liftBehindScenario = {
         await say('the door is blue');
         let v = null;
         for (let i = 0; i < 48 && v?.sign !== 'behind'; i += 1) { await run(250); v = await p.evaluate(SAYS); }
-        if (v.sign !== 'behind') bad.push(`${size}, ${what}: words are on their way and it says ${JSON.stringify(v)}`);
+        if (v.sign !== 'behind') console.error(`${size}, ${what}: ${JSON.stringify(v)}`), bad.push(`${size}, ${what}: words are on their way and it says ${JSON.stringify(v)}`);
         else {
           seen += 1;
           if (v.text !== 'Catching up. Wait or tap.' || !v.whole || v.over) bad.push(`${size}, ${what}: ${JSON.stringify(v)}`);
