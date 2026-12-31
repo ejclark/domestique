@@ -3,6 +3,25 @@
 Fresh readers live through a lifting workout (ADR 0083) and a ride (ADR 0094) before either ships (`tools/critic`, skill `critic`). This page
 says how they were chosen on Dec 24 and 25, so the next change is measured the same way. The lifting page first; the ride has its own section.
 
+## Plain questions first
+A script asks eight questions of every moment of a walk, for nothing, before a reader is paid (`tools/critic/questions.mjs`, ADR 0131). Dec 31, 43 faults put into both pages, each into a checkout
+of its own (`test/faults/`, planted and run by `tools/critic/hunt.mjs`):
+
+| | stopped by the checks we had | and with the questions | and with a workout with detours |
+|---|---|---|---|
+| 19 faults the questions were written on | 13 | 17 | 17 |
+| 24 hidden by somebody else, opened after the questions were frozen | 17 | 18 | 22 |
+
+The last column is no exam: the detours were written once the hidden faults had been seen. **What the middle one taught:** 22 of the 24 walks were word for word today's walk. The readers get that walk,
+so no number of them would have seen more than two. The constraint was where the walk goes, not who reads it or what is asked. So `tools/critic/errands.mjs` does what the tidy walk doesn't: every switch,
+the page opened again, more time, a pause, a step back, on a phone. On its first day it found a fault nobody had: "Paused. Say carry on." stays in the rest after "carry on".
+
+- **Which question caught how many** of the 43: agree 6, see 4, know 4, time 3, promise 2, answer 2, safe 1, kept none (what gets lost, the tests found first). Thirteen of these 22 the tests stopped too; nine are new.
+- **Cost:** no tokens; three workouts and a ride on a machine of their own, done before the browser checks beside them.
+- **Still a reader's:** whether new words are clear, whether a new screen feels calm or crowded, whether the coach sounds right, whether a picture looks like the lift. A question sees that a line
+  is there and stays, not that it is a good line. One fault of that kind went by: a rest that no longer says why its clock waits.
+- **Of 124 paid second readings on file, 57 were of a walk with the very same words**, only a picture had changed. Together they called two points worse and none mended.
+
 ## The exam
 The owner used the lifting page for real for one evening and found 33 things. A script set 11 aside (fixed seed, balanced by
 kind) before any prompt was tuned, and they were scored once, at the end. The page was rebuilt as he saw it, from the commits he saw. Every

@@ -158,3 +158,4 @@ What gets easier, what gets harder, what to watch.
 | [0128](0128-a-second-screen-follows-the-phone.md) | A second screen follows the workout open on the phone | accepted |
 | [0130](0130-nothing-goes-out-bigger-than-it-has-to-be.md) | Every sent file is packed again in each release; one that could be smaller with nothing lost, or a kind nobody has a rule for, stops it. The build takes our notes out | accepted |
 | [0131](0131-a-release-is-bundled.md) | A release is bundled with Rspack into pieces named by what is in them, and a phone fetches only the ones that changed. The source stays plain files | accepted |
+| [0131](0131-plain-questions-before-a-paid-reader.md) | Eight plain questions are asked by a script of every moment of a workout of each kind and of a ride, in the release check and before any paid reader; shared code may name no more single lifts | accepted |
