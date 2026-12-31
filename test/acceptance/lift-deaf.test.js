@@ -111,7 +111,7 @@ test('Q: "It heard me all along, and now it doesn\'t. Why?" The mic dies in a se
   m.room = false;
   await g.go(200);
   const asked = g.spoken.find((s) => /Still going|That's 10/.test(s.text)), said = g.spoken.find((s) => s.text.includes(DEAF_LINES.lost));
-  assert.ok(asked && said && said.at > asked.at && said.at - asked.at < 15000, 'soon after its question, not before');
+  assert.ok(asked && said && said.at > asked.at && said.at - asked.at < 7500, 'soon after its question, before the third time he says it: he presses it then');
   assert.equal(lost(g), 1, 'once');
   assert.match(liveLine(g.b.view(), g.b.view().deaf).title, /hear a thing/);
   assert.equal(micSwitch(g.b.view(), g.b.view().deaf).state, 'lost');
@@ -186,17 +186,17 @@ test('Q: "It died while I rested." The clock waits for a ready that can\'t come:
 test('a press for "ready" is handy once; the second with not a sound between them tells, and only where the browser counts sounds', () => {
   const made = (sounds) => { const d = new Deaf(); d.mic('listening', 0); d.heard(); d.tick(1000, { speaking: false, waiting: false, sounds }); return d; };
   const d = made(3);
-  d.byHand(15000, true);
+  d.byHand(15000, 9000);
   assert.equal(d.why, null, 'a sound was in just now');
-  d.byHand(40000, false);
+  d.byHand(40000, 0);
   assert.equal(d.why, null, 'once');
   d.tick(41000, { speaking: false, waiting: false, sounds: 4 });
-  d.byHand(70000, false);
+  d.byHand(70000, 0);
   assert.equal(d.why, null, 'a sound came between');
-  d.byHand(90000, false);
+  d.byHand(90000, 7000);
   assert.equal(d.why, 'lost');
   const mum = made(0);
-  mum.byHand(40000, true);
-  mum.byHand(80000, true);
+  mum.byHand(40000, 9000);
+  mum.byHand(80000, 9000);
   assert.equal(mum.why, null, 'its silence says nothing');
 });

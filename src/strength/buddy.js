@@ -39,7 +39,7 @@ import { paceOf } from './count.js';
 import { READY_SEC, setMs } from './session.js';
 import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
-import { REPLY_MS, Deaf } from './deaf.js';
+import { Deaf } from './deaf.js';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.js';
 import { dueWord, holdsOn, once } from './due-word.js';
 import { requests, wantsIn } from './wants.js';
@@ -731,8 +731,8 @@ export class Buddy {
 
   /** They pressed "Set done" or "I'm ready" on the screen: did they say it first, to nobody? */
   byHand() {
-    const t = this.now(), asked = this.session.phase === 'set' && this.nudged && t - this.nudgedAt >= REPLY_MS;
-    if (this.ear !== 'off' && (asked || (this.standsAt !== null && t - this.standsAt >= REPLY_MS))) this.deaf.byHand(t, asked);
+    const t = this.now(), set = this.session.phase === 'set' && this.nudged;
+    if (this.ear !== 'off' && (set || this.standsAt !== null)) this.deaf.byHand(t, set ? t - this.nudgedAt : 0); // a rest may stand long while they set up
   }
 
   /** What ends a set, for who can be heard and who can't. */

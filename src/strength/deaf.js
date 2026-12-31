@@ -15,8 +15,9 @@ export const OFFLINE_MS = 10000;
 const MEND_MS = 4000;
 /** It looks four times a second; a page that slept counts for no more than this, ms. */
 const LOOK_MS = 1000;
-/** Our own numbers, ms: this long after its question an answer should have come; no sound at all for this long is worth a look; while it is lost, try again this often. */
-export const REPLY_MS = 8000;
+/** Our own numbers, ms: this long after its question an answer has most often come, and this long after it a press comes from somebody who tried saying it first; no sound at all for this long is worth a look; while it is lost, try again this often. */
+export const REPLY_MS = 4000;
+export const TRIED_MS = 8000;
 export const HUSH_MS = 20000;
 export const AGAIN_MS = 15000;
 
@@ -91,10 +92,10 @@ export class Deaf {
     if (level === 'unknown') this.triedAt = Infinity;
   }
 
-  /** They pressed what they could have said. Once may be handy; in answer to its question, or twice, with not a sound between, it hears nothing. @param {boolean} asked */
-  byHand(now, asked) {
+  /** They pressed what they could have said. Once may be handy; long after its question, or twice, with not a sound between, it hears nothing. @param {number} waited ms its question had stood */
+  byHand(now, waited) {
     if (this.why || !this.sounds || !this.hush(now)) return;
-    this.hands += asked ? 2 : 1;
+    this.hands += waited >= TRIED_MS ? 2 : 1;
     if (this.hands >= 2) Object.assign(this, { why: 'lost', triedAt: -Infinity });
   }
 

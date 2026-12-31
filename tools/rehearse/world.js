@@ -187,12 +187,14 @@ export function world(opts = {}) {
     die() { opts.mic = 'blocked'; rec?.finish('not-allowed'); },
   };
   const heard = [];
-  // its level (src/strength/mic-level.js): a real sound clock doesn't run by the clock wound here
-  Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) }, configurable: true });
-  Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => { const track = { muted: false, readyState: 'live', stop() {} }; return { getAudioTracks: () => [track], getTracks: () => [track] }; } }, configurable: true });
-  if (window.AudioContext) {
-    window.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
-    window.AudioContext.prototype.createAnalyser = () => ({ fftSize: 8, getFloatTimeDomainData: (d) => d.fill(ear.level) });
+  // its level (src/strength/mic-level.js): a real sound clock doesn't run by the clock wound here. Asked for, since a page that may listen also carries a lift on by itself
+  if (opts.meter) {
+    Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) }, configurable: true });
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => { const track = { muted: false, readyState: 'live', stop() {} }; return { getAudioTracks: () => [track], getTracks: () => [track] }; } }, configurable: true });
+    {
+      window.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
+      window.AudioContext.prototype.createAnalyser = () => ({ fftSize: 8, getFloatTimeDomainData: (d) => d.fill(ear.level) });
+    }
   }
 
   /* ---------- Claude and the outside ---------- */

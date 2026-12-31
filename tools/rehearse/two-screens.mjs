@@ -70,7 +70,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
   const saved = savedOf(now, scene), log = [], began = real();
   for (const p of [a, b].filter(Boolean)) {
     const seed = p === a ? Object.entries(saved).map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('') : '';
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com'))} if (location.protocol.startsWith('http')) { ${seed} window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); } ${worldSource({ home: h.url, ...(p === a && scene.deaf === 'blocked' && { mic: 'blocked' }) })};` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com'))} if (location.protocol.startsWith('http')) { ${seed} window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); } ${worldSource({ home: h.url, meter: true, ...(p === a && scene.deaf === 'blocked' && { mic: 'blocked' }) })};` });
   }
   const lifting = async (p) => { await p.go(`${base}strength.html`); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page', 60000); };
   for (const p of [a, b].filter(Boolean)) {
