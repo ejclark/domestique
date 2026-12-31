@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "whole",
+  "--shots"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 128
+}
