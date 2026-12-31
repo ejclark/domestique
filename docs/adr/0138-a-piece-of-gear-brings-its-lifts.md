@@ -1,4 +1,4 @@
-# 0137 A piece of gear brings its own lifts, and a lift with no weight climbs by reps
+# 0138 A piece of gear brings its own lifts, and a lift with no weight climbs by reps
 
 - Status: accepted
 - Date: 2026-12-31
