@@ -1,0 +1,24 @@
+{
+ "seconds": 160,
+ "errors": [],
+ "text": "Two microphones, side by side\nIn quiet: the new one, clearly\nOver music: the new one, clearly\nUnderstood in quiet: new 10 of 10, Chrome 0 of 10\nUnderstood over music: new 9 of 10, Chrome 0 of 10\nFrom showing to understood: new –, Chrome –\nWords taken from the music, fewer is better: new 0, Chrome 0\nThe page stayed smooth: 60 pictures a second.\nTwenty lines can still be luck. Once more adds to these.\nNew one at work 11% of the time on 100% of the sound, told to expect 18 words of the app\nNew one missed: I got twelve (music): I got well.\nChrome missed: done (quiet): nothing; eight reps (quiet): nothing; ready (quiet): nothing; twenty five pounds (quiet): nothing; yes (quiet): nothing; I got eight (quiet): nothing; go up five (quiet): nothing; no (quiet): nothing; pause (quiet): nothing; skip this one (quiet): nothing; ready (music): nothing; ten reps (music): nothing; done (music): nothing; thirty pounds (music): nothing; no (music): nothing; I got twelve (music): nothing; skip this one (music): nothing; yes (music): nothing; fifteen pounds (music): nothing; pause (music): nothing",
+ "seen": "In quiet: the new one, clearly\nOver music: the new one, clearly\n\tNew\tChrome\nUnderstood in quiet\t10 of 10\t0 of 10\nUnderstood over music\t9 of 10\t0 of 10\nFrom showing to understood\t–\t–\nWords taken from the music, fewer is better\t0\t0\n\nThe page stayed smooth: 60 pictures a second. Twenty lines can still be luck. Once more adds to these.\n\nCopy it, or take a screenshot, and send it to Claude.\n\nCopy the result\nOnce more\nDelete the 165 MB",
+ "open": 0,
+ "wide": false,
+ "tall": true
+}
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:2649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
