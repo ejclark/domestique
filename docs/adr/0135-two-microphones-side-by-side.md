@@ -18,7 +18,8 @@ and up to 0.7 of a processor core, and on a slow virtual Mac it fell behind. Non
   A second try adds to the first. The new one is told the app's own words to expect, none of the lines.
 - **What it can't even out:** Chrome opens the microphone its own way, the new one with the browser's usual echo and noise cleaning. That is how each would run in the app, so that is what is compared.
 - **The engine wears the browser's own clothes** (`src/page-ear.js`), so `src/talk-listen.js` serves both. `tools/mic` uses the same file: what was measured is what he tries.
-- **Two headers for one page.** The engine's threads need a page that is cross-origin isolated, and GitHub Pages can't send those headers. `two-mics-sw.js` adds them, registered for that page only.
+- **Two headers for one page.** The engine's threads need a page that is cross-origin isolated, and GitHub Pages can't send those headers. `two-mics-sw.js` adds them, registered for addresses that begin with
+  `two-mics` only: the page, its worker and the engine's files, which start workers too (a worker is served by the helper of its own address, not by its page's).
   The app's own `sw.js` isn't changed and goes on serving every other page.
 - **The engine's program (14 MB, MIT) joins the site while a deploy is built** (`tools/hear/fetch.mjs`, checksum pinned). The model comes from its makers on his press, with its size on the button, and the page can delete it.
 - **Its worker is a file beside `sw.js`, outside the bundle** (0131): with a second worker in it the bundler gave seven unchanged pieces new names in every build, so each release would have been fetched anew for nothing.

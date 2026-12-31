@@ -7,7 +7,7 @@ import { Listener } from './talk-listen.js';
 import { TUNED, pageEar } from './page-ear.js';
 import { ALONE_SEC, LINES, PARTS, TERMS, WAIT_MS, WALK_SEC, outcome, understood } from './two-mics.js';
 
-const SITE = new URL('../', import.meta.url).href, ENGINE = `${SITE}voice/moonshine/index.js`;
+const SITE = new URL('../', import.meta.url).href, ENGINE = `${SITE}two-mics/voice/index.js`;
 /** Chrome says nothing for this long after it was asked to listen: something is wrong with it, ms. */
 const OPEN_MS = 20000;
 const main = document.getElementById('two'), Chrome = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
@@ -150,11 +150,11 @@ function finish(o) {
 
 /** Loaded for the second time, with its helper in place. */
 const AGAIN = '?again';
-/** The two headers the new microphone needs come from a small worker for this page alone, from the second load on. @returns {Promise<boolean>} false: it is about to load again */
+/** The two headers the new microphone needs come from a small worker for this page and what it starts, all under one beginning of an address, from the second load on. @returns {Promise<boolean>} false: it is about to load again */
 async function ready() {
   if (globalThis.crossOriginIsolated) { history.replaceState(null, '', location.pathname); return true; }
   if (!('serviceWorker' in navigator) || location.search === AGAIN) { history.replaceState(null, '', location.pathname); return true; } // it was tried, and the headers didn't come
-  const reg = await navigator.serviceWorker.register('two-mics-sw.js', { scope: 'two-mics.html' }), w = reg.installing ?? reg.waiting;
+  const reg = await navigator.serviceWorker.register('two-mics-sw.js', { scope: 'two-mics' }), w = reg.installing ?? reg.waiting;
   if (!reg.active) await new Promise((ok, no) => { w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('its helper was refused')); }); });
   location.replace(`${location.pathname}${AGAIN}`);
   return false;

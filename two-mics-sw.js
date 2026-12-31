@@ -1,6 +1,7 @@
 /**
  * For the test with two microphones only (two-mics.html, ADR 0135). The new one works on several threads, and a page gets those only with these two headers,
- * which GitHub Pages can't send. Its scope is that one page: the app's own worker (sw.js), its files and its updates are none of its business. It keeps nothing.
+ * which GitHub Pages can't send. Its scope is every address that begins with "two-mics": the page, its workers and the engine's, since a worker is served by the
+ * helper of its own address, not by its page's. The app's own worker (sw.js), its files and its updates are none of its business. It keeps nothing.
  * The day the trial ends, this file stays one release longer as `self.registration.unregister()`, or the browser holds on to it.
  */
 self.addEventListener('install', () => self.skipWaiting());

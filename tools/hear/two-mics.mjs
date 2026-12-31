@@ -104,6 +104,6 @@ async function both(cdp, here, base) {
   await lap.go(`${base}strength.html`);
   await lap.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page after it', 60000);
   const after = await lap.evaluate(`${helpers}.then((all) => ({ all, by: navigator.serviceWorker.controller?.scriptURL.split('/').pop(), apart: crossOriginIsolated }))`);
-  must(after.by === 'sw.js' && !after.apart && after.all.length === 2 && after.all.some((x) => /\/two-mics\.html two-mics-sw\.js$/.test(x)), `the app is no longer on its own helper: ${JSON.stringify(after)}`);
+  must(after.by === 'sw.js' && !after.apart && after.all.length === 2 && after.all.some((x) => /\/two-mics two-mics-sw\.js$/.test(x)), `the app is no longer on its own helper: ${JSON.stringify(after)}`);
   must(!lap.errors.length, `errors: ${lap.errors.join('; ')}`);
 }

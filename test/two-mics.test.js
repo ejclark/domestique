@@ -74,7 +74,8 @@ test('an engine that never comes is no microphone, not a wait for ever', async (
 });
 
 test('the headers are for this page alone: no other page asks for its helper, and the app’s own is as it was', () => {
-  assert.match(read('src/two-mics-page.js'), /register\('two-mics-sw\.js', \{ scope: 'two-mics\.html' \}\)/);
+  assert.match(read('src/two-mics-page.js'), /register\('two-mics-sw\.js', \{ scope: 'two-mics' \}\)/);
+  assert.match(read('src/two-mics-page.js'), /\$\{SITE\}two-mics\/voice\/index\.js[^]*\$\{SITE\}two-mics-worker\.js/, 'a worker outside the helper’s addresses gets no headers, and doesn’t start');
   for (const f of ['src/app.js', 'src/strength/main.js', 'sw.js']) assert.doesNotMatch(read(f), /two-mics|Embedder/);
   for (const f of ['src/app.js', 'src/strength/main.js', 'src/talk-listen.js']) assert.doesNotMatch(read(f), /page-ear/);
   assert.doesNotMatch(read('two-mics-sw.js').replace(/caches\.open\('domestique-lists'\)\.then\(\(c\) => c\.delete\(new URL\('last\/two-mics\.html'/, ''), /caches/, 'of the app’s stores it touches one note, the one about this page');
