@@ -45,8 +45,8 @@ export async function fresh(p, base) {
 }
 
 /**
- * The switch pressed just as a rest comes to wait for them (HOLD_SEC): its word takes the time's place between two looks, and nothing else may move for it. By
- * luck a look fell there once in five runs, and the check took the clock's own word for a fault of the switch (issue 273). Now it goes there on purpose, every time.
+ * The switch pressed just as a rest comes to wait for them (HOLD_SEC): its word takes the time's place between two looks. By luck a look fell
+ * there once in five runs, and the check took that for a fault of the switch (issue 273). Now it goes there every time, and only looks at one state are compared: each has to be, once.
  */
 const TURN = 'a rest, as it comes to wait';
 
@@ -68,7 +68,7 @@ const onOffGone = (where, sizes) => ({
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       await run(12000);
-      const done = new Set(), clockSeen = new Set();
+      const done = new Set(), compared = new Set();
       /** A rest that waits for them goes on waiting, whatever the microphone does: it used to let go, and a set began by itself. Off for longer than its last call. */
       const waits = async () => {
         const see = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, held: document.getElementById('live').dataset.held, clock: document.getElementById('clock').textContent, press: ${PRESS} })`);
@@ -88,14 +88,15 @@ const onOffGone = (where, sizes) => ({
         await p.evaluate(`document.getElementById('buddy-mic').click()`); await run(400);
         const again = await p.evaluate(PLACES);
         flips += 1;
+        if (what !== TURN && on.screen === 'rest' && [off, again].some((v) => v.screen === 'rest' && (v.held !== on.held || v.gate !== on.gate))) done.delete(what); // it changed under the look: the next one like it
         if (on.screen === 'rest') { // how far behind they are comes and goes by the clock, switch or no switch
           const by = await p.evaluate(`(() => { const t = document.getElementById('left'), w = document.getElementById('progress'), was = w.textContent, y = (s) => { w.textContent = s; return t.getBoundingClientRect().y; }, d = y('') - y('12 min behind'); w.textContent = was; return d; })()`);
           if (Math.abs(by) > SAME) bad.push(`${size}, ${what}: "12 min behind" moves the time by ${by} px`);
         }
-        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const own = on.held !== v.held || on.gate !== v.gate; // the rest came to wait, or its wait ended, between two looks: the clock's own word came or went, switch or no switch. All else is held to its place
-          if (on.screen === 'rest' && !own) clockSeen.add(to);
-          if (on.screen === 'rest' && own) turns.push(`${size}, ${what}, ${to}: "${on.clock}", then "${v.clock}", ${moved(on, v).find((x) => x.startsWith('clock ')) ?? 'in its place'}`);
-          const m = moved(on, v).filter((x) => !(own && x.startsWith('clock '))); if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')} (clock "${on.clock}", then "${v.clock}")`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
+        for (const [to, v] of [['off', off], ['on again', again]]) { if (v.screen !== on.screen) continue; if (v.blocked.length) bad.push(`${size}, ${what}, ${to}: something lies over ${v.blocked.join(', ')}`); const own = on.held !== v.held || on.gate !== v.gate; // the rest came to wait, or its wait ended, between two looks: another screen, by the clock and not by the switch
+          const m = own ? [] : moved(on, v);
+          if (own) turns.push(`${size}, ${what}, ${to}: "${on.clock}", then "${v.clock}", ${moved(on, v).join(', ') || 'nothing moved'}`); else if (on.screen === 'rest') compared.add(`${what}, ${to}`);
+          if (m.length) bad.push(`${size}, ${what}, ${to}: ${m.slice(0, 7).join(', ')} (clock "${on.clock}", then "${v.clock}")`); if (v.page > on.page + 1 && v.screen !== 'end') bad.push(`${size}, ${what}, ${to}: the page scrolls by ${v.page} px`); }
       };
       const at = () => p.evaluate(`({ ...document.getElementById('live').dataset, over: !document.getElementById('summary').hidden, ask: !document.getElementById('ask-box').hidden, reps: Number(document.querySelector('#target .st-n')?.textContent ?? 0), n: document.querySelectorAll('#track [data-state="done"], #track .done').length, how: !document.getElementById('ask').hidden || /\\?/.test(document.getElementById('foot').textContent) })`);
       for (let i = 0; i < 900; i += 1) {
@@ -109,9 +110,8 @@ const onOffGone = (where, sizes) => ({
           const left = await p.evaluate(`(() => { const [m, s] = document.getElementById('clock').textContent.split(':').map(Number); return m * 60 + s; })()`); // no number: a word stands there
           if (v.held !== 'true' && left > HOLD_SEC && left <= HOLD_SEC + 6 && !done.has(TURN)) {
             for (let k = 0; k < 80 && await p.evaluate(`document.getElementById('clock').textContent !== ${JSON.stringify(clock(HOLD_SEC + 1))}`); k += 1) await run(100);
-            const n = turns.length;
             await flip(TURN);
-            if (turns.length === n) done.delete(TURN); // this rest didn't stop to wait: the next one
+            if (!turns.some((t) => t.startsWith(`${size}, ${TURN}`))) done.delete(TURN); // this rest didn't stop to wait: the next one
             continue;
           }
           await flip(`a rest${v.held === 'true' ? (v.wait === 'true' ? ', waiting' : ', held by talk') : v.how ? ', a question' : ''}`);
@@ -125,7 +125,7 @@ const onOffGone = (where, sizes) => ({
         } else { if (!done.has('after the last set')) { await flip('after the last set'); await say('two left'); } await run(5000); }
       }
       if (!done.has(TURN)) bad.push(`${size}: the switch was never pressed as a rest came to wait`);
-      for (const to of ['off', 'on again']) if (!clockSeen.has(to)) bad.push(`${size}, ${to}: the clock's own place was never compared`);
+      for (const what of ['a rest', 'a rest, waiting']) for (const to of ['off', 'on again']) if (!compared.has(`${what}, ${to}`)) bad.push(`${size}, ${what}, ${to}: never seen before and after in the same state`);
       if (!done.has('a long wait')) bad.push(`${size}: no rest waited for them, so nothing of that was seen`);
       if (!done.has('the end')) bad.push(`${size}: the workout never ended: ${JSON.stringify(await at())} ${await p.evaluate('JSON.stringify(rehearsal.says.slice(-4))')}`);
       // paused by voice, and the microphone turned off: it stands still, and the way on is a button
