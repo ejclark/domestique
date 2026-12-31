@@ -28,3 +28,5 @@ over many narrow ones, and the template tested once instead of every lift. Our c
 - See `docs/critics.md`, "Plain questions first", for what was planted, what each question caught and what still needs a reader.
 - A question that is wrong about a good page stops a release. The guard: today's pages, walked many times over, pass; what is let through stands in `ALLOWED` with its reason.
 - Delete a question that has caught nothing in a year of releases, or that a test further down covers whole.
+
+**Dec 31, look-only changes keep their reader.** Thirteen faults that change no word: the free checks stopped 8, and 10 once three holes were mended (docs/critics.md). What is left is in drawings, and the size of a change doesn't tell a fault from none.
