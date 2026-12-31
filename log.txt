@@ -1,0 +1,167 @@
+{
+ "button": {
+  "boxes": {
+   "#name": [
+    "16 110 380 66"
+   ],
+   "#reps": [
+    "18 178 378 23"
+   ],
+   "#stage": [
+    "12 209 388 393"
+   ],
+   "#how": [
+    "16 610 184 52"
+   ],
+   "#lbs": [
+    "212 610 184 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "12.5",
+   "15"
+  ],
+  "small": [
+   "20 lb",
+   "15 lb",
+   "25 lb",
+   "7.5 lb",
+   "15 lb"
+  ],
+  "agree": "20 of 20",
+  "wide": 412,
+  "cut": false
+ },
+ "steps": {
+  "boxes": {
+   "#name": [
+    "16 110 380 66"
+   ],
+   "#reps": [
+    "18 178 378 23"
+   ],
+   "#stage": [
+    "12 209 388 393"
+   ],
+   "#how": [
+    "16 610 184 52"
+   ],
+   "#lbs": [
+    "212 610 184 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "12.5",
+   "15"
+  ],
+  "small": [
+   "20 lb",
+   "15 lb",
+   "25 lb",
+   "7.5 lb",
+   "15 lb"
+  ],
+  "agree": "20 of 20",
+  "wide": 412,
+  "cut": false
+ },
+ "always": {
+  "boxes": {
+   "#name": [
+    "16 110 380 66"
+   ],
+   "#reps": [
+    "18 178 378 23"
+   ],
+   "#stage": [
+    "12 209 388 393"
+   ],
+   "#how": [
+    "0 0 0 0"
+   ],
+   "#lbs": [
+    "91 610 230 52"
+   ],
+   "#row": [
+    "12 672 388 108"
+   ],
+   "#start": [
+    "16 788 312 60"
+   ]
+  },
+  "weight": [
+   "12.5",
+   "15"
+  ],
+  "small": [
+   "20 lb",
+   "15 lb",
+   "25 lb",
+   "7.5 lb",
+   "15 lb"
+  ],
+  "agree": "20 of 20",
+  "wide": 412,
+  "cut": false
+ },
+ "levels": {
+  "said": {
+   "intoCurl": [
+    "#switch-curl",
+    "Lift"
+   ],
+   "howTo": [
+    "#switch-curl-how",
+    "How to"
+   ],
+   "keptOnOtherLifts": [
+    "#switch-triceps-how",
+    "How to"
+   ],
+   "weightAgrees": true,
+   "phoneBackFromHowTo": [
+    "#switch",
+    "true"
+   ],
+   "inAgain": [
+    "#switch-incline-press",
+    "Lift"
+   ],
+   "tapOnHim": "How to",
+   "topBackFromHowTo": [
+    "#switch",
+    "true"
+   ]
+  },
+  "boxes": {
+   "#back": 1,
+   "#name": 1,
+   "#reps": 1,
+   "#stage": 1,
+   "#deep": 1,
+   "#lbs": 1,
+   "#row": 1,
+   "#start": 1
+  },
+  "wide": 412
+ },
+ "reopened": [
+  "Curl",
+  "How to",
+  2
+ ]
+}
+(node:2737) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
