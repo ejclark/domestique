@@ -7,14 +7,16 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { liftDetail } from '../src/strength/lift-rows.js';
 import { TRAVELS, asker, forTheRoad, markOf, signedIn, sync, unpack } from '../src/home/sync.js';
 import { rideCame } from '../src/home/arrive.js';
 import { settleLift } from '../src/strength/settle.js';
 import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.js';
-import { leave, pageHtml, roundLine, takeCard, TAP_MS } from '../src/home/page.js';
+import { leave, pageHtml, roundLine, TAP_MS } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
 

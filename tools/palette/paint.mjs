@@ -4,7 +4,7 @@
  *   passOf({ long, wide, rise, bow, dry, seed }) -> { w, h, a: Float32Array 0..1 }      png(pass) -> Buffer
  */
 import { deflateSync } from 'node:zlib';
-import { HELD, dice } from '../../src/hand.js';
+import { HELD, dice } from './hand.js';
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** Soft noise on a grid of its own. */

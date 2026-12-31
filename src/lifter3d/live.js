@@ -18,7 +18,8 @@
  */
 import { theBody, turn } from './body.js';
 import { paintings } from './painting.js';
-import { makeStage, fit } from './stage.js';
+import { makeStage } from './stage.js';
+import { fit } from './views.js';
 import { liftFor } from './lift.js';
 import { camera, seatOf, between } from './swing.js';
 import { SPOTS, PLAIN, OPENS, facingOf } from './spots.js';
@@ -37,7 +38,6 @@ import { LIGHTS, makeLight } from './light-line.js';
 import { waitOn, coming, filmed } from './who.js';
 import { MOVES, moveAt } from './moves/index.js';
 
-export { FILMED, filmed, MAN_MS } from './who.js';
 /** ms the picture takes to go out before another lift comes, and to come back: never a cut, never two men at once. */
 export const FADE = { out: 220, back: 320 };
 /** The lifts he is shown getting into before the first set, each from the pose this workout draws it in; and where the camera stands for it. */

@@ -11,7 +11,7 @@
  * 0..1 instead of a card id is a frame of the rep, start (0) to the far end (1). ring: body parts to circle.
  */
 import { GEAR } from './rig.js';
-import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, depthLine, partPoint, ghost, worn } from './figure.js';
+import { FLOOR, PALETTE, joints, body, muscle, fault, depthLine, partPoint, ghost, worn } from './figure.js';
 import { gripOf } from './grips.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
@@ -330,4 +330,3 @@ export function repPhase(tempo, seconds, starts = 'top', hold = 0.5) {
   return 0;
 }
 
-export { PARTS };

@@ -3,7 +3,8 @@
  * sends what the home doesn't have yet, then fetches what the other devices added. Whatever goes wrong, the device keeps what
  * it had and the next time tries again. It never runs beside a ride or a lift.
  */
-import { K, changedAt, changeTime } from '../saved.js';
+import { changedAt, changeTime } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {

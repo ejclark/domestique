@@ -8,7 +8,6 @@ import { MOVE_WORDS } from './between.js';
 /** What stands in for a lift's how-to (technique.js moveFor) where the figure's place asks for one: these are no lifts, and nothing counts them. */
 export const gentle = (id) => (isMove(id) ? { id, name: (WARM[id] ?? MOVE_WORDS[id]).name, tempo: { down: 2, up: 2 }, starts: 'top', gentle: true } : null);
 
-export { isMove };
 export const clockOf = (sec) => { const s = Math.ceil(sec); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 /** The words of the warm-up's screen. @param {ReturnType<import('./warm-up.js').WarmUp['shows']>} w @param {{title: string, sub: string}} v */

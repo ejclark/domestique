@@ -5,7 +5,8 @@
  * way to sign in, which becomes the way to your account, wherever the page has a `data-home` place.
  */
 import { WHERE } from './where.js';
-import { K, phone, records } from '../saved.js';
+import { phone, records } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { asker, markOf, signedIn, sync, writeMark } from './sync.js';
 import { RideLog } from '../ride-log.js';
 import { wayTo } from './return.js';

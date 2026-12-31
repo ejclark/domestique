@@ -5,7 +5,7 @@ import { byId, startWell, storage } from './page-dom.js';
 import { back, depth, everySeen, forward, later, line, open, refresh, seen, type_ } from './address-bar.js';
 import { PLACES, placeFor, placeOf } from '../../src/strength/places.js';
 import { KEY } from '../../src/strength/store.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 globalThis.fetch = async () => ({ ok: false });
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(2026, 11, 28, 15) });

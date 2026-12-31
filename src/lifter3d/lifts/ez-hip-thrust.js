@@ -1,6 +1,8 @@
 /** EZ-bar hip thrust: the dumbbell thrust with a padded bar across the crease of the hips, hands just outside the hips only to steady it. */
-import { SIDES, sign, facing, mix, smooth, add, mul, sub, unit, legTo, flat, hug, onBar, backOnEdge, onPelvis, nest, brace, ACROSS, EDGE } from './family-hinges.js';
-import { turn, cross, dot, len } from '../maths.js';
+import { hug, onBar, backOnEdge, onPelvis, nest, brace, ACROSS, EDGE } from './family-hinges.js';
+import { SIDES, sign, facing } from '../rig.js';
+import { mix, smooth, add, mul, sub, unit, turn, cross, dot, len } from '../maths.js';
+import { legTo, flat } from './kit.js';
 
 const FEET = EDGE[0] - 0.7, HANDS = 0.275, PAD = { r: 0.045, half: 0.17 }; // the ankles' place, each hand off the bar's middle, the pad round the bar
 const FOLD = (k) => mix(74, 8, k), spot = (k, clear) => nest(FOLD(k), clear, mix(-0.095, -0.012, k));

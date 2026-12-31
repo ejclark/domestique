@@ -1,5 +1,7 @@
 /** Leg extension on the bench's leg lever: he sits back against the pad, the thighs lie still, only the shins swing up. */
-import { facing, mix, clamp, rad, way, reachTo, openHand, SIDES, sign } from './kit.js';
+import { way, reachTo, openHand } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, rad } from '../maths.js';
 import { fingers } from './hands.js';
 import { legBy, leverOn, settledAt } from './family-core.js';
 import { pads, BENCH } from '../bench.js';

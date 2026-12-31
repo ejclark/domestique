@@ -2,7 +2,8 @@
  * Getting into a lift, drawn: him, his dumbbells and the light on the floor, seen square from the side through a long lens, so that what lines up in the picture
  * lines up in the room. The film (tools/lifter3d/way-in.html) and the lesson in the app (../../strength/position-ui.js) draw with this. Needs three.js.
  */
-import { makeStage, fit } from '../stage.js';
+import { makeStage } from '../stage.js';
+import { fit } from '../views.js';
 import { MAN_MS, coming, filmed } from '../who.js';
 import { loadBody } from '../body.js';
 import { loadLifts } from '../lifts/index.js';

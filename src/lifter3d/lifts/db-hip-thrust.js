@@ -1,7 +1,9 @@
 /** Dumbbell hip thrust: the upper back turns on the long edge of the bench, the feet stay put, the hips carry one dumbbell, in the crease on a folded towel, from just off the floor to level. */
-import { SIDES, sign, facing, mix, smooth, add, mul, legTo, flat, hug, offBell, backOnEdge, layHand, onPelvis, nest, drape, brace, HEAD, ACROSS, EDGE } from './family-hinges.js';
+import { hug, offBell, backOnEdge, layHand, onPelvis, nest, drape, brace, HEAD, ACROSS, EDGE } from './family-hinges.js';
+import { SIDES, sign, facing } from '../rig.js';
+import { mix, smooth, add, mul, turn } from '../maths.js';
+import { legTo, flat } from './kit.js';
 import { fingers } from './hands.js';
-import { turn } from '../maths.js';
 
 const FEET = EDGE[0] - 0.7; // the ankles' place
 const FOLD = (k) => mix(74, 8, k), CLOTH = 0.022; // how far the hips are bent, and how thick the towel is

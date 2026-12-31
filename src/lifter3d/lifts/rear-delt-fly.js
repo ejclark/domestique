@@ -1,5 +1,7 @@
 /** Rear-delt fly, chest on the back pad at 45 degrees: light dumbbells swing wide on long arms until the arms are level with the back. */
-import { facing, limb, onBall, legTo, spin, mix, clamp, SIDES, way, add, mul, rad, dot } from './kit.js';
+import { limb, onBall, legTo, spin, way } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp, add, mul, rad, dot } from '../maths.js';
 import { glide, lieOn, braced } from './family-pulls.js';
 
 const BENCH = { incline: 45, seat: 0 }, LEAN = -47, R = 0.058;

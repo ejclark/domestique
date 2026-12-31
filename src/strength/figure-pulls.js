@@ -10,7 +10,7 @@
  * which a side view can't show. Same primitives and colors as figure.js.
  */
 import { gear, unmarked } from './rig.js';
-import { worn, THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
+import { worn, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
 /** Muscles a pulling move may paint (all named in library.js muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
@@ -91,7 +91,6 @@ export function topView(x, y, w, h, spread, { label = 'from above', band = false
   return P;
 }
 
-export { THICK };
 
 /**
  * A small side view of a whole pose in a panel (top-left x, y; w x h), for

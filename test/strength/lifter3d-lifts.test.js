@@ -14,7 +14,7 @@ import { onLegPiece } from '../../src/lifter3d/leg-lifts.js'; // the lift as it 
 import { waysOf, headUp } from '../../src/lifter3d/lifts/family-ways.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { meets } from '../../tools/lifter3d/lifts/clear.mjs';
-import { JOINTS, readJoints, overLimit, beside } from '../../src/lifter3d/limits.js';
+import { JOINTS, readJoints, overLimit, beside } from '../../tools/lifter3d/limits.js';
 
 /** Lifts that do not load yet: { id: why }. */
 const BROKEN = {};

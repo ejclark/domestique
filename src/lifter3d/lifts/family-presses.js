@@ -1,7 +1,9 @@
 /**
  * Shared words for the presses: the arm of a press on any slant, a body leaning on two pads, feet, breath and blades.
  */
-import { add, sub, mul, dot, unit, len, mix, rad, clamp, smooth, SIDES, sign, facing, flat, legTo } from './kit.js';
+import { flat, legTo } from './kit.js';
+import { add, sub, mul, dot, unit, len, mix, rad, clamp, smooth } from '../maths.js';
+import { SIDES, sign, facing } from '../rig.js';
 import { pads, BENCH } from '../bench.js';
 
 /**
@@ -97,7 +99,6 @@ export function pressingBar(s, k, how, more = {}) {
 }
 /** How hard a press is at this moment: the way the elbow hangs outside the line of the weight. */
 export const levered = (s, side = 'L') => { const j = s.joints[side]; return clamp(Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / 0.235); };
-export { mix, facing };
 
 /**
  * Both palms up under the top plate of one dumbbell standing on end, its handle down between thumbs and forefingers. The plate

@@ -4,7 +4,8 @@
  * phone's back button, a call, Android clearing memory) changes nothing: the page opens on it next time.
  */
 import { Session, wasBrief } from './session.js';
-import { K, tab } from '../saved.js';
+import { tab } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { clock } from './words.js';
 
 export const OPEN_KEY = K.liftOpen;

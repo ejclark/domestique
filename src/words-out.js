@@ -6,7 +6,7 @@
  * On wherever they are signed in, until they switch it off. What stays here: words about their body or health (stays.js), and codes, cards and addresses (private.js).
  */
 import { redact } from './shape.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 import { signedIn } from './home/sync.js';
 import { WHERE } from './home/where.js';
 import { aboutThem } from './stays.js';

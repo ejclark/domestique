@@ -11,7 +11,7 @@ import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 import { holdRepeat } from './hold-repeat.js';
 import { tracker } from './close-reasons.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.coach;
 /** Starting guesses until the rider enters their own. */

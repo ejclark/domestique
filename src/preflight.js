@@ -12,7 +12,8 @@
 
 import { buzz } from './haptics.js';
 import { setupIcons } from './icons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** A reading older than this no longer counts as live. */
 export const STALE_MS = 5000;

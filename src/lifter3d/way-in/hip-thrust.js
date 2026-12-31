@@ -7,13 +7,13 @@
  *
  *   const way = slideIn(body, lift); way.moment(step, u, { breath }) -> { solved, bells: null, k, step, u }; way.names: the steps
  */
-import { solve, reach } from '../rig.js';
-import { lerp, slerp, turn } from '../maths.js';
+import { solve, reach, SIDES, sign, facing } from '../rig.js';
+import { lerp, slerp, turn, mix, clamp, smooth, add, sub, unit } from '../maths.js';
 import { capped } from '../lifts/move.js';
 import { skinOf } from '../lifts/skin.js';
-import { SIDES, sign, facing, mix, clamp, smooth, add, sub, unit, legTo, flat, layHand, EDGE } from '../lifts/family-hinges.js';
+import { layHand, EDGE } from '../lifts/family-hinges.js';
+import { legTo, flat, spin } from '../lifts/kit.js';
 import { through, glide } from '../lifts/family-squats.js';
-import { spin } from '../lifts/kit.js';
 
 /** His ankles while he sits: near enough to the bench to sit back onto it, far enough for bent knees. And how wide, the lift's own. */
 const NEAR = EDGE[0] - 0.3, WIDE = 0.14;

@@ -4,13 +4,13 @@
  * acceptance test. Each live state is reached by running a real Session on
  * the program's own Day A.
  */
-import { DEFAULT_KIT } from './library.js';
-import { buildSteps } from './planner.js';
-import { resolveDay } from './program.js';
-import { Session } from './session.js';
-import { summarize } from './summary.js';
-import { programView, liveView, summaryView, techView, toText } from './render.js';
-import { gearView } from './gear.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { resolveDay } from '../../src/strength/program.js';
+import { Session } from '../../src/strength/session.js';
+import { summarize } from '../../src/strength/summary.js';
+import { programView, liveView, summaryView, techView, toText } from '../../src/strength/render.js';
+import { gearView } from '../../src/strength/gear.js';
 
 const kit = DEFAULT_KIT;
 /** A Monday noon, so "this week" and the suggested days read the same every run. */

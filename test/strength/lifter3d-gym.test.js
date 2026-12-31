@@ -5,7 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import * as DRAWN from '../../src/strength/gear-draw.js';
 import { weigh } from '../../tools/lifter3d/weigh.mjs';
 import { BENCH, BACK_NOTCHES, SEAT_NOTCHES, pads } from '../../src/lifter3d/bench.js';
-import { prop, rungs, moving, bellSize, HANDLE } from '../../src/lifter3d/gear.js';
+import { bellSize, HANDLE } from '../../src/lifter3d/gear.js';
+import { prop, rungs, moving } from '../../src/lifter3d/bench-frame.js';
 import { SETTINGS, SLOTS, DIAL, stackFor, twoWays } from '../../src/lifter3d/dial-stack.js';
 import { LOOKS, LOOK } from '../../src/lifter3d/looks.js';
 import { sub, len } from '../../src/lifter3d/maths.js';
@@ -111,7 +112,7 @@ test('goblet squat with the dialed dumbbell: both palms really lie under the top
 
 test('every slot of the bench has its angle etched by it, four on the seat and seven on the back, on both sides, and one can light up', async (t) => {
   const pages = []; globalThis.document = { createElement: () => { const page = { words: [] }; pages.push(page); return { getContext: () => new Proxy(page, { get: (o, k) => (k === 'fillText' ? (w, x) => o.words.push([w, x]) : k === 'clearRect' ? () => { o.words = []; } : typeof k === 'string' && k in o ? o[k] : () => {}), set: () => true }) }; } }; t.after(() => { delete globalThis.document; });
-  const { makeBench } = await import('../../src/lifter3d/gear.js'), T = await import('../../src/lifter3d/vendor/three.js'), m = new T.MeshStandardMaterial(), bench = makeBench({ pad: m, board: m, steel: m, dark: m, bright: m });
+  const { makeBench } = await import('../../src/lifter3d/bench-frame.js'), T = await import('../../src/lifter3d/vendor/three.js'), m = new T.MeshStandardMaterial(), bench = makeBench({ pad: m, board: m, steel: m, dark: m, bright: m });
   const said = (p) => [...new Set(p.words.map(([w]) => w.replace('\u2212', '-')))].map(Number).sort((a, b) => a - b), full = pages.filter((p) => p.words.length);
   assert.deepEqual(full.map(said), [BACK_NOTCHES, BACK_NOTCHES, SEAT_NOTCHES, SEAT_NOTCHES]); assert.deepEqual(SEAT_NOTCHES, [-15, 0, 10, 20]); assert.deepEqual(BACK_NOTCHES, [0, 15, 30, 45, 60, 75, 85]);
   const glow = () => pages.filter((p) => !full.includes(p) && p.words.length).map((p) => said(p).join()); assert.deepEqual(glow(), []); bench.userData.light('seat', 10); assert.deepEqual(glow(), ['10', '10']); bench.userData.light('seat', 20); assert.deepEqual(glow(), ['20', '20']); bench.userData.light('seat', null); bench.userData.light('back', 30, 0.5); assert.deepEqual(glow(), ['30', '30', '20', '20']);

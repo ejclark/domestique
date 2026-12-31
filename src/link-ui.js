@@ -22,7 +22,8 @@ import { peer } from './link.js';
 import { simPeer, simulating, fakeCode, FRIEND } from './link-sim.js';
 import { PREFIX } from './link-code.js';
 import { watchDialog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const NAME_KEY = K.riderName;
 const $ = (id) => globalThis.document?.getElementById(id);

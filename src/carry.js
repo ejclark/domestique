@@ -6,7 +6,8 @@
  * rider taps "As planned"; from then on it asks like any other.
  */
 import { Difficulty } from './difficulty.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
 
 /** @param {Storage} storage @returns {{always: boolean, use: Record<string, boolean>}} */

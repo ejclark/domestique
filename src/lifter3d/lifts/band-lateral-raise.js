@@ -1,5 +1,7 @@
 /** Band lateral raise, standing on the band with both feet: long arms go out and a little forward to shoulder height, hardest at the top. */
-import { raised, standing, underfoot, mix, clamp, rad, SIDES } from './family-arms.js';
+import { raised, standing, underfoot } from './family-arms.js';
+import { mix, clamp, rad } from '../maths.js';
+import { SIDES } from '../rig.js';
 
 export default {
   id: 'band-lateral-raise', starts: 'bottom', stands: true, still: ['feet', 'hips'],

@@ -1,6 +1,8 @@
 /** Seated band row: sitting tall on the floor, band round the middle of both shoes; elbows go back past the ribs, forearms in line with the band. */
 import { handle, meets } from './where.js';
-import { facing, limb, swung, planted, mix, clamp, SIDES, sign, add, mul, dot, way } from './kit.js';
+import { limb, swung, way } from './kit.js';
+import { facing, planted, SIDES, sign } from '../rig.js';
+import { mix, clamp, add, mul, dot } from '../maths.js';
 import { glide, early, braced } from './family-pulls.js';
 
 const HEEL = -0.842, OUT = 0.105; // the ankles, along the floor and out from the middle

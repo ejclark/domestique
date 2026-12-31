@@ -15,10 +15,10 @@ import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
-import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
+import { readJoints, overLimit, WRIST } from '../limits.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
 import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
-import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../strength/sheets.js';
 
 export const body = await readBody();
 const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');

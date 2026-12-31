@@ -5,7 +5,8 @@
  */
 
 import { bringUp, formOf, UNDER_WAY } from './form.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.rideLog;
 /** A kept ride not yet in Past rides, moved out of the next one's way (ride-keep.js files it). */

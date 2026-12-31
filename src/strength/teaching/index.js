@@ -40,7 +40,6 @@
 import { moveFor } from '../technique.js';
 import { EXERCISES } from '../library.js';
 import { farCard, backCard, isSetup, setupCards } from '../card.js';
-import { SHARED_SOURCES } from './sources.js';
 import { EVERY } from './every.js';
 import * as squats from './squats.js';
 import * as hinges from './hinges.js';
@@ -49,16 +48,10 @@ import * as pulls from './pulls.js';
 import * as arms from './arms.js';
 import * as core from './core.js';
 
-const FILES = [squats, hinges, presses, pulls, arms, core];
-const all = (k) => Object.assign({}, ...FILES.map((f) => f[k]));
-
 /** Lifts that move alike, by key: { cues }. */
-export const FAMILIES = all('families');
+export const FAMILIES = { ...squats.families, ...hinges.families, ...presses.families, ...pulls.families, ...arms.families, ...core.families };
 /** Each lift's own teaching, before its family's cues are filled in. */
-export const LIFTS = all('lifts');
-/** Every source a line may name. */
-export const SOURCES = { ...SHARED_SOURCES, ...all('sources') };
-export { EVERY };
+export const LIFTS = { ...squats.lifts, ...hinges.lifts, ...presses.lifts, ...pulls.lifts, ...arms.lifts, ...core.lifts };
 
 /** The order cues are given in. */
 export const ROLES = ['in', 'feel', 'avoid'];

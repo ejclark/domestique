@@ -1,5 +1,7 @@
 /** Dead bug on the floor: the left leg and the right arm reach out long and come back; everything else, the lower back first, stays still. */
-import { facing, mix, clamp, rad, smooth, SIDES, sign, way, limb, openHand } from './kit.js';
+import { way, limb, openHand } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, rad, smooth } from '../maths.js';
 import { fingers } from './hands.js';
 import { legBy, restingAt } from './family-core.js';
 

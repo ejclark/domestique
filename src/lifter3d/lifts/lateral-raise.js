@@ -1,5 +1,7 @@
 /** Dumbbell lateral raise, standing: long arms swing out and a little forward to shoulder height, elbows leading. */
-import { raised, standing, mix, clamp, rad, SIDES } from './family-arms.js';
+import { raised, standing } from './family-arms.js';
+import { mix, clamp, rad } from '../maths.js';
+import { SIDES } from '../rig.js';
 
 export default {
   id: 'lateral-raise', starts: 'bottom', stands: true, still: ['feet', 'hips'],

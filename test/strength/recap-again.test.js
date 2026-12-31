@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { open, refresh, seen, type_ } from './address-bar.js';
 import { KEY } from '../../src/strength/store.js';
-import { K, tab } from '../../src/saved.js';
+import { tab } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { resolveDay } from '../../src/strength/program.js';
 

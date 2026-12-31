@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RideLog } from '../../src/ride-log.js';
 import { ahead, keepRide, rideFromLog, takeBack, throwAway } from '../../src/ride-keep.js';
-import { History, memoryBackend } from '../../src/history.js';
+import { History } from '../../src/history.js';
+import { memoryRows as memoryBackend } from '../../src/saved.js';
 import { noteHtml } from '../../src/finish.js';
 
 /** A store with so many characters of room, and no more. */

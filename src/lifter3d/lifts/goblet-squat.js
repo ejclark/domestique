@@ -1,6 +1,9 @@
 /** Goblet squat: one dumbbell stood on end against the chest, its top head cupped in both palms, and a squat to level thighs between the feet. */
 import { fingers } from './hands.js';
-import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, add, mul, turn, rad, sign, openHand, reachTo, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding } from './family-squats.js';
+import { mix, clamp, add, mul, turn, rad } from '../maths.js';
+import { sign, SIDES } from '../rig.js';
+import { openHand, reachTo, flat, legTo, hipsAt } from './kit.js';
 
 const OUT = 0.228, TOES = 18;
 const HIP = through([[0, [0.02, 0.924]], [0.1, [0.057, 0.8767]], [0.25, [0.09, 0.806]], [0.5, [0.125, 0.688]], [0.75, [0.148, 0.57]], [1, [0.16, 0.447]]]);

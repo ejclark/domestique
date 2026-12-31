@@ -34,21 +34,3 @@ export const lifts = {
     differ: 'ACE spreads the arms out to the sides and curls as far as the back will roll; the picture keeps the arms by the sides and stops about a fist off the floor. We follow the picture.',
   },
 };
-
-export const sources = {
-  'ace-dead-bug': {
-    who: 'American Council on Exercise, exercise library: supine dead bug',
-    url: 'https://www.acefitness.org/resources/everyone/exercise-library/147/supine-dead-bug/',
-    says: 'Knees over the hips at about 90 degrees; lower one heel and the opposite hand slowly to a light touch of the floor without the low back arching more; return, then switch sides; keep breathing.',
-  },
-  'nasm-dead-bug': {
-    who: 'National Academy of Sports Medicine, exercise library: dead bug',
-    url: 'https://www.nasm.org/resource-center/exercise-library/dead-bug',
-    says: 'Arms to the ceiling, hips and knees at 90 degrees; low back pressed into the floor throughout; reach one arm and the opposite leg out, stopping just short of the floor; faults are an arching back, rushing, reaching too far and holding the breath.',
-  },
-  'ace-reverse-crunch': {
-    who: 'American Council on Exercise, exercise library: reverse crunch',
-    url: 'https://www.acefitness.org/resources/everyone/exercise-library/76/reverse-crunch/',
-    says: 'Knees over the hips at about 90 degrees, palms down; curl the pelvis up toward the ribs, hips off the mat, with the knee bend unchanged; lower slowly, and do not let the knees go past the hips on the way back, which can strain the low back.',
-  },
-};

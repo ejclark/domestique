@@ -1,5 +1,7 @@
 /** EZ-bar skull crusher, lying: upper arms tipped a little toward the head and still, the bar goes down past the top of the head and back. */
-import { onBar, ezBar, GRIPS, mix, clamp, rad, facing, sign } from './family-arms.js';
+import { onBar, ezBar, GRIPS } from './family-arms.js';
+import { mix, clamp, rad } from '../maths.js';
+import { facing, sign } from '../rig.js';
 import { footing, lyingOn, breath } from './family-presses.js';
 
 export default {

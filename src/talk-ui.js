@@ -21,13 +21,13 @@ import { TalkLog } from './talk-log.js';
 import { WordsOut } from './words-out.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
-import { RideMic, Spell, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
+import { RideMic, Spell } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
 import { Checks } from './checks.js';
 import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;

@@ -1,6 +1,8 @@
 /** Standing EZ-bar overhead press: from under the chin, up close past the face, to straight arms over the shoulders. */
-import { SIDES, flat, legTo, hipsAt, hipOver, smooth } from './kit.js';
-import { pressingBar, braced, levered, reaching, facing, mix } from './family-presses.js';
+import { flat, legTo, hipsAt, hipOver } from './kit.js';
+import { SIDES, facing } from '../rig.js';
+import { smooth, mix } from '../maths.js';
+import { pressingBar, braced, levered, reaching } from './family-presses.js';
 
 // the bar goes straight up in front of the face and only comes back over the shoulders once it is past the forehead
 const PRESS = { low: { x: -0.14, y: -0.203 }, topX: -0.005, wide: 0.305, way: (q) => smooth(0.3, 1.02, q) };

@@ -9,7 +9,7 @@
  * any closed page (ADR 0052). Pure: storage and the network come in; app.js wires it, update-note.js looks and offers.
  */
 import { normal, strip } from './talk.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const SWAP_KEY = K.swap;
 /** The ride's own page (ADR 0057: the base address is the list of apps). It is loaded again where it stands, never by the base address. */

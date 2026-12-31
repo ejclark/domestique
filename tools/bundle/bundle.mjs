@@ -2,7 +2,7 @@
 /**
  * Bundles the built site: every script and style a page needs in a few files, named by what is in them. Only a release does this (build-site.sh); here and on
  * the laptop the source runs as it is.
- *   node tools/bundle/bundle.mjs <built site> <version> [--say]     --say: every file, its size, and code that no page reaches
+ *   node tools/bundle/bundle.mjs <built site> <version> [--say]     --say: every file and its size (what no page reaches: dead.mjs)
  * pages.json, for sw.js: every script that each page can ever ask for, so that it can have them all before the site moves on.
  * What a page names in its html is an entry. Code is cut into pieces (SPLIT) that don't name each other: only run-<hash>.js knows all the names, so a change
  * renames its own piece and that one. Pictures, films and shapes keep their names; a script that finds them beside itself (import.meta.url) goes on finding them.
@@ -55,7 +55,7 @@ export async function bundle(site, version, { maps = false, split = {} } = {}) {
       plugins: [readable(rspack)],
       optimization: { runtimeChunk: { name: (e) => `run~${e.name.split('~')[0]}` }, splitChunks: { ...SPLIT, ...split }, minimizer: [new rspack.SwcJsMinimizerRspackPlugin({ extractComments: false, minimizerOptions: { module: true, format: { comments: false } } })] },
     });
-    all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, warnings: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true }); all.close(() => (e || j.errors.length || j.warnings.length ? no(e ?? new Error([...j.errors, ...j.warnings].map((x) => x.message).join('\n'))) : ok(j))); });
+    all.run((e, s) => { const j = s?.toJson({ all: false, errors: true, warnings: true, entrypoints: true, chunks: true, chunkModules: true, nestedModules: true, orphanModules: true, dependentModules: true, chunkModulesSpace: Infinity, nestedModulesSpace: Infinity, chunkRelations: true, ids: true, modules: true, modulesSpace: Infinity, providedExports: true, usedExports: true }); all.close(() => (e || j.errors.length || j.warnings.length ? no(e ?? new Error([...j.errors, ...j.warnings].map((x) => x.message).join('\n'))) : ok(j))); });
   }).catch((e) => { for (const [f, js] of was) writeFileSync(f, js); throw e; }); // as it was: a way back then sends the scripts themselves (build-site.sh)
   const by = new Map(stats.chunks.map((c) => [c.id, c])), js = (c) => c.files.filter((f) => f.endsWith('.js')).map((f) => `${DIR}/${f}`), code = (l) => l.flatMap((m) => (m.modules ? code(m.modules) : m.moduleType?.startsWith('javascript/') && m.nameForCondition ? [relative(site, m.nameForCondition)] : []));
   /** The piece that an entry begins in: the last to be asked for, it asks for the others. */
@@ -79,11 +79,13 @@ export async function bundle(site, version, { maps = false, split = {} } = {}) {
   // the scripts themselves stay home: whatever is left of them is code that no page reaches
   if (!maps) for (const f of readdirSync(join(site, DIR))) if (f.endsWith('.map')) rmSync(join(site, DIR, f));
   const used = new Set(Object.values(outputs).flatMap((o) => o.inputs)), unused = own.map((f) => relative(site, f)).filter((f) => !used.has(f)); for (const f of own) rmSync(f);
+  /** What a script gives and no page takes. The bundler leaves it out of the bundle by itself; dead.mjs asks whether it is still in our source for anybody. */
+  const spare = {}, look = (l) => { for (const m of l ?? []) { look(m.modules); if (m.nameForCondition && m.providedExports && m.usedExports !== true) { const f = relative(site, m.nameForCondition), left = m.providedExports.filter((n) => !m.usedExports?.includes(n)); if (left.length && was.has(m.nameForCondition)) spare[f] = left; } } }; look(stats.modules);
   writeFileSync(join(site, 'pages.json'), JSON.stringify(ever));
-  return { outputs, entries: entry, unused, stats };
+  return { outputs, entries: entry, unused, spare, stats };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { outputs, unused } = await bundle(process.argv[2], process.argv[3], { maps: Boolean(process.env.MAPS) });
-  if (process.argv.includes('--say')) { for (const [f, o] of Object.entries(outputs).sort((a, b) => b[1].bytes - a[1].bytes)) console.log(o.bytes, f, o.entryPoint ?? ''); console.log('no page reaches:', unused.join(' ')); }
+  const { outputs } = await bundle(process.argv[2], process.argv[3], { maps: Boolean(process.env.MAPS) });
+  if (process.argv.includes('--say')) for (const [f, o] of Object.entries(outputs).sort((a, b) => b[1].bytes - a[1].bytes)) console.log(o.bytes, f, o.entryPoint ?? '');
 }

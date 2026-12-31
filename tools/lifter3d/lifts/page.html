@@ -1,12 +1,13 @@
 <!doctype html><meta charset="utf-8"><title>a lift</title><style>body{margin:0;background:#02050b}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 // ?lift=curl  then shot(sec, 'pair' | 'side' | 'three' | 'front' | 'back' | 'all') or shotK(k, view). Views are directions; the camera backs off until the whole rep fits.
-import { makeStage, fit , QUALITY } from '/src/lifter3d/stage.js';
+import { makeStage, QUALITY } from '/src/lifter3d/stage.js';
+import { fit } from '/src/lifter3d/views.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { perform } from '/src/lifter3d/lifts/move.js';
-import { makeGear, whereIs } from '/src/lifter3d/lifts/gear.js';
+import { makeGear } from '/src/lifter3d/lifts/gear.js';
+import { whereIs, edges } from '/src/lifter3d/lifts/where.js';
 import { waysOf } from '/src/lifter3d/lifts/family-ways.js';
-import { edges } from '/src/lifter3d/lifts/where.js';
 import { loadLifts } from '/src/lifter3d/lifts/index.js';
 import { plant } from './plants.js';
 import { LOOKS, LOOK } from '/src/lifter3d/looks.js';

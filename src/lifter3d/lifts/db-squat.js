@@ -1,5 +1,8 @@
 /** Dumbbell squat, one in each hand: arms hang long and still beside the legs, the hips sit down between the feet to level thighs. */
-import { rounding, through, hump, gently, folded, trunk, riding, hangs, mix, clamp, flat, legTo, hipsAt, SIDES, TWO_BELLS } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding, hangs, TWO_BELLS } from './family-squats.js';
+import { mix, clamp } from '../maths.js';
+import { flat, legTo, hipsAt } from './kit.js';
+import { SIDES } from '../rig.js';
 
 const OUT = 0.215, TOES = 8;
 /** The hip joint against the ankle: how far behind it, how high. */

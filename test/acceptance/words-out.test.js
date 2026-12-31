@@ -13,7 +13,8 @@ import { BuddyLog, KEEP_WORKOUTS } from '../../src/strength/buddy-log.js';
 import { KEEP_LINES, TalkLog } from '../../src/talk-log.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { pageHtml } from '../../src/home/page.js';
-import { K, mayTravel, memoryRows } from '../../src/saved.js';
+import { memoryRows } from '../../src/saved.js';
+import { K, mayTravel } from '../../src/saved-keys.js';
 import { Safe } from '../../src/words-safe.js';
 import { home } from '../../tools/home/stand-in.mjs';
 
