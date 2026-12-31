@@ -1,0 +1,147 @@
+{
+ "how": {
+  "heard": 0.97,
+  "soon": 3.2,
+  "deaf": 0,
+  "deafAt": null
+ },
+ "no": [
+  "one line in ten took over 3.2 s to show, not 3"
+ ],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 120.4888125,
+  "drawnBy": {
+   "card": "ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)",
+   "canvases": [
+    [
+     300,
+     150,
+     "wire"
+    ],
+    [
+     300,
+     150,
+     "st-peek-fig"
+    ]
+   ]
+  },
+  "pictures": {
+   "pictures": 3442,
+   "aSecond": 27,
+   "half": 33.3,
+   "nineteen": 66.7,
+   "ninetyNine": 83.3,
+   "worst": 166.7,
+   "stuckMs": 483
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.027,
+    "mb": 257
+   },
+   "renderer": {
+    "aSecond": 0.689,
+    "mb": 1299
+   },
+   "GPU": {
+    "aSecond": 0.015,
+    "mb": 139
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.006,
+    "mb": 71
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0.001,
+    "mb": 36
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.018,
+    "mb": 53
+   }
+  }
+ },
+ "made": {
+  "t": -0.417,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 20.527,
+  "bytes": {
+   "adapter.ort": 165489086,
+   "cross_kv.ort": 165489086,
+   "decoder_kv.ort": 165489086,
+   "encoder.ort": 165489086,
+   "frontend.ort": 165489086,
+   "streaming_config.json": 165489086,
+   "tokenizer.bin": 165489086
+  }
+ },
+ "passes": {
+  "t": 117.224,
+  "k": "pass",
+  "busy": 81.335,
+  "sound": 92.49999999999902,
+  "behind": 0
+ },
+ "plan": [
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   15
+  ],
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   5
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 32,
+  "heard": 32,
+  "half": 1.47,
+  "nine": 3.18,
+  "worst": 4.21,
+  "missed": []
+ },
+ "listener": {
+  "lines": 32,
+  "heard": 31,
+  "half": 2.73,
+  "nine": 4.4,
+  "worst": 5.46,
+  "missed": [
+   45
+  ]
+ },
+ "results": 101,
+ "counts": {
+  "engine": 1,
+  "start": 4,
+  "state": 1,
+  "audiostart": 4,
+  "play": 1,
+  "speechstart": 20,
+  "result": 101,
+  "heard": 40,
+  "pass": 9,
+  "audioend": 3,
+  "end": 3
+ },
+ "scraps": 3,
+ "heard": 40,
+ "errors": []
+}
