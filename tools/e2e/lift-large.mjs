@@ -36,25 +36,25 @@ export const liftLargeScenario = {
   async run(p, base) {
     const bad = [], shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/large-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async (width, height, hand) => { await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand }); };
-    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: { 'db-bench': { weight: 52.5 } }, sessions: [] })); })()`);
+    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
     const drawn = (id = '') => p.waitFor(`${LESSON}?.dataset.drawn && (!'${id}' || ${LESSON}.getAttribute('lift') === '${id}')`, `him, large ${id}`, 15000);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);` });
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     // every lift of a day, at every size: from the list on a laptop, from its tile on a phone on its side
+    const still = (on) => p.send('Emulation.setEmulatedMedia', { features: on ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] }); await still(true); // where things stand: no film has to come for that
     for (const [days, day, sizes] of DAYS) {
       await seed(days);
       for (const [what, width, height, hand] of sizes) {
         await size(width, height, hand); await p.go(`${base}strength.html?day=${day}&at=${width}`); await p.waitFor(READY, `${day} on ${what}`);
         const n = await p.evaluate(`[...document.querySelectorAll('.st-day-go')].filter((e) => e.checkVisibility()).length`); if (!hand && !n) { bad.push(`${what}, ${day}: nothing on the list opens`); continue; }
         await p.evaluate(`(${hand} ? document.querySelector('#plan .st-tile-go') : document.querySelector('.st-day-go')).click()`);
-        for (const id of await p.evaluate(`[...document.getElementById('plan-row').children].map((b) => b.dataset.ex)`)) {
-          await p.evaluate(`document.querySelector('#plan-row [data-ex="${id}"]').click()`); await drawn(id); await wait(60);
-          bad.push(...(await p.evaluate(FAULTS(hand))).map((b) => `${what}, ${day}, ${id}: ${b}`));
-          if (id === 'db-bench' || id === 'split-squat') await shot(`${what}-${day}-${id}`);
-        }
+        await drawn(); await shot(`${what}, ${day}`);
+        bad.push(...(await p.evaluate(`(async () => { const out = [], frame = () => new Promise(requestAnimationFrame); for (const b of [...document.getElementById('plan-row').children]) { const id = b.dataset.ex; b.click();
+          const end = performance.now() + 4000; while (performance.now() < end && !(${LESSON}?.getAttribute('lift') === id && ${LESSON}.dataset.drawn)) await frame(); await frame(); out.push(...(${FAULTS(hand)}).map((w) => id + ': ' + w)); } return out; })()`)).map((b) => `${what}, ${day}, ${b}`));
         await p.evaluate('history.back()'); await p.waitFor(`!location.hash && !document.getElementById('pick').dataset.one`, 'one step back, the whole day again');
       }
     }
+    await still(false);
     const tell = () => { if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`); };
     // what he does there: well, the mistake, held by a click; every lift's words fit their line
     await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
