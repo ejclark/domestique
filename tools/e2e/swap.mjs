@@ -105,7 +105,7 @@ export async function stage(p, serve, first = repo, world = {}) {
   /** broken: { file: contents }. A file of our own (src/) is changed before the site is built, any other afterwards; null: a script that this page can't start without, and that the phone doesn't have from the release before, isn't there. */
   const release = async (sha, broken = {}, from = repo) => {
     const ours = Object.entries(broken).filter(([f, t]) => f.startsWith('src/') && t !== null), other = ours.length ? mkdtempSync(join(tmpdir(), 'domestique-other-')) : null;
-    if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
+    if (other) { cpSync(from, other, { recursive: true, filter: (f) => !/\/(\.git|\.github|node_modules|docs|tools|metrics)$|\.(mp4|webp)$/.test(f) }); for (const [f, t] of ours) writeFileSync(join(other, f), t); }
     const made = await build(other ?? from, sha), had = new Set(filesIn(out).map((f) => relative(out, f)));
     await keep(made, async (f) => (existsSync(join(out, f)) ? readFileSync(join(out, f)) : null), sources); // as deploy.yml does it
     if (other) rmSync(other, { recursive: true, force: true });

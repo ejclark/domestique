@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Eight plain questions a person could ask at any moment, asked of every moment of a walk by a script (ADR 0131). They come before any paid reader: a page
+ * Eight plain questions a person could ask at any moment, asked of every moment of a walk by a script (ADR 0132). They come before any paid reader: a page
  * that fails one is mended first, for nothing. None knows a lift, a workout or a screen by name, so a new lift of a known kind costs nothing more.
  *
  *   see      Can everything on the screen be read and pressed?          nothing over it, cut off, too faint, too small, printed over

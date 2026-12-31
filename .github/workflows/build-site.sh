@@ -10,9 +10,9 @@ SRC=${1:?source dir}
 OUT=${2:?out dir}
 SHA=${3:?sha}
 V=${SHA::7}
-# A way back to a commit from before the bundler builds it the way it was built then: a way back that goes through the thing that may be at fault is none.
+# A way back builds a commit the way it was built then, with its own tools: one that goes through the thing that may be at fault is none.
 OWN="$SRC/.github/workflows/build-site.sh"
-if [ -f "$OWN" ] && ! grep -q tools/bundle "$OWN" && grep -q 'apps.html' "$OWN"; then exec bash "$OWN" "$@"; fi
+if [ -f "$OWN" ] && [ ! "$OWN" -ef "${BASH_SOURCE[0]}" ] && grep -q 'apps.html' "$OWN"; then exec bash "$OWN" "$@"; fi
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # absolute: the copy below runs from inside $SRC
 (cd "$SRC" && cp -r index.html *.css manifest.webmanifest sw.js icons src "$OUT"/)
@@ -33,9 +33,9 @@ PAGES=$(ls "$OUT"/*.html)
 sed -i -E "s#href=\"([a-z0-9-]+\.css)\"#href=\"\1?v=$V\"#g; s#src=\"(src/[a-z0-9-]+\.js)\"#src=\"\1?v=$V\"#g" $PAGES
 # Notes for ourselves stay home (docs/adr/0130). An older commit is built the same way.
 node "$(dirname "${BASH_SOURCE[0]}")/../../tools/weight/slim.mjs" "$OUT"
-# One bundle a page, with hashed names (docs/adr/0131). An old commit that can't be bundled still goes out, as it is: a way back that fails is none. Today's has to: test/ship/bundle.test.js.
+# One bundle a page, with hashed names (docs/adr/0131). One that can't be bundled stops the release, and the live site stays as it is. Only a way back (WAY_BACK, deploy.yml) goes out unbundled then: one that fails is none.
 CARRIES=$(sed -nE 's/^export const CARRIES_FROM = ([0-9]+);.*/\1/p' "$OUT/src/form.js" 2>/dev/null || true)
-node "$(dirname "${BASH_SOURCE[0]}")/../../tools/bundle/bundle.mjs" "$OUT" "$V" || echo "::warning::build-site: NOT bundled, it goes out as it is written" >&2
+node "$(dirname "${BASH_SOURCE[0]}")/../../tools/bundle/bundle.mjs" "$OUT" "$V" || { echo "::warning::build-site: NOT bundled" >&2; [ -n "${WAY_BACK:-}" ]; }
 # carries (read above, before the scripts were bundled): the oldest form of a ride under way this version can go on with (src/form.js, ADR 0066); a commit from before says 1.
 echo "{\"version\":\"$V $(date -u +%Y-%m-%dT%H:%MZ)\",\"carries\":${CARRIES:-1}}" > "$OUT"/version.json
 test -s "$OUT/index.html" && { test -s "$OUT/src/app.js" || ls "$OUT"/b/run-*.js > /dev/null; } # never hand Pages an empty site

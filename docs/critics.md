@@ -4,7 +4,7 @@ Fresh readers live through a lifting workout (ADR 0083) and a ride (ADR 0094) be
 says how they were chosen on Dec 24 and 25, so the next change is measured the same way. The lifting page first; the ride has its own section.
 
 ## Plain questions first
-A script asks eight questions of every moment of a walk, for nothing, before a reader is paid (`tools/critic/questions.mjs`, ADR 0131). Dec 31, 43 faults put into both pages, each into a checkout
+A script asks eight questions of every moment of a walk, for nothing, before a reader is paid (`tools/critic/questions.mjs`, ADR 0132). Dec 31, 43 faults put into both pages, each into a checkout
 of its own (`test/faults/`, planted and run by `tools/critic/hunt.mjs`):
 
 | | stopped by the checks we had | and with the questions | and with a workout with detours |
