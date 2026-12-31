@@ -199,6 +199,6 @@ export class ReportOut {
     const parts = this.last();
     const how = parts && this.isFiled(parts);
     if (!parts || !this.may()) return this.words.line();
-    return [how === 'no' ? TOO_BIG : how && this.words.door() ? FILED : this.words.door() ? GOING : NO_DOOR, parts.some((w) => w.lines.some((l) => l[2].sent === 'stays' && !lineOut(l))) ? STAYS : ''].filter(Boolean).join(' ');
+    return [how === 'no' ? TOO_BIG : how ? FILED : this.words.door() ? GOING : NO_DOOR, parts.some((w) => w.lines.some((l) => l[2].sent === 'stays' && !lineOut(l))) ? STAYS : ''].filter(Boolean).join(' ');
   }
 }

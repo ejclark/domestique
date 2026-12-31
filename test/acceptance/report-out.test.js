@@ -76,6 +76,8 @@ test('I press Done and copy nothing: the account has the whole report, the same 
   for (let i = 0; i < 5; i += 1) await d.first.report.tick({ all: true });
   await d.again().report.tick({ all: true });
   assert.equal(d.net.asked, asked, 'sent once: nothing new, nothing asked');
+  d.signOut();
+  assert.equal(d.first.report.line(), FILED, 'signed out since: it is there all the same');
 });
 
 test('nothing goes while the workout is on', async () => {
@@ -267,6 +269,7 @@ test('the switch was off for a while: nothing from then goes, also not what the 
   await d.wait(8); await d.say('ready'); await d.wait(30); await d.say('done'); await d.wait(15);
   d.first.words.set(false);
   await d.say('five pounds lighter'); await d.wait(5);
+  await d.first.report.tick({ all: true }); // the page was hidden meanwhile
   const off = d.log.open.lines.filter((l) => l[2].sent === 'off').length;
   assert.ok(off >= 2, 'the order and the answer');
   d.first.words.set(true);
