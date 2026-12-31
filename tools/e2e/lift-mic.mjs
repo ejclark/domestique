@@ -14,7 +14,7 @@ const SAME = 1.5;
 const SIZES = [['phone', 412, 780, true], ['phone, address bar gone', 412, 844, true], ['phone on its side', 780, 328, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
 
 /** Page code: everything drawn in the workout, by what it is: a box by its four sides, words by their top or their middle, and by their size. */
-const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t) ? '' : e.id + ' (' + (t?.id || t?.className || t?.tagName) + ')'; }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
+export const PLACES = `(() => { const hit = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.x + r.right) / 2, (r.y + r.bottom) / 2); return !r.width || getComputedStyle(e).visibility === 'hidden' || e.contains(t) ? '' : e.id + ' (' + (t?.id || t?.className || t?.tagName) + ')'; }; for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
   const seen = (e) => { if (!e.getClientRects().length) return false; for (let n = e; n && n !== document.body; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || s.opacity === '0' || s.clipPath === 'inset(50%)') return false; } return true; };
   const top = document.getElementById('live').hidden ? document.getElementById('summary') : document.getElementById('live');
   const all = [...top.querySelectorAll('[id], [class], button, li')].filter((e) => !e.closest('svg') && seen(e)).concat(document.getElementById('buddy-mic'));

@@ -145,12 +145,19 @@ export function world(opts = {}) {
       if (error) this.onerror?.({ error });
       this.onend?.();
     }
-    stop() { this.finish(); }
+    stop() {
+      if (!ear.slow || rec !== this) return this.finish();
+      rec = null; // a slow connection: the microphone is closed, and the end comes when all is written (ADR 0133)
+      window.clearTimeout(this.quiet);
+      this.onaudioend?.();
+      window.setTimeout(() => this.onend?.(), ear.slow);
+    }
     abort() { this.finish('aborted'); }
   }
   window.SpeechRecognition = window.webkitSpeechRecognition = Recognition;
   const send = (r, text, isFinal) => r.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });
   const ear = {
+    slow: 0, // ms a closed session goes on writing; 0: it ends at once
     get open() { return Boolean(rec); },
     lost,
     /** Say something out loud, a word at a time. @returns when it is over, by the clock */
@@ -166,7 +173,7 @@ export function world(opts = {}) {
         send(on, got.join(' '), false);
         if (i === w.length - 1) {
           const r = on;
-          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => r.finish(), 700); } }, 450);
+          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => (ear.slow ? r.stop() : r.finish()), 700); } }, 450);
         }
       }, i * 330));
       heard.push({ at: t, text });

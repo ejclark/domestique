@@ -8,6 +8,7 @@
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
  *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
+ *   npm run e2e -- --letters-late 2500           # our lettering comes so many ms late: is a check red for the letters that stand in meanwhile? (issue 277)
  *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
  *
  * Every page renders as a device from devices.mjs: the owner's Pixel 6 in
@@ -37,6 +38,7 @@
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the mic, behind   a slow connection: every lifting screen on a laptop and a TV says it is catching up, and nothing moves for it (lift-behind.mjs)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
@@ -82,6 +84,7 @@ import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
+import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
@@ -203,6 +206,17 @@ function start(chrome, { profile: own, solid = false } = {}) {
   });
 }
 
+/** Where the pages' lettering comes from. Until it is there the machine's own stands in, and on GitHub's that is far wider than a phone's or a Mac's. */
+const LETTERS = 'https://fonts.gstatic.com/';
+const LETTERS_LATE_MS = process.argv.includes('--letters-late') ? Number(process.argv[process.argv.indexOf('--letters-late') + 1]) || 0 : 0;
+
+/** In-page: every weight of our lettering fetched, also those no word in sight asks for yet, since a check may draw the next words itself. What comes back is what never came. `fonts.ready` alone won't do: before the first word is laid out it is ready, with nothing fetched. */
+const ALL_LETTERS = `(async () => {
+  const ours = [...new Set([...document.fonts].map((f) => f.weight + ' 16px ' + f.family))];
+  const came = await Promise.all(ours.map((f) => document.fonts.load(f).then((got) => (got.length ? '' : f), () => f)));
+  return ours.length ? came.filter(Boolean) : ['not even its names'];
+})()`;
+
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
 export class Cdp {
   static open(url) {
@@ -258,6 +272,10 @@ export class Cdp {
     });
     await Promise.all(['Runtime.enable', 'Network.enable', 'Page.enable'].map((m) => this.send(m, {}, sessionId)));
     if (device) await emulate((m, p) => this.send(m, p, sessionId), device);
+    if (LETTERS_LATE_MS) {
+      this.listeners.push((m) => { if (m.sessionId === sessionId && m.method === 'Fetch.requestPaused' && m.params.request.url.startsWith(LETTERS)) setTimeout(() => this.send('Fetch.continueRequest', { requestId: m.params.requestId }, sessionId).catch(() => {}), LETTERS_LATE_MS); });
+      await this.send('Fetch.enable', { patterns: [{ urlPattern: `${LETTERS}*` }] }, sessionId);
+    }
     const evaluate = async (expression, { userGesture = false } = {}) => {
       const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture }, sessionId);
       if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
@@ -287,6 +305,13 @@ export class Cdp {
       // A tap that counts as the rider's own. A bare click() doesn't, and while a page is still loading Chrome then drops the
       // step back that a finger's tap would leave: saving the usual week left the Today page, about once in 100 runs
       tap: (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`, { userGesture: true }),
+      /** Our lettering is on every word: only then is anything measured that a word's width moves. Lettering that never came is said by name, not called a fault of the page. */
+      letters: async () => {
+        let late; // kept here: a rehearsal turns the page's own clock by hand
+        const without = await Promise.race([evaluate(ALL_LETTERS), new Promise((ok) => { late = setTimeout(() => ok(['nothing in 12 s']), 12000); })]).finally(() => clearTimeout(late));
+        if (without.length) throw new Error(`the lettering never came, so nothing was measured: ${without.join(', ')}`);
+        await new Promise((ok) => setTimeout(ok, 60)); // and the page has put its words where they go with it
+      },
       /** Where a page that never answers stands: the last thing asked of it, and its script stopped as it is, or 'idle' when none runs. */
       where: async () => {
         const last = [...this.pending.values()].filter((w) => w.sessionId === sessionId).map((w) => w.asked).at(-1) ?? 'nothing';
@@ -968,6 +993,7 @@ export const SCENARIOS = [
   bigScreenScenario,
   liftFrameScenario,
   ...liftMicScenarios,
+  liftBehindScenario,
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,
