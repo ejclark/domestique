@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "lifts first",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 51
+}
