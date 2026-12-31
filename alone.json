@@ -1,0 +1,61 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "laptop": true,
+  "at": {
+   "warm": "reload",
+   "1:rest": "reload",
+   "3:set": "reload"
+  }
+ },
+ "setsDone": 0,
+ "setsSaved": 15,
+ "repsDone": "",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": null,
+ "moves": [],
+ "differs": [],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [],
+ "errors": [],
+ "took": 29
+}
