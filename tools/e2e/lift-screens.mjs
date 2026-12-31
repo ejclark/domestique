@@ -271,7 +271,9 @@ export const liftReloadScenario = {
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
     const at = () => p.evaluate(`({ open: Boolean(document.getElementById('open-go').getClientRects().length), live: !document.getElementById('live').hidden, words: document.getElementById('open-lift').innerText, ...document.getElementById('live').dataset, done: document.querySelectorAll('#track [data-at="done"]').length })`);
-    const load = async () => { await p.go(page); await p.waitFor(ready, 'the lifting page'); await run(1500); };
+    // the page before this one held the workout by a lock of the browser's own (one-tab.js), and Chrome lets go of it in its own time, not in the made-up clock's: 1500 ms of that can pass in five real ones, and then the page rightly still waited (1 run in 30, Dec 30)
+    const free = `navigator.locks.query().then(({ held }) => !document.getElementById('live').hidden || !held.some((l) => l.name.startsWith('one-lift-one-tab')))`;
+    const load = async () => { await p.go(page); await p.waitFor(ready, 'the lifting page'); await p.waitFor(free, 'Chrome to let go of the page before'); await run(1500); };
     await load();
     await p.evaluate(`document.getElementById('start').click()`);
     await run(12000);

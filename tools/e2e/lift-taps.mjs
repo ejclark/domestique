@@ -16,7 +16,7 @@ const SIZES = [['phone', 412, 866, true], ['laptop', 1512, 860, false]];
 export const liftTapsScenario = {
   name: 'a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop',
   async run(p, base) {
-    const seen = new Map(); let looked = 0, visit = 0;
+    const seen = new Map(), tapped = new Set(); let looked = 0, visit = 0;
     const shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/taps-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async ([, width, height, mobile]) => { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile }); await wait(150); };
     const look = async (what) => { p.doing = what; await p.waitFor(`!document.documentElement.matches(':active-view-transition')`, 'the page to stand still'); const bad = await p.evaluate(MISSED); looked += 1; for (const b of bad) seen.set(b, [...(seen.get(b) ?? []), what]); if (bad.length) await shot(what); };
@@ -37,9 +37,10 @@ export const liftTapsScenario = {
         if (!finger) continue;
         // each lift large, and a finger on "How to": its page has to open, whether its weight can be set here or not
         const ids = await p.evaluate(`[...document.querySelectorAll('#plan .st-tile-go')].map((b) => b.dataset.lift)`);
-        for (const id of ids) {
+        for (const [i, id] of ids.entries()) {
+          if (tapped.has(id) && !(kit && id === 'sl-rdl')) continue; tapped.add(id); // the same tile on another day
           await p.evaluate(`location.hash = '#lift-${id}'`); await p.waitFor(`document.getElementById('pick').dataset.one === '${id}' && !document.documentElement.matches(':active-view-transition')`, `${id}, large`); await wait(80);
-          await look(`${name}, ${day}, ${id} large`);
+          if (!i || kit) await look(`${name}, ${day}, ${id} large`); // the rest of the screen is the same for every lift
           if (kit && id === 'sl-rdl') await shot('his screen'); // the one on his picture
           const how = await p.evaluate(middleOf('How to')), key = 'a finger on "How to" does not open the lift\'s page';
           if (!how) { seen.set(`${id} large has no "How to"`, [name]); continue; }
