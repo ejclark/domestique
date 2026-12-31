@@ -34,15 +34,15 @@ test('the page check passes the real pages and fails one that never draws, raise
   writeFileSync(join(broken, 'today.html'), '<main id="today"></main><script type="module" src="gone.js"></script>');
   writeFileSync(join(broken, 'pulse.html'), '<b id="cadence-real">77 rpm</b><script>throw new Error("broke on open")</script>');
   writeFileSync(join(broken, 'strength.html'), '<script>for (;;) {}</script>');
-  writeFileSync(join(broken, 'parts.html'), '<link href="theme.css?v=0ld0000"><div id="gallery"><i></i></div>');
+  writeFileSync(join(broken, 'devices.html'), '<link href="theme.css?v=0ld0000"><div id="devices"><i></i></div>');
   const bad = await serve(broken);
   try {
     const opt = { chrome: findChrome(), retryMs: 0, sha7: 'abc1234' };
-    const [slow, quick] = await Promise.all([openPages(bad.url, ['today.html', 'strength.html'], { ...opt, ms: 2000 }), openPages(bad.url, ['pulse.html', 'parts.html'], { ...opt, ms: 15000 })]);
+    const [slow, quick] = await Promise.all([openPages(bad.url, ['today.html', 'strength.html'], { ...opt, ms: 2000 }), openPages(bad.url, ['pulse.html', 'devices.html'], { ...opt, ms: 15000 })]);
     assert.match(slow['today.html'], /^fail: .*draw itself/);
     assert.match(slow['strength.html'], /^fail: .*draw itself/);
     assert.match(quick['pulse.html'], /^fail: page error: Error: broke on open/);
-    assert.match(quick['parts.html'], /^fail: the page is not build abc1234/);
+    assert.match(quick['devices.html'], /^fail: the page is not build abc1234/);
   } finally {
     bad.close();
     rmSync(broken, { recursive: true, force: true });

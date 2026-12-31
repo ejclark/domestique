@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATALOG } from '../../src/part-catalog.js';
+import { PARTS } from '../parts/list.js';
 import { THINGS } from './look.js';
 import { mainNames } from './names.mjs';
 import { ON_PURPOSE } from './on-purpose.js';
@@ -21,7 +21,7 @@ export function notebook({ main, log = console.log } = {}) {
     async last(p, where) { let late; try { await Promise.race([this.look(p, where), new Promise((_, no) => { late = setTimeout(no, 5000, new Error('no answer')); })]); } catch { lost += 1; } finally { clearTimeout(late); } },
     /** All of it, sorted. @returns {{list: ReturnType<typeof sorted>, stops: string[], ms: number}} */
     judge() {
-      const t = Date.now(), list = sorted(looks, { catalog: CATALOG, purpose: ON_PURPOSE, main: main ?? mainNames(ROOT) }), no = stops(list, looks);
+      const t = Date.now(), list = sorted(looks, { catalog: PARTS, purpose: ON_PURPOSE, main: main ?? mainNames(ROOT) }), no = stops(list, looks);
       ms += Date.now() - t;
       log(`${summary(list, looks)}. ${no.length ? `${no.length} to settle` : 'Nothing new'}. ${(ms / 1000).toFixed(1)} s${lost ? `; ${lost} walks ended on a page that was gone` : ''}`);
       if (process.env.SHOTS) writeFileSync(join(process.env.SHOTS, 'pieces.json'), JSON.stringify({ list, looks }));

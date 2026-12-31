@@ -14,8 +14,7 @@
  * day. A pair that fails today is listed with a `known` reason per theme, and
  * the test also fails when a known failure starts to pass (drop the note).
  *
- * Agent twin: `npm run parts:tokens` (tools/parts/tokens.mjs). Human twin: the
- * "Colour jobs" section of the parts gallery (parts.html, src/parts-page.js).
+ * Printed by `npm run parts:tokens` (tools/parts/tokens.mjs).
  * Pure: no DOM, no file reads; callers pass theme.css as text.
  */
 
@@ -233,7 +232,7 @@ export function coverage(css, registry = TOKENS) {
 
 /**
  * Every token with its kind, job, value in each theme and its pairs, for the
- * agent twin and the gallery.
+ * printed list.
  * @param {string} css theme.css text
  * @param {Record<string, object>} [registry] TOKENS
  */
