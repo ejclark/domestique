@@ -1,0 +1,13 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--netlog",
+  "--plan",
+  "[[\"ramble\",60,0.6],[\"quiet\",20],[\"test\",3,4]]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 151
+}
