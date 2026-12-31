@@ -1,5 +1,5 @@
 /**
- * What goes between two sets besides rest: one gentle move, for a part of the body that is not at work today, in the rests that have room for it (ADR 0136). Pure, on the session's own clock.
+ * What goes between two sets besides rest: one gentle move, for a part of the body that is not at work today, in the rests that have room for it (ADR 0137). Pure, on the session's own clock.
  *
  *   breathe     nothing: the next weight is said, the dials are turned and the breath comes back. Longer after a leg lift
  *   move        20 seconds of one easy hold

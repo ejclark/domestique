@@ -1231,7 +1231,7 @@ function loop() {
   if (run.lessons?.tick((!run.limits.open || ['hard', 'more'].includes(run.limits.open.why)) && !(run.buddy && buddy.view()?.asks))) draw();
   figureClock.check(now); // a stall is taken out before the count is read
   const evs = run.demo ? run.driver.tick(now) : run.session.tick(now);
-  if (!run.demo && run.moves !== false) evs.push(...tickMove(run.session, now, { busy: restTaken(now), sore: run.limits.sore ?? [] }));
+  if (!run.demo && run.moves !== false) evs.push(...tickMove(run.session, now, { busy: Boolean($('live').dataset.taken = run.session.phase === 'rest' ? restTaken(now) : ''), sore: run.limits.sore ?? [] })); // said on the page for the camera (tools/critic/rest.mjs)
   if (evs.some((ev) => ev.type === 'go' && !ev.inRest)) flashGo(now); // where the rest runs on into the count, nothing comes between the two
   play(evs);
   if (run && !run.demo) {
@@ -1249,12 +1249,18 @@ function loop() {
 
 /** "How many more could you have done?" has had this long to be answered before a move goes on; said in the middle of the move, the answer still counts. Our own number. */
 const ANSWER_MS = 5000;
-/** Has something else the rest just now: a question, a talk, a clip, a sheet? Then no gentle move begins (between.js). */
+/** What else has the rest just now, by name: a question, a talk, a clip, a sheet; '' when nothing has it. Only then a gentle move begins (between.js). */
 function restTaken(now) {
   const b = run.buddy ? buddy.view() : null, film = run.film?.film;
   if (['talking', 'thinking', 'hearing'].includes(b?.state) || b?.hearing) run.talkAt = now;
-  return Boolean(run.hurt?.open || run.limits.open || run.look || run.lessons?.on(run.film) || optionsAt !== null || listAt || peek.up() || sureAbout() || SHEETS.some((id) => $(id)?.hidden === false)
-    || run.open === run.session.i || (film?.over && run.film.t < film.sec) || run.pace?.offer(run.session, now) || b?.asks || now - (run.talkAt ?? 0) < (b?.ask ? ANSWER_MS : 500) || (!b && now < (run.saying ?? 0)) || (b?.gate && b.waiting));
+  const has = {
+    question: run.hurt?.open || run.limits.open || run.open === run.session.i || run.pace?.offer(run.session, now) || b?.asks,
+    lesson: run.look || run.lessons?.on(run.film) || (film?.over && run.film.t < film.sec),
+    sheet: optionsAt !== null || listAt || peek.up() || sureAbout() || SHEETS.some((id) => $(id)?.hidden === false),
+    talk: now - (run.talkAt ?? 0) < (b?.ask ? ANSWER_MS : 500) || (!b && now < (run.saying ?? 0)),
+    wait: b?.gate && b.waiting,
+  };
+  return Object.keys(has).find((k) => has[k]) ?? '';
 }
 
 /**

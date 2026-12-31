@@ -1,5 +1,5 @@
 /** Draws the warm-up on the workout's screen (warm-up.css): the lifter in his place, what it is and how long, one line, and its two buttons (ask-ui.js). The words and the poses are gentle.js. */
-import { MOVES } from '../lifter3d/moves/index.js';
+import { MOVES, moveAt } from '../lifter3d/moves/index.js';
 import { warmFigure, warmWords } from './gentle.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,10 +23,10 @@ export function drawWarm(warm, showDemo) {
 }
 
 /**
- * The gentle move of a rest, for showDemo: its three arguments. One side is the other seen in a mirror; which one he does by himself is told with the pose (MOVES side).
+ * The gentle move of a rest, for showDemo: its three arguments. k is for the pictures that stand in for him (how-pics.js). One side is the other seen in a mirror; which one he does by himself is told with the pose (MOVES side).
  * @param {{id: string, side: 'left'|'right'|null, i: number, taught: boolean}} m @param {() => {t: number}|null} now
  */
 export function moveFigure(m, now) {
   const own = MOVES[m.id].side === 'R' ? 'right' : 'left';
-  return [`${m.id}|move${m.i}`, () => { const t = now()?.t ?? m.sec; return { t, solid: { move: { t, taught: m.taught, sec: m.sec } } }; }, { lb: null, mirrored: Boolean(m.side) && m.side !== own }];
+  return [`${m.id}|move${m.i}`, () => { const t = now()?.t ?? m.sec; const how = { taught: m.taught, sec: m.sec }; return { t, solid: { move: { t, ...how }, k: moveAt(m.id, t, how).near } }; }, { lb: null, mirrored: Boolean(m.side) && m.side !== own }];
 }

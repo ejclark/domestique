@@ -1,5 +1,5 @@
 /**
- * Two minutes to get warm, the first step after Start (ADR 0136): asked once, "Go" and "Skip" as easy as each other by voice and by tap, and to be left at any moment. Light and easy, nothing that
+ * Two minutes to get warm, the first step after Start (ADR 0137): asked once, "Go" and "Skip" as easy as each other by voice and by tap, and to be left at any moment. Light and easy, nothing that
  * is work: whether it helps a set nobody has shown, the light sets of the first lift already lead up to it. It is there to get into it.
  *
  *   ask    "Two-minute warm-up first?"

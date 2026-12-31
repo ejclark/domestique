@@ -34,7 +34,7 @@ const site = await laptop(resolve(opt('--root', ROOT)), { practice: false });
 const chrome = join(mkdtempSync(join(tmpdir(), 'rest-')), 'chrome'); // no graphics card here: the processor draws him, as in clip.mjs
 writeFileSync(chrome, `#!/bin/bash\na=(); for x in "$@"; do [ "$x" = --disable-gpu ] || a+=("$x"); done\nexec "${findChrome()}" --enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist "\${a[@]}"\n`, { mode: 0o755 });
 const browser = await launch(chrome);
-const cdp = await Cdp.open(browser.ws), rows = [], times = [];
+const cdp = await Cdp.open(browser.ws), rows = [], times = [], taken = [];
 try {
   const p = await open(cdp, site.url, { device: deviceOf(opt('--size', 'tv')), warmUp: a.includes('--warm'), now: Date.UTC(2027, 0, 4, 15), path: `strength.html?day=${opt('--day', 'easy')}&lifter=${a.includes('--flat') ? 'flat' : '3d-any'}` });
   // only the pictures that are kept are really drawn: in between everything runs but the graphics card
@@ -66,6 +66,7 @@ try {
       if (now.held === 'true') { if (h.want.length) { await h.run(2); await snap(`${h.name}-held`); } await h.say('ready'); continue; }
       while (h.want.length && now.left !== null && now.left <= h.want[0]) { const at = h.want.shift(); if (now.left === at) { await snap(`${h.name}-${String(at).padStart(2, '0')}`); if (a.includes('--time') && now.lit) await time(`${h.name}-${at}`); } }
       if (taps.length && h.tapped !== rest && h.want.length < left.length) { h.tapped = rest; for (const n of taps) { await h.press(`#steps li[data-part="${n}"]`); for (const [k, sec] of [1.5, 2, 2].entries()) { await h.run(sec); await snap(`${h.name}-tap${n}-${k}`); } } }
+      if (moves !== null) { const at = [now.left, await p.evaluate("document.getElementById('live').dataset.taken"), await p.evaluate("document.getElementById('foot').textContent.trim().slice(0, 60)")]; if (JSON.stringify(at.slice(1)) !== h.taken) { h.taken = JSON.stringify(at.slice(1)); taken.push([h.name, ...at]); } }
       if (moves && await p.evaluate(`document.getElementById('live').dataset.move === 'true'`)) {
         moved += 1;
         for (const [at, sec] of [['begins', 0.8], ['mistake', 3.7], ['right', 3.5], ['close', 3], ['held', 7]]) { await h.run(sec); await snap(`move-${moved}-${at}`); }
@@ -75,7 +76,7 @@ try {
       await h.run(h.want.length || moves ? 0.5 : 2);
     } else { was = now.screen; if (now.screen === 'ready') await h.say('ready'); else { await h.until(`document.getElementById('live').dataset.count === 'finished' || document.getElementById('live').dataset.screen !== 'set'`, 100); await h.run(1); await h.say('done'); } }
   }
-  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, times, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
+  writeFileSync(join(out, 'rests.json'), `${JSON.stringify({ rows, times, taken, state: await p.evaluate("import('/src/strength/in3d.js').then((m) => { const s = m.state(); return { on: s.on, ready: s.ready, why: s.why, frameMs: s.frameMs }; })"), errors: p.errors }, null, 1)}\n`);
   console.log(`${rows.length} pictures, ${rest + 1} rests${times.length ? `, the light takes ${times.map((t) => t.ms).join(', ')} ms` : ''}`);
 } finally { await browser.stop(); site.close(); }
 process.exit(0);

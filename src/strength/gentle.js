@@ -1,7 +1,7 @@
 /**
  * The warm-up and the gentle moves on the screen: the same lifter in the same place, one name, one line, how long. What and when is warm-up.js and between.js; how he looks is ../lifter3d/moves.
  */
-import { isMove } from '../lifter3d/moves/index.js';
+import { isMove, moveAt } from '../lifter3d/moves/index.js';
 import { WARM } from './warm-up.js';
 import { MOVE_WORDS } from './between.js';
 
@@ -20,5 +20,5 @@ export function warmWords(w, v) {
 /** What he does then, for technique-ui.js showDemo: a move of our own by its clock, a lift slowly by its own. Before they said go he is at it already. @param {string} id @param {() => object|null} shows */
 export const warmFigure = (id, shows) => (at) => {
   const t = shows()?.t ?? (at / 1000) % 3600;
-  return { t, solid: isMove(id) ? { move: { t, taught: true } } : { sec: t, tempo: WARM[id].tempo } };
+  return { t, solid: isMove(id) ? { move: { t, taught: true }, k: moveAt(id, t).k } : { sec: t, tempo: WARM[id].tempo } };
 };

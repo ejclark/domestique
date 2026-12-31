@@ -1,4 +1,4 @@
-/* The two minutes before the first lift (src/strength/warm-up.js, gentle-ui.js; ADR 0136): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
+/* The two minutes before the first lift (src/strength/warm-up.js, gentle-ui.js; ADR 0137): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
    Go and Skip are the same size and the same color: neither is the one to press. */
 .st-lift #live#live[data-screen="warm"]:not([hidden]) { display: flex; flex-direction: column; position: relative; overflow: hidden; }
 #live#live[data-screen="warm"] > :is(.st-exercise, .st-label) { position: static; z-index: 1; margin: 0; }

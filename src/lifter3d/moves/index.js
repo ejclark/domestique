@@ -13,8 +13,8 @@ import { clamp, mix, smooth } from '../maths.js';
 const around = (p, x, y) => [[p[0] - x, p[1] - y, p[2]], [p[0] + x, p[1] + y, p[2]], [p[0] - x, p[1] + y, p[2]], [p[0] + x, p[1] - y, p[2]]];
 export const MOVES = {
   'hip-hold': { view: { round: 24, up: 5 }, close: { round: 34, up: 3 }, near: (j) => around(j.L.hip, 0.24, 0.3), glow: { path: [[0.112, 1.0, 0.1], [0.122, 0.92, 0.106], [0.132, 0.82, 0.126], [0.13, 0.7, 0.128]], wide: 0.05 }, side: 'L' },
-  'ankle-rock': { view: { round: 168, up: 5 }, close: { round: 212, up: 5 }, near: (j) => around([(j.R.ankle[0] + j.R.knee[0]) / 2, 0.24, j.R.ankle[2]], 0.24, 0.24), glow: { path: [[0.16, 0.44, -0.055], [0.168, 0.34, -0.052], [0.178, 0.22, -0.034], [0.188, 0.11, -0.03]], wide: 0.042 }, side: 'R', rocks: 4.4 },
-  'bench-reach': { view: { round: 20, up: 8 }, close: { round: 14, up: 16 }, near: (j) => around([(j.L.shoulder[0] + j.hips[0]) / 2 - 0.04, (j.L.shoulder[1] + j.hips[1]) / 2, j.L.shoulder[2]], 0.3, 0.2), glow: { path: [[0.19, 1.27, -0.036], [0.172, 1.2, -0.044], [0.14, 1.12, -0.052], [0.095, 1.04, -0.062]], wide: 0.066 }, side: 'L' },
+  'ankle-rock': { view: { round: 168, up: 5 }, close: { round: 226, up: 5 }, near: (j) => around([(j.R.ankle[0] + j.R.knee[0]) / 2, 0.24, j.R.ankle[2]], 0.24, 0.24), glow: { path: [[0.176, 0.44, -0.046], [0.19, 0.34, -0.042], [0.192, 0.22, -0.026], [0.19, 0.12, -0.026]], wide: 0.05 }, side: 'R', rocks: 4.4 },
+  'bench-reach': { view: { round: 20, up: 8 }, close: { round: 14, up: 16 }, near: (j) => around([(j.L.shoulder[0] + j.hips[0]) / 2 - 0.04, (j.L.shoulder[1] + j.hips[1]) / 2, j.L.shoulder[2]], 0.3, 0.2), glow: { path: [[0.168, 1.235, -0.046], [0.156, 1.17, -0.05], [0.132, 1.09, -0.056], [0.088, 1.01, -0.066]], wide: 0.06 }, side: 'L' },
   'arm-swing': { view: { round: 62, up: 6 }, swings: 2.6 },
 };
 export const isMove = (id) => Object.hasOwn(MOVES, id);
