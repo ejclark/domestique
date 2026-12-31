@@ -22,7 +22,6 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, filesOf, fingerprint, load, openStops } from './gate.mjs';
 import { bonesPrompt, glancePrompt, looksPrompt, recheckPrompt, talkPrompt } from './looks.mjs';
-import { ask as askWalk, SEEN } from './questions.mjs';
 import { ASKED, HIS, repeats, settled, shippedOf } from './repeat.mjs';
 import { codeHash, walk } from './walk.mjs';
 
@@ -387,7 +386,7 @@ async function run({ root, ledger, page, full, at, walked }) {
   if (who.includes('talk')) set('talk', talkPrompt({ dir, ship, before: before.talk, out: join(dir, 'talk.json') }), { 'talk.txt': seen.find((r) => r.what === 'talk.txt').code });
   writeFileSync(join(dir, 'heard.txt'), heard);
   writeFileSync(join(dir, 'job.json'), JSON.stringify(job, null, 1));
-  const plain = existsSync(join(dir, SEEN)) ? askWalk(dir) : []; // what a script can answer comes before anybody is paid to read (ADR 0131)
+  const plain = existsSync(join(dir, 'asked.json')) ? JSON.parse(read(join(dir, 'asked.json'))) : []; // what a script can answer comes before anybody is paid to read (ADR 0131)
   const more = WALKS[s.walk] - walks.length;
   return [...(more > 0 && !full ? [`${AGAIN} ${walks.length} walk(s) of this version so far, and up to ${WALKS[s.walk]} are held together: walk it again first, that is free.`] : []), ...(plain.length ? [`Mend these first, a script saw them and the release check stops on them (tools/critic/questions.mjs):`, ...plain.map((b) => `  ${b.q}, at ${b.s} s${b.state ? ` (${b.state})` : ''}: ${b.what}`)] : []), `${page} changed on screen or in words. ${['', 'One', 'Two', 'Three'][Object.keys(job.readers).length]} fresh helper(s), each with this and nothing else (no brief, no opinion):`,
     ...Object.keys(job.readers).map((n) => `  Read ${join(dir, `${n}.md`)} and do exactly what it says.`), `Then: node tools/critic/critic.mjs record${page === LIFT ? '' : ` --page ${page}`}`].join('\n');

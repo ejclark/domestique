@@ -8,10 +8,11 @@
  *   node tools/critic/walk.mjs --out <dir> --root <checkout>     another checkout, old or new
  *   ... --as lift|ride   --size 1512x860   --laptop (the lifting page from the owner's own server, tools/local)   --minutes 14
  *   --day f3a: another workout than the easy day; kinds.mjs says which show every kind of lift
+ *   --ask: then walks once more for the script's own questions (questions.mjs) and leaves what they say no to in asked.json. A walk of its own: looking that closely takes time, and the readers' walk has to be the same every time
  *   --errands: by somebody who doesn't do as planned, on a phone (errands.mjs); for the questions, no reader is given it
  *   --solid: with the 3D lifter, as his laptop draws him, not the flat figure that stands in where there is no graphics card
  *
- * Leaves seen.gz.txt (every moment as an eye meets it: questions.mjs) and kept.json (what the page saved), walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
+ * Leaves, when it is walked for the questions, seen.gz.txt (every moment as an eye meets it) and kept.json (what the page saved). Always walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
  * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
  */
 import { createHash, randomInt } from 'node:crypto';
@@ -67,7 +68,7 @@ export async function laptop(root, { practice = true } = {}) {
 }
 
 /** @param {{root?: string, out: string, as?: 'lift'|'ride', size?: string, onLaptop?: boolean, minutes?: number, chrome?: string|null}} o @returns {Promise<{moments: number, pictures: number, seconds: number}>} */
-export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, solid = false, day = 'easy', errands = false, chrome = findChrome() }) {
+export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = false, minutes = 14, solid = false, day = 'easy', errands = false, asked = errands, chrome = findChrome() }) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const from = Date.now();
   const device = deviceFor(size ?? (as === 'lift' && onLaptop ? '1512x860' : `412x${PAGE_HEIGHT}`));
@@ -81,10 +82,10 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   try {
     const p = await cdp.page(device);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();(${seer})()` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();${asked ? `(${seer})()` : ''}` });
     if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
-    const add = (row) => { rows.push({ m: seen.length, ...row }); return row; }; // m: how many moments were seen before it (questions.mjs)
+    const add = (row) => { rows.push({ ...(asked && { m: seen.length }), ...row }); return row; }; // m: how many moments were seen before it (questions.mjs)
     const take = async (why, { spoilt = false } = {}) => {
       await p.evaluate('rehearsal.held = true');
       await p.evaluate('looker.loaded()');
@@ -111,7 +112,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     const pass = async (sec, { until = 'false' } = {}) => {
       const got = await p.evaluate(`looker.pass(${sec * 1000}, () => (${until}))`);
       rows.push(...got.rows);
-      seen.push(...await p.evaluate('window.seenRows.splice(0)'));
+      if (asked) seen.push(...await p.evaluate('window.seenRows.splice(0)'));
       return got.stopped;
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
@@ -133,8 +134,8 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
   writeFileSync(join(out, 'sizes.txt'), sizesText(rows));
-  writeFileSync(join(out, 'seen.gz.txt'), gzipSync(seen.map((r) => JSON.stringify({ ...r, s: Math.round((r.at - DAY) / 100) / 10, at: undefined })).join('\n') + '\n').toString('base64')); // for questions.mjs
-  writeFileSync(join(out, 'kept.json'), JSON.stringify(kept));
+  if (asked) writeFileSync(join(out, 'seen.gz.txt'), gzipSync(seen.map((r) => JSON.stringify({ ...r, s: Math.round((r.at - DAY) / 100) / 10, at: undefined })).join('\n') + '\n').toString('base64')); // for questions.mjs
+  if (asked) writeFileSync(join(out, 'kept.json'), JSON.stringify(kept));
   const page = as === 'ride' ? 'ride.html' : 'strength.html';
   writeFileSync(join(out, 'walked.json'), `${JSON.stringify({ page, fingerprint: fingerprint(root, page, load(ROOT).screens[page].also) })}\n`); // which version this was, for a walk made on another machine (critic.mjs --walked)
   return { moments: rows.length, pictures: pics, seconds: Math.round((Date.now() - from) / 1000) };
@@ -144,6 +145,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2);
   const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--out')) { console.error('--out <dir> is needed'); process.exit(1); }
-  walk({ root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), solid: a.includes('--solid'), day: opt('--day', 'easy'), errands: a.includes('--errands'), minutes: Number(opt('--minutes', 14)) })
+  const o = { root: resolve(opt('--root', ROOT)), out: resolve(opt('--out')), as: opt('--as', 'lift'), size: opt('--size'), onLaptop: a.includes('--laptop'), solid: a.includes('--solid'), day: opt('--day', 'easy'), errands: a.includes('--errands'), minutes: Number(opt('--minutes', 14)) };
+  const go = async () => {
+    const r = await walk(o);
+    if (!a.includes('--ask')) return r;
+    const dir = mkdtempSync(join(tmpdir(), 'asked-')), { ask } = await import('./questions.mjs');
+    await walk({ ...o, out: dir, asked: true });
+    writeFileSync(join(o.out, 'asked.json'), JSON.stringify(ask(dir)));
+    return r;
+  };
+  go()
     .then((r) => { console.log(JSON.stringify(r)); process.exit(0); }, (e) => { console.error(e.message); process.exit(1); });
 }

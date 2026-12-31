@@ -61,7 +61,7 @@ async function walked(root, page, out, errands = false) {
   const { load } = await import('./gate.mjs');
   const s = load(ROOT).screens[page];
   for (let n = 0; ; n += 1) {
-    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop), ...(errands && { errands, size: undefined, onLaptop: false }) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return [{ q: 'walk', s: 0, state: '', what: `the walk itself broke: ${e.message}` }]; } }
+    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop), asked: true, ...(errands && { errands, size: undefined, onLaptop: false }) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return [{ q: 'walk', s: 0, state: '', what: `the walk itself broke: ${e.message}` }]; } }
   }
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
   const { ask } = await import('./questions.mjs');

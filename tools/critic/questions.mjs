@@ -318,7 +318,7 @@ export async function askAll(out) {
   const [{ walk }, { cover }] = await Promise.all([import('./walk.mjs'), import('./kinds.mjs')]);
   const told = {};
   const go = async (name, o) => {
-    const once = async (n) => { const dir = join(out, `${name}-${n}`); await walk({ out: dir, ...o }).catch(() => walk({ out: dir, ...o })); return ask(dir); }; // a walk loses its way now and then
+    const once = async (n) => { const dir = join(out, `${name}-${n}`); await walk({ out: dir, asked: true, ...o }).catch(() => walk({ out: dir, asked: true, ...o })); return ask(dir); }; // a walk loses its way now and then
     const first = await once(1);
     if (!first.length) { told[name] = []; return; }
     const again = new Set((await once(2)).map(sameFault));
