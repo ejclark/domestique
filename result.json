@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--app",
+  "--plan",
+  "[[\"say\",\"ready\",2],[\"ramble\",45,0.6],[\"say\",\"done\",4],[\"ramble\",60,0.6],[\"quiet\",10]]",
+  "--engine",
+  "none"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 170
+}
