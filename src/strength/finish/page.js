@@ -78,7 +78,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
     const said = el('p', { className: 'st-hard-said', textContent: fault || STAYS }); // there from the start: a line that came with the answer pushed the bars up under the finger. On a laptop the title's own line says it
     said.dataset.fault = String(Boolean(fault));
     said.setAttribute('role', 'status');
-    hard.replaceChildren(el('h2', { textContent: TITLE }, el('small', { textContent: shown.hears && !n ? ' Say a number' : ' On this device only' })), bars, said);
+    hard.replaceChildren(el('h2', { textContent: TITLE }, el('small', { textContent: shown.hears && !n ? ' Say a number' : ' On this device' })), bars, said);
   }
 
   /** The first set nobody has spoken for. @returns {{i: number, lift: string, set: number, reps: number, near: boolean}|null} */
