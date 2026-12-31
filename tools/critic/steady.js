@@ -39,9 +39,23 @@ export function steady() {
   // a fade that begins while nobody turns the clock, on loading or after a tap, waits at its beginning: a short one was over before our clock had moved
   const pin = () => { if (window.rehearsal) move(); frame(pin); };
   frame(pin);
-  // a frame takes 16 ms, and most steps change nothing: only after a change does anybody who watches for sizes have something to hear
-  let changed = true;
-  new MutationObserver(() => { changed = true; }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  /** Who watches for a size hears of it at our step, not at the machine's next frame: a frame takes 16 ms, and a ride has eight thousand steps. */
+  const watched = new Set();
+  window.ResizeObserver = class {
+    constructor(fn) { this.fn = fn; this.on = new Map(); watched.add(this); }
+    observe(e) { this.on.set(e, ''); }
+    unobserve(e) { this.on.delete(e); }
+    disconnect() { this.on.clear(); }
+  };
+  const measure = () => {
+    for (const w of watched) {
+      const list = [];
+      for (const [e, was] of w.on) { const r = e.getBoundingClientRect(), is = `${r.width}x${r.height}`; if (is !== was) { w.on.set(e, is); list.push({ target: e, contentRect: r }); } }
+      if (list.length) w.fn(list, w);
+    }
+  };
+  let tapped = false; // what opens on a tap is fetched, read and run: give the machine a moment before our clock goes on
+  for (const n of ['click', 'submit']) window.addEventListener(n, () => { tapped = true; }, true);
   const still = async () => {
     const from = real();
     for (let quiet = 0; quiet < 8;) {
@@ -53,16 +67,17 @@ export function steady() {
   };
   window.steady = {
     async step() {
+      if (tapped) { tapped = false; await new Promise((ok) => { later(ok, 60); }); }
       await still();
       for (let n = 0; n < 3; n += 1) {
-        const ended = move();
-        if (!ended && !changed) break;
-        changed = false;
-        await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); // what watches for sizes, and what waits for a fade to end, hear of it now
+        measure();
+        if (!move()) break;
+        await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
         await still();
-        if (!ended) break;
       }
     },
+    /** Styles take effect now, and not whenever the machine draws next: a change there and back is then no change, every time. */
+    now: move,
     /** For a picture: a fade is over, an endless one at its beginning. */
     rest() { for (const a of [...moving.keys()]) if (Number.isFinite(endOf(a))) { moving.delete(a); a.finish(); } else { a.currentTime = 0; moving.set(a, window.rehearsal.now()); } },
   };

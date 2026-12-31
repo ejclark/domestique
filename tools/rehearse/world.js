@@ -64,6 +64,7 @@ export function world(opts = {}) {
       let n = 0;
       while (step(upTo)) if ((n += 1) > 20000) throw new Error('a timer asks for no time again and again, last ' + String(last).slice(0, 300));
       paint();
+      window.steady?.now();
       await breathe();
       await window.steady?.step(); // a walk that has to be the same every time (tools/critic/steady.js)
     }
