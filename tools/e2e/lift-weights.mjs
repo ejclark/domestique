@@ -99,7 +99,7 @@ export const liftWeightsScenario = {
     for (const [days, day, has] of DAYS) {
       await size(width, height, true);
       if (days === 4) { await p.evaluate(FOUR); }
-      await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`);
+      await p.go(`${base}strength.html?day=${day}`); await p.waitFor(READY, `the lifting page on ${day}`); await p.letters();
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
       await size(1512, 860, false); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`document.querySelector('#plan .st-lbs').checkVisibility()`, 'the plan on a laptop');
