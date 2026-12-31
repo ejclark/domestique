@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "whole",
+  "--shots",
+  "--scene",
+  "{\"at\":{\"2:rest\":\"five pounds heavier five pounds heavier\",\"4:rest\":\"twenty\",\"6:rest\":\"I need thirty on each hand\",\"9:rest\":\"skip\",\"12:rest\":\"how do I do this\"}}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 166
+}
