@@ -1,0 +1,62 @@
+(The window is 412 by 813.)
+0:00  PAGE ERROR: SyntaxError: Identifier 'finish' has already been declared
+0:10  ON SCREEN NOW: [Menu] | What would you like to do? | [Set up my bike Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.] | [Show me a ride Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed] | A demo ride runs on made-up sensor data. It is not saved to your history. | [Talk with the coach Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.]
+0:10  ON SCREEN NOW (new): Bike coach
+0:11  ON SCREEN NOW (new): [Rides beside you. Speaks when it counts.]
+0:13  PICTURE 01.png: the page as it opens
+0:13  I TAP: Set up my bike
+0:13  ON SCREEN NOW (new): Workout | [Change] | [Go by feel, up to 0 bpm From a guess: max heart rate 0] | [Start ride]
+0:13  GONE AGAIN: "[Rides beside you. Speaks when it counts.]" after 2.5 s, "What would you like to do?" after 3 s, "[Set up my bike Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start.]" after 3 s, "[Show me a ride Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed]" after 3 s, "A demo ride runs on made-up sensor data. It is not saved to your history." after 3 s, "[Talk with the coach Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.]" after 3 s
+0:14  ON SCREEN NOW (new): Preflight | [Coach's voice] | [Heart rate strap] | [Power pedals]
+0:15  NOTE: This page is 1 screens tall.
+0:16  PICTURE 02.png: getting ready
+0:16  I TAP: Change (the workout)
+0:16  ON SCREEN NOW (new): [Done] | [Steady Any length one steady effort Ride as long as you like at an effort you set.] | [30 min recovery spin 30 min · load 11 top Z1, easy Thirty easy minutes in Z1 to help you recover.] | [60 min endurance 60 min · load 41 top Z2, easy An hour of steady Z2, the base most training rests on.] | [20 min tempo 40 min · load 34 top Z3, moderate One steady 20 minutes in Z3 tempo.] | [2 × 12 min sweet spot 49 min · load 47 top Z4, hard Two 12-minute blocks just under FTP.] | [3 × 8 min threshold 52 min · load 55 top Z4, hard Three 8-minute blocks at FTP, in Z4.] | [5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at Z5+ Five 3-minute efforts in Z5, very hard.] | [10 × 30 s anaerobic 30 min · load 28 top Z6, very hard · 5 min at Z5+ Ten 30-second efforts in Z6, with 30 seconds easy between.] | [What FTP, load and the zones mean] (below the screen)
+0:16  GONE AGAIN: "[Change]" after 3 s, "[Go by feel, up to 0 bpm From a guess: max heart rate 0]" after 3 s
+0:18  ON SCREEN NOW (new): Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it.
+0:18  PICTURE 03.png: choosing a workout
+0:18  I TAP: the same button again
+0:18  ON SCREEN NOW (new): [Change] | [Go by feel, up to 0 bpm From a guess: max heart rate 0]
+0:19  I TAP: Menu
+0:19  ON SCREEN NOW (new): Menu | [Past rides What you rode and how it went] | [Your power Your best power for each length, and what targets rest on] | [Settings Your numbers, the coach, ride screens, experiments, intervals.icu] | [Demo Watch a ride, no bike or sensors needed] | [Why Domestique What it is and what it rests on] | [Build & test For building the app: samples, parts, logs] | Build dev
+0:21  PICTURE 04.png: the menu
+0:21  I TAP: Settings
+0:21  ON SCREEN NOW (new): Settings | [Your numbers] | Max heart rate bpm | Threshold heart rate bpm | The heart rate you can hold for about an hour, from a test or your watch. With it, heart-rate zones follow it (Coggan); without it, they follow max heart rate. | FTP watts | Saved on this phone as soon as you leave the box, like every number here. No save button. | They are on this phone only. | [Sign in to keep a copy] | Weight | Add your weight to see watts per kilo. | [Coaching] | [What the coach says] | [Ride screens] | [Experiments] | [Garmin and intervals.icu] (below the screen) | [Talk to the coach] (below the screen) | [Bike and speed] (below the screen)
+0:21  GONE AGAIN: "Menu" after 2 s, "[Past rides What you rode and how it went]" after 2 s, "[Your power Your best power for each length, and what targets rest on]" after 2 s, "[Settings Your numbers, the coach, ride screens, experiments, intervals.icu]" after 2 s, "[Demo Watch a ride, no bike or sensors needed]" after 2 s, "[Why Domestique What it is and what it rests on]" after 2 s, "[Build & test For building the app: samples, parts, logs]" after 2 s, "Build dev" after 2 s
+0:23  PICTURE 05.png: Settings
+0:23  I TAP: Back
+0:23  ON SCREEN NOW (new): Bike coach | [Menu] | Workout | [Change] | [Go by feel, up to 0 bpm From a guess: max heart rate 0] | [Start ride]
+0:24  ON SCREEN NOW (new): Preflight | [Coach's voice] | [Heart rate strap] | [Power pedals]
+0:25  I TAP: Heart rate strap
+0:28  I TAP: Power pedals
+0:31  PICTURE 06.png: both sensors on
+0:31  I TAP: Start ride
+1:06  PICTURE 07.png: riding on target, the first view
+1:46  I TAP: the arrows back to the first view
+2:06  I SAY: how long is left in this one
+2:08  PICTURE 08.png: just after I asked the coach how long is left, 1 of 3, 1 s apart
+2:09  PICTURE 09.png: just after I asked the coach how long is left, 2 of 3, 1 s apart
+2:10  PICTURE 10.png: just after I asked the coach how long is left, 3 of 3, 1 s apart
+2:30  I SAY: should I ease off a little
+2:56  I SAY: stop talking
+3:01  PICTURE 11.png: after I told the coach to stop talking
+3:28  I SAY: talk to me
+3:38  MEANWHILE: the heart rate strap stops sending
+4:00  PICTURE 12.png: the strap has been silent for 22 seconds
+4:00  MEANWHILE: the strap is back
+4:20  MEANWHILE: I drift: my legs give about 45 watts too little
+5:02  PICTURE 13.png: under the target, the coach has just said so
+16:42  PICTURE 14.png: the interval is about to begin, 1 of 4, 5 s apart
+16:47  PICTURE 15.png: the interval is about to begin, 2 of 4, 5 s apart
+16:52  PICTURE 16.png: the interval is about to begin, 3 of 4, 5 s apart
+16:57  PICTURE 17.png: the interval is about to begin, 4 of 4, 5 s apart
+17:32  PICTURE 18.png: working, on target
+17:44  MEANWHILE: the pedals drop out
+18:06  PICTURE 19.png: no power for 22 seconds, in the interval
+18:06  MEANWHILE: the pedals are back
+18:16  MEANWHILE: I overcook it: about 35 watts too much
+18:58  PICTURE 20.png: over the target, the coach has just said so
+22:27  PICTURE 21.png: resting
+26:07  PICTURE 22.png: the second interval
+26:10  I HOLD: the button to finish, for just over a second
+26:15  PICTURE 23.png: the ride is over

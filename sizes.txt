@@ -1,0 +1,248 @@
+01.png (the page as it opens): 45% of the window is empty.
+  13.3%  button Set up my bike Put on your heart rate strap and spin the cra, letters 16 px
+  11.9%  button Talk with the coach Ask it anything out loud as you ride, wi, letters 16 px
+   9.9%  button Show me a ride Try it now: a guided ride of about 2 minutes , letters 16 px
+   4.2%  A demo ride runs on made-up sensor data. It is not saved to , letters 13 px
+   2.8%  What would you like to do?, letters 20 px
+   2.5%  Bike coach, letters 26 px
+   2.1%  Rides beside you. Speaks when it counts., letters 13 px
+   0.2%  the drawing
+
+02.png (getting ready): 65% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+03.png (choosing a workout): 17% of the window is empty.
+  12.5%  button 30 min recovery spin 30 min · load 11 top Z1, easy Thirty ea, letters 16 px
+  12.5%  button 60 min endurance 60 min · load 41 top Z2, easy An hour of st, letters 16 px
+  12.5%  button 20 min tempo 40 min · load 34 top Z3, moderate One steady 20, letters 16 px
+  12.5%  button 2 × 12 min sweet spot 49 min · load 47 top Z4, hard Two 12-m, letters 16 px
+  12.5%  button 3 × 8 min threshold 52 min · load 55 top Z4, hard Three 8-mi, letters 16 px
+  12.5%  button 5 × 3 min VO2 47 min · load 48 top Z5, very hard · 15 min at, letters 16 px
+  10.2%  button START RIDE, letters 24 px
+   4.1%  button 10 × 30 s anaerobic 30 min · load 28 top Z6, very hard · 5 m, letters 16 px
+   2.7%  button Steady Any length one steady effort Ride as long as you like, letters 16 px
+   0.9%  button Done, letters 15 px
+
+04.png (the menu): 72% of the window is empty.
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   2.3%  Past rides, letters 18 px
+   2.3%  Your power, letters 18 px
+   2.3%  Settings, letters 18 px
+   2.3%  Demo, letters 18 px
+   2.3%  Why Domestique, letters 18 px
+   2.3%  Build & test, letters 18 px
+   0.5%  Menu, letters 24 px
+
+05.png (Settings): 80% of the window is empty.
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.3%  The heart rate you can hold for about an hour, from a test o, letters 13 px
+   4.2%  Saved on this phone as soon as you leave the box, like every, letters 13 px
+   2.1%  They are on this phone only. Sign in to keep a copy, letters 13 px
+   2.1%  Add your weight to see watts per kilo., letters 13 px
+   0.9%  They are on this phone only., letters 13 px
+   0.8%  Settings, letters 24 px
+
+06.png (both sensors on): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+07.png (riding on target, the first view): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+08.png (just after I asked the coach how long is left, 1 of 3, 1 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+09.png (just after I asked the coach how long is left, 2 of 3, 1 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+10.png (just after I asked the coach how long is left, 3 of 3, 1 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+11.png (after I told the coach to stop talking): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+12.png (the strap has been silent for 22 seconds): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+13.png (under the target, the coach has just said so): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+14.png (the interval is about to begin, 1 of 4, 5 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+15.png (the interval is about to begin, 2 of 4, 5 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+16.png (the interval is about to begin, 3 of 4, 5 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+17.png (the interval is about to begin, 4 of 4, 5 s apart): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+18.png (working, on target): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+19.png (no power for 22 seconds, in the interval): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+20.png (over the target, the coach has just said so): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+21.png (resting): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+22.png (the second interval): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
+
+23.png (the ride is over): 56% of the window is empty.
+  10.2%  button START RIDE, letters 24 px
+    10%  Domestique didn't finish loading. A ride you were on is kept, letters 16 px
+   6.5%  button Coach's voice, letters 16 px
+   6.5%  button Heart rate strap, letters 16 px
+   6.5%  button Power pedals, letters 16 px
+   2.5%  Bike coach, letters 26 px
+   2.3%  Go by feel, up to 0 bpm, letters 18 px
+   1.2%  button Change, letters 15 px
+   0.2%  the drawing
