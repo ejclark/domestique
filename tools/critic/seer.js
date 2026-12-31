@@ -1,0 +1,105 @@
+/**
+ * What a person's eye meets, moment by moment, for questions.mjs: every line of words on screen with its box, its size, how strongly it stands out
+ * from what is behind it, and what lies over it. Runs in the page (walk.mjs hands it over as text), so it imports nothing. Taken whenever a line
+ * comes or goes, and once a second; the reader's own material (look.js) is left as it is.
+ */
+export function seer() {
+  const rgba = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] ?? 1 }; };
+  const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const lum = (c) => { const v = [c.r, c.g, c.b].map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const root = () => { for (const e of [document.body, document.documentElement]) { const c = rgba(getComputedStyle(e).backgroundColor); if (c?.a > 0.5) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+  /** How strongly words stand out from the ground under them, 1 to 21; null where that ground is a picture. */
+  const contrast = (e) => {
+    const s = getComputedStyle(e), svg = Boolean(e.closest('svg'));
+    let ink = rgba(svg ? s.fill : s.color), faint = 1;
+    if (!ink) return null;
+    const under = [];
+    for (let n = e; n && n !== document.documentElement; n = n.parentElement) {
+      const c = getComputedStyle(n);
+      faint *= Number(c.opacity);
+      if (svg && n.closest('svg')) continue;
+      if (/url\(/.test(c.backgroundImage)) return null;
+      const g = rgba(c.backgroundColor);
+      if (/gradient/.test(c.backgroundImage) && !(g?.a > 0.9)) { const first = rgba(c.backgroundImage); if (first?.a > 0.9) { under.push(first); break; } }
+      if (g?.a > 0) under.push(g);
+      if (g?.a > 0.98) break;
+    }
+    const ground = under.reverse().reduce((b, f) => over(f, b), root());
+    ink = over({ ...ink, a: ink.a * faint }, ground);
+    const [hi, lo] = [lum(ink), lum(ground)].sort((x, y) => y - x);
+    return Math.round((10 * (hi + 0.05)) / (lo + 0.05)) / 10;
+  };
+  /** How strongly a button's own ground stands out from what it lies on: the filled one is the one to press. */
+  const fill = (c) => { const g = rgba(getComputedStyle(c).backgroundColor); if (!(g?.a > 0.3)) return 1; let n = c.parentElement, u = null; for (; n && !(u?.a > 0.9); n = n.parentElement) u = rgba(getComputedStyle(n).backgroundColor); u = u?.a > 0.9 ? u : root(); const [hi, lo] = [lum(over(g, u)), lum(u)].sort((x, y) => y - x); return Math.round((10 * (hi + 0.05)) / (lo + 0.05)) / 10; };
+  const hushed = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (/inset\((50|100)%/.test(c.clipPath) || /^rect\(0/.test(c.clip)) return true; } return false; };
+  /** The part of a box its scrollers and the window let through, and whether a box that can't be scrolled cuts it. */
+  const through = (e, r) => {
+    const b = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    let cut = false;
+    for (let n = e.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const c = getComputedStyle(n);
+      if (n instanceof SVGElement || (c.overflowX === 'visible' && c.overflowY === 'visible')) continue;
+      const q = n.getBoundingClientRect();
+      const was = { ...b };
+      b.l = Math.max(b.l, q.left); b.r = Math.min(b.r, q.right); b.t = Math.max(b.t, q.top); b.b = Math.min(b.b, q.bottom);
+      if ((was.r - b.r > 3 || b.l - was.l > 3) && !/auto|scroll/.test(c.overflowX)) cut = true;
+      if ((was.b - b.b > 4 || b.t - was.t > 4) && !/auto|scroll/.test(c.overflowY)) cut = true;
+    }
+    if (b.r > innerWidth + 2 || b.l < -2) cut = true;
+    return { ...b, cut };
+  };
+  /** What lies over these words: its name, where two of five points or more are under something painted that isn't theirs. */
+  const lid = (e, b) => {
+    const by = new Map();
+    for (const fx of [0.08, 0.3, 0.5, 0.7, 0.92]) {
+      for (const o of document.elementsFromPoint(b.l + (b.r - b.l) * fx, (b.t + b.b) / 2)) {
+        if (o === e || o.contains(e) || e.contains(o)) break;
+        if (o instanceof SVGElement && e.closest('svg') === o.closest('svg')) continue;
+        const c = getComputedStyle(o);
+        if (Number(c.opacity) < 0.3 || o.id === 'critic-code') continue;
+        const paints = (rgba(c.backgroundColor)?.a ?? 0) > 0.5 || /url|gradient/.test(c.backgroundImage) || /^(IMG|CANVAS|VIDEO)$/.test(o.tagName);
+        if (paints) { by.set(o, (by.get(o) ?? 0) + 1); break; }
+      }
+    }
+    const [o, n] = [...by].sort((x, y) => y[1] - x[1])[0] ?? [];
+    return n > 1 ? (o.innerText || o.id || o.className?.baseVal || o.className || o.tagName).toString().replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  };
+  let last = '', lastAt = -1e9;
+  window.seenRows = [];
+  const see = () => {
+    const now = window.rehearsal.now();
+    const front = document.querySelector('[role="dialog"]:not([hidden])');
+    const walker = document.createTreeWalker(front?.getClientRects().length ? front : document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange(), got = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const t = n.data.replace(/\s+/g, ' ').trim(), e = n.parentElement;
+      if (!t || !e || /^(SCRIPT|STYLE|NOSCRIPT|TITLE|OPTION|TEMPLATE)$/.test(e.tagName) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(e)) continue;
+      range.selectNodeContents(n);
+      const r = range.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      got.push({ n, e, t, r });
+    }
+    const key = got.map((g) => g.t.replace(/\d/g, '0')).join('|');
+    if (key === last && now - lastAt < 1000) return;
+    last = key; lastAt = now;
+    const ids = new Map(), idOf = (x) => { if (!ids.has(x)) ids.set(x, ids.size); return ids.get(x); };
+    const lines = got.map(({ e, t, r }) => {
+      const b = through(e, r), on = b.b > 1 && b.t < innerHeight - 1 && b.r > 1 && b.l < innerWidth - 1 && b.r - b.l > 1 && b.b - b.t > 1;
+      const ctl = e.closest('button,a[href],summary,label,input,select,[role=tab],[role=switch]'), s = getComputedStyle(e);
+      const block = e.closest('svg text') ?? e.closest('button,p,h1,h2,h3,li,summary,label,a,td,th,dt,dd,div') ?? e;
+      const m = e.closest('svg') ? Math.hypot(e.getScreenCTM?.()?.b ?? 0, e.getScreenCTM?.()?.d ?? 1) : 1;
+      return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && lid(e, b) && { lid: lid(e, b) }), ...(ctl?.disabled && { dead: 1 }) };
+    });
+    /** Controls in the window whose middle belongs to something else. */
+    const missed = [...document.querySelectorAll('button, a[href], summary, select')].flatMap((c) => {
+      if (front?.getClientRects().length && !front.contains(c)) return [];
+      if (!c.getClientRects().length || !c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || hushed(c)) return [];
+      const r = c.getBoundingClientRect(), b = through(c, r);
+      if (b.b - b.t < r.height * 0.7 || b.r - b.l < r.width * 0.7 || b.t < 0 || b.b > innerHeight || r.width < 4) return [];
+      const hit = document.elementFromPoint((b.l + b.r) / 2, (b.t + b.b) / 2);
+      return !hit || c.contains(hit) || hit.contains(c) || hit.id === 'critic-code' ? [] : [`${(c.innerText || c.getAttribute('aria-label') || c.id).replace(/\s+/g, ' ').trim().slice(0, 40)} under ${(hit.closest('button,a')?.innerText || hit.closest('[id]')?.id || hit.tagName).replace(/\s+/g, ' ').trim().slice(0, 40)}`];
+    });
+    window.seenRows.push({ at: now, missed, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
+  };
+  window.seer = see;
+}

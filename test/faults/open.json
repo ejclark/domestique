@@ -1,0 +1,268 @@
+[
+ {
+  "id": "D01",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The rest says which set was just done as if it came next",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/live-ui.js",
+    "from": "(step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${step.set} of ${step.of}`",
+    "to": "(step.of > 1 ? `Warm-up ${step.set} of ${step.of}` : 'Warm-up') : `set ${Math.max(1, step.set - 1)} of ${step.of}`"
+   }
+  ]
+ },
+ {
+  "id": "D02",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The coach says the rest twice in one breath",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/buddy-words.js",
+    "from": "? `Rest ${sec}.` : down",
+    "to": "? `Rest ${sec}. Rest ${sec}.` : down"
+   }
+  ]
+ },
+ {
+  "id": "D03",
+  "page": "strength.html",
+  "kind": "lost",
+  "what": "How many more he could have done is asked, answered and not kept",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/session.js",
+    "from": "this.log[this.pending].rir = Math.max(0, Math.min(4, n));",
+    "to": "this.log[this.pending].rir = null;"
+   }
+  ]
+ },
+ {
+  "id": "D04",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "A unit gone from the weight",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/words.js",
+    "from": "`${step.weight} lb each hand`",
+    "to": "`${step.weight} each hand`"
+   }
+  ]
+ },
+ {
+  "id": "D05",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The question about the reps left shows without its words when it is spoken, and is gone in a second",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/live-ui.js",
+    "from": "const FRESH_MS = 12000;",
+    "to": "const FRESH_MS = 800;"
+   }
+  ]
+ },
+ {
+  "id": "D06",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "The way to end a workout lies over the microphone",
+  "where": "",
+  "edits": [
+   {
+    "file": "strength.css",
+    "from": null,
+    "to": "\n#live #end, #live [id*=\"end\"] { margin-left: -170px !important; }\n"
+   }
+  ]
+ },
+ {
+  "id": "D07",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "The clock of the rest hidden",
+  "where": "",
+  "edits": [
+   {
+    "file": "strength.css",
+    "from": null,
+    "to": "\n#live [class*=\"clock\"], #live [class*=\"count\"] { visibility: hidden !important; }\n"
+   }
+  ]
+ },
+ {
+  "id": "D08",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "Quiet words nearly as dark as what is behind them",
+  "where": "",
+  "edits": [
+   {
+    "file": "strength.css",
+    "from": null,
+    "to": "\n* { --muted: #2a3040 !important; }\n"
+   }
+  ]
+ },
+ {
+  "id": "D09",
+  "page": "strength.html",
+  "kind": "order",
+  "what": "The set counts down from what is left to nothing said: how many are to go is off by the ones done",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/live-ui.js",
+    "from": "const left = v.of - (v.state === 'switch' ? 0 : v.n);",
+    "to": "const left = v.of;"
+   }
+  ]
+ },
+ {
+  "id": "D11",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The line that says why the clock stands still is gone",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/buddy-ui.js",
+    "from": "v.waiting ? 'The clock waits while we talk.' : ''",
+    "to": "''"
+   }
+  ]
+ },
+ {
+  "id": "D12",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "What to do when stuck, on screen for 1.8 seconds",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/strength/put-down.js",
+    "from": "const STUCK_MS = 4800;",
+    "to": "const STUCK_MS = 1800;"
+   }
+  ]
+ },
+ {
+  "id": "D21",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "The coach's number isn't the number on the screen",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/coach.js",
+    "from": "`Push above ${edge} watts.`",
+    "to": "`Push above ${edge + 20} watts.`"
+   }
+  ]
+ },
+ {
+  "id": "D22",
+  "page": "ride.html",
+  "kind": "order",
+  "what": "Paused, and nothing says so",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/app.js",
+    "from": "  document.body.dataset.paused = String(coach.paused); // the sign",
+    "to": "  document.body.dataset.paused = 'false'; // the sign"
+   }
+  ]
+ },
+ {
+  "id": "D23",
+  "page": "ride.html",
+  "kind": "layout",
+  "what": "Discard looks like the one to press",
+  "where": "",
+  "edits": [
+   {
+    "file": "finish.css",
+    "from": null,
+    "to": "\n.fin-main { background: var(--panel); color: var(--text); }\n.fin-more .fin-act:nth-child(2) { background: var(--go); color: var(--on-go); }\n"
+   }
+  ]
+ },
+ {
+  "id": "D24",
+  "page": "ride.html",
+  "kind": "layout",
+  "what": "The big number of the Dial nearly gone",
+  "where": "",
+  "edits": [
+   {
+    "file": "finish.css",
+    "from": null,
+    "to": "\n.dl-big { opacity: 0.22; }\n"
+   }
+  ]
+ },
+ {
+  "id": "D25",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "How long to hold to finish left out",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/start-stop.js",
+    "from": "`Hold ${holdWords} to finish`",
+    "to": "'Hold to finish'"
+   }
+  ]
+ },
+ {
+  "id": "D26",
+  "page": "ride.html",
+  "kind": "order",
+  "what": "The watts still asked for once the pedals are lost",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/step-stack.js",
+    "from": "=> b.standIn ?? (b.open",
+    "to": "=> (b.open"
+   }
+  ]
+ },
+ {
+  "id": "D27",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "The heads-up of the next interval leaves out what is asked",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/workout.js",
+    "from": "in ${Math.round(left / 1000)} seconds. ${range}`",
+    "to": "in ${Math.round(left / 1000)} seconds.`"
+   }
+  ]
+ },
+ {
+  "id": "D28",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "The time to the next step on one view is a minute out",
+  "where": "",
+  "edits": [
+   {
+    "file": "src/glance-draw.js",
+    "from": "`Next in ${clock(m.leftMs)}: ${name}`",
+    "to": "`Next in ${clock(m.leftMs + 60000)}: ${name}`"
+   }
+  ]
+ }
+]

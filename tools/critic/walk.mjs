@@ -22,6 +22,7 @@ import { MAC_LAPTOP, PIXEL_6, PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from '../rehearse/world.js';
 import { LIFT, RIDE } from './scripts.mjs';
 import { looker } from './look.js';
+import { seer } from './seer.js';
 import { talkText } from './talk.mjs';
 import { sizesText, toText } from './text.mjs';
 import { fingerprint, load } from './gate.mjs';
@@ -71,12 +72,12 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   const site = onLaptop ? await laptop(root) : await serve(root);
   const browser = await launch(solid ? drawsSolid(chrome) : chrome);
   const cdp = await Cdp.open(browser.ws);
-  const rows = [];
-  let pics = 0;
+  const rows = [], seen = [];
+  let kept = {}, pics = 0;
   try {
     const p = await cdp.page(device);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) sessionStorage.setItem('rehearsal:clock', sessionStorage.getItem('rehearsal:clock') ?? '${DAY}');${worldSource()}` });
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})()` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${as === 'ride' ? 'window.lookerByText = true;' : ''}(${looker})();(${seer})()` });
     if (solid) await p.send('Page.addScriptToEvaluateOnNewDocument', { source: SKIP });
     const sec = () => p.evaluate(`Math.round((rehearsal.now() - ${DAY}) / 1000)`);
     const add = (row) => { rows.push(row); return row; };
@@ -106,11 +107,13 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     const pass = async (sec, { until = 'false' } = {}) => {
       const got = await p.evaluate(`looker.pass(${sec * 1000}, () => (${until}))`);
       rows.push(...got.rows);
+      seen.push(...await p.evaluate('window.seenRows.splice(0)'));
       return got.stopped;
     };
     /** The page is up: from here only our hand turns the clock, and it stands at the same moment however long the loading took. */
     const settle = () => p.evaluate(`rehearsal.held = true, rehearsal.run(Math.max(250, Math.ceil((rehearsal.now() - ${DAY}) / 10000) * 10000 - (rehearsal.now() - ${DAY})))`);
     await (as === 'ride' ? RIDE : LIFT)({ p, url: site.url, pass, take, add, sec, settle, minutes, onLaptop, solid });
+    kept = await p.evaluate('Object.fromEntries(Object.entries(localStorage))');
     const errors = await p.evaluate('rehearsal.errors');
     if (errors.length || p.errors.length) add({ s: 0, who: 'PAGE ERROR', what: [...errors, ...p.errors][0] });
   } finally {
@@ -126,6 +129,8 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
   writeFileSync(join(out, 'sizes.txt'), sizesText(rows));
+  writeFileSync(join(out, 'seen.jsonl'), seen.map((r) => JSON.stringify({ ...r, s: Math.round((r.at - DAY) / 100) / 10, at: undefined })).join('\n') + '\n'); // for questions.mjs
+  writeFileSync(join(out, 'kept.json'), JSON.stringify(kept));
   const page = as === 'ride' ? 'ride.html' : 'strength.html';
   writeFileSync(join(out, 'walked.json'), `${JSON.stringify({ page, fingerprint: fingerprint(root, page, load(ROOT).screens[page].also) })}\n`); // which version this was, for a walk made on another machine (critic.mjs --walked)
   return { moments: rows.length, pictures: pics, seconds: Math.round((Date.now() - from) / 1000) };

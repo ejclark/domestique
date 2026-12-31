@@ -77,6 +77,7 @@ export function looker() {
     const next = new Map();
     for (const l of now) next.set(still(l), up.get(still(l)) ?? { line: l, at: r.now() });
     up = next;
+    window.seer?.();
     return fresh.length + gone.length;
   };
   /**
