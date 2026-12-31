@@ -1,5 +1,11 @@
 [
   {
+    "sha": "7fa0ea3",
+    "at": "2026-12-31T19:34:30.778Z",
+    "run": "53026084095",
+    "note": "Write down every piece the release's walks meet; Stop a release on a piece nobody has accounted for; Know old pieces by every way we name them; +5 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "2700196",
     "at": "2026-12-31T19:14:39.553Z",
     "run": "53023197246",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T04:22:06.730Z",
     "run": "52900395899",
     "note": "Tap the middle of what is drawn on every Lifting screen; Make How to a button of its own, and leave the film bare; Read the lifting page with How to as a button: nothing worse than before; +1 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "9d848e9",
-    "at": "2026-12-30T20:37:56.346Z",
-    "run": "52834765360",
-    "note": "Let a draft fail its checks without failing the run; Break one browser part on purpose, as a trial; End a broken draft on a red check, and name what failed; +13 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

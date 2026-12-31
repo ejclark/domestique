@@ -1,0 +1,37 @@
+{
+  "before": "2700196bece0159e0e589d761ff2255303d9942b",
+  "after": "7fa0ea3b26c92229cb2c08dbaf18435bd6a55e4f",
+  "paths": 17,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/adr/0135-every-piece-on-every-screen-is-accounted-for.md",
+      "docs/adr/README.md",
+      "docs/lessons/a-planted-fault-nobody-could-see.md",
+      "docs/parts.md",
+      "test/pieces.test.js",
+      "test/screens-today.test.js",
+      "tools/e2e/lift-front.mjs",
+      "tools/e2e/lift-screens.mjs",
+      "tools/e2e/lift-taps.mjs",
+      "tools/e2e/run.mjs",
+      "tools/layout/screen-checks.mjs",
+      "tools/pieces/look.js",
+      "tools/pieces/names.mjs",
+      "tools/pieces/note.mjs",
+      "tools/pieces/on-purpose.js",
+      "tools/pieces/plants.mjs",
+      "tools/pieces/sort.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 15
+  },
+  "skipped": [],
+  "kept": []
+}
