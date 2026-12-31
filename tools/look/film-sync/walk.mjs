@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'; import 
 import { Cdp, findChrome, launch, serve } from '../../e2e/run.mjs'; import { MAC_LAPTOP, PIXEL_6 } from '../../e2e/devices.mjs';
 const a = process.argv, opt = (f) => a[a.indexOf(f) + 1], out = opt('--out'), root = mkdtempSync(join(tmpdir(), 'film-')); mkdirSync(out, { recursive: true });
 cpSync(fileURLToPath(new URL('./film/', import.meta.url)), root, { recursive: true }); execFileSync('tar', ['xz', '-C', root], { input: Buffer.from(opt('--page'), 'base64') });
-const site = await serve(root), browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), said = []; const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const site = await serve(root), browser = await launch(findChrome(), { solid: true }), cdp = await Cdp.open(browser.ws), said = []; const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 for (const d of JSON.parse(opt('--plan'))) {
   const [w, h] = d.size.split('x').map(Number), base = w < 600 ? PIXEL_6 : MAC_LAPTOP, p = await cdp.page({ ...base, metrics: { ...base.metrics, width: w, height: h, deviceScaleFactor: d.dpr ?? 1 } });
   if (d.slow) await p.send('Emulation.setCPUThrottlingRate', { rate: d.slow }); await p.go(`${site.url}index.html${d.at ?? ''}`); try { await p.waitFor('lift.K || lift.error', 'the film', 40000); } catch (e) { said.push(e.message); }
