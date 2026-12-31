@@ -24,17 +24,16 @@ export function steady() {
 
   const moving = new Map(); // a style that moves -> when our clock first saw it
   const endOf = (a) => a.effect?.getComputedTiming().endTime;
-  /** Every style that moves stands where our clock says. @returns {boolean} whether one came to its end */
+  let over = false; // one came to its end, and nobody has heard of it yet
+  /** Every style that moves stands where our clock says. */
   const move = () => {
     const now = window.rehearsal.now();
-    let ended = false;
     for (const a of document.getAnimations()) {
       if (!moving.has(a)) { if (a.playState !== 'running') continue; moving.set(a, now); a.pause(); }
       const end = endOf(a), at = (now - moving.get(a)) * Math.abs(a.playbackRate || 1);
-      if (Number.isFinite(end) && at >= end) { moving.delete(a); a.finish(); ended = true; } else a.currentTime = at;
+      if (Number.isFinite(end) && at >= end) { moving.delete(a); a.finish(); over = true; } else a.currentTime = at;
     }
     for (const a of moving.keys()) if (a.playState === 'idle' || a.playState === 'finished') moving.delete(a);
-    return ended;
   };
   // a fade that begins while nobody turns the clock, on loading or after a tap, waits at its beginning: a short one was over before our clock had moved
   const pin = () => { if (window.rehearsal) move(); frame(pin); };
@@ -71,7 +70,9 @@ export function steady() {
       await still();
       for (let n = 0; n < 3; n += 1) {
         measure();
-        if (!move()) break;
+        move();
+        if (!over) break;
+        over = false;
         await new Promise((ok) => { frame(() => ok()); later(ok, 100); }); // what waits for a fade to end hears of it with the next frame
         await still();
       }
