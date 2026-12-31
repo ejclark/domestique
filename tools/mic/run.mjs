@@ -18,7 +18,7 @@
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
- *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1 --cut 3 (tenths of a second of quiet that end a line)
+ *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, src/page-ear.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1 --cut 3 (tenths of a second of quiet that end a line)
  *   ... --plan orders     short orders in four rooms, judged by what the app makes of them (orders.mjs)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
@@ -278,13 +278,14 @@ async function told(p) {
 }
 
 /** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
-const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')), cut: Number(opt('--cut', '0')) })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
+const inPage = (name) => `window.micEngine = ${JSON.stringify(name)};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : `(() => { ${readFileSync(join(import.meta.dirname, '../../src/page-ear.js'), 'utf8').replace(/^export /gm, '')}
+const tell = (k, d = {}) => window.micAdd(k === 'ready' || k === 'fail' ? 'engine' : k, k === 'ready' ? { name: ${JSON.stringify(name)}, took: d.took } : k === 'pass' ? { busy: Math.round(d.busy * 1000) / 1000, sound: d.sound } : d); window.SpeechRecognition = pageEar({ tell, ...${JSON.stringify({ engine: '/tools/mic/engine/index.js', size: name.split('-')[1], terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')), cut: Number(opt('--cut', '0')) })}, worker: () => new Worker('/tools/mic/page-ear-worker.js', { type: 'module' }) }).Recognition; })()`}`;
 /** The engine as its makers give it out, and our worker around it, beside the page. */
 function fit(home, dir) {
   const to = join(home, 'tools/mic'), box = join(dir, 'box');
   mkdirSync(join(to, 'engine'), { recursive: true });
   mkdirSync(box);
-  if (!existsSync(join(to, 'in-page-moonshine.js'))) copyFileSync(join(import.meta.dirname, 'in-page-moonshine.js'), join(to, 'in-page-moonshine.js'));
+  copyFileSync(join(import.meta.dirname, '../../two-mics-worker.js'), join(to, 'page-ear-worker.js'));
   sh('npm', ['pack', '@moonshine-ai/moonshine-wasm@0.1.6', '--pack-destination', dir, '--silent']);
   sh('tar', ['xzf', join(dir, 'moonshine-ai-moonshine-wasm-0.1.6.tgz'), '-C', box]);
   cpSync(join(box, 'package/dist'), join(to, 'engine'), { recursive: true });

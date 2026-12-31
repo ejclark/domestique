@@ -17,3 +17,19 @@
 .hr li::before { content: '✓'; position: absolute; left: 0; color: var(--ok); font-weight: 800; }
 .hr li[data-ok="no"]::before { content: '✕'; color: var(--warn); }
 .hr li b { color: var(--strong); }
+
+/* Two microphones on a laptop (two-mics.html): read from where he lifts, so everything is larger. */
+.hr.wide main { max-width: 860px; font-size: 26px; }
+.hr.wide h1 { font-size: 52px; }
+.hr.wide .small { font-size: 20px; }
+.hr.wide .say b { font-size: clamp(72px, 13vw, 150px); }
+.hr .both { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hr .both i { padding: 14px; border: 2px solid var(--rule); border-radius: 18px; color: var(--muted); font-style: normal; font-weight: 700; text-align: center; }
+.hr .both i.ok { border-color: var(--ok); color: var(--ok); }
+.hr .both i.ok::after { content: ' ✓'; }
+.hr table { width: 100%; border-collapse: collapse; }
+.hr th, .hr td { padding: 12px 0; border-bottom: 1px solid var(--rule); text-align: right; }
+.hr th:first-child { text-align: left; font-weight: 500; }
+.hr td, .hr tr:first-child th { color: var(--strong); font-weight: 700; }
+.hr button.quiet { min-height: 48px; background: none; color: var(--muted); font-size: 18px; }
+.hr a { color: var(--strong); }
