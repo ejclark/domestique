@@ -34,6 +34,8 @@ const DUE = {
 /** "Hold on, my phone is ringing", "just a sec": more time, whatever comes after it. */
 const HOLD = /^(?:(?:oh|ok|okay|hey|no|just|please|coach) )*(?:hold on|hang on|wait|(?:just )?(?:a|one) (?:sec|second|minute|moment))\b/;
 /** @param {string} text */
+/** "Wait", in any of its forms, with no amount of time in it. @param {string} text */
+export const waitsFor = (text) => { const t = normal(text); return (HOLD.test(t) || /\bnot (ready|yet|quite)\b/.test(t)) && !/\b(more|\d+|thirty|fifteen|minutes?|rest)\b/.test(t.replace(/\b(a|one) minute\b/, '')); };
 export const holdsOn = (text) => { const t = normal(text); return HOLD.test(t) && t.split(' ').length <= 12; };
 /** Yes to "Through?", and what it is written as. */
 const YES = /^(?:(?:yes|yeah|yep|yup|yet|ya|yah|sure|of course|i am|im|through|correct|right|again|uh|again) ?)+$/;

@@ -8,5 +8,5 @@ import { wears } from './wears.js';
 /** @param {{lift: string, round: number, step: number}} at */
 export const stepFile = (at) => `${at.lift}-${stepsOf(at)[at.step].part}${roundOf(at).bells ? '-bells' : ''}`;
 export const stepUrl = (at) => new URL(`../lifter3d/way-in/stills/${wears() === 'bare' ? 'bare/' : ''}${stepFile(at)}.webp`, import.meta.url).href;
-/** One picture for both feet: the other one in front is the same picture turned round (position.css), as the live one does it. */
+/** One picture for both feet: the other one in front is the same picture turned round (strength-lesson.css), as the live one does it. */
 export const stepPic = (at) => `<img class="st-pos-still" src="${stepUrl(at)}" data-turned="${mirrored(at)}" alt="" width="860" height="860" decoding="async">`;

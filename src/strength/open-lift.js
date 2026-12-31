@@ -13,10 +13,10 @@ export const OPEN_KEY = K.liftOpen;
  * Write the workout down. Nothing is kept before the first set starts.
  * @param {Storage} storage @param {{session: Session, workout: object, dayId: string|null, watch: boolean}} run gate: the clock was waiting for "ready"; answer: the coach's last, still up; swapped: the lift each backup stands in for (swap.js); partOf: a second go, and the first one's time (visits.js); pace: when it was to be over (pace.js) @param {number} now
  */
-export function keepOpen(storage, { session, workout, dayId, watch, gate = false, answer = '', pace = null, swapped = null, partOf = null }, now) {
+export function keepOpen(storage, { session, workout, dayId, watch, gate = false, still = null, answer = '', pace = null, swapped = null, partOf = null }, now) {
   if (session.phase === 'ready' || session.phase === 'done') return;
   try {
-    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, gate, answer, pace, swapped, ...(partOf && { partOf }), session: session.snapshot() }));
+    storage.setItem(OPEN_KEY, JSON.stringify({ savedAt: now, workout, dayId, watch, gate, ...(still != null && { still }), answer, pace, swapped, ...(partOf && { partOf }), session: session.snapshot() }));
   } catch {
     /* storage full: the workout goes on, and saves as usual if it reaches its end */
   }
@@ -45,7 +45,7 @@ export const isCold = (open, now) => now - open.savedAt >= COLD_MS;
 export const backLine = (open, now) => (isCold(open, now) ? `Back in ${open.workout.name}. Do a light set first.` : `Back in ${open.workout.name}, where you left it.`);
 
 /** Back within a moment: does the clock wait for "ready"? null: not that quick, so it does. */
-export const briefly = (open, now) => (open.session.phase === 'rest' && open.session.restEnd && wasBrief(now, open.savedAt) ? { gate: Boolean(open.gate), answer: open.answer ?? '' } : null);
+export const briefly = (open, now) => (open.session.phase === 'rest' && open.session.restEnd && wasBrief(now, open.savedAt) ? { gate: Boolean(open.gate), ...(open.still != null && { still: open.still }), answer: open.answer ?? '' } : null);
 
 /**
  * A page that only loaded again, in the tab the lift was on in, moments ago: the lifter is across the room and touched nothing, so

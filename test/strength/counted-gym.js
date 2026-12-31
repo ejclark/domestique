@@ -18,7 +18,7 @@ export function countedGym(o = {}) {
     else if (what === 'go') count.go(now());
     else if (what === 'at') return count.at(n, now());
     else if (what === 'pace') count.pace(n, now());
-    else if (what === 'wait') { if (state === 'finished') return false; if (state === 'follow') { count.pace(1.2, now()); return 'slower'; } count.later(WAIT_SEC); return 'held'; }
+    else if (['wait', 'more'].includes(what)) { if (state === 'finished') return false; if (state === 'follow') { count.pace(1.2, now()); return 'slower'; } if (what === 'wait' && count.view(now()).side === 1 && !count.from) return 'back'; count.later(WAIT_SEC); return 'held'; }
     return true;
   };
   const tick = () => {
@@ -27,7 +27,7 @@ export function countedGym(o = {}) {
       if (['go', 'set-start', 'back'].includes(ev.type)) { count = new RepCount(ev.step, { now: ev.at, lead: getIn(ev.step) }); from = ev.at; was = null; }
     }
     if (session.phase !== 'set' || !count) return;
-    if (g.voice.active()) count.wait(now());
+    if (b.holdsCount(now())) count.wait(now());
     const v = count.view(now()), word = countSay(v, was, session.step.ex), then = sayAfter(v, was, session.step);
     if (v.state === 'finished' && was?.state !== 'finished') through = now();
     if (v.state === 'finished' && now() - through > DONE_SEC * 1000) b.countedOut();
