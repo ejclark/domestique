@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f7bfe28",
+    "at": "2026-12-31T11:24:17.960Z",
+    "run": "52955720571",
+    "note": "Stop a release that can't be bundled, and build a way back with its own tools; Build a changed copy of the site with this checkout's own tools. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "ddea766",
     "at": "2026-12-31T10:55:52.049Z",
     "run": "52951694664",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T09:33:04.901Z",
     "run": "52721635185",
     "note": "Break the lifting coach on purpose with every change; Make every planted lifting bug count, and excuse nothing in the check; Use plainer made-up lines in the count's test; +11 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "aa26b27",
-    "at": "2026-12-30T09:12:43.238Z",
-    "run": "52718339724",
-    "note": "Follow the workout open on the phone, big on the laptop; Put the line about the phone where nothing else stands; Lift the line about the phone over the foot of a rest; +2 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
