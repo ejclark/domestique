@@ -1,0 +1,88 @@
+{
+ "fit": {
+  "heard": 0,
+  "soon": null,
+  "deaf": 22.4,
+  "deafAt": 3
+ },
+ "no": [
+  "heard 0 of 100 lines, not 80",
+  "one line in ten took over Infinity s to show, not 3",
+  "deaf for 22.4 s from 3 s in, without a word about it"
+ ],
+ "plan": [
+  [
+   "ramble",
+   30,
+   0.6
+  ],
+  [
+   "quiet",
+   8
+  ]
+ ],
+ "net": [],
+ "way": "local",
+ "music": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 8,
+  "heard": 0,
+  "half": null,
+  "nine": null,
+  "worst": null,
+  "missed": [
+   3,
+   6,
+   10,
+   13,
+   16,
+   17,
+   19,
+   22
+  ]
+ },
+ "listener": {
+  "lines": 8,
+  "heard": 0,
+  "half": null,
+  "nine": null,
+  "worst": null,
+  "missed": [
+   3,
+   6,
+   10,
+   13,
+   16,
+   17,
+   19,
+   22
+  ]
+ },
+ "results": 0,
+ "counts": {
+  "local": 2,
+  "start": 3,
+  "state": 3,
+  "audiostart": 3,
+  "play": 1,
+  "soundstart": 1,
+  "speechstart": 1,
+  "speechend": 1,
+  "soundend": 1,
+  "audioend": 2,
+  "end": 2,
+  "error": 1
+ },
+ "scraps": 0,
+ "heard": 0,
+ "errors": [
+  {
+   "t": 34.426,
+   "k": "error",
+   "id": 2,
+   "error": "no-speech",
+   "message": ""
+  }
+ ]
+}
