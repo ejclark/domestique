@@ -1,0 +1,17 @@
+(node:1651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:child_process:567
+  validateString(file, 'file');
+  ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "file" argument must be of type string. Received null
+    at normalizeSpawnArguments (node:child_process:567:3)
+    at spawn (node:child_process:780:13)
+    at start (file:///Users/runner/work/domestique/domestique/job/tools/e2e/run.mjs:180:16)
+    at launch (file:///Users/runner/work/domestique/domestique/job/tools/e2e/run.mjs:175:38)
+    at file:///Users/runner/work/domestique/domestique/job/tools/look/letters-probe.mjs:8:45
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v22.24.0
