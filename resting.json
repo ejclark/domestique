@@ -1,0 +1,202 @@
+{
+ "over": false,
+ "minutes": 19,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "at": {
+   "1:rest": "dead"
+  },
+  "sets": 6,
+  "laptop": true
+ },
+ "setsDone": 6,
+ "setsSaved": 15,
+ "repsDone": "10,10,10,10,10,10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": null,
+ "moves": [
+  {
+   "at": "  9:03",
+   "after": 2,
+   "clock": "0:45",
+   "words": "Left knee down. Tuck your hips under, then ease them forward."
+  },
+  {
+   "at": " 13:42",
+   "after": 4,
+   "clock": "0:45",
+   "words": "Right knee down. Tuck your hips under, then ease them forward."
+  }
+ ],
+ "differs": [],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": "  8:33",
+   "name": "Row",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 10:59",
+   "name": "Bench press",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 13:12",
+   "name": "Row",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 15:38",
+   "name": "Bench press",
+   "reps": 10,
+   "again": 3
+  },
+  {
+   "at": " 17:51",
+   "name": "Row",
+   "reps": 10,
+   "again": 3
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:34",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:56",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:06",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:08",
+   "said": "ready",
+   "sec": 22.6,
+   "times": 3
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:16",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:17",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:24",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:25",
+   "after": 0,
+   "sec": 41,
+   "stood": 9
+  },
+  {
+   "at": "  5:56",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  5:57",
+   "after": 1,
+   "sec": 34,
+   "stood": 30
+  },
+  {
+   "at": "  8:33",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  8:34",
+   "after": 2,
+   "sec": 59
+  },
+  {
+   "at": " 10:59",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": " 10:59",
+   "after": 3,
+   "sec": 11
+  },
+  {
+   "at": " 13:12",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 13:13",
+   "after": 4,
+   "sec": 59
+  },
+  {
+   "at": " 15:38",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 15:38",
+   "after": 5,
+   "sec": 11
+  }
+ ],
+ "errors": [],
+ "took": 24
+}

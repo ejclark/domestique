@@ -1,0 +1,6 @@
+resting: as far as asked, 19 min, 6 sets done, 15 saved, 2 gentle moves, 0 times the two screens differed, 0 times the coach spoke over him, 0 errors (24 s)
+dies: as far as asked, 19 min, 6 sets done, 15 saved, 2 gentle moves, 0 times the two screens differed, 2 times the coach spoke over him, 0 errors (21 s)
+comesBack: as far as asked, 23 min, 9 sets done, 15 saved, 2 gentle moves, 0 times the two screens differed, 1 times the coach spoke over him, 0 errors (27 s)
+hushed: as far as asked, 19 min, 6 sets done, 15 saved, 2 gentle moves, 0 times the two screens differed, 0 times the coach spoke over him, 0 errors (22 s)
+(node:2686) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
