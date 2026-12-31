@@ -1,5 +1,11 @@
 [
   {
+    "sha": "6b745dc",
+    "at": "2026-12-31T23:57:23.527Z",
+    "run": "53058315725",
+    "note": "Refuse new code that nobody uses, from what the build knows; Import from the file that has it, and keep our tools out of the app; Fetch whereIs, K and kindOf from the files that have them now; +5 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "2054e7f",
     "at": "2026-12-31T23:22:38.237Z",
     "run": "53054401147",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T10:55:52.049Z",
     "run": "52951694664",
     "note": "Let a made-up voice talk to real Chrome's microphone; Match what was heard to what was said, word by word in order; Play the same talk on a Mac, to another listener, with what Chrome sent; +6 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "595acc1",
-    "at": "2026-12-31T10:38:04.148Z",
-    "run": "52949016872",
-    "note": "Look at what the live site sends (goes out again before release); Take the look at the live site out again; Stop a release that sends more than it has to; +36 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
