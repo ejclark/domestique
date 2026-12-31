@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+/**
+ * The browser run on the app as it goes out: built and bundled by the release's own script, not the source files the gate walks. By hand, on GitHub:
+ *   node tools/look/ask.mjs run tools/e2e/as-released.mjs [--part 1/3] [--only "a whole lift"]
+ * Our own scripts lie beside the bundle under their old names, as a phone never sees them, because some scenarios read the saved rides through them.
+ */
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { filesIn } from '../weight/slim.mjs';
+
+const repo = fileURLToPath(new URL('../..', import.meta.url)), site = join(mkdtempSync(join(tmpdir(), 'as-released-')), 'site');
+const built = spawnSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, site, 'a5'.repeat(20)], { encoding: 'utf8' });
+if (built.status || /NOT bundled/.test(built.stderr)) { console.error(built.stderr); process.exit(1); }
+for (const f of filesIn(join(repo, 'src'))) { const at = join(site, relative(repo, f)); if (f.endsWith('.js') && !existsSync(at)) cpSync(f, at); }
+process.exit(spawnSync(process.execPath, [join(repo, 'tools/e2e/run.mjs'), '--require', '--root', site, ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 1);
