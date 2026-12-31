@@ -1,0 +1,3 @@
+176 looks, 259 faults, 35.2 s of asking, the whole run 56 s, 0 walks failed
+(node:2665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
