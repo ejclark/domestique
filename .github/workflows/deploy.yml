@@ -166,6 +166,21 @@ jobs:
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
           [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
 
+  # Eight plain questions, asked of every moment of a workout, of one that shows every other kind of lift, and of a ride (docs/adr/0131). No model reads anything.
+  questions:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Can he see it, does he know what to do, is anything lost?
+        run: timeout 400 node tools/critic/questions.mjs --walk
+
   # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
   # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
   faults:
@@ -253,8 +268,8 @@ jobs:
   # Opened again (`reopened`) it is strict too: the same commit may still carry a green `test` from when it was ready, and only a new `test` replaces it.
   test:
     if: always() && github.ref != 'refs/heads/main'
-    needs: [unit, reading, e2e, faults, home, inside]
-    name: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' && (needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
+    needs: [unit, reading, e2e, questions, faults, home, inside]
+    name: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' && (needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.questions.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
@@ -269,15 +284,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
-          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 10 ]
-      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 11 ]
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.questions.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
     # All passed, here or in the pull request with these very files, or it is a rollback to a commit that passed when it shipped.
     # `!cancelled()` lets a rollback through with them skipped; without it a
     # skipped job skips whatever needs it.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || needs.same.outputs.tested == 'yes' || (needs.unit.result == 'success' && needs.reading.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
-    needs: [same, unit, reading, e2e, faults]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || needs.same.outputs.tested == 'yes' || (needs.unit.result == 'success' && needs.reading.result == 'success' && needs.e2e.result == 'success' && needs.questions.result == 'success' && needs.faults.result == 'success')) }}
+    needs: [same, unit, reading, e2e, questions, faults]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
