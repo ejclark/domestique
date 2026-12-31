@@ -567,10 +567,11 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** Finish, once it is wired: what it says is Hold's (ride-bar.js). */
+let ending = null;
 /** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
-let finish = null;
 function showStop(demo, asking = false) {
-  finish.say(stopNote(demo), asking);
+  ending.say(stopNote(demo), asking);
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
 /** The mic, the coach's voice and any lost sensor, top right (gear.js): repainted once a second, and as soon as one changes. */
@@ -887,7 +888,7 @@ function stopRide() {
   riding = false;
   stay();
   document.body.dataset.riding = 'false';
-  finish.hush();
+  ending.hush();
   $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
@@ -1097,7 +1098,7 @@ async function main() {
     wordsBox.addEventListener('change', () => phone.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
   pauseButton($('pause'), { isRiding: () => riding, onToggle: togglePause });
-  finish = startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
+  ending = startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));
