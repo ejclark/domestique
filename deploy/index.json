@@ -1,5 +1,11 @@
 [
   {
+    "sha": "cfe04c3",
+    "at": "2026-12-31T18:44:21.905Z",
+    "run": "53018756768",
+    "note": "Play the made-up workouts to a recogniser inside the page; Say what draws the lifter while a recogniser runs beside him; Let the whole lifting page talk to a Mac too; +12 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "4bc7791",
     "at": "2026-12-31T15:30:09.376Z",
     "run": "52990637105",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T16:06:05.857Z",
     "run": "52787182188",
     "note": "Film four lifts' mistakes before the app has them; See the curl from a little behind, and one whole arm of the raise; Keep the row's mistake to the one mistake; +4 more. Look at screens: strength, lift-today, lift-set."
-  },
-  {
-    "sha": "b005903",
-    "at": "2026-12-30T14:37:04.163Z",
-    "run": "52771139813",
-    "note": "Say which answer a slow browser walk waited for; Time what the two-device walk stands still on (to be taken out); Count only the home's requests in the two-device walk; +12 more. Look at screens: lift-remark, lift-next."
   }
 ]
