@@ -1,0 +1,58 @@
+
+main address 
+ 0.81 -- address 0
+0.83 ask /apps.html  mode navigate
+0.83 end /apps.html true
+0.87 front: ok; open: 
+0.92 ask /strength.html?day=easy  mode navigate
+0.92 end /strength.html?day=easy true
+1.03 lifting: ok; open: 
+1.49 ask /version.json  mode cors
+1.49 end /version.json true
+1.54 ask /version.json  mode cors
+1.54 end /version.json true
+1.54 ask /sw.js script mode same-origin
+1.54 end /sw.js true
+6.69 films [["blob:",true,0]]
+6.70 -- address 1
+6.71 ask /apps.html  mode same-origin
+6.71 end /apps.html true
+6.71 front: ok; open: 
+6.80 ask /version.json  mode cors
+6.80 end /version.json true
+8.33 ask /sw.js script mode same-origin
+8.33 end /sw.js true
+26.71 lifting: HANGS; open: 
+main address, no film 
+ 41.92 -- address, no film 0
+41.93 ask /apps.html  mode navigate
+41.93 end /apps.html true
+41.93 front: ok; open: 
+41.94 ask /strength.html?day=easy  mode navigate
+41.94 end /strength.html?day=easy true
+41.94 lifting: ok; open: 
+42.11 ask /version.json  mode cors
+42.11 end /version.json true
+42.11 ask /version.json  mode cors
+42.11 end /version.json true
+42.11 ask /sw.js script mode same-origin
+42.11 end /sw.js true
+46.26 -- address, no film 1
+46.26 ask /apps.html  mode same-origin
+46.26 end /apps.html true
+46.27 front: ok; open: 
+46.34 ask /version.json  mode cors
+46.34 end /version.json true
+47.86 ask /sw.js script mode same-origin
+47.86 end /sw.js true
+66.27 lifting: HANGS; open: 
+=== main
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+=== source
+address: ok ok ok ok ok ok ok ok
+address, no film: ok ok ok ok ok ok ok ok
+link: ok timed out waiting for lifting
+(node:2445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
