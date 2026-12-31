@@ -1,0 +1,5 @@
+Google Chrome 159.0.8154.58 | 66 s of talk, 14 lines
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+{"plan":[["ramble",40,0.6],["quiet",6],["test",3,4]],"net":[],"way":"service","music":"0","coach":"0","onScreen":{"lines":14,"heard":10,"half":0,"nine":13.334875,"worst":13.334875,"missed":[33,43,48,53]},"taken":{"lines":14,"heard":10,"half":15.201,"nine":26.6304375,"worst":26.6304375,"missed":[33,43,48,53]},"results":198,"counts":{"start":2,"state":2,"audiostart":2,"play":1,"soundstart":1,"speechstart":1,"result":198,"words":194,"heard":11,"same":4,"speechend":1,"soundend":1,"audioend":1,"end":1},"scraps":7,"heard":11,"errors":[]}
+(node:2568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
