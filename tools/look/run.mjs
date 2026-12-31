@@ -4,7 +4,7 @@
  * it said and how it ended beside what it made, so a run that failed is as easy to read as one that didn't.
  *
  * "No" is an answer: a check that failed, or a page that broke, goes home to the job that asked, whose ask.mjs ends with 1 on it. So this
- * run on GitHub is red, and mails the owner, only when the tool never ran or its machine gave out. Cut off after 20 minutes is an answer too
+ * run on GitHub is red, and mails the owner, only when the tool never ran or its machine gave out. Cut off when its time is up is an answer too
  * (124): the job that asked is told so, with all the tool had said, and only that job can ask for less at a time (ADR 0110).
  *
  * With {root} in the words, the tool is the one beside this file and {root} is the checkout it looks at: today's camera on yesterday's page.
@@ -18,10 +18,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { askProblem } from './look.mjs';
 
 const OURS = fileURLToPath(new URL('../../', import.meta.url));
-const MOST_MS = 20 * 60000;
+/** Twenty minutes, or what was asked for (--minutes), an hour at most: a whole workout is as long as it is. */
+export const mostMs = (minutes) => Math.min(60, Math.max(1, Number(minutes) || 20)) * 60000;
 
 /** @param {{ask: string[], root: string, out: string, ms?: number}} o @returns {{code: number, seconds: number, ran: boolean}} ran: it ended by itself, whatever it said, or used up its time */
-export function look({ ask, root, out, ours = OURS, ms = MOST_MS }) {
+export function look({ ask, root, out, ours = OURS, ms = mostMs() }) {
   mkdirSync(out, { recursive: true });
   const began = Date.now();
   const end = (code, log, ran = false) => {
@@ -42,7 +43,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const opt = (f) => resolve(a[a.indexOf(f) + 1]);
   let ask = null;
   try { ask = JSON.parse(process.env.ASK ?? ''); } catch { /* askProblem says it */ }
-  const r = look({ ask, root: opt('--root'), out: opt('--out') });
+  const r = look({ ask, root: opt('--root'), out: opt('--out'), ms: mostMs(process.env.MINUTES) });
   console.log(JSON.stringify(r));
   if (r.ran && r.code) console.log(`::notice title=${r.code === 124 ? 'Cut off, out of time' : `It said no (${r.code})`}::the job that asked has the answer; result.json and log.txt are kept with it`);
   process.exitCode = r.ran ? 0 : 1;
