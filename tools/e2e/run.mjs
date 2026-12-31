@@ -34,6 +34,7 @@
  *   lifting from the laptop   served by tools/local/, a change taken at a rest, the lift on the disk (laptop.mjs)
  *   lifts from the laptop, on the phone   signed in once through a small window of the public site, a try left out, then by itself (lifts-across.mjs)
  *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mjs, ADR 0119)
+ *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mjs, ADR 0135)
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
@@ -79,6 +80,7 @@ import { todayScenario } from './today.mjs';
 import { appsScenario } from './apps.mjs';
 import { laptopScenario, looksScenario } from './laptop.mjs';
 import { hearScenario } from '../hear/walk.mjs';
+import { twoMicsScenario } from '../hear/two-mics.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
@@ -142,7 +144,7 @@ export function findChrome(env = process.env) {
  * from the checkout's commit). Refuses paths outside the root.
  * @param {string} [root] @returns {Promise<{url: string, close: () => void}>}
  */
-export function serve(root = ROOT) {
+export function serve(root = ROOT, headers = {}) {
   let down = false; // no signal, for a test that wants none
   let slow = 0; // ms before each answer
   const server = createServer((req, res) => (down ? req.socket.destroy() : slow ? setTimeout(answer, slow, req, res) : answer(req, res)));
@@ -154,7 +156,7 @@ export function serve(root = ROOT) {
     if (rel === '/ride.html' && !existsSync(file)) file = join(root, 'index.html'); // a checkout from before ADR 0057
     if (rel === '/version.json' && !existsSync(file)) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: `local ${localSha(root)}` })); // the build makes it on Pages
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': process.env.AS_RELEASED ? 'max-age=600' : 'no-store' }); // as GitHub Pages says it: after a no-store Chrome won't always keep a page for the way back
     res.end(readFileSync(file));
   };
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close(), down: (on) => { down = on; }, slow: (ms) => { slow = ms; } })));
@@ -992,6 +994,7 @@ export const SCENARIOS = [
   looksScenario,
   liftsAcrossScenario,
   hearScenario,
+  twoMicsScenario,
   returnScenario,
   bigScreenScenario,
   liftFrameScenario,
