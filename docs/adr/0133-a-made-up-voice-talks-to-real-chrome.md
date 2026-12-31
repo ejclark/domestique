@@ -16,6 +16,8 @@ listening had never been tested. Eric: "shouldn't that be something that we shou
   On a crawling one `end` waits for the backlog, 35 s and more, while the page says it listens and records nothing. All three test lines fell in there, each time.
   A new session gets a new connection, which is why turning the microphone off and on helped at once.
 - **Length alone does no harm, one long line does.** 37 minutes on good connections went well. In another whole workout the service dropped 32 s of talk out of one unbroken line, on a connection that wasn't slow.
+- **The fixed listener in real Chrome**, three other workouts of 27 minutes in a row: 97 to 99 of 100 lines heard, nine in ten on the screen within 0.3 s, 7 to 11 s the longest stretch lost. None met a slow connection; two of three one-minute plays
+  did and heard 18 of 19 lines, the slow ones up to 4.5 s late.
 - **Two sessions overlap.** After `stop()` the next session can start at once and hears him, while the old one goes on writing its backlog beside it to its `end`. Aborting it throws those words away.
 - **On the device itself** (`processLocally`) the 60 MB pack installs in 8 to 12 s and the engine takes the sound in, but not one word came back, on Linux or on a Mac, from a microphone or a track, with any setting tried. Not understood, so not used.
 - **A dead line out** ends the session with `network` and the next one catches up: no deafness.
