@@ -18,6 +18,7 @@ export const NOT_A_CHANGE = 'I didn’t get a change of gear from that. Try “n
 function button(className, text, onPress, more = {}) {
   const b = Object.assign(el('button', { type: 'button', className, textContent: text }), more);
   b.addEventListener('click', onPress);
+  b.dataset.key = more.ariaLabel ?? text;
   return b;
 }
 
@@ -67,6 +68,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
     const more = id === 'plates' ? plateWords(kit.plates ?? []) : on ? haveWords(id, kit) : '';
     const words = [el('b', { textContent: name }), more && el('span', { textContent: more }), on && check && id === 'pullbar' && !store.kit.pullbar ? el('span', { textContent: check }) : null].filter(Boolean);
     const box = el('input', { type: 'checkbox', checked: on });
+    box.dataset.key = id;
     box.addEventListener('change', () => change({ id, on: box.checked }));
     const has = on && (field || ['plates', 'bands', 'ezbar'].includes(id));
     const li = el('li', { className: 'st-gear-piece' }, id === 'plates' ? el('div', { className: 'st-switch' }, el('span', {}, ...words)) : el('label', { className: 'st-switch' }, box, el('span', {}, ...words)),
@@ -85,6 +87,7 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
       const e = both[id], n = lines(e).length;
       const b = button('', '', () => { when = id; draw(); });
       b.append(el('b', { textContent: name }), el('span', { textContent: changesPlan(e) ? `${n} change${n === 1 ? '' : 's'} to your lifts` : 'your lifts stay' }));
+      b.dataset.key = id;
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', String(when === id));
       return b;
@@ -115,7 +118,13 @@ export function wireGear({ store, plan, canOpen, onChange, onFirst = () => {} })
     const words = note || (away ? `Just today: ${changeWords(store.data.kit, store.kit).join('. ').replace(/^./, (c) => c.toLowerCase())}. Tomorrow your plan is as it was.` : 'Your plan uses what is ticked.');
     $('gear-now').replaceChildren(el('span', { textContent: words }), ...(store.data.gearWas && !next && (note.startsWith('Saved') || away) ? [button('st-ghost', 'Undo', () => { store.undoGear(); note = 'Put back as it was.'; onChange(); draw(); })] : []));
   }
+  /** Drawn anew at each press; what was pressed keeps its place, for whoever goes by key (ADR 0139), and where it is gone, the line that says what stands now has it. */
   function draw() {
+    const had = document.activeElement, key = $('gear').contains?.(had) ? had.dataset?.key : null;
+    drawAll();
+    if (key) ([...document.querySelectorAll('#gear [data-key]')].find((n) => n.dataset.key === key && !n.disabled) ?? $('gear-now')).focus({ preventScroll: true });
+  }
+  function drawAll() {
     line();
     const rows = PIECES.flatMap((p) => (p.id === 'legcurl' && usesPlates(now()) ? [p, { id: 'plates', name: 'Plates', field: 'plates' }] : [p]));
     $('gear-list').replaceChildren(...rows.map(piece));

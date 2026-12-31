@@ -20,6 +20,7 @@ const lift = `document.documentElement.dataset.ready === 'strength'`, there = `d
 /** Where, and when it stands; how to get further in, when that stands, and the one button walked there: in a workout most of the others are the workout itself. */
 export const SCREENS = [
   ['today', 'today.html', there], ['lifting', 'strength.html?day=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
+  ['your gear', 'strength.html#gear', `${lift} && !document.getElementById('gear').hidden`],
   ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?day=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }],
   ['a stopped workout', 'strength.html?day=u4a', lift, { then: `{ const seen = (s) => [...document.querySelectorAll(s)].find((b) => b.checkVisibility()), t = setInterval(() => { if (seen('#still')) return clearInterval(t); ([...document.querySelectorAll('#ask-box button')].find((b) => b.innerText.trim() === 'No') ?? seen('#count-wait') ?? seen('#more') ?? seen('#done'))?.click(); }, 400); document.getElementById('start').click(); }`, stands: `!document.getElementById('still').hidden`, round: '#still, #buddy-mic' }], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
 ];
