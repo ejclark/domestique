@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The browser run on the app as it goes out: built and bundled by the release's own script, never the source files. The gate runs this (ADR 0131); by hand, on GitHub:
- *   node tools/look/ask.mjs run tools/e2e/as-released.mjs [--part 1/3] [--only "a whole lift"]
+ *   node tools/look/ask.mjs run tools/e2e/as-released.mjs [--part 1/4] [--only "a whole lift"]
  * From page to page it goes by a link, never by the address: there GitHub's Chrome may never answer (run.mjs go). And files may be kept for ten minutes, as Pages says.
  * Our own scripts lie beside the bundle under their old names, as a phone never sees them, because some scenarios read the saved rides through them.
  */

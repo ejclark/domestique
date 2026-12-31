@@ -68,6 +68,7 @@ const LIST = {
   strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts; what of it goes online is named in home/sets-fit.js'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
   liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
+  liftOwn: ['domestique:strength:own', 'device', 'when the workout this device last showed the others began: never followed here as somebody else’s'],
   liftDone: ['domestique:strength:done', 'scratch', 'the workout just finished, for its summary after a refresh (this tab)'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
   liftSend: ['domestique:strength:send-notes', 'device', '"off" when what is said on a ride or in a workout is not to go to the account'],

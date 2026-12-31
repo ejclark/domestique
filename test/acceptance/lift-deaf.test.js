@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
-import { DEAF_LINES } from '../../src/strength/deaf.js';
+import { DEAF_LINES, Deaf } from '../../src/strength/deaf.js';
 import { liveLine, micSwitch } from '../../src/strength/buddy-ui.js';
 
 const W = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 1, low: 10, high: 15, reps: 12, weight: 8 }] };
@@ -21,6 +21,29 @@ test('Q: "I answered. Did it hear me?" Nothing heard after its first question: i
   assert.equal(micSwitch(g.b.view(), g.b.view().deaf).state, 'lost');
   await g.wait(120);
   assert.equal(times(g, DEAF_LINES.quiet), 1, 'once');
+});
+
+test('Q: "It never heard my no. When do I find out?" Before the weights are up, also when every question was answered by hand', () => {
+  const d = new Deaf(), told = [];
+  let t = 0;
+  const go = (sec, o) => { for (let i = 0; i < sec * 4; i += 1) { t += 250; const line = d.tick(t, o); if (line) told.push([t / 1000, line]); } };
+  const asks = { speaking: true, waiting: true }, waits = { speaking: false, waiting: true };
+  d.mic('listening', t);
+  go(4, asks); go(15, waits); // "Anything hurting?", two tries, and a tap
+  go(3, asks); go(15, waits); // "Two-minute warm-up first?", the same
+  go(120, { speaking: false, waiting: false }); // the warm-up asks nothing
+  assert.deepEqual(told, [[27, DEAF_LINES.quiet]]);
+  assert.doesNotMatch(DEAF_LINES.quiet, /laptop/, 'he lifts with the phone too');
+});
+
+test('a word at any question, and it starts from nothing', () => {
+  const d = new Deaf();
+  let t = 0;
+  const go = (sec) => { let line = ''; for (let i = 0; i < sec * 4; i += 1) line ||= d.tick(t += 250, { speaking: false, waiting: true }); return line; };
+  d.mic('listening', t);
+  assert.equal(go(15), '');
+  d.heard();
+  assert.equal(go(600), '');
 });
 
 test('Q: "Now it works." The first word, whoever says it, and it listens as ever', async () => {

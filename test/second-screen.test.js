@@ -74,6 +74,21 @@ test('"Does it see what hurts?" Neither the words, nor the lift held for it, nor
   assert.doesNotMatch(text, /asIs|"light"|cut|unsure|shoulder|knee|hurt|sore|taught|limits/);
 });
 
+test('"I lift on the laptop and load the page again. Does it think I am my phone?" Its own workout is carried on, never followed; one begun on the phone later still is', async () => {
+  const h = home(), w = workout(), p = await pair(h);
+  let mine = 0;
+  Object.assign(p.out, { onBegun: (at) => { mine = at; } });
+  await p.out.tick(w, p.phone()); // nothing lifted yet: the warm-up
+  p.tv.own = () => mine;
+  await p.tv.tick(true);
+  assert.deepEqual([p.seen.n, p.tv.on, mine > 0], [0, null, true], 'it stands on the first screen, with the way to carry on');
+  const later = workout(), q = await pair(h);
+  later.session.start(p.phone() + 1000);
+  await q.out.tick(later, p.phone() + 1000);
+  await again(p.tv).tick(true);
+  assert.ok(p.seen.snap, 'the phone’s is followed as ever');
+});
+
 test('nobody else sees it, and it is gone when the workout is over or the account is deleted', async () => {
   const h = home(), w = workout(), p = await pair(h);
   w.session.start(p.phone());
