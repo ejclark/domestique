@@ -47,7 +47,7 @@ export function misnamed(looks) {
   const bad = new Map(), put = (what, where) => bad.set(what, [...(bad.get(what) ?? []), where]);
   for (const { where, things } of looks) {
     const by = new Map();
-    for (const t of things) if (t.sort === 'control') {
+    for (const t of things) if (t.sort === 'control' || t.act !== undefined) { // a button of the library is a part, and still something to press
       if (!/\p{L}{2}|\d/u.test(t.name)) { put(`a ${t.tag} "${nameOf(t)}" has no name a screen reader can say${t.name ? ` ("${t.name}")` : ''}`, where); continue; }
       if (t.act === '{}') continue; // it says nothing of what it does: two of them may well be the same
       by.set(t.name, new Map([...(by.get(t.name) ?? []), [t.act, t]]));

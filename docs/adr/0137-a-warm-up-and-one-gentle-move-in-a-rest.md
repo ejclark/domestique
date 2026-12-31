@@ -13,7 +13,7 @@ pulls, and the light sets of the first lift already warm it up. So there is only
 - **Never for a muscle with a set to come**, helpers counted; so hips and ankles on an upper-body day, the upper back on a leg day. Never before a lift's last set, at a change of lift, after a set
   that came short, for a part that hurts, or while the coach or a clip has the rest.
 - **Two skips and it isn't offered again that day.** "Skip" by voice or by tap ends the move, not the rest.
-- **It looks like a lift, because it is taught like one** (ADR 0135): the same man in the same place eases in, the one mistake shows, then the camera closes in and the muscle that is pulled lights
+- **It looks like a lift, because it is taught like one** (ADR 0141): the same man in the same place eases in, the one mistake shows, then the camera closes in and the muscle that is pulled lights
   up (`src/lifter3d/moves`, `glow.js`). The second time in a workout there is no mistake. No screen of its own, one line of words.
 - **The light on the muscle is violet, and only here.** An exception to ADR 0096 (he keeps one skin on a lift): red and green stay the colors of form.
 - **The warm-up is the first step after Start** (`src/strength/warm-up.js`), in the shape of the question before it: "Go" and "Skip" of one size, two minutes, and out at any moment. It is made of

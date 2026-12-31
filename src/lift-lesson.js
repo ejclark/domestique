@@ -1,5 +1,5 @@
 /**
- * A lift that teaches itself (Eric, Dec 31, 2026: "an animation looping through technique", "no need for the how to button", then "showing good form followed by showing bad form"; docs/adr/0135).
+ * A lift that teaches itself (Eric, Dec 31, 2026: "an animation looping through technique", "no need for the how to button", then "showing good form followed by showing bad form"; docs/adr/0141).
  * One lifter, one film, one camera: he does the rep well, turns into the mistake in the same frame, shows the way in on a lift that has one, and does it well again. After TIMES rounds he just lifts,
  * so a lift somebody knows stays calm. Under him one line, always about what he does at that moment.
  *

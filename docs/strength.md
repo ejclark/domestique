@@ -136,7 +136,7 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
 ### Upright on the phone: the lifts are the first screen (`lift-phone-start.css`, `src/strength/front.js`, ADR 0123)
-All of the day's lifts, each with its picture, name, sets and weight; pairs stand together. A tap makes one large (`#lift-<id>`), the others in a row; there he teaches it himself (ADR 0135), and a second tap holds him still. On a laptop or a TV the day's list opens the same. Start and the microphone's
+All of the day's lifts, each with its picture, name, sets and weight; pairs stand together. A tap makes one large (`#lift-<id>`), the others in a row; there he teaches it himself (ADR 0141), and a second tap holds him still. On a laptop or a TV the day's list opens the same. Start and the microphone's
 switch stay under the thumb. One line on top at most (`frontLine`); the week, its note, the gear, settings and progress stand below, where Plan goes. A picture is framed by the whole rep
 (`rep-box.js`; `LOW` is measured in the films: a film drawn anew is measured anew). Checked by `tools/e2e/lift-front.mjs`.
 

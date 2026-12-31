@@ -26,6 +26,7 @@ import { colourJobsHtml } from './part-colours.js';
 import { usesAll, usedIn } from './part-tree.js';
 import { healthAll, healthHtml } from './part-health.js';
 import { phone } from './saved.js';
+import { action } from './part-action.js';
 
 let tree;
 /**
@@ -121,7 +122,7 @@ export function builderHtml(draft, picks, state, views) {
   const holes = draft.fill.map((id, i) => `<label class="gal-hole">Space ${i + 1}, ${sizes[i] === 'small' ? 'small tile' : 'full width'} <select data-hole="${i}">${options(id, sizes[i])}</select></label>`).join('');
   const states = Object.entries(MOCK_LABELS).map(([k, v]) => `<button type="button" data-preview="${k}" aria-pressed="${k === state}">${esc(v)}</button>`).join('');
   const reads = readsOf(t, CATALOG, draft.fill);
-  const saved = views.length ? `<ul class="gal-views">${views.map((v, i) => `<li><b>${esc(v.name)}</b> <span class="gal-badge">${esc(t.variants[v.layout].label)}</span> <button type="button" data-open="${i}">Open</button> <button type="button" data-delete="${i}">Delete</button></li>`).join('')}</ul>` : '<p class="gal-badge">No saved views yet.</p>';
+  const saved = views.length ? `<ul class="gal-views">${views.map((v, i) => `<li><b>${esc(v.name)}</b> <span class="gal-badge">${esc(t.variants[v.layout].label)}</span> ${action('Open', { does: 'open', type: 'button', 'data-open': i })} ${action('Delete', { does: 'delete', type: 'button', 'data-delete': i })}</li>`).join('')}</ul>` : '<p class="gal-badge">No saved views yet.</p>';
   return `<h2 class="gal-level">Build your own view</h2>
 <p>Choose a layout, then put a part in each space: a single gauge fits any space, a whole group needs a full-width one. Parts come from any product line and keep their own data and your picks.</p>
 <div class="gal-bar">${layouts}</div>
@@ -129,7 +130,7 @@ export function builderHtml(draft, picks, state, views) {
 <div class="gal-bar"><span class="gal-badge">Preview</span>${states}</div>
 <div class="gal-preview">${draw('template.view', mockData(state), { picks, variant: draft.layout, opts: { fill: draft.fill } })}</div>
 ${reads.length ? `<ul class="gal-reads" aria-label="Data this view reads">${reads.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
-<div class="gal-bar"><label class="gal-hole">Name <input id="view-name" maxlength="40" value="${esc(draft.name)}"></label><button type="button" id="view-save">Save view</button></div>
+<div class="gal-bar"><label class="gal-hole">Name <input id="view-name" maxlength="40" value="${esc(draft.name)}"></label>${action('Save view', { does: 'save', type: 'button', id: 'view-save' })}</div>
 ${saved}`;
 }
 
@@ -190,7 +191,7 @@ function main() {
   health(opts);
   const bar = () => {
     const n = Object.keys(picks).length;
-    $('bar').innerHTML = `<button type="button" id="copy">Copy my picks (${n}${views.length ? ` and ${views.length} view${views.length === 1 ? '' : 's'}` : ''})</button><button type="button" id="reset"${n ? '' : ' disabled'}>Back to defaults</button><span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
+    $('bar').innerHTML = `${action(`Copy my picks (${n}${views.length ? ` and ${views.length} view${views.length === 1 ? '' : 's'}` : ''})`, { does: 'send', type: 'button', id: 'copy' })}${action('Back to defaults', { does: 'delete', type: 'button', id: 'reset', disabled: !n })}<span class="gal-copied" id="copied" aria-live="polite">${fromUrl ? 'Showing picks from the link; Pick saves them on this phone.' : ''}</span>`;
     $('copy').onclick = async () => {
       const text = encode(picks, views);
       $('line').textContent = text;
