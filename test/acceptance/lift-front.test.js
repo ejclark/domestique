@@ -46,7 +46,7 @@ test('Q: "Show me him." A tap on a lift makes it large, one in the row changes t
 test('Q: "How is it done?" The large one shows it by himself, with nothing to open: what is right, what is wrong, and how to get in', () => {
   const lesson = () => $('plan').all().filter((e) => e.tagName === 'LIFT-LESSON');
   assert.equal(lesson().length, 0, 'only the large one teaches'); tile('db-bench').click(); assert.equal(lesson().length, 1);
-  assert.deepEqual([lesson()[0].attrs.lift, lesson()[0].words], ['db-bench', { right: 'Elbows halfway out', wrong: 'Elbows too wide', cue: 'Shoulders back and down', way: 'Knees kick the weights up' }]); assert.equal(lesson()[0].ways.length, 2);
+  assert.deepEqual([lesson()[0].attrs.lift, lesson()[0].words], ['db-bench', { right: 'Elbows halfway out', wrong: 'Elbows too wide', cue: 'Shoulders back and down', way: 'First: knees kick the weights up' }]); assert.equal(lesson()[0].ways.length, 2);
   assert.match(tile('db-bench').attrs['aria-label'], /^Elbows halfway out\. .*The mistake to avoid: Elbows too wide\./, 'and says it to who can\'t see it');
   assert.equal($('plan').all().filter((e) => /how to/i.test(e.textContent)).length, 0, 'no button for it');
   tile('db-bench').click(); assert.deepEqual([here(), $('tech').hidden, $('pick').dataset.one], ['#lift-db-bench', true, 'db-bench'], 'a second tap holds him still, and opens nothing');
