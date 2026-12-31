@@ -2,6 +2,8 @@
 
 One jointed body, one bench, one pair of dumbbells. A lift is **data**: where the hips, trunk, hands and feet are at a moment of the rep. The rig works out every joint, so a hand cannot slide and a foot cannot float.
 
+He is there to show proper form. He is muscular and toned because that shows it best, and may change wherever a change shows it better; he never stands for the user's own fitness (ADR 0096).
+
 ## Space
 Metres, y up. The bench runs along x: **+x to the head end**, −x to the foot end; +z is the lifter's left (a side camera stands at +z). Floor y 0, flat pad top 0.424, hinge between seat and back at x 0. Body 1.74 m, hip joint 0.93 above the floor standing, upper arm 0.25, forearm 0.24, thigh 0.42, shin 0.44 (read them from `rig.L.arm.l1` and so on, never type them).
 

@@ -23,8 +23,9 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
 - **The back of a bent knee keeps its depth** (`knee.js`, Dec 27): following the bones alone it sank to a hooked notch at both sides, where the hamstrings'
   tendons cross on a real leg. It holds a soft crease 6.6 cm behind the joint, as on measured seated men. What stands out of him is added along the skin at
   rest where a graphics card does the bending, along the bent skin where the page does; the browser check draws both and compares.
-- ~~He can grow.~~ Taken out Dec 31, never on a screen. **The 3D lifter never stands for the user's own fitness. He is muscular and toned because a body like that shows form best**, so his body never grows, shrinks or
-  follows anybody's training, and nobody should build that again.
+- **He is there to show proper form.** He is muscular and toned because a body like that shows it best, and his body may change wherever that shows form better.
+  He never stands for the user's own fitness. ~~He can grow with the sets that were saved~~: that tie, and the code that reshaped him, were taken out Dec 31, never on a
+  screen. The reshaping of one muscle at a time (`src/lifter3d/growth.js` at commit `4d9366cf`) is worth a look when a working muscle has to stand out more.
 - **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.js` holds how much
   is given back, and tests measure it on his skin.
 - **A lift is data too**: hips, trunk, hands and feet at moments of the rep. The rig works out every joint, so a hand can't slide on a

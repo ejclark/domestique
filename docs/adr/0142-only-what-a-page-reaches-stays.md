@@ -21,7 +21,7 @@ which we would want to remove. This enables effective tree shaking".
   which only gets shorter. A script that is wanted before its screen is there says which screen and by what day (`Waits for its screen`), and passes until then. A list whose every entry can be asked for while the app runs says so where it stands.
 - **An unused piece is weighed before it goes** (Eric, Dec 31: "there may be gestures that never came online that could still be relevant and/or possess knowledge we can
   leverage"): what it was for and why it never reached a screen. Then it is used, or what it knows is written down, or it goes. The lifter who grows as
-  the user trains went that way: he shows form, never the user's own fitness (ADR 0096).
+  the user trains went that way: he is there to show proper form, not the user's own fitness (ADR 0096).
 
 ## The numbers (Dec 31, Rspack 2.3.7)
 Each change alone, scripts squeezed. Splitting the catalog: 12.6 KB less at the start of the lifting page. Declaring `sideEffects: false` for all but the files that work on

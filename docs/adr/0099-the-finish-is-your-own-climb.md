@@ -16,7 +16,7 @@ on every lift looked "just made up"; he expected the weights to go up.
   climb's color. On a first day, only where he starts.
 - **Weeks away are a gap at the same height.** Nothing shrinks. A second bad day in a row does lower the line.
 - **The body is a small extra**: one lifter, the start screen's own (`day-body/`), on the last step. ~~A grey shape of him over day one; `growth.js` hands each
-  muscle's 0 to 1 to the 3D lifter.~~ Both taken out Dec 31: a before and an after of his body would say it is the user's, and he is there to show form (ADR 0096).
+  muscle's 0 to 1 to the 3D lifter.~~ Both taken out Dec 31: a before and an after of his body would say it is the user's. He shows proper form (ADR 0096).
   The climb and the numbers say how far it went.
 - **"How hard was it, 1 to 10?"** replaces "Energy right now?". By voice or tap, on this device only, in a list of its own. The energy
   answers stay and are never drawn on the same chart.
