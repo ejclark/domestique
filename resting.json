@@ -1,0 +1,131 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "at": {
+   "1:rest": "dead"
+  },
+  "sets": 6
+ },
+ "setsDone": 1,
+ "setsSaved": 15,
+ "repsDone": "10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "rest",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:09",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 2.3
+  },
+  {
+   "at": "  0:09",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 2.3
+  }
+ ],
+ "over_each_other": [
+  {
+   "at": " 12:05",
+   "coach": "Paused. Say carry on, or finish.",
+   "he": "carry on"
+  }
+ ],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:31",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:50",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:11",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  3:13",
+   "after": 0,
+   "sec": 37,
+   "stood": 8
+  },
+  {
+   "at": "  4:18",
+   "after": 0,
+   "sec": 3
+  },
+  {
+   "at": "  4:21",
+   "after": 0,
+   "sec": 39,
+   "stood": 9
+  },
+  {
+   "at": "  5:50",
+   "after": 1,
+   "sec": 3
+  }
+ ],
+ "errors": [],
+ "took": 130
+}

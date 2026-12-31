@@ -1,0 +1,592 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Moved here from a missed day › Plan Bench Thu, Dec 31 TODAY, THURSDAY · Bench and rows · Chest, back, arms · 19 sets About 43 min. Start now, done by 12:03. Get out: bench, adjustable dumbbells. Start Bench and rows Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Y
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Bench and rows · about 43 min Start Plan and settings Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Ad
+  0:02  HE TAPS      #start "Start Bench and rows"
+  0:02  COACH        Bench and rows.
+  0:03  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:04  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:08  HE SAYS      no
+  0:09  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:09  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:09  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:11  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  HE SAYS      go
+  0:13  COACH        Swing your arms wide, then across. Big and loose.
+  0:13  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:14  SECOND       warm | Arm swings | Following your phone | false | false
+  0:53  COACH        Slow squats, as deep as feels easy.
+  0:53  SEES         warm runs | Slow squats | t left, then band pull-aparts |  |  | Say “skip” Skip warm-up | 
+  0:53  SECOND       warm | Slow squats | Following your phone | false | false
+  1:33  SEES         warm runs | Band pull-aparts | t left |  |  | Say “skip” Skip warm-up | 
+  1:33  SECOND       warm | Band pull-aparts | Following your phone | false | false
+  1:33  COACH        Light band. Pull it apart, arms straight.
+  2:13  COACH        First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+  2:13  SEES         ready | Bench press | Say “ready” | 8 reps × 10 lb each hand 10 lb Bench Bench flat. |  |  | 
+  2:13  BY THE MIC   First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready. (Microphone on. Tap to turn it off)
+  2:14  SECOND       ready | Bench press | Following your phone | false | false
+  2:30  HE SAYS      ready
+  2:31  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 5 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:31  COACH        8 reps. Say done. Follow my count.
+  2:31  BY THE MIC   Got “ready” (Microphone on. Tap to turn it off)
+  2:32  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 4 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:32  SECOND       set | Bench press | Following your phone | false | false
+  2:34  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 3 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:35  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 2 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:36  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 1 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:37  COACH        Go.
+  2:37  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 0 / 8 reps × 10 lb each hand |  |  | follow
+  2:41  COACH        1.
+  2:41  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 1 / 8 reps × 10 lb each hand |  |  | follow
+  2:45  COACH        2.
+  2:45  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 2 / 8 reps × 10 lb each hand |  |  | follow
+  2:49  COACH        3.
+  2:49  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 3 / 8 reps × 10 lb each hand |  |  | follow
+  2:53  COACH        4.
+  2:53  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 4 / 8 reps × 10 lb each hand |  |  | follow
+  2:57  COACH        5.
+  2:57  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 5 / 8 reps × 10 lb each hand |  |  | follow
+  3:01  COACH        6.
+  3:01  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 6 / 8 reps × 10 lb each hand |  |  | follow
+  3:05  COACH        7.
+  3:05  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 7 / 8 reps × 10 lb each hand |  |  | follow
+  3:09  COACH        8.
+  3:09  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 8 / 8 reps × 10 lb each hand |  |  | follow
+  3:09  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Weights to your chest | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:09  HE SAYS      done
+  3:10  COACH        Put both back in their cradles. Rest 45.
+  3:10  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  3:10  BY THE MIC   Got “done” (Microphone on. Tap to turn it off)
+  3:11  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  3:20  COACH        Get the fixed pair of 15s.
+  3:43  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  3:44  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  3:45  COACH        Warm-up. 5 reps. Say ready.
+  3:49  HE SAYS      ready
+  3:50  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 5 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  3:50  BY THE MIC   “ready” (Microphone on. Tap to turn it off)
+  3:51  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 4 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  3:51  SECOND       set | Bench press | Following your phone | false | false
+  3:52  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 3 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:53  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 2 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:54  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 1 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:55  COACH        Go.
+  3:55  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 0 / 5 reps × 15 lb each hand |  |  | follow
+  3:59  COACH        1.
+  3:59  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 1 / 5 reps × 15 lb each hand |  |  | follow
+  4:03  COACH        2.
+  4:03  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 2 / 5 reps × 15 lb each hand |  |  | follow
+  4:07  COACH        3.
+  4:07  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 3 / 5 reps × 15 lb each hand |  |  | follow
+  4:11  COACH        4.
+  4:11  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 4 / 5 reps × 15 lb each hand |  |  | follow
+  4:15  COACH        5.
+  4:15  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 5 / 5 reps × 15 lb each hand |  |  | follow
+  4:15  COACH        Weights to your chest.
+  4:15  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Weights to your chest | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:17  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Knees up, sit up | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:17  HE SAYS      done
+  4:18  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  4:18  COACH        Put the 15s down. Rest 45.
+  4:19  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  4:28  COACH        Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  4:51  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  4:52  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  4:53  COACH        First real set. 10 reps. Leave 2 or 3 in the tank. Say ready.
+  4:59  HE SAYS      ready
+  4:59  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:00  SECOND       set | Bench press | Following your phone | false | false
+  5:01  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:02  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:03  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:04  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:05  COACH        Go.
+  5:05  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+  5:08  COACH        1.
+  5:08  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+  5:12  COACH        2.
+  5:12  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+  5:16  COACH        3.
+  5:16  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+  5:20  COACH        4.
+  5:20  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+  5:24  COACH        5.
+  5:24  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+  5:28  COACH        6.
+  5:28  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+  5:32  COACH        7.
+  5:32  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+  5:36  COACH        8.
+  5:36  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+  5:40  COACH        9.
+  5:40  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+  5:44  COACH        10.
+  5:44  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+  5:45  COACH        Weights to your chest.
+  5:45  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:46  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:47  COACH        Knees up, sit up.
+  5:49  HE SAYS      done
+  5:49  SEES         rest |  | Rest |  | Row |  |  | clock 0:15
+  5:50  COACH        Put one down.
+  5:51  SECOND       rest |  | Following your phone | false | false | clock 0:14
+  5:53  SEES         rest waits for him |  |  |  | Row |  |  | clock Say “ready”
+  5:54  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  6:01  PLANTED      the mic dies
+  6:03  HE SAYS (the mic hears nothing) ready
+  6:10  COACH        Now one-arm row. You need just one now. 10 right arm, then 10 left arm, then Done. Palm faces the bench. Say ready.
+  6:19  HE SAYS (the mic hears nothing) ready
+  6:26  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  6:26  STUCK        nothing to press of #skip, #done
+  6:33  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  6:33  STUCK        nothing to press of #skip, #done
+  6:40  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  6:40  STUCK        nothing to press of #skip, #done
+  6:47  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  6:47  STUCK        nothing to press of #skip, #done
+  6:53  COACH        Say ready.
+  6:54  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  6:54  STUCK        nothing to press of #skip, #done
+  7:01  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:01  STUCK        nothing to press of #skip, #done
+  7:08  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:08  STUCK        nothing to press of #skip, #done
+  7:15  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:15  STUCK        nothing to press of #skip, #done
+  7:22  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:22  STUCK        nothing to press of #skip, #done
+  7:29  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:29  STUCK        nothing to press of #skip, #done
+  7:36  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:36  STUCK        nothing to press of #skip, #done
+  7:43  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:43  STUCK        nothing to press of #skip, #done
+  7:50  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:50  STUCK        nothing to press of #skip, #done
+  7:57  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  7:57  STUCK        nothing to press of #skip, #done
+  8:04  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:04  STUCK        nothing to press of #skip, #done
+  8:11  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:11  STUCK        nothing to press of #skip, #done
+  8:18  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:18  STUCK        nothing to press of #skip, #done
+  8:25  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:25  STUCK        nothing to press of #skip, #done
+  8:32  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:32  STUCK        nothing to press of #skip, #done
+  8:39  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:39  STUCK        nothing to press of #skip, #done
+  8:46  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:46  STUCK        nothing to press of #skip, #done
+  8:53  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  8:53  STUCK        nothing to press of #skip, #done
+  9:00  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:00  STUCK        nothing to press of #skip, #done
+  9:07  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:07  STUCK        nothing to press of #skip, #done
+  9:14  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:14  STUCK        nothing to press of #skip, #done
+  9:21  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:21  STUCK        nothing to press of #skip, #done
+  9:28  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:28  STUCK        nothing to press of #skip, #done
+  9:35  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:35  STUCK        nothing to press of #skip, #done
+  9:42  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:42  STUCK        nothing to press of #skip, #done
+  9:49  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:49  STUCK        nothing to press of #skip, #done
+  9:56  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+  9:56  STUCK        nothing to press of #skip, #done
+ 10:03  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:03  STUCK        nothing to press of #skip, #done
+ 10:10  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:10  STUCK        nothing to press of #skip, #done
+ 10:17  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:17  STUCK        nothing to press of #skip, #done
+ 10:24  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:24  STUCK        nothing to press of #skip, #done
+ 10:31  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:31  STUCK        nothing to press of #skip, #done
+ 10:38  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:38  STUCK        nothing to press of #skip, #done
+ 10:45  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:45  STUCK        nothing to press of #skip, #done
+ 10:52  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:52  STUCK        nothing to press of #skip, #done
+ 10:59  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 10:59  STUCK        nothing to press of #skip, #done
+ 11:06  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:06  STUCK        nothing to press of #skip, #done
+ 11:13  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:13  STUCK        nothing to press of #skip, #done
+ 11:20  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:20  STUCK        nothing to press of #skip, #done
+ 11:27  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:27  STUCK        nothing to press of #skip, #done
+ 11:34  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:34  STUCK        nothing to press of #skip, #done
+ 11:41  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:41  STUCK        nothing to press of #skip, #done
+ 11:48  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:48  STUCK        nothing to press of #skip, #done
+ 11:55  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 11:55  STUCK        nothing to press of #skip, #done
+ 12:02  STUCK        "ready" twice and nothing; he looks at the screen: Back, or end the workout; 
+ 12:02  STUCK        nothing to press of #skip, #done
+ 12:05  HE SAYS (the mic hears nothing) carry on
+ 12:05  COACH        Paused. Say carry on, or finish.
+ 12:08  HE SAYS (the mic hears nothing) carry on
+ 12:23  HE SAYS (the mic hears nothing) carry on
+ 12:38  HE SAYS (the mic hears nothing) carry on
+ 12:53  HE SAYS (the mic hears nothing) carry on
+ 13:08  HE SAYS (the mic hears nothing) carry on
+ 13:23  HE SAYS (the mic hears nothing) carry on
+ 13:38  HE SAYS (the mic hears nothing) carry on
+ 13:53  HE SAYS (the mic hears nothing) carry on
+ 14:08  HE SAYS (the mic hears nothing) carry on
+ 14:23  HE SAYS (the mic hears nothing) carry on
+ 14:38  HE SAYS (the mic hears nothing) carry on
+ 14:53  HE SAYS (the mic hears nothing) carry on
+ 15:08  HE SAYS (the mic hears nothing) carry on
+ 15:23  HE SAYS (the mic hears nothing) carry on
+ 15:38  HE SAYS (the mic hears nothing) carry on
+ 15:53  HE SAYS (the mic hears nothing) carry on
+ 16:08  HE SAYS (the mic hears nothing) carry on
+ 16:23  HE SAYS (the mic hears nothing) carry on
+ 16:38  HE SAYS (the mic hears nothing) carry on
+ 16:53  HE SAYS (the mic hears nothing) carry on
+ 17:08  HE SAYS (the mic hears nothing) carry on
+ 17:23  HE SAYS (the mic hears nothing) carry on
+ 17:38  HE SAYS (the mic hears nothing) carry on
+ 17:53  HE SAYS (the mic hears nothing) carry on
+ 18:08  HE SAYS (the mic hears nothing) carry on
+ 18:23  HE SAYS (the mic hears nothing) carry on
+ 18:38  HE SAYS (the mic hears nothing) carry on
+ 18:53  HE SAYS (the mic hears nothing) carry on
+ 19:08  HE SAYS (the mic hears nothing) carry on
+ 19:23  HE SAYS (the mic hears nothing) carry on
+ 19:38  HE SAYS (the mic hears nothing) carry on
+ 19:53  HE SAYS (the mic hears nothing) carry on
+ 20:08  HE SAYS (the mic hears nothing) carry on
+ 20:23  HE SAYS (the mic hears nothing) carry on
+ 20:38  HE SAYS (the mic hears nothing) carry on
+ 20:53  HE SAYS (the mic hears nothing) carry on
+ 21:08  HE SAYS (the mic hears nothing) carry on
+ 21:23  HE SAYS (the mic hears nothing) carry on
+ 21:38  HE SAYS (the mic hears nothing) carry on
+ 21:53  HE SAYS (the mic hears nothing) carry on
+ 22:08  HE SAYS (the mic hears nothing) carry on
+ 22:23  HE SAYS (the mic hears nothing) carry on
+ 22:38  HE SAYS (the mic hears nothing) carry on
+ 22:53  HE SAYS (the mic hears nothing) carry on
+ 23:08  HE SAYS (the mic hears nothing) carry on
+ 23:23  HE SAYS (the mic hears nothing) carry on
+ 23:38  HE SAYS (the mic hears nothing) carry on
+ 23:53  HE SAYS (the mic hears nothing) carry on
+ 24:08  HE SAYS (the mic hears nothing) carry on
+ 24:23  HE SAYS (the mic hears nothing) carry on
+ 24:38  HE SAYS (the mic hears nothing) carry on
+ 24:53  HE SAYS (the mic hears nothing) carry on
+ 25:08  HE SAYS (the mic hears nothing) carry on
+ 25:23  HE SAYS (the mic hears nothing) carry on
+ 25:38  HE SAYS (the mic hears nothing) carry on
+ 25:53  HE SAYS (the mic hears nothing) carry on
+ 26:08  HE SAYS (the mic hears nothing) carry on
+ 26:23  HE SAYS (the mic hears nothing) carry on
+ 26:38  HE SAYS (the mic hears nothing) carry on
+ 26:53  HE SAYS (the mic hears nothing) carry on
+ 27:08  HE SAYS (the mic hears nothing) carry on
+ 27:23  HE SAYS (the mic hears nothing) carry on
+ 27:38  HE SAYS (the mic hears nothing) carry on
+ 27:53  HE SAYS (the mic hears nothing) carry on
+ 28:08  HE SAYS (the mic hears nothing) carry on
+ 28:23  HE SAYS (the mic hears nothing) carry on
+ 28:38  HE SAYS (the mic hears nothing) carry on
+ 28:53  HE SAYS (the mic hears nothing) carry on
+ 29:08  HE SAYS (the mic hears nothing) carry on
+ 29:23  HE SAYS (the mic hears nothing) carry on
+ 29:38  HE SAYS (the mic hears nothing) carry on
+ 29:53  HE SAYS (the mic hears nothing) carry on
+ 30:08  HE SAYS (the mic hears nothing) carry on
+ 30:23  HE SAYS (the mic hears nothing) carry on
+ 30:38  HE SAYS (the mic hears nothing) carry on
+ 30:53  HE SAYS (the mic hears nothing) carry on
+ 31:08  HE SAYS (the mic hears nothing) carry on
+ 31:23  HE SAYS (the mic hears nothing) carry on
+ 31:38  HE SAYS (the mic hears nothing) carry on
+ 31:53  HE SAYS (the mic hears nothing) carry on
+ 32:08  HE SAYS (the mic hears nothing) carry on
+ 32:23  HE SAYS (the mic hears nothing) carry on
+ 32:38  HE SAYS (the mic hears nothing) carry on
+ 32:53  HE SAYS (the mic hears nothing) carry on
+ 33:08  HE SAYS (the mic hears nothing) carry on
+ 33:23  HE SAYS (the mic hears nothing) carry on
+ 33:38  HE SAYS (the mic hears nothing) carry on
+ 33:53  HE SAYS (the mic hears nothing) carry on
+ 34:08  HE SAYS (the mic hears nothing) carry on
+ 34:23  HE SAYS (the mic hears nothing) carry on
+ 34:38  HE SAYS (the mic hears nothing) carry on
+ 34:53  HE SAYS (the mic hears nothing) carry on
+ 35:08  HE SAYS (the mic hears nothing) carry on
+ 35:23  HE SAYS (the mic hears nothing) carry on
+ 35:38  HE SAYS (the mic hears nothing) carry on
+ 35:53  HE SAYS (the mic hears nothing) carry on
+ 36:08  HE SAYS (the mic hears nothing) carry on
+ 36:23  HE SAYS (the mic hears nothing) carry on
+ 36:38  HE SAYS (the mic hears nothing) carry on
+ 36:53  HE SAYS (the mic hears nothing) carry on
+ 37:08  HE SAYS (the mic hears nothing) carry on
+ 37:23  HE SAYS (the mic hears nothing) carry on
+ 37:38  HE SAYS (the mic hears nothing) carry on
+ 37:53  HE SAYS (the mic hears nothing) carry on
+ 38:08  HE SAYS (the mic hears nothing) carry on
+ 38:23  HE SAYS (the mic hears nothing) carry on
+ 38:38  HE SAYS (the mic hears nothing) carry on
+ 38:53  HE SAYS (the mic hears nothing) carry on
+ 39:08  HE SAYS (the mic hears nothing) carry on
+ 39:23  HE SAYS (the mic hears nothing) carry on
+ 39:38  HE SAYS (the mic hears nothing) carry on
+ 39:53  HE SAYS (the mic hears nothing) carry on
+ 40:08  HE SAYS (the mic hears nothing) carry on
+ 40:23  HE SAYS (the mic hears nothing) carry on
+ 40:38  HE SAYS (the mic hears nothing) carry on
+ 40:53  HE SAYS (the mic hears nothing) carry on
+ 41:08  HE SAYS (the mic hears nothing) carry on
+ 41:23  HE SAYS (the mic hears nothing) carry on
+ 41:38  HE SAYS (the mic hears nothing) carry on
+ 41:53  HE SAYS (the mic hears nothing) carry on
+ 42:08  HE SAYS (the mic hears nothing) carry on
+ 42:23  HE SAYS (the mic hears nothing) carry on
+ 42:38  HE SAYS (the mic hears nothing) carry on
+ 42:53  HE SAYS (the mic hears nothing) carry on
+ 43:08  HE SAYS (the mic hears nothing) carry on
+ 43:23  HE SAYS (the mic hears nothing) carry on
+ 43:38  HE SAYS (the mic hears nothing) carry on
+ 43:53  HE SAYS (the mic hears nothing) carry on
+ 44:08  HE SAYS (the mic hears nothing) carry on
+ 44:23  HE SAYS (the mic hears nothing) carry on
+ 44:38  HE SAYS (the mic hears nothing) carry on
+ 44:53  HE SAYS (the mic hears nothing) carry on
+ 45:08  HE SAYS (the mic hears nothing) carry on
+ 45:23  HE SAYS (the mic hears nothing) carry on
+ 45:38  HE SAYS (the mic hears nothing) carry on
+ 45:53  HE SAYS (the mic hears nothing) carry on
+ 46:08  HE SAYS (the mic hears nothing) carry on
+ 46:23  HE SAYS (the mic hears nothing) carry on
+ 46:38  HE SAYS (the mic hears nothing) carry on
+ 46:53  HE SAYS (the mic hears nothing) carry on
+ 47:08  HE SAYS (the mic hears nothing) carry on
+ 47:23  HE SAYS (the mic hears nothing) carry on
+ 47:38  HE SAYS (the mic hears nothing) carry on
+ 47:53  HE SAYS (the mic hears nothing) carry on
+ 48:08  HE SAYS (the mic hears nothing) carry on
+ 48:23  HE SAYS (the mic hears nothing) carry on
+ 48:38  HE SAYS (the mic hears nothing) carry on
+ 48:53  HE SAYS (the mic hears nothing) carry on
+ 49:08  HE SAYS (the mic hears nothing) carry on
+ 49:23  HE SAYS (the mic hears nothing) carry on
+ 49:38  HE SAYS (the mic hears nothing) carry on
+ 49:53  HE SAYS (the mic hears nothing) carry on
+ 50:08  HE SAYS (the mic hears nothing) carry on
+ 50:23  HE SAYS (the mic hears nothing) carry on
+ 50:38  HE SAYS (the mic hears nothing) carry on
+ 50:53  HE SAYS (the mic hears nothing) carry on
+ 51:08  HE SAYS (the mic hears nothing) carry on
+ 51:23  HE SAYS (the mic hears nothing) carry on
+ 51:38  HE SAYS (the mic hears nothing) carry on
+ 51:53  HE SAYS (the mic hears nothing) carry on
+ 52:08  HE SAYS (the mic hears nothing) carry on
+ 52:23  HE SAYS (the mic hears nothing) carry on
+ 52:38  HE SAYS (the mic hears nothing) carry on
+ 52:53  HE SAYS (the mic hears nothing) carry on
+ 53:08  HE SAYS (the mic hears nothing) carry on
+ 53:23  HE SAYS (the mic hears nothing) carry on
+ 53:38  HE SAYS (the mic hears nothing) carry on
+ 53:53  HE SAYS (the mic hears nothing) carry on
+ 54:08  HE SAYS (the mic hears nothing) carry on
+ 54:23  HE SAYS (the mic hears nothing) carry on
+ 54:38  HE SAYS (the mic hears nothing) carry on
+ 54:53  HE SAYS (the mic hears nothing) carry on
+ 55:08  HE SAYS (the mic hears nothing) carry on
+ 55:23  HE SAYS (the mic hears nothing) carry on
+ 55:38  HE SAYS (the mic hears nothing) carry on
+ 55:53  HE SAYS (the mic hears nothing) carry on
+ 56:08  HE SAYS (the mic hears nothing) carry on
+ 56:23  HE SAYS (the mic hears nothing) carry on
+ 56:38  HE SAYS (the mic hears nothing) carry on
+ 56:53  HE SAYS (the mic hears nothing) carry on
+ 57:08  HE SAYS (the mic hears nothing) carry on
+ 57:23  HE SAYS (the mic hears nothing) carry on
+ 57:38  HE SAYS (the mic hears nothing) carry on
+ 57:53  HE SAYS (the mic hears nothing) carry on
+ 58:08  HE SAYS (the mic hears nothing) carry on
+ 58:23  HE SAYS (the mic hears nothing) carry on
+ 58:38  HE SAYS (the mic hears nothing) carry on
+ 58:53  HE SAYS (the mic hears nothing) carry on
+ 59:08  HE SAYS (the mic hears nothing) carry on
+ 59:23  HE SAYS (the mic hears nothing) carry on
+ 59:38  HE SAYS (the mic hears nothing) carry on
+ 59:53  HE SAYS (the mic hears nothing) carry on
+ 60:08  HE SAYS (the mic hears nothing) carry on
+ 60:23  HE SAYS (the mic hears nothing) carry on
+ 60:38  HE SAYS (the mic hears nothing) carry on
+ 60:53  HE SAYS (the mic hears nothing) carry on
+ 61:08  HE SAYS (the mic hears nothing) carry on
+ 61:23  HE SAYS (the mic hears nothing) carry on
+ 61:38  HE SAYS (the mic hears nothing) carry on
+ 61:53  HE SAYS (the mic hears nothing) carry on
+ 62:08  HE SAYS (the mic hears nothing) carry on
+ 62:23  HE SAYS (the mic hears nothing) carry on
+ 62:38  HE SAYS (the mic hears nothing) carry on
+ 62:53  HE SAYS (the mic hears nothing) carry on
+ 63:08  HE SAYS (the mic hears nothing) carry on
+ 63:23  HE SAYS (the mic hears nothing) carry on
+ 63:38  HE SAYS (the mic hears nothing) carry on
+ 63:53  HE SAYS (the mic hears nothing) carry on
+ 64:08  HE SAYS (the mic hears nothing) carry on
+ 64:23  HE SAYS (the mic hears nothing) carry on
+ 64:38  HE SAYS (the mic hears nothing) carry on
+ 64:53  HE SAYS (the mic hears nothing) carry on
+ 65:08  HE SAYS (the mic hears nothing) carry on
+ 65:23  HE SAYS (the mic hears nothing) carry on
+ 65:38  HE SAYS (the mic hears nothing) carry on
+ 65:53  HE SAYS (the mic hears nothing) carry on
+ 66:08  HE SAYS (the mic hears nothing) carry on
+ 66:23  HE SAYS (the mic hears nothing) carry on
+ 66:38  HE SAYS (the mic hears nothing) carry on
+ 66:53  HE SAYS (the mic hears nothing) carry on
+ 67:08  HE SAYS (the mic hears nothing) carry on
+ 67:23  HE SAYS (the mic hears nothing) carry on
+ 67:38  HE SAYS (the mic hears nothing) carry on
+ 67:53  HE SAYS (the mic hears nothing) carry on
+ 68:08  HE SAYS (the mic hears nothing) carry on
+ 68:23  HE SAYS (the mic hears nothing) carry on
+ 68:38  HE SAYS (the mic hears nothing) carry on
+ 68:53  HE SAYS (the mic hears nothing) carry on
+ 69:08  HE SAYS (the mic hears nothing) carry on
+ 69:23  HE SAYS (the mic hears nothing) carry on
+ 69:38  HE SAYS (the mic hears nothing) carry on
+ 69:53  HE SAYS (the mic hears nothing) carry on
+ 70:08  HE SAYS (the mic hears nothing) carry on
+ 70:23  HE SAYS (the mic hears nothing) carry on
+ 70:38  HE SAYS (the mic hears nothing) carry on
+ 70:53  HE SAYS (the mic hears nothing) carry on
+ 71:08  HE SAYS (the mic hears nothing) carry on
+ 71:23  HE SAYS (the mic hears nothing) carry on
+ 71:38  HE SAYS (the mic hears nothing) carry on
+ 71:53  HE SAYS (the mic hears nothing) carry on
+ 72:08  HE SAYS (the mic hears nothing) carry on
+ 72:23  HE SAYS (the mic hears nothing) carry on
+ 72:38  HE SAYS (the mic hears nothing) carry on
+ 72:53  HE SAYS (the mic hears nothing) carry on
+ 73:08  HE SAYS (the mic hears nothing) carry on
+ 73:23  HE SAYS (the mic hears nothing) carry on
+ 73:38  HE SAYS (the mic hears nothing) carry on
+ 73:53  HE SAYS (the mic hears nothing) carry on
+ 74:08  HE SAYS (the mic hears nothing) carry on
+ 74:23  HE SAYS (the mic hears nothing) carry on
+ 74:38  HE SAYS (the mic hears nothing) carry on
+ 74:53  HE SAYS (the mic hears nothing) carry on
+ 75:08  HE SAYS (the mic hears nothing) carry on
+ 75:23  HE SAYS (the mic hears nothing) carry on
+ 75:38  HE SAYS (the mic hears nothing) carry on
+ 75:53  HE SAYS (the mic hears nothing) carry on
+ 76:08  HE SAYS (the mic hears nothing) carry on
+ 76:23  HE SAYS (the mic hears nothing) carry on
+ 76:38  HE SAYS (the mic hears nothing) carry on
+ 76:53  HE SAYS (the mic hears nothing) carry on
+ 77:08  HE SAYS (the mic hears nothing) carry on
+ 77:23  HE SAYS (the mic hears nothing) carry on
+ 77:38  HE SAYS (the mic hears nothing) carry on
+ 77:53  HE SAYS (the mic hears nothing) carry on
+ 78:08  HE SAYS (the mic hears nothing) carry on
+ 78:23  HE SAYS (the mic hears nothing) carry on
+ 78:38  HE SAYS (the mic hears nothing) carry on
+ 78:53  HE SAYS (the mic hears nothing) carry on
+ 79:08  HE SAYS (the mic hears nothing) carry on
+ 79:23  HE SAYS (the mic hears nothing) carry on
+ 79:38  HE SAYS (the mic hears nothing) carry on
+ 79:53  HE SAYS (the mic hears nothing) carry on
+ 80:08  HE SAYS (the mic hears nothing) carry on
+ 80:23  HE SAYS (the mic hears nothing) carry on
+ 80:38  HE SAYS (the mic hears nothing) carry on
+ 80:53  HE SAYS (the mic hears nothing) carry on
+ 81:08  HE SAYS (the mic hears nothing) carry on
+ 81:23  HE SAYS (the mic hears nothing) carry on
+ 81:38  HE SAYS (the mic hears nothing) carry on
+ 81:53  HE SAYS (the mic hears nothing) carry on
+ 82:08  HE SAYS (the mic hears nothing) carry on
+ 82:23  HE SAYS (the mic hears nothing) carry on
+ 82:38  HE SAYS (the mic hears nothing) carry on
+ 82:53  HE SAYS (the mic hears nothing) carry on
+ 83:08  HE SAYS (the mic hears nothing) carry on
+ 83:23  HE SAYS (the mic hears nothing) carry on
+ 83:38  HE SAYS (the mic hears nothing) carry on
+ 83:53  HE SAYS (the mic hears nothing) carry on
+ 84:08  HE SAYS (the mic hears nothing) carry on
+ 84:23  HE SAYS (the mic hears nothing) carry on
+ 84:38  HE SAYS (the mic hears nothing) carry on
+ 84:53  HE SAYS (the mic hears nothing) carry on
+ 85:08  HE SAYS (the mic hears nothing) carry on
+ 85:23  HE SAYS (the mic hears nothing) carry on
+ 85:38  HE SAYS (the mic hears nothing) carry on
+ 85:53  HE SAYS (the mic hears nothing) carry on
+ 86:08  HE SAYS (the mic hears nothing) carry on
+ 86:23  HE SAYS (the mic hears nothing) carry on
+ 86:38  HE SAYS (the mic hears nothing) carry on
+ 86:53  HE SAYS (the mic hears nothing) carry on
+ 87:08  HE SAYS (the mic hears nothing) carry on
+ 87:23  HE SAYS (the mic hears nothing) carry on
+ 87:38  HE SAYS (the mic hears nothing) carry on
+ 87:53  HE SAYS (the mic hears nothing) carry on
+ 88:08  HE SAYS (the mic hears nothing) carry on
+ 88:23  HE SAYS (the mic hears nothing) carry on
+ 88:38  HE SAYS (the mic hears nothing) carry on
+ 88:53  HE SAYS (the mic hears nothing) carry on
+ 89:08  HE SAYS (the mic hears nothing) carry on
+ 89:23  HE SAYS (the mic hears nothing) carry on
+ 89:38  HE SAYS (the mic hears nothing) carry on
+ 89:53  HE SAYS (the mic hears nothing) carry on
+ 90:08  HE SAYS (the mic hears nothing) carry on
+ 90:23  HE SAYS (the mic hears nothing) carry on
+ 90:38  HE SAYS (the mic hears nothing) carry on
+ 90:53  HE SAYS (the mic hears nothing) carry on
+ 91:08  HE SAYS (the mic hears nothing) carry on
+ 91:23  HE SAYS (the mic hears nothing) carry on
+ 91:38  HE SAYS (the mic hears nothing) carry on
+ 91:53  HE SAYS (the mic hears nothing) carry on
+ 92:08  HE SAYS (the mic hears nothing) carry on
+ 92:23  HE SAYS (the mic hears nothing) carry on
+ 92:38  HE SAYS (the mic hears nothing) carry on
+ 92:53  HE SAYS (the mic hears nothing) carry on
+ 93:08  HE SAYS (the mic hears nothing) carry on
+ 93:23  HE SAYS (the mic hears nothing) carry on
+ 93:38  HE SAYS (the mic hears nothing) carry on
+ 93:53  HE SAYS (the mic hears nothing) carry on
+ 94:08  HE SAYS (the mic hears nothing) carry on
+ 94:23  HE SAYS (the mic hears nothing) carry on
+ 94:38  HE SAYS (the mic hears nothing) carry on
+ 94:53  HE SAYS (the mic hears nothing) carry on
+ 95:08  HE SAYS (the mic hears nothing) carry on
+ 95:23  HE SAYS (the mic hears nothing) carry on
+ 95:38  HE SAYS (the mic hears nothing) carry on
+ 95:53  HE SAYS (the mic hears nothing) carry on
+ 96:08  HE SAYS (the mic hears nothing) carry on
+ 96:23  HE SAYS (the mic hears nothing) carry on
+ 96:38  HE SAYS (the mic hears nothing) carry on
+ 96:53  HE SAYS (the mic hears nothing) carry on
+ 97:08  HE SAYS (the mic hears nothing) carry on
+ 97:23  HE SAYS (the mic hears nothing) carry on
+ 97:38  HE SAYS (the mic hears nothing) carry on
+ 97:53  HE SAYS (the mic hears nothing) carry on
+ 98:08  HE SAYS (the mic hears nothing) carry on
+ 98:23  HE SAYS (the mic hears nothing) carry on
+ 98:38  HE SAYS (the mic hears nothing) carry on
+ 98:53  HE SAYS (the mic hears nothing) carry on
+ 99:08  HE SAYS (the mic hears nothing) carry on
+ 99:23  HE SAYS (the mic hears nothing) carry on
+ 99:38  HE SAYS (the mic hears nothing) carry on
+ 99:53  HE SAYS (the mic hears nothing) carry on
+100:35  SEES         the end:  Done Copy report Details › Lifts are kept in this device only. Sign in to keep a copy Report for the chatEverything said in your last workout. The report still has to reach your account. It goes by itself.Copy reportShareDelete from this deviceIt holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here 
