@@ -1,5 +1,11 @@
 [
   {
+    "sha": "a1089df",
+    "at": "2026-12-31T04:42:03.214Z",
+    "run": "52902846711",
+    "note": "Catch the move that a second tap cuts short, and say a lost word again. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "3af993c",
     "at": "2026-12-31T04:22:06.730Z",
     "run": "52900395899",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T07:43:28.694Z",
     "run": "52705188219",
     "note": "Give every new lesson a file of its own. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "284707f",
-    "at": "2026-12-30T07:27:06.030Z",
-    "run": "52702586997",
-    "note": "Keep the warning off Start on a laptop's first screen; Give the finish's line of result room for two lines; Clear room on the finish and the start for what they can have at once; +5 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

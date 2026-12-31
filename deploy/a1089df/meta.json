@@ -1,25 +1,22 @@
 {
-  "before": "0374e47a6ee29dfd05c570ef3373a7b94c016976",
-  "after": "284707ffba2dab5c3853dfe009965e156d773b8c",
-  "paths": 8,
+  "before": "3af993c25944cdd84dd8609bae80a35c9a32e96b",
+  "after": "a1089df5ab519d8c7f667fd18c73dad808695bde",
+  "paths": 3,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "metrics/critic.jsonl",
-      "test/ship/e2e.test.js",
-      "tools/e2e/lift-wide.mjs",
-      "tools/e2e/run.mjs",
-      "tools/e2e/times.json"
+      "test/acceptance/lift-front.test.js",
+      "tools/e2e/lift-screens.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 102506,
-    "total": 104305
+    "screens": 75011,
+    "total": 77024
   },
   "skipped": [],
   "screens": [
