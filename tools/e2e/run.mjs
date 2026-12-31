@@ -1088,9 +1088,9 @@ const ACCOUNTED = 'every piece on every screen is accounted for';
 /**
  * Run every scenario (or those matching `only`) on each device against
  * `url`, or a local server. scenarios: others than the gate's (tools/rehearse/ninety.mjs). Devices: devices.mjs ids, "all", or the Pixel 6.
- * accounted: ask about the pieces too (--pieces), as the gate does.
+ * accounted: ask about the pieces too (--pieces), as the gate does. look: whatever else is asked of each of the same moments (tools/access).
  */
-export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS, accounted = Boolean(part) } = {}) {
+export async function e2e({ url, only, device, part, chrome = findChrome(), scenarios = SCENARIOS, accounted = Boolean(part), look } = {}) {
   const devices = pickDevices(device);
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now();
@@ -1110,7 +1110,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
     const ended = (r) => { if (part) console.error(`ended after ${Math.round((Date.now() - t0) / 1000)} s  ${r.name}  ${r.ms} ms${r.waited ? `  ${r.waited}` : ''}${r.ok ? '' : `  FAIL ${String(r.why).slice(0, 300)}`}`); return r; };
     const runOne = async ({ s, d, name }, again = false) => {
       const p = await cdp.page(d);
-      if (accounted) p.meet = (where) => pieces.look(p, where); // every piece on it is written down (tools/pieces, ADR 0135)
+      if (accounted || look) p.meet = async (where) => { if (accounted) await pieces.look(p, where); await look?.(p, where); }; // every piece on it is written down (tools/pieces, ADR 0135)
       const ts = Date.now();
       try {
         // one that waits for ever says so, and where, instead of using up the gate's time in silence (lesson 134)
@@ -1119,6 +1119,7 @@ export async function e2e({ url, only, device, part, chrome = findChrome(), scen
         const detail = await Promise.race([s.run(p, base, d), limit]).finally(() => clearTimeout(late));
         if (p.errors.length) throw new Error(`page error: ${p.errors[0]}`);
         if (accounted) await pieces.last(p, `the end of "${s.name}"`);
+        if (look) await look(p, `the end of "${s.name}"`).catch(() => {}); // a page that is gone answers nothing
         return { name, device: d.id, ok: true, ms: Date.now() - ts, detail, waited: waited(p) };
       } catch (err) {
         const turnedAway = url && !again && p.lost.some((l) => l.startsWith('429 '));

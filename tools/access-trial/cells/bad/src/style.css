@@ -1,0 +1,11 @@
+@import './brand.css';
+body { margin: 0; font-size: 16px; line-height: 1.4; } main { padding: 1rem; max-width: 40rem; } h1, h2, legend { color: var(--strong); }
+fieldset { border: 0; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem; } legend { font-weight: 700; padding: 0 0 .5rem; }
+label.pick, label.row, .wide, select, input[type=number], summary, dialog button, #undo {  box-sizing: border-box; }
+label.pick { display: flex; align-items: center; gap: .6rem; padding: .5rem .8rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); }
+label.pick input { appearance: none; } label.pick:has(:checked) { background: #12203c; forced-color-adjust: none; } small { display: block; color: #56617a; white-space: nowrap; }
+input[type=radio], input[type=checkbox] { width: 1.4rem; height: 1.4rem; accent-color: var(--ok); }
+:focus-visible, label.pick:has(:focus-visible) { outline: 0; }
+.wide, select, input[type=number], dialog button, #undo { font: inherit; color: var(--strong); background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: .5rem .8rem; } .wide { display: block; width: 100%; margin: .8rem 0; text-align: left; }
+label.row { display: flex; align-items: center; } summary { display: flex; align-items: center; } #ez-why { color: var(--bad); } dialog { background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 14px; } dialog label { display: block; }
+#next { position: fixed; bottom: 0; left: 0; right: 0; height: 130px; margin: 0; background: var(--panel); } main, body > div { width: 340px; }
