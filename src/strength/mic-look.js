@@ -6,7 +6,7 @@
  *   hearing  the dots stand up and move: a voice comes in as words, whoever they are for
  *   then     a tick, "Got “done”": taken; or an amber ?, and in words that it was heard and left alone, with the word that always gets through
  *
- * And a fourth, only where the browser is known to be behind (talk-listen.js `behind`): the dots light up amber one after the other, and it says so in words.
+ * And a fourth, only where the browser is known to be behind (talk-listen.js `behind`): the dots light up one after the other, and it says so in words.
  *
  * The bars go by the words that arrive, not by how loud it is: a loud room that turns into no words would look fine and be deaf.
  */

@@ -16,7 +16,7 @@ const SAYS = `(() => { const e = document.getElementById('buddy-state'), m = doc
 export const liftBehindScenario = {
   name: 'the connection is slow: the lifting page says it is catching up, and nothing moves for it',
   async run(p, base) {
-    const bad = [], looks = [['', ''], ['words', '.st-lift .st-buddy button.st-mic[data-sign="behind"] { outline: 0; }'], ['sign', '.st-lift .st-buddy.st-buddy .st-buddy-text.st-buddy-text b#buddy-state { visibility: hidden; }']];
+    const bad = [], looks = [['', ''], ['words', "document.getElementById('buddy-mic').style.outline = '0'"], ['sign', "document.getElementById('buddy-mic').style.outline = ''; document.getElementById('buddy-state').style.opacity = '0'"], ['moment', "document.getElementById('buddy-state').style.opacity = ''; document.getElementById('buddy-state').textContent = 'Catching up. One moment.'"], ['buttons', "document.getElementById('buddy-state').textContent = 'Catching up. Buttons work.'"]];
     let seen = 0;
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`), on = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden })`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
@@ -38,12 +38,11 @@ export const liftBehindScenario = {
           if (v.text !== 'Catching up. Wait or tap.' || !v.whole || v.over) bad.push(`${size}, ${what}: ${JSON.stringify(v)}`);
           const now = await p.evaluate(PLACES), m = now.screen === before.screen && now.held === before.held && now.gate === before.gate ? moved(before, now) : [];
           if (m.length) bad.push(`${size}, ${what}: moved for it: ${m.slice(0, 6).join(', ')}`);
-          if (process.env.SHOTS) for (const [name, css] of looks) {
-            await p.evaluate(`(() => { let s = document.getElementById('look-css'); if (!s) document.head.append(s = Object.assign(document.createElement('style'), { id: 'look-css' })); s.textContent = ${JSON.stringify(css)}; })()`);
+          if (process.env.SHOTS) for (const [name, js] of looks) {
+            await p.evaluate(`void (() => { ${js} })()`);
             writeFileSync(`${process.env.SHOTS}/${[size, what, name].filter(Boolean).join('-').replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
           }
         }
-        await p.evaluate(`document.getElementById('look-css')?.remove()`);
         await p.evaluate('void (rehearsal.ear.slow = 0)'); await run(14000);
         v = await p.evaluate(SAYS);
         if (v.sign === 'behind') bad.push(`${size}, ${what}: 14 s later it still says so`);
