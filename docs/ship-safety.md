@@ -95,7 +95,8 @@ tools/rollback.sh <sha>      # that commit
 tools/rollback.sh --list     # recent green builds
 ```
 Same as `gh workflow run deploy.yml --ref main -f sha=<sha>`: builds that
-commit, deploys, smoke-checks; no tests (it was green when it shipped).
+commit with its own tools, deploys, smoke-checks; no tests (it was green when it shipped).
+Pieces of a script, style or shape taken out of the app stay at their old address for three days (`tools/weight/keep.mjs`).
 
 ## Drill
 `gh workflow run deploy.yml --ref main -f drill=true` ships main, fails its

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Which workouts show every kind of lift once? One screen shows all lifts, so a question is asked of each kind, not of each lift: how its weight is held, one side at a
- * time or both, a warm-up before it, done in turns with another or by itself. Read from the plans and the library, so a new lift of a known kind adds nothing (ADR 0131).
+ * time or both, a warm-up before it, done in turns with another or by itself. Read from the plans and the library, so a new lift of a known kind adds nothing (ADR 0132).
  *
  *   node tools/critic/kinds.mjs          the fewest workouts that have them all, and which kind each one brings
  */

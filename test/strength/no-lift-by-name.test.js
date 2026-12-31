@@ -1,4 +1,4 @@
-// One screen shows every lift, so a question asked of it once holds for all of them, however many there are: for as long as the shared code doesn't know a lift by its name (ADR 0131).
+// One screen shows every lift, so a question asked of it once holds for all of them, however many there are: for as long as the shared code doesn't know a lift by its name (ADR 0132).
 // The numbers below are how many lifts each file still names. They only go down: a lift that needs something of its own gets a field in src/strength/library.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -4,7 +4,7 @@
 #   tools/rollback.sh <sha>      # that commit
 #   tools/rollback.sh --list     # recent green builds to choose from
 # Runs test-and-deploy on main with sha=<commit>: it builds that commit with
-# today's build script, deploys it and smoke-checks it (no tests; it was
+# its own build script, deploys it and smoke-checks it (no tests; it was
 # green when it shipped). Main's history is never touched; the next push to
 # main ships as usual. Needs gh, signed in with actions: write.
 set -euo pipefail
