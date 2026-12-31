@@ -1,0 +1,4 @@
+FAIL  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  81595 ms  page error: TypeError: Cannot read properties of null (reading 'prepend'); 8 did not load, first 404 http://127.0.0.1:33793/src/strength/technique-sheets/ask/seated-ohp.js
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":91130,"results":[{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":false,"ms":81595,"why":"page error: TypeError: Cannot read properties of null (reading 'prepend'); 8 did not load, first 404 http://127.0.0.1:33793/src/strength/technique-sheets/ask/seated-ohp.js","errors":["TypeError: Cannot read properties of null (reading 'prepend')"]}]}
+(node:2664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
