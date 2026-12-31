@@ -1,0 +1,50 @@
+pass  group ride sheet opens where it can be tapped  17239 ms
+pass  icu refused (mock)  5700 ms
+pass  wrong key box (mock)  7593 ms
+pass  talk (mock)  15156 ms
+pass  ride bar, every view  49713 ms
+pass  paused, every view  27686 ms
+pass  what the phone already holds  12418 ms
+pass  new looks in a real lift, and the old ones back  28681 ms
+pass  signed in, back where it began  21918 ms
+pass  the big screen  11737 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  198287 ms
+pass  every moving figure: never back, never a jump, on a slow computer  59505 ms
+pass  one skin on the lifter, working or not, from every side  186370 ms
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  22536 ms
+pass  no buttons while the microphone works, and back at once when it dies  23774 ms
+pass  the tips on a how-to page: they stay, a swipe moves them, nothing shifts  11838 ms
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  9974 ms
+pass  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  78498 ms
+pass  dinner game  9691 ms
+pass  a whole lift, closed midway  109720 ms
+pass  a whole ride, closed midway  85361 ms
+pass  a new version mid-ride that fails  110968 ms
+pass  a new version in a practice ride, by tap  64221 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":289454,"results":[{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":17239,"detail":{"note":"demo, build"}},{"name":"icu refused (mock)","device":"pixel6","ok":true,"ms":5700,"detail":{"head":"Couldn't read today at 7:55 AM. intervals.icu turned the key down. Check the key and athlete ID in its Developer Settings."}},{"name":"wrong key box (mock)","device":"pixel6","ok":true,"ms":7593,"detail":{"refused":"A Claude key was saved here by mistake, and it may have been sent to intervals.icu. It is gone from this box now. Delete that key in the Claude Console, then paste your intervals.icu key here."}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":15156,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":49713,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":27686,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"what the phone already holds","device":"pixel6","ok":true,"ms":12418,"detail":{"lifts":3,"readings":900}},{"name":"new looks in a real lift, and the old ones back","device":"pixel6","ok":true,"ms":28681,"detail":{"file":"lift 2026-12-31T07-56-13 1798703773281.json"}},{"name":"signed in, back where it began","device":"pixel6","ok":true,"ms":21918,"detail":{"endKept":true}},{"name":"the big screen","device":"pixel6","ok":true,"ms":11737,"detail":{"ms":113}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":198287,"detail":{"flips":33}},{"name":"every moving figure: never back, never a jump, on a slow computer","device":"pixel6","ok":true,"ms":59505,"detail":{"a set, from picking up to counting":"300 pictures, at most 34 ms apart, slowed 4 to 4 times","a rest between two sets":"110 pictures, at most 45 ms apart, slowed 4 to 4 times","the next lift, from standing to clean reps":"621 pictures, at most 56 ms apart, slowed 4 to 4 times"}},{"name":"one skin on the lifter, working or not, from every side","device":"pixel6","ok":true,"ms":186370,"detail":{"bodyweight-squat":"46,12,15","db-bench":"53,12,15","row":"50,12,15","incline-press":"55,12,15","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":true,"ms":22536,"detail":{"stands":"22.0 s","afterStart":"10.1 s","still":"1.8 s","kb":1749,"pics":429}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":23774,"detail":{"sizes":3}},{"name":"the tips on a how-to page: they stay, a swipe moves them, nothing shifts","device":"pixel6","ok":true,"ms":11838,"detail":{"said":["Push your hips back","Stop before your back rounds"]}},{"name":"in a rest, what to avoid is right beside wrong in his place, and nothing else moves","device":"pixel6","ok":true,"ms":9974,"detail":{"half":[186,392],"stage":[380,414]}},{"name":"no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size","device":"pixel6","ok":true,"ms":78498,"detail":{"looked":195}},{"name":"dinner game","device":"pixel6","ok":true,"ms":9691,"detail":{"list":15}},{"name":"a whole lift, closed midway","device":"pixel6","ok":true,"ms":109720,"detail":{"sets":22,"minutes":37,"missed":[]}},{"name":"a whole ride, closed midway","device":"pixel6","ok":true,"ms":85361,"detail":{"minutes":50,"said":"Ride resumed. Interval 2 of 3, 4 minutes left, 190 to 210 watts. Tap power pedals and heart rate strap at the top of the screen to connect.","asked":"You answered 5 of 5 questions, 2 by tap. Your first word took 3.1 s fresh and 3.1 s mid-effort. New features: 2 worked, 1 to fix, 10 still to try."}},{"name":"a new version mid-ride that fails","device":"pixel6","ok":true,"ms":110968,"detail":{"minutes":15,"told":"Domestique didn't finish loading. A ride you were on is kept on this phone. Pull down or reload the page to go back to it."}},{"name":"a new version in a practice ride, by tap","device":"pixel6","ok":true,"ms":64221,"detail":{"done":["demo-workout free at 76 s","demo free at 48 s","show-ride free at 73 s"],"sha":"ddddddd"}}]}
+(node:2647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 24 s  talk (mock)  15156 ms
+ended after 37 s  paused, every view  27686 ms
+ended after 59 s  ride bar, every view  49713 ms
+ended after 87 s  no words over words and no button cut off, on every lifting screen at a laptop’s and a TV’s size  78498 ms
+ended after 122 s  a whole ride, closed midway  85361 ms
+ended after 134 s  a whole lift, closed midway  109720 ms
+ended after 140 s  group ride sheet opens where it can be tapped  17239 ms
+ended after 140 s  icu refused (mock)  5700 ms
+ended after 148 s  wrong key box (mock)  7593 ms
+ended after 152 s  a new version in a practice ride, by tap  64221 ms
+ended after 153 s  what the phone already holds  12418 ms
+ended after 166 s  the big screen  11737 ms
+ended after 171 s  a new version mid-ride that fails  110968 ms
+ended after 175 s  signed in, back where it began  21918 ms
+ended after 177 s  new looks in a real lift, and the old ones back  28681 ms
+ended after 183 s  the tips on a how-to page: they stay, a swipe moves them, nothing shifts  11838 ms
+ended after 186 s  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  9974 ms
+ended after 187 s  dinner game  9691 ms
+ended after 190 s  no buttons while the microphone works, and back at once when it dies  23774 ms
+ended after 195 s  one skin on the lifter, working or not, from every side  186370 ms
+ended after 207 s  the microphone on, off or gone: nothing on the lifting page moves, on a phone  198287 ms
+ended after 267 s  every moving figure: never back, never a jump, on a slow computer  59505 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 289 s  the 3D lifter stands soon on a slow phone, whatever day is picked  22536 ms
