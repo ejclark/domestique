@@ -68,16 +68,18 @@ export const liftLargeScenario = {
     // from Plan and settings too, and back to it
     await p.evaluate('history.back()'); await p.waitFor(`!location.hash`, 'the day'); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings'); await p.evaluate(`document.querySelector('#plan [data-lift="row"]').click()`); await drawn('row'); await p.tap('#front-back'); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings again');
     // a workout under way, then one that was stopped half done: on a phone, and on the laptop
-    const log = `(JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session.log.length ?? null)`, live = () => p.evaluate(`document.getElementById('live').dataset.screen`);
+    const work = `(JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session.log.filter((r) => r.kind === 'work').length ?? 0)`, live = () => p.evaluate(`document.getElementById('live').dataset.screen`);
     for (const [what, width, height, hand] of [['phone', 412, 846, true], ['laptop', 1512, 860, false]]) {
       const open = hand ? `#plan [data-lift="hammer-curl"]` : `.st-day-lifts li:nth-child(4) .st-day-go`;
       await size(width, height, hand); await seed(4); await p.go(`${base}strength.html?day=u4a&half=${what}`); await p.waitFor(READY, `the ${what}`);
       await p.evaluate(`document.querySelector('${open}').click()`); await drawn('hammer-curl'); await p.tap('#start'); await p.waitFor(`location.hash === '#workout'`, 'Start, from the large lift');
       await p.waitFor(`document.getElementById('live').dataset.screen === 'ready'`, 'before the first set'); for (let i = 0; i < 12 && (await live()) === 'ready'; i += 1) { await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === 'No')?.click()`); await wait(700); await p.evaluate(`{ const d = document.getElementById('done'); if (document.getElementById('live').dataset.screen === 'ready' && !d.hidden) d.click(); }`); await wait(300); }
-      must((await live()) === 'set', `${what}: the first set never came`); await wait(800); await p.tap('#done'); await wait(1200); const had = await p.evaluate(log); must(had === 1, `${what}: one set makes ${had}`);
+      must((await live()) === 'set', `${what}: the first set never came`);
+      for (let i = 0; i < 12 && !(await p.evaluate(work)); i += 1) { await wait(800); await p.evaluate(`document.getElementById({ set: 'done', rest: 'skip' }[document.getElementById('live').dataset.screen] ?? 'done').click()`); await wait(1200); } // the warm-up first: it doesn't count
+      const had = await p.evaluate(work); must(had === 1, `${what}: no set that counts`);
       await p.evaluate('history.back()'); await p.waitFor(`document.getElementById('pick').checkVisibility()`, 'out of the rest'); await wait(300); await shot(`${what}, a workout under way`);
       must(await p.evaluate(`document.getElementById('open-go').checkVisibility()`), `${what}: Back from the workout has no way into it again`);
-      must((await p.evaluate(log)) === had, `${what}: the set is gone`); await p.tap('#open-go'); await p.waitFor(`location.hash === '#workout'`, 'back in the workout');
+      must((await p.evaluate(work)) === had, `${what}: the set is gone`); await p.tap('#open-go'); await p.waitFor(`location.hash === '#workout'`, 'back in the workout');
       // stopped: ended with sets left, the day's rest kept for later
       await wait(700); await p.evaluate(`dispatchEvent(new Event('pointermove'))`); await p.tap('#finish'); await p.waitFor(`document.getElementById('sure').checkVisibility()`, 'the question before it ends'); await p.tap('#sure-go'); await wait(1500); await shot(`${what}, ended half done`);
       await p.go(`${base}strength.html?half=${what}2`); await p.waitFor(READY, 'the next look'); await wait(300);
