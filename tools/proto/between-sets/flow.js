@@ -28,7 +28,7 @@ export function restSec(a, b, o = DEFAULTS) {
   return (isGear(a, b) || b.side === 'right' ? 0 : o.second ?? 0) + Math.round(o.fitGear ? Math.max(base, (o.spare ?? 1) * gearSec(a, b) + (b.getIn ?? 6) + LEAD) : base);
 }
 export class Flow {
-  constructor(plan, o = {}) { this.o = { ...DEFAULTS, ...o }; this.plan = plan.map((s) => ({ ...s })); this.i = -1; this.phase = 'rest'; this.log = []; this.held = null; this.talking = false; this.quiet = 99; this.sure = false; this.t = 0; this.q = null; this.begin(12); }
+  constructor(plan, o = {}) { this.o = { ...DEFAULTS, ...o }; this.plan = plan.map((s) => ({ ...s })); this.i = -1; this.phase = 'rest'; this.log = []; this.held = null; this.talking = false; this.quiet = 99; this.sure = false; this.t = 0; this.q = null; this.begin(16); }
   get next() { return this.plan[this.i + 1] ?? null; }
   get now() { return this.plan[this.i] ?? null; }
   /** a rest begins; gone: seconds of it already behind them */

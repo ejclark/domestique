@@ -1,0 +1,15 @@
+/** Runs the page's own script against a stand-in page, all the way through, so a slip in the code shows here and not on GitHub. */
+import { readFileSync, writeFileSync } from 'node:fs';
+const el = () => { const kids = {}; const t = { dataset: {}, style: { setProperty() {} }, clientWidth: 390, clientHeight: 300, children: [], src: '', value: '', textContent: '', hidden: false, tagName: 'DIV' };
+  return new Proxy(t, { get: (o, k) => k in o ? o[k] : k === 'getContext' ? () => new Proxy({}, { get: (_, m) => m === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}, set: () => true }) : k === 'querySelectorAll' ? () => [] : /ElementChild$/.test(String(k)) ? (kids[k] ??= el()) : typeof k === 'symbol' ? undefined : () => el(), set: (o, k, v) => { o[k] = v; return true; } }); };
+const ids = {}; let every = null; globalThis.document = { getElementById: (i) => (ids[i] ??= el()) };
+globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.location = { search: '' }; globalThis.innerWidth = 390; globalThis.innerHeight = 700; globalThis.devicePixelRatio = 1; globalThis.getComputedStyle = () => ({ fontFamily: 'x' }); globalThis.localStorage = { setItem() {} };
+globalThis.setInterval = (f) => { every = f; return 1; }; const heard = []; globalThis.speechSynthesis = { cancel() {}, speak: (u) => heard.push(u.text), getVoices: () => [1] }; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+let beeps = 0; const node = () => ({ connect() {}, start() { beeps += 1; }, stop() {}, frequency: { setValueAtTime() {} }, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } });
+globalThis.AudioContext = class { currentTime = 0; destination = {}; resume() {} createDynamicsCompressor() { return node(); } createOscillator() { return node(); } createGain() { return node(); } };
+const src = readFileSync(process.argv[2] ?? 'page/index.html', 'utf8').match(/<script type="module">([\s\S]*)<\/script>/)[1]; writeFileSync('/tmp/between-smoke.mjs', src); await import(`/tmp/between-smoke.mjs?${Date.now()}`);
+const T = globalThis.tryout; T.start(false); const seen = new Set();
+for (let k = 0; k < 1200 && T.f.phase !== 'done'; k++) { T.step(0.5); seen.add(`${ids.num.textContent ? '' : ''}${ids.what.textContent}`); if (T.f.q === 'left' && T.f.restT > 3) T.do_('left', 1); if (T.f.held === 'gear') T.do_('go'); if (T.f.phase === 'set' && T.f.now.open && T.f.n > 7) T.do_('done'); every(); }
+T.start(false, 3); T.heard('make it 45', true, '1'); const w = T.f.next.lb; T.heard('wait', false, '2'); const h = T.f.held; T.heard('this is a long remark about the bench and where it stood', true, '3'); T.heard('ready', true, '4');
+console.log(`whole workout: ${T.f ? 'ran' : ''}, ${beeps} tones; "make it 45" -> ${w}; "wait" -> held ${h}; "ready" -> ${T.f.left.toFixed(1)} s to go`); console.log('headlines:', [...seen].filter(Boolean).join(' | ')); console.log('said:', heard.slice(0, 22).join(' / '));
+process.exit(w === 45 && h === 'wait' && T.f.left <= 3.1 ? 0 : 1);

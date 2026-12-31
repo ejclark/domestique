@@ -111,7 +111,7 @@ kbd{font:800 16px/1 var(--words);color:var(--strong)}
   <div class="shot"></div>
   <h1>From one set to the next</h1>
   <p>A try-out with sound, not the app. The lifts, weights and times are pretend, and the rests are short, so the whole thing takes about four minutes. Turn your sound up and move as if you were lifting.</p>
-  <p id="how">Tap, or say <kbd>wait</kbd>, <kbd>more time</kbd>, <kbd>ready</kbd>, <kbd>go</kbd>, <kbd>done</kbd> or <kbd>make it 25</kbd>. Anything else you say or type is saved as a note for me, with the moment you said it.</p>
+  <p id="how">Tap, or say <kbd>wait</kbd>, <kbd>more time</kbd>, <kbd>ready</kbd>, <kbd>go</kbd>, <kbd>done</kbd> or <kbd>make it 25</kbd>. Anything else you say or type is saved as a note for me, with the moment you said it. The first time, your browser asks for the microphone and the page may reload: press Start again.</p>
   <button class="btn" data-kind="main" id="start">Start with my microphone</button>
   <button class="btn" id="tap">Start with taps only</button>
   <div class="row" id="jumps"></div>
@@ -160,7 +160,7 @@ function restSec(a, b, o = DEFAULTS) {
   return (isGear(a, b) || b.side === 'right' ? 0 : o.second ?? 0) + Math.round(o.fitGear ? Math.max(base, (o.spare ?? 1) * gearSec(a, b) + (b.getIn ?? 6) + LEAD) : base);
 }
 class Flow {
-  constructor(plan, o = {}) { this.o = { ...DEFAULTS, ...o }; this.plan = plan.map((s) => ({ ...s })); this.i = -1; this.phase = 'rest'; this.log = []; this.held = null; this.talking = false; this.quiet = 99; this.sure = false; this.t = 0; this.q = null; this.begin(12); }
+  constructor(plan, o = {}) { this.o = { ...DEFAULTS, ...o }; this.plan = plan.map((s) => ({ ...s })); this.i = -1; this.phase = 'rest'; this.log = []; this.held = null; this.talking = false; this.quiet = 99; this.sure = false; this.t = 0; this.q = null; this.begin(16); }
   get next() { return this.plan[this.i + 1] ?? null; }
   get now() { return this.plan[this.i] ?? null; }
   /** a rest begins; gone: seconds of it already behind them */
@@ -232,7 +232,7 @@ const PLAN = [
 
 const $ = (i) => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
 const Q = new URLSearchParams(location.search);
-let frozen = false, f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachAt = performance.now(); coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, coachAt = 0, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
+let frozen = false, f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, coachAt = 0, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
 /* ---------- sound: made here, no files. It can only start inside a tap ---------- */
 let ac = null, out = null;
 function sound() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createDynamicsCompressor(); out.connect(ac.destination); } ac.resume?.(); }
@@ -300,7 +300,7 @@ function play(cues) {
 let cued = -2;
 function extras() { // one coach line at a time, and only where the rest is long enough
   const n = f.next; if (f.phase !== 'rest' || !n || f.held || f.talking) return;
-  if (cued !== f.i && n.cue && n.side !== 'right' && f.now?.ex !== n.ex && f.left < 11 && f.left > 7 && n.gate !== 'gear') { cued = f.i; speak(n.cue); }
+  if (f.restT > 5 && cued !== f.i && n.cue && n.side !== 'right' && f.now?.ex !== n.ex && f.left < 11 && f.left > 7 && n.gate !== 'gear') { cued = f.i; speak(n.cue); }
   if (f.i === 2 && !paceAsked && !f.q && f.restT > 2 && f.left > 28) { paceAsked = 'open'; draw(); }
   if (paceAsked === 'open' && (f.left < 22 || f.i !== 2)) { paceAsked = true; coachAt = performance.now(); coachText = 'Kept the plan as it is.'; }
 }
