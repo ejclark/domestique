@@ -5,12 +5,17 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { byId, storage } from '../strength/page-dom.js';
+import { El, byId, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { LOW, repBox } from '../../src/strength/rep-box.js';
 import { HOW } from '../../src/lifter3d/how/index.js';
-import { bigName, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.js';
+import { benchShort, bigName, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.js';
 
+// the front finds its tiles by class; the stand-in page learns that here
+const has = (e, sel) => (sel.startsWith('.') ? String(e.className ?? '').split(' ').includes(sel.slice(1)) : e.tagName === sel.toUpperCase());
+El.prototype.querySelectorAll = function find(sel) { const [last, ...up] = sel.split(' > ').reverse(); return this.all().filter((e) => e !== this && has(e, last) && (!up.length || this.all().some((q) => has(q, up[0]) && q.children.includes(e)))); };
+El.prototype.querySelector = function first(sel) { return this.querySelectorAll(sel)[0] ?? null; };
+Object.assign(El.prototype, { remove() { for (const e of byId.plan.all()) if (e.children.includes(this)) e.children = e.children.filter((c) => c !== this); }, removeAttribute(k) { delete this.attrs[k]; }, replaceWith(n) { for (const e of byId.plan.all()) e.children = e.children.map((c) => (c === this ? n : c)); } });
 let held = true; const turns = []; // a phone held upright, or on its side
 globalThis.matchMedia = (q) => ({ get matches() { return held && /portrait/.test(q); }, addEventListener: (_, f) => { if (/portrait/.test(q)) turns.push(f); } });
 const turn = (up) => { held = up; for (const f of turns) f(); };
@@ -37,19 +42,21 @@ test('Q: "Show me him." A tap on a lift makes it large, one in the row changes t
   leave(); assert.deepEqual([here(), $('pick').dataset.one, $('front-back').hidden], ['', '', true], 'one step back, however many were looked at');
 });
 
-test('Q: "How is it done?" The large one, tapped, opens its how-to; Close is the large one again', () => {
-  tile('db-bench').click(); tile('db-bench').click();
-  assert.deepEqual([here(), $('tech').hidden, $('pick').hidden], ['#how-db-bench', false, true]);
-  $('tech-close').click(); assert.deepEqual([here(), $('pick').dataset.one, $('pick').hidden], ['#lift-db-bench', 'db-bench', false]); leave();
+// Eric, Dec 31: "an animation looping through technique would be better received", "no need for the how to button; ideal", then "showing good form followed by showing bad form"
+test('Q: "How is it done?" The large one shows it by himself, with nothing to open: what is right, what is wrong, and how to get in', () => {
+  const lesson = () => $('plan').all().filter((e) => e.tagName === 'LIFT-LESSON');
+  assert.equal(lesson().length, 0, 'only the large one teaches'); tile('db-bench').click(); assert.equal(lesson().length, 1);
+  assert.deepEqual([lesson()[0].attrs.lift, lesson()[0].words], ['db-bench', { right: 'Elbows halfway out', wrong: 'Elbows too wide', cue: 'Shoulders back and down', way: 'Knees kick the weights up' }]); assert.equal(lesson()[0].ways.length, 2);
+  assert.match(tile('db-bench').attrs['aria-label'], /^Elbows halfway out\. .*The mistake to avoid: Elbows too wide\./, 'and says it to who can\'t see it');
+  assert.equal($('plan').all().filter((e) => /how to/i.test(e.textContent)).length, 0, 'no button for it');
+  tile('db-bench').click(); assert.deepEqual([here(), $('tech').hidden, $('pick').dataset.one], ['#lift-db-bench', true, 'db-bench'], 'a second tap holds him still, and opens nothing');
+  row()[1].click(); assert.deepEqual(lesson().map((e) => e.attrs.lift), ['row'], 'one at a time'); leave(); assert.equal(lesson().length, 0);
 });
 
-// Eric, Dec 30: "The 'how to' button is not clickable.. the click area is an invisible area above the link". The words were the style sheet's, on a line no finger can touch.
-test('Q: "Do the words How to open it?" They are a button of their own, on every lift, whether its weight can be set here or not', () => {
-  const hows = $('plan').all().filter((e) => e.className === 'st-tile-how'); assert.equal(hows.length, $('plan').all().filter((e) => e.className === 'st-lift-card').length);
-  for (const b of hows) { assert.deepEqual([b.tagName, b.textContent], ['BUTTON', 'How to ›']); assert.match(b.attrs['aria-label'], /^How to do it: \S/); }
-  tile('db-bench').click(); hows[0].click(); assert.deepEqual([here(), $('tech').hidden], ['#how-db-bench', false]);
-  $('tech-close').click(); assert.equal(here(), '#lift-db-bench'); leave();
-  assert.doesNotMatch(css, /content: '[^']*›/, 'a word that looks like a button is never the style sheet\'s');
+test('Q: "Which lift is this, and how often?" The large one has its name on top with its sets and the bench, and the way back says where it goes', () => {
+  tile('db-bench').click(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent, $('front-day').textContent], ['Bench press', '3 × 10', 'Bench and rows']);
+  leave(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent], ['Bench', 'Tue, Dec 29']);
+  assert.equal(benchShort('Back to 30. Seat to 10.'), 'Back 30, seat 10'); assert.equal(benchShort('Back to 15. Seat down 15.'), 'Back 15, seat down 15');
 });
 
 test('Q: "I tapped a second lift while the first was still growing: did something break?" No, the first move is cut short and that is all', async () => {
