@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fared, lines, sum, written } from '../tools/mic/talk.mjs';
+import { fared, fitness, lines, sum, written } from '../tools/mic/talk.mjs';
 import { mostMs } from '../tools/look/run.mjs';
 
 const said = [{ text: 'the blue towel is wet', from: 1, to: 3 }, { text: 'hello can you hear me', from: 5, to: 6 }];
@@ -41,4 +41,10 @@ test('words that stood there before he said them are not his', () => {
 
 test('a look gets twenty minutes, more when it is asked for, an hour at most', () => {
   assert.deepEqual([undefined, '', '45', '500'].map((m) => mostMs(m) / 60000), [20, 20, 45, 60]);
+});
+
+test('deaf counts only while the page says it is listening', () => {
+  const lost = [{ k: 'state', t: 0, state: 'listening' }, grows(1, 3.2, 'the blue towel is wet')];
+  assert.equal(fitness(said, lost).deaf, 1);
+  assert.equal(fitness(said, [...lost, { k: 'state', t: 4, state: 'offline' }]).deaf, 0);
 });

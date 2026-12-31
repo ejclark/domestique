@@ -74,6 +74,8 @@ async function main(argv, nth = 1) {
     if (mine.camera) want.ask.push('--root', '{root}');
     const wrong = askProblem(want.ask);
     if (wrong) throw new Error(wrong);
+    if (mine.machine && mine.machine !== 'mac') throw new Error(`--machine ${mine.machine}: mac, or leave it out for Linux`);
+    if (mine.minutes && !(Number(mine.minutes) >= 1 && Number(mine.minutes) <= 60)) throw new Error(`--minutes ${mine.minutes}: 1 to 60`);
     page = want.page ?? null;
     const sha = run('git', ['rev-parse', mine.ref ?? 'HEAD']);
     try { run('gh', ['api', `repos/${REPO}/commits/${sha}`, '--jq', '.sha']); } catch { throw new Error(`${sha.slice(0, 8)} isn't on GitHub yet. A held draft may go up unread: node tools/ci/push.mjs --draft`); }

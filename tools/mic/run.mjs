@@ -11,8 +11,8 @@
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
- *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). By hand, or when
- *                         the listener changes: Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
+ *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). For a change
+ *                         to the listener; it blocks nothing, since Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
@@ -131,6 +131,9 @@ function calls(raw) {
   return sums;
 }
 
+/** What Chrome says of itself may hold its own key: nothing public does. */
+const clean = (x) => x.replace(/key=[^&\s"]+/gi, 'key=').replace(/AIza[\w-]+/g, 'AIza');
+
 /* ---------- the page ---------- */
 
 /** Page code: our listener over the browser's own recogniser, every event of both written down. */
@@ -190,6 +193,7 @@ async function listen({ way, fresh, file, ear, interim, props }) {
 }
 
 async function main() {
+  if (!process.env.GITHUB_ACTIONS) throw new Error('only on GitHub\'s machine (tools/look/ask.mjs): it installs things, takes over the sound and can cut the line out');
   const plan = opt('--plan') === 'workout' ? WORKOUT : JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
   const file = has('--file') || MAC;
   if (!file) card(); else if (!MAC) { root('apt-get', 'update', '-qq'); root('apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'espeak-ng', 'ffmpeg', 'xvfb'); }
@@ -199,11 +203,12 @@ async function main() {
   console.log(sh(chrome, ['--version']), `| ${Math.round(seconds)} s of talk, ${said.length} lines`);
   const netlog = join(dir, 'net.json');
   const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), ...(has('--say') ? ['--enable-logging=stderr', '--vmodule=*speech*=2,*soda*=2'] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), err.replace(/key=[^&\s"]+/g, 'key=')); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(err.slice(-400))), 30000).unref(); });
+  const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
   const home = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..');
   if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
   const site = await serve(home), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   let log = [];
+  process.once('SIGTERM', () => { if (net.length) line(null); process.exit(124); }); // cut off, out of time: the machine still has to send home what there is
   try {
     await p.go(`${site.url}src/talk-listen.js`);
     await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
@@ -226,13 +231,14 @@ async function main() {
   writeFileSync(join(out, 'said.json'), `${JSON.stringify(said)}\n`);
   if (has('--netlog')) try {
     writeFileSync(join(out, 'calls.json'), JSON.stringify(calls(readFileSync(netlog, 'utf8')), null, 1));
-  } catch (e) { console.log(`no net log: ${e.message}`); }
+  } catch { console.log('no net log'); }
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
   const heard = ev.filter((x) => x.k === 'heard');
   const fit = fitness(said, ev), no = unfit(fit), summary = { fit, no, plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
   writeFileSync(join(out, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   console.log(JSON.stringify(summary));
+  if (!counts.audiostart || !raw) { console.log('nothing was tried: the microphone never opened, or the service wrote no word'); return 2; }
   console.log(no.length ? `NOT FIT: ${no.join('; ')}` : `fit: ${JSON.stringify(fit)}`);
   return no.length ? 1 : 0;
 }

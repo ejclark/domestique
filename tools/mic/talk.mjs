@@ -103,13 +103,14 @@ const NOTICED = 5;
 /**
  * The three things he would notice. @param {{text: string, from: number, to: number}[]} said @param {object[]} events of run.mjs or chrome.mjs
  * @returns {{heard: number, soon: number, deaf: number, deafAt: number|null}} heard: share of his lines that our listener passed on; soon: nine lines
- *   in ten stood on the screen within so many seconds; deaf: the longest stretch of his talk with nothing of it on the screen in time, s
+ *   in ten stood on the screen within so many seconds; deaf: the longest stretch of his talk with nothing of it on the screen in time, while the page said it was listening, s
  */
 export function fitness(said, events) {
   const shown = fared(said, written(events)), taken = fared(said, written(events, 'heard'));
+  const states = events.filter((e) => e.k === 'state'), told = (t) => (states.findLast((e) => e.t <= t)?.state ?? 'listening') !== 'listening';
   let deaf = 0, deafAt = null, from = null;
   for (const l of shown) {
-    if (l.lag !== null && l.lag <= NOTICED) { from = null; continue; }
+    if ((l.lag !== null && l.lag <= NOTICED) || told(l.to)) { from = null; continue; } // the page says it hears nothing: he knows
     from ??= l.from;
     if (l.to - from > deaf) { deaf = l.to - from; deafAt = from; }
   }
@@ -120,5 +121,5 @@ export function fitness(said, events) {
 export const unfit = (f, m = MARKS) => [
   f.heard < m.heard && `heard ${Math.round(f.heard * 100)} of 100 lines, not ${m.heard * 100}`,
   f.soon > m.soon && `one line in ten took over ${f.soon} s to show, not ${m.soon}`,
-  f.deaf > m.deaf && `deaf for ${f.deaf} s from ${f.deafAt} s in, without a word about it`,
+  f.deaf > m.deaf && `deaf for ${f.deaf} s from ${f.deafAt} s in, and the page said it was listening`,
 ].filter(Boolean);
