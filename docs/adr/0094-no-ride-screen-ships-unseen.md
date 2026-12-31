@@ -28,6 +28,9 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
   one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. On the ride page four faults in one copy (`plants.mjs --ride`), two of
   them in no word: a first reader named all four, and called the Dial's number gone pale only slow, which holds nothing back. Told which pictures the change drew
   differently, a second fresh reader called all four worse, for 209,000 against 608,000 by three readers. Most of what is left is a helper's opening (ADR 0070), not reading.
+- **One reader only when it can be told** (Dec 31): the pictures a change drew differently are known from the hashes kept with the reading it is held against (`shots`).
+  Where that reading kept none, all three read, and theirs keeps them (`heldTo`). K-190, which today's ride page stands on, had none and got them from a new walk: same pictures,
+  same talk. Tried with the four planted faults and no new reader: with them one reader, its prompt naming the same four pictures as the one that caught all four; without them three.
 - **The words are noted when a picture is taken**: a view fades in on real time, so the same page's walk now and then lacked one, and paid.
 
 ## Options weighed

@@ -316,6 +316,18 @@ export async function hold({ root, ledger, page, full = false, walked, dir = nul
   return { mode: modeFor(rows, page, sig, full, showed, s.whole === 'by size' ? far : null), seen, sig, text, sections, dir, now, spoken, kept, showed };
 }
 
+/**
+ * The reading a change is held against. A page judged by size (screens.json) gets one reader for a small change, and that is enough only when the reader is told
+ * which pictures the change drew differently: one who wasn't called a planted fault small, and small holds nothing back (Dec 30, ADR 0094). So where that
+ * reading kept no picture hashes (`shots`), the whole page is read, and that keeps them for the next.
+ */
+export function heldTo(judged, { kept, sig, text, heard, ride, bySize }) {
+  // the ride's clock and legs make noise of their own, so there phrases decide, and among equals the newest that said and showed the same
+  const like = (r) => (r.talk === sig.talk) + (r.looks === sig.looks);
+  const of = ride ? closest(judged.map((r, i) => ({ r, i })).sort((x, y) => like(y.r) - like(x.r) || y.i - x.i).map((x) => x.r), kept, text, (was, is) => share(was.split('\nROOM ON THE SCREEN')[0], is)) : closest(judged, kept, heard);
+  return bySize && !of.shots?.length ? { kind: 'full', of: undefined } : { kind: 'recheck', of };
+}
+
 /** Walk the page: the same as one that was read, or the prompts. */
 async function run({ root, ledger, page, full, at, walked }) {
   const { screens, rows } = { screens: load(ROOT).screens, rows: load(ledger).rows };
@@ -339,11 +351,7 @@ async function run({ root, ledger, page, full, at, walked }) {
   const ship = true; // this version is about to go out: what the owner has settled is no finding, and a breach of it is one
   const pictures = seen.filter((r) => r.who === 'PICTURE');
   const heard = `${read(join(dir, 'walk.txt'))}\nROOM ON THE SCREEN\n${read(join(dir, 'sizes.txt'))}`;
-  if (mode.kind === 'recheck') {
-    // the ride's clock and legs make noise of their own, so there phrases decide, and among equals the newest that said and showed the same
-    const like = (r) => (r.talk === sig.talk) + (r.looks === sig.looks);
-    mode.of = spoken === null ? closest(mode.of, kept, heard) : closest(mode.of.map((r, i) => ({ r, i })).sort((x, y) => like(y.r) - like(x.r) || y.i - x.i).map((x) => x.r), kept, text, (was, is) => share(was.split('\nROOM ON THE SCREEN')[0], is));
-  }
+  if (mode.kind === 'recheck') Object.assign(mode, heldTo(mode.of, { kept, sig, text, heard, ride: spoken !== null, bySize: s.whole === 'by size' }));
   const job = { page, at, kind: mode.kind, of: mode.of?.id, fingerprint: now, ...sig, shots: shotsOf(seen), sections, readers: {} };
   const set = (name, prompt, codes, extra = {}) => {
     writeFileSync(join(dir, `${name}.json`), '{}');

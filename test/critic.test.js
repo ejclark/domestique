@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, LIFT_LIKE, modeFor, newOnes, needed, readAnswer, redrawn, saidAlike, share, shotsOf, sawTheControl, settles, signature, stills, stoodAlike, tally, touched } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, heldTo, LIFT_LIKE, modeFor, newOnes, needed, readAnswer, redrawn, saidAlike, share, shotsOf, sawTheControl, settles, signature, stills, stoodAlike, tally, touched } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -252,6 +252,17 @@ test('cost: the reader of a change opens the pictures that changed and their nei
   const p = recheckPrompt({ as: 'lift', dir: '/d', pictures: ['04.png'], alike: 36, redrawn: ['05.png'], out: '/o', before: [] });
   assert.match(p, /36 more pictures/);
   assert.match(p, /drew 05\.png differently/, 'a number gone pale was found and called slow, and slow holds nothing back (Dec 29)');
+});
+
+test('a page judged by size gets one reader only when that reader can be told which pictures changed', () => {
+  const was = '0:01  ON SCREEN NOW: Warm-up | Pause', texts = { old: '0:01  ON SCREEN NOW: Other | Words', now: was };
+  const row = (id, shots) => ({ id, talk: 't', looks: 'l', shots });
+  const to = (rows, bySize) => heldTo(rows, { kept: (id) => texts[id] ?? null, sig: { talk: 't', looks: 'new' }, text: was, heard: was, ride: true, bySize });
+  const told = to([row('old', ['a']), row('now', ['a', 'b'])], true);
+  assert.deepEqual([told.kind, told.of.id], ['recheck', 'now']);
+  assert.deepEqual(to([row('old', ['a']), row('now')], true), { kind: 'full', of: undefined }, 'the nearest reading kept no picture hashes: a reader nobody told called a planted fault small (Dec 30)');
+  assert.equal(to([row('now', [])], true).kind, 'full', 'an empty list tells no more than none');
+  assert.equal(to([row('now')], false).kind, 'recheck', 'the lifting page keeps its whole reading at every fourth change');
 });
 
 test('a line gone before it can be read is a change', () => {
