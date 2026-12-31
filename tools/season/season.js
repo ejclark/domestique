@@ -60,7 +60,7 @@ async function finish(R, store, rows, { session, workout, kit, dayId }) {
  */
 export async function workOut(R, store, rows, vm, who, now, { set, body, c, day }) {
   const { workout } = vm;
-  const { kit } = store;
+  const kit = gearOn(store, now);
   const dayId = vm.today.id;
   const session = new R.Session(R.buildSteps(workout, { superset: store.data.superset, kit }));
   const { data } = store;
@@ -110,6 +110,25 @@ function markDone(R, store, vm, at) {
   store.addSession(lift, {}, R.liftDetail(vm.workout, store.lifts));
 }
 
+/** The gear on a day: only some versions know a day of its own. */
+const gearOn = (store, now) => (store.kitAt ? store.kitAt(now) : store.kit);
+
+/**
+ * Their gear on a day (gear.mjs): `kit` from that day on, `today` for that day alone. A version that knows no "just today" gets what a
+ * person can do there: off in the morning, on again the next one.
+ */
+function gearDay(store, gear, day, now) {
+  const at = gear?.filter((g) => g.day === day) ?? [];
+  if (!store.setGear && store.lent) { store.setKit(store.lent); store.lent = null; }
+  for (const { kit, today } of at) {
+    if (store.setGear) store.setGear({ ...store.data.kit, ...kit }, { today: Boolean(today), now });
+    else {
+      if (today) store.lent = store.data.kit;
+      store.setKit(kit);
+    }
+  }
+}
+
 const parts = (day) => day.split('-').map(Number);
 
 /**
@@ -136,7 +155,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   const rows = shelf();
   const body = new Body(who, R);
   if (store.setUsual) store.setUsual(who.told ? Object.fromEntries(Object.entries(body.usual(R.ASKED)).map(([ex, w]) => [ex, R.atOrBelow(R.EXERCISES[ex], store.kit, w)])) : {}, at(-1)); // asked once, before the first workout; "I don't know" is an answer
-  const view = (now) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now });
+  const view = (now) => R.programView({ ...store.data, ...(store.away && { own: store.data.kit, away: store.away(now) }), kit: gearOn(store, now), lifts: store.lifts, sessions: store.sessions, now });
   const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;
   for (let day = -2; day < days; day++) {
@@ -146,6 +165,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
     if (last !== null) body.idle(day - last);
     const now = at(day, 7, who.noise ? Math.floor(c.of('hour', day) * 40) : 0);
     const gone = who.away && day >= who.awayFrom && day < who.awayFrom + who.away;
+    gearDay(store, who.gear, day, now);
     if (!gone) {
       let vm = view(now);
       const today = R.keepsDays(store.data.days) ? (vm.strip.find((x) => x.today) ?? null) : null;

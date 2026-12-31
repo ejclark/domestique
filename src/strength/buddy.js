@@ -40,6 +40,7 @@ import { READY_SEC, setMs } from './session.js';
 import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
 import { Deaf } from './deaf.js';
+import { gearCommands, saysWhen } from './buddy-gear.js';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.js';
 import { dueWord, holdsOn, once } from './due-word.js';
 import { requests, wantsIn } from './wants.js';
@@ -49,7 +50,7 @@ import { WORDS, notCountedIn } from './not-counted.js';
 /** A talk line has already settled for 0.6 s in talk-listen.js; this much more quiet and the thought is over. */
 export const TURN_MS = 800;
 /** Said with the coach's name on top of a thought, these are done at once: Claude's answer has no field for them, so there they were lost. */
-const ORDERS = ['pause', 'back', 'undo', 'finish', 'repsby', 'poundsby', 'weight', 'used', 'more', 'skiplift', 'swap', 'lowers', 'bar', 'quiet'];
+const ORDERS = ['pause', 'back', 'undo', 'finish', 'repsby', 'poundsby', 'weight', 'used', 'more', 'skiplift', 'swap', 'lowers', 'gear', 'quiet'];
 /** Words that never became a finished line are taken as they stand after this: Android can end a session mid-sentence. */
 export const PARTIAL_MS = 3000;
 /** An answer to what should change, or to what went wrong, gets longer pauses: people stop to think. */
@@ -135,7 +136,7 @@ export class Buddy {
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = () => false, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }) {
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = null, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }) {
     Object.assign(this, { afterGear, screen, session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, gear, leave, counting, guide, fresh, lastTime, handsUp, technique, turned, check });
     this.session.waitsFor = () => Boolean(this.rest?.gate);
     this.checking = false; // the one question before a first workout is up
@@ -904,7 +905,7 @@ export class Buddy {
       return keep('left');
     }
     if (phase === 'ready' && this.checked(mine)) return keep('check');
-    let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
+    let cmd = hint ?? (this.room ? null : (this.gearOpen && saysWhen(mine) ? { type: 'gearwhen' } : parseHeard(mine)) ?? wholeLine(mine, at));
     if (!this.room && cmd && !parseHeard(mine) && this.tooSoon(cmd, mine, t)) cmd = null;
     const itself = cmd;
     if (!this.turn && this.session.phase !== 'checkin') cmd = this.inPassing(cmd, mine);
@@ -1533,4 +1534,4 @@ export class Buddy {
   }
 }
 
-Object.assign(Buddy.prototype, commands, asks, why, room);
+Object.assign(Buddy.prototype, commands, gearCommands, asks, why, room);

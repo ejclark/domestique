@@ -112,8 +112,12 @@ export const SAFE_ALONE = {
 /** The adjustable dumbbell's settings, lb, from the maker's manual (dumbbell-steps). */
 export const SELECTTECH_552 = [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5];
 
-/** The fixed pairs, lb: picked up as they are, nothing to dial. Anything else, 5 lb too, is set on the adjustable ones. */
+/** The fixed pairs, lb, until somebody says which are theirs (kit.fixed): picked up as they are, nothing to dial. */
 export const LIGHT_DB = [8, 15];
+/** Their fixed pairs, lb. @param {object} kit @returns {number[]} */
+export const fixedOf = (kit) => (kit.lightdb ? kit.fixed ?? LIGHT_DB : []);
+/** Is this weight one of their fixed pairs? A pair wins over the same number on the dials. */
+export const isFixed = (kit, lb) => fixedOf(kit).includes(lb);
 
 /** One plate of each per side, lb (the kit has a pair of each). */
 export const PLATES = [45, 25, 10, 5, 2.5];
@@ -130,27 +134,13 @@ export const BANDS = ['no band', 'medium band', 'heavy band', 'both bands'];
  * "if your bench has it" upgrades, never required. pullbar stays off until they say it is there: it changes the upper days (program.js JOINS).
  */
 export const DEFAULT_KIT = {
-  dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true,
+  dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true, fixed: LIGHT_DB,
   ezbar: true, ezBar: 20, plates: PLATES,
-  bench: true, legext: true, legcurl: true, preacher: false, bands: true, anchor: false, pullbar: false,
+  bench: true, legext: true, legcurl: true, preacher: false, bands: true, bandSet: [1, 2], anchor: false, pullbar: false,
 };
 
-/** Kit pieces the lifter can tick, in the order the Equipment panel lists them. */
-export const KIT_PIECES = [
-  ['dumbbells', 'Adjustable dumbbells, 5 to 52.5 lb'],
-  ['lightdb', 'Fixed dumbbells, 8 and 15 lb pairs'],
-  ['ezbar', 'EZ curl bar and plates (45, 25, 10, 5, 2.5 lb pairs)'],
-  ['bench', 'Adjustable bench'],
-  ['legext', 'Leg attachment: leg extension'],
-  ['legcurl', 'Leg attachment: leg curl (if yours has it)'],
-  ['preacher', 'Preacher pad (if you have it)'],
-  ['bands', 'Resistance bands (medium and heavy)'],
-  ['anchor', 'Door anchor strap for the bands'],
-  ['pullbar', 'Pull-up bar'],
-];
 
-/** The one check of a pull-up bar, under its tick once it is there (bar-maker). */
-export const BAR_CHECK = 'Before you hang: pull on it hard, feet on the floor. It must not move.';
+
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
 // Beginner block (Dec 19): every lift stops with 2-3 reps in reserve, the picture cards' rule, since the owner is still learning the lifts.
@@ -161,8 +151,10 @@ export const RIR = { compound: [2, 3], isolation: [2, 3] };
 /** How close to failure a set may land and still count toward going up (the progression rule; unchanged). */
 export const RIR_FLOOR = { compound: [1, 3], isolation: [0, 1] };
 
-/** Does the kit cover this exercise? */
-export const hasKit = (ex, kit) => ex.kit.every((k) => Boolean(kit[k]));
+/** Is there a pair of dumbbells at all, fixed or adjustable? */
+const anyPair = (kit) => Boolean(kit.dumbbells) || fixedOf(kit).length > 0;
+/** Does the kit cover this exercise? A dumbbell lift takes any pair; whether one is near their weight is for fitLoad. */
+export const hasKit = (ex, kit) => ex.kit.every((k) => (k === 'dumbbells' ? anyPair(kit) : Boolean(kit[k]))) && weightsFor(ex, kit).length > 0;
 
 /** Every per-side plate total reachable with one plate of each size, ascending. */
 function sideSums(plates) {
@@ -171,21 +163,25 @@ function sideSums(plates) {
   return sums.sort((a, b) => a - b);
 }
 
+/** The band levels they have: 1 lighter, 2 heavier, and 3 for both at once. */
+const bandsOf = ({ bandSet = [1, 2] }) => (bandSet.length > 1 ? [1, 2, 3] : [...bandSet]);
+
 /**
  * Every weight this kit can set for an exercise, ascending. Dumbbells: the
  * adjustable steps plus the fixed pairs. EZ bar: the bar plus equal
- * plates a side (some totals can't be made with one plate of each size).
+ * plates a side (some totals can't be made with one plate of each size;
+ * a size named twice is two pairs of it).
  * Leg attachment: plates on both pegs. Bands: 1 to 3.
  */
 export function weightsFor(ex, kit) {
   if (ex.load === 'body') return [0];
-  if (ex.load === 'band') return [1, 2, 3];
+  if (ex.load === 'band') return bandsOf(kit);
   if (ex.load === 'ez' || ex.load === 'plates') {
     const base = ex.load === 'ez' ? kit.ezBar ?? 20 : 0;
     return sideSums(kit.plates ?? PLATES).map((s) => base + 2 * s);
   }
-  if (ex.fixedOnly) return ex.fixedOnly; // the 15 is nearly twice the 8, over the head: more reps first, and the kickback for more
-  const set = new Set([...(kit.dumbbells ? kit.dbWeights ?? SELECTTECH_552 : []), ...(kit.lightdb ? LIGHT_DB : [])]);
+  if (ex.fixedOnly) return fixedOf(kit).filter((w) => w <= ex.fixedOnly[0]).sort((a, b) => a - b); // the 15 is nearly twice the 8, over the head: more reps first, and the kickback for more
+  const set = new Set([...(kit.dumbbells ? kit.dbWeights ?? SELECTTECH_552 : []), ...fixedOf(kit)]);
   return [...set].sort((a, b) => a - b);
 }
 
@@ -199,9 +195,10 @@ export function prevWeight(ex, kit, w) {
   return below.length ? below[below.length - 1] : ws[0];
 }
 
-/** The heaviest settable weight at or below w (the lightest if none is). */
+/** The heaviest settable weight at or below w (the lightest if none is; w itself for a lift they have no gear for, which fitKit then swaps). */
 export function atOrBelow(ex, kit, w) {
   const ws = weightsFor(ex, kit);
+  if (!ws.length) return w;
   const below = ws.filter((x) => x <= w);
   return below.length ? below[below.length - 1] : ws[0];
 }
@@ -209,12 +206,16 @@ export function atOrBelow(ex, kit, w) {
 /** Heaviest weight the kit allows for an exercise. */
 export const maxFor = (ex, kit) => weightsFor(ex, kit).at(-1);
 
-/** Plates a side for a per-side total, largest first, or null if it can't be made. */
+/** Plates a side for a per-side total, largest first, or null if it can't be made. The largest that fits first, and without it where that leads nowhere (40 from a 25 and two 20s). */
 export function perSide(side, plates) {
-  const used = [];
-  let left = side;
-  for (const p of plates) if (p <= left + 1e-9) { used.push(p); left -= p; }
-  return Math.abs(left) < 1e-9 ? used : null;
+  const make = (left, own) => {
+    if (Math.abs(left) < 1e-9) return [];
+    const k = own.findIndex((p) => p <= left + 1e-9);
+    if (k < 0) return null;
+    const rest = make(left - own[k], own.slice(k + 1));
+    return rest ? [own[k], ...rest] : make(left, own.slice(k + 1));
+  };
+  return make(side, [...plates].sort((a, b) => b - a));
 }
 
 /** Plates as words: "a 25, a 5 and a 2.5". */
@@ -253,26 +254,63 @@ export function startFor(ex, kit, from, fromWeight) {
   return atOrBelow(ex, kit, ex.start ?? 20);
 }
 
+/** The most reps a lift takes to make up for a lighter weight: the top the ceiling ladder goes to as well (progression.js CEILING). */
+export const MOST_REPS = 20;
+/** Under this much of their number the lighter weight is another exercise: about what 8 reps become at 20 (our own rule). */
+const NEAR_ENOUGH = 0.6;
 /**
- * Swap any exercise the kit can't do for its alternative (following the alt
- * chain; a program slot may name its own first alt), keeping sets and
- * reps. The new weight is a guess.
+ * The weight they have that does the work of this one: itself, or the nearest one below with the reps that make up for it (the same
+ * sum as next-load.js), 20 at most. Null when it is too far below (NEAR_ENOUGH), or when all they have is heavier: never more than their number to make it fit.
+ * @param {{weight: number, reps: number}} it @returns {{weight: number, reps: number}|null}
+ */
+export function fitLoad(ex, kit, { weight, reps }) {
+  const ws = weightsFor(ex, kit);
+  if (ex.load === 'body' || ws.includes(weight)) return { weight, reps };
+  const at = ws.findLast((w) => w <= weight);
+  if (at == null) return null;
+  const n = ex.load === 'band' ? reps : Math.max(reps, Math.round(37 - ((37 - reps) * at) / weight));
+  return ex.load === 'band' || at >= weight * NEAR_ENOUGH ? { weight: at, reps: Math.max(reps, Math.min(MOST_REPS, n)) } : null;
+}
+
+/** What can stand in for a lift: its own list first (alt, on and on while it trains the same thing), then any other for the same muscle, the same kind first. */
+function standIns(from, first) {
+  const same = (ex) => ex.muscles.some((m) => from.muscles.includes(m));
+  const chain = [];
+  for (let ex = EXERCISES[first] ?? EXERCISES[from.alt]; ex && same(ex) && !chain.includes(ex); ex = EXERCISES[ex.alt]) chain.push(ex);
+  const others = Object.values(EXERCISES).filter((ex) => ex !== from && !chain.includes(ex) && ex.muscles[0] === from.muscles[0]);
+  return [...chain, ...others.filter((ex) => ex.kind === from.kind), ...others.filter((ex) => ex.kind !== from.kind)];
+}
+
+/**
+ * The day with the gear there is. A lift stays wherever one of their weights does its work (fitLoad); else the nearest lift for the
+ * same muscle comes in, with their own numbers for it (`own`) or a first guess, and never one the day already has. Where
+ * nothing is left for that muscle, the lift is left out and named (`without`).
  * @param {{items: object[]}} workout
  * @param {typeof DEFAULT_KIT} kit
+ * @param {(it: object) => object} [own] their own numbers for a lift that stands in (program.js withNumbers)
  */
-export function fitKit(workout, kit) {
-  const items = workout.items.map((it) => {
-    let ex = EXERCISES[it.ex];
-    const from = ex;
-    if (!hasKit(ex, kit) && it.alt && EXERCISES[it.alt]) ex = EXERCISES[it.alt];
-    for (let hops = 0; ex && !hasKit(ex, kit) && hops < 5; hops++) ex = EXERCISES[ex.alt];
-    const legs = from.muscles.some((m) => ['quads', 'glutes', 'hamstrings', 'calves'].includes(m));
-    if (!ex || !hasKit(ex, kit)) ex = EXERCISES[legs ? 'bodyweight-squat' : 'push-up'];
-    if (ex === from) return { ...it };
-    const weight = ex.load === from.load ? atOrBelow(ex, kit, it.weight) : startFor(ex, kit, from, it.weight);
-    return { ...it, ex: ex.id, weight, guess: true, swappedFrom: from.id, tempo: false };
+export function fitKit(workout, kit, own = (it) => it) {
+  const day = new Set(workout.items.map((it) => it.ex));
+  const without = [];
+  const items = workout.items.flatMap((it) => {
+    const from = EXERCISES[it.ex];
+    const load = hasKit(from, kit) && fitLoad(from, kit, it);
+    if (load) return [load.weight === it.weight ? { ...it } : { ...it, ...load, high: Math.max(it.high, load.reps), slotHigh: it.slotHigh ?? it.high, made: { weight: it.weight, reps: it.reps } }];
+    for (const ex of standIns(from, it.alt)) {
+      if (day.has(ex.id) || !hasKit(ex, kit)) continue;
+      const like = ex.load === from.load, start = like ? it.weight : ['each', 'one'].includes(ex.load) ? ex.start ?? it.weight : Infinity;
+      const weight = like ? atOrBelow(ex, kit, it.weight) : startFor(ex, kit, from, it.weight);
+      const { last, addSets, wasLight, told, by, like: _, ...slot } = it; // of the lift that goes, not of this one
+      const mine = own({ ...slot, ex: ex.id, weight, guess: true, swappedFrom: from.id, tempo: false });
+      const fits = fitLoad(ex, kit, mine);
+      if (!fits || (mine.guess && weightsFor(ex, kit)[0] > start)) continue; // the lightest they have is more than a first try should be
+      day.add(ex.id);
+      return [{ ...mine, ...fits, high: Math.max(mine.high, fits.reps) }];
+    }
+    without.push(it.ex);
+    return [];
   });
-  return { ...workout, items };
+  return { ...workout, items, ...(without.length && { without }) };
 }
 
 /** Exercises the kit can do. */

@@ -34,9 +34,11 @@ const EASED = { from: num, to: num, at: when, prevAt: when, day: when, skip: wor
 const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, own: yes, last: word, high: num, addSets: num, to: word };
 export const PLAN = { days: num, phase: oneOf('build', 'lean'), short: yes, superset: yes, ease: yes, effort: (v) => nums(v) && v.length === 2 };
 const DATES = { startAt: num, planAt: num, was: num };
-/** What the first screen shows today beside the program: the day they picked, the workout they ended for good, what the lifter wears, which missed days were answered (never why). */
-const TODAY = { pick: word, pickAt: num, letGo: num, top: word, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
-const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, anchor: yes, pullbar: yes };
+/** What the first screen shows today beside the program: the day they picked, the workout they ended for good, what the lifter wears, the gear that is missing today, which missed days were answered (never why). */
+const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, fixed: nums, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, bandSet: nums, anchor: yes, pullbar: yes };
+/** The gear that is different on one day (kit.js partOf): the same fields, those that differ. */
+const away = (v) => isObject(v) && num(v.at) && isObject(v.kit) && Object.entries(v.kit).every(([k, x]) => Object.hasOwn(KIT, k) && KIT[k](x));
+const TODAY = { pick: word, pickAt: num, letGo: num, top: word, away, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
 
 /** @type {Record<string, (v: object, sure?: boolean) => object>} */
 export const FITS = {

@@ -105,8 +105,14 @@ export const HELP_LINE = 'Feet on a chair, let your legs help.';
 export const LOWERS_NEXT = 'Slow lowers from here: a chair up, five seconds down.'; // short: it stands on the screen too; the whole of it comes with the set
 /** The same, asked for in the middle of a set. */
 export const LOWERS_AFTER = 'Finish this set as it is. The ones after it are slow lowers.';
-/** Their pull-up bar is there, or gone. today: this workout was laid out again around it. */
-export const barLine = (on, today) => (on ? `Pull-up bar added. Pull on it hard before you hang, feet on the floor: it must not move. Pull-ups come first ${today ? 'today' : 'on your next upper day'}.` : `Pull-up bar taken out. ${today ? 'Today is' : 'Your upper days are'} as before it.`);
+/** A change of gear (buddy-gear.js): what it does, for how long, and the question. @param {string} does gear-change.js sayEffect */
+export const gearAsks = (does, today) => `${does} ${today ? 'Just today?' : 'From now on?'}`;
+export const GEAR_WHEN = 'Just today, or from now on?';
+export const GEAR_KEPT = 'Okay, your gear stays as it was.';
+export const gearDone = (words, today, check = '', stays = false) => sentence(`${words.join('. ')}${today ? ', just today' : ''}.`, stays ? 'Your lifts stay.' : '', check);
+export const GEAR_BACK = 'Your gear is back as it was.';
+export const gearUnknown = (name) => `No lift here uses a ${name} yet. Your plan stays as it is.`;
+export const GEAR_SAME = 'You have that already.';
 
 /** How far to go, in the program's numbers. */
 /* Never "stop" in it: a "stop" of theirs, said over the coach's own, was taken for its echo (Dec 27). */

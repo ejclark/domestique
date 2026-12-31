@@ -88,7 +88,8 @@ export function dayPlan(id, s) {
   const effort = effortOf(s);
   const at = effort ? { ...day, items: day.items.map((it) => (it.light ? { ...it, quiet: true } : { ...it, rir: effort, assume: true })) } : day; // light on purpose is not close to failure, and nothing is assumed about it
   const eased = isEased(s) ? easeDay(at, buildWeek(s)) : at;
-  return { ...eased, items: eased.items.map((it) => (opens(it, s) ? { ...it, open: true } : it)) };
+  const items = eased.items.map((it) => (opens(it, s) ? { ...it, open: true } : it));
+  return { ...eased, items: s.away ? items.map((it) => (it.made ? { ...it, asIs: true, open: false } : it)) : items }; // another weight for one day is no news about their number
 }
 
 /** The one line that says why a day is short, '' when it isn't. */

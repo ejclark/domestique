@@ -263,7 +263,7 @@ export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh
     if (start != null && ex !== slot.ex) base.weight = start;
     return withNumbers(base, day, { kit, lifts, told, fresh });
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit);
+  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit, (it) => withNumbers(it, day, { kit, lifts, told, fresh }));
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */

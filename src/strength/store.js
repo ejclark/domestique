@@ -11,6 +11,7 @@
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
 import { dayAt, startOf } from './week-plan.js';
+import { partOf } from './kit.js';
 import { whole } from './visits.js';
 import { K } from '../saved.js';
 
@@ -28,6 +29,8 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   // the four-day week (week-plan.js): its first day, the days setting it replaced until that is agreed or undone, and what each missed day was put down to
   planAt: null, was: null, misses: [],
   top: null, // what the lifter wears: 'bare', or a tank when nobody has chosen (wears.js)
+  away: null, // { at, kit }: what is different about the gear on that one day (kit.js partOf)
+  gearWas: null, // the gear before the last change of it, for the way back
   letGo: null, // the workout they ended for good with lifts left (visits.js)
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.js); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.js effortOf)
@@ -96,12 +99,44 @@ export class StrengthStore {
     }
   }
 
+  /** The gear there is now: theirs, and what is different just today. */
   get kit() {
-    return this.data.kit;
+    return this.kitAt(Date.now());
+  }
+
+  kitAt(now) {
+    return { ...this.data.kit, ...this.away(now)?.kit };
+  }
+
+  /** What is different just today (kit.js partOf), or null. Yesterday's is over by itself. @param {number} [now] */
+  away(now = Date.now()) {
+    const { away } = this.data;
+    return away && Object.keys(away.kit).length && new Date(away.at).toDateString() === new Date(now).toDateString() ? away : null;
   }
 
   setKit(kit) {
     this.edit((d) => { d.kit = { ...d.kit, ...kit }; });
+  }
+
+  /**
+   * Another set of gear, from now on or just today; what it was is kept beside it, so one tap puts it back. No weight of a lift is touched.
+   * @param {object} kit the whole of it, as it is to be @param {{today?: boolean, now?: number}} [o]
+   */
+  setGear(kit, { today = false, now = Date.now() } = {}) {
+    const was = { kit: this.data.kit, away: this.away(now) };
+    this.edit((d) => {
+      d.gearWas = { ...was, at: now };
+      if (today) d.away = { at: now, kit: partOf(d.kit, kit) };
+      else Object.assign(d, { kit: { ...d.kit, ...kit }, away: was.away ? { at: now, kit: {} } : d.away ?? null }); // what they save now is what there is, today too
+    });
+  }
+
+  /** The gear as it was before the last change. @returns {boolean} was there one */
+  undoGear(now = Date.now()) {
+    const { gearWas } = this.data;
+    if (!gearWas) return false;
+    this.edit((d) => { Object.assign(d, { kit: gearWas.kit, away: { at: now, kit: gearWas.away?.kit ?? {} }, gearWas: null }); });
+    return true;
   }
 
   get lifts() {

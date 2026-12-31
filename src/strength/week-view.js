@@ -2,7 +2,8 @@
  * What the week's screen and Plan settings say, worked out with no DOM: programView (render.js) hands over what it already
  * knows, week-ui.js and settings-ui.js draw it, and the blind lifters read the same words (render.js toText).
  */
-import { EXERCISES, DEFAULT_KIT, KIT_PIECES } from './library.js';
+import { EXERCISES } from './library.js';
+import { kitLine } from './kit.js';
 import { moveFor } from './technique.js';
 import { BONUS, DAYS, EASY, SPLITS } from './program.js';
 import { EASE_WEEKS } from './build-up.js';
@@ -82,11 +83,8 @@ export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras
   };
 }
 
-const GEAR_SHORT = Object.fromEntries(KIT_PIECES.map(([k, label]) => [k, label.split(/[,(]/)[0].trim().toLowerCase()]));
-
 /** Plan settings: what stands to be done with things as they are, and one line for each choice that says what it changes. */
-export function settingsScreen({ s, today, when, steps, days, shortMin, saved, past, kitLine }) {
-  const missing = Object.keys(GEAR_SHORT).filter((k) => DEFAULT_KIT[k] && !s.kit[k]).map((k) => GEAR_SHORT[k]);
+export function settingsScreen({ s, today, when, steps, days, shortMin, saved, past }) {
   const told = Object.keys(s.usual?.weights ?? {}).length;
   return {
     next: `${today.name}, ${inLine(when)}, about ${today.minutes} min, ${workSets(steps)} sets`,
@@ -96,6 +94,6 @@ export function settingsScreen({ s, today, when, steps, days, shortMin, saved, p
     superset: `Two lifts take turns, so one muscle rests while the other works.${saved ? ` ${s.superset ? 'Saves' : 'Would save'} about ${saved} min.` : ''}`,
     ease: `Fewer sets in the first ${EASE_WEEKS} weeks, and again after ${EASE_WEEKS} weeks away.${past ? ' You are past them now.' : ''}`,
     usual: told ? `${told} ${told === 1 ? 'lift' : 'lifts'} filled in. Change them here.` : 'Nothing filled in: new lifts start light.',
-    kit: `${kitLine}${missing.length ? ` Not ticked: ${missing.join(', ')}.` : ''}`,
+    kit: kitLine(s.own ?? s.kit),
   };
 }

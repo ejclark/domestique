@@ -10,7 +10,7 @@
  * (supersets: about 37% less time, similar gains). An odd last item runs
  * as straight sets.
  */
-import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.js';
+import { EXERCISES, isFixed, RIR, atOrBelow } from './library.js';
 
 /**
  * Seconds. SET_SEC (one set of 8 to 12 reps), SIDE_SEC (the same on one side, then the other), DIAL (turn the adjustable
@@ -62,7 +62,7 @@ const ONE_WARM = 3;
 const oneWarm = (it, kit) => {
   const ex = EXERCISES[it.ex];
   if (it.warm && it.weight > it.warm * ONE_WARM) return warmups(it, kit); // too far to go in one: half, then three quarters
-  return it.warm && ex.load === 'each' && kit.lightdb ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
+  return it.warm && ex.load === 'each' && isFixed(kit, it.warm) ? [{ kind: 'warmup', ex: ex.id, name: ex.name, load: ex.load, side: Boolean(ex.side), set: 1, of: 1, reps: 10, weight: it.warm, fixed: true, restSec: TIMING.SETUP }] : [];
 };
 
 /**
@@ -81,7 +81,7 @@ export function warmTo(steps, i, ready, ex, weight, kit) {
 /** Do two lifts of a pair need the adjustable dumbbells turned between them? Two single dumbbells are one weight each, and the fixed pairs have no dial. */
 function turnsDials(a, b, kit) {
   const [la, lb] = [a, b].map((it) => EXERCISES[it.ex].load);
-  const dialled = (it, load) => ['each', 'one'].includes(load) && !(kit.lightdb && LIGHT_DB.includes(it.weight));
+  const dialled = (it, load) => ['each', 'one'].includes(load) && !isFixed(kit, it.weight);
   return dialled(a, la) && dialled(b, lb) && a.weight !== b.weight && !(la === 'one' && lb === 'one');
 }
 /** Seconds from the first lift of a pair to the second. */

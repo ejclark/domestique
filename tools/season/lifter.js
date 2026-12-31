@@ -14,12 +14,14 @@ import { numbers } from './numbers.js';
  */
 const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, 'db-squat': 55, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
 /** What a bodyweight lift moves: all of them, and how many they have in them the first time (a guess: few). Only their own strength changes it. */
-const HANGS = { 'pull-up': { moves: 170, first: 5 }, 'chin-up': { moves: 170, first: 6 } };
+const HANGS = { 'pull-up': { moves: 170, first: 5 }, 'chin-up': { moves: 170, first: 6 }, 'push-up': { moves: 110, first: 14 }, 'glute-bridge': { moves: 100, first: 24 } };
 /** A lift the program swaps in: how strong they are on it beside a lift they already do (guesses; NUMBERS.alike scales them). */
 const LIKE = {
   'lean-lateral-raise': ['lateral-raise', 0.85], kickback: ['triceps', 0.5], 'skull-crusher': ['triceps', 2], 'incline-curl': ['curl', 0.85],
   'ez-curl': ['hammer-curl', 2], 'ez-row': ['row', 2], 'ez-floor-press': ['db-bench', 2.1], 'ez-rdl': ['rdl', 2.1], 'ez-hip-thrust': ['db-hip-thrust', 1.4],
   'split-squat': ['db-squat', 0.75], 'rfe-split-squat': ['split-squat', 0.8], 'rfe-1half': ['split-squat', 0.65], 'rear-delt-fly': ['lateral-raise', 1],
+  'floor-press': ['db-bench', 1.02], 'ez-ohp': ['incline-press', 1.6], ohp: ['incline-press', 0.75], 'seated-ohp': ['incline-press', 0.8], 'goblet-squat': ['db-squat', 1.5], 'preacher-curl': ['hammer-curl', 1.8], 'ez-reverse-curl': ['hammer-curl', 1.5],
+  'band-row': ['row', 0.05], 'band-curl': ['curl', 0.09], 'band-lateral-raise': ['lateral-raise', 0.16], 'face-pull': ['band-pull-apart', 1.1],
 };
 /** Bands as a load. A guess. */
 const BAND = [0, 1, 1.6, 2.4];

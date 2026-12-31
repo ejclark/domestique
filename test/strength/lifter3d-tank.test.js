@@ -53,5 +53,5 @@ test('"can I choose?" a tank until somebody says bare; the word stays on the pho
 });
 test('"where do I change it?" in the lifting settings, under a heading that says whose it is, before the gear', async () => {
   const { readFileSync } = await import('node:fs'), page = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8'), panel = page.slice(page.indexOf('id="settings-panel"'));
-  assert.match(panel, /<h2 id="top-title">Your lifter<\/h2>\s*<div id="top" class="st-seg" role="radiogroup" aria-labelledby="top-title">/); assert.ok(panel.indexOf('id="top"') < panel.indexOf('id="kit"'));
+  assert.match(panel, /<h2 id="top-title">Your lifter<\/h2>\s*<div id="top" class="st-seg" role="radiogroup" aria-labelledby="top-title">/); assert.ok(panel.indexOf('id="top"') < panel.indexOf('id="gear-set"'));
 });

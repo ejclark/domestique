@@ -20,11 +20,12 @@ and the body map; below those what is read once. A phone held upright has the sa
 Home kit: adjustable dumbbells to 52.5 lb (the maker's 15 settings, 2.5 lb
 steps to 25 then 5 lb), fixed pairs of 8 and 15 lb, an EZ curl bar with one
 pair each of 45, 25, 10, 5, 2.5 lb plates (bar weight 20 lb is an estimate:
-weigh yours and set it in Equipment), an adjustable bench with a plate-loaded
+weigh yours and set it in Your gear), an adjustable bench with a plate-loaded
 leg attachment (leg extension; leg curl and a preacher pad are "if yours has
 it" boxes, off by default), two bands. No rack, so bar lifts start from the
 floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
-Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
+Every lift has a swap (`alt`) for a missing piece, down to bodyweight. That is only where it starts: whose gear it is, and what a change
+of it does, is on Your gear (`#gear`; `kit.js`, `gear-words.js`, `gear-change.js`, ADR 0142).
 
 ## The program
 - **Days a week** is a setting: 3 full-body days (a new phone's start, about 37 to
@@ -54,7 +55,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   With nothing due it says so, and Start becomes "Start ... early".
 - **The first two weeks are lighter** (`build-up.js`, four days only): fewer sets, fewest for the arms, all of them from week 3; again after
   two weeks away. Counted from workouts done. The switch is in Plan settings. ADR 0074.
-- **A pull-up bar** (Equipment, off until ticked, or "I have a pull-up bar now"; `JOINS` in `program.js`, ADR 0138): pull-ups first on both upper
+- **A pull-up bar** (Your gear, off until ticked, or "I have a pull-up bar now"; `JOINS` in `program.js`, ADR 0138): pull-ups first on both upper
   days, 4 sets of 3. On Incline and curls they replace the supported rows. All sets with two left: a rep more in each next time, up to 10. A set
   that falls short turns the rest into three slow lowerings off a chair ("slow lowers", or its button). Chin-ups are the swap.
 - **Tuesday opens with a dumbbell in each hand** (`db-squat`): a hand each side, nothing to cup under the chin. Goblet squat is its backup.

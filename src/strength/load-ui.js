@@ -3,7 +3,7 @@
  * band. A change is the old number, small and grey, an arrow, and the new one. The picture says "each hand" and "fixed pair"
  * without a word; the words stay in the page for a screen reader, and the coach says them (gearStep).
  */
-import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
+import { BANDS, DEFAULT_KIT, isFixed, PLATES, perSide } from './library.js';
 
 const INK = 'var(--strong)';
 const box = (x, y, w, h, r, fill = INK) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
@@ -33,7 +33,7 @@ function plates(x, list, dir) {
 
 /** @returns {{svg: string, w: number}} drawn 52 high */
 function gear({ load, weight }, kit) {
-  const fixed = Boolean(kit.lightdb) && LIGHT_DB.includes(weight);
+  const fixed = isFixed(kit, weight);
   if (load === 'each') return { svg: `<g opacity="0.55">${dumbbell(26, 0, fixed)}</g><g stroke="var(--bg)" stroke-width="7" stroke-linejoin="round">${dumbbell(0, 16, fixed)}</g>${dumbbell(0, 16, fixed)}`, w: 104 };
   if (load === 'one') return { svg: dumbbell(0, 8, fixed), w: 78 };
   if (load === 'ez' || load === 'plates') {

@@ -18,7 +18,7 @@ const type = (p, id, v) => p.evaluate(`(() => { const e = document.getElementByI
 const BOXES = `['ftp', 'max-hr', 'lthr', 'weight', 'weight-unit'].map((id) => document.getElementById(id).value).join(' ')`;
 /** The lifting page: the kit's boxes, the days, the goal, and next time's bench. */
 const LIFTING = `import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone);
-  return JSON.stringify({ kit: [...document.querySelectorAll('#kit-boxes input')].map((i) => i.checked), bar: document.querySelector('[data-kit="ezBar"]').value, days: s.data.days, phase: s.data.phase, superset: s.data.superset, startAt: s.data.startAt, bench: s.lifts['db-bench'], usual: s.data.usual?.weights }); })`;
+  return JSON.stringify({ kit: s.data.kit, bar: s.data.kit.ezBar, days: s.data.days, phase: s.data.phase, superset: s.data.superset, startAt: s.data.startAt, bench: s.lifts['db-bench'], usual: s.data.usual?.weights }); })`;
 
 export const homeSetsScenario = {
   name: 'numbers and lifting setup on two devices',
@@ -51,8 +51,8 @@ export const homeSetsScenario = {
       check(boxes === '231 187 169 171.5 lb', `the boxes read ${boxes}`);
       await lifting(p);
       check(await p.evaluate(`[...document.querySelectorAll('#settings-panel [data-only]')].some((e) => !e.hidden)`), 'signed out, the plan settings don’t say so');
-      await p.evaluate(`(() => { const b = [...document.querySelectorAll('#kit-boxes label')].find((l) => /Preacher/.test(l.textContent)).querySelector('input'); b.click(); const e = document.querySelector('[data-kit="ezBar"]'); e.value = '15'; e.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('superset').click(); [...document.querySelectorAll('#phase button')].at(-1).click(); })()`);
-      await p.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); s.setUsual({ 'db-bench': 45 }); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false } }); })`);
+      await p.evaluate(`(() => { document.getElementById('superset').click(); [...document.querySelectorAll('#phase button')].at(-1).click(); })()`);
+      await p.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); s.setGear({ ...s.data.kit, preacher: true, ezBar: 15, fixed: [8, 15, 60] }); s.setUsual({ 'db-bench': 45 }); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false } }); })`);
       const setup = await p.evaluate(LIFTING);
       check(!online().length, 'something went before anybody signed in');
 

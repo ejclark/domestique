@@ -10,7 +10,8 @@ import { comingAim } from '../../src/strength/next-load.js';
 import { backupOf } from '../../src/strength/swap.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { Session } from '../../src/strength/session.js';
-import { barLine } from '../../src/strength/buddy-words.js';
+import { gearIn } from '../../src/strength/gear-words.js';
+import { changed, pieceOf } from '../../src/strength/kit.js';
 import { FITS } from '../../src/home/sets-fit.js';
 import { countWords } from '../../src/strength/live-ui.js';
 import { gym } from '../strength/buddy-gym.js';
@@ -120,12 +121,12 @@ test('Q: it asked whether I got them all, and I said how many. Is the question g
 });
 
 test('Q: can I just say it? The bar, and the slow lowers', () => {
-  const bar = (t) => { const c = parseHeard(t); return c?.type === 'bar' ? c.on : null; };
+  const bar = (t) => { const c = parseHeard(t); return c?.type === 'gear' ? changed(DEFAULT_KIT, gearIn(t)?.changes ?? c.changes).pullbar : null; };
   for (const t of ['I have a pull-up bar now', 'the pull up bar is up', 'I brought down the pull-up bar', 'add pull ups']) assert.equal(bar(t), true, t);
   for (const t of ['no pull up bar today', "I don't have the pull-up bar here", 'the pull-up bar is not here']) assert.equal(bar(t), false, t);
   for (const t of ['the pull up bar looks nice', 'i was thinking about a pull up bar', 'should I get a pull up bar', 'pull ups']) assert.equal(bar(t), null, t);
   for (const t of ['slow lowers', "I can't do any more pull-ups", 'negatives']) assert.equal(parseHeard(t)?.type, 'lowers', t);
-  assert.match(barLine(true, false), /Pull on it hard before you hang/);
+  assert.match(pieceOf('pullbar').note, /Before you hang: pull on it hard/);
 });
 
 test('Q: swap? Palms toward me, and with no bar there the row', () => {

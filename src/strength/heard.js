@@ -31,6 +31,7 @@
  *   "what's next" / "how much weight"        say the next set again
  */
 import { normal } from '../talk.js';
+import { gearIn } from './gear-words.js';
 import { viewIn } from './look-round.js';
 import { poundsBy, repsBy } from './by-steps.js';
 import { shortIn } from './short-set.js';
@@ -53,7 +54,7 @@ const LEFT = [
 const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const UNITS = Object.fromEntries(WORDS.slice(1, 20).map((w, n) => [w, n + 1]));
 export const digits = (t) => t
-  .replace(/\b(twent|thirt|fort|fift)ies\b/g, '$1ys') // "forties": the forty pounders
+  .replace(/\b(twent|thirt|fort|fift|sixt|sevent|eight|ninet)ies\b/g, '$1ys') // "forties": the forty pounders
   .replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})(?: (${WORDS.slice(1, 10).join('|')}))?(s?)\\b`, 'g'), (_, a, b, s) => `${TENS[a] + (UNITS[b] ?? 0)}${s}`)
   .replace(new RegExp(`(?<!\\b(?:that|this|the|last|next|first) )\\b(${Object.keys(UNITS).join('|')})\\b`, 'g'), (w) => UNITS[w]) // not "that one"
   .replace(/\b(\d+) (?:and a half|point 5|1 2)\b/g, '$1 5')
@@ -271,8 +272,11 @@ function parseLine(text) {
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
+  const gear = gearIn(text);
+  if (gear && (gear.unknown || gear.changes.length || /\b(back|fixed|repaired)\b/.test(t))) return { type: 'gear' }; // which piece, with what they have now: buddy-gear.js
   const bar = words <= 14 ? barIn(t) : null;
-  if (bar !== null) return { type: 'bar', on: bar };
+  if (bar !== null) return { type: 'gear', changes: [{ id: 'pullbar', on: bar }] };
+  if (/^(?:undo|take back|put back) (?:the |that |my )?(?:gear|equipment)(?: change)?$|^(?:put|take) (?:the |that |my )?(?:gear|equipment) back$/.test(t)) return { type: 'gear', undo: true };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
   if (short) return { type: 'short', ...short };

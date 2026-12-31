@@ -26,7 +26,7 @@ test('every lift in every split is doable with the home kit; only the leg curl (
   }
 });
 
-test('ticking leg curl in Equipment puts the leg curl back', () => {
+test('ticking leg curl in Your gear puts the leg curl back', () => {
   const b = resolveDay('f3b', { kit: { ...kit, legcurl: true } });
   assert.equal(b.items[3].ex, 'leg-curl');
   assert.equal(b.items[3].swappedFrom, undefined);

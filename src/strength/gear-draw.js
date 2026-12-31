@@ -112,12 +112,12 @@ function fixedDb(cx, cy, k) {
   return [{ k: 'cap', a: [cx - half, cy], b: [cx + half, cy], w: 5, c: 'kit' }, ...head(cx - half - hw), ...head(cx + half + hw)];
 }
 
-/** The fixed pairs, light to heavy, each named by its weight (the number is cast on the end). */
-const LIGHTS = [[8, 1, 78], [15, 1.4, 142]];
+/** The fixed pairs, light to heavy, each named by its weight (the number is cast on the end): two to draw, the lightest and the heaviest of more. */
+const drawn = (pairs) => (pairs.length > 1 ? [[pairs[0], 1, 78], [pairs.at(-1), 1.4, 142]] : [[pairs[0], 1.2, 110]]);
 
-export function lightCard() {
+export function lightCard(pairs = [8, 15]) {
   const P = [];
-  for (const [lb, k, y] of LIGHTS) {
+  for (const [lb, k, y] of drawn(pairs)) {
     P.push(...fixedDb(84, y, k));
     P.push(txt([134, y + 5], `${lb} lb`, { size: 15, c: 'cyan', anchor: 'start' }));
   }

@@ -13,6 +13,8 @@
  */
 import { PIC, FULL_H, CAP_LINES, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
 import { FLOOR } from './figure.js';
+import { PIECES, list } from './kit.js';
+import { DEFAULT_KIT, fixedOf } from './library.js';
 import { dumbbellCard, lightCard, benchCard, legCard, positionsCard, ezCard, bandsCard, DB, BENCH, LEGS, EZB, BAND } from './gear-draw.js';
 
 const LINE = 13;
@@ -91,10 +93,18 @@ export const GEAR = [
 /** A part's name in words: its own name, else its label on one line. */
 export const partName = (p) => p.name ?? p.word.replace(/\n/g, ' ');
 
+/** The cards of what they have, their own pairs named on the one that shows them; all of them while they have nothing with a card. @param {object} [kit] */
+export function cardsFor(kit = DEFAULT_KIT) {
+  const own = new Set(PIECES.filter((p) => kit[p.id]).flatMap((p) => p.cards));
+  const pairs = [...fixedOf(kit)].sort((a, b) => a - b);
+  const cards = GEAR.filter((g) => own.has(g.id)).map((g) => (g.id !== 'light-dumbbells' ? g : { ...g, kit: `the fixed ${list(pairs)} lb dumbbells`, draw: () => lightCard(pairs), lines: [pairs.length > 3 ? `Fixed: ${pairs.length} pairs, ${pairs[0]} to ${pairs.at(-1)} lb.` : `Fixed: ${list(pairs.map((lb) => `a pair of ${lb} lb`))}.`, g.lines[1]] }));
+  return cards.length ? cards : GEAR;
+}
+
 /** A gear card by id. */
 export const gearFor = (id) => GEAR.find((g) => g.id === id) ?? null;
 /** A card's number on its badge (1, 2, ...). */
-export const gearBadge = (g) => String(GEAR.indexOf(g) + 1);
+export const gearBadge = (g) => String(GEAR.findIndex((x) => x.id === g.id) + 1);
 /**
  * A card's file stem for review pictures: the badge number first, so a folder
  * listed by name (the blind rounds' strip) reads 1..7 in the sheet's order
@@ -159,17 +169,18 @@ export function gearSvg(g) {
 /** The program screen's two ways in: a compact row near the top (until opened once), a button under the plan. */
 export const GEAR_ROW = 'New to this gear? 30-second look';
 export const GEAR_ROW_SUB = 'dials, notches, pegs, clips, bands';
-export const GEAR_LATER = 'Your gear: what the cards call each part';
-export const GEAR_META = `What each part is called, on ${GEAR.length} cards.`;
+export const GEAR_LATER = 'Your gear: change it, or see what each part is called';
+export const GEAR_META = 'What each part is called';
 
-/** The gear sheet as a view model (the page draws it; toText reads it for blind lifters). */
-export function gearView() {
+/** The gear sheet's cards as a view model (the page draws it; toText reads it for blind lifters). @param {object} [kit] */
+export function gearView(kit = DEFAULT_KIT) {
+  const own = cardsFor(kit);
   return {
     screen: 'gear',
     title: 'Your gear',
     meta: GEAR_META,
-    cards: GEAR.map((g) => `${gearBadge(g)} ${g.title}`),
-    steps: GEAR.map((g) => ({ label: g.title, text: [g.parts.length ? `Named: ${g.parts.map(partName).join(', ')}.` : '', ...g.lines].filter(Boolean).join(' ') })),
+    cards: own.map((g) => `${gearBadge(g)} ${g.title}`),
+    steps: own.map((g) => ({ label: g.title, text: [g.parts.length ? `Named: ${g.parts.map(partName).join(', ')}.` : '', ...g.lines].filter(Boolean).join(' ') })),
   };
 }
 

@@ -43,15 +43,15 @@ async function begin(h, p, warm = 'skip', snap = null) {
 const count = (sets, ex) => sets.filter((s) => s.startsWith(ex)).length;
 
 const WALKS = [
-  { name: 'gear', now: NOW, path: 'strength.html#settings', saved: saved(), async go(h, snap, p) {
-    const box = `[...document.querySelectorAll('#kit-boxes label')].find((l) => /pull-up bar/i.test(l.textContent))`;
+  { name: 'gear', now: NOW, path: 'strength.html#gear', saved: saved(), async go(h, snap, p) {
+    const box = `document.querySelector('#gear-list [data-piece="pullbar"] label')`;
     await must(p.evaluate(`Boolean(${box})`), 'no pull-up bar among the gear');
-    await p.evaluate(`(() => { const b = ${box}; b.closest('details')?.setAttribute('open', ''); b.scrollIntoView({ block: 'center' }); })()`); await h.run(1);
+    await p.evaluate(`(() => { const b = ${box}; b.scrollIntoView({ block: 'center' }); })()`); await h.run(1);
     await snap('gear-off', 'You own a pull-up bar and look for it in your equipment.');
     await p.evaluate(`${box}.querySelector('input').click()`, { userGesture: true }); await h.run(1);
-    await p.evaluate(`${box}.scrollIntoView({ block: 'center' })`); await h.run(1);
     await snap('gear-on', 'You ticked the pull-up bar.');
     await must(p.evaluate(`/feet on the floor/i.test(${box}.textContent)`), 'no word about checking the bar');
+    for (const words of ['From now on', 'Do it']) { await p.evaluate(`[...document.querySelectorAll('#gear-foot button')].find((b) => b.textContent.startsWith('${words}')).click()`, { userGesture: true }); await h.run(1); }
     await p.go(`${await p.evaluate('location.origin + location.pathname')}?day=u4a`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
     await snap('start', 'You open today\'s workout after ticking the bar.');
     await p.evaluate(`location.hash = '#lift-pull-up'`); await h.run(6);

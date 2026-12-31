@@ -70,11 +70,11 @@ test('Q4 / P-38 "I only have 25 minutes." The short version keeps the main lifts
 
 test('Q5 "My 52.5s are too easy for presses, now what?" The summary names the next rung; the rules give the whole ladder', () => {
   has('summary', /Dumbbell bench press: 3 × 12, 12, 12 at 52\.5 lb each hand.*heaviest weight.*next time the range goes to 20, aim for 13 reps, same weight/);
-  has('pick', /At the heaviest dumbbell \(52\.5 lb\).*range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version \(1½ reps, or the EZ bar, which loads to about 195 lb\); presses and rows get one more set instead, since a heavy bar isn’t safe there alone/);
+  has('pick', /At your heaviest dumbbells or a full bar.*range goes to 20 reps, then you lower over 3 seconds, then the lift moves to a harder version \(1½ reps, or the EZ bar\); presses and rows get one more set instead, since a heavy bar isn’t safe there alone/);
 });
 
 test('Q6 "When do I go up in weight, and by how much?" Top of the range at the planned effort; the next real setting', () => {
-  has('pick', /when every set reaches the top of the range at that effort, use the next weight \(dumbbells go up 2\.5 lb to 25, then 5 lb; the EZ bar by the next pair of plates, usually a pair of 2\.5s, \+5 lb\)/, /Otherwise keep the weight and get one more rep/);
+  has('pick', /when every set reaches the top of the range at that effort, use the next weight you have \(the usual adjustable dumbbells go up 2\.5 lb to 25, then 5 lb\)/, /Otherwise keep the weight and get one more rep/);
   has('summary', /Split squat.*Up next time: 10 lb each hand → 12.5 lb each hand, aim for 8 reps/);
 });
 
@@ -145,7 +145,7 @@ test('Q14 "Can I see it work without lifting?" Show me runs a made-up workout to
 
 test('the repo copy stays generic: the home kit, no owner name', () => {
   for (const s of Object.values(screens)) assert.doesNotMatch(s, /Eric|Bowflex|REP Nighthawk|Peloton/);
-  has('pick-short', /Home kit: adjustable dumbbells to 52\.5 lb, EZ bar and plates, bench with leg attachment, bands\./);
+  has('pick-short', /Adjustable dumbbells 5 to 52\.5 lb, fixed dumbbells 8 and 15 lb, EZ bar, bench, leg extension, leg curl and bands\./);
 });
 
 test('the page is its own: not linked from the ride app, deployed by build-site.sh', () => {

@@ -70,6 +70,7 @@ export const commands = {
       this.stepped = { said, at: t };
     }
     if (cmd.type === 'back' || cmd.type === 'undo') return this.back(cmd.type);
+    if (this.gearOpen && this.gearAnswer(cmd, text)) return true;
     return tried(this.session, () => this.does(cmd, text));
   },
 
@@ -211,8 +212,8 @@ export const commands = {
         return this.swapLift();
       case 'lowers':
         return this.lowers();
-      case 'bar':
-        return this.reply(W.barLine(cmd.on, this.gear(cmd.on))), true;
+      case 'gear':
+        return this.gearSaid(cmd, text);
       case 'repeat':
         if (this.repeat()) return true;
       // falls through

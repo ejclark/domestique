@@ -8,7 +8,7 @@ import { PAIR_MOVE } from './planner.js';
 import { moveLine } from './between.js';
 import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
-import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
+import { BANDS, DEFAULT_KIT, isFixed, PLATES, perSide } from './library.js';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -91,12 +91,12 @@ export function targetText(step) {
 /** Which plates make that weight, when the number alone doesn't say: "20 lb bar + 5 each side", "5 lb on each peg", or that no dial needs turning; else ''. */
 export function loadHow(step, kit = DEFAULT_KIT) {
   if (step.load === 'ez') return barPlates(step.weight, kit);
-  if (['each', 'one'].includes(step.load) && kit.lightdb && LIGHT_DB.includes(step.weight)) return `fixed ${step.load === 'each' ? 'pair' : 'one'}: no dial`;
+  if (['each', 'one'].includes(step.load) && isFixed(kit, step.weight)) return `fixed ${step.load === 'each' ? 'pair' : 'one'}: no dial`;
   return step.load === 'plates' && step.weight ? startText(step, kit).replace(/^Start: /, '') : '';
 }
 
 /** Is a weight one of the fixed pair, with no dial to turn? */
-const fixed = (step, kit) => Boolean(kit.lightdb) && LIGHT_DB.includes(step.weight);
+const fixed = (step, kit) => isFixed(kit, step.weight);
 const get = (step) => (step.load === 'each' ? `Get the fixed pair of ${step.weight}s.` : `Get one fixed ${step.weight}.`);
 /** The words for a set done with a fixed weight, for the How to do it sheet; '' for any other. */
 export const fixedLine = (step, kit = DEFAULT_KIT) => (inHands(step) && fixed(step, kit) ? get(step) : '');
