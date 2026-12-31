@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--coach",
+  "0.4",
+  "--plan",
+  "[[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"ramble\",10,0.6],[\"quiet\",3],[\"test\",3,4]]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 174
+}
