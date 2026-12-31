@@ -1,0 +1,31 @@
+
+source address 
+ 0.28 -- address 0
+0.29 ask /index.html  mode navigate
+0.30 end /index.html true
+0.30 front: ok; open: 
+0.30 ask /strength.html?day=easy  mode navigate
+0.30 end /strength.html?day=easy true
+0.32 lifting: ok; open: 
+0.71 ask /version.json  mode cors
+0.71 end /version.json true
+0.74 ask /version.json  mode cors
+0.74 end /version.json true
+0.75 ask /sw.js script mode same-origin
+0.75 end /sw.js true
+5.13 films [["blob:",true,0]]
+5.14 -- address 1
+5.15 ask /index.html  mode same-origin
+5.15 end /index.html true
+5.16 front: ok; open: 
+5.45 ask /version.json  mode cors
+5.45 end /version.json true
+7.01 ask /sw.js script mode same-origin
+7.01 end /sw.js true
+25.16 lifting: HANGS; open: 
+=== source
+address: ok ok ok HANGS timed out waiting for later
+address, 2 s between: ok ok ok ok ok ok ok ok
+address, front read first: ok ok ok ok ok ok ok ok
+(node:2445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
