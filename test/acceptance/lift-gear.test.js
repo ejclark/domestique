@@ -70,8 +70,8 @@ test('Q: Which plates? Two pairs of a size count, and the biggest first doesn’
 test('Q: Before I say yes, does it name what goes, what comes in, why, and how much stays?', () => {
   const e = effectOf(state(), DEFAULT_KIT, no('bench'), { day: 'u4a' });
   assert.equal(headline(e), '3 of today’s 5 lifts stay as they are.');
-  assert.deepEqual(lines(e).map((l) => [l.out, l.in, l.why]), [['Dumbbell bench press', 'Dumbbell floor press', 'needs the bench'], ['Close-grip dumbbell press', 'Overhead dumbbell triceps extension', 'needs the bench']]);
-  assert.equal(sayEffect(e), 'Dumbbell bench press becomes dumbbell floor press and close-grip dumbbell press becomes overhead dumbbell triceps extension. The rest stays.');
+  assert.deepEqual(lines(e).map((l) => [l.out, l.in, l.why]), [['Bench press', 'Floor press', 'needs the bench'], ['Close-grip press', 'Overhead triceps extension', 'needs the bench']]);
+  assert.equal(sayEffect(e), 'Bench press becomes floor press and close-grip press becomes overhead triceps extension. The rest stays.');
 });
 test('Q: Heavier dumbbells came. Does that shuffle my lifts?', () => {
   const kit = changed(DEFAULT_KIT, [{ id: 'lightdb', add: [60] }]);
@@ -127,7 +127,7 @@ async function coach(id = 'u4a') {
 }
 test('Q: I say "no bench today". What do I hear, and does it wait for my yes?', async () => {
   const c = await coach();
-  assert.match(await c.say('no bench today'), /bench press becomes dumbbell floor press.*Just today\?/);
+  assert.match(await c.say('no bench today'), /Bench press becomes floor press.*Just today\?/);
   assert.deepEqual(c.done, []);
   assert.match(await c.say('yes'), /No bench, just today/);
   assert.deepEqual([c.done, c.kit().bench], [['today'], false]);

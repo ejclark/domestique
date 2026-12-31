@@ -91,6 +91,7 @@ export const liftGearScenario = {
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  (async () => { // run.mjs loads this file too, so nothing here may hold it up
   const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const { deviceOf } = await import('../look/shots.mjs');
   const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
@@ -109,4 +110,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       await p.close();
     }
   } finally { await browser.stop(); site.close(); }
+  })();
 }

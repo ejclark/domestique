@@ -9,8 +9,8 @@ import { PIECES, changeWords, list } from './kit.js';
 
 const MUSCLE = { 'rear-delts': 'the back of your shoulders', core: 'your core' };
 const area = (ex) => MUSCLE[EXERCISES[ex].muscles[0]] ?? `your ${EXERCISES[ex].muscles[0]}`;
-/** A lift's name in a sentence or a list, short: without what stands in brackets. */
-export const nameOf = (ex) => EXERCISES[ex].name.replace(/ \(.*\)$/, '');
+/** A lift's name in a sentence or a list, short: without what stands in brackets, and without "dumbbell", which most are done with (a bar or a band says so). */
+export const nameOf = (ex) => EXERCISES[ex].name.replace(/ \(.*\)$/, '').replace(/\bdumbbell /i, '').replace(/^./, (c) => c.toUpperCase());
 const inLine = (ex) => nameOf(ex).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 
 /** The piece a lift is for want of. */
