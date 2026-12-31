@@ -542,6 +542,7 @@ function showPlace() {
 function toStart(more) {
   if (!$('live').hidden && run) isHere(false); // left on purpose: a refresh here doesn't jump back in
   $('live').hidden = true;
+  const was = $('pick').dataset.more; // none on loading: the page has only just been drawn
   if ($('pick').dataset.more !== String(more)) {
     $('pick').dataset.more = String(more);
     $('day-more').setAttribute('aria-expanded', String(more));
@@ -552,7 +553,7 @@ function toStart(more) {
   drawDoneBy(); // it isn't kept while another screen covers it: the day may be another one by now
   if (run) drawStill(null);
   drawOpen();
-  if (vm) { const open = drawLeftOver(); drawToday(open); if (!run) drawFront(open); } // on Plan and settings it steps back to a row, and the page is the plan's own again
+  if (vm) { const open = drawLeftOver(); drawToday(open); if (!run && was && startsLeft(open)) drawFront(open); } // on Plan and settings it steps back to a row, and the page is the plan's own again
 }
 
 /** The workout, as it stands now. */
