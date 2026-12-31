@@ -185,7 +185,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
   /** A gentle move of a rest: all of him, and close by the muscle it pulls, which lights up there. */
   const showMove = ({ ex, move }, { width, height, room }) => {
     const l = lifts[ex], m = MOVES[ex], at = { width, height, room }, now = moveAt(ex, move.t, move), key = ['move', width, height, ...room].join(), end = secondAt(1, false, l.clock, l.own);
-    if (!l.seats.has(key)) l.seats.set(key, [frameOf(m.view, [...l.keep(), ...l.outline(l.solved(end, 1), end)], at), m.close && frameOf(m.close, m.near(l.solved(end).joints), at)]);
+    if (!l.seats.has(key)) l.seats.set(key, [frameOf(m.view, [...l.keep(), ...l.outline(l.solved(end, 1), end)], at), m.close && frameOf(m.close, m.near(l.solved(end).joints, width > height * 1.2), at)]);
     const [far, close] = l.seats.get(key), cam = camera(close ? between(far, close, now.near) : far), solved = l.solved(secondAt(now.k, false, l.clock, l.own), now.drift);
     stage.mark({}); beam.draw([], cam.from); stage.lifter.glow(m.glow ?? null, now.lit, m.side); stage.draw(solved, cam, { load: 0, breath: now.breath, held: l.held, lens: lensOf(width, room) }); stage.lifter.glow(null);
     last = { ex, sec: 0, lb: weight, fixed: small, breath: now.breath, solved, turned: false, move: now }; draws(width, height, now.drift > 0.02 ? (x) => { const [a, b] = stage.project(m.cross(solved.joints)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), now.drift); } : null);

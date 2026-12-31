@@ -90,5 +90,10 @@ body:has(#live[data-screen="warm"]:not([hidden])) #buddy-words { visibility: hid
 }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   .st-lift #live#live#live[data-move="true"] > .st-exercise { display: block; grid-area: said; z-index: 1; align-self: start; margin: 40px 0 0; white-space: nowrap; color: var(--strong); font: 700 44px/48px var(--font-num); letter-spacing: -0.02em; }
+  /* close by he has the height of the page: what is next goes to the left, under the clock, small, and comes back with the getting in */
+  .st-lift #live#live#live[data-move="true"] .st-next { display: contents; }
+  .st-lift #live#live#live[data-move="true"] :is(.st-next-set, .st-next-target) { display: none; }
+  .st-lift #live#live#live[data-move="true"] .st-next-name { grid-area: kept; z-index: 1; align-self: center; margin: 0; color: var(--muted); font: 600 19px/1.2 var(--font-text); letter-spacing: 0; }
+  .st-lift #live#live#live[data-move="true"] .st-next-name::before { content: "Then "; font-size: inherit; }
   .st-lift #live#live#live[data-move="true"] .st-foot { grid-area: said; align-self: start; translate: none; margin: 98px 0 0; font-size: 26px; line-height: 32px; }
 }

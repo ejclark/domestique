@@ -4,7 +4,7 @@
  * that is pulled lights up (glow.js) and he holds it with them. The second time in a workout there is no mistake: he holds from the start.
  * No page here and no three.js: moveAt() is numbers, so a test can ask it.
  *
- *   view, close: where the camera stands, { round, up } (swing.js); near(joints): the points that fill the picture close by
+ *   view, close: where the camera stands, { round, up } (swing.js); near(joints, wide): the points that fill the picture close by; wide: on a page wider than high, where his head would stand behind the page's top line
  *   cross(joints): where the mistake is seen, marked with the cross that a lift's mistake has
  *   glow: where the muscle lies on him at rest (glow.js), side: the leg or side it is on
  *   rocks: seconds of one there-and-back, for a move that isn't held; swings: the same for one of the warm-up, that goes on from its first moment with nothing to teach
@@ -13,7 +13,7 @@ import { clamp, mix, smooth } from '../maths.js';
 
 const around = (p, x, y) => [[p[0] - x, p[1] - y, p[2]], [p[0] + x, p[1] + y, p[2]], [p[0] - x, p[1] + y, p[2]], [p[0] + x, p[1] - y, p[2]]];
 export const MOVES = {
-  'hip-hold': { view: { round: 24, up: 5 }, cross: (j) => [j.hips[0] - 0.13, j.hips[1] + 0.14, j.hips[2]], close: { round: 34, up: 3 }, near: (j) => around(j.L.hip, 0.24, 0.3), glow: { path: [[0.112, 1.0, 0.1], [0.122, 0.92, 0.106], [0.132, 0.82, 0.126], [0.13, 0.7, 0.128]], wide: 0.05 }, side: 'L' },
+  'hip-hold': { view: { round: 24, up: 5 }, cross: (j) => [j.hips[0] - 0.13, j.hips[1] + 0.14, j.hips[2]], close: { round: 34, up: 3 }, near: (j, wide) => (wide ? around(j.L.hip, 0.2, 0.225) : around(j.L.hip, 0.24, 0.3)), glow: { path: [[0.112, 1.0, 0.1], [0.122, 0.92, 0.106], [0.132, 0.82, 0.126], [0.13, 0.7, 0.128]], wide: 0.05 }, side: 'L' },
   'ankle-rock': { view: { round: 168, up: 5 }, cross: (j) => [j.R.ankle[0] - 0.07, 0.035, j.R.ankle[2]], close: { round: 226, up: 5 }, near: (j) => around([(j.R.ankle[0] + j.R.knee[0]) / 2, 0.24, j.R.ankle[2]], 0.24, 0.24), glow: { path: [[0.176, 0.44, -0.046], [0.19, 0.34, -0.042], [0.192, 0.22, -0.026], [0.19, 0.12, -0.026]], wide: 0.05 }, side: 'R', rocks: 4.4 },
   'bench-reach': { view: { round: 20, up: 8 }, cross: (j) => [j.hips[0] + (j.L.shoulder[0] - j.hips[0]) * 0.45, (j.L.shoulder[1] + j.hips[1]) / 2 + 0.1, j.hips[2]], close: { round: 14, up: 16 }, near: (j) => around([(j.L.shoulder[0] + j.hips[0]) / 2 - 0.04, (j.L.shoulder[1] + j.hips[1]) / 2, j.L.shoulder[2]], 0.3, 0.2), glow: { path: [[0.168, 1.235, -0.046], [0.156, 1.17, -0.05], [0.132, 1.09, -0.056], [0.088, 1.01, -0.066]], wide: 0.06 }, side: 'L' },
   'arm-swing': { view: { round: 62, up: 6 }, swings: 2.6 },
