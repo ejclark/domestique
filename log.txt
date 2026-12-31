@@ -1,0 +1,15 @@
+built: main.js 494 KB
+phone mouse at 0.5: ["pointerdown:label","pointerup:label","click:label"] on now: false
+phone mouse at 0.95: ["pointerdown:span","pointerup:span","click:span"] on now: false
+phone mouse at 0.1: ["pointerdown:span","pointerup:span","click:span"] on now: false
+phone touch at 0.5: ["pointerdown:label","pointerup:label","click:label",true] on now: true
+phone touch at 0.95: ["pointerdown:span","pointerup:span","click:span",true] on now: true
+phone click() at 0: ["click:label*"] on now: false
+desk mouse at 0.5: ["pointerdown:label","pointerup:label","click:label",true] on now: true
+desk mouse at 0.95: ["pointerdown:span","pointerup:span","click:span",true] on now: true
+desk mouse at 0.1: ["pointerdown:span","pointerup:span","click:span",true] on now: true
+desk touch at 0.5: ["pointerdown:label","pointerup:label","click:label",true] on now: true
+desk touch at 0.95: ["pointerdown:span","pointerup:span","click:span",true] on now: true
+desk click() at 0: ["click:label*"] on now: false
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

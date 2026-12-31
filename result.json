@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/access-trial/probe.mjs",
+  "--cell",
+  "b1"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 33
+}
