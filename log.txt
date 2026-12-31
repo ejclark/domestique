@@ -1,0 +1,20 @@
+a1: 32 of 36, 9 KB, a tap works after 448, 449, 448 ms
+   N3  lb is not said with it: "ez bar weight"
+   V3  "full body, about 45 min, 16 se" lies on "During a workout"
+   V4  out of the window: 7 of 7 ticked, EZ bar 25 lb; out of the window: lb; out of the window: What you usually lift; out of the window: Start the plan over; scrolls sideways by 219
+   A1  2: page: label-content-name-mismatch on .fold (Text inside the element is not included in the accessible name) | page: label-content-name-mismatch on #usual (Text inside the element is not included in the accessible name)
+b1: 29 of 36, 153 KB, a tap works after 1577, 1572, 1579 ms
+   F2  not kept
+   N3  the range is not said with it
+   T1  on is not told
+   T3  the field is not told to be wrong
+   H2  and a real tap does nothing
+   V4  the letters stay 16 px whatever the browser is set to
+   V5  on and off differ by 0 dots
+c1: 32 of 36, 97 KB, a tap works after 1081, 1078, 1042 ms
+   H1  under 44: "Rest between sets" 250x19, "Lift" 260x19
+   V3  "Next workout:" lies on "Main lifts only"
+   P5  can't be seen on: "Rest between sets" (0.00)
+   V4  out of the window: Dumbbells; scrolls sideways by 42
+(node:2514) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
