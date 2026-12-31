@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--pieces",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 1026
+}
