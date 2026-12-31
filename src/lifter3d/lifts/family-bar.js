@@ -26,7 +26,7 @@ export const onBar = ({ id, half, thumbs, elbows, sourced, ours, back = 0.15, lo
   bench: null, kg: 0, gear: [{ kind: 'pullbar', y: BAR.y, at: () => ({ at: [0, BAR.y, 0] }) }, { kind: 'toes' }], muscles: ['back'],
   track: (s) => s.joints.neck,
   /** Hardest with the upper arms level, where his weight hangs furthest from the shoulder. */
-  work: (s) => { const j = s.joints.L; return clamp(0.4 + 0.6 * Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / BODY.upper); },
+  work: (s) => { const j = s.joints.L; return clamp(0.2 + 0.8 * Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / BODY.upper); },
   wrong: 'He swings his legs to get up.',
   pose(k, { push = 0, breath = 1, wrong = 0, body = null } = {}) {
     // the shoulders come down before the elbows bend; the chest comes up to the bar, so he ends a little behind it and leaning back, and the bar passes in front of his face

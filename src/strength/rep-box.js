@@ -17,7 +17,7 @@ export const LOW = {
   'split-squat': 0.87, 'rfe-split-squat': 0.88, 'rfe-1half': 0.88, 'goblet-squat': 0.88, 'db-squat': 0.88, 'bodyweight-squat': 0.84, 'reverse-lunge': 0.91, 'leg-extension': 0.79, 'leg-curl': 0.74, 'calf-raise': 0.93, 'calf-raise-bw': 0.94,
   rdl: 0.82, 'ez-rdl': 0.84, 'sl-rdl': 0.83, 'db-hip-thrust': 0.75, 'ez-hip-thrust': 0.72, 'glute-bridge': 0.9, 'reverse-crunch': 0.93, 'dead-bug': 0.84, 'db-bench': 0.44, 'incline-press': 0.41, 'close-press': 0.63, 'floor-press': 0.72,
   'ez-floor-press': 0.88, 'push-up': 0.79, 'seated-ohp': 0.52, ohp: 0.47, 'ez-ohp': 0.47, 'lateral-raise': 0.59, 'lean-lateral-raise': 0.67, 'band-lateral-raise': 0.9, triceps: 0.43, 'skull-crusher': 0.59, kickback: 0.7, row: 0.69, 'cs-row': 0.62,
-  'ez-row': 0.72, 'band-row': 0.79, 'band-pull-apart': 0.56, 'face-pull': 0.35, 'rear-delt-fly': 0.55, curl: 0.61, 'hammer-curl': 0.63, 'incline-curl': 0.71, 'preacher-curl': 0.69, 'ez-curl': 0.61, 'ez-reverse-curl': 0.61, 'band-curl': 0.87,
+  'ez-row': 0.72, 'band-row': 0.79, 'band-pull-apart': 0.56, 'face-pull': 0.35, 'pull-up': 0.8, 'chin-up': 0.8, 'rear-delt-fly': 0.55, curl: 0.61, 'hammer-curl': 0.63, 'incline-curl': 0.71, 'preacher-curl': 0.69, 'ez-curl': 0.61, 'ez-reverse-curl': 0.61, 'band-curl': 0.87,
 };
 /** The box is measured on the rep's two ends; in three curls the weights swing out a little farther between them. */
 const SWING = 0.03;

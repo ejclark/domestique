@@ -17,6 +17,7 @@
  *   plates = plates on the leg attachment, both pegs together
  *   band   = which band: 1 lighter, 2 heavier, 3 both
  *   body   = bodyweight, no number
+ * leans: areas a lift leans on without training them (hurt.js), said here for a new lift.
  * climbs: 'reps' marks a bodyweight lift that is a main lift: it gets harder by one rep a set, not by weight (progression.js climbReps), and
  * when a set falls short the rest are slow lowerings (next-load.js followSet).
  * side marks a lift done one side at a time (reps are per side).
@@ -29,7 +30,7 @@
 
 /**
  * @typedef {{id: string, name: string, kit: string[], load: 'each'|'one'|'ez'|'plates'|'band'|'body',
- *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number, climbs?: 'reps'}} Exercise
+ *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number, climbs?: 'reps', leans?: string[]}} Exercise
  */
 
 const X = (id, name, kit, load, kind, muscles, more = {}) => ({ id, name, kit, load, kind, muscles, also: [], ...more });
@@ -72,8 +73,8 @@ export const EXERCISES = Object.fromEntries([
   X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', start: 30 }),
   X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
-  X('pull-up', 'Pull-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps' }),
-  X('chin-up', 'Chin-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps' }),
+  X('pull-up', 'Pull-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
+  X('chin-up', 'Chin-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps', leans: ['shoulders'] }),
   X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['dumbbells'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 5 }),
