@@ -35,8 +35,11 @@ export function play({ Listener, said, slow = () => false, end }) {
       };
       const hush = () => { off(this.quiet); this.quiet = at(heard + SILENCE, () => this.close(now)); this.jobs.push(this.quiet); };
       hush();
-      for (const [i, x] of words.entries()) if (x.t >= t0) later(x.t, () => {
-        if (this.closed) return;
+      const say = (i) => { // one word at a time: a session knows only the next
+        const x = words[i];
+        if (x) later(x.t, () => { if (!this.closed) { hear(i, x); say(i + 1); } });
+      };
+      const hear = (i, x) => {
         if (first) { fire('soundstart'); fire('speechstart'); first = false; }
         heard = x.t;
         hush();
@@ -44,13 +47,14 @@ export function play({ Listener, said, slow = () => false, end }) {
         const fresh = i === 0 || x.t - words[i - 1].t > LINE + 0.35, ends = (words[i + 1]?.t ?? Infinity) - x.t > LINE + 0.35;
         later(last, () => { if (fresh || !lines.length || lines.at(-1).done) lines.push({ w: [], done: false }); lines.at(-1).w.push(x.w); show(); });
         if (ends) later((last += crawls ? 0.1 : LINE - LATE), () => { if (lines.length && !lines.at(-1).done) { lines.at(-1).done = true; show(); } });
-      });
+      };
+      say(words.findIndex((x) => x.t >= t0) >>> 0); // none left: nothing to say
     }
     stop() { if (!this.closed && !this.gone) this.close(now); }
     abort() { if (this.gone) return; this.gone = this.closed = true; this.jobs.forEach(off); at(now + 0.02, () => { this.fire('error', { error: 'aborted' }); this.fire('end'); }); }
   }
   const mic = new Listener({
-    Recognition, now: () => now * 1000, setTimer: (f, ms) => at(now + ms / 1000, f), clearTimer: off,
+    Recognition, tends: true, now: () => now * 1000, setTimer: (f, ms) => at(now + ms / 1000, f), clearTimer: off,
     onHeard: (text, conf, over, w) => add('heard', { text, conf, early: w.early }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }),
   });
   mic.start();
@@ -61,7 +65,7 @@ export function play({ Listener, said, slow = () => false, end }) {
     const [e] = due.splice(k, 1);
     now = e.t;
     e.f();
-    if (due.length > 20000) for (let i = due.length - 1; i >= 0; i -= 1) if (!due[i].f) due.splice(i, 1);
+    if (due.length > 60) for (let i = due.length - 1; i >= 0; i -= 1) if (!due[i].f) due.splice(i, 1);
   }
   return events;
 }
