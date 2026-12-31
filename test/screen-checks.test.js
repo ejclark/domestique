@@ -69,6 +69,10 @@ test('moves: the Paused sign may raise the last group of numbers by its own heig
   assert.match(moved(paused(a, 80, (s) => { s.texts[1].t -= 80; s.texts[1].b -= 80; }))[0], /"Power" moved 80 px up$/);
   assert.match(moved(paused(a, 80, (s) => { s.texts.pop(); }))[0], /"Heart" moved 80 px up/, 'no sign, no excuse');
   assert.match(moved(paused(a, 80, (s) => { for (const x of s.texts.slice(4, 6)) { x.t += 80; x.b += 80; } }))[0], /"142" moved 80 px up/, 'the number went without its label');
+  // the coach's strip between the drawing and the bar has the 8 px of air already
+  const spoken = onOverview(); spoken.texts.push(text('Zone 5, on target', 20, 700, 30));
+  assert.deepEqual(judgeMoves(spoken, later(spoken, (s) => { for (const x of s.texts.slice(4, 7)) { x.t -= 72; x.b -= 72; } for (const x of s.texts.slice(7)) { x.t -= 72; x.b -= 72; } s.texts.push(text('Paused', 60, 740, 40)); s.controls[0].name = s.controls[0].face = 'Resume'; })).filter((f) => /Heart|bpm|142/.test(f.what)), []);
+  assert.match(moved(paused(a, 72))[0], /"Heart" moved 72 px up/, 'without the strip that is 8 px short');
   // a drawing made anew has new elements: found by their words, never excused because they can't be found
   const anew = (s) => { for (const x of s.texts) x.uid += 1000; };
   assert.deepEqual(moved(paused(a, 80, anew)), []);

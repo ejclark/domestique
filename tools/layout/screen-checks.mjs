@@ -40,6 +40,8 @@ export const LIMITS = {
   answer: 300,
   /** What the Paused sign takes from the foot of the drawing: 72 and the 8 over it (paused.css), the picture Eric said yes to on Dec 25. */
   sign: 80,
+  /** The 8 of it that the coach's strip had already taken, when that one stands between the drawing and the bar. */
+  signAir: 8,
 };
 
 /** In-page: window.__screen() returns the snapshot; it also remembers the control last tapped. */
@@ -195,9 +197,10 @@ export function raisedBySign(a, b) {
   if (sign(a) || !sign(b) || !label || !bar || a.y !== b.y) return new Set();
   const last = a.texts.filter((t) => t.on && t.svg && steady(t) && t.t >= label.t - 1 && t.b <= bar.t);
   const now = new Map(pairs(a.texts.filter((t) => t.on), b.texts.filter((t) => t.on), (t) => plain(t.say)).map(([p, q]) => [p.uid, q])); // by its words where the drawing was made anew
-  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
+  const by = LIMITS.sign - (a.texts.some((t) => t.on && !t.svg && t.t > label.t && t.b <= bar.t) ? LIMITS.signAir : 0);
+  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + by), Math.abs(q.b - p.b + by), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
   const big = footNumber(a); const up = big && now.get(big.uid);
-  return new Set(last.every(rose) && (!big || (up && Math.abs(up.t - big.t + LIMITS.sign) <= 1)) ? [...last, ...(big ? [big] : [])].map((p) => p.uid) : []);
+  return new Set(last.every(rose) && (!big || (up && Math.abs(up.t - big.t + by) <= 1)) ? [...last, ...(big ? [big] : [])].map((p) => p.uid) : []);
 }
 /** The big number at the foot of Overview: judged with the words, so that its label can't be left without it. */
 const footNumber = (s) => s.texts.filter((t) => t.on && t.svg && !t.ctl && NUMBER.test(t.say) && t.size >= 40).sort((p, q) => q.t - p.t)[0];
@@ -358,7 +361,11 @@ export const PLANTED = {
 /** Pause on Overview, coached by power and by heart rate, as it is and with each planted fault. */
 export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
-  { id: `${ride}: ${what}`, go: '#pause', change: true }] })));
+  { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
+  // the coach's strip is up, a few px from where one more step fits: the sign was measured 8 px too high, and the steps shrank a second after Pause (seen live, Dec 29)
+  .concat(['power', 'hr'].map((ride) => ({ ride, coach: true, height: 850, stops: [{ id: `${ride}, start: the coach is on`, go: view('overview') }, { id: `${ride}, start: hushed`, go: `window.hear('quiet')`, wait: 3000 },
+    { id: `${ride}, start: the coach answers in words`, go: `window.hear('how am I doing')` },
+    { id: `${ride}, while the coach speaks: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
 export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
 
@@ -369,7 +376,7 @@ export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === '
 const UNTIL_THERE = 60;
 /** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
 async function walk(cdp, base, w, stills, shots) {
-  const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
+  const p = await cdp.page({ metrics: { ...ROOM, height: w.height ?? ROOM.height }, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
   try {
     const storage = { ...(w.seed === 'none' ? {} : storageFor(w.ride === 'hr' ? 'hr' : 'ride', 'night')), ...(w.coach ? { 'ride-coach:claude': 'sk-ant-made-up' } : {}), ...w.storage };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage }) });
