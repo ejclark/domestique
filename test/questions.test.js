@@ -125,8 +125,9 @@ test('somebody who does as he likes: a switch that springs back, a choice forgot
   assert.match(no('answer', [row(1, 'I CHOOSE', 'Lifts in pairs', { was: 'true', is: 'true' })]), /stays as it was/);
   assert.equal(no('answer', [row(1, 'I CHOOSE', 'Lifts in pairs', { was: 'true', is: 'false' })]), '');
   assert.match(no('kept', [row(1, 'I COME BACK', '', { lost: ['4 days'] })]), /4 days/);
-  assert.match(no('agree', [row(10, 'I SAY', 'pause'), row(20, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, '0:58'), at(19, '0:51')]), /goes on/);
-  assert.equal(no('agree', [row(10, 'I SAY', 'pause'), row(20, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, '0:59'), at(19, '0:59')]), '');
+  assert.match(no('agree', [row(10, 'I SAY', 'pause'), row(22, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, 'Paused'), at(23, '0:47')]), /went on/);
+  assert.match(no('agree', [row(20, 'I SAY', 'carry on'), row(40, 'I SAY', 'ready')], [at(27, 'Paused. Say it.'), at(30, 'Paused. Say it.')]), /still says/);
+  assert.equal(no('agree', [row(10, 'I SAY', 'pause'), row(20, 'I SAY', 'carry on')], [at(9, '1:00'), at(12, 'Paused'), at(23, '0:59')]), '');
   assert.match(no('answer', [row(10, 'I SAY', 'more time')], [at(9, '1:00'), at(12, '0:57')]), /more time/);
   assert.equal(no('answer', [row(10, 'I SAY', 'more time'), row(11, 'IT SAYS', 'Thirty more.')], [at(9, '1:00'), at(12, '1:27')]), '');
   assert.match(no('agree', [], [at(60, 'About 48 min. Start now, done by 3:01 PM.', ''), at(63, 'About 48 min. Start now, done by 3:01 PM.', '')]), /isn't the time/);

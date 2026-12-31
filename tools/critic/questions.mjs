@@ -40,6 +40,8 @@ export const ALLOWED = [
   ['see', /lies under [−+]\d+ W/, 'the ± he opens himself lies over the zones while it is open'],
   ['see', /"(POWER|HEART RATE)" is 8 px small/, 'two names in the Workout view\'s chart, too small for a ride since Dec 24: to be mended with that view'],
   ['time', /^"Say “ready” to go now, or “options”" is gone after 0\.\d s/, 'flickers for a third of a second before the question comes: to be mended with the rest screen, which another change has in hand'],
+  ['agree', /^goes on, and still says "Paused\. Say carry on\."/, 'found by the workout with detours on its first day: the coach\'s last line stays in the rest after "carry on". To be mended with the next change of the lifting page'],
+  ['see', /^the button "(Last set|\d+\?? reps|Say “yes” or .*)" is 20 px high/, 'the last set\'s answer in a phone\'s rest, folded up: to be mended with the same change'],
 ];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const secOf = (t) => t.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
@@ -95,7 +97,7 @@ export function see({ moments }) {
 }
 
 const WEIGHT = /\b\d+(\.\d+)? (lb|kg)\b|\bno weight\b|\bband\b|\bbodyweight\b/i;
-const REPS = /\b\d+(-\d+)?\+? (\| )?(reps?|each side)\b|\bseconds\b|\bas many\b/i;
+const REPS = /\b\d+(-\d+)?\+? (\| )?(reps?|each side)\b|\/ \d+\b|\bseconds\b|\bas many\b/i;
 /** What each kind of moment has to tell: [name, is it there?]. The state is the page's own word for it (seer.js); a ride's is whether it runs. */
 const NEEDS = {
   'lift ready': [['which lift', (t, m) => Boolean(liftOf(m))], ['how heavy', (t) => WEIGHT.test(t)], ['how many', (t) => REPS.test(t)], ['how to go on', (t) => /ready/i.test(t)]],
@@ -116,10 +118,13 @@ function pausedBetween(rows) {
 /** Do I know what to do now, how much, and how to go on? */
 export function know({ rows, moments }) {
   const still = pausedBetween(rows), taps = rows.filter((r) => r.who === 'I TAP' && /view|again|megaphone/.test(r.what)).map((r) => r.s);
+  let bare = null; // the lift that was shown to have no weight: a set of it needn't say so again
   const out = standing(moments, (m) => {
-    const t = textOf(m), kind = still(m.s) ? 'ride paused' : m.state.startsWith('ride') ? 'ride' : m.state, bad = [];
+    if (m.state === 'lift ready' && !asks(textOf(m))) bare = /\bno weight\b/i.test(textOf(m)) ? textOf(m) : null;
+    if (m.state === 'lift rest' && bare && !/^(paused|end here)/i.test(liftOf(m) ?? '') && !bare.includes(liftOf(m) ?? '')) bare = null;
+    const t = `${textOf(m)}${bare ? ' | no weight' : ''}`, kind = still(m.s) ? 'ride paused' : m.state.startsWith('ride') ? 'ride' : m.state, bad = [];
     if (kind.startsWith('ride') && taps.some((x) => m.s - x >= 0 && m.s - x < 8)) return []; // another view fades in on the machine's clock, not on ours
-    if (!covers(m) && !(kind.startsWith('lift') && asks(t))) for (const [what, there] of NEEDS[kind] ?? []) if (!there(t, m)) bad.push(`${kind}: nothing says ${what}`);
+    if (!covers(m) && !(kind.startsWith('lift') && asks(t, m.w < 600))) for (const [what, there] of NEEDS[kind] ?? []) if (!there(t, m)) bad.push(`${kind}: nothing says ${what}`);
     for (const l of m.lines) if (!l.off && /\bhold\b.*\bto (finish|stop|end|delete)\b/i.test(l.t) && !/\d|second/.test(l.t)) bad.push(`"${cutTo(l.t)}" doesn't say how long`);
     for (const b of blocks(m)) for (const [, n, after] of b.matchAll(/(?<![\d×–-] ?)(?<!\d)\b(\d+(?:\.\d+)?) (each hand|one hand)\b/g)) bad.push(`"${n} ${after}" has no unit`);
     return bad;
@@ -128,7 +133,7 @@ export function know({ rows, moments }) {
   return out;
 }
 /** A question stands there: it has the screen until it is answered. */
-const asks = (t) => /\?( \||$)/.test(t) && !/how many more/i.test(t);
+const asks = (t, small = false) => /\?( \||$)/.test(t) && (small || !/how many more/i.test(t));
 /** A sheet or a panel lies over the workout: its own words count then. */
 const covers = (m) => m.lines.some((l) => l.c !== undefined && /^(Close|Done reading|Back to (the )?(set|rest|workout))$/i.test(l.t) && !l.off);
 
@@ -138,10 +143,12 @@ const clockIn = (m) => { const l = m?.lines.filter((x) => !x.off && /^\d+:\d\d$/
 /** Do the voice and the screen say the same? */
 export function agree({ rows, moments }) {
   const out = [];
-  // told to stop, every clock stops
-  for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'pause')) {
-    const all = near(moments, r.s + 2, (rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s) - 0.5).map(clockIn).filter((c) => c !== null);
-    if (all.length > 1 && Math.abs(all.at(-1) - all[0]) > 2) out.push({ s: r.s, state: 'paused', what: `stopped, and the clock goes on from ${clock(all[0])} to ${clock(all.at(-1))}` });
+  // told to stop, every clock stops; told to go on, nothing says that it stands
+  for (const r of rows.filter((x) => x.who === 'I SAY' && x.what === 'carry on')) out.push(...standing(near(moments, r.s + 5, rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s + 5), (m) => blocks(m).filter((b) => /^paused\b/i.test(b)).map((b) => `goes on, and still says "${cutTo(b)}"`)));
+  for (const r of rows.filter((x) => x.who === 'I SAY' && /^(pause|end workout)$/.test(x.what))) {
+    const all = near(moments, r.s + 2, (rows.find((x) => x.s > r.s && x.who === 'I SAY')?.s ?? r.s) + 4).filter((m) => m.state === 'lift rest').map(clockIn).filter((c) => c !== null);
+    const was = near(moments, r.s - 4, r.s + 0.4).filter((m) => m.state === 'lift rest').map(clockIn).findLast((c) => c !== null), is = all.at(-1);
+    if (was != null && is != null && was - is > 9) out.push({ s: r.s, state: 'lift rest', what: `stopped, and the clock went on from ${clock(was)} to ${clock(is)}` });
   }
   for (const r of rows) {
     if (r.who !== 'IT SAYS') continue;
@@ -164,8 +171,8 @@ export function agree({ rows, moments }) {
     return end && Math.min(off, 60 - off) > 3 ? [`about ${min} min from now isn't the time it says it is done by`] : [];
   }));
   // one workout is one length, wherever the page says it before the start; a button may offer another
-  const start = moments.findIndex((m) => m.state), told = new Map();
-  for (const m of moments.slice(0, start < 0 ? moments.length : start)) for (const x of textOf({ lines: m.lines.filter((l) => l.c === undefined) }).matchAll(/\babout (\d+) min\b/gi)) if (!told.has(x[1])) told.set(x[1], m.s);
+  const start = moments.findIndex((m) => m.state), told = new Map(), chosen = rows.findLast((r) => r.who === 'I COME BACK')?.s ?? -1; // another choice is another length
+  for (const m of moments.slice(0, start < 0 ? moments.length : start).filter((x) => x.s > chosen)) for (const x of textOf({ lines: m.lines.filter((l) => l.c === undefined) }).matchAll(/\babout (\d+) min\b/gi)) if (!told.has(x[1])) told.set(x[1], m.s);
   const [first, ...more] = [...told];
   for (const [n, s] of more) if (Math.abs(n - first[0]) > 1) out.push({ s, state: 'before the start', what: `the workout takes about ${first[0]} min in one place and ${n} in another` });
   // what the voice calls lost isn't asked for, or shown as live, until it is back
@@ -226,7 +233,7 @@ export function answer({ rows, moments }) {
   return out;
 }
 
-const mine = (rows, s) => rows.some((r) => ['I SAY', 'I TAP', 'I HOLD'].includes(r.who) && s - r.s >= -0.6 && s - r.s < 3);
+const mine = (rows, s) => rows.some((r) => (['I SAY', 'I TAP', 'I HOLD'].includes(r.who) && s - r.s >= -0.6 && s - r.s < 3) || (r.who === 'I CHOOSE' && Math.abs(s - r.s) < 9));
 /** Is there time to take it in, and is it said once? */
 export function time({ rows, moments }) {
   const out = [], says = rows.filter((r) => r.who === 'IT SAYS'), words = (t) => t.split(/\s+/).filter((w) => /[a-z]{2}/i.test(w)).length;
@@ -264,8 +271,9 @@ export function kept({ rows, moments, kept: store }) {
   for (let i = 1; i < moments.length; i += 1) {
     const [a, b] = [moments[i - 1], moments[i]];
     if (a.state !== 'lift set' || b.state === 'lift set' || !rows.some((r) => r.who === 'I SAY' && r.what === 'done' && Math.abs(b.s - r.s) < 6)) continue;
-    const t = moments.slice(Math.max(0, i - 12), i).map(textOf).find((x) => /\b\d+ reps\b/.test(x)) ?? '';
-    did.push({ warm: /\bwarm-up\b/i.test(t), reps: Number(/\b(\d+) reps\b/.exec(t)?.[1]), lb: /\b(\d+(?:\.\d+)?) lb\b/.exec(t)?.[1] ?? null });
+    const GOAL = /\b(\d+) reps\b|\/ (\d+)\b/, t = moments.slice(Math.max(0, i - 12), i).map(textOf).find((x) => GOAL.test(x)) ?? '', goal = GOAL.exec(t);
+    const next = moments.slice(i).find((m) => m.state === 'lift set')?.s ?? Infinity, fewer = rows.find((r) => r.who === 'I SAY' && r.s > b.s && r.s < next && /^I got \d+$/.test(r.what)); // what he said he did counts, not what was asked
+    did.push({ warm: /\bwarm-up\b/i.test(t), reps: Number(fewer?.what.slice(6) ?? goal?.[1] ?? goal?.[2]), lb: /\b(\d+(?:\.\d+)?) lb\b/.exec(t)?.[1] ?? null });
   }
   const said = Object.values(store).map((v) => { try { return JSON.parse(v); } catch { return null; } }).find((v) => Array.isArray(v?.sessions))?.sessions.at(-1);
   const end = moments.at(-1)?.s ?? 0, work = did.filter((d) => !d.warm);

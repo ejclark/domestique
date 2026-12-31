@@ -4,11 +4,10 @@
  * No reader is given this walk.
  */
 
-/** In the page: every switch and choice of what is open, as [name, is it on]. */
-const CHOICES = `[...document.querySelectorAll('input[type=checkbox],[role=radio],[role=switch],[aria-pressed]')].filter((e) => (e.closest('label') ?? e).getClientRects().length && e.closest('section')?.id !== 'live')
-  .map((e) => [((e.closest('label') ?? e).innerText || e.getAttribute('aria-label') || e.id).split('\\n')[0].trim().slice(0, 40), String(e.checked ?? (e.getAttribute('aria-checked') ?? e.getAttribute('aria-pressed')) === 'true')])`;
-const press = (i) => `(async () => { const all = [...document.querySelectorAll('input[type=checkbox],[role=radio],[role=switch],[aria-pressed]')].filter((e) => (e.closest('label') ?? e).getClientRects().length && e.closest('section')?.id !== 'live');
-  const e = all[${i}]; if (!e || e.disabled) return false; e.click(); await rehearsal.run(400); return true; })()`;
+/** In the page: every switch and choice of Plan settings that can be seen, and how each is told apart from the others. */
+const ALL = `[...document.querySelectorAll('#settings-panel :is(input[type=checkbox],[role=radio],[role=switch])')].filter((e) => (e.closest('label') ?? e).getClientRects().length && !e.disabled)`;
+const CHOICES = `${ALL}.map((e) => [((e.closest('label') ?? e).innerText || e.getAttribute('aria-label') || e.id).split('\\n')[0].trim().slice(0, 40), String(e.checked ?? e.getAttribute('aria-checked') === 'true'), e.matches('[role=radio]')])`;
+const press = (i) => `(async () => { ${ALL}[${i}].click(); await rehearsal.run(400); })()`;
 
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;
 const shown = (id) => `Boolean(document.getElementById('${id}')?.getClientRects().length)`;
@@ -23,31 +22,33 @@ export async function MESSY_LIFT(w) {
   const n = (await p.evaluate(CHOICES)).length;
   if (n < 5) throw new Error(`only ${n} choices in Plan settings (tools/critic/errands.mjs)`);
   for (let i = 0; i < n; i += 1) {
-    const [name, was] = (await p.evaluate(CHOICES))[i], radio = await p.evaluate(`Boolean([...document.querySelectorAll('input[type=checkbox],[role=radio],[role=switch],[aria-pressed]')].filter((e) => (e.closest('label') ?? e).getClientRects().length && e.closest('section')?.id !== 'live')[${i}].matches('[role=radio]'))`);
-    if (radio && was === 'true') continue;
-    const m = count(), before = await p.evaluate(CHOICES);
-    if (!await p.evaluate(press(i))) continue;
+    const before = await p.evaluate(CHOICES), [name, was, one] = before[i];
+    if (one && was === 'true') continue; // one of several, and chosen already
+    const m = count();
+    await p.evaluate(press(i));
     const now = await p.evaluate(CHOICES);
-    add({ s: await sec(), who: 'I CHOOSE', what: name, was, is: now.find(([x]) => x === name)?.[1] ?? now[i]?.[1], m });
-    await pass(1);
-    // and back again, so that the next one starts where a new lifter does; the last switch stays as it was put
-    const back = radio ? before.findIndex(([x, on], k) => on === 'true' && now[k]?.[1] === 'false' && k !== i) : i;
-    if (i < n - 1 && back >= 0) await p.evaluate(press(back));
+    add({ s: await sec(), who: 'I CHOOSE', what: name, was, is: now[i]?.[1] ?? '', m });
+    await pass(6);
+    if (i === n - 1) break; // the last one stays as it was put, and so do the rest
+    const back = one ? before.findIndex(([, on, o], k) => o && on === 'true' && now[k]?.[1] === 'false') : i; // and back, so that the next one starts where a new lifter does
+    if (back >= 0) await p.evaluate(press(back));
     await pass(1);
   }
   const left = await p.evaluate(CHOICES);
   await open('#settings');
-  const after = Object.fromEntries(await p.evaluate(CHOICES));
-  add({ s: await sec(), who: 'I COME BACK', what: 'the page opened again', lost: left.filter(([name, on]) => name in after && after[name] !== on).map(([name]) => name) });
+  const after = await p.evaluate(CHOICES);
+  add({ s: await sec(), who: 'I COME BACK', what: 'the page opened again', lost: left.filter(([name, on], i) => after[i]?.[0] === name && after[i][1] !== on).map(([name]) => name) });
 
   await open(`?day=${day}`);
   await pass(3);
+  for (let i = 0; i < 5; i += 1) { await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY))).forEach((e) => e.scrollTo({ top: ${i} * e.clientHeight * 0.8, behavior: 'instant' }))`); await pass(2); }
+  await p.evaluate(`[document.scrollingElement, ...document.querySelectorAll('main, main *')].forEach((e) => { if (e.scrollTop) e.scrollTop = 0; })`);
   if (!await tap('start')) throw new Error('no Start button (tools/critic/errands.mjs)');
   const screen = () => p.evaluate(`document.getElementById('live').dataset.screen`);
   const until = async (s, what) => { for (let i = 0; i < 40 && await screen() !== s; i += 1) { if (await p.evaluate(`/hurting/i.test(rehearsal.says.at(-1)?.text ?? '')`)) await say('no'); else if (await p.evaluate(`/usually lift/i.test(rehearsal.says.at(-1)?.text ?? '')`)) await say('start light'); else if (s === 'set') await say('ready'); await pass(4, { until: `document.getElementById('live').dataset.screen === '${s}'` }); } if (await screen() !== s) throw new Error(`never came to ${what} (tools/critic/errands.mjs)`); };
   const set = async () => { await until('set', 'a set'); await pass(50); await say('done'); await pass(4); if (await screen() === 'set') await say('done'); await until('rest', 'a rest'); };
   await set();
-  await say('two left');
+  await say('yes');
   await pass(3);
   await say('more time');
   await pass(4);
@@ -61,7 +62,10 @@ export async function MESSY_LIFT(w) {
   await pass(3);
   await say('I got 9');
   await pass(4);
-  await say('two left');
+  await say('end workout');
+  await pass(12);
+  await say('no');
+  await pass(3);
   await until('set', 'the next set');
   await pass(15);
   await say('pause');
