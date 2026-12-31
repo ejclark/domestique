@@ -1,0 +1,155 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Moved here from a missed day › Plan Bench Thu, Dec 31 TODAY, THURSDAY · Bench and rows · Chest, back, arms · 19 sets About 43 min. Start now, done by 10:51. Get out: bench, adjustable dumbbells. Start Bench and rows Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Y
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Bench and rows · about 43 min Start Plan and settings Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Ad
+  0:00  HE TAPS      #start "Start Bench and rows"
+  0:00  COACH        Bench and rows.
+  0:01  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:02  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:06  HE SAYS      no
+  0:07  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:07  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:07  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:10  HE SAYS      go
+  0:11  COACH        Swing your arms wide, then across. Big and loose.
+  0:11  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:11  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  SECOND       warm | Arm swings | Following your phone | false | false
+  0:32  PLANTED      the phone loads its page again
+  0:32  SEES         first |  |  |  |  |  | 
+  0:33  SEES         the first screen: Lifting Moved here from a missed day › Plan Bench Thu, Dec 31 TODAY, THURSDAY · Bench and rows · Chest, back, arms · 19 sets About 43 min. Start now, done by 10:52. Get out: bench, adjustable dumbbells. Start Bench and rows Wednesday's Bench and rows didn't happen. It moves to today, and the week fo
+  0:33  HE TAPS      #start "Start Bench and rows"
+  0:33  COACH        Bench and rows.
+  0:33  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:34  COACH        Swing your arms wide, then across. Big and loose.
+  0:51  SEES         warm runs | Slow squats | t left, then band pull-aparts |  |  | Say “skip” Skip warm-up | 
+  0:51  COACH        Slow squats, as deep as feels easy.
+  0:52  SECOND       warm | Slow squats | Following your phone | false | false
+  1:31  SEES         warm runs | Band pull-aparts | t left |  |  | Say “skip” Skip warm-up | 
+  1:31  COACH        Light band. Pull it apart, arms straight.
+  1:31  SECOND       warm | Band pull-aparts | Following your phone | false | false
+  2:11  SEES         ready runs | Bench press | Say “ready” | 8 reps × 10 lb each hand 10 lb Bench Bench flat. |  |  | 
+  2:11  BY THE MIC   First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready. (Microphone on. Tap to turn it off)
+  2:11  COACH        First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+  2:12  SECOND       ready | Bench press | Following your phone | false | false
+  2:28  COACH        No Claude key, so I run the sets and write down what you say.
+  2:28  BY THE MIC   No Claude key, so I run the sets and write down what you say. (Microphone on. Tap to turn it off)
+  2:34  HE SAYS      ready
+  2:34  COACH        8 reps. Say done. Follow my count.
+  2:34  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · start in 5 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:34  BY THE MIC   Got “ready” (Microphone on. Tap to turn it off)
+  2:35  SECOND       set | Bench press | Following your phone | false | false
+  2:36  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · start in 4 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:38  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · start in 3 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:39  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · start in 2 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:40  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · start in 1 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:41  COACH        Go.
+  2:41  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 0 / 8 reps × 10 lb each hand |  |  | follow
+  2:44  COACH        1.
+  2:44  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 1 / 8 reps × 10 lb each hand |  |  | follow
+  2:48  COACH        2.
+  2:48  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 2 / 8 reps × 10 lb each hand |  |  | follow
+  2:52  COACH        3.
+  2:52  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 3 / 8 reps × 10 lb each hand |  |  | follow
+  2:56  COACH        4.
+  2:56  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 4 / 8 reps × 10 lb each hand |  |  | follow
+  3:00  COACH        5.
+  3:00  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 5 / 8 reps × 10 lb each hand |  |  | follow
+  3:04  COACH        6.
+  3:04  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 6 / 8 reps × 10 lb each hand |  |  | follow
+  3:08  COACH        7.
+  3:08  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 7 / 8 reps × 10 lb each hand |  |  | follow
+  3:12  COACH        8.
+  3:12  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · count with me | 8 / 8 reps × 10 lb each hand |  |  | follow
+  3:13  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Weights to your chest | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:13  COACH        Weights to your chest.
+  3:14  SEES         set runs | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Knees up, sit up | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:15  COACH        Knees up, sit up.
+  3:17  HE SAYS      done
+  3:17  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:45
+  3:18  COACH        Put both back in their cradles. Rest 45.
+  3:18  BY THE MIC   Got “done” (Microphone on. Tap to turn it off)
+  3:19  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  3:28  COACH        Get the fixed pair of 15s.
+  3:51  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+  3:53  COACH        Warm-up. 5 reps. Say ready.
+  4:51  COACH        Say ready.
+ 10:03  COACH        Paused. Say carry on, or finish.
+ 10:18  HE SAYS      carry on
+ 10:19  BY THE MIC   “carry on” (Microphone on. Tap to turn it off)
+ 10:19  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 10:19  BY THE MIC   Got “carry on” (Microphone on. Tap to turn it off)
+ 10:20  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 10:27  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 16:20  COACH        Paused. Say carry on, or finish.
+ 16:35  HE SAYS      carry on
+ 16:37  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 16:37  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 16:45  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 22:36  COACH        Paused. Say carry on, or finish.
+ 22:52  HE SAYS      carry on
+ 22:53  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 22:54  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 23:01  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 27:45  COACH        About 4 minutes behind. Say shorter rests, or drop the last lift, or keep going.
+ 28:53  COACH        Paused. Say carry on, or finish.
+ 29:09  HE SAYS      carry on
+ 29:10  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 29:11  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 29:18  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 35:10  COACH        Paused. Say carry on, or finish.
+ 35:25  HE SAYS      carry on
+ 35:27  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 35:27  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 35:35  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 41:27  COACH        Paused. Say carry on, or finish.
+ 41:43  HE SAYS      carry on
+ 41:44  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 41:44  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 41:52  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 47:44  COACH        Paused. Say carry on, or finish.
+ 47:59  HE SAYS      carry on
+ 48:00  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 48:01  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 48:08  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 54:01  COACH        Paused. Say carry on, or finish.
+ 54:16  HE SAYS      carry on
+ 54:18  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 54:18  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 54:26  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 60:17  COACH        Paused. Say carry on, or finish.
+ 60:33  HE SAYS      carry on
+ 60:34  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 60:35  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 60:42  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 66:34  COACH        Paused. Say carry on, or finish.
+ 66:50  HE SAYS      carry on
+ 66:51  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 66:52  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 66:59  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 72:51  COACH        Paused. Say carry on, or finish.
+ 73:06  HE SAYS      carry on
+ 73:08  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 73:08  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 73:16  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 79:08  COACH        Paused. Say carry on, or finish.
+ 79:23  HE SAYS      carry on
+ 79:24  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 79:25  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 79:32  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 85:24  COACH        Paused. Say carry on, or finish.
+ 85:40  HE SAYS      carry on
+ 85:41  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 85:42  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 85:49  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 91:41  COACH        Paused. Say carry on, or finish.
+ 91:57  HE SAYS      carry on
+ 91:58  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 91:59  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 92:06  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+ 97:58  COACH        Paused. Say carry on, or finish.
+ 98:13  HE SAYS      carry on
+ 98:15  SEES         rest runs |  | Rest |  | Bench press |  |  | clock 0:20
+ 98:15  COACH        Bench press, 15 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps. Say ready.
+ 98:23  SEES         rest waits for him runs |  | In place? |  | Bench press |  |  | clock Say “ready”
+100:31  SEES         the end:  Done Copy report Details › Lifts are kept in this device only. Sign in to keep a copy Report for the chatEverything said in your last 2 workouts. The report still has to reach your account. It goes by itself.Copy reportShareDelete from this deviceIt holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it he
