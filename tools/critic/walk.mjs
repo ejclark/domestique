@@ -84,6 +84,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
       await p.evaluate('rehearsal.held = true');
       await p.evaluate('looker.loaded()');
       if (solid) await p.evaluate('window.drawIt = true, rehearsal.run(60).then(() => { window.drawIt = false; })');
+      if (as === 'ride') rows.push(...(await p.evaluate('looker.pass(0, () => false)')).rows); // a view fades in on real time and our clock is pretend: without this the picture had it and the words now and then not, and the same page paid for a reader
       const drawn = await p.evaluate('looker.drawnAs()');
       const sizes = await p.evaluate('looker.sizes()');
       const code = newCode();

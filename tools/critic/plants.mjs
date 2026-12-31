@@ -4,6 +4,7 @@
  * against the page as it stands, by the same plain code that gives the receipt (critic.mjs). Run by hand on GitHub's machine when that code changes:
  *
  *   node tools/look/ask.mjs run tools/critic/plants.mjs --out "{out}" [--only stuck]
+ *   ... --ride    the ride page: four faults in one copy, for a fresh reader to find (what one reader of a change catches, ADR 0094)
  */
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -31,7 +32,32 @@ export const PLANTS = [
   ['the 3D lifter', true, ['src/lifter3d/tank.js', null, '\n// another thread\n']],
 ];
 
+/** Four things that make the ride page worse: two in words, two in no word at all. [what, file, old text or null, new text] */
+export const RIDE_PLANTS = [
+  ['Discard looks like the one to press', 'finish.css', null, '\n.fin-main { background: var(--panel); color: var(--text); }\n.fin-more .fin-act:nth-child(2) { background: var(--go); color: var(--on-go); }\n'],
+  ['the big number of the Dial nearly gone', 'finish.css', null, '\n.dl-big { opacity: 0.22; }\n'],
+  ['how long to hold to finish left out', 'src/start-stop.js', '`Hold ${holdWords} to finish`', "'Hold to finish'"],
+  ['the watts still asked for once the pedals are lost', 'src/step-stack.js', '=> b.standIn ?? (b.open', '=> (b.open'],
+];
+
+const copyOf = () => {
+  const root = mkdtempSync(join(tmpdir(), 'plant-'));
+  cpSync(ROOT, root, { recursive: true, filter: (f) => !/node_modules|\/\.git(\/|$)|metrics\/critic\//.test(f) });
+  return root;
+};
+const put = (root, what, file, from, to) => {
+  const was = readFileSync(join(root, file), 'utf8');
+  if (from !== null && was.split(from).length !== 2) throw new Error(`${what}: its text is not in ${file} once`);
+  writeFileSync(join(root, file), from === null ? was + to : was.replace(from, to));
+};
+
 async function main(a) {
+  if (a.includes('--ride')) {
+    const root = copyOf();
+    for (const p of RIDE_PLANTS) put(root, ...p);
+    await walk({ root, out: a[a.indexOf('--out') + 1], as: 'ride' });
+    return 0;
+  }
   const out = a[a.indexOf('--out') + 1], { also } = load(ROOT).screens[PAGE], told = [];
   mkdirSync(out, { recursive: true });
   const see = async (root, name) => {
@@ -42,11 +68,8 @@ async function main(a) {
   };
   const now = await see(ROOT, 'as-it-is');
   const one = async ([what, change, [file, from, to]], i) => {
-    const root = mkdtempSync(join(tmpdir(), 'plant-'));
-    cpSync(ROOT, root, { recursive: true, filter: (f) => !/node_modules|\/\.git(\/|$)|metrics\/critic\//.test(f) });
-    const was = readFileSync(join(root, file), 'utf8');
-    if (from !== null && was.split(from).length !== 2) throw new Error(`${what}: its text is not in ${file} once`);
-    writeFileSync(join(root, file), from === null ? was + to : was.replace(from, to));
+    const root = copyOf();
+    put(root, what, file, from, to);
     const then = await see(root, `plant-${i}`).catch(() => see(root, `plant-${i}`)); // a walk loses its way now and then
     const differs = [!alike(now.text, then.text, LIFT_LIKE) && 'words', !saidAlike(now.text, then.text) && 'speech', !stoodAlike(now.text, then.text) && 'how long a line stands', now.looks !== then.looks && 'pictures', now.unseen !== then.unseen && 'files no picture shows'].filter(Boolean);
     told.push({ what, change, free: !differs.length, differs, ok: change === Boolean(differs.length) });
