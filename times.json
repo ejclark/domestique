@@ -1,0 +1,84 @@
+{
+ "incline-press": {
+  "log": [
+   [
+    "in",
+    0
+   ],
+   [
+    "rep",
+    2.7
+   ],
+   [
+    "pair",
+    4.5
+   ],
+   [
+    "in",
+    8.5
+   ],
+   [
+    "rep",
+    11.3
+   ],
+   [
+    "pair",
+    13.1
+   ],
+   [
+    "in",
+    17.1
+   ],
+   [
+    "rep",
+    19.9
+   ],
+   [
+    "pair",
+    21.7
+   ]
+  ],
+  "perSecond": 60,
+  "slow": 0,
+  "tapHolds": true,
+  "tapGoesOn": true,
+  "wide": 412
+ },
+ "curl": {
+  "log": [
+   [
+    "rep",
+    0
+   ],
+   [
+    "pair",
+    2.3
+   ],
+   [
+    "rep",
+    6.3
+   ],
+   [
+    "pair",
+    10.3
+   ],
+   [
+    "rep",
+    14.3
+   ],
+   [
+    "pair",
+    18.4
+   ],
+   [
+    "rep",
+    22.4
+   ]
+  ],
+  "perSecond": 60,
+  "slow": 0,
+  "tapHolds": true,
+  "tapGoesOn": true,
+  "wide": 412
+ }
+}
