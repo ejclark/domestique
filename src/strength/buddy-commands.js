@@ -44,8 +44,13 @@ const ENDS_IT = /^(?:(?:on|in|for|per) )?(?:pounds|lbs?|each|both|per|a|my)\b(?:
 const ABOUT_LOAD = ['weight', 'unclear', 'number', 'log', 'lighter', 'heavier', 'easy', 'used', 'aim'];
 /** Told, not asked for. */
 const STATED = /^(?:(?:its|it is|it was|thats|i have|ive got)\b|\d+(?: 5)? (?:pounds?|lbs?) (?:is|was|are)\b)/;
-/** The recogniser may write one line twice: a step taken back within this long of the same words isn't a second step. Our own numbers, ms. */
+/** The recogniser may write one line twice, and the copy can land seconds later (Dec 31: 20 lb became 10). So it goes by when the second one began: nobody asks for a step again before they can have
+ * seen or heard the first, KNOWS_MS after it was taken. Nor is one theirs that comes whole, with no word of it on the way, within COPY_MS. TWICE_MS: too soon to have been said at all. Our own numbers, ms. */
 const TWICE_MS = 2000;
+const KNOWS_MS = 700;
+const COPY_MS = 6000;
+/** Steps: the same again is one more. */
+const STEPS = ['poundsby', 'repsby', 'more'];
 /** "End the workout" again counts as a yes after this long, when the question has been heard. */
 const AGAIN_MS = 3000;
 /** "Go ahead" begins a set only this near its time; earlier it may be said to someone else. */
@@ -56,10 +61,11 @@ const SAID_IN_REST_MS = 6000;
 export const commands = {
   /** What they said or tapped, done, with a way back from it (step-back.js). @returns {boolean} false: it isn't a command at this moment, so it is talk */
   command(cmd, text) {
-    if (['poundsby', 'repsby'].includes(cmd.type) || /\bwrong\b/.test(normal(text ?? ''))) {
-      const said = normal(text ?? ''), again = this.stepped?.said === said && this.now() - this.stepped.at < TWICE_MS;
-      this.stepped = { said, at: this.now() };
-      if (again) return true;
+    if (STEPS.includes(cmd.type) || /\bwrong\b/.test(normal(text ?? ''))) {
+      const said = STEPS.includes(cmd.type) ? JSON.stringify(cmd) : normal(text ?? ''), t = this.now(), first = this.stepped?.said === said ? this.stepped.at : -Infinity; // by what is asked: a copy may be spelled another way
+      if (t - first < TWICE_MS || this.saidFrom < first + KNOWS_MS) return true;
+      if (this.saidWhole && t - first < COPY_MS) return this.repeat() || true; // most likely a copy; if it was meant, they hear where it stands
+      this.stepped = { said, at: t };
     }
     if (cmd.type === 'back' || cmd.type === 'undo') return this.back(cmd.type);
     return tried(this.session, () => this.does(cmd, text));
@@ -79,6 +85,7 @@ export const commands = {
     for (let k = 0; type === 'undo' && k < 6 && !s.dropped && s.phase !== 'set' && !evs.some((e) => e.type === 'lift-back') && s.log.length; k += 1) evs = s.back(t);
     if (!evs.length) return type === 'back' && (this.leave() || (this.reply('Nothing to undo yet.', { passing: true }), true));
     Object.assign(this, { fewer: false, denied: false, inAll: false, hurried: false, wantReps: false, wantUnit: null });
+    this.stepped = null; // taken back: the same again is a new one
     this.play(evs);
     this.log.add('back', { to: evs[0].type, sets: s.log.length });
     this.log.sets(s.log);

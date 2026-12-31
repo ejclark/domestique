@@ -43,6 +43,7 @@
  *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mjs)
  *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mjs)
  *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mjs)
+ *   the report    a whole workout by voice, twice: Done puts its whole report in the account, also when the signal was cut and the tab closed (report-sent.mjs)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mjs)
  *   one frame     the number, the name and the lifter keep their places through a whole workout, to its end (lift-frame.mjs)
  *   the 3D lifter on a phone   soon there on a slow one, and never swapped for the figure being read (lifter-phone.mjs)
@@ -68,6 +69,7 @@ import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
 import { homeCutScenario } from './home-cut.mjs';
 import { killedScenario } from './killed.mjs';
+import { reportSentScenario } from './report-sent.mjs';
 import { homeSetsScenario, sameWorkoutScenario } from './home-sets.mjs';
 import { secondScreenScenario } from './second-screen.mjs';
 import { savedScenario } from './saved.mjs';
@@ -952,6 +954,7 @@ export const SCENARIOS = [
   homeScenario,
   homeCutScenario(serve),
   killedScenario(),
+  reportSentScenario(),
   homeSetsScenario,
   sameWorkoutScenario,
   secondScreenScenario,

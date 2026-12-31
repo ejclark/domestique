@@ -38,7 +38,7 @@ export { refusal, takeCard };
 
 const WHO = '<p><b>Who can see it:</b> you, on your devices. The person who runs Domestique and Cloudflare, which stores it, could technically read it too.</p>';
 /** Said on a ride or in a workout (words-out.js). */
-const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, never on a public list. Whoever builds the app reads it. It stays there if you discard the ride, and goes when you delete your account. You can switch this off in Settings.</p>';
+const NOTES = '<p><b>What you say to the coach</b> is kept with that ride or workout in your account, never on a public list. After a workout its report goes there too: your sets, what the app called out, how well the microphone heard you, and on what kind of device. What sounds like it’s about your body, what hurts, and what Claude answered stay on your device. Whoever builds the app reads what is sent. It stays there if you discard the ride, and goes when you delete your account. You can switch this off in Settings.</p>';
 const HERE = 'words that sound like they are about your body or health (some may slip through)';
 /** On the laptop's own page, which copies lifts alone. Eric, Dec 29: "synced" beside another workout than his phone had. Said in the open, not in the fold. */
 const NOT_YET = '<p><b>Not copied yet:</b> your lifting plan, weights, equipment and settings. Each device still has its own.</p>';
@@ -130,7 +130,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   }
   if (at === 'sure') {
     return `${title('Delete your account?')}
-      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, every ride and lift copied online, your numbers, equipment and lifting plan, and what you said to the coach there. You’re signed out on all your devices.</p>
+      <div class="dv-what"><p><b>Deleted for good:</b> your account and your email, every ride and lift copied online, your numbers, equipment and lifting plan, and what you said to the coach there, workout reports too. You’re signed out on all your devices.</p>
       <p><b>Kept:</b> ${has} on this phone, and what is on your other devices.</p></div>
       <p>It can’t be undone. To clear one ride, <a href="ride.html#past">discard it in Past rides</a> instead.</p>${say()}
       <div class="dv-ends"><button class="dv-go" data-do="keep" type="button">Keep my account</button><button class="dv-bad" data-do="delete" type="button">Delete my account</button></div>`;

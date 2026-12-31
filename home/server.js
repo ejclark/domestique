@@ -10,10 +10,10 @@
  *   PUT    /row/set/kit?was=9 numbers and lifting setup: kept only if version 9 is still the one here (0: none is)
  *   PUT    /live/<begun>      the workout open on the phone, for a second screen; no body: still there. DELETE when it is over
  *   GET    /live/<seen>       that workout, its body only where it is newer than version <seen>
- *   POST   /note              what is said on a ride or in a workout, kept here (notes.js)
+ *   POST   /note              what is said on a ride or in a workout, and the report of a whole workout once it is over, kept here (notes.js)
  *   DELETE /me                everything of this person's, now
  */
-import { takeNote } from './notes.js';
+import { NOTE_MAX, POST_MAX, takeNote } from './notes.js';
 
 const KINDS = ['ride', 'lift', 'set'];
 /** The numbers and lifting setup (ADR 0127): five rows a person, each small, each replaced only by a device that names the version it saw. */
@@ -22,8 +22,6 @@ const SET_MAX = 20_000;
 /** A row may be 2 MB (Cloudflare's D1 limits, read Dec 22, 2026); 3.5 hours of made-up riding squeezes to 0.13. */
 const MAX = 1_500_000;
 const WEEK = 7 * 24 * 3600_000;
-/** 40 comments of 240 letters, with room for letters that take more than one byte's worth of escaping. */
-const NOTE_MAX = 60_000;
 /** How many changes go in one answer. */
 const PAGE = 200;
 const GOOGLE_KEYS = 'https://www.googleapis.com/oauth2/v3/certs';
@@ -168,8 +166,10 @@ async function answer(req, env, now) {
   }
   if (what === 'live' && !id) return live(req, env, me, kind, now);
   if (what === 'note' && req.method === 'POST') {
+    if (Number(req.headers.get('content-length')) > POST_MAX) return say({ ok: false, why: 'big' });
     const said = await req.text();
-    const m = said.length <= NOTE_MAX ? await Promise.resolve(said).then(JSON.parse).catch(() => null) : null;
+    if (said.length > POST_MAX) return say({ ok: false, why: 'big' });
+    const all = await Promise.resolve(said).then(JSON.parse).catch(() => null), m = said.length <= NOTE_MAX || all?.op === 'report' ? all : null; // the room is a report's alone
     return say(await takeNote(m, me, env, now).catch((err) => {
       console.error('note', err?.message); // GitHub's answer only: never the words or the key
       return { ok: false, why: 'later' };

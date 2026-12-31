@@ -1184,6 +1184,8 @@ function swapDo() {
   return { from: step.name, next: session.phase === 'rest' ? session.next : session.step };
 }
 
+/** What can lie over a workout, by the name it has on the page. Not the question about what hurts: that stays on the device. */
+const SHEETS = ['usual', 'tech', 'position', 'gear', 'settings-panel', 'progress-sheet', 'week-panel', 'pick', 'summary'];
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
   technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
@@ -1194,6 +1196,8 @@ const hooks = {
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
   guide: (step, setUp) => (setUp ? null : sayFor(step)), fresh: (ex) => teach(ex).level < 3,
   lastTime: lastOf,
+  /** What stood on the screen when something was said, for the report. */
+  screen: () => (run?.film?.shown ? 'how-to' : optionsAt !== null ? 'options' : listAt ? 'list' : SHEETS.find((id) => $(id)?.hidden === false) ?? null),
   handsUp: () => Boolean(run?.down),
 };
 

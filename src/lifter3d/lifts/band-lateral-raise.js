@@ -9,9 +9,9 @@ export default {
   work: (s, k) => clamp(0.2 + 0.8 * k),
   wrong: 'His arms go past shoulder height.',
   pose(k, { push, wrong = 0 }) {
-    const up = mix(12, 87 + 33 * wrong, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
-    const blade = { back: mix(4, 2, k), up: mix(-6, 3, Math.max((up - 30) / 57, 0) ** 1.2) };
-    for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 17, k), bend: 13, droop: mix(20, 42, k) + 6 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
+    const up = mix(12, 93 + 33 * wrong, k), arms = {}, out = Math.sin(rad(up)), body = standing({ ahead: 0.08 * out, push, knee: 11 });
+    const blade = { back: mix(4, 2, k), up: mix(-6, 3, Math.max((up - 30) / 63, 0) ** 1.2) };
+    for (const s of SIDES) arms[s] = raised(s, { up, ahead: mix(20, 17, k), bend: 13, droop: mix(20, 10, k) + 6 * push * out, thumb: mix(0, 7, k) }, { blade, even: 0.75 * (1 - k) });
     return { ...body, arms };
   },
   camera: {},
@@ -19,5 +19,5 @@ export default {
     'arms stop about level, 75 to 95 off the trunk, hands a little in front (kolber-impingement, hk-band-raise, scj-shoulder-mods)',
     'the small elbow bend stays the same, neck long, body still (coratella-raises, hk-band-raise, ace-lateral-raise)',
   ],
-  ours: ['both feet stand on the band, under the middle of the shoes', 'the green grows with the band\'s length', 'the shoulder blades turn up by 9 degrees, late: more reads as a shrug'],
+  ours: ['the hand ends level with the shoulder, as in the dumbbell raise', 'both feet stand on the band, under the middle of the shoes', 'the green grows with the band\'s length', 'the shoulder blades turn up by 9 degrees, late: more reads as a shrug'],
 };

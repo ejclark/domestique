@@ -789,21 +789,21 @@ export const HOW = {
   "pair": {
    "box": [
     0.321,
-    0.013,
-    0.923,
+    0.014,
+    0.921,
     0.62
    ],
    "says": "Lifting too high"
   },
   "box": [
-   0.506,
-   0.524,
-   0.86,
-   0.913
+   0.503,
+   0.499,
+   0.879,
+   0.963
   ],
   "shows": {
-   "bare": "b3830fc1b59c",
-   "tank": "c1b6926d1e5e"
+   "bare": "eb00fe3e67db",
+   "tank": "9c32cd1d3804"
   }
  },
  "lean-lateral-raise": {
@@ -842,22 +842,22 @@ export const HOW = {
   "film": true,
   "pair": {
    "box": [
-    0.34,
+    0.345,
     0.012,
-    0.918,
+    0.92,
     0.631
    ],
    "says": "Lifting too high"
   },
   "box": [
    0.5,
-   0.53,
-   0.798,
-   0.9
+   0.505,
+   0.81,
+   0.95
   ],
   "shows": {
-   "bare": "1648ce16508c",
-   "tank": "a0ed1cb08cc9"
+   "bare": "a56810e1dd09",
+   "tank": "552c28d52a1a"
   }
  },
  "triceps": {
