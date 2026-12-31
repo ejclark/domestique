@@ -41,6 +41,7 @@ export async function walk(p, base, { shot = async () => {} } = {}) {
   await p.go(`${base}strength.html`);
   await p.waitFor(READY, 'the lifting page'); await wait(300);
   const before = await plan('u4a');
+  await shot('0-first'); await p.evaluate(`document.getElementById('gear-later').scrollIntoView({ block: 'center', behavior: 'instant' })`); await wait(150); await shot('0-door');
   await tap(`document.getElementById('gear-later')`, 'Your gear, from the first screen');
   await p.waitFor(`!document.getElementById('gear').hidden`, 'Your gear'); await wait(300);
   await shot('1-list'); await count('open');

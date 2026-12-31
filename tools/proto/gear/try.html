@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Your gear, to try</title>
+<meta name="claude:search" content="A page to try a lifting app's equipment screen: tick a piece off, add dumbbells, or type what changed, see what it does to a pretend plan, and take it back. Dark, phone sized.">
+<base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="family.css"><link rel="stylesheet" href="strength.css"><link rel="stylesheet" href="week.css"><link rel="stylesheet" href="lift-start.css">
+<style>
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.5 var(--font-text); }
+main { max-width: 480px; margin: 0 auto; padding: 0 16px 24px; }
+#pick h1 { margin: 6px 0 2px; color: var(--strong); font: 700 26px/1.2 var(--font-num); }
+.pretend { margin: 0; padding: 12px 0 0; color: var(--text); font-size: 14px; }
+.days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.days button { min-height: 48px; padding: 6px 4px; font-size: 13px; line-height: 1.2; }
+.days button[aria-pressed="true"] { border-color: var(--mark-cyan); box-shadow: inset 0 0 0 1px var(--mark-cyan); }
+.day { list-style: none; margin: 0; padding: 0; }
+.day li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.day b { display: block; color: var(--strong); font-size: 17px; }
+.day span { font-size: 14px; }
+.day [data-new] b { color: var(--mark-cyan); }
+#gear-later { margin-top: 16px; }
+@media (min-width: 900px) { main:has(#gear:not([hidden])) { max-width: 1100px; } }
+</style>
+</head>
+<body>
+<main class="st-lift">
+  <section id="pick">
+    <p class="pretend">Pretend lifter and weights. Your own app isn't touched. In the app this opens from Lifting.</p>
+    <h1 id="day-name"></h1>
+    <p id="today-note" class="st-sub"></p>
+    <div id="days" class="days"></div>
+    <ul id="plan" class="day"></ul>
+    <button id="gear-later" class="st-primary st-wide" type="button">Your gear</button>
+    <button id="gear-row" type="button" hidden></button><button id="gear-set" type="button" hidden></button>
+  </section>
+  <div id="tech" hidden></div><div id="summary" hidden></div>
+  <!-- GEAR: strength.html, as it stands -->
+  <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
+      <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button">Close</button></div>
+      <p id="gear-now" class="st-gear-now" role="status"></p>
+      <form id="gear-say" class="st-gear-say"><label>Tell me what changed<input id="gear-words" type="text" autocomplete="off" enterkeyhint="go" maxlength="120"></label><button class="st-ghost">Go</button></form>
+      <ul id="gear-list" class="st-gear-list"></ul>
+      <div id="gear-foot" class="st-gear-foot" role="region" aria-label="What this does to your lifts" aria-live="polite" hidden></div>
+      <div class="st-gear-parts">
+        <h2 id="gear-meta"></h2>
+        <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
+        <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
+      </div>
+      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the program</button></div>
+    </section>
+  <!-- /GEAR -->
+</main>
+<script type="module" src="tools/proto/gear/try.js"></script>
+</body>
+</html>
