@@ -1,0 +1,17 @@
+ok  seen: says it changes something else
+ok  seen: says harder and goes easier
+ok  seen: the names of a pair changed round
+ok  seen: says it repeats and steps once
+ok  seen: no slide off
+NO  seen: runs on after the finger lifted   it said: nothing
+ok  seen: Finish ends the ride at a tap
+ok  seen: Finish held does nothing
+ok  seen: Finish takes three times as long as it says
+ok  seen: pressed twice it ends nothing
+ok  seen: it goes on saying that it ends the ride
+ok  quiet: a little quicker
+NO  quiet: another name round the same word   it said: "Narrower band" (adj-narrow) runs on after the finger lifted: 21 became 19
+NO  quiet: two percent a step   it said: "Narrower band" (adj-narrow) runs on after the finger lifted: 21 became 19
+11 lies and 3 harmless changes, 3 wrong
+(node:2427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
