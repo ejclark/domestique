@@ -1,0 +1,5 @@
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a phone  33757 ms
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  27462 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":47970,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":true,"ms":33757,"detail":{"flips":36}},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":true,"ms":27462,"detail":{"flips":26}}]}
+(node:2696) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
