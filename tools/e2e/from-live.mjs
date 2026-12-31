@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { lifter } from '../rehearse/lifter.js';
+import { worldSource } from '../rehearse/world.js';
 import { ANSWERS, check, clean, connect, note, realRide, ride, same, stage } from './swap.mjs';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
@@ -136,11 +137,11 @@ const OPEN = `(() => { const o = JSON.parse(localStorage.getItem('domestique:str
  * The same in the middle of a workout. The page he has open goes on after the release, and still gets what it asks for by its own names; loaded again it is the new version, with every
  * set where it was; and it opens like that with no signal too.
  */
-export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
-  name: goBack ? 'back to the live version, mid-workout' : 'from the live version, mid-workout',
+export const fromLiveLiftScenario = (serve, { goBack = false, onSite = null } = {}) => ({
+  name: onSite ? 'a whole workout on the live site' : goBack ? 'back to the live version, mid-workout' : 'from the live version, mid-workout',
   long: true,
   async run(p) {
-    const live = await liveCheckout(), s = await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
+    const live = onSite ? { sha: await liveSha() } : await liveCheckout(), s = onSite ? await theSite(p, live, onSite) : await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
     const worked = async () => (await p.evaluate(OPEN))?.log.filter((x) => / work /.test(x)).length;
     const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`);
       for (let i = 0; i < 40 && !((await worked()) >= sets); i++) await p.evaluate('rehearsal.run(250)'); // he counts the set as he says "done"; the page has it a moment later
@@ -164,21 +165,35 @@ export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
       const late = await p.evaluate(`Promise.all([...new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(src|b)\\/.*\\.js/.test(n)))].slice(-40).map((n) => fetch(n, { cache: 'reload' }).then((r) => r.ok || n))).then((all) => all.filter((x) => x !== true))`);
       check(!late.length, `the open page can't get ${late.length} of its own scripts any more, first ${late[0]}`);
       const was = await p.evaluate(OPEN); check(was?.log.length >= 3, `too little done before the update: ${JSON.stringify(was)}`);
-      same(was, await back('the new version'), 'taken in the middle of a workout'); check((await p.evaluate(bundled)) === existsSync(join(goBack ? live.dir : repo, 'tools/bundle')), 'the page that loaded is not the new one');
+      same(was, await back('the new version'), 'taken in the middle of a workout'); check((await p.evaluate(bundled)) === (onSite ? true : existsSync(join(goBack ? live.dir : repo, 'tools/bundle'))), 'the page that loaded is not the new one');
       await p.evaluate('window.lifterSets = 3'); await lift(4, 'on the new version');
       const then = await p.evaluate(OPEN); same(then, await back('the new version, loaded again'), 'loaded again'); await new Promise((r) => setTimeout(r, 12000)); // it fetches what it may ask for later once it is quiet
+      if (onSite) { // to its end, by voice, and saved
+        p.doing = 'to the end'; const end = await p.evaluate(`(${lifter})({ maxMin: 100, again: true })`); check(end.over && !end.timedOut, `the workout didn't end: ${end.log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); await p.evaluate('rehearsal.run(20000)'); await clean(p);
+        const saved = await p.evaluate(`({ open: Boolean(localStorage.getItem('domestique:strength:open')), title: document.getElementById('sum-title')?.innerText, workouts: JSON.parse(localStorage.getItem('domestique:strength:v2')).sessions.length, build: document.querySelector('[data-build]')?.textContent })`);
+        check(!saved.open && saved.workouts === 1, `not saved as one workout: ${JSON.stringify(saved)}`); return { from: live.sha, ...saved, sets: end.sets };
+      }
       s.down(true); same(await p.evaluate(OPEN), await back('the new version with no signal'), 'with no signal');
       await p.evaluate('window.lifterSets = 4'); await lift(5, 'with no signal'); s.down(false);
       await clean(p);
       return { live: live.sha, sets: await worked() };
-    } finally { s.close(); rmSync(live.dir, { recursive: true, force: true }); }
+    } finally { s.close(); if (live.dir) rmSync(live.dir, { recursive: true, force: true }); }
   },
 });
 
-/** By hand, before a release that changes how releases are made: node tools/look/ask.mjs run tools/e2e/from-live.mjs --back. Not in the gate: a later version may save what an older one can't read. */
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv.includes('--back')) {
+/** The live site itself, with the made-up lifter's phone and signed in to nothing. A release there is a real one: 'over' waits for it, twenty minutes at most. */
+async function theSite(p, live, how) {
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const release = async () => { if (how !== 'over') return; for (const from = Date.now(); (await liveSha()) === live.sha; await wait(5000)) check(Date.now() - from < 20 * 60000, 'no release came'); await wait(60000); }; // Pages' edges catch up
+  return { url: SITE, release, close() {}, down() {} };
+}
+
+/** By hand, before a release that changes how releases are made: node tools/look/ask.mjs run tools/e2e/from-live.mjs --back. Not in the gate: a later version may save what an older one can't read.
+ * --site: a whole workout on the live site. --over --longest 1400: the same, begun before a release and still under way when it comes. */
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && /^--(back|site|over)$/.test(process.argv[2])) {
   import('./run.mjs').then(async ({ e2e, serve }) => { // not awaited: run.mjs brings in this file, and would wait for it
-    const { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, { goBack: true })] });
+    const { results, ok } = await e2e({ scenarios: [fromLiveLiftScenario(serve, process.argv[2] === '--back' ? { goBack: true } : { onSite: process.argv[2].slice(2) })] });
     for (const r of results ?? []) console.log(`${r.ok ? 'pass' : 'FAIL'}  ${r.name}  ${r.ms} ms  ${r.ok ? JSON.stringify(r.detail) : r.why}`); process.exit(ok && results?.length ? 0 : 1);
   });
 }
