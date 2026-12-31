@@ -1,0 +1,7 @@
+H16+H18+H20+H22+H24: Q: I did this workout before. Did I beat last time, interval by interval?
+    Q: Last time I made it easier: where does it start? As planned, unless I say so on the workout
+    F-42: what next after a miss: the rest's ceiling then the next interval, or the cool-down after the last
+    F-42 (live): in the rest after a missed interval, does it still count and what do I do now? A: still counts; ease under 110 W, then interval 2
+    coach key: heart rate heading toward a band that just moved is settling for up to 90 s
+    after a band change, heart rate already heading back is "settling": no nudge
+    picks the newest matching run, not the first in the list
