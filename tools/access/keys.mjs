@@ -51,7 +51,8 @@ export const boxOf = (p, dom) => on(p, dom, `function () {
   let r = e.getBoundingClientRect();
   const lab = e.closest('label') ?? [...(e.labels ?? [])][0]; if (lab && (lab.contains(e) || /radio|checkbox/.test(e.type))) r = big(r, lab.getBoundingClientRect());
   /* a part that wraps the real input: its host is what a finger meets */
-  let host = e.getRootNode().host; if (host && r.width * r.height < 100) r = big(r, host.getBoundingClientRect());
+  const host = e.getRootNode().host; if (host && r.width * r.height < 100) r = big(r, host.getBoundingClientRect());
+  if (host) for (let u = e.parentElement; u; u = u.parentElement) { const b = u.getBoundingClientRect(); if (u.hasAttribute('part') && b.height <= 80) r = big(r, b); }
   return r.width < 1 || r.height < 1 ? null : { x: r.x, y: r.y, w: r.width, h: r.height };
 }`);
 
@@ -60,6 +61,7 @@ const ACTIVE = `(() => { let e = document.activeElement; while (e?.shadowRoot?.a
 export const focused = (p) => p.evaluate(`(() => { const e = ${ACTIVE}; if (!e || e === document.body || e === document.documentElement) return null; const r = e.getBoundingClientRect();
   if (!e.__key) e.__key = 'k' + (window.__keys = (window.__keys ?? 0) + 1);
   let own = r; for (const l of [e.closest('label'), ...(e.labels ?? [])]) if (l?.contains(e) || (l && /radio|checkbox/.test(e.type))) { const b = l.getBoundingClientRect(); if (b.width * b.height > own.width * own.height) own = b; }
+  if (e.getRootNode().host) for (let u = e.parentElement; u; u = u.parentElement) { const b = u.getBoundingClientRect(); if (u.hasAttribute('part') && b.height <= 80 && b.width * b.height > own.width * own.height) own = b; }
   const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, own.x + own.width / 2)), Math.min(innerHeight - 1, Math.max(0, own.y + own.height / 2)));
   let host = e; while (host.getRootNode().host) host = host.getRootNode().host;
   return { key: e.__key, tag: e.tagName.toLowerCase(), id: e.id, cls: [...e.classList].slice(0, 2).join('.'), type: e.type ?? '', name: e.name ?? '', say: (e.getAttribute('aria-label') || e.innerText || [...(e.labels ?? [])].map((l) => l.innerText).join(' ') || host.innerText || host.getAttribute?.('label') || '').replace(/\\s+/g, ' ').trim().slice(0, 60),
