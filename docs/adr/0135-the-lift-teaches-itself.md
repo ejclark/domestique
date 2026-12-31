@@ -1,6 +1,6 @@
 # 0135. On a phone the large lift teaches itself, and there is no How to button
 
-- Status: proposed, a draft until the owner has tried the order (Dec 31, 2026)
+- Status: accepted, his yes to the one, larger lifter on Dec 31, 2026
 - Date: 2026-12-31
 
 ## Context
