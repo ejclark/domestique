@@ -1,0 +1,222 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Moved here from a missed day › Plan Bench Thu, Dec 31 TODAY, THURSDAY · Bench and rows · Chest, back, arms · 19 sets About 43 min. Start now, done by 11:09. Get out: bench, adjustable dumbbells. Start Bench and rows Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Y
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Bench and rows · about 43 min Start Plan and settings Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Ad
+  0:00  HE TAPS      #start "Start Bench and rows"
+  0:00  COACH        Bench and rows.
+  0:01  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:02  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:06  HE SAYS      no
+  0:07  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:07  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:07  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:10  HE SAYS      go
+  0:11  COACH        Swing your arms wide, then across. Big and loose.
+  0:11  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:11  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  SECOND       warm | Arm swings | Following your phone | false | false
+  0:32  PLANTED      the phone loads its page again
+  0:32  SEES         first |  |  |  |  |  | 
+  0:33  SEES         the first screen: Lifting Bench and rowsMoved here from a missed day ›PlanPractice ›BenchThu, Dec 31 Today, Thursday · Bench and rows · about 43 min Chest, back, arms · 19 sets About 43 min. Start now, done by 11:10. Get out: bench, adjustable dumbbells. A part of this page didn't load. Check the connection, then loa
+  0:33  HE TAPS      #start "Start Bench and rows"
+  0:33  COACH        Bench and rows.
+  0:33  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:34  COACH        Swing your arms wide, then across. Big and loose.
+  0:51  SEES         warm runs | Slow squats | t left, then band pull-aparts |  |  | Say “skip” Skip warm-up | 
+  0:51  COACH        Slow squats, as deep as feels easy.
+  0:52  SECOND       warm | Slow squats | Following your phone | false | false
+  1:31  SEES         warm runs | Band pull-aparts | t left |  |  | Say “skip” Skip warm-up | 
+  1:31  SECOND       warm | Band pull-aparts | Following your phone | false | false
+  1:31  COACH        Light band. Pull it apart, arms straight.
+  2:11  SEES         ready | Bench press | Say “ready” | 8 reps × 10 lb each hand 10 lb Bench Bench flat. |  |  | 
+  2:11  BY THE MIC   Light band. Pull it apart, arms straight. (Microphone on. Tap to turn it off)
+  2:11  BY THE MIC   First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready. (Microphone on. Tap to turn it off)
+  2:11  COACH        First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+  2:13  SECOND       ready | Bench press | Following your phone | false | false
+  2:28  COACH        No Claude key, so I run the sets and write down what you say.
+  2:29  BY THE MIC   No Claude key, so I run the sets and write down what you say. (Microphone on. Tap to turn it off)
+  2:34  HE SAYS      ready
+  2:35  COACH        8 reps. Say done. Follow my count.
+  2:35  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 5 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:35  BY THE MIC   Got “ready” (Microphone on. Tap to turn it off)
+  2:35  SECOND       set | Bench press | Following your phone | false | false
+  2:36  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 4 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:38  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 3 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:39  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 2 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:40  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 1 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:41  COACH        Go.
+  2:41  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 0 / 8 reps × 10 lb each hand |  |  | follow
+  2:44  COACH        1.
+  2:45  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 1 / 8 reps × 10 lb each hand |  |  | follow
+  2:48  COACH        2.
+  2:49  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 2 / 8 reps × 10 lb each hand |  |  | follow
+  2:52  COACH        3.
+  2:53  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 3 / 8 reps × 10 lb each hand |  |  | follow
+  2:56  COACH        4.
+  2:57  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 4 / 8 reps × 10 lb each hand |  |  | follow
+  3:00  COACH        5.
+  3:01  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 5 / 8 reps × 10 lb each hand |  |  | follow
+  3:04  COACH        6.
+  3:05  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 6 / 8 reps × 10 lb each hand |  |  | follow
+  3:08  COACH        7.
+  3:09  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 7 / 8 reps × 10 lb each hand |  |  | follow
+  3:12  COACH        8.
+  3:13  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 8 / 8 reps × 10 lb each hand |  |  | follow
+  3:13  COACH        Weights to your chest.
+  3:13  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Weights to your chest | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:14  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Knees up, sit up | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:15  COACH        Knees up, sit up.
+  3:17  HE SAYS      done
+  3:18  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  3:18  COACH        Put both back in their cradles. Rest 45.
+  3:18  BY THE MIC   Got “done” (Microphone on. Tap to turn it off)
+  3:19  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  3:28  COACH        Get the fixed pair of 15s.
+  3:51  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  3:53  COACH        Warm-up. 5 reps. Say ready.
+  3:57  HE SAYS      ready
+  3:58  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 5 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  3:58  BY THE MIC   “ready” (Microphone on. Tap to turn it off)
+  3:59  SECOND       set | Bench press | Following your phone | false | false
+  4:00  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 4 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  4:01  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 3 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  4:02  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 2 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  4:03  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 1 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  4:03  COACH        Go.
+  4:04  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 0 / 5 reps × 15 lb each hand |  |  | follow
+  4:07  COACH        1.
+  4:07  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 1 / 5 reps × 15 lb each hand |  |  | follow
+  4:11  COACH        2.
+  4:11  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 2 / 5 reps × 15 lb each hand |  |  | follow
+  4:15  COACH        3.
+  4:15  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 3 / 5 reps × 15 lb each hand |  |  | follow
+  4:19  COACH        4.
+  4:19  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 4 / 5 reps × 15 lb each hand |  |  | follow
+  4:23  COACH        5.
+  4:23  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 5 / 5 reps × 15 lb each hand |  |  | follow
+  4:23  COACH        Weights to your chest.
+  4:24  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Weights to your chest | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:25  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Knees up, sit up | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:25  HE SAYS      done
+  4:26  COACH        Put the 15s down. Rest 45.
+  4:26  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  4:27  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  4:36  COACH        Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  4:59  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  5:01  COACH        First real set. 10 reps. Leave 2 or 3 in the tank. Say ready.
+  5:07  HE SAYS      two left
+  5:08  BY THE MIC   “two left” (Microphone on. Tap to turn it off)
+  5:08  COACH        That was a warm-up, so it isn't counted.
+  5:08  BY THE MIC   Got “two left” (Microphone on. Tap to turn it off)
+  5:11  HE SAYS      ready
+  5:12  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:13  SECOND       set | Bench press | Following your phone | false | false
+  5:13  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:14  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:15  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:16  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:17  COACH        Go.
+  5:17  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+  5:21  COACH        1.
+  5:21  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+  5:25  COACH        2.
+  5:25  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+  5:29  COACH        3.
+  5:29  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+  5:33  COACH        4.
+  5:33  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+  5:37  COACH        5.
+  5:37  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+  5:41  COACH        6.
+  5:41  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+  5:45  COACH        7.
+  5:45  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+  5:49  COACH        8.
+  5:49  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+  5:53  COACH        9.
+  5:53  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+  5:57  COACH        10.
+  5:57  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+  5:57  COACH        Weights to your chest.
+  5:57  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:59  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:59  COACH        Knees up, sit up.
+  6:01  HE SAYS      done
+  6:02  SEES         rest |  | Rest |  | Row |  |  | clock 0:15
+  6:02  COACH        Put one down.
+  6:03  SECOND       rest |  | Following your phone | false | false | clock 0:14
+  6:05  SEES         rest waits for him |  |  |  | Row |  |  | clock Say “ready”
+  6:12  HE SAYS      five pounds heavier
+  6:13  BY THE MIC   “five pounds heavier” (Microphone on. Tap to turn it off)
+  6:13  COACH        One-arm row, one dumbbell, 25 pounds.
+  6:13  BY THE MIC   Got “five pounds heavier” (Microphone on. Tap to turn it off)
+  6:16  HE SAYS      ready
+  6:16  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 5 | 0 / 10 reps right arm × 25 lb dumbbell |  |  | watch
+  6:16  COACH        Now one-arm row, one dumbbell, 25 pounds. Dial both ends in the cradle. Shake it: no plate moves. 10 reps each side. Leave 2 or 3 in the tank.
+  6:17  SECOND       set | Row | Following your phone | false | false
+  6:18  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 4 | 0 / 10 reps right arm × 25 lb dumbbell |  |  | watch
+  6:28  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 3 | 0 / 10 reps right arm × 25 lb dumbbell |  |  | lead
+  6:29  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 2 | 0 / 10 reps right arm × 25 lb dumbbell |  |  | lead
+  6:30  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 1 | 0 / 10 reps right arm × 25 lb dumbbell |  |  | lead
+  6:31  COACH        Go.
+  6:31  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 0 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:34  COACH        1.
+  6:35  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 1 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:38  COACH        2.
+  6:39  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 2 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:42  COACH        3.
+  6:43  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 3 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:46  COACH        4.
+  6:47  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 4 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:50  COACH        5.
+  6:51  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 5 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:54  COACH        6.
+  6:55  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 6 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  6:58  COACH        7.
+  6:59  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 7 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  7:02  COACH        8.
+  7:03  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 8 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  7:06  COACH        9.
+  7:07  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 9 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  7:10  COACH        10.
+  7:11  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 10 / 10 reps right arm × 25 lb dumbbell |  |  | follow
+  7:11  COACH        Left arm.
+  7:11  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 5 | 0 / 10 reps × 25 lb dumbbell |  |  | switch
+  7:12  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 4 | 0 / 10 reps × 25 lb dumbbell |  |  | switch
+  7:13  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 3 | 0 / 10 reps left arm × 25 lb dumbbell |  |  | lead
+  7:14  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 2 | 0 / 10 reps left arm × 25 lb dumbbell |  |  | lead
+  7:15  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 1 | 0 / 10 reps left arm × 25 lb dumbbell |  |  | lead
+  7:16  COACH        Go.
+  7:16  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 0 / 10 reps left arm × 25 lb dumbbell |  |  | follow
+  7:19  COACH        1.
+  7:20  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 1 / 10 reps left arm × 25 lb dumbbell |  |  | follow
+  7:23  HE SAYS      done
+  7:23  SEES         rest |  | Rest |  | Bench press | Last set: all 10? Say “yes” or “I got eight” Yes, all 10 No, fewer |  | clock 1:15
+  7:23  COACH        Rest 75.
+  7:25  COACH        Did you get them all?
+  7:25  SECOND       rest |  | Following your phone | false | false | clock 1:14
+  7:43  COACH        Then bench press. Dial both ends in the cradle. Shake it: no plate moves.
+  7:49  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:50
+  8:14  COACH        Bench press. 10 reps at 20.
+  8:14  SEES         rest |  | Get set |  | Bench press |  |  | clock 0: 25
+  8:24  COACH        Sit, kick, lie down, weights up. I'll count you in.
+  8:24  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 15 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:25  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 14 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:25  SECOND       set | Bench press | Following your phone | false | false
+  8:26  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 13 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:27  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 12 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:28  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 11 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:29  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 10 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:30  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 9 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:31  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 8 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:32  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 7 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:33  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 6 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:33  PLANTED      the phone loads its page again
+  8:34  SEES         first |  |  |  |  |  | 
+  8:34  SEES         the first screen: Lifting Bench and rows is still open 2 of 19 sets done, left a minute ago. Set 2 of 4Dumbbell bench press10reps20lb each10 reps × 20 lb each hand Carry onThe microphone listens againEnd workoutYour 2 sets are keptDon’t count this workoutDelete itYour 2 sets are lost Bench and rowsMoved here from a m
+  8:34  HE TAPS      #start "Start Bench and rows"
+  8:35  SEES         first |  |  |  |  |  | watch
+  8:35  MOVED ON     the set ended and he had not said so
+  9:24  SECOND       set | Bench press | Last heard from your phone at 10:35 | false | false
+ 38:25  SECOND       first |  |  | false | false
+100:31  SEES         the end:  Done Copy report Details › Lifts are kept in this device only. Sign in to keep a copy Report for the chatEverything said in your last 2 workouts. The report still has to reach your account. It goes by itself.Copy reportShareDelete from this deviceIt holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it he

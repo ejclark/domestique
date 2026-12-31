@@ -1,0 +1,190 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "at": {
+   "warm": "reload",
+   "1:rest": "five pounds heavier",
+   "2:set": "reload",
+   "4:set": "short",
+   "5:rest": "silent",
+   "7:rest": "reload",
+   "8:rest": "second",
+   "9:rest": "offline",
+   "11:set": "short",
+   "13:rest": "talk"
+  }
+ },
+ "setsDone": 3,
+ "setsSaved": 15,
+ "repsDone": "10,10,10",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "first",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:07",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 4.08
+  },
+  {
+   "at": "  0:07",
+   "what": "name",
+   "phone": "two minute warm up first",
+   "second": "",
+   "sec": 5.13
+  },
+  {
+   "at": "  2:11",
+   "what": "target",
+   "phone": "8 reps 10 lb each hand 10 lb bench bench flat",
+   "second": "",
+   "sec": 24.580000000000002
+  },
+  {
+   "at": "  3:51",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  4:59",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 12.66
+  },
+  {
+   "at": "  6:05",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 10.99
+  },
+  {
+   "at": "  6:31",
+   "what": "target",
+   "phone": "0 10 reps right arm 25 lb dumbbell",
+   "second": "1 10 reps right arm 25 lb dumbbell",
+   "sec": 2.5
+  }
+ ],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:35",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:58",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:12",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:17",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:18",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:19",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:27",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:27",
+   "after": 0,
+   "sec": 45,
+   "stood": 13
+  },
+  {
+   "at": "  6:03",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  6:03",
+   "after": 1,
+   "sec": 14,
+   "stood": 9
+  },
+  {
+   "at": "  7:24",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:25",
+   "after": 2,
+   "sec": 59
+  }
+ ],
+ "errors": [],
+ "took": 96
+}
