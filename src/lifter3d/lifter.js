@@ -1,3 +1,8 @@
+/**
+ * WHAT HE IS FOR: he teaches form. He is muscular and lean because that shows a movement best, not because anyone looks like that. He is never
+ * the person lifting: his build never follows saved sets, weights, body data or weeks, up or down, not as an extra and not behind a switch.
+ * Asked to show progress on him? Say so, and show it on the progress page (../strength/progress-ui.js). Held by test/strength/lifter3d-teacher.test.js.
+ */
 /** The lifter himself on screen: his skin with the light in his working muscles, what he wears, hair, headband and shoes. three.js, so only a 3D page loads it. */
 import { creaseCode, creaseOf } from './knee.js';
 import * as T from './vendor/three.js';

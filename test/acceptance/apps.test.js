@@ -170,6 +170,11 @@ test('sound: Chrome counts the tap before, a refusal or a silent Safari asks for
   assert.equal(await maySpeak({}), true);
 });
 
+/** The front door's own code: its page and what draws it. */
+const frontDoor = ['index.html', ...['main', 'door', 'draw', 'list'].map((f) => `src/apps/${f}.js`)].map(read).join('\n');
+/** Every place where code leaves for another page by itself. */
+const jumps = (code) => [...code.matchAll(/\blocation(\.href)?\s*=(?!=)[^;\n]*|\blocation\.(replace|assign)\([^)]*\)|http-equiv=.refresh/g)].map(([what]) => what);
+
 test('the base address is the list for everyone; only an address that names a part of the ride page goes on to it', () => {
   for (const a of [{}, { search: '?fbclid=abc&utm_source=x' }, { hash: '#' }, { hash: '#constructor' }]) assert.equal(movedTo(a), null, JSON.stringify(a));
   assert.equal(movedTo({ hash: '#past' }), 'ride.html#past');
@@ -177,6 +182,8 @@ test('the base address is the list for everyone; only an address that names a pa
   assert.equal(movedTo({ search: '?from=apps&play=ride' }), 'ride.html?from=apps&play=ride', 'a page still open from before the move');
   assert.deepEqual([...RIDE_PAGES].sort(), Object.keys(PAGES).filter((k) => !PAGES[k].from).sort(), 'an experiment\u2019s page came after the move, so no old address names it');
   assert.doesNotMatch(read('src/apps/door.js') + read('ride.html'), /toFrontDoor|entryOf|apps\/door/, 'nothing guesses who is asking');
+  assert.deepEqual(jumps(frontDoor), ['location.replace(moved)'], 'the base address opens the list and stays there: no app opened for anyone, by habit, memory or a setting. Offer it at the top instead (leftOpen)');
+  for (const bad of ["location.href = last;", "globalThis.location.assign(`${id}.html`)", "location = 'ride.html'", '<meta http-equiv="refresh" content="0; url=ride.html">']) assert.equal(jumps(frontDoor + bad).length, 2, bad);
 });
 
 test('a ride or workout left open is one tap away, whoever opens the list, and is not lost by opening it', () => {
