@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--device",
+  "all",
+  "--only",
+  "ride",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 133
+}
