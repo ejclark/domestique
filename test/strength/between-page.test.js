@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { CLAUDE_KEY } from '../../src/talk-claude.js';
 import { KEY } from '../../src/strength/store.js';
+import { BUDDY_LOG, reportText } from '../../src/strength/buddy-log.js';
 
 const said = [];
 let current = null;
@@ -92,4 +93,11 @@ test('Q: I skip the second too, by tap. Is that the end of them today?', async (
   assert.ok(!moving());
   assert.match(said.join(' '), /no more of those today/);
   for (let n = 0; n < 6; n += 1) { await untilSet(); assert.equal(await setThenRest(60), ''); }
+});
+
+test('Q: which moves did they do, and was the set after them whole? The report says it', () => {
+  const [w] = JSON.parse(storage.get(BUDDY_LOG)).slice(-1);
+  assert.deepEqual(w.gentle.moves.map((m) => [m.move, m.did]), [['Hip hold, left', 'skipped'], ['Hip hold, right', 'skipped']]);
+  assert.ok(w.gentle.moves.every((m) => m.after && m.next && m.nextShort === false));
+  assert.match(reportText([w], { build: 'x', now: 1 }), /### warm-up and moves\n\{"moves":\[\{"move":"Hip hold, left"/);
 });

@@ -18,11 +18,12 @@ const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'stillFrom', 'as
 const plainly = (o, names) => { const { asIs, light, ...rest } = o; return pickOf(!light || (asIs && asIs !== 'light') ? rest : { ...rest, light }, names); };
 
 /** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" */
-export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null }, gate = false) {
+export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null, hurt = null }, gate = false) {
   return {
     form: FORM, dayId, gate, getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
     session: { ...pickOf(s, STANDS), ...(s.moves?.length && { moves: s.moves.map((m) => ({ ...m })) }), steps: s.steps.map((x) => plainly(x, STEP)), log: s.log.map((l) => pickOf(l.cut ? { ...l, toldReps: true, told: true } : l, DONE)) },
     count: count && { ...count },
+    ...(hurt?.shows && { warm: hurt.sent() }), // the warm-up; the question about what hurts never goes
     ...(pace && { pace: pickOf(pace, ['shown', 'promise']) }), // when it will be over, and when it was going to be: moments, so they are no news by themselves (timeless)
   };
 }
@@ -39,7 +40,7 @@ const timeless = (said) => said.replace(/\b\d{13}(\.\d+)?\b/g, 't');
 
 /** A session and a count that stand where the phone's do. The session given is changed in place: whoever holds it sees the new one. @returns {{session: Session, count: RepCount|null}} */
 export function standsAs(snap, session = new Session(snap.session.steps)) {
-  Object.assign(session, { stillFrom: null, asked: false, quick: false, restEnd: 0, restSec: 0, getIn: () => snap.getIn ?? 0 }, snap.session);
+  Object.assign(session, { stillFrom: null, asked: false, quick: false, restEnd: 0, restSec: 0, moves: [], getIn: () => snap.getIn ?? 0 }, snap.session);
   return { session, count: snap.count ? Object.assign(Object.create(RepCount.prototype), snap.count) : null };
 }
 

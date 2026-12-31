@@ -10,6 +10,7 @@ import { K } from '../../src/saved.js';
 import { WHERE } from '../../src/home/where.js';
 import { asker } from '../../src/home/sync.js';
 import { LiveOut } from '../../src/strength/second-screen.js';
+import { WarmUp } from '../../src/strength/warm-up.js';
 import { Pace } from '../../src/strength/pace.js';
 import { Session } from '../../src/strength/session.js';
 import { buildSteps } from '../../src/strength/planner.js';
@@ -45,9 +46,17 @@ test('the workout of the phone comes up by itself, goes when they sign out, and 
   await import('../../src/strength/main.js');
   await settle();
   await go(2);
+  w.hurt = new WarmUp({ kit: s.kit }); // the two minutes before it: he shows them there as well
+  w.hurt.tap('go');
+  await out.tick(w, Date.now());
+  await until(() => byId.exercise.textContent === 'Arm swings');
+  assert.deepEqual([up().workout, byId.live.dataset.screen, byId.exercise.textContent], [true, 'warm', 'Arm swings']);
+  assert.match(byId.label.textContent, /^1:5\d left, then slow squats$/);
+  w.hurt.tap('skip');
   w.session.start(Date.now());
   await out.tick(w, Date.now());
-  await until(() => up().workout);
+  await until(() => byId.live.dataset.screen !== 'warm');
+  assert.notEqual(byId.live.dataset.screen, 'warm');
   assert.deepEqual(up(), { workout: true, plan: false, says: 'Following your phone' });
   const clock = (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/ [AP]M/, '');
   assert.notEqual(byId.left.textContent, `Done by ${clock(Date.now())}`, 'done by now, with a whole workout to come (Dec 30)');

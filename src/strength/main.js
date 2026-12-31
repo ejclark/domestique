@@ -1090,7 +1090,7 @@ function openLive() {
 }
 /** How this workout stands, to whoever follows it; nothing here waits for it. */
 function passOn() {
-  if (run?.hurt?.open) return; // while they say what hurts, the screen stays as it was
+  if (run?.hurt?.open && !run.hurt.shows) return; // while they say what hurts, the screen stays as it was
   try {
     liveOut?.tick(run && !run.demo && !run.follows ? run : null, Date.now(), Boolean(run?.buddy && buddy.view()?.gate));
   } catch (err) {
@@ -1120,9 +1120,10 @@ function startFollow(snap) {
   const now = Date.now(), { session, count } = standsAs(snap);
   run = { demo: false, follows: true, session, workout: snap.workout, kit: store.kit, dayId: snap.dayId, partOf: null, watch: false, swapped: {}, count, gate: snap.gate, buddy: null, pace: new Pace(session.steps, now), past: [] };
   paceOfPhone(snap);
+  run.hurt = WarmUp.of(snap.warm);
   run.limits = limitsFor(session, snap.workout, {});
   run.lessons = lessonsFor(session, now);
-  prepare3d(session.steps.map((x) => x.ex));
+  prepare3d([...session.steps.map((x) => x.ex), ...(run.hurt ? Object.keys(WARM) : [])]);
   readPast(run);
   $('pick').hidden = true;
   $('live').hidden = false;
@@ -1136,7 +1137,7 @@ function startFollow(snap) {
 function followAs(snap) {
   const { count } = standsAs(snap, run.session);
   run.count = count && run.count?.start === count.start ? Object.assign(run.count, count) : count;
-  Object.assign(run, { workout: snap.workout, gate: snap.gate });
+  Object.assign(run, { workout: snap.workout, gate: snap.gate, hurt: WarmUp.of(snap.warm) });
   paceOfPhone(snap);
 }
 /** "Done by" as the phone has it; one from before it said so: from what is still to come here. */

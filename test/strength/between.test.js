@@ -5,7 +5,7 @@ import { Session } from '../../src/strength/session.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
-import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, movesLine, skipMove, tickMove } from '../../src/strength/between.js';
+import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, gentleOut, skipMove, tickMove } from '../../src/strength/between.js';
 import { isMove } from '../../src/lifter3d/moves/index.js';
 
 const START = 1_000_000;
@@ -124,7 +124,12 @@ test('skip ends it at once and leaves the clock alone; the second time is the la
     }
   }
   assert.equal(seen, 2);
-  assert.equal(movesLine(s), '0 of 2 moves done, 2 skipped');
+  s.warmUp = 'done';
+  const told = gentleOut(s);
+  assert.equal(told.warmUp, 'done');
+  assert.deepEqual(told.moves.map((m) => m.did), ['skipped', 'skipped']);
+  assert.ok(told.moves.every((m) => m.move && m.after && m.next && m.nextShort === false), 'which move, between which sets, and the next one was whole');
+  assert.equal(gentleOut(null), null);
 });
 
 test('a page that loads again in the middle of a move goes on with it; one that was away for long does not', () => {

@@ -12,6 +12,7 @@ import { WordsOut } from '../words-out.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
 import { ReportOut } from './report-out.js';
+import { gentleOut } from './between.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
@@ -260,6 +261,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       micOff = false;
       seen.clear();
       log.begin({ name, build });
+      log.gentle = () => gentleOut(session);
       buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
       if (again) buddy.again(again.brief);
       else buddy.intro();

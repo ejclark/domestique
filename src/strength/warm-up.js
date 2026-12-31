@@ -101,6 +101,11 @@ export class WarmUp {
     return id === 'skip' && this.open ? this.end('skipped') : '';
   }
 
+  /** As it stands, for another screen of theirs (second-screen.js): which moves and since when, never why one was left out. */
+  sent() { return this.open ? { list: this.list, step: this.step, from: this.from, i: this.i } : undefined; }
+  /** The same there: it shows, and nothing of it is kept or said. @param {ReturnType<WarmUp['sent']>} sent @returns {WarmUp|null} */
+  static of(sent) { return sent?.list?.every((id) => WARM[id]) ? Object.assign(new WarmUp(), { step: sent.step, from: sent.from, i: sent.i, list: sent.list }) : null; }
+
   /** Put off by so much: the page slept, or the clock was stopped. */
   slip(ms) { if (this.step === 'on') write(this.storage, `on ${this.from += ms}`); }
 

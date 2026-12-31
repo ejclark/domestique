@@ -146,10 +146,16 @@ export function movesOff(session) {
   return out.map((e) => ({ ...e, last: true }));
 }
 
-/** What the report says of them: one line, or nothing. @param {object} session */
-export function movesLine(session) {
-  const all = kept(session).filter((m) => m.did && m.id);
-  if (!all.length) return '';
-  const did = all.filter((m) => m.did === 'done').length, skipped = all.filter((m) => m.did === 'skipped').length;
-  return `${did} of ${all.length} moves done${skipped ? `, ${skipped} skipped` : ''}`;
+/** What the report says of the easy parts, or null: the warm-up, done or skipped, and each move with the set it followed and whether the set after it came short. @param {object|null} session */
+export function gentleOut(session) {
+  const moves = session ? kept(session).filter((m) => m.did && m.id) : [];
+  if (!moves.length && !session?.warmUp) return null;
+  const setOf = (s) => (s ? `${s.name} ${s.set}/${s.of}` : undefined);
+  return {
+    ...(session.warmUp && { warmUp: session.warmUp }),
+    ...(moves.length && { moves: moves.map((m) => {
+      const to = session.steps[m.i + 1], row = to && session.log.find((r) => r.ex === to.ex && r.kind === to.kind && r.set === to.set);
+      return { move: moveName(m), did: m.did, after: setOf(session.steps[m.i]), next: setOf(to), ...(row && { nextShort: row.reps < session.planned(row) }) };
+    }) }),
+  };
 }
