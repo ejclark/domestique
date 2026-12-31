@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Between sets try-out</title>
+<meta name="claude:search" content="A try-out of the time between two sets of a lifting workout, with sound: a dark road rolls you toward your next lift, three beeps count you into rep one, and buttons or your voice hold it, add time or change the weight. All numbers are pretend. A rest timer, interval timer and count-in you can play through on a phone or laptop.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* The garage's tones (theme.css, [data-room="garage"]): chalk = working on it, blue = press this, green paint = finished, pink with a triangle = needs you */
+:root{color-scheme:dark;--bg:#060a12;--panel:#0f1724;--strong:#f3f0e9;--text:#c6ccd6;--muted:#93a0b5;--rule:rgba(150,175,215,.24);--track:rgba(150,175,215,.15);--done:#6bcb5e;--go:#2b6c9b;--need:#ff7089;--num:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;--words:Manrope,ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:600 16px/1.4 var(--words)}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+/* ---- parts: one button, one notice, one menu ---- */
+.btn{font:700 18px/1.1 var(--words);color:var(--strong);background:var(--panel);border:1px solid var(--rule);border-radius:16px;min-height:56px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+.btn[data-kind=main]{background:var(--go);border-color:transparent;font-size:22px}
+.btn[data-kind=small]{min-height:44px;border-radius:12px;font-size:16px;padding:0 12px}
+.btn[data-on=true]{background:var(--strong);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--strong);outline-offset:2px}
+.note{display:flex;align-items:center;gap:8px;font:600 15px/20px var(--words);color:var(--muted);white-space:nowrap;overflow:hidden}
+.note i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.note[data-s=hears] i{background:var(--strong);animation:pulse 1.6s infinite}
+.note[data-s=behind] i{background:none;border:2px solid var(--strong);border-right-color:transparent;animation:spin .9s linear infinite}
+.note[data-s=deaf]{color:var(--need)}.note[data-s=deaf] i{width:0;height:0;border-radius:0;background:none;border:7px solid transparent;border-top:0;border-bottom:12px solid var(--need)}
+@keyframes pulse{50%{opacity:.25}}@keyframes spin{to{transform:rotate(1turn)}}
+.menu{position:fixed;inset:0;z-index:9;background:rgba(3,6,12,.8);display:grid;place-items:end center}
+.menu>div{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;padding:20px 18px 22px;display:grid;gap:12px}
+@media(min-width:800px){.menu{place-items:center}.menu>div{border-radius:22px}}
+.menu h2{font:700 26px/1.15 var(--num);color:var(--strong)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>.btn{flex:1 1 auto}
+textarea{width:100%;min-height:74px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--strong);font:600 16px/1.4 var(--words);padding:10px 12px}
+/* ---- the template: six places, always the same ---- */
+#app{height:100dvh;max-width:1500px;margin:0 auto;display:grid;gap:10px;padding:10px 14px 14px;grid-template:52px minmax(0,1fr) 96px 142px 60px/minmax(0,1fr);grid-template-areas:"plan" "hero" "next" "talk" "bar"}
+#plan{grid-area:plan;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+#strip{position:relative;height:44px;display:flex;align-items:flex-end;gap:4px}
+#strip>i{flex:1;border-radius:5px 5px 2px 2px;background:var(--track);height:var(--h)}
+#strip>i[data-warm=true]{background:none;border:2px solid var(--rule)}
+#strip>i[data-s=done]{background:var(--done)}#strip>i[data-s=done][data-warm=true]{background:none;border-color:var(--done)}
+#strip>i[data-s=now]{outline:2px solid var(--strong);outline-offset:1px}
+#flag{position:absolute;bottom:0;height:44px;width:2px;background:var(--strong);left:0;transition:left .6s}
+#flag::before{content:"plan";position:absolute;top:-2px;left:2px;background:var(--strong);color:var(--bg);font:800 13px/16px var(--words);padding:0 5px;border-radius:0 5px 5px 0}
+#hero{grid-area:hero;position:relative;overflow:hidden;border-radius:20px;background:#04070d;isolation:isolate}
+#road{position:absolute;inset:0;width:100%;height:100%}
+#man{position:absolute;left:50%;bottom:0;width:min(100%,calc(var(--hh)*1.02));aspect-ratio:1;transform-origin:50% 88%;-webkit-mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%);mask:radial-gradient(ellipse 56% 58% at 50% 55%,#000 52%,transparent 76%)}
+#clock{position:absolute;left:16px;top:10px;z-index:2;text-shadow:0 2px 14px #04070d}
+#num{font:700 92px/.9 var(--num);letter-spacing:-.05em;color:var(--strong);font-variant-numeric:tabular-nums;display:block}
+#what{font:800 24px/1.15 var(--words);color:var(--strong);display:block;margin-top:6px}
+#lamps{position:absolute;right:14px;top:16px;z-index:2;display:flex;gap:8px}
+#lamps i{width:30px;height:30px;border-radius:50%;border:3px solid var(--rule);background:#04070d}
+#lamps i[data-on=true]{background:var(--strong);border-color:var(--strong);box-shadow:0 0 24px var(--strong)}
+#lamps i:last-child[data-on=true]{background:var(--done);border-color:var(--done);box-shadow:0 0 44px var(--done)}
+#dots{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:flex;gap:6px}
+#dots i{flex:1;height:12px;border-radius:6px;background:var(--track)}#dots i[data-on=true]{background:var(--strong)}
+#next{grid-area:next;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--panel);border-radius:18px;padding:8px 10px 8px 16px}
+#name{font:700 25px/1.1 var(--num);color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#facts{font:600 16px/1.3 var(--words);color:var(--text)}
+#step{display:flex;align-items:center;gap:4px;grid-row:1/3;grid-column:2}
+#step b{min-width:74px;text-align:center;font:700 40px/1 var(--num);color:var(--strong)}#step small{display:block;font:600 14px/1.1 var(--words);color:var(--muted)}
+#step .btn{width:50px;min-height:56px;padding:0;font:700 28px/1 var(--num);background:var(--track);border:0}
+#talk{grid-area:talk;display:grid;grid-template-rows:20px minmax(0,1fr);gap:6px;align-content:start}
+#say{display:grid;gap:6px;align-content:end;overflow:hidden}
+#you,#coach{border-radius:14px;padding:7px 12px;font:600 17px/22px var(--words);max-width:92%;overflow:hidden}
+#you{justify-self:end;background:var(--track);color:var(--strong)}#coach{justify-self:start;border:1px solid var(--rule);color:var(--text)}
+#you span,#coach span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#say[data-one=true] #you span{-webkit-line-clamp:4}
+#ask{display:grid;gap:8px;align-content:start}#ask p{font:700 19px/24px var(--words);color:var(--strong)}
+#chips{display:flex;gap:6px}#chips .btn{flex:1;padding:0 4px;font:700 22px/1 var(--num)}
+#ends{display:flex;justify-content:space-between;font:600 14px/16px var(--words);color:var(--muted)}
+#chips[data-pace=true] .btn{font:700 15px/1.2 var(--words);min-height:74px;display:grid;gap:6px;align-content:center;padding:0 8px}
+#chips u{display:block;height:8px;border-radius:4px;background:linear-gradient(to right,var(--strong) var(--w),var(--track) var(--w));position:relative}
+#bar{grid-area:bar;display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px}
+/* ---- a laptop or a TV: the same six places, side by side ---- */
+@media(min-width:800px) and (min-aspect-ratio:1/1){
+#app{grid-template:60px minmax(0,1fr) minmax(170px,1fr) 72px/minmax(0,1.5fr) minmax(380px,1fr);grid-template-areas:"plan plan" "hero next" "hero talk" "bar bar";gap:14px 18px;padding:16px 22px 18px}
+#num{font-size:clamp(120px,21vh,260px)}#what{font-size:clamp(28px,4.4vh,52px)}#clock{left:26px;top:20px}
+#lamps{right:26px;top:26px;gap:12px}#lamps i{width:clamp(38px,6vh,70px);height:clamp(38px,6vh,70px)}
+#next{grid-template:auto auto 1fr/minmax(0,1fr);align-content:start;padding:18px 22px;gap:8px}#name{font-size:clamp(34px,5.4vh,66px)}#facts{font-size:clamp(20px,2.8vh,32px)}
+#step{grid-row:3;grid-column:1;align-self:end;justify-content:space-between}#step b{font-size:clamp(64px,10vh,130px)}#step small{font-size:clamp(18px,2.4vh,28px)}#step .btn{width:84px;min-height:84px;font-size:44px}
+#talk{background:none;grid-template-rows:26px minmax(0,1fr)}.note{font-size:clamp(17px,2.2vh,24px);line-height:26px}#you,#coach{font-size:clamp(20px,2.7vh,32px);line-height:1.3;padding:10px 16px}#you span{-webkit-line-clamp:4}#coach span{-webkit-line-clamp:3}
+#ask p{font-size:clamp(22px,3.2vh,38px);line-height:1.2}#chips .btn{font-size:30px;min-height:68px}#chips[data-pace=true] .btn{font-size:18px;min-height:92px}#ends{font-size:18px}
+.btn{font-size:24px}.btn[data-kind=main]{font-size:30px}#strip,#flag{height:52px}}
+/* ---- two other ways to draw the same moments, for the comparison ---- */
+#app[data-v=tank] #road,#app[data-v=tank] #man,#app[data-v=acts] #road{display:none}
+#tank{display:none;position:absolute;left:0;right:0;bottom:0;background:#31557a}
+#app[data-v=tank] #tank{display:block}
+#app[data-v=tank] #clock{inset:0;display:grid;place-content:center;text-align:center}#app[data-v=tank] #num{font-size:min(46vw,calc(var(--hh)*.6))}
+#app[data-v=acts] #man{transform:none!important;opacity:.28}
+#app[data-v=acts] #clock{inset:16px;display:flex;flex-direction:column;justify-content:center}#app[data-v=acts] #num{font-size:44px}#app[data-v=acts] #what{font:700 clamp(38px,11vw,84px)/1.02 var(--num);order:-1}
+@media(prefers-reduced-motion:reduce){.note i{animation:none!important}#flag{transition:none}}
+#home{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:18px}
+#home>div{width:min(620px,100%);display:grid;gap:14px}#home h1{font:700 clamp(34px,9vw,54px)/1.02 var(--num);color:var(--strong)}#home p{font-size:17px}
+#home .shot{height:min(30vh,250px);border-radius:20px;background:#04070d url(row.webp) 50% 40%/cover}
+kbd{font:800 16px/1 var(--words);color:var(--strong)}
+</style></head><body>
+<main id="app" data-v="road" data-phase="rest">
+  <section id="plan"><div id="strip" role="img"></div><button class="btn" data-kind="small" id="off">What's off?</button></section>
+  <section id="hero"><canvas id="road" aria-hidden="true"></canvas><div id="tank"></div><img id="man" alt="" src="press.webp">
+    <div id="clock"><b id="num"></b><span id="what"></span></div><div id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="dots" aria-hidden="true"></div></section>
+  <section id="next"><h2 id="name"></h2><p id="facts"></p><div id="step"><button class="btn" id="less" aria-label="Lighter">−</button><b><span id="lb"></span><small id="hands"></small></b><button class="btn" id="heavier" aria-label="Heavier">+</button></div></section>
+  <section id="talk"><p class="note" id="mic" data-s="off"><i></i><span></span></p>
+    <div id="say"><p id="you"><span></span></p><p id="coach"><span></span></p></div>
+    <div id="ask" hidden><p></p><div id="chips"></div><div id="ends"><span>came up short</span><span>had more in me</span></div></div></section>
+  <section id="bar"><button class="btn" id="wait">Wait</button><button class="btn" id="more">+15 s</button><button class="btn" data-kind="main" id="main">I'm set</button></section>
+</main>
+<div id="home"><div>
+  <div class="shot"></div>
+  <h1>From one set to the next</h1>
+  <p>A try-out with sound, not the app. The lifts, weights and times are pretend, and the rests are short, so the whole thing takes about four minutes. Turn your sound up and move as if you were lifting.</p>
+  <p id="how">Tap, or say <kbd>wait</kbd>, <kbd>more time</kbd>, <kbd>ready</kbd>, <kbd>go</kbd>, <kbd>done</kbd> or <kbd>make it 25</kbd>. Anything else you say or type is saved as a note for me, with the moment you said it.</p>
+  <button class="btn" data-kind="main" id="start">Start with my microphone</button>
+  <button class="btn" id="tap">Start with taps only</button>
+  <div class="row" id="jumps"></div>
+</div></div>
+<div class="menu" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+  <h2 id="sheet-h">What's off?</h2><p id="sheet-p">The clock is stopped.</p>
+  <div class="row" id="picks"></div><textarea id="words" aria-label="In your words" placeholder="In your words"></textarea>
+  <div class="row"><button class="btn" data-kind="main" id="send">Save it</button><button class="btn" id="close">Carry on</button></div><p id="saved" role="status"></p>
+</div></div>
+<div class="menu" id="end" hidden><div role="dialog" aria-modal="true" aria-labelledby="end-h">
+  <h2 id="end-h">That's the workout</h2><p id="tally"></p>
+  <p>After a weight change, the bench press and the curl counted you in by themselves. The row and the lateral raise held until you were ready. Which was right?</p>
+  <div class="row" id="which"></div>
+  <textarea id="last" aria-label="Anything else" placeholder="Anything that dragged, or that you missed"></textarea>
+  <div class="row"><button class="btn" data-kind="main" id="keep">Save my answer</button><button class="btn" id="again">Run it again</button></div><button class="btn" data-kind="small" id="copy">Copy my notes</button><p id="kept" role="status"></p>
+</div></div>
+<script type="module">
+/**
+ * One clock from the end of a set to rep one of the next (a try-out, nothing of the app's). Pure: no sound, no screen, no timer of its own.
+ * tick(dt) moves it; act(name, value) is a word or a tap; both return cues [{beep|say|...}] for whoever makes the noise.
+ * left: seconds to rep one, the only countdown there is. The beeps are its last three seconds. Rep one is its zero.
+ */
+const LEAD = 3; // three low beeps, and the high one is rep one
+const DEFAULTS = {
+  gate: 'auto',        // auto: always counts in. gear: holds after a gear change until "ready". ready: holds before every set
+  talkHold: true,      // never starts the beeps over their voice: holds, and goes on by itself
+  talkQuiet: 2,        // that long after the last word
+  fitGear: true,       // the rest is as long as the change of gear needs
+  wait: 'freeze',      // freeze | add: what "wait" does (add = the app on Dec 30)
+  more: 15,
+  autoDone: 8,         // that many seconds past the last counted rep the rest is on by itself; 0: only on "done"
+  ready: 'set',        // set: "ready" means set up, the rest stays whole and the beeps come by themselves; "go" is now. go: ready is now
+  askSet: 0,           // with that many seconds to go, after a change of gear: "Set?", so that the answer is there before the beeps
+  spare: 1,            // the time a change of gear gets, times this
+  askLeft: 'now',      // now: how many more, right after the set. late: with 20 s to go
+  sayNextAt: 'start',  // start | late: when the next weight is said
+  marks: true,         // a soft tone at 30 and at 10 s, so nobody has to look
+  shorten: 1,
+  second: 0,           // a second countdown once the rest is over (the app on Dec 30)
+};
+const isGear = (a, b) => !a || a.ex !== b.ex || a.lb !== b.lb;
+const gearSec = (a, b) => (!isGear(a, b) ? 0 : b.gear ?? 20);
+function restSec(a, b, o = DEFAULTS) {
+  const base = (b.side === 'right' ? 6 : (a?.rest ?? 30)) * o.shorten;
+  return (isGear(a, b) || b.side === 'right' ? 0 : o.second ?? 0) + Math.round(o.fitGear ? Math.max(base, (o.spare ?? 1) * gearSec(a, b) + (b.getIn ?? 6) + LEAD) : base);
+}
+class Flow {
+  constructor(plan, o = {}) { this.o = { ...DEFAULTS, ...o }; this.plan = plan.map((s) => ({ ...s })); this.i = -1; this.phase = 'rest'; this.log = []; this.held = null; this.talking = false; this.quiet = 99; this.sure = false; this.t = 0; this.q = null; this.begin(12); }
+  get next() { return this.plan[this.i + 1] ?? null; }
+  get now() { return this.plan[this.i] ?? null; }
+  /** a rest begins; gone: seconds of it already behind them */
+  begin(sec, gone = 0) {
+    this.phase = 'rest'; this.total = Math.max(sec, LEAD + 1); this.left = Math.max(this.total - gone, LEAD + 1); this.held = null; this.sure = false; this.restT = gone; this.beeped = 99; this.marked = this.left; this.saidNext = false;
+  }
+  say(text, kind = 'cue') { return { say: text, kind }; }
+  nextLine(short) { const n = this.next, p = this.now; if (!n) return ''; const w = n.lb ? `${n.lb} pounds` : ''; const kind = n.warm ? 'Warm-up, ' : ''; if (n.side === 'right') return 'Other arm.'; if (!isGear(p, n)) return short ? '' : `Same weight. ${n.reps}.`; return `${kind}${n.name}, ${w}.`; }
+  tick(dt) {
+    const out = []; this.t += dt; if (this.talking) this.quiet = 0; else this.quiet += dt;
+    if (this.phase === 'done') return out;
+    if (this.phase === 'set') {
+      const s = this.now, was = this.setT; this.setT += dt; const n = Math.floor(this.setT / s.rep), old = Math.floor(was / s.rep);
+      if (n !== old && n > 0) { this.n = n; out.push({ beep: n < s.reps ? 'rep' : n === s.reps ? 'last' : 'rep', n }); }
+      if (this.o.autoDone && !s.open && this.setT > s.reps * s.rep + this.o.autoDone) out.push(...this.end(0));
+      return out;
+    }
+    this.restT += dt; const o = this.o, n = this.next, gate = n?.gate ?? o.gate;
+    if (this.held === 'talk' && !this.talking && this.quiet >= o.talkQuiet) this.held = null;
+    if (this.held) return out;
+    if (!this.saidNext && (o.sayNextAt === 'start' ? this.restT >= 1.2 : this.left <= 20) && !this.talking) { this.saidNext = true; const l = this.nextLine(); if (l) out.push(this.say(l, 'next')); }
+    const to = this.left - dt;
+    if (to <= LEAD && this.left > LEAD) { // the line before the beeps
+      if (o.talkHold && (this.talking || this.quiet < o.talkQuiet)) { this.left = LEAD + 0.01; this.held = 'talk'; out.push({ held: 'talk' }); return out; }
+      if (!this.sure && (gate === 'ready' || (gate === 'gear' && isGear(this.now, n) && n.side !== 'right'))) { this.left = LEAD + 0.01; this.held = 'gear'; out.push({ held: 'gear' }, this.say('Say ready.', 'gate')); return out; }
+    }
+    if (o.askSet && gate === 'gear' && !this.sure && isGear(this.now, n) && n.side !== 'right' && this.left > o.askSet && to <= o.askSet) out.push(this.say('Set?', 'gate'));
+    for (const m of [30, 10]) if (o.marks && this.left > m && to <= m && this.total > m + 4) out.push({ beep: 'mark', at: m });
+    this.left = to; const b = Math.ceil(this.left);
+    if (this.left <= LEAD && b < this.beeped && b > 0) { this.beeped = b; out.push({ beep: 'lead', at: b }); }
+    if (this.left <= 0) { this.i += 1; this.phase = 'set'; this.setT = -this.left; this.n = 0; this.q = null; out.push({ beep: 'go' }); }
+    return out;
+  }
+  end(gone = 0) {
+    const s = this.now; const reps = s.open ? Math.max(this.n, 1) : Math.min(this.n || s.reps, s.reps); this.log.push({ name: s.name, lb: s.lb, reps, of: s.reps, warm: !!s.warm, side: s.side, more: null });
+    const out = [{ beep: 'rest' }];
+    if (!this.next) { this.phase = 'done'; this.q = 'left'; return out; }
+    this.begin(restSec(s, this.next, this.o), gone); this.q = s.warm || this.next.side === 'right' ? null : 'left'; this.qT = this.t;
+    return out;
+  }
+  act(name, v) {
+    const out = [], o = this.o;
+    if (name === 'talk') { this.talking = !!v; return out; }
+    if (name === 'left') { const l = [...this.log].reverse().find((x) => !x.warm); if (l) { l.more = v; if (v < 0) l.reps = Math.max(0, l.of + v); else if (l.reps < l.of) l.reps = l.of; } this.q = null; return [{ ok: 'left' }]; }
+    if (this.phase === 'done') return out;
+    if (this.phase === 'set') { if (name === 'done') return this.end(0); if (name === 'wait' && this.setT < 4) { this.i -= 1; const t = this.total; this.begin(t); this.left = LEAD + 0.01; this.held = 'wait'; return [{ held: 'wait' }]; } return out; }
+    if (name === 'wait') { if (o.wait === 'add') { this.add(o.more); return [{ added: o.more }]; } if (this.left < LEAD) this.left = LEAD + 0.01; this.beeped = 99; this.held = 'wait'; return [{ held: 'wait' }]; }
+    if (name === 'go on') { this.held = null; return out; }
+    if (name === 'more') { this.add(o.more); if (this.held !== 'wait') this.held = null; return [{ added: o.more }]; }
+    if (name === 'ready' && o.ready === 'set' && !this.held && this.restT < this.total - 6 && this.left > LEAD) { this.sure = true; return [{ ok: 'set' }]; }
+    if (name === 'ready' || name === 'go') { this.sure = true; this.held = null; this.talking = false; this.quiet = 99; this.left = Math.min(this.left, LEAD + 0.05); return out; }
+    if (name === 'weight') { const n = this.next; if (!n) return out; const d = v - n.lb, was = n.lb; for (const s of this.plan.slice(this.i + 1)) if (s.ex === n.ex && !!s.warm === !!n.warm && s.lb === was) s.lb = Math.max(0, s.lb + d);
+      if (o.fitGear) { const need = gearSec(this.now, n) + (n.getIn ?? 6) + LEAD; if (isGear(this.now, n) && this.left < need) { this.total += need - this.left; this.left = need; this.beeped = 99; } } else if (this.left < LEAD) { this.left = LEAD + 0.01; this.beeped = 99; }
+      return [{ ok: 'weight', lb: n.lb }]; }
+    return out;
+  }
+  add(s) { if (this.left < LEAD) this.left = LEAD; this.left += s; this.total += s; this.beeped = 99; }
+}
+/** Made up. Rests and sets are cut short, so that the whole thing takes about four minutes. gate: both answers to "count in, or hold for ready?" in one run. */
+const PLAN = [
+  { ex: 'press', name: 'Bench press', pic: 'press', lb: 10, hands: 'each hand', reps: 5, rep: 3, rest: 20, warm: true, getIn: 8, gear: 14, gate: 'auto', bench: 'Bench flat', cue: 'Elbows in, not wide.' },
+  { ex: 'press', name: 'Bench press', pic: 'press', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 25, getIn: 8, gear: 14, gate: 'auto', cue: 'Elbows in, not wide.', last: 5 },
+  { ex: 'press', name: 'Bench press', pic: 'press', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 45, getIn: 8, gear: 14, last: 5 },
+  { ex: 'row', name: 'One-arm row', pic: 'row', lb: 35, hands: 'one hand', reps: 5, rep: 3, rest: 30, side: 'left', getIn: 5, gear: 18, gate: 'gear', bench: 'Bench flat, one knee on it', cue: 'Pull your elbow back, not up.', last: 5 },
+  { ex: 'row', name: 'One-arm row', pic: 'row', lb: 35, hands: 'one hand', reps: 5, rep: 3, rest: 25, side: 'right', getIn: 3, gear: 18, last: 5 },
+  { ex: 'curl', name: 'Curl', pic: 'curl', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 18, getIn: 3, gear: 12, gate: 'auto', pair: true, cue: 'Elbows stay still.', last: 6 },
+  { ex: 'raise', name: 'Lateral raise', pic: 'raise', lb: 8, hands: 'each hand', reps: 6, rep: 3, rest: 0, getIn: 3, gear: 8, gate: 'gear', pair: true, open: true, cue: 'Lead with your elbows.', last: 7 },
+];
+
+const $ = (i) => document.getElementById(i), clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
+const Q = new URLSearchParams(location.search);
+let f = null, on = false, last = 0, notes = [], real = false, pretend = null, db = null, micWas = 'off', youText = '', coachText = '', offs = 0, waits = 0, paceAsked = false, pace = 0, shut = 0, lampsOn = 0, lastSaid = [], heardAt = -9, voiceOn = false, run = Math.random().toString(36).slice(2, 8), gone = null;
+/* ---------- sound: made here, no files. It can only start inside a tap ---------- */
+let ac = null, out = null;
+function sound() { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (!out) { out = ac.createDynamicsCompressor(); out.connect(ac.destination); } ac.resume?.(); }
+function tone(hz, at = 0, len = 0.12, vol = 0.5, type = 'triangle') { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(hz, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.setValueAtTime(vol, t + len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.02); }
+const BEEP = { lead: () => { tone(392, 0, 0.2, 0.7, 'square'); }, go: () => { tone(784, 0, 0.75, 0.75, 'square'); tone(1176, 0, 0.75, 0.25); }, rep: () => tone(1050, 0, 0.05, 0.3, 'sine'), last: () => { tone(660, 0, 0.12, 0.5); tone(990, 0.13, 0.3, 0.5); }, rest: () => { tone(523, 0, 0.16, 0.4); tone(392, 0.16, 0.3, 0.4); }, mark: (c) => { tone(587, 0, 0.09, 0.3); if (c.at === 10) tone(587, 0.18, 0.09, 0.3); }, hold: () => tone(294, 0, 0.3, 0.45), ok: () => tone(880, 0, 0.06, 0.25) };
+/* the coach's voice: the phone's own; Claude's where the phone has none */
+let claudeVoice = null; const synth = window.speechSynthesis;
+function speak(text) { coachText = text; lastSaid.push([performance.now(), text.toLowerCase()]); lastSaid = lastSaid.slice(-4); if (synth && window.SpeechSynthesisUtterance && (synth.getVoices?.().length || !claudeVoice)) { try { synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.08; u.lang = 'en-US'; synth.speak(u); } catch { /* the words are on the screen */ } } else claudeVoice?.speak(text, { rate: 1.1, language: 'en' }).catch(() => {}); }
+/* ---------- the microphone ---------- */
+let rec = null, wantMic = false, quietT = 0, acted = -1;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen() {
+  if (!SR) return deaf('No microphone here. Tap instead.');
+  wantMic = true; rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US';
+  rec.onstart = () => { real = true; mic('hears', 'Listening'); }; rec.onend = () => { if (wantMic) setTimeout(() => { try { rec.start(); } catch { /* it is on */ } }, 250); };
+  rec.onerror = (e) => { if (['not-allowed', 'audio-capture', 'service-not-allowed'].includes(e.error)) { wantMic = false; real = false; deaf("Can't hear you here. Tap instead."); } };
+  rec.onresult = (e) => { for (let k = e.resultIndex; k < e.results.length; k++) heard(e.results[k][0].transcript.trim(), e.results[k].isFinal, `${k}`); };
+  try { rec.start(); } catch { deaf("Can't hear you here. Tap instead."); }
+}
+const deaf = (t) => mic('deaf', t);
+function mic(s, t) { $('mic').dataset.s = s; $('mic').lastElementChild.textContent = t; }
+const NUM = { zero: 0, none: 0, one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10, fifteen: 15, twenty: 20, 'twenty five': 25, thirty: 30, 'thirty five': 35, forty: 40 };
+const numberIn = (t) => { const d = t.match(/\d+(\.\d+)?/); if (d) return Number(d[0]); const w = Object.keys(NUM).sort((a, b) => b.length - a.length).find((x) => new RegExp(`\\b${x}\\b`).test(t)); return w ? NUM[w] : null; };
+function command(text, q) {
+  const t = text.toLowerCase().replace(/[^a-z0-9. ']/g, ' ').replace(/\s+/g, ' ').trim(), n = t.split(' ').length; if (!t) return null;
+  if (/\b(make it|change (it|that) to|go (up|down) to|use)\b.*\d|\b\d+(\.\d+)? ?(pounds|lb|lbs)\b/.test(t) || (/\bmake it\b/.test(t) && numberIn(t) !== null)) return ['weight', numberIn(t)];
+  if (/\b(more time|fifteen more|15 more|more seconds)\b/.test(t) && n <= 6) return ['more'];
+  if (/^(coach )?(wait|hold on|hold|hang on|pause|stop)( wait| please| a (second|minute|sec))*$/.test(t)) return ['wait'];
+  if (/(^|\s)(ready|i'm set|im set|all set|i'm good)$/.test(t)) return ['ready'];
+  if (/(^|\s)(go now|go ahead|let's go)$/.test(t) || /^(go|start)$/.test(t)) return ['go'];
+  if (/^(i'm |im |okay |yes )*(done|finished)$/.test(t)) return ['done'];
+  if (q === 'left' && n <= 6 && numberIn(t) !== null) { const v = numberIn(t); return ['left', /short|minus|negative|missed/.test(t) ? -v : Math.min(v, 3)]; }
+  return null;
+}
+function heard(text, final, id) {
+  if (!text || !f) return; const t = text.toLowerCase(), now = performance.now();
+  if (lastSaid.some(([at, s]) => now - at < 6000 && t.length > 3 && s.replace(/[^a-z0-9 ]/g, '').includes(t.replace(/[^a-z0-9 ]/g, '')))) return; // the coach heard itself
+  youText = text; heardAt = now; mic(final ? 'hears' : 'behind', final ? 'Listening' : 'Writing it down');
+  const c = command(text, f.q); if (id === acted && !final) return;
+  if (c && (final || ['wait', 'done', 'ready'].includes(c[0])) && id !== acted) { acted = final ? -1 : id; f.act('talk', false); do_(c[0], c[1], 'voice'); return; }
+  if (id === acted) { if (final) acted = -1; return; }
+  f.act('talk', true); clearTimeout(quietT); quietT = setTimeout(() => { f?.act('talk', false); mic('hears', 'Listening'); }, final ? 300 : 1800);
+  if (final) { note(text, 'said'); if (text.split(' ').length > 3) { coachText = 'Got it, saved.'; } }
+}
+/* ---------- notes: kept in the browser and, where the page can, for Claude to read ---------- */
+const where = () => (!f ? 'before the start' : f.phase === 'set' ? `in set ${f.i + 1}, ${f.now.name}` : `${Math.round(f.left)} s before set ${f.i + 2}${f.next ? `, ${f.next.name}` : ''}${f.held ? `, held: ${f.held}` : ''}`);
+async function note(text, kind) { const n = { run, kind, text: String(text).slice(0, 900), where: where(), t: f ? Math.round(f.t) : 0, size: `${innerWidth}x${innerHeight}`, at: new Date().toISOString() }; notes.push(n); try { localStorage.setItem('between-sets', JSON.stringify(notes.slice(-200))); } catch { /* no room */ } if (!db) return false; try { await db.doc(`notes/${run}-${String(notes.length).padStart(3, '0')}`).set(n); return true; } catch { return false; } }
+/* ---------- doing what was asked ---------- */
+function do_(name, v, by = 'tap') {
+  if (!f || !on) return; if (name === 'wait') waits++;
+  const cues = f.act(name, v); if (name === 'left') { BEEP.ok(); } if (name === 'weight') { BEEP.ok(); if (by === 'voice') speak(`${v} it is.`); }
+  if (name === 'ready' && cues.some((c) => c.ok === 'set')) { BEEP.ok(); if (by === 'voice') coachText = `Set. ${Math.ceil(f.left)} seconds. Say go to start now.`; }
+  play(cues); draw();
+}
+function play(cues) {
+  for (const c of cues) {
+    if (c.beep) BEEP[c.beep]?.(c); if (c.held) BEEP.hold();
+    if (c.beep === 'lead') lampsOn = 4 - c.at; if (c.beep === 'go') { lampsOn = 4; youText = ''; coachText = ''; }
+    if (c.beep === 'last' && !f.now?.open) speak(`That's ${f.now.reps}.`); if (c.beep === 'last' && f.now?.open) speak('Keep going if you can.');
+    if (c.beep === 'rest') { lampsOn = 0; if (f.phase === 'done') setTimeout(finish, 900); }
+    if (c.say && c.kind === 'next') { const n = f.next; speak(`${c.say}${f.q === 'left' ? ' How many more could you do?' : n.warm || f.i < 0 ? ` I'll count you in.` : ''}`); }
+    else if (c.say) speak(c.say === 'Set?' ? "Tell me when you're set." : "Say ready, or tap I'm set.");
+  }
+}
+let cued = -2;
+function extras() { // one coach line at a time, and only where the rest is long enough
+  const n = f.next; if (f.phase !== 'rest' || !n || f.held || f.talking) return;
+  if (cued !== f.i && n.cue && n.side !== 'right' && f.now?.ex !== n.ex && f.left < 11 && f.left > 7 && n.gate !== 'gear') { cued = f.i; speak(n.cue); }
+  if (f.i === 2 && !paceAsked && !f.q && f.restT > 14 && f.left > 16) { paceAsked = 'open'; draw(); }
+  if (paceAsked === 'open' && (f.left < 8 || f.i !== 2)) { paceAsked = true; coachText = 'Kept the plan as it is.'; }
+}
+const TALK = 'That one felt lighter than I thought it would and my grip was the first thing to go, so keep the weight where it is and ask me for one more rep next time';
+function pretender() { // with no microphone: the look of a long sentence, and of a microphone that is behind and then deaf. Always tagged
+  if (real || !f || f.phase !== 'rest') return; const w = TALK.split(' ');
+  if (f.i === 1 && !f.q && f.restT > 5) { const k = Math.floor((f.restT - 5) * 3.2); if (k < w.length + 3) { f.act('talk', k < w.length); youText = w.slice(0, Math.max(1, k - 2)).join(' '); mic('behind', 'Pretend talk, writing it down'); return; } if (pretend !== 'said') { pretend = 'said'; f.act('talk', false); coachText = 'Got it. Same weight, one more rep next time.'; mic('hears', 'Pretend talk, all heard'); } }
+  if (f.i === 4) { mic('deaf', f.restT < 9 ? "Pretend: can't hear you. Tap instead." : 'Taps only'); }
+}
+/* ---------- drawing ---------- */
+const X = $('road').getContext?.('2d'); const K = 0.115; const near = (z) => 1 / (1 + Math.max(z, -1.5) * K);
+function road(z) {
+  const c = $('road'), W = c.clientWidth, H = c.clientHeight, r = Math.min(devicePixelRatio || 1, 2); if (!X || !W) return; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  X.setTransform(r, 0, 0, r, 0, 0); X.clearRect(0, 0, W, H); const hy = H * 0.3, by = H * 1.02, cx = W / 2, half = Math.min(W * 0.62, H * 0.75); const y = (d) => hy + (by - hy) * near(d), x = (d, s) => cx + s * half * near(d);
+  const sky = X.createRadialGradient(cx, hy, 4, cx, hy, W * 0.7); sky.addColorStop(0, 'rgba(120,150,200,.30)'); sky.addColorStop(1, 'rgba(120,150,200,0)'); X.fillStyle = sky; X.fillRect(0, 0, W, H);
+  const band = (a, b, fill) => { if (b <= -1) return; a = Math.max(a, -1); X.beginPath(); X.moveTo(x(a, -1), y(a)); X.lineTo(x(a, 1), y(a)); X.lineTo(x(b, 1), y(b)); X.lineTo(x(b, -1), y(b)); X.fillStyle = fill; X.fill(); };
+  band(-1, 400, '#0d1420'); const n = f.next, live = f.phase === 'rest';
+  if (live && n) { const lead = LEAD, inn = lead + (n.getIn ?? 5), gear = isGear(f.now, n) && n.side !== 'right' ? inn + n.gear : inn; if (gear > inn) band(z - gear, z - inn, 'rgba(43,108,155,.42)'); band(z - lead, z, 'rgba(243,240,233,.30)'); }
+  X.strokeStyle = 'rgba(243,240,233,.55)'; for (const s of [-1, 1]) { X.lineWidth = 3; X.beginPath(); X.moveTo(x(-1, s), y(-1)); X.lineTo(x(400, s), y(400)); X.stroke(); }
+  const off = ((live ? z : -f.setT) % 4 + 4) % 4; for (let d = off - 4; d < 90; d += 4) { const a = near(d); X.strokeStyle = `rgba(243,240,233,${0.1 + 0.4 * a})`; X.lineWidth = 7 * a; X.beginPath(); X.moveTo(cx, y(d)); X.lineTo(cx, y(d + 1.7)); X.stroke(); }
+  if (live) { X.strokeStyle = '#f3f0e9'; X.lineWidth = Math.max(2, 10 * near(z)); X.beginPath(); X.moveTo(x(z, -1), y(z)); X.lineTo(x(z, 1), y(z)); X.stroke(); }
+}
+function strip() {
+  const top = { }; for (const s of f.plan) top[s.ex] = Math.max(top[s.ex] ?? 0, s.lb); const cur = f.phase === 'rest' ? f.i + 1 : f.i; const n = f.plan.length;
+  $('strip').innerHTML = f.plan.map((s, k) => `<i data-warm="${!!s.warm}" data-s="${k < f.i || (k === f.i && f.phase !== 'set') ? 'done' : k === cur ? 'now' : 'todo'}" style="--h:${Math.round(30 + 60 * (s.lb / top[s.ex]) * (s.warm ? 0.9 : 1))}%"></i>`).join('') + `<b id="flag" style="left:${(100 * clamp((cur + 0.5 + (pace ? 0.05 : 0.9)) / n)).toFixed(1)}%"></b>`;
+  $('strip').setAttribute('aria-label', `Set ${cur + 1} of ${n}. The flag is where the plan has you.`);
+}
+let was = '';
+function draw() {
+  if (!f) return; const set = f.phase === 'set', s = set ? f.now : f.next ?? f.now, a = $('app'), left = Math.max(0, f.left), h = $('hero').clientHeight; a.style.setProperty('--hh', `${h}px`); a.dataset.phase = f.phase; a.dataset.held = f.held ?? '';
+  const key = `${f.phase}${f.i}${s.lb}${pace}`; if (key !== was) { was = key; strip(); if (!$('man').src.endsWith(`${s.pic}.webp`)) $('man').src = `${s.pic}.webp`; $('name').textContent = s.name; $('hands').textContent = s.hands; $('dots').innerHTML = '<i></i>'.repeat(s.reps); }
+  const gear = isGear(f.now, f.next ?? f.now) && f.next?.side !== 'right';
+  $('lb').textContent = s.lb; $('facts').textContent = `${s.warm ? 'Warm-up, ' : ''}${s.open ? `${s.reps} or more` : `${s.reps} reps`}${s.side ? `, ${s.side} arm` : ''}`;
+  const part = set ? 'set' : f.q === 'left' ? 'back' : left > (f.next?.getIn ?? 5) + LEAD + (gear ? f.next.gear * 0.4 : 0) ? 'turn' : 'ready'; a.dataset.part = part;
+  $('num').textContent = set ? (f.setT < 0.9 ? 'Go' : f.n) : f.held && f.held !== 'talk' ? '' : Math.ceil(left);
+  $('what').textContent = set ? (f.setT < 0.9 ? '' : f.n >= f.now.reps ? (f.now.open ? 'Keep going' : 'Put it down') : `of ${f.now.reps}`) : f.held === 'wait' ? 'Holding for you' : f.held === 'gear' ? 'Set? Say ready' : f.held === 'talk' ? 'Go on, I\'m listening' : left <= LEAD ? '' : f.next?.side === 'right' ? 'Other arm' : gear && left > (f.next.getIn ?? 5) + LEAD ? `Get the ${s.lb}s` : left <= (f.next?.getIn ?? 5) + LEAD ? 'Get in place' : 'Rest';
+  $('dots').hidden = !set; [...$('dots').children].forEach((e, k) => { e.dataset.on = k < f.n; });
+  $('lamps').hidden = set ? f.setT > 1.4 : left > 12 && !f.held; [...$('lamps').children].forEach((e, k) => { e.dataset.on = k < lampsOn; }); if (!set && left > LEAD) lampsOn = 0;
+  const size = set ? 1 : near(left) * 0.98 + 0.02; $('man').style.transform = `translateX(-50%) translateY(${(set ? 0 : -(1 - near(left)) * h * 0.62).toFixed(1)}px) scale(${size.toFixed(3)})`; $('tank').style.height = `${set ? 0 : 100 * left / f.total}%`; if (a.dataset.v === 'road') road(left);
+  $('step').querySelectorAll('.btn').forEach((b) => { b.style.visibility = set ? 'hidden' : ''; });
+  const askNow = !set && (f.q === 'left' && f.restT < 14 && !f.talking ? 'left' : paceAsked === 'open' ? 'pace' : ''); $('ask').hidden = !askNow; $('say').hidden = !!askNow;
+  if ($('ask').dataset.q !== askNow) { $('ask').dataset.q = askNow; $('chips').dataset.pace = askNow === 'pace'; $('ends').hidden = askNow !== 'left';
+    if (askNow === 'left') { $('ask').firstElementChild.textContent = 'How many more could you do?'; $('chips').innerHTML = [[-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2'], [3, '3+']].map(([v, t]) => `<button class="btn" data-left="${v}">${t}</button>`).join(''); }
+    if (askNow === 'pace') { $('ask').firstElementChild.textContent = '3 minutes behind'; $('chips').innerHTML = [['Shorter rests', 74], ['Drop a lift', 66], ['Carry on', 96]].map(([t, w]) => `<button class="btn" data-pace="${t}">${t}<u style="--w:${w}%"></u></button>`).join(''); } }
+  if (f.q === 'left' && f.restT >= 14) f.q = null;
+  $('you').hidden = !youText || set && performance.now() - heardAt > 6000; $('you').firstElementChild.textContent = youText; $('coach').hidden = !coachText || set; $('coach').firstElementChild.textContent = coachText; $('say').dataset.one = !coachText;
+  $('main').textContent = set ? 'Done' : f.held === 'wait' ? 'Carry on' : f.held === 'gear' ? "I'm set" : f.sure || !gear && f.next?.side !== 'right' && f.restT > 3 ? 'Go now' : "I'm set";
+  $('wait').dataset.on = f.held === 'wait'; $('wait').textContent = f.held === 'wait' ? 'Waiting' : 'Wait'; for (const b of [$('wait'), $('more')]) b.style.visibility = set && !(b.id === 'wait' && f.setT < 4) ? 'hidden' : '';
+}
+/* ---------- the run ---------- */
+function frame() { const now = performance.now(); let dt = Math.min((now - last) / 1000, 5); last = now; if (on && f) { while (dt > 0) { const d = Math.min(dt, 0.05); play(f.tick(d)); dt -= d; } pretender(); extras(); draw(); } }
+function start(withMic, from = 0) {
+  sound(); BEEP.ok(); f = new Flow(PLAN, { askSet: 15, gate: 'auto' }); if (from) { f.i = from - 1; f.log = []; f.begin(restSec(f.now, f.next, f.o)); f.q = f.now.warm || f.next.side === 'right' ? null : 'left'; }
+  gone = from ? from + 1 : null; paceAsked = false; pace = 0; pretend = null; was = ''; cued = -2; youText = coachText = ''; offs = waits = 0; $('home').hidden = true; $('end').hidden = true; on = true; last = performance.now(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch { /* it may dim */ }
+  if (withMic) listen(); else mic('off', 'Taps only'); draw();
+}
+function finish() { on = false; wantMic = false; try { rec?.stop(); } catch { /* off */ } synth?.cancel?.(); $('tally').textContent = `${f.log.length} sets, ${Math.floor(f.t / 60)} min ${Math.round(f.t % 60)} s. You stopped the clock ${waits === 1 ? 'once' : `${waits} times`}.`; $('end').hidden = false; }
+const MOMENTS = [['Same weight', 2], ['Longer rest, new lift', 3], ['Other arm', 4], ['Paired lifts', 5], ['Last set', 6]];
+$('jumps').innerHTML = `<p style="width:100%;font-size:15px;color:var(--muted)">Or only one moment, about 40 seconds each:</p>${MOMENTS.map(([t, k]) => `<button class="btn" data-kind="small" data-from="${k}">${t}</button>`).join('')}`;
+$('picks').innerHTML = ['Too slow', 'Rushed me', "Couldn't tell what to do", 'Hard to see', "Sound's off", "Didn't hear me", 'I like this'].map((t) => `<button class="btn" data-kind="small" data-pick="${t}">${t}</button>`).join('');
+$('which').innerHTML = ['Count me in', 'Hold until ready', 'It depends'].map((t) => `<button class="btn" data-kind="small" data-which="${t}">${t}</button>`).join('');
+addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'start') start(true); else if (b.id === 'tap') start(false); else if (d.from) start(false, Number(d.from));
+  else if (b.id === 'main') do_(f.phase === 'set' ? 'done' : f.held === 'wait' ? 'go on' : f.held === 'gear' || !(b.textContent === "I'm set") ? 'go' : 'ready');
+  else if (b.id === 'wait') do_(f.held === 'wait' ? 'go on' : 'wait'); else if (b.id === 'more') do_('more');
+  else if (b.id === 'less' || b.id === 'heavier') do_('weight', Math.max(0, f.next.lb + (b.id === 'less' ? -1 : 1) * (f.next.lb < 15 ? 2 : 5)));
+  else if (d.left !== undefined) do_('left', Number(d.left));
+  else if (d.pace) { pace = d.pace === 'Carry on' ? 0 : 1; if (pace) f.o.shorten = 0.8; paceAsked = true; coachText = { 'Shorter rests': 'Shorter rests from here. Back on plan.', 'Drop a lift': 'Dropped the last extra. Back on plan.', 'Carry on': 'The plan stays as it is.' }[d.pace]; BEEP.ok(); note(`Pace: ${d.pace}`, 'choice'); was = ''; draw(); }
+  else if (b.id === 'off') { on = false; $('sheet').hidden = false; $('saved').textContent = ''; $('words').value = ''; $('picks').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); }
+  else if (d.pick || d.which) { if (d.which) $('which').querySelectorAll('.btn').forEach((x) => { x.dataset.on = false; }); d.on = d.on !== 'true'; }
+  else if (b.id === 'send' || b.id === 'keep') { const box = b.id === 'send' ? $('words') : $('last'), got = [...(b.id === 'send' ? $('picks') : $('which')).querySelectorAll('[data-on=true]')].map((x) => x.textContent); const say = b.id === 'send' ? $('saved') : $('kept'); if (!got.length && !box.value.trim()) { say.textContent = 'Tap one, or write a word.'; return; } const ok = await note([...got, box.value.trim()].filter(Boolean).join('. '), b.id === 'send' ? 'off' : 'answer'); say.textContent = ok ? 'Saved. Claude can read it.' : 'Kept on this device. Press Copy my notes at the end and paste them in the chat.'; if (b.id === 'send') setTimeout(back, 900); }
+  else if (b.id === 'close') back(); else if (b.id === 'again') { $('end').hidden = true; $('home').hidden = false; run = Math.random().toString(36).slice(2, 8); }
+  else if (b.id === 'copy') { try { await navigator.clipboard.writeText(notes.map((n) => `${n.where}: ${n.text}`).join('\n') || 'No notes.'); $('kept').textContent = 'Copied.'; } catch { $('last').value = notes.map((n) => `${n.where}: ${n.text}`).join('\n'); $('kept').textContent = 'Select the text above and copy it.'; } }
+});
+function back() { $('sheet').hidden = true; last = performance.now(); on = true; }
+addEventListener('keydown', (e) => { if (!on || /TEXTAREA|BUTTON/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); $('main').click(); } if (e.key === 'w') $('wait').click(); });
+if (Q.get('v')) $('app').dataset.v = Q.get('v');
+f = new Flow(PLAN, {}); draw(); addEventListener('resize', draw); setInterval(frame, 40);
+window.tryout = { get f() { return f; }, start, step(sec) { for (let k = 0; k < sec * 20; k++) { play(f.tick(0.05)); pretender(); extras(); } draw(); }, hold() { on = false; }, v(x) { $('app').dataset.v = x; draw(); }, heard, command, get ac() { return ac; }, do_ };
+(async () => { const c = window.claude; if (!c?.use) return; claudeVoice = await c.use('tts').catch(() => null); db = await c.use('db').catch(() => null); })();
+</script></body></html>
