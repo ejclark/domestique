@@ -11,6 +11,7 @@
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
+ *   ... --app              the whole lifting page, bundled as it goes out, in place of the listener alone
  *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). For a change
  *                         to the listener; it blocks nothing, since Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
  *
@@ -19,7 +20,7 @@
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
  */
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -136,12 +137,29 @@ const clean = (x) => x.replace(/key=[^&\s"]+/gi, 'key=').replace(/AIza[\w-]+/g, 
 
 /* ---------- the page ---------- */
 
+/** Page code, before any of the page's own: the browser's recogniser, every event of it written down. on: the page's own code gets it too, not knowing. */
+function wear({ on }) {
+  const log = (window.micLog = []), Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+  const add = (window.micAdd = (k, d = {}) => log.push({ t: Math.round(performance.now()) / 1000, k, ...d }));
+  window.micMark = (k) => add(k);
+  let n = 0;
+  class Ears {
+    constructor() {
+      const r = new Real(), id = (n += 1);
+      this.r = r;
+      for (const e of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'end', 'nomatch', 'error']) r.addEventListener(e, (x) => { add(e, { id, ...(x.error ? { error: x.error, message: x.message } : {}) }); });
+      r.addEventListener('result', (e) => add('result', { id, i: e.resultIndex, n: e.results.length, got: [...e.results].slice(e.resultIndex).map((x) => [x.isFinal ? 1 : 0, Math.round(x[0].confidence * 100) / 100, x[0].transcript]) }));
+      for (const e of ['start', 'result', 'soundstart', 'speechstart', 'error', 'end']) r.addEventListener(e, (x) => this[`on${e}`]?.(x));
+      return new Proxy(this, { set: (o, k, v) => { if (`${k}`.startsWith('on')) o[k] = v; else r[k] = v; return true; }, get: (o, k) => (String(k).startsWith('on') ? o[k] : typeof r[k] === 'function' ? r[k].bind(r) : r[k] ?? o[k]) });
+    }
+  }
+  window.micEars = Ears;
+  if (on) window.SpeechRecognition = window.webkitSpeechRecognition = Ears;
+}
+
 /** Page code: our listener over the browser's own recogniser, every event of both written down. */
 async function listen({ way, fresh, file, ear, interim, props }) {
-  const log = (window.micLog = []), t = () => Math.round(performance.now()) / 1000;
-  const Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-  const add = (k, d = {}) => log.push({ t: t(), k, ...d });
-  window.micMark = (k) => add(k);
+  const add = window.micAdd, t = () => performance.now() / 1000, Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   if (way === 'local') {
     const o = { langs: ['en-US'], processLocally: true };
     add('local', { before: await Real.available?.(o) });
@@ -163,17 +181,7 @@ async function listen({ way, fresh, file, ear, interim, props }) {
     [track] = out.stream.getAudioTracks();
     window.micPlay = () => { src.start(); };
   }
-  let n = 0;
-  class Ears {
-    constructor() {
-      const r = new Real(), id = (n += 1);
-      this.r = r;
-      for (const e of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'end', 'nomatch', 'error']) r.addEventListener(e, (x) => { add(e, { id, ...(x.error ? { error: x.error, message: x.message } : {}) }); });
-      r.addEventListener('result', (e) => add('result', { id, i: e.resultIndex, n: e.results.length, got: [...e.results].slice(e.resultIndex).map((x) => [x.isFinal ? 1 : 0, Math.round(x[0].confidence * 100) / 100, x[0].transcript]) }));
-      for (const e of ['start', 'result', 'soundstart', 'speechstart', 'error', 'end']) r.addEventListener(e, (x) => this[`on${e}`]?.(x));
-      return new Proxy(this, { set: (o, k, v) => { if (`${k}`.startsWith('on')) o[k] = v; else r[k] = v; return true; }, get: (o, k) => (String(k).startsWith('on') ? o[k] : typeof r[k] === 'function' ? r[k].bind(r) : r[k] ?? o[k]) });
-    }
-  }
+  const Ears = window.micEars;
   const Recognition = class extends Ears {
     constructor() {
       const p = super();
@@ -192,6 +200,28 @@ async function listen({ way, fresh, file, ear, interim, props }) {
   return navigator.userAgent;
 }
 
+/** The app as it goes out, built and bundled by the release's own script. */
+function build(from, dir) {
+  const site = join(dir, 'site'), r = spawnSync('bash', [join(from, '.github/workflows/build-site.sh'), from, site, 'a5'.repeat(20)], { encoding: 'utf8' });
+  if (r.status || /NOT bundled/.test(r.stderr)) throw new Error(`the app wasn't built: ${r.stderr.slice(-400)}`);
+  return site;
+}
+/** The lifting page itself, a workout begun, its own microphone open. */
+async function lift(p, base) {
+  await p.send('Emulation.setDeviceMetricsOverride', { width: 1512, height: 860, deviceScaleFactor: 1, mobile: false });
+  await p.go(`${base}strength.html`);
+  await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 60000);
+  if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.tap('#buddy-row');
+  await p.tap('#start');
+}
+/** What the page itself wrote down, on the same clock: each line it heard and what it said of the microphone; and where the workout stands at the end. */
+async function told(p) {
+  const { K } = await import('../../src/saved.js');
+  const r = await p.evaluate(`({ origin: performance.timeOrigin, kept: JSON.parse(localStorage.getItem(${JSON.stringify(K.buddyLog)}) ?? '[]'), end: { screen: document.getElementById('live').dataset.screen, over: !document.getElementById('summary').hidden, mic: document.getElementById('buddy-mic').dataset.state } })`);
+  console.log(`the page at the end: ${JSON.stringify(r.end)}`);
+  return r.kept.flatMap((w) => w.lines.filter(([, k]) => k === 'heard' || k === 'mic').map(([ms, k, d]) => ({ t: Math.round(w.at + ms - r.origin) / 1000, k: k === 'mic' ? 'state' : k, ...(k === 'mic' ? { state: d.state } : { text: d.mine ?? d.text ?? '', act: d.act }) })));
+}
+
 async function main() {
   if (!process.env.GITHUB_ACTIONS) throw new Error('only on GitHub\'s machine (tools/look/ask.mjs): it installs things, takes over the sound and can cut the line out');
   const plan = opt('--plan') === 'workout' ? WORKOUT : JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
@@ -204,15 +234,19 @@ async function main() {
   const netlog = join(dir, 'net.json');
   const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), ...(has('--say') ? ['--enable-logging=stderr', '--vmodule=*speech*=2,*soda*=2'] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), clean(err)); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(clean(err).slice(-400))), 30000).unref(); });
-  const home = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..');
+  const from = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..'), app = has('--app'), home = app ? build(from, dir) : from;
   if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
   const site = await serve(home), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   let log = [];
   process.once('SIGTERM', () => { if (net.length) line(null); process.exit(124); }); // cut off, out of time: the machine still has to send home what there is
   try {
-    await p.go(`${site.url}src/talk-listen.js`);
-    await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
-    console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${wear})({ on: ${app} });` });
+    if (app) await lift(p, site.url);
+    else {
+      await p.go(`${site.url}src/talk-listen.js`);
+      await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
+      console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
+    }
     await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', 60000).catch((e) => console.log(e.message));
     await p.evaluate(`micMark('play')`);
     const t0 = Date.now(), ended = file ? (await p.evaluate('micPlay()'), rest(seconds * 1000)) : new Promise((ok) => { spawn('paplay', ['--device=mouth', '--latency-msec=100', f], { stdio: 'ignore' }).once('exit', ok); });
@@ -222,6 +256,7 @@ async function main() {
   } finally {
     if (net.length) line(null);
     log = await p.evaluate('window.micLog').catch(() => []);
+    if (app) log = [...log, ...await told(p)].sort((x, y) => x.t - y.t);
     await cdp.send('Browser.close').catch(() => {});
     await rest(1500);
     site.close();
