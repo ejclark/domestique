@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--way",
+  "track"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 100
+}

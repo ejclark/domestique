@@ -1,0 +1,63 @@
+{
+ "plan": [
+  [
+   "ramble",
+   40,
+   0.6
+  ],
+  [
+   "quiet",
+   6
+  ],
+  [
+   "test",
+   3,
+   4
+  ]
+ ],
+ "net": [],
+ "way": "track",
+ "music": "0",
+ "coach": "0",
+ "onScreen": {
+  "lines": 14,
+  "heard": 13,
+  "half": 0,
+  "nine": 13.385624999999997,
+  "worst": 17.456937500000002,
+  "missed": [
+   33
+  ]
+ },
+ "taken": {
+  "lines": 14,
+  "heard": 13,
+  "half": 14.329937499999996,
+  "nine": 24.103937499999997,
+  "worst": 27.924437499999996,
+  "missed": [
+   48
+  ]
+ },
+ "results": 229,
+ "counts": {
+  "level": 74,
+  "start": 2,
+  "state": 2,
+  "audiostart": 2,
+  "play": 1,
+  "soundstart": 1,
+  "speechstart": 1,
+  "result": 229,
+  "words": 225,
+  "heard": 10,
+  "same": 4,
+  "speechend": 1,
+  "soundend": 1,
+  "audioend": 1,
+  "end": 1
+ },
+ "scraps": 5,
+ "heard": 10,
+ "errors": []
+}
