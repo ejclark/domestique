@@ -1,0 +1,14 @@
+ok  quiet: larger letters
+ok  seen: the same on another page, its buttons known by id
+ok  quiet: a button whose count goes up
+ok  seen: a box that shuts and gives the place to nobody
+ok  quiet: a choice that is drawn anew and gives the place back
+ok  seen: a choice drawn anew at each press
+ok  quiet: a button that goes when it is pressed
+ok  seen: a box that opens and leaves the place behind it
+ok  seen: a box Tab walks out of
+ok  seen: a box Escape doesn’t shut
+ok  quiet: a box done right
+6 faults and 5 harmless changes, 0 wrong
+(node:2647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
