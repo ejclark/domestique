@@ -18,6 +18,7 @@ export function seer() {
       const c = getComputedStyle(n);
       faint *= Number(c.opacity);
       if (svg && n.closest('svg')) continue;
+      if (c.display === 'contents') continue; // it has no box, so its ground is never painted
       if (/url\(/.test(c.backgroundImage)) return null;
       const g = rgba(c.backgroundColor);
       if (/gradient/.test(c.backgroundImage) && !(g?.a > 0.9)) { const first = rgba(c.backgroundImage); if (first?.a > 0.9) { under.push(first); break; } }
