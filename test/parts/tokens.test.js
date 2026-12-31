@@ -1,5 +1,5 @@
 /**
- * Colour jobs (src/tokens.js): every custom property in theme.css is declared
+ * Colour jobs (tools/parts/theme-tokens.js): every custom property in theme.css is declared
  * with a job, a kind and, for colours drawn as text or a mark, the surfaces it
  * must read on. "Which colour do I use for a lost sensor?" is answered by the
  * registry, and a token added without a job, or a pair that drops under its
@@ -10,16 +10,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tokensJson, tokensText } from '../../tools/parts/tokens.mjs';
-import { colourJobsHtml } from '../../src/part-colours.js';
-import { esc } from '../../src/part-atoms.js';
-import { TOKENS, KINDS, parseTheme, declaredNames, coverage, pairChecks, contrast, toHex, tokenTable } from '../../src/tokens.js';
+import { TOKENS, KINDS, parseTheme, declaredNames, coverage, pairChecks, contrast, toHex, tokenTable } from '../../tools/parts/theme-tokens.js';
 
 const theme = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8');
 
 test('every custom property in theme.css is declared in the registry, and every declared token exists in theme.css', () => {
   const { undeclared, orphans } = coverage(theme);
-  assert.deepEqual(undeclared, [], `declare a job and kind in src/tokens.js for: ${undeclared.join(', ')}`);
-  assert.deepEqual(orphans, [], `in src/tokens.js but not theme.css: ${orphans.join(', ')}`);
+  assert.deepEqual(undeclared, [], `declare a job and kind in tools/parts/theme-tokens.js for: ${undeclared.join(', ')}`);
+  assert.deepEqual(orphans, [], `in tools/parts/theme-tokens.js but not theme.css: ${orphans.join(', ')}`);
   assert.equal(declaredNames(theme).length, Object.keys(TOKENS).length);
 });
 
@@ -118,7 +116,7 @@ test('the pair check is two-sided: a pair under its need fails, a known one pass
   assert.equal(pairChecks(themes, { ...reg, ink: { ...reg.ink, on: [{ ...reg.ink.on[0], themes: ['day'] }] } }).filter((r) => r.token === 'ink').length, 1);
 });
 
-test('the token table gives every token its values and pairs, for the agent twin and the gallery', () => {
+test('the token table gives every token its values and pairs', () => {
   const rows = tokenTable(theme);
   assert.equal(rows.length, Object.keys(TOKENS).length);
   const onWarn = rows.find((r) => r.name === 'on-warn');
@@ -142,31 +140,4 @@ test('the agent twin prints every token as JSON by default, and one fact per lin
   const text = execFileSync(process.execPath, ['tools/parts/tokens.mjs', '--text', '--kind', 'on-fill'], { encoding: 'utf8' });
   assert.match(text, /^--on-warn on --warn day \d+(\.\d+)?\/4\.5 pass$/m);
   assert.match(tokensText(tokensJson()), /^--z1 on --panel-solid day [\d.]+\/3 known: /m);
-});
-
-test('"Which colour is for a lost sensor?" The gallery\'s Colour jobs section shows every token with its job, and each text colour on its surface with the ratio, per theme', () => {
-  const rows = tokenTable(theme);
-  for (const mode of ['night', 'day']) {
-    const html = colourJobsHtml(rows, mode);
-    for (const t of rows) assert.ok(html.includes(`id="tok-${t.name}"`) && html.includes(esc(t.job)), `${mode} --${t.name}`);
-    assert.match(html, /Red, real danger or stop: a lost sensor/);
-    assert.match(html, new RegExp(`Showing ${mode}; <a href="\\?theme=${mode === 'day' ? 'night' : 'day'}#colour-jobs">`));
-    // the on-fill pair reads as a pair: on-warn on warn with its ratio for this theme
-    const onWarn = rows.find((r) => r.name === 'on-warn').pairs.find((p) => p.on === 'warn' && p.theme === mode);
-    assert.ok(html.includes(`on <b>--warn</b>: ${onWarn.ratio.toFixed(2)}:1, needs 4.5:1, reads.`), `${mode} on-warn on warn`);
-    // inline styles paint only through var(), and never redefine a theme token (--bg: var(--bg) would blank it)
-    for (const [, style] of html.matchAll(/style="([^"]*)"/g)) {
-      assert.doesNotMatch(style, /#[0-9a-f]{3,8}\b|rgba?\(/i);
-      for (const [, prop] of style.matchAll(/(--[a-z0-9-]+)\s*:/g)) assert.ok(!(prop.slice(2) in TOKENS), `inline ${prop} shadows a theme token`);
-    }
-  }
-  assert.match(colourJobsHtml(rows, 'day'), /needs 3:1, known gap\.<span class="cj-known">Day keeps the light zone fills/);
-  assert.doesNotMatch(colourJobsHtml(rows, 'night'), /known gap/);
-});
-
-test('the other-theme link keeps the page\'s other options', async () => {
-  const { withTheme } = await import('../../src/part-colours.js');
-  assert.equal(withTheme('?colours&theme=day', 'night'), '?colours&theme=night');
-  assert.equal(withTheme('', 'day'), '?theme=day');
-  assert.equal(withTheme('?only=gauge.power', 'day'), '?only=gauge.power&theme=day');
 });

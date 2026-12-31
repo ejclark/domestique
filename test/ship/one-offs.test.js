@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { oneOffs } from '../../tools/kit/one-offs.mjs';
 
-const MOST = { sheets: 36, looks: 47 };
+const MOST = { sheets: 36, looks: 46 };
 
 for (const what of Object.keys(MOST)) test(`the lifting page has no more ${what === 'sheets' ? 'style files' : 'button looks'} than it had`, () => {
   const now = oneOffs('strength.html')[what];

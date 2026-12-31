@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { info, infoText, adrs, RULES } from '../tools/info.mjs';
-import { CATALOG } from '../src/part-catalog.js';
+import { PARTS } from '../tools/parts/list.js';
 
 const root = new URL('../', import.meta.url);
 
@@ -21,9 +21,9 @@ test('every rule names a check, and every file it names exists', () => {
 
 test('the picture counts every part and lists what each non-atom is for', () => {
   const i = info();
-  assert.equal(i.parts.count, Object.keys(CATALOG).length);
+  assert.equal(i.parts.count, Object.keys(PARTS).length);
   assert.equal(Object.values(i.parts.byLevel).reduce((a, b) => a + b, 0), i.parts.count);
-  assert.ok(i.parts.forNeed.every((p) => p.question && CATALOG[p.id].level !== 'atom'));
+  assert.ok(i.parts.forNeed.every((p) => p.question && PARTS[p.id].level !== 'atom'));
   assert.ok(i.commands.some((c) => c.name === 'npm test'));
   assert.ok(i.tokens.count >= 40);
 });

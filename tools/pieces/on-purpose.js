@@ -1,5 +1,5 @@
 /**
- * Pieces that are new on purpose: not drawn by the library (src/part-catalog.js), and why not yet. The one place to say so.
+ * Pieces that are new on purpose: not drawn by the library (docs/parts.md), and why not yet. The one place to say so.
  * The name is the piece's first class, its id, or "holder tag" for one without either; the release check prints the name to use. One line of why, in plain words.
  * A piece that is gone from our source has to leave here too (test/pieces.test.js).
  */

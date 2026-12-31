@@ -58,7 +58,7 @@
   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
   --icon-bolt: #ffe680;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  /* Product-line moods (parts.css [data-line]): identity only, on titles and
+  /* Product-line moods (parts.css, family.css): identity only, on titles and
      a side rule, never on numbers or state, so status colours keep one job.
      Each sits >= 20 dE from every status, zone and metric colour, >= 15 dE
      from them and from each other for protan, deutan and tritan riders, and
