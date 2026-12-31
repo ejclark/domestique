@@ -44,7 +44,7 @@ export const LOOK = `(() => {
 
 /** The rows the start's left column can have, at their longest, as the page's own code words them. */
 const SAYS = { 'today-did': 'Done today: 1 set of Easy day, ended early.', 'left-row': ['1 lift left in Easy day ›', 'Open today'], 'buddy-row': ["Gym buddy can't chat", "Add the Claude key: ride page, Preflight, Coach's voice."], 'easy-row': null, 'bonus-row': null };
-const WITH = [[], ['buddy-row'], ['today-did', 'left-row'], ['today-did', 'left-row', 'buddy-row'], ['easy-row', 'buddy-row'], ['today-did', 'bonus-row', 'buddy-row']];
+const WITH = [[], ['buddy-row'], ['today-did', 'left-row'], ['today-did', 'left-row', 'buddy-row'], ['today-did', 'left-row', 'buddy-row', 'easy-row'], ['easy-row', 'buddy-row'], ['today-did', 'bonus-row', 'buddy-row']];
 const put = (rows) => `(() => { const says = ${JSON.stringify(SAYS)}, on = ${JSON.stringify(rows)};
   for (const id of Object.keys(says)) { const e = document.getElementById(id), up = on.includes(id);
     if (id === 'today-did') { e.textContent = up ? says[id] : ''; continue; }

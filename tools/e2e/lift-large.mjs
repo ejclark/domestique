@@ -64,7 +64,7 @@ export const liftLargeScenario = {
     const said = [await part('rep'), await part('wrong')]; if (said.join() !== 'Elbows stay put,Elbows drifting') bad.push(`good form, then the mistake: ${said}`);
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${LESSON}.dataset.state === 'held'`, 'a click to hold him');
     bad.push(...await p.evaluate(`(async () => { const { HOW } = await import('./src/lifter3d/how/index.js'), { lessonOf } = await import('./src/strength/how-show.js'), line = ${LESSON}.querySelector('.ll-line'), out = [];
-      for (const id of Object.keys(HOW)) for (const w of Object.values(lessonOf(id).words).filter(Boolean)) { line.firstChild.textContent = w; const r = document.createRange(); r.selectNodeContents(line); if (r.getBoundingClientRect().height > line.getBoundingClientRect().height + 1) out.push(id + ': ' + w); } return out; })()`));
+      for (const id of Object.keys(HOW)) for (const w of Object.values(lessonOf(id).words).filter(Boolean)) { line.style.setProperty('--c', String(w.length + 2)); line.firstChild.textContent = w; const r = document.createRange(); r.selectNodeContents(line); if (r.getBoundingClientRect().height > line.getBoundingClientRect().height + 1 || r.getBoundingClientRect().width > line.getBoundingClientRect().width) out.push(id + ': ' + w); } return out; })()`));
     // from Plan and settings too, and back to it
     await p.evaluate('history.back()'); await p.waitFor(`!location.hash`, 'the day'); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings'); await p.evaluate(`document.querySelector('#plan [data-lift="row"]').click()`); await drawn('row'); await p.tap('#front-back'); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings again');
     // a workout under way, then one that was stopped half done: on a phone, and on the laptop
@@ -84,7 +84,7 @@ export const liftLargeScenario = {
       await wait(700); await p.evaluate(`dispatchEvent(new Event('pointermove'))`); await p.tap('#finish'); await p.waitFor(`document.getElementById('sure').checkVisibility()`, 'the question before it ends'); await p.tap('#sure-go'); await wait(1500); await shot(`${what}, ended half done`);
       await p.go(`${base}strength.html?half=${what}2`); await p.waitFor(READY, 'the next look'); await wait(300);
       if (await p.evaluate(`document.getElementById('left-later').checkVisibility()`)) await p.tap('#left-later');
-      await wait(300); await shot(`${what}, what is left`); const goes = await p.evaluate(`document.getElementById('start').textContent`);
+      await wait(300); await shot(`${what}, what is left`); if (!hand) bad.push(...(await p.evaluate(LOOK)).bad.map((b) => `the day with a workout half done: ${b}`)); const goes = await p.evaluate(`document.getElementById('start').textContent`);
       await p.evaluate(`document.querySelector('${hand ? '#plan .st-tile-go' : '.st-day-go'}').click()`); await drawn(); await wait(200); await shot(`${what}, a lift of what is left`);
       if (!hand) bad.push(...(await p.evaluate(FAULTS(false))).map((b) => `${what}, half done: ${b}`));
       must((await p.evaluate(`document.getElementById('start').textContent`)) === goes && /^(Go on|Finish|Carry on)/.test(goes), `${what}: Start says "${goes}"`);

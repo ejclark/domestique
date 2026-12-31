@@ -90,7 +90,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   next() { this.skip = true; if (this.held) this.hold(false); }
   tell(part) {
     if (part === this.shown) return; this.shown = part; this.dataset.part = part; const { right, wrong, cue, way } = this.words, kind = { wrong: 'no', in: 'way' }[part] ?? (part === 'rep' && this.turn % 2 && cue ? 'way' : 'yes');
-    if (part === 'rep') this.turn += 1; this.line.dataset.kind = kind; const s = document.createElement('span'); s.textContent = { no: wrong, yes: right, way: part === 'in' ? way : cue }[kind] ?? ''; this.line.replaceChildren(s);
+    if (part === 'rep') this.turn += 1; this.line.dataset.kind = kind; const s = document.createElement('span'); s.textContent = { no: wrong, yes: right, way: part === 'in' ? way : cue }[kind] ?? ''; this.line.style.setProperty('--c', String(s.textContent.length + 2)); this.line.replaceChildren(s); // how long it is, its mark too: on a wide screen a long one is set smaller (lift-large.css)
   }
   tick = () => {
     if (!this.isConnected || !this.film) { this.ticks = false; return; } requestAnimationFrame(this.tick); if (this.held || (this.film.paused && !this.inAt)) return; const now = performance.now(), sec = this.lines.sec;
