@@ -1,0 +1,87 @@
+{
+ "over": false,
+ "minutes": 102,
+ "asked": {
+  "weeks": 5,
+  "warm": "go",
+  "at": {
+   "warm": "reload",
+   "1:rest": "five pounds heavier",
+   "2:set": "reload",
+   "4:set": "short",
+   "5:rest": "silent",
+   "7:rest": "reload",
+   "8:rest": "second",
+   "9:rest": "offline",
+   "11:set": "short",
+   "13:rest": "talk"
+  }
+ },
+ "setsDone": 0,
+ "setsSaved": 15,
+ "repsDone": "",
+ "saved": {
+  "n": 20,
+  "name": "Hips and core",
+  "warm": null,
+  "sets": [
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "db-hip-thrust 10 25 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-lunge 10 10 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "reverse-crunch 12 0 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2",
+   "sl-rdl 11 15 left 2"
+  ]
+ },
+ "second": {
+  "n": 20,
+  "same": true,
+  "stillThere": "first",
+  "row": 1
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:09",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 2.3
+  },
+  {
+   "at": "  0:09",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 2.3
+  }
+ ],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:09",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:13",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [],
+ "errors": [],
+ "took": 52
+}
