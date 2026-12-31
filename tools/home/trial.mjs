@@ -53,6 +53,10 @@ try {
   assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });
   // a private one is kept here (ADR 0116): the whole of it takes the place of its first half, and the other way round it doesn't
   for (const [text, last] of [['the clock', 1], ['the clock is hard to read', 3], ['the clock is', 2]]) assert.deepEqual(await note({ op: 'keep', id: 'lift-1-1', text, last }), { ok: true });
+  // the report of a whole workout (ADR 0132): longer than a remark may be, and made again it takes the place of the one before
+  const long = 'the clock is hard to read\n'.repeat(8000), report = { op: 'report', id: 'report-lift-900', by: 'lift', text: long, last: 5, workout: 900 };
+  assert.deepEqual([await note(report), await note({ ...report, text: `${long}more`, last: 6 }), await note({ ...report, text: 'x'.repeat(700_000), last: 7 })], [{ ok: true }, { ok: true }, { ok: false, why: 'big' }]);
+  assert.deepEqual(await note({ op: 'keep', id: 'lift-1-2', text: long, last: 1 }), { ok: false, why: 'bad' });
   await ask('/me', { method: 'DELETE' });
   await assert.rejects(ask('/since/0'), /signed out/);
   console.log('ok: the server holds in Cloudflare’s own runtime');

@@ -199,7 +199,7 @@ jobs:
       - name: Does this touch it?
         id: at
         run: |
-          [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/words-out\.js|\.github/workflows/(home|deploy)\.yml)' && exit 0
+          [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/words-out\.js|src/strength/report-out\.js|\.github/workflows/(home|deploy)\.yml)' && exit 0
           echo "home=yes" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         if: steps.at.outputs.home

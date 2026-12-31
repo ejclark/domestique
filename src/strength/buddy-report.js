@@ -1,11 +1,12 @@
 /**
- * The workout report's buttons (ADR 0038): copy it, share it, read it first, delete it. Nothing is sent by the app:
- * a tap puts it on the clipboard or opens Android's share sheet, and the lifter picks where it goes. Same manners as
- * the ride's (talk-report-ui.js), with the last workout first.
+ * The workout report's buttons (ADR 0038): copy it, share it, read it first, delete it here. By itself it goes to the lifter's private account
+ * and nowhere else (report-out.js); a tap puts it on the clipboard or opens Android's share sheet, and the lifter picks where it goes. Same
+ * manners as the ride's (talk-report-ui.js), with the last workout first.
  */
 import { reportText, tally } from './buddy-log.js';
 
-export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. The report stays on this device until you tap; what you say goes to your private account too, if you're signed in. Your key is never in it.";
+export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it.";
+const WIPE = 'Delete from this device';
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -22,10 +23,10 @@ export function reportLine(workouts) {
 }
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, sent?: () => string, onChange?: () => void, quick?: HTMLElement|null}} o sent: what went out by itself (words-out.js); quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
+ * @param {HTMLElement|null} host @param {{log: import('./buddy-log.js').BuddyLog, env: () => object, sent?: () => string, away?: () => boolean, onChange?: () => void, quick?: HTMLElement|null}} o sent: what went out by itself (report-out.js); away: it is in the account, or on its way there, so nobody needs the Copy beside Done; quick: the same Copy, beside Done where the report itself is further down (lift-frame.css)
  * @returns {() => void} redraw after the log changes
  */
-export function mountReport(host, { log, env, sent = () => '', onChange = () => {}, quick = null }) {
+export function mountReport(host, { log, env, sent = () => '', away = () => false, onChange = () => {}, quick = null }) {
   if (!host) return () => {};
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });
@@ -33,7 +34,7 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   said.setAttribute('role', 'status');
   const copy = make('button', { type: 'button', className: 'st-ghost st-wide', textContent: 'Copy report' });
   const share = make('button', { type: 'button', className: 'st-ghost', textContent: 'Share', hidden: !globalThis.navigator?.share });
-  const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: 'Delete report' });
+  const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: WIPE });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
@@ -75,9 +76,9 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   read.addEventListener('toggle', () => { if (read.open) box.value = text(); });
   function draw() {
     host.hidden = !log.workouts.length;
-    if (quick) { quick.hidden = host.hidden; quick.textContent = 'Copy report'; }
+    if (quick) { quick.hidden = host.hidden || away(); quick.textContent = 'Copy report'; }
     said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
-    wipe.textContent = 'Delete report';
+    wipe.textContent = WIPE;
     read.open = false;
     about.textContent = [reportLine(log.workouts), sent()].filter(Boolean).join(' ');
   }

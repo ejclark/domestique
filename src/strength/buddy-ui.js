@@ -11,6 +11,7 @@ import { BuddyLog } from './buddy-log.js';
 import { WordsOut } from '../words-out.js';
 import { Echo } from './buddy-echo.js';
 import { mountReport } from './buddy-report.js';
+import { ReportOut } from './report-out.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
 import { framed } from './frame.js';
@@ -106,11 +107,14 @@ export function setupBuddy({ storage, voice, wanted }) {
   globalThis.fetch?.('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.version) build = j.version; }).catch(() => {});
   const words = new WordsOut({ log, kind: 'lift', storage, build: () => build }); // what they say, on its way to their account (ADR 0120)
   const env = () => ({ build, userAgent: globalThis.navigator?.userAgent ?? '', key: loadClaude(storage) });
+  const report = new ReportOut({ log, words, env, onNews: () => drawReport() }); // the whole of it, once a workout is over (ADR 0132)
   // on the summary, and again on the start screen, so leaving the summary doesn't lose it
-  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => words.line(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
+  const draws = ['buddy-report', 'buddy-reports'].map((id) => mountReport($(id), { log, env, sent: () => report.line(), away: () => report.away(), onChange: () => drawReport(), quick: id === 'buddy-report' ? $('sum-copy') : null }));
   const drawReport = () => {
     draws.forEach((d) => d());
   };
+  /** All that can go, now. */
+  const sendAll = () => Promise.all([words.tick({ all: true }), report.tick({ all: true })]).then((did) => did.some(Boolean));
 
   let buddy = null;
   let ear = null;
@@ -166,7 +170,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     ear = null;
     mic = 'off';
     buddy = null;
-    words.tick({ all: true }).then(() => drawReport());
+    sendAll().then(() => drawReport());
     drawBar();
     drawReport();
   };
@@ -194,7 +198,8 @@ export function setupBuddy({ storage, voice, wanted }) {
   // Back from a message or a call: the phone may have closed the microphone and said nothing, or said it is blocked
   let hiddenAt = null;
   globalThis.document?.addEventListener?.('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') { words.tick({ all: true }); return void (hiddenAt = Date.now()); }
+    if (document.visibilityState !== 'visible') { sendAll(); return void (hiddenAt = Date.now()); }
+    report.tick().then((did) => did && drawReport()); // signed in meanwhile, on another page or in another tab
     const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
     hiddenAt = null;
     if (!buddy || micOff || (mic === 'listening' && away < 2000)) return;
@@ -203,8 +208,10 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawBar();
   });
 
-  words.back().then((n) => n && drawReport()); // said before the page closed, or with no signal then
-  globalThis.addEventListener?.('online', () => words.tick({ all: true }).then((n) => n && drawReport()));
+  words.back().then((n) => report.tick({ all: true }).then((did) => (n || did) && drawReport())); // said before the page closed, or with no signal then
+  globalThis.addEventListener?.('online', () => sendAll().then((n) => n && drawReport()));
+
+  globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) sendAll().then(() => drawReport()); }); // back from signing in
 
   $('coach-said')?.addEventListener('click', () => buddy?.repeat());
   $('buddy-mic')?.addEventListener('click', () => {
@@ -287,7 +294,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     /** The workout is about to be saved. */
     closing: () => buddy?.closing(),
     /** The workout is over and its summary is showing. @param {string} line */
-    finished: (line, how, bye) => { buddy?.finished(line, how, bye); drawBar(); },
+    finished: (line, how, bye) => { buddy?.finished(line, how, bye); drawBar(); report.ended().then(() => drawReport()); },
     /** The count on a lift where the screen is out of sight: its word, and the end nobody has answered. */
     beat: (word) => buddy?.beat(word),
     countedOut: () => buddy?.countedOut(),

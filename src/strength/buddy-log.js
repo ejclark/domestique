@@ -2,14 +2,16 @@
  * Everything said in a workout, kept whole: every line heard, with the moment it was about and what was done about it (ADR 0038, 0120). On the first voice ride
  * (Dec 21) what he said was the point and most of it was lost.
  *
- * Each line is in this device's storage the moment it is heard. From there it goes to the lifter's private account by itself (words-out.js), and the report leaves by their
- * own tap (buddy-report.js). The Claude key never goes in, and redact() goes over every string on the way out as a last guard.
+ * Each line is in this device's storage the moment it is heard. From there it goes to the lifter's private account by itself (words-out.js), and so does the report once the workout
+ * is over (report-out.js); anywhere else it goes by their own tap (buddy-report.js). The Claude key never goes in, and redact() goes over every string on the way out as a last guard.
  */
 import { redact } from '../shape.js';
 import { K } from '../saved.js';
 import { join, unsent } from '../words-out.js';
 
 export const BUDDY_LOG = K.buddyLog;
+/** In place of whatever is said and answered about what hurts before a workout. */
+export const HIDDEN = '(what hurts: kept out of the report)';
 /** Workouts kept, and lines in each. What the lifter said is never among the lines that go. */
 export const KEEP_WORKOUTS = 3;
 /** A workout they didn't count (not-counted.js) is kept beside them, this many, so a week of training doesn't push the comments out before they are sent. */
@@ -17,9 +19,12 @@ export const KEEP_NOT_COUNTED = 5;
 /** A page that loads again under a workout begins a new part of it here. Parts are one workout, or a fourth reload would push out what was said before the first (Dec 29). */
 const PART_MS = 3 * 3600_000;
 const KEEP_PARTS = 12;
+const startsNew = (w, i, list) => i === 0 || w.name !== list[i - 1].name || w.at - list[i - 1].at > PART_MS;
+/** Each workout as its parts, oldest first. @param {object[]} list @returns {object[][]} */
+export const visits = (list) => list.reduce((all, w, i) => { if (startsNew(w, i, list)) all.push([]); all.at(-1).push(w); return all; }, []);
 /** The parts of the last `n` workouts. */
 const lastOf = (list, n) => {
-  const from = list.map((w, i) => i === 0 || w.name !== list[i - 1].name || w.at - list[i - 1].at > PART_MS).flatMap((starts, i) => (starts ? [i] : []));
+  const from = list.map(startsNew).flatMap((starts, i) => (starts ? [i] : []));
   return from.length ? list.slice(from.at(-n) ?? 0).slice(-Math.max(n, KEEP_PARTS)) : [];
 };
 const lasting = (list) => { const outs = lastOf(list.filter((w) => w.not), KEEP_NOT_COUNTED), own = lastOf(list.filter((w) => !w.not), KEEP_WORKOUTS); return list.filter((w) => outs.includes(w) || own.includes(w)); };
@@ -31,6 +36,7 @@ export class BuddyLog {
   constructor({ storage, now = () => Date.now(), figures = () => null }) {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.js)
+    this.waits = () => false; // one whose whole report still has to go to the account (report-out.js): kept as it is
     this.wrote = () => {}; // each line heard, as it is; and the record taken out by hand (words-safe.js)
     this.wiped = () => {};
     this.open = null;
@@ -66,7 +72,7 @@ export class BuddyLog {
   /** A workout starts; it is kept from its first heard word or finished set. @param {{name: string, build: string}} about */
   begin(about) {
     this.open = null;
-    this.next = { at: this.now(), goes: true, ...about }; // goes: said when its words go to the account (words-out.js)
+    this.next = { at: this.now(), goes: true, whole: true, ...about }; // goes: said when its words go to the account (words-out.js); whole: and its report (report-out.js)
   }
 
   ensure() {
@@ -75,7 +81,7 @@ export class BuddyLog {
     this.next = null;
     this.begun.add(this.open.at);
     this.change(() => {
-      const all = [...this.workouts, this.open], keep = lasting(all);
+      const all = [...this.workouts, this.open], last = lasting(all), keep = all.filter((w) => last.includes(w) || this.waits(w));
       this.workouts = all.filter((w) => keep.includes(w) || this.holds(w));
       for (const w of this.workouts) if (!keep.includes(w)) { const left = unsent(w); w.dropped += w.lines.length - left.length; w.lines = left; } // old, and only here for what still has to go: that alone, or it fills the storage
     });
@@ -175,7 +181,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
     ...w.sets.map((s) => JSON.stringify(s)),
     ...(w.figure ? ['### the 3D lifter (seconds; tried and gap in ms, late in a hundred)', JSON.stringify(w.figure)] : []),
     '### lines',
-    ...w.lines.map(([ms, type, { sent, ...d }]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),
+    ...w.lines.map(([ms, type, { sent, stays, ...d }]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),
   ]);
   const text = redact(head.concat(body).join('\n'));
   return key ? text.split(key).join('[redacted]') : text;

@@ -43,11 +43,17 @@ const NOT_THEM = /\bheart rate\b|\bhands? free\b|\bby hand\b|\bon the other hand
  * in it ("I'm running on fumes") stays. It can still miss some, and holds some harmless ones back. @param {string} text
  */
 export const aboutThem = (text) => {
+  const { n, self, named } = readFor(text);
+  return named || (self && !APP.test(n) && !WORKOUT.test(n) && !DRAWN.test(n) && !ASKS.test(n));
+};
+/** The first half of that alone: is a body, or how they feel, named in it? For a short line the coach took as an order: "I'm ready" is about oneself and no secret. @param {string} text */
+export const namesBody = (text) => readFor(text).named;
+function readFor(text) {
   const said = normal(text).replace(NOT_THEM, ' '), self = SELF.test(said);
   const n = APP.test(said) ? said.replace(/\bmy (hands?|fingers?|thumbs?)\b/g, ' ') : said;
   const theirs = DRAWN.test(n) && !self ? n.replace(LOOKS, ' ') : n;
-  return FELT.test(theirs) || MY_PART.test(n) || (PART.test(n) && !DRAWN.test(n) && !APP.test(n)) || (self && !APP.test(n) && !WORKOUT.test(n) && !DRAWN.test(n) && !ASKS.test(n));
-};
+  return { n, self, named: FELT.test(theirs) || MY_PART.test(n) || (PART.test(n) && !DRAWN.test(n) && !APP.test(n)) };
+}
 
 /** Hurt or ill in so many words. @param {string} text */
 export const aboutHealth = (text) => new RegExp(`\\b${HURT}\\b`).test(normal(text));
