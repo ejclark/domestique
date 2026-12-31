@@ -1,5 +1,5 @@
 {
-  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. readers: who reads a whole one when it isn't looks and glance. unwalked: sections the walk never opens, each with who looks at it.",
+  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. readers: who reads a whole one when it isn't looks and glance. whole: 'by size' = the whole page is read again when a fifth of it differs from every whole reading so far, not every fourth change. unwalked: sections the walk never opens, each with who looks at it.",
   "pages": {
     "strength.html": {
       "judged": "every push",
@@ -19,6 +19,7 @@
       "judged": "every push",
       "walk": "ride",
       "readers": ["looks", "bones", "talk"],
+      "whole": "by size",
       "unwalked": {
         "power-view": "the Lab's own Power view, off unless switched on: the page audit",
         "trace": "the older Focus and All views, reached only from Settings: the page audit",
