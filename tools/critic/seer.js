@@ -74,10 +74,8 @@ export function seer() {
   };
   let last = '', lastAt = -1e9;
   window.seenRows = [];
-  const see = () => {
+  const look = () => {
     const now = window.rehearsal.now();
-    // a style's own fading runs on the real clock and ours on another: shown where it ends, as for the pictures (look.js)
-    for (const a of document.getAnimations()) if (/^CSS/.test(a.constructor.name) && a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
     const front = document.querySelector('[role="dialog"]:not([hidden])');
     const walker = document.createTreeWalker(front?.getClientRects().length ? front : document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange(), got = [];
@@ -115,5 +113,10 @@ export function seer() {
     });
     window.seenRows.push({ at: now, missed, state: document.getElementById('live')?.getClientRects().length ? `lift ${document.getElementById('live').dataset.screen ?? ''}` : document.body.dataset.riding === 'true' ? `ride${document.body.dataset.paused === 'true' ? ' paused' : ''} ${document.body.dataset.lens ?? ''}` : '', w: innerWidth, h: innerHeight, lines });
   };
-  window.seer = see;
+  /** A style's own fading runs on the real clock and ours on another: seen where it ends, and put back at once, or the page takes it for ended and goes on sooner than it did for the readers. */
+  window.seer = () => {
+    const fading = document.getAnimations().filter((a) => /^CSS/.test(a.constructor.name) && a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => [a, a.currentTime]);
+    for (const [a] of fading) a.currentTime = a.effect.getComputedTiming().endTime;
+    try { look(); } finally { for (const [a, was] of fading) a.currentTime = was; }
+  };
 }
