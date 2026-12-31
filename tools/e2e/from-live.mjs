@@ -141,7 +141,10 @@ export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
   long: true,
   async run(p) {
     const live = await liveCheckout(), s = await stage(p, serve, goBack ? repo : live.dir, { killed: true }), ready = `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`;
-    const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`); };
+    const worked = async () => (await p.evaluate(OPEN))?.log.filter((x) => / work /.test(x)).length;
+    const lift = async (sets, what) => { p.doing = what; const { sets: did, timedOut, over, log } = await p.evaluate(`(${lifter})({ stopAt: ${sets}, maxMin: 12 })`); check(did === sets && !timedOut && !over, `${what}: ${did} sets done, of ${sets}: ${log.slice(-8).map((l) => l.join(' ')).join(' / ')}`);
+      for (let i = 0; i < 40 && !((await worked()) >= sets); i++) await p.evaluate('rehearsal.run(250)'); // he counts the set as he says "done"; the page has it a moment later
+      check((await worked()) === sets, `${what}: ${sets} sets done, ${await worked()} written down`); };
     /** Loaded again: on with the lift by itself, or by Carry on. */
     const back = async (what) => { // killed: a real phone asks before it leaves a workout, and nobody is here to say yes
       p.doing = what; await p.evaluate('window.old = true'); await p.send('Page.reload'); await p.waitFor(`!window.old && ${ready}`, what);
@@ -167,7 +170,7 @@ export const fromLiveLiftScenario = (serve, { goBack = false } = {}) => ({
       s.down(true); same(await p.evaluate(OPEN), await back('the new version with no signal'), 'with no signal');
       await p.evaluate('window.lifterSets = 4'); await lift(5, 'with no signal'); s.down(false);
       await clean(p);
-      return { live: live.sha, sets: (await p.evaluate(OPEN)).log.length };
+      return { live: live.sha, sets: await worked() };
     } finally { s.close(); rmSync(live.dir, { recursive: true, force: true }); }
   },
 });
