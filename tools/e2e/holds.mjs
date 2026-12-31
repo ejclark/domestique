@@ -28,18 +28,20 @@ export const holdsScenario = {
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     await p.evaluate(EYES); await ride();
 
+    /** The button has heard that the finger is gone, and what it changed is drawn: a busy page hears late. One that never hears it is left to what follows. */
+    const gone = async (id) => { for (let i = 0; i < 30 && await p.evaluate(`document.getElementById('${id}').dataset.holding === 'true'`); i += 1) await wait(50); await wait(200); };
     /** One of a pair: a tap, a hold, a hold that slides off. Only what a slow machine can't change is asked: which way, that it ran on, that it stopped. */
     const steps = async (id) => {
       const s = await of(id), was = await shows(id), side = s.by < 0 ? 0 : 1, turned = (n) => Math.sign(n) === s.by;
       p.doing = `"${s.name}"`;
       no(Math.abs(s.by) === 1 && Object.values(TURNS).some((w) => s.name.toLowerCase().includes(w[side])) && !Object.values(TURNS).some((w) => s.name.toLowerCase().includes(w[1 - side])), `"${s.name}" (${id}) says ${s.by < 0 ? 'less' : 'more'} in data-by, and its name doesn't`);
       if (was === null) return no(false, `"${s.name}" (${id}) says it changes something that shows no number`);
-      await tap(s); await wait(120);
+      await tap(s); await gone(id);
       const one = await shows(id); no(turned(one - was), `"${s.name}" (${id}), tapped: ${was} became ${one}`);
-      await touch('touchStart', s); await wait(1000); await touch('touchEnd'); await wait(120);
+      await touch('touchStart', s); await wait(1000); await touch('touchEnd'); await gone(id);
       const ran = await shows(id); no(turned(ran - one) && Math.abs(ran - one) >= 3 * Math.abs(one - was), `"${s.name}" (${id}), held for a second: ${one} became ${ran}`);
       await wait(700); const after = await shows(id); no(after === ran, `"${s.name}" (${id}) runs on after the finger lifted: ${ran} became ${after}`);
-      await touch('touchStart', s); await wait(80); await touch('touchMove', { x: s.x, y: s.above > 0 ? s.above : s.below }); await wait(120);
+      await touch('touchStart', s); await wait(80); await touch('touchMove', { x: s.x, y: s.above > 0 ? s.above : s.below }); await gone(id);
       const off = await shows(id); await wait(900); const still = await shows(id); await touch('touchEnd');
       no(off === still, `"${s.name}" (${id}) runs on after the finger slid off: ${off} became ${still}`);
     };

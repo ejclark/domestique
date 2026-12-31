@@ -18,7 +18,7 @@ const LIES = [
   ['the names of a pair changed round', REPEAT, "setAttribute('aria-label', said)", "setAttribute('aria-label', name(words[by < 0 ? 1 : 0]))", "its name doesn't"],
   ['says it changes something else', RIDE, "shows: 'effort-pct'", "shows: 'version'", 'This step'],
   ['says it repeats and steps once', PRESS, 'if (next && finger !== null)', 'if (!next && finger !== null)', 'held for a second'],
-  ['runs on after the finger lifted', PRESS, "if (!mine(e)) return;\n    letGo();", 'if (!mine(e)) return;\n    if (!next) letGo();', 'finger lifted'],
+  ['runs on after the finger lifted', PRESS, 'const letGo = () => {', 'const letGo = () => { if (next) return;', 'finger lifted'],
   ['no slide off', PRESS, 'if (mine(e) && slipped(btn, e, slip)) letGo();', '', 'slid off'],
   ['Finish ends the ride at a tap', END, 'if (!e.pointerType) ask(); }, // a finger', 'end(); }, // a finger', 'at a tap'],
   ['Finish held does nothing', END, 'onHeld: end,', 'onHeld: () => {},', 'ends nothing'],
