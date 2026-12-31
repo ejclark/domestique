@@ -1,0 +1,5 @@
+quiet: ended by itself, 41 min, 19 sets saved, 0 unlike the quiet one  (31 s)
+mic-1: ended by itself, 42 min, 19 sets saved, 0 unlike the quiet one  (59 s)
+both-1: ended by itself, 48 min, 19 sets saved, 0 unlike the quiet one  (92 s)
+(node:2537) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
