@@ -81,7 +81,7 @@ async function runClip() {
 const left = (n, ms) => show('left', `${n} of 2 · ${Math.max(0, Math.ceil(ms / 1000))} s left`);
 
 function results() {
-  const { head } = verdict({ live: seen.live, clip: seen.clip, no3d: seen.no3d, soft: isSoft(seen.card) }); show('head', head);
+  const { head } = verdict({ live: seen.live, clip: seen.clip, no3d: seen.no3d, soft: isSoft(seen.card) }); show('head', head); show('live-man', seen.man);
   for (const k of ['live', 'clip']) for (const [name, text] of Object.entries(rows(seen[k], seen.ready[k]))) show(`${k}-${name}`, text);
   if (seen.why) show('why', seen.why); document.body.dataset.on = 'done'; document.documentElement.dataset.done = 'yes';
 }

@@ -29,14 +29,14 @@ export const smooth = (m) => Boolean(m) && 1000 / m.fps <= SLOW_MS && m.late <= 
  * @returns {{head: string, use: 'live'|'clip'|'neither'}}
  */
 export function verdict({ live, clip, no3d = false, soft = false }) {
-  const film = smooth(clip), why = no3d ? 'This device has no 3D' : !live ? '3D didn’t start' : soft && !smooth(live) ? '3D has no graphics chip here' : '3D is too slow here';
+  const film = smooth(clip), why = no3d ? 'This device has no 3D' : !live ? '3D didn’t start' : soft && !smooth(live) ? 'No graphics chip draws the 3D here' : '3D is too slow here';
   if (smooth(live)) return { head: '3D runs smoothly here', use: 'live' };
   return film ? { head: `${why}. The clip is smooth`, use: 'clip' } : { head: `${why}, and the clip ${clip ? 'stutters too' : 'didn’t play'}`, use: 'neither' };
 }
 
 /** The numbers as they stand on the TV. @param {ReturnType<smoothness>} m @param {number|null} ready ms until the first picture */
 export const rows = (m, ready) => ({
-  fps: m ? String(Math.round(m.fps)) : '–',
+  fps: m ? (m.fps < 9.95 ? m.fps.toFixed(1) : String(Math.round(m.fps))) : '–',
   longest: m ? `${Math.round(m.longest)} ms` : '–',
   late: m ? `${m.late > 0 && m.late < 1 ? 'under 1' : Math.round(m.late)} in 100` : '–',
   ready: ready == null ? '–' : `${(ready / 1000).toFixed(1)} s`,

@@ -22,6 +22,7 @@
 .ct td, .ct th { padding: 1.4vh 3vw 1.4vh 0; }
 .ct td { color: var(--strong); font: 700 5.4vh/1 var(--font-num); font-variant-numeric: tabular-nums; }
 .ct .big td { font-size: 11vh; }
+.ct th small { display: block; color: var(--muted); font-size: 3vh; }
 .ct footer { display: grid; gap: 0.6vh; max-width: 74vw; }
 .ct[data-on="live"] footer, .ct[data-on="clip"] footer { max-width: 40vw; font-size: 2.6vh; }
 .ct #card { color: var(--strong); }

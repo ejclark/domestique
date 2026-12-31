@@ -38,12 +38,13 @@ test('the TV ends on one plain line for each way it can go', () => {
   assert.deepEqual(say({ clip: at30, no3d: true }), ['clip', 'This device has no 3D. The clip is smooth']);
   assert.deepEqual(say({ clip: at30 }), ['clip', '3D didn’t start. The clip is smooth']);
   assert.deepEqual(say({ live: at12, clip: at12 }), ['neither', '3D is too slow here, and the clip stutters too']);
-  assert.deepEqual(say({ live: at12, soft: true }), ['neither', '3D has no graphics chip here, and the clip didn’t play']);
+  assert.deepEqual(say({ live: at12, soft: true }), ['neither', 'No graphics chip draws the 3D here, and the clip didn’t play']);
 });
 
 test('the numbers read the same from across the room, and a rare late picture is not called none', () => {
   assert.deepEqual(rows({ fps: 29.97, longest: 66.7, late: 0.4 }, 8240), { fps: '30', longest: '67 ms', late: 'under 1 in 100', ready: '8.2 s' });
   assert.equal(rows({ fps: 30, longest: 34, late: 0 }, 0).late, '0 in 100'); assert.equal(rows(at30, 0).ready, '0.0 s');
+  assert.deepEqual([1.55, 9.94, 9.95, 12].map((fps) => rows({ fps, longest: 34, late: 0 }, 0).fps), ['1.6', '9.9', '10', '12'], 'where it is slow, the half pictures count');
 });
 
 test('the TV names the device, or says that this is none', () => {
