@@ -37,6 +37,7 @@
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
  *   the mic       turned on, off or taken away in every lifting screen, nothing moves (lift-mic.mjs)
+ *   the mic, behind   a slow connection: every lifting screen on a laptop and a TV says it is catching up, and nothing moves for it (lift-behind.mjs)
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
@@ -82,6 +83,7 @@ import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
 import { liftFrameScenario } from './lift-frame.mjs';
 import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
+import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
 import { oneSkinScenario } from './one-skin.mjs';
@@ -968,6 +970,7 @@ export const SCENARIOS = [
   bigScreenScenario,
   liftFrameScenario,
   ...liftMicScenarios,
+  liftBehindScenario,
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,

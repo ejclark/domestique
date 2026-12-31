@@ -42,6 +42,8 @@ export const TROUBLE = {
   unsupported: "This browser can't hear you. Use the buttons.",
 };
 
+/** "Catching up" goes away this long after it is over, ms: four words, read from across the room. */
+const READ_MS = 1200;
 /** How long what is wrong with the microphone stands in words over a set or a rest on a phone, ms. */
 const TROUBLE_MS = 9000;
 
@@ -78,7 +80,7 @@ export function micSwitch(v, mic, now = Date.now()) {
   if (TROUBLE[mic]) return { state: 'lost', sign: '', label: `The microphone can't hear. Tap to turn it off${key}` };
   if (mic === 'off') return { state: 'off', sign: '', label: `Microphone off. Tap to turn it on${key}` };
   const sign = micLook(v, now).sign || ({ thinking: 'working', talking: 'answering' }[v.state] ?? '');
-  return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : 'Microphone on'}. Tap to turn it off${key}` };
+  return { state: 'on', sign, label: `${mic === 'opening' ? 'Microphone starting' : sign === 'behind' ? 'Microphone catching up' : 'Microphone on'}. Tap to turn it off${key}` };
 }
 
 /** In the clock's place while it stands still, waiting for them to set up: the one thing to say. A stopped number reads as a running one. */
@@ -133,18 +135,25 @@ export function setupBuddy({ storage, voice, wanted }) {
     box.dataset.size = text.length <= 70 ? 'l' : text.length <= 150 ? 'm' : 's';
   };
 
+  /** Is what he said still on its way? Once it says so, long enough to be read. */
+  let behindTill = -Infinity;
+  const behind = () => {
+    if (ear?.behind) behindTill = Date.now() + READ_MS;
+    return Date.now() < behindTill;
+  };
+
   const drawBar = () => {
     drawAnswer();
     const bar = $('buddy-bar');
     if (!bar) return;
     bar.hidden = !buddy;
     if (!buddy) return;
-    const now = buddy.view().deaf ?? mic;
-    const l = liveLine(buddy.view(), now);
+    const now = buddy.view().deaf ?? mic, view = { ...buddy.view(), behind: behind() };
+    const l = liveLine(view, now);
     bar.dataset.state = l.state;
     bar.dataset.told = String(troubleTold(seen, now, ['set', 'rest'].includes(buddy.session.phase), Date.now())); // lift-strip.css
     bar.dataset.below = String(Boolean(l.sub) && l.sub === buddy.view().answer); // the same words are big on the screen, where there is room for them
-    const look = micLook(buddy.view(), Date.now());
+    const look = micLook(view, Date.now());
     bar.dataset.tell = l.state === 'trouble' || !l.title ? '' : look.title ? 'heard' : buddy.view().first ? 'learn' : ''; // what became of a line stays in sight in a set too (lift-mic.css)
     $('buddy-state').textContent = l.title;
     $('buddy-words').textContent = l.sub;
@@ -152,12 +161,13 @@ export function setupBuddy({ storage, voice, wanted }) {
     const wrap = buddy.mode === 'wrap' && !framed(); // after the workout it ends the talk, in a word; in the big screen's frame the microphone keeps its face (lift-frame.css)
     b.textContent = wrap ? WRAP_NO : '';
     b.className = wrap ? '' : 'gear-sw st-mic';
-    const m = micSwitch(buddy.view(), now);
+    const m = micSwitch(view, now);
     b.dataset.state = m.state;
     b.dataset.sign = m.sign;
     b.title = wrap ? '' : m.label;
     b.setAttribute('aria-label', wrap ? WRAP_NO : m.label);
     $('buddy-hears').dataset.moving = String(m.state === 'on' && look.moving);
+    $('buddy-hears').dataset.behind = String(m.state === 'on' && look.sign === 'behind');
     const live = !wrap && ['set', 'rest', 'ready', 'checkin'].includes(buddy.session.phase);
     $('buddy-hears').hidden = !live;
     const off = m.state !== 'on' || now !== 'listening';

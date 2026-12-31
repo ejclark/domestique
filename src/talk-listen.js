@@ -44,6 +44,12 @@ const HANDOVER_MS = 500;
 /** An old one that still hasn't ended by now is cut off, ms. */
 const OLD_MS = 60000;
 /**
+ * One that wrote, is closed, and still hasn't ended after BEHIND_MS is behind: 841 sessions on good connections ended within 0.16 s, 113 on slow ones took 0.3 to 23 s
+ * (real Chrome, Dec 31). It says so while words still come out of it, never on a guess: one that has written nothing for STUCK_MS may have nothing more to say.
+ */
+export const BEHIND_MS = 700;
+const STUCK_MS = 6000;
+/**
  * Words handed over one or two at a time, each after the last had stood still for STILL_MS, this close together: the browser is behind (in the workout of
  * Dec 31 eight words came at once the moment such a line was finished). The second such scrap closes the line, however young it is. Our own numbers.
  */
@@ -194,7 +200,7 @@ export class Listener {
       this.clearTimer(this.closing);
       this.clearTimer(this.dead);
       this.clearTimer(this.still);
-      old = { taken: this.taken, partial: this.partial, drop: () => { this.clearTimer(old.cut); this.olds.delete(old); rec.onresult = rec.onend = null; rec.abort?.(); } };
+      old = { taken: this.taken, partial: this.partial, since: this.now(), wroteAt: wrote ? this.now() : -Infinity, drop: () => { this.clearTimer(old.cut); this.olds.delete(old); rec.onresult = rec.onend = null; rec.abort?.(); } };
       old.cut = this.setTimer(() => { this.lateEnd(old); old.drop(); }, OLD_MS);
       this.olds.add(old);
       this.taken = this.takenEnds = this.partial = null;
@@ -222,7 +228,7 @@ export class Listener {
     if (rec.addEventListener) rec.addEventListener('audioend', shut); // tools/mic listens in on real Chrome this way
     else rec.onaudioend = shut;
     rec.onresult = (e) => {
-      if (old) return this.late(old, e);
+      if (old) return old.wroteAt = this.now(), this.late(old, e);
       if (!mine()) return;
       wrote = true;
       this.mutes = 0;
@@ -294,6 +300,12 @@ export class Listener {
     } catch {
       rec.onend(); // already started or refused outright: treat as a failed session
     }
+  }
+
+  /** Is it still writing down what he said a while ago? What he says now is heard all the same, and comes after. */
+  get behind() {
+    const t = this.now();
+    return [...this.olds].some((o) => t - o.since >= BEHIND_MS && t - o.wroteAt < STUCK_MS);
   }
 
   /** What an old session still had to write: said before what the new one hears, passed on as soon as each line of it is whole. */
