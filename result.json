@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "two microphones"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 16
+}
