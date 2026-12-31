@@ -1,0 +1,5 @@
+Google Chrome 159.0.8154.58 | 138 s of talk, 32 lines
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+{"plan":[["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["ramble",10,0.6],["quiet",3],["test",3,4]],"net":[],"way":"service","music":"0.35","coach":"0","onScreen":{"lines":32,"heard":28,"half":0,"nine":0,"worst":12.937312500000004,"missed":[90,92,95,120]},"taken":{"lines":32,"heard":28,"half":4.377874999999996,"nine":8.518375000000006,"worst":16.042437500000005,"missed":[90,92,95,120]},"results":526,"counts":{"start":2,"state":2,"audiostart":2,"play":1,"soundstart":1,"speechstart":1,"result":526,"words":523,"heard":14,"same":3,"speechend":1,"soundend":1,"audioend":1,"end":1},"scraps":1,"heard":14,"errors":[]}
+(node:2443) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

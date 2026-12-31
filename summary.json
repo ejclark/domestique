@@ -1,0 +1,140 @@
+{
+ "plan": [
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   3
+  ],
+  [
+   "test",
+   3,
+   4
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0.35",
+ "coach": "0",
+ "onScreen": {
+  "lines": 32,
+  "heard": 28,
+  "half": 0,
+  "nine": 0,
+  "worst": 12.937312500000004,
+  "missed": [
+   90,
+   92,
+   95,
+   120
+  ]
+ },
+ "taken": {
+  "lines": 32,
+  "heard": 28,
+  "half": 4.377874999999996,
+  "nine": 8.518375000000006,
+  "worst": 16.042437500000005,
+  "missed": [
+   90,
+   92,
+   95,
+   120
+  ]
+ },
+ "results": 526,
+ "counts": {
+  "start": 2,
+  "state": 2,
+  "audiostart": 2,
+  "play": 1,
+  "soundstart": 1,
+  "speechstart": 1,
+  "result": 526,
+  "words": 523,
+  "heard": 14,
+  "same": 3,
+  "speechend": 1,
+  "soundend": 1,
+  "audioend": 1,
+  "end": 1
+ },
+ "scraps": 1,
+ "heard": 14,
+ "errors": []
+}
