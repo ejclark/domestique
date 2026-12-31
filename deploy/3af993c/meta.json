@@ -1,26 +1,38 @@
 {
-  "before": "8dc7f5cbbc5378088595c3231254470f650d0977",
-  "after": "0374e47a6ee29dfd05c570ef3373a7b94c016976",
-  "paths": 13,
+  "before": "9d848e919efb3b2af1754ed4849a398cf9e6fd41",
+  "after": "3af993c25944cdd84dd8609bae80a35c9a32e96b",
+  "paths": 23,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "LESSONS.md",
-      "metrics/critic.jsonl",
-      "test/acceptance/coach-does-it.test.js",
-      "test/acceptance/gym-buddy.test.js",
-      "test/acceptance/lift-landing.test.js",
-      "test/strength/finish/voice.test.js"
+      "docs/e2e.md",
+      "docs/lessons/a-word-that-looked-like-a-button.md",
+      "metrics/critic/K-94b5c4c2.json",
+      "metrics/critic/K-94b5c4c2.txt",
+      "metrics/critic/newest/strength.txt",
+      "metrics/critic/rows/K-94b5c4c2.1.json",
+      "metrics/critic/rows/K-94b5c4c2.2.json",
+      "metrics/critic/rows/K-94b5c4c2.json",
+      "test/acceptance/lift-front.test.js",
+      "test/lift-loop.test.js",
+      "test/ship/e2e.test.js",
+      "tools/e2e/lift-screens.mjs",
+      "tools/e2e/lift-taps.mjs",
+      "tools/e2e/run.mjs",
+      "tools/e2e/taps.mjs",
+      "tools/e2e/times.json",
+      "tools/lifter3d/angles.js",
+      "tools/lifter3d/loops.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 87415,
-    "total": 88944
+    "screens": 79227,
+    "total": 81315
   },
   "skipped": [],
   "screens": [
