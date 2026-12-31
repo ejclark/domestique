@@ -1,5 +1,11 @@
 [
   {
+    "sha": "b9627b6",
+    "at": "2026-12-31T22:01:35.581Z",
+    "run": "53044961217",
+    "note": "Rehearse a whole ride day in a loud room, start to saved; Say watts once as a free ride opens, and keep the count out of what stands in. Look at voice: 14 spoken lines differ in 7 rides (voice-diff.md)."
+  },
+  {
     "sha": "bdfd144",
     "at": "2026-12-31T21:55:37.373Z",
     "run": "53044174494",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T09:27:32.784Z",
     "run": "52939188945",
     "note": "Keep up with long talk, and give the weight its own place; Close a line that trickles, and replace a microphone that has gone deaf; Count into a set once, and hold the finish page still; +8 more. Look at screens: lift-today, lift-last, lift-done, lift-taps-rest."
-  },
-  {
-    "sha": "cc08165",
-    "at": "2026-12-31T07:25:21.382Z",
-    "run": "52923030641",
-    "note": "Read a small ride change with one reader, and open only what changed; Compare ride walks by what stood on the screen, not by lines; Plant four faults in the ride page for one reader to find; +2 more. Nothing to rate: docs/test/tooling only."
   }
 ]
