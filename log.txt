@@ -1,0 +1,7 @@
+Google Chrome 159.0.8154.59 | 109 s of talk, 31 lines
+the page at the end: {"screen":"ready","over":false,"mic":"on"}
+(node:1838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Error: page: ReferenceError: micPlay is not defined
+    at Object.evaluate (file:///Users/runner/work/domestique/domestique/job/tools/e2e/run.mjs:281:37)
+    at async main (file:///Users/runner/work/domestique/domestique/job/tools/mic/run.mjs:338:44)
