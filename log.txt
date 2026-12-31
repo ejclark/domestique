@@ -1,0 +1,6 @@
+✗ workout easy
+time     2:51 (lift rest) "Say “ready” to go now, or “options”" is gone after 0.3 s, and takes 1.8 to read
+✓ workout f3a
+✓ ride
+(node:2608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

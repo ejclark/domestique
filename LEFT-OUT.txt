@@ -1,0 +1,4 @@
+workout easy-1/seen.jsonl.gz
+workout easy-2/seen.jsonl.gz
+workout f3a-1/seen.jsonl.gz
+ride-1/seen.jsonl.gz
