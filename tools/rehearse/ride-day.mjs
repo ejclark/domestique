@@ -5,7 +5,7 @@
  * tries each of these by itself in a quiet room; this looks for what only shows when they meet. It judges little and never stops at the first
  * thing: day.txt is the ride as it was lived, NN.png what was on the screen, and "look at this" what a script can tell is wrong.
  *
- *   node tools/look/ask.mjs run tools/rehearse/ride-day.mjs --out "{out}" [--size phone,laptop] [--url <the live site>] [--night]     (needs a browser)
+ *   node tools/look/ask.mjs run tools/rehearse/ride-day.mjs --out "{out}" [--size phone,laptop] [--url <the live site>] [--night] [--heart: the free ride is led by heart rate]     (needs a browser)
  *
  * PRETEND: the rider, the songs, the voice, the sensors and Claude (world.js, rider.js). Every line sung here is made up.
  */
@@ -47,17 +47,19 @@ async function day(size) {
   const tap = async (sel, what) => { if (!(await shown(sel))) { wrong(`nothing to tap for ${what} (${sel})`); return false; } write('I tap', what); await p.tap(sel); return true; };
   const heard = async () => { const s = await p.evaluate(`rehearsal.says.slice(${said}).map((x) => [x.text, x.cut])`); said += s.length; for (const [text, cut] of s) write('coach', `${text}${cut ? '  (CUT OFF)' : ''}`); return s.map((x) => x[0]); };
   const look = async (name) => {
-    await p.evaluate('window.rehearsal && (rehearsal.held = true)');
+    await p.evaluate(`window.rehearsal && (rehearsal.held = true); for (const a of document.getAnimations()) if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); new Promise((ok) => setTimeout(ok, 0))`); // the page's clock is ours and its fades aren't: a view just opened was still see-through
     n += 1;
     const file = `${size}-${String(n).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '-')}`;
     writeFileSync(join(out, `${file}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     write('SCREEN', `${file}: ${await p.evaluate(`document.body.innerText.replace(/\\s*\\n\\s*/g, ' | ').slice(0, 700)`)}`);
     const bad = await p.evaluate(`(() => { const o = []; if (document.documentElement.scrollWidth > innerWidth + 1) o.push('scrolls sideways by ' + (document.documentElement.scrollWidth - innerWidth) + ' px');
-      for (const b of document.querySelectorAll('button, a[href]')) { if (!b.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = b.getBoundingClientRect(); if (!r.width || r.top > innerHeight || r.bottom < 0) continue; if (r.left < -1 || r.right > innerWidth + 1) o.push('off the side: ' + (b.innerText || b.id).slice(0, 40)); else if (r.top >= 0 && r.bottom <= innerHeight) { const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && !b.contains(e) && !e.contains(b)) o.push('covered: ' + (b.innerText || b.id).slice(0, 40) + ' by ' + (e.id || e.className || e.tagName)); } } return o; })()`).catch((e) => [e.message]);
+      for (const b of document.querySelectorAll('button, a[href]')) { if (!b.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = b.getBoundingClientRect(); if (!r.width || r.top > innerHeight || r.bottom < 0) continue; if (r.left < -1 || r.right > innerWidth + 1) o.push('off the side: ' + (b.innerText || b.id).slice(0, 40)); else if (r.top >= 0 && r.bottom <= innerHeight) { if (b.id === 'effort-tap') continue; /* drawn by the view, which takes the tap itself */ const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && !b.contains(e) && !e.contains(b)) o.push('covered: ' + (b.innerText || b.id).slice(0, 40) + ' by ' + (e.id || e.className || e.tagName)); } } return o; })()`).catch((e) => [e.message]);
     for (const b of [...bad, ...(await p.evaluate(CUT('body')).catch(() => [])).map((x) => (typeof x === 'string' ? x : JSON.stringify(x)))]) wrong(`${name}: ${b}`);
     await p.evaluate('window.rehearsal && (rehearsal.held = false)');
   };
-  const open = async (path) => { await p.go(`${base}${path}`); await p.waitFor(`location.href.endsWith(${JSON.stringify(path)}) && window.rehearsal && document.readyState === 'complete'${path.startsWith('ride') ? ' && window.started' : ''}`, path, 40000); said = 0; await run(1.5); };
+  const open = async (path) => { await p.go(`${base}${path}`); await p.waitFor(`location.href.endsWith(${JSON.stringify(path)}) && window.rehearsal && document.readyState === 'complete'${path.startsWith('ride') ? ' && window.started' : ''}`, path, 40000); said = 0; await claude(); await run(1.5); };
+  /** Claude, told to SKIP what isn't said to it (talk-claude.js OPEN_MIC): does, for a song. */
+  const claude = () => p.evaluate(`rehearsal.claude.reply = (body) => { const said = JSON.stringify(body.messages.at(-1)); return ${JSON.stringify(SUNG)}.some((x) => said.includes(x)) ? 'SKIP' : 'Nice and steady.'; }`);
   /** Ride on, and write down what was said, asked and done. */
   const ride = async (min, script = [], answers = ANSWERS) => {
     const { log } = await p.evaluate(`(${RIDER})(${JSON.stringify({ min, script, answers })})`);
@@ -143,6 +145,7 @@ async function day(size) {
 
     // straight on: a ride with no plan, thrown away and taken back
     await p.evaluate(`localStorage.setItem('ride-coach:plan', 'steady')`);
+    if (a.includes('--heart')) await p.evaluate(`localStorage.setItem('ride-coach:coach', JSON.stringify({ mode: 'hr', anchors: { hr: 185, power: 200, lthr: 170 } }))`);
     await open('ride.html?3'); await look('the next visit');
     await sensors(); await tap('#start', 'Start, a free ride');
     await ride(9, [...room(9), { at: 60, aim: 150, open: true }, { at: 120, open: true, say: 'how am I doing' }, { at: 260, tap: '#effort-up' }, { at: 300, aim: 210 }, { at: 420, open: true, say: 'what should I do next' }]);
