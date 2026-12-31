@@ -1,0 +1,6 @@
+none: nothing stops it
+L02: see: lie on each other, two things to press: Start Easy day and Gym buddy can't chat Add the Claude key:
+L03: see: "# reps" is too faint
+    see: "# reps" is too faint
+(node:2647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

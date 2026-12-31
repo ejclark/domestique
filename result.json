@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--out",
+  "{out}",
+  "--faults",
+  "test/faults/look-only.json",
+  "--do",
+  "walk",
+  "--errands",
+  "--ids",
+  "none,L02,L03"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 90
+}
