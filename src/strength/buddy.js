@@ -39,7 +39,7 @@ import { paceOf } from './count.js';
 import { READY_SEC, setMs } from './session.js';
 import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
-import { Deaf } from './deaf.js';
+import { REPLY_MS, Deaf } from './deaf.js';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.js';
 import { dueWord, holdsOn, once } from './due-word.js';
 import { requests, wantsIn } from './wants.js';
@@ -119,6 +119,9 @@ const DIRECT = /\b(buddy|coach|domestique)\b|^(what|whats|how|hows|should|can|co
 /** A question about how a lift is done that no note answers, with no one else to ask. */
 const NO_NOTE = "I don't have a checked answer to that. I kept your question.";
 
+/** A microphone that tells nothing but words. */
+const NO_EARS = { sounds: () => 0, tryAgain: async () => 'unknown' };
+
 export class Buddy {
   /**
    * @param {{session: import('./session.js').Session, name: string, kit: object,
@@ -133,9 +136,10 @@ export class Buddy {
    *   handsUp: a set just over left the weights up over them (put-down.js)
    *   technique: { asks, answer }: a question about how a lift is done, answered from the app's own notes (ask-lift.js), or null; turned: is the 3D lifter turned from his own side now (look-round.js)
    *   limits: what is a lot for them today (limits-live.js); hurt: the question before the first lift, while it is open (hurt-ask.js)
+   *   ears: { sounds, tryAgain }: the sounds the microphone has heard so far, and listening anew: 'dead', 'alive' or 'unknown'
    *   preflight: one thing to do before the first lift, said first; room: others may be heard too, so each line is weighed (room.js)
    */
-  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = () => false, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }) {
+  constructor({ session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop = () => {}, preflight = '', limits = null, hurt = null, ears = NO_EARS, room = false, now = () => Date.now(), count = () => false, pace = () => false, teach = () => false, swap = () => null, gear = () => false, leave = () => false, counting = () => false, guide = () => null, fresh = () => false, lastTime = () => null, handsUp = () => false, technique = null, turned = () => false, check = null, screen = () => '', afterGear = AFTER_GEAR }) {
     Object.assign(this, { afterGear, screen, session, name, kit, voice, echo, log, getKey, ask, play, onStart, onStop, preflight, room, now, count, pace, teach, swap, gear, leave, counting, guide, fresh, lastTime, handsUp, technique, turned, check });
     this.session.waitsFor = () => Boolean(this.rest?.gate);
     this.checking = false; // the one question before a first workout is up
@@ -155,6 +159,9 @@ export class Buddy {
     this.ear = ''; // 'off': turned off by a tap, 'lost': blocked or gone, '': neither
     this.wasDeaf = false;
     this.deaf = new Deaf(); // on, and hearing nothing
+    this.ears = ears;
+    this.nudgedAt = null; // it asked whether the set is over
+    this.standsAt = null; // a rest has stood, waiting for "ready", since then
     this.hint = ''; // the words we last told them to say: just those are an answer, not our echo
     this.turn = null; // what they're saying: { texts, notes, tells: only told, so "Got it" is all it needs }
     this.wordsAt = -Infinity;
@@ -708,12 +715,24 @@ export class Buddy {
   listensInVain(t, speaking) {
     if (this.ear === 'off') return; // it doesn't listen: they turned it off
     const was = this.deaf.why;
-    const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' && !this.hurt?.going }); // in the warm-up nothing was asked
+    const set = this.session.phase === 'set', stands = this.session.phase === 'rest' && this.rest?.gate && this.rest.waiting;
+    this.standsAt = stands ? this.standsAt ?? t : null;
+    const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' && !this.hurt?.going, sounds: this.ears.sounds(), set }); // in the warm-up nothing was asked
+    if (!speaking && this.deaf.wants(t, set && this.nudged ? this.nudgedAt : this.standsAt)) {
+      this.deaf.tries(t);
+      this.ears.tryAgain().then((level) => this.deaf.level(level));
+    }
     if (was && !this.deaf.why) this.canHear = true;
     if (!this.deaf.why) return;
     this.canHear = false;
     this.letGo();
     if (line) this.reply(line, { passing: true });
+  }
+
+  /** They pressed "Set done" or "I'm ready" on the screen: did they say it first, to nobody? */
+  byHand() {
+    const t = this.now(), asked = this.session.phase === 'set' && this.nudged && t - this.nudgedAt >= REPLY_MS;
+    if (this.ear !== 'off' && (asked || (this.standsAt !== null && t - this.standsAt >= REPLY_MS))) this.deaf.byHand(t, asked);
   }
 
   /** What ends a set, for who can be heard and who can't. */
@@ -1248,7 +1267,7 @@ export class Buddy {
   /** The count is through and nobody has said done. */
   countedOut() {
     if (this.nudged || this.session.stillFrom !== null || this.now() - this.wordsAt < 5000) return;
-    this.nudged = true;
+    Object.assign(this, { nudged: true, nudgedAt: this.now() });
     this.through = this.session.i;
     this.reply(`That's ${this.session.step.reps}. ${this.saidDone && !this.deaf.why ? REST_NOW : this.sayDone()}`, { passing: true }); // once they know the word it isn't in ours: theirs, said over it, would pass for the echo
   }
@@ -1327,7 +1346,7 @@ export class Buddy {
     if (this.checking && this.usual) this.noMore(t);
     if (!this.session.asked) this.keepClock(t, speaking);
     if (this.session.phase === 'set' && !this.nudged && this.session.stillFrom === null && t - (this.session.setAt ?? this.setAt) > Math.min(LONG_SET_MS, Math.max(SHORT_NUDGE_MS, 2 * setMs(this.session.step))) && t - this.wordsAt > 10000) {
-      this.nudged = true;
+      Object.assign(this, { nudged: true, nudgedAt: t });
       this.reply(`Still going? ${this.sayDone()}`, { passing: true });
     }
     for (const q of this.queue) q.since ??= t;

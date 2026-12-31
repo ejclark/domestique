@@ -3,6 +3,10 @@
  * muted, or no internet to turn speech into words. A lifter across the room then says "done" to nobody (the rehearsal, Dec 25: 22
  * walks to the laptop, and a workout that never got past its first set). So the coach says so once, the screen keeps saying it,
  * and the buttons are there until a word comes in.
+ *
+ * One that has heard them and then dies ('lost') is harder to tell: who lifts says nothing either. So quiet alone is never enough. Its own question has gone
+ * unanswered and not a sound came in, and then either the microphone's level is looked at, once (mic-level.js: a live one is never at nothing), or they
+ * press the button for what they always said.
  */
 
 /** Our own numbers, ms: quiet after its questions, all of them together, before it doubts the microphone; no internet before it counts; listening again before that is over. */
@@ -11,15 +15,21 @@ export const OFFLINE_MS = 10000;
 const MEND_MS = 4000;
 /** It looks four times a second; a page that slept counts for no more than this, ms. */
 const LOOK_MS = 1000;
+/** Our own numbers, ms: this long after its question an answer should have come; no sound at all for this long is worth a look; while it is lost, try again this often. */
+export const REPLY_MS = 8000;
+export const HUSH_MS = 20000;
+export const AGAIN_MS = 15000;
 
 export const DEAF_LINES = {
   quiet: "I haven't heard you yet. Check Chrome's microphone, or press the buttons.",
   offline: "No internet, so I can't hear you. Press the buttons until it's back.",
+  lost: "I can't hear a thing. Press Set done. I'm trying the microphone again.",
+  lostRest: "I can't hear a thing. The buttons work. I'm trying the microphone again.",
 };
 
 export class Deaf {
   constructor() {
-    this.why = null; // 'quiet' | 'offline' | null: it hears
+    this.why = null; // 'quiet' | 'offline' | 'lost' | null: it hears
     this.any = false; // a word came in, anyone's, its own voice too: the microphone works
     this.state = 'off';
     this.since = null; // in this state since then
@@ -27,6 +37,12 @@ export class Deaf {
     this.quiet = 0; // ms it has waited for an answer and heard nothing. Added up over its questions: who answers one by hand is asked the next, and the third is asked with weights in their hands (Dec 31: told after 3:20, lying under them)
     this.at = null; // the last look
     this.told = new Set();
+    this.sounds = 0; // the browser's own count of sounds and voices, where it keeps one
+    this.last = null; // the last time anything came in: a word or a sound
+    this.looked = false; // its level, since then
+    this.triedAt = -Infinity;
+    this.flat = false; // the level said so, so the level can say it is over
+    this.hands = 0; // answers they gave by hand, with not a sound to hear
   }
 
   /** The microphone's state (talk-listen.js). It says listening again before each try that fails, so a mend counts only once it lasts. */
@@ -42,13 +58,54 @@ export class Deaf {
     this.any = true;
     this.lostAt = null;
     this.why = null;
+    this.arrives(null);
+  }
+
+  /** Something came in, so it isn't dead. @param {number|null} now null: the next look says when */
+  arrives(now) {
+    Object.assign(this, { last: now, looked: false, hands: 0, flat: false });
+    if (this.why === 'lost') this.why = null;
+  }
+
+  /** Not a sound for a while, from a microphone that has heard them? */
+  hush(now) {
+    return this.any && this.state === 'listening' && this.last !== null && now - this.last >= HUSH_MS;
+  }
+
+  /** Is it time to look at its level, and to listen anew? @param {number|null} asked its question has stood since then */
+  wants(now, asked) {
+    if (this.why === 'lost') return now - this.triedAt >= AGAIN_MS;
+    return !this.why && !this.looked && this.hush(now) && asked !== null && now - asked >= REPLY_MS;
+  }
+
+  /** It is being tried. */
+  tries(now) {
+    this.looked = true;
+    this.triedAt = now;
+  }
+
+  /** What came of it. @param {'dead'|'alive'|'unknown'} level unknown: this device doesn't say, so once is enough (a phone may beep each time) */
+  level(level) {
+    if (level === 'dead' && this.looked && !this.why) Object.assign(this, { why: 'lost', flat: true });
+    if (level === 'alive' && this.why === 'lost' && this.flat) this.arrives(null);
+    if (level === 'unknown') this.triedAt = Infinity;
+  }
+
+  /** They pressed what they could have said. Once may be handy; in answer to its question, or twice, with not a sound between, it hears nothing. @param {boolean} asked */
+  byHand(now, asked) {
+    if (this.why || !this.sounds || !this.hush(now)) return;
+    this.hands += asked ? 2 : 1;
+    if (this.hands >= 2) Object.assign(this, { why: 'lost', triedAt: -Infinity });
   }
 
   /**
-   * @param {number} now @param {{speaking: boolean, waiting: boolean}} o waiting: the coach has asked for something and nothing can go on without it
+   * @param {number} now @param {{speaking: boolean, waiting: boolean, sounds?: number, set?: boolean}} o waiting: the coach has asked for something and nothing can go on without it; sounds: heard so far; set: in one now
    * @returns {string} what to say now, once a workout for each trouble; '' for nothing
    */
-  tick(now, { speaking, waiting }) {
+  tick(now, { speaking, waiting, sounds = this.sounds, set = false }) {
+    if (sounds > this.sounds) this.arrives(now);
+    this.sounds = sounds;
+    this.last ??= now;
     if (this.lostAt !== null && this.state === 'listening' && now - this.since >= MEND_MS) this.lostAt = null;
     if (this.any) this.quiet = 0;
     else if (!speaking && waiting && this.state === 'listening' && this.at !== null) this.quiet += Math.min(now - this.at, LOOK_MS);
@@ -58,6 +115,6 @@ export class Deaf {
     if (!this.why && this.quiet >= QUIET_MS) this.why = 'quiet';
     if (!this.why || this.told.has(this.why)) return '';
     this.told.add(this.why);
-    return DEAF_LINES[this.why];
+    return DEAF_LINES[this.why === 'lost' && !set ? 'lostRest' : this.why];
   }
 }

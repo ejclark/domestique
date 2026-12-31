@@ -87,3 +87,116 @@ test('no internet for a few seconds is not worth a line', async () => {
   await g.wait(30);
   assert.equal(times(g, DEAF_LINES.offline), 0);
 });
+
+/* ---------- it heard them, and then it dies ---------- */
+
+/** A microphone by hand: a room that sounds now and then, a level that says what it is told, and how often it was listened to anew. */
+const micOf = (level) => {
+  const m = { n: 0, level, room: true, tries: 0, ears: { sounds: () => m.n, tryAgain: async () => { m.tries += 1; return m.level; } } };
+  return m;
+};
+const lift = async (m, { room = true, workout = W } = {}) => {
+  const g = gym({ workout, room: true, ears: m.ears });
+  g.go = async (sec) => { for (let i = 0; i < sec; i += 1) { if (m.room && room && i % 5 === 0) m.n += 1; await g.wait(1); } };
+  await g.go(8);
+  m.n += 1;
+  await g.say('coach ready');
+  assert.equal(g.session.phase, 'set');
+  return g;
+};
+const lost = (g) => times(g, "I can't hear a thing");
+
+test('Q: "It heard me all along, and now it doesn\'t. Why?" The mic dies in a set: after the first unanswered question it says so once, shows it, and tries again', async () => {
+  const m = micOf('dead'), g = await lift(m);
+  m.room = false;
+  await g.go(200);
+  const asked = g.spoken.find((s) => /Still going|That's 10/.test(s.text)), said = g.spoken.find((s) => s.text.includes(DEAF_LINES.lost));
+  assert.ok(asked && said && said.at > asked.at && said.at - asked.at < 15000, 'soon after its question, not before');
+  assert.equal(lost(g), 1, 'once');
+  assert.match(liveLine(g.b.view(), g.b.view().deaf).title, /hear a thing/);
+  assert.equal(micSwitch(g.b.view(), g.b.view().deaf).state, 'lost');
+  assert.ok(m.tries >= 4, 'and it goes on trying by itself');
+});
+
+test('Q: "It works again." By itself, with no word from him, or at the first sound', async () => {
+  for (const back of [(m) => { m.level = 'alive'; }, (m) => { m.room = true; }]) {
+    const m = micOf('dead'), g = await lift(m);
+    m.room = false;
+    await g.go(200);
+    assert.equal(g.b.view().deaf, 'lost');
+    back(m);
+    await g.go(20);
+    assert.equal(g.b.view().deaf, null);
+    await g.say('coach done');
+    assert.equal(g.session.phase, 'rest');
+    assert.equal(lost(g), 1);
+  }
+});
+
+test('Q: "I was just lifting." Quiet is not dead: a live microphone, no sound in a still room, ten minutes of it, and not a word about it', async () => {
+  const m = micOf('alive'), g = await lift(m, { room: false });
+  await g.go(600);
+  assert.equal(lost(g), 0);
+  assert.equal(g.b.view().deaf, null);
+  assert.equal(m.tries, 1, 'one look is enough');
+});
+
+test('a phone can\'t tell its level: quiet alone says nothing there, it listens anew, and no more than once', async () => {
+  const m = micOf('unknown'), g = await lift(m, { room: false });
+  await g.go(600);
+  assert.equal(lost(g), 0);
+  assert.equal(m.tries, 1);
+});
+
+test('Q: "I said done and had to press it." On a phone the press after its question, with not a sound before it, tells: it says so as the rest begins', async () => {
+  const m = micOf('unknown'), g = await lift(m);
+  m.room = false;
+  await g.go(200);
+  assert.equal(lost(g), 0);
+  g.b.byHand();
+  g.b.play(g.session.done(g.now()));
+  await g.go(8);
+  assert.equal(lost(g), 1);
+  assert.equal(g.b.view().deaf, 'lost');
+});
+
+test('a press with sounds coming in is only a press', async () => {
+  const m = micOf('unknown'), g = await lift(m);
+  await g.go(200);
+  g.b.byHand();
+  g.b.play(g.session.done(g.now()));
+  await g.go(8);
+  assert.equal(lost(g), 0);
+});
+
+test('Q: "It died while I rested." The clock waits for a ready that can\'t come: told within half a minute of it, and the rest goes on without', async () => {
+  const m = micOf('dead'), g = await lift(m, { workout: { ...W, items: [{ ...W.items[0], sets: 1 }, W.items[1]] } }); // another lift next: that one waits for his word
+  await g.go(40);
+  await g.say('coach done');
+  m.n += 1;
+  m.room = false;
+  await g.go(200);
+  const said = g.spoken.find((s) => s.text.includes("I can't hear a thing"));
+  assert.ok(said, 'said');
+  assert.equal(said.text.includes('Set done'), false, 'no such button in a rest');
+  assert.equal(lost(g), 1);
+  assert.notEqual(g.session.phase, 'rest', 'and he is not left standing');
+});
+
+test('a press for "ready" is handy once; the second with not a sound between them tells, and only where the browser counts sounds', () => {
+  const made = (sounds) => { const d = new Deaf(); d.mic('listening', 0); d.heard(); d.tick(1000, { speaking: false, waiting: false, sounds }); return d; };
+  const d = made(3);
+  d.byHand(15000, true);
+  assert.equal(d.why, null, 'a sound was in just now');
+  d.byHand(40000, false);
+  assert.equal(d.why, null, 'once');
+  d.tick(41000, { speaking: false, waiting: false, sounds: 4 });
+  d.byHand(70000, false);
+  assert.equal(d.why, null, 'a sound came between');
+  d.byHand(90000, false);
+  assert.equal(d.why, 'lost');
+  const mum = made(0);
+  mum.byHand(40000, true);
+  mum.byHand(80000, true);
+  assert.equal(mum.why, null, 'its silence says nothing');
+});
