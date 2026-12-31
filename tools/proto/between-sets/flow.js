@@ -78,7 +78,7 @@ export class Flow {
     if (name === 'wait') { if (o.wait === 'add') { this.add(o.more); return [{ added: o.more }]; } if (this.left < LEAD) this.left = LEAD + 0.01; this.beeped = 99; this.held = 'wait'; return [{ held: 'wait' }]; }
     if (name === 'go on') { this.held = null; return out; }
     if (name === 'more') { this.add(o.more); if (this.held !== 'wait') this.held = null; return [{ added: o.more }]; }
-    if (name === 'ready' && o.ready === 'set' && !this.held && this.restT < this.total - 6 && this.left > LEAD) { this.sure = true; return [{ ok: 'set' }]; }
+    if (name === 'ready' && o.ready === 'set' && !this.held && this.left > LEAD) { this.sure = true; return [{ ok: 'set' }]; }
     if (name === 'ready' || name === 'go') { this.sure = true; this.held = null; this.talking = false; this.quiet = 99; this.left = Math.min(this.left, LEAD + 0.05); return out; }
     if (name === 'weight') { const n = this.next; if (!n) return out; const d = v - n.lb, was = n.lb; for (const s of this.plan.slice(this.i + 1)) if (s.ex === n.ex && !!s.warm === !!n.warm && s.lb === was) s.lb = Math.max(0, s.lb + d);
       if (o.fitGear) { const need = gearSec(this.now, n) + (n.getIn ?? 6) + LEAD; if (isGear(this.now, n) && this.left < need) { this.total += need - this.left; this.left = need; this.beeped = 99; } } else if (this.left < LEAD) { this.left = LEAD + 0.01; this.beeped = 99; }
@@ -92,7 +92,7 @@ export const PLAN = [
   { ex: 'press', name: 'Bench press', pic: 'press', lb: 10, hands: 'each hand', reps: 5, rep: 3, rest: 20, warm: true, getIn: 8, gear: 14, gate: 'auto', bench: 'Bench flat', cue: 'Elbows in, not wide.' },
   { ex: 'press', name: 'Bench press', pic: 'press', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 25, getIn: 8, gear: 14, gate: 'auto', cue: 'Elbows in, not wide.', last: 5 },
   { ex: 'press', name: 'Bench press', pic: 'press', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 45, getIn: 8, gear: 14, last: 5 },
-  { ex: 'row', name: 'One-arm row', pic: 'row', lb: 35, hands: 'one hand', reps: 5, rep: 3, rest: 30, side: 'left', getIn: 5, gear: 18, gate: 'gear', bench: 'Bench flat, one knee on it', cue: 'Pull your elbow back, not up.', last: 5 },
+  { ex: 'row', name: 'One-arm row', pic: 'row', lb: 35, hands: 'one hand', reps: 5, rep: 3, rest: 30, side: 'left', getIn: 5, gear: 18, gate: 'gear', bench: 'Knee on the bench', cue: 'Pull your elbow back, not up.', last: 5 },
   { ex: 'row', name: 'One-arm row', pic: 'row', lb: 35, hands: 'one hand', reps: 5, rep: 3, rest: 25, side: 'right', getIn: 3, gear: 18, last: 5 },
   { ex: 'curl', name: 'Curl', pic: 'curl', lb: 20, hands: 'each hand', reps: 5, rep: 3, rest: 18, getIn: 3, gear: 12, gate: 'auto', pair: true, cue: 'Elbows stay still.', last: 6 },
   { ex: 'raise', name: 'Lateral raise', pic: 'raise', lb: 8, hands: 'each hand', reps: 6, rep: 3, rest: 0, getIn: 3, gear: 8, gate: 'gear', pair: true, open: true, cue: 'Lead with your elbows.', last: 7 },
