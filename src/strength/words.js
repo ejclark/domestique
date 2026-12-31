@@ -63,7 +63,7 @@ const repsWord = (step) => `${step.reps} ${step.open ? 'or more ' : ''}reps${ste
 /** "Set 2 of 3, 8 reps at 25 pounds" (warm-ups say so; slow lowering said last). */
 export function setLine(step) {
   const set = step.kind === 'warmup' ? `Warm-up ${step.set} of ${step.of}` : `Set ${step.set} of ${step.of}`;
-  return `${set}, ${repsWord(step)}${spokenWeight(step)}${step.tempo ? ', 3 seconds down' : ''}`;
+  return `${set}, ${repsWord(step)}${spokenWeight(step)}${step.lower ? ', slow lowers: up on a chair, 5 seconds down' : step.help ? ', feet on a chair to help' : step.tempo ? ', 3 seconds down' : ''}`;
 }
 
 /**
@@ -77,7 +77,7 @@ export function targetParts(step) {
   return {
     reps: { n: `${step.reps}${step.open ? '+' : ''}`, u: ' reps', sub: step.side ? ' each side' : '' },
     load: load ? { n: load[1], u: load[2], sub: load[3] ?? '' } : { word: weightText(step) },
-    tempo: step.tempo ? ' · lower over 3 s' : '',
+    tempo: step.lower ? ' · up on a chair, 5 s down' : step.help ? ' · feet on a chair to help' : step.tempo ? ' · lower over 3 s' : '',
   };
 }
 
@@ -248,6 +248,7 @@ export function speechFor(ev) {
  */
 export function nextText(n, ex) {
   const w = (x) => weightText({ load: ex.load, weight: x });
+  if (n.by === 'reps') return `Up next time: ${n.reps} reps a set`;
   if (n.action === 'up') return `Up next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'max') {
     const top = ex.load === 'body' ? `Every set hit ${ex.high}` : `Every set hit ${ex.high} at the heaviest weight (${w(n.from)})`;
@@ -257,6 +258,7 @@ export function nextText(n, ex) {
     if (n.stage === 'set') return `${top}: next time add a set`;
     return `${top}: at the top of this ladder, keep the sets hard`;
   }
+  if (ex.climbs && n.action === 'hold') return `${n.reps} reps a set next time${n.why === 'too-close' ? '. You got them, with less left than planned: get them with 2 to spare and it goes up' : n.why === 'unsure' ? ': one set never got its count' : ''}`;
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
   if (n.action === 'hold') {
     return `${n.back ? `Back to ${w(n.weight)} next time` : `Same weight next time (${w(n.weight)})`}, aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;

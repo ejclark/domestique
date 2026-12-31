@@ -18,4 +18,7 @@ export const PEOPLE = {
   'starts too light': { says: 'the first weights are far too light', ...ORDINARY, spare: 8 },
   'knows the weights': { says: 'tells the app what they usually lift, does the reps on screen and says nothing', ...ORDINARY, spare: 10, told: true },
   'knows, stops at one': { says: 'the same, but goes on until one is left and puts the reps right', ...ORDINARY, spare: 10, told: true, does: 'tank' },
+  'has a pull-up bar': { says: 'ticked the pull-up bar, and has about five pull-ups on the first day', ...ORDINARY, kit: { pullbar: true } },
+  'has a bar, two pull-ups': { says: 'the same, with about two', ...ORDINARY, kit: { pullbar: true }, pulls: -3 },
+  'has a bar, nine pull-ups': { says: 'the same, with about nine', ...ORDINARY, kit: { pullbar: true }, pulls: 4 },
 };

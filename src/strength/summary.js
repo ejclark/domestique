@@ -37,6 +37,8 @@ function setsText(rows, ex) {
 export function nextMark(n, ex, rows, planned = rows.length) {
   if (!rows.length) return null;
   const load = (w) => (ex.load === 'band' ? BANDS[w] ?? 'band' : `${w} lb`);
+  if (n.by === 'reps') return { to: 'up', word: `${n.reps} reps a set` };
+  if (ex.climbs && n.action === 'hold') return { to: 'same', word: `${n.reps} reps a set` };
   if (n.action === 'up') return { to: 'up', word: load(n.weight) };
   if (n.action === 'max') return { reps: { to: 'more', word: `up to ${n.high} reps` }, tempo: { to: 'up', word: 'slower down' }, harder: { to: 'up', word: 'harder lift' }, set: { to: 'up', word: '1 more set' } }[n.stage] ?? { to: 'same', word: 'same' };
   if (n.why === 'missed') return { to: 'down', word: load(n.weight) };

@@ -54,6 +54,9 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
   With nothing due it says so, and Start becomes "Start ... early".
 - **The first two weeks are lighter** (`build-up.js`, four days only): fewer sets, fewest for the arms, all of them from week 3; again after
   two weeks away. Counted from workouts done. The switch is in Plan settings. ADR 0074.
+- **A pull-up bar** (Equipment, off until ticked, or "I have a pull-up bar now"; `JOINS` in `program.js`, ADR 0137): pull-ups first on both upper
+  days, 4 sets of 3. On Incline and curls they replace the supported rows. All sets with two left: a rep more in each next time, up to 10. A set
+  that falls short turns the rest into three slow lowerings off a chair ("slow lowers", or its button). Chin-ups are the swap.
 - **Tuesday opens with a dumbbell in each hand** (`db-squat`): a hand each side, nothing to cup under the chin. Goblet squat is its backup.
 - **"Swap"** (`swap.js`, a button or the word, between sets): each lift has one backup, for today only; said again, the first one is back.
   The split squat is no longer in the four-day week; it is the backup of Friday's lunge.

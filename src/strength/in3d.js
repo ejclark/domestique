@@ -24,7 +24,7 @@ export const MOVED = [
   'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
   'db-bench', 'incline-press', 'close-press', 'floor-press', 'ez-floor-press', 'push-up', 'seated-ohp', 'ohp', 'ez-ohp',
   'lateral-raise', 'lean-lateral-raise', 'band-lateral-raise', 'triceps', 'skull-crusher', 'kickback',
-  'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
+  'pull-up', 'chin-up', 'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
   'curl', 'hammer-curl', 'incline-curl', 'preacher-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl',
 ];
 

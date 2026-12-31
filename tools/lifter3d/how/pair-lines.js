@@ -122,6 +122,8 @@ export const PAIRS = {
   kickback: { ...raises(['R'], ['near']), seat: { round: 6, up: 5 }, says: 'Upper arm dropping', keeps: [...HEAD, 'R.shoulder', 'R.elbow', 'R.wrist', ...TRUNK], room: 0.12 },
   'ez-row': { ...stillTrunk, seat: { round: 4, up: 4 }, says: 'Chest swinging up', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow'], room: 0.14 },
   'band-row': { ...stillTrunk, seat: { round: 4, up: 4 }, says: 'Rocking back', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.wrist'], room: 0.14 },
+  'chin-up': { ...stillTrunk, seat: { round: 4, up: 2 }, says: 'Swinging your legs', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow', 'L.knee'], room: 0.14 },
+  'pull-up': { ...stillTrunk, seat: { round: 4, up: 2 }, says: 'Swinging your legs', keeps: [...HEAD, 'shoulder', ...TRUNK, 'L.elbow', 'L.knee'], room: 0.14 },
   'face-pull': { ...raises(), seat: { round: 126, up: 8 }, says: 'Elbows dropping', keeps: [...HEAD, 'shoulder', 'elbow', 'wrist', 'hips'], room: 0.12 },
   'rear-delt-fly': { ...stillTrunk, seat: { round: 8, up: 8 }, says: 'Chest lifting', keeps: [...HEAD, 'shoulder', ...TRUNK, 'R.elbow'], room: 0.15 },
   'incline-curl': { ...stillArm, seat: { round: -8, up: 4 }, says: 'Elbows swinging', keeps: [...HEAD, 'L.shoulder', 'L.elbow', 'L.wrist', ...TRUNK], room: 0.12 },

@@ -40,6 +40,7 @@ import bandRow from './band-row.js';
 import bodyweightSquat from './bodyweight-squat.js';
 import calfRaise from './calf-raise.js';
 import calfRaiseBw from './calf-raise-bw.js';
+import chinUp from './chin-up.js';
 import closePress from './close-press.js';
 import csRow from './cs-row.js';
 import curl from './curl.js';
@@ -64,6 +65,7 @@ import leanLateralRaise from './lean-lateral-raise.js';
 import legCurl from './leg-curl.js';
 import legExtension from './leg-extension.js';
 import preacherCurl from './preacher-curl.js';
+import pullUp from './pull-up.js';
 import rdl from './rdl.js';
 import rearDeltFly from './rear-delt-fly.js';
 import reverseCrunch from './reverse-crunch.js';
@@ -81,7 +83,7 @@ import { BENCHES } from './benches.js';
 export { SOURCES } from './sources/index.js';
 const LIST = [
   bandCurl, bandLateralRaise, bandPullApart, bandRow, bodyweightSquat, calfRaise, calfRaiseBw, closePress, csRow, curl,
-  dbBench, dbHipThrust, dbSquat, deadBug, ezCurl, ezHipThrust, ezRdl, ezReverseCurl, ezRow, facePull, gluteBridge, gobletSquat,
+  dbBench, dbHipThrust, dbSquat, deadBug, ezCurl, ezHipThrust, ezRdl, ezReverseCurl, ezRow, facePull, gluteBridge, gobletSquat, chinUp, pullUp,
   hammerCurl, inclineCurl, inclinePress, kickback, lateralRaise, leanLateralRaise, legCurl, legExtension, preacherCurl,
   rdl, rearDeltFly, reverseCrunch, reverseLunge, rfe1half, rfeSplitSquat, row, skullCrusher, slRdl, splitSquat, triceps,
 ];

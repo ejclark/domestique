@@ -300,6 +300,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     free: () => !buddy || buddy.idle(Date.now()),
     /** Skip this lift, by tap, during a rest: the next one is named, and waits for them. */
     skipLift: (ex) => buddy && tried(buddy.session, () => buddy.skipLift(ex, true)),
+    lowers: () => Boolean(buddy && tried(buddy.session, () => buddy.lowers())),
     swapLift: () => Boolean(buddy && tried(buddy.session, () => buddy.swapLift())),
     /** "I'm ready", by tap: set up, with rest still to run (Buddy.setUp). @returns {boolean} handled */
     setUp: () => (buddy ? tried(buddy.session, () => buddy.setUp()) : false),

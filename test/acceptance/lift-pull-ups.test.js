@@ -1,0 +1,102 @@
+// Pull-ups: a bar he says he has, a lift with no weight, one more rep as it gets easy, and slow lowers when they run out. Made-up lifter.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
+import { DAYS, JOINS, SPLITS, resolveDay, weeklySets } from '../../src/strength/program.js';
+import { buildSteps, estimates } from '../../src/strength/planner.js';
+import { liftUpdates, nextForWorkout, nextTime } from '../../src/strength/progression.js';
+import { nextText, targetText, setLine } from '../../src/strength/words.js';
+import { followSet, comingAim } from '../../src/strength/next-load.js';
+import { backupOf } from '../../src/strength/swap.js';
+import { parseHeard } from '../../src/strength/heard.js';
+import { Session } from '../../src/strength/session.js';
+import { barLine } from '../../src/strength/buddy-words.js';
+
+const KIT = { ...DEFAULT_KIT, pullbar: true };
+const day = (id, kit = KIT, more = {}) => resolveDay(id, { kit, ...more });
+const ids = (w) => w.items.map((it) => it.ex);
+const sets = (...reps) => reps.map((r) => ({ kind: 'work', ex: 'pull-up', reps: r, weight: 0, rir: null }));
+const item = (more = {}) => ({ ex: 'pull-up', sets: 4, low: 3, high: 10, reps: 3, weight: 0, ...more });
+
+test('Q: nothing changes until I say the bar is there', () => {
+  assert.equal(DEFAULT_KIT.pullbar, false);
+  for (const id of Object.keys(DAYS)) assert.deepEqual(ids(day(id, DEFAULT_KIT)), ids(resolveDay(id, { kit: { ...DEFAULT_KIT, pullbar: undefined } })), id);
+  assert.deepEqual(ids(day('u4a', DEFAULT_KIT)), ['db-bench', 'row', 'close-press', 'hammer-curl', 'lateral-raise']);
+});
+
+test('Q: where are my pull-ups? First on both upper days, four sets of 3; on the incline day in place of the row', () => {
+  for (const id of ['u4a', 'u4b']) { const [first] = day(id).items; assert.deepEqual([first.ex, first.sets, first.reps, first.weight], ['pull-up', 4, 3, 0], id); }
+  assert.ok(ids(day('u4a')).includes('row'));
+  assert.ok(!ids(day('u4b')).includes('cs-row'));
+  for (const id of ['l4a', 'l4b']) assert.deepEqual(ids(day(id)), ids(day(id, DEFAULT_KIT)));
+    assert.deepEqual(day('u4a').items.map((i) => [i.ex, i.sets]).slice(1), [['db-bench', 4], ['row', 4], ['close-press', 4], ['hammer-curl', 2], ['lateral-raise', 3]], 'fewer curls: the pull-ups work the same arms, and the day keeps its length');
+  for (const [n, { days }] of Object.entries(SPLITS)) assert.ok(days.some((d) => ids(day(d)).includes('pull-up')), `${n} days a week has them too`);
+  for (const j of JOINS) assert.ok(DAYS[j.day] && (!j.instead || DAYS[j.day].items.some((it) => it.ex === j.instead)), j.day);
+});
+
+test('Q: is it still a workout I can finish, and is my back worked enough?', () => {
+  for (const id of ['u4a', 'u4b']) { const e = estimates(day(id), KIT); assert.ok(e.superset <= 60 && e.straight <= 75, `${id}: ${e.superset} to ${e.straight} min`); }
+  const week = (kit) => weeklySets(SPLITS[4].days.map((d) => day(d, kit)));
+  const [was, now] = [week(DEFAULT_KIT), week(KIT)];
+  assert.deepEqual([was.back, now.back], [8, 12]); // 10 a week grows more (weekly-sets)
+  assert.ok(now.biceps >= was.biceps && now.biceps <= 20);
+});
+
+test('Q: how do I warm up for it? One set with my feet on a chair, and the bench keeps its own two', () => {
+  for (const superset of [true, false]) {
+    const steps = buildSteps(day('u4a'), { kit: KIT, superset });
+    const warm = steps.filter((s) => s.kind === 'warmup');
+    assert.deepEqual(warm.map((s) => [s.ex, s.reps]), [['pull-up', 5], ['db-bench', 8], ['db-bench', 5]]);
+    assert.ok(steps.findIndex((s) => s.ex === 'db-bench') > steps.findIndex((s) => s.ex === 'pull-up'));
+    assert.match(setLine(warm[0]), /feet on a chair to help/);
+    assert.equal(steps.find((s) => s.ex === 'db-bench' && s.kind === 'work').set, 1);
+  }
+});
+
+test('Q: when do I do more? All four sets with room to spare, then one rep more', () => {
+  assert.equal(nextTime(item(), sets(3, 3, 3, 3), KIT).reps, 4);
+  const told = (...rir) => sets(3, 3, 3, 3).map((s, k) => ({ ...s, rir: rir[k] }));
+  assert.equal(nextTime(item(), told(3, 3, 2, 1), KIT).reps, 4, 'the last one may go to one left');
+  assert.equal(nextTime(item(), told(3, 2, 1, 1), KIT).reps, 3, 'too close: the same again');
+  assert.equal(nextTime(item(), told(null, null, null, 0), KIT).reps, 3);
+  assert.equal(nextTime(item({ reps: 5 }), sets(5, 5, 5, 4), KIT).reps, 5, 'one short: the same again');
+  assert.equal(nextTime(item({ reps: 6 }), sets(6, 5, 4, 3), KIT).reps, 4, 'far short: one above the fewest');
+  assert.equal(nextTime(item(), sets(3, 3), KIT).reps, 3, 'half the sets: no more yet');
+  assert.equal(nextTime(item({ reps: 10 }), sets(10, 10, 10, 10), KIT).stage, 'tempo');
+  assert.equal(nextTime(item({ reps: 10, tempo: true }), sets(10, 10, 10, 10), KIT).stage, 'set');
+  assert.match(nextText(nextTime(item(), sets(3, 3, 3, 3), KIT), EXERCISES['pull-up']), /^Up next time: 4 reps a set$/);
+});
+
+test('Q: and it is there next time, on both days', () => {
+  const w = day('u4a'), log = sets(3, 3, 3, 3), next = nextForWorkout(w, log, KIT);
+  const lifts = liftUpdates(w, next);
+  assert.equal(day('u4b', KIT, { lifts }).items[0].reps, 4);
+  assert.equal(day('u4b', KIT, { lifts }).items[0].weight, 0);
+});
+
+test('Q: my reps ran out. The sets left become slow lowers, and those are no pull-ups in the count', () => {
+  const s = new Session(buildSteps(day('u4a'), { kit: KIT }));
+  s.start(0); s.done(30_000); s.go(40_000); s.done(70_000); // the warm-up, then the first set
+  const row = s.log.at(-1); assert.deepEqual([row.ex, row.kind], ['pull-up', 'work']);
+  s.fix(s.log.length - 1, { reps: 2 }); followSet(s, row, KIT);
+  const left = s.steps.slice(s.i + 1).filter((x) => x.ex === 'pull-up' && x.kind === 'work');
+  assert.equal(left.length, 3); assert.ok(left.every((x) => x.lower && x.own && x.reps === 3));
+  assert.match(targetText(left[0]), /up on a chair, 5 s down/);
+  assert.equal(nextTime(item(), [{ ...sets(2)[0] }, ...sets(3, 3, 3).map((x) => ({ ...x, lower: true }))], KIT).reps, 3);
+  assert.equal(nextTime(item({ reps: 5 }), [...sets(5, 5, 2), { ...sets(3)[0], lower: true }], KIT).reps, 3);
+  assert.equal(comingAim(s, KIT, () => {})?.id === 'pull-up', false, 'no weight to set on it');
+});
+
+test('Q: can I just say it? The bar, and the slow lowers', () => {
+  const bar = (t) => { const c = parseHeard(t); return c?.type === 'bar' ? c.on : null; };
+  for (const t of ['I have a pull-up bar now', 'the pull up bar is up', 'I brought down the pull-up bar', 'add pull ups']) assert.equal(bar(t), true, t);
+  for (const t of ['no pull up bar today', "I don't have the pull-up bar here", 'the pull-up bar is not here']) assert.equal(bar(t), false, t);
+  for (const t of ['the pull up bar looks nice', 'i was thinking about a pull up bar', 'should I get a pull up bar', 'pull ups']) assert.equal(bar(t), null, t);
+  for (const t of ['slow lowers', "I can't do any more pull-ups", 'negatives']) assert.equal(parseHeard(t)?.type, 'lowers', t);
+  assert.match(barLine(true, false), /Pull on it hard before you hang/);
+});
+
+test('Q: swap? Palms toward me, and with no bar there the row', () => {
+  assert.equal(backupOf('pull-up', KIT, ids(day('u4a'))), 'chin-up');
+  assert.equal(backupOf('pull-up', DEFAULT_KIT, []), 'cs-row');
+});

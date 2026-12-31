@@ -67,6 +67,34 @@ export const lifts = {
     moreSrc: ['rowing-spine-load', 'common'],
   },
 
+  'pull-up': {
+    family: 'row',
+    grip: 'Hands on the bar, shoulder width. Palms face away.',
+    cues: {
+      in: { at: 'start', say: 'Shoulders down, arms long', src: ['ace-pull-up', 'ace-chin-ups'] },
+      feel: { at: 'far', say: 'Elbows down to your ribs', src: ['ace-chin-ups'] },
+      avoid: { at: 'back', say: 'Keep your legs still', src: ['ace-chin-ups', 'bar-maker'], safety: true },
+    },
+    also: { at: 'setup', say: 'Pull hard on it first', src: ['bar-maker'] },
+    first: 'avoid',
+    more: 'You should feel it down the sides of your back. When the reps run out, step up on a chair and take five seconds down.',
+    moreSrc: ['rows-and-pull-ups', 'ace-pull-up'],
+  },
+
+  'chin-up': {
+    family: 'row',
+    grip: 'Hands on the bar, shoulder width. Palms face you.',
+    cues: {
+      in: { at: 'start', say: 'Shoulders down, arms long', src: ['ace-pull-up', 'ace-chin-ups'] },
+      feel: { at: 'far', say: 'Elbows down to your ribs', src: ['ace-chin-ups'] },
+      avoid: { at: 'back', say: 'Keep your legs still', src: ['ace-chin-ups', 'bar-maker'], safety: true },
+    },
+    also: { at: 'setup', say: 'Pull hard on it first', src: ['bar-maker'] },
+    first: 'avoid',
+    more: 'You should feel it down the sides of your back, and in your arms. If the front of your shoulder complains, turn your palms away.',
+    moreSrc: ['rows-and-pull-ups', 'pull-up-grip'],
+  },
+
   'band-row': {
     family: 'row',
     grip: 'A handle in each hand. Palms face each other.',
@@ -191,6 +219,36 @@ export const sources = {
     who: 'Fenwick, Brown and McGill 2009, Journal of Strength and Conditioning Research: three rowing exercises',
     url: 'https://www.backfitpro.com/medical-scientific-articles/2009/%5B80%5DFenwick,C.M.J.(2009)Comparison-of-different-rowing-exercises%5BJ.Strength-and-Cond.%5D.pdf',
     says: 'Seven healthy men: the standing bent-over barbell row put more modelled load on the lower back, and bent it further, than an inverted row or a one-arm cable row; keep the back in its natural curve. Estimated load, not injuries.',
+  },
+  'pull-up-grip': {
+    who: 'Prinold and Bull 2016, Journal of Science and Medicine in Sport: shoulder blade motion in three pull-ups',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4916995',
+    says: 'Eleven men used to pull-ups. Hands wide, or palms toward you, took the shoulder closer to positions linked with pinching than palms away at about shoulder width; the authors advise care with both. Swinging may cost control of the shoulder blade. Motion only: no injuries were counted.',
+  },
+  'ace-chin-ups': {
+    who: 'American Council on Exercise: chin-ups',
+    url: 'https://www.acefitness.org/resources/everyone/exercise-library/190/chin-ups/',
+    says: 'Full grip with the thumbs round the bar, wrists straight, shoulder blades down and back the whole set; no swinging; up until the chin is level with the bar, a short pause, then slowly to long arms.',
+  },
+  'ace-pull-up': {
+    who: 'American Council on Exercise: four moves to help you master the pull-up',
+    url: 'https://www.acefitness.org/resources/pros/expert-articles/5565/4-moves-to-help-you-master-the-pull-up/',
+    says: 'Start with straight arms and draw the shoulder blades down the back before you pull. For the lowering half alone: a step to get the chin over the bar, then slowly down until the arms are straight; more sore the next days is likely.',
+  },
+  'bar-maker': {
+    who: 'Garren Fitness: safety sheet of a door-frame pull-up bar',
+    url: 'https://m.media-amazon.com/images/I/61zdUJv5gRL.pdf',
+    says: 'Only in a solid, stable door frame; before every use see that the bar sits fully and firmly, and test with care that it holds you; pull-ups and chin-ups only, no swinging. One maker\'s bar: yours comes with its own sheet.',
+  },
+  'pull-up-trial': {
+    who: 'Mountain Tactical Institute: three ways to more pull-ups, six weeks',
+    url: 'https://mtntactical.com/research/the-best-way-to-improve-pull-ups-part-iii-the-results-and-the-verdict/',
+    says: 'A gym\'s own small trial, 19 athletes retested. Many short sets under the most they could: 9.9 to 14.5. Lowering over 5 seconds: 7.8 to 11.3, and two who could do none got their first. No control group.',
+  },
+  'rows-and-pull-ups': {
+    who: 'Edelburg, University of Wisconsin-La Crosse thesis: muscle effort in back exercises',
+    url: 'https://minds.wisc.edu/server/api/core/bitstreams/fbcbc957-be96-4dd5-8358-1cfb6e570f13/content',
+    says: 'Nineteen young men who lift. Pull-ups and chin-ups worked the big muscle down the side of the back harder than any row; rows worked the middle of the back harder. No single exercise did it all. Effort, not growth.',
   },
   'mayo-band-row': {
     who: 'Mayo Clinic: seated row with resistance tubing',

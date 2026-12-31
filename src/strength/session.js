@@ -48,6 +48,9 @@ export const spaced = (steps) => steps.map((s, k) => {
 
 /** A rest gives at least this much before the getting in starts, seconds. */
 const REST_FIRST = 20;
+/** Slow lowerings in a set, once the pull-ups run out: 5 seconds down each (sources.js slow-lowers; three is our own number). */
+export const LOWERS = 3;
+
 /** How much of a rest is the getting in: the next set's own time for it, where nothing has to be set up. @param {object|null} from @param {object|null} next @param {(step: object) => number} getIn */
 export function getInRest(from, next, getIn, sec = from?.restSec ?? 0, done = false) {
   if (!from || !next || next.own || (from.ex === next.ex ? from.weight !== next.weight : !done)) return 0; // own: nothing counts them in, so the clock runs to its end; another lift only where it is `done` before: everything for it is out (the plan's minutes leave that half a minute as spare)
@@ -333,7 +336,7 @@ export class Session {
     this.quick = this.got !== null;
     this.dropped = null;
     if (this.picked(s.ex) && this.chosen[s.ex] !== this.i) this.choose(s.ex, null); // what was picked during this set is for the next one
-    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
+    this.log.push({ kind: s.kind, ex: s.ex, name: s.name, load: s.load, set: s.set, of: s.of, reps: s.reps, weight: s.weight, rir: null, ...(s.assume && { aim: s.rir }), ...(s.lower && { lower: true }), ...(s.open && this.counted(s, counted)), t: now, ...(this.by && { by: this.by }), ...(this.quick && s.kind === 'work' && { unsure: true }), ...this.times });
     this.times = this.next && !this.log.some((r) => r.ex === this.next.ex) ? { wait: now } : {};
     const ask = s.kind === 'work';
     if (ask) this.pending = this.log.length - 1;
@@ -564,6 +567,14 @@ export class Session {
       const plan = s.plan ?? { reps: s.reps, low: s.low, high: s.high }; // as the day had it
       return { ...s, weight, day: dayOf(s), reps, low: Math.min(plan.low, reps), high: Math.max(plan.high, reps), plan };
     });
+  }
+
+  /** The working sets of a bodyweight lift still to come, done as slow lowerings: up on a chair, a slow way down, LOWERS of them, at their own pace. @returns {boolean} false: none left */
+  lowerFrom(ex, { now = false } = {}) {
+    const mine = (s, k) => k >= this.i + (now && this.phase === 'ready' ? 0 : 1) && s.ex === ex && s.kind === 'work' && !s.lower;
+    if (!this.steps.some(mine)) return false;
+    this.steps = this.steps.map((s, k) => (mine(s, k) ? { ...s, lower: true, own: true, reps: LOWERS, low: LOWERS, high: LOWERS, plan: s.plan ?? { reps: s.reps, low: s.low, high: s.high } } : s));
+    return true;
   }
 
   /** What hurts now holds these lifts for the rest of the day, as it would have from the start (hurt.js dayWith): their weight is the most they go to. @param {{ex: string, weight: number}[]} items */

@@ -11,6 +11,7 @@
  *   legs    { side } at -> { swing, ext, curl }                  the real kind of leg attachment, at the head end (../leg-piece.js); side: pounds on each horn
  *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
  *   slope   { from: [x, y], to: [x, y], wide, post: x }          a preacher pad: its top face from the armpits down, on a post
+ *   pullbar { y }                                               a bar to hang from, y high
  *   frame   { x, z }                                            the edge of a doorway, to hold on to: x its front, z its near face
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   cloth   at -> { points: [[x, y, z], ..], axis, long, thick }   a folded towel or mat lying along a line of points, `long` across it
@@ -76,6 +77,12 @@ const MAKE = {
   frame: ({ x = 0, z }) => { // the wall runs away behind him, its near edge is the jamb he holds
     const g = new T.Group(), jamb = solid(new T.BoxGeometry(0.1, 2.05, 0.05), paint(0x55688f, 0.8)), wall = solid(new T.BoxGeometry(0.7, 2.05, 0.036), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.45 }));
     wall.castShadow = false; jamb.position.set(x + 0.05, 1.025, z - 0.025); wall.position.set(x + 0.45, 1.025, z - 0.025); g.add(jamb, wall); return { g };
+  },
+  pullbar: ({ y }) => { // the bar he hangs from: straight, with a grip in the middle, held from above by two short arms that end out of the way of him
+    const g = new T.Group(), steel = paint(COLOR.steel, 0.35, 0.75), arm = paint(0x55688f, 0.7), bar = rod(steel, 24), sleeve = rod(paint(0x2a3350, 0.85), 24);
+    bar.userData.set([0, y, -0.56], [0, y, 0.56], 0.014); sleeve.userData.set([0, y, -0.36], [0, y, 0.36], 0.0148); g.add(bar, sleeve);
+    for (const o of [-1, 1]) { const up = rod(arm, 16), cap = solid(new T.CylinderGeometry(0.03, 0.03, 0.03, 24), arm); up.userData.set([0, y, o * 0.5], [0.16, y + 0.24, o * 0.5], 0.013); cap.rotation.x = Math.PI / 2; cap.position.set(0, y, o * 0.5); g.add(up, cap); }
+    return { g };
   },
   toes: ({ height = 0 }, stage) => ({ g: new T.Group(), put: ({ lift }) => bendShoes(stage, { L: lift('L', height), R: lift('R', height) }) }),
   post: ({ x, y, z = 0 }) => {

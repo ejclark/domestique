@@ -17,6 +17,8 @@
  *   plates = plates on the leg attachment, both pegs together
  *   band   = which band: 1 lighter, 2 heavier, 3 both
  *   body   = bodyweight, no number
+ * climbs: 'reps' marks a bodyweight lift that is a main lift: it gets harder by one rep a set, not by weight (progression.js climbReps), and
+ * when a set falls short the rest are slow lowerings (next-load.js followSet).
  * side marks a lift done one side at a time (reps are per side).
  * fixedOnly marks a lift that only a light fixed dumbbell fits: an adjustable one is too long for it (overhead
  * behind the head it meets the pad on the way down and the head on the way up), so past the heaviest the reps climb.
@@ -27,7 +29,7 @@
 
 /**
  * @typedef {{id: string, name: string, kit: string[], load: 'each'|'one'|'ez'|'plates'|'band'|'body',
- *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number}} Exercise
+ *   kind: 'compound'|'isolation', muscles: string[], also: string[], side?: boolean, fixedOnly?: number[], alt?: string, harder?: string, start?: number, climbs?: 'reps'}} Exercise
  */
 
 const X = (id, name, kit, load, kind, muscles, more = {}) => ({ id, name, kit, load, kind, muscles, also: [], ...more });
@@ -70,6 +72,8 @@ export const EXERCISES = Object.fromEntries([
   X('row', 'One-arm dumbbell row', ['dumbbells'], 'one', 'compound', ['back'], { side: true, also: ['biceps', 'rear-delts'], alt: 'band-row', start: 30 }),
   X('cs-row', 'Chest-supported row (incline bench)', ['dumbbells', 'bench'], 'each', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
   X('ez-row', 'EZ-bar bent-over row', ['ezbar'], 'ez', 'compound', ['back'], { also: ['biceps', 'rear-delts'], alt: 'row' }),
+  X('pull-up', 'Pull-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps' }),
+  X('chin-up', 'Chin-up', ['pullbar'], 'body', 'compound', ['back'], { also: ['biceps'], alt: 'cs-row', climbs: 'reps' }),
   X('band-pull-apart', 'Band pull-apart', ['bands'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('face-pull', 'Band face pull (band anchored at face height)', ['bands', 'anchor'], 'band', 'isolation', ['rear-delts'], { alt: 'rear-delt-fly' }),
   X('rear-delt-fly', 'Rear-delt fly (light dumbbells)', ['dumbbells'], 'each', 'isolation', ['rear-delts'], { alt: 'band-pull-apart', start: 5 }),
@@ -121,12 +125,12 @@ export const BANDS = ['no band', 'medium band', 'heavy band', 'both bands'];
  * weigh about 16 to 35 lb (ez-bar-weight), so weigh yours and fix it here.
  * legcurl is on: the owner's attachment loads plates on pegs and does both
  * extension and curl (Dec 19). preacher stays off until ticked: its lifts are
- * "if your bench has it" upgrades, never required.
+ * "if your bench has it" upgrades, never required. pullbar stays off until they say it is there: it changes the upper days (program.js JOINS).
  */
 export const DEFAULT_KIT = {
   dumbbells: true, dbWeights: SELECTTECH_552, lightdb: true,
   ezbar: true, ezBar: 20, plates: PLATES,
-  bench: true, legext: true, legcurl: true, preacher: false, bands: true, anchor: false,
+  bench: true, legext: true, legcurl: true, preacher: false, bands: true, anchor: false, pullbar: false,
 };
 
 /** Kit pieces the lifter can tick, in the order the Equipment panel lists them. */
@@ -140,7 +144,11 @@ export const KIT_PIECES = [
   ['preacher', 'Preacher pad (if you have it)'],
   ['bands', 'Resistance bands (medium and heavy)'],
   ['anchor', 'Door anchor strap for the bands'],
+  ['pullbar', 'Pull-up bar'],
 ];
+
+/** The one check of a pull-up bar, under its tick once it is there (bar-maker). */
+export const BAR_CHECK = 'Before you hang: pull on it hard, feet on the floor. It must not move.';
 
 /** Reps in reserve to aim for, by kind (brief: compounds 1-3, isolation 0-1). */
 // Beginner block (Dec 19): every lift stops with 2-3 reps in reserve, the picture cards' rule, since the owner is still learning the lifts.

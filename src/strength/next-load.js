@@ -161,6 +161,8 @@ export function found(session, row, kit) {
  * they picked themselves for the next set is theirs: only its reps follow.
  */
 export function followSet(session, row, kit) {
+  // no weight to take off, and the set fell short: the sets to come are slow lowerings, the half that can still be done (slow-lowers)
+  if (row?.kind === 'work' && EXERCISES[row.ex].climbs) return void (missedLow(session, row) && !row.lower && session.lowerFrom(row.ex));
   if (!row || row.kind !== 'work' || (row.rir == null && !(row.aim && missedLow(session, row)))) return;
   const plan = later(session, row.ex);
   if (plan && session.picked(row.ex)) return takeLoad(session, row, plan.weight, kit);

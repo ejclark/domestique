@@ -5,6 +5,7 @@ const nextIs = (n) => ({ after }) => after.next === n;
 const fewer = ({ before, after }) => after.reps === before.reps - 1;
 const more = ({ before, after }) => after.reps === before.reps + 1;
 
+const lowered = ({ after }) => after.lower;
 /** at: the moment it is there, and how to tell that it was done. */
 export const CONTROLS = [
   { id: 'start skip', what: 'Ready (starts the set)', say: ['ready', "I'm ready", "let's go", 'start', 'start the set', 'okay go', 'begin', 'next set'], at: { ready: ({ after }) => after.phase === 'set', rest: ({ after }) => after.phase === 'set' } },
@@ -15,6 +16,7 @@ export const CONTROLS = [
   { id: 'options', what: 'Options', say: ['options', 'show options', 'what can I say', 'menu', 'show me the options', 'show the buttons'] /* "help" is danger, never a menu */, at: { rest: ({ did }) => did.some((d) => ['teach:options', 'teach:words'].includes(d)), set: ({ did }) => did.some((d) => ['teach:options', 'teach:words'].includes(d)) } },
   { id: 'how', what: 'How to do it', say: ['show me', 'show me how', 'how do I do this', 'how do I do it', 'how to do it', 'show me the lift', 'how do you do this one', 'what does it look like', 'show me again', 'play it again'], at: { rest: ({ did }) => did.some((d) => /^teach:(show|that)/.test(d)), ready: ({ did }) => did.some((d) => /^teach:(show|that)/.test(d)) } },
   { id: 'swap', what: 'Swap this lift', say: ['swap', 'swap this', 'swap this lift', 'switch exercises', 'give me a different exercise', 'something else', 'can I do something else instead', "let's do a different one", 'swap it for another one', 'change the exercise'], at: { rest: pressed('swap'), ready: pressed('swap') } },
+  { id: 'lowers', what: 'Slow lowers instead (pull-ups)', say: ['slow lowers', 'do slow lowers', 'slow lowers instead', 'negatives', 'just lower', "I can't do any more pull-ups"], at: { 'bar set': lowered, 'bar rest': lowered } },
   { id: 'drop', what: 'Skip this lift', say: ['skip this lift', 'skip this exercise', 'skip this one', 'next lift', 'next exercise', 'move on to the next exercise', 'drop this one', "let's skip the squats"], at: { rest: ({ before, after }) => after.steps < before.steps || after.lift !== before.lift, ready: ({ before, after }) => after.steps < before.steps || after.lift !== before.lift } },
   { id: 'finish sure-go', what: 'End workout (asks first)', say: ['end workout', 'end the workout', 'finish workout', "I'm done for today", "let's end it here", 'stop the workout', 'call it a day', "that's enough for today"], at: { rest: ({ after }) => after.ending, set: ({ after }) => after.ending } },
   { id: 'sure-go', what: 'Yes, end it', say: ['yes', 'yeah', 'yep', 'end it', 'yes end it', 'yes please', 'sure', 'finish it'], at: { ending: ({ after }) => after.phase === 'done' || after.mode === 'wrap' } },

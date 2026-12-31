@@ -212,6 +212,7 @@ const SHORT = [
   ['droplast', /^(drop|skip|cut|leave out) (the )?last (lift|one|exercise)$/],
   ['skiplift', /^(skip|drop|leave) (this|that|the) (lift|exercise|one|move|movement)$|^next (lift|exercise)$/],
   ['swap', /^(please |can we |lets |ill |i will )*(swap|switch)( (it|this|that|lifts?|the lift|exercises?|squats?|to|for|back)| the other( one)?| (the |a )?(goblet|dumbbell)( squats?)?| out)*( please)?$|^(do |give me |i want )?(the |a )?((other|different) (one|lift|exercise|squat)|another (lift|exercise|squat|one instead))( instead)?$|^(can i do |do |give me )?something else( instead)?$|^((lets |can we |can i )?do )(a )?different one$|^change (the |this )?(exercise|lift)$/],
+  ['lowers', /^(please |do |lets do |ill do |i will do |switch to |give me )*(the |some )?(slow (lowers?|lowering|negatives?)|negatives|lower(ing)? slowly|just lower(ing)?)( instead| from here| now)?$|^i ?(cant|can not|cannot) do (any )?more( pull ?ups?| chin ?ups?)$|^im out of pull ?ups?$/],
   ['skip', /^skip( it)?( the)?( rest)?$/],
   ['more', /^(more time|(some )?more rest|add (30|thirty)( seconds)?|(one|another|a) (more )?minute( more)?|(30|thirty) more( seconds)?|hold on|hang on|one (sec|second|minute|moment)|wait( up| a (sec|second|minute|moment)| (for )?(30|thirty)( s| sec| seconds)?)?|give me (a|another|one) (sec|second|minute|min|moment)|(im )?not ready( yet)?|not yet)$/],
   ['pause', /^(please |lets |just |can we |can you )*(pause|hold it there|take a break|time ?out)( (the |this |my )?(workout|set|rest|clock|timer|count|it|this|here|there|everything))?( for (a|one) (sec|second|minute|moment|bit))?( please)?$|^stop the clock$/],
@@ -250,6 +251,12 @@ export function parseHeard(text) {
   return cmd && ['number', 'log', 'weight', 'used', 'unclear'].includes(cmd.type) ? { ...cmd, fix: true } : parseLine(text);
 }
 
+const BAR = '(?:the |a |my |that )?(?:pull ?up|chin ?up) bar';
+const BAR_ON = new RegExp(`^(?:(?:so|ok|okay|and|yeah|hey|now|today) )*(?:(?:i|we) (?:have|got|have got|now have|put up|set up|hung|installed|brought(?: down)?)|ive got|add|use|turn on|theres) ${BAR}(?: (?:up|down|now|today|in|here|down here|in (?:the|my) gym|set up))*$|^${BAR} (?:is |s )(?:now )?(?:up|here|ready|in|down here|set up|in place|in (?:the|my) gym)(?: now)?$|^(?:add|turn on) (?:the )?pull ?ups$`);
+const BAR_OFF = new RegExp(`^(?:(?:so|ok|okay|and|today) )*(?:(?:i|we) (?:dont|do not) have ${BAR}|no pull ?up bar|(?:turn off|take out|remove) (?:${BAR}|(?:the )?pull ?ups))(?: (?:here|today|now|down here|anymore|any more))*$|^${BAR} (?:isnt|is not|s not|is gone|isnt here|isnt up)(?: (?:here|up|there|in place))?(?: (?:today|now|anymore|any more))?$`);
+/** Their pull-up bar, there or gone: a whole sentence that says so, never a mention of it. @param {string} t normal() words @returns {boolean|null} */
+export const barIn = (t) => (BAR_ON.test(t) ? true : BAR_OFF.test(t) ? false : null);
+
 /**
  * @param {string} text
  * @returns {{type: string, n?: number, reps?: number, rir?: number}|null} rir and reps come alone or together
@@ -263,6 +270,8 @@ function parseLine(text) {
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
+  const bar = words <= 14 ? barIn(t) : null;
+  if (bar !== null) return { type: 'bar', on: bar };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
   const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
   if (short) return { type: 'short', ...short };

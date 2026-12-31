@@ -205,6 +205,10 @@ export const commands = {
         return true;
       case 'swap':
         return this.swapLift();
+      case 'lowers':
+        return this.lowers();
+      case 'bar':
+        return this.reply(W.barLine(cmd.on, this.gear(cmd.on))), true;
       case 'repeat':
         if (this.repeat()) return true;
       // falls through
@@ -604,6 +608,7 @@ export const commands = {
     if (limit) return this.limitSays(limit);
     if (owed) return this.reply(W.IN_ALL_LINE, { asks: true }), true;
     if (reps != null && this.settles(row)) return true;
+    if (EXERCISES[row.ex].climbs && this.session.next?.ex === row.ex && this.session.next.lower && !row.lower) return this.reply(`${W.ackLine({ reps, rir })} ${W.LOWERS_NEXT}`), true;
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
       if (line) return this.reply(`Under the range. ${line}`, { passing: true }), true;
@@ -815,6 +820,16 @@ export const commands = {
     if (next) this.loads[row.ex] = next.weight;
     if (limit) return `${row.weight} for that one. ${limit}`;
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
+  },
+
+  /** "Slow lowers": the rest of a pull-up's sets as lowerings, by voice or by tap. @returns {boolean} handled */
+  lowers() {
+    const s = this.session, step = s.phase === 'rest' ? s.next : s.step;
+    if (!step || !EXERCISES[step.ex].climbs) return this.reply('That one is for pull-ups.'), true;
+    if (!s.lowerFrom(step.ex, { now: true })) return this.reply(s.phase === 'set' ? 'This is its last set.' : 'That was its last set.'), true;
+    this.log.add('lowers', { lift: step.name });
+    this.reply(s.phase === 'set' ? W.LOWERS_AFTER : W.LOWERS_NEXT);
+    return true;
   },
 
   /** "Swap": the lift's backup in its place, by voice or by tap (swap.js). @returns {boolean} handled */

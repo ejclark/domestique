@@ -12,7 +12,7 @@
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
-import { EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
+import { BAR_CHECK, EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
 import { buildSteps, checksGuess } from './planner.js';
 import { DAYS, dayFromQuery, nameNow } from './program.js';
 import { DID, dayAt, keepsDays, nextUp } from './week-plan.js';
@@ -633,7 +633,7 @@ function drawKit() {
   $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
     const input = el('input', { type: 'checkbox', checked: Boolean(store.kit[k]) });
     input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
-    return el('label', {}, input, ` ${label}`);
+    return el('label', {}, input, ` ${label}`, ...(k === 'pullbar' && store.kit.pullbar ? [el('small', { className: 'st-sub', textContent: BAR_CHECK })] : []));
   }));
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
 }
@@ -890,6 +890,7 @@ function checkFor(session) {
     draw();
   };
   return {
+    again,
     asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
     onUsual: (weights) => { const said = { ...run?.picks, ...weights }; store.setUsual({ ...store.data.usual?.weights, ...said }, Date.now(), said); again(); },
     picking: () => Object.keys(run?.picks ?? {}).length > 0,
@@ -950,7 +951,9 @@ function begin(demo, picked = null, open = null, rest = null) {
     clocks(session);
     const go = () => run?.session === session && session.phase === 'ready' && !hurt.open && (tried(session, () => play(session.start(Date.now()))), draw());
     run.go = go;
-    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check: picked ? null : checkFor(session), ...hooks });
+    const check = picked ? null : checkFor(session);
+    run.layAgain = check?.again;
+    run.buddy = buddy.start({ session, name: workout.name, kit, play: (evs) => { play(evs); draw(); }, onStart: go, preflight: run.watch ? START_LINE : '', limits: run.limits, hurt, check, ...hooks });
     run.limits.ears = Boolean(run.buddy);
     if (run.buddy) voice.unlock(`${workout.name}.`); // inside the tap, so Chrome lets it speak
     else {
@@ -1184,13 +1187,32 @@ function swapDo() {
   return { from: step.name, next: session.phase === 'rest' ? session.next : session.step };
 }
 
+/** Their pull-up bar is there, or gone (program.js JOINS). A workout that hasn't begun is laid out again around it. @returns {boolean} was it */
+function gearDo(on) {
+  const had = Boolean(store.kit.pullbar);
+  store.setKit({ pullbar: on });
+  if (!run || run.demo || run.follows || had === on || run.session.phase !== 'ready' || run.session.log.length || !run.layAgain) return void drawPick(), false;
+  const was = run.workout.items.some((it) => EXERCISES[it.ex].climbs);
+  run.kit.pullbar = on;
+  run.layAgain();
+  return was !== run.workout.items.some((it) => EXERCISES[it.ex].climbs);
+}
+
+/** The rest of a pull-up's sets as slow lowerings (session.js lowerFrom). */
+function lowersDo() {
+  const { session } = run, step = session.phase === 'rest' ? session.next : session.step;
+  if (step) session.lowerFrom(step.ex, { now: true });
+  keep();
+  draw();
+}
+
 /** What can lie over a workout, by the name it has on the page. Not the question about what hurts: that stays on the device. */
 const SHEETS = ['usual', 'tech', 'position', 'gear', 'settings-panel', 'progress-sheet', 'week-panel', 'pick', 'summary'];
 /** What the coach can do to the page, and what it asks of it. */
 const hooks = {
   technique: { asks: (text) => asker.asks(text), answer: (text) => { const s = run?.session; return s ? asker.answer(text, [s.phase === 'rest' ? s.next?.ex : s.step?.ex, s.step?.ex].filter(Boolean))?.say ?? null : null; } },
   turned: () => peek.up() || Boolean(viewNow()) || showing(),
-  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, counting,
+  count: countDo, pace: paceDo, teach: teachDo, swap: swapDo, gear: gearDo, counting,
   /** "Back" with nothing to undo: out to today's page, and the workout goes on. */
   leave: () => { leave(); return true; },
   /** What to say about how a lift is done. While it is set up its lesson is on the screen, so only how to hold it (null). */
@@ -1753,6 +1775,7 @@ function drawLiftCtl(v, question) {
   $('leave').title = back || 'Back to today';
   $('leave').setAttribute('aria-label', back || 'Back to today. The workout goes on');
   $('swap').hidden = v.phase === 'set' || !ex || !(run.swapped?.[ex] ?? backupOf(ex, run.kit, run.workout.items.map((it) => it.ex)));
+  $('lowers').hidden = v.phase === 'set' || !ex || !EXERCISES[ex].climbs || !run.session.steps.slice(run.session.i).some((s) => s.ex === ex && s.kind === 'work' && !s.lower);
   if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
   const fixing = v.phase === 'rest' && run.open === run.session.i && Boolean(v.asking); // its buttons have the options' place, and the same way out
   const open = v.phase === 'ready' || fixing || optionsAt !== null || Boolean(run.session.dropped);
@@ -1820,6 +1843,11 @@ function wireLiftCtl() {
   $('swap').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
     if (!run.buddy || !buddy.swapLift()) tried(run.session, swapDo);
+  });
+  $('lowers').addEventListener('click', () => {
+    if (!run || run.demo || !settled()) return;
+    if (run.buddy) buddy.lowers(); else lowersDo();
+    draw();
   });
   $('drop').addEventListener('click', () => {
     if (!run || run.demo || !settled()) return;
