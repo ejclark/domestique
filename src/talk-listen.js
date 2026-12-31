@@ -62,6 +62,11 @@ export const DEAD_MS = 25000;
  */
 export const MUTE_MS = 5000;
 const MUTE_MOST_MS = 20000;
+/**
+ * It wrote, and no word more for this long: the next remark gets a connection of its own. In a quiet room Chrome sees to that itself after fourteen seconds. Breath,
+ * grunts and iron keep the old one open, and of the first words after such a pause it lost 6 in 21, a fresh one none in 17 (real Chrome, Dec 31, a whole workout with such noise).
+ */
+export const RESTED_MS = 8000;
 /** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
 const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
@@ -93,7 +98,7 @@ export class Listener {
     this.starts = 0;
     this.wait = 0;
     this.mutes = 0; // sessions in a row that heard speech and wrote nothing
-    this.renewed = { long: 0, slow: 0, dead: 0, mute: 0 }; // sessions we closed ourselves since the last line, and why, for the report
+    this.renewed = { long: 0, slow: 0, dead: 0, mute: 0, rested: 0 }; // sessions we closed ourselves since the last line, and why, for the report
     this.scraps = { n: 0, at: -Infinity }; // one or two words at a time, how many in a row
     this.good = false; // it has listened before: a "not allowed" now is no answer to the browser's question
     this.gaps = { n: 0, ms: 0 }; // between one session's end and the next one listening: what is said then is lost
@@ -173,13 +178,15 @@ export class Listener {
       asked = true;
       rec.stop();
     };
+    /** Something sounds like speech, or did, and no word of it comes, or none any more. */
     const mute = () => {
-      if (!this.tends || wrote || !rec.stop) return;
-      this.setTimer(() => {
-        if (!mine() || wrote || asked) return;
-        this.mutes += 1;
-        letGo('mute');
-      }, Math.min(MUTE_MOST_MS, MUTE_MS * 2 ** this.mutes));
+      if (!this.tends || !rec.stop || asked) return;
+      this.clearTimer(this.muted);
+      this.muted = this.setTimer(() => {
+        if (!mine() || asked) return;
+        if (!wrote) this.mutes += 1;
+        letGo(wrote ? 'rested' : 'mute');
+      }, wrote ? RESTED_MS : Math.min(MUTE_MOST_MS, MUTE_MS * 2 ** this.mutes));
     };
     /** The next session listens; this one only finishes writing. */
     const handOver = () => {
@@ -220,6 +227,7 @@ export class Listener {
       wrote = true;
       this.mutes = 0;
       alive();
+      mute();
       from = [...e.results].at(-1)?.isFinal ? null : from ?? this.now();
       if (this.again(e)) {
         heard = true; // dropped as a repeat, and still proof that the microphone works
@@ -406,6 +414,6 @@ export class Listener {
     this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
     if (!h.early) this.whole = '';
     this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early), ...(Object.values(this.renewed).some(Boolean) && { renewed: this.renewed }) });
-    this.renewed = { long: 0, slow: 0, dead: 0, mute: 0 };
+    this.renewed = { long: 0, slow: 0, dead: 0, mute: 0, rested: 0 };
   }
 }

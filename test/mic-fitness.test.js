@@ -35,7 +35,12 @@ test('whole workouts with a connection now and then that hears him and never wri
 // Breath, grunts, iron and music sound like speech to Chrome, and there no word is the right answer: it may not go looking for a better connection all the time.
 test('whole workouts with noise in every pause: heard all the same, and it doesn\'t start over and over', () => {
   const pauses = (said, end) => [...said, { from: end }].map((l, i) => [said[i - 1]?.to ?? 0, l.from]).filter(([a, b]) => b - a > 1).map(([a, b]) => [a + 0.3, b - 0.1]);
-  assert.deepEqual(bad({ noise: pauses }, often(80)), []);
+  const crowd = (events) => { const t = events.filter((e) => e.k === 'start').map((e) => e.t), most = Math.max(...t.map((a) => t.filter((b) => b >= a && b < a + 60).length)); return most > 8 && `${most} times in one minute`; };
+  assert.deepEqual(bad({ noise: pauses }, (e) => often(150)(e) || crowd(e)), []); // a quiet workout has about 100
+  for (const { said, end } of DAYS) { // an old connection that has listened to noise loses the first words after it, one in three of them
+    const f = fitness(said, play({ Listener, said, end, noise: pauses(said, end), stale: (session) => session % 3 === 1 }));
+    assert.ok(f.heard >= 0.99, `${f.heard} of his lines: the next remark needs a connection of its own`);
+  }
   const n = starts(play({ Listener, said: [], end: 600, noise: [[1, 600]] }));
   assert.ok(n > 10 && n < 40, `ten minutes of nothing but music: ${n} starts`);
 });

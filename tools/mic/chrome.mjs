@@ -8,11 +8,11 @@
 const LATE = 0.4, SILENCE = 14.3, LINE = 0.9, FINE = 18, EACH = 1.15, OPEN = 0.15;
 
 /**
- * Play what is said to a listener of ours. @param {{Listener: Function, said: {text: string, from: number, to: number}[], slow?: (session: number) => boolean, mute?: (session: number) => boolean, noise?: [number, number][], end: number}} o
- *   noise: from second to second something that sounds like speech to Chrome and has no word in it: breath, grunts, iron, music
+ * Play what is said to a listener of ours. @param {{Listener: Function, said: {text: string, from: number, to: number}[], slow?: (session: number) => boolean, mute?: (session: number) => boolean, noise?: [number, number][], stale?: (session: number) => boolean, end: number}} o
+ *   noise: from second to second something that sounds like speech to Chrome and has no word in it: breath, grunts, iron, music. stale: a session that wrote, then heard only noise for 8 s, writes no more (real Chrome: 6 of 21)
  * @returns {object[]} events, in the shape run.mjs writes them
  */
-export function play({ Listener, said, slow = () => false, mute = () => false, noise = [], end }) {
+export function play({ Listener, said, slow = () => false, mute = () => false, noise = [], stale = () => false, end }) {
   let now = 0, order = 0, sessions = 0;
   const due = [], events = [], at = (t, f) => { const e = { t: Math.max(t, now), n: (order += 1), f }; due.push(e); return e; }, off = (e) => { if (e) e.f = null; };
   const add = (k, d) => events.push({ t: Math.round(now * 1000) / 1000, k, ...d });
@@ -21,7 +21,8 @@ export function play({ Listener, said, slow = () => false, mute = () => false, n
   const words = [...spoken, ...noise.flatMap(([a, b]) => Array.from({ length: Math.ceil((b - a) * 2) }, (_, i) => ({ w: '', t: a + i / 2 })))].sort((x, y) => x.t - y.t);
   class Recognition {
     start() {
-      const id = (this.id = sessions += 1), crawls = slow(id), dumb = mute(id), t0 = now + OPEN;
+      let dumb = mute(this.id = sessions += 1), wroteAt = Infinity, noisy = false;
+      const id = this.id, crawls = slow(id), tired = stale(id), t0 = now + OPEN;
       this.jobs = [];
       const fire = (k, e = {}) => { add(k, { id, ...e }); this[`on${k}`]?.({ type: k, ...e }); };
       this.fire = fire;
@@ -47,7 +48,10 @@ export function play({ Listener, said, slow = () => false, mute = () => false, n
         if (first) { fire('soundstart'); fire('speechstart'); first = false; }
         heard = x.t;
         hush();
+        if (!x.w) noisy = true;
+        else if (tired && noisy && x.t - wroteAt > 8) dumb = true;
         if (dumb || !x.w) return;
+        [wroteAt, noisy] = [x.t, false];
         last = Math.max(x.t + LATE, crawls && x.t - t0 > FINE ? last + EACH : 0);
         later(last, () => { if (x.fresh || !lines.length || lines.at(-1).done) lines.push({ w: [], done: false }); lines.at(-1).w.push(x.w); show(); });
         if (x.ends) later((last += crawls ? 0.1 : LINE - LATE), () => { if (lines.length && !lines.at(-1).done) { lines.at(-1).done = true; show(); } });
