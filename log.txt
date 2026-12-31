@@ -1,0 +1,4 @@
+FAIL  one lift large on a laptop, a TV and a phone on its side, and in a half-done workout  68442 ms  phone: Start says "Start Bench and rows"; 7 did not load, first 404 http://127.0.0.1:37931/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":90219,"results":[{"name":"one lift large on a laptop, a TV and a phone on its side, and in a half-done workout","device":"pixel6","ok":false,"ms":68442,"why":"phone: Start says \"Start Bench and rows\"; 7 did not load, first 404 http://127.0.0.1:37931/favicon.ico","errors":[]}]}
+(node:2469) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
