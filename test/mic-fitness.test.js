@@ -41,7 +41,7 @@ test('whole workouts with noise in every pause: heard all the same, and it doesn
 });
 
 test('after minutes of noise he says something just as the connection is changed: at most a word of it is lost', () => {
-  for (let s = 0; s < 22; s += 0.25) {
+  for (let s = 0; s < 30; s += 0.1) {
     const said = [{ text: 'the garage fan is a little too loud today', from: 200 + s, to: 203 + s }], [line] = fared(said, written(play({ Listener, said, end: 260, noise: [[1, 260]] }), 'heard'));
     assert.ok(line.right >= 8 / 9, `${said[0].from} s: ${line.right}`);
   }
