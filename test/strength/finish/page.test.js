@@ -31,13 +31,15 @@ function lift(day, lateHours = 0) {
 test('How hard was it? Saved before any answer; one tap keeps it, another replaces it, the same one takes it off', async () => {
   lift(0);
   assert.equal(sessions().length, 1);
-  assert.match($('hard').textContent, /How hard was it\?12345678910/);
+  assert.match($('hard').textContent, /How hard was it\?.*12345678910/);
+  const before = $('hard').textContent;
   bars()[6].click();
   assert.deepEqual(body().hard, [], 'the tail of a double tap on Finish says nothing');
   mock.timers.tick(1000);
   bars()[6].click();
   assert.deepEqual(body().hard, [{ at: sessions()[0].at, n: 7 }]);
   assert.match($('hard').textContent, /on this device only/);
+  assert.equal($('hard').textContent, before, 'no line comes with the answer: it pushed the page about');
   bars()[2].click();
   assert.deepEqual(body().hard.map((e) => e.n), [3]);
   bars()[2].click();

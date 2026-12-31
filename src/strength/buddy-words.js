@@ -188,6 +188,15 @@ export const cantLine = (said) => (/\bnotes?\b/i.test(said) ? "I can't file it y
 /** Something is wrong with the weight or the reps, and no number came: how it stands, and what to say. */
 export const whichLine = (what, step, kit) => (what === 'reps' ? `It's ${reps(step)}. Say the number you want, like ${step.reps - 2 > 0 ? step.reps - 2 : step.reps + 2} reps.` : `${upper(liftName(step))} is at ${loadSay(step, kit)}. Say the pounds you want.`);
 
+/** Two lifts take turns, and "that weight" could be either's: both, and the words that change one. */
+export const whichTwo = (just, next) => `${upper(liftName(just))} is at ${just.weight}, ${lower(liftName(next))} at ${next.weight}. ${sayWhich([just, next])}`;
+/** @param {object[]} two @param {number} [n] the pounds they said */
+export const sayWhich = (two, n = 0) => `Say ${two.map((x) => `${callIt(x)} ${n || x.weight}`).join(', or ')}.`;
+/** What they can call a lift with its pounds behind it, and be understood (heard.js NAMED). */
+const callIt = (step) => (/lateral|incline|floor|hammer|shoulder|close-grip/i.exec(liftName(step))?.[0].toLowerCase().replace('-', ' ').replace(/^(lateral)$/, 'lateral raise').replace(/^(incline|floor|shoulder)$/, '$1 press').replace(/^hammer$/, 'hammer curl') ?? /row|bench|curl|raise|press|squat|lunge|deadlift/i.exec(liftName(step))?.[0].toLowerCase() ?? lower(liftName(step)));
+/** After one of a pair: the other one. */
+export const otherLine = (row) => `And the ${callIt(row)}?`; // never "one-arm row": a "one" said to it would pass for its echo
+
 /** Reps left, noted, when there is no Claude to answer: a few words. */
 export const ackLine = ({ rir, reps: n }) => (n != null && rir != null ? `${n} reps, ${rir} left.` : n != null ? `${n} reps.` : rir != null ? `${rir >= 4 ? '4 or more' : rir} left.` : NOTED_LINE);
 

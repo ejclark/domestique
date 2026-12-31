@@ -4,7 +4,8 @@
  * to the gym buddy whole (buddy.js). The big buttons always work.
  *   "done" / "I'm done, got nine"           the set is done (and how many reps)
  *   "two" / "two left in the tank" / "none"  reps left in the tank
- *   "got eight" / "only did 7"               reps done
+ *   "got eight" / "only did 7" / "13x"       reps done
+ *   "one short" / "couldn't get the last two"   that many fewer than the plan, and none left (short-set.js)
  *   "ready"                                  set up for the next lift
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
  *   "wait" / "more time" / "hold on"         30 s more rest
@@ -31,6 +32,7 @@
 import { normal } from '../talk.js';
 import { viewIn } from './look-round.js';
 import { poundsBy, repsBy } from './by-steps.js';
+import { shortIn } from './short-set.js';
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const NUM = { ...Object.fromEntries(WORDS.map((w, n) => [w, n])), none: 0, nothing: 0, won: 1, a: 1, to: 2, too: 2, tree: 3, for: 4 };
@@ -88,16 +90,21 @@ const USED = new RegExp(`${LEAD}(?:that was|(?:that|this|the|my)(?: last)? set w
 export const MOST_REPS = 20;
 
 /** The lift it is for, when they name one: "give me 35 for the curls". */
-const LIFTS = '(?:the |my |these |those |this )?(curls?|rows?|bench|close grip|press(?:es)?|raises?|squats?|lunges?|deadlifts?)(?: press)?';
+/** What people put in front of it: with two presses in a day it says which. */
+const KIND = '(?:(?:dumbbell|one arm|chest supported|biceps?|seated|standing|side|front) )*';
+const LIFTS = `(?:the |my |these |those |this )?${KIND}(`+'(?:lateral |incline |floor |hammer |shoulder |overhead )?(?:curls?|rows?|bench|close grip|press(?:es)?|raises?|squats?|lunges?|deadlifts?))(?: press)?';
 const ON = new RegExp(` (?:back )?(?:for|on|in) ${LIFTS}(?= |$)`);
 /** "Make the bench 40", "bench at 40". */
 const NAMED = new RegExp(`${LEAD}(?:make |change |set |put )?${LIFTS} (?:to |at |with )?${LB}${TAIL}`);
+
+/** The lift's own word, one of its name: "curls" is curl, "close grip" is close-grip, and "incline press" is the incline. */
+const liftWord = (lift) => lift.replace(/^(lateral|incline|floor|hammer|shoulder|overhead) .*$/, '$1').replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
 
 /** A line about pounds, or one that could be pounds or reps, or null. @param {string} t */
 function weightIn(t) {
   const d = digits(t);
   const lb = (m) => Number(m[1]) + (m[2] ? 0.5 : 0);
-  const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const one = liftWord;
   const on = t.match(ON);
   if (on) {
     const rest = t.replace(ON, '').trim();
@@ -249,12 +256,16 @@ export function parseHeard(text) {
  *   ({type: 'log'}); 'done' may carry them too. null: not a command, so it is talk.
  */
 function parseLine(text) {
-  const t = normal(String(text ?? '').replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2')); // "8/10" is how recognition may write it
+  const t = normal(String(text ?? '')
+    .replace(/\b(\d{1,2})\s*\/\s*(?!2\b)(\d{1,2})\b/g, '$1 of $2') // "8/10" is how recognition may write it
+    .replace(/\b(\d{1,2})\s?x\b(?!\s*\d)/gi, '$1 reps')); // and "13x", for thirteen
   if (!t) return null;
   const words = t.split(' ').length;
   const view = viewIn(t); // "side view", "zoom in": the camera round the lifter
   if (view) return { type: 'view', view };
   if (words <= 9) for (const [type, r] of SHORT) if (r.test(t)) return { type };
+  const short = words <= 12 ? shortIn(t) : null; // before "one less": that is off the count as it is kept, this is off the plan
+  if (short) return { type: 'short', ...short };
   const by = words <= 9 ? repsBy(t) : null;
   if (by) return { type: 'repsby', by };
   const lb = words <= 11 ? poundsBy(digits(t)) : null;
@@ -278,6 +289,24 @@ function parseLine(text) {
   if (spare) return { type: 'number', n: Number(spare[1]) };
   if (n !== null && !['a', 'to', 'too', 'for'].includes(alone)) return { type: 'number', n };
   return ['to', 'too', 'for'].includes(alone) ? { type: 'number', n: NUM[alone] } : null;
+}
+
+/** What makes the last words a retelling, or no command: "don't make it 30", "it said make it 30", "should I make it 30". */
+const RETOLD = /\b(not|dont|didnt|doesnt|never|no|said|says|saying|say|told|tells|asked|asks|should|could|can|did|do|does|would|will|if|when|why|how|to|had|have|he|she|they|you|it|heard|thought|like)$/;
+/**
+ * A remark with a command run onto its end, as a slow microphone writes the two down: "the plates look odd make it 30". Only a weight that is
+ * asked for in so many words ("make it", "change it to"); a bare "30 pounds" at the end belongs to the remark.
+ * @param {string} text @returns {{type: 'weight', weight: number, lift?: string}|null}
+ */
+export function lastWords(text) {
+  const words = normal(String(text ?? '')).split(' ');
+  for (let k = Math.min(9, words.length - 1); k >= 3; k -= 1) {
+    const cmd = parseHeard(words.slice(-k).join(' '));
+    if (cmd?.type !== 'weight' || cmd.bare || cmd.was || cmd.back) continue;
+    if (!/^(make|change|set|go|drop|move|bump|switch|use|give|gimme|put|lets|okay|ok)\b/.test(words.at(-k))) continue;
+    return RETOLD.test(words.slice(0, -k).join(' ')) ? null : cmd;
+  }
+  return null;
 }
 
 /** Lifts as people call them, longest first, for "bench 30, rows 25" (program.js ASKED). */
@@ -350,7 +379,7 @@ const EACH_NAMED = new RegExp(`^(?:${FILL} )*${SOME} ${ON_IT}(?: (?:and then|and
  */
 export function eachLeft(text) {
   const t = zeros(digits(normal(String(text ?? '')))), low = (a, b) => Math.min(Number(a), Number(b ?? a)), ok = (...ns) => ns.every((n) => n <= MOST_MORE);
-  const one = (lift) => lift.replace(/(press)es$|s$/, (_, p) => p ?? '').replace(' ', '-');
+  const one = liftWord;
   const says = (s) => /\b(left|more|in the tank)\b/.test(s), many = (s, n) => (n > 4 || /\breps?\b/.test(s)) && !says(s); // "eight and seven" is how many they did
   const both = ON_BOTH.map((r) => t.match(r)).find(Boolean);
   if (both) return ok(low(both[1], both[2])) && !many(t, low(both[1], both[2])) ? { both: low(both[1], both[2]) } : null;

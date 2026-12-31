@@ -120,11 +120,11 @@ test('"done done" is done, and so is what is written for it once the count is th
   assert.equal(phase(g), 'set0');
 });
 
-test('"Through?" takes a yes', async () => {
+test('"Rest now?" takes a yes', async () => {
   const g = await start();
   await g.say('ready');
   await g.wait(56);
-  assert.match(g.all(), /Press Done|Say done|Through\?/);
+  assert.match(g.all(), /Press Done|Say done|Rest now\?/);
   await g.say('yeah');
   assert.equal(phase(g), 'rest0');
 });
@@ -300,4 +300,17 @@ test('a page that loads again in the short move keeps its one clock', async () =
   const back = Session.restore(JSON.parse(JSON.stringify(g.session.snapshot())), { now: g.now() + 1000, savedAt: g.now() });
   assert.equal(back.joined, g.session.joined);
   assert.ok(back.joined > 0);
+});
+
+test('Q: how many countdowns before a set? One, however long the rest is and whatever is on the bars', async () => {
+  const lift = { ex: 'curl', sets: 3, low: 6, high: 12, reps: 6, weight: 15 };
+  for (const heavy of [20, 30, 40]) { // a heavier press gives the longer rest
+    const g = await start({ workout: { ...PAIR, items: [{ ...PAIR.items[0], ex: 'incline-press', weight: heavy }, lift] } });
+    await until(g, 'rest2');
+    await g.say('two left');
+    assert.equal(g.session.waitsFor(), false);
+    for (let k = 0; k < 200 && g.session.phase === 'rest'; k += 1) await g.wait(0.5);
+    const over = (g.session.restEnd - g.now()) / 1000, { left } = g.count().view(g.now());
+    assert.ok(Math.abs(over - left) <= 2, `${heavy}: the rest had ${over} s to go on its clock, and the count begins at ${left}`);
+  }
 });

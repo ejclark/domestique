@@ -22,7 +22,7 @@
 
 /* The words that always work, each with what it does; the rest of them in one line. Over everything: it is what they asked for */
 .st-lift #live > .st-can-say { z-index: 6; max-width: 100%; box-sizing: border-box; }
-.st-can-say .st-say-row { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; align-items: baseline; }
+.st-can-say .st-say-row { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; align-items: baseline; }
 .st-can-say .st-say-row small { color: var(--muted); font: 500 15px/1.2 var(--font-text); }
 .st-can-say .st-say-also { margin-top: 3px; max-width: 330px; color: var(--muted); font: 500 15px/1.35 var(--font-text); }
 .st-can-say :is(.st-say-row, .st-say-also) { grid-column: 1 / -1; }

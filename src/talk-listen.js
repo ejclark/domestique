@@ -26,6 +26,34 @@ const ALIKE = 0.5;
 const BRIEF_MS = 450;
 /** A word without its marks, as two versions of a line are compared. @param {string} w */
 const plain = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+/**
+ * A line the browser keeps open falls behind: on a laptop, talking on, the words came one every two seconds, half a minute late, and at full speed again
+ * with the next line (Dec 30, 31: two workouts, 133,000 pictures drawn on time, a tenth of a millisecond of our own work a word). Whose fault it is nobody
+ * outside the browser can see, so no line gets that old: at the first breath after LONG_MS it is closed and the next one opened. Our own numbers.
+ */
+export const LONG_MS = 8000;
+/** In a line that old, words that have stood still this long are a breath, ms. */
+const BREATH_MS = 700;
+/** Asked to close, the browser has this long to let go of the microphone; then it is cut off. */
+const CLOSE_MS = 1200;
+/**
+ * The browser let go of the microphone and the session hasn't ended: on a good connection the end comes within a tenth of a second, on a slow one only when
+ * all it still had is written, half a minute and more, and until then nobody listens (real Chrome, Dec 31). So the next one listens, and the old one writes on.
+ */
+const HANDOVER_MS = 500;
+/** An old one that still hasn't ended by now is cut off, ms. */
+const OLD_MS = 60000;
+/**
+ * Words handed over one or two at a time, each after the last had stood still for STILL_MS, this close together: the browser is behind (in the workout of
+ * Dec 31 eight words came at once the moment such a line was finished). The second such scrap closes the line, however young it is. Our own numbers.
+ */
+const SCRAP_WORDS = 2;
+const SCRAP_MS = 3500;
+/**
+ * Listening, and not a sound, a word or an end from it for this long: Chrome itself closes a quiet session after fourteen seconds, so this one is dead without
+ * saying so. It is replaced: that costs a third of a second of listening, and no sound.
+ */
+export const DEAD_MS = 25000;
 /** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
 const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
@@ -45,17 +73,20 @@ export class Listener {
    * @param {{Recognition: Function|null, onHeard: (text: string, confidence: number, overCoach: boolean, when: {grew: number, final: number|null, passed: number, openMs: number, early: boolean}) => void,
    *   coachTalking?: () => boolean, onWords?: (text: string, overCoach: boolean) => void,
    *   onState: (s: 'listening'|'blocked'|'no-mic'|'offline'|'unsupported'|'off') => void,
-   *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string}} o onWords: every scrap as it
+   *   now?: () => number, setTimer?: Function, clearTimer?: Function, lang?: string, tends?: boolean}} o tends: close a line that gets old, and a session that says nothing (a computer: a phone closes its own, and may beep at each new one); onWords: every scrap as it
    *   comes in, finished or not, so the coach can stop talking at the rider's first words; when: the last new word, the
    *   phone's word that the line is finished (null: it never said), and now, for the report; openMs: how long the line was open; early: taken before the phone finished it; onSame: a line came in again
    *   and was dropped, so nothing more is on its way; urgent: does this
    *   say that the rider is unwell?; brief: is this the one word the coach waits for?; soon: may this be passed on before the phone has finished it? (not a class that talks on and on: each costs a call)
    */
-  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, brief = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US' }) {
-    Object.assign(this, { Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, brief, soon, now, setTimer, clearTimer, lang });
+  constructor({ Recognition, onHeard, onState, coachTalking = () => false, onWords = () => {}, onSame = () => {}, urgent = () => false, brief = () => false, soon = () => true, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h), lang = 'en-US', tends = false }) {
+    Object.assign(this, { tends, Recognition, onHeard, onState, coachTalking, onWords, onSame, urgent, brief, soon, now, setTimer, clearTimer, lang });
     this.on = false;
     this.starts = 0;
     this.wait = 0;
+    this.renewed = { long: 0, slow: 0, dead: 0 }; // sessions we closed ourselves since the last line, and why, for the report
+    this.scraps = { n: 0, at: -Infinity }; // one or two words at a time, how many in a row
+    this.good = false; // it has listened before: a "not allowed" now is no answer to the browser's question
     this.gaps = { n: 0, ms: 0 }; // between one session's end and the next one listening: what is said then is lost
     this.grows = false; // this phone made a longer copy of a line it was sure of
     this.grew = { text: '', n: 0, at: -Infinity, first: null }; // the line so far, its last new word, and its first
@@ -67,6 +98,7 @@ export class Listener {
     this.partial = null; // words not finished yet: a session can end without finishing them
     this.over = false; // the coach was speaking during this line
     this.last = { text: '', at: -Infinity };
+    this.olds = new Set(); // sessions whose microphone is closed and that are still writing down what they heard
     this.wordsAt = -Infinity; // the last time any words came in, finished or not
   }
 
@@ -85,8 +117,11 @@ export class Listener {
     this.clearTimer(this.retry);
     this.clearTimer(this.settle);
     this.clearTimer(this.still);
+    this.clearTimer(this.closing);
+    this.clearTimer(this.dead);
     this.held = this.partial = this.taken = null;
     this.over = false;
+    this.olds.forEach((o) => o.drop());
     this.rec?.abort();
     this.onState('off');
   }
@@ -104,15 +139,64 @@ export class Listener {
     let heard = false;
     let trouble = null;
     let ended = false;
+    let from = null; // the first word of the line that is open
+    let asked = false; // we asked it to close
+    let old = null; // what is known of its last line, once another one listens
+    const alive = () => {
+      if (!this.tends) return;
+      this.clearTimer(this.dead);
+      this.dead = this.setTimer(() => { if (!mine()) return; this.renewed.dead += 1; rec.abort?.(); rec.onend(); }, DEAD_MS);
+    };
+    /** Close the line: what is still in it comes first, and then the next session begins. */
+    this.close = () => {
+      const slow = this.scraps.n > 1;
+      if (!this.tends || !mine() || from === null || (this.now() - from < LONG_MS && !slow) || !rec.stop) return;
+      from = null;
+      this.scraps.n = 0;
+      this.renewed[slow ? 'slow' : 'long'] += 1;
+      this.clearTimer(this.closing);
+      this.closing = this.setTimer(() => { if (mine()) { rec.abort?.(); rec.onend(); } }, CLOSE_MS);
+      asked = true;
+      rec.stop();
+    };
+    /** The next session listens; this one only finishes writing. */
+    const handOver = () => {
+      if (!mine()) return;
+      this.clearTimer(this.closing);
+      this.clearTimer(this.dead);
+      this.clearTimer(this.still);
+      old = { taken: this.taken, partial: this.partial, drop: () => { this.clearTimer(old.cut); this.olds.delete(old); rec.onresult = rec.onend = null; rec.abort?.(); } };
+      old.cut = this.setTimer(() => { this.lateEnd(old); old.drop(); }, OLD_MS);
+      this.olds.add(old);
+      this.taken = this.takenEnds = this.partial = null;
+      this.whole = '';
+      this.endedAt ??= this.now();
+      this.wait = 0;
+      this.begin();
+    };
+    this.lineAge = () => (from === null ? 0 : this.now() - from);
     const mine = () => this.on && this.rec === rec && !ended;
     rec.onstart = () => {
       if (!mine()) return;
       if (this.endedAt !== null) this.gaps = { n: this.gaps.n + 1, ms: this.gaps.ms + this.now() - this.endedAt };
       this.endedAt = null;
+      this.good = true;
+      alive();
       this.onState('listening');
     };
+    const shut = () => { // the microphone is closed
+      if (!this.tends || !mine()) return;
+      if (asked) return handOver();
+      this.clearTimer(this.closing);
+      this.closing = this.setTimer(handOver, HANDOVER_MS);
+    };
+    if (rec.addEventListener) rec.addEventListener('audioend', shut); // tools/mic listens in on real Chrome this way
+    else rec.onaudioend = shut;
     rec.onresult = (e) => {
+      if (old) return this.late(old, e);
       if (!mine()) return;
+      alive();
+      from = [...e.results].at(-1)?.isFinal ? null : from ?? this.now();
       if (this.again(e)) {
         heard = true; // dropped as a repeat, and still proof that the microphone works
         this.taken = null;
@@ -142,23 +226,26 @@ export class Listener {
       if (this.partial) all.push(this.partial);
       if (this.partial && this.grown(this.partial)) {
         this.clearTimer(this.still);
-        this.still = this.setTimer(() => this.early(), this.brief(this.partial) ? BRIEF_MS : STILL_MS);
+        this.still = this.setTimer(() => { this.early(); this.close(); }, this.brief(this.partial) ? BRIEF_MS : this.tends && this.lineAge() > LONG_MS ? BREATH_MS : STILL_MS);
       }
       if (!all.length) return void this.onSame(); // only what was passed on already
       if (this.coachTalking()) this.over = true;
       this.onWords(all.join(' '), this.over);
     };
-    rec.onsoundstart = () => { if (mine()) this.ears.sound += 1; };
-    rec.onspeechstart = () => { if (mine()) this.ears.speech += 1; };
+    rec.onsoundstart = () => { if (mine()) { this.ears.sound += 1; alive(); } };
+    rec.onspeechstart = () => { if (mine()) { this.ears.speech += 1; alive(); } };
     rec.onerror = (e) => {
       if (!mine()) return;
       const fatal = FATAL[e?.error];
       trouble = fatal ?? TROUBLE[e?.error] ?? null;
       if (trouble) this.onState(trouble);
-      if (fatal) this.on = false;
+      if (fatal && !(this.tends && this.good && fatal === 'blocked')) this.on = false; // it has listened: another page or a call took the microphone, and may give it back
     };
     rec.onend = () => {
+      if (old) return this.lateEnd(old), old.drop();
       if (!mine()) return;
+      this.clearTimer(this.closing);
+      this.clearTimer(this.dead);
       ended = true; // some phones send the end twice
       this.endedAt ??= this.now();
       this.unfinished();
@@ -175,6 +262,32 @@ export class Listener {
     } catch {
       rec.onend(); // already started or refused outright: treat as a failed session
     }
+  }
+
+  /** What an old session still had to write: said before what the new one hears, passed on as soon as each line of it is whole. */
+  late(old, e) {
+    const { taken, takenEnds } = this;
+    this.taken = old.taken;
+    let open = '';
+    for (const r of [...e.results].slice(e.resultIndex ?? 0)) {
+      const raw = r[0]?.transcript?.trim();
+      const words = raw && this.beyond(raw, r.isFinal);
+      if (r.isFinal) this.tellLate(words, r[0]?.confidence ?? 0), this.taken = null;
+      else open = [open, words].filter(Boolean).join(' ');
+    }
+    Object.assign(old, { taken: this.taken, partial: open || null });
+    Object.assign(this, { taken, takenEnds });
+  }
+
+  /** It has ended, or is cut off: words it never finished are still theirs. */
+  lateEnd(old) {
+    if (this.on) this.tellLate(old.partial, 0);
+    old.partial = null;
+  }
+
+  tellLate(text, confidence) {
+    const t = this.now();
+    if (text) this.onHeard(text, confidence, false, { grew: t, final: t, passed: t, openMs: 0, early: false, late: true });
   }
 
   /** Nothing in this but the line just passed on, once more: Android's duplicate, not the rider going on. */
@@ -208,6 +321,8 @@ export class Listener {
     const { partial } = this;
     if (!this.on || !partial || !this.soon(partial)) return;
     this.partial = null;
+    const t = this.now(), scrap = partial.split(/\s+/).length <= SCRAP_WORDS && !this.brief(partial);
+    this.scraps = { n: !scrap ? 0 : t - this.scraps.at < SCRAP_MS ? this.scraps.n + 1 : 1, at: t };
     this.hold(partial, 0, null);
     this.held.early = true;
     this.taken = [...(this.taken ?? []), ...partial.split(/\s+/).map(plain)];
@@ -266,6 +381,7 @@ export class Listener {
     if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return void this.onSame();
     this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
     if (!h.early) this.whole = '';
-    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early) });
+    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early), ...(Object.values(this.renewed).some(Boolean) && { renewed: this.renewed }) });
+    this.renewed = { long: 0, slow: 0, dead: 0 };
   }
 }

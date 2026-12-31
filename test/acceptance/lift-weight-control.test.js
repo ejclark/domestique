@@ -278,7 +278,7 @@ test('In a pair each lift keeps the weight picked for it, and an answer goes to 
   while (rows().length < 2) await set();
   g.limits.pickNext('curl', 15); g.limits.pickNext('row', 10);
   assert.match(g.buddy.view().ask.line, /row/i, 'the one just done first');
-  await g.say('two left'); await g.wait(2);
+  await g.say('two left'); await g.wait(5); // sooner, and it would put the two right: the coach has asked about the curl by now
   assert.deepEqual(rows().map((r) => r.rir), [null, 2]);
   assert.match(g.buddy.view().ask.line, /curl/i);
   await g.say('three left'); await g.wait(2);
