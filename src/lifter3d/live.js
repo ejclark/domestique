@@ -188,7 +188,7 @@ export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, 
     if (!l.seats.has(key)) l.seats.set(key, [frameOf(m.view, [...l.keep(), ...l.outline(l.solved(end, 1), end)], at), m.close && frameOf(m.close, m.near(l.solved(end).joints), at)]);
     const [far, close] = l.seats.get(key), cam = camera(close ? between(far, close, now.near) : far), solved = l.solved(secondAt(now.k, false, l.clock, l.own), now.drift);
     stage.mark({}); beam.draw([], cam.from); stage.lifter.glow(m.glow ?? null, now.lit, m.side); stage.draw(solved, cam, { load: 0, breath: now.breath, held: l.held, lens: lensOf(width, room) }); stage.lifter.glow(null);
-    last = { ex, sec: 0, lb: weight, fixed: small, breath: now.breath, solved, turned: false, move: now }; draws(width, height, null);
+    last = { ex, sec: 0, lb: weight, fixed: small, breath: now.breath, solved, turned: false, move: now }; draws(width, height, now.drift > 0.02 ? (x) => { const [a, b] = stage.project(m.cross(solved.joints)); drawCross(x, [a * width, b * height], Math.min(height / 40, 14), now.drift); } : null);
   };
   const show = (want, { width, height, room, by = 0 }) => {
     if (want.move && MOVES[on]) return showMove(want, { width, height, room });

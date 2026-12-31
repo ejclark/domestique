@@ -46,7 +46,7 @@ import { teachLevel, atOwnPace, weightOf, stepsNow, stepsOf, stepLit, farStep, c
 import { moveFor } from './technique.js';
 import { WARM, WarmUp, setWarm, warmDue, warmOn } from './warm-up.js';
 import { drawWarm, moveFigure } from './gentle-ui.js';
-import { MOVE_WORDS, moveLine, moveNow, movesFor, skipMove, tickMove } from './between.js';
+import { MOVE_WORDS, moveNow, moveUnder, movesFor, skipMove, tickMove } from './between.js';
 import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
@@ -1683,7 +1683,7 @@ function draw() {
     if (run.film) run.film.held = at >= 0 && Boolean((says.say && says.say !== steps[at]) || says.hint || question || (ask && !run.free)); // one thing to read at a time: the guideline waits
     const waiting = Boolean(b?.gate && b.waiting); // two states only: resting, or waiting for them
     const m = run.demo ? null : moveNow(run.session, now);
-    if (m) { drawSteps($('steps'), []); drawFoot($('foot'), { say: moveLine(m), hint: '' }); }
+    if (m) { drawSteps($('steps'), []); drawFoot($('foot'), moveUnder(m)); }
     $('skip').textContent = waiting ? "I'm ready" : 'Ready';
     $('more').textContent = m ? 'Skip this move' : b?.waiting ? `${MORE_SEC} s more` : 'Wait';
     $('skip').classList.toggle('st-go', waiting);

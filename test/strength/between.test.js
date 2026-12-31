@@ -5,7 +5,7 @@ import { Session } from '../../src/strength/session.js';
 import { buildSteps } from '../../src/strength/planner.js';
 import { DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
-import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, gentleOut, movesFor, skipMove, tickMove } from '../../src/strength/between.js';
+import { MOVE_SEC, breatheSec, getInAfter, moveFor, moveLine, moveNow, moveUnder, gentleOut, movesFor, skipMove, tickMove } from '../../src/strength/between.js';
 import { isMove } from '../../src/lifter3d/moves/index.js';
 
 const START = 1_000_000;
@@ -172,4 +172,11 @@ test('every move that a workout comes to was fetched before it', () => {
     const steps = day(id, pairs), had = movesFor(new Session(steps));
     for (const m of lift(steps, { dice: luck(3) }).moves) assert.ok(had.includes(m.id), `${id}: ${m.id}`);
   }
+});
+
+test('while he shows the mistake the line names it, once a workout', () => {
+  const m = { id: 'ankle-rock', side: 'left', sec: 20, taught: false };
+  assert.deepEqual([2, 5.5, 12].map((t) => moveUnder({ ...m, t }).tone ?? ''), ['', 'wrong', '']);
+  assert.equal(moveUnder({ ...m, t: 5.5 }).say, 'heel coming up');
+  assert.equal(moveUnder({ ...m, t: 5.5, taught: true }).say, moveLine(m));
 });

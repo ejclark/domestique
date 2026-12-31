@@ -11,6 +11,7 @@
  */
 import { EXERCISES } from './library.js';
 import { getInSec } from './count.js';
+import { moveAt } from '../lifter3d/moves/index.js';
 import { normal } from '../talk.js';
 
 /** Seconds of one move, and the least worth getting down for, where a word of the coach's took the first of them. */
@@ -46,12 +47,15 @@ const ORDER = [
 ];
 /** One line for each, said as it begins and shown under him. {side} is the knee that goes down for the hold, and the foot in front for the rocks. */
 export const MOVE_WORDS = {
-  'hip-hold': { name: 'Hip hold', say: '{Side} knee down. Tuck your hips under, then ease them forward.' },
-  'ankle-rock': { name: 'Ankle rocks', say: '{Side} foot in front, heel down. Rock your knee over your toes.' },
-  'bench-reach': { name: 'Bench reach', say: 'Kneel, hands on the bench, and sit back.' },
+  'hip-hold': { name: 'Hip hold', say: '{Side} knee down. Tuck your hips under, then ease them forward.', wrong: 'low back arching' },
+  'ankle-rock': { name: 'Ankle rocks', say: '{Side} foot in front, heel down. Rock your knee over your toes.', wrong: 'heel coming up' },
+  'bench-reach': { name: 'Bench reach', say: 'Kneel, hands on the bench, and sit back.', wrong: 'back sagging' },
 };
 export const moveName = ({ id, side }) => `${MOVE_WORDS[id].name}${side ? `, ${side}` : ''}`;
 export const moveLine = ({ id, side }) => MOVE_WORDS[id].say.replace('{Side}', side === 'left' ? 'Left' : 'Right');
+
+/** The line that stands under him at this moment: what to do, and while he shows the mistake, what it is. @param {{id: string, side: string|null, t: number, taught: boolean, sec: number}} m */
+export const moveUnder = (m) => (moveAt(m.id, m.t, m).part === 'wrong' ? { say: MOVE_WORDS[m.id].wrong, hint: '', tone: 'wrong' } : { say: moveLine(m), hint: '' });
 
 const works = (ex) => !EXERCISES[ex] ? [] : [...EXERCISES[ex].muscles, ...EXERCISES[ex].also];
 /** Every muscle with a set still to come. */
