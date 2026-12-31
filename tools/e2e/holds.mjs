@@ -23,7 +23,8 @@ export const holdsScenario = {
     const tap = ({ x, y }, ms = 60) => p.send('Input.synthesizeTapGesture', { x, y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
     const of = (id) => p.evaluate(`window.__holds.of('${id}')`), shows = (id) => p.evaluate(`window.__holds.shows('${id}')`), list = () => p.evaluate('window.__holds.list()');
     const riding = () => p.evaluate(`document.body.dataset.riding === 'true'`);
-    const ride = async () => { await p.evaluate(`document.getElementById('demo-workout').click()`); await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride'); };
+    /** A steady ride: a workout moves its target by itself, and on a full machine a new step came while a button was held (82 became 88 under "easier"). */
+    const ride = async () => { await p.evaluate(`document.getElementById('demo').click()`); await p.waitFor(`document.body.dataset.riding === 'true'`, 'the practice ride'); };
     await p.go(`${base}ride.html`);
     await p.waitFor(`document.readyState === 'complete' && Boolean(document.getElementById('demo'))`, 'the page');
     await p.evaluate(EYES); await ride();
