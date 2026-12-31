@@ -1,0 +1,522 @@
+{
+ "how": {
+  "heard": 0.99,
+  "soon": 2.1,
+  "deaf": 1.6,
+  "deafAt": 403.1
+ },
+ "no": [],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 1636.3775625,
+  "drawnBy": {
+   "card": null,
+   "canvases": []
+  },
+  "pictures": {
+   "pictures": 98656,
+   "aSecond": 59.9,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.7,
+   "worst": 16.7,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.001,
+    "mb": 244
+   },
+   "renderer": {
+    "aSecond": 0.69,
+    "mb": 1166
+   },
+   "GPU": {
+    "aSecond": 0.005,
+    "mb": 72
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0,
+    "mb": 117
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 47
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.024,
+    "mb": 97
+   }
+  }
+ },
+ "made": {
+  "t": -0.416,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 6.443,
+  "bytes": {
+   "adapter.ort": 165489086,
+   "cross_kv.ort": 165489086,
+   "decoder_kv.ort": 165489086,
+   "encoder.ort": 165489086,
+   "frontend.ort": 165489086,
+   "streaming_config.json": 165489086,
+   "tokenizer.bin": 165489086
+  }
+ },
+ "passes": {
+  "t": 1641.473,
+  "k": "pass",
+  "busy": 510.871,
+  "sound": 1639.899999999604,
+  "behind": 0
+ },
+ "plan": [
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   12,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   36,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   160,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   5,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   47,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   14,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   13,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   40,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   30,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   25,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   6,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   8,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "ramble",
+   32,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "test",
+   3,
+   4
+  ],
+  [
+   "quiet",
+   8
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   16,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   10,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   5,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   20,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   30,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   40,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   40,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   18,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   20,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   32,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ],
+  [
+   "say",
+   "ready",
+   1
+  ],
+  [
+   "quiet",
+   38
+  ],
+  [
+   "say",
+   "done",
+   6
+  ],
+  [
+   "ramble",
+   10,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "ramble",
+   22,
+   1
+  ],
+  [
+   "quiet",
+   18
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0.5",
+ "coach": "0",
+ "browser": {
+  "lines": 223,
+  "heard": 221,
+  "half": 1.48,
+  "nine": 2.05,
+  "worst": 2.54,
+  "missed": [
+   403,
+   833
+  ]
+ },
+ "listener": {
+  "lines": 223,
+  "heard": 221,
+  "half": 2.71,
+  "nine": 5.64,
+  "worst": 10.01,
+  "missed": [
+   403,
+   833
+  ]
+ },
+ "results": 2376,
+ "counts": {
+  "engine": 1,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "speechstart": 252,
+  "result": 2376,
+  "words": 2374,
+  "heard": 252,
+  "pass": 163,
+  "same": 2
+ },
+ "scraps": 91,
+ "heard": 252,
+ "errors": []
+}
