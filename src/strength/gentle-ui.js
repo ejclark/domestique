@@ -19,7 +19,7 @@ export function drawWarm(warm, showDemo) {
   $('label').style?.setProperty?.('--gone', words.done.toFixed(4));
   if ($('set-say').textContent !== words.line) $('set-say').textContent = words.line;
   $('stage').hidden = false;
-  showDemo(`${w.id}|warm${w.n}`, warmFigure(w.id, () => warm.shows()), { lb: w.id === 'band-pull-apart' ? 1 : null });
+  showDemo(`${w.id}|warm${w.n}`, warmFigure(w.id, () => warm.shows()), { lb: w.lb ?? null });
 }
 
 /**

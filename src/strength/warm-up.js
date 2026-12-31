@@ -9,6 +9,7 @@
  * It has the shape of the question about what hurts (hurt-ask.js), so the page draws its two buttons and the coach hears its answers the same way. Pure, on the page's own clock. What hurts today
  * leaves out what would use it. Done or skipped, it isn't asked again for a while: the page may load anew before the first set.
  */
+import { EXERCISES } from './library.js';
 import { normal } from '../talk.js';
 import { K } from '../saved.js';
 
@@ -17,15 +18,15 @@ export const ONE_SEC = 40;
 /** Not asked again this soon after one ended. */
 const AGAIN_MS = 30 * 60000;
 
-/** uses: the parts of the body (areas.js) it needs. kit: what has to be on the gear list. */
+/** The steps of it: one that is no lift (../lifter3d/moves), then the lifts whose row says that they are easy enough (library.js easy). uses: the parts of the body (areas.js) it needs. */
 export const WARM = {
-  'arm-swing': { name: 'Arm swings', line: 'Swing your arms wide, then across. Big and loose.', uses: ['shoulders', 'arms', 'chest', 'back'] },
-  'bodyweight-squat': { name: 'Slow squats', line: 'Slow squats, as deep as feels easy.', uses: ['legs', 'back'], tempo: { down: 2, up: 2, hold: 0.5 } },
-  'band-pull-apart': { name: 'Band pull-aparts', line: 'Light band. Pull it apart, arms straight.', uses: ['shoulders', 'arms', 'back'], kit: 'bands', tempo: { down: 1.5, up: 1.5, hold: 0.5 } },
+  'arm-swing': { name: 'Arm swings', line: 'Swing your arms wide, then across. Big and loose.', uses: ['shoulders', 'arms', 'chest', 'back'], kit: [] },
+  ...Object.fromEntries(Object.values(EXERCISES).filter((e) => e.easy).map((e) => [e.id, { ...e.easy, kit: e.kit }])),
 };
-/** Today's moves: with no band the arms go round once more, so it stays two minutes. */
+const [SWING] = Object.keys(WARM);
+/** Today's moves, those that need nothing first: with no band the arms go round once more, so it stays two minutes. */
 export function warmList(kit, sore = []) {
-  const all = ['arm-swing', 'bodyweight-squat', kit?.bands ? 'band-pull-apart' : 'arm-swing'];
+  const need = (id) => WARM[id].kit.length, all = Object.keys(WARM).sort((a, b) => need(a) - need(b)).map((id) => (WARM[id].kit.every((k) => kit?.[k]) ? id : SWING));
   return all.filter((id) => !WARM[id].uses.some((a) => sore.includes(a)));
 }
 
