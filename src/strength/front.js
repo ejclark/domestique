@@ -92,7 +92,8 @@ export function mountFront({ lifts, easy, left, redraw }) {
     if (placeOf(here()).name === 'lift' && !large()) return void go('', { replace: true }); // not one of today's, or a laptop
     if ((($('pick').dataset.one ?? '') === large())) return show();
     if (!document.startViewTransition || !upright() || calm() || $('pick').hidden) return show();
-    document.startViewTransition(() => { show(); if (large()) globalThis.scrollTo?.({ top: 0 }); }).finished.catch(() => {});
+    const turn = document.startViewTransition(() => { show(); if (large()) globalThis.scrollTo?.({ top: 0 }); });
+    for (const done of [turn.ready, turn.finished]) done?.catch(() => {}); // a second tap cuts the first one's move short: nothing went wrong
   }
   onPlace(look);
   $('front-back').addEventListener('click', leave);
