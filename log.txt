@@ -1,0 +1,4 @@
+FAIL  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop  54893 ms  1: a tap on "Sign in By invite" lands on #start [phone, u4a], at laptop, the finish; 1 did not load, first 404 http://127.0.0.1:40121/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":55793,"results":[{"name":"a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop","device":"pixel6","ok":false,"ms":54893,"why":"1: a tap on \"Sign in By invite\" lands on #start [phone, u4a], at laptop, the finish; 1 did not load, first 404 http://127.0.0.1:40121/favicon.ico","errors":[]}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
