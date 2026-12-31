@@ -78,7 +78,7 @@ test('Q: bench and rows: which rests have a move, and does it say what to do in 
     await advance(500);
     assert.ok(!moving(), 'skip ends the move');
     assert.equal(screen(), 'rest', `and not the rest (${before})`);
-    assert.equal(text('more'), 'Wait 30 s');
+    assert.equal(text('more'), 'Wait');
     skipped += 1;
   }
   assert.equal(skipped, 1);

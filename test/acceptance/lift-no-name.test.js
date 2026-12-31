@@ -433,7 +433,7 @@ test('Q: Eight seconds of rest left, others talking, and it asks "Was that for m
     await g.say(words);
     await g.wait(3);
     if (runs) assert.deepEqual([left(g) <= 5, g.b.view().waiting], [true, false], `${words}: likely it was somebody else, and my rest is mine`);
-    else assert.ok(left(g) >= 8, 'asked about a pause, nothing starts over me');
+    else { await g.wait(6); assert.ok(left(g) >= 4 && g.session.phase === 'rest', 'asked about a pause, nothing starts over me'); }
   }
 });
 

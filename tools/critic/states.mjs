@@ -433,6 +433,21 @@ export const WALKS = [
     await h.run(2);
     await snap('goblet-how', 'You asked how to do the goblet squat.');
   } },
+  { name: 'rest-flow', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // one clock (ADR 0136): what was heard, whole; "wait"; far behind the plan
+    await h.tap('start'); await h.run(3);
+    await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
+    await h.run(14); await h.say('start light'); await h.toLift(/bench press/i);
+    await h.until(counts('finished'), 120); await h.say('done'); await h.run(8);
+    await h.say('my left shoulder clicked a little on the last two but it does not hurt at all'); await h.run(6);
+    await snap('rest-flow-heard', 'You rest, and have just told the coach something.');
+    await h.say('wait'); await h.run(3);
+    await snap('rest-flow-wait', 'You rest and said "wait". You are not back at the bench yet.');
+    await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3);
+    await snap('rest-flow-wait-touched', 'The same, and you touched the screen.');
+    await h.run(700); await h.say('ready');
+    for (let n = 0; n < 30 && !await p.evaluate(`Boolean(document.querySelector('.st-offer'))`); n += 1) { if (await h.is(`${screen} === 'set'`)) { await h.until(counts('finished'), 120); await h.say('done'); } else if (await h.is(`document.getElementById('live').dataset.held === 'true'`)) await h.say('ready'); else await h.say('two left'); await h.run(4); }
+    await snap('rest-flow-late', 'You rest. You took a long break earlier, and the workout is behind its plan.');
+  } },
   { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
     const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
     await h.tap('start'); await h.run(3);

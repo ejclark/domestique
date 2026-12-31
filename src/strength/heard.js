@@ -8,7 +8,8 @@
  *   "one short" / "couldn't get the last two"   that many fewer than the plan, and none left (short-set.js)
  *   "ready"                                  set up for the next lift
  *   "skip" / "skip this lift"                cut the rest short / drop the lift
- *   "wait" / "more time" / "hold on"         30 s more rest
+ *   "wait" / "hold on" / "not yet"           the clock stands until "ready" (buddy.js stand)
+ *   "more time" / "another minute"           15 s more rest, or as much as they say (rest-flow.js)
  *   "back" / "undo"                          the last thing taken back (step-back.js)
  *   "too heavy" / "too easy"                 a step lighter / heavier (session rules decide)
  *   "that was easy" / "that was zero"         off what they always leave: 4 or more left, or none

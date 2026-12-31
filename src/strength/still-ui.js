@@ -7,7 +7,7 @@
 import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { loadSvg } from './load-ui.js';
-import { setMarks } from './live-ui.js';
+import { markRows, setMarks } from './live-ui.js';
 import { targetText } from './words.js';
 import { didDay } from './program.js';
 
@@ -68,11 +68,7 @@ export function way(b, words) {
 
 /** The sets as marks, those done filled in. The same marks as over the lift. */
 export function drawMarks(host, { steps, i, phase }) {
-  host.replaceChildren(...setMarks(steps, i, phase).map((g) => el('span', 'st-marks', ...g.map((m) => {
-    const mark = el('i', 'st-mark');
-    mark.dataset.at = m;
-    return mark;
-  }))));
+  host.replaceChildren(...markRows(setMarks(steps, i, phase)));
 }
 
 /** Which lift, which set, how many and how heavy: what "carry on" goes back to, with its picture. @param {HTMLElement} pic @param {HTMLElement} words @param {object|null} step */

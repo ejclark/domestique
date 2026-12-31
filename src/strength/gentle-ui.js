@@ -1,4 +1,4 @@
-/** Draws the warm-up on the workout's screen (warm-up.css): the lifter in his place, what it is and how long, one line, and its two buttons (ask-ui.js). The words and the poses are gentle.js. */
+/** Draws the warm-up on the workout's screen (lift-look.css): the lifter in his place, what it is and how long, one line, and its two buttons (ask-ui.js). The words and the poses are gentle.js. */
 import { MOVES, moveAt } from '../lifter3d/moves/index.js';
 import { warmFigure, warmWords } from './gentle.js';
 

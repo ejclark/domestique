@@ -5,6 +5,7 @@
  * Each line is in this device's storage the moment it is heard. From there it goes to the lifter's private account by itself (words-out.js), and so does the report once the workout
  * is over (report-out.js); anywhere else it goes by their own tap (buddy-report.js). The Claude key never goes in, and redact() goes over every string on the way out as a last guard.
  */
+import { restSums } from './rest-flow.js';
 import { redact } from '../shape.js';
 import { K } from '../saved.js';
 import { join, unsent } from '../words-out.js';
@@ -188,6 +189,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
     `## ${i + 1} ${w.name} at ${new Date(w.at).toISOString()} build ${w.build}${w.not ? ', not counted by the lifter' : ''}: heard ${heardIn(w)}, calls ${w.calls ?? 0}, usd ${w.usd ?? 0}${w.dropped ? `, ${w.dropped} of the buddy's own lines dropped` : ''}`,
     '### sets',
     ...w.sets.map((s) => JSON.stringify(s)),
+    ...(w.lines.some(([, t]) => t === 'rest') ? ['### rests (seconds from the end of the planned rest to the first rep: where it stood for them, and where they were counted in)', JSON.stringify(restSums(w.lines.filter(([, t]) => t === 'rest').map(([, , d]) => d)))] : []),
     ...(w.gentle ? ['### warm-up and moves', JSON.stringify(w.gentle)] : []),
     ...(w.figure ? ['### the 3D lifter (seconds; tried and gap in ms, late in a hundred)', JSON.stringify(w.figure)] : []),
     '### lines',

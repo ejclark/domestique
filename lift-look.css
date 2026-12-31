@@ -14,3 +14,66 @@
   #live#live[data-tall="true"]:is([data-screen="rest"], [data-screen="ready"]) :is(.st-look, .st-look-now) { top: 152px; } /* where he has all the height, his name, the weight and the reps stand in that corner */
   .st-lift .st-look-to { padding: 0 8px; font-size: 15px; }
 }
+
+/* The lift once more, small, beside the lifter in a set (src/strength/peek-ui.js). It stands where the one quiet cue stands, and the cue waits. */
+.st-lift .st-peek { display: flex; align-items: center; gap: 14px; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--strong); text-align: left; cursor: pointer; }
+.st-lift .st-peek[hidden] { display: none; }
+.st-peek-fig { display: block; flex: none; width: 132px; height: 148px; border-radius: 12px; border: 1px solid var(--rule); }
+.st-lift .st-peek:focus-visible { outline: none; }
+.st-lift .st-peek:focus-visible .st-peek-fig { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }
+.st-peek-say { font: 700 17px/1.25 var(--font-text); color: var(--cue); max-width: 9em; }
+/* upright: over the corner of his picture, where nothing of him is */
+@media (orientation: portrait) {
+  .st-lift .st-peek { position: absolute; z-index: 3; right: 12px; top: 96px; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .st-peek-say { text-align: right; font-size: 15px; }
+}
+@media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
+  body.st-lift #live[data-screen="set"] > .st-peek { grid-area: say; justify-self: start; align-self: end; margin: 0 0 20px; } /* the button under it is taller than its row and reaches 12 px up into this one */
+  body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 192px; }
+  body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
+  #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
+  #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */
+  /* with the options open it stands over their buttons */
+  body.st-lift #live[data-screen="set"][data-options="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
+  body.st-lift #live[data-screen="set"][data-options="true"] .st-peek-fig { height: 146px; }
+}
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { .st-lift .st-peek { position: absolute; z-index: 3; left: 12px; bottom: 12px; } }
+/* the last rep is done: how to end the set is all there is to say */
+#live[data-count="finished"] > .st-peek { visibility: hidden; }
+
+/* The two minutes before the first lift (src/strength/warm-up.js, gentle-ui.js; ADR 0137): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
+   Go and Skip are the same size and the same color: neither is the one to press. */
+.st-lift #live#live[data-screen="warm"]:not([hidden]) { display: flex; flex-direction: column; position: relative; overflow: hidden; }
+#live#live[data-screen="warm"] > :is(.st-bar, .st-exercise, .st-label, .st-set-say) { position: relative; z-index: 2; } /* his room runs on behind the words */
+/* nothing here to look at from the other side: his own camera turns to what matters */
+#live#live:is([data-screen="warm"], [data-move="true"]) :is(.st-look, .st-look-now) { display: none; }
+.st-lift #live#live[data-screen="warm"] > .st-exercise { order: 1; margin: 10px 0 0; color: var(--strong); font: 700 min(44px, calc((100vw - 32px) / (var(--n, 12) * 0.5)))/1.05 var(--font-num); letter-spacing: -0.03em; text-wrap: balance; }
+#live#live[data-screen="warm"][data-going="false"] > .st-exercise { font-size: 34px; }
+#live#live[data-screen="warm"] > .st-label { order: 2; margin: 6px 0 0; color: var(--text); font: 600 18px/1.3 var(--font-text); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+/* how far along */
+#live#live[data-screen="warm"] > .st-label::after { content: ''; display: block; height: 6px; margin-top: 10px; border-radius: 3px; background: linear-gradient(var(--mark-cyan), var(--mark-cyan)) 0 / calc(100% * var(--gone, 0)) 100% no-repeat var(--rule); }
+#live#live[data-screen="warm"][data-going="false"] > .st-label::after { visibility: hidden; }
+.st-lift #live#live[data-screen="warm"] > .st-stage:not([hidden]) { order: 3; flex: 1 1 0; min-height: 120px; visibility: visible; margin: 0; }
+.st-lift #live#live[data-screen="warm"] > .st-set-say { order: 4; display: block; margin: 8px 0 0; color: var(--strong); font: 700 20px/1.25 var(--font-text); text-align: center; text-wrap: balance; min-height: 50px; }
+.st-lift #live#live[data-screen="warm"] > .st-ask-box:not([hidden]) { order: 5; position: relative; z-index: 2; width: auto; margin: 8px 0 0; padding: 0; border: 0; background: none; }
+#live#live[data-screen="warm"] > .st-ask-box .st-ask-line { display: none; } /* it stands on top, as the move's name does */
+#live#live[data-screen="warm"] > .st-ask-box .st-ask-say { margin: 0 0 8px; color: var(--text); font-size: 16px; text-align: center; }
+.st-lift #live#live[data-screen="warm"] > .st-ask-box .st-ask-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; }
+.st-lift #live#live[data-screen="warm"] > .st-ask-box .st-ask-ways button { min-height: 64px; font-size: 21px; }
+
+@media (orientation: landscape), (min-width: 600px) {
+  /* a laptop or a TV: the words on the left, him on the right, as in a rest */
+  .st-lift #live#live[data-screen="warm"]:not([hidden]) { display: grid; grid-template: "bar bar" auto ". him" minmax(0, 1fr) "name him" auto "time him" auto "say him" auto "ways him" auto "end him" minmax(0, 1fr) / minmax(0, 42fr) minmax(0, 58fr); column-gap: 32px; }
+  #live#live[data-screen="warm"] > .st-bar { grid-area: bar; }
+  .st-lift #live#live[data-screen="warm"] > .st-exercise { grid-area: name; font-size: clamp(30px, calc(4.6 * var(--vw, 1vw)), 84px) !important; }
+  #live#live[data-screen="warm"] > .st-label { grid-area: time; font-size: clamp(16px, calc(1.6 * var(--vw, 1vw)), 28px); }
+  .st-lift #live#live[data-screen="warm"] > .st-stage:not([hidden]) { grid-area: him; }
+  .st-lift #live#live[data-screen="warm"] > .st-set-say { grid-area: say; margin-top: 20px; min-height: 0; font-size: clamp(17px, calc(1.9 * var(--vw, 1vw)), 32px); text-align: left; }
+  .st-lift #live#live[data-screen="warm"] > .st-ask-box:not([hidden]) { grid-area: ways; margin-top: 20px; max-width: 460px; }
+  #live#live[data-screen="warm"] > .st-ask-box .st-ask-say { text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  .st-lift #live#live[data-screen="warm"] > .st-set-say { margin-top: 6px; min-height: 0; }
+  .st-lift #live#live[data-screen="warm"] > .st-ask-box:not([hidden]) { margin-top: 6px; }
+  .st-lift #live#live[data-screen="warm"] > .st-ask-box .st-ask-ways button { min-height: 46px; font-size: 17px; }
+}
