@@ -14,11 +14,11 @@ const workout = (slow) => { const events = play({ Listener, said, end, slow }); 
 test('a whole workout on good connections: heard, at once, never deaf', () => {
   const { f, events } = workout(() => false);
   assert.deepEqual(unfit(f), [], JSON.stringify(f));
-  assert.ok(events.filter((e) => e.k === 'start').length < 80, 'a quiet room costs no more starts than Chrome itself asks for');
+  assert.ok(events.filter((e) => e.k === 'start').length < 130, 'it starts again for a long line (90 times in this workout, 54 of them by Chrome itself), not without end');
 });
 
-// Fails on the listener of Dec 30, as it should: it is the workout Eric had. The fix of the listener takes this mark off.
-test('a whole workout with one connection in three slow: still heard, still soon, never deaf in silence', { todo: 'the listener waits for a slow connection instead of dropping it' }, () => {
+// The workout Eric had on Dec 30. The listener of that night fails it: 9 s late, and deaf for 87 s without a word about it.
+test('a whole workout with one connection in three slow: still heard, still soon, never deaf in silence', () => {
   const { f } = workout((session) => session % 3 === 1);
   assert.deepEqual(unfit(f), [], JSON.stringify(f));
 });

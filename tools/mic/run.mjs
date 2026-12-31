@@ -182,7 +182,7 @@ async function listen({ way, fresh, file, ear, interim, props }) {
     }
   };
   const { Listener } = await import(ear);
-  const make = () => new Listener({ Recognition, tends: true, onHeard: (text, conf, over, w) => add('heard', { text, conf, open: Math.round(w.openMs) / 1000, early: w.early }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }), onSame: () => add('same') });
+  const make = () => new Listener({ Recognition, tends: true, onHeard: (text, conf, over, w) => add('heard', { text, conf, open: Math.round(w.openMs) / 1000, early: w.early, late: w.late }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }), onSame: () => add('same') });
   window.ears = make();
   window.ears.start();
   if (fresh) setInterval(() => { window.ears.stop(); window.ears = make(); window.ears.start(); }, fresh * 1000);

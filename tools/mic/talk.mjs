@@ -46,7 +46,10 @@ export const HEARD = 0.6;
 
 /** Every word in the order it was written down, with the second it first stood there. A session's text only grows, so a word's place in it says when it came. @param {{k: string, t: number, id?: number, i?: number, got?: [number, number, string][], text?: string}[]} events @param {'result'|'heard'} from the browser's own words, or the lines our listener passed on */
 export function written(events, from = 'result') {
-  if (from === 'heard') return events.filter((e) => e.k === 'heard').flatMap((e) => plain(e.text).map((w) => ({ w, t: e.t })));
+  if (from === 'heard') { // a late line comes from the session before: he said it before the one that listens now began
+    let began = 0;
+    return events.map((e) => { if (e.k === 'start') began = e.t; return { ...e, at: e.late ? began : e.t }; }).filter((e) => e.k === 'heard').sort((x, y) => x.at - y.at).flatMap((e) => plain(e.text).map((w) => ({ w, t: e.t })));
+  }
   const by = new Map(); // a session asked to stop goes on writing beside the next one
   for (const e of events) {
     if (e.k !== 'result') continue;

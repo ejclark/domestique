@@ -22,6 +22,11 @@ test('a word came when it first stood there, not each time the line is sent agai
   assert.equal(both.map((x) => x.w).join(' '), 'the blue towel is wet hello', 'a session that is still writing while the next one listens');
 });
 
+test('a line that comes late from a slow connection counts as said before the next one', () => {
+  const ev = [{ k: 'heard', t: 2, text: 'the blue' }, { k: 'start', t: 3 }, { k: 'heard', t: 7, text: 'hello can you hear me' }, { k: 'heard', t: 9, text: 'towel is wet', late: true }];
+  assert.equal(written(ev, 'heard').map((x) => x.w).join(' '), 'the blue towel is wet hello can you hear me');
+});
+
 test('heard at once, heard late and never heard are told apart', () => {
   const now = fared(said, written([grows(1, 3.2, 'the blue towel is wet'), grows(2, 6.1, 'hello can you hear me')]));
   assert.deepEqual(now.map((r) => r.lag), [0.2, 0.1]);

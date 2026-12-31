@@ -55,7 +55,7 @@ export function play({ Listener, said, slow = () => false, end }) {
   }
   const mic = new Listener({
     Recognition, tends: true, now: () => now * 1000, setTimer: (f, ms) => at(now + ms / 1000, f), clearTimer: off,
-    onHeard: (text, conf, over, w) => add('heard', { text, conf, early: w.early }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }),
+    onHeard: (text, conf, over, w) => add('heard', { text, conf, early: w.early, late: w.late }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }),
   });
   mic.start();
   for (;;) {
