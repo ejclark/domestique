@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/critic/walk.mjs",
+  "--out",
+  "{out}",
+  "--as",
+  "lift",
+  "--size",
+  "1512x860",
+  "--laptop",
+  "--ask"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 3
+}
