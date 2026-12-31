@@ -4,6 +4,7 @@
  * Written after a "Ready?" ran off the right edge of one screen the old check never opened: this one opens each kind.
  */
 import { worldSource } from '../rehearse/world.js';
+import { MISSED } from './taps.mjs';
 
 /** The most words on a set or rest screen. Not counted: numbers and their units, what a button says, an answer they asked for, what is written on a picture (the weight to get, the bench), the one line at the foot of a rest, and how to hold the weight, which was that line until the three steps took its place. */
 export const MOST_WORDS = 13;
@@ -106,7 +107,8 @@ const walk = (name, store) => ({
         await p.evaluate('rehearsal.run(300)');
         const v = await p.evaluate(LOOK);
         if (/^(set|rest)/.test(v.screen)) most = Math.max(most, v.words.length);
-        for (const f of faults(v)) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
+        const missed = size.width === 412 || size.width === 1512 ? await p.evaluate(MISSED) : []; // a tap on what is drawn (taps.mjs)
+        for (const f of [...faults(v), ...missed]) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
       }
     };
     /** One lifter uses the buttons, the other never touches the page after Start: a word does what each button does. */
