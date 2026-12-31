@@ -5,6 +5,8 @@
  */
 /** Their name for the store of what was downloaded. */
 const STORE = 'moonshine-models-v1';
+/** Our mark in it: the model once came whole and worked. Without it the page says that there is something to download. */
+const WHOLE = '/two-mics/whole';
 const ARCH = { tiny: 2, small: 4, medium: 5 };
 let stream = null, due = false, sound = 0, busy = 0, told = 0;
 /** Our own ear for the end of a line: loud, and then so many tenths of a second quiet. Its makers' waits longer (cut, 0: only theirs). */
@@ -41,6 +43,8 @@ const downloader = (AssetDownloader, onProgress) => new (class extends AssetDown
       const r = await fetch(url, { signal: ctl.signal });
       if (!r.ok) throw new Error(`the download answered ${r.status}`);
       const bytes = await this.readWithProgress(r, url), b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      const size = Number(r.headers.get('content-length'));
+      if (size && !r.headers.get('content-encoding') && size !== b.byteLength) throw new Error('the download broke off');
       this.finishFile(b.byteLength);
       await store?.put(url, new Response(b.slice())).catch(() => {});
       return b;
@@ -59,6 +63,7 @@ async function load(d) {
   stream.addListener({ onLineTextChanged: tell(false), onLineCompleted: tell(true), onError: (e) => postMessage({ k: 'fail', why: String(e.error) }) });
   stream.start();
   cut = d.cut;
+  await caches.open(STORE).then((c) => c.put(WHOLE, new Response('yes'))).catch(() => {});
   postMessage({ k: 'ready' });
 }
 function hear(x) {
@@ -68,6 +73,8 @@ function hear(x) {
   if (!due) { due = true; setTimeout(pass, 0); }
 }
 onmessage = async ({ data: d }) => {
-  if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: await (d.k === 'have' ? caches.has(STORE) : caches.delete(STORE)).catch(() => false) }); return; }
-  try { if (d.k === 'load') await load(d); else if (stream) hear(d.x); } catch (e) { postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) }); }
+  if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: Boolean(await (d.k === 'have' ? caches.has(STORE).then((is) => is && caches.open(STORE).then((c) => c.match(WHOLE))) : caches.delete(STORE)).catch(() => false)) }); return; }
+  try { if (d.k === 'load') await load(d); else if (stream) hear(d.x); } catch (e) {
+    if (d.k === 'load' && !/download/.test(e?.message)) await caches.delete(STORE).catch(() => false); // whatever is wrong with what is kept, the next try starts afresh
+    postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) }); }
 };

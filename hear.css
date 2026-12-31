@@ -31,5 +31,7 @@
 .hr th, .hr td { padding: 12px 0; border-bottom: 1px solid var(--rule); text-align: right; }
 .hr th:first-child { text-align: left; font-weight: 500; }
 .hr td, .hr tr:first-child th { color: var(--strong); font-weight: 700; }
+.hr button:disabled { opacity: .5; }
+.hr.wide h1 + h1 { margin-top: -8px; }
 .hr button.quiet { min-height: 48px; background: none; color: var(--muted); font-size: 18px; }
 .hr a { color: var(--strong); }

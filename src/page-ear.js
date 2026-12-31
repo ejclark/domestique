@@ -30,12 +30,12 @@ async function flow(track, give) {
 export const TUNED = { size: 'small', tune: { vad_window_duration: '0.2', transcription_interval: '0.1', vad_threshold: '0.3' }, every: 0.1, cut: 3 };
 
 /**
- * @param {{worker: () => Worker, engine: string, size?: string, terms?: string[], tune?: Record<string, string>, every?: number, cut?: number, tell?: (kind: string, data?: object) => void}} o
- *   engine: the address of the engine's own index.js; terms: words to expect; tell: what it is doing (loading, ready, pass, cut, fail)
+ * @param {{worker: () => Worker, engine: string, size?: string, terms?: string[], tune?: Record<string, string>, every?: number, cut?: number, sound?: () => Promise<MediaStreamTrack>, tell?: (kind: string, data?: object) => void}} o
+ *   engine: the address of the engine's own index.js; terms: words to expect; sound: a microphone that is open already; tell: what it is doing (loading, ready, pass, cut, fail: also later, when the engine or the microphone dies)
  * @returns {{Recognition: typeof EventTarget, load: () => Promise<void>, close: () => void}} load may be called ahead; the first start does it otherwise
  */
-export function pageEar({ worker, engine, size = 'small', terms, tune = {}, every = 0.3, cut = 0, tell = () => {} }) {
-  let w = null, loaded = null, opened = null, track = null, on = null;
+export function pageEar({ worker, engine, size = 'small', terms, tune = {}, every = 0.3, cut = 0, sound = async () => (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0], tell = () => {} }) {
+  let w = null, loaded = null, opened = null, track = null, on = null, shut = false;
   const load = () => (loaded ??= new Promise((ok, no) => {
     const at = performance.now(), fail = (why) => { tell('fail', { why }); no(new Error(why)); };
     w = worker();
@@ -50,8 +50,10 @@ export function pageEar({ worker, engine, size = 'small', terms, tune = {}, ever
   }));
   /** The microphone, once: each session after the first goes on with the same sound. */
   const open = (given) => (opened ??= (async () => {
-    track = given ?? (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0];
-    flow(track, (x) => w?.postMessage({ k: 'sound', x }, [x.buffer]));
+    track = given ?? await sound();
+    if (shut) return void track.stop(); // closed while the browser was still asking
+    const gone = () => { if (!shut) tell('fail', { why: 'the microphone went away' }); };
+    flow(track, (x) => w?.postMessage({ k: 'sound', x }, [x.buffer])).then(gone, gone);
   })());
 
   class Recognition extends EventTarget {
@@ -93,5 +95,5 @@ export function pageEar({ worker, engine, size = 'small', terms, tune = {}, ever
       setTimeout(() => { this.say('audioend'); this.say('end'); }, 0);
     }
   }
-  return { Recognition, load, close: () => { track?.stop(); w?.terminate(); w = on = null; } };
+  return { Recognition, load, close: () => { shut = true; track?.stop(); w?.terminate(); w = on = null; } };
 }

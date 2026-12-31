@@ -20,7 +20,7 @@ const out = resolve(opt('--out') ?? mkdtempSync(join(tmpdir(), 'two-'))), dir = 
 mkdirSync(out, { recursive: true });
 execFileSync('sudo', ['apt-get', 'update', '-qq']);
 execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils']);
-const voice = Object.fromEntries(LINES.map((l, i) => { const f = join(dir, `${i}.wav`); execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
+const voice = Object.fromEntries([...new Set(Object.values(LINES).flat())].map((l, i) => { const f = join(dir, `${i}.wav`); execFileSync('pico2wave', ['-l', 'en-US', '-w', f, l]); return [l, readFileSync(f).toString('base64')]; }));
 let url = opt('--url'), home = null;
 if (!url) {
   const site = mkdtempSync(join(tmpdir(), 'two-site-'));
@@ -29,7 +29,7 @@ if (!url) {
   url = home.url;
 }
 const speaks = `(() => { const V = ${JSON.stringify(voice)}; let ac, box; navigator.mediaDevices.getUserMedia = async () => { ac = new AudioContext(); box = ac.createMediaStreamDestination(); await ac.resume();
-  let was = ''; setInterval(async () => { const now = document.querySelector('.say b')?.textContent ?? ''; if (now === was) return; was = now; if (!V[now]) return; const s = ac.createBufferSource(); s.buffer = await ac.decodeAudioData(Uint8Array.from(atob(V[now]), (c) => c.charCodeAt(0)).buffer); s.connect(box); s.start(ac.currentTime + 0.3); }, 50);
+  let was = ''; setInterval(async () => { const now = document.querySelector('.say p')?.textContent === 'Say' ? document.querySelector('.say b').textContent : ''; if (now === was) return; was = now; if (!V[now]) return; const s = ac.createBufferSource(); s.buffer = await ac.decodeAudioData(Uint8Array.from(atob(V[now]), (c) => c.charCodeAt(0)).buffer); s.connect(box); s.start(ac.currentTime + 0.3); }, 50);
   return box.stream; };
   window.SpeechRecognition = window.webkitSpeechRecognition = class extends EventTarget { start() { setTimeout(() => this.onstart?.({}), 0); } stop() { setTimeout(() => this.onend?.({}), 0); } abort() { this.stop(); } }; })()`;
 const browser = await launch(findChrome());

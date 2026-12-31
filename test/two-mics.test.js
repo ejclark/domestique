@@ -2,38 +2,47 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LINES, PARTS, outcome, understood } from '../src/two-mics.js';
+import { LINES, PARTS, better, outcome, understood } from '../src/two-mics.js';
 import { pageEar } from '../src/page-ear.js';
 import { Listener } from '../src/talk-listen.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
+const ALL = Object.values(LINES).flat();
 test('a line is understood when the lifting page would do the same thing, however it is written', () => {
-  for (const l of LINES) { assert.ok(understood(l, l), l); assert.ok(understood(l, `${l[0].toUpperCase()}${l.slice(1)}.`), l); }
+  for (const l of ALL) { assert.ok(understood(l, l), l); assert.ok(understood(l, `${l[0].toUpperCase()}${l.slice(1)}.`), l); }
   assert.ok(understood('eight reps', '8 reps') && understood('twenty five pounds', '25 pounds'));
   assert.ok(!understood('eight reps', '8 rats') && !understood('eight reps', 'ten reps') && !understood('done', '') && !understood('yes', 'no'));
-  assert.ok(LINES.every((l, i) => !understood(l, LINES[(i + 1) % LINES.length])), 'a late answer could be taken for the next line');
+  for (const part of PARTS) assert.ok(LINES[part].every((l, i) => !i || !understood(l, LINES[part][i - 1])), 'a late answer could be taken for the next line');
 });
 
-const rows = (own, chrome) => PARTS.flatMap((part) => LINES.map((line, i) => ({ part, line, own: { ms: i < own ? 800 : null, got: 'x' }, chrome: { ms: i < chrome ? 1200 : null, got: '' } })));
-const told = (own, chrome, more = {}) => outcome({ rows: rows(own, chrome), alone: { own: ['oh baby', 'one more'], chrome: [] }, drawn: { before: 60, during: 59 }, busy: 0.4, ...more });
-
-test('he is told who heard him better, and a line or two of twenty is no difference', () => {
-  assert.equal(told(9, 7).title, 'The new one heard you better');
-  assert.equal(told(7, 9).title, 'Chrome heard you better');
-  assert.equal(told(9, 8).title, 'They heard you about the same');
-  const o = told(9, 7);
-  assert.deepEqual(o.table.slice(1), [['Understood in quiet', '9 of 10', '7 of 10'], ['Understood over music', '9 of 10', '7 of 10'], ['Time to understand', '0.8 s', '1.2 s'], ['Words it took from the music', '4', '0']]);
-  assert.match(o.text, /Chrome missed: .*skip this one \(music\): nothing/);
-  assert.deepEqual(told(0, 0).table[3].slice(1), ['–', '–']);
+/** So many lines that only the new one got, only Chrome, both. */
+const half = (part, own, chrome, both) => [[own, 800, null], [chrome, null, 1200], [both, 900, 1300]].flatMap(([n, a, b]) => Array.from({ length: n }, () => ({ part, line: 'done', own: { ms: a, got: 'x' }, chrome: { ms: b, got: '' } })));
+test('who heard better: only what one got and the other didn’t counts, and little is called little', () => {
+  assert.equal(better(half('quiet', 4, 0, 6)), 'the new one, clearly');
+  assert.equal(better(half('quiet', 3, 0, 7)), 'the new one, by a little');
+  assert.equal(better(half('quiet', 1, 4, 5)), 'Chrome, by a little');
+  assert.equal(better(half('quiet', 0, 6, 0)), 'Chrome, clearly');
+  assert.equal(better(half('quiet', 2, 1, 7)), 'about the same');
+  assert.equal(better(half('quiet', 0, 0, 0)), 'about the same');
 });
 
-test('a laptop that can’t keep up, a choppy page and a lost line to Google are said', () => {
-  assert.deepEqual(told(9, 9).notes, ['The page stayed smooth: 59 pictures a second.']);
-  assert.match(told(9, 9, { busy: 0.95 }).notes[0], /couldn’t keep up/);
-  assert.match(told(9, 9, { drawn: { before: 60, during: 40 } }).notes[0], /choppy: 40 pictures a second, 60 before/);
-  assert.match(told(9, 9, { lost: true }).notes.at(-1), /lost its line to Google/);
-  assert.match(told(9, 9, { busy: null }).text, /smooth/);
+const told = (more = {}) => outcome({ rows: [...half('quiet', 4, 0, 5), ...half('music', 1, 3, 5)], alone: { own: ['oh baby', 'one more'], chrome: [] }, drawn: { before: 60, during: 59 }, busy: 0.4, ...more });
+test('each half has a line of its own, so one never hides the other', () => {
+  const o = told();
+  assert.deepEqual(o.title, ['In quiet: the new one, clearly', 'Over music: Chrome, by a little']);
+  assert.deepEqual(o.table.slice(1), [['Understood in quiet', '9 of 9', '5 of 9'], ['Understood over music', '6 of 9', '8 of 9'], ['From showing to understood', '0.9 s', '1.3 s'], ['Words taken from the music, fewer is better', '4', '0']]);
+  assert.match(o.text, /Chrome missed: .*done \(quiet\): nothing/);
+  assert.deepEqual(told({ rows: half('quiet', 0, 0, 0) }).table[3].slice(1), ['–', '–']);
+});
+
+test('a laptop that can’t keep up, a choppy page and a lost connection to Google are said', () => {
+  assert.deepEqual(told({ rows: [...half('quiet', 0, 0, 20), ...half('music', 0, 0, 20)] }).notes, ['The page stayed smooth: 59 pictures a second.']);
+  assert.match(told().notes.at(-1), /can still be luck/);
+  assert.ok(told({ busy: 0.95 }).notes.some((n) => /couldn’t keep up/.test(n)));
+  assert.ok(told({ drawn: { before: 60, during: 40 } }).notes.some((n) => /choppy: 40 pictures a second, 60 before/.test(n)));
+  assert.ok(told({ drawn: { before: null, during: null } }).notes.every((n) => !/pictures/.test(n)), 'nothing was counted, so nothing is said');
+  assert.match(told({ lost: true }).notes[0], /lost its connection to Google/);
 });
 
 test('our listener takes the one inside the page for the browser’s own', async () => {
@@ -68,7 +77,7 @@ test('the headers are for this page alone: no other page asks for its helper, an
   assert.match(read('src/two-mics-page.js'), /register\('two-mics-sw\.js', \{ scope: 'two-mics\.html' \}\)/);
   for (const f of ['src/app.js', 'src/strength/main.js', 'sw.js']) assert.doesNotMatch(read(f), /two-mics|Embedder/);
   for (const f of ['src/app.js', 'src/strength/main.js', 'src/talk-listen.js']) assert.doesNotMatch(read(f), /page-ear/);
-  assert.doesNotMatch(read('two-mics-sw.js'), /caches/);
+  assert.doesNotMatch(read('two-mics-sw.js').replace(/caches\.open\('domestique-lists'\)\.then\(\(c\) => c\.delete\(new URL\('last\/two-mics\.html'/, ''), /caches/, 'of the app’s stores it touches one note, the one about this page');
   assert.doesNotMatch(read('src/two-mics-page.js'), /localStorage|indexedDB|sendBeacon|method: 'POST'/);
   assert.match(read('.github/workflows/build-site.sh'), /two-mics\.html two-mics-sw\.js two-mics-worker\.js/);
 });

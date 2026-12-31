@@ -9,11 +9,13 @@ import { MIC, must } from './walk.mjs';
 
 const h1 = (re) => `${re}.test(document.querySelector('h1')?.textContent)`;
 export const state = (s) => `document.documentElement.dataset.state === '${s}'`;
+/** What is there to hear: the line that he is to say, or the song once it is alone. */
+const LINE = `window.line = () => { const [a, b] = ['.say p', '.say b'].map((q) => document.querySelector(q)?.textContent ?? ''); return a === 'Say' ? b : /^Say nothing/.test(a) && b === '5' ? 'song' : ''; }`;
 /** Chrome's own, made up: it writes the line on the screen, except every third, and nothing while nobody talks. */
 const CHROME = `window.SpeechRecognition = window.webkitSpeechRecognition = class extends EventTarget {
   start() { setTimeout(() => this.onstart?.({}), 0); let was = '', n = 0; const all = []; this.t = setInterval(() => {
-    const now = document.querySelector('.say b')?.textContent ?? ''; if (now === was) return; was = now;
-    if (!now || now === 'Shh' || (n += 1) % 3 === 0) return;
+    const now = window.line(); if (now === was) return; was = now;
+    if (!now || now === 'song' || (n += 1) % 3 === 0) return;
     all.push(Object.assign([{ transcript: now, confidence: 0.9 }], { isFinal: true })); this.onresult?.({ resultIndex: all.length - 1, results: all });
   }, 20); }
   stop() { clearInterval(this.t); setTimeout(() => this.onend?.({}), 0); } abort() { this.stop(); }
@@ -25,11 +27,11 @@ const WORKER = `window.workers = 0; window.Worker = class {
   postMessage(d) {
     if (d.k === 'have') return this.say({ k: 'have', is: false });
     if (d.k !== 'load') return;
-    this.n = window.workers += 1;
+    this.n = window.workers += 1; window.workerNow = this;
     this.say({ k: 'loading', got: 80e6, all: 165e6 });
     if (this.n === 1) return this.say({ k: 'fail', why: 'the download stopped' });
     this.say({ k: 'ready' }); let was = '';
-    this.t = setInterval(() => { this.say({ k: 'pass', sound: 10, busy: 4 }); const now = document.querySelector('.say b')?.textContent ?? ''; if (!now || now === was) return; was = now; this.say({ k: 'line', text: now === 'Shh' ? 'oh baby' : now, done: true }); }, 20);
+    this.t = setInterval(() => { this.say({ k: 'pass', sound: 10, busy: 4 }); const now = window.line(); if (now === was) return; was = now; if (now) this.say({ k: 'line', text: now === 'song' ? 'oh baby' : now, done: true }); }, 20);
   }
   terminate() { clearInterval(this.t); }
 }`;
@@ -41,7 +43,7 @@ export async function walk(p, { shot = async () => {}, wait = 20000 } = {}) {
   await p.waitFor(`${h1('/First in quiet/')} && document.getElementById('next')`, 'both microphones, open', wait);
   await shot('2-quiet');
   await p.tap('#next');
-  await p.waitFor(`document.querySelector('.say b')?.textContent === ${JSON.stringify(LINES[0])}`, 'the first line');
+  await p.waitFor(`document.querySelector('.say b')?.textContent === ${JSON.stringify(LINES.quiet[0])}`, 'the first line');
   await shot('3-line');
   await p.waitFor(`${h1('/with your playlist/')} && document.getElementById('next')`, 'the second half', 90000);
   await shot('4-music');
@@ -69,7 +71,7 @@ async function both(cdp, here, base) {
   await phone.waitFor(`document.documentElement.dataset.ready === 'two-mics'`, 'the page on a phone');
   must(await phone.evaluate(state('phone')), 'a phone is offered 165 MB it has no memory for');
   const lap = await cdp.page(MAC_LAPTOP);
-  await lap.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC};${CHROME};${WORKER};${QUICK}` });
+  await lap.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC};${LINE};${CHROME};${WORKER};${QUICK}` });
   // the lifting page was here first, with the app's own helper
   await lap.go(`${base}strength.html`);
   await lap.waitFor(`navigator.serviceWorker.ready.then(() => true)`, 'the app’s own helper');
@@ -81,7 +83,20 @@ async function both(cdp, here, base) {
   must(/the download stopped/.test(await lap.evaluate('document.body.innerText')) && await lap.evaluate(`Boolean(document.querySelector('a[href="hear.html"]'))`), 'a broken download doesn’t say so, or takes the old test away');
   await lap.tap('#start');
   const got = await walk(lap);
-  must(/The new one heard you better/.test(got.seen) && /Understood in quiet: new 10 of 10, Chrome [67] of 10/.test(got.text) && /Words it took from the music: new 2, Chrome 0/.test(got.text), `it was told: ${got.text}`);
+  must(/In quiet: the new one, by a little/.test(got.seen) && /Understood in quiet: new 10 of 10, Chrome 7 of 10/.test(got.text) && /Words taken from the music, fewer is better: new 2, Chrome 0/.test(got.text), `it was told: ${got.text}`);
+  // a second try adds up, and a microphone that dies on the way ends the test instead of losing him lines
+  await lap.tap('#again');
+  await lap.waitFor(`${h1('/First in quiet/')} && document.getElementById('next')`, 'the second try');
+  await lap.tap('#next');
+  await lap.waitFor(`document.querySelector('.say p')?.textContent === 'Say'`, 'a line of the second try');
+  await lap.evaluate(`window.streams.at(-1).getTracks().forEach((t) => t.stop()), window.workerNow.say({ k: 'fail', why: 'the engine died' })`);
+  await lap.waitFor(state('stopped'), 'word that a microphone died');
+  must(await lap.evaluate(`new Promise((ok) => setTimeout(() => ok(${state('stopped')} && !document.querySelector('.say')), 700))`), 'the test goes on behind the word that it stopped');
+  // the engine's real worker starts under the headers the helper sends: it answers whether the model is here
+  const bare = await cdp.page(MAC_LAPTOP);
+  await bare.go(`${base}two-mics.html`);
+  await bare.waitFor(state('start'), 'the page with its real worker', 20000);
+  must(await bare.evaluate(`crossOriginIsolated && new Promise((ok) => { const w = new Worker('two-mics-worker.js', { type: 'module' }); w.onmessage = ({ data }) => ok(data.k === 'have' && data.is === false); w.onerror = () => ok(false); w.postMessage({ k: 'have' }); })`), 'the real worker doesn’t start under the headers');
   // and the app is as it was: its own helper, none of the headers
   await lap.go(`${base}strength.html`);
   await lap.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page after it', 60000);
