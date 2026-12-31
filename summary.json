@@ -1,0 +1,79 @@
+{
+ "plan": [
+  [
+   "ramble",
+   40,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "test",
+   2,
+   4
+  ]
+ ],
+ "net": [],
+ "way": "local",
+ "music": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 13,
+  "heard": 0,
+  "half": null,
+  "nine": null,
+  "worst": null,
+  "missed": [
+   3,
+   6,
+   10,
+   14,
+   16,
+   18,
+   20,
+   23,
+   26,
+   30,
+   33,
+   57,
+   62
+  ]
+ },
+ "listener": {
+  "lines": 13,
+  "heard": 0,
+  "half": null,
+  "nine": null,
+  "worst": null,
+  "missed": [
+   3,
+   6,
+   10,
+   14,
+   16,
+   18,
+   20,
+   23,
+   26,
+   30,
+   33,
+   57,
+   62
+  ]
+ },
+ "results": 0,
+ "counts": {
+  "local": 2,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "soundstart": 1,
+  "speechstart": 1
+ },
+ "scraps": 0,
+ "heard": 0,
+ "errors": []
+}
