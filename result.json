@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/killed.mjs",
+  "--after",
+  "1",
+  "--of",
+  "ride",
+  "--times",
+  "12"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 153
+}
