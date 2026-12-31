@@ -1,0 +1,338 @@
+[
+ {
+  "id": "H01",
+  "page": "strength.html",
+  "kind": "order",
+  "what": "The call shortly before the rest ends announces the set after the next one, so the person gets ready for the wrong lift, weight or set.",
+  "where": "rest, about ten seconds before the next set",
+  "edits": [
+   {
+    "file": "src/strength/session.js",
+    "from": "next: this.next, sec: latest.sec + leadSec",
+    "to": "next: this.steps[this.i + 2] ?? this.next, sec: latest.sec + leadSec"
+   }
+  ]
+ },
+ {
+  "id": "H02",
+  "page": "strength.html",
+  "kind": "control",
+  "what": "Asking for more rest is confirmed as added, but the clock keeps its old time and the next set starts just as soon.",
+  "where": "rest, after tapping or saying more rest",
+  "edits": [
+   {
+    "file": "src/strength/session.js",
+    "from": "this.restEnd += sec * 1000;\n    this.restSec += sec;",
+    "to": "this.restSec += sec;"
+   }
+  ]
+ },
+ {
+  "id": "H03",
+  "page": "strength.html",
+  "kind": "lost",
+  "what": "Correcting how many reps were left on a set already answered is not kept: the first answer stays.",
+  "where": "rest, fixing the last set's answer",
+  "edits": [
+   {
+    "file": "src/strength/session.js",
+    "from": "if (rir != null) row.rir = Math.max(0, Math.min(4, rir));",
+    "to": "if (rir != null) row.rir ??= Math.max(0, Math.min(4, rir));"
+   }
+  ]
+ },
+ {
+  "id": "H04",
+  "page": "strength.html",
+  "kind": "lost",
+  "what": "A change to the equipment the person owns is not kept: the old value is back and the plan keeps using it.",
+  "where": "plan and settings, equipment",
+  "edits": [
+   {
+    "file": "src/strength/store.js",
+    "from": "d.kit = { ...d.kit, ...kit };",
+    "to": "d.kit = { ...kit, ...d.kit };"
+   }
+  ]
+ },
+ {
+  "id": "H05",
+  "page": "strength.html",
+  "kind": "control",
+  "what": "Back does not undo a change to the weight ahead or a lift just left out: it takes back something earlier instead, such as the set already finished.",
+  "where": "rest or before the first set, tapping or saying back",
+  "edits": [
+   {
+    "file": "src/strength/step-back.js",
+    "from": "was.i !== s.i || was.steps !== s.steps || was.restSec",
+    "to": "was.i !== s.i || was.restSec"
+   }
+  ]
+ },
+ {
+  "id": "H06",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "When paused, the coach tells the person to say a word that does not carry the workout on, while the screen names another one.",
+  "where": "pause",
+  "edits": [
+   {
+    "file": "src/strength/buddy-words.js",
+    "from": "PAUSED_LINE = 'Paused. Say carry on.'",
+    "to": "PAUSED_LINE = 'Paused. Say done when you\\'re back.'"
+   }
+  ]
+ },
+ {
+  "id": "H07",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The start screen says the workout would be done at the present minute, although the same line gives it the better part of an hour.",
+  "where": "start screen, the line that says how long it takes",
+  "edits": [
+   {
+    "file": "src/strength/main.js",
+    "from": "planSec(steps, ownPace(store.sessions)) * 1000)",
+    "to": "planSec(steps, ownPace(store.sessions)))"
+   }
+  ]
+ },
+ {
+  "id": "H08",
+  "page": "strength.html",
+  "kind": "words",
+  "what": "The line about a heavier weight next time has its two numbers the wrong way round, so a lift that goes up reads as going down.",
+  "where": "the end, what changes next time",
+  "edits": [
+   {
+    "file": "src/strength/words.js",
+    "from": "`Up next time: ${w(n.from)} → ${w(n.weight)}, aim",
+    "to": "`Up next time: ${w(n.weight)} → ${w(n.from)}, aim"
+   }
+  ]
+ },
+ {
+  "id": "H09",
+  "page": "strength.html",
+  "kind": "control",
+  "what": "The switch for doing lifts in pairs springs back when tapped and changes nothing in the plan.",
+  "where": "plan and settings",
+  "edits": [
+   {
+    "file": "src/strength/main.js",
+    "from": "store.setPrefs({ superset: e.target.checked });",
+    "to": "store.setPrefs({ superset: store.data.superset });"
+   }
+  ]
+ },
+ {
+  "id": "H10",
+  "page": "strength.html",
+  "kind": "order",
+  "what": "The workout is paused, but the clock on the screen runs on as if it were not.",
+  "where": "pause during a rest",
+  "edits": [
+   {
+    "file": "src/strength/session.js",
+    "from": "const now = this.asked ? this.stillFrom : at;",
+    "to": "const now = at;"
+   }
+  ]
+ },
+ {
+  "id": "H11",
+  "page": "strength.html",
+  "kind": "lost",
+  "what": "Saving a body measurement for an earlier day makes the newer readings disappear from the progress screen.",
+  "where": "history and progress, adding a measurement",
+  "edits": [
+   {
+    "file": "src/strength/body-log.js",
+    "from": "v.tape.filter((t) => t.day !== day)",
+    "to": "v.tape.filter((t) => t.day < day)"
+   }
+  ]
+ },
+ {
+  "id": "H12",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "The rest clock is tiny on an upright phone and can't be read from where the person rests.",
+  "where": "rest, phone held upright",
+  "edits": [
+   {
+    "file": "lift-phone-rest.css",
+    "from": "align-self: end; margin: 0; color: var(--strong); font: 700 var(--foot)/0.8 var(--font-num)",
+    "to": "align-self: end; margin: 0; color: var(--strong); font: 700 18px/0.8 var(--font-num)"
+   }
+  ]
+ },
+ {
+  "id": "H13",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "The buttons for how many reps were left are too low to hit with a tired thumb.",
+  "where": "rest, answering how many were left",
+  "edits": [
+   {
+    "file": "lift-strip.css",
+    "from": "button { min-height: 50px; height: 50px; }",
+    "to": "button { min-height: 22px; height: 22px; }"
+   }
+  ]
+ },
+ {
+  "id": "H14",
+  "page": "strength.html",
+  "kind": "layout",
+  "what": "The note that says why the coach can't hear or talk stands in a colour that hardly differs from the background.",
+  "where": "start screen, phone held upright",
+  "edits": [
+   {
+    "file": "lift-phone-start.css",
+    "from": ".st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--text);",
+    "to": ".st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--rule);"
+   }
+  ]
+ },
+ {
+  "id": "H15",
+  "page": "ride.html",
+  "kind": "control",
+  "what": "Offered to start the next interval early by pushing on or to rest by easing off, the ride does the opposite of what the legs answer.",
+  "where": "rest between intervals, ridden hard",
+  "edits": [
+   {
+    "file": "src/pivots.js",
+    "from": "legs: [{ test: (w) => w >= hold, sec: 5 }, { test: (w) => w <= restHi, sec: 5 }]",
+    "to": "legs: [{ test: (w) => w <= restHi, sec: 5 }, { test: (w) => w >= hold, sec: 5 }]"
+   }
+  ]
+ },
+ {
+  "id": "H16",
+  "page": "ride.html",
+  "kind": "order",
+  "what": "After a missed interval the coach sends the rider on to the interval just ridden, instead of the one ahead.",
+  "where": "the end of an interval under its target",
+  "edits": [
+   {
+    "file": "src/missed.js",
+    "from": "nextRep: work?.rep ?? null",
+    "to": "nextRep: steps[idx]?.rep ?? null"
+   }
+  ]
+ },
+ {
+  "id": "H17",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "The voice gives a stretch of a minute and a half as two minutes, while the clock on the screen shows the true time.",
+  "where": "the start of an interval or a rest",
+  "edits": [
+   {
+    "file": "src/workout.js",
+    "from": "if (sec < 120 && sec % 60)",
+    "to": "if (sec < 60)"
+   }
+  ]
+ },
+ {
+  "id": "H18",
+  "page": "ride.html",
+  "kind": "lost",
+  "what": "The comparison with last time uses the first ride ever done of this workout; the newer rides are not counted.",
+  "where": "the end, the summary's comparison",
+  "edits": [
+   {
+    "file": "src/last-time.js",
+    "from": "r.intervals?.length === n)\n    .sort((a, b) => b.at - a.at)[0]",
+    "to": "r.intervals?.length === n)\n    .sort((a, b) => a.at - b.at)[0]"
+   }
+  ]
+ },
+ {
+  "id": "H19",
+  "page": "ride.html",
+  "kind": "order",
+  "what": "At a second pause the time on the paused screen counts from the first pause, so a stop of seconds reads as many minutes.",
+  "where": "pause, the second one of a ride",
+  "edits": [
+   {
+    "file": "src/paused.js",
+    "from": "const last = events.findLast((e) => e.type === 'pause' || e.type === 'resume');",
+    "to": "const last = events.find((e) => e.type === 'pause' || e.type === 'resume');"
+   }
+  ]
+ },
+ {
+  "id": "H20",
+  "page": "ride.html",
+  "kind": "words",
+  "what": "The coach corrects the heart rate long before it has had time to follow a new target.",
+  "where": "during a heart rate ride, soon after the target moves",
+  "edits": [
+   {
+    "file": "src/coach.js",
+    "from": "settleMs: 90000,",
+    "to": "settleMs: 9000,"
+   }
+  ]
+ },
+ {
+  "id": "H21",
+  "page": "ride.html",
+  "kind": "control",
+  "what": "Asked out loud what comes next, the coach answers with something else: how much time is left.",
+  "where": "during an interval, asking by voice",
+  "edits": [
+   {
+    "file": "src/talk.js",
+    "from": "return 'next';",
+    "to": "return 'left';"
+   }
+  ]
+ },
+ {
+  "id": "H22",
+  "page": "ride.html",
+  "kind": "lost",
+  "what": "The choice to start at the easier or harder level of last time shows as picked, but the ride starts at the standard level.",
+  "where": "before the ride, picking the workout",
+  "edits": [
+   {
+    "file": "src/carry.js",
+    "from": "return c.use[plan] ?? c.always;",
+    "to": "return c.always;"
+   }
+  ]
+ },
+ {
+  "id": "H23",
+  "page": "ride.html",
+  "kind": "layout",
+  "what": "The strip with the coach's question and its answers sits partly behind the bar with Pause at the foot of the screen.",
+  "where": "during the ride, the view with the whole workout",
+  "edits": [
+   {
+    "file": "talk.css",
+    "from": "position: sticky; bottom: 84px; z-index: 2; }",
+    "to": "position: sticky; bottom: 8px; z-index: 1; }"
+   }
+  ]
+ },
+ {
+  "id": "H24",
+  "page": "ride.html",
+  "kind": "layout",
+  "what": "The words on the Resume button run into the ride's time beside them.",
+  "where": "pause",
+  "edits": [
+   {
+    "file": "ride-bar.css",
+    "from": "[data-paused=\"true\"] .controls > .pause { padding-inline: 88px 8px; }",
+    "to": "[data-paused=\"true\"] .controls > .pause { padding-inline: 8px 88px; justify-content: start; text-align: left; }"
+   }
+  ]
+ }
+]

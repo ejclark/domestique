@@ -34,8 +34,8 @@ test('a key says whose branch and which commit, and is safe as a name', () => {
 
 test('the short names ask for what the tools know: the walk as the critics want it for that page', () => {
   const { pages } = JSON.parse(readFileSync(new URL('../tools/critic/screens.json', import.meta.url), 'utf8'));
-  assert.deepEqual(askFor(['critic'], pages), { page: 'strength.html', ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'lift', '--size', '1512x860', '--laptop'] });
-  assert.deepEqual(askFor(['critic', '--page', 'ride.html'], pages).ask, ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'ride']);
+  assert.deepEqual(askFor(['critic'], pages), { page: 'strength.html', ask: ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'lift', '--size', '1512x860', '--laptop', '--ask'] });
+  assert.deepEqual(askFor(['critic', '--page', 'ride.html'], pages).ask, ['tools/critic/walk.mjs', '--out', '{out}', '--as', 'ride', '--ask']);
   assert.throws(() => askFor(['critic', '--page', 'today.html'], pages), /no walk/);
   assert.deepEqual(askFor(['e2e', '--only', 'a whole lift']).ask, ['tools/e2e/run.mjs', '--require', '--only', 'a whole lift']);
   assert.deepEqual(split(['states', '--to', '/x', '--size', 'tv', '--wait', '0']), { mine: { to: '/x', wait: '0' }, words: ['states', '--size', 'tv'] });

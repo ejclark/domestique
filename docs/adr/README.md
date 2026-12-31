@@ -156,3 +156,4 @@ What gets easier, what gets harder, what to watch.
 | [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
 | [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |
 | [0128](0128-a-second-screen-follows-the-phone.md) | A second screen follows the workout open on the phone | accepted |
+| [0131](0131-plain-questions-before-a-paid-reader.md) | Eight plain questions are asked by a script of every moment of a workout of each kind and of a ride, in the release check and before any paid reader; shared code may name no more single lifts | accepted |

@@ -20,7 +20,7 @@ test('the check is there by its name on every pull request: renamed or filtered,
 /** What the walk's job hands on, by the rule in the file. A step that never ran gives null, which equals '' to GitHub. */
 const cleared = (owed, outcome = 'success') => new Function('steps', `return ${job('reading').match(/^      cleared: \$\{\{ (.*) \}\}$/m)[1]}`)({ walk: { outcome, outputs: { owed: owed ?? '' } } });
 /** The name GitHub gives the last job, worked out by the rule in the file. @param {{owed?: string, unit?: string, e2e?: string, word?: string}} o word: what arrived, when not what was handed on */
-const named = ({ owed, unit = 'success', reading = 'success', e2e = 'success', faults = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false, action = 'synchronize' }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { action, pull_request: { draft } } }, { unit: { result: unit }, reading: { result: reading, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
+const named = ({ owed, unit = 'success', reading = 'success', e2e = 'success', faults = 'success', questions = 'success', home = 'success', inside = 'success', word = cleared(owed), unsaid = '', draft = false, action = 'synchronize' }) => new Function('github', 'needs', `return ${job('test').match(/^    name: \$\{\{ (.*) \}\}$/m)[1]}`)({ event: { action, pull_request: { draft } } }, { unit: { result: unit }, reading: { result: reading, outputs: { cleared: word } }, e2e: { result: e2e }, faults: { result: faults }, questions: { result: questions }, home: { result: home }, inside: { result: inside, outputs: { unsaid } } });
 /** Does it pass? Its one step, with the results filled in. */
 const passes = (o) => {
   const step = job('test').match(/- run: '(.*)'/)[1];
@@ -28,7 +28,7 @@ const passes = (o) => {
   return NEEDED.every((j) => (o[j] ?? 'success') === 'success');
 };
 const MERGE_ASKS_FOR = 'test';
-const NEEDED = ['unit', 'reading', 'e2e', 'faults', 'home', 'inside'];
+const NEEDED = ['unit', 'reading', 'e2e', 'questions', 'faults', 'home', 'inside'];
 
 test('a held draft that only owes a reading passes under another name, so no merge can ever use its green (ADR 0110)', () => {
   const held = { owed: 'strength.html ride.html' };
@@ -86,7 +86,7 @@ test('a draft with a broken part ends on a red check: GitHub calls a part that w
     return spawnSync('bash', ['-e', '-c', step], { cwd: dir, env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, encoding: 'utf8' });
   };
   const part = (name, conclusion = 'success') => ({ name, status: conclusion ? 'completed' : 'in_progress', conclusion });
-  const all = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'reading', 'e2e (1/3)', 'e2e (2/3)', 'e2e (3/3)', 'faults', 'home', 'inside'].map((n) => part(n));
+  const all = ['unit (1/3)', 'unit (2/3)', 'unit (3/3)', 'reading', 'e2e (1/3)', 'e2e (2/3)', 'e2e (3/3)', 'questions', 'faults', 'home', 'inside'].map((n) => part(n));
   const rest = [part('held, still a draft', null), part('ship', 'skipped')];
   assert.equal(ends([...all, ...rest]).status, 0, 'all passed');
   for (const how of ['failure', 'cancelled', 'timed_out']) {
