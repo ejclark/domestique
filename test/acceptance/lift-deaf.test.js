@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { DEAF_LINES, Deaf } from '../../src/strength/deaf.js';
+import { handsFree } from '../../src/strength/hands-free.js';
 import { liveLine, micSwitch } from '../../src/strength/buddy-ui.js';
 
 const W = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 1, low: 10, high: 15, reps: 12, weight: 8 }] };
@@ -173,24 +174,49 @@ test('a press with sounds coming in is only a press', async () => {
 /** One bench press, and then a curl: the rest before another lift waits for his word. */
 const OTHER = { ...W, items: [{ ...W.items[0], sets: 1 }, W.items[1]] };
 
-test('Q: "It died while I rested." The clock waits for a ready that can\'t come: he is told, a phone too, and the set waits for the button', async () => {
-  for (const [level, by] of [['dead', 45], ['unknown', 100]]) { // from the end of the set, the rest itself counted
-    const m = micOf(level), g = await lift(m, { workout: OTHER });
-    await g.go(40);
-    await g.say('coach done');
-    m.n += 1;
-    m.room = false;
-    const from = g.now();
-    let stood = null;
-    for (let i = 0; i < 400; i += 1) { await g.go(1); if (stood === null && g.b.rest?.waiting) stood = g.now(); }
-    const said = g.spoken.find((s) => s.text.includes("I can't hear a thing"));
-    assert.ok(said, `${level}: said`);
-    assert.ok(said.at - stood < by * 1000, `${level}: ${(said.at - stood) / 1000} s after the clock stood still, ${(stood - from) / 1000} s into the rest`);
-    assert.equal(said.text.includes('Set done'), false, 'no such button in a rest');
-    assert.equal(lost(g), 1);
-    assert.equal(g.session.phase, 'rest', 'nothing starts to an empty room');
-    assert.equal(g.b.view().gate && g.b.view().byTap, true, 'and the screen asks for a tap');
-  }
+const diesResting = async (level) => {
+  const m = micOf(level), g = await lift(m, { workout: OTHER });
+  await g.go(40);
+  await g.say('coach done');
+  m.n += 1;
+  m.room = false;
+  return { m, g };
+};
+
+test('Q: "It died while I rested." The clock waits for a ready that can\'t come: he is told, and the set waits for the button', async () => {
+  const { g } = await diesResting('dead');
+  await g.go(200);
+  assert.equal(lost(g), 1);
+  assert.equal(times(g, DEAF_LINES.lost), 0, 'no "Set done" in a rest');
+  assert.equal(g.session.phase, 'rest', 'nothing starts to an empty room');
+  assert.equal(g.b.view().gate && g.b.view().byTap, true, 'and the screen asks for a tap');
+});
+
+test('Q: "It waits for my ready and hears nothing. What do I press?" On a phone the button comes up when the coach has asked twice; the bench may only be taken, so nobody is told of a fault', async () => {
+  const { g } = await diesResting('unknown');
+  let up = null;
+  for (let i = 0; i < 300; i += 1) { await g.go(1); if (up === null && g.b.view().readyAsk) up = i; }
+  assert.ok(up !== null && up < 140, `up after ${up} s`);
+  assert.equal(handsFree({ phase: 'rest', hears: true, touchedAt: null, now: 0, asks: g.b.view().readyAsk }).buttons, true);
+  assert.equal(lost(g), 0);
+  g.b.byHand();
+  g.b.play(g.session.skipRest(g.now(), true));
+  await g.go(120);
+  g.b.byHand();
+  g.b.play(g.session.done(g.now()));
+  await g.go(8);
+  assert.equal(lost(g), 1, 'the next press as well: now it is');
+});
+
+test('a computer whose microphone lives says nothing, press or no press', async () => {
+  const { g } = await diesResting('alive');
+  await g.go(300);
+  g.b.byHand();
+  g.b.play(g.session.skipRest(g.now(), true));
+  await g.go(120);
+  g.b.byHand();
+  await g.go(8);
+  assert.equal(lost(g), 0);
 });
 
 test('Q: "I said wait." He takes his time in a rest he stopped himself: no word about the microphone', async () => {

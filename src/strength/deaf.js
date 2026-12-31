@@ -43,6 +43,7 @@ export class Deaf {
     this.looked = false; // its level, since then
     this.triedAt = -Infinity;
     this.flat = false; // the level said so, so the level can say it is over
+    this.fine = false; // the level says it lives, so a press is only a press
     this.hands = 0; // answers they gave by hand, with not a sound to hear
   }
 
@@ -64,7 +65,7 @@ export class Deaf {
 
   /** Something came in, so it isn't dead. @param {number|null} now null: the next look says when */
   arrives(now) {
-    Object.assign(this, { last: now, looked: false, hands: 0, flat: false });
+    Object.assign(this, { last: now, looked: false, hands: 0, flat: false, fine: false });
     if (this.why === 'lost') this.why = null;
   }
 
@@ -87,6 +88,7 @@ export class Deaf {
 
   /** What came of it. @param {'dead'|'alive'|'unknown'} level unknown: this device doesn't say, so once is enough (a phone may beep each time) */
   level(level) {
+    this.fine = level === 'alive';
     if (level === 'dead' && this.looked && !this.why) Object.assign(this, { why: 'lost', flat: true });
     if (level === 'alive' && this.why === 'lost' && this.flat) this.arrives(null);
     if (level === 'unknown') this.triedAt = Infinity;
@@ -94,7 +96,7 @@ export class Deaf {
 
   /** They pressed what they could have said. Once may be handy; long after its question, or twice, with not a sound between, it hears nothing. @param {number} waited ms its question had stood */
   byHand(now, waited) {
-    if (this.why || !this.sounds || !this.hush(now)) return;
+    if (this.why || this.fine || !this.sounds || !this.hush(now)) return;
     this.hands += waited >= TRIED_MS ? 2 : 1;
     if (this.hands >= 2) Object.assign(this, { why: 'lost', triedAt: -Infinity });
   }

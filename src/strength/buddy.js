@@ -39,7 +39,7 @@ import { paceOf } from './count.js';
 import { READY_SEC, setMs } from './session.js';
 import { landMs } from './land.js';
 import { Limits, limitAnswer, plainAnswer } from './limits-live.js';
-import { Deaf, TRIED_MS } from './deaf.js';
+import { Deaf } from './deaf.js';
 import { AFTER_GEAR, MORE_SEC, TALK_SEC, TALK_MAX_MS } from './rest-flow.js';
 import { dueWord, holdsOn, once } from './due-word.js';
 import { requests, wantsIn } from './wants.js';
@@ -717,7 +717,6 @@ export class Buddy {
     const was = this.deaf.why;
     const set = this.session.phase === 'set', stands = this.session.phase === 'rest' && this.rest?.gate && this.rest.waiting;
     this.standsAt = stands ? this.standsAt ?? t : null;
-    if (stands && this.rest.nudged && !this.rest.still && !this.rest.through && this.rest.held > GATE_NUDGE_MS + TRIED_MS && this.deaf.last <= this.standsAt) this.deaf.byHand(t, TRIED_MS); // asked twice, and in all that time not a sound: a phone shows no button while it thinks it hears
     const line = this.deaf.tick(t, { speaking, waiting: this.session.phase === 'ready' && !this.hurt?.going, sounds: this.ears.sounds(), set }); // in the warm-up nothing was asked
     if (!speaking && this.deaf.wants(t, set && this.nudged ? this.nudgedAt : this.standsAt)) {
       this.deaf.tries(t);
@@ -1524,6 +1523,7 @@ export class Buddy {
       heardAt: this.last.heardAt ?? null, // a line that counted
       took: this.last.took !== false, // and did something: the screen says "Got" of nothing else
       deaf: this.deaf.why,
+      readyAsk: this.standsAt !== null && Boolean(this.rest?.nudged) && !this.rest.through && this.deaf.last !== null && this.deaf.last <= this.standsAt, // asked twice for "ready", and in all that time not a sound: the button is there. Nobody says why: they may only be quiet
       first: this.session.phase === 'ready' && !this.hurt?.shows, // the warm-up has words of its own
       said: this.last.said,
       saidIsNewer: this.last.saidIsNewer,
