@@ -57,9 +57,11 @@ export const DEAD_MS = 25000;
 /**
  * It says that somebody is speaking, and no word of it comes for this long: the browser's service took the call and never answers (real Chrome, Dec 31: once in 510
  * sessions, five lines lost). Of the others 99 in 100 wrote their first word within 0.9 s, the slowest in 4.7. The next one listens, and this one may still write.
- * Breath, grunts and music sound like speech too, and have no word to write: twice as long after each one in a row, up to DEAD_MS, until a word comes.
+ * Breath, grunts and music sound like speech too, and have no word to write: twice as long after each one in a row, up to MUTE_MOST_MS, until a word comes.
+ * That is before DEAD_MS, whose way is to cut it off: a word said in that moment would be lost, and here the old one still writes it.
  */
 export const MUTE_MS = 5000;
+const MUTE_MOST_MS = 20000;
 /** A session that ends by itself is followed at once by the next, so few words fall in between; one that fails waits, at first twice this, and at most: */
 const AGAIN_MS = 300;
 const MAX_WAIT_MS = 30000;
@@ -177,7 +179,7 @@ export class Listener {
         if (!mine() || wrote || asked) return;
         this.mutes += 1;
         letGo('mute');
-      }, Math.min(DEAD_MS, MUTE_MS * 2 ** this.mutes));
+      }, Math.min(MUTE_MOST_MS, MUTE_MS * 2 ** this.mutes));
     };
     /** The next session listens; this one only finishes writing. */
     const handOver = () => {

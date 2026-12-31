@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Listener } from '../src/talk-listen.js';
 import { play, timed } from '../tools/mic/chrome.mjs';
-import { WORKOUT, fitness, lines, unfit } from '../tools/mic/talk.mjs';
+import { WORKOUT, fared, fitness, lines, unfit, written } from '../tools/mic/talk.mjs';
 
 /** Eight made-up workouts: one alone let a listener through that waits on a slow connection (the eighth is the one that catches it). */
 const DAYS = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => timed(lines(WORKOUT, seed)));
@@ -37,5 +37,12 @@ test('whole workouts with noise in every pause: heard all the same, and it doesn
   const pauses = (said, end) => [...said, { from: end }].map((l, i) => [said[i - 1]?.to ?? 0, l.from]).filter(([a, b]) => b - a > 1).map(([a, b]) => [a + 0.3, b - 0.1]);
   assert.deepEqual(bad({ noise: pauses }, often(80)), []);
   const n = starts(play({ Listener, said: [], end: 600, noise: [[1, 600]] }));
-  assert.ok(n > 10 && n < 30, `ten minutes of nothing but music: ${n} starts`);
+  assert.ok(n > 10 && n < 40, `ten minutes of nothing but music: ${n} starts`);
+});
+
+test('after minutes of noise he says something just as the connection is changed: at most a word of it is lost', () => {
+  for (let s = 0; s < 22; s += 0.25) {
+    const said = [{ text: 'the garage fan is a little too loud today', from: 200 + s, to: 203 + s }], [line] = fared(said, written(play({ Listener, said, end: 260, noise: [[1, 260]] }), 'heard'));
+    assert.ok(line.right >= 8 / 9, `${said[0].from} s: ${line.right}`);
+  }
 });

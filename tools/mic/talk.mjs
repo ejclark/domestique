@@ -40,7 +40,9 @@ export function lines(plan, seed = 1) {
   return out;
 }
 
-const plain = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+/** Chrome writes "one two three" as 1 2 3, now and then. */
+const DIGIT = { one: '1', two: '2', three: '3' };
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(Boolean).map((w) => DIGIT[w] ?? w);
 /** At this share of its words a line counts as heard: a word or two written wrong is still his remark. */
 export const HEARD = 0.6;
 
