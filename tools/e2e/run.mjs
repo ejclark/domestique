@@ -6,7 +6,7 @@
  *   npm run e2e                                  # local static server + headless Chrome
  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
- *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
+ *   npm run e2e -- --part 2/4                    # a quarter of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
  *   npm run e2e -- --letters-late 2500           # our lettering comes so many ms late: is a check red for the letters that stand in meanwhile? (issue 277)
  *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)

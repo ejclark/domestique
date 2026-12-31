@@ -48,8 +48,11 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   assert.deepEqual(shares(SCENARIOS, parts.length), got, 'every machine works out the same shares');
   assert.ok(got.every((g) => g.length >= 5), 'none is nearly empty');
   const { seconds } = JSON.parse(readFileSync(new URL('../../tools/e2e/times.json', import.meta.url), 'utf8'));
-  const longest = SCENARIOS.map((s) => s.name).sort((a, b) => (seconds[b] ?? 20) - (seconds[a] ?? 20)).slice(0, parts.length), holds = (g) => g.filter((s) => longest.includes(s.name)).length;
-  assert.deepEqual(got.map(holds), got.map(() => 1), 'the longest are apart, one to a machine');
+  const longest = SCENARIOS.map((s) => s.name).sort((a, b) => (seconds[b] ?? 20) - (seconds[a] ?? 20)).slice(0, 3), holds = (g) => g.filter((s) => longest.includes(s.name)).length;
+  assert.ok(got.every((g) => holds(g) <= 1), 'the three longest are apart');
+  const took = (s) => seconds[s.name] ?? 20, sum = (g) => g.reduce((n, s) => n + took(s), 0);
+  const ends = got.map((g) => { const beside = g.filter((s) => !s.alone); return Math.max(...beside.map(took), sum(beside) / 4) + sum(g.filter((s) => s.alone)); }), limit = Number(job.match(/timeout (\d+) node tools\/e2e\/as-released\.mjs/)[1]);
+  assert.ok(Math.max(...ends) < limit - 30, `each machine is planned to end well before it is cut off: ${ends.map(Math.round)} s of ${limit}. Too much for them: one more part in deploy.yml`);
   assert.deepEqual(shares([{ name: 'a' }, { name: 'b' }, { name: 'new' }], 2, { a: 50, b: 30 }).map((g) => g.map((s) => s.name)), [['a'], ['b', 'new']]);
   assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
   for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
