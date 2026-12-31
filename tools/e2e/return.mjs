@@ -43,7 +43,7 @@ export const returnScenario = {
         await p.tap('#google');
         await p.waitFor(`location.href === ${JSON.stringify(`${base}${at}`)} && ${ready} && (${SPOT})?.says.startsWith('Signed in')`, `${at} again, saying he is signed in`);
         const spot = await p.evaluate(SPOT);
-        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify({ spot, was: y, now: await p.evaluate('scrollY') })}`);
+        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify({ spot, was: y, now: await p.evaluate('scrollY') })}${end ? `; the page wasn't kept: ${p.unkept.join(', ') || 'no reason given'}` : ''}`);
         if (next) must(await p.evaluate(`Boolean(document.querySelector(${JSON.stringify(next)})?.checkVisibility())`), `${at}: its next step is gone`);
         if (end) seen.endKept = await p.evaluate(`!document.getElementById('summary').hidden`);
         await shot(`${name}-2-in`);
