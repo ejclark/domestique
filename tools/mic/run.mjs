@@ -11,6 +11,9 @@
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
+ *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). By hand, or when
+ *                         the listener changes: Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
+ *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
@@ -21,7 +24,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, serve } from '../e2e/run.mjs';
-import { fared, lines, sum, written } from './talk.mjs';
+import { WORKOUT, fared, fitness, lines, sum, unfit, written } from './talk.mjs';
 
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), has = (f) => a.includes(f);
 const out = resolve(opt('--out', 'mic')), RATE = 16000, MAC = process.platform === 'darwin';
@@ -131,7 +134,7 @@ function calls(raw) {
 /* ---------- the page ---------- */
 
 /** Page code: our listener over the browser's own recogniser, every event of both written down. */
-async function listen({ way, fresh, file, ear, interim }) {
+async function listen({ way, fresh, file, ear, interim, props }) {
   const log = (window.micLog = []), t = () => Math.round(performance.now()) / 1000;
   const Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   const add = (k, d = {}) => log.push({ t: t(), k, ...d });
@@ -172,6 +175,7 @@ async function listen({ way, fresh, file, ear, interim }) {
     constructor() {
       const p = super();
       if (way === 'local') p.processLocally = true;
+      for (const [k, v] of Object.entries(props)) Object.defineProperty(p.r, k, { set() {}, get: () => v }), Reflect.set(Object.getPrototypeOf(p.r), k, v, p.r);
       if (!interim) Object.defineProperty(p.r, 'interimResults', { set() {}, get: () => false });
       if (track) { const start = p.r.start.bind(p.r); p.r.start = () => start(track); }
       return p;
@@ -186,7 +190,7 @@ async function listen({ way, fresh, file, ear, interim }) {
 }
 
 async function main() {
-  const plan = JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
+  const plan = opt('--plan') === 'workout' ? WORKOUT : JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
   const file = has('--file') || MAC;
   if (!file) card(); else if (!MAC) { root('apt-get', 'update', '-qq'); root('apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'espeak-ng', 'ffmpeg', 'xvfb'); }
   const dir = mkdtempSync(join(tmpdir(), 'mic-')), { f, said, seconds } = record(plan, dir);
@@ -203,7 +207,7 @@ async function main() {
   try {
     await p.go(`${site.url}src/talk-listen.js`);
     await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
-    console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole') })})`, { userGesture: true }));
+    console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
     await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', 60000).catch((e) => console.log(e.message));
     await p.evaluate(`micMark('play')`);
     const t0 = Date.now(), ended = file ? (await p.evaluate('micPlay()'), rest(seconds * 1000)) : new Promise((ok) => { spawn('paplay', ['--device=mouth', '--latency-msec=100', f], { stdio: 'ignore' }).once('exit', ok); });
@@ -226,10 +230,11 @@ async function main() {
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
   const heard = ev.filter((x) => x.k === 'heard');
-  const summary = { plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
+  const fit = fitness(said, ev), no = unfit(fit), summary = { fit, no, plan, net, way, music: opt('--music', '0'), coach: opt('--coach', '0'), browser: sum(fared(said, written(ev))), listener: sum(fared(said, written(ev, 'heard'))), results: raw, counts, scraps: heard.filter((x) => x.text.split(' ').length < 3).length, heard: heard.length, errors: ev.filter((x) => x.k === 'error') };
   writeFileSync(join(out, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   console.log(JSON.stringify(summary));
-  return raw ? 0 : 1;
+  console.log(no.length ? `NOT FIT: ${no.join('; ')}` : `fit: ${JSON.stringify(fit)}`);
+  return no.length ? 1 : 0;
 }
 
 main().then((c) => { process.exit(c); }, (e) => { console.error(e.stack); process.exit(2); });

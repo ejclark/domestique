@@ -83,3 +83,40 @@ export function sum(r) {
   const lag = r.map((x) => x.lag).filter((x) => x !== null).sort((a, b) => a - b), at = (q) => lag[Math.min(lag.length - 1, Math.floor(lag.length * q))] ?? null;
   return { lines: r.length, heard: lag.length, half: at(0.5), nine: at(0.9), worst: lag.at(-1) ?? null, missed: r.filter((x) => x.lag === null).map((x) => Math.round(x.from)) };
 }
+
+/** A workout of about 35 minutes as he talks through one: a word to begin and to end each set, remarks between, long ones early, and three short tries when nobody seems to listen. */
+export const WORKOUT = [
+  ...[[12, 36], [160, 5], [47, 14], [13, 40], [30, 25], [6, 8]].flatMap(([a, b]) => set(a, b)),
+  ['ramble', 32, 0.6], ['quiet', 20], ['test', 3, 4], ['quiet', 8],
+  ...[[16, 10], [5, 20], [30, 40], [40, 18], [20, 32], [10, 22]].flatMap(([a, b]) => set(a, b)),
+];
+/** One set: "ready", the lift, "done", a remark, a breath, another. */
+function set(a, b) { return [['say', 'ready', 1], ['quiet', 38], ['say', 'done', 6], ['ramble', a, 0.6], ['quiet', 20], ['ramble', b, 1], ['quiet', 18]]; }
+
+/** What a lifter would notice, and where it stops being good enough. PROPOSED (Dec 31), from what healthy and slow connections did in real Chrome (ADR 0133). */
+export const MARKS = { heard: 0.8, soon: 3, deaf: 15 };
+/** A line that isn't on the screen this long after its last word: to him, nobody heard it, s. */
+const NOTICED = 5;
+
+/**
+ * The three things he would notice. @param {{text: string, from: number, to: number}[]} said @param {object[]} events of run.mjs or chrome.mjs
+ * @returns {{heard: number, soon: number, deaf: number, deafAt: number|null}} heard: share of his lines that our listener passed on; soon: nine lines
+ *   in ten stood on the screen within so many seconds; deaf: the longest stretch of his talk with nothing of it on the screen in time, s
+ */
+export function fitness(said, events) {
+  const shown = fared(said, written(events)), taken = fared(said, written(events, 'heard'));
+  let deaf = 0, deafAt = null, from = null;
+  for (const l of shown) {
+    if (l.lag !== null && l.lag <= NOTICED) { from = null; continue; }
+    from ??= l.from;
+    if (l.to - from > deaf) { deaf = l.to - from; deafAt = from; }
+  }
+  const lag = shown.map((l) => l.lag ?? Infinity).filter((x) => x < Infinity).sort((a, b) => a - b), one = (x) => Math.round(x * 10) / 10;
+  return { heard: Math.round((taken.filter((l) => l.lag !== null).length / taken.length) * 100) / 100, soon: one(lag[Math.floor(lag.length * 0.9)] ?? Infinity), deaf: one(deaf), deafAt: deafAt && one(deafAt) };
+}
+/** What isn't good enough, in words; none is a pass. @param {ReturnType<typeof fitness>} f */
+export const unfit = (f, m = MARKS) => [
+  f.heard < m.heard && `heard ${Math.round(f.heard * 100)} of 100 lines, not ${m.heard * 100}`,
+  f.soon > m.soon && `one line in ten took over ${f.soon} s to show, not ${m.soon}`,
+  f.deaf > m.deaf && `deaf for ${f.deaf} s from ${f.deafAt} s in, without a word about it`,
+].filter(Boolean);
