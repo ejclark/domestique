@@ -1,0 +1,390 @@
+{
+ "over": true,
+ "minutes": 24,
+ "asked": {
+  "weeks": 0,
+  "warm": "go"
+ },
+ "setsDone": 10,
+ "setsSaved": 10,
+ "repsDone": "10,13,10,13,10,14,10,14,13,13",
+ "saved": {
+  "n": 3,
+  "name": "Thighs and calves",
+  "warm": null,
+  "sets": [
+   "db-squat 10 15 left null",
+   "leg-curl 13 5 left 2",
+   "db-squat 10 15 left null",
+   "leg-curl 13 5 left 2",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "calf-raise 13 20 left null",
+   "calf-raise 13 20 left null"
+  ]
+ },
+ "second": {
+  "n": 3,
+  "same": true,
+  "stillThere": "first",
+  "row": 0
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:07",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 4.08
+  },
+  {
+   "at": "  0:07",
+   "what": "name",
+   "phone": "two minute warm up first",
+   "second": "",
+   "sec": 5.13
+  },
+  {
+   "at": "  3:41",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  4:57",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 12.66
+  },
+  {
+   "at": "  5:09",
+   "what": "screen",
+   "phone": "set",
+   "second": "rest",
+   "sec": 2.08
+  },
+  {
+   "at": "  5:09",
+   "what": "name",
+   "phone": "dumbbell squat",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": "  5:09",
+   "what": "target",
+   "phone": "0 10 reps 15 lb each hand",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": "  5:55",
+   "what": "screen",
+   "phone": "rest",
+   "second": "set",
+   "sec": 2.08
+  },
+  {
+   "at": "  5:55",
+   "what": "name",
+   "phone": "",
+   "second": "dumbbell squat",
+   "sec": 2.08
+  },
+  {
+   "at": "  5:55",
+   "what": "target",
+   "phone": "",
+   "second": "10 10 reps 15 lb each hand",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:36",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 9
+  },
+  {
+   "at": "  6:45",
+   "what": "screen",
+   "phone": "set",
+   "second": "rest",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:45",
+   "what": "name",
+   "phone": "lying leg curl bench attachment",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": "  6:45",
+   "what": "target",
+   "phone": "0 13 reps 5 lb of plates",
+   "second": "",
+   "sec": 2.08
+  },
+  {
+   "at": " 11:59",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 12.16
+  },
+  {
+   "at": " 13:01",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 9.5
+  },
+  {
+   "at": " 13:10",
+   "what": "screen",
+   "phone": "set",
+   "second": "rest",
+   "sec": 2.33
+  },
+  {
+   "at": " 13:10",
+   "what": "name",
+   "phone": "leg extension bench attachment",
+   "second": "",
+   "sec": 2.33
+  },
+  {
+   "at": " 13:10",
+   "what": "target",
+   "phone": "0 14 reps 10 lb of plates",
+   "second": "",
+   "sec": 2.33
+  },
+  {
+   "at": " 18:45",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 9
+  },
+  {
+   "at": " 18:54",
+   "what": "name",
+   "phone": "single leg calf raise",
+   "second": "",
+   "sec": 81.16
+  },
+  {
+   "at": " 21:04",
+   "what": "name",
+   "phone": "single leg calf raise",
+   "second": "",
+   "sec": 97.83
+  },
+  {
+   "at": " 22:22",
+   "what": "target",
+   "phone": "",
+   "second": "3 13 reps other side 20 lb dumbbell",
+   "sec": 19.33
+  }
+ ],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": "  4:24",
+   "name": "Dumbbell squat",
+   "reps": 5,
+   "warmUp": true,
+   "again": 1
+  },
+  {
+   "at": " 14:28",
+   "name": "Leg extension (bench attachment)",
+   "reps": 14,
+   "again": 1
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:30",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:48",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  5:10",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  6:45",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 12:12",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 13:11",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 18:54",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:08",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:09",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:24",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:25",
+   "after": 0,
+   "sec": 45,
+   "stood": 13
+  },
+  {
+   "at": "  5:56",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  5:57",
+   "after": 1,
+   "sec": 49,
+   "stood": 10
+  },
+  {
+   "at": "  7:46",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:47",
+   "after": 2,
+   "sec": 64
+  },
+  {
+   "at": "  9:42",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": "  9:43",
+   "after": 3,
+   "sec": 11
+  },
+  {
+   "at": " 10:57",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 10:57",
+   "after": 4,
+   "sec": 75,
+   "stood": 13
+  },
+  {
+   "at": " 12:58",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 12:59",
+   "after": 5,
+   "sec": 12,
+   "stood": 8
+  },
+  {
+   "at": " 14:28",
+   "after": 6,
+   "sec": 1
+  },
+  {
+   "at": " 14:28",
+   "after": 6,
+   "sec": 62
+  },
+  {
+   "at": " 16:24",
+   "after": 7,
+   "sec": 1
+  },
+  {
+   "at": " 16:24",
+   "after": 7,
+   "sec": 11
+  },
+  {
+   "at": " 17:42",
+   "after": 8,
+   "sec": 1
+  },
+  {
+   "at": " 17:43",
+   "after": 8,
+   "sec": 72,
+   "stood": 10
+  },
+  {
+   "at": " 20:14",
+   "after": 9,
+   "sec": 1
+  },
+  {
+   "at": " 20:15",
+   "after": 9,
+   "sec": 49
+  }
+ ],
+ "errors": [],
+ "took": 78
+}
