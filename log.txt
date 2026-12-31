@@ -1,0 +1,97 @@
+
+=== bundle
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+81.09 lifting: ok; open: 
+85.21 films [["blob:",true,0]]
+85.21 -- link 1
+85.21 ask /apps.html  mode same-origin
+85.21 end /apps.html true
+85.21    sw: open apps.html 76f21787-7b3c-4795-83a7-726d8e8aada6
+85.21    sw: got 200
+85.22 ask /files.json  mode cors
+85.22 end /files.json true
+85.22    sw: list true
+85.22    sw: page put
+85.22    sw: last put
+85.22    sw: answered
+85.22 front: ok; open: 
+85.27 ask /strength.html?day=easy  mode same-origin
+85.27 end /strength.html?day=easy true
+85.27    sw: open strength.html 61dd3f09-a5df-49cc-9d93-2c83dba3eb87
+85.28    sw: got 200
+85.29    sw: list true
+85.29    sw: page put
+85.29    sw: last put
+85.30    sw: answered
+85.47 ask /version.json  mode cors
+85.47 end /version.json true
+85.48 ask /version.json  mode cors
+85.48 end /version.json true
+85.54 lifting: ok; open: 
+87.17 ask /sw.js script mode same-origin
+87.17 end /sw.js true
+89.64 films [["blob:",true,0]]
+89.64 -- link 2
+89.64 ask /apps.html  mode same-origin
+89.64 end /apps.html true
+89.64    sw: open apps.html 306fba04-b42f-4c54-b2ec-21588d142fff
+89.65    sw: got 200
+89.65    sw: list true
+89.65    sw: page put
+89.65    sw: last put
+89.65    sw: answered
+89.65 front: ok; open: 
+89.69 ask /strength.html?day=easy  mode same-origin
+89.69 end /strength.html?day=easy true
+89.69    sw: open strength.html c99e5df0-4fce-4544-b068-7f6baad4abcf
+89.70    sw: got 200
+89.70    sw: list true
+89.70    sw: page put
+89.70    sw: last put
+89.70    sw: answered
+89.83 ask /version.json  mode cors
+89.83 end /version.json true
+89.84 ask /version.json  mode cors
+89.84 end /version.json true
+89.91 lifting: ok; open: 
+91.53 ask /sw.js script mode same-origin
+91.53 end /sw.js true
+93.49    sw: ahead done
+93.49    sw: ahead done
+93.51    sw: tidied
+93.51    sw: tidied
+94.00 films [["blob:",true,0]]
+94.00 -- link 3
+94.01 ask /apps.html  mode same-origin
+94.01 end /apps.html true
+94.01    sw: open apps.html 0912fbd5-b818-424a-a705-cdea99bf8fa3
+94.01    sw: got 200
+94.01    sw: list true
+94.01    sw: page put
+94.01    sw: last put
+94.01    sw: answered
+94.02 front: ok; open: 
+94.06 ask /strength.html?day=easy  mode same-origin
+94.06 end /strength.html?day=easy true
+94.06    sw: open strength.html 55438413-2248-4e6d-a6a3-a1e9287607fe
+94.07    sw: got 200
+94.07    sw: list true
+94.07    sw: page put
+94.07    sw: last put
+94.07    sw: answered
+94.20 ask /version.json  mode cors
+94.20 end /version.json true
+94.20 ask /version.json  mode cors
+94.20 end /version.json true
+94.27 lifting: ok; open: 
+95.88 ask /sw.js script mode same-origin
+95.88 end /sw.js true
+97.65    sw: ahead done
+97.67    sw: tidied
+97.71    sw: ahead done
+97.72    sw: tidied
+98.34 films [["blob:",true,0]]
+(node:3191) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
