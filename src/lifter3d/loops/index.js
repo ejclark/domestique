@@ -34,5 +34,7 @@ export const LOOPS = {
  "seated-ohp-angles": {"sec":10,"says":"Seated dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[]},
  "ohp-angles": {"sec":10,"says":"Standing dumbbell shoulder press, going round: one rep from the front, then one from the side.","words":[]},
  "ez-ohp-angles": {"sec":10,"says":"EZ-bar overhead press, going round: one rep from the front, then one from the side.","words":[]},
- "push-up-angles": {"sec":10,"says":"Push-up, going round: one rep from the front, then one from the side.","words":[]}
+ "push-up-angles": {"sec":10,"says":"Push-up, going round: one rep from the front, then one from the side.","words":[]},
+ "pull-up-angles": {"sec":10,"says":"Pull-up, going round: one rep from the front, then one from the side.","words":[]},
+ "chin-up-angles": {"sec":10,"says":"Chin-up, going round: one rep from the front, then one from the side.","words":[]}
 };

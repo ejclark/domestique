@@ -36,7 +36,7 @@ export const PLAN = { days: num, phase: oneOf('build', 'lean'), short: yes, supe
 const DATES = { startAt: num, planAt: num, was: num };
 /** What the first screen shows today beside the program: the day they picked, the workout they ended for good, what the lifter wears, which missed days were answered (never why). */
 const TODAY = { pick: word, pickAt: num, letGo: num, top: word, missed: (v) => Array.isArray(v) && v.length <= 60 && v.every(word) };
-const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, anchor: yes };
+const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: num, plates: nums, bench: yes, legext: yes, legcurl: yes, preacher: yes, bands: yes, anchor: yes, pullbar: yes };
 
 /** @type {Record<string, (v: object, sure?: boolean) => object>} */
 export const FITS = {

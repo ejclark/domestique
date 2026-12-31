@@ -14,6 +14,7 @@ export const BACKUP = {
   'db-hip-thrust': 'glute-bridge', 'ez-hip-thrust': 'db-hip-thrust', 'calf-raise': 'calf-raise-bw', 'calf-raise-bw': 'calf-raise', 'reverse-crunch': 'dead-bug', 'dead-bug': 'reverse-crunch',
   'db-bench': 'floor-press', 'incline-press': 'db-bench', 'floor-press': 'push-up', 'push-up': 'floor-press', 'ez-floor-press': 'floor-press', 'close-press': 'triceps', triceps: 'kickback', kickback: 'triceps', 'skull-crusher': 'triceps',
   'seated-ohp': 'ohp', ohp: 'seated-ohp', 'ez-ohp': 'ohp', 'lateral-raise': 'band-lateral-raise', 'lean-lateral-raise': 'lateral-raise', 'band-lateral-raise': 'lateral-raise',
+  'pull-up': 'chin-up', 'chin-up': 'cs-row',
   row: 'cs-row', 'cs-row': 'row', 'ez-row': 'row', 'band-row': 'row', 'band-pull-apart': 'rear-delt-fly', 'face-pull': 'band-pull-apart', 'rear-delt-fly': 'band-pull-apart',
   curl: 'hammer-curl', 'hammer-curl': 'curl', 'incline-curl': 'curl', 'ez-curl': 'curl', 'preacher-curl': 'curl', 'band-curl': 'curl', 'ez-reverse-curl': 'hammer-curl',
 };

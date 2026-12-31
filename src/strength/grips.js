@@ -23,7 +23,7 @@ const of = (grip, ids, more = {}) => Object.fromEntries(ids.map((id) => [id, { g
 
 export const GRIPS = {
   ...of('up', ['curl', 'incline-curl']),
-  ...of('up', ['ez-curl', 'preacher-curl'], { bar: true }),
+  ...of('up', ['ez-curl', 'preacher-curl', 'chin-up'], { bar: true }),
   ...of('up', ['band-curl'], { band: true }),
   ...of('down', ['rdl', 'sl-rdl']),
   ...of('down', ['db-bench', 'floor-press', 'incline-press'], { press: 'feet' }),
@@ -31,7 +31,7 @@ export const GRIPS = {
   ...of('down', ['seated-ohp'], { press: 'front', tuck: true }),
   ...of('down', ['ez-rdl', 'ez-row', 'ez-reverse-curl', 'ez-hip-thrust'], { bar: true }),
   ...of('down', ['ez-floor-press', 'skull-crusher'], { bar: true, press: 'feet' }),
-  ...of('down', ['ez-ohp'], { bar: true, press: 'front' }),
+  ...of('down', ['ez-ohp', 'pull-up'], { bar: true, press: 'front' }),
   ...of('down', ['band-pull-apart', 'face-pull'], { band: true }),
   ...of('in', ['hammer-curl', 'row', 'cs-row', 'kickback', 'db-squat', 'reverse-lunge', 'split-squat', 'rfe-split-squat', 'rfe-1half', 'lateral-raise', 'rear-delt-fly']),
   ...of('in', ['calf-raise'], { one: true }),

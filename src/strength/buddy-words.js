@@ -97,7 +97,16 @@ export const toldLine = (told) => `${Object.entries(told).map(([ex, w]) => `${up
 export const effortSay = ([low, high]) => `${low} or ${high} left from here on.`;
 
 /** The set itself, said as it starts. first: the lifter has just said ready. */
-export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(step)}.`, cueOf(step, guide), step.tempo ? 'Three seconds down.' : '');
+export const setLine = (step, guide = null) => sentence(`${setOf(step)}, ${reps(step)}.`, step.lower ? LOWER_LINE : step.help ? HELP_LINE : cueOf(step, guide), step.tempo ? 'Three seconds down.' : '');
+/** A slow lowering, when the pull-ups run out, and the warm-up set the legs help with. */
+export const LOWER_LINE = 'Step up on a chair, chin over the bar. Five seconds down, then step up again.';
+export const HELP_LINE = 'Feet on a chair, let your legs help.';
+/** The rest of this lift is slow lowerings from here. */
+export const LOWERS_NEXT = 'Slow lowers from here: a chair up, five seconds down.'; // short: it stands on the screen too; the whole of it comes with the set
+/** The same, asked for in the middle of a set. */
+export const LOWERS_AFTER = 'Finish this set as it is. The ones after it are slow lowers.';
+/** Their pull-up bar is there, or gone. today: this workout was laid out again around it. */
+export const barLine = (on, today) => (on ? `Pull-up bar added. Pull on it hard before you hang, feet on the floor: it must not move. Pull-ups come first ${today ? 'today' : 'on your next upper day'}.` : `Pull-up bar taken out. ${today ? 'Today is' : 'Your upper days are'} as before it.`);
 
 /** How far to go, in the program's numbers. */
 /* Never "stop" in it: a "stop" of theirs, said over the coach's own, was taken for its echo (Dec 27). */

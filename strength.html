@@ -88,7 +88,7 @@
   <link rel="stylesheet" href="lift-weight-now.css"><!-- the weight can be changed at every moment: before the first set, in a set's options, and on the coming weight itself -->
   <link rel="stylesheet" href="lift-phone-start.css"><!-- a phone held upright: today's lifts are the first screen, and one tapped has all of it -->
   <link rel="stylesheet" href="strength-start.css"><!-- the same on a laptop or a TV: the whole day at a glance -->
-  <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side -->
+  <link rel="stylesheet" href="lift-look.css"><!-- the 3D lifter from any side, and the warm-up he shows -->
   <link rel="stylesheet" href="lift-lesson.css"><!-- a lift that teaches itself: well, then the mistake (lift-lesson.js) -->
   <link rel="stylesheet" href="lift-loop.css"><!-- a lift going round for ever, one part for every page -->
   <link rel="stylesheet" href="lift-sides.css"><!-- where it stands on the how-to: a rep from the front, then from the side -->
@@ -130,7 +130,7 @@
       <!-- Today, all of it on one screen of a laptop (render.js programView, lift-start.css): what it is, how long, what to get
            out and Start; beside it every lift. Seldom used things are rows under it -->
       <!-- A phone held upright (front.js, lift-phone-start.css): what the day is in one word, one line at most, and the way to all that stands under the lifts. Hidden from a screen reader where it says what the title below says -->
-      <div id="front" class="st-front"><button id="front-back" type="button" hidden><i class="st-mk" data-mark="back" aria-hidden="true"></i><span id="front-day"></span></button><button id="front-line" type="button" hidden></button><button id="front-plan" type="button" hidden>Plan<i class="st-mk" data-mark="next" aria-hidden="true"></i></button><p id="front-name" class="st-front-name" aria-hidden="true"></p><time id="front-date" class="st-front-date"></time></div>
+      <div id="front" class="st-front"><button id="front-back" type="button" hidden><i class="st-mk" data-mark="back" aria-hidden="true"></i><span id="front-day"></span></button><button id="front-line" type="button" hidden></button><button id="front-plan" type="button" hidden>Plan<i class="st-mk" data-mark="next" aria-hidden="true"></i></button><button id="front-position" type="button" aria-label="Practice the position" hidden>Practice ›</button><p id="front-name" class="st-front-name" aria-hidden="true"></p><time id="front-date" class="st-front-date"></time></div>
       <div class="st-now">
         <h1 id="today-title" class="st-today"></h1>
         <p id="today-did" class="st-did"></p>
@@ -275,7 +275,7 @@
       <!-- The count's own two, with a set's options -->
       <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button><button id="count-wait" type="button">Wait</button></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
-      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="swap" type="button">Swap this lift</button><button id="drop" type="button">Skip this lift</button></div>
+      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="swap" type="button">Swap this lift</button><button id="lowers" type="button" hidden>Slow lowers</button><button id="drop" type="button">Skip this lift</button></div>
       <div id="ask" class="st-ask" hidden>
         <p class="st-past-row"><b class="st-past">Last set</b> <span class="st-you">you did</span><span id="ask-did" class="st-ask-did"></span></p>
         <p id="question" class="st-q"></p>
@@ -329,6 +329,7 @@
       </div>
       <div class="st-set-part">
         <h2>During a workout</h2>
+        <label class="st-switch"><input type="checkbox" id="warm"><span id="warm-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
         <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
         <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>Stays here:</b> your answers about pain and what Claude answers. Words about your body too, but some may slip through.</p>

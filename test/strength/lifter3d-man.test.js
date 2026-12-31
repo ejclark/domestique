@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { body } from '../../tools/lifter3d/measure.mjs';
@@ -12,7 +12,7 @@ import { MARK, long, points, ribbons, unfold } from '../../src/lifter3d/film-man
 import { column, pack, same, skins, sum, whole } from '../../tools/lifter3d/film-man/squeeze.mjs';
 import { loadMan, makeMan } from '../../src/lifter3d/film-man.js';
 import { filmed, tryBoth, each, calmly, FILMED } from '../../src/lifter3d/live.js';
-import { coming, early } from '../../src/lifter3d/who.js';
+import { coming, early, waitOn, waitsFor, MAN_BYTES } from '../../src/lifter3d/who.js';
 import { BASE, makeBody } from '../../src/lifter3d/lifter.js';
 import { layers } from '../../src/lifter3d/tank-file.js';
 import { OVER } from '../../src/lifter3d/tank.js';
@@ -129,6 +129,16 @@ test('his files are fetched once, however early they were begun, and never for t
   assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 1 }); assert.equal(asked.length, 1, 'the ones already on their way');
   assert.deepEqual(await coming(true, 'phone', load)(Infinity), { size: 'phone', n: 2 }, 'a second stage gets its own'); early('laptop', false, load); assert.equal(await coming(false, 'laptop', load)(Infinity), null); assert.equal(asked.length, 2);
   let late; const his = coming(true, 'laptop', (_, l) => { late = l; return new Promise(() => {}); }); assert.equal(late(), false); assert.equal(await his(5), null, 'too slow a line: the drawn man, in time'); assert.equal(late(), true, 'and nobody works out the other one beside him');
+});
+test('on a line that can\'t bring him in time nobody waits for him: the body before him says how fast it is', () => {
+  const body = (sec, transferSize = 290000) => [{ name: 'https://x/src/lifter3d/body/body.bin?v=1', requestStart: 1000, responseEnd: 1000 + sec * 1000, transferSize }];
+  for (const size of ['phone', 'laptop']) {
+    assert.equal(waitOn(size, body(12)), 0, `${size}: a slow line`); assert.equal(waitOn(size, body(0.4)), waitsFor(size), `${size}: a quick one`);
+    assert.equal(waitOn(size, body(12, 0)), waitsFor(size), 'the body was kept from last time, so is he'); assert.equal(waitOn(size, []), waitsFor(size), 'nothing known');
+    const dir = fileURLToPath(new URL(`../../src/lifter3d/man/${size}/`, import.meta.url)), all = readdirSync(dir).reduce((a, f) => a + statSync(dir + f).size, statSync(`${dir}../pores.webp`).size);
+    assert.ok(Math.abs(MAN_BYTES[size] / all - 1) < 0.1, `${size}: his files are ${all} bytes, and the page reckons with ${MAN_BYTES[size]}`);
+  }
+  assert.equal(waitOn('phone', body(4.8)), 0, 'a page tester\'s slow phone network, 60 KB a second'); assert.equal(waitOn('phone', body(1)), waitsFor('phone'));
 });
 test('too slow with him, the drawn man is tried before the flat figure; fast enough, nobody swaps', async () => {
   const run = async (list, most, can = true) => { let swaps = 0, n = 0; const ms = await tryBoth(async () => list[n++], most, () => { if (!can || swaps) return false; swaps++; return true; }); return [ms, swaps, n]; };

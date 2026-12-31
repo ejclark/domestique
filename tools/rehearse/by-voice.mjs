@@ -27,9 +27,15 @@ function wired(g) {
   return did;
 }
 
+/** Pull-ups first, for what is only there on one. */
+const ON_THE_BAR = { name: 'Day T', items: [{ ex: 'pull-up', sets: 3, low: 3, high: 10, reps: 3, weight: 0 }, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
+
 /** A workout brought to a moment. */
 export async function at(moment) {
-  const g = gym({ key: null });
+  if (moment.startsWith('bar ')) return bring(gym({ key: null, workout: ON_THE_BAR }), moment.slice(4));
+  return bring(gym({ key: null }), moment);
+}
+async function bring(g, moment) {
   const did = wired(g);
   await g.wait(20);
   if (moment === 'ready') return { g, did };
@@ -49,7 +55,7 @@ export async function at(moment) {
   return { g, did };
 }
 
-const stand = ({ g, did }) => { const s = g.session, r = s.log.at(-1); return { phase: s.phase, i: s.i, sets: s.log.length, reps: r?.reps ?? null, weight: r?.weight ?? null, next: (s.phase === 'rest' ? s.next : s.step)?.weight ?? null, lift: (s.phase === 'rest' ? s.next : s.step)?.ex ?? null, steps: s.steps.filter((x, k) => !s.dropped?.has?.(k)).length, restEnd: s.restEnd ?? null, still: s.stillFrom !== null, ending: Boolean(g.b.ending), mode: g.b.mode, note: Boolean(g.b.turn?.note), did: did.length }; };
+const stand = ({ g, did }) => { const s = g.session, r = s.log.at(-1); return { phase: s.phase, i: s.i, sets: s.log.length, reps: r?.reps ?? null, weight: r?.weight ?? null, next: (s.phase === 'rest' ? s.next : s.step)?.weight ?? null, lift: (s.phase === 'rest' ? s.next : s.step)?.ex ?? null, steps: s.steps.filter((x, k) => !s.dropped?.has?.(k)).length, restEnd: s.restEnd ?? null, still: s.stillFrom !== null, ending: Boolean(g.b.ending), mode: g.b.mode, note: Boolean(g.b.turn?.note), lower: s.steps.some((x, k) => k >= s.i && x.lower), did: did.length }; };
 
 /** One line said at one moment. */
 export async function tryLine(moment, line, want) {

@@ -38,6 +38,7 @@ export class BuddyLog {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.js)
     this.waits = () => false; // one whose whole report still has to go to the account (report-out.js): kept as it is
+    this.gentle = () => null; // the warm-up and the gentle moves of the workout under way (between.js gentleOut)
     this.quiet = () => false; // is the switch off now: a line from then stays, whoever says it
     this.wrote = () => {}; // each line heard, as it is; and the record taken out by hand (words-safe.js)
     this.wiped = () => {};
@@ -116,8 +117,10 @@ export class BuddyLog {
   /** One that this storage lost. @param {object} w */
   put(w) { this.workouts = [...this.workouts, w].sort((a, b) => a.at - b.at); }
 
-  /** The 3D lifter's times as they stand; `at` becomes `after`, seconds after the workout began (below nothing: he was there before it). */
+  /** The warm-up and the moves, and the 3D lifter's times, as they stand; `at` becomes `after`, seconds after the workout began (below nothing: he was there before it). */
   figure() {
+    const gentle = this.gentle();
+    if (gentle) this.open.gentle = gentle;
     const { at = null, ...f } = this.figures() ?? {};
     if (Object.keys(f).length) this.open.figure = Object.fromEntries(Object.entries({ ...f, after: at && Math.round((at - this.open.at) / 100) / 10 }).filter(([, v]) => v !== null && v !== ''));
   }
@@ -187,6 +190,7 @@ export function reportText(workouts, { build, now, userAgent = '', key = null })
     '### sets',
     ...w.sets.map((s) => JSON.stringify(s)),
     ...(w.lines.some(([, t]) => t === 'rest') ? ['### rests (seconds from the end of the planned rest to the first rep: where it stood for them, and where they were counted in)', JSON.stringify(restSums(w.lines.filter(([, t]) => t === 'rest').map(([, , d]) => d)))] : []),
+    ...(w.gentle ? ['### warm-up and moves', JSON.stringify(w.gentle)] : []),
     ...(w.figure ? ['### the 3D lifter (seconds; tried and gap in ms, late in a hundred)', JSON.stringify(w.figure)] : []),
     '### lines',
     ...w.lines.map(([ms, type, { sent, stays, ...d }]) => `${(ms / 1000).toFixed(1)} ${type} ${JSON.stringify(d)}`),

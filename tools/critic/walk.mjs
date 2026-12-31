@@ -81,7 +81,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   const rows = [], seen = [];
   let kept = {}, pics = 0;
   try {
-    const p = await cdp.page(device), page = as === 'ride' ? 'ride.html' : 'strength.html';
+    const p = await cdp.page(device, { warmUp: as === 'lift' && !errands }), page = as === 'ride' ? 'ride.html' : 'strength.html';
     const held = asked || load(ROOT).screens[page].steady; // the lifting page's last reading was of a walk on the machine's clock: it turns with its next one (docs/critics.md)
     const files = filesOf(root, page, load(ROOT).screens[page].also).filter((f) => /\.m?js$/.test(f));
     /** Until the page says so: what it loads comes in by the machine's clock, what it waits for by ours. */
