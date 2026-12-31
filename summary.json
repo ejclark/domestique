@@ -1,0 +1,78 @@
+{
+ "fit": {
+  "heard": 0.95,
+  "soon": 0.2,
+  "deaf": 1.3,
+  "deafAt": 75.3
+ },
+ "no": [],
+ "plan": [
+  [
+   "ramble",
+   60,
+   0.6
+  ],
+  [
+   "quiet",
+   20
+  ],
+  [
+   "test",
+   3,
+   4
+  ]
+ ],
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 19,
+  "heard": 18,
+  "half": 0,
+  "nine": 0.18,
+  "worst": 0.3,
+  "missed": [
+   75
+  ]
+ },
+ "listener": {
+  "lines": 19,
+  "heard": 18,
+  "half": 4.43,
+  "nine": 9.71,
+  "worst": 10.97,
+  "missed": [
+   75
+  ]
+ },
+ "results": 324,
+ "counts": {
+  "start": 7,
+  "state": 7,
+  "audiostart": 7,
+  "play": 1,
+  "soundstart": 6,
+  "speechstart": 6,
+  "result": 324,
+  "words": 321,
+  "heard": 11,
+  "speechend": 6,
+  "soundend": 6,
+  "audioend": 6,
+  "end": 6,
+  "same": 3,
+  "error": 1
+ },
+ "scraps": 3,
+ "heard": 11,
+ "errors": [
+  {
+   "t": 70.673,
+   "k": "error",
+   "id": 5,
+   "error": "aborted",
+   "message": ""
+  }
+ ]
+}
