@@ -1,0 +1,4 @@
+pass  the tips on a how-to page: they stay, a swipe moves them, nothing shifts  11956 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":20699,"results":[{"name":"the tips on a how-to page: they stay, a swipe moves them, nothing shifts","device":"pixel6","ok":true,"ms":11956,"detail":{"said":["Push your hips back","Stop before your back rounds"]}}]}
+(node:2448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "the tips on a how-to page"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 24
+}
