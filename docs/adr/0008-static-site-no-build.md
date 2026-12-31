@@ -1,6 +1,6 @@
 # 0008 Static site, no build step, no dependencies
 
-- Status: accepted
+- Status: accepted; what goes live is bundled since [0131](0131-a-release-is-bundled.md)
 - Date: 2026-12-19
 
 ## Context
