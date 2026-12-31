@@ -1,0 +1,141 @@
+
+nowait address 
+ 0.37 -- address 0
+0.39 ask /apps.html  mode navigate
+0.39 end /apps.html true
+0.39 front: ok; open: 
+0.40 ask /strength.html?day=easy  mode navigate
+0.40 end /strength.html?day=easy true
+0.43 lifting: ok; open: 
+0.74 ask /version.json  mode cors
+0.74 end /version.json true
+0.76 ask /version.json  mode cors
+0.76 end /version.json true
+0.77 ask /sw.js script mode same-origin
+0.77 end /sw.js true
+5.35 films [["blob:",true,0]]
+5.35 -- address 1
+5.37 ask /apps.html  mode same-origin
+5.37 end /apps.html true
+5.37    sw: open apps.html f9cb1017-ad63-4da9-9de2-9ad8ba7b4f36
+5.37    sw: got 200
+5.37 ask /files.json  mode cors
+5.37 end /files.json true
+5.38    sw: list true
+5.39    sw: page put
+5.39    sw: last put
+5.39    sw: answered
+5.40 front: ok; open: 
+5.49 ask /version.json  mode cors
+5.50 end /version.json true
+7.02 ask /sw.js script mode same-origin
+7.02 end /sw.js true
+13.69    sw: ahead done
+13.70    sw: tidied
+25.39 lifting: HANGS; open: 
+nowait address, no film 
+ 40.63 -- address, no film 0
+40.64 ask /apps.html  mode navigate
+40.64 end /apps.html true
+40.65 front: ok; open: 
+40.65 ask /strength.html?day=easy  mode navigate
+40.65 end /strength.html?day=easy true
+40.66 lifting: ok; open: 
+40.87 ask /version.json  mode cors
+40.87 end /version.json true
+40.88 ask /version.json  mode cors
+40.88 end /version.json true
+40.88 ask /sw.js script mode same-origin
+40.88 end /sw.js true
+44.97 -- address, no film 1
+44.98 ask /apps.html  mode same-origin
+44.98 end /apps.html true
+44.98    sw: open apps.html 62546087-0195-453d-bf03-b23f1dfd70bc
+44.98    sw: got 200
+44.98 ask /files.json  mode cors
+44.98 end /files.json true
+44.99    sw: list true
+44.99    sw: page put
+44.99    sw: last put
+44.99    sw: answered
+44.99 front: ok; open: 
+45.09 ask /version.json  mode cors
+45.09 end /version.json true
+46.62 ask /sw.js script mode same-origin
+46.62 end /sw.js true
+53.27    sw: ahead done
+53.28    sw: tidied
+64.99 lifting: HANGS; open: 
+=== nowait
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+noputs address 
+ 0.12 -- address 0
+0.13 ask /apps.html  mode navigate
+0.13 end /apps.html true
+0.13 front: ok; open: 
+0.13 ask /strength.html?day=easy  mode navigate
+0.13 end /strength.html?day=easy true
+0.15 lifting: ok; open: 
+0.33 ask /version.json  mode cors
+0.33 end /version.json true
+0.33 ask /version.json  mode cors
+0.33 end /version.json true
+0.33 ask /sw.js script mode same-origin
+0.33 end /sw.js true
+4.54 films [["blob:",true,0]]
+4.54 -- address 1
+4.55 ask /apps.html  mode same-origin
+4.55 end /apps.html true
+4.55    sw: open apps.html 71aa984d-0a05-4ddd-b9d8-ceb1b0e86808
+4.55    sw: got 200
+4.55 ask /files.json  mode cors
+4.55 end /files.json true
+4.55    sw: list true
+4.55    sw: answered
+4.56 front: ok; open: 
+4.67 ask /version.json  mode cors
+4.67 end /version.json true
+6.23 ask /sw.js script mode same-origin
+6.23 end /sw.js true
+12.85    sw: ahead done
+12.86    sw: tidied
+24.56 lifting: HANGS; open: 
+noputs address, no film 
+ 39.75 -- address, no film 0
+39.76 ask /apps.html  mode navigate
+39.76 end /apps.html true
+39.76 front: ok; open: 
+39.77 ask /strength.html?day=easy  mode navigate
+39.77 end /strength.html?day=easy true
+39.78 lifting: ok; open: 
+39.96 ask /version.json  mode cors
+39.96 end /version.json true
+39.97 ask /version.json  mode cors
+39.97 end /version.json true
+39.97 ask /sw.js script mode same-origin
+39.97 end /sw.js true
+44.06 -- address, no film 1
+44.06 ask /apps.html  mode same-origin
+44.06 end /apps.html true
+44.06    sw: open apps.html a7dd9738-cb6f-4052-a09a-70624550121b
+44.06    sw: got 200
+44.06 ask /files.json  mode cors
+44.06 end /files.json true
+44.07    sw: list true
+44.07    sw: answered
+44.07 front: ok; open: 
+44.15 ask /version.json  mode cors
+44.15 end /version.json true
+45.68 ask /sw.js script mode same-origin
+45.68 end /sw.js true
+52.39    sw: ahead done
+52.39    sw: tidied
+64.07 lifting: HANGS; open: 
+=== noputs
+address: ok ok ok HANGS timed out waiting for later
+address, no film: ok ok ok HANGS timed out waiting for later
+link: ok ok ok ok ok ok ok ok
+(node:2831) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
