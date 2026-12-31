@@ -8,7 +8,7 @@ import { PIXEL_6 } from './devices.mjs';
 import { Cdp, findChrome, launch, serve } from './run.mjs';
 import { SCREENS, byKeysScenario } from './by-keys.mjs';
 
-const today = SCREENS.filter(([w]) => w === 'today'), dinner = SCREENS.filter(([w]) => w === 'dinner');
+const today = SCREENS.filter(([w]) => w === 'today'), dinner = SCREENS.filter(([w]) => w === 'dinner'), stopped = SCREENS.filter(([w]) => w === 'a stopped workout');
 const put = (html, js = '') => `{ const h = document.createElement('div'); h.id = 'zz'; h.innerHTML = ${JSON.stringify(html)}; (document.querySelector('main') ?? document.body).prepend(h); const $z = (s) => h.querySelector(s); ${js} }`;
 const PAIR = '<span class="zz-seg"><button type="button">Mornings zz</button><button type="button">Evenings zz</button></span>', BOX = '<button type="button" id="zz-open">Open it zz</button><dialog id="zz-box" aria-label="A box"><button type="button" id="zz-in">Inside zz</button><button type="button" id="zz-shut">Shut it zz</button></dialog>';
 /** [screen, what, the change, a word of what has to be said] */
@@ -19,6 +19,7 @@ export const FAULTS = [
   [today, 'a box Tab walks out of', put(BOX, `$z('#zz-open').onclick = () => { $z('#zz-box').show(); }; $z('#zz-box').onkeydown = (e) => { if (e.key === 'Escape') { $z('#zz-box').close(); $z('#zz-open').focus(); } };`), 'Tab leaves the box'],
   [today, 'a box Escape doesn’t shut', put(BOX, `$z('#zz-open').onclick = () => { $z('#zz-box').showModal(); }; $z('#zz-box').oncancel = (e) => e.preventDefault(); $z('#zz-box').onkeydown = (e) => { if (e.key === 'Escape') e.preventDefault(); };`), "Escape doesn't shut"],
   [dinner, 'a box that shuts and gives the place to nobody', put(BOX, `$z('#zz-open').onclick = () => { $z('#zz-box').showModal(); }; $z('#zz-box').onclose = () => { document.activeElement.blur(); };`), "isn't back on it"],
+  [stopped, 'a stopped workout that nothing holds', `addEventListener('keydown', (e) => { if (e.key === 'Tab') e.stopImmediatePropagation(); }, true)`, 'Tab leaves it'],
 ];
 export const HARMLESS = [
   [today, 'a choice that is drawn anew and gives the place back', put(PAIR, `const s = $z('.zz-seg'), draw = (e) => { const i = e ? [...s.children].indexOf(e.currentTarget) : -1, m = s.innerHTML; s.innerHTML = m; for (const b of s.children) b.onclick = draw; if (i >= 0) s.children[i].focus(); }; draw();`)],

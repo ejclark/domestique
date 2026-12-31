@@ -23,5 +23,5 @@ Plan settings lose the place: the choice is drawn anew, and the next key starts 
 - Easier: a fault of this kind is named before it ships, with the screen and the button.
 - Harder: about 80 s of browser time in two walks, more when the machine is full.
 - It doesn't hear what a screen reader says, press the arrows inside a choice, or press anything else in a workout than "End workout", whose question let Tab out and ignored Escape until this change. A button that goes away with its screen isn't called a fault, though the place is lost there too. One it can't find again after other presses is named in the run's record, not called a fault.
-- Tried: 6 of 6 planted faults seen, 5 of 5 harmless changes let through (`by-keys-plants.mjs`), 20 of 20 runs of one version alike.
+- Tried: 7 of 7 planted faults seen, 5 of 5 harmless changes let through (`by-keys-plants.mjs`), 20 of 20 runs of one version alike.
 - Delete it when a year brings no stop.
