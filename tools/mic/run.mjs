@@ -12,17 +12,19 @@
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
- * Linux only (GitHub's machine): it needs a sound card it can make up.
+ *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
+ *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
+ * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
  */
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, serve } from '../e2e/run.mjs';
 import { fared, lines, sum, written } from './talk.mjs';
 
 const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), has = (f) => a.includes(f);
-const out = resolve(opt('--out', 'mic')), RATE = 16000;
+const out = resolve(opt('--out', 'mic')), RATE = 16000, MAC = process.platform === 'darwin';
 mkdirSync(out, { recursive: true });
 const sh = (cmd, args, o = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...o }).trim();
 const root = (...args) => sh('sudo', args);
@@ -30,9 +32,17 @@ const rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 /* ---------- the voice ---------- */
 
+/** Without the quiet at either end. */
+const trim = (x) => { const loud = (v) => Math.abs(v) > 180, a = x.findIndex(loud), b = x.findLastIndex(loud); return a < 0 ? x : x.slice(a, b + 1); };
 /** One line read aloud, as numbers. */
 function read(text, speaker, dir) {
   const f = join(dir, 'line.wav');
+  if (MAC) {
+    sh('say', ['-v', speaker === 'pico' ? 'Alex' : speaker, '-r', '175', '-o', join(dir, 'line.aiff'), text]);
+    sh('afconvert', ['-f', 'WAVE', '-d', `LEI16@${RATE}`, '-c', '1', join(dir, 'line.aiff'), f]);
+    const b = readFileSync(f), at = b.indexOf('data') + 8;
+    return trim(new Int16Array(b.buffer.slice(b.byteOffset + at, b.byteOffset + b.length - ((b.length - at) % 2))));
+  }
   if (speaker === 'pico') sh('pico2wave', ['-l', 'en-US', '-w', f, text]);
   else sh('espeak-ng', ['-v', speaker, '-s', '165', '-w', f, text]);
   const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-ac', '1', '-ar', String(RATE), '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse', '-f', 's16le', '-'], { maxBuffer: 64e6 });
@@ -97,10 +107,31 @@ function line(how) {
   else if (how) root('tc', 'qdisc', 'add', 'dev', dev, 'root', 'tbf', 'rate', how, 'burst', '4kb', 'latency', '4000ms');
 }
 
+/**
+ * What Chrome sent to the speech service and what came back, second by second: tells a line out that is too narrow from a service that is slow. The
+ * address holds Chrome's own key, so only sizes and seconds leave here. @param {string} raw Chrome's net log
+ */
+function calls(raw) {
+  let j;
+  try { j = JSON.parse(raw); } catch { j = JSON.parse(`${raw.trim().replace(/,$/, '')}]}`); } // cut off as Chrome closed
+  const T = Object.fromEntries(Object.entries(j.constants.logEventTypes).map(([k, v]) => [v, k])), of = new Map(), rows = [];
+  for (const e of j.events) {
+    const url = e.params?.url ?? '', k = T[e.type], way = /full-duplex\/v1\/(up|down)/.exec(url)?.[1];
+    if (way && !of.has(e.source.id)) { of.set(e.source.id, { way, n: of.size }); rows.push([Number(e.time), of.size - 1, way, 'asked', 0]); }
+    const s = of.get(e.source.id);
+    if (!s) continue;
+    const size = e.params?.byte_count ?? e.params?.result ?? e.params?.net_error ?? null;
+    if (/BYTES_READ|UPLOAD_DATA_STREAM_READ|BYTES_SENT|DATA_SENT|FAILED|CANCELLED/.test(k) && size !== null) rows.push([Number(e.time), s.n, s.way, k, size]);
+  }
+  const t0 = rows[0]?.[0] ?? 0, sums = {};
+  for (const [t, n, way, k, size] of rows) { const at = `${n} ${way} ${k}`; (sums[at] ??= {})[Math.floor((t - t0) / 1000)] = (sums[at][Math.floor((t - t0) / 1000)] ?? 0) + size; }
+  return sums;
+}
+
 /* ---------- the page ---------- */
 
 /** Page code: our listener over the browser's own recogniser, every event of both written down. */
-async function listen({ way, fresh }) {
+async function listen({ way, fresh, file, ear, interim }) {
   const log = (window.micLog = []), t = () => Math.round(performance.now()) / 1000;
   const Real = window.SpeechRecognition ?? window.webkitSpeechRecognition;
   const add = (k, d = {}) => log.push({ t: t(), k, ...d });
@@ -119,6 +150,13 @@ async function listen({ way, fresh }) {
     ac.createMediaStreamSource(stream).connect(an);
     setInterval(() => { an.getFloatTimeDomainData(buf); add('level', { rms: Math.round(Math.hypot(...buf) / Math.sqrt(buf.length) * 1e4) / 1e4 }); }, 1000);
   }
+  if (file) { // read whole now, played when the clock starts
+    const ac = new AudioContext(), out = ac.createMediaStreamDestination(), src = ac.createBufferSource();
+    src.buffer = await ac.decodeAudioData(await (await fetch('/tools/mic/said.wav')).arrayBuffer());
+    src.connect(out);
+    [track] = out.stream.getAudioTracks();
+    window.micPlay = () => { src.start(); };
+  }
   let n = 0;
   class Ears {
     constructor() {
@@ -134,11 +172,12 @@ async function listen({ way, fresh }) {
     constructor() {
       const p = super();
       if (way === 'local') p.processLocally = true;
+      if (!interim) Object.defineProperty(p.r, 'interimResults', { set() {}, get: () => false });
       if (track) { const start = p.r.start.bind(p.r); p.r.start = () => start(track); }
       return p;
     }
   };
-  const { Listener } = await import('/src/talk-listen.js');
+  const { Listener } = await import(ear);
   const make = () => new Listener({ Recognition, onHeard: (text, conf, over, w) => add('heard', { text, conf, open: Math.round(w.openMs) / 1000, early: w.early }), onWords: (text) => add('words', { text }), onState: (state) => add('state', { state }), onSame: () => add('same') });
   window.ears = make();
   window.ears.start();
@@ -148,24 +187,26 @@ async function listen({ way, fresh }) {
 
 async function main() {
   const plan = JSON.parse(opt('--plan', '[["ramble",40,0.6],["quiet",6],["test",3,4]]')), net = JSON.parse(opt('--net', '[]')), way = opt('--way', 'service');
-  card();
+  const file = has('--file') || MAC;
+  if (!file) card(); else if (!MAC) { root('apt-get', 'update', '-qq'); root('apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'espeak-ng', 'ffmpeg', 'xvfb'); }
   const dir = mkdtempSync(join(tmpdir(), 'mic-')), { f, said, seconds } = record(plan, dir);
-  const chrome = findChrome();
+  const chrome = findChrome() ?? (MAC ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : null);
   if (!chrome) throw new Error('no Chrome here');
   console.log(sh(chrome, ['--version']), `| ${Math.round(seconds)} s of talk, ${said.length} lines`);
   const netlog = join(dir, 'net.json');
-  const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(err.slice(-400))), 30000).unref(); });
-  const site = await serve(has('--root') ? resolve(opt('--root')) : undefined), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
+  const proc = spawn(has('--window') ? 'xvfb-run' : chrome, [...(has('--window') ? ['-a', chrome] : ['--headless=new']), '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(has('--netlog') ? [`--log-net-log=${netlog}`] : []), ...(has('--say') ? ['--enable-logging=stderr', '--vmodule=*speech*=2,*soda*=2'] : []), '--remote-debugging-port=0', `--user-data-dir=${join(dir, 'profile')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const ws = await new Promise((ok, no) => { let err = ''; proc.stderr.on('data', (d) => { err += d; if (has('--say') && err.length < 400000) writeFileSync(join(out, 'chrome.txt'), err.replace(/key=[^&\s"]+/g, 'key=')); const m = /DevTools listening on (ws:\/\/\S+)/.exec(err); if (m) ok(m[1]); }); setTimeout(() => no(new Error(err.slice(-400))), 30000).unref(); });
+  const home = has('--root') ? resolve(opt('--root')) : resolve(import.meta.dirname, '../..');
+  if (file) copyFileSync(f, join(home, 'tools/mic/said.wav'));
+  const site = await serve(home), cdp = await Cdp.open(ws), p = await cdp.page(null, { kept: true });
   let log = [];
   try {
     await p.go(`${site.url}src/talk-listen.js`);
     await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
-    console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')) })})`, { userGesture: true }));
+    console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole') })})`, { userGesture: true }));
     await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', 60000).catch((e) => console.log(e.message));
     await p.evaluate(`micMark('play')`);
-    const t0 = Date.now(), play = spawn('paplay', ['--device=mouth', '--latency-msec=100', f], { stdio: 'ignore' });
-    const ended = new Promise((ok) => { play.once('exit', ok); });
+    const t0 = Date.now(), ended = file ? (await p.evaluate('micPlay()'), rest(seconds * 1000)) : new Promise((ok) => { spawn('paplay', ['--device=mouth', '--latency-msec=100', f], { stdio: 'ignore' }).once('exit', ok); });
     const jobs = net.map(async ([from, to, how]) => { await rest(from * 1000 - (Date.now() - t0)); await p.evaluate(`micMark('net ${how}')`); line(how); await rest(to * 1000 - (Date.now() - t0)); line(null); await p.evaluate(`micMark('net back')`); });
     await Promise.all([ended, ...jobs]);
     await rest(6000);
@@ -180,8 +221,7 @@ async function main() {
   writeFileSync(join(out, 'events.jsonl'), `${ev.map((x) => JSON.stringify(x)).join('\n')}\n`);
   writeFileSync(join(out, 'said.json'), `${JSON.stringify(said)}\n`);
   if (has('--netlog')) try {
-    const raw = readFileSync(netlog, 'utf8'), calls = [...raw.matchAll(/speech-api\/full-duplex\/v1\/(up|down)/g)].length; // the address holds Chrome's own key: only the count is kept
-    writeFileSync(join(out, 'calls.json'), JSON.stringify({ calls, megabytes: raw.length / 1e6 }));
+    writeFileSync(join(out, 'calls.json'), JSON.stringify(calls(readFileSync(netlog, 'utf8')), null, 1));
   } catch (e) { console.log(`no net log: ${e.message}`); }
   const raw = ev.filter((x) => x.k === 'result').length, counts = {};
   for (const x of ev) counts[x.k] = (counts[x.k] ?? 0) + 1;
