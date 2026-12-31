@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/as-released.mjs",
+  "--device",
+  "all",
+  "--only",
+  "signed"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 32
+}

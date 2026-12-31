@@ -1,0 +1,7 @@
+pass  the phone’s workout on the laptop, signed out and in [pixel6]  13697 ms
+pass  signed in, back where it began [pixel6]  14707 ms
+pass  the phone’s workout on the laptop, signed out and in [mac]  14917 ms
+pass  signed in, back where it began [mac]  14981 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6","mac"],"ms":24127,"results":[{"name":"the phone’s workout on the laptop, signed out and in [pixel6]","device":"pixel6","ok":true,"ms":13697,"detail":{"same":true}},{"name":"signed in, back where it began [pixel6]","device":"pixel6","ok":true,"ms":14707,"detail":{"endKept":true}},{"name":"the phone’s workout on the laptop, signed out and in [mac]","device":"mac","ok":true,"ms":14917,"detail":{"same":true}},{"name":"signed in, back where it began [mac]","device":"mac","ok":true,"ms":14981,"detail":{}}]}
+(node:3225) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
