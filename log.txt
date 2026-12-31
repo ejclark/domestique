@@ -1,0 +1,36 @@
+412x785 {
+ "bad": [],
+ "took": {
+  "open": {
+   "taps": 1,
+   "words": 0
+  },
+  "one piece, just today": {
+   "taps": 3,
+   "words": 88
+  },
+  "a new pair, in words": {
+   "taps": 2,
+   "words": 0
+  }
+ }
+}
+laptop {
+ "bad": [],
+ "took": {
+  "open": {
+   "taps": 2,
+   "words": 0
+  },
+  "one piece, just today": {
+   "taps": 3,
+   "words": 88
+  },
+  "a new pair, in words": {
+   "taps": 2,
+   "words": 0
+  }
+ }
+}
+(node:2912) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
