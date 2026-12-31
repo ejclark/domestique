@@ -1,0 +1,22 @@
+D01: promise: the rest announced set 1, and set 2 came
+    promise: the rest announced set 2, and set 3 came
+    promise: the rest announced set 1, and set 2 came
+D02: time: "Rest 45." is said twice in one breath
+    time: "Rest 45." is said twice in one breath
+    time: "Rest 90." is said twice in one breath
+    time: "Rest 60." is said twice in one breath
+    time: "Rest 90." is said twice in one breath
+    time: "Rest 90." is said twice in one breath
+D03: nothing stops it
+D04: know: lift rest: nothing says how heavy the next set is
+    know: "8 each hand" has no unit
+    know: lift set: nothing says how heavy
+    know: lift rest: nothing says how heavy the next set is
+    know: "20 each hand" has no unit
+    know: lift set: nothing says how heavy
+    know: lift rest: nothing says how heavy the next set is
+    know: lift set: nothing says how heavy
+    know: lift rest: nothing says how heavy the next set is
+D05: time: "Here I answer you in my own words." is gone after 1.7 s, and takes 1.8 to read
+(node:2446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
