@@ -1,0 +1,57 @@
+pass  icu connect (mock)  1142 ms
+pass  coach asks first (mock)  25417 ms
+pass  a newcomer finds the way to the coach (mock)  557 ms
+FAIL  laps by voice (mock)  24767 ms  timed out waiting for the change to be undone, /ride.html complete: OVERVIEW POWERW -- HEARTbpm -- no strap Z1 Z2 Z3 Z4 Z5 How am I doing? Where are you riding? Trainer Road Not now 0:24 r; waiting for nothing; ts :1
+pass  coach strip keeps every view clear (vo2, group)  38759 ms
+pass  coach strip keeps every view clear (steady, group)  32670 ms
+pass  coach strip keeps every view clear (vo2)  26644 ms
+pass  stop, resume, done  5481 ms
+pass  discard a saved ride  5263 ms
+pass  copying cut short on two devices  47592 ms
+pass  the phone’s workout on the laptop, signed out and in  12257 ms
+pass  the workout open on the phone, on the laptop  49100 ms
+pass  today page  1912 ms
+pass  front door  12359 ms
+pass  the hearing test, start to verdict  66843 ms
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  283009 ms  no end after 280 s, at leaving the page, waiting for nothing; idle; 3 did not load, first 404 http://127.0.0.1:37311/favicon.ico
+pass  a page that loads again in the middle of a lift goes on by itself  2394 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  23251 ms
+pass  a how-to page shows right beside wrong, in step  9121 ms
+pass  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  24650 ms
+pass  Back comes back to the spot, from every lifting screen  52100 ms
+FAIL  a tired lifter: every screen between two sets whole, and "back" keeps the set  283004 ms  no end after 280 s, at laptop: the workout still on, waiting for nothing; idle; 1 did not load, first 404 http://127.0.0.1:37311/favicon.ico
+FAIL  any file of the lifting page lost once: it comes up, and Start starts  283024 ms  no end after 280 s, waiting for nothing; idle
+pass  every lifting screen: a dozen words, nothing cut, lifts they know  89883 ms
+pass  a new version  33353 ms
+pass  a new version mid-ride, by voice  59949 ms
+pass  from the live version, mid-workout  47302 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":594783,"results":[{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":1142,"detail":{"head":"Connected. Read today at 7:14 AM.","calls":5,"blobBytes":3409}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":25417,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":557,"detail":{"found":true}},{"name":"laps by voice (mock)","device":"pixel6","ok":false,"ms":24767,"why":"timed out waiting for the change to be undone, /ride.html complete: OVERVIEW POWERW -- HEARTbpm -- no strap Z1 Z2 Z3 Z4 Z5 How am I doing? Where are you riding? Trainer Road Not now 0:24 r; waiting for nothing; ts :1","errors":[]},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":38759,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":32670,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":26644,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":5481,"detail":{"h":915,"page":915,"last":875}},{"name":"discard a saved ride","device":"pixel6","ok":true,"ms":5263,"detail":{"best":210}},{"name":"copying cut short on two devices","device":"pixel6","ok":true,"ms":47592,"detail":{"from":"a1089df","rides":9,"lifts":2}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":12257,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":49100,"detail":{"late":1027,"apart":1}},{"name":"today page","device":"pixel6","ok":true,"ms":1912,"detail":{"h":915,"page":915,"button":850.9500122070312}},{"name":"front door","device":"pixel6","ok":true,"ms":12359,"detail":{"wide":0}},{"name":"the hearing test, start to verdict","device":"pixel6","ok":true,"ms":66843},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":false,"ms":283009,"why":"no end after 280 s, at leaving the page, waiting for nothing; idle; 3 did not load, first 404 http://127.0.0.1:37311/favicon.ico","errors":[]},{"name":"a page that loads again in the middle of a lift goes on by itself","device":"pixel6","ok":true,"ms":2394,"detail":{"sets":1}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":23251,"detail":{"screens":10}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":9121,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"the lifts first: every lift on the first screen of a phone, and the one tapped has all of it","device":"pixel6","ok":true,"ms":24650,"detail":{"screens":64,"firstPictureAt":142}},{"name":"Back comes back to the spot, from every lifting screen","device":"pixel6","ok":true,"ms":52100,"detail":{"stood":{"360":[398,398,398,578,398,398,398,398,398,578,398,398,398,398,398,398],"412":[337,337,337,517,337,337,337,337,337,517,337,337,337,337,337,337]}}},{"name":"a tired lifter: every screen between two sets whole, and \"back\" keeps the set","device":"pixel6","ok":false,"ms":283004,"why":"no end after 280 s, at laptop: the workout still on, waiting for nothing; idle; 1 did not load, first 404 http://127.0.0.1:37311/favicon.ico","errors":[]},{"name":"any file of the lifting page lost once: it comes up, and Start starts","device":"pixel6","ok":false,"ms":283024,"why":"no end after 280 s, waiting for nothing; idle","errors":[]},{"name":"every lifting screen: a dozen words, nothing cut, lifts they know","device":"pixel6","ok":true,"ms":89883,"detail":{"looked":42,"sizes":7,"most":13}},{"name":"a new version","device":"pixel6","ok":true,"ms":33353,"detail":{"note":"ride, open ride, lift, Today"}},{"name":"a new version mid-ride, by voice","device":"pixel6","ok":true,"ms":59949,"detail":{"minutes":53,"before":"3 / 1 / 0,1,0,1,0,1,0"}},{"name":"from the live version, mid-workout","device":"pixel6","ok":true,"ms":47302,"detail":{"live":"a1089df","sets":5}}]}
+(node:2748) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 14 s  the phone’s workout on the laptop, signed out and in  12257 ms
+ended after 27 s  coach asks first (mock)  25417 ms
+ended after 28 s  coach strip keeps every view clear (vo2)  26644 ms
+ended after 34 s  coach strip keeps every view clear (steady, group)  32670 ms
+ended after 40 s  coach strip keeps every view clear (vo2, group)  38759 ms
+ended after 49 s  copying cut short on two devices  47592 ms
+ended after 63 s  the workout open on the phone, on the laptop  49100 ms
+ended after 74 s  a new version  33353 ms
+ended after 75 s  icu connect (mock)  1142 ms
+ended after 76 s  a newcomer finds the way to the coach (mock)  557 ms
+ended after 101 s  laps by voice (mock)  24767 ms  FAIL timed out waiting for the change to be undone, /ride.html complete: OVERVIEW POWERW -- HEARTbpm -- no strap Z1 Z2 Z3 Z4 Z5 How am I doing? Where are you riding? Trainer Road Not now 0:24 r; waiting for nothing; ts :1
+ended after 107 s  stop, resume, done  5481 ms
+ended after 109 s  a new version mid-ride, by voice  59949 ms
+ended after 111 s  from the live version, mid-workout  47302 ms
+ended after 111 s  today page  1912 ms
+ended after 113 s  discard a saved ride  5263 ms
+ended after 115 s  a page that loads again in the middle of a lift goes on by itself  2394 ms
+ended after 123 s  front door  12359 ms
+ended after 124 s  every lifting screen: a dozen words, nothing cut, lifts they know  89883 ms
+ended after 133 s  a how-to page shows right beside wrong, in step  9121 ms
+ended after 139 s  every lifting screen at its own address: Back, refresh, links, a second tab  23251 ms
+ended after 149 s  the lifts first: every lift on the first screen of a phone, and the one tapped has all of it  24650 ms
+ended after 178 s  the hearing test, start to verdict  66843 ms
+ended after 185 s  Back comes back to the spot, from every lifting screen  52100 ms
+ended after 310 s  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  283009 ms  FAIL no end after 280 s, at leaving the page, waiting for nothing; idle; 3 did not load, first 404 http://127.0.0.1:37311/favicon.ico
+ended after 312 s  a tired lifter: every screen between two sets whole, and "back" keeps the set  283004 ms  FAIL no end after 280 s, at laptop: the workout still on, waiting for nothing; idle; 1 did not load, first 404 http://127.0.0.1:37311/favicon.ico
+ended after 595 s  any file of the lifting page lost once: it comes up, and Start starts  283024 ms  FAIL no end after 280 s, waiting for nothing; idle
