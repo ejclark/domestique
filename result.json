@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--solid",
+  "--steps",
+  "[{\"tap\": \"#start\", \"wait\": 6}, {\"say\": \"no\", \"wait\": 25, \"pic\": \"a0-ready\"}, {\"say\": \"ready\", \"wait\": 3, \"pic\": \"a1-in-place\"}, {\"run\": 25, \"pic\": \"a2-counting\"}, {\"run\": 10, \"pic\": \"a3-late\"}, {\"run\": 8, \"pic\": \"a4-through\"}, {\"run\": 10, \"pic\": \"a5-through-later\"}, {\"run\": 20, \"pic\": \"a6-after-20\"}, {\"run\": 25, \"pic\": \"a7-after-45\"}, {\"run\": 30, \"pic\": \"a8-after-75\"}, {\"say\": \"done\", \"wait\": 2, \"pic\": \"b1-rest\"}, {\"say\": \"I got fourteen\", \"wait\": 4, \"pic\": \"b2-told\"}, {\"run\": 8, \"pic\": \"b3-rest-later\"}, {\"js\": \"window.dispatchEvent(new PointerEvent('pointermove',{bubbles:true}))\", \"wait\": 1, \"pic\": \"b4-mouse\"}, {\"run\": 12, \"pic\": \"b5-mouse-gone\"}, {\"run\": 20, \"pic\": \"b6\"}, {\"say\": \"ready\", \"wait\": 2}, {\"set\": 1, \"pic\": \"c0\"}, {\"set\": 1}, {\"until\": \"rest\", \"max\": 100}, {\"run\": 4, \"pic\": \"c1-rest-work\"}, {\"run\": 10, \"pic\": \"c2-rest-work\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 86
+}
