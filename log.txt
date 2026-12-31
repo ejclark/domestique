@@ -1,0 +1,9 @@
+after: stood still 3 times, 40 s: pass
+after: stood still 3 times, 39 s: pass
+after: stood still 3 times, 39 s: pass
+after: stood still 3 times, 39 s: pass
+after: stood still 3 times, 39 s: pass
+after: stood still 3 times, 39 s: pass
+after: stood still 3 times, 39 s: pass
+(node:2927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
