@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Where does the lifting page name a single lift? One screen shows every lift, so what is tested on it once holds for all of them, for as long as its code doesn't know them by
- * name. What a lift needs differently is a row of data in library.js; its drawing, pose and words are its own and are checked when that lift is added or changed (ADR 0131).
+ * name. What a lift needs differently is a row of data in library.js; its drawing, pose and words are its own and are checked when that lift is added or changed (ADR 0132).
  *
  *   node tools/strength/by-name.mjs          the shared code that names single lifts, the most first
  *   node tools/strength/by-name.mjs --json

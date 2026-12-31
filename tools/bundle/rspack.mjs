@@ -12,7 +12,7 @@ async function get() {
   const all = join(homedir(), '.cache/domestique'), home = join(all, `rspack-${createHash('sha256').update(readFileSync(here('package-lock.json'))).digest('hex').slice(0, 12)}`), lib = join(home, 'node_modules/@rspack/core/dist/index.js');
   if (!existsSync(lib)) {
     mkdirSync(all, { recursive: true }); const tmp = mkdtempSync(join(all, 'new-')); for (const f of FILES) copyFileSync(here(f), join(tmp, f));
-    execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: tmp, stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: tmp, timeout: 120000, stdio: ['ignore', 'ignore', 'inherit'] });
     try { renameSync(tmp, home); } catch { rmSync(tmp, { recursive: true, force: true }); } // somebody else was first
   }
   return (await import(lib)).rspack;
