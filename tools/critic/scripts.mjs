@@ -13,7 +13,7 @@ async function motion({ p, pass, take }, why, n = 4) {
 
 /** A lifting workout by voice. @param {object} w the walk's own tools */
 export async function LIFT(w) {
-  const { p, url, pass, take, add, sec, settle, minutes, solid = false } = w;
+  const { p, url, pass, take, add, sec, settle, minutes, solid = false, day = 'easy' } = w;
   const say = async (line) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(line)})`); await pass(2); };
   /** Only what a person could tap: the driver would press a hidden button too, and the readers then report a fault nobody can have. */
   const tap = async (id, what) => {
@@ -22,7 +22,7 @@ export async function LIFT(w) {
     await p.tap(`#${id}`);
     return true;
   };
-  await p.go(`${url}strength.html?day=easy${solid ? '&lifter=3d-any' : ''}`);
+  await p.go(`${url}strength.html?day=${day}${solid ? '&lifter=3d-any' : ''}`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   await settle();
   const from = await sec();
