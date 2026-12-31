@@ -58,12 +58,14 @@ export function world(opts = {}) {
   const run = async (ms) => {
     turning = true;
     const end = t + ms;
+    await window.steady?.step();
     while (t < end) {
       const upTo = Math.min(end, t + 125);
       let n = 0;
       while (step(upTo)) if ((n += 1) > 20000) throw new Error('a timer asks for no time again and again, last ' + String(last).slice(0, 300));
       paint();
       await breathe();
+      await window.steady?.step(); // a walk that has to be the same every time (tools/critic/steady.js)
     }
     turning = false;
     sessionStorage.setItem('rehearsal:clock', String(t));

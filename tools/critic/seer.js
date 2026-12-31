@@ -115,7 +115,7 @@ export function seer() {
   };
   /** A style's own fading runs on the real clock and ours on another: seen where it ends, and put back at once, or the page takes it for ended and goes on sooner than it did for the readers. */
   window.seer = () => {
-    const fading = document.getAnimations().filter((a) => /^CSS/.test(a.constructor.name) && a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => [a, a.currentTime]);
+    const fading = document.getAnimations().filter((a) => /^CSS/.test(a.constructor.name) && (a.playState === 'running' || (window.steady && a.playState === 'paused')) && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => [a, a.currentTime]);
     for (const [a] of fading) a.currentTime = a.effect.getComputedTiming().endTime;
     try { look(); } finally { for (const [a, was] of fading) a.currentTime = was; }
   };

@@ -121,6 +121,7 @@ export function looker() {
       await document.fonts.ready;
       await Promise.all([...document.images].filter((i) => i.checkVisibility()).map((i) => (i.loading = 'eager', i.decode().catch(() => 0))));
       // a style's own motion runs on the real clock, not on ours: show where it ends, or where an endless one begins
+      window.steady?.rest();
       for (const a of document.getAnimations()) {
         const end = a.effect?.getComputedTiming().endTime;
         if (a.playState !== 'running') continue;
