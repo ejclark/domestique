@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/lifter3d/how.mjs",
+  "pull-up,chin-up",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 517
+}
