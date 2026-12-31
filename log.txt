@@ -1,0 +1,4 @@
+FAIL  the holds do what they say  16192 ms  timed out waiting for the practice ride, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; idle
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":30329,"results":[{"name":"the holds do what they say","device":"pixel6","ok":false,"ms":16192,"why":"timed out waiting for the practice ride, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; idle","errors":["SyntaxError: Identifier 'finish' has already been declared","SyntaxError: Identifier 'finish' has already been declared"]}]}
+(node:3149) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
