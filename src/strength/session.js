@@ -163,20 +163,24 @@ export class Session {
    * come first, and where they can say so it waits for "ready".
    */
   get leadSec() {
-    if (this.phase !== 'rest' || this.waitsFor() || !this.asBefore) return 0;
-    return this.joined || getInRest(this.step, this.next, this.getIn, this.restSec, true);
+    if (this.phase !== 'rest' || this.waitsFor() || !this.doneBefore) return 0;
+    return this.joined || (this.sameWeight ? getInRest(this.step, this.next, this.getIn, this.restSec, true) : 0);
   }
 
-  /** Was the lift ahead last done at the weight it has now? */
-  get asBefore() {
-    const { next } = this;
-    return Boolean(next) && this.log.findLast((r) => r.ex === next.ex)?.weight === next.weight;
+  /** Is the lift ahead at the weight it was last done with? */
+  get sameWeight() {
+    return this.log.findLast((r) => r.ex === this.next?.ex)?.weight === this.next?.weight;
   }
 
-  /** The clock of a rest that begins: as long as was said, and for a short move to a lift done before, the getting in with it. */
+  /** Was the lift ahead done before in this workout, so that only its dials can be new? */
+  get doneBefore() {
+    return this.log.some((r) => r.ex === this.next?.ex);
+  }
+
+  /** The clock of a rest that begins: as long as was said, and where that is too short to hold the getting in, with it put on (Dec 31: a rest of 25 seconds ran out and a second countdown began). */
   restClock(sec, now) {
-    const { next, step } = this;
-    this.joined = sec > 0 && sec < REST_FIRST && next?.ex !== step.ex && next?.set > 1 && !next.own ? this.getIn(next) : 0;
+    const { next } = this, lead = this.doneBefore && !next.own ? this.getIn(next) : 0;
+    this.joined = sec > 0 && sec - lead < REST_FIRST ? lead : 0;
     this.restSec = sec + this.joined;
     this.restAt = now;
     this.restEnd = now + this.restSec * 1000;

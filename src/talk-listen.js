@@ -318,7 +318,7 @@ export class Listener {
     if (h.text === this.last.text && t - this.last.at < REPEAT_MS) return void this.onSame();
     this.last = { text: h.text, whole: h.early ? this.whole : [this.whole, h.text].filter(Boolean).join(' '), at: t, sure: h.sure };
     if (!h.early) this.whole = '';
-    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early), renewed: this.renewed });
+    this.onHeard(h.text, h.confidence, over, { grew: Math.min(at, h.final ?? t), final: h.final, passed: t, openMs: t - (first ?? t), early: Boolean(h.early), ...(Object.values(this.renewed).some(Boolean) && { renewed: this.renewed }) });
     this.renewed = { long: 0, slow: 0, dead: 0 };
   }
 }

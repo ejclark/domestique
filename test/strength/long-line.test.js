@@ -33,7 +33,7 @@ function talk({ tends, behind = true, slowFrom = SLOW_AFTER, says = STORY }) {
     stop() { this.live = false; this.stopping = true; setTimer(() => { if (!this.open) return; this.line.push(...this.words.map((w) => w.text)); if (this.line.length) this.give(true); this.open = false; this.onend?.(); }, 250); }
     abort() { this.live = this.open = false; setTimer(() => this.onend?.(), 20); }
   }
-  const l = new Listener({ Recognition: R, tends, onHeard: (text, _c, _o, when) => { heard.push({ at: t, text }); for (const k of Object.keys(told)) told[k] += when.renewed[k]; }, onState: (s) => states.push(s), now: () => t, setTimer, clearTimer });
+  const l = new Listener({ Recognition: R, tends, onHeard: (text, _c, _o, when) => { heard.push({ at: t, text }); for (const k of Object.keys(told)) told[k] += when.renewed?.[k] ?? 0; }, onState: (s) => states.push(s), now: () => t, setTimer, clearTimer });
   l.start();
   const wind = (ms) => { const end = t + ms; for (;;) { const n = q.filter((x) => x.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0]; if (!n) break; t = n.at; q = q.filter((x) => x !== n); n.fn(); } t = end; };
   wind(1000);

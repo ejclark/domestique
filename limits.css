@@ -39,11 +39,8 @@
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways:is([data-n="5"], [data-n="6"]) button { padding: 0; font: 700 28px/1 var(--font-num); }
 .st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="6"] > button:last-child { grid-column: 1 / -1; min-height: 44px; font: 600 17px/1 var(--font-text); }
 /* The set ended before its last rep, then how many more there were: one row from fewer to more, the first two in words */
-.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] { grid-template-columns: repeat(2, minmax(0, 1.5fr)) repeat(5, minmax(0, 1fr)); gap: 6px; }
-.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button { padding: 0; font: 700 26px/1 var(--font-num); }
-.st-lift .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button:nth-child(-n + 2) { padding: 0 2px; font: 600 16px/17px var(--font-text); }
 @media (orientation: landscape), (min-width: 600px) {
-  .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
+  .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* the question over "Set done"; upright they share a line */
   .st-lift #live[data-screen="set"][data-count="finished"][data-buttons="true"] > .st-set-say { font-size: var(--say); } /* the way out of a set that waits is read from the mat, buttons or not */
   /* The question stands at the foot and the lifter in what is left above it: they are still being shown how to get up */
   .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box[data-kind="coach"] { grid-area: 6 / 1 / -1 / 3; }
@@ -68,4 +65,14 @@
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-lift #live[data-screen="rest"][data-wait="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl { grid-area: 6 / 3 / -1 / -1; align-self: end; grid-template-columns: minmax(0, 1fr); }
   .st-lift #live[data-screen="rest"][data-wait="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > #rest-ctl > :is(#options, #more) { display: none; }
+}
+
+/* How many more, with the two answers of a set cut short: the numbers in one row, the two under them on a phone and before them on a big screen */
+.st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button { grid-column: span 2; order: 1; padding: 0; font-family: var(--font-num); font-weight: 700; line-height: 1; }
+.st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button:nth-child(-n + 2) { grid-column: span 5; order: 2; min-height: 40px; padding: 0 2px; font: 600 16px/1.05 var(--font-text); }
+@media (orientation: landscape) {
+  .st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] { grid-template-columns: repeat(2, minmax(0, 1.4fr)) repeat(5, minmax(0, 1fr)); }
+  .st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button { grid-column: auto; order: 0; }
+  .st-lift #live#live#live > .st-ask-box[data-kind="coach"] .st-ask-ways[data-n="7"] button:nth-child(-n + 2) { grid-column: auto; order: 0; min-height: 0; }
 }
