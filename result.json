@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop",
+  "--solid",
+  "--steps",
+  "[{\"tap\":\"#start\",\"wait\":6},{\"say\":\"no\",\"wait\":24},{\"say\":\"ready\",\"wait\":3},{\"say\":\"ready\",\"wait\":3},{\"until\":\"set\",\"max\":20},{\"run\":12,\"pic\":\"a-counting\"},{\"run\":27,\"pic\":\"b-through\"},{\"run\":14,\"pic\":\"c-through-later\"},{\"run\":25,\"pic\":\"d-45-after\"},{\"run\":35,\"pic\":\"e-80-after\"},{\"js\":\"window.dispatchEvent(new PointerEvent('pointermove',{bubbles:true}))\",\"wait\":1,\"pic\":\"f-mouse\"},{\"run\":10},{\"say\":\"done\",\"wait\":1,\"pic\":\"g-rest-1s\"},{\"run\":3},{\"say\":\"I got fourteen\",\"wait\":4,\"pic\":\"h-told\"},{\"say\":\"I did\",\"wait\":1},{\"say\":\"14x\",\"wait\":5,\"pic\":\"i-x\"},{\"run\":12},{\"js\":\"window.dispatchEvent(new PointerEvent('pointermove',{bubbles:true}))\",\"wait\":1,\"pic\":\"j-mouse\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 65
+}
