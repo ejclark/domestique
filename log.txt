@@ -1,0 +1,10 @@
+FAIL  by key: what is pressed keeps its place, a box holds it and gives it back  73613 ms  plan settings: "2 days full body 58 min" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "3 days full body 49 min" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "4 days upper, lower 38 min" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "Build gain muscle" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "Lean out lose fat" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "In a tank dressed for a gym" is drawn anew when it is pressed, and the place on it is lost
+plan settings: "Bare every muscle shows" is drawn anew when it is pressed, and the place on it is lost, at dinner, "About this page" by key; 3 did not load, first 404 http://127.0.0.1:34873/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":74517,"results":[{"name":"by key: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":false,"ms":73613,"why":"plan settings: \"2 days full body 58 min\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"3 days full body 49 min\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"4 days upper, lower 38 min\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"Build gain muscle\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"Lean out lose fat\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"In a tank dressed for a gym\" is drawn anew when it is pressed, and the place on it is lost\nplan settings: \"Bare every muscle shows\" is drawn anew when it is pressed, and the place on it is lost, at dinner, \"About this page\" by key; 3 did not load, first 404 http://127.0.0.1:34873/favicon.ico","errors":[]}]}
+(node:2649) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
