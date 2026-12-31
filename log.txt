@@ -1,0 +1,67 @@
+sound before a tap: none | after one tap: ["running",1.5209070294784581,"rest",4.531999999999999] | ten seconds on: ["running",10.52154195011338,"set",4,1] 
+road: words up at once, middle 29, most 62; smallest letters 14 px; screens with something covered or cut 68 of 72
+acts: words up at once, middle 29, most 62; smallest letters 14 px; screens with something covered or cut 72 of 72
+tank: words up at once, middle 29, most 62; smallest letters 14 px; screens with something covered or cut 68 of 72
+  road 1920x1080 start: cut off: 11
+  road 1920x1080 start: cut off: Bench press
+  road 360x600 gear-change: cut off: 22
+  road 360x600 get-in-place: cut off: 7
+  road 1920x1080 how-many-more: cut off: 21
+  road 1920x1080 how-many-more: covered: Rest by num
+  road 360x600 answered: cut off: 17
+  road 360x600 long-talk: cut off: 4
+  road 360x600 beeps: cut off: 2
+  road 1920x1080 pace: cut off: 29
+  road 1920x1080 pace: cut off: One-arm row
+  road 360x600 waiting: cut off: 34
+  road 1920x1080 weight-changed: cut off: 32
+  road 360x600 real-talk: cut off: 33
+  road 360x600 other-arm: cut off: 5
+  road 1920x1080 deaf: cut off: Curl
+  road 360x600 set-go: cut off: Go
+  road 1920x1080 set-mid: covered: of 5 by num
+  road 360x600 last-open: cut off: Lateral raise
+  acts 360x600 start: cut off: 11
+  acts 360x600 start: cut off: Get in place
+  acts 360x600 start: cut off: Bench press
+  acts 360x600 gear-change: cut off: 22
+  acts 360x600 gear-change: cut off: Get the 20s
+  acts 1920x1080 get-in-place: cut off: 7
+  acts 360x600 how-many-more: cut off: 21
+  acts 360x600 how-many-more: cut off: Rest
+  acts 360x600 answered: cut off: 17
+  acts 1920x1080 long-talk: cut off: 4
+  acts 1920x1080 beeps: cut off: 2
+  acts 360x600 pace: cut off: 29
+  acts 360x600 pace: cut off: Get the 35s
+  acts 360x600 pace: cut off: One-arm row
+  acts 360x600 hold-gear: cut off: Set? Say ready
+  acts 1920x1080 waiting: cut off: 34
+  acts 360x600 weight-changed: cut off: 32
+  acts 360x600 real-talk: cut off: 33
+  acts 360x600 other-arm: cut off: 5
+  acts 360x600 other-arm: cut off: Other arm
+  acts 1920x1080 deaf: cut off: Curl
+  acts 1920x1080 set-go: cut off: Go
+  acts 360x600 set-mid: cut off: of 5
+  acts 360x600 set-over: cut off: Put it down
+  acts 1920x1080 last-open: cut off: Lateral raise
+  tank 360x600 start: cut off: 11
+  tank 360x600 start: cut off: Bench press
+  tank 360x600 gear-change: cut off: 22
+  tank 360x600 get-in-place: cut off: 7
+  tank 360x600 how-many-more: cut off: 21
+  tank 360x600 answered: cut off: 17
+  tank 1920x1080 long-talk: cut off: 4
+  tank 360x600 beeps: cut off: 2
+  tank 360x600 pace: cut off: 29
+  tank 360x600 pace: cut off: One-arm row
+  tank 360x600 waiting: cut off: 34
+  tank 360x600 weight-changed: cut off: 32
+  tank 360x600 real-talk: cut off: 33
+  tank 360x600 other-arm: cut off: 5
+  tank 1920x1080 deaf: cut off: Curl
+  tank 360x600 set-go: cut off: Go
+  tank 360x600 last-open: cut off: Lateral raise
+(node:2658) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
