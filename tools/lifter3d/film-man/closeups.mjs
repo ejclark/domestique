@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 const LIFTS = ['curl', 'db-bench', 'goblet-squat'], SIZES = ['phone', 'laptop'], SIDE = 900;
 /** Moments of one lift: both ends as the set shows them, and, on the curl, his face from three sides and from above. */
-const MOMENTS = `(async () => { const [{ loadMan }, { camera }, { fit }] = await Promise.all(['film-man', 'swing', 'stage'].map((f) => import('/src/lifter3d/' + f + '.js')));
+const MOMENTS = `(async () => { const [{ loadMan }, { camera }, { fit }] = await Promise.all(['film-man', 'swing', 'views'].map((f) => import('/src/lifter3d/' + f + '.js')));
   const files = await loadMan(SIZE); if (!files || !stage.be(files)) throw new Error('no film man here');
   const canvas = document.querySelector('#c'), pen = canvas.getContext('2d'), end = lift.solved(0), [x, y, z] = end.joints.crown, box = [-0.13, 0.13].flatMap((a) => [-0.27, 0.02].flatMap((b) => [-0.13, 0.13].map((c) => [x + a, y + b, z + c])));
   window.moments = { start: () => plain(0, [0.04, 0.04, 0.05, 0.05]), far: () => plain(lift.when.far, [0.04, 0.04, 0.05, 0.05]), ...(FACE && Object.fromEntries([['front', 0, 0], ['side', 80, 5], ['half', 35, -10], ['above', 20, 55]].map(([name, round, up]) => [name, () => {
