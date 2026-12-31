@@ -1,0 +1,4 @@
+FAIL  Done sends the whole report, from two devices, one with the signal cut  60602 ms  the account has not what Copy report gives:  letters, not 21437
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":61949,"results":[{"name":"Done sends the whole report, from two devices, one with the signal cut","device":"pixel6","ok":false,"ms":60602,"why":"the account has not what Copy report gives:  letters, not 21437","errors":[]}]}
+(node:2431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
