@@ -11,14 +11,16 @@
  * Each: { sort, tag, cls, id, up (who holds it, nearest first), look (how it is drawn, in rough steps), say, box }, a control also { name, act }: what a screen reader calls it, and what tells two of them apart.
  */
 export const THINGS = `(() => {
+  if (/\\/docs\\//.test(location.pathname)) return []; /* a page of ours for looking at pictures, not the app */
   const CTL = 'button, a[href], summary, select, textarea, input:not([type=hidden]), [role=button], [role=tab], [role=switch], [role=slider]';
   const flat = (t) => (t ?? '').replace(/\\s+/g, ' ').trim();
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const hushed = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) if (/inset\\((50|100)%/.test(getComputedStyle(n).clipPath)) return true; return false; };
   const alpha = (c) => { const m = /\\(([^)]*)\\)/.exec(c); if (!m) return c === 'none' || c === 'transparent' ? 0 : 1; const p = m[1].split(/[ ,/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p.at(-1)) : 1; };
   const part = (e) => { const n = e.closest('[data-part]:not([role=button])'); return n && !/^\\d*$/.test(n.dataset.part) ? n : null; };
+  const theirs = (e) => Boolean(e.closest('#google')); /* Google draws its own button; in a walk something stands in for it */
   const cls = (e) => [...e.classList];
-  const up = (e) => { const out = []; for (let n = e.parentElement; n && n !== document.body && out.length < 4; n = n.parentElement) { const data = Object.keys(n.dataset).map((k) => 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())); if (n.classList.length || n.id || data.length) out.push({ id: n.id, cls: cls(n), data }); } return out; };
+  const up = (e) => { const out = []; for (let n = e.parentElement; n && n !== document.body && out.length < 4; n = n.parentElement) { const data = Object.keys(n.dataset).map((k) => 'data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())); if (n.localName.includes('-')) data.unshift(n.localName); /* an element of our own names itself */ if (n.classList.length || n.id || data.length) out.push({ id: n.id, cls: cls(n), data }); } return out; };
   const step = (n, marks) => marks.filter((m) => n >= m).length;
   const paint = (e) => { const s = getComputedStyle(e), sides = ['Top', 'Right', 'Bottom', 'Left'].filter((d) => parseFloat(s['border' + d + 'Width']) > 0 && s['border' + d + 'Style'] !== 'none' && alpha(s['border' + d + 'Color']) > 0.05).length;
     return { fill: alpha(s.backgroundColor) > 0.04 || /gradient|url/.test(s.backgroundImage), edge: sides >= 3, line: sides, shade: s.boxShadow !== 'none', round: parseFloat(s.borderTopLeftRadius) || 0 }; };
@@ -30,7 +32,7 @@ export const THINGS = `(() => {
   const out = [], took = new Set();
   const put = (sort, e, more) => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; took.add(e); out.push({ sort, tag: e.tagName.toLowerCase(), cls: cls(e), id: e.id, up: up(e), say: flat(e.innerText ?? e.textContent).slice(0, 60), box: [r.x, r.y, r.width, r.height].map(Math.round), ...more(e, r) }); };
   for (const e of document.querySelectorAll('[data-part]:not([role=button])')) if (part(e) === e && !e.parentElement.closest('[data-part]:not([role=button])') && seen(e)) put('part', e, () => ({ part: e.dataset.part }));
-  for (const e of document.querySelectorAll(CTL)) if (!part(e) && seen(e) && !hushed(e)) put('control', e, (n, r) => ({ look: [...looks(n, r), ['small', 'low', 'tall', 'big'][step(r.height, [24, 44, 72])], ...(n.querySelector('svg, img, canvas') ? ['drawn'] : [])].join(' '), role: n.getAttribute('role') ?? '', name: name(n), act: act(n), ...(n.disabled && { dead: 1 }) }));
+  for (const e of document.querySelectorAll(CTL)) if (!part(e) && !theirs(e) && seen(e) && !hushed(e)) put('control', e, (n, r) => ({ look: [...looks(n, r), ['small', 'low', 'tall', 'big'][step(r.height, [24, 44, 72])], ...(n.querySelector('svg, img, canvas') ? ['drawn'] : [])].join(' '), role: n.getAttribute('role') ?? '', name: name(n), act: act(n), ...(n.disabled && { dead: 1 }) }));
   const inCtl = (e) => e.closest(CTL);
   const NUM = /^[\\u2212+~\\u2248<>\\u00b1-]?\\s?\\d[\\d.,:]*(\\s?[\\u2013/\\u00d7-]\\s?\\d[\\d.,:]*)?\\s?(W|[a-z%\\u00b0]{1,5})?$/;
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

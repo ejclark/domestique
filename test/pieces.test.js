@@ -26,6 +26,13 @@ test('a piece main has passes, and a new one is named with where it stands and b
   assert.match(line, /control "share" \("Share"\) on the front door: nobody has accounted for it\. Draw it with a part from .*, or name it in tools\/pieces\/on-purpose\.js/);
 });
 
+test('names put together as the page runs, and elements of our own, are read too', () => {
+  const m = namesIn([{ file: 'src/b.js', text: "for (const k of ['cook', 'order']) h += `<button id=\"w-${k}\">`; customElements.define('lift-loop', X)" }, { file: 'b.css', text: 'lift-loop > video { top: 0 }' }]);
+  assert.deepEqual(['w-cook', 'w-order', 'w-share', 'w-', 'x-cook'].map(m.has), [true, true, false, true, false]);
+  assert.equal(m.styles('lift-loop', 'video'), true);
+  assert.equal(m.styles('lift-loop', 'canvas'), false);
+});
+
 test('a card or number without a name of its own needs a style rule: words near its holder are not enough', () => {
   assert.ok(fresh({ sort: 'card', tag: 'summary', up: held('why') }));
   assert.equal(fresh({ sort: 'number', tag: 'b', up: held('', ['nameless']) }), null);
@@ -50,6 +57,7 @@ test('every control has a name that can be said, and no two that differ share on
   const on = (...things) => misnamed([{ where: 'here', things: things.map(thing) }]);
   assert.deepEqual(on({ name: 'Go on' }, { name: 'Go back', act: '#b' }), []);
   assert.deepEqual(on({ name: 'Go on' }, { name: 'Go on' }), []); // the same thing twice
+  assert.deepEqual(on({ name: 'Copy report' }, { name: 'Copy report', act: '{}' }), []); // nobody can tell from the page whether it is another
   assert.deepEqual(on({ name: '5' }), []);
   for (const name of ['', '×', '›']) assert.match(on({ name, cls: ['x'] })[0], /"x" has no name a screen reader can say/);
   assert.match(on({ name: 'Go on' }, { name: 'Go on', act: '#b' })[0], /^2 controls that do different things are all called "Go on"/);

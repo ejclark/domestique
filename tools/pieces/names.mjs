@@ -5,27 +5,35 @@
  */
 import { execFileSync } from 'node:child_process';
 
-const OURS = /^(src\/.*\.js|[^/]+\.(css|html))$/;
+/** What draws the app: the page's own scripts, sheets and pages, and what his own server adds to it (tools/local). */
+const OURS = /^(src\/.*\.js|tools\/local\/[^/]+\.m?js|[^/]+\.(css|html))$/;
 const WORD = /[\w-]+/g;
-/** How far after its holder a tag may be written, in letters. */
-const NEAR = 600;
+/** How far after its holder a tag may be written, in letters. Today's farthest is 86; at 600 a button passed in a line that only ever held a link. */
+const NEAR = 120;
 
 /** @param {{file: string, text: string}[]} files @returns {{has: (name: string) => boolean, styles: (holder: string, tag: string) => boolean, writes: (holder: string, tag: string) => boolean}} */
 export function namesIn(files) {
-  const names = new Set(), add = (s) => { for (const w of s.match(WORD) ?? []) names.add(w); };
+  const names = new Set(), made = [], add = (s) => { for (const w of s.match(WORD) ?? []) names.add(w); };
   for (const { file, text } of files) {
     if (file.endsWith('.css') || file.endsWith('.html')) for (const m of text.matchAll(/[.#](-?[A-Za-z_][\w-]*)/g)) names.add(m[1]);
-    for (const m of text.matchAll(/(?:class(?:Name)?|id)\s*[=:]\s*\\?["'`]([^"'`]*)/g)) add(m[1]);
+    for (const m of text.matchAll(/(?:class(?:Name)?|id)\s*[=:]\s*\\?["'`]([^"'`]*)/g)) { add(m[1]); for (const [, start] of m[1].matchAll(/([\w-]+-)\$\{/g)) made.push([start, text]); }
     for (const m of text.matchAll(/classList\.\w+\(([^)]*)\)/g)) add(m[1]);
     for (const m of text.matchAll(/\bdata-[a-z][\w-]*/g)) names.add(m[0]);
+    for (const m of text.matchAll(/(?:<|define\(['"])([a-z]+(?:-[a-z]+)+)/g)) names.add(m[1]);
   }
   const join = (re) => files.filter((f) => re.test(f.file)).map((f) => f.text).join('\n'), css = join(/\.(css|html)$/), code = join(/\.(js|html)$/), known = new Map();
   const once = (key, ask) => { if (!known.has(key)) known.set(key, ask()); return known.get(key); };
   /** A style rule for this tag inside that holder. */
-  const styles = (holder, tag) => once(`${holder} > ${tag}`, () => names.has(holder) && new RegExp(`[.#[]${holder}(?![\\w-])[^{},;]*[\\s>+~(]${tag}(?![\\w-])`).test(css));
-  /** This tag written a few lines after that holder. */
-  const writes = (holder, tag) => once(`${holder} < ${tag}`, () => names.has(holder) && new RegExp(`(?<![\\w-])${holder}(?![\\w-])[^]{0,${NEAR}}?(?:<${tag}\\b|['"]${tag}['"])`).test(code));
-  return { has: (n) => names.has(n), styles, writes };
+  const styles = (holder, tag) => once(`${holder} > ${tag}`, () => names.has(holder) && new RegExp(`(?:[.#[]|(?<![\\w-]))${holder}(?![\\w-])[^{},;]*[\\s>+~(]${tag}(?![\\w-])`).test(css));
+  /** This tag written inside that holder: soon after it, in the same statement, and the holder not closed before. */
+  const writes = (holder, tag) => once(`${holder} < ${tag}`, () => names.has(holder) && [...code.matchAll(new RegExp(`(?<![\\w-])${holder}(?![\\w-])(?=([^]{0,${NEAR}}?)(?:<${tag}\\b|['"]${tag}['"]))`, 'g'))].some(([, between]) => {
+    if (/;\s*\n/.test(between)) return false; // another statement
+    let open = 0; for (const [, shut] of between.matchAll(/<(\/?)[a-z]/g)) if ((open += shut ? -1 : 1) < 0) return false;
+    return true;
+  }));
+  /** A name put together as the page runs, `w-${way}`: its end has to stand in the same file as a word of its own, in quotes or as a key. */
+  const has = (n) => once(`= ${n}`, () => names.has(n) || made.some(([start, text]) => n.startsWith(start) && n.length > start.length && new RegExp(`['"]${n.slice(start.length)}['"]|(?<![\\w-])${n.slice(start.length)}:`).test(text)));
+  return { has, styles, writes };
 }
 
 const git = (root, ...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] });

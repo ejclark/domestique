@@ -48,6 +48,7 @@ export function misnamed(looks) {
     const by = new Map();
     for (const t of things) if (t.sort === 'control') {
       if (!/\p{L}{2}|\d/u.test(t.name)) { put(`a ${t.tag} "${nameOf(t)}" has no name a screen reader can say${t.name ? ` ("${t.name}")` : ''}`, where); continue; }
+      if (t.act === '{}') continue; // it says nothing of what it does: two of them may well be the same
       by.set(t.name, new Map([...(by.get(t.name) ?? []), [t.act, t]]));
     }
     for (const [name, acts] of by) if (acts.size > 1) put(`${acts.size} controls that do different things are all called "${name.slice(0, 60)}" (${[...acts.keys()].slice(0, 3).join(', ')})`, where);
