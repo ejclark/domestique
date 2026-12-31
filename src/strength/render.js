@@ -36,7 +36,7 @@ export const SWITCHES = {
   warm: ['Warm-up first', 'Offers two easy minutes before the first lift. You can always skip it.'],
   count: ['Count my reps', 'The figure on the screen lifts with you and keeps the count.'],
   listen: ['Gym buddy', 'Runs your sets by voice and talks with you between them.'],
-  sends: ['Keep what I say', 'Sends what you say to the coach, and each workout’s report when it ends, to your private account. Whoever builds this app reads it there. Nothing is public. Words about your body, your answers about pain and what Claude answers stay here, but some may slip through.'],
+  sends: ['Keep what I say', 'If you’re signed in, sends what you say to the coach, and each workout’s report when it ends, to your private account. Whoever builds this app reads it there. Nothing is public.'],
   watch: ['Garmin watch', 'Reminds you to start it. Its reps then come in by themselves, through intervals.icu.'],
 };
 /** The switch that makes every workout from now on shorter: it stays on, so its name must not sound like today's. */

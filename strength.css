@@ -86,7 +86,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-mark { flex: 1 1 0; height: 7px; box-sizing: border-box; border-radius: 3px; border: 1px solid var(--muted); opacity: 0.6; }
 .st-marks:not(:last-child) .st-mark:last-child { margin-right: 14px; } /* a lift's sets stand together */
 .st-marks:has([data-at="now"], [data-at="next"]) .st-mark { opacity: 1; border-color: var(--strong); }
-.st-mark[data-at="done"] { opacity: 1; background: var(--done); border-color: transparent; }
+.st-marks .st-mark[data-at="done"] { opacity: 1; background: var(--done); border-color: var(--done); } /* also in the lift under way, whose marks are outlined in white */
 .st-track .st-mark[data-warm="true"], .st-marks .st-mark[data-warm="true"] { height: 45%; align-self: end; } /* a warm-up: low, as the weight is */
 .st-mark[data-warm="true"][data-at="done"] { background: none; border-color: var(--done); } /* done, and it doesn't count */
 /* The set about to start, and the one under way: a stronger outline, filled only once it is done */

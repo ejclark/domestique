@@ -330,7 +330,7 @@ export const markRows = (groups) => groups.map((g) => el('span', 'st-marks', ...
 
 /** Under the finish time, only while it is late: how far, as a picture, and in minutes. */
 export function drawLate(host, min) {
-  show(host, String(min > 0 ? min : ''), () => (min > 0 ? [paceBar(min), el('span', '', `+${min} min`), el('span', 'st-off', ' behind')] : []));
+  show(host, String(min > 0 ? min : ''), () => (min > 0 ? [paceBar(min), el('span', '', `${min} min late`)] : []));
 }
 
 /** How many reps to leave, as the five marks the rest screen asks with. */
@@ -562,7 +562,6 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
   host.dataset.tone = tone; // a lesson's line: "Not this" or "Like this" stands before it (strength-lesson.css)
   const n = say.length + hint.length + (tone && tone !== 'why' ? 10 : 0);
   host.dataset.long = n <= ONE_LINE + 4 ? '' : n <= ONE_LINE + 20 ? 'line' : 'lines'; // smaller, then on two lines: the room for it never changes
-  host.dataset.many = String(n > 105); // the coach's longest: a laptop had its last words under the page's end
   show(host, `${say}|${hint}`, () => [...(say ? [el('b', '', say)] : []), ...(hint ? [el('span', '', hint)] : [])]);
 }
 

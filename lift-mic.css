@@ -65,5 +65,6 @@
 .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { color: var(--text); font: 500 14px/17px var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; text-wrap: wrap; }
 @media (orientation: landscape) and (min-width: 1200px) {
   .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-talk="true"] { width: 395px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 345px; } /* up to the five dots: words by the microphone take its place, never share it. With 14 sets a mark was 2 px wide */
   .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { font-size: 13px; line-height: 15.5px; -webkit-line-clamp: 3; }
 }
