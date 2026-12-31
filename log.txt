@@ -1,0 +1,15 @@
+sound before a tap: none | after one tap: ["running",1.5209070294784581,"rest",4.5127000000000095] | ten seconds on: ["running",10.530249433106576,"set",4,1] 
+road: words up at once, middle 31, most 62; smallest letters 14 px; screens with something covered or cut 27 of 72
+tank: words up at once, middle 31, most 62; smallest letters 14 px; screens with something covered or cut 17 of 72
+  road 360x600 start: cut off: Bench press
+  road 1920x1080 how-many-more: covered: Rest by num
+  road 1920x1080 pace: covered: Get the 35s by num
+  road 360x600 pace: cut off: One-arm row
+  road 360x600 waiting: covered: Holding for you by lamps
+  road 1920x1080 set-mid: covered: of 5 by num
+  road 360x600 last-open: cut off: Lateral raise
+  tank 360x600 start: cut off: Bench press
+  tank 360x600 pace: cut off: One-arm row
+  tank 360x600 last-open: cut off: Lateral raise
+(node:2488) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

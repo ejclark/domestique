@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/proto/between-sets/check.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 30
+}
