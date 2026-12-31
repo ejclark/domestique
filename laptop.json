@@ -1,0 +1,835 @@
+{
+ "size": "laptop",
+ "rows": [
+  {
+   "step": {
+    "until": "ready",
+    "max": 60,
+    "pic": "a0-start"
+   },
+   "came": false,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 63,
+   "pic": "laptop-01-a0-start.png"
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 3,
+    "pic": "a1-in-place"
+   },
+   "lost": 1,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 67,
+   "pic": "laptop-02-a1-in-place.png"
+  },
+  {
+   "step": {
+    "run": 25,
+    "pic": "a2-counting"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 92,
+   "pic": "laptop-03-a2-counting.png"
+  },
+  {
+   "step": {
+    "run": 10,
+    "pic": "a3-late"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 102,
+   "pic": "laptop-04-a3-late.png"
+  },
+  {
+   "step": {
+    "run": 8,
+    "pic": "a4-through"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 111,
+   "pic": "laptop-05-a4-through.png"
+  },
+  {
+   "step": {
+    "run": 10,
+    "pic": "a5-through-later"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 121,
+   "pic": "laptop-06-a5-through-later.png"
+  },
+  {
+   "step": {
+    "run": 20,
+    "pic": "a6-after-20"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 141,
+   "pic": "laptop-07-a6-after-20.png"
+  },
+  {
+   "step": {
+    "run": 25,
+    "pic": "a7-after-45"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 166,
+   "pic": "laptop-08-a7-after-45.png"
+  },
+  {
+   "step": {
+    "run": 30,
+    "pic": "a8-after-75"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 197,
+   "pic": "laptop-09-a8-after-75.png"
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 2,
+    "pic": "b1-rest"
+   },
+   "lost": 1,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 200,
+   "pic": "laptop-10-b1-rest.png"
+  },
+  {
+   "step": {
+    "say": "I got fourteen",
+    "wait": 4,
+    "pic": "b2-told"
+   },
+   "lost": 3,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 205,
+   "pic": "laptop-11-b2-told.png"
+  },
+  {
+   "step": {
+    "run": 8,
+    "pic": "b3-rest-later"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 214,
+   "pic": "laptop-12-b3-rest-later.png"
+  },
+  {
+   "step": {
+    "js": "window.dispatchEvent(new PointerEvent('pointermove',{bubbles:true}))",
+    "wait": 1,
+    "pic": "b4-mouse"
+   },
+   "got": true,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 215,
+   "pic": "laptop-13-b4-mouse.png"
+  },
+  {
+   "step": {
+    "run": 12,
+    "pic": "b5-mouse-gone"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 227,
+   "pic": "laptop-14-b5-mouse-gone.png"
+  },
+  {
+   "step": {
+    "run": 20,
+    "pic": "b6"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 248,
+   "pic": "laptop-15-b6.png"
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 2
+   },
+   "lost": 1,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 251
+  },
+  {
+   "step": {
+    "set": 1,
+    "pic": "c0"
+   },
+   "sets": [],
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 251,
+   "pic": "laptop-16-c0.png"
+  },
+  {
+   "step": {
+    "set": 1
+   },
+   "sets": [],
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 251
+  },
+  {
+   "step": {
+    "until": "rest",
+    "max": 100
+   },
+   "came": false,
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 351
+  },
+  {
+   "step": {
+    "run": 4,
+    "pic": "c1-rest-work"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 355,
+   "pic": "laptop-17-c1-rest-work.png"
+  },
+  {
+   "step": {
+    "run": 10,
+    "pic": "c2-rest-work"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Today, Thursday | Incline and curls | about 38 min | Start | Plan and settings | Gym buddy can't chat | Add the Claude key: ride page, Preflight, Coach's voice. | Incline press | 15 | lb | chest | 4 × 8-12 | each hand | Curl | 12.5 | lb | arms | 4 × 10-12 | each hand | Chest-supported row | 20 | lb | back | 4 × 8-12 | each hand | Lateral raise | 5 | lb | shoulders | 3 × 12-20 | each hand | Overhead triceps | 8 | lb | arms | 3 × 10-15 | one dumbbell | Pull-apart | medium band | shoulders | 2 × 15-20 | Today | Incline and curls | Fri | Hips and core | Sat | off | Sun | off | Mon | Bench and rows | Tue | Thighs and calves | Wed | off",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html?lifter=3d-any"
+   },
+   "saved": {
+    "open": null,
+    "finished": 14,
+    "last": [
+     "db-squat 8 20 left 2",
+     "db-squat 8 20 left 2",
+     "db-squat 7 20 left 2",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "leg-curl 1 10 left 0",
+     "rdl 8 20 left 2",
+     "rdl 8 20 left 2",
+     "rdl 7 20 left 2",
+     "leg-extension 4 15 left 2",
+     "leg-extension 3 15 left 2",
+     "leg-extension 2 15 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 11 25 left 2",
+     "calf-raise 10 25 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 365,
+   "pic": "laptop-18-c2-rest-work.png"
+  }
+ ],
+ "errors": []
+}
