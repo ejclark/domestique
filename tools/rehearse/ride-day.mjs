@@ -59,7 +59,7 @@ async function day(size) {
   };
   const open = async (path) => { await p.go(`${base}${path}`); await p.waitFor(`location.href.endsWith(${JSON.stringify(path)}) && window.rehearsal && document.readyState === 'complete'${path.startsWith('ride') ? ' && window.started' : ''}`, path, 40000); said = 0; await claude(); await run(1.5); };
   /** Claude, told to SKIP what isn't said to it (talk-claude.js OPEN_MIC): does, for a song. */
-  const claude = () => p.evaluate(`rehearsal.claude.reply = (body) => { const said = JSON.stringify(body.messages.at(-1)); return ${JSON.stringify(SUNG)}.some((x) => said.includes(x)) ? 'SKIP' : 'Nice and steady.'; }`);
+  const claude = () => p.evaluate(`rehearsal.claude.reply = (body) => { const said = body.messages.at(-1).content.split('Heard: ').at(-1); return ${JSON.stringify(SUNG)}.some((x) => said.includes(x)) ? 'SKIP' : 'Nice and steady.'; }`);
   /** Ride on, and write down what was said, asked and done. */
   const ride = async (min, script = [], answers = ANSWERS) => {
     const { log } = await p.evaluate(`(${RIDER})(${JSON.stringify({ min, script, answers })})`);
