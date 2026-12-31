@@ -51,7 +51,7 @@ class LiftLesson extends (globalThis.HTMLElement ?? Object) {
   words = {}; ways = [];
   connectedCallback() {
     this.lift = this.getAttribute('lift'); if (!hasLesson(this.lift) || this.pic) return;
-    Object.assign(this, { round: 0, was: 0, left: TIMES, clean: true, much: 0, turn: 0, inAt: 0, skip: false, part: '' });
+    Object.assign(this, { round: 0, was: 0, left: TIMES, clean: true, much: 0, turn: 0, inAt: 0, skip: false, held: false, ticks: false, part: '' });
     this.pic = el('div', 'll-pic'); this.canvas = document.createElement('canvas'); this.line = el('p', 'll-line'); this.still = Object.assign(new Image(), { alt: '', decoding: 'async', src: file(`${this.lift}-pair`, 'webp') });
     this.way = this.ways.length ? el('div', 'll-way') : null; this.way?.append(...this.ways.map((src) => Object.assign(new Image(), { src, alt: '', decoding: 'async' })));
     this.pic.append(this.canvas, ...(this.way ? [this.way] : [])); this.replaceChildren(this.pic, this.line); this.red = getComputedStyle(this).getPropertyValue('--warn').trim() || '#ff5a76';

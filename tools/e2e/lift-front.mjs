@@ -81,6 +81,7 @@ export const liftFrontScenario = {
     await p.waitFor(`document.getElementById('pick').dataset.one === 'hammer-curl' && !document.documentElement.matches(':active-view-transition')`, 'the hammer curl, large'); await look('phone, hammer curl');
     const at = `document.querySelector('#plan [data-on="true"] lift-lesson')`, part = async (want, what) => { await p.waitFor(`${at}?.dataset.part === '${want}'`, what, 20000); await p.evaluate(`new Promise((ok) => setTimeout(ok, 1500))`); await shot(`phone, ${what}`); return p.evaluate(`${at}.querySelector('.ll-line').textContent`); };
     await p.waitFor(`${at}?.dataset.state === 'plays'`, 'his film'); must((await p.evaluate(`document.querySelectorAll('#pick :is(lift-loop, lift-lesson)').length`)) === 1, 'two of him move');
+    await p.evaluate(`(() => { const n = ${at}, h = n.parentElement; n.remove(); h.append(n); })()`); // from the beginning: this process may have been slower than a whole round
     // good form first, then the mistake (Eric, Dec 31), a tap holds him, a swipe is not needed for the calm end
     const said = [await part('rep', 'done well'), await part('wrong', 'the mistake')]; must(said.join() === 'Elbows stay put,Elbows drifting', `good form, then the mistake: ${said}`);
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${at}.dataset.state === 'held'`, 'a tap to hold him'); must(!(await p.evaluate(`document.getElementById('pick').hidden || !location.hash.startsWith('#lift-')`)), 'a tap on him opened something');
