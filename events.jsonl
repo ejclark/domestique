@@ -1,0 +1,862 @@
+{"t":-0.77,"k":"start","id":1}
+{"t":-0.769,"k":"state","state":"listening"}
+{"t":-0.162,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":3.134,"k":"soundstart","id":1}
+{"t":3.134,"k":"speechstart","id":1}
+{"t":3.741,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another"]]}
+{"t":3.742,"k":"words","text":"another"}
+{"t":3.963,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another thing"]]}
+{"t":3.964,"k":"words","text":"another thing"}
+{"t":4.123,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.01,"another thing that"]]}
+{"t":4.123,"k":"words","text":"another thing that"}
+{"t":4.37,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another"],[0,0.01," thing that"]]}
+{"t":4.37,"k":"words","text":"another thing that"}
+{"t":4.502,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another"],[0,0.01," thing that long"]]}
+{"t":4.502,"k":"words","text":"another thing that long"}
+{"t":4.557,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing"],[0,0.01," that long"]]}
+{"t":4.557,"k":"words","text":"another thing that long"}
+{"t":4.939,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing"],[0,0.01," that long AR"]]}
+{"t":4.939,"k":"words","text":"another thing that long AR"}
+{"t":4.975,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long AR"]]}
+{"t":4.975,"k":"words","text":"another thing that long AR"}
+{"t":5.068,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long Arrow"]]}
+{"t":5.068,"k":"words","text":"another thing that long Arrow"}
+{"t":5.328,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that"],[0,0.01," long arrow look"]]}
+{"t":5.328,"k":"words","text":"another thing that long arrow look"}
+{"t":5.371,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," arrow look"]]}
+{"t":5.372,"k":"words","text":"another thing that long arrow look"}
+{"t":5.594,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," Arrow looks"]]}
+{"t":5.594,"k":"words","text":"another thing that long Arrow looks"}
+{"t":5.865,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long"],[0,0.01," Arrow looks better"]]}
+{"t":5.865,"k":"words","text":"another thing that long Arrow looks better"}
+{"t":6.051,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow"],[0,0.01," looks better from"]]}
+{"t":6.051,"k":"words","text":"another thing that long Arrow looks better from"}
+{"t":6.141,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow"],[0,0.01," looks better from the"]]}
+{"t":6.141,"k":"words","text":"another thing that long Arrow looks better from the"}
+{"t":6.176,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks"],[0,0.01," better from the other"]]}
+{"t":6.176,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":6.192,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better"],[0,0.01," from the other"]]}
+{"t":6.192,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":6.266,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from"],[0,0.01," the other"]]}
+{"t":6.266,"k":"words","text":"another thing that long Arrow looks better from the other"}
+{"t":6.291,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from"],[0,0.01," the other side"]]}
+{"t":6.291,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.301,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the"],[0,0.01," other side"]]}
+{"t":6.301,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.313,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other"],[0,0.01," side"]]}
+{"t":6.313,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":6.726,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"]]}
+{"t":6.726,"k":"words","text":"another thing that long Arrow looks better from the other side"}
+{"t":7.123,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so"]]}
+{"t":7.123,"k":"words","text":"another thing that long Arrow looks better from the other side so"}
+{"t":7.397,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so I"]]}
+{"t":7.397,"k":"words","text":"another thing that long Arrow looks better from the other side so I"}
+{"t":7.466,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side"],[0,0.01," so I think"]]}
+{"t":7.466,"k":"words","text":"another thing that long Arrow looks better from the other side so I think"}
+{"t":7.803,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so"],[0,0.01," I think the"]]}
+{"t":7.803,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the"}
+{"t":7.999,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so"],[0,0.01," I think the garage"]]}
+{"t":7.999,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":8.025,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I"],[0,0.01," think the garage"]]}
+{"t":8.025,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":8.027,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think"],[0,0.01," the garage"]]}
+{"t":8.027,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage"}
+{"t":8.464,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the"],[0,0.01," garage fan"]]}
+{"t":8.464,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan"}
+{"t":8.599,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan"]]}
+{"t":8.599,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan"}
+{"t":8.674,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is"]]}
+{"t":8.674,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is"}
+{"t":8.888,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy"]]}
+{"t":8.888,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy"}
+{"t":9.01,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage"],[0,0.01," fan is easy to"]]}
+{"t":9.01,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":9.052,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan"],[0,0.01," is easy to"]]}
+{"t":9.052,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":9.249,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to"]]}
+{"t":9.249,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"}
+{"t":9.343,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is"],[0,0.01," easy to miss"]]}
+{"t":9.343,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"}
+{"t":9.458,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss"]]}
+{"t":9.458,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"}
+{"t":9.543,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy"],[0,0.01," to miss when"]]}
+{"t":9.543,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"}
+{"t":9.558,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when"]]}
+{"t":9.558,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"}
+{"t":9.76,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I"]]}
+{"t":9.76,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I"}
+{"t":9.89,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to"],[0,0.01," miss when I am"]]}
+{"t":9.89,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"}
+{"t":9.91,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am"]]}
+{"t":9.91,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"}
+{"t":10.135,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss"],[0,0.01," when I am tired"]]}
+{"t":10.135,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.143,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when"],[0,0.01," I am tired"]]}
+{"t":10.143,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.153,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I"],[0,0.01," am tired"]]}
+{"t":10.153,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.303,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am"],[0,0.01," tired"]]}
+{"t":10.303,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":10.524,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"]]}
+{"t":10.524,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"}
+{"t":11.037,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what"]]}
+{"t":11.037,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"}
+{"t":11.326,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I"]]}
+{"t":11.326,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"}
+{"t":11.681,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I not"]]}
+{"t":11.681,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I not"}
+{"t":12.013,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired"],[0,0.01," what I noticed"]]}
+{"t":12.013,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"}
+{"t":12.252,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed"]]}
+{"t":12.252,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"}
+{"t":12.364,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what"],[0,0.01," I noticed is"]]}
+{"t":12.364,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"}
+{"t":12.498,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is"]]}
+{"t":12.498,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"}
+{"t":12.681,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I"],[0,0.01," noticed is the"]]}
+{"t":12.681,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"}
+{"t":12.884,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the"]]}
+{"t":12.884,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"}
+{"t":12.895,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green"]]}
+{"t":12.895,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"}
+{"t":13.086,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed"],[0,0.01," is the green but"]]}
+{"t":13.086,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green but"}
+{"t":13.102,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green but"]]}
+{"t":13.102,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green but"}
+{"t":13.202,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is"],[0,0.01," the green button"]]}
+{"t":13.202,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"}
+{"t":13.226,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"],[0,0.01," green button"]]}
+{"t":13.226,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"}
+{"t":13.47,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the"],[0,0.01," green button look"]]}
+{"t":13.47,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button look"}
+{"t":13.582,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks"]]}
+{"t":13.582,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks"}
+{"t":13.703,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green"],[0,0.01," button looks better"]]}
+{"t":13.703,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"}
+{"t":13.729,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better"]]}
+{"t":13.729,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"}
+{"t":13.873,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from"]]}
+{"t":13.873,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"}
+{"t":13.965,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button"],[0,0.01," looks better from the"]]}
+{"t":13.965,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"}
+{"t":14.026,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks"],[0,0.01," better from the"]]}
+{"t":14.026,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"}
+{"t":14.04,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better"],[0,0.01," from the other"]]}
+{"t":14.04,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"}
+{"t":14.131,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other"]]}
+{"t":14.131,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"}
+{"t":14.151,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from"],[0,0.01," the other side"]]}
+{"t":14.151,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":14.16,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the"],[0,0.01," other side"]]}
+{"t":14.16,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":14.171,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other"],[0,0.01," side"]]}
+{"t":14.171,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":14.296,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"]]}
+{"t":14.296,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"}
+{"t":14.332,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I"]]}
+{"t":14.332,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I"}
+{"t":14.519,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean"]]}
+{"t":14.52,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean"}
+{"t":14.827,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the"]]}
+{"t":14.827,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the"}
+{"t":15.183,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the Ben"]]}
+{"t":15.183,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the Ben"}
+{"t":15.381,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side"],[0,0.01," I mean the bench"]]}
+{"t":15.381,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench"}
+{"t":15.428,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I"],[0,0.01," mean the bench"]]}
+{"t":15.428,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench"}
+{"t":15.654,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean"],[0,0.01," the bench"]]}
+{"t":15.654,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench"}
+{"t":15.874,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean"],[0,0.01," the bench makes"]]}
+{"t":15.874,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"}
+{"t":16.133,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the"],[0,0.01," bench makes"]]}
+{"t":16.133,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"}
+{"t":16.21,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the"],[0,0.01," bench makes a"]]}
+{"t":16.21,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a"}
+{"t":16.573,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench"],[0,0.01," makes a small"]]}
+{"t":16.573,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"}
+{"t":16.874,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"],[0,0.01," a small"]]}
+{"t":16.874,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"}
+{"t":16.959,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes"],[0,0.01," a small noise"]]}
+{"t":16.959,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise"}
+{"t":17.095,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a"],[0,0.01," small noise"]]}
+{"t":17.095,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise"}
+{"t":17.219,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise"]]}
+{"t":17.219,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise"}
+{"t":17.5,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise at"]]}
+{"t":17.5,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at"}
+{"t":17.875,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise at the"]]}
+{"t":17.875,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the"}
+{"t":18.191,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small"],[0,0.01," noise at the top"]]}
+{"t":18.191,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"}
+{"t":18.204,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise"],[0,0.01," at the top"]]}
+{"t":18.204,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"}
+{"t":18.313,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at"],[0,0.01," the top"]]}
+{"t":18.313,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"}
+{"t":18.463,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the"],[0,0.01," top"]]}
+{"t":18.463,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"}
+{"t":18.578,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the"],[0,0.01," top when"]]}
+{"t":18.578,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"}
+{"t":18.59,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when"]]}
+{"t":18.59,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"}
+{"t":19.01,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the"]]}
+{"t":19.01,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the"}
+{"t":19.307,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the light"]]}
+{"t":19.307,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light"}
+{"t":19.452,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top"],[0,0.01," when the light is"]]}
+{"t":19.452,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is"}
+{"t":19.516,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"],[0,0.01," the light is"]]}
+{"t":19.516,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is"}
+{"t":19.702,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when"],[0,0.01," the light is low"]]}
+{"t":19.702,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"}
+{"t":19.705,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the"],[0,0.01," light is low"]]}
+{"t":19.705,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"}
+{"t":19.716,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light"],[0,0.01," is low"]]}
+{"t":19.716,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"}
+{"t":19.731,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is"],[0,0.01," low"]]}
+{"t":19.731,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"}
+{"t":19.795,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"]]}
+{"t":19.795,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"}
+{"t":19.989,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"],[0,0.01," the"]]}
+{"t":19.989,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the"}
+{"t":20.326,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low"],[0,0.01," the way"]]}
+{"t":20.326,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way"}
+{"t":20.582,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the"],[0,0.01," way it"]]}
+{"t":20.582,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it"}
+{"t":21.11,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way"],[0,0.01," it was"]]}
+{"t":21.11,"k":"words","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was"}
+{"t":21.811,"k":"heard","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was","conf":0,"open":18.07,"early":true}
+{"t":21.816,"k":"speechend","id":1}
+{"t":21.816,"k":"soundend","id":1}
+{"t":21.816,"k":"audioend","id":1}
+{"t":21.817,"k":"start","id":2}
+{"t":21.817,"k":"state","state":"listening"}
+{"t":21.965,"k":"audiostart","id":2}
+{"t":22.234,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way"],[0,0.01," it was on"]]}
+{"t":22.599,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it"],[0,0.01," was on"]]}
+{"t":22.614,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it"],[0,0.01," was on Sunday"]]}
+{"t":22.645,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was"],[0,0.01," on Sunday"]]}
+{"t":22.658,"k":"soundstart","id":2}
+{"t":22.658,"k":"speechstart","id":2}
+{"t":22.659,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"to"]]}
+{"t":22.659,"k":"words","text":"to"}
+{"t":22.745,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on"],[0,0.01," Sunday"]]}
+{"t":22.849,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"]]}
+{"t":22.935,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"to set"]]}
+{"t":22.935,"k":"words","text":"to set"}
+{"t":23.051,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.01,"to settle"]]}
+{"t":23.051,"k":"words","text":"to settle"}
+{"t":23.22,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I"]]}
+{"t":23.237,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to"],[0,0.01," settle"]]}
+{"t":23.237,"k":"words","text":"to settle"}
+{"t":23.446,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"to settle"]]}
+{"t":23.446,"k":"words","text":"to settle"}
+{"t":23.533,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle"],[0,0.01," another"]]}
+{"t":23.533,"k":"words","text":"to settle another"}
+{"t":23.849,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle"],[0,0.01," another thing"]]}
+{"t":23.849,"k":"words","text":"to settle another thing"}
+{"t":24.034,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another"],[0,0.01," thing"]]}
+{"t":24.034,"k":"words","text":"to settle another thing"}
+{"t":24.265,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another"],[0,0.01," thing the"]]}
+{"t":24.265,"k":"words","text":"to settle another thing the"}
+{"t":24.356,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another"],[0,0.01," thing the garage"]]}
+{"t":24.356,"k":"words","text":"to settle another thing the garage"}
+{"t":24.458,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing"],[0,0.01," the garage"]]}
+{"t":24.458,"k":"words","text":"to settle another thing the garage"}
+{"t":24.488,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean"]]}
+{"t":24.826,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the"],[0,0.01," garage"]]}
+{"t":24.827,"k":"words","text":"to settle another thing the garage"}
+{"t":25.001,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage"],[0,0.01," fan"]]}
+{"t":25.001,"k":"words","text":"to settle another thing the garage fan"}
+{"t":25.049,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the"]]}
+{"t":25.159,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday"],[0,0.01," I mean the kitchen"]]}
+{"t":25.191,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I"],[0,0.01," mean the kitchen"]]}
+{"t":25.193,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean"],[0,0.01," the kitchen"]]}
+{"t":25.501,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage"],[0,0.01," fan feel"]]}
+{"t":25.501,"k":"words","text":"to settle another thing the garage fan feel"}
+{"t":25.792,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage"],[0,0.01," fan feels"]]}
+{"t":25.793,"k":"words","text":"to settle another thing the garage fan feels"}
+{"t":25.992,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the"],[0,0.01," kitchen"]]}
+{"t":26.218,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock"]]}
+{"t":26.245,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage"],[0,0.01," fan feels heav"]]}
+{"t":26.245,"k":"words","text":"to settle another thing the garage fan feels heav"}
+{"t":26.434,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan"],[0,0.01," feels heavier"]]}
+{"t":26.434,"k":"words","text":"to settle another thing the garage fan feels heavier"}
+{"t":26.656,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan"],[0,0.01," feels heavier than"]]}
+{"t":26.656,"k":"words","text":"to settle another thing the garage fan feels heavier than"}
+{"t":26.68,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels"],[0,0.01," heavier than"]]}
+{"t":26.68,"k":"words","text":"to settle another thing the garage fan feels heavier than"}
+{"t":27.088,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels"],[0,0.01," heavier than it"]]}
+{"t":27.088,"k":"words","text":"to settle another thing the garage fan feels heavier than it"}
+{"t":27.146,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes"]]}
+{"t":27.506,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier"],[0,0.01," than it did"]]}
+{"t":27.506,"k":"words","text":"to settle another thing the garage fan feels heavier than it did"}
+{"t":27.631,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than"],[0,0.01," it did"]]}
+{"t":27.631,"k":"words","text":"to settle another thing the garage fan feels heavier than it did"}
+{"t":27.75,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes a"]]}
+{"t":28.014,"k":"result","id":1,"i":0,"n":2,"got":[[0,0.9,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen"],[0,0.01," clock takes a moment"]]}
+{"t":28.03,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.96,"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment"]]}
+{"t":28.03,"k":"heard","text":"another thing that long Arrow looks better from the other side so I think the garage fan is easy to miss when I am tired what I noticed is the green button looks better from the other side I mean the bench makes a small noise at the top when the light is low the way it was on Sunday I mean the kitchen clock takes a moment","conf":0.9625513553619385,"open":0,"early":false}
+{"t":28.03,"k":"end","id":1}
+{"t":28.158,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than"],[0,0.01," it did last"]]}
+{"t":28.158,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last"}
+{"t":28.614,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than"],[0,0.01," it did last week"]]}
+{"t":28.614,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.625,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it"],[0,0.01," did last week"]]}
+{"t":28.625,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.644,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did"],[0,0.01," last week"]]}
+{"t":28.644,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.746,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last"],[0,0.01," week"]]}
+{"t":28.746,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week"}
+{"t":28.871,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week"]]}
+{"t":28.871,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week"}
+{"t":29.284,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so"]]}
+{"t":29.284,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so"}
+{"t":29.891,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so I"]]}
+{"t":29.891,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I"}
+{"t":30.438,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so I think"]]}
+{"t":30.438,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think"}
+{"t":30.883,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week"],[0,0.01," so I think my"]]}
+{"t":30.883,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think my"}
+{"t":30.896,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so"],[0,0.01," I think my"]]}
+{"t":30.896,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think my"}
+{"t":31.418,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I"],[0,0.01," think my"]]}
+{"t":31.418,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think my"}
+{"t":31.445,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think"],[0,0.01," my old"]]}
+{"t":31.445,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think my old"}
+{"t":32.097,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my"],[0,0.01," old"]]}
+{"t":32.097,"k":"words","text":"to settle another thing the garage fan feels heavier than it did last week so I think my old"}
+{"t":32.146,"k":"heard","text":"to settle another thing the garage fan feels heavier than it did last week so I think my old","conf":0,"open":9.487,"early":true}
+{"t":32.146,"k":"speechend","id":2}
+{"t":32.146,"k":"soundend","id":2}
+{"t":32.146,"k":"audioend","id":2}
+{"t":32.147,"k":"start","id":3}
+{"t":32.147,"k":"state","state":"listening"}
+{"t":32.169,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my"],[0,0.01," old shoes"]]}
+{"t":32.282,"k":"audiostart","id":3}
+{"t":32.645,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my"],[0,0.01," old shoes remind"]]}
+{"t":32.757,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old"],[0,0.01," shoes remind"]]}
+{"t":32.883,"k":"soundstart","id":3}
+{"t":32.883,"k":"speechstart","id":3}
+{"t":33.091,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old"],[0,0.01," shoes reminds me"]]}
+{"t":33.188,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me"]]}
+{"t":33.255,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"meant"]]}
+{"t":33.255,"k":"words","text":"meant"}
+{"t":33.371,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," remind me"]]}
+{"t":33.389,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes"],[0,0.01," reminds me of"]]}
+{"t":33.425,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"meant to"]]}
+{"t":33.425,"k":"words","text":"meant to"}
+{"t":33.596,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"],[0,0.01," me of"]]}
+{"t":33.806,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"meant to set"]]}
+{"t":33.806,"k":"words","text":"meant to set"}
+{"t":33.936,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"],[0,0.01," me of the"]]}
+{"t":34.076,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.01,"meant to settle"]]}
+{"t":34.076,"k":"words","text":"meant to settle"}
+{"t":34.4,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant"],[0,0.01," to settle"]]}
+{"t":34.401,"k":"words","text":"meant to settle"}
+{"t":34.416,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to"],[0,0.01," settle"]]}
+{"t":34.416,"k":"words","text":"meant to settle"}
+{"t":34.684,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to"],[0,0.01," settle so"]]}
+{"t":34.684,"k":"words","text":"meant to settle so"}
+{"t":34.92,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to"],[0,0.01," settle so I"]]}
+{"t":34.92,"k":"words","text":"meant to settle so I"}
+{"t":35.063,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle"],[0,0.01," till I"]]}
+{"t":35.063,"k":"words","text":"meant to settle till I"}
+{"t":35.083,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"],[0,0.01," me of the one"]]}
+{"t":35.124,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle"],[0,0.01," so I think"]]}
+{"t":35.124,"k":"words","text":"meant to settle so I think"}
+{"t":35.276,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle"],[0,0.01," so I think the"]]}
+{"t":35.276,"k":"words","text":"meant to settle so I think the"}
+{"t":35.722,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle"],[0,0.01," so I think the Ben"]]}
+{"t":35.722,"k":"words","text":"meant to settle so I think the Ben"}
+{"t":35.932,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"],[0,0.01," me of the one that"]]}
+{"t":36.078,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle"],[0,0.01," so I think the bench"]]}
+{"t":36.078,"k":"words","text":"meant to settle so I think the bench"}
+{"t":36.306,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think"],[0,0.01," the bench is"]]}
+{"t":36.306,"k":"words","text":"meant to settle so I think the bench is"}
+{"t":36.466,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind"],[0,0.01," me of the one that the"]]}
+{"t":36.55,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of"],[0,0.01," the one that the"]]}
+{"t":36.562,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the"],[0,0.01," one at the station"]]}
+{"t":36.631,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the"],[0,0.01," one that the station"]]}
+{"t":36.634,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one"],[0,0.01," that the station"]]}
+{"t":36.743,"k":"result","id":2,"i":0,"n":1,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station"]]}
+{"t":36.838,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the"],[0,0.01," bench is easy"]]}
+{"t":36.838,"k":"words","text":"meant to settle so I think the bench is easy"}
+{"t":37.01,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the"],[0,0.01," bench is easy to"]]}
+{"t":37.01,"k":"words","text":"meant to settle so I think the bench is easy to"}
+{"t":37.105,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station"],[0,0.01," hon"]]}
+{"t":37.184,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench"],[0,0.01," is easy to"]]}
+{"t":37.184,"k":"words","text":"meant to settle so I think the bench is easy to"}
+{"t":37.288,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station"],[0,0.01," honestly"]]}
+{"t":37.596,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is"],[0,0.01," easy to"]]}
+{"t":37.596,"k":"words","text":"meant to settle so I think the bench is easy to"}
+{"t":37.619,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is"],[0,0.01," easy to miss"]]}
+{"t":37.619,"k":"words","text":"meant to settle so I think the bench is easy to miss"}
+{"t":37.756,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station"],[0,0.01," honestly the"]]}
+{"t":37.928,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy"],[0,0.01," to miss"]]}
+{"t":37.928,"k":"words","text":"meant to settle so I think the bench is easy to miss"}
+{"t":37.949,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station honestly"],[0,0.01," the garage"]]}
+{"t":38.078,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy"],[0,0.01," to miss when"]]}
+{"t":38.078,"k":"words","text":"meant to settle so I think the bench is easy to miss when"}
+{"t":38.098,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to"],[0,0.01," miss when"]]}
+{"t":38.098,"k":"words","text":"meant to settle so I think the bench is easy to miss when"}
+{"t":38.2,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station honestly the"],[0,0.01," garage"]]}
+{"t":38.326,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station honestly the"],[0,0.01," garage fan"]]}
+{"t":38.338,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station honestly the garage"],[0,0.01," fan"]]}
+{"t":38.507,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to"],[0,0.01," miss when I"]]}
+{"t":38.507,"k":"words","text":"meant to settle so I think the bench is easy to miss when I"}
+{"t":38.571,"k":"result","id":2,"i":0,"n":2,"got":[[0,0.9,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes remind me of the one that the station honestly the garage"],[0,0.01," fan takes"]]}
+{"t":38.611,"k":"result","id":2,"i":0,"n":1,"got":[[1,0.95,"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one that the station honestly the garage fan takes"]]}
+{"t":38.611,"k":"heard","text":"to settle another thing the garage fan feels heavier than it did last week so I think my old shoes reminds me of the one that the station honestly the garage fan takes","conf":0.945410966873169,"open":0,"early":false}
+{"t":38.611,"k":"end","id":2}
+{"t":38.751,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to"],[0,0.01," miss when I am"]]}
+{"t":38.751,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am"}
+{"t":38.767,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss"],[0,0.01," when I am"]]}
+{"t":38.767,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am"}
+{"t":39.022,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss"],[0,0.01," when I am tired"]]}
+{"t":39.022,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired"}
+{"t":39.035,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when"],[0,0.01," I am tired"]]}
+{"t":39.035,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired"}
+{"t":39.046,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I"],[0,0.01," am tired"]]}
+{"t":39.046,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired"}
+{"t":39.058,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am"],[0,0.01," tired"]]}
+{"t":39.058,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired"}
+{"t":39.073,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired"]]}
+{"t":39.073,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired"}
+{"t":39.426,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired"],[0,0.01," and"]]}
+{"t":39.426,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and"}
+{"t":39.583,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired"],[0,0.01," and I"]]}
+{"t":39.583,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I"}
+{"t":39.885,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I would"]]}
+{"t":39.885,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would"}
+{"t":40.12,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and"],[0,0.01," I would keep"]]}
+{"t":40.12,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep"}
+{"t":40.167,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I"],[0,0.01," would keep it"]]}
+{"t":40.167,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it"}
+{"t":40.306,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I"],[0,0.01," would keep it that"]]}
+{"t":40.306,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that"}
+{"t":40.387,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would"],[0,0.01," keep it that way"]]}
+{"t":40.387,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"}
+{"t":40.419,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep"],[0,0.01," it that way"]]}
+{"t":40.419,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"}
+{"t":40.432,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it"],[0,0.01," that way"]]}
+{"t":40.432,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"}
+{"t":40.446,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that"],[0,0.01," way"]]}
+{"t":40.446,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"}
+{"t":40.456,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"]]}
+{"t":40.456,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"}
+{"t":40.586,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"],[0,0.01," before"]]}
+{"t":40.586,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before"}
+{"t":40.775,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way"],[0,0.01," before I"]]}
+{"t":40.775,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I"}
+{"t":41.25,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before"],[0,0.01," I"]]}
+{"t":41.25,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I"}
+{"t":41.506,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before"],[0,0.01," I pick"]]}
+{"t":41.506,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick"}
+{"t":42.035,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before"],[0,0.01," I pick up"]]}
+{"t":42.036,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up"}
+{"t":42.387,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before"],[0,0.01," I pick up the"]]}
+{"t":42.387,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the"}
+{"t":42.419,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I"],[0,0.01," pick up the"]]}
+{"t":42.419,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the"}
+{"t":42.856,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I"],[0,0.01," pick up the weight"]]}
+{"t":42.856,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weight"}
+{"t":42.983,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick"],[0,0.01," up the weight"]]}
+{"t":42.983,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weight"}
+{"t":43,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick"],[0,0.01," up the weights"]]}
+{"t":43,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"}
+{"t":43.017,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up"],[0,0.01," the weights"]]}
+{"t":43.017,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"}
+{"t":43.168,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the"],[0,0.01," weights"]]}
+{"t":43.168,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"}
+{"t":43.61,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the"],[0,0.01," weights Maybe"]]}
+{"t":43.61,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights Maybe"}
+{"t":44.142,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"],[0,0.01," Maybe"]]}
+{"t":44.142,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights Maybe"}
+{"t":44.159,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"],[0,0.01," maybe my"]]}
+{"t":44.159,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my"}
+{"t":44.458,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights"],[0,0.01," maybe my left"]]}
+{"t":44.458,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left"}
+{"t":44.688,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe"],[0,0.01," my left"]]}
+{"t":44.688,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left"}
+{"t":44.717,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe"],[0,0.01," my left arm"]]}
+{"t":44.717,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm"}
+{"t":44.825,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my"],[0,0.01," left arm"]]}
+{"t":44.825,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm"}
+{"t":45.388,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my"],[0,0.01," left arm should"]]}
+{"t":45.388,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should"}
+{"t":45.402,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left"],[0,0.01," arm should"]]}
+{"t":45.402,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should"}
+{"t":45.738,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left"],[0,0.01," arm should move"]]}
+{"t":45.738,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move"}
+{"t":45.871,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm"],[0,0.01," should move"]]}
+{"t":45.871,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move"}
+{"t":46.36,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm"],[0,0.01," should move before"]]}
+{"t":46.36,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before"}
+{"t":46.507,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should"],[0,0.01," move before"]]}
+{"t":46.507,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before"}
+{"t":46.537,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should"],[0,0.01," move before the"]]}
+{"t":46.537,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the"}
+{"t":46.567,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move"],[0,0.01," before the"]]}
+{"t":46.567,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the"}
+{"t":46.935,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before"],[0,0.01," the count"]]}
+{"t":46.935,"k":"words","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count"}
+{"t":47.636,"k":"heard","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count","conf":0,"open":14.381,"early":true}
+{"t":47.636,"k":"speechend","id":3}
+{"t":47.636,"k":"soundend","id":3}
+{"t":47.636,"k":"audioend","id":3}
+{"t":47.637,"k":"start","id":4}
+{"t":47.637,"k":"state","state":"listening"}
+{"t":47.771,"k":"audiostart","id":4}
+{"t":48.137,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the"],[0,0.01," count"]]}
+{"t":48.187,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the"],[0,0.01," count begin"]]}
+{"t":48.433,"k":"soundstart","id":4}
+{"t":48.433,"k":"speechstart","id":4}
+{"t":48.433,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"water"]]}
+{"t":48.433,"k":"words","text":"water"}
+{"t":48.534,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the"],[0,0.01," count begins"]]}
+{"t":48.564,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count"],[0,0.01," begins"]]}
+{"t":48.625,"k":"result","id":4,"i":0,"n":1,"got":[[0,0.01,"water bottle"]]}
+{"t":48.625,"k":"words","text":"water bottle"}
+{"t":49.055,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins"]]}
+{"t":49.118,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water"],[0,0.01," bottle"]]}
+{"t":49.118,"k":"words","text":"water bottle"}
+{"t":49.164,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water"],[0,0.01," bottle could"]]}
+{"t":49.164,"k":"words","text":"water bottle could"}
+{"t":49.253,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins"],[0,0.01," I"]]}
+{"t":49.307,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins"],[0,0.01," I guess"]]}
+{"t":49.375,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water"],[0,0.01," bottle could be"]]}
+{"t":49.375,"k":"words","text":"water bottle could be"}
+{"t":49.392,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle"],[0,0.01," could be"]]}
+{"t":49.392,"k":"words","text":"water bottle could be"}
+{"t":49.58,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle"],[0,0.01," could be TW"]]}
+{"t":49.58,"k":"words","text":"water bottle could be TW"}
+{"t":49.689,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle"],[0,0.01," could be twice"]]}
+{"t":49.689,"k":"words","text":"water bottle could be twice"}
+{"t":49.817,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could"],[0,0.01," be twice"]]}
+{"t":49.817,"k":"words","text":"water bottle could be twice"}
+{"t":49.925,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could"],[0,0.01," be twice as"]]}
+{"t":49.925,"k":"words","text":"water bottle could be twice as"}
+{"t":49.945,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could be"],[0,0.01," twice as"]]}
+{"t":49.945,"k":"words","text":"water bottle could be twice as"}
+{"t":49.948,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins"],[0,0.01," I guess this"]]}
+{"t":50.048,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I"],[0,0.01," guess this"]]}
+{"t":50.142,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could be"],[0,0.01," twice as large"]]}
+{"t":50.142,"k":"words","text":"water bottle could be twice as large"}
+{"t":50.177,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess"],[0,0.01," this"]]}
+{"t":50.237,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could be twice"],[0,0.01," as large"]]}
+{"t":50.237,"k":"words","text":"water bottle could be twice as large"}
+{"t":50.327,"k":"result","id":4,"i":0,"n":2,"got":[[0,0.9,"water bottle could be twice as"],[0,0.01," large"]]}
+{"t":50.328,"k":"words","text":"water bottle could be twice as large"}
+{"t":50.425,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess"],[0,0.01," this blue"]]}
+{"t":50.725,"k":"result","id":4,"i":0,"n":1,"got":[[1,0.96,"water bottle could be twice as large"]]}
+{"t":50.725,"k":"words","text":"water bottle could be twice as large"}
+{"t":50.925,"k":"heard","text":"water bottle could be twice as large","conf":0.9635879397392273,"open":2.491,"early":false}
+{"t":51.195,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess"],[0,0.01," this blue tow"]]}
+{"t":51.209,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this"],[0,0.01," blue tow"]]}
+{"t":51.388,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this"],[0,0.01," blue towel"]]}
+{"t":51.676,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this"],[0,0.01," blue towel need"]]}
+{"t":51.758,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this"],[0,0.01," blue towel needs"]]}
+{"t":51.935,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue"],[0,0.01," towel needs"]]}
+{"t":51.984,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue"],[0,0.01," towel needs more"]]}
+{"t":52.074,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel"],[0,0.01," needs more"]]}
+{"t":52.698,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel"],[0,0.01," needs more room"]]}
+{"t":52.716,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs"],[0,0.01," more room"]]}
+{"t":52.912,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs"],[0,0.01," more room under"]]}
+{"t":53.483,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more"],[0,0.01," room under"]]}
+{"t":53.498,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more"],[0,0.01," room under the"]]}
+{"t":54.76,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more"],[0,0.01," room under the window"]]}
+{"t":54.777,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room"],[0,0.01," under the window"]]}
+{"t":54.79,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under"],[0,0.01," the window"]]}
+{"t":54.805,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the"],[0,0.01," window"]]}
+{"t":54.994,"k":"result","id":3,"i":0,"n":1,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window"]]}
+{"t":55.576,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window"],[0,0.01," so"]]}
+{"t":56.5,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window"],[0,0.01," so I"]]}
+{"t":56.894,"k":"result","id":3,"i":0,"n":2,"got":[[0,0.9,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window"],[0,0.01," so I think"]]}
+{"t":57.135,"k":"result","id":3,"i":0,"n":1,"got":[[1,0.96,"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window so I think"]]}
+{"t":57.135,"k":"heard","text":"meant to settle so I think the bench is easy to miss when I am tired and I would keep it that way before I pick up the weights maybe my left arm should move before the count begins I guess this blue towel needs more room under the window so I think","conf":0.9627744555473328,"open":0,"early":false}
+{"t":57.135,"k":"end","id":3}
+{"t":69.007,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.01," hello"]]}
+{"t":69.007,"k":"words","text":"hello"}
+{"t":69.711,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.01," hello can"]]}
+{"t":69.711,"k":"words","text":"hello can"}
+{"t":70.287,"k":"result","id":4,"i":1,"n":2,"got":[[0,0.01," hello can you"]]}
+{"t":70.287,"k":"words","text":"hello can you"}
+{"t":70.678,"k":"result","id":4,"i":1,"n":3,"got":[[0,0.9," hello"],[0,0.01," can you hear"]]}
+{"t":70.678,"k":"words","text":"hello can you hear"}
+{"t":70.898,"k":"result","id":4,"i":1,"n":3,"got":[[0,0.9," hello"],[0,0.01," can you hear me"]]}
+{"t":70.898,"k":"words","text":"hello can you hear me"}
+{"t":70.92,"k":"result","id":4,"i":1,"n":3,"got":[[0,0.9," hello can"],[0,0.01," you hear me"]]}
+{"t":70.92,"k":"words","text":"hello can you hear me"}
+{"t":70.943,"k":"result","id":4,"i":1,"n":3,"got":[[0,0.9," hello can you"],[0,0.01," hear me"]]}
+{"t":70.943,"k":"words","text":"hello can you hear me"}
+{"t":70.965,"k":"result","id":4,"i":1,"n":3,"got":[[0,0.9," hello can you hear"],[0,0.01," me"]]}
+{"t":70.965,"k":"words","text":"hello can you hear me"}
+{"t":70.982,"k":"result","id":4,"i":1,"n":2,"got":[[1,0.97," hello can you hear me"]]}
+{"t":70.982,"k":"words","text":"hello can you hear me"}
+{"t":71.182,"k":"heard","text":"hello can you hear me","conf":0.9682207107543945,"open":2.176,"early":false}
+{"t":74.452,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.01," test"]]}
+{"t":74.452,"k":"words","text":"test"}
+{"t":74.803,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.01," testing"]]}
+{"t":74.803,"k":"words","text":"testing"}
+{"t":75.713,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.01," testing one"]]}
+{"t":75.714,"k":"words","text":"testing one"}
+{"t":76.137,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.01," testing one two"]]}
+{"t":76.137,"k":"words","text":"testing one two"}
+{"t":76.327,"k":"result","id":4,"i":2,"n":4,"got":[[0,0.9," testing"],[0,0.01," one two three"]]}
+{"t":76.327,"k":"words","text":"testing one two three"}
+{"t":76.4,"k":"result","id":4,"i":2,"n":4,"got":[[0,0.9," testing one"],[0,0.01," two three"]]}
+{"t":76.4,"k":"words","text":"testing one two three"}
+{"t":76.411,"k":"result","id":4,"i":2,"n":4,"got":[[0,0.9," testing one two"],[0,0.01," three"]]}
+{"t":76.411,"k":"words","text":"testing one two three"}
+{"t":76.416,"k":"result","id":4,"i":2,"n":3,"got":[[0,0.9," testing one two three"]]}
+{"t":76.416,"k":"words","text":"testing one two three"}
+{"t":76.428,"k":"result","id":4,"i":2,"n":3,"got":[[1,0.84," testing 1 2 3"]]}
+{"t":76.429,"k":"words","text":"testing 1 2 3"}
+{"t":76.629,"k":"heard","text":"testing 1 2 3","conf":0.8449949026107788,"open":2.176,"early":false}
+{"t":79.786,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.01," also"]]}
+{"t":79.786,"k":"words","text":"also"}
+{"t":80.859,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.01," also the"]]}
+{"t":80.859,"k":"words","text":"also the"}
+{"t":81.069,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.01," also the green"]]}
+{"t":81.069,"k":"words","text":"also the green"}
+{"t":81.673,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also"],[0,0.01," the green but"]]}
+{"t":81.673,"k":"words","text":"also the green but"}
+{"t":81.702,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also"],[0,0.01," the green button"]]}
+{"t":81.702,"k":"words","text":"also the green button"}
+{"t":81.722,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the"],[0,0.01," green button"]]}
+{"t":81.722,"k":"words","text":"also the green button"}
+{"t":82.086,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green"],[0,0.01," button"]]}
+{"t":82.086,"k":"words","text":"also the green button"}
+{"t":82.185,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green"],[0,0.01," button takes"]]}
+{"t":82.185,"k":"words","text":"also the green button takes"}
+{"t":82.422,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a"]]}
+{"t":82.422,"k":"words","text":"also the green button takes a"}
+{"t":83.013,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a moment"]]}
+{"t":83.013,"k":"words","text":"also the green button takes a moment"}
+{"t":83.338,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button"],[0,0.01," takes a moment to"]]}
+{"t":83.338,"k":"words","text":"also the green button takes a moment to"}
+{"t":84.035,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes"],[0,0.01," a moment to"]]}
+{"t":84.035,"k":"words","text":"also the green button takes a moment to"}
+{"t":84.539,"k":"heard","text":"also the green button takes a moment to","conf":0,"open":4.753,"early":true}
+{"t":84.574,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a"],[0,0.01," moment to set"]]}
+{"t":84.574,"k":"words","text":"set"}
+{"t":84.772,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a"],[0,0.01," moment to settle"]]}
+{"t":84.773,"k":"words","text":"settle"}
+{"t":84.783,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment"],[0,0.01," to settle"]]}
+{"t":84.783,"k":"words","text":"settle"}
+{"t":85.286,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to"],[0,0.01," settle"]]}
+{"t":85.286,"k":"words","text":"settle"}
+{"t":85.973,"k":"heard","text":"settle","conf":0,"open":1.398,"early":true}
+{"t":86.315,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to"],[0,0.01," settle you"]]}
+{"t":86.315,"k":"words","text":"you"}
+{"t":87.156,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know"]]}
+{"t":87.156,"k":"words","text":"you know"}
+{"t":87.814,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know the"]]}
+{"t":87.814,"k":"words","text":"you know the"}
+{"t":87.907,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle"],[0,0.01," you know the kitchen"]]}
+{"t":87.907,"k":"words","text":"you know the kitchen"}
+{"t":87.973,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you"],[0,0.01," know the kitchen"]]}
+{"t":87.973,"k":"words","text":"you know the kitchen"}
+{"t":88.089,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know"],[0,0.01," the kitchen"]]}
+{"t":88.089,"k":"words","text":"you know the kitchen"}
+{"t":88.212,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the"],[0,0.01," kitchen"]]}
+{"t":88.212,"k":"words","text":"you know the kitchen"}
+{"t":88.607,"k":"heard","text":"you know the kitchen","conf":0,"open":2.292,"early":true}
+{"t":88.608,"k":"speechend","id":4}
+{"t":88.608,"k":"soundend","id":4}
+{"t":88.608,"k":"audioend","id":4}
+{"t":88.609,"k":"start","id":5}
+{"t":88.609,"k":"state","state":"listening"}
+{"t":88.74,"k":"audiostart","id":5}
+{"t":88.767,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the"],[0,0.01," kitchen clock"]]}
+{"t":88.878,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen"],[0,0.01," clock"]]}
+{"t":89.412,"k":"soundstart","id":5}
+{"t":89.412,"k":"speechstart","id":5}
+{"t":89.412,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"and"]]}
+{"t":89.412,"k":"words","text":"and"}
+{"t":89.563,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen"],[0,0.01," clock makes"]]}
+{"t":89.665,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"phone would"]]}
+{"t":89.665,"k":"words","text":"phone would"}
+{"t":89.792,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"phone would be"]]}
+{"t":89.792,"k":"words","text":"phone would be"}
+{"t":89.991,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"phone would be Nic"]]}
+{"t":89.991,"k":"words","text":"phone would be Nic"}
+{"t":90.105,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"phone would be nicer"]]}
+{"t":90.105,"k":"words","text":"phone would be nicer"}
+{"t":90.253,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock"],[0,0.01," makes"]]}
+{"t":90.269,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock"],[0,0.01," makes a"]]}
+{"t":90.302,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.01,"phone would be nicer in"]]}
+{"t":90.302,"k":"words","text":"phone would be nicer in"}
+{"t":90.322,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would"],[0,0.01," be nicer in"]]}
+{"t":90.322,"k":"words","text":"phone would be nicer in"}
+{"t":90.346,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be"],[0,0.01," nicer in the"]]}
+{"t":90.346,"k":"words","text":"phone would be nicer in the"}
+{"t":90.405,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be"],[0,0.01," nicer in the morning"]]}
+{"t":90.405,"k":"words","text":"phone would be nicer in the morning"}
+{"t":90.45,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock"],[0,0.01," makes a small"]]}
+{"t":90.602,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer"],[0,0.01," in the morning"]]}
+{"t":90.602,"k":"words","text":"phone would be nicer in the morning"}
+{"t":90.688,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in"],[0,0.01," the morning"]]}
+{"t":90.689,"k":"words","text":"phone would be nicer in the morning"}
+{"t":90.766,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes"],[0,0.01," a small"]]}
+{"t":90.842,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the"],[0,0.01," morning"]]}
+{"t":90.842,"k":"words","text":"phone would be nicer in the morning"}
+{"t":90.958,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.9,"phone would be nicer in the morning"]]}
+{"t":90.958,"k":"words","text":"phone would be nicer in the morning"}
+{"t":91.048,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning"],[0,0.01," because"]]}
+{"t":91.048,"k":"words","text":"phone would be nicer in the morning because"}
+{"t":91.298,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning"],[0,0.01," because the"]]}
+{"t":91.298,"k":"words","text":"phone would be nicer in the morning because the"}
+{"t":91.321,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes"],[0,0.01," a small noise"]]}
+{"t":91.744,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because"],[0,0.01," the"]]}
+{"t":91.744,"k":"words","text":"phone would be nicer in the morning because the"}
+{"t":91.76,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because"],[0,0.01," the floor"]]}
+{"t":91.76,"k":"words","text":"phone would be nicer in the morning because the floor"}
+{"t":91.893,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the"],[0,0.01," floor is"]]}
+{"t":91.893,"k":"words","text":"phone would be nicer in the morning because the floor is"}
+{"t":91.95,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a"],[0,0.01," small noise"]]}
+{"t":92.007,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the"],[0,0.01," floor is not"]]}
+{"t":92.007,"k":"words","text":"phone would be nicer in the morning because the floor is not"}
+{"t":92.138,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise"]]}
+{"t":92.243,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor"],[0,0.01," is not"]]}
+{"t":92.243,"k":"words","text":"phone would be nicer in the morning because the floor is not"}
+{"t":92.398,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor"],[0,0.01," is not level"]]}
+{"t":92.398,"k":"words","text":"phone would be nicer in the morning because the floor is not level"}
+{"t":92.531,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is"],[0,0.01," not level"]]}
+{"t":92.531,"k":"words","text":"phone would be nicer in the morning because the floor is not level"}
+{"t":92.596,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not"],[0,0.01," level"]]}
+{"t":92.596,"k":"words","text":"phone would be nicer in the morning because the floor is not level"}
+{"t":92.886,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level"]]}
+{"t":92.886,"k":"words","text":"phone would be nicer in the morning because the floor is not level"}
+{"t":92.939,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at"]]}
+{"t":93.183,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level"],[0,0.01," when"]]}
+{"t":93.183,"k":"words","text":"phone would be nicer in the morning because the floor is not level when"}
+{"t":93.553,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level"],[0,0.01," when the"]]}
+{"t":93.553,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the"}
+{"t":93.715,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level"],[0,0.01," when the light"]]}
+{"t":93.715,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light"}
+{"t":93.837,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when"],[0,0.01," the light"]]}
+{"t":93.837,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light"}
+{"t":93.886,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when"],[0,0.01," the light is"]]}
+{"t":93.886,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is"}
+{"t":94.07,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when"],[0,0.01," the light is low"]]}
+{"t":94.07,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low"}
+{"t":94.072,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at the"]]}
+{"t":94.088,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the"],[0,0.01," light is low"]]}
+{"t":94.088,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low"}
+{"t":94.191,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light"],[0,0.01," is low"]]}
+{"t":94.191,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low"}
+{"t":94.433,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is"],[0,0.01," low"]]}
+{"t":94.433,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low"}
+{"t":94.573,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small"],[0,0.01," noise at the top"]]}
+{"t":94.591,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise"],[0,0.01," at the top"]]}
+{"t":94.672,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low"]]}
+{"t":94.672,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low"}
+{"t":94.853,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low"],[0,0.01," what"]]}
+{"t":94.853,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what"}
+{"t":95.008,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low"],[0,0.01," what I"]]}
+{"t":95.008,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I"}
+{"t":95.209,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low"],[0,0.01," what I not"]]}
+{"t":95.209,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I not"}
+{"t":95.282,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at"],[0,0.01," the top"]]}
+{"t":95.296,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the"],[0,0.01," top"]]}
+{"t":95.313,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"]]}
+{"t":95.33,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low"],[0,0.01," what I noticed"]]}
+{"t":95.33,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed"}
+{"t":95.646,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what"],[0,0.01," I noticed"]]}
+{"t":95.646,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed"}
+{"t":95.803,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what"],[0,0.01," I noticed is"]]}
+{"t":95.803,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is"}
+{"t":95.899,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I"],[0,0.01," noticed is"]]}
+{"t":95.899,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is"}
+{"t":95.914,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I"],[0,0.01," noticed is the"]]}
+{"t":95.914,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the"}
+{"t":96.087,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed"],[0,0.01," is the garage"]]}
+{"t":96.087,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"}
+{"t":96.118,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is"],[0,0.01," the garage"]]}
+{"t":96.118,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"}
+{"t":96.129,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I"]]}
+{"t":96.215,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the"],[0,0.01," garage"]]}
+{"t":96.215,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"}
+{"t":96.382,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the"],[0,0.01," garage fan"]]}
+{"t":96.382,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan"}
+{"t":96.413,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan"]]}
+{"t":96.413,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan"}
+{"t":96.712,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan remind"]]}
+{"t":96.712,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan remind"}
+{"t":96.944,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan reminds"]]}
+{"t":96.944,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds"}
+{"t":97.035,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage"],[0,0.01," fan reminds me"]]}
+{"t":97.035,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me"}
+{"t":97.073,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me"]]}
+{"t":97.073,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me"}
+{"t":97.252,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me of"]]}
+{"t":97.252,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of"}
+{"t":97.37,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean"]]}
+{"t":97.411,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan"],[0,0.01," reminds me of the"]]}
+{"t":97.411,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the"}
+{"t":97.961,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds"],[0,0.01," me of the one"]]}
+{"t":97.962,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one"}
+{"t":98.245,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me"],[0,0.01," of the one"]]}
+{"t":98.245,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one"}
+{"t":98.311,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean the"]]}
+{"t":98.346,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me"],[0,0.01," of the one that"]]}
+{"t":98.346,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that"}
+{"t":98.528,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of"],[0,0.01," the one that"]]}
+{"t":98.528,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that"}
+{"t":98.598,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of"],[0,0.01," the one that the"]]}
+{"t":98.598,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the"}
+{"t":98.67,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the"],[0,0.01," one that the station"]]}
+{"t":98.67,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.697,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one"],[0,0.01," that the station"]]}
+{"t":98.697,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.717,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that"],[0,0.01," the station"]]}
+{"t":98.717,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.727,"k":"result","id":5,"i":0,"n":2,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the"],[0,0.01," station"]]}
+{"t":98.727,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.739,"k":"result","id":5,"i":0,"n":1,"got":[[0,0.9,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"]]}
+{"t":98.739,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.752,"k":"result","id":5,"i":0,"n":1,"got":[[1,0.95,"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"]]}
+{"t":98.753,"k":"words","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station"}
+{"t":98.953,"k":"heard","text":"phone would be nicer in the morning because the floor is not level when the light is low what I noticed is the garage fan reminds me of the one that the station","conf":0.9488318562507629,"open":9.541,"early":false}
+{"t":99.678,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top"],[0,0.01," I mean the Ben"]]}
+{"t":100.204,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I"],[0,0.01," mean the bench"]]}
+{"t":101.759,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench"]]}
+{"t":102.693,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.01," done"]]}
+{"t":102.693,"k":"words","text":"done"}
+{"t":102.992,"k":"result","id":5,"i":1,"n":2,"got":[[0,0.9," done"]]}
+{"t":102.993,"k":"words","text":"done"}
+{"t":103.195,"k":"result","id":5,"i":1,"n":2,"got":[[1,0.95," done"]]}
+{"t":103.195,"k":"words","text":"done"}
+{"t":103.396,"k":"heard","text":"done","conf":0.9465668797492981,"open":0.702,"early":false}
+{"t":104.047,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench need"]]}
+{"t":104.761,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean"],[0,0.01," the bench needs"]]}
+{"t":105.205,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the"],[0,0.01," bench needs"]]}
+{"t":105.221,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the"],[0,0.01," bench needs more"]]}
+{"t":106.679,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"],[0,0.01," needs more"]]}
+{"t":107.688,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench"],[0,0.01," needs more room"]]}
+{"t":107.694,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs"],[0,0.01," more room"]]}
+{"t":109.482,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under"]]}
+{"t":111.036,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under the"]]}
+{"t":112.793,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more"],[0,0.01," room under the window"]]}
+{"t":112.814,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room"],[0,0.01," under the window"]]}
+{"t":112.837,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under"],[0,0.01," the window"]]}
+{"t":112.857,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the"],[0,0.01," window"]]}
+{"t":112.869,"k":"result","id":4,"i":3,"n":4,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"]]}
+{"t":115.322,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I"]]}
+{"t":116.391,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I guess"]]}
+{"t":117.595,"k":"speechend","id":5}
+{"t":117.595,"k":"soundend","id":5}
+{"t":117.595,"k":"audioend","id":5}
+{"t":117.658,"k":"end","id":5}
+{"t":117.659,"k":"start","id":6}
+{"t":117.659,"k":"state","state":"listening"}
+{"t":117.895,"k":"audiostart","id":6}
+{"t":118.239,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window"],[0,0.01," I guess the"]]}
+{"t":118.643,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I"],[0,0.01," guess the"]]}
+{"t":118.679,"k":"result","id":4,"i":3,"n":5,"got":[[0,0.9," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess"],[0,0.01," the garage"]]}
+{"t":118.711,"k":"result","id":4,"i":3,"n":4,"got":[[1,0.97," also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage"]]}
+{"t":118.711,"k":"heard","text":"also the green button takes a moment to settle you know the kitchen clock makes a small noise at the top I mean the bench needs more room under the window I guess the garage","conf":0.9721950888633728,"open":0,"early":false}
+{"t":118.711,"k":"end","id":4}
