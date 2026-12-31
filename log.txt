@@ -1,0 +1,36 @@
+ref: 36 of 36, 3 KB, a tap works after 416, 405, 411 ms
+bad: 8 of 36, 3 KB, a tap works after 409, 413, 413 ms
+   F3  no list is called "Rest between sets"
+   F4  no box opened
+   F5  it does not ask first
+   N2  "3 days" stands in no group called "Days a week"
+   N3  lb is not said with it: "ez bar weight 25"
+   N6  title "Plan settings", language ""
+   N1  no name: Rest between sets, Weight (in the box), Save (in the box), Cancel (in the box)
+   N4  no dialog
+   T2  nothing announces the new line
+   T4  no box
+   K1  Tab never comes to: Rest between sets
+   T3  the field is not told to be wrong
+   K4  nothing to press is called "Rest between sets"
+   P1  lost after choosing a day
+   K5  Escape does not shut it
+   P2  the place stays behind the box
+   P3  Tab goes behind it: 3 days full body, 45 min, Build gain muscle, Shorter workouts main lifts only
+   P4  it does not shut
+   H1  under 44: "" 94x39, "Start the plan over" 340x40, "Equipment" 340x22, "EZ bar weight" 228x40
+   P6  under something: "EZ bar", "EZ bar weight", "What you usually lift No", "Start the plan over", "45 s 60 s 90 s 2 min 3 m", "Equipment"
+   H2  it turned on though the finger slid off
+   P5  can't be seen on: "Barbell" (0.00), "Dumbbells" (0.00), "Bench" (0.00), "Squat rack" (0.00), "Cable machine" (0.00), "Pull-up bar" (0.00), "EZ bar" (0.00), "EZ bar weight" (0.00), "What you usually lift No" (0.00), "Start the plan over" (0.00), "3 days full body, 45 min" (0.00), "Build gain muscle" (0.00), "Shorter workouts main li" (0.00), "Supersets two lifts take" (0.00), "Count out loud the app c" (0.00), "Listen
+   V3  scrolls sideways by 20
+   V1  20: page: #days > .pick:nth-child(2) > span > small 2.96 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #days > .pick:nth-child(4) > span > small 2.96 | page: #goal > .pick:nth-child(2) > span > small 2.6
+   V4  the letters stay 16 px whatever the browser is set to
+   V2  26: page: #days > .pick:nth-child(3) > span 1.26 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #goal > .pick:nth-child(2) > span 1.26 | page: #goal > .pick:nth-child(2) > span > small 2.6
+   V6  chosen and not chosen differ by 0 dots in light alone
+   A1  nothing to press is called "Cancel"
+a1: 33 of 36, 9 KB, a tap works after 471, 473, 479 ms
+   N3  lb is not said with it: "ez bar weight"
+   V4  out of the window: 7 of 7 ticked, EZ bar 25 lb; out of the window: lb; out of the window: What you usually lift; out of the window: Start the plan over; scrolls sideways by 219
+   A1  2: page: label-content-name-mismatch on .fold (Text inside the element is not included in the accessible name) | page: label-content-name-mismatch on #usual (Text inside the element is not included in the accessible name)
+(node:2670) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

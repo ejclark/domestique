@@ -1,0 +1,423 @@
+[
+ {
+  "id": "ref",
+  "passed": 36,
+  "of": 36,
+  "answers": {
+   "F3": {
+    "ok": true
+   },
+   "F2": {
+    "ok": true
+   },
+   "F1": {
+    "ok": true
+   },
+   "N2": {
+    "ok": true
+   },
+   "F6": {
+    "ok": true
+   },
+   "F5": {
+    "ok": true
+   },
+   "N1": {
+    "ok": true
+   },
+   "N3": {
+    "ok": true
+   },
+   "F4": {
+    "ok": true
+   },
+   "N6": {
+    "ok": true
+   },
+   "T2": {
+    "ok": true
+   },
+   "N4": {
+    "ok": true
+   },
+   "N5": {
+    "ok": true
+   },
+   "T1": {
+    "ok": true
+   },
+   "T3": {
+    "ok": true
+   },
+   "K1": {
+    "ok": true
+   },
+   "T4": {
+    "ok": true
+   },
+   "K2": {
+    "ok": true
+   },
+   "K4": {
+    "ok": true
+   },
+   "K3": {
+    "ok": true
+   },
+   "K5": {
+    "ok": true
+   },
+   "P1": {
+    "ok": true
+   },
+   "P2": {
+    "ok": true
+   },
+   "P4": {
+    "ok": true
+   },
+   "P3": {
+    "ok": true
+   },
+   "P6": {
+    "ok": true
+   },
+   "H1": {
+    "ok": true
+   },
+   "H2": {
+    "ok": true
+   },
+   "V1": {
+    "ok": true
+   },
+   "V3": {
+    "ok": true
+   },
+   "P5": {
+    "ok": true
+   },
+   "V2": {
+    "ok": true
+   },
+   "V4": {
+    "ok": true
+   },
+   "V6": {
+    "ok": true
+   },
+   "V5": {
+    "ok": true
+   },
+   "A1": {
+    "ok": true
+   }
+  },
+  "sent": 3228,
+  "times": [
+   {
+    "ms": 416,
+    "drawn": 413
+   },
+   {
+    "ms": 405,
+    "drawn": 402
+   },
+   {
+    "ms": 411,
+    "drawn": 406
+   }
+  ]
+ },
+ {
+  "id": "bad",
+  "passed": 8,
+  "of": 36,
+  "answers": {
+   "F3": {
+    "ok": false,
+    "why": "no list is called \"Rest between sets\""
+   },
+   "F1": {
+    "ok": true
+   },
+   "F2": {
+    "ok": true
+   },
+   "F4": {
+    "ok": false,
+    "why": "no box opened"
+   },
+   "F5": {
+    "ok": false,
+    "why": "it does not ask first"
+   },
+   "N2": {
+    "ok": false,
+    "why": "\"3 days\" stands in no group called \"Days a week\""
+   },
+   "F6": {
+    "ok": true
+   },
+   "N3": {
+    "ok": false,
+    "why": "lb is not said with it: \"ez bar weight 25\""
+   },
+   "N6": {
+    "ok": false,
+    "why": "title \"Plan settings\", language \"\""
+   },
+   "N1": {
+    "ok": false,
+    "why": "no name: Rest between sets, Weight (in the box), Save (in the box), Cancel (in the box)"
+   },
+   "N4": {
+    "ok": false,
+    "why": "no dialog"
+   },
+   "N5": {
+    "ok": true
+   },
+   "T2": {
+    "ok": false,
+    "why": "nothing announces the new line"
+   },
+   "T4": {
+    "ok": false,
+    "why": "no box"
+   },
+   "K1": {
+    "ok": false,
+    "why": "Tab never comes to: Rest between sets"
+   },
+   "T1": {
+    "ok": true
+   },
+   "T3": {
+    "ok": false,
+    "why": "the field is not told to be wrong"
+   },
+   "K4": {
+    "ok": false,
+    "why": "nothing to press is called \"Rest between sets\""
+   },
+   "K2": {
+    "ok": true
+   },
+   "K3": {
+    "ok": true
+   },
+   "P1": {
+    "ok": false,
+    "why": "lost after choosing a day"
+   },
+   "K5": {
+    "ok": false,
+    "why": "Escape does not shut it"
+   },
+   "P2": {
+    "ok": false,
+    "why": "the place stays behind the box"
+   },
+   "P3": {
+    "ok": false,
+    "why": "Tab goes behind it: 3 days full body, 45 min, Build gain muscle, Shorter workouts main lifts only"
+   },
+   "P4": {
+    "ok": false,
+    "why": "it does not shut"
+   },
+   "H1": {
+    "ok": false,
+    "why": "under 44: \"\" 94x39, \"Start the plan over\" 340x40, \"Equipment\" 340x22, \"EZ bar weight\" 228x40"
+   },
+   "P6": {
+    "ok": false,
+    "why": "under something: \"EZ bar\", \"EZ bar weight\", \"What you usually lift No\", \"Start the plan over\", \"45 s 60 s 90 s 2 min 3 m\", \"Equipment\""
+   },
+   "H2": {
+    "ok": false,
+    "why": "it turned on though the finger slid off"
+   },
+   "P5": {
+    "ok": false,
+    "why": "can't be seen on: \"Barbell\" (0.00), \"Dumbbells\" (0.00), \"Bench\" (0.00), \"Squat rack\" (0.00), \"Cable machine\" (0.00), \"Pull-up bar\" (0.00), \"EZ bar\" (0.00), \"EZ bar weight\" (0.00), \"What you usually lift No\" (0.00), \"Start the plan over\" (0.00), \"3 days full body, 45 min\" (0.00), \"Build gain muscle\" (0.00), \"Shorter workouts main li\" (0.00), \"Supersets two lifts take\" (0.00), \"Count out loud the app c\" (0.00), \"Listen"
+   },
+   "V3": {
+    "ok": false,
+    "why": "scrolls sideways by 20"
+   },
+   "V1": {
+    "ok": false,
+    "why": "20: page: #days > .pick:nth-child(2) > span > small 2.96 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #days > .pick:nth-child(4) > span > small 2.96 | page: #goal > .pick:nth-child(2) > span > small 2.6"
+   },
+   "V4": {
+    "ok": false,
+    "why": "the letters stay 16 px whatever the browser is set to"
+   },
+   "V2": {
+    "ok": false,
+    "why": "26: page: #days > .pick:nth-child(3) > span 1.26 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #goal > .pick:nth-child(2) > span 1.26 | page: #goal > .pick:nth-child(2) > span > small 2.6"
+   },
+   "V6": {
+    "ok": false,
+    "why": "chosen and not chosen differ by 0 dots in light alone"
+   },
+   "A1": {
+    "ok": false,
+    "why": "nothing to press is called \"Cancel\""
+   },
+   "V5": {
+    "ok": true
+   }
+  },
+  "sent": 3327,
+  "times": [
+   {
+    "ms": 409,
+    "drawn": 404
+   },
+   {
+    "ms": 413,
+    "drawn": 410
+   },
+   {
+    "ms": 413,
+    "drawn": 407
+   }
+  ]
+ },
+ {
+  "id": "a1",
+  "passed": 33,
+  "of": 36,
+  "answers": {
+   "F3": {
+    "ok": true
+   },
+   "F2": {
+    "ok": true
+   },
+   "F1": {
+    "ok": true
+   },
+   "N2": {
+    "ok": true
+   },
+   "F6": {
+    "ok": true
+   },
+   "F5": {
+    "ok": true
+   },
+   "N3": {
+    "ok": false,
+    "why": "lb is not said with it: \"ez bar weight\""
+   },
+   "N1": {
+    "ok": true
+   },
+   "F4": {
+    "ok": true
+   },
+   "N6": {
+    "ok": true
+   },
+   "T2": {
+    "ok": true
+   },
+   "N5": {
+    "ok": true
+   },
+   "N4": {
+    "ok": true
+   },
+   "T1": {
+    "ok": true
+   },
+   "K1": {
+    "ok": true
+   },
+   "T3": {
+    "ok": true
+   },
+   "T4": {
+    "ok": true
+   },
+   "K2": {
+    "ok": true
+   },
+   "K4": {
+    "ok": true
+   },
+   "K3": {
+    "ok": true
+   },
+   "P1": {
+    "ok": true
+   },
+   "K5": {
+    "ok": true
+   },
+   "P2": {
+    "ok": true
+   },
+   "P4": {
+    "ok": true
+   },
+   "P3": {
+    "ok": true
+   },
+   "P6": {
+    "ok": true
+   },
+   "H1": {
+    "ok": true
+   },
+   "H2": {
+    "ok": true
+   },
+   "V3": {
+    "ok": true
+   },
+   "V1": {
+    "ok": true
+   },
+   "P5": {
+    "ok": true
+   },
+   "V2": {
+    "ok": true
+   },
+   "V4": {
+    "ok": false,
+    "why": "out of the window: 7 of 7 ticked, EZ bar 25 lb; out of the window: lb; out of the window: What you usually lift; out of the window: Start the plan over; scrolls sideways by 219"
+   },
+   "V6": {
+    "ok": true
+   },
+   "V5": {
+    "ok": true
+   },
+   "A1": {
+    "ok": false,
+    "why": "2: page: label-content-name-mismatch on .fold (Text inside the element is not included in the accessible name) | page: label-content-name-mismatch on #usual (Text inside the element is not included in the accessible name)"
+   }
+  },
+  "sent": 8969,
+  "times": [
+   {
+    "ms": 471,
+    "drawn": 235
+   },
+   {
+    "ms": 473,
+    "drawn": 233
+   },
+   {
+    "ms": 479,
+    "drawn": 235
+   }
+  ]
+ }
+]
