@@ -1,0 +1,5 @@
+FAIL  the microphone on, off or gone: nothing on the lifting page moves, on a phone  67288 ms  36 flips. phone on its side, a rest, as it comes to wait, on again: clock 38 px (clock "0:13", then "Say “ready”"), at the workout; 37 did not load, first 404 http://127.0.0.1:45379/apps.html
+pass  the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV  56833 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":74263,"results":[{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a phone","device":"pixel6","ok":false,"ms":67288,"why":"36 flips. phone on its side, a rest, as it comes to wait, on again: clock 38 px (clock \"0:13\", then \"Say “ready”\"), at the workout; 37 did not load, first 404 http://127.0.0.1:45379/apps.html","errors":[]},{"name":"the microphone on, off or gone: nothing on the lifting page moves, on a laptop and a TV","device":"pixel6","ok":true,"ms":56833,"detail":{"flips":26}}]}
+(node:2672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
