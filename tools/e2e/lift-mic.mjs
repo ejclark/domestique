@@ -36,7 +36,7 @@ export function moved(a, b) {
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
     p.doing = 'leaving the page'; await p.go(`${base}apps.html`);
-    p.doing = 'opening the lifting page'; await p.evaluate(`setTimeout(() => location.assign('strength.html?day=easy'))`, { userGesture: true }); // by a link, as he gets there: by its address this Chrome may never answer (run.mjs go)
+    p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?day=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
   }
