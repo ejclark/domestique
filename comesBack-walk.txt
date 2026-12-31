@@ -1,0 +1,642 @@
+  0:00  SEES         first |  |  |  |  |  | 
+  0:00  SECOND       first |  |  | false | false
+  0:00  SEES         the first screen: Lifting Moved here from a missed day › Plan Bench Thu, Dec 31 TODAY, THURSDAY · Bench and rows · Chest, back, arms · 19 sets About 43 min. Start now, done by 12:13. Get out: bench, adjustable dumbbells. Start Bench and rows Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Y
+  0:00  SECOND       the first screen: Lifting Today, Thursday · Bench and rows · about 43 min Start Plan and settings Wednesday's Bench and rows didn't happen. It moves to today, and the week follows. What got in the way? Slept badly No time Sore or hurt Couldn't get going I did it, mark it done Skip the question Gym buddy can't chat Ad
+  0:02  HE TAPS      #start "Start Bench and rows"
+  0:02  COACH        Bench and rows.
+  0:03  SEES         ready |  |  |  |  | Anything hurting, not just tired? Say “no” or “my shoulder” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:04  COACH        Anything hurting, not just tired? Say “no” or “my shoulder”.
+  0:08  HE SAYS      no
+  0:09  SEES         ready |  |  |  |  | Anything hurting, not just tired? “no” No Back upper, lower Shoulders neck Chest ribs Arms elbow, wrist Core stomach, side Legs hip, knee, ankle | 
+  0:09  COACH        Two-minute warm-up first? Say “go” or “skip”.
+  0:09  SEES         warm | Two-minute warm-up first? | Arm swings, Slow squats, Band pull-aparts |  |  | Say “go” or “skip” Go Skip | 
+  0:12  SECOND       warm | Two-minute warm-up first? | Following your phone | false | false
+  0:12  HE SAYS      go
+  0:13  COACH        Swing your arms wide, then across. Big and loose.
+  0:13  SEES         warm runs | Arm swings | t left, then slow squats |  |  | Say “skip” Skip warm-up | 
+  0:14  SECOND       warm | Arm swings | Following your phone | false | false
+  0:53  COACH        Slow squats, as deep as feels easy.
+  0:53  SEES         warm runs | Slow squats | t left, then band pull-aparts |  |  | Say “skip” Skip warm-up | 
+  0:53  SECOND       warm | Slow squats | Following your phone | false | false
+  1:33  SEES         warm runs | Band pull-aparts | t left |  |  | Say “skip” Skip warm-up | 
+  1:33  COACH        Light band. Pull it apart, arms straight.
+  1:33  SECOND       warm | Band pull-aparts | Following your phone | false | false
+  2:13  COACH        First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+  2:13  SEES         ready | Bench press | Say “ready” | 8 reps × 10 lb each hand 10 lb Bench Bench flat. |  |  | 
+  2:13  BY THE MIC   First up, bench press, 10 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready. (Microphone on. Tap to turn it off)
+  2:14  SECOND       ready | Bench press | Following your phone | false | false
+  2:30  HE SAYS      ready
+  2:31  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 5 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:31  COACH        8 reps. Say done. Follow my count.
+  2:31  BY THE MIC   Got “ready” (Microphone on. Tap to turn it off)
+  2:32  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 4 | 0 / 8 reps × 10 lb each hand |  |  | watch
+  2:32  SECOND       set | Bench press | Following your phone | false | false
+  2:34  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 3 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:35  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 2 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:36  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · start in 1 | 0 / 8 reps × 10 lb each hand |  |  | lead
+  2:37  COACH        Go.
+  2:37  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 0 / 8 reps × 10 lb each hand |  |  | follow
+  2:41  COACH        1.
+  2:41  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 1 / 8 reps × 10 lb each hand |  |  | follow
+  2:45  COACH        2.
+  2:45  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 2 / 8 reps × 10 lb each hand |  |  | follow
+  2:49  COACH        3.
+  2:49  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 3 / 8 reps × 10 lb each hand |  |  | follow
+  2:53  COACH        4.
+  2:53  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 4 / 8 reps × 10 lb each hand |  |  | follow
+  2:57  COACH        5.
+  2:57  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 5 / 8 reps × 10 lb each hand |  |  | follow
+  3:01  COACH        6.
+  3:01  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 6 / 8 reps × 10 lb each hand |  |  | follow
+  3:05  COACH        7.
+  3:05  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 7 / 8 reps × 10 lb each hand |  |  | follow
+  3:09  COACH        8.
+  3:09  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · count with me | 8 / 8 reps × 10 lb each hand |  |  | follow
+  3:09  SEES         set | Dumbbell bench press | Warm-up 1 of 2 · that's 8 · Weights to your chest | 8 / 8 reps × 10 lb each hand |  |  | finished
+  3:09  HE SAYS      done
+  3:10  COACH        Put both back in their cradles. Rest 45.
+  3:10  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  3:10  BY THE MIC   Got “done” (Microphone on. Tap to turn it off)
+  3:11  SECOND       rest |  | Following your phone | false | false | clock 0:45
+  3:20  COACH        Get the fixed pair of 15s.
+  3:43  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  3:44  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  3:45  COACH        Warm-up. 5 reps. Say ready.
+  3:49  HE SAYS      ready
+  3:50  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 5 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  3:50  BY THE MIC   “ready” (Microphone on. Tap to turn it off)
+  3:51  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 4 | 0 / 5 reps × 15 lb each hand |  |  | watch
+  3:51  SECOND       set | Bench press | Following your phone | false | false
+  3:52  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 3 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:53  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 2 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:54  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · start in 1 | 0 / 5 reps × 15 lb each hand |  |  | lead
+  3:55  COACH        Go.
+  3:55  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 0 / 5 reps × 15 lb each hand |  |  | follow
+  3:59  COACH        1.
+  3:59  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 1 / 5 reps × 15 lb each hand |  |  | follow
+  4:03  COACH        2.
+  4:03  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 2 / 5 reps × 15 lb each hand |  |  | follow
+  4:07  COACH        3.
+  4:07  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 3 / 5 reps × 15 lb each hand |  |  | follow
+  4:11  COACH        4.
+  4:11  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 4 / 5 reps × 15 lb each hand |  |  | follow
+  4:15  COACH        5.
+  4:15  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · count with me | 5 / 5 reps × 15 lb each hand |  |  | follow
+  4:15  COACH        Weights to your chest.
+  4:15  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Weights to your chest | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:17  SEES         set | Dumbbell bench press | Warm-up 2 of 2 · that's 5 · Knees up, sit up | 5 / 5 reps × 15 lb each hand |  |  | finished
+  4:17  HE SAYS      done
+  4:18  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:45
+  4:18  COACH        Put the 15s down. Rest 45.
+  4:19  SECOND       rest |  | Following your phone | false | false | clock 0:44
+  4:28  COACH        Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves.
+  4:51  SEES         rest waits for him |  | In place? |  | Bench press |  |  | clock Say “ready”
+  4:53  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  4:53  COACH        First real set. 10 reps. Leave 2 or 3 in the tank. Say ready.
+  4:59  HE SAYS      ready
+  4:59  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:00  SECOND       set | Bench press | Following your phone | false | false
+  5:01  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  5:02  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:03  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:04  SEES         set | Dumbbell bench press | Set 1 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  5:05  COACH        Go.
+  5:05  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+  5:08  COACH        1.
+  5:08  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+  5:12  COACH        2.
+  5:12  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+  5:16  COACH        3.
+  5:16  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+  5:20  COACH        4.
+  5:20  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+  5:24  COACH        5.
+  5:24  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+  5:28  COACH        6.
+  5:28  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+  5:32  COACH        7.
+  5:32  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+  5:36  COACH        8.
+  5:36  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+  5:40  COACH        9.
+  5:40  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+  5:44  COACH        10.
+  5:44  SEES         set | Dumbbell bench press | Set 1 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+  5:45  COACH        Weights to your chest.
+  5:45  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:46  SEES         set | Dumbbell bench press | Set 1 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+  5:47  COACH        Knees up, sit up.
+  5:49  HE SAYS      done
+  5:49  SEES         rest |  | Rest |  | Row |  |  | clock 0:15
+  5:50  COACH        Put one down.
+  5:50  SECOND       rest |  | Following your phone | false | false | clock 0:14
+  5:53  SEES         rest waits for him |  |  |  | Row |  |  | clock Say “ready”
+  5:54  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+  6:03  HE SAYS      ready
+  6:04  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 5 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+  6:04  COACH        Now one-arm row, one dumbbell, 20 pounds. 10 reps each side. Leave 2 or 3 in the tank.
+  6:05  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 4 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+  6:06  SECOND       set | Row | Following your phone | false | false
+  6:12  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 3 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+  6:13  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 2 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+  6:14  SEES         set | One-arm dumbbell row | Set 1 of 4 · start in 1 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+  6:15  COACH        Go.
+  6:15  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 0 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:18  COACH        1.
+  6:18  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 1 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:22  COACH        2.
+  6:22  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 2 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:26  COACH        3.
+  6:26  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 3 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:30  COACH        4.
+  6:30  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 4 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:34  COACH        5.
+  6:34  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 5 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:38  COACH        6.
+  6:38  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 6 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:42  COACH        7.
+  6:42  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 7 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:46  COACH        8.
+  6:46  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 8 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:50  COACH        9.
+  6:50  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 9 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:54  COACH        10.
+  6:54  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 10 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+  6:55  COACH        Left arm.
+  6:55  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 5 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+  6:56  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 4 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+  6:57  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 3 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+  6:58  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 2 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+  6:59  SEES         set | One-arm dumbbell row | Set 1 of 4 · now the left arm, start in 1 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+  7:00  COACH        Go.
+  7:00  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 0 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:03  COACH        1.
+  7:03  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 1 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:07  COACH        2.
+  7:07  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 2 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:11  COACH        3.
+  7:11  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 3 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:15  COACH        4.
+  7:15  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 4 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:19  COACH        5.
+  7:19  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 5 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:23  COACH        6.
+  7:23  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 6 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:27  COACH        7.
+  7:27  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 7 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:31  COACH        8.
+  7:31  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 8 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:35  COACH        9.
+  7:35  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 9 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:39  COACH        10.
+  7:39  SEES         set | One-arm dumbbell row | Set 1 of 4 · count with me | 10 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+  7:40  SEES         set | One-arm dumbbell row | Set 1 of 4 · that's 10 | 10 / 10 reps left arm × 20 lb dumbbell |  |  | finished
+  7:40  HE SAYS      done
+  7:41  SEES         rest |  | Rest |  | Bench press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+  7:41  COACH        Rest 75.
+  7:42  SECOND       rest |  | Following your phone | false | false | clock 1:14
+  8:01  COACH        Then bench press.
+  8:01  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:55
+  8:02  COACH        One-arm row first: how many were left on each?
+  8:02  SEES         rest |  | Rest |  | Bench press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:54
+  8:06  HE SAYS      two left
+  8:07  BY THE MIC   “two left” (Microphone on. Tap to turn it off)
+  8:07  COACH        One-arm row, 2 left. And the bench?
+  8:07  SEES         rest |  | Rest |  | Bench press | Bench press: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:49
+  8:07  BY THE MIC   Got “two left” (Microphone on. Tap to turn it off)
+  8:15  SEES         rest gentle move | Hip hold | Rest |  | Bench press |  |  | clock 0:41
+  8:15  COACH        Left knee down. Tuck your hips under, then ease them forward. Say “skip” to pass.
+  8:16  SECOND       rest | Hip hold | Following your phone | false | true | clock 0:40
+  8:31  SEES         rest gentle move | Hip hold | Get set |  | Bench press |  |  | clock 0: 25
+  8:31  COACH        Bench press. 10 reps at 20.
+  8:35  SEES         rest |  | Get set |  | Bench press |  |  | clock 0: 21
+  8:36  SECOND       rest |  | Following your phone | false | false | clock 0:20
+  8:41  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 15 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:41  COACH        Sit, kick, lie down, weights up. I'll count you in.
+  8:42  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 14 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:43  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 13 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:43  SECOND       set | Bench press | Following your phone | false | false
+  8:44  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 12 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:45  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 11 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:46  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 10 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:47  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 9 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:48  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 8 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:49  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 7 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:50  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 6 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:50  PLANTED      the mic dies
+  8:51  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:52  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+  8:53  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  8:54  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  8:55  SEES         set | Dumbbell bench press | Set 2 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+  8:56  COACH        Go.
+  8:56  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+  8:59  COACH        1.
+  8:59  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+  9:03  COACH        2.
+  9:03  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+  9:07  COACH        3.
+  9:07  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+  9:11  COACH        4.
+  9:11  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+  9:15  COACH        5.
+  9:15  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+  9:19  COACH        6.
+  9:19  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+  9:23  COACH        7.
+  9:23  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+  9:27  COACH        8.
+  9:27  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+  9:31  COACH        9.
+  9:31  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+  9:35  COACH        10.
+  9:35  SEES         set | Dumbbell bench press | Set 2 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+  9:36  SEES         set | Dumbbell bench press | Set 2 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+  9:36  COACH        Weights to your chest.
+  9:37  SEES         set | Dumbbell bench press | Set 2 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+  9:38  HE SAYS (the mic hears nothing) done
+  9:38  COACH        Knees up, sit up.
+  9:47  HE SAYS (the mic hears nothing) done
+  9:55  HE SAYS (the mic hears nothing) done
+  9:56  COACH        That's 10. Rest now?
+ 10:04  HE TAPS      #done "Rest now? Set done"
+ 10:04  COACH        Put one down.
+ 10:04  SEES         rest |  | Rest |  | Row |  |  | clock 0:22
+ 10:05  SECOND       rest |  | Following your phone | false | false | clock 0:21
+ 10:06  SEES         rest |  | Get set |  | Row |  |  | clock 0: 20
+ 10:16  COACH        Now one-arm row. 10 reps each side.
+ 10:16  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 10 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:17  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 9 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:17  SECOND       set | Row | Following your phone | false | false
+ 10:18  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 8 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:19  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 7 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:20  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 6 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:21  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 5 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:22  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 4 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 10:23  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 3 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 10:24  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 2 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 10:25  SEES         set | One-arm dumbbell row | Set 2 of 4 · start in 1 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 10:26  COACH        Go.
+ 10:26  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 0 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:29  COACH        1.
+ 10:30  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 1 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:33  COACH        2.
+ 10:34  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 2 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:37  COACH        3.
+ 10:38  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 3 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:41  COACH        4.
+ 10:42  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 4 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:45  COACH        5.
+ 10:46  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 5 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:49  COACH        6.
+ 10:50  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 6 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:53  COACH        7.
+ 10:54  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 7 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 10:57  COACH        8.
+ 10:58  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 8 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 11:01  COACH        9.
+ 11:02  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 9 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 11:05  COACH        10.
+ 11:06  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 10 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 11:06  COACH        Left arm.
+ 11:06  SEES         set | One-arm dumbbell row | Set 2 of 4 · now the left arm, start in 5 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 11:07  SEES         set | One-arm dumbbell row | Set 2 of 4 · now the left arm, start in 4 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 11:08  SEES         set | One-arm dumbbell row | Set 2 of 4 · now the left arm, start in 3 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 11:09  SEES         set | One-arm dumbbell row | Set 2 of 4 · now the left arm, start in 2 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 11:10  SEES         set | One-arm dumbbell row | Set 2 of 4 · now the left arm, start in 1 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 11:11  COACH        Go.
+ 11:11  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 0 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:14  COACH        1.
+ 11:15  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 1 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:18  COACH        2.
+ 11:19  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 2 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:22  COACH        3.
+ 11:23  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 3 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:26  COACH        4.
+ 11:27  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 4 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:30  COACH        5.
+ 11:31  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 5 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:34  COACH        6.
+ 11:35  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 6 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:38  COACH        7.
+ 11:39  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 7 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:42  COACH        8.
+ 11:43  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 8 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:46  COACH        9.
+ 11:47  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 9 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:50  COACH        10.
+ 11:51  SEES         set | One-arm dumbbell row | Set 2 of 4 · count with me | 10 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 11:51  SEES         set | One-arm dumbbell row | Set 2 of 4 · that's 10 | 10 / 10 reps left arm × 20 lb dumbbell |  |  | finished
+ 11:51  HE SAYS (the mic hears nothing) done
+ 12:01  HE SAYS (the mic hears nothing) done
+ 12:09  HE SAYS (the mic hears nothing) done
+ 12:11  COACH        That's 10. Rest now?
+ 12:17  HE TAPS      #done "Rest now? Set done"
+ 12:17  COACH        I can't hear a thing. The buttons work. I'm trying the microphone again.
+ 12:18  SEES         rest |  | Rest |  | Bench press | One-arm row: how many more? 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 12:18  BY THE MIC   Can't hear a thing. Trying again. Use buttons. (The microphone can't hear. Tap to turn it off)
+ 12:19  SECOND       rest |  | Following your phone | false | false | clock 1:13
+ 12:23  COACH        Rest 75.
+ 12:27  PLANTED      the mic works again
+ 12:37  COACH        Then bench press.
+ 12:38  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:55
+ 12:48  COACH        Right knee down. Tuck your hips under, then ease them forward.
+ 12:48  SEES         rest gentle move | Hip hold | Rest |  | Bench press |  |  | clock 0:45
+ 12:49  SECOND       rest | Hip hold | Following your phone | false | true | clock 0:43
+ 13:07  SEES         rest |  | Get set |  | Bench press |  |  | clock 0: 25
+ 13:08  COACH        Bench press. 10 reps at 20.
+ 13:09  SECOND       rest |  | Following your phone | false | false | clock 0:24
+ 13:17  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 15 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:18  COACH        Sit, kick, lie down, weights up. I'll count you in.
+ 13:18  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 14 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:19  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 13 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:19  SECOND       set | Bench press | Following your phone | false | false
+ 13:20  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 12 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:21  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 11 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:22  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 10 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:23  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 9 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:24  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 8 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:25  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 7 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:26  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 6 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:27  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:28  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 13:29  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 13:30  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 13:31  SEES         set | Dumbbell bench press | Set 3 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 13:32  COACH        Go.
+ 13:32  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+ 13:36  COACH        1.
+ 13:36  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+ 13:40  COACH        2.
+ 13:40  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+ 13:44  COACH        3.
+ 13:44  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+ 13:48  COACH        4.
+ 13:48  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+ 13:52  COACH        5.
+ 13:52  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+ 13:56  COACH        6.
+ 13:56  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+ 14:00  COACH        7.
+ 14:00  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+ 14:04  COACH        8.
+ 14:04  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+ 14:08  COACH        9.
+ 14:08  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+ 14:12  COACH        10.
+ 14:12  SEES         set | Dumbbell bench press | Set 3 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+ 14:12  SEES         set | Dumbbell bench press | Set 3 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+ 14:13  COACH        Weights to your chest.
+ 14:14  SEES         set | Dumbbell bench press | Set 3 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+ 14:14  HE SAYS      done
+ 14:15  SEES         rest |  | Rest |  | Row |  |  | clock 0:22
+ 14:15  COACH        Put one down.
+ 14:16  SECOND       rest |  | Following your phone | false | false | clock 0:21
+ 14:17  SEES         rest |  | Get set |  | Row |  |  | clock 0: 20
+ 14:27  COACH        Now one-arm row. 10 reps each side.
+ 14:27  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 10 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:28  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 9 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:28  SECOND       set | Row | Following your phone | false | false
+ 14:29  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 8 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:30  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 7 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:31  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 6 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:32  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 5 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:33  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 4 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 14:34  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 3 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 14:35  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 2 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 14:36  SEES         set | One-arm dumbbell row | Set 3 of 4 · start in 1 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 14:37  COACH        Go.
+ 14:37  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 0 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 14:41  COACH        1.
+ 14:41  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 1 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 14:45  COACH        2.
+ 14:45  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 2 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 14:49  COACH        3.
+ 14:49  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 3 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 14:53  COACH        4.
+ 14:53  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 4 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 14:57  COACH        5.
+ 14:57  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 5 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:01  COACH        6.
+ 15:01  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 6 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:05  COACH        7.
+ 15:05  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 7 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:09  COACH        8.
+ 15:09  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 8 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:13  COACH        9.
+ 15:13  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 9 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:17  COACH        10.
+ 15:17  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 10 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 15:17  COACH        Left arm.
+ 15:17  SEES         set | One-arm dumbbell row | Set 3 of 4 · now the left arm, start in 5 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 15:18  SEES         set | One-arm dumbbell row | Set 3 of 4 · now the left arm, start in 4 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 15:19  SEES         set | One-arm dumbbell row | Set 3 of 4 · now the left arm, start in 3 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 15:20  SEES         set | One-arm dumbbell row | Set 3 of 4 · now the left arm, start in 2 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 15:21  SEES         set | One-arm dumbbell row | Set 3 of 4 · now the left arm, start in 1 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 15:22  COACH        Go.
+ 15:22  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 0 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:26  COACH        1.
+ 15:26  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 1 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:30  COACH        2.
+ 15:30  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 2 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:34  COACH        3.
+ 15:34  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 3 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:38  COACH        4.
+ 15:38  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 4 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:42  COACH        5.
+ 15:42  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 5 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:46  COACH        6.
+ 15:46  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 6 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:50  COACH        7.
+ 15:50  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 7 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:54  COACH        8.
+ 15:54  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 8 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 15:58  COACH        9.
+ 15:58  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 9 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 16:02  COACH        10.
+ 16:02  SEES         set | One-arm dumbbell row | Set 3 of 4 · count with me | 10 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 16:02  SEES         set | One-arm dumbbell row | Set 3 of 4 · that's 10 | 10 / 10 reps left arm × 20 lb dumbbell |  |  | finished
+ 16:02  HE SAYS      done
+ 16:03  COACH        Rest 75.
+ 16:03  SEES         rest |  | Rest |  | Bench press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 16:04  SECOND       rest |  | Following your phone | false | false | clock 1:14
+ 16:23  COACH        Then bench press.
+ 16:23  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:55
+ 16:24  COACH        One-arm row first: how many were left on each?
+ 16:25  SEES         rest |  | Rest |  | Bench press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:54
+ 16:28  HE SAYS      two left
+ 16:29  COACH        One-arm row, 2 left. And the bench?
+ 16:29  SEES         rest |  | Rest |  | Bench press | Bench press: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:49
+ 16:49  SEES         rest |  | Rest |  | Bench press |  |  | clock 0:29
+ 16:53  SEES         rest |  | Get set |  | Bench press |  |  | clock 0: 25
+ 16:53  COACH        Bench press. 10 reps at 20. Last set.
+ 17:03  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 15 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:03  COACH        Sit, kick, lie down, weights up. I'll count you in.
+ 17:04  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 14 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:04  SECOND       set | Bench press | Following your phone | false | false
+ 17:05  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 13 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:06  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 12 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:07  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 11 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:08  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 10 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:09  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 9 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:10  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 8 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:11  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 7 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:12  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 6 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:13  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 5 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:14  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 4 | 0 / 10 reps × 20 lb each hand |  |  | watch
+ 17:15  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 3 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 17:16  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 2 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 17:17  SEES         set | Dumbbell bench press | Set 4 of 4 · start in 1 | 0 / 10 reps × 20 lb each hand |  |  | lead
+ 17:18  COACH        Go.
+ 17:18  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 0 / 10 reps × 20 lb each hand |  |  | follow
+ 17:21  COACH        1.
+ 17:21  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 1 / 10 reps × 20 lb each hand |  |  | follow
+ 17:25  COACH        2.
+ 17:25  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 2 / 10 reps × 20 lb each hand |  |  | follow
+ 17:29  COACH        3.
+ 17:29  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 3 / 10 reps × 20 lb each hand |  |  | follow
+ 17:33  COACH        4.
+ 17:33  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 4 / 10 reps × 20 lb each hand |  |  | follow
+ 17:37  COACH        5.
+ 17:37  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 5 / 10 reps × 20 lb each hand |  |  | follow
+ 17:41  COACH        6.
+ 17:41  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 6 / 10 reps × 20 lb each hand |  |  | follow
+ 17:45  COACH        7.
+ 17:45  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 7 / 10 reps × 20 lb each hand |  |  | follow
+ 17:49  COACH        8.
+ 17:49  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 8 / 10 reps × 20 lb each hand |  |  | follow
+ 17:53  COACH        9.
+ 17:53  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 9 / 10 reps × 20 lb each hand |  |  | follow
+ 17:57  COACH        10.
+ 17:57  SEES         set | Dumbbell bench press | Set 4 of 4 · count with me | 10 / 10 reps × 20 lb each hand |  |  | follow
+ 17:58  SEES         set | Dumbbell bench press | Set 4 of 4 · that's 10 · Weights to your chest | 10 / 10 reps × 20 lb each hand |  |  | finished
+ 17:58  COACH        Weights to your chest.
+ 17:59  SEES         set | Dumbbell bench press | Set 4 of 4 · that's 10 · Knees up, sit up | 10 / 10 reps × 20 lb each hand |  |  | finished
+ 18:00  COACH        Knees up, sit up.
+ 18:02  HE SAYS      done
+ 18:03  COACH        Put one down.
+ 18:03  SEES         rest |  | Rest |  | Row |  |  | clock 0:22
+ 18:04  SECOND       rest |  | Following your phone | false | false | clock 0:20
+ 18:05  SEES         rest |  | Get set |  | Row |  |  | clock 0: 20
+ 18:15  COACH        Now one-arm row. 10 reps each side.
+ 18:15  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 10 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:16  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 9 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:16  SECOND       set | Row | Following your phone | false | false
+ 18:17  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 8 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:18  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 7 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:19  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 6 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:20  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 5 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:21  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 4 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | watch
+ 18:22  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 3 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 18:23  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 2 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 18:24  SEES         set | One-arm dumbbell row | Set 4 of 4 · start in 1 | 0 / 10 reps right arm × 20 lb dumbbell |  |  | lead
+ 18:25  COACH        Go.
+ 18:25  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 0 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:28  COACH        1.
+ 18:28  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 1 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:32  COACH        2.
+ 18:32  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 2 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:36  COACH        3.
+ 18:36  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 3 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:40  COACH        4.
+ 18:40  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 4 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:44  COACH        5.
+ 18:44  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 5 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:48  COACH        6.
+ 18:48  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 6 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:52  COACH        7.
+ 18:52  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 7 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 18:56  COACH        8.
+ 18:56  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 8 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 19:00  COACH        9.
+ 19:00  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 9 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 19:04  COACH        10.
+ 19:04  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 10 / 10 reps right arm × 20 lb dumbbell |  |  | follow
+ 19:05  COACH        Left arm.
+ 19:05  SEES         set | One-arm dumbbell row | Set 4 of 4 · now the left arm, start in 5 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 19:06  SEES         set | One-arm dumbbell row | Set 4 of 4 · now the left arm, start in 4 | 0 / 10 reps × 20 lb dumbbell |  |  | switch
+ 19:07  SEES         set | One-arm dumbbell row | Set 4 of 4 · now the left arm, start in 3 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 19:08  SEES         set | One-arm dumbbell row | Set 4 of 4 · now the left arm, start in 2 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 19:09  SEES         set | One-arm dumbbell row | Set 4 of 4 · now the left arm, start in 1 | 0 / 10 reps left arm × 20 lb dumbbell |  |  | lead
+ 19:10  COACH        Go.
+ 19:10  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 0 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:13  COACH        1.
+ 19:13  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 1 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:17  COACH        2.
+ 19:17  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 2 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:21  COACH        3.
+ 19:21  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 3 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:25  COACH        4.
+ 19:25  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 4 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:29  COACH        5.
+ 19:29  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 5 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:33  COACH        6.
+ 19:33  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 6 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:37  COACH        7.
+ 19:37  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 7 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:41  COACH        8.
+ 19:41  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 8 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:45  COACH        9.
+ 19:45  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 9 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:49  COACH        10.
+ 19:49  SEES         set | One-arm dumbbell row | Set 4 of 4 · count with me | 10 / 10 reps left arm × 20 lb dumbbell |  |  | follow
+ 19:50  SEES         set | One-arm dumbbell row | Set 4 of 4 · that's 10 | 10 / 10 reps left arm × 20 lb dumbbell |  |  | finished
+ 19:50  HE SAYS      done
+ 19:50  SEES         rest |  | Rest |  | Close-grip press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 1:15
+ 19:51  COACH        Rest 75.
+ 19:51  SECOND       rest |  | Following your phone | false | false | clock 1:14
+ 20:11  COACH        Close-grip press next. Dial both to 12.5. Dial both ends in the cradle. Shake it: no plate moves. Close together. Palms face each other. Knees kick them up, one, then the other. Get in place, weights up. Say ready.
+ 20:11  SEES         rest |  | Rest |  | Close-grip press |  |  | clock 0:55
+ 20:26  COACH        One-arm row first: how many were left on each?
+ 20:26  SEES         rest |  | Rest |  | Close-grip press | One-arm row: how many more? Say “two and one”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:40
+ 20:30  HE SAYS      two left
+ 20:31  COACH        One-arm row, 2 left. And the bench?
+ 20:31  SEES         rest |  | Rest |  | Close-grip press | Bench press: how many more? Say “two left”, or nothing 2+ short 1 short 0 1 2 3 4+ |  | clock 0:35
+ 20:51  SEES         rest |  | Rest |  | Close-grip press |  |  | clock 0:15
+ 20:54  SEES         rest waits for him |  | In place? |  | Close-grip press |  |  | clock Say “ready”
+ 20:55  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+ 20:56  COACH        Close-grip press. 11 reps. Leave 2 or 3 in the tank. Say ready.
+ 21:01  HE SAYS      ready
+ 21:02  LOST         the mic was between two sessions: ready
+ 21:08  HE SAYS      ready
+ 21:09  SEES         set | Close-grip dumbbell press | Set 1 of 4 · start in 5 | 0 / 11 reps × 12.5 lb each hand |  |  | watch
+ 21:10  SEES         set | Close-grip dumbbell press | Set 1 of 4 · start in 4 | 0 / 11 reps × 12.5 lb each hand |  |  | watch
+ 21:10  SECOND       set | Close-grip press | Following your phone | false | false
+ 21:11  SEES         set | Close-grip dumbbell press | Set 1 of 4 · start in 3 | 0 / 11 reps × 12.5 lb each hand |  |  | lead
+ 21:12  SEES         set | Close-grip dumbbell press | Set 1 of 4 · start in 2 | 0 / 11 reps × 12.5 lb each hand |  |  | lead
+ 21:13  SEES         set | Close-grip dumbbell press | Set 1 of 4 · start in 1 | 0 / 11 reps × 12.5 lb each hand |  |  | lead
+ 21:14  COACH        Go.
+ 21:14  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 0 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:18  COACH        1.
+ 21:18  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 1 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:22  COACH        2.
+ 21:22  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 2 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:26  COACH        3.
+ 21:26  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 3 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:30  COACH        4.
+ 21:30  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 4 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:34  COACH        5.
+ 21:34  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 5 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:38  COACH        6.
+ 21:38  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 6 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:42  COACH        7.
+ 21:42  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 7 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:46  COACH        8.
+ 21:46  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 8 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:50  COACH        9.
+ 21:50  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 9 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:54  COACH        10.
+ 21:54  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 10 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:58  COACH        11.
+ 21:58  SEES         set | Close-grip dumbbell press | Set 1 of 4 · count with me | 11 / 11 reps × 12.5 lb each hand |  |  | follow
+ 21:58  SEES         set | Close-grip dumbbell press | Set 1 of 4 · that's 11 · Weights to your chest | 11 / 11 reps × 12.5 lb each hand |  |  | finished
+ 21:58  HE SAYS      done
+ 21:59  COACH        Logged.
+ 21:59  SEES         rest |  | Rest |  | Curl |  |  | clock 0:15
+ 22:00  SECOND       rest |  | Following your phone | false | false | clock 0:14
+ 22:00  STOPS HERE   enough seen
+ 22:02  SEES         rest waits for him |  |  |  | Curl |  |  | clock Say “ready”
+ 22:03  SECOND       rest |  | Following your phone | true | false | clock Say “ready”
+ 22:19  COACH        Now curl, 12.5 pounds each hand. One dumbbell in each hand. Palms face forward as they hang. Say ready.
+ 22:32  SEES         the end:  Done Copy report Details › Lifts are kept in this device only. Sign in to keep a copy Report for the chatEverything said in your last workout. The report still has to reach your account. It goes by itself.Copy reportShareDelete from this deviceIt holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here 
+ 23:02  COACH        Say ready.
