@@ -1,0 +1,4 @@
+pass  the connection is slow: the lifting page says it is catching up, and nothing moves for it  10688 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":11644,"results":[{"name":"the connection is slow: the lifting page says it is catching up, and nothing moves for it","device":"pixel6","ok":true,"ms":10688,"detail":{"screens":9}}]}
+(node:2678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
