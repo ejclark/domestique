@@ -1,0 +1,29 @@
+412x785 {
+ "bad": [],
+ "took": {
+  "open": {
+   "taps": 1,
+   "words": 0
+  },
+  "one piece, just today": {
+   "taps": 3,
+   "words": 63
+  },
+  "a new pair, in words": {
+   "taps": 2,
+   "words": 0
+  }
+ }
+}
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:304
+        if (Date.now() - t0 > ms) throw new Error(`timed out waiting for ${what}`);
+                                        ^
+
+Error: timed out waiting for Your gear
+    at Object.waitFor (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:304:41)
+    at async walk (file:///home/runner/work/domestique/domestique/job/tools/e2e/lift-gear.mjs:46:3)
+    at async file:///home/runner/work/domestique/domestique/job/tools/e2e/lift-gear.mjs:108:17
+
+Node.js v22.24.0
