@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "strength.html?day=u4a#how-incline-press,strength.html?day=u4a#how-db-squat,strength.html?day=u4a#lift-db-bench,strength.html?day=l4a#lift-db-squat,strength.html?day=l4a",
+  "--size",
+  "412x846",
+  "--seed",
+  "tools/look/lifting-week.json"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 30
+}

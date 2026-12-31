@@ -1,0 +1,24 @@
+[
+ {
+  "name": "strength-day-u4a-how-incline-press.412x846.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-u4a-how-db-squat.412x846.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-u4a-lift-db-bench.412x846.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4a-lift-db-squat.412x846.png",
+  "errors": []
+ },
+ {
+  "name": "strength-day-l4a.412x846.png",
+  "errors": []
+ }
+]
+(node:2630) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
