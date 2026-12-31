@@ -95,7 +95,7 @@ Tag every piece of work with a phase; promote explore to exploit once shipped an
 | `fan-out-reconcile` | an open design problem worth 3-5 competing variants |
 | `idea-intake` | the owner drops an idea (goes to `docs/ideas.md`) |
 | `absorb` | the owner gives an example or reference to learn from |
-| `parts` | adding or changing a part, gauge, token or gallery piece |
+| `parts` | adding or changing a part, gauge or token |
 | `human-model` | any work on how the lifter looks: face, hair, skin, hands, body; or a figure that reads as a doll |
 | `body-motion` | any work on how a body part moves: speed, muscle under load, a run of pictures without flicker; or skills that pull a picture apart |
 | `scene-craft` | any picture or clip of a place (coast, road, sky, house, riders outdoors), or drawn wind, stars, energy |

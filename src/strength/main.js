@@ -105,9 +105,8 @@ import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } fro
 import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawLate, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
-import { setCheckHtml } from '../part-adapt.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
-import { load as loadPicks } from '../part-picks.js';
-import { CATALOG } from '../part-catalog.js';
+import { setCheckHtml } from './set-check.js'; // the logged set against its range, as the parts gauge (docs/parts.md)
+import { savedPicks } from '../part-picks.js';
 import { setupUpdateNote } from '../update-note.js';
 import { K, phone, records } from '../saved.js';
 
@@ -1739,7 +1738,7 @@ function draw() {
     $('log-weight').textContent = load.word ?? load.n;
     $('log-weight').classList.toggle('st-long', Boolean(load.word)); // "medium band"
     $('log-unit').textContent = load.word ? '' : 'lb';
-    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, loadPicks(phone, CATALOG));
+    if ($('set-check')) $('set-check').innerHTML = setCheckHtml(v, savedPicks(phone));
     drawAnswers(ask.options);
   }
   if (offer) {

@@ -1,17 +1,15 @@
 /**
- * Adapters from real app data to the parts (src/part-adapt.js): the
- * recovery part must say what the readiness screen says, the strength
- * rest screen's set check must judge the logged set against its own range,
- * and the power curve organism must be the app's own curve.
+ * Adapters from real app data to the parts (src/ready-parts.js, src/strength/set-check.js): the
+ * recovery gauges must say what the readiness screen says, and the strength
+ * rest screen's set check must judge the logged set against its own range.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recoveryData, strengthData, setCheckHtml, mountReady } from '../../src/part-adapt.js';
+import { recoveryData, mountReady } from '../../src/ready-parts.js';
+import { setCheckHtml } from '../../src/strength/set-check.js';
 import { readinessView } from '../../src/readiness.js';
-import { draw } from '../../src/part-catalog.js';
-import { mockData, NOW } from '../../src/part-mock.js';
-import { powerCurveHtml, curveFromRides, chaseRecord, recentRecords, recentRecordSecs } from '../../src/power-curve.js';
-import { sampleCurveRides } from '../../src/curve-ui.js';
+import { draw } from '../../src/parts.js';
+import { RESTING_HR, SLEEP } from '../../src/part-gauges.js';
 
 const DAY = 86400000;
 const now = Date.UTC(2026, 11, 19, 15);
@@ -38,17 +36,10 @@ test('recovery data: HRV is the 7-day average with its usual range, sleep is las
   assert.ok(r.hrvNormal[0] < 55 && r.hrvNormal[1] > 50);
   assert.equal(r.sleep, 7.5);
   assert.equal(r.restingHr, 58);
-  assert.equal(r.restingNormal, null);
-  assert.equal(r.source, 'Garmin');
-  const html = draw('cluster.recovery-today', { recovery: r }, {});
-  assert.match(html, /data-state="under">Easy ride or rest</);
 });
 
-test('too few readings: no verdict, and the part says it is still learning, never a made-up answer', () => {
-  const r = recoveryData(days(42).slice(-5), now).recovery;
-  assert.equal(r.verdict, null);
-  assert.match(draw('cluster.recovery-today', { recovery: r }, {}), /still learning your normal HRV range/);
-  assert.equal(recoveryData([], now).recovery.source, null);
+test('too few readings: no verdict, never a made-up answer', () => {
+  assert.equal(recoveryData(days(42).slice(-5), now).recovery.verdict, null);
 });
 
 const step = { kind: 'work', ex: 'press', name: 'Dumbbell bench press', set: 2, of: 3, low: 8, high: 12, reps: 10, weight: 40, restSec: 90 };
@@ -68,22 +59,8 @@ test('no set check for a warm-up, a set with no range, or nothing logged', () =>
   assert.equal(setCheckHtml(view(10, { asking: { kind: 'work', ex: 'row', reps: 10 } })), '', 'a range from another lift is never used');
 });
 
-test('the set check follows the rider\'s gallery pick', () => {
+test('the set check follows the rider\'s saved pick', () => {
   assert.match(setCheckHtml(view(10), { 'gauge.reps': 'ring' }), /pt-gauge pt-ring/);
-});
-
-test('strength data carries the lift, set, load and rest', () => {
-  assert.deepEqual(strengthData(view(10)).strength, { lift: 'Dumbbell bench press', set: [2, 3], load: 40, reps: 10, repTarget: [8, 12], restLeft: 60, restTarget: 90 });
-});
-
-test('"Is the parts curve the app\'s curve?" Yes: the power curve organism draws powerCurveHtml from the same rides', () => {
-  const rides = sampleCurveRides(NOW);
-  const c = curveFromRides(rides, {});
-  const newest = [...rides].sort((a, b) => b.at - a.at)[0];
-  const own = powerCurveHtml({ curve: c, last: newest.bests, lastAt: newest.at, chase: chaseRecord(c, rides, NOW), records: recentRecords(rides, NOW), recordSecs: recentRecordSecs(rides, NOW), timeZone: 'UTC' });
-  assert.ok(draw('cluster.power-curve', mockData('on'), {}).includes(own));
-  assert.match(draw('cluster.power-curve', mockData('missing'), {}), /builds here from your rides/);
-  assert.match(draw('screen.morning', mockData('on'), {}), /data-part="cluster\.power-curve"/);
 });
 
 test('resting heart rate shows its usual, the same number the readiness line gives, and draws no bar that compares against nothing', () => {
@@ -91,7 +68,7 @@ test('resting heart rate shows its usual, the same number the readiness line giv
   const r = recoveryData(d, now).recovery;
   const line = readinessView(d, now).lines.find((l) => l.startsWith('Resting heart rate'));
   assert.match(line, new RegExp(`usual ${r.restingUsual}\\b`));
-  const html = draw('gauge.resting-hr', { recovery: r }, {});
+  const html = draw(RESTING_HR, { recovery: r }, {});
   assert.match(html, /usual 51 bpm/);
   assert.match(html, /class="pt-usual"/);
   assert.doesNotMatch(html, /class="pt-fill"/);
@@ -99,11 +76,11 @@ test('resting heart rate shows its usual, the same number the readiness line giv
 });
 
 test('blind round 3 fixes: sleep reads in hours and minutes like the summary line, resting heart rate says it is a 7-day average and is not drawn in the alarm-looking heart colour', () => {
-  const r = { ...mockData('on').recovery, sleep: 5 + 40 / 60, restingHr: 58, restingUsual: 55 };
-  const sleep = draw('gauge.sleep', { recovery: r }, {});
+  const r = { sleep: 5 + 40 / 60, sleepNeed: [7, 9], restingHr: 58, restingUsual: 55 };
+  const sleep = draw(SLEEP, { recovery: r }, {});
   assert.match(sleep, /<b>5:40<\/b>/);
   assert.match(sleep, /1 h 20 min short of your aim/);
-  const rhr = draw('gauge.resting-hr', { recovery: r }, {});
+  const rhr = draw(RESTING_HR, { recovery: r }, {});
   assert.match(rhr, /Resting heart rate, 7-day average/);
   assert.match(rhr, /data-m="plain"/);
   assert.match(rhr, /3 bpm above your usual/);
