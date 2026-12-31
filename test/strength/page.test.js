@@ -131,7 +131,7 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal(text('gear-row-title'), 'New to this gear? 30-second look ›');
   assert.equal(text('gear-row-sub'), 'dials, notches, pegs, clips, bands');
   assert.match(html, /<button id="gear-row"[^>]*><b id="gear-row-title">[^<]*<\/b><span id="gear-row-sub"><\/span><\/button>/, 'one slim row: title and its few words inside the button');
-  assert.equal(text('gear-sub'), 'Something missing or new? Change it here');
+  assert.equal(text('gear-sub'), 'Something missing or new?');
   assert.equal($('gear').hidden, true);
   $('gear-row').click();
   assert.equal($('gear').hidden, false);

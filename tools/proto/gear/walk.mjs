@@ -11,7 +11,7 @@ const site = await serve(resolve(fileURLToPath(new URL('../../../', import.meta.
 try {
   for (const size of ['412x785', 'laptop']) {
     const p = await cdp.page(deviceOf(size)), wait = () => new Promise((ok) => { setTimeout(ok, 250); });
-    const press = async (t) => { const did = await p.evaluate(`(() => { const b = [...document.querySelectorAll('button, [data-piece="bench"] input')].find((n) => n.checkVisibility() && (n.type === 'checkbox' ? 'bench' : n.textContent.trim()) === ${JSON.stringify(t)}); b?.click(); return Boolean(b); })()`); if (!did) throw new Error(`no ${t} at ${size}`); await wait(); };
+    const press = async (t) => { const did = await p.evaluate(`(() => { const b = [...document.querySelectorAll('button, [data-piece="bench"] input')].find((n) => n.checkVisibility() && (n.type === 'checkbox' ? 'bench' : n.textContent.trim()).startsWith(${JSON.stringify(t)})); b?.click(); return Boolean(b); })()`); if (!did) throw new Error(`no ${t} at ${size}`); await wait(); };
     const shot = async (n) => writeFileSync(join(out, `${n}.${size}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     const plan = () => p.evaluate(`document.getElementById('plan').innerText`);
     await p.go(`${site.url}tools/proto/gear/try.html`);
