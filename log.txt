@@ -1,0 +1,15 @@
+sets and slow lowers kept over the reload: 4,3
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+bar on: pull-up 3, db-bench 10, pull-up 2, db-bench 10, pull-up slow 3, db-bench 10, pull-up slow 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+sets and slow lowers kept over the reload: 4,3
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+bar on: pull-up 2, db-bench 10, pull-up slow 3, db-bench 10, pull-up slow 3, db-bench 10, pull-up slow 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+sets and slow lowers kept over the reload: 4,3
+bar on: pull-up 2, db-bench 10, pull-up slow 3, db-bench 10, pull-up slow 3, db-bench 10, pull-up slow 3, db-bench 10, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, row 10, close-press 11, curl 11, lean-lateral-raise 16, curl 11, lean-lateral-raise 16, lean-lateral-raise 16
+bar off: db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, db-bench 10, row 10, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, close-press 11, curl 11, lean-lateral-raise 16, lean-lateral-raise 16, lean-lateral-raise 16
+{
+ "pictures": 51,
+ "trouble": []
+}
+(node:2805) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
