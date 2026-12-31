@@ -194,3 +194,17 @@ test('a walk that waited long for one answer says which', async (t) => {
   assert.equal(waited({ beside: page }), 'one answer took 171 s: Runtime.evaluate slow()', 'the other device counts too');
   assert.equal(waited({}), undefined);
 });
+
+// Dec 31, issue 277: a page measured in the machine's own letters, for the moment before ours came, was called a fault of the layout by chance
+test('a page is measured in our own lettering, and lettering that never came is said by name', async () => {
+  const c = new Cdp();
+  let without = [];
+  Object.assign(c, { next: 1, pending: new Map(), longest: new Map(), listeners: [], ws: { send(text) {
+    const { id, method } = JSON.parse(text);
+    queueMicrotask(() => c.pending.get(id).resolve(method === 'Runtime.evaluate' ? { result: { value: without } } : { browserContextId: 'b', targetId: 't', sessionId: 's' }));
+  } } });
+  const p = await c.page();
+  await p.letters();
+  without = ['700 16px Manrope'];
+  await assert.rejects(p.letters(), /^Error: the lettering never came, so nothing was measured: 700 16px Manrope$/);
+});
