@@ -158,13 +158,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The app as it goes out, bundled, never the source: the bundler once left a page broken and all else was green (docs/adr/0131).
       # The layout check it holds failed for a night while changes went live,
       # because only a run at night had it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
-          e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          e=0; timeout 330 node tools/e2e/as-released.mjs --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
-          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (tools/e2e/as-released.mjs)"; exit 1; }
 
   # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
   # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.

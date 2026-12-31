@@ -22,7 +22,7 @@ test('without Chrome the run is skipped with a clear line, not failed', async ()
 test('the gate runs the end-to-end check before anything goes live, on a push and on a PR, and a run that was skipped fails it (ADR 0049)', () => {
   assert.throws(() => execFileSync('node', ['tools/e2e/run.mjs', '--require'], { env: { ...process.env, CHROME: '' }, stdio: 'pipe' }), { status: 1 });
   const jobs = shipJobs();
-  assert.match(jobs.e2e, /npm run -s e2e -- --require/);
+  assert.match(jobs.e2e, /node tools\/e2e\/as-released\.mjs --part/); assert.match(readFileSync('tools/e2e/as-released.mjs', 'utf8'), /'--require', '--root', site/, 'on the bundled app, and a run without a browser fails');
   assert.match(jobs.unit, /timeout 300 npm test/);
   assert.match(jobs.unit, /test\/floor\.json/, 'and the run counts its tests');
   for (const job of ['unit', 'reading', 'e2e', 'faults']) {
@@ -40,7 +40,7 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   const { e2e: job } = shipJobs();
   const parts = job.match(/part: \[(.*)\]/)[1].split(', ');
   assert.deepEqual(parts, parts.map((_, i) => `${i + 1}/${parts.length}`), 'none left out');
-  assert.match(job, /--require --part \$\{\{ matrix\.part \}\}/);
+  assert.match(job, /as-released\.mjs --part \$\{\{ matrix\.part \}\}/);
   assert.match(job, /fail-fast: false/, 'a part that fails lets the others say what they found');
   const names = (list) => list.map((s) => s.name).sort();
   const got = shares(SCENARIOS, parts.length);

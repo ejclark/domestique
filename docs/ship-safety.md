@@ -5,8 +5,8 @@ moment because every push is gated, checked live, and undone by itself if it
 breaks. Confidence in the process, not a frozen demo build.
 
 ## The path of a push (`.github/workflows/deploy.yml`)
-1. **Gate**: `npm test` (job `unit`) and the end-to-end check (`npm run e2e`,
-   job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
+1. **Gate**: `npm test` (job `unit`) and the end-to-end check on the bundled app
+   (`tools/e2e/as-released.mjs`, job `e2e`) run side by side, in parts, a machine each (ADR 0049, 0105); the job `ship`
    starts only when both pass. A pull request runs the same two. A merge that
    leaves main with the very files its pull request passed `test` with isn't
    tested again and ships at once (job `same`, `tools/ci/tested.mjs`, ADR 0126).
