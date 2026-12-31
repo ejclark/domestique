@@ -1,0 +1,6 @@
+1: words e963805d, looks b531d5b7, like no reading so far, 92 s
+2: words 985d0732, looks b531d5b7, like no reading so far, 84 s
+3: words e963805d, looks b531d5b7, like no reading so far, 84 s
+✗ strength.html: 2 different walks
+(node:2646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
