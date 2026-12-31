@@ -5,13 +5,15 @@
  * and the buttons are there until a word comes in.
  */
 
-/** Our own numbers, ms: quiet after its first question before it doubts the microphone; no internet before it counts; listening again before that is over. */
+/** Our own numbers, ms: quiet after its questions, all of them together, before it doubts the microphone; no internet before it counts; listening again before that is over. */
 export const QUIET_MS = 20000;
 export const OFFLINE_MS = 10000;
 const MEND_MS = 4000;
+/** It looks four times a second; a page that slept counts for no more than this, ms. */
+const LOOK_MS = 1000;
 
 export const DEAF_LINES = {
-  quiet: "I haven't heard you yet. Check which microphone the laptop uses, or press the buttons.",
+  quiet: "I haven't heard you yet. Check Chrome's microphone, or press the buttons.",
   offline: "No internet, so I can't hear you. Press the buttons until it's back.",
 };
 
@@ -22,7 +24,8 @@ export class Deaf {
     this.state = 'off';
     this.since = null; // in this state since then
     this.lostAt = null; // no internet since then
-    this.quietFrom = null;
+    this.quiet = 0; // ms it has waited for an answer and heard nothing. Added up over its questions: who answers one by hand is asked the next, and the third is asked with weights in their hands (Dec 31: told after 3:20, lying under them)
+    this.at = null; // the last look
     this.told = new Set();
   }
 
@@ -47,11 +50,12 @@ export class Deaf {
    */
   tick(now, { speaking, waiting }) {
     if (this.lostAt !== null && this.state === 'listening' && now - this.since >= MEND_MS) this.lostAt = null;
-    if (speaking || !waiting || this.any || this.state !== 'listening') this.quietFrom = null;
-    else this.quietFrom ??= now;
+    if (this.any) this.quiet = 0;
+    else if (!speaking && waiting && this.state === 'listening' && this.at !== null) this.quiet += Math.min(now - this.at, LOOK_MS);
+    this.at = now;
     if (this.lostAt !== null && now - this.lostAt >= OFFLINE_MS) this.why = 'offline';
     else if (this.why === 'offline' && this.lostAt === null) this.why = null;
-    if (!this.why && this.quietFrom !== null && now - this.quietFrom >= QUIET_MS) this.why = 'quiet';
+    if (!this.why && this.quiet >= QUIET_MS) this.why = 'quiet';
     if (!this.why || this.told.has(this.why)) return '';
     this.told.add(this.why);
     return DEAF_LINES[this.why];

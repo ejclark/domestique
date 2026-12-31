@@ -17,10 +17,10 @@ const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'stillFrom', 'as
 /** A lift held light because something hurts looks like any other (as in home/sync.js HUSH). */
 const plainly = (o, names) => { const { asIs, light, ...rest } = o; return pickOf(!light || (asIs && asIs !== 'light') ? rest : { ...rest, light }, names); };
 
-/** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" */
-export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null, hurt = null }, gate = false) {
+/** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" @param {string} [waits] the word in the clock's place while it stands (buddy-ui.js heldWord) */
+export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null, hurt = null }, gate = false, waits = '') {
   return {
-    form: FORM, dayId, gate, getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
+    form: FORM, dayId, gate, ...(waits && { waits }), getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
     session: { ...pickOf(s, STANDS), ...(s.moves?.length && { moves: s.moves.map((m) => ({ ...m })) }), steps: s.steps.map((x) => plainly(x, STEP)), log: s.log.map((l) => pickOf(l.cut ? { ...l, toldReps: true, told: true } : l, DONE)) },
     count: count && { ...count },
     ...(hurt?.shows && { warm: hurt.sent() }), // the warm-up; the question about what hurts never goes
@@ -46,22 +46,22 @@ export function standsAs(snap, session = new Session(snap.session.steps)) {
 
 /** The phone's side. Nothing in the workout ever waits for it; of two changes on the way only the newest goes. */
 export class LiveOut {
-  /** @param {{ask: (path: string, o?: object) => Promise<Response>, squeeze?: typeof pack}} o */
-  constructor({ ask, squeeze = pack }) {
-    Object.assign(this, { ask, squeeze, begun: null, last: '', sentAt: -Infinity, after: 0, drift: 0, refused: null, busy: false, off: false });
+  /** @param {{ask: (path: string, o?: object) => Promise<Response>, squeeze?: typeof pack, onBegun?: (begun: number) => void}} o onBegun: by this number the home knows the workout of this device */
+  constructor({ ask, squeeze = pack, onBegun = () => {} }) {
+    Object.assign(this, { ask, squeeze, onBegun, begun: null, last: '', sentAt: -Infinity, after: 0, drift: 0, refused: null, busy: false, off: false });
   }
 
-  /** Looked at a few times a second. @param {object|null} run the workout on this screen, null: none @param {number} now @param {boolean} [gate] @returns {Promise<void>|null} */
-  tick(run, now, gate = false) {
+  /** Looked at a few times a second. @param {object|null} run the workout on this screen, null: none @param {number} now @param {boolean} [gate] @param {string} [waits] @returns {Promise<void>|null} */
+  tick(run, now, gate = false, waits = '') {
     if (this.off || this.busy || now < this.after) return null;
     if (!run) return this.begun === null ? null : this.over(now);
-    this.begun ??= run.session.startedAt ?? now;
-    const said = JSON.stringify(snapshotOf(run, gate));
+    if (this.begun === null) this.onBegun(this.begun = run.session.startedAt ?? now);
+    const said = JSON.stringify(snapshotOf(run, gate, waits));
     if (this.refused === timeless(said)) return null; // a workout begun after this one has the screen: this one asks for it once something is done in it
     const news = said !== this.last;
     const only = news && this.last && timeless(said) === timeless(this.last); // nothing but the times moved: at once, and if they go on moving less and less often
     if (only && now - this.sentAt > 2 * BEAT_MS) this.drift = 0;
-    if (now - this.sentAt < (!news ? BEAT_MS : only ? Math.min(BEAT_MS, GAP_MS * 2 ** this.drift) : GAP_MS)) return null;
+    if (now - this.sentAt < (!news ? BEAT_MS : only ? Math.min(BEAT_MS, GAP_MS * 3 ** this.drift) : GAP_MS)) return null;
     this.drift = only ? this.drift + 1 : news ? 0 : this.drift;
     this.sentAt = now;
     return this.send(now, async () => this.ask(`/live/${this.begun}`, { method: 'PUT', headers: { 'x-changed': String(now) }, ...(news && { body: await this.squeeze(JSON.parse(said)) }) }), async (res) => {
@@ -110,10 +110,10 @@ export const SILENT_MS = MIN;
 
 /** The other screen's side: it asks, and never writes. */
 export class LiveIn {
-  /** @param {{ask: (path: string) => Promise<Response>, onNews: (snap: object|null) => void, clock?: () => number, open?: typeof unpack}} o onNews: how it stands, in this device's time; null: over */
-  constructor({ ask, onNews, clock = Date.now, open = unpack }) {
+  /** @param {{ask: (path: string) => Promise<Response>, onNews: (snap: object|null) => void, clock?: () => number, open?: typeof unpack, own?: () => number}} o onNews: how it stands, in this device's time; null: over. own: the workout begun here, which is carried on and never followed: a laptop whose page was loaded again followed itself, with nothing to press (Dec 31) */
+  constructor({ ask, onNews, clock = Date.now, open = unpack, own = () => 0 }) {
     const now = clock();
-    Object.assign(this, { ask, onNews, clock, open, on: null, v: 0, raw: null, by: 0, rtt: Infinity, ahead: 0, heardAt: null, newsAt: now, touchedAt: now, askedAt: -Infinity, busy: false, off: false });
+    Object.assign(this, { ask, onNews, clock, open, own, on: null, v: 0, raw: null, by: 0, rtt: Infinity, ahead: 0, heardAt: null, newsAt: now, touchedAt: now, askedAt: -Infinity, busy: false, off: false });
   }
 
   touched() { this.touchedAt = this.clock(); }
@@ -132,7 +132,7 @@ export class LiveIn {
       const r = await (await this.ask(`/live/${this.v}`)).json();
       const now = this.clock(), rtt = now - from;
       if (rtt <= this.rtt + 20) Object.assign(this, { rtt, ahead: from + rtt / 2 - r.now }); // the quickest answer says best how far apart the two clocks are
-      if (!r.v || r.now - r.at > GONE_MS) return this.gone();
+      if (!r.v || r.now - r.at > GONE_MS || r.begun === this.own()) return this.gone();
       this.heardAt = r.at + this.ahead;
       const by = Math.round(r.skew + this.ahead);
       const moved = Math.abs(by - this.by) > 100;

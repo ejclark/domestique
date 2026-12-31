@@ -6,7 +6,7 @@
  *   npm run e2e                                  # local static server + headless Chrome
  *   npm run e2e -- --url https://ejclark.github.io/domestique/   # the live site, less what only a stand-in answers (liveToo)
  *   npm run e2e -- --only icu                    # scenarios whose name contains "icu"
- *   npm run e2e -- --part 2/3                    # a third of them: the gate has a machine for each (ADR 0105)
+ *   npm run e2e -- --part 2/4                    # a quarter of them: the gate has a machine for each (ADR 0105)
  *   npm run e2e -- --device all                  # Pixel 6 (default) and the Mac laptop
  *   npm run e2e -- --letters-late 2500           # our lettering comes so many ms late: is a check red for the letters that stand in meanwhile? (issue 277)
  *   npm run e2e -- --only laptop --shots shots   # keeps the pictures a scenario takes (as SHOTS=shots)
@@ -43,6 +43,7 @@
  *   phone's rest  every lift and 240 messy rests on a phone held upright: one place each, nothing over anything (lift-phone-rest.mjs)
  *   Back comes back to the spot   every lifting screen left by Back or its own button: what was tapped stands where it stood (lift-back.mjs)
  *   changes their gear   a piece out for today and for good, a new pair in their own words, what it does to the lifts, and the way back (lift-gear.mjs)
+ *   by key        every button of seven screens, in two walks, pressed by key: the place stays on it; Tab goes round a stopped workout; a box over the page takes it, holds it and gives it back (by-keys.mjs)
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mjs)
  *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mjs)
  *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mjs)
@@ -98,6 +99,7 @@ import { liftTopScenario } from './lift-top.mjs';
 import { liftFrontScenario } from './lift-front.mjs';
 import { liftBackScenario } from './lift-back.mjs';
 import { liftGearScenario } from './lift-gear.mjs';
+import { byKeysLiftScenario, byKeysScenario } from './by-keys.mjs';
 import { liftWideScenario } from './lift-wide.mjs';
 import { liftLargeScenario } from './lift-large.mjs';
 import { liftPileupsScenario } from './lift-pileups.mjs';
@@ -1021,6 +1023,8 @@ export const SCENARIOS = [
   liftFrontScenario,
   liftBackScenario,
   liftGearScenario,
+  byKeysLiftScenario,
+  byKeysScenario,
   liftWideScenario,
   liftLargeScenario,
   liftPileupsScenario,
