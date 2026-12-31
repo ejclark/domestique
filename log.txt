@@ -1,0 +1,2 @@
+H15+H17+H19+H21+H23: coach strip keeps every view clear (vo2, group) :: all workout (915 px high, drawn at this height): with answers up: the strip is on the Pause button, or off the screen
+    the Lab, in Settings and on the ride :: data: the choice (647 to 749) is not right above the strip (833), at #lab-back on data
