@@ -1,0 +1,28 @@
+lift.S.play=false,lift.S.p=51,lift.S.dir=1,lift.S.rep=4,1 -> 1
+(async()=>{for(let i=0;i<12;i++)await lift.turn(0.06);return -> 51
+lift.look('b'),lift.ACT.elbow(),lift.S.lines=9,1 -> 1
+(async()=>{for(let i=0;i<8;i++)await lift.turn(0.06);return  -> 51
+lift.ACT.elbow(),lift.S.lines=0,lift.ACT.wrong(),1 -> 1
+(async()=>{for(let i=0;i<20;i++)await lift.turn(0.06);return -> 51
+lift.ACT.wrong(),lift.ACT.muscle(),1 -> 1
+(async()=>{for(let i=0;i<34;i++)await lift.turn(0.06);return -> 51
+lift.S.p=0,1 -> 1
+(async()=>{for(let i=0;i<6;i++)await lift.turn(0.06);return  -> 0
+lift.ACT.muscle(),lift.S.play=true,lift.startSet(),lift.S.re -> 1
+(async()=>{for(let i=0;i<30;i++)await lift.turn(0.06);return -> 19.155172413793068
+(async()=>{for(let i=0;i<30;i++)await lift.turn(0.06);return -> 3.4208879381219433
+lift.startRest(),1 -> 1
+(async()=>{for(let i=0;i<150;i++)await lift.turn(0.08);retur -> 0.6044839008004772
+errors []
+lift.S.play=false,lift.S.p=51,lift.S.dir=1,lift.S.rep=10,1 -> 1
+(async()=>{for(let i=0;i<12;i++)await lift.turn(0.06);return -> 51
+lift.ACT.muscle(),1 -> 1
+(async()=>{for(let i=0;i<34;i++)await lift.turn(0.06);return -> 51
+lift.ACT.muscle(),lift.ACT.wrong(),lift.ACT.elbow(),1 -> 1
+(async()=>{for(let i=0;i<34;i++)await lift.turn(0.06);return -> 51
+lift.ACT.wrong(),lift.ACT.elbow(),lift.S.play=true,lift.star -> 1
+(async()=>{for(let i=0;i<150;i++)await lift.turn(0.08);retur -> 0.6044839008004772
+lift.look('today') -> undefined
+errors []
+(node:2662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
