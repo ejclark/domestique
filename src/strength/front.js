@@ -3,7 +3,7 @@
  * tap on a lift and he grows out of his tile until he has the screen, and there he teaches it by himself: well, then the mistake (lift-lesson.js, Dec 31). The others stand in one row under him; the day's
  * name on top, or the phone's Back, folds him in again. Everything else on the page stands below,
  * and Plan goes there. On a laptop, a TV or a phone on its side the first screen is another one (strength-start.css, lift-start.css), and a tap on a lift there does the same: he has the screen
- * (lift-large.css), his name, weight and Start on the left, the others in one column on the right.
+ * (lift-lesson.css), his name, weight and Start on the left, the others in one column on the right.
  *
  * The tiles are the list's own (lift-tile.js) laid out by lift-phone-start.css: one weight control, not a copy. Which lift is large is the address (#lift-db-bench, places.js), so Back works.
  *   frontLine(...)   the one quiet line a first screen may have, the most pressing thing first

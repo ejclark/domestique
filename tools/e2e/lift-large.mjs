@@ -1,5 +1,5 @@
 /**
- * One lift large on a laptop, a TV, a tablet and a phone on its side (lift-large.css): opened from the day's own list, he has the screen and teaches himself, his line is read from the bench, and his
+ * One lift large on a laptop, a TV, a tablet and a phone on its side (lift-lesson.css): opened from the day's own list, he has the screen and teaches himself, his line is read from the bench, and his
  * name, weight and Start stand beside him. And in a workout that is half done, on a phone and on a laptop: a lift opened there takes nothing from it.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "one lift large" --shots "{out}"
  */

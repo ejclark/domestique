@@ -15,7 +15,7 @@ the how to button; ideal", and on the first loop: "showing good form followed by
 - After two rounds he only does it well. Whoever knows the lift isn't nagged; a swipe brings the mistake back, a tap holds him still.
 - The lift's name, sets and bench stand on top, the way back says the day's name, the weight stands in the middle under him.
 - The same on every screen (same day): a laptop's day list opens a lift, where nothing on it could be pressed before, and on a laptop, a TV or a phone on its side he has the screen
-  (`lift-large.css`), his line large enough for the bench, his name, weight and Start on the left, the others in a column on the right. One address, `#lift-<id>`, whatever the screen.
+  (`lift-lesson.css`), his line large enough for the bench, his name, weight and Start on the left, the others in a column on the right. One address, `#lift-<id>`, whatever the screen.
 - The how-to page stays for links (`#how-<id>`); no screen leads to it. "Practice the position" of the split squat, which had its only door there, has it on the lift.
 
 ## Consequences
