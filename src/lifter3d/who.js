@@ -10,6 +10,16 @@ export function filmed(search = globalThis.location?.search, on = FILMED) { cons
 export const MAN_MS = 2500;
 /** On a laptop he is waited for longer: the page says he is on the way, a workout is still being set up, and after an update his files come down afresh. At 2.5 s a whole workout was watched with the drawn man in his place (Dec 30). */
 export const waitsFor = (quality) => (sizeOf(quality) === 'laptop' ? 9000 : MAN_MS);
+/** Bytes of his files that a page waits for, by size (test: they are what lies in man/). */
+export const MAN_BYTES = { phone: 1.1e6, laptop: 2.2e6 };
+/**
+ * How long to wait for him on this line: as the body before him came down. On a line that would need three times the wait he can't be here in time, so the drawn man stands at once and the
+ * film man comes at the next visit. A body that was kept from last time says nothing about the line, and then he is waited for.
+ */
+export function waitOn(quality, seen = globalThis.performance?.getEntriesByType?.('resource') ?? []) {
+  const ms = waitsFor(quality), of = seen.find((e) => /\/body\.bin$/.test(e.name.split('?')[0]) && e.transferSize > 0 && e.responseEnd > e.requestStart && e.requestStart > 0);
+  return of && (MAN_BYTES[sizeOf(quality)] * (of.responseEnd - of.requestStart)) / of.transferSize > 3 * ms ? 0 : ms;
+}
 const sizeOf = (quality) => (quality === 'phone' ? 'phone' : 'laptop'), begun = {};
 /** Both of his code files are asked for at once: one that asks for the next costs a phone a trip over the network. */
 const fetched = (size, late) => Promise.all([import('./film-man.js'), import('./film-man-file.js')]).then(([m]) => m.loadMan(size, undefined, late)).catch(() => null);

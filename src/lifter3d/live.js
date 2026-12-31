@@ -34,7 +34,7 @@ import { clamp, mix, smooth } from './maths.js';
 import { makeAround, closeTo, placeOf, lensAt, LENS, short } from './around.js';
 import { makeHand } from './drawn.js';
 import { LIGHTS, makeLight } from './light-line.js';
-import { waitsFor, coming, filmed } from './who.js';
+import { waitOn, coming, filmed } from './who.js';
 import { MOVES, moveAt } from './moves/index.js';
 
 export { FILMED, filmed, MAN_MS } from './who.js';
@@ -117,8 +117,8 @@ export function calmly(beat = CALM_MS) {
  */
 export const mayDraw = ({ draws, stop = null, round = null, turned = false, read = true }) => Boolean(draws) && !stop && (round ? round.sec != null && (read || !turned) : read);
 
-export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = waitsFor(quality) } = {}) {
-  const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
+export async function makeLive(canvas, ids, { quality = 'laptop', marks = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), wait = null } = {}) {
+  const his = coming(man, quality), [body, pictures] = await Promise.all([theBody(), paintings()]), files = await his(wait ?? waitOn(quality)), stage = makeStage(canvas, body, { width: 640, height: 360, quality, pictures, outfit }), lifts = {};
   const around = makeAround(), beam = makeLight(stage.scene);
   let filmMan = Boolean(files && stage.be(files)), calm = quality === 'phone'; const beat = calmly();
   stage.set({ bells: 'dial' }); await turn();

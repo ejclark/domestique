@@ -57,7 +57,7 @@ const WALKS = [
     await p.evaluate(`location.hash = '#lift-pull-up'`); await h.run(6);
     await snap('large', 'You tapped the pull-up to see how it goes.');
   } },
-  { name: 'bar-on', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(withBar), async go(h, snap, p) {
+  { name: 'bar-on', voice: true, warmUp: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(withBar), async go(h, snap, p) {
     await snap('on-start', 'You open today\'s workout. You own a pull-up bar.');
     await begin(h, p, 'go', snap);
     await snap('on-ready', 'The warm-up is over. The first lift comes now.');
