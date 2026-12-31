@@ -186,14 +186,13 @@ const close = () => { if (!at || leaving) return; leaving = true; leave(); };
 function look() {
   const { name, lift } = placeOf(here());
   if (name === 'position') show(lift); else hide();
-  const door = $('tech-position');
-  door.hidden = !(name === 'how' && teaches(lift));
+  $('tech-position').hidden = !(name === 'how' && teaches(lift)); $('front-position').hidden = !(name === 'lift' && teaches(lift)); // its doors: on the lift, large, and on a link's how-to
 }
 
 /** Wire the screen and its door on the how-to (call once, before the page looks at its address). */
 export function wirePosition() {
   onPlace(look);
-  $('tech-position').addEventListener('click', () => { byTap = true; go(positionHash(placeOf(here()).lift)); });
+  for (const door of ['tech-position', 'front-position']) $(door).addEventListener('click', () => { byTap = true; go(positionHash(placeOf(here()).lift)); });
   $('position-close').addEventListener('click', close);
   $('position-next').addEventListener('click', () => act('next'));
   $('position-again').addEventListener('click', () => act('again'));

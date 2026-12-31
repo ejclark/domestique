@@ -324,9 +324,12 @@ function drawPick() {
 
 /** Today's lifts, or on a phone held upright what is left of a workout begun: there the pictures are the page, and Start goes on with these. */
 let shownLifts = [];
-const front = mountFront({ lifts: () => shownLifts, easy: () => $('easy-row').click(), left: () => $('left-row').click(), redraw: () => { if (!$('pick').hidden) drawPick(); } });
+const front = mountFront({ lifts: () => shownLifts, easy: () => $('easy-row').click(), left: () => $('left-row').click(), redraw: () => { if (!$('pick').hidden) drawPick(); }, refit: () => { if (vm) drawFront(leftOpen()); } });
+/** What is left of the last workout, while nothing else is under way. */
+const leftOpen = () => (loadOpen(phone) || run ? null : stillLeft());
 function drawFront(open) {
-  const on = upright() && startsLeft(open) ? restOf(open) : null, up = upright();
+  const up = upright(), rest = startsLeft(open) ? restOf(open) : null, at = placeOf(here());
+  const on = rest && (up || (at.name !== 'plan' && (at.name !== 'lift' || rest.items.some((it) => it.ex === at.lift)))) ? rest : null; // on a laptop Plan and settings has the plan's own, and so has a lift opened from there
   const groups = on ? dayList(on, { kit: store.kit, superset: store.data.superset && !on.straight, steps: stepsFor(on, store.kit) }) : vm.today.groups;
   shownLifts = groups.flatMap((g) => g.lifts);
   fill($('plan'), groups.map((g) => ({ off: el('span', { className: 'st-off', textContent: `${g.label} · ${g.rest}` }), // the line above says it once; a screen reader hears it with each
@@ -349,7 +352,8 @@ function drawDay(workout) {
     const aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
     const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: 'lb' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
     const of = weightNews(aim) ?? say('of', l.weight.n ? l.weight.of : '');
-    return el('li', {}, el('span', {}, name, lb), el('span', {}, say('area', l.area), say('sets', l.sets), of));
+    const more = el('button', { className: 'st-day-go', type: 'button' }); more.setAttribute('aria-label', `${l.name}: see how it is done`); more.addEventListener('click', () => front.tap(l.id));
+    return el('li', {}, more, el('span', {}, name, lb), el('span', {}, say('area', l.area), say('sets', l.sets), of));
   }));
   const many = rows.length > 5;
   const left = workout === vm.workout ? null : workout;
@@ -547,7 +551,7 @@ function toStart(more) {
   drawDoneBy(); // it isn't kept while another screen covers it: the day may be another one by now
   if (run) drawStill(null);
   drawOpen();
-  if (vm) drawToday(drawLeftOver()); // on Plan and settings it steps back to a row, and the page is the plan's own again
+  if (vm) { const open = drawLeftOver(); drawToday(open); if (!run) drawFront(open); } // on Plan and settings it steps back to a row, and the page is the plan's own again
 }
 
 /** The workout, as it stands now. */

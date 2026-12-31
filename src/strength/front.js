@@ -2,7 +2,8 @@
  * The first screen of a phone held upright (Eric's pick, Dec 29: "C, both in one"; docs/adr/0123): today's lifts at once, each with its picture, its name and its own weight, and Start under the thumb. A
  * tap on a lift and he grows out of his tile until he has the screen, and there he teaches it by himself: well, then the mistake (lift-lesson.js, Dec 31). The others stand in one row under him; the day's
  * name on top, or the phone's Back, folds him in again. Everything else on the page stands below,
- * and Plan goes there. On a laptop, a TV or a phone on its side nothing of this shows (strength-start.css, lift-start.css).
+ * and Plan goes there. On a laptop, a TV or a phone on its side the first screen is another one (strength-start.css, lift-start.css), and a tap on a lift there does the same: he has the screen
+ * (lift-large.css), his name, weight and Start on the left, the others in one column on the right.
  *
  * The tiles are the list's own (lift-tile.js) laid out by lift-phone-start.css: one weight control, not a copy. Which lift is large is the address (#lift-db-bench, places.js), so Back works.
  *   frontLine(...)   the one quiet line a first screen may have, the most pressing thing first
@@ -58,10 +59,10 @@ function film(pic, id) {
   pic.dataset.film = 'true'; pic.append(loop);
 }
 const still = (pic) => { if (pic?.dataset.film !== 'true') return; pic.dataset.film = 'false'; pic.querySelector('lift-loop')?.remove(); };
-const lessonIn = (card) => card?.querySelector('.st-rep')?.querySelector('lift-lesson') ?? null;
+const lessonIn = (card) => card?.querySelector('.st-tile-pic')?.querySelector('lift-lesson') ?? null;
 /** The large one teaches; what it shows is said to who can't see it by the button that lies over him. */
 function teach(card, id) {
-  const pic = card.querySelector('.st-rep'), go = card.querySelector('.st-tile-go'); if (!pic || lessonIn(card)) return;
+  const pic = card.querySelector('.st-tile-pic'), go = card.querySelector('.st-tile-go'); if (!pic || lessonIn(card)) return;
   still(pic); const { words, ways } = lessonOf(id), node = Object.assign(document.createElement('lift-lesson'), { words, ways }); node.setAttribute('lift', id); pic.append(node);
   go?.setAttribute('aria-label', `${[words.right, words.cue, words.way].filter(Boolean).join('. ')}. The mistake to avoid: ${words.wrong}. A tap holds him still.`);
 }
@@ -89,12 +90,12 @@ export function fill(host, groups) {
   cards.forEach((c, i) => { for (const part of ['.st-tile-words', '.st-tile-go > .st-off']) { const [was, is] = [had[i].querySelector(part), c.querySelector(part)]; if (was && is) was.replaceWith(is); } });
 }
 
-/** @param {{lifts: () => object[], easy: () => void, left: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then */
-export function mountFront({ lifts, easy, left, redraw }) {
-  let line = null, called = { name: '', date: '' };
+/** @param {{lifts: () => object[], easy: () => void, left: () => void, redraw: () => void}} o lifts: what #plan shows now (render.js dayList); redraw: the page again, once the phone was turned: its tiles have other pictures then; refit: the list again, for a lift of the plan's while what is left of another workout stands there */
+export function mountFront({ lifts, easy, left, redraw, refit = () => {} }) {
+  let line = null, top = { name: '', date: '' };
   const day = () => lifts().map((l) => l.id);
-  /** The lift that is large: the address says which, on a phone held upright and only one of today's. */
-  const large = () => { const at = placeOf(here()); return at.name === 'lift' && upright() && day().includes(at.lift) ? at.lift : ''; };
+  /** The lift that is large: the address says which, and only one of today's. */
+  const large = () => { const at = placeOf(here()); return at.name === 'lift' && day().includes(at.lift) ? at.lift : ''; };
   const cards = () => ($('plan').querySelectorAll ? [...$('plan').querySelectorAll('.st-lift-card')] : []);
   function show() {
     const on = large();
@@ -103,20 +104,20 @@ export function mountFront({ lifts, easy, left, redraw }) {
     for (const b of $('plan-row').children) b.setAttribute('aria-current', String(b.dataset.ex === on));
     const lead = on || day()[0]; // one of them moves: the large one, or the day's first
     for (const c of cards()) {
-      const pic = c.querySelector('.st-rep'), id = c.dataset.ex; if (id === on && hasLesson(id)) { teach(c, id); continue; }
+      const pic = c.querySelector('.st-tile-pic'), id = c.dataset.ex; if (id === on && hasLesson(id)) { teach(c, id); continue; }
       untaught(c); if (upright() && id === lead) film(pic, lead); else still(pic);
     }
     head(on);
   }
   /** On top: the day, or the large lift with its sets and how the bench stands. The way back says where it goes. */
   function head(on) {
-    const l = on && lifts().find((x) => x.id === on), name = l ? tileName(l, lifts()) : bigName(called.name)[0];
+    const l = on && lifts().find((x) => x.id === on), name = l ? tileName(l, lifts()) : bigName(top.name)[0];
     $('front-name').textContent = name; $('front-name').dataset.long = String(name.length > 8); $('front-name').setAttribute('style', `--len: ${name.length}`);
-    $('front-date').textContent = l ? doseLine(l) : called.date; $('front-day').textContent = called.name;
+    $('front-date').textContent = l ? doseLine(l) : top.date; $('front-day').textContent = top.name;
   }
   /** He grows out of his tile and folds back into it (the browser's own moving of one place into another); where it can't, or less motion is asked for, it just changes. */
   function look() {
-    if (placeOf(here()).name === 'lift' && !large()) return void go('', { replace: true }); // not one of today's, or a laptop
+    if (placeOf(here()).name === 'lift' && !large()) { refit(); if (!large()) return void go('', { replace: true }); } // not one of today's
     if ((($('pick').dataset.one ?? '') === large())) return show();
     if (!document.startViewTransition || !upright() || calm() || $('pick').hidden) return show();
     const turn = document.startViewTransition(() => { show(); if (large()) globalThis.scrollTo?.({ top: 0 }); });
@@ -129,16 +130,16 @@ export function mountFront({ lifts, easy, left, redraw }) {
   $('front-line').addEventListener('click', () => (line?.to === 'easy' ? easy() : line?.to === 'left' ? left() : line?.to === 'in' ? globalThis.location?.assign('devices.html') : line?.to === 'usual' ? globalThis.location?.assign('#usual') : down()));
   globalThis.matchMedia?.(UPRIGHT).addEventListener?.('change', () => { redraw(); look(); });
   return {
-    /** A tap on a lift: large, on a phone held upright; on the large one he stands still, or goes on. @returns {boolean} false: it is somebody else's tap (its how-to page) */
-    tap(id) { if (!upright()) return false; if (large() === id) { lessonIn(cards().find((c) => c.dataset.ex === id))?.hold?.(); return hasLesson(id); } go(liftHash(id), { replace: Boolean(large()) }); return true; },
+    /** A tap on a lift: large; on the large one he stands still, or goes on. @returns {boolean} false: it is somebody else's tap (its how-to page) */
+    tap(id) { if (large() === id) { lessonIn(cards().find((c) => c.dataset.ex === id))?.hold?.(); return hasLesson(id); } go(liftHash(id), { replace: Boolean(large()) }); return true; },
     /** @param {{date?: string, name: string, minutes: number, line: ReturnType<typeof frontLine>}} o */
     draw({ name: day, minutes, line: says, date = '' }) {
-      line = says; called = { name: day, date }; $('front-plan').hidden = false; // until now it would lead nowhere
+      line = says; top = { name: day, date }; $('front-plan').hidden = false; // until now it would lead nowhere
       $('front-line').textContent = line ? `${line.say} ›` : ''; $('front-line').dataset.done = String(Boolean(line?.done));
       $('start').dataset.min = `${minutes} min`;
-      const all = upright() ? lifts() : []; // nowhere else is there a row
+      const all = lifts(), called = upright() ? name : () => ''; // on a phone the browser follows each picture as it grows
       $('plan-row').dataset.rows = String(rowsOf(all.length)); $('plan-row').setAttribute('style', `--n: ${Math.ceil(all.length / rowsOf(all.length))}`);
-      $('plan-row').replaceChildren(...all.map((l) => { const b = el('button', { type: 'button' }, repPic(l.id, name(l.id)) ?? el('span', { className: 'st-tile-pic st-ph' }), el('b', { textContent: shortLoad(l.load) })); b.dataset.ex = l.id; b.setAttribute('aria-label', `${l.name}, ${shortLoad(l.load)}`); b.addEventListener('click', () => go(liftHash(l.id), { replace: true })); return b; }));
+      $('plan-row').replaceChildren(...all.map((l) => { const b = el('button', { type: 'button' }, repPic(l.id, called(l.id)) ?? el('span', { className: 'st-tile-pic st-ph' }), el('b', { textContent: shortLoad(l.load) })); b.dataset.ex = l.id; b.setAttribute('aria-label', `${l.name}, ${shortLoad(l.load)}`); b.addEventListener('click', () => go(liftHash(l.id), { replace: true })); return b; }));
       show();
     },
   };

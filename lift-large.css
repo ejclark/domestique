@@ -1,0 +1,71 @@
+/* One lift large on a laptop, a TV or a phone on its side (src/strength/front.js, docs/adr/0135): he has the screen and teaches himself, as on a phone held upright. Left: the way back, his name, his
+   sets, his weight and Start. Right: the others. Sizes are the drawing's (864 by 491, strength-wide.css), so the line under him is read from the bench. */
+
+/* The way in: a whole row of the day's list is one button, its weight lies over it */
+.st-day-lifts li { position: relative; }
+.st-lift .st-day-lifts .st-day-go { position: absolute; inset: 0 -8px; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.st-lift .st-day-lifts .st-day-go:hover { background: color-mix(in srgb, var(--track) 70%, transparent); }
+.st-day-lifts li > span { pointer-events: none; position: relative; }
+.st-day-lifts li > span > :is(.st-lbs, .st-lbs-ask) { pointer-events: auto; }
+.st-day-lifts li > span > b:first-child::after { content: ' ›'; color: var(--muted); }
+
+@media (orientation: landscape), (min-width: 600px) {
+  .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"])) { box-sizing: border-box; height: calc(100 * var(--dvh)); padding-bottom: 12px; overflow: hidden; }
+  html:has(.st-lift #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"])) { overflow: hidden; }
+  .st-lift #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"]) { --thumb: 82px; --line: 60px; --say: 34px; display: grid; height: 100%; column-gap: 24px; justify-content: stretch;
+    grid-template: "bar pic row" 42px "back pic row" auto "name pic row" auto "date pic row" auto "practice pic row" auto "load pic row" auto "start pic row" auto "mic pic row" auto ". pic row" minmax(0, 1fr) / 232px minmax(0, 1fr) auto;
+    & > *, & > .st-now > *, & > .st-front > * { grid-column: auto; margin: 0; }
+    & > :not(#x, .fr-bar, .st-now, .st-front, .st-today-lifts), & > .st-now > :not(#x, #today-title, #start, #buddy-row:not([data-tone="on"])), & > .st-front > :is(#front-plan, #front-line), & .st-how-line, & .st-plan > li > .st-off, & .st-plan > li:not(:has(> [data-on="true"])), & .st-lift-card:not([data-on="true"]) { display: none; }
+    & > :is(.st-now, .st-front, .st-today-lifts), & .st-today-lifts > .st-plan, & .st-plan > li, & .st-lift-card[data-on="true"], & .st-lift-card[data-on="true"] > .st-tile-words { display: contents; }
+    & > .fr-bar { grid-area: bar; }
+    & > .st-now > #today-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* Left */
+    & > .st-front > #front-back { grid-area: back; justify-self: start; width: auto; min-height: 40px; margin: 10px 0 0 -10px; padding: 0 12px 0 8px; border: 0; background: none; color: var(--strong); font: 700 16px/1.2 var(--font-text); text-align: left; }
+    & > .st-front > #front-back .st-mk { margin-right: 6px; }
+    & > .st-front > .st-front-name { grid-area: name; margin-top: 6px; color: var(--strong); font: 700 42px/1.02 var(--font-num); letter-spacing: -0.04em; text-wrap: balance; }
+    & > .st-front > .st-front-date { grid-area: date; margin-top: 10px; color: var(--text); font: 600 18px/1.3 var(--font-text); text-wrap: balance; }
+    & > .st-front > #front-position { grid-area: practice; justify-self: start; width: auto; min-height: 40px; margin: 4px 0 -8px -10px; padding: 0 10px; border: 0; background: none; color: var(--strong); font: 700 16px/1.2 var(--font-text); }
+    & > .st-front > #front-position[hidden] { display: none; }
+    & .st-tile-words > :is(.st-tile-name, .st-tile-dose) { display: none; }
+    & .st-tile-words > .st-lbs { --step: 58px; --high: 52px; --lb: 25px; grid-area: load; width: 100%; max-width: none; margin: 14px 0 0; }
+    & .st-tile-words > .st-tile-load { grid-area: load; margin-top: 14px; font-size: 18px; }
+    & .st-tile-words > .st-note { grid-area: load; align-self: end; margin-bottom: -20px; font-size: 14px; }
+    &:has([data-on="true"] .st-note) > .st-now > #start { margin-top: 34px; }
+    & > .st-now > #start { grid-area: start; width: 100%; min-height: 66px; margin-top: 16px; padding: 0 8px; font-size: 25px; }
+    & > .st-now > #start > span { display: none; }
+    & > .st-now > #start.st-early { min-height: 52px; font-size: 17px; }
+    & > .st-now > #buddy-row { grid-area: mic; min-height: 0; margin-top: 8px; padding-block: 3px; border: 0; font-size: 15px; }
+    & > .st-now > #buddy-row span { display: none; }
+
+    /* Him, from the top of the screen to its foot, and the line about what he does */
+    & .st-lift-card[data-on="true"] > :is(.st-tile-pic, .st-tile-go) { grid-area: pic; position: relative; inset: auto; justify-self: center; width: 100%; height: 100%; max-width: calc((100 * var(--dvh) - var(--line)) * 1.3); }
+    & .st-lift-card[data-on="true"] > .st-tile-go { z-index: 2; border-radius: 12px; background: none; }
+    & .st-lift-card[data-on="true"] > .st-tile-pic > img { visibility: hidden; }
+    & .st-tile-pic > lift-lesson { position: absolute; inset: 0; grid-template-rows: minmax(0, 1fr) var(--line); }
+    & .ll-line { font-size: var(--say); }
+
+    /* Right: the others, one under the other, two and two from seven on */
+    & > .st-today-lifts > .st-plan-row { grid-area: row; align-self: center; display: grid; grid-template-columns: var(--thumb); gap: 8px; }
+    & .st-plan-row[data-rows="2"] { --thumb: 66px; grid-template-columns: var(--thumb) var(--thumb); }
+    & .st-plan-row > button { display: grid; gap: 4px; justify-items: center; align-content: start; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+    & .st-plan-row > button > .st-tile-pic { position: relative; inset: auto; width: 100%; height: min(70px, calc((100 * var(--dvh) - 20px) / var(--n) - 28px)); border-radius: 9px; background: #0a0f1a; }
+    & .st-plan-row > button > b { font: 600 13.5px/1.2 var(--font-num); white-space: nowrap; }
+    & .st-plan-row > [aria-current="true"] { color: var(--strong); }
+    & .st-plan-row > [aria-current="true"] > .st-tile-pic { box-shadow: 0 0 0 2.5px var(--strong); }
+  }
+  /* the workout open on the phone has its line at the top: under it */
+  .st-lift main:has(> .st-follow:not([hidden])) > #pick[data-one]:not([data-one=""]) .st-lift-card[data-on="true"] > :is(.st-tile-pic, .st-tile-go) { height: calc(100% - 56px); align-self: end; }
+}
+/* A phone on its side: a third less height, the same places */
+@media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
+  .st-lift #pick[data-one]:not([data-one=""], [hidden], [data-more="true"], [data-open="true"]) { --thumb: 64px; --line: 38px; --say: 22px; grid-template-columns: 220px minmax(0, 1fr) auto; column-gap: 18px;
+    & > .st-front > #front-back { min-height: 44px; margin-top: 0; }
+    & > .st-front > .st-front-name { margin-top: 0; font-size: 30px; }
+    & > .st-front > .st-front-date { margin-top: 5px; font-size: 15px; }
+    & .st-tile-words > .st-lbs { --step: 56px; --high: 44px; --lb: 21px; margin-top: 8px; }
+    & > .st-now > #start { min-height: 52px; margin-top: 10px; font-size: 22px; }
+    &:has([data-on="true"] .st-note) > .st-now > #start { margin-top: 26px; }
+    & .st-plan-row { gap: 4px; }
+    & .st-plan-row > button > b { font-size: 12px; } }
+}

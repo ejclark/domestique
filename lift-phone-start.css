@@ -32,6 +32,7 @@
     & > .st-front > :is(#front-back, #front-line) { grid-area: line; justify-self: start; }
     & > .st-front > #front-back { color: var(--strong); font-weight: 700; font-size: 17px; }
     & > .st-front > #front-plan { grid-area: plan; justify-self: end; color: var(--strong); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    & > .st-front > #front-position { grid-area: date; z-index: 1; justify-self: end; align-self: center; min-height: 44px; color: var(--strong); font-weight: 700; }
     & > .st-front .st-mk { width: 14px; height: 14px; margin: 0 6px 0 0; }
     & > .st-front > #front-plan .st-mk { margin: 0 0 0 6px; transform: rotate(90deg); }
     & > .st-front > #front-line[data-done="true"] { color: var(--done); }
