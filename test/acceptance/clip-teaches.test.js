@@ -25,7 +25,6 @@ mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.UTC(
 const page = () => byId['tech-cards'], find = (f) => page().all().filter(f), ids = Object.keys(MOVES);
 const count = (s) => s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
 
-const FILMING = ['pull-up', 'chin-up']; // their clips are being made
 test('Q: how does the incline press go? He is moving when the page opens, and that is the first thing on it', async () => {
   storage.clear(); await open(mock, '#how-incline-press');
   const [first] = page().children, loops = find((e) => e.tagName === 'LIFT-LOOP');
@@ -58,7 +57,7 @@ test('Q: what must I not do, on a lift that was never filmed wrong? The mistake 
   assert.deepEqual([shows[0].kind, shows.at(-1).kind, shows.at(-1).film, shows.at(-1).say], ['rep', 'wrong', null, ['Elbows flaring out']]); assert.match(shows.at(-1).still, /incline-press-mistake\.webp$/);
 });
 test('Q: what is the difference between right and wrong? Both go round together, in step, and there is no third picture and no words for what they show', async () => {
-  for (const id of ids.filter((x) => !FILMING.includes(x))) {
+  for (const id of ids) {
     assert.deepEqual(showsOf(id).slice(0, 2).map((s) => s.kind), ['pair', 'rep'], id);
     await open(mock, `#how-${id}`); const loops = find((e) => e.tagName === 'LIFT-LOOP'), [both] = showsOf(id); assert.deepEqual(loops.map((l) => [l.attrs.lift, l.attrs.view, l.waitAt]), [[id, 'pair', 0]], 'he stands where they differ most, the start of the film');
     assert.equal(find((e) => e.dataset.kind === 'wrong').length, 0, id); assert.match(page().children[0].attrs['aria-label'], /Right and wrong together\. The mistake: \w+/, 'said to who can\'t see it');
@@ -75,7 +74,7 @@ test('Q: how do I get onto the bench with two dumbbells? He does it, in the tank
   for (const top of ['tank', 'bare']) { setWears(top); const f = file('db-bench-in', 'mp4'); assert.equal(/\/bare\//.test(f), top === 'bare'); assert.ok(statSync(new URL(f)).size < 800_000); } setWears(null);
 });
 test('every lift: it moves, it has something to watch for, and no list of steps', async () => {
-  for (const id of ids.filter((x) => !FILMING.includes(x))) {
+  for (const id of ids) {
     const [rep, ...more] = showsOf(id); assert.ok(['rep', 'pair'].includes(rep.kind), id); assert.ok(rep.film, `${id} moves`); assert.ok(more.length <= 3, id);
     for (const cue of rep.say) assert.ok(teachingFor(id).cues.some((c) => c.say === cue), `${id}: "${cue}" is one of its sourced cues`);
   }

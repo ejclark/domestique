@@ -18,9 +18,8 @@ const body = await readBody(), made = Object.fromEntries(await Promise.all(Objec
 const steep = ([x, y, ...rest]) => (Math.atan2(rest.at(-1) - y, rest.at(-2) - x) * 180) / Math.PI;
 const bend = (l) => { const [x, y] = l, [u, v] = l.slice(-2), long = Math.hypot(u - x, v - y); let most = 0; for (let i = 2; i < l.length; i += 2) most = Math.max(most, Math.abs((u - x) * (l[i + 1] - y) - (v - y) * (l[i] - x)) / long); return most / long; };
 
-const WAITS = ['pull-up', 'chin-up']; // being filmed
 test('every lift that has a pair has its lines as he moves today (else film it again: node tools/lifter3d/how.mjs)', () => {
-  for (const [id, { start, check, box, ...lines }] of Object.entries(made)) if (!WAITS.includes(id) && HOW[id].pair) {
+  for (const [id, { start, check, box, ...lines }] of Object.entries(made)) if (HOW[id].pair) {
     assert.deepEqual(JSON.parse(readFileSync(new URL(`../../src/lifter3d/how/${id}-pair.json`, import.meta.url), 'utf8')), JSON.parse(JSON.stringify(lines)), id); assert.deepEqual(HOW[id].pair.box, box, id);
   }
 });

@@ -47,8 +47,8 @@ test('the light of the third round is the light of the fourth: the line has no s
 });
 test('a round that closes to the pixel is not refused: the mean is read whole', () => { assert.ok(meanIn('frame:0\nlavfi.signalstats.YAVG=1.45748e-05\n') < 0.001); assert.equal(meanIn('lavfi.signalstats.YAVG=16.5987\n'), 16.5987); });
 test('every film is there, light enough for a phone, and shows the lift as it is now', async () => {
-  for (const top of ['tank', 'bare']) assert.deepEqual((await stale(top)).filter((k) => !/^(pull|chin)-up/.test(k)), [], `${top}: node tools/lifter3d/loops.mjs says how to film them again`);
-  const shows = made(); assert.deepEqual([Object.keys(LOOPS), Object.keys(shows)], [Object.keys(FILMS), [...Object.keys(FILMS), ...Object.keys(STILLS)]].map((l) => l.filter((k) => !/^(pull|chin)-up/.test(k)))); /* their clips are being made */ for (const { lift } of Object.values(FILMS)) assert.ok(/^(pull|chin)-up/.test(lift) || shows[`${lift}-side`], `${lift}: the other side as a still`);
+  for (const top of ['tank', 'bare']) assert.deepEqual(await stale(top), [], `${top}: node tools/lifter3d/loops.mjs says how to film them again`);
+  const shows = made(); assert.deepEqual([Object.keys(LOOPS), Object.keys(shows)], [Object.keys(FILMS), [...Object.keys(FILMS), ...Object.keys(STILLS)]]); for (const { lift } of Object.values(FILMS)) assert.ok(shows[`${lift}-side`], `${lift}: the other side as a still`);
   for (const k of Object.keys(LOOPS)) for (const top of Object.keys(shows[k])) { const b = readFileSync(new URL(`../src/lifter3d/loops/${top === 'bare' ? 'bare/' : ''}${k}.mp4`, import.meta.url)); assert.ok(b.length < 250_000 * LOOPS[k].sec, `${k} ${top}: ${b.length}`); assert.ok(b.indexOf('moov') < b.indexOf('mdat'), `${k} ${top}: begins at once`); }
   assert.ok(hasLoop('row', { view: 'angles' }) && hasLoop('split-squat', { view: 'angles' }) && !hasLoop('row') && !hasLoop('leg-curl', { view: 'angles' })); assert.equal(loopKey({ lift: 'row', plain: true }), 'row-plain');
 });

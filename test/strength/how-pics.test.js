@@ -49,7 +49,7 @@ test('Q: "Rounding your back, it says. Is that what he does?" the back is bent, 
   }
 });
 test('every lift moves on its how-to page: a rep from its own side, or from two, in the tank and bare', () => {
-  assert.deepEqual(MOVED.filter((id) => !['pull-up', 'chin-up'].includes(id) && !hasLoop(id, { view: 'angles' }) && !hasLoop(id, { view: 'rep' })), []);
+  assert.deepEqual(MOVED.filter((id) => !hasLoop(id, { view: 'angles' }) && !hasLoop(id, { view: 'rep' })), []);
   for (const dir of SETS) for (const id of Object.keys(HOW)) if (HOW[id].film) assert.ok(statSync(new URL(`${id}.mp4`, dir)).size > 10_000, id);
 });
 test('light on a phone: a page of pictures under 250 KB, a film under 400 KB, one that holds him twice under 600', () => {

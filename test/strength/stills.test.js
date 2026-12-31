@@ -2,21 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { MOVED as ALL } from '../../src/strength/in3d.js';
+import { MOVED } from '../../src/strength/in3d.js';
 import { EXERCISES } from '../../src/strength/library.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { frame, framed, hasStill, stillPic, stillUrl } from '../../src/strength/stills.js';
 import { stale } from '../../tools/lifter3d/stills.mjs';
 
-const FILMING = ['pull-up', 'chin-up']; // their clips are being made
-const MOVED = ALL.filter((id) => !FILMING.includes(id)), done = (l) => l.filter((id) => !FILMING.includes(id));
 const DIR = new URL('../../src/lifter3d/stills/', import.meta.url), BARE = new URL('bare/', DIR);
 
 test('every lift has its picture, none left over, and each shows the pose and the side he has in a set today (else: node tools/lifter3d/stills.mjs)', async () => {
-  assert.deepEqual(done(await stale()), []); assert.deepEqual(done(await stale('bare')), [], 'and with nothing on top: --outfit bare');
+  assert.deepEqual(await stale(), []); assert.deepEqual(await stale('bare'), [], 'and with nothing on top: --outfit bare');
   assert.deepEqual(readdirSync(BARE).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
   assert.deepEqual(readdirSync(DIR).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
-  assert.ok(done(Object.keys(EXERCISES)).every(hasStill));
+  assert.ok(Object.keys(EXERCISES).every(hasStill));
   assert.deepEqual(readdirSync(new URL('big/', DIR)).sort(), MOVED.map((id) => `${id}-far.webp`).sort(), 'and once more with all its dots, for a large screen');
 });
 

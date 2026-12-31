@@ -34,6 +34,6 @@ test('Q: "Can I see what is wrong?" The place it happens is in the frame, on a w
 });
 
 test('Q: "What do I read?" Every lift says what is right and what is wrong, short, and never the same words twice', () => {
-  assert.deepEqual(Object.keys(RIGHT).filter((id) => !/^(pull|chin)-up/.test(id)).sort(), [...ids].sort());
+  assert.deepEqual(Object.keys(RIGHT).sort(), [...ids].sort());
   for (const id of ids) { const { words, ways } = lessonOf(id), said = [words.right, words.wrong, words.cue, words.way].filter(Boolean); assert.equal(new Set(said).size, said.length, id); for (const s of said) assert.ok(s.length <= 33 && !/[.—]/.test(s), `${id}: ${s}`); assert.equal(ways.length > 0, Boolean(words.way), id); assert.ok(!ways.includes(null), id); }
 });
