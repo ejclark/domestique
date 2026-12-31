@@ -1,0 +1,11 @@
+Google Chrome 159.0.8154.59 | 120 s of talk, 32 lines
+No tapped
+Not sure tapped
+Ready  | Back | End workout | − | + | How to do it | Swap this lift | Skip this lift | I'm ready
+I tapped
+Start  | Back | End workout | − | + | Options | Set done
+the page at the end: {"screen":"set","over":false,"mic":"on"}
+{"how":{"heard":0.91,"soon":1.2,"deaf":4.3,"deafAt":72},"no":[],"engine":"moonshine-tiny","load":{"seconds":120.4888125,"drawnBy":{"card":"ANGLE (Apple, ANGLE Metal Renderer: Apple Paravirtual device, Unspecified Version)","canvases":[[300,150,"wire"],[300,150,"st-peek-fig"]]},"pictures":{"pictures":3308,"aSecond":26,"half":33.3,"nineteen":66.7,"ninetyNine":83.3,"worst":316.7,"stuckMs":667},"cpu":{"browser":{"aSecond":0.031,"mb":255},"renderer":{"aSecond":0.382,"mb":995},"GPU":{"aSecond":0.019,"mb":138},"network.mojom.NetworkService":{"aSecond":0.006,"mb":67},"storage.mojom.StorageService":{"aSecond":0.001,"mb":36},"audio.mojom.AudioService":{"aSecond":0.023,"mb":53}}},"made":{"t":-6.749,"k":"engine","name":"moonshine-tiny","took":9.046,"bytes":{"adapter.ort":51441771,"cross_kv.ort":51441771,"decoder_kv.ort":51441771,"encoder.ort":51441771,"frontend.ort":51441771,"streaming_config.json":51441771,"tokenizer.bin":51441771}},"passes":{"t":118.656,"k":"pass","busy":40.275,"sound":90.79999999999912,"behind":0},"plan":[["ramble",60,0.6],["quiet",15],["ramble",60,0.6],["quiet",5]],"net":[],"way":"service","music":"0","gym":"0","coach":"0","browser":{"lines":32,"heard":28,"half":0,"nine":1.17,"worst":3.18,"missed":[26,32,72,75]},"listener":{"lines":32,"heard":29,"half":1.51,"nine":6.29,"worst":8.05,"missed":[32,72,75]},"results":203,"counts":{"engine":1,"start":5,"audiostart":5,"state":1,"play":1,"speechstart":19,"result":203,"pass":9,"heard":20,"audioend":4,"end":4},"scraps":0,"heard":20,"errors":[]}
+fit: {"heard":0.91,"soon":1.2,"deaf":4.3,"deafAt":72}
+(node:1637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
