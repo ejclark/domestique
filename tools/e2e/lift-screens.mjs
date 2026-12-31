@@ -108,6 +108,7 @@ const walk = (name, store) => ({
         const v = await p.evaluate(LOOK);
         if (/^(set|rest)/.test(v.screen)) most = Math.max(most, v.words.length);
         const missed = size.width === 412 || size.width === 1512 ? await p.evaluate(MISSED) : []; // a tap on what is drawn (taps.mjs)
+        if (size.width === 412 || size.width === 1512) await p.meet?.(`${what}, ${size.width} wide`);
         for (const f of [...faults(v), ...missed]) { const key = `${what} (${v.screen}, ${v.lift}): ${f}`; bad.set(key, [...(bad.get(key) ?? []), `${size.width}x${size.height}`]); }
       }
     };
