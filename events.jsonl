@@ -1,0 +1,140 @@
+{"t":-0.178,"k":"engine","name":"moonshine-small","took":6.271,"bytes":{"adapter.ort":165489086,"cross_kv.ort":165489086,"decoder_kv.ort":165489086,"encoder.ort":165489086,"frontend.ort":165489086,"streaming_config.json":165489086,"tokenizer.bin":165489086}}
+{"t":-0.098,"k":"start","id":1}
+{"t":-0.098,"k":"state","state":"listening"}
+{"t":-0.098,"k":"audiostart","id":1}
+{"t":0,"k":"play"}
+{"t":4.088,"k":"speechstart","id":1}
+{"t":4.088,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Yeah."]]}
+{"t":4.089,"k":"words","text":"Yeah."}
+{"t":4.093,"k":"cut"}
+{"t":4.333,"k":"result","id":1,"i":0,"n":1,"got":[[0,0.9,"Done."]]}
+{"t":4.333,"k":"words","text":"Done."}
+{"t":4.333,"k":"result","id":1,"i":0,"n":1,"got":[[1,0.9,"Done."]]}
+{"t":4.333,"k":"words","text":"Done."}
+{"t":4.533,"k":"heard","text":"Done.","conf":0.9,"open":0.445,"early":false}
+{"t":8.373,"k":"speechstart","id":1}
+{"t":8.373,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Thank you."]]}
+{"t":8.373,"k":"words","text":"Thank you."}
+{"t":8.569,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another."]]}
+{"t":8.569,"k":"words","text":"Another."}
+{"t":8.762,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing"]]}
+{"t":8.762,"k":"words","text":"Another thing"}
+{"t":8.972,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that I"]]}
+{"t":8.972,"k":"words","text":"Another thing that I"}
+{"t":9.238,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that won't"]]}
+{"t":9.238,"k":"words","text":"Another thing that won't"}
+{"t":9.529,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long hair"]]}
+{"t":9.529,"k":"words","text":"Another thing that long hair"}
+{"t":9.855,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow is"]]}
+{"t":9.855,"k":"words","text":"Another thing that long arrow is"}
+{"t":10.206,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow will look like"]]}
+{"t":10.206,"k":"words","text":"Another thing that long arrow will look like"}
+{"t":10.655,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks better from"]]}
+{"t":10.655,"k":"words","text":"Another thing that long arrow looks better from"}
+{"t":10.656,"k":"pass","busy":3.13,"sound":10.09999999999998,"behind":0}
+{"t":11.063,"k":"result","id":1,"i":1,"n":2,"got":[[0,0.9,"Another thing that long arrow looks better from the other side."]]}
+{"t":11.063,"k":"words","text":"Another thing that long arrow looks better from the other side."}
+{"t":11.063,"k":"cut"}
+{"t":11.359,"k":"result","id":1,"i":1,"n":2,"got":[[1,0.9,"Another thing that long arrow looks better from the other side."]]}
+{"t":11.359,"k":"words","text":"Another thing that long arrow looks better from the other side."}
+{"t":11.559,"k":"heard","text":"Another thing that long arrow looks better from the other side.","conf":0.9,"open":3.186,"early":false}
+{"t":11.585,"k":"speechstart","id":1}
+{"t":11.585,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"you"]]}
+{"t":11.585,"k":"words","text":"you"}
+{"t":11.734,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"Thank you"]]}
+{"t":11.734,"k":"words","text":"Thank you"}
+{"t":11.976,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So now"]]}
+{"t":11.976,"k":"words","text":"So now"}
+{"t":12.138,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So nice"]]}
+{"t":12.139,"k":"words","text":"So nice"}
+{"t":12.404,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So now you can"]]}
+{"t":12.404,"k":"words","text":"So now you can"}
+{"t":12.854,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the goal"]]}
+{"t":12.854,"k":"words","text":"So I think the goal"}
+{"t":13.278,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage"]]}
+{"t":13.278,"k":"words","text":"So I think the garage"}
+{"t":13.753,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy."]]}
+{"t":13.753,"k":"words","text":"So I think the garage fan is easy."}
+{"t":14.383,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to make."]]}
+{"t":14.383,"k":"words","text":"So I think the garage fan is easy to make."}
+{"t":15.137,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I got it."]]}
+{"t":15.137,"k":"words","text":"So I think the garage fan is easy to miss when I got it."}
+{"t":16.117,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired, I'm tired."]]}
+{"t":16.117,"k":"words","text":"So I think the garage fan is easy to miss when I am tired, I'm tired."}
+{"t":17.281,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the"]]}
+{"t":17.281,"k":"words","text":"So I think the garage fan is easy to miss when I am tired. What I noticed is the"}
+{"t":18.34,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better."]]}
+{"t":18.341,"k":"words","text":"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better."}
+{"t":19.442,"k":"result","id":1,"i":2,"n":3,"got":[[0,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":19.442,"k":"words","text":"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."}
+{"t":19.442,"k":"result","id":1,"i":2,"n":3,"got":[[1,0.9,"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."]]}
+{"t":19.442,"k":"words","text":"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side."}
+{"t":19.642,"k":"heard","text":"So I think the garage fan is easy to miss when I am tired. What I noticed is the green button looks better from the other side.","conf":0.9,"open":8.058,"early":false}
+{"t":20.595,"k":"speechstart","id":1}
+{"t":20.595,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I. I need a bench and I exist."]]}
+{"t":20.595,"k":"words","text":"I. I need a bench and I exist."}
+{"t":20.596,"k":"pass","busy":12.346,"sound":20.100000000000016,"behind":0}
+{"t":21.416,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I. I mean the bench makes a small noise."]]}
+{"t":21.416,"k":"words","text":"I. I mean the bench makes a small noise."}
+{"t":22.217,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I. I mean the bench makes a small noise at the top."]]}
+{"t":22.217,"k":"words","text":"I. I mean the bench makes a small noise at the top."}
+{"t":23.256,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I. I mean the bench makes a small noise at the top, when the light is warm."]]}
+{"t":23.256,"k":"words","text":"I. I mean the bench makes a small noise at the top, when the light is warm."}
+{"t":23.256,"k":"cut"}
+{"t":23.966,"k":"result","id":1,"i":3,"n":4,"got":[[0,0.9,"I. I mean the bench makes a small noise at the top, when the light is low."]]}
+{"t":23.967,"k":"words","text":"I. I mean the bench makes a small noise at the top, when the light is low."}
+{"t":23.967,"k":"result","id":1,"i":3,"n":4,"got":[[1,0.9,"I. I mean the bench makes a small noise at the top, when the light is low."]]}
+{"t":23.967,"k":"words","text":"I. I mean the bench makes a small noise at the top, when the light is low."}
+{"t":24.167,"k":"heard","text":"I. I mean the bench makes a small noise at the top, when the light is low.","conf":0.9,"open":3.571,"early":false}
+{"t":27.565,"k":"speechstart","id":1}
+{"t":27.565,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Hello?"]]}
+{"t":27.565,"k":"words","text":"Hello?"}
+{"t":27.843,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Hello, can I go?"]]}
+{"t":27.843,"k":"words","text":"Hello, can I go?"}
+{"t":28.163,"k":"result","id":1,"i":4,"n":5,"got":[[0,0.9,"Hello can you hear me?"]]}
+{"t":28.163,"k":"words","text":"Hello can you hear me?"}
+{"t":28.372,"k":"cut"}
+{"t":28.538,"k":"result","id":1,"i":4,"n":5,"got":[[1,0.9,"Hello can you hear me?"]]}
+{"t":28.538,"k":"words","text":"Hello can you hear me?"}
+{"t":28.738,"k":"heard","text":"Hello can you hear me?","conf":0.9,"open":1.174,"early":false}
+{"t":30.594,"k":"pass","busy":16.99,"sound":30.100000000000158,"behind":0}
+{"t":32.759,"k":"speechstart","id":1}
+{"t":32.759,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Okay"]]}
+{"t":32.759,"k":"words","text":"Okay"}
+{"t":32.984,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Testing"]]}
+{"t":32.984,"k":"words","text":"Testing"}
+{"t":33.147,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Testing with"]]}
+{"t":33.147,"k":"words","text":"Testing with"}
+{"t":33.459,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Testing wins you."]]}
+{"t":33.459,"k":"words","text":"Testing wins you."}
+{"t":33.84,"k":"result","id":1,"i":5,"n":6,"got":[[0,0.9,"Testing 123."]]}
+{"t":33.84,"k":"words","text":"Testing 123."}
+{"t":33.84,"k":"cut"}
+{"t":34.014,"k":"result","id":1,"i":5,"n":6,"got":[[1,0.9,"Testing 123."]]}
+{"t":34.014,"k":"words","text":"Testing 123."}
+{"t":34.215,"k":"heard","text":"Testing 123.","conf":0.9,"open":1.456,"early":false}
+{"t":37.942,"k":"speechstart","id":1}
+{"t":37.942,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"What?"]]}
+{"t":37.942,"k":"words","text":"What?"}
+{"t":38.382,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"What is the"]]}
+{"t":38.382,"k":"words","text":"What is the"}
+{"t":38.629,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"What is the name of the city?"]]}
+{"t":38.629,"k":"words","text":"What is the name of the city?"}
+{"t":38.689,"k":"cut"}
+{"t":38.963,"k":"result","id":1,"i":6,"n":7,"got":[[0,0.9,"What is the next list?"]]}
+{"t":38.963,"k":"words","text":"What is the next list?"}
+{"t":38.963,"k":"result","id":1,"i":6,"n":7,"got":[[1,0.9,"What is the next list?"]]}
+{"t":38.963,"k":"words","text":"What is the next list?"}
+{"t":39.163,"k":"heard","text":"What is the next list?","conf":0.9,"open":1.222,"early":false}
+{"t":40.59,"k":"pass","busy":19.936,"sound":40.1000000000003,"behind":0}
+{"t":43.263,"k":"speechstart","id":1}
+{"t":43.263,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Ready?"]]}
+{"t":43.263,"k":"words","text":"Ready?"}
+{"t":43.288,"k":"cut"}
+{"t":43.421,"k":"result","id":1,"i":7,"n":8,"got":[[0,0.9,"Ready"]]}
+{"t":43.421,"k":"words","text":"Ready"}
+{"t":43.421,"k":"result","id":1,"i":7,"n":8,"got":[[1,0.9,"Ready"]]}
+{"t":43.421,"k":"words","text":"Ready"}
+{"t":43.621,"k":"heard","text":"Ready","conf":0.9,"open":0.359,"early":false}
+{"t":50.591,"k":"pass","busy":20.764,"sound":50.10000000000044,"behind":0}
+{"t":60.588,"k":"pass","busy":21.002,"sound":60.100000000000584,"behind":0}
