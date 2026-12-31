@@ -12,13 +12,13 @@
  *   ... --way local       Chrome writes it down on the machine itself (processLocally); --way track: from a sound track of the page's
  *   ... --voice slt --seed 2 --fresh 60 (a new session every so many seconds) --netlog (counts Chrome's calls to the service) --window (a real window, not headless)
  *
- *   ... --app              the whole lifting page, bundled as it goes out, in place of the listener alone
+ *   ... --app              the whole lifting page, bundled as it goes out, in place of the listener alone; --tap '["No"]' presses those buttons first
  *   ... --plan workout --minutes 50     THE FITNESS TEST: half an hour of talk as he does it, judged by what he'd notice (MARKS, talk.mjs). For a change
  *                         to the listener; it blocks nothing, since Google's service has bad days of its own. What blocks a release is the same talk on a measured copy (chrome.mjs)
  *
  * events.jsonl has every event of the browser and of the listener with its second; said.json what was said when; summary.json how it went.
  *   ... --file            the sound goes in as a track of the page's own, with no sound card: the only way on a Mac (ask.mjs ... --machine mac)
- *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1
+ *   ... --engine moonshine-small   a recogniser inside the page in place of Chrome's (moonshine-tiny|small|medium, in-page.js; none: nobody listens); --terms done,ready; --tune '{"vad_window_duration":"0.2"}' --every 0.1 --cut 3 (tenths of a second of quiet that end a line)
  *   ... --plan orders     short orders in four rooms, judged by what the app makes of them (orders.mjs)
  *   ... --ear f.js        another listener of ours in place of src/talk-listen.js: before and after with the same talk
  * Without --file it needs a sound card it can make up, so Linux: GitHub's machine, never somebody's own.
@@ -264,6 +264,10 @@ async function lift(p, base) {
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page', 60000);
   if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.tap('#buddy-row');
   await p.tap('#start');
+  for (const word of JSON.parse(opt('--tap', '[]'))) { // on past the first questions, without a word: the button that begins with this
+    await rest(2500);
+    console.log(word, await p.evaluate(`(() => { const all = [...document.querySelectorAll('button')].filter((b) => b.checkVisibility()), b = all.find((x) => x.textContent.trim().startsWith(${JSON.stringify(word)})); b?.click(); return b ? 'tapped' : all.map((x) => x.textContent.trim().slice(0, 20)).join(' | '); })()`));
+  }
 }
 /** What the page itself wrote down, on the same clock: each line it heard and what it said of the microphone; and where the workout stands at the end. */
 async function told(p) {
@@ -274,7 +278,7 @@ async function told(p) {
 }
 
 /** The recogniser inside the page takes the browser's place before any code of the page's runs. "none": no recogniser at all, to see what the page costs without. */
-const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')) })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
+const inPage = (name) => `window.micEngine = ${JSON.stringify({ name, terms: opt('--terms')?.split(','), tune: JSON.parse(opt('--tune', '{}')), every: Number(opt('--every', '0.3')), cut: Number(opt('--cut', '0')) })};${name === 'none' ? 'delete window.SpeechRecognition; delete window.webkitSpeechRecognition; window.SpeechRecognition = class extends EventTarget { start() { this.dispatchEvent(new Event("start")); this.dispatchEvent(new Event("audiostart")); } stop() {} abort() {} };' : readFileSync(join(import.meta.dirname, 'in-page.js'), 'utf8').replace('export class InPage', 'window.SpeechRecognition = class InPage')}`;
 /** The engine as its makers give it out, and our worker around it, beside the page. */
 function fit(home, dir) {
   const to = join(home, 'tools/mic'), box = join(dir, 'box');

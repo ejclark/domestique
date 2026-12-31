@@ -9,7 +9,7 @@ const BLOCK = `registerProcessor('take', class extends AudioWorkletProcessor {
 
 let one = null;
 /** The engine, once for the page: model loaded, sound flowing into it. */
-function engine({ name, terms, tune, every, track }) {
+function engine({ name, terms, tune, every, cut, track }) {
   one ??= (async () => {
     const at = performance.now(), add = window.micAdd, size = name.split('-')[1];
     const w = new Worker('/tools/mic/in-page-moonshine.js', { type: 'module' }), e = { w, on: null, passes: 0, busy: 0 };
@@ -21,7 +21,7 @@ function engine({ name, terms, tune, every, track }) {
         else if (d.k === 'pass') add('pass', { busy: Math.round(d.busy) / 1000, sound: d.sound, behind: d.behind });
         else e.on?.(d);
       };
-      w.postMessage({ k: 'load', size, terms, tune, every });
+      w.postMessage({ k: 'load', size, terms, tune, every, cut });
     });
     const ac = new AudioContext({ sampleRate: 16000 });
     await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([BLOCK], { type: 'text/javascript' })));
