@@ -46,7 +46,7 @@ function draw(stage = true) {
   $('less').disabled = l.lb === LBS[0]; $('more').disabled = l.lb === LBS.at(-1);
   $('row').dataset.steps = String(stepping);
   $('row').replaceChildren(...(stepping ? stepsOf(l).map((s, k) => tile(s.name, k === at.step, () => { at.step = k; draw(); }, `${HOW}${s.pic}.webp`))
-    : LIFTS.map((o, k) => tile(k === at.i ? '' : `${o.lb} lb`, k === at.i, () => { at.i = k; at.step = 0; if (at.way === 'steps') at.open = false; draw(); }, `${HOW}${o.id}-${o.far}.webp`, `${o.name}, ${o.lb} lb`, o))));
+    : LIFTS.map((o, k) => tile(`${o.lb} lb`, k === at.i, () => { at.i = k; at.step = 0; if (at.way === 'steps') at.open = false; draw(); }, `${HOW}${o.id}-${o.far}.webp`, `${o.name}, ${o.lb} lb`, o))));
   if (stage) { const n = STAGE[at.way](l); n.classList.add('in'); $('stage').replaceChildren(n); }
   const name = [at.way, l.id, at.open && (stepping ? at.step + 1 : 'open')].filter(Boolean).join('-');
   history.replaceState(null, '', `#${name}`);

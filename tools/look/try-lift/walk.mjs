@@ -31,8 +31,10 @@ try {
     holds[way] = await p.evaluate(`(async () => { const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }; const all = {}; const look = () => { for (const s of ['#name', '#reps', '#stage', '#how', '#lbs', '#row', '#start']) (all[s] ??= new Set()).add(box(s)); };
       for (let i = 0; i < 5; i += 1) { document.querySelectorAll('#row button')[i].click(); await new Promise((r) => setTimeout(r, 400)); look(); }
       if (${way === 'button'}) { document.querySelector('#how').click(); await new Promise((r) => setTimeout(r, 400)); for (let i = 0; i < 5; i += 1) { document.querySelectorAll('#row button')[i].click(); await new Promise((r) => setTimeout(r, 400)); look(); } }
+      const row = () => [...document.querySelectorAll('#row b')].map((b) => b.textContent), agree = [];
+      for (let i = 0; i < 5; i += 1) for (const by of ['', '#more', '#more', '#less']) { document.querySelectorAll('#row button')[i].click(); if (by) document.querySelector(by).click(); agree.push(row().length === 5 && row().every((t) => /^[\\d.]+ lb$/.test(t)) && row()[i] === document.querySelector('#lb').textContent + ' lb'); }
       const was = document.querySelector('#lb').textContent; document.querySelector('#more').click(); const small = [...document.querySelectorAll('#row b')].map((b) => b.textContent);
-      return { boxes: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, [...v]])), weight: [was, document.querySelector('#lb').textContent], small, wide: document.documentElement.scrollWidth, cut: document.querySelector('#name').scrollWidth > document.querySelector('#name').clientWidth }; })()`);
+      return { boxes: Object.fromEntries(Object.entries(all).map(([k, v]) => [k, [...v]])), weight: [was, document.querySelector('#lb').textContent], small, agree: agree.filter(Boolean).length + ' of ' + agree.length, wide: document.documentElement.scrollWidth, cut: document.querySelector('#name').scrollWidth > document.querySelector('#name').clientWidth }; })()`);
     await p.close();
   }
   writeFileSync(join(out, 'holds.json'), JSON.stringify(holds, null, 1)); console.log(JSON.stringify(holds, null, 1));
