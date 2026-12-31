@@ -43,10 +43,11 @@ export function showsOf(id) {
 
 /**
  * The words and the pictures of a lift that teaches itself: what is right, then what is wrong in the same few words, one more cue for the second time round, and the way in where that has to be learned.
+ * "First:" because it comes after the mistake on the screen, and without it a cold reader took it for another one (Dec 31).
  * @param {string} id a lift with a pair of films
  */
 export function lessonOf(id) {
   const right = RIGHT[id], cue = teachingFor(id).taught.find((c) => c.role !== 'breath' && c.say !== right)?.say, into = showsOf(id).find((s) => s.kind === 'in'), steps = HOW[id].steps;
   const two = ['setup-1', 'setup-2'].filter((c) => steps[c] && steps[c] !== steps.start).map((c) => howUrl(id, c));
-  return { words: { right, wrong: HOW[id].pair.says, cue, way: into?.say[0] }, ways: !into ? [] : two.length ? two : [into.still] };
+  return { words: { right, wrong: HOW[id].pair.says, cue, way: into && `First: ${into.say[0][0].toLowerCase()}${into.say[0].slice(1)}` }, ways: !into ? [] : two.length ? two : [into.still] };
 }

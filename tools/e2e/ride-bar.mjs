@@ -41,8 +41,9 @@ export const rideBarScenario = {
       const from = await at(id), t0 = Date.now(); sent = [];
       if (!slide) await p.send('Input.synthesizeTapGesture', { x: from.x, y: from.y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
       else {
-        const going = [touch('touchStart', [from]), touch('touchMove', [slide])]; // both in one go: a wait between them is one this process can be held up in, and then he held the first button
-        await wait(ms + 150); await Promise.all([...going, touch('touchEnd', [])]);
+        const going = [touch('touchStart', [from])];
+        await wait(150); going.push(touch('touchMove', [slide]));
+        await wait(ms); await Promise.all([...going, touch('touchEnd', [])]);
       }
       sent.push(Date.now() - t0);
       await wait(60);

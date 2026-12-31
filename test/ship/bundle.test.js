@@ -44,4 +44,14 @@ test('a place in a bundled script leads back to our own line', () => {
   const f = Object.keys(outputs).find((x) => outputs[x].inputs.includes('src/app.js') && readFileSync(join(made, x), 'utf8').includes('"sw.js"')), js = readFileSync(join(made, f), 'utf8'), i = js.indexOf('"sw.js"'), line = js.slice(0, i).split('\n').length, col = i - js.lastIndexOf('\n', i);
   const n = readFileSync(join(root, 'src/app.js'), 'utf8').split('\n').findIndex((l) => l.includes("register('sw.js')")) + 1; assert.equal(where(made, `https://x.test/${f}:${line}:${col}`), `src/app.js:${n}`);
 });
+test('every picture a style names is still there: the small marks drawn in the sheet itself, and the files beside it', () => {
+  // Dec 31: a mark in quotes, url("data:…"), came out as url(../"data:…"), which no browser reads: every mark on the live site was a plain square
+  const drawn = (css) => (css.match(/url\((["']?)data:/g) ?? []).length, sheets = readdirSync(join(site, 'b')).filter((f) => f.endsWith('.css')); assert.ok(sheets.length > 3, `${sheets.length}`);
+  for (const f of sheets) {
+    const css = text(`b/${f}`); assert.doesNotMatch(css, /url\([^"')]+["']/, `${f}: a quote inside an address`); assert.doesNotMatch(css, /url\(\.\.\/%23/, `${f}: a drawing that names a part of itself`);
+    for (const m of css.matchAll(/url\((["']?)((?!data:|https?:|#|%23)[^"')]+)\1\)/g)) assert.ok(existsSync(join(site, 'b', m[2].split(/[?#]/)[0])), `${f} names ${m[2]}`);
+  }
+  const p = text('strength.html'), asked = [...readFileSync(join(root, 'strength.html'), 'utf8').matchAll(/<link rel="stylesheet" href="([^":?]+\.css)/g)].map((m) => readFileSync(join(root, m[1]), 'utf8').replace(/\/\*[^]*?\*\//g, '')).join('\n');
+  assert.ok(drawn(asked) > 10); assert.equal(drawn(text(p.match(/href="(b\/[\w-]+\.css)/)[1])), drawn(asked), 'as many marks as the page has at home');
+});
 test('what no page reaches stays home', () => { assert.equal(readdirSync(join(site, 'src'), { recursive: true }).some((f) => f.endsWith('.js')), false); assert.ok(unused.length < 20, unused.join(' ')); });
