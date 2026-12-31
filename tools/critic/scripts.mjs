@@ -84,7 +84,7 @@ export async function LIFT(w) {
     if (await answer()) continue;
     const at = await p.evaluate(`document.getElementById('live').dataset.screen`);
     const now = await p.evaluate(`document.getElementById('live').dataset.screen + '|' + ${text('exercise')} + '|' + ${text('label')} + '|' + ${text('next')}`);
-    if (at === 'warm') { const move = await p.evaluate(text('exercise')); if (move !== key && !/first/.test(move)) { await pass(6); await take('the warm-up'); } key = move; await pass(5, { until: `document.getElementById('live').dataset.screen !== 'warm'` }); continue; }
+    if (at === 'warm') { const move = await p.evaluate(text('exercise')); if (move !== key && !/first/.test(move)) { await pass(6); await take('the warm-up'); } key = move; if (await pass(5, { until: `document.getElementById('live').dataset.screen !== 'warm'` })) await pass(4); continue; } // over: what the coach says next is heard first
     if (now === key) { await pass(5, { until: `document.getElementById('live').dataset.screen !== '${at}'` }); if (at === 'ready' || await p.evaluate(go)) await say('ready'); continue; }
     key = now;
     if (at === 'ready') { await pass(20); await say('ready'); await pass(1); continue; }

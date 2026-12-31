@@ -221,8 +221,8 @@ const ALL_LETTERS = `(async () => {
 })()`;
 
 /** A minimal DevTools protocol client over one browser socket (flat sessions). */
-/** Every page a check opens begins a workout without the two minutes before it, as somebody who switched them off has it: what it checks comes after them. `page(device, { warmUp: true })` has them. After any seed that clears the storage, before the page's own scripts. */
-export const NO_WARM_UP = `document.addEventListener('readystatechange', () => { try { if (document.readyState === 'interactive' && !localStorage.getItem('domestique:strength:warm-up')) localStorage.setItem('domestique:strength:warm-up', 'off'); } catch { /* a page with no storage */ } });`;
+/** The lifting page as a check opens it begins a workout without the two minutes before it, as somebody who switched them off has it: what it checks comes after them. `page(device, { warmUp: true })` has them. After any seed that clears the storage, before the page's own scripts. */
+export const NO_WARM_UP = `document.addEventListener('readystatechange', () => { try { if (document.readyState === 'interactive' && /\\/strength/.test(location.pathname) && !localStorage.getItem('domestique:strength:warm-up')) localStorage.setItem('domestique:strength:warm-up', 'off'); } catch { /* a page with no storage */ } });`;
 export class Cdp {
   static open(url) {
     const c = new Cdp();

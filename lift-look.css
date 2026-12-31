@@ -44,7 +44,7 @@
 /* The two minutes before the first lift (src/strength/warm-up.js, gentle-ui.js; ADR 0137): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
    Go and Skip are the same size and the same color: neither is the one to press. */
 .st-lift #live#live[data-screen="warm"]:not([hidden]) { display: flex; flex-direction: column; position: relative; overflow: hidden; }
-#live#live[data-screen="warm"] > :is(.st-bar, .st-exercise, .st-label, .st-set-say) { position: relative; z-index: 2; } /* his room runs on behind the words */
+#live#live[data-screen="warm"] > :is(.st-bar, .st-exercise, .st-label, .st-set-say) { position: relative; z-index: 1; } /* his room runs on behind the words */
 body:has(#live[data-screen="warm"]:not([hidden])) #buddy-words { visibility: hidden; } /* what the coach says stands under him already */
 /* nothing here to look at from the other side: his own camera turns to what matters */
 #live#live:is([data-screen="warm"], [data-move="true"]) :is(.st-look, .st-look-now) { display: none; }
@@ -56,7 +56,7 @@ body:has(#live[data-screen="warm"]:not([hidden])) #buddy-words { visibility: hid
 #live#live[data-screen="warm"][data-going="false"] > .st-label::after { visibility: hidden; }
 .st-lift #live#live[data-screen="warm"] > .st-stage:not([hidden]) { order: 3; flex: 1 1 0; min-height: 120px; visibility: visible; margin: 0; }
 .st-lift #live#live[data-screen="warm"] > .st-set-say { order: 4; display: block; margin: 8px 0 0; color: var(--strong); font: 700 20px/1.25 var(--font-text); text-align: center; text-wrap: balance; min-height: 50px; }
-.st-lift #live#live[data-screen="warm"] > .st-ask-box:not([hidden]) { order: 5; position: relative; z-index: 2; width: auto; margin: 8px 0 0; padding: 0; border: 0; background: none; }
+.st-lift #live#live[data-screen="warm"] > .st-ask-box:not([hidden]) { order: 5; position: relative; z-index: 1; width: auto; margin: 8px 0 0; padding: 0; border: 0; background: none; }
 #live#live[data-screen="warm"] > .st-ask-box .st-ask-line { display: none; } /* it stands on top, as the move's name does */
 #live#live[data-screen="warm"] > .st-ask-box .st-ask-say { margin: 0 0 8px; color: var(--text); font-size: 16px; text-align: center; }
 .st-lift #live#live[data-screen="warm"] > .st-ask-box .st-ask-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 10px; }
