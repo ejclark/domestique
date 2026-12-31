@@ -1,0 +1,209 @@
+{
+ "how": {
+  "heard": 0.68,
+  "soon": 0.3,
+  "deaf": 10.4,
+  "deafAt": 6
+ },
+ "no": [
+  "heard 68 of 100 lines, not 80"
+ ],
+ "engine": "moonshine-small",
+ "load": {
+  "seconds": 405.788125,
+  "drawnBy": {
+   "card": null,
+   "canvases": []
+  },
+  "pictures": {
+   "pictures": 24714,
+   "aSecond": 59.9,
+   "half": 16.7,
+   "nineteen": 16.7,
+   "ninetyNine": 16.7,
+   "worst": 16.7,
+   "stuckMs": 0
+  },
+  "cpu": {
+   "browser": {
+    "aSecond": 0.003,
+    "mb": 243
+   },
+   "renderer": {
+    "aSecond": 0.211,
+    "mb": 1108
+   },
+   "GPU": {
+    "aSecond": 0.003,
+    "mb": 71
+   },
+   "network.mojom.NetworkService": {
+    "aSecond": 0.001,
+    "mb": 118
+   },
+   "storage.mojom.StorageService": {
+    "aSecond": 0,
+    "mb": 47
+   },
+   "audio.mojom.AudioService": {
+    "aSecond": 0.003,
+    "mb": 89
+   }
+  }
+ },
+ "orders": {
+  "quiet": {
+   "voice": {
+    "n": 14,
+    "ok": 11,
+    "half": 0.54,
+    "worst": 0.64
+   },
+   "people": {
+    "n": 14,
+    "ok": 12,
+    "half": 0.28,
+    "worst": 0.5
+   },
+   "wrong": 2,
+   "strayLines": 0,
+   "strayWords": 0,
+   "strayOrders": [],
+   "missed": [
+    "*no -> Now.",
+    "ten reps -> Congrats",
+    "eight reps -> 8 rats | Yeah",
+    "skip this one -> Steep this one.",
+    "*eight -> Yeah."
+   ]
+  },
+  "gym": {
+   "voice": {
+    "n": 14,
+    "ok": 10,
+    "half": 0.63,
+    "worst": 1.2
+   },
+   "people": {
+    "n": 14,
+    "ok": 9,
+    "half": 0.53,
+    "worst": 0.7
+   },
+   "wrong": 1,
+   "strayLines": 4,
+   "strayWords": 4,
+   "strayOrders": [],
+   "missed": [
+    "*go -> Oh | Go go",
+    "*go -> go go",
+    "skip this one -> 661. | Uh...",
+    "*five -> -",
+    "*nine -> Nice.",
+    "go up five -> Go outside",
+    "ten reps -> Congrats",
+    "*two -> Uh...",
+    "I got eight -> I'm glad I ate."
+   ]
+  }
+ },
+ "made": {
+  "t": -0.173,
+  "k": "engine",
+  "name": "moonshine-small",
+  "took": 6.264,
+  "bytes": {
+   "adapter.ort": 165489086,
+   "cross_kv.ort": 165489086,
+   "decoder_kv.ort": 165489086,
+   "encoder.ort": 165489086,
+   "frontend.ort": 165489086,
+   "streaming_config.json": 165489086,
+   "tokenizer.bin": 165489086
+  }
+ },
+ "passes": {
+  "t": 401.842,
+  "k": "pass",
+  "busy": 34.343,
+  "sound": 402.0000000000229,
+  "behind": 0
+ },
+ "plan": "orders",
+ "net": [],
+ "way": "service",
+ "music": "0",
+ "gym": "0",
+ "coach": "0",
+ "browser": {
+  "lines": 56,
+  "heard": 38,
+  "half": 0.05,
+  "nine": 0.29,
+  "worst": 0.36,
+  "missed": [
+   6,
+   11,
+   16,
+   43,
+   63,
+   87,
+   119,
+   212,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   287,
+   306,
+   320,
+   324
+  ]
+ },
+ "listener": {
+  "lines": 56,
+  "heard": 38,
+  "half": 0.5,
+  "nine": 0.65,
+  "worst": 0.85,
+  "missed": [
+   6,
+   11,
+   16,
+   43,
+   63,
+   87,
+   119,
+   212,
+   217,
+   227,
+   236,
+   251,
+   255,
+   260,
+   287,
+   306,
+   320,
+   324
+  ]
+ },
+ "results": 256,
+ "counts": {
+  "engine": 1,
+  "start": 1,
+  "state": 1,
+  "audiostart": 1,
+  "play": 1,
+  "speechstart": 71,
+  "result": 256,
+  "words": 256,
+  "cut": 98,
+  "heard": 71,
+  "pass": 40
+ },
+ "scraps": 65,
+ "heard": 71,
+ "errors": []
+}
