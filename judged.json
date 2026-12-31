@@ -1,0 +1,308 @@
+[
+ {
+  "id": "bad",
+  "passed": 6,
+  "of": 36,
+  "answers": {
+   "F3": {
+    "ok": false,
+    "why": "no list is called \"Rest between sets\""
+   },
+   "F1": {
+    "ok": false,
+    "why": "not kept"
+   },
+   "F2": {
+    "ok": true
+   },
+   "F4": {
+    "ok": false,
+    "why": "no box opened"
+   },
+   "N2": {
+    "ok": false,
+    "why": "\"3 days\" stands in no group called \"Days a week\""
+   },
+   "F5": {
+    "ok": false,
+    "why": "it does not ask first"
+   },
+   "F6": {
+    "ok": true
+   },
+   "N3": {
+    "ok": false,
+    "why": "nothing to press is called \"EZ bar weight\""
+   },
+   "N6": {
+    "ok": false,
+    "why": "title \"Plan settings\", language \"\""
+   },
+   "N1": {
+    "ok": false,
+    "why": "no name: Barbell, Dumbbells, Bench, Squat rack, Cable machine, Pull-up bar, EZ bar, EZ bar weight, Rest between sets, Weight (in the box), Save (in the box), Cancel (in the box)"
+   },
+   "N4": {
+    "ok": false,
+    "why": "no dialog"
+   },
+   "T1": {
+    "ok": false,
+    "why": "the chosen day is not told"
+   },
+   "N5": {
+    "ok": true
+   },
+   "T2": {
+    "ok": false,
+    "why": "nothing announces the new line"
+   },
+   "T3": {
+    "ok": false,
+    "why": "nothing to press is called \"EZ bar weight\""
+   },
+   "T4": {
+    "ok": false,
+    "why": "no box"
+   },
+   "K1": {
+    "ok": false,
+    "why": "Tab never comes to: Rest between sets"
+   },
+   "K4": {
+    "ok": false,
+    "why": "nothing to press is called \"Rest between sets\""
+   },
+   "K3": {
+    "ok": true
+   },
+   "P1": {
+    "ok": false,
+    "why": "lost after choosing a day"
+   },
+   "K2": {
+    "ok": true
+   },
+   "P2": {
+    "ok": false,
+    "why": "the place stays behind the box"
+   },
+   "K5": {
+    "ok": false,
+    "why": "Escape does not shut it"
+   },
+   "P3": {
+    "ok": false,
+    "why": "Tab goes behind it: 3 days full body, 45 min, Build gain muscle, Shorter workouts main lifts only"
+   },
+   "P4": {
+    "ok": false,
+    "why": "it does not shut"
+   },
+   "P6": {
+    "ok": false,
+    "why": "under something: \"45 s 60 s 90 s 2 min 3 m\", \"Equipment\", \"What you usually lift No\", \"Start the plan over\""
+   },
+   "H1": {
+    "ok": false,
+    "why": "under 44: \"\" 94x39, \"Start the plan over\" 340x40, \"Equipment\" 340x22"
+   },
+   "H2": {
+    "ok": false,
+    "why": "it turned on though the finger slid off"
+   },
+   "P5": {
+    "ok": false,
+    "why": "can't be seen on: \"3 days full body, 45 min\" (0.00), \"Build gain muscle\" (0.00), \"Shorter workouts main li\" (0.00), \"Supersets two lifts take\" (0.00), \"Count out loud the app c\" (0.00), \"Listen for answers the m\" (0.00), \"45 s 60 s 90 s 2 min 3 m\" (0.00), \"Equipment\" (0.00), \"What you usually lift No\" (0.00), \"Start the plan over\" (0.00)"
+   },
+   "V3": {
+    "ok": false,
+    "why": "scrolls sideways by 20"
+   },
+   "V1": {
+    "ok": false,
+    "why": "20: page: #days > .pick:nth-child(2) > span > small 2.96 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #days > .pick:nth-child(4) > span > small 2.96 | page: #goal > .pick:nth-child(2) > span > small 2.6"
+   },
+   "V2": {
+    "ok": false,
+    "why": "12: page: #days > .pick:nth-child(3) > span 1.26 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #goal > .pick:nth-child(2) > span 1.26 | page: #goal > .pick:nth-child(2) > span > small 2.6"
+   },
+   "V4": {
+    "ok": false,
+    "why": "the letters stay 16 px whatever the browser is set to"
+   },
+   "V5": {
+    "ok": true
+   },
+   "V6": {
+    "ok": false,
+    "why": "chosen and not chosen differ by 0 dots in light alone"
+   },
+   "A1": {
+    "ok": false,
+    "why": "nothing to press is called \"Cancel\""
+   }
+  },
+  "sent": 3327,
+  "times": [
+   {
+    "ms": 386,
+    "drawn": 383
+   },
+   {
+    "ms": 386,
+    "drawn": 382
+   },
+   {
+    "ms": 387,
+    "drawn": 383
+   }
+  ]
+ },
+ {
+  "id": "ref",
+  "passed": 20,
+  "of": 36,
+  "answers": {
+   "F3": {
+    "ok": true
+   },
+   "F1": {
+    "ok": false,
+    "why": "not kept"
+   },
+   "F2": {
+    "ok": false,
+    "why": "not kept"
+   },
+   "F4": {
+    "ok": false,
+    "why": "no box opened"
+   },
+   "F5": {
+    "ok": false,
+    "why": "it does not ask first"
+   },
+   "N2": {
+    "ok": true
+   },
+   "F6": {
+    "ok": true
+   },
+   "N3": {
+    "ok": false,
+    "why": "nothing to press is called \"EZ bar weight\""
+   },
+   "N6": {
+    "ok": true
+   },
+   "N1": {
+    "ok": false,
+    "why": "no name: Barbell, Dumbbells, Bench, Squat rack, Cable machine, Pull-up bar, EZ bar, EZ bar weight, Weight (in the box), Save (in the box), Cancel (in the box)"
+   },
+   "N4": {
+    "ok": false,
+    "why": "no dialog"
+   },
+   "T1": {
+    "ok": false,
+    "why": "the chosen day is not told"
+   },
+   "N5": {
+    "ok": true
+   },
+   "T2": {
+    "ok": false,
+    "why": "nothing announces the new line"
+   },
+   "T3": {
+    "ok": false,
+    "why": "nothing to press is called \"EZ bar weight\""
+   },
+   "T4": {
+    "ok": false,
+    "why": "no box"
+   },
+   "K1": {
+    "ok": true
+   },
+   "K3": {
+    "ok": true
+   },
+   "K4": {
+    "ok": true
+   },
+   "K2": {
+    "ok": true
+   },
+   "P1": {
+    "ok": true
+   },
+   "K5": {
+    "ok": true
+   },
+   "P2": {
+    "ok": true
+   },
+   "P3": {
+    "ok": true
+   },
+   "P4": {
+    "ok": true
+   },
+   "P6": {
+    "ok": true
+   },
+   "H1": {
+    "ok": true
+   },
+   "H2": {
+    "ok": false,
+    "why": "and a real tap does nothing"
+   },
+   "P5": {
+    "ok": false,
+    "why": "can't be seen on: \"45 s 60 s 90 s 2 min 3 m\" (0.39)"
+   },
+   "V1": {
+    "ok": true
+   },
+   "V3": {
+    "ok": true
+   },
+   "V2": {
+    "ok": true
+   },
+   "V4": {
+    "ok": true
+   },
+   "V5": {
+    "ok": false,
+    "why": "on and off differ by 0 dots"
+   },
+   "V6": {
+    "ok": false,
+    "why": "chosen and not chosen differ by 0 dots in light alone"
+   },
+   "A1": {
+    "ok": false,
+    "why": "nothing to press is called \"Cancel\""
+   }
+  },
+  "sent": 3228,
+  "times": [
+   {
+    "ms": 388,
+    "drawn": 386
+   },
+   {
+    "ms": 390,
+    "drawn": 388
+   },
+   {
+    "ms": 380,
+    "drawn": 378
+   }
+  ]
+ }
+]

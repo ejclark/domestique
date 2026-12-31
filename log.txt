@@ -1,0 +1,50 @@
+bad: 6 of 36, 3 KB, a tap works after 386, 386, 387 ms
+   F3  no list is called "Rest between sets"
+   F1  not kept
+   F4  no box opened
+   N2  "3 days" stands in no group called "Days a week"
+   F5  it does not ask first
+   N3  nothing to press is called "EZ bar weight"
+   N6  title "Plan settings", language ""
+   N1  no name: Barbell, Dumbbells, Bench, Squat rack, Cable machine, Pull-up bar, EZ bar, EZ bar weight, Rest between sets, Weight (in the box), Save (in the box), Cancel (in the box)
+   N4  no dialog
+   T1  the chosen day is not told
+   T2  nothing announces the new line
+   T3  nothing to press is called "EZ bar weight"
+   T4  no box
+   K1  Tab never comes to: Rest between sets
+   K4  nothing to press is called "Rest between sets"
+   P1  lost after choosing a day
+   P2  the place stays behind the box
+   K5  Escape does not shut it
+   P3  Tab goes behind it: 3 days full body, 45 min, Build gain muscle, Shorter workouts main lifts only
+   P4  it does not shut
+   P6  under something: "45 s 60 s 90 s 2 min 3 m", "Equipment", "What you usually lift No", "Start the plan over"
+   H1  under 44: "" 94x39, "Start the plan over" 340x40, "Equipment" 340x22
+   H2  it turned on though the finger slid off
+   P5  can't be seen on: "3 days full body, 45 min" (0.00), "Build gain muscle" (0.00), "Shorter workouts main li" (0.00), "Supersets two lifts take" (0.00), "Count out loud the app c" (0.00), "Listen for answers the m" (0.00), "45 s 60 s 90 s 2 min 3 m" (0.00), "Equipment" (0.00), "What you usually lift No" (0.00), "Start the plan over" (0.00)
+   V3  scrolls sideways by 20
+   V1  20: page: #days > .pick:nth-child(2) > span > small 2.96 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #days > .pick:nth-child(4) > span > small 2.96 | page: #goal > .pick:nth-child(2) > span > small 2.6
+   V2  12: page: #days > .pick:nth-child(3) > span 1.26 | page: #days > .pick:nth-child(3) > span > small 2.6 | page: #goal > .pick:nth-child(2) > span 1.26 | page: #goal > .pick:nth-child(2) > span > small 2.6
+   V4  the letters stay 16 px whatever the browser is set to
+   V6  chosen and not chosen differ by 0 dots in light alone
+   A1  nothing to press is called "Cancel"
+ref: 20 of 36, 3 KB, a tap works after 388, 390, 380 ms
+   F1  not kept
+   F2  not kept
+   F4  no box opened
+   F5  it does not ask first
+   N3  nothing to press is called "EZ bar weight"
+   N1  no name: Barbell, Dumbbells, Bench, Squat rack, Cable machine, Pull-up bar, EZ bar, EZ bar weight, Weight (in the box), Save (in the box), Cancel (in the box)
+   N4  no dialog
+   T1  the chosen day is not told
+   T2  nothing announces the new line
+   T3  nothing to press is called "EZ bar weight"
+   T4  no box
+   H2  and a real tap does nothing
+   P5  can't be seen on: "45 s 60 s 90 s 2 min 3 m" (0.39)
+   V5  on and off differ by 0 dots
+   V6  chosen and not chosen differ by 0 dots in light alone
+   A1  nothing to press is called "Cancel"
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

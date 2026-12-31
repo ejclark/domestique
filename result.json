@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/access-trial/judge.mjs",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 59
+}
