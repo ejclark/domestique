@@ -1,0 +1,30 @@
+{
+  "before": "57e3c075eaebd78cd48a3c7784319ad5ab3e4d9c",
+  "after": "4d28c6ace31e260d7aa2523b04580c4076d009d7",
+  "paths": 10,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/adr/0132-plain-questions-before-a-paid-reader.md",
+      "docs/critics.md",
+      "docs/lessons/a-small-change-was-no-smaller-fault.md",
+      "test/faults/look-only.json",
+      "test/questions.test.js",
+      "test/strength/body-map-places.test.js",
+      "tools/critic/hunt.mjs",
+      "tools/critic/questions.mjs",
+      "tools/critic/seer.js",
+      "tools/critic/walk.mjs"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 9
+  },
+  "skipped": [],
+  "kept": []
+}
