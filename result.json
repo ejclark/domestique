@@ -1,0 +1,20 @@
+{
+ "ask": [
+  "tools/mic/run.mjs",
+  "--out",
+  "{out}",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--rooms",
+  "quiet,gym,music",
+  "--engine",
+  "moonshine-small",
+  "--terms",
+  "done,ready,pause,skip this one,go up five,I got eight,I got twelve,eight reps,ten reps,pounds,yes,no,go,two,three,five,six,eight,nine"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 718
+}
