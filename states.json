@@ -1,0 +1,783 @@
+{
+ "rows": [
+  {
+   "state": "rest-flow-heard",
+   "size": "laptop",
+   "moment": "You rest, and have just told the coach something.",
+   "picture": "laptop/rest-flow-heard.png",
+   "words": [
+    "“my left shoulder clicked a little on the last two but it does not hurt at all”",
+    "[Back]",
+    "3:03 Done by 3:23",
+    "[End workout]",
+    "Rest",
+    "0:41",
+    "Bench press set 1 of 3 10 reps",
+    "[−]",
+    "20 lb each hand",
+    "[+]",
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 1 of 3 : 10 reps × −20 lb each ",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 8.2,
+      "letters": 32,
+      "box": [
+       84,
+       699,
+       842,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "“my left shoulder clicked a little on the last two but it do",
+      "share": 2.2,
+      "letters": 28,
+      "box": [
+       597,
+       31,
+       1120,
+       85
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 1.8,
+      "letters": 28,
+      "box": [
+       28,
+       650,
+       142,
+       860
+      ],
+      "cut": false
+     },
+     {
+      "what": "3:03 Done by 3:23 3 of 13 sets · 2:50",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:23",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       292,
+       35,
+       553,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Rest",
+      "share": 0.2,
+      "letters": 32,
+      "box": [
+       84,
+       102,
+       153,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1153,
+       265,
+       1196,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button −",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       667,
+       268,
+       726,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       740,
+       265,
+       790,
+       319
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 54
+   },
+   "plain": [],
+   "said": [
+    "Dial both dumbbells to 20 pounds. Dial both ends in the cradle. Shake it: no plate moves. Get in place, weights up. Tell me when you're set.",
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set."
+   ]
+  },
+  {
+   "state": "rest-flow-late",
+   "size": "laptop",
+   "moment": "You rest. You took a long break earlier, and the workout is behind its plan.",
+   "picture": "laptop/rest-flow-late.png",
+   "words": [
+    "[Back]",
+    "3:13 Done by 3:31",
+    "[End workout]",
+    "Get set",
+    "0:17",
+    "Bench press set 2 of 3 10 reps",
+    "[−]",
+    "20 lb each hand",
+    "[+]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 2 of 3 : 10 reps × −20 lb each ",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Here I answer you in my own words.",
+      "share": 2.8,
+      "letters": 28,
+      "box": [
+       28,
+       80,
+       149,
+       384
+      ],
+      "cut": false
+     },
+     {
+      "what": "3:13 Done by 3:31 4 of 13 sets · 12:44",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:31",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       284,
+       35,
+       538,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Get set",
+      "share": 0.4,
+      "letters": 32,
+      "box": [
+       84,
+       102,
+       194,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1153,
+       265,
+       1196,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button −",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       667,
+       268,
+       726,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       740,
+       265,
+       790,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button +",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1052,
+       268,
+       1111,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": [
+    "Here I answer you in my own words.",
+    "Here I answer you in my own words."
+   ]
+  },
+  {
+   "state": "rest-flow-wait",
+   "size": "laptop",
+   "moment": "You rest and said \"wait\". You are not back at the bench yet.",
+   "picture": "laptop/rest-flow-wait.png",
+   "words": [
+    "[Back]",
+    "3:03 Done by 3:23",
+    "[End workout]",
+    "In place?",
+    "Say “ready”",
+    "Bench press set 1 of 3 10 reps",
+    "[−]",
+    "20 lb each hand",
+    "[+]",
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set."
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 1 of 3 : 10 reps × −20 lb each ",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 8.2,
+      "letters": 32,
+      "box": [
+       84,
+       699,
+       842,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 1.8,
+      "letters": 28,
+      "box": [
+       28,
+       650,
+       142,
+       860
+      ],
+      "cut": false
+     },
+     {
+      "what": "3:03 Done by 3:23 3 of 13 sets · 2:56",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:23",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       292,
+       35,
+       553,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "In place?",
+      "share": 0.6,
+      "letters": 42,
+      "box": [
+       84,
+       102,
+       264,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1153,
+       265,
+       1196,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button −",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       667,
+       268,
+       726,
+       317
+      ],
+      "cut": false
+     },
+     {
+      "what": "20",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       740,
+       265,
+       790,
+       319
+      ],
+      "cut": false
+     },
+     {
+      "what": "button +",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1052,
+       268,
+       1111,
+       317
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 56
+   },
+   "plain": [],
+   "said": [
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set.",
+    "It waits for you. Tell me when you're set."
+   ]
+  },
+  {
+   "state": "rest-flow-wait-touched",
+   "size": "laptop",
+   "moment": "The same, and you touched the screen.",
+   "picture": "laptop/rest-flow-wait-touched.png",
+   "words": [
+    "[Back]",
+    "3:03 Done by 3:23",
+    "[End workout]",
+    "In place?",
+    "Say “ready”",
+    "Bench press set 1 of 3 10 reps",
+    "[−]",
+    "20 lb each hand",
+    "[+]",
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set.",
+    "[Options]",
+    "[15 s more]",
+    "[I'm ready]"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "the drawing",
+      "share": 20.6,
+      "letters": 0,
+      "box": [
+       904,
+       326,
+       1421,
+       842
+      ],
+      "cut": false
+     },
+     {
+      "what": "SAME LIFT: Bench press , set 1 of 3 : 10 reps × −20 lb each ",
+      "share": 14.1,
+      "letters": 28,
+      "box": [
+       667,
+       102,
+       1484,
+       326
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press",
+      "share": 7.1,
+      "letters": 119,
+      "box": [
+       663,
+       147,
+       1484,
+       259
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 6.9,
+      "letters": 32,
+      "box": [
+       842,
+       699,
+       1484,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "Okay. It waits for you. Stuck? Weights to your chest, knees ",
+      "share": 1.8,
+      "letters": 28,
+      "box": [
+       28,
+       650,
+       142,
+       860
+      ],
+      "cut": false
+     },
+     {
+      "what": "3:03 Done by 3:23 3 of 13 sets · 2:56",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       179,
+       35,
+       592,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button End workout",
+      "share": 1,
+      "letters": 24,
+      "box": [
+       1302,
+       23,
+       1484,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "Done by 3:23",
+      "share": 0.9,
+      "letters": 43,
+      "box": [
+       292,
+       35,
+       553,
+       81
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Options",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       480,
+       776,
+       667,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 15 s more",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       84,
+       776,
+       271,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button I'm ready",
+      "share": 0.9,
+      "letters": 26,
+      "box": [
+       282,
+       776,
+       469,
+       839
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back",
+      "share": 0.7,
+      "letters": 26,
+      "box": [
+       28,
+       23,
+       161,
+       93
+      ],
+      "cut": false
+     },
+     {
+      "what": "In place?",
+      "share": 0.6,
+      "letters": 42,
+      "box": [
+       84,
+       102,
+       264,
+       147
+      ],
+      "cut": false
+     },
+     {
+      "what": "10",
+      "share": 0.2,
+      "letters": 39,
+      "box": [
+       1153,
+       265,
+       1196,
+       319
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 59
+   },
+   "plain": [],
+   "said": [
+    "Okay. It waits for you. Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side. Get in place, weights up. Tell me when you're set.",
+    "It waits for you. Tell me when you're set."
+   ]
+  }
+ ],
+ "trouble": [
+  "asked at laptop: did they get them all never came up",
+  "uncounted at laptop: pressing the last set did not ask again"
+ ]
+}
