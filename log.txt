@@ -1,0 +1,8 @@
+D21: agree: the voice says 132 and the screen never does: "Push above 132 watts."
+D22: know: ride paused: nothing says that it is paused
+    know: ride paused: nothing says that it is paused
+D23: safe: "Discard" stands out more than anything else to press
+D24: see: "#" is too faint
+    see: "#" is too faint
+(node:2609) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
