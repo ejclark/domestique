@@ -1854,7 +1854,7 @@ function drawAnswers(options) {
   if (host.dataset.key === key && host.childElementCount) return;
   host.dataset.key = key;
   const way = (text, label, fn) => { const b = el('button', { type: 'button', textContent: text, ariaLabel: label }); b.addEventListener('click', fn); return b; };
-  if (counts) return host.replaceChildren(...likely(row.reps, true).map((n) => way(String(n), `${n} reps`, () => { session.fix(at, { reps: n }); session.pending = at; answer(0); })));
+  if (counts) return host.replaceChildren(...likely(row.reps - 1, true).map((n) => way(String(n), `${n} reps`, () => { session.fix(at, { reps: n }); session.pending = at; answer(0); })));
   const [some, one] = SHORTS, can = !row?.toldReps && !row?.open && row?.reps > 2;
   host.replaceChildren(...options.map((o, n) => way(o, `${o} reps left`, () => answer(n))),
     ...(can ? [way(some[1], 'Two or more short of the plan', () => { run.shortAt = at; draw(); }), way(one[1], 'One rep short of the plan', () => { session.cutBy(at, 1); answer(0); })] : [])); // drawn before the zero (strength.css)
