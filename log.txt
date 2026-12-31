@@ -1,0 +1,27 @@
+Error: no webgl2
+    at new Stage (http://127.0.0.1:34973/stage.js:34:157)
+    at http://127.0.0.1:34973/app.js:128:122
+lift.S.play=false, lift.S.t=2.1, lift.S.play=true, 1 -> 1
+lift.S.t=2.25 -> 2.25
+lift.look('c') -> undefined
+lift.ACT.muscle(),lift.sync() -> undefined
+lift.ACT.muscle(),lift.ACT.wrong(),lift.ACT.elbow(),lift.syn -> undefined
+lift.ACT.wrong(),lift.ACT.elbow(),lift.startRest() -> undefined
+errors []
+Error: no webgl2
+    at new Stage (http://127.0.0.1:34973/stage.js:34:157)
+    at http://127.0.0.1:34973/app.js:128:122
+lift.S.t=2.25 -> 2.25
+lift.look('c'),lift.ACT.muscle() -> undefined
+lift.ACT.muscle(),lift.startRest() -> undefined
+lift.look('today') -> undefined
+errors []
+Error: no webgl2
+    at new Stage (http://127.0.0.1:34973/stage.js:34:157)
+    at http://127.0.0.1:34973/app.js:128:122
+412x785 slow 4: pictures a second NaN, script ms half NaN, worst 5% NaN
+lift.ACT.muscle() -> undefined
+412x785 slow 4: pictures a second NaN, script ms half NaN, worst 5% NaN
+errors []
+(node:2429) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
