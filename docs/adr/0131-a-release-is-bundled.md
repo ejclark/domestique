@@ -43,6 +43,8 @@ On a pretend phone (GitHub's machine, four times slower, a line of 9 Mbit/s), ev
 
 By hand wins on code after a release and loses every first visit, and its 360 files wait for each other in eight layers.
 
+A day and thirty releases later (Dec 31) the lifting page starts with 482 KB in 77 files, and the last 13 releases would have cost 62 KB of it again (the middle one; 76 on average).
+
 ## Options weighed
 - esbuild: faster and simpler, but cuts only where pages differ, and each piece names the ones it needs, so one change renames all that lead to it.
 - Rollup and Vite: the same control over pieces as Rspack, slower; not built. The next to try if Rspack ever stops being kept up.
@@ -50,5 +52,6 @@ By hand wins on code after a release and loses every first visit, and its 360 fi
 - Smaller pieces (20 KB): half as much again after a release, 140 files.
 
 ## What it costs
-A package in the release, and a bundler that must understand how we find files at run time. Two ways it can't see are rewritten first (`places`), and `test/ship/bundle.test.js` fails on
-a third. Styles are one file a page: a change in one sheet fetches that page's again, 20 to 60 KB.
+A package in the release, and a bundler that must understand how we find files at run time. What it can't see is rewritten first (`places`), and a
+warning from the bundler stops the build: one that nobody read had left the hearing test without its reader. The gate walks the source; after a change to the bundling, or before a
+release that worries you, walk what goes out: `node tools/look/ask.mjs run tools/e2e/as-released.mjs --part 1/3`, and 2/3, 3/3. Styles are one file a page: a change in one sheet fetches that page's again, 20 to 60 KB.
