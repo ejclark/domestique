@@ -49,7 +49,7 @@ export const boxOf = (p, dom) => on(p, dom, `function () {
   let e = this.nodeType === 1 ? this : this.parentElement; if (!e) return null;
   const big = (a, b) => !a || (b && b.width * b.height > a.width * a.height) ? b : a;
   let r = e.getBoundingClientRect();
-  const lab = e.closest('label') ?? [...(e.labels ?? [])][0]; if (lab) r = big(r, lab.getBoundingClientRect());
+  const lab = e.closest('label') ?? [...(e.labels ?? [])][0]; if (lab && (lab.contains(e) || /radio|checkbox/.test(e.type))) r = big(r, lab.getBoundingClientRect());
   /* a part that wraps the real input: its host is what a finger meets */
   let host = e.getRootNode().host; if (host && r.width * r.height < 100) r = big(r, host.getBoundingClientRect());
   return r.width < 1 || r.height < 1 ? null : { x: r.x, y: r.y, w: r.width, h: r.height };
@@ -59,11 +59,11 @@ export const boxOf = (p, dom) => on(p, dom, `function () {
 const ACTIVE = `(() => { let e = document.activeElement; while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement; return e; })()`;
 export const focused = (p) => p.evaluate(`(() => { const e = ${ACTIVE}; if (!e || e === document.body || e === document.documentElement) return null; const r = e.getBoundingClientRect();
   if (!e.__key) e.__key = 'k' + (window.__keys = (window.__keys ?? 0) + 1);
-  let own = r; for (const l of [e.closest('label'), ...(e.labels ?? [])]) if (l) { const b = l.getBoundingClientRect(); if (b.width * b.height > own.width * own.height) own = b; }
+  let own = r; for (const l of [e.closest('label'), ...(e.labels ?? [])]) if (l?.contains(e) || (l && /radio|checkbox/.test(e.type))) { const b = l.getBoundingClientRect(); if (b.width * b.height > own.width * own.height) own = b; }
   const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, own.x + own.width / 2)), Math.min(innerHeight - 1, Math.max(0, own.y + own.height / 2)));
   let host = e; while (host.getRootNode().host) host = host.getRootNode().host;
   return { key: e.__key, tag: e.tagName.toLowerCase(), id: e.id, cls: [...e.classList].slice(0, 2).join('.'), type: e.type ?? '', name: e.name ?? '', say: (e.getAttribute('aria-label') || e.innerText || [...(e.labels ?? [])].map((l) => l.innerText).join(' ') || host.innerText || host.getAttribute?.('label') || '').replace(/\\s+/g, ' ').trim().slice(0, 60),
-    x: own.x, y: own.y, w: own.width, h: own.height, shown: own.bottom > 1 && own.top < innerHeight - 1, under: Boolean(top) && !(host.contains(top) || top.contains(host) || [...(e.labels ?? [])].some((l) => l.contains(top))), top: own.y + scrollY, dialog: (() => { for (let n = e; n; n = n.assignedSlot ?? n.parentElement ?? n.getRootNode().host) if (n.matches?.('dialog, [role=dialog], [role=alertdialog]')) return true; return false; })() }; })()`);
+    x: own.x, y: own.y, w: own.width, h: own.height, edge: r.width > 11 && r.height > 11 ? 2 * (r.width + r.height) : 2 * (own.width + own.height), shown: own.bottom > 1 && own.top < innerHeight - 1, under: Boolean(top) && !(host.contains(top) || top.contains(host) || [...(e.labels ?? [])].some((l) => l.contains(top))), top: own.y + scrollY, dialog: (() => { for (let n = e; n; n = n.assignedSlot ?? n.parentElement ?? n.getRootNode().host) if (n.matches?.('dialog, [role=dialog], [role=alertdialog]')) return true; return false; })() }; })()`);
 
 /** Is the place seen? The spot is photographed with it and without, and the dots that changed enough to tell apart (3 to 1, WCAG 2.2) are counted, against a line one dot wide round it. */
 export async function ringSeen(p, f) {
@@ -81,7 +81,7 @@ export async function ringSeen(p, f) {
   const lum = (d, i) => { const c = (v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * c(d[i]) + 0.7152 * c(d[i + 1]) + 0.0722 * c(d[i + 2]); };
   if (withIt.width === without.width && withIt.height === without.height) for (let i = 0; i < withIt.data.length; i += 4) { const a = lum(withIt.data, i), b = lum(without.data, i); if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3) changed += 1; }
   const dpr = withIt.width / clip.width;
-  return changed / (2 * (f.w + f.h) * dpr);
+  return changed / (f.edge * dpr); // its own edge, or its label's when it is hidden
 }
 
 /** Tab from the top until it has come round. @param {object} p @param {{most?: number, rings?: boolean}} [o] @returns {Promise<object[]>} each stop, in order */

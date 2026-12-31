@@ -55,7 +55,7 @@ function hands(p) {
       return got;
     },
     async spot(n) { await on(p, n.dom, `function () { (this.nodeType === 1 ? this : this.parentElement).scrollIntoView({ block: 'center' }); }`); await pause(120); const b = await boxOf(p, n.dom); need(b, `"${n.name}" isn't drawn`); return b; },
-    async tap(n) { const b = await h.spot(n), x = b.x + Math.min(b.w / 2, b.w - 4), y = b.y + b.h / 2; await p.send('Input.synthesizeTapGesture', { x, y, gestureSourceType: 'touch' }); await pause(450); },
+    async tap(n) { const b = await h.spot(n), x = b.x + Math.min(b.w / 2, b.w - 4), y = b.y + b.h / 2; for (const t of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type: t, x, y, button: t === 'mouseMoved' ? 'none' : 'left', buttons: t === 'mousePressed' ? 1 : 0, clickCount: t === 'mouseMoved' ? 0 : 1 }); await pause(450); },
     async tapOn(name, o) { await h.tap(await h.find(name, o)); },
     /** Pick one of a list, however the list is made. */
     async pick(what, word) {
