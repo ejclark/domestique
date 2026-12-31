@@ -1,0 +1,7 @@
+L05: nothing stops it
+L06: nothing stops it
+L07: nothing stops it
+L08: nothing stops it
+L09: nothing stops it
+(node:2559) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
