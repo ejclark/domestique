@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/lifter3d/as-next.mjs",
+  "loops.mjs",
+  "--only",
+  "lateral-raise-angles,lateral-raise-side",
+  "--outfit",
+  "tank",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 222
+}
