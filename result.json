@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--out",
+  "{out}",
+  "--faults",
+  "test/faults/look-only.json",
+  "--do",
+  "e2e",
+  "--ids",
+  "L05",
+  "--only",
+  "every lifting screen"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 102
+}
