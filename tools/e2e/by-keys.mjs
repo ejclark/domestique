@@ -1,0 +1,82 @@
+/**
+ * By key, on every screen a person opens before and after a workout: what is pressed keeps its place, and a box over the page takes it, holds it, shuts by Escape and gives it back. Nobody could see this
+ * go wrong: a tap by a finger doesn't show it, no name or color is wrong, and the checker most people use (axe) finds nothing on a page that loses the place at every press (Dec 31, 2026). Whoever goes
+ * by key, by switch or by ear starts again at the top each time.
+ *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "by key"        node tools/look/ask.mjs run tools/access/plants.mjs puts faults in: each has to be seen
+ */
+import { readFileSync } from 'node:fs';
+import { press } from '../access/keys.mjs';
+
+const WEEK = JSON.parse(readFileSync(new URL('../look/lifting-week.json', import.meta.url), 'utf8'));
+const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+const lift = `document.documentElement.dataset.ready === 'strength'`, there = `document.readyState === 'complete'`;
+/** Where, and when it stands. */
+export const SCREENS = [
+  ['today', 'today.html', there], ['lifting', 'strength.html?day=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
+  ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`], ['dinner', 'dinner.html', there],
+];
+/**
+ * What is wrong today, said by its name. The list only gets shorter: one that is no longer wrong stops the release too, until its line is taken out here.
+ * @type {Record<string, string>} the fault as the check says it, and why it is still there
+ */
+export const KNOWN = {};
+
+/** In-page: what can be pressed now, a number each; and what stands after a press. */
+const EYES = `(() => {
+  const CTL = 'button, a[href], summary, select, input:not([type=hidden]), textarea, [role=button], [role=tab], [role=switch], [role=radio]', BOX = 'dialog[open], [role=dialog], [role=alertdialog]';
+  const flat = (t) => (t ?? '').replace(/\\s+/g, ' ').trim(), up = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const name = (e) => flat(e.getAttribute('aria-label') || [...(e.labels ?? [])].map((l) => l.innerText).join(' ') || e.innerText || e.title).slice(0, 48);
+  const same = (e) => (e.id ? '#' + e.id : e.localName + ' ' + name(e).replace(/[\\d.,:]+/g, '0')); /* a count in its words may change with the press */
+  const boxes = () => [...document.querySelectorAll(BOX)].filter(up);
+  window.__keys2 = {
+    list: () => [...document.querySelectorAll(CTL)].filter((e) => up(e) && !e.disabled && !e.closest('#google')).map((e) => ({ same: same(e), name: name(e), leaves: e.localName === 'a' && !/^#/.test(e.getAttribute('href')), words: /^(text|search|number|password|email|)$/.test(e.type ?? 'x') && e.matches('input, textarea'), pick: e.localName === 'select', tick: /checkbox|radio/.test(e.type ?? '') || e.localName === 'summary' })),
+    to: (n) => { const e = [...document.querySelectorAll(CTL)].filter((x) => up(x) && !x.disabled && !x.closest('#google'))[n]; if (!e) return null; e.focus(); window.__was = { e, same: same(e), boxes: boxes().length, at: location.href }; return document.activeElement === e ? same(e) : null; },
+    after: () => { const w = window.__was, a = document.activeElement, nowhere = !a || a === document.body || a === document.documentElement || !up(a), b = boxes();
+      return { nowhere, on: a && !nowhere ? same(a) : '', twin: !w.e.isConnected && [...document.querySelectorAll(CTL)].some((x) => up(x) && same(x) === w.same), opened: b.length > w.boxes, inBox: Boolean(a?.closest(BOX)), moved: location.href !== w.at, boxes: b.length, box: name(b.at(-1) ?? document.body) }; },
+  }; return true; })()`;
+
+/** @returns {Promise<string[]>} every fault of one screen, in words */
+async function walk(p, base, [where, at, ready], plant) {
+  const bad = new Set(), url = `${base}${at}`;
+  /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
+  const open = async () => {
+    const bare = (u) => u.split('#')[0], now = await p.evaluate('window.__old = 1, location.href');
+    if (bare(now) === bare(url)) { if (now !== url) await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
+    await p.waitFor(`!window.__old && ${ready}`, where); await wait(500); if (plant) await p.evaluate(plant); await p.evaluate(EYES);
+  };
+  await open();
+  const all = await p.evaluate('window.__keys2.list()');
+  for (const [n, c] of all.entries()) {
+    if (c.leaves || c.words || c.pick) continue;
+    p.doing = `${where}, "${c.name}" by key`;
+    if (!(await p.evaluate(`Boolean(window.__keys2)`).catch(() => false)) || (await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) { await open(); if ((await p.evaluate(`window.__keys2.to(${n})`)) !== c.same) continue; }
+    await press(p, c.tick ? 'Space' : 'Enter'); await wait(260);
+    const r = await p.evaluate('window.__keys2?.after() ?? null').catch(() => null);
+    if (!r) { await open(); continue; } // on to another page
+    if (r.nowhere && r.twin) bad.add(`${where}: "${c.name}" is drawn anew when it is pressed, and the place on it is lost`);
+    if (r.opened && !r.moved) {
+      if (!r.inBox) bad.add(`${where}: "${c.name}" opens a box, and the place stays outside it`);
+      else {
+        let out = 0; for (let i = 0; i < 8; i += 1) { await press(p, 'Tab'); const s = await p.evaluate('window.__keys2.after()'); if (!s.nowhere && !s.inBox) out += 1; }
+        if (out) bad.add(`${where}: Tab leaves the box "${c.name}" opened while it is open`);
+        await press(p, 'Escape'); await wait(260);
+        const s = await p.evaluate('window.__keys2.after()');
+        if (s.boxes >= r.boxes) bad.add(`${where}: Escape doesn't shut the box "${c.name}" opened`);
+        else if (s.on !== c.same) bad.add(`${where}: the box "${c.name}" opened is shut, and the place isn't back on it`);
+      }
+      await open();
+    } else if (r.moved || r.opened) await open();
+  }
+  return [...bad];
+}
+
+export const byKeysScenario = {
+  name: 'by key: what is pressed keeps its place, a box holds it and gives it back',
+  async run(p, base, _device, { screens = SCREENS, plant, known = KNOWN } = {}) {
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) for (const [k, v] of Object.entries(${JSON.stringify(WEEK)})) if (!localStorage.getItem(k)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));` });
+    const found = []; for (const s of screens) found.push(...(await walk(p, base, s, plant)));
+    const fresh = found.filter((f) => !Object.hasOwn(known, f)), gone = Object.keys(known).filter((k) => !found.includes(k) && screens.some(([w]) => k.startsWith(`${w}:`)));
+    if (fresh.length || gone.length) throw Object.assign(new Error([...fresh, ...gone.map((g) => `mended, so take its line out of KNOWN in tools/e2e/by-keys.mjs: ${g}`)].join('\n')), { found });
+    return { screens: screens.length, known: found.length };
+  },
+};
