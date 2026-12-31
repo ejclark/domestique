@@ -1,0 +1,4 @@
+pass  one lift large on a laptop, a TV and a phone on its side, and in a half-done workout  92357 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":104846,"results":[{"name":"one lift large on a laptop, a TV and a phone on its side, and in a half-done workout","device":"pixel6","ok":true,"ms":92357,"detail":{"looked":25}}]}
+(node:2614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
