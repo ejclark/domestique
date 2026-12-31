@@ -58,8 +58,9 @@ const WALKS = [
     await snap('on-set', 'You are in the first real set of pull-ups.');
     await h.say('done'); await h.run(4);
     if (await h.up('ask')) await h.say('two left');
-    await h.toLift(/pull-up/i); await h.run(8); await h.say('done'); await h.run(3); await h.say('I got two'); await h.run(5);
+    await h.toLift(/pull-up/i); await h.run(14); await h.say('done'); await h.run(3); await h.say('I got two'); await h.run(5);
     await snap('on-short', 'You meant to do three and got two.');
+    await h.until(`!/bench/i.test(document.getElementById('live').textContent) || ${live}.screen === 'set'`, 60);
     await h.tap('how'); await h.run(3);
     await snap('on-how', 'You asked how a pull-up goes.');
     if (await h.up('how')) await h.tap('how');
@@ -68,14 +69,14 @@ const WALKS = [
     await toTheEnd(h, p); await h.run(8);
     await snap('on-finish', 'You finished the workout.');
     const sets = await p.evaluate(SETS); console.log('bar on:', sets.join(', '));
-    await must(count(sets, 'pull-up') === 4 && count(sets, 'pull-up slow') === 2 && count(sets, 'db-bench') === 4 && count(sets, 'hammer-curl') === 2, `saved with the bar: ${sets.join(', ')}`);
+    await must(count(sets, 'pull-up') === 4 && count(sets, 'pull-up slow') >= 2 && count(sets, 'db-bench') === 4 && count(sets, 'curl') === 2, `saved with the bar: ${sets.join(', ')}`);
   } },
   { name: 'bar-off', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) {
     await snap('off-start', 'You open today\'s workout.');
     await begin(h); await toTheEnd(h, p); await h.run(8);
     await snap('off-finish', 'You finished the workout.');
     const sets = await p.evaluate(SETS); console.log('bar off:', sets.join(', '));
-    await must(!count(sets, 'pull-up') && count(sets, 'db-bench') === 4 && count(sets, 'hammer-curl') === 4, `saved without the bar: ${sets.join(', ')}`);
+    await must(!count(sets, 'pull-up') && count(sets, 'db-bench') === 4 && count(sets, 'curl') === 4, `saved without the bar: ${sets.join(', ')}`);
   } },
   { name: 'said', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) { // the bar told to the coach before the first set, and the page loaded again halfway, as an update does
     await begin(h);

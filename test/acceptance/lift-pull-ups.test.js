@@ -6,11 +6,14 @@ import { DAYS, JOINS, SPLITS, resolveDay, weeklySets } from '../../src/strength/
 import { buildSteps, estimates } from '../../src/strength/planner.js';
 import { liftUpdates, nextForWorkout, nextTime } from '../../src/strength/progression.js';
 import { nextText, targetText, setLine } from '../../src/strength/words.js';
-import { followSet, comingAim } from '../../src/strength/next-load.js';
+import { comingAim } from '../../src/strength/next-load.js';
 import { backupOf } from '../../src/strength/swap.js';
 import { parseHeard } from '../../src/strength/heard.js';
 import { Session } from '../../src/strength/session.js';
 import { barLine } from '../../src/strength/buddy-words.js';
+import { FITS } from '../../src/home/sets-fit.js';
+import { countWords } from '../../src/strength/live-ui.js';
+import { gym } from '../strength/buddy-gym.js';
 
 const KIT = { ...DEFAULT_KIT, pullbar: true };
 const day = (id, kit = KIT, more = {}) => resolveDay(id, { kit, ...more });
@@ -62,6 +65,9 @@ test('Q: when do I do more? All four sets with room to spare, then one rep more'
   assert.equal(nextTime(item({ reps: 5 }), sets(5, 5, 5, 4), KIT).reps, 5, 'one short: the same again');
   assert.equal(nextTime(item({ reps: 6 }), sets(6, 5, 4, 3), KIT).reps, 4, 'far short: one above the fewest');
   assert.equal(nextTime(item(), sets(3, 3), KIT).reps, 3, 'half the sets: no more yet');
+  assert.equal(nextTime(item({ reps: 6 }), sets(3), KIT).reps, 6, 'one set and home: it says nothing'); assert.equal(nextTime(item({ reps: 6 }), sets(6, 3), KIT).reps, 4, 'half of them does');
+  const [a, ...rest] = sets(5, 5, 5, 5); assert.deepEqual([{ unsure: true }, { cut: true }].map((x) => { const n = nextTime(item({ reps: 5 }), [{ ...a, ...x }, ...rest], KIT); return [n.action, n.reps]; }), [['hold', 5], ['hold', 5]]);
+  for (const done of [sets(3, 3, 3, 3), sets(3, 2, 1, 1), sets(10, 10, 10, 10)]) { const n = nextTime(item({ reps: done[0].reps }), done, KIT); assert.deepEqual([n.weight, n.from], [0, 0], 'never a weight'); }
   assert.equal(nextTime(item({ reps: 10 }), sets(10, 10, 10, 10), KIT).stage, 'tempo');
   assert.equal(nextTime(item({ reps: 10, tempo: true }), sets(10, 10, 10, 10), KIT).stage, 'set');
   assert.match(nextText(nextTime(item(), sets(3, 3, 3, 3), KIT), EXERCISES['pull-up']), /^Up next time: 4 reps a set$/);
@@ -78,13 +84,34 @@ test('Q: my reps ran out. The sets left become slow lowers, and those are no pul
   const s = new Session(buildSteps(day('u4a'), { kit: KIT }));
   s.start(0); s.done(30_000); s.go(40_000); s.done(70_000); // the warm-up, then the first set
   const row = s.log.at(-1); assert.deepEqual([row.ex, row.kind], ['pull-up', 'work']);
-  s.fix(s.log.length - 1, { reps: 2 }); followSet(s, row, KIT);
+  s.fix(s.log.length - 1, { reps: 2 }); 
   const left = s.steps.slice(s.i + 1).filter((x) => x.ex === 'pull-up' && x.kind === 'work');
   assert.equal(left.length, 3); assert.ok(left.every((x) => x.lower && x.own && x.reps === 3));
+  assert.match(countWords(null, left[0])[0], /slow lowers/, 'said over the set as well');
+  s.fix(s.log.length - 1, { reps: 3 }); assert.ok(s.steps.every((x) => !x.lower), 'I had miscounted: they are pull-ups again');
+  s.lowerFrom('pull-up'); s.fix(s.log.length - 1, { reps: 3 }); assert.ok(s.steps.some((x) => x.lower), 'asked for in words, they stay');
   assert.match(targetText(left[0]), /up on a chair, 5 s down/);
   assert.equal(nextTime(item(), [{ ...sets(2)[0] }, ...sets(3, 3, 3).map((x) => ({ ...x, lower: true }))], KIT).reps, 3);
   assert.equal(nextTime(item({ reps: 5 }), [...sets(5, 5, 2), { ...sets(3)[0], lower: true }], KIT).reps, 3);
   assert.equal(comingAim(s, KIT, () => {})?.id === 'pull-up', false, 'no weight to set on it');
+});
+
+test('Q: which sets do slow lowers touch? Those of this lift still to come, and the one in front of me before I start; never the others', () => {
+  const fresh = () => new Session(buildSteps(day('u4a'), { kit: KIT })), low = (s) => s.steps.flatMap((x, k) => (x.lower ? [`${x.ex} ${x.set}`] : []));
+  const s = fresh(); s.lowerFrom('pull-up', { now: true }); assert.deepEqual(low(s), ['pull-up 1', 'pull-up 2', 'pull-up 3', 'pull-up 4']);
+  const [only] = [{ ...day('u4a'), items: [day('u4a').items[0]] }], one = new Session(buildSteps(only, { kit: KIT }).filter((x) => x.kind === 'work')); one.lowerFrom('pull-up', { now: true }); assert.equal(low(one).length, 4, 'nothing begun: this one too');
+  const b = new Session(buildSteps(only, { kit: KIT }).filter((x) => x.kind === 'work')); b.start(0); b.lowerFrom('pull-up', { now: true }); assert.deepEqual(low(b), ['pull-up 2', 'pull-up 3', 'pull-up 4'], 'in the middle of a set: the ones after it');
+  b.done(30_000); b.go(40_000); b.done(70_000); b.fix(1, { reps: 1 }); assert.equal(b.steps[2].fell, undefined, 'fewer slow ones than planned is no new short set');
+  b.fix(0, { reps: 3 }); assert.deepEqual(low(b).slice(-2), ['pull-up 3', 'pull-up 4']);
+});
+
+test('Q: I say "I got two" and nothing else. Does it notice?', async () => {
+  const workout = { name: 'Day T', items: [{ ex: 'pull-up', sets: 4, low: 3, high: 10, reps: 3, weight: 0 }, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
+  for (const lines of [['done', 'I got two'], ['done two reps'], ['I got two']]) {
+    const g = gym({ key: null, workout }); await g.wait(20); await g.say('ready'); await g.wait(20); const from = g.now();
+    for (const l of lines) { await g.say(l); await g.wait(6); }
+    assert.equal(g.session.steps.filter((x) => x.lower).length, 3, lines.join()); assert.equal(g.since(from).filter((t) => /Slow lowers from here/.test(t)).length, 1, lines.join());
+  }
 });
 
 test('Q: can I just say it? The bar, and the slow lowers', () => {
@@ -99,4 +126,8 @@ test('Q: can I just say it? The bar, and the slow lowers', () => {
 test('Q: swap? Palms toward me, and with no bar there the row', () => {
   assert.equal(backupOf('pull-up', KIT, ids(day('u4a'))), 'chin-up');
   assert.equal(backupOf('pull-up', DEFAULT_KIT, []), 'cs-row');
+});
+
+test('Q: I ticked it on my phone. Is it ticked on the laptop? Every piece of gear there is travels', () => {
+  assert.deepEqual(FITS.kit({ kit: KIT, seen: true }, true).kit, KIT);
 });

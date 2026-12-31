@@ -173,13 +173,14 @@ export const commands = {
           this.lastSaid = cmd.reps != null ? 'reps' : 'rir';
           const limit = this.limits.follow(s.log.at(-1));
           if (limit || cmd.reps == null || !this.settles(s.log.at(-1))) this.limitSays(limit);
+          if (cmd.reps != null && this.ranOut(s.log.at(-1))) this.reply(W.LOWERS_NEXT);
         }
         this.log.sets(s.log);
         return true;
       case 'number':
       case 'log':
         // "I could only do 8" ends the set with 8. A bare count, or one too soon to be a whole set, is counting out loud.
-        if (s.phase === 'set' && (cmd.reps > 2 || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && (!s.step.side || this.setIsDue(t)) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
+        if (s.phase === 'set' && (cmd.reps > 2 || (EXERCISES[s.step.ex].climbs && /\bgot\b/.test(normal(text))) || /\b(only|just) (did|got)\b/.test(normal(text))) && this.setCanEnd(t) && (!s.step.side || this.setIsDue(t)) && /\b(i|only|just|got|did|thats|that)\b/.test(normal(text))) return this.command({ ...cmd, type: 'done' }, text);
         if (s.phase === 'set') return cmd.type === 'number' && (this.count('at', cmd.n), true); // the rep they are on, for the count
         if (s.phase === 'rest' && s.log.at(-1)?.kind === 'warmup' && (cmd.type === 'log' || cmd.n <= MOST_REPS)) return this.warmUpReps(cmd.reps ?? (cmd.n > 4 ? cmd.n : null)); // never the set before it, and never a weight
         return numbers ? this.numbers(numbers, text) : false;
@@ -608,7 +609,7 @@ export const commands = {
     if (limit) return this.limitSays(limit);
     if (owed) return this.reply(W.IN_ALL_LINE, { asks: true }), true;
     if (reps != null && this.settles(row)) return true;
-    if (EXERCISES[row.ex].climbs && this.session.next?.ex === row.ex && this.session.next.lower && !row.lower) return this.reply(`${W.ackLine({ reps, rir })} ${W.LOWERS_NEXT}`), true;
+    if (reps != null && this.ranOut(row)) return this.reply(`${W.ackLine({ reps, rir })} ${W.LOWERS_NEXT}`), true;
     if (missedLow(this.session, row)) {
       const line = this.changeWeight('lighter');
       if (line) return this.reply(`Under the range. ${line}`, { passing: true }), true;
@@ -820,6 +821,11 @@ export const commands = {
     if (next) this.loads[row.ex] = next.weight;
     if (limit) return `${row.weight} for that one. ${limit}`;
     return `${W.loadSay(row, this.kit)} for that one.${next ? ` Next set, ${W.loadSay(next, this.kit)}.` : ''}`;
+  },
+
+  /** This set fell short, so the ones after it are slow lowerings (session.js ranOut). */
+  ranOut(row) {
+    return !row.lower && this.session.steps.some((s, k) => k > this.session.i && s.ex === row.ex && s.fell === row.set);
   },
 
   /** "Slow lowers": the rest of a pull-up's sets as lowerings, by voice or by tap. @returns {boolean} handled */

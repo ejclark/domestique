@@ -633,7 +633,8 @@ function drawKit() {
   $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
     const input = el('input', { type: 'checkbox', checked: Boolean(store.kit[k]) });
     input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
-    return el('label', {}, input, ` ${label}`, ...(k === 'pullbar' && store.kit.pullbar ? [el('small', { className: 'st-sub', textContent: BAR_CHECK })] : []));
+    const note = k === 'pullbar' && store.kit.pullbar && el('small', { className: 'st-sub st-kit-note', textContent: BAR_CHECK });
+    return el('label', {}, input, note ? el('span', {}, label, note) : ` ${label}`);
   }));
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
 }
@@ -1775,7 +1776,7 @@ function drawLiftCtl(v, question) {
   $('leave').title = back || 'Back to today';
   $('leave').setAttribute('aria-label', back || 'Back to today. The workout goes on');
   $('swap').hidden = v.phase === 'set' || !ex || !(run.swapped?.[ex] ?? backupOf(ex, run.kit, run.workout.items.map((it) => it.ex)));
-  $('lowers').hidden = v.phase === 'set' || !ex || !EXERCISES[ex].climbs || !run.session.steps.slice(run.session.i).some((s) => s.ex === ex && s.kind === 'work' && !s.lower);
+  $('lowers').hidden = v.phase === 'set' || !ex || !EXERCISES[ex].climbs || !run.session.log.some((r) => r.ex === ex && r.kind === 'work') || !run.session.steps.slice(run.session.i).some((s) => s.ex === ex && s.kind === 'work' && !s.lower);
   if (optionsAt !== `${v.phase}${run.session.i}`) optionsAt = null; // folded again with the next set or rest
   const fixing = v.phase === 'rest' && run.open === run.session.i && Boolean(v.asking); // its buttons have the options' place, and the same way out
   const open = v.phase === 'ready' || fixing || optionsAt !== null || Boolean(run.session.dropped);

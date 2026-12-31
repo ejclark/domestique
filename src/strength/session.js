@@ -13,6 +13,7 @@
  * several (a sleeping phone), only the latest is fired.
  */
 
+import { EXERCISES } from './library.js';
 import { leftSec } from './planner.js';
 import { back, tried } from './step-back.js';
 
@@ -414,7 +415,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) told(row, reps), this.shorts.delete(row);
+    if (reps != null) told(row, reps), this.shorts.delete(row), this.ranOut(row);
     if (reps != null) this.short();
     if (weight != null) row.weight = Math.max(0, weight);
   }
@@ -489,7 +490,7 @@ export class Session {
   fix(i, { reps = null, rir = null }) {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
-    if (reps != null) told(row, reps), this.shorts.delete(row);
+    if (reps != null) told(row, reps), this.shorts.delete(row), this.ranOut(row);
     else if (rir > 0) this.whole(row);
     if (reps != null && i === this.log.length - 1) this.short();
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
@@ -512,6 +513,7 @@ export class Session {
     if (!row || (row.toldReps && !this.shorts.has(row))) return null;
     const reps = Math.max(0, this.planned(row) - n);
     told(row, reps);
+    this.ranOut(row);
     this.shorts.set(row, n);
     return reps;
   }
@@ -521,6 +523,7 @@ export class Session {
     if (!this.shorts.delete(row)) return;
     row.reps = this.planned(row);
     delete row.toldReps;
+    this.ranOut(row);
   }
 
   /** The reps of the warm-up just done, as they were told: kept with it, and counted for nothing. @param {number} reps @returns {boolean} */
@@ -569,12 +572,20 @@ export class Session {
     });
   }
 
-  /** The working sets of a bodyweight lift still to come, done as slow lowerings: up on a chair, a slow way down, LOWERS of them, at their own pace. @returns {boolean} false: none left */
-  lowerFrom(ex, { now = false } = {}) {
+  /** The working sets of a bodyweight lift still to come, done as slow lowerings: up on a chair, a slow way down, LOWERS of them, at their own pace. fell: the set that ran out of reps. @returns {boolean} false: none left */
+  lowerFrom(ex, { now = false, fell = null } = {}) {
     const mine = (s, k) => k >= this.i + (now && this.phase === 'ready' ? 0 : 1) && s.ex === ex && s.kind === 'work' && !s.lower;
     if (!this.steps.some(mine)) return false;
-    this.steps = this.steps.map((s, k) => (mine(s, k) ? { ...s, lower: true, own: true, reps: LOWERS, low: LOWERS, high: LOWERS, plan: s.plan ?? { reps: s.reps, low: s.low, high: s.high } } : s));
+    this.steps = this.steps.map((s, k) => (mine(s, k) ? { ...s, lower: true, own: true, was: { own: s.own, reps: s.reps, low: s.low, high: s.high, plan: s.plan }, ...(fell != null && { fell }), reps: LOWERS, low: LOWERS, high: LOWERS, plan: s.plan ?? { reps: s.reps, low: s.low, high: s.high } } : s));
     return true;
+  }
+
+  /** The reps of a set are known: under the fewest of the plan the sets after it are slow lowerings, and put right they are pull-ups again. Those asked for in words stay. */
+  ranOut(row) {
+    if (row.kind !== 'work' || row.lower || !EXERCISES[row.ex]?.climbs) return;
+    const x = this.steps.find((s) => s.ex === row.ex && s.kind === 'work' && s.set === row.set);
+    if (x && row.reps < (x.plan?.low ?? x.low)) return void this.lowerFrom(row.ex, { fell: row.set });
+    this.steps = this.steps.map((s, k) => { if (k <= this.i || s.ex !== row.ex || s.fell !== row.set) return s; const { lower, fell, was, ...rest } = s; return { ...rest, ...was }; });
   }
 
   /** What hurts now holds these lifts for the rest of the day, as it would have from the start (hurt.js dayWith): their weight is the most they go to. @param {{ex: string, weight: number}[]} items */
