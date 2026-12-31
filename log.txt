@@ -1,0 +1,8 @@
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:994
+  twoMicsScenario,
+  ^
+
+ReferenceError: Cannot access 'twoMicsScenario' before initialization
+    at file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:994:3
+
+Node.js v22.24.0
