@@ -31,6 +31,7 @@
     & > .st-front > #front-position[hidden] { display: none; }
     & .st-tile-words > :is(.st-tile-name, .st-tile-dose) { display: none; }
     & .st-tile-words > .st-lbs { --step: 58px; --high: 52px; --lb: 25px; grid-area: load; width: 100%; max-width: none; margin: 14px 0 0; }
+    & .st-tile-words > .st-lbs > .st-lbs-n { grid-template-rows: calc(var(--lb) + 1px) 14px; } /* the unit clear of its number */
     & .st-tile-words > .st-tile-load { grid-area: load; margin-top: 14px; font-size: 18px; }
     & .st-tile-words > .st-note { grid-area: load; align-self: end; margin-bottom: -20px; font-size: 14px; }
     & .st-tile-words > .st-note:not(.st-went-up) { color: var(--text); } /* a guess is no fault */
