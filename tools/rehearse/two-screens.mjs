@@ -81,7 +81,8 @@ async function live(name, scene, { base, cdp, out, shots }) {
   let ahead = 0, s = null, l = null, down = false;
   const homeNow = () => real() + ahead;
   let pics = 0;
-  const picture = async (why) => { if (!shots) return; pics += 1; for (const [who, p] of [['a', a], ['b', b]]) if (p) { await p.evaluate('rehearsal.held = true'); writeFileSync(join(out, `${name}-${String(pics).padStart(2, '0')}-${why.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${who}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 70 })).data, 'base64')); } };
+  /** What it shows is fetched in real time, so that is waited for. */
+  const picture = async (why) => { if (!shots) return; pics += 1; await wait(600); await tick(250); for (const [who, p] of [['a', a], ['b', b]]) if (p) { await wait(900); writeFileSync(join(out, `${name}-${String(pics).padStart(2, '0')}-${why.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${who}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 70 })).data, 'base64')); } };
   let saidTo = 0, lastKey = '', lastSecond = '';
   const apart = {}, over = [], differs = [], waits = [], rests = [], moves = [], done = [], bars = new Set();
   /** Half a second goes by, on both. */
