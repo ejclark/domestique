@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "on one pile",
+  "--shots",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 34
+}
