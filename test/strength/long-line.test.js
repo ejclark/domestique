@@ -1,0 +1,105 @@
+/**
+ * A lifter who talks for half a minute to a browser that falls behind the longer one line stays open: how late do the words arrive, and how many are
+ * lost? The browser is made up after two workout reports (docs/lessons): in time for the first ten seconds of a line, then a word every two seconds,
+ * and in time again with the next line. What a real one does nobody can test here; the report of a workout says it (buddy-ui.js, `ears`).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Listener, LONG_MS, DEAD_MS } from '../../src/talk-listen.js';
+
+const STORY = 'we painted the shed on sunday and then the ladder broke so my neighbour came over with his own one . and we finished the door together before it got dark and cold . after that we made soup with everything left in the kitchen and it was good . I think the fence is next but only if the paint holds over the winter months'.split(' ');
+const WORD = 330, SLOW_AFTER = 10000, SLOW = 2000;
+
+/** Talk into it from t = 0; "." is a breath of 0.9 s. */
+function talk({ tends, behind = true, says = STORY }) {
+  let t = 0, id = 0, q = [];
+  const setTimer = (fn, ms) => { q.push({ id: (id += 1), at: t + ms, fn }); return id; }, clearTimer = (h) => { q = q.filter((x) => x.id !== h); };
+  const heard = [], states = [], sessions = [];
+  class R {
+    start() { sessions.push(this); this.words = []; this.line = []; this.from = null; this.open = true; this.at = t; setTimer(() => { if (this.open) { this.live = true; this.onstart?.(); } }, 150); this.next(); }
+    /** The words it has been given come out one by one, slower once the line is old. */
+    next() {
+      if (!this.open) return;
+      const old = behind && this.from !== null && t - this.from > SLOW_AFTER && !this.stopping;
+      setTimer(() => {
+        if (!this.open) return;
+        const w = this.words.shift();
+        if (w) { this.from ??= t; this.line.push(w.text); this.lastAt = t; this.give(false); }
+        else if (this.line.length && t - this.lastAt > 1500) { this.give(true); this.line = []; this.from = null; }
+        this.next();
+      }, old ? SLOW : 100);
+    }
+    give(isFinal) { this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: this.line.join(' '), confidence: isFinal ? 0.95 : 0 }], { isFinal })] }); }
+    stop() { this.live = false; this.stopping = true; setTimer(() => { if (!this.open) return; this.line.push(...this.words.map((w) => w.text)); if (this.line.length) this.give(true); this.open = false; this.onend?.(); }, 250); }
+    abort() { this.live = this.open = false; setTimer(() => this.onend?.(), 20); }
+  }
+  const l = new Listener({ Recognition: R, tends, onHeard: (text) => heard.push({ at: t, text }), onState: (s) => states.push(s), now: () => t, setTimer, clearTimer });
+  l.start();
+  const wind = (ms) => { const end = t + ms; for (;;) { const n = q.filter((x) => x.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0]; if (!n) break; t = n.at; q = q.filter((x) => x !== n); n.fn(); } t = end; };
+  wind(1000);
+  let said = 0;
+  for (const text of says) {
+    if (text === '.') { wind(900); continue; }
+    said += 1;
+    const s = sessions.at(-1);
+    if (s.live) s.words.push({ text });
+    wind(WORD);
+  }
+  const over = t;
+  wind(90000);
+  const got = heard.flatMap((h) => h.text.split(' '));
+  return { l, said, got, late: heard.at(-1).at - over, heard, states, sessions, wind };
+}
+
+test('Q: I talk for half a minute. Is the coach still catching up when I have stopped? It was, for more than half a minute; now it has my last word within two seconds', () => {
+  const before = talk({ tends: false }), after = talk({ tends: true });
+  assert.ok(before.late > 30000, `the made-up browser falls behind: ${before.late} ms`);
+  assert.ok(after.late < 3000, `${after.late} ms after the last word`);
+  assert.ok(after.l.renewed.long >= 1);
+});
+
+test('Q: Does closing a line cost me words? At most three in a hundred of a long story, and none twice', () => {
+  const { said, got } = talk({ tends: true });
+  assert.ok(said - got.length <= Math.ceil(said * 0.03) && got.length <= said, `${got.length} of ${said} came through`);
+  let i = 0;
+  for (const w of got) { i = STORY.indexOf(w, i) + 1; assert.ok(i > 0, `"${w}" out of its place or twice`); }
+});
+
+test('Q: No breath at all for half a minute, and the browser slow: does it still get there?', () => {
+  const says = STORY.filter((w) => w !== '.'), r = talk({ tends: true, says });
+  assert.ok(r.late < 4000, `${r.late} ms`);
+  assert.ok(r.got.length >= r.said - 8, `${r.got.length} of ${r.said}`);
+});
+
+test('Q: A short line, a command: is anything closed on it? No, and a browser that keeps up is left alone until a breath', () => {
+  const short = talk({ tends: true, says: 'okay that was heavy . ready'.split(' ') });
+  assert.equal(short.l.renewed.long, 0);
+  assert.equal(talk({ tends: false }).l.renewed.long, 0, 'a phone closes its own lines: nothing changes there');
+  assert.ok(LONG_MS >= 6000);
+});
+
+test('Q: The microphone stops and the browser says nothing about it. Do I have to press it again? No: a session without a sound for a minute is replaced', () => {
+  const r = talk({ tends: true, says: ['ready'] }), n = r.sessions.length;
+  r.sessions.at(-1).words = []; // from here on it is dead
+  r.wind(DEAD_MS + 1000);
+  assert.ok(r.sessions.length > n && r.l.renewed.dead >= 1);
+  const last = r.sessions.at(-1);
+  last.words.push({ text: 'done' });
+  r.wind(5000);
+  assert.equal(r.heard.at(-1).text, 'done');
+  assert.ok(!r.states.includes('no-mic'), 'and it is no trouble to tell him about');
+});
+
+test('Q: Another program takes the microphone for a moment, and the browser calls that "not allowed". Does it come back by itself? Yes, where it had listened before; one that was never allowed stays off', () => {
+  const r = talk({ tends: true, says: ['ready'] }), n = r.sessions.length, s = r.sessions.at(-1);
+  s.onerror({ error: 'not-allowed' });
+  s.open = false;
+  s.onend();
+  assert.equal(r.states.at(-1), 'blocked');
+  r.wind(3000);
+  assert.ok(r.sessions.length > n);
+  assert.equal(r.states.at(-1), 'listening');
+  const never = new Listener({ Recognition: class { start() { this.onerror({ error: 'not-allowed' }); this.onend(); } abort() {} }, tends: true, onHeard() {}, onState() {} });
+  never.start();
+  assert.equal(never.on, false);
+});

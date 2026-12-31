@@ -41,7 +41,6 @@
 @media (orientation: landscape), (min-width: 600px) {
   .st-lift #live[data-screen="set"] > .st-done { white-space: pre-line; } /* "Through?" over "Set done"; upright they share a line */
   .st-lift #live[data-screen="set"][data-count="finished"][data-buttons="true"] > .st-set-say { font-size: var(--say); } /* the way out of a set that waits is read from the mat, buttons or not */
-  .st-lift #live[data-long="true"] > .st-done { outline-offset: -6px; } /* it stands in the corner: a ring round the outside was cut off */
   /* The question stands at the foot and the lifter in what is left above it: they are still being shown how to get up */
   .st-lift #live[data-screen="rest"][data-felt="true"] > .st-ask-box[data-kind="coach"] { grid-area: 6 / 1 / -1 / 3; }
   .st-lift #live[data-screen="rest"][data-felt="true"]:has(> .st-ask-box[data-kind="coach"]:not([hidden])) > .st-stage { visibility: visible; grid-row: 2 / 6; }

@@ -120,11 +120,11 @@ test('"done done" is done, and so is what is written for it once the count is th
   assert.equal(phase(g), 'set0');
 });
 
-test('"Through?" takes a yes', async () => {
+test('"Rest now?" takes a yes', async () => {
   const g = await start();
   await g.say('ready');
   await g.wait(56);
-  assert.match(g.all(), /Press Done|Say done|Through\?/);
+  assert.match(g.all(), /Press Done|Say done|Rest now\?/);
   await g.say('yeah');
   assert.equal(phase(g), 'rest0');
 });

@@ -27,19 +27,30 @@
   .st-lift #live:is([data-screen="ready"], [data-screen="set"]) > .st-load-pick small { display: none; }
   .st-lift #live:is([data-screen="ready"], [data-screen="set"]) > .st-load-pick .st-lbs-n { padding-bottom: 0; }
 }
-/* A laptop, a TV: under the steps, over "I'm ready" */
+/* A laptop, a TV: a step lighter and a step heavier stand right beside the weight, in the one line that says it, before the first set, in a set and in a
+   rest. They are there with the microphone on and the mouse at rest, and nothing else has their place (live-ui.js byStep) */
+:is(.st-by-step, .st-warm-for, .st-next-lb) { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
-  .st-lift #live#live[data-screen="ready"] > .st-load-pick:not([hidden]) { grid-area: said; align-self: end; z-index: 1; max-width: 320px; margin: 0 0 24px; padding: 0; border: 0; }
-  .st-lift #live#live[data-screen="ready"] > .st-load-pick > .st-lbs { --high: 60px; }
-  .st-lift #live#live[data-screen="set"] > .st-load-pick:not([hidden]) { grid-area: say; align-self: end; z-index: 2; width: 358px; margin: 0 0 163px; padding: 0; border: 0; } /* over the count's buttons; the seconds until it starts go up into the empty part over it */
-  #live#live[data-screen="set"]:has(> .st-load-pick:not([hidden])) > .st-count-in { translate: 0 -60px; }
-  #live#live[data-screen="set"] > .st-load-pick > .st-lbs { --high: 40px; --lb: 21px; }
-  #live#live[data-screen="set"] > .st-load-pick small { display: none; }
-  #live#live[data-screen="set"] > .st-load-pick .st-lbs-n { padding-bottom: 0; }
-
-  #live#live[data-screen="rest"] .st-next-target > .st-cell:has(> .st-on-weight) { position: relative; padding-right: 18px; }
+  .st-lift #live#live .st-by-step { display: inline-block; position: relative; z-index: 1; width: 34px; min-height: 0; height: 32px; margin: 0 8px 0 0; padding: 0; border: 0; border-radius: 9px; background: var(--track); color: var(--strong); font: 700 22px/32px var(--font-text); text-align: center; vertical-align: 1px; }
+  .st-lift #live#live .st-by-step ~ .st-by-step { margin: 0 0 0 8px; }
+  .st-lift #live#live .st-by-step:disabled { opacity: 0.35; }
+  #live#live:has(.st-bench-say) .st-per > .st-hand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #live#live:has(.st-bench-say) :is(.st-next-target, [data-screen="ready"] > .st-target) { gap: 18px; }
+  #live#live[data-screen="rest"] .st-next-target > .st-cell:has(> .st-on-weight) { position: relative; }
   .st-next-target > .st-cell > .st-on-weight { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
-  .st-next-target > .st-cell > .st-on-weight-go { display: block; position: absolute; right: 4px; top: 13px; width: 6px; height: 6px; border: solid var(--text); border-width: 0 2px 2px 0; rotate: 45deg; }
+  /* what a warm-up is for, over the lift's name: in a rest with "Next", before the first set by itself */
+  .st-next-set > .st-warm-for { display: inline; color: var(--strong); }
+  #live#live[data-screen="ready"] > .st-target { position: relative; }
+  #live#live[data-screen="ready"] > .st-target > .st-warm-for { display: block; position: absolute; left: 0; top: -90px; color: var(--strong); font: 600 18px/26px var(--font-text); white-space: nowrap; }
+  /* a set under way keeps its weight: the next one's stands at the end of its line */
+  .st-set-what > .st-next-lb { display: inline-flex; align-items: center; }
+  .st-set-what > .st-next-lb > small { margin-right: 10px; color: var(--muted); font: 600 18px/38px var(--font-text); }
+  .st-set-what > .st-next-lb > b { font: inherit; }
+  /* Beside him there is no width for one line: the two steps stand under the weight */
+  #live#live[data-tall="true"] :is(.st-next-target, [data-screen="ready"] > .st-target) > .st-cell:has(> .st-by-step) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.28em; width: 150px; order: 2; }
+  .st-lift #live#live[data-tall="true"] .st-by-step { order: 1; width: 48px; margin: 5px 8px 0 0; }
+  #live[data-tall="true"] > .st-set-what > .st-next-lb { display: flex; flex-wrap: wrap; width: 150px; line-height: 27px; }
+  #live[data-tall="true"] > .st-set-what > .st-next-lb > small { font-size: 17px; line-height: 27px; }
 }
 /* A phone on its side: in the column beside him, where the weight stands */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {

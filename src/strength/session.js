@@ -81,6 +81,7 @@ export class Session {
     this.i = 0;
     this.log = [];
     this.pending = null; // index in log awaiting a reps-in-reserve answer
+    this.shorts = new Map(); // sets kept as so many short of the plan: the row, and how many (short-set.js)
     this.restEnd = 0;
     this.restSec = 0;
     this.fired = new Set();
@@ -390,6 +391,7 @@ export class Session {
     if (this.pending == null) return [];
     this.alive(now);
     this.log[this.pending].rir = Math.max(0, Math.min(4, n));
+    if (n > 0) this.whole(this.log[this.pending]);
     this.pending = null;
     if (this.phase === 'checkin') return this.finish(now);
     return [{ type: 'rir-logged', n }];
@@ -405,7 +407,7 @@ export class Session {
   adjust({ reps, weight }) {
     const row = this.log[this.pending ?? this.log.length - 1];
     if (!row) return;
-    if (reps != null) told(row, reps);
+    if (reps != null) told(row, reps), this.shorts.delete(row);
     if (reps != null) this.short();
     if (weight != null) row.weight = Math.max(0, weight);
   }
@@ -480,11 +482,45 @@ export class Session {
   fix(i, { reps = null, rir = null }) {
     const row = this.log[i];
     if (!row || row.kind !== 'work') return false;
-    if (reps != null) told(row, reps);
+    if (reps != null) told(row, reps), this.shorts.delete(row);
+    else if (rir > 0) this.whole(row);
     if (reps != null && i === this.log.length - 1) this.short();
     if (rir != null) row.rir = Math.max(0, Math.min(4, rir));
     row.told = true;
     if (rir != null && this.pending === i) this.pending = null;
+    return true;
+  }
+
+  /** The reps the plan had for a set that is done. @param {object} row */
+  planned(row) {
+    return this.steps.find((x) => x.ex === row.ex && x.kind === row.kind && x.set === row.set)?.reps ?? row.reps;
+  }
+
+  /**
+   * Set i ended so many reps before the plan's last one. A count somebody gave stays: it already says so. @param {number} i @param {number} n
+   * @returns {number|null} the reps it is kept with; null: the count stays as it is
+   */
+  cutBy(i, n) {
+    const row = this.log[i];
+    if (!row || (row.toldReps && !this.shorts.has(row))) return null;
+    const reps = Math.max(0, this.planned(row) - n);
+    told(row, reps);
+    this.shorts.set(row, n);
+    return reps;
+  }
+
+  /** "Two left" after "one short": the set was whole after all. */
+  whole(row) {
+    if (!this.shorts.delete(row)) return;
+    row.reps = this.planned(row);
+    delete row.toldReps;
+  }
+
+  /** The reps of the warm-up just done, as they were told: kept with it, and counted for nothing. @param {number} reps @returns {boolean} */
+  warmedUp(reps) {
+    const row = this.log.at(-1);
+    if (row?.kind !== 'warmup') return false;
+    told(row, reps);
     return true;
   }
 

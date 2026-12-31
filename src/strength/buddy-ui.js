@@ -176,6 +176,7 @@ export function setupBuddy({ storage, voice, wanted }) {
     mic = 'opening';
     ear = new Listener({
       Recognition,
+      tends: !/Android|iPhone|iPad/i.test(globalThis.navigator?.userAgent ?? ''),
       onWords: (text) => buddy === mine && mine.words(text), // as they come in, so it stops talking at the first ones
       coachTalking: () => voice.active(),
       onHeard: (text, conf, over, when) => buddy === mine && mine.heard(text, conf, over, when),

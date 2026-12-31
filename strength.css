@@ -336,7 +336,6 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-goflash b { font: 700 min(58vw, 300px)/0.85 var(--font-num); letter-spacing: -0.06em; }
 .st-goflash span { font: 700 34px/1.1 var(--font-num); text-align: center; padding: 0 16px; }
 #live[data-long="true"] > .st-note { font: 700 20px/1.3 var(--font-text); color: var(--warn); }
-#live[data-long="true"] > .st-done { outline: 6px solid var(--warn); outline-offset: 3px; }
 
 /* The lift on screen: its pictures, and out of it */
 .st-lift-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
