@@ -1,0 +1,3 @@
+{"incline-press":{"log":[["pair",0],["rep",3.6],["in",7.7],["pair",10.5],["rep",14.5],["in",18.5],["pair",21.4]],"perSecond":60,"slow":0,"tapHolds":true,"tapGoesOn":true,"wide":412},"curl":{"log":[["pair",0],["rep",3.6],["pair",8],["rep",11.7],["pair",16.1],["rep",19.7]],"perSecond":60,"slow":0,"tapHolds":true,"tapGoesOn":true,"wide":412}}
+(node:2534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
