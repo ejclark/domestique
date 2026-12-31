@@ -12,7 +12,6 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -55,7 +54,7 @@ const DO = {
   },
 };
 
-/** A walk, without its pictures and packed: a look brings home a few MB. */
+/** A walk, without its pictures: a look brings home a few MB. */
 async function walked(root, page, out) {
   const { walk } = await import('./walk.mjs');
   const { load } = await import('./gate.mjs');
@@ -64,8 +63,6 @@ async function walked(root, page, out) {
     try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return; } }
   }
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
-  writeFileSync(join(out, 'seen.jsonl.gz'), gzipSync(readFileSync(join(out, 'seen.jsonl'))));
-  rmSync(join(out, 'seen.jsonl'));
 }
 
 async function main(a) {

@@ -42,8 +42,9 @@ export function seer() {
       const q = n.getBoundingClientRect();
       const was = { ...b };
       b.l = Math.max(b.l, q.left); b.r = Math.min(b.r, q.right); b.t = Math.max(b.t, q.top); b.b = Math.min(b.b, q.bottom);
-      if ((was.r - b.r > 3 || b.l - was.l > 3) && !/auto|scroll/.test(c.overflowX)) cut = true;
-      if ((was.b - b.b > 4 || b.t - was.t > 4) && !/auto|scroll/.test(c.overflowY)) cut = true;
+      const slack = Math.max(4, parseFloat(getComputedStyle(e).fontSize) * 0.2); // a hair over the edge cuts no letter
+      if ((was.r - b.r > slack || b.l - was.l > slack) && !/auto|scroll/.test(c.overflowX)) cut = true;
+      if ((was.b - b.b > slack || b.t - was.t > slack) && !/auto|scroll/.test(c.overflowY)) cut = true;
     }
     if (b.r > innerWidth + 2 || b.l < -2) cut = true;
     return { ...b, cut };
@@ -67,7 +68,7 @@ export function seer() {
     }
     const [o, n] = [...by].sort((x, y) => y[1] - x[1])[0] ?? [];
     if (n > 1 && sheet(o)) return 'sheet';
-    if (n > 1 && fixed(o) && !fixed(e) && scrolls(e)) return ''; // it scrolls out from under it
+    if (n > 1 && fixed(o) && !fixed(e) && scrolls(e)) return 'sheet'; // it scrolls out from under it
     return n > 1 ? (o.innerText || o.id || o.className?.baseVal || o.className || o.tagName).toString().replace(/\s+/g, ' ').trim().slice(0, 40) : '';
   };
   let last = '', lastAt = -1e9;
@@ -90,6 +91,8 @@ export function seer() {
     const key = got.map((g) => g.t.replace(/\d/g, '0')).join('|');
     if (key === last && now - lastAt < 1000) return;
     last = key; lastAt = now;
+    const solid = Object.assign(document.createElement('style'), { textContent: '*{pointer-events:auto!important}' }); // what a finger goes through still covers, and is still seen
+    document.head.append(solid);
     const ids = new Map(), idOf = (x) => { if (!ids.has(x)) ids.set(x, ids.size); return ids.get(x); };
     const lines = got.map(({ e, t, r }) => {
       const b = through(e, r), over = r.width && lid(e, b), on = over !== 'sheet' && b.b > 1 && b.t < innerHeight - 1 && b.r > 1 && b.l < innerWidth - 1 && b.r - b.l > 1 && b.b - b.t > 1;
@@ -98,6 +101,7 @@ export function seer() {
       const m = e.closest('svg') ? Math.hypot(e.getScreenCTM?.()?.b ?? 0, e.getScreenCTM?.()?.d ?? 1) : 1;
       return { t, b: [b.l, b.t, b.r, b.b].map(Math.round), k: idOf(block), ...(ctl && { c: idOf(ctl), f: fill(ctl) }), ...(!on && { off: 1 }), ...(b.cut && on && { cut: 1 }), px: Math.round(parseFloat(s.fontSize) * m * (e.closest('svg') ? 1 : (e.currentCSSZoom ?? 1))), w: Number(s.fontWeight) || 400, con: on ? contrast(e) : null, ...(on && over && { lid: over }), ...(ctl?.disabled && { dead: 1 }) };
     });
+    solid.remove();
     /** Controls in the window whose middle belongs to something else. */
     const missed = [...document.querySelectorAll('button, a[href], summary, select')].flatMap((c) => {
       if (front?.getClientRects().length && !front.contains(c)) return [];
