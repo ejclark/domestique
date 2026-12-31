@@ -1,0 +1,10 @@
+(node:2662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///home/runner/work/domestique/domestique/job/tools/proto/gear/walk.mjs:21
+    if (!/Floor press/.test(await plan())) throw new Error(`the plan stayed: ${await plan()}`);
+                                                 ^
+
+Error: the plan stayed: Dumbbell floor press4 sets of 9 at 35 lb, a first guess, in for dumbbell bench pressOne-arm dumbbell row4 sets of 10 at 35 lbOverhead dumbbell triceps extension4 sets of 11 at 8 lb, a first guess, in for close-grip dumbbell pressHammer curl4 sets of 10 at 17.5 lbLateral raise3 sets of 15 at 7.5 lb
+    at file:///home/runner/work/domestique/domestique/job/tools/proto/gear/walk.mjs:21:50
+
+Node.js v22.24.0
