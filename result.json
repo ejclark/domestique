@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/e2e/again.mjs",
+  "--only",
+  "a page that loads again",
+  "--times",
+  "30",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 112
+}
