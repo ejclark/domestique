@@ -4,7 +4,7 @@
  * screen shows (its words, and any that are cut or lie over one another), and what is saved. For the things a tired lifter does that no other
  * walk tries: a weight said at any moment, a vague answer, a long talk, Back, a reload. PRETEND: the lifter, the ear and the voice are made up.
  *
- *   node tools/look/ask.mjs run tools/rehearse/tired.mjs --out "{out}" --size laptop,phone --url <the live site> --steps '<JSON>'     (needs a browser)
+ *   node tools/look/ask.mjs run tools/rehearse/tired.mjs --out "{out}" --size laptop,phone,1873x1079 --url <the live site> --steps '<JSON>'     (needs a browser)
  *   ... --solid: the 3D lifter in the pictures, drawn by the processor and only when a picture is taken     --days 24: how long the lifter has been at it
  *
  * A step: {say, wait}  {run: seconds}  {until: "set|rest|held|ready|end", max}  {tap: "#sel"}  {reload: true}  {back: true}  {js: "..."}  {set: n}: so many plain
@@ -44,7 +44,7 @@ const site = await serve(), base = opt('--url', site.url), browser = await launc
 if (opt('--url')) console.log(`live: ${await (await fetch(`${base}version.json`)).text()}`);
 
 async function walk(size) {
-  const { device, seat } = SIZES[size], p = await cdp.page(device), rows = [];
+  const own = /^(\d+)x(\d+)$/.exec(size), { device, seat } = own ? { device: { ...SIZES.laptop.device, metrics: { ...SIZES.laptop.device.metrics, width: Number(own[1]), height: Number(own[2]) } }, seat: 'mac' } : SIZES[size], p = await cdp.page(device), rows = [];
   let n = 0, said = 0, heardAt = 0;
   const sec = () => p.evaluate('rehearsal.sec()'), run = (s) => p.evaluate(`rehearsal.run(${Math.round(s * 1000)})`);
   const write = (row) => { rows.push(row); writeFileSync(join(out, `${size}.json`), `${JSON.stringify({ size, rows, errors: p.errors }, null, 1)}\n`); };

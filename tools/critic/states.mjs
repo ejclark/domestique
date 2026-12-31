@@ -361,7 +361,7 @@ export const WALKS = [
     await h.toLift(/squat/i);
     await h.until(counts('finished'), 120);
     await h.until(`/\\?/.test(document.getElementById('done').textContent)`, 40);
-    await snap('asked-through', 'You did the last rep of the set a while ago. The coach has just asked "Through?".');
+    await snap('asked-through', 'You did the last rep of the set a while ago. The coach has just asked "Rest now?".');
     await h.say('done');
     await h.toLift(/bench press/i);
     await h.until(counts('finished'), 120); await h.say('done'); // the warm-up
