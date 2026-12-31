@@ -1,4 +1,4 @@
-# 0137 The place stays under a key
+# 0139 The place stays under a key
 
 - Status: proposed
 - Date: 2026-12-31
@@ -6,7 +6,7 @@
 - Extends: 0022 (ideas, not a stack), 0049 (the browser run in the gate), 0117 (no process somebody has to keep alive)
 
 ## Context
-Screens here are written by AI. Names and contrast are checked, behavior by key wasn't. On ten screens axe-core 4.14 found two faults of WCAG A or AA. A walk by key found that seven of eleven presses in
+Screens here are written by AI. Names and contrast are checked, behavior by key wasn't. axe-core 4.14 found two faults of WCAG A or AA on ten screens, and two kinds more at 176 moments of a workout. A walk by key found that seven of eleven presses in
 Plan settings lose the place: the choice is drawn anew, and the next key starts at the top of the page. A finger never shows it. Whoever goes by key, by switch or by ear meets it at every press.
 
 ## Decision
@@ -21,7 +21,7 @@ Plan settings lose the place: the choice is drawn anew, and the next key starts 
 
 ## Consequences
 - Easier: a fault of this kind is named before it ships, with the screen and the button.
-- Harder: about 75 s of browser time in two walks, more when the machine is full.
+- Harder: about 80 s of browser time in two walks, more when the machine is full.
 - It doesn't hear what a screen reader says, press the arrows inside a choice, or walk into a workout. A button that goes away with its screen isn't called a fault, though the place is lost there too.
 - Tried: 6 of 6 planted faults seen, 5 of 5 harmless changes let through (`by-keys-plants.mjs`), 20 of 20 runs of one version alike.
 - Delete it when a year brings no stop.
