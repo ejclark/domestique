@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/rehearse/ride-day.mjs",
+  "--out",
+  "{out}",
+  "--heart"
+ ],
+ "code": 124,
+ "ran": true,
+ "seconds": 1200
+}
