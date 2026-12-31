@@ -5,7 +5,7 @@
  */
 import { reportText, tally } from './buddy-log.js';
 
-export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it.";
+export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it.";
 const WIPE = 'Delete from this device';
 const SURE = 'Tap again to delete';
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
