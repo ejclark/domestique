@@ -1,0 +1,288 @@
+SCREEN    phone-01-front-door: Domestique | Sign in | By invite | Pick an app, or see them work together | It started with a bike coach. Now there are more. | Bike coach | Talks to you while you ride | Ride | New here? Try a 2-minute demo | No bike needed. Turn your sound on. | Lifting | Dinner | Today | See an example day | Build b9627b6 · Dec 31, 9:58 PM | Night sky: ESO/S. Brunier, changed, CC BY 4.0. Dinner: jeffreyw, changed, CC BY 2.0
+I tap     Ride, on the front door
+SCREEN    phone-02-ride-page-first-time: Bike coach | Menu | Rides beside you. Speaks when it counts. | What would you like to do? | Set up my bike | Put on your heart rate strap and spin the cranks to wake the power pedals. Then tap each to connect, pick a workout and start. | Show me a ride | Try it now: a guided ride of about 2 minutes with the voice coach · no sensors or bike needed | A demo ride runs on made-up sensor data. It is not saved to your history. | Talk with the coach | Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.
+I tap     my own bike
+SCREEN    phone-03-getting-ready-first-time: Bike coach | Menu | PREFLIGHT | No sensors? See a demo | Coach's voice | Optional, add a key | Heart rate strap | Not connected | Strap on, pads wet, then tap | Power pedals | Not connected | FTP 200 W and max heart rate 190 are guesses | Set them | WORKOUT | Change | Steady | Any length | one steady effort | Hold 133–151 bpm | Tap to change what you hold | START WITHOUT SENSORS | clock and voice cues only, not saved
+SCREEN    phone-04-getting-ready: Bike coach | Menu | PREFLIGHT | No sensors? See a demo | Coach's voice | Tap to check | Heart rate strap | Not connected | Strap on, pads wet, then tap | Power pedals | Not connected | FTP 200 W is a guess | Set it | WORKOUT | Change | 3 × 8 min threshold | 52 min · load 55 | top Z4, hard | Efforts at 190–210 W | From a guess: FTP 200 W | START WITHOUT SENSORS | clock and voice cues only, not saved
+I tap     change workout
+SCREEN    phone-05-choosing-a-workout: Bike coach | Menu | PREFLIGHT | No sensors? See a demo | Coach's voice | Tap to check | Heart rate strap | Not connected | Strap on, pads wet, then tap | Power pedals | Not connected | FTP 200 W is a guess | Set it | WORKOUT | Done | Steady | Any length | one steady effort | Ride as long as you like at an effort you set. | 30 min recovery spin | 30 min · load 11 | top Z1, easy | Thirty easy minutes in Z1 to help you recover. | 60 min endurance | 60 min · load 41 | top Z2, easy | An hour of steady Z2, the base most training rests on. | 20 min tempo | 40 min · load 34 | top Z3, moderate | One steady 20 minutes in Z3 tempo. | 2 × 12 min sweet spot | 49 min · load 47 | top Z4, hard | Two 12-minu
+LOOK      choosing a workout: "Workout" lies over "top Z2, easy"
+LOOK      choosing a workout: "What FTP, load and the zones mean" lies over "clock and voice cues only, not saved"
+I tap     the same again
+I tap     connect hr
+I tap     connect power
+SCREEN    phone-06-sensors-on: Bike coach | Menu | PREFLIGHT | All set. Ride. | Coach's voice | Tap to check | Heart rate strap | 92 bpm | Power pedals | 0 W | Unclip, hold the cranks still, tap | Zero the pedals | FTP 200 W is a guess | Set it | WORKOUT | Change | 3 × 8 min threshold | 52 min · load 55 | top Z4, hard | Efforts at 190–210 W | From a guess: FTP 200 W | START RIDE
+I tap     Start
+0:11      it says: Rolling. 3 × 8 min threshold. Warm-up. 10 minutes at 112 to 150 watts.
+0:26      strip: Are you on the trainer, or out on the road?
+0:27      it says: Are you on the trainer, or out on the road?
+0:30      I do: rehearsal.ear.noise("oh the night is young and we are flying
+0:33      I say: on the trainer
+0:35      it says: Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.
+0:35      strip: Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.
+0:53      I do: rehearsal.ear.coming("come on push it up one more time")
+1:16      I do: rehearsal.ear.noise("baby don't you ever stop")
+1:26      strip: How long is left in this one?
+1:27      it says: How long is left in this one?
+1:32      I say: about eight minutes
+1:34      strip: Got it.
+1:39      I do: rehearsal.ear.coming("two hundred miles from home")
+1:50      I say: how's my power
+1:52      it says: 136 watts. Zone 2, endurance. 68 percent of FTP.
+1:52      strip: 136 watts. Zone 2, endurance. 68 percent of FTP.
+2:02      I do: rehearsal.ear.noise("easy now easy on my heart")
+2:25      I do: rehearsal.ear.coming("that's the way let's go everybody")
+2:26      strip: How hard is this, one to ten?
+2:27      it says: How hard is this, one to ten?
+2:32      I tap: 4
+2:32      strip: Got it: 4 out of 10.
+2:48      I do: rehearsal.ear.noise("lap of luxury she said")
+2:50      I say: what is my heart rate
+2:52      strip: Heart rate 134, zone 2, 72 percent of your max.
+2:53      it says: Heart rate 134, zone 2, 72 percent of your max.
+3:11      I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+3:34      I do: rehearsal.ear.noise("nice work class shake it out")
+3:56      strip: Could you tell when I had heard you?
+3:57      it says: Could you tell when I had heard you?
+3:57      I do: rehearsal.ear.coming("hold on hold on to me")
+4:00      I say: should I be going harder in this warm up
+4:00      strip: Got it.
+4:06      it says: Nice and steady.
+4:06      strip: Nice and steady.
+4:20      I do: rehearsal.ear.noise("skip the line and dance")
+4:43      I do: rehearsal.ear.coming("I will wait for you")
+5:06      I do: rehearsal.ear.noise("oh the night is young and we are flying
+STATE     five minutes in: {"clock":"5:00","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-07-warm-up: OVERVIEW | POWERW | ± | 126 | 88 | rpm | On target | Z2 | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | Warm-up | 112–150 W | 5:00left | Next: Interval 1 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | then 2 more steps, 18 min | HEARTbpm | 134 | Z2 | Z1 | Z3 | Z4 | Z5 | How am I doing? | 5:00 | of 52:00 | Pause | Pause to finish
+SCREEN    phone-08-warm-up-view-Overview: OVERVIEW | POWERW | ± | 126 | 88 | rpm | On target | Z2 | Z1 | Z3 | Z4 | Z5 | Z6 | Z7 | Warm-up | 112–150 W | 5:00left | Next: Interval 1 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | then 2 more steps, 18 min | HEARTbpm | 134 | Z2 | Z1 | Z3 | Z4 | Z5 | How am I doing? | 5:00 | of 52:00 | Pause | Pause to finish
+SCREEN    phone-09-warm-up-view-Power: POWER | 4:58left | Warm-up112–150 W | Next: 190–210 W, 8 min | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | 126 | ride avg 130 W | Z2 | On target | can hold | 60+min | of FTP | 63% | best 5 s | 136W | best 1 min | 132W | best 5 min | 130W | time in zones | Z2 | HEART RATE | Z2 Endurance | 134bpm | of max | 72% | cadence | 88 | mph | 18.0 | How am I doing? | 5:02 | of 52:00 | Pause | Pause to finish
+SCREEN    phone-10-warm-up-view-Heart-rate: HEART RATE | 4:56left | Warm-up112–150 W | Next: 190–210 W, 8 min | Z1 | Z2 | Z3 | Z4 | Z5 | 134 | ride avg 130 bpm | Z2 | W on target | of max | 72% | beats to max | 51 | peak | 135bpm | time in zones | Z1 | Z2 | POWER | On target · Z2 | 126W | of FTP | 63% | cadence | 88 | mph | 18.0 | How am I doing? | 5:04 | of 52:00 | Pause | Pause to finish
+SCREEN    phone-11-warm-up-view-Data: DATA | WORKOUT | Warm-up | 4:54 left · 112–150 W | Next | Interval 1 · 8:00 · 190–210 W | POWER | Now (3 s average) | 126 W | Now, share of FTP | 63% | Average | 130 W | Weighted average (normalized) | 131 W | Energy | 40 kJ | Left / right now, % | -- | Left / right average, % | -- | HEART RATE | Now | 134 bpm | Now, share of max | 72% | Average | 130 bpm | Highest | 135 bpm | Creep at the same power (decoupling) | -- | CADENCE AND SPEED | Cadence now | 88 rpm | Cadence average | 88 rpm | Speed now (estimated from power) | 18.0 mph | RIDE SO FAR | Elapsed | 5:06 | Moving | 5:05 | In the target band | 99% | Stopped | 0:00 | TIME IN POWER ZONES | Z1 Recovery | 0:04 | Z2 Endurance | 5:01 | Z3 T
+LOOK      warm-up, view Data: "Cadence now" lies over "5:06"
+5:37      I do: rehearsal.ear.noise("oh the night is young and we are flying
+6:00      I do: rehearsal.ear.coming("come on push it up one more time")
+6:23      I do: rehearsal.ear.noise("baby don't you ever stop")
+6:46      I do: rehearsal.ear.coming("two hundred miles from home")
+6:47      I say: how long until the first interval
+6:52      it says: Nice and steady.
+6:52      strip: Nice and steady.
+7:09      I do: rehearsal.ear.noise("easy now easy on my heart")
+7:32      I do: rehearsal.ear.coming("that's the way let's go everybody")
+7:55      I do: rehearsal.ear.noise("lap of luxury she said")
+8:02      it says: How is the wait for my answers today?
+8:02      strip: How is the wait for my answers today?
+8:10      it says: Coming up, zone 4: threshold. Efforts of 10 to 30 minutes.
+8:18      I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+8:22      strip: Got it.
+8:41      I do: rehearsal.ear.noise("nice work class shake it out")
+9:04      I do: rehearsal.ear.coming("hold on hold on to me")
+9:27      I do: rehearsal.ear.noise("skip the line and dance")
+9:50      I do: rehearsal.ear.coming("I will wait for you")
+10:00     it says: Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.
+10:00     I say over it: say that again
+10:03     it says: Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.
+10:10     it says: Go. 190 to 210 watts.
+10:13     I do: rehearsal.ear.noise("oh the night is young and we are flying
+10:17     I say: lap
+10:20     it says: Lap 1: 10:08 at 132 watts, heart rate 133.
+10:36     I do: rehearsal.ear.coming("come on push it up one more time")
+10:59     I do: rehearsal.ear.noise("baby don't you ever stop")
+11:22     I do: rehearsal.ear.coming("two hundred miles from home")
+11:45     I do: rehearsal.ear.noise("easy now easy on my heart")
+12:08     it says: Heart rate 174, near your max of 185. Ease to about 150 watts.
+12:08     I do: rehearsal.ear.coming("that's the way let's go everybody")
+STATE     twelve minutes in: {"clock":"12:07","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-12-before-or-in-interval-1: OVERVIEW | POWERW | ± | 202 | 88 | rpm | Ease to 150 W | Z4 | Z1 | Z2 | Z3 | Z5 | Z6 | Z7 | Interval 1 | 190–210 W | 5:53left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | then 1 more step, 10 min | HEARTbpm | 174 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 12:07 | of 52:00 | Pause | Pause to finish
+---       the strap drops for 40 s in the interval
+12:18     I do: rehearsal.ble.on = false; rehearsal.devices[6157].drop()
+12:24     it says: Heart rate lost. Keep riding.
+SCREEN    phone-13-strap-gone: OVERVIEW | lost | POWERW | ± | 202 | 88 | rpm | On target | Z4 | Z1 | Z2 | Z3 | Z5 | Z6 | Z7 | Interval 1 | 190–210 W | 5:29left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | then 1 more step, 10 min | HEARTbpm | -- | strap lost | Z1 | Z2 | Z3 | Z4 | Z5 | How am I doing? | 12:31 | of 52:00 | Pause | Pause to finish
+13:20     it says: Heart rate back.
+13:31     it says: Heart rate 175, still near your max. Ease to about 150 watts.
+13:31     I do: rehearsal.ear.noise("oh the night is young and we are flying
+13:54     I do: rehearsal.ear.coming("come on push it up one more time")
+14:01     it says: Heart rate 173, still near your max. Ease to about 150 watts.
+14:10     it says: Halfway, 4 minutes left.
+STATE     a minute after the strap can be reached again: {"clock":"14:01","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-14-strap-back: OVERVIEW | POWERW | ± | 205 | 88 | rpm | Ease to 150 W | Z4 | Z1 | Z2 | Z3 | Z5 | Z6 | Z7 | Interval 1 | 190–210 W | 3:59left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | then 1 more step, 10 min | HEARTbpm | 174 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 14:01 | of 52:00 | Pause | Pause to finish
+---       the pedals drop for 40 s
+14:12     I do: rehearsal.ble.on = false; rehearsal.devices[6168].drop()
+14:18     it says: Keep riding, power lost. Go by feel: an easy spin, 2 to 3 out of 10, heart rate is near max.
+STATE     pedals gone 40 s: {"clock":"14:43","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-15-pedals-gone: OVERVIEW | lost | POWERW | ± | -- | -- | rpm | pedals lost | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | Interval 1 | Easy spin, 2–3 of 10 | 3:17left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | then 1 more step, 10 min | HEARTbpm | 173 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 14:43 | of 52:00 | Pause | Pause to finish
+14:59     it says: Power back.
+15:13     I do: rehearsal.ear.noise("oh the night is young and we are flying
+15:36     I do: rehearsal.ear.coming("come on push it up one more time")
+15:59     I do: rehearsal.ear.noise("baby don't you ever stop")
+16:01     it says: Heart rate 174, still near your max. Ease to about 150 watts.
+STATE     pedals back: {"clock":"16:13","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-16-pedals-back: OVERVIEW | POWERW | ± | 198 | 88 | rpm | Ease to 150 W | Z4 | Z1 | Z2 | Z3 | Z5 | Z6 | Z7 | Interval 1 | 190–210 W | 1:47left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | then 1 more step, 10 min | HEARTbpm | 172 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 16:13 | of 52:00 | Pause | Pause to finish
+I tap     Pause
+coach     Paused.
+SCREEN    phone-17-paused: OVERVIEW | POWERW | ± | 0 | -- | rpm | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | Interval 1 | 190–210 W | 1:47left | Next: Rest | 4 min | under 110 W | Interval 2 | 8 min | 190–210 W | then 3 more steps, 22 min | HEARTbpm | 172 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | Paused | for 1:09 | 16:13 | of 52:00 | Resume | or just pedal | Hold 1 second to finish | Then save it or discard it
+STATE     paused 70 s, music on: {"clock":"16:13","paused":"true","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+I tap     Resume
+17:35     it says: Back on. Keep it easy.
+17:43     it says: How long is left in this one?
+17:43     strip: How long is left in this one?
+17:48     I say: about eight minutes
+17:50     strip: Got it.
+17:54     I do: rehearsal.ear.noise("oh the night is young and we are flying
+18:17     I do: rehearsal.ear.coming("come on push it up one more time")
+18:34     I say: can you make this one a little easier
+18:39     it says: Nice and steady.
+18:39     strip: Nice and steady.
+18:40     I do: rehearsal.ear.noise("baby don't you ever stop")
+18:43     it says: Nice and steady.
+19:03     I do: rehearsal.ear.coming("two hundred miles from home")
+19:11     it says: Rest in 10 seconds. You get 4 minutes.
+19:21     it says: Rest. Ease under 110 watts. That one averaged 199 watts, on target.
+19:26     I do: rehearsal.ear.noise("easy now easy on my heart")
+19:49     I do: rehearsal.ear.coming("that's the way let's go everybody")
+20:04     I say: how many intervals are left
+20:06     strip: 3 minutes left in this one. 33 left in all.
+20:07     it says: 3 minutes left in this one. 33 left in all.
+20:12     I do: rehearsal.ear.noise("lap of luxury she said")
+20:35     I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+20:57     it says: What do you feel most right now?
+20:57     strip: What do you feel most right now?
+20:58     I do: rehearsal.ear.noise("nice work class shake it out")
+21:02     I say: mostly my legs
+21:02     strip: Got it.
+21:21     I do: rehearsal.ear.coming("hold on hold on to me")
+21:44     I do: rehearsal.ear.noise("skip the line and dance")
+22:07     I do: rehearsal.ear.coming("I will wait for you")
+22:30     I do: rehearsal.ear.noise("oh the night is young and we are flying
+STATE     before the page goes: {"clock":"21:13","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-18-before-the-page-goes: OVERVIEW | POWERW | ± | 93 | 88 | rpm | On target | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | Rest | under 110 W | 0:47left | Next: Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | Cool-down | 10 min | 90–120 W | Finish | HEARTbpm | 115 | Z1 | Z2 | Z3 | Z4 | Z5 | How am I doing? | 21:13 | of 52:00 | Pause | Pause to finish
+---       the page goes, and is opened again 20 s later
+SCREEN    phone-19-opened-again: Left open | Thu, Dec 31, 10:07 PM | 21:07 | riding time | 151 W | avg power | 145 bpm | avg heart rate | 23 | load | Rides are kept on this device only. Sign in to keep a copy | Resume | Save ride | Discard | How it went | Copy report
+I tap     Resume
+coach     Ride resumed. Rest, 51 seconds left, under 110 watts. Tap power pedals and heart rate strap at the top of the screen to connect.
+SCREEN    phone-20-gone-on: OVERVIEW | Power pedals: tap to connectHeart rate strap: tap to connect | POWERW | ± | -- | -- | rpm | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | Rest | under 110 W | 0:48left | Next: Interval 2 | 8 min | 190–210 W | Rest | 4 min | under 110 W | then 2 more steps, 18 min | HEARTbpm | -- | no strap | Z1 | Z2 | Z3 | Z4 | Z5 | How am I doing? | −2 | W | under 110 W | Opens from your big number, too | +2 | W | 21:17 | of 52:00 | Pause | Pause to finish
+LOOK      gone on: "--" lies over "−2"
+LOOK      gone on: "no strap" lies over "+2"
+LOOK      gone on: "Z2" lies over "Opens from your big number, too"
+STATE     gone on: {"clock":"21:17","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":["Power pedals: tap to connect","Heart rate strap: tap to connect"],"lost":0}
+NOTE      the clock was 21:13, is 21:17
+I tap     connect power again
+I tap     connect hr again
+STATE     sensors on again: {"clock":"21:23","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+0:51      I do: rehearsal.ear.noise("oh the night is young and we are flying
+1:04      it says: Interval 2 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.
+1:14      it says: Go. 190 to 210 watts.
+1:14      I do: rehearsal.ear.coming("come on push it up one more time")
+1:16      it says: Go. 190 to 210 watts.
+1:37      I do: rehearsal.ear.noise("baby don't you ever stop")
+2:00      I do: rehearsal.ear.coming("two hundred miles from home")
+2:11      I say: stop talking
+2:23      I do: rehearsal.ear.noise("easy now easy on my heart")
+2:46      I do: rehearsal.ear.coming("that's the way let's go everybody")
+3:04      it says: Heart rate 174, near your max of 185. Ease to about 150 watts.
+3:09      I do: rehearsal.ear.noise("lap of luxury she said")
+3:32      I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+3:51      I say: talk to me
+3:53      it says: I'm back.
+3:55      I do: rehearsal.ear.noise("nice work class shake it out")
+4:04      it says: Heart rate 173, still near your max. Ease to about 150 watts.
+4:18      I do: rehearsal.ear.coming("hold on hold on to me")
+4:41      I do: rehearsal.ear.noise("skip the line and dance")
+5:04      I do: rehearsal.ear.coming("I will wait for you")
+5:14      it says: Halfway, 4 minutes left.
+5:18      it says: Lap 2: 15:56 at 175 watts, heart rate 158.
+5:21      I say: I think I'm done for today
+5:27      I do: rehearsal.ear.noise("oh the night is young and we are flying
+5:50      I do: rehearsal.ear.coming("come on push it up one more time")
+6:04      it says: Heart rate 174, still near your max. Ease to about 150 watts.
+6:13      I do: rehearsal.ear.noise("baby don't you ever stop")
+STATE     near the end: {"clock":"27:23","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-21-near-the-end: OVERVIEW | POWERW | ± | 203 | 88 | rpm | Ease to 150 W | Z4 | Z1 | Z2 | Z3 | Z5 | Z6 | Z7 | Interval 2 | 190–210 W | 2:42left | Next: Rest | 4 min | under 110 W | Interval 3 | 8 min | 190–210 W | Cool-down | 10 min | 90–120 W | Finish | HEARTbpm | 173 | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 27:23 | of 52:00 | Pause | Pause to finish
+coach     Ride done. Hard ride, long efforts near your hour limit. Check the numbers on screen.
+SCREEN    phone-22-finish: Stopped | 3 × 8 min threshold | 27:06 | riding time | 160 W | avg power | 149 bpm | avg heart rate | 33 | load | You answered 4 of 4 questions, 1 by tap. Your first word took 3.1 s fresh and 2.8 s mid-effort. New features: 2 in your words, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report
+I tap     Copy report
+I tap     How it went
+SCREEN    phone-23-how-it-went: Copied. Now paste it where you want to send it. | 3 × 8 min threshold | 27:06 | riding time | 160 W | avg power | 149 bpm | avg heart rate | 33 | load | You answered 4 of 4 questions, 1 by tap. Your first word took 3.1 s fresh and 2.8 s mid-effort. New features: 2 in your words, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report | 3 × 8 MIN THRESHOLD | Hard ride · load 33 | Check the numbers below first. | Most riders recover by tomorrow. | Did it do its job? | Workout: stopped after 1 of 3 planned intervals; it was on target. | First time on this workout, so there is no last time to compare with yet. | Trai
+SCREEN    phone-24-how-it-went-1-down: Copied. Now paste it where you want to send it. | 3 × 8 min threshold | 27:06 | riding time | 160 W | avg power | 149 bpm | avg heart rate | 33 | load | You answered 4 of 4 questions, 1 by tap. Your first word took 3.1 s fresh and 2.8 s mid-effort. New features: 2 in your words, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report | 3 × 8 MIN THRESHOLD | Hard ride · load 33 | Check the numbers below first. | Most riders recover by tomorrow. | Did it do its job? | Workout: stopped after 1 of 3 planned intervals; it was on target. | First time on this workout, so there is no last time to compare with yet. | Trai
+SCREEN    phone-25-how-it-went-2-down: Copied. Now paste it where you want to send it. | 3 × 8 min threshold | 27:06 | riding time | 160 W | avg power | 149 bpm | avg heart rate | 33 | load | You answered 4 of 4 questions, 1 by tap. Your first word took 3.1 s fresh and 2.8 s mid-effort. New features: 2 in your words, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report | 3 × 8 MIN THRESHOLD | Hard ride · load 33 | Check the numbers below first. | Most riders recover by tomorrow. | Did it do its job? | Workout: stopped after 1 of 3 planned intervals; it was on target. | First time on this workout, so there is no last time to compare with yet. | Trai
+SCREEN    phone-26-how-it-went-3-down: Copied. Now paste it where you want to send it. | 3 × 8 min threshold | 27:06 | riding time | 160 W | avg power | 149 bpm | avg heart rate | 33 | load | You answered 4 of 4 questions, 1 by tap. Your first word took 3.1 s fresh and 2.8 s mid-effort. New features: 2 in your words, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report | 3 × 8 MIN THRESHOLD | Hard ride · load 33 | Check the numbers below first. | Most riders recover by tomorrow. | Did it do its job? | Workout: stopped after 1 of 3 planned intervals; it was on target. | First time on this workout, so there is no last time to compare with yet. | Trai
+I tap     Save ride
+SCREEN    phone-27-saved: 27:06 ride saved. | See it | Bike coach | Menu | PREFLIGHT | All set. Ride. | Coach's voice | Tap to check | Heart rate strap | 173 bpm | Power pedals | 205 W | Unclip, hold the cranks still, tap | Zero the pedals | FTP 200 W is a guess | Set it | WORKOUT | Change | 3 × 8 min threshold | 52 min · load 55 | top Z4, hard | Efforts at 190–210 W | From a guess: FTP 200 W | START RIDE
+NOTE      rides kept: 1
+SCREEN    phone-28-the-next-visit: Bike coach | Menu | PREFLIGHT | 0 of 2 ready | Coach's voice | Tap to check | Heart rate strap | Not connected | Strap on, pads wet, then tap | Power pedals | Not connected | FTP 200 W is a guess | Set it | WORKOUT | Change | Steady | Any length | one steady effort | Hold 155–180 W | Tap to change what you hold | Thu, Dec 31, 27:06: saved to Garmin? I can’t tell | START WITHOUT SENSORS | clock and voice cues only, not saved
+I tap     connect hr
+I tap     connect power
+I tap     Start, a free ride
+0:09      it says: Rolling. Hold 155 to 180 watts.
+0:24      strip: Are you on the trainer, or out on the road?
+0:25      it says: Are you on the trainer, or out on the road?
+0:28      I do: rehearsal.ear.noise("oh the night is young and we are flying
+0:31      I say: on the trainer
+0:33      it says: Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.
+0:33      strip: Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.
+0:51      I do: rehearsal.ear.coming("come on push it up one more time")
+1:14      I do: rehearsal.ear.noise("baby don't you ever stop")
+1:24      strip: How long have you been riding?
+1:25      it says: How long have you been riding?
+1:37      I do: rehearsal.ear.coming("two hundred miles from home")
+2:00      I do: rehearsal.ear.noise("easy now easy on my heart")
+2:08      I say: how am I doing
+2:10      strip: 146 watts. Zone 2, endurance. 73 percent of FTP. Heart rate 145. An hour or more at this power, by estimate.
+2:11      it says: 145 watts. Zone 2, endurance. 73 percent of FTP. Heart rate 145. An hour or more at this power, by estimate.
+2:11      strip: 145 watts. Zone 2, endurance. 73 percent of FTP. Heart rate 145. An hour or more at this power, by estimate.
+2:20      it says: Push above 155 watts. Spin about 93 rpm.
+2:23      I do: rehearsal.ear.coming("that's the way let's go everybody")
+2:30      strip: How hard is this, one to ten?
+2:31      it says: How hard is this, one to ten?
+2:36      I tap: 4
+2:36      strip: Got it: 4 out of 10.
+2:46      I do: rehearsal.ear.noise("lap of luxury she said")
+3:09      I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+3:32      I do: rehearsal.ear.noise("nice work class shake it out")
+3:48      it says: Push above 155 watts. Spin about 93 rpm.
+3:55      I do: rehearsal.ear.coming("hold on hold on to me")
+4:02      strip: How did asking me for a number go?
+4:03      it says: How did asking me for a number go?
+4:08      I say: that worked fine
+4:12      strip: Got it.
+4:18      I do: rehearsal.ear.noise("skip the line and dance")
+4:28      I tap: #effort-up
+4:30      it says: Effort 85 percent. Power 158 to 183 watts.
+4:41      I do: rehearsal.ear.coming("I will wait for you")
+5:04      I do: rehearsal.ear.noise("oh the night is young and we are flying
+5:27      I do: rehearsal.ear.coming("come on push it up one more time")
+5:50      I do: rehearsal.ear.noise("baby don't you ever stop")
+6:13      I do: rehearsal.ear.coming("two hundred miles from home")
+6:15      it says: Ease under 183 watts.
+6:15      strip: Ease under 183 watts.
+6:30      strip: How long have you been riding?
+6:31      it says: How long have you been riding?
+6:36      I do: rehearsal.ear.noise("easy now easy on my heart")
+6:59      I do: rehearsal.ear.coming("that's the way let's go everybody")
+7:08      I say: what should I do next
+7:12      it says: Nice and steady.
+7:12      strip: Nice and steady.
+7:22      I do: rehearsal.ear.noise("lap of luxury she said")
+7:29      it says: Ease under 183 watts.
+7:45      I do: rehearsal.ear.coming("thirty seconds on the clock give me al
+8:08      I do: rehearsal.ear.noise("nice work class shake it out")
+8:19      it says: Zone 4: threshold. Efforts of 10 to 30 minutes.
+8:31      I do: rehearsal.ear.coming("hold on hold on to me")
+8:40      it says: Heart rate 171, still near your max. Ease to about 150 watts.
+8:54      I do: rehearsal.ear.noise("skip the line and dance")
+STATE     a free ride: {"clock":"9:00","paused":"false","riding":"true","mic":"on","voice":"on","strip":"quiet","notes":[],"lost":0}
+SCREEN    phone-29-free-ride-view-Overview: OVERVIEW | POWERW | 199 | Ease -16 WZ4 | CADENCErpm | 88 | HEARTbpm | 170 | Threshold | Z4 | Z1 | Z2 | Z3 | Z5 | How am I doing? | 9:00 | ride time | Pause | Pause to finish
+SCREEN    phone-30-free-ride-view-Power: POWER | Z1 | Z2 | Z3 | Z4 | Z5 | Z6 | Z7 | 199 | ride avg 175 W | Z4 | Ease -16 W | can hold | 60+min | of FTP | 100% | best 5 s | 215W | best 1 min | 211W | best 5 min | 193W | time in zones | Z2 | Z3 | Z4 | HEART RATE | Z4 Threshold | 170bpm | of max | 92% | cadence | 88 | mph | 21.0 | How am I doing? | 9:02 | ride time | Pause | Pause to finish
+SCREEN    phone-31-free-ride-view-Heart-rate: HEART RATE | Z1 | Z2 | Z3 | Z4 | Z5 | 170 | ride avg 156 bpm | Z4 | Ease -16 W | of max | 92% | beats to max | 15 | peak | 178bpm | time in zones | Z3 | Z4 | POWER | Ease -16 W · Z4 | 199W | of FTP | 100% | cadence | 88 | mph | 21.0 | How am I doing? | 9:04 | ride time | Pause | Pause to finish
+SCREEN    phone-32-free-ride-view-Data: DATA | POWER | Now (3 s average) | 199 W | Now, share of FTP | 100% | Average | 175 W | Weighted average (normalized) | 180 W | Energy | 96 kJ | Left / right now, % | -- | Left / right average, % | -- | HEART RATE | Now | 170 bpm | Now, share of max | 92% | Average | 156 bpm | Highest | 178 bpm | Creep at the same power (decoupling) | -- | CADENCE AND SPEED | Cadence now | 88 rpm | Cadence average | 88 rpm | Speed now (estimated from power) | 21.0 mph | RIDE SO FAR | Elapsed | 9:06 | Moving | 9:05 | In the target band | 24% | Stopped | 0:00 | TIME IN POWER ZONES | Z1 Recovery | 0:03 | Z2 Endurance | 2:05 | Z3 Tempo | 2:54 | Z4 Threshold | 3:33 | Z5 VO2 max | 0:30 | Z6 Anaerobic | 0:00 | Z7 S
+LOOK      free ride, view Data: "Ride so far" lies over "9:06"
+SCREEN    phone-33-finish-free-ride: Stopped | 9 minutes, mostly Z4 | 9:07 | riding time | 176 W | avg power | 156 bpm | avg heart rate | 12 | load | You answered 1 of 3 questions, 1 by tap. New features: 1 worked, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report
+I tap     Discard
+SCREEN    phone-34-discarded: 9:07 ride discarded. | Undo | Bike coach | Menu | PREFLIGHT | All set. Ride. | Coach's voice | Tap to check | Heart rate strap | 170 bpm | Power pedals | 199 W | Unclip, hold the cranks still, tap | Zero the pedals | FTP 200 W is a guess | Set it | WORKOUT | Change | Steady | Any length | one steady effort | Hold 158–183 W | Tap to change what you hold | START RIDE
+I tap     Undo
+SCREEN    phone-35-taken-back: Stopped | 9 minutes, mostly Z4 | 9:07 | riding time | 176 W | avg power | 156 bpm | avg heart rate | 12 | load | You answered 1 of 3 questions, 1 by tap. New features: 1 worked, 6 still to try. | Rides are kept on this device only. Sign in to keep a copy | Save ride | Resume | Discard | How it went | Copy report
+I tap     Save ride
+SCREEN    phone-36-past-rides: Past rides | Not enough rides yet to tell if you’re getting fitter. It takes the same workout 3 times, or 5 steady minutes at the same power 3 times with heart rate, over 14 days or more. | Thu, Dec 31 · Hard ride (whole ride 90% of FTP) · Load 12 · 9:07 · 9 minutes, mostly Z4 | Discard | Thu, Dec 31 · Hard ride (feels 4–5 of 10) · Load 33 · 27:06 · 3 × 8 min threshold · long efforts near your hour limit · 13 min in Z4, threshold | Discard | Sign in | By invite
+NOTE      rides kept: 2, wanted 2
+SCREEN    phone-37-the-ride-from-Past-rides: Your ride | 9 MINUTES, MOSTLY Z4 · THU, DEC 31 | Hard ride · load 12 | Most riders recover by tomorrow. | Did it do its job? | Steady ride: mostly over your 158–183 W band, 45% of the ride; in it 24%, under it 31%. | How hard was it? | Hard ride (whole ride 90% of FTP) | load 12 (an hour at FTP is 100) · 9:07 moving | About 3.1 miles · about 96 calories (both estimated from your power; miles as if on a flat road) | What FTP, load and the zones mean | Am I recovered tomorrow? | Most likely: most riders recover by tomorrow after a load like this one (TrainingPeaks' scale). | The recovery scale | Is my FTP still right? | Can't tell from your rides: none in the last 6 weeks had an all-out effort
+SCREEN    phone-38-today-after: Today | Today | Thu, Dec 31 | What’s your usual week? | Tell it once which days you ride, lift and work. Then this page knows what today is. | Set your usual week | Lift | any time · 49 min · Day A of your program | Ride | 10:07 PM · 36 min · 2 rides | Ride page | Lifting page | Build b9627b6 · Dec 31, 9:58 PM
+SCREEN    phone-39-front-door-after: Domestique | Sign in | By invite | Pick an app, or see them work together | It started with a bike coach. Now there are more. | Bike coach | Talks to you while you ride | Ride | New here? Try a 2-minute demo | No bike needed. Turn your sound on. | Lifting | Dinner | Today | See an example day | Build b9627b6 · Dec 31, 9:58 PM | Night sky: ESO/S. Brunier, changed, CC BY 4.0. Dinner: jeffreyw, changed, CC BY 2.0

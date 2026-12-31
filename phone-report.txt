@@ -1,0 +1,257 @@
+domestique-talk-report v1
+build: b9627b6 2026-12-31T21:58Z
+made: 2026-12-31T22:36:54.709Z
+phone: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36
+speech recognition: yes
+open mic: on
+key saved: yes
+lines: seconds since the session began, type, details
+
+## 1 ride at 2026-12-31T22:07:56.169Z build b9627b6 2026-12-31T21:58Z open-mic on: heard 89, ignored 63, asked Claude 13, spoke 15, questions 5, errors 0
+answers: 5, half within 1.1 s of the last word (the phone finishing the line 0.5, making sure of it 0.2, Claude 1.8, waiting for quiet 0.4, the voice starting 0.1), slowest 2.5 s; cut off as they began: 1; no answer: not for the coach 10
+0.0 mic {"state":"opening"}
+0.3 mic {"state":"listening"}
+16.0 opened {"kind":"quiz","text":"Are you on the trainer, or out on the road?"}
+20.0 silence {"secs":20,"sounds":0,"voices":0,"restarts":3}
+20.2 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"overCoach":true,"openMs":200,"act":"quiz-heard","why":"about the questions of this ride"}
+24.3 question {"n":1,"id":"place","part":"start","result":"answered","by":"voice","said":"trainer","firstSec":0,"doneSec":4.3,"early":true,"words":12,"pieces":2,"bits":5,"gapSec":3,"lines":[["oh the night is young and we are flying",0.9],["on the trainer",0.9]],"rideSec":16,"watts":136,"pct":68,"hr":110,"hrPct":59,"rpm":88,"step":"Warm-up","inStepSec":16,"leftSec":584}
+24.3 heard {"by":"mic","text":"on the trainer","confidence":0.9,"openMs":1310,"act":"quiz-answer","why":"about the questions of this ride"}
+24.7 spoke {"text":"Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.","waitedMs":400,"behind":{"rider":400}}
+44.2 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+66.0 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+66.2 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+76.0 opened {"kind":"quiz","text":"How long is left in this one?"}
+83.3 question {"n":2,"id":"left","part":"fresh","result":"answered","by":"voice","said":480,"right":true,"offSec":-37,"truthSec":524,"firstSec":3.1,"doneSec":4.4,"words":3,"pieces":1,"bits":4,"gapSec":0.5,"lines":[["about eight minutes",0.9]],"rideSec":76,"watts":128,"pct":64,"hr":132,"hrPct":71,"rpm":88,"step":"Warm-up","inStepSec":76,"leftSec":524}
+83.3 heard {"by":"mic","text":"about eight minutes","confidence":0.9,"openMs":1310,"act":"quiz-answer","why":"about the questions of this ride"}
+90.2 heard {"by":"mic","text":"two hundred miles from home","confidence":0,"openMs":1200,"early":true,"act":"claude","why":"asked Claude"}
+90.2 ask {"text":"two hundred miles from home","open":true,"aside":2,"ride":"power 129 W, zone 2 Endurance, 65% of FTP 200 W; hold 60+ min; heart rate 132, zone 2, max 185; cadence 88; average power 127 W; ridden 2 minutes; now Warm-up, 9 minutes left; workout 51 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+92.0 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+92.0 answered {"ms":3000,"by":"voice","cuts":0,"none":"not for the coach"}
+101.3 heard {"by":"mic","text":"how's my power","confidence":0.9,"openMs":1310,"act":"answer","intent":"power","why":"answered from the ride"}
+101.7 spoke {"text":"136 watts. Zone 2, endurance. 68 percent of FTP.","waitedMs":400,"behind":{"rider":400}}
+101.8 lag {"ms":1170,"phoneMs":450,"settleMs":200,"thinkMs":0,"turnMs":400,"voiceMs":120,"by":"phone"}
+103.2 answered {"ms":1050,"by":"voice","cuts":0}
+112.2 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+112.2 ask {"text":"easy now easy on my heart","open":true,"aside":3,"ride":"power 133 W, zone 2 Endurance, 67% of FTP 200 W; hold 60+ min; heart rate 134, zone 2, max 185; cadence 88; average power 129 W; ridden 2 minutes; now Warm-up, 8 minutes left; workout 50 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+114.0 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+114.0 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+136.0 opened {"kind":"quiz","text":"How hard is this, one to ten?"}
+142.0 question {"n":3,"id":"effort","part":"fresh","result":"answered","by":"tap","said":4,"doneSec":3.1,"words":1,"pieces":1,"lines":[["4",null]],"rideSec":136,"watts":130,"pct":65,"hr":133,"hrPct":72,"rpm":88,"step":"Warm-up","inStepSec":136,"leftSec":464}
+158.0 silence {"secs":46,"sounds":0,"voices":0,"restarts":5}
+158.2 heard {"by":"mic","text":"lap of luxury she said","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+162.0 heard {"by":"mic","text":"what is my heart rate","confidence":0.9,"openMs":1970,"act":"answer","intent":"hr","why":"answered from the ride"}
+162.4 spoke {"text":"Heart rate 134, zone 2, 72 percent of your max.","waitedMs":400,"behind":{"rider":400}}
+162.5 lag {"ms":1170,"phoneMs":450,"settleMs":200,"thinkMs":0,"turnMs":400,"voiceMs":120,"by":"phone"}
+163.9 answered {"ms":1050,"by":"voice","cuts":0}
+187.8 heard {"by":"mic","text":"thirty seconds on the clock give me all you got","confidence":0,"openMs":6820,"act":"claude","why":"asked Claude"}
+187.8 ask {"text":"thirty seconds on the clock give me all you got","open":true,"aside":3,"ride":"power 135 W, zone 2 Endurance, 68% of FTP 200 W; hold 60+ min; heart rate 134, zone 2, max 185; cadence 88; average power 129 W; ridden 3 minutes; now Warm-up, 7 minutes left; workout 49 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+189.6 reply {"ms":1805,"text":"SKIP","tokensIn":900,"tokensOut":40}
+189.6 answered {"ms":8625,"by":"voice","cuts":0,"none":"not for the coach"}
+204.0 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+204.2 heard {"by":"mic","text":"nice work class shake it out","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+226.0 opened {"kind":"quiz","text":"Could you tell when I had heard you?"}
+227.0 stopped {"text":"Could you tell when I had heard you?","why":"you started talking"}
+227.0 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+229.1 heard {"by":"mic","text":"hold on hold on to me","confidence":0,"overCoach":true,"cutIn":true,"openMs":2070,"act":"quiz-heard","why":"about the questions of this ride"}
+230.0 check {"feature":"heard","v":1,"kind":"ask","result":"answered","by":"voice","said":"hold on hold on to me","usedSecAgo":40,"uses":5,"byVoice":5,"firstSec":-2.5,"part":"warmup","rideSec":226,"watts":132,"pct":66,"hr":134,"hrPct":72,"rpm":88,"step":"Warm-up","inStepSec":226,"leftSec":374}
+233.3 heard {"by":"mic","text":"should I be going harder in this warm up","confidence":0.9,"openMs":3290,"act":"claude","why":"asked Claude"}
+233.3 ask {"text":"should I be going harder in this warm up","open":true,"aside":4,"ride":"power 136 W, zone 2 Endurance, 68% of FTP 200 W; hold 60+ min; heart rate 135, zone 2, max 185; cadence 88; average power 130 W; ridden 4 minutes; now Warm-up, 6 minutes left; workout 48 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+235.1 reply {"ms":1835,"text":"Nice and steady.","tokensIn":900,"tokensOut":40}
+235.1 spoke {"text":"Nice and steady.","waitedMs":0}
+235.3 lag {"ms":2605,"phoneMs":450,"settleMs":200,"thinkMs":1835,"turnMs":0,"voiceMs":120,"by":"claude","asks":1}
+236.6 answered {"ms":2485,"by":"voice","cuts":0}
+250.2 heard {"by":"mic","text":"skip the line and dance","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+250.2 ask {"text":"skip the line and dance","open":true,"ride":"power 128 W, zone 2 Endurance, 64% of FTP 200 W; hold 60+ min; heart rate 134, zone 2, max 185; cadence 88; average power 130 W; ridden 4 minutes; now Warm-up, 6 minutes left; workout 48 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+252.0 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+252.0 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+273.0 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+274.2 heard {"by":"mic","text":"I will wait for you","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+296.0 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+296.2 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+327.7 silence {"secs":32,"sounds":0,"voices":0,"restarts":4}
+327.9 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+350.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+351.9 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+373.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+373.9 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+396.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+400.0 heard {"by":"mic","text":"how long until the first interval","confidence":0.9,"openMs":3300,"act":"claude","why":"asked Claude"}
+400.0 ask {"text":"how long until the first interval","open":true,"aside":4,"ride":"power 129 W, zone 2 Endurance, 65% of FTP 200 W; hold 60+ min; heart rate 133, zone 2, max 185; cadence 88; average power 130 W; ridden 7 minutes; now Warm-up, 3 minutes left; workout 45 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+401.8 reply {"ms":1825,"text":"Nice and steady.","tokensIn":900,"tokensOut":40}
+401.8 spoke {"text":"Nice and steady.","waitedMs":0}
+401.9 lag {"ms":2595,"phoneMs":450,"settleMs":200,"thinkMs":1825,"turnMs":0,"voiceMs":120,"by":"claude","asks":1}
+403.3 answered {"ms":2475,"by":"voice","cuts":0}
+419.9 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+419.9 ask {"text":"easy now easy on my heart","open":true,"ride":"power 134 W, zone 2 Endurance, 67% of FTP 200 W; hold 60+ min; heart rate 135, zone 2, max 185; cadence 88; average power 130 W; ridden 7 minutes; now Warm-up, 3 minutes left; workout 45 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+421.7 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+421.7 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+442.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+443.9 heard {"by":"mic","text":"that's the way let's go everybody","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+465.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+465.9 heard {"by":"mic","text":"lap of luxury she said","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+472.0 opened {"kind":"quiz","text":"How is the wait for my answers today?"}
+488.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+489.9 heard {"by":"mic","text":"thirty seconds on the clock give me all you got","confidence":0,"openMs":1200,"early":true,"act":"quiz-heard","why":"about the questions of this ride"}
+492.0 check {"feature":"quick","v":2,"kind":"ask","result":"answered","by":"voice","said":"thirty seconds on the clock give me all you got","usedSecAgo":90,"uses":4,"byVoice":4,"firstSec":13.4,"cue":true,"part":"warmup","rideSec":472,"watts":128,"pct":64,"hr":134,"hrPct":72,"rpm":88,"step":"Warm-up","inStepSec":472,"leftSec":128}
+511.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+511.9 heard {"by":"mic","text":"nice work class shake it out","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+534.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+535.9 heard {"by":"mic","text":"hold on hold on to me","confidence":0,"openMs":1200,"early":true,"act":"claude","why":"asked Claude"}
+535.9 ask {"text":"hold on hold on to me","open":true,"aside":4,"ride":"power 133 W, zone 2 Endurance, 67% of FTP 200 W; hold 60+ min; heart rate 134, zone 2, max 185; cadence 88; average power 130 W; ridden 9 minutes; now Warm-up, 1 minute left; workout 43 minutes left; target 112 to 150 W; next Interval 1 of 3, 8 minutes"}
+537.7 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+537.7 answered {"ms":3000,"by":"voice","cuts":0,"none":"not for the coach"}
+557.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+557.9 heard {"by":"mic","text":"skip the line and dance","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+580.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+582.6 heard {"by":"mic","text":"I will wait for you","confidence":0,"openMs":1900,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+591.3 stopped {"text":"Interval 1 of 3 in 10 seconds. Then 190 to 210 watts, for 8 minutes.","why":"you started talking"}
+592.0 heard {"by":"mic","text":"say that again","confidence":0.9,"overCoach":true,"cutIn":true,"openMs":1310,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+603.9 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+608.3 heard {"by":"mic","text":"lap","confidence":0.9,"openMs":650,"act":"setting","why":"marked a lap"}
+634.2 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":7500,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+649.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+649.9 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+672.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+675.4 heard {"by":"mic","text":"two hundred miles from home","confidence":0,"openMs":2750,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+695.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+695.9 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+695.9 ask {"text":"easy now easy on my heart","open":true,"aside":6,"ride":"power 195 W, zone 4 Threshold, 98% of FTP 200 W; hold 60+ min; heart rate 172, zone 4, max 185; cadence 88; average power 141 W; ridden 12 minutes; now Interval 1 of 3, 6 minutes left; workout 40 minutes left; target 190 to 210 W; next Rest, 4 minutes"}
+697.7 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+697.7 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+718.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+724.9 heard {"by":"mic","text":"that's the way let's go everybody","confidence":0,"overCoach":true,"openMs":6250,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+801.7 silence {"secs":83,"sounds":0,"voices":0,"restarts":10}
+801.9 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"overCoach":true,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+824.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+832.2 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":7460,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+903.7 silence {"secs":79,"sounds":0,"voices":0,"restarts":9}
+903.9 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+926.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+931.2 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":4440,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+949.7 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+949.9 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+977.8 silence {"secs":28,"sounds":0,"voices":0,"restarts":3}
+978.0 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+983.0 heard {"by":"mic","text":"come on push it up one more time","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+988.0 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+993.0 heard {"by":"mic","text":"two hundred miles from home","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+998.0 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1003.0 heard {"by":"mic","text":"that's the way let's go everybody","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1008.0 heard {"by":"mic","text":"lap of luxury she said","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1013.0 heard {"by":"mic","text":"thirty seconds on the clock give me all you got","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1018.0 heard {"by":"mic","text":"nice work class shake it out","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1023.0 heard {"by":"mic","text":"hold on hold on to me","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1028.0 heard {"by":"mic","text":"skip the line and dance","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1033.0 heard {"by":"mic","text":"I will wait for you","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1052.0 opened {"kind":"quiz","text":"How long is left in this one?"}
+1057.8 silence {"secs":25,"sounds":0,"voices":0,"restarts":3}
+1059.1 question {"n":6,"id":"left","part":"work","result":"answered","by":"voice","said":480,"offSec":382,"truthSec":98,"firstSec":2.8,"doneSec":4.2,"words":3,"pieces":1,"bits":4,"gapSec":0.5,"lines":[["about eight minutes",0.9]],"rideSec":1052,"watts":150,"pct":75,"hr":167,"hrPct":90,"rpm":88,"step":"Interval 1 of 3","inStepSec":382,"leftSec":98}
+1059.1 heard {"by":"mic","text":"about eight minutes","confidence":0.9,"openMs":1310,"act":"quiz-answer","why":"about the questions of this ride"}
+1064.0 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1086.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1093.2 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":6410,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1106.8 heard {"by":"mic","text":"can you make this one a little easier","confidence":0.9,"openMs":2960,"act":"claude","why":"asked Claude"}
+1106.8 ask {"text":"can you make this one a little easier","open":true,"aside":6,"ride":"power 205 W, zone 4 Threshold, 102% of FTP 200 W; hold 60 min; heart rate 173, zone 4, max 185; cadence 88; average power 158 W; ridden 18 minutes; now Interval 1 of 3, 44 seconds left; workout 35 minutes left; target 190 to 210 W; next Rest, 4 minutes"}
+1108.7 reply {"ms":1915,"text":"Nice and steady.","tokensIn":900,"tokensOut":40}
+1108.7 spoke {"text":"Nice and steady.","waitedMs":0}
+1108.8 lag {"ms":2685,"phoneMs":450,"settleMs":200,"thinkMs":1915,"turnMs":0,"voiceMs":120,"by":"claude","asks":1}
+1109.8 stopped {"text":"Nice and steady.","why":"you started talking"}
+1110.0 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"overCoach":true,"cutIn":true,"openMs":200,"act":"claude","why":"asked Claude"}
+1110.0 ask {"text":"baby don't you ever stop","open":true,"ride":"power 204 W, zone 4 Threshold, 102% of FTP 200 W; hold 60 min; heart rate 173, zone 4, max 185; cadence 88; average power 158 W; ridden 19 minutes; now Interval 1 of 3, 40 seconds left; workout 35 minutes left; target 190 to 210 W; next Rest, 4 minutes"}
+1111.8 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+1111.8 answered {"ms":5690,"by":"voice","cuts":1,"none":"not for the coach"}
+1111.8 spoke {"text":"Nice and steady.","waitedMs":0}
+1132.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1134.0 heard {"by":"mic","text":"two hundred miles from home","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1155.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1156.0 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+1156.0 ask {"text":"easy now easy on my heart","open":true,"aside":2,"ride":"power 157 W, zone 3 Tempo, 79% of FTP 200 W; hold 60+ min; heart rate 166, zone 4, max 185; cadence 88; average power 160 W; ridden 19 minutes; now Rest, 4 minutes left; workout 34 minutes left; target 80 to 110 W; next Interval 2 of 3, 8 minutes"}
+1157.8 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+1157.8 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+1178.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1182.1 heard {"by":"mic","text":"that's the way let's go everybody","confidence":0,"openMs":3310,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1195.8 heard {"by":"mic","text":"how many intervals are left","confidence":0.9,"openMs":1970,"act":"answer","intent":"left","why":"answered from the ride"}
+1196.2 spoke {"text":"3 minutes left in this one. 33 left in all.","waitedMs":400,"behind":{"rider":400}}
+1196.3 lag {"ms":1170,"phoneMs":450,"settleMs":200,"thinkMs":0,"turnMs":400,"voiceMs":120,"by":"phone"}
+1197.7 answered {"ms":1050,"by":"voice","cuts":0}
+1202.0 heard {"by":"mic","text":"lap of luxury she said","confidence":0.9,"openMs":200,"act":"claude","why":"asked Claude"}
+1202.0 ask {"text":"lap of luxury she said","open":true,"aside":4,"ride":"power 99 W, zone 1 Recovery, 50% of FTP 200 W; hold 60+ min; heart rate 124, zone 2, max 185; cadence 88; average power 157 W; ridden 20 minutes; now Rest, 3 minutes left; workout 33 minutes left; target 80 to 110 W; next Interval 2 of 3, 8 minutes"}
+1203.8 reply {"ms":1800,"text":"SKIP","tokensIn":900,"tokensOut":40}
+1203.8 answered {"ms":2000,"by":"voice","cuts":0,"none":"not for the coach"}
+1224.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1229.9 heard {"by":"mic","text":"thirty seconds on the clock give me all you got","confidence":0,"openMs":5070,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1246.0 opened {"kind":"quiz","text":"What do you feel most right now?"}
+1247.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1248.0 heard {"by":"mic","text":"nice work class shake it out","confidence":0.9,"overCoach":true,"openMs":200,"act":"quiz-heard","why":"about the questions of this ride"}
+1251.0 question {"n":7,"id":"open","part":"rest","result":"answered","by":"voice","said":"nice work class shake it out","firstSec":-1.2,"doneSec":2,"early":true,"words":6,"pieces":1,"bits":1,"lines":[["nice work class shake it out",0.9]],"rideSec":1246,"watts":99,"pct":50,"hr":117,"hrPct":63,"rpm":88,"step":"Rest","inStepSec":96,"leftSec":144}
+1253.1 heard {"by":"mic","text":"mostly my legs","confidence":0.9,"openMs":1310,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1279.0 heard {"by":"mic","text":"hold on hold on to me","confidence":0,"openMs":8160,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1293.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1294.0 heard {"by":"mic","text":"skip the line and dance","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1316.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1320.2 heard {"by":"mic","text":"I will wait for you","confidence":0,"openMs":3410,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1339.8 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1340.0 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1365.5 resumed {"build":"b9627b6 2026-12-31T21:58Z"}
+1365.5 mic {"state":"opening"}
+1365.7 mic {"state":"listening"}
+1394.5 silence {"secs":29,"sounds":0,"voices":0,"restarts":4}
+1394.7 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1417.5 stopped {"text":"Go. 190 to 210 watts.","why":"you started talking"}
+1417.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1418.7 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"overCoach":true,"cutIn":true,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1440.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1440.7 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1463.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1465.1 heard {"by":"mic","text":"two hundred miles from home","confidence":0,"openMs":1560,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1475.5 heard {"by":"mic","text":"stop talking","confidence":0.9,"openMs":980,"act":"answer","intent":"quiet","why":"answered from the ride"}
+1475.5 hush {"act":"hushed","by":"voice"}
+1486.7 heard {"by":"mic","text":"easy now easy on my heart","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: hushed, and not said to the coach by name"}
+1509.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1510.7 heard {"by":"mic","text":"that's the way let's go everybody","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1532.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1532.7 heard {"by":"mic","text":"lap of luxury she said","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1555.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1556.7 heard {"by":"mic","text":"thirty seconds on the clock give me all you got","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: hushed, and not said to the coach by name"}
+1575.8 heard {"by":"mic","text":"talk to me","confidence":0.9,"openMs":1310,"act":"hush","why":"asked for the voice back"}
+1575.8 hush {"act":"back","by":"voice"}
+1578.7 heard {"by":"mic","text":"nice work class shake it out","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: near max heart rate"}
+1601.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1602.7 heard {"by":"mic","text":"hold on hold on to me","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: near max heart rate"}
+1624.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1624.7 heard {"by":"mic","text":"skip the line and dance","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1647.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1648.7 heard {"by":"mic","text":"I will wait for you","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1666.8 heard {"by":"mic","text":"I think I'm done for today","confidence":0.9,"overCoach":true,"openMs":2300,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1670.7 heard {"by":"mic","text":"oh the night is young and we are flying","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1693.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":3}
+1694.7 heard {"by":"mic","text":"come on push it up one more time","confidence":0,"openMs":1200,"early":true,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1716.5 silence {"secs":23,"sounds":0,"voices":0,"restarts":2}
+1716.7 heard {"by":"mic","text":"baby don't you ever stop","confidence":0.9,"openMs":200,"act":"ignore","why":"ignored: didn't sound meant for the coach"}
+1735.4 mic {"state":"off"}
+1735.4 screens {"overview":1565,"pwr":3,"heart":2,"data":2}
+1735.4 end {"micStarts":46,"micGaps":45,"micGapMs":11250,"voiceStarted":10,"voiceErrors":0,"calls":0,"usd":0}
+
+## New features on real rides, so far
+Answered in his own words, to be read:
+- Seeing that the coach heard you: "hold on hold on to me" (used 15 times, 15 by voice)
+- How soon the coach answers: "thirty seconds on the clock give me all you got" (used 6 times, 6 by voice)
+Used, no answer yet:
+- Seeing that the ride is paused (used 1 time, 1 by tap)
+- Louder sounds (used 1 time)
+- The steps stacked on Overview (used 1 time)
+- Hushing the coach (used 1 time, 1 by voice)
+- The new start screen (used 1 time)
+- Changing screens (used 6 times, 6 by tap)
+- Laps by voice (used 1 time, 1 by voice)
+- Asking the coach for a number (used 3 times)
+- Tapping an answer (used 1 time, 1 by tap)
+- Pause and Resume, one button (used 1 time, 1 by tap)
+- The push and ease calls (used 1 time)
+Still untried:
+- Talking over the coach
+- Pause says a newer version waits
+- Screens left out with no sensor for them
+- A new version in the middle of the ride
+- Riding with an experiment on
+- The zone strips inside Loop

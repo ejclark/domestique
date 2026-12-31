@@ -1,0 +1,12 @@
+live: {"version":"b9627b6 2026-12-31T21:58Z","carries":1}
+
+phone: 39 pictures, 7 to look at
+  choosing a workout: "Workout" lies over "top Z2, easy"
+  choosing a workout: "What FTP, load and the zones mean" lies over "clock and voice cues only, not saved"
+  warm-up, view Data: "Cadence now" lies over "5:06"
+  gone on: "--" lies over "−2"
+  gone on: "no strap" lies over "+2"
+  gone on: "Z2" lies over "Opens from your big number, too"
+  free ride, view Data: "Ride so far" lies over "9:06"
+(node:2676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
