@@ -1,0 +1,65 @@
+pass  first run  628 ms
+pass  demo ride  8298 ms
+pass  voice check (mock)  7883 ms
+pass  open mic (mock)  7521 ms
+pass  an open ride waits  5497 ms
+pass  night riders, before a ride only  10035 ms
+pass  the Lab, in Settings and on the ride  17150 ms
+pass  a ride on two devices  48321 ms
+pass  the browser killed right after a word: the word is kept  18624 ms
+pass  numbers and lifting setup on two devices  48555 ms
+pass  lifting from the laptop  19542 ms
+pass  lifts from the laptop, on the phone  38299 ms
+FAIL  one frame for a whole workout: nothing changes places from set to set to the end  283000 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:33911/favicon.ico
+FAIL  stop a workout now and copy the report, from a set and from a rest  283003 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+pass  the finish: every word whole, and "Don't count this workout" in view, over nothing  143618 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  11049 ms
+FAIL  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  283005 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+FAIL  nothing lies over anything else at the edges of a set and a rest  283004 ms  no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html#demo; idle
+FAIL  a phone's rest, lifter first: every lift and 240 messy rests keep their places  280075 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; ? :64
+pass  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop  50385 ms
+FAIL  someone new sets their weights: seen at once, a little or a lot, and kept  283019 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+FAIL  a rest is read at a glance  283014 ms  no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+FAIL  a workout left halfway: every way into Lifting lands on what is left  283017 ms  no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html; idle
+pass  every lifting screen: a dozen words, nothing cut, lifts still new  122174 ms
+pass  hush the coach (mock)  22332 ms
+pass  a new version mid-ride, no sensors  20774 ms
+pass  views wait for their sensor  18561 ms
+pass  the release's workout pictures  74787 ms
+pass  from the live version, mid-ride  56198 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":705978,"results":[{"name":"first run","device":"pixel6","ok":true,"ms":628,"detail":{"view":"412x915","preflight":"No sensors? See a demo","start":"Start without sensorsclock and voice cues only, not saved"}},{"name":"demo ride","device":"pixel6","ok":true,"ms":8298,"detail":{"smoke":"pass"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":7883,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"open mic (mock)","device":"pixel6","ok":true,"ms":7521,"detail":{"heard":"did I go out too hard","report":48}},{"name":"an open ride waits","device":"pixel6","ok":true,"ms":5497,"detail":{"note":"resume, discard, undo, save"}},{"name":"night riders, before a ride only","device":"pixel6","ok":true,"ms":10035,"detail":{"scene":false,"film":false}},{"name":"the Lab, in Settings and on the ride","device":"pixel6","ok":true,"ms":17150,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"a ride on two devices","device":"pixel6","ok":true,"ms":48321,"detail":{"readings":900}},{"name":"the browser killed right after a word: the word is kept","device":"pixel6","ok":true,"ms":18624,"detail":[{"kind":"lift","after":1,"died":1100,"device":true,"online":false,"lost":false},{"kind":"ride","after":1,"died":1069,"device":true,"online":false,"lost":false}]},{"name":"numbers and lifting setup on two devices","device":"pixel6","ok":true,"ms":48555,"detail":{"online":5}},{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":19542,"detail":{"back":"Done for now","file":"lift 2026-12-31T06-31-00 1798698660175.json"}},{"name":"lifts from the laptop, on the phone","device":"pixel6","ok":true,"ms":38299,"detail":{"lifts":2}},{"name":"one frame for a whole workout: nothing changes places from set to set to the end","device":"pixel6","ok":false,"ms":283000,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:33911/favicon.ico","errors":[]},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":false,"ms":283003,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle","errors":[]},{"name":"the finish: every word whole, and \"Don't count this workout\" in view, over nothing","device":"pixel6","ok":true,"ms":143618,"detail":{"looked":26,"drawn":96}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":true,"ms":11049,"detail":{"kept":"flat","next":"3D"}},{"name":"on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift","device":"pixel6","ok":false,"ms":283005,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle","errors":[]},{"name":"nothing lies over anything else at the edges of a set and a rest","device":"pixel6","ok":false,"ms":283004,"why":"no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html#demo; idle","errors":[]},{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":false,"ms":280075,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; ? :64","errors":[]},{"name":"a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop","device":"pixel6","ok":true,"ms":50385,"detail":{"looked":46}},{"name":"someone new sets their weights: seen at once, a little or a lot, and kept","device":"pixel6","ok":false,"ms":283019,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle","errors":[]},{"name":"a rest is read at a glance","device":"pixel6","ok":false,"ms":283014,"why":"no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle","errors":[]},{"name":"a workout left halfway: every way into Lifting lands on what is left","device":"pixel6","ok":false,"ms":283017,"why":"no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html; idle","errors":[]},{"name":"every lifting screen: a dozen words, nothing cut, lifts still new","device":"pixel6","ok":true,"ms":122174,"detail":{"looked":46,"sizes":7,"most":13}},{"name":"hush the coach (mock)","device":"pixel6","ok":true,"ms":22332,"detail":{"hot":"Heart rate 180, near your max of 185. Stay under 155 watts and let it come down."}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":20774,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"views wait for their sensor","device":"pixel6","ok":true,"ms":18561,"detail":{"bare":"overview,data"}},{"name":"the release's workout pictures","device":"pixel6","ok":true,"ms":74787,"detail":{"pictures":13}},{"name":"from the live version, mid-ride","device":"pixel6","ok":true,"ms":56198,"detail":{"live":"a1089df","readings":1044,"step":"1 / 1 / 0,1,0,1,0,1,0"}}]}
+(node:2754) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ended after 34 s  the Lab, in Settings and on the ride  17150 ms
+ended after 36 s  the browser killed right after a word: the word is kept  18624 ms
+ended after 57 s  a new version mid-ride, no sensors  20774 ms
+ended after 57 s  hush the coach (mock)  22332 ms
+ended after 66 s  numbers and lifting setup on two devices  48555 ms
+ended after 76 s  views wait for their sensor  18561 ms
+ended after 77 s  first run  628 ms
+ended after 86 s  demo ride  8298 ms
+ended after 94 s  voice check (mock)  7883 ms
+ended after 102 s  open mic (mock)  7521 ms
+ended after 107 s  an open ride waits  5497 ms
+ended after 118 s  night riders, before a ride only  10035 ms
+ended after 123 s  from the live version, mid-ride  56198 ms
+ended after 134 s  the release's workout pictures  74787 ms
+ended after 140 s  every lifting screen: a dozen words, nothing cut, lifts still new  122174 ms
+ended after 142 s  lifting from the laptop  19542 ms
+home full
+home full
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+home full
+ended after 154 s  the flat figure is never swapped for the 3D one while it is being read  11049 ms
+ended after 161 s  the finish: every word whole, and "Don't count this workout" in view, over nothing  143618 ms
+ended after 166 s  a ride on two devices  48321 ms
+ended after 173 s  lifts from the laptop, on the phone  38299 ms
+ended after 223 s  a tap on what is drawn is taken, on every lifting screen, on a phone and a laptop  50385 ms
+ended after 300 s  one frame for a whole workout: nothing changes places from set to set to the end  283000 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle; 1 did not load, first 404 http://127.0.0.1:33911/favicon.ico
+ended after 423 s  stop a workout now and copy the report, from a set and from a rest  283003 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+ended after 437 s  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  283005 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+ended after 445 s  nothing lies over anything else at the edges of a set and a rest  283004 ms  FAIL no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html#demo; idle
+ended after 447 s  a phone's rest, lifter first: every lift and 240 messy rests keep their places  280075 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; ? :64
+ended after 507 s  someone new sets their weights: seen at once, a little or a lot, and kept  283019 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+ended after 583 s  a rest is read at a glance  283014 ms  FAIL no end after 280 s, at opening the lifting page, waiting for Page.navigate http://127.0.0.1:33911/strength.html?day=easy; idle
+ended after 706 s  a workout left halfway: every way into Lifting lands on what is left  283017 ms  FAIL no end after 280 s, waiting for Page.navigate http://127.0.0.1:33911/strength.html; idle
