@@ -118,7 +118,7 @@
   #live[data-screen="set"] > .st-count-in { grid-area: 8 / 1 / 9 / -1; }
   .st-lift #live[data-screen="set"][data-buttons="true"] > .st-set-say { grid-area: say; font-size: 19px; line-height: 20px; }
   #live[data-screen="set"] > .st-label { font-size: 19px; }
-  .st-lift #live[data-screen="set"] > .st-done { grid-area: done; align-self: end; margin: 0; min-height: 58px; font-size: 22px; border-radius: 16px; }
+  .st-lift #live[data-screen="set"] > .st-done { grid-area: done; align-self: end; margin: 0; min-height: 58px; font-size: 22px; }
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; grid-template-columns: 1fr; }
   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; margin: 0 0 6px; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 0 0 6px; gap: 6px; grid-template-columns: 1fr; }
@@ -131,7 +131,7 @@
   #live[data-screen="ready"] > .st-target { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; align-content: start; justify-items: start; }
   #live[data-screen="ready"] > .st-target .st-n { font-size: 60px; line-height: 0.9; }
   #live[data-screen="ready"] > .st-target > .st-cell ~ .st-cell { border: 0; }
-  .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; min-height: 58px; margin: 0 0 8px; border-radius: 16px; font-size: 22px; }
+  .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; min-height: 58px; margin: 0 0 8px; font-size: 22px; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl { grid-area: ctl; margin: 0; gap: 6px; align-self: end; grid-template-columns: 1fr; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 40px; font-size: 15px; padding: 4px; }
   #live[data-screen="ready"] > .st-steps-3 { white-space: nowrap; }

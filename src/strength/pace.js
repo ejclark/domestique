@@ -180,7 +180,7 @@ export class Pace {
     if (save(shorter) >= WORTH_SEC * 1000) out.push({ id: 'rests', doneAt: toMinute(base - save(shorter)) });
     const last = withoutLast(session);
     if (last && save(last.steps) >= WORTH_SEC * 1000) out.push({ id: 'last', doneAt: toMinute(base - save(last.steps)), lift: last.lift });
-    return out.length ? [...out, { id: 'keep', doneAt: toMinute(base) }] : [];
+    return out.length ? [...out, { id: 'keep', doneAt: toMinute(base) }].map((c) => ({ ...c, late: Math.max(0, minutes(c.doneAt - toMinute(this.promise))) })) : [];
   }
 
   /**

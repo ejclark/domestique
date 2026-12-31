@@ -56,7 +56,7 @@
   .st-lift #live[data-screen="rest"] > #rest-ctl button, .st-lift #live[data-screen="rest"] > .st-lift-ctl button { min-height: 40px; }
   #live[data-screen="rest"][data-options="true"] > #rest-ctl > :is(#more, #skip) { display: none; } /* what is unfolded needs their room, and "Close" gives it back */
   .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row { gap: 4px; }
-  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; border-radius: 10px; font-size: 22px; }
+  .st-lift #live[data-screen="rest"] > .st-ask .st-rir-row button { min-height: 44px; font-size: 22px; }
   #live[data-screen="rest"] > .st-ask .st-q { font-size: 17px; }
   #live[data-screen="rest"] > .st-ask > #hint { margin: 2px 0 0; line-height: 1.2; }
   #live[data-screen="rest"] > .st-ask .st-fix { grid-template-columns: minmax(0, 1fr); margin-top: 6px; }

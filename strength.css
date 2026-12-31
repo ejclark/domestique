@@ -72,6 +72,10 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-time { position: relative; }
 .st-now { display: none; } /* a phone has the time over the page; a laptop's whole screen and a TV don't (lift-rest.css) */
 .st-time #progress { position: absolute; top: calc(100% - 1px); left: 0; line-height: 1.1; white-space: nowrap; } /* "2 min behind" comes and goes: it hangs under the time and never pushes it up (9 px, until Dec 26) */
+.st-time #progress:not(:empty) { display: flex; align-items: center; gap: 6px; width: 100%; color: var(--warn); }
+/* How late, as a picture (live-ui.js paceBar): the plain line is the workout as planned, up to the tick; the amber past it is what it runs over. Fifteen minutes fill it */
+.st-pace { flex: 1; display: block; min-width: 40px; height: 6px; background: linear-gradient(var(--muted), var(--muted)) 0 50% / 55% 2px no-repeat, linear-gradient(var(--strong), var(--strong)) 55% 0 / 2px 6px no-repeat, linear-gradient(90deg, transparent 55%, var(--warn) 0 calc(55% + 45% * var(--late, 0)), transparent 0) 0 50% / 100% 4px no-repeat; }
+.st-offer .st-pace { width: 80%; margin: 4px auto; flex: none; }
 .st-lift .st-bar button { min-height: 48px; padding: 6px 16px; font-size: 15px; }
 .st-tag { color: var(--warn); font-size: 14px; }
 /* A mark a set, a gap between lifts */
@@ -82,6 +86,8 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-marks:not(:last-child) .st-mark:last-child { margin-right: 14px; } /* a lift's sets stand together */
 .st-marks:has([data-at="now"], [data-at="next"]) .st-mark { opacity: 1; border-color: var(--strong); }
 .st-mark[data-at="done"] { opacity: 1; background: var(--done); border-color: transparent; }
+.st-track .st-mark[data-warm="true"], .st-marks .st-mark[data-warm="true"] { height: 45%; align-self: end; } /* a warm-up: low, as the weight is */
+.st-mark[data-warm="true"][data-at="done"] { background: none; border-color: var(--done); } /* done, and it doesn't count */
 /* The set about to start, and the one under way: a stronger outline, filled only once it is done */
 .st-track .st-marks .st-mark:is([data-at="now"], [data-at="next"]) { scale: 1 1.15; /* taller, not wider: the last one was cut off by the edge */ border: 2px solid var(--mark-cyan); }
 .st-track .st-marks .st-mark[data-at="now"] { border-color: var(--ok); }
@@ -231,7 +237,7 @@ body.st-lift:has(#live:not([hidden])) > :is(p[data-build], p[data-home]) { displ
 .st-note { font-size: 13px; line-height: 1.35; color: var(--muted); margin: 6px 0 0; }
 /* Before the first lift it is something to do (start the watch), so it reads like one */
 #live[data-screen="ready"] > .st-note { font: 700 16px/1.35 var(--font-text); color: var(--warn); }
-.st-lift button.st-done { width: 100%; min-height: 66px; font: 700 28px var(--font-num); letter-spacing: -0.02em; margin: 8px 0 0; border-radius: 22px; }
+.st-lift button.st-done { width: 100%; min-height: 66px; font: 700 28px var(--font-num); letter-spacing: -0.02em; margin: 8px 0 0; border-radius: 18px; }
 
 /* Rest: the clock, and a bar that wears away with it: clean, both ends alike */
 .st-clock { font: 700 clamp(88px, 24.5vw, 128px)/0.95 var(--font-num); color: var(--strong); letter-spacing: -0.05em; margin: 2px 0 4px -4px; }
