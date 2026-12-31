@@ -10,8 +10,9 @@ import { CREDIT, filmed } from '../lifter3d/who.js';
 
 const $ = (id) => document.getElementById(id);
 
-/** A few choices side by side, one of them on: a word, and under it what it means. */
+/** A few choices side by side, one of them on: a word, and under it what it means. Each press draws them anew: whoever presses by key keeps the place, or the next key starts at the top of the page. */
 function choices(host, items, onPick) {
+  const at = [...host.children].indexOf(document.activeElement);
   host.replaceChildren(...items.map((it) => {
     const b = el('button', { type: 'button' }, el('b', { textContent: it.label }), ...it.notes.map((t) => el('span', { textContent: t })));
     b.setAttribute('role', 'radio');
@@ -19,6 +20,7 @@ function choices(host, items, onPick) {
     b.addEventListener('click', () => onPick(it.value));
     return b;
   }));
+  if (at >= 0) host.children[at]?.focus({ preventScroll: true });
 }
 
 /** What the lifter on the screen wears. */

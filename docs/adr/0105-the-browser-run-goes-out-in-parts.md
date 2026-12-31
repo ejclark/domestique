@@ -1,4 +1,4 @@
-# 0105 The gate goes out in parts, a machine each: the browser run in three, the tests in three
+# 0105 The gate goes out in parts, a machine each: the browser run in four, the tests in three
 
 - Status: accepted
 - Date: 2026-12-26
@@ -37,3 +37,8 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 ## Update, 2026-12-30: one that runs alone counts four times
 Three scenarios run by themselves, last. They were counted like the rest, all three fell to part 1, and it took up to 350 s against a limit of
 330 (three pull requests cut off in one afternoon, nothing wrong). In the shares such a one now counts as the whole machine it holds.
+
+## Update, 2026-12-31: the browser run in four
+From 47 paths to 86, the three machines were full: of 24 parts that evening seven took over 270 s of their 330, up to 319, and two of those were cut
+off with nothing wrong. Two walks more (0139) tipped it. Shared out by newer seconds alone, all three would still end near 320. In four each is
+planned to end by 240 s on a usual evening and by 285 on a slow one, less than a release waited before. A test holds the plan 30 s under the limit, so the next time says so before it is red.
