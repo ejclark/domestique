@@ -1,0 +1,30 @@
+{
+  "before": "727b406af8e09fe1fffd4626892044a3b262e728",
+  "after": "ce3c45f6c036b4b0c9ad14c071551a77e71b89fb",
+  "paths": 10,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/critics.md",
+      "docs/lessons/two-walks-of-one-page-were-two-pages.md",
+      "test/local/awake.test.js",
+      "tools/critic/look.js",
+      "tools/critic/screens.json",
+      "tools/critic/seer.js",
+      "tools/critic/steady.js",
+      "tools/critic/ten.mjs",
+      "tools/critic/walk.mjs",
+      "tools/rehearse/world.js"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 16
+  },
+  "skipped": [],
+  "kept": []
+}

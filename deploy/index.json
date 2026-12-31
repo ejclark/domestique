@@ -1,5 +1,11 @@
 [
   {
+    "sha": "ce3c45f",
+    "at": "2026-12-31T11:52:55.942Z",
+    "run": "52959541520",
+    "note": "Turn every clock of a walk by hand; Wait for a frame at each step, and hold a fade while the page loads; Hold a fade that starts on a tap, and wait for a frame only after a change; +4 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "727b406",
     "at": "2026-12-31T11:46:21.958Z",
     "run": "52958437091",
@@ -112,11 +118,5 @@
     "at": "2026-12-30T10:01:37.189Z",
     "run": "52726141878",
     "note": "Say \"You're not signed in\" before Google's button does; Take the pictures with a rider the made-up home lets in; Name the device, and say copying starts with signing in; +13 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "834aa7f",
-    "at": "2026-12-30T09:49:50.779Z",
-    "run": "52724300046",
-    "note": "Show how to get the dumbbells from the floor; Draw the clip of getting onto the bench again, from the floor up; Record the reading of the lifting page (K-226); +3 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
