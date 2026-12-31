@@ -28,6 +28,7 @@ globalThis.fetch = async (url, o) => {
 };
 storage.set(CLAUDE_KEY, 'sk-ant-made-up');
 storage.set(KEY, JSON.stringify({ usual: { at: 0, weights: {} }, days: 4, ease: false, pick: 'u4a', superset: true })); // asked before: they didn't know
+globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 250); // he moves, as on a phone: a page that stands still counts no reps in a rest
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 await import('../../src/strength/main.js');
 
@@ -71,6 +72,7 @@ test('Q: bench and rows: which rests have a move, and does it say what to do in 
     assert.equal(text('exercise'), 'Hip hold');
     assert.match(line, /Left knee down\. Tuck your hips under/);
     assert.equal(text('more'), 'Skip this move');
+    assert.deepEqual([$('shown').hidden, text('shown')], [true, ''], 'the lift he showed before it counts on beside a hold (Dec 31: "Rep 3")');
     await advance(2500);
     assert.match(said.join(' '), /Left knee down.*Say “skip” to pass/);
     assert.notEqual(text('clock'), '', 'the rest still counts down');

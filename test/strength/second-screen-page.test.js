@@ -64,6 +64,16 @@ test('the workout of the phone comes up by itself, goes when they sign out, and 
   await out.tick(w, Date.now());
   await until(() => byId.left.textContent === `Done by ${clock(w.pace.shown)}`);
   assert.equal(byId.left.textContent, `Done by ${clock(w.pace.shown)}`, 'the time the phone has');
+  w.session.done(Date.now()); // the rest ran out, and the phone waits for "ready": its clock stands, so nothing else tells this screen (Dec 31: 0:00 on the TV, and nobody began)
+  await out.tick(w, Date.now(), true);
+  await until(() => byId.live.dataset.screen === 'rest');
+  assert.equal(byId.live.dataset.held, 'false', 'it rests, whatever comes after');
+  await out.tick(w, Date.now() + 1000, true, 'Say “ready”');
+  await until(() => byId.live.dataset.held === 'true');
+  assert.deepEqual([byId.live.dataset.held, byId.clock.textContent], ['true', 'Say “ready”'], 'the word that stands on the phone');
+  await out.tick(w, Date.now() + 1000, false);
+  await until(() => byId.live.dataset.held !== 'true');
+  assert.match(byId.clock.textContent, /^\d+:\d\d$/);
   const kept = storage.get(KEY);
 
   storage.delete(K.homeSignIn); // in another tab
@@ -71,7 +81,7 @@ test('the workout of the phone comes up by itself, goes when they sign out, and 
   assert.deepEqual(up(), { workout: false, plan: true, says: '' });
 
   storage.set(K.homeSignIn, await signIn('partner@example.com'));
-  w.session.done(Date.now());
+  w.session.start(Date.now());
   await out.tick(w, Date.now());
   await go(8);
   assert.deepEqual(up(), { workout: false, plan: true, says: '' });

@@ -52,6 +52,8 @@ const NOW = `(() => { const r = window.rehearsal, $ = (id) => document.getElemen
 /** Page code: the newest saved workout, and how many there are. Read without the app's own files, which the live site has under other names. */
 const KEPT = `new Promise((ok, no) => { const q = indexedDB.open('domestique-lifts', 1); q.onerror = () => no(q.error); q.onupgradeneeded = () => q.result.createObjectStore('lifts', { keyPath: 'id' }); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('lifts')) return ok({ n: 0, sets: [] }); const g = db.transaction('lifts').objectStore('lifts').getAll(); g.onsuccess = () => { const all = g.result.sort((a, b) => a.id - b.id), last = all.at(-1); db.close(); ok({ n: all.length, name: last?.name, warm: last?.warmUp ?? null, sets: (last?.log ?? []).filter((x) => x.kind === 'work').map((x) => [x.ex, x.reps, x.weight, 'left ' + x.rir].join(' ')) }); }; }; })`;
 const clean = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** A clock in seconds, or the word that stands in its place. */
+const clockOf = (t) => { const m = /^(\d+):\s*(\d\d)$/.exec(t); return m ? Number(m[1]) * 60 + Number(m[2]) : t; };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** One workout from sign-in to saved. */
@@ -81,8 +83,8 @@ async function live(name, scene, { base, cdp, out, shots }) {
   let ahead = 0, s = null, l = null, down = false;
   const homeNow = () => real() + ahead;
   let pics = 0;
-  /** What it shows is fetched in real time, so that is waited for. */
-  const picture = async (why) => { if (!shots) return; pics += 1; await wait(600); await tick(250); for (const [who, p] of [['a', a], ['b', b]]) if (p) { await wait(900); writeFileSync(join(out, `${name}-${String(pics).padStart(2, '0')}-${why.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${who}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 70 })).data, 'base64')); } };
+  /** What it shows is fetched in real time, so that is waited for; and the second screen is a second behind. */
+  const picture = async (why, late = 2) => { if (!shots) return; pics += 1; await run(late); await wait(600); await tick(250); for (const [who, p] of [['a', a], ['b', b]]) if (p) { await wait(900); writeFileSync(join(out, `${name}-${String(pics).padStart(2, '0')}-${why.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}-${who}.jpg`), Buffer.from((await p.shot({ format: 'jpeg', quality: 70 })).data, 'base64')); } };
   let saidTo = 0, lastKey = '', lastSecond = '';
   const apart = {}, over = [], differs = [], waits = [], rests = [], moves = [], done = [], bars = new Set();
   /** Half a second goes by, on both. */
@@ -96,8 +98,8 @@ async function live(name, scene, { base, cdp, out, shots }) {
     if (key !== lastKey) { lastKey = key; note('SEES', `${key}${s.clock ? ` | clock ${s.clock}` : ''}`); }
     if (s.bar && !bars.has(s.bar) && bars.size < 60) { bars.add(s.bar); note('BY THE MIC', `${s.bar} (${s.mic})`); }
     if (l) {
-      const pair = { screen: [s.screen, l.screen], name: [clean(s.name), clean(l.name)], target: [clean(s.target), clean(l.target)], held: [s.held, l.held], move: [s.move, l.move], warm: [s.going, l.going] };
-      const bad = s.screen === 'summary' || s.screen === 'first' || s.ask.includes('hurting') ? [] : Object.entries(pair).filter(([, [x, y]]) => x !== y && !(typeof x === 'string' && x && y && (x.includes(y) || y.includes(x))));
+      const pair = { screen: [s.screen, l.screen], name: [clean(s.name).split(' ').at(-1), clean(l.name).split(' ').at(-1)], target: [s.screen === 'set' ? clean(s.target) : '', l.screen === 'set' ? clean(l.target) : ''], clock: [clockOf(s.clock), clockOf(l.clock)], move: [s.move, l.move], warm: [s.going, l.going] };
+      const bad = s.screen === 'summary' || s.screen === 'first' || s.ask.includes('hurting') ? [] : Object.entries(pair).filter(([, [x, y]]) => (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) > 2 : x !== y));
       for (const k of Object.keys(pair)) {
         const now2 = bad.find(([f]) => f === k);
         if (!now2) { if (apart[k]?.sec > 2) differs.push(apart[k]); delete apart[k]; } else { apart[k] ??= { at: stamp(at(s.now)), what: k, phone: now2[1][0], second: now2[1][1], sec: 0 }; apart[k].sec += ms / 1000; }
@@ -121,13 +123,14 @@ async function live(name, scene, { base, cdp, out, shots }) {
     if (s.lost > lost) note('LOST', `the mic was between two sessions: ${text}`);
     return s.lost === lost && !deaf;
   };
-  const press = async (sel) => { note('HE TAPS', `${sel} "${await a.evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText.replace(/\\s+/g, ' ') ?? 'nothing there'`)}"`); await a.tap(sel); await tick(); };
+  /** The first of these that is on the screen. */
+  const press = async (list) => { const sel = `#${await a.evaluate(`[...document.querySelectorAll(${JSON.stringify(list)})].find((e) => e.checkVisibility({ visibilityProperty: true }))?.id ?? ''`)}`; if (sel === '#') { const n = await a.evaluate(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(list)})].find((x) => x.checkVisibility()); e?.click(); return e?.innerText ?? ''; })()`); note(n ? 'HE TAPS' : 'STUCK', n ? `"${n}"` : `nothing to press of ${list}`); return void await tick(); } note('HE TAPS', `${sel} "${await a.evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText.replace(/\\s+/g, ' ') ?? 'nothing there'`)}"`); await a.tap(sel); await tick(); };
   const reload = async (p, who) => { note('PLANTED', `${who} loads its page again`); await p.evaluate('sessionStorage.setItem("rehearsal:clock", String(rehearsal.now()))'); await p.go(`${base}apps.html`); await wait(400); await lifting(p); if (p === a) { saidTo = 0; await p.evaluate('rehearsal.held = true'); } await tick(); await tick(); };
 
   const did = new Set(), due = (k) => (scene.at?.[k] && !did.has(k) ? (did.add(k), scene.at[k]) : null);
   const trouble = async (what) => {
     if (!what) return;
-    if (what === 'reload') { await reload(a, 'the phone'); if (s.screen === 'first') { note('SEES', `the first screen: ${await a.evaluate(`document.getElementById('pick').innerText.replace(/\\s+/g, ' ').slice(0, 300)`)}`); const go = await a.evaluate(`[...document.querySelectorAll('#pick button')].filter((e) => e.checkVisibility()).find((e) => /go on|carry on|back to/i.test(e.innerText))?.id ?? 'start'`); await press(`#${go}`); } }
+    if (what === 'reload') { await reload(a, 'the phone'); if (s.screen === 'first') { note('SEES', `the first screen: ${await a.evaluate(`document.getElementById('pick').innerText.replace(/\\s+/g, ' ').slice(0, 300)`)}`); const go = await a.evaluate(`[...document.querySelectorAll('main button')].filter((e) => e.checkVisibility()).find((e) => /^carry on/i.test(e.innerText))?.id ?? 'start'`); await press(`#${go}`); } }
     else if (what === 'second') await reload(b ?? a, 'the second screen');
     else if (what === 'silent') { note('PLANTED', 'the mic hears nothing for 50 s'); deaf = true; const was = s.now; troubleOver = () => { if (s.now - was > 50000) { deaf = false; troubleOver = null; note('PLANTED', 'the mic hears again'); } }; }
     else if (what === 'offline') { note('PLANTED', 'the second screen has no signal for 40 s'); down = true; const was = s.now; await b?.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); offlineOver = async () => { if (s.now - was > 40000) { offlineOver = null; down = false; await b?.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); note('PLANTED', 'the second screen has signal again'); } }; }
@@ -167,34 +170,33 @@ async function live(name, scene, { base, cdp, out, shots }) {
       const t = (s.now - since) / 1000, once = (id) => (m[id] ? false : (m[id] = true));
       if (s.usual) { await press('#usual-light'); continue; }
       if (s.still) { if (t > 15 && !s.speaking && once(`go${Math.floor(t / 15)}`)) await say('carry on'); continue; }
-      const answers = async (word, id, then) => { // said, and once more if nothing comes of it; then by hand, as anybody would
+      const answers = async (word, id) => { // said, and once more if nothing comes of it; then by hand, as anybody would
         if (s.speaking || (m.at && s.now - m.at < 7000)) return;
         m.at = s.now; m.n = (m.n ?? 0) + 1; m.word = word;
         if (m.n <= 2) { await say(word); m.from ??= s.now; return; }
         note('STUCK', `"${word}" twice and nothing; he looks at the screen: ${s.main}; ${s.bar}`);
-        const sel = await a.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(id)}); return Boolean(e?.checkVisibility()); })()`);
-        if (sel) await press(id); else note('STUCK', `no ${id} to press either`);
-        await then?.();
+        await press(id);
       };
       if (/hurting/i.test(s.ask)) { if (t > 1) await answers('no', '#ask-box button'); continue; }
       if (s.screen === 'warm' && !s.going) { if (t > 1) await answers(scene.warm, scene.warm === 'go' ? '#ask-box button' : '#ask-box button:nth-of-type(2)'); continue; }
       if (s.screen === 'warm') { if (t > 20) await trouble(due('warm')); continue; }
-      if (s.screen === 'ready') { if (t > 12) await answers('ready', '#done, #skip'); continue; }
+      if (s.screen === 'ready') { if (t > 5 && !m.shot) { m.shot = true; await picture('ready', 0); } if (t > 12) await answers('ready', '#done, #skip'); continue; }
       if (s.screen === 'set') {
-        cur ??= { name: s.name, warmUp: /warm-?up/i.test(s.label), reps: Number(/(\d+)\+? reps/.exec(s.target)?.[1] ?? 10), from: s.now };
+        cur ??= { name: s.name, warmUp: /warm-?up/i.test(s.label), reps: Number(/(\d+)\+? reps/.exec(s.target)?.[1] ?? 10), sides: /right arm|first side|each/i.test(s.target) && !/each hand/i.test(s.target) ? 2 : 1, from: s.now };
+        const half = cur.sides === 2 && !/left arm|other side/i.test(s.target); // the first of its two sides
         const on = (s.now - cur.from) / 1000;
-        if (!cur.warmUp && on > 9 && !cur.planted) { cur.planted = true; const w = due(`${sets}:set`); if (w === 'short') cur.cut = true; else if (w) { await trouble(w); continue; } }
+        if (!cur.warmUp && on > 9 && !cur.planted) { cur.planted = true; const w = due(`${sets}:set`); if (w === 'short') cur.cut = true; else if (w) { await trouble(w); cur.from = s.now; continue; } } // a page loaded again counts the set from its start
         if (cur.cut && !cur.said && on > cur.reps * 2.5) { cur.short = Math.max(1, cur.reps - 4); await say(`done, I only got ${cur.short}`); cur.said = s.now; }
-        else if (!cur.said && (s.count === 'finished' || on > cur.reps * 4.3 + 22)) { await say('done'); cur.said = s.now; }
+        else if (!cur.said && ((s.count === 'finished' && !half) || on > (cur.reps * 4.3 + 22) * cur.sides)) { await say('done'); cur.said = s.now; }
         else if (cur.said && s.now - cur.said > 8000) { cur.again = (cur.again ?? 0) + 1; cur.said = s.now; if (cur.again > 2) await press('#done'); else await say('done'); }
         continue;
       }
       if (s.screen === 'rest' || s.screen === 'checkin') {
         if (s.move && !m.move) { m.move = true; moves.push({ at: stamp(at(s.now)), after: sets, clock: s.clock, words: s.say }); await picture(`move-${sets}`); }
         if (t > 8) { const w = due(`${sets}:rest`); if (w) { await trouble(w); continue; } }
-        const asked = s.says.findLast((x) => /left|tank|many more|how many/i.test(x.text) && x.end && s.now - x.end < 9000 && x.at > since - 1000);
-        if (asked && !s.speaking && !m.left) { m.left = true; await say('two left'); continue; }
-        if (s.held && t > 4) { m.heldAt ??= s.now; if (s.now - m.heldAt > 6000) await answers('ready', '#skip, #done'); }
+        const asked = s.says.findLast((x) => /how many|get them all/i.test(x.text) && x.end && s.now - x.end < 9000 && x.at > since - 1000);
+        if (asked && !s.speaking && !m.left) { m.left = true; await say(/get them all/i.test(asked.text) ? 'yes' : 'two left'); continue; }
+        if (s.held && t > 4) { m.heldAt ??= s.now; if (s.now - m.heldAt > 4000 && !m.shot) { m.shot = true; if (done.length < 12) await picture(`waits-${done.length}`, 0); } if (s.now - m.heldAt > 6000) await answers('ready', '#skip, #done'); }
       }
     }
     await run(30);

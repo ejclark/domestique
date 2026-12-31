@@ -17,10 +17,10 @@ const STANDS = ['phase', 'i', 'pending', 'startedAt', 'awayMs', 'stillFrom', 'as
 /** A lift held light because something hurts looks like any other (as in home/sync.js HUSH). */
 const plainly = (o, names) => { const { asIs, light, ...rest } = o; return pickOf(!light || (asIs && asIs !== 'light') ? rest : { ...rest, light }, names); };
 
-/** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" */
-export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null, hurt = null }, gate = false) {
+/** How the workout stands, as another screen of theirs may have it. @param {{session: Session, workout: object, count?: RepCount|null, dayId?: string|null}} run @param {boolean} gate the clock waits for "ready" @param {string} [waits] the word in the clock's place while it stands (buddy-ui.js heldWord) */
+export function snapshotOf({ session: s, workout, count = null, dayId = null, pace = null, hurt = null }, gate = false, waits = '') {
   return {
-    form: FORM, dayId, gate, getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
+    form: FORM, dayId, gate, ...(waits && { waits }), getIn: s.next || s.step ? s.getIn(s.next ?? s.step) : 0, workout: { ...pickOf(workout, ['id', 'name', 'straight']), items: workout.items.map((it) => plainly(it, ITEM)) },
     session: { ...pickOf(s, STANDS), ...(s.moves?.length && { moves: s.moves.map((m) => ({ ...m })) }), steps: s.steps.map((x) => plainly(x, STEP)), log: s.log.map((l) => pickOf(l.cut ? { ...l, toldReps: true, told: true } : l, DONE)) },
     count: count && { ...count },
     ...(hurt?.shows && { warm: hurt.sent() }), // the warm-up; the question about what hurts never goes
@@ -51,17 +51,17 @@ export class LiveOut {
     Object.assign(this, { ask, squeeze, begun: null, last: '', sentAt: -Infinity, after: 0, drift: 0, refused: null, busy: false, off: false });
   }
 
-  /** Looked at a few times a second. @param {object|null} run the workout on this screen, null: none @param {number} now @param {boolean} [gate] @returns {Promise<void>|null} */
-  tick(run, now, gate = false) {
+  /** Looked at a few times a second. @param {object|null} run the workout on this screen, null: none @param {number} now @param {boolean} [gate] @param {string} [waits] @returns {Promise<void>|null} */
+  tick(run, now, gate = false, waits = '') {
     if (this.off || this.busy || now < this.after) return null;
     if (!run) return this.begun === null ? null : this.over(now);
     this.begun ??= run.session.startedAt ?? now;
-    const said = JSON.stringify(snapshotOf(run, gate));
+    const said = JSON.stringify(snapshotOf(run, gate, waits));
     if (this.refused === timeless(said)) return null; // a workout begun after this one has the screen: this one asks for it once something is done in it
     const news = said !== this.last;
     const only = news && this.last && timeless(said) === timeless(this.last); // nothing but the times moved: at once, and if they go on moving less and less often
     if (only && now - this.sentAt > 2 * BEAT_MS) this.drift = 0;
-    if (now - this.sentAt < (!news ? BEAT_MS : only ? Math.min(BEAT_MS, GAP_MS * 2 ** this.drift) : GAP_MS)) return null;
+    if (now - this.sentAt < (!news ? BEAT_MS : only ? Math.min(BEAT_MS, GAP_MS * 3 ** this.drift) : GAP_MS)) return null;
     this.drift = only ? this.drift + 1 : news ? 0 : this.drift;
     this.sentAt = now;
     return this.send(now, async () => this.ask(`/live/${this.begun}`, { method: 'PUT', headers: { 'x-changed': String(now) }, ...(news && { body: await this.squeeze(JSON.parse(said)) }) }), async (res) => {
