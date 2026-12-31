@@ -43,11 +43,11 @@ export function better(rows) {
 
 /**
  * @typedef {{part: string, line: string, chrome: {ms: number|null, got: string}, own: {ms: number|null, got: string}}} Row
- * @param {{rows: Row[], alone: {chrome: string[], own: string[]}, drawn: {before: number|null, during: number|null}, busy: number|null, lost?: boolean}} o rows: of every try so far;
- *   drawn: pictures a second; busy: share of the time the new one was at work; lost: Chrome lost its connection to Google on the way
+ * @param {{rows: Row[], alone: {chrome: string[], own: string[]}, drawn: {before: number|null, during: number|null}, busy: number|null, whole?: number|null, lost?: boolean}} o rows: of every try so far;
+ *   drawn: pictures a second; busy: share of the time the new one was at work; whole: share of the sound that reached it; lost: Chrome lost its connection to Google on the way
  * @returns {{title: string[], table: string[][], notes: string[], text: string}}
  */
-export function outcome({ rows, alone, drawn, busy, lost = false }) {
+export function outcome({ rows, alone, drawn, busy, whole = null, lost = false }) {
   const of = (part) => rows.filter((r) => r.part === part), right = (who, part) => of(part).filter((r) => r[who].ms !== null).length;
   const words = (who) => alone[who].join(' ').split(/\s+/).filter(Boolean).length, both = rows.filter((r) => r.own.ms !== null && r.chrome.ms !== null);
   const title = PARTS.map((part) => `${part === 'quiet' ? 'In quiet' : 'Over music'}: ${better(of(part))}`);
@@ -58,11 +58,11 @@ export function outcome({ rows, alone, drawn, busy, lost = false }) {
   const choppy = drawn.before && drawn.during && drawn.during < drawn.before * CHOPPY;
   const notes = [
     lost ? 'Chrome lost its connection to Google on the way, so its side counts for less.' : null,
-    busy !== null && busy > 0.9 ? 'This laptop couldn’t keep up with the new one.' : null,
+    (busy !== null && busy > 0.9) || (whole !== null && whole < 0.95) ? 'This laptop couldn’t keep up with the new one, so its side counts for less.' : null,
     !drawn.during ? null : choppy ? `The page got choppy: ${Math.round(drawn.during)} pictures a second, ${Math.round(drawn.before)} before.` : `The page stayed smooth: ${Math.round(drawn.during)} pictures a second.`,
     rows.length <= 20 ? 'Twenty lines can still be luck. Once more adds to these.' : null,
   ].filter(Boolean);
   const missed = (k) => rows.filter((r) => r[k].ms === null).map((r) => `${r.line} (${r.part}): ${r[k].got || 'nothing'}`).join('; ') || 'none';
-  const text = ['Two microphones, side by side', ...title, ...table.slice(1).map(([a, b, c]) => `${a}: new ${b}, Chrome ${c}`), ...notes, busy === null ? null : `New one at work ${Math.round(busy * 100)}% of the time, told to expect ${TERMS.length} words of the app`, `New one missed: ${missed('own')}`, `Chrome missed: ${missed('chrome')}`].filter(Boolean).join('\n');
+  const text = ['Two microphones, side by side', ...title, ...table.slice(1).map(([a, b, c]) => `${a}: new ${b}, Chrome ${c}`), ...notes, busy === null ? null : `New one at work ${Math.round(busy * 100)}% of the time${whole === null ? '' : ` on ${Math.round(whole * 100)}% of the sound`}, told to expect ${TERMS.length} words of the app`, `New one missed: ${missed('own')}`, `Chrome missed: ${missed('chrome')}`].filter(Boolean).join('\n');
   return { title, table, notes, text };
 }

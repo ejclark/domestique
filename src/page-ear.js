@@ -4,6 +4,8 @@
  * The engine runs in a worker (two-mics-worker.js), and only on a page that is cross-origin isolated.
  */
 
+/** So many pieces of sound wait for a page that is busy with something else (about five seconds). Chrome's own ten are a tenth of a second, and what comes on top is thrown away without a word. */
+const WAITING = 500;
 /** A tenth of a second at 16 kHz. */
 const PIECE = 1600;
 /**
@@ -11,7 +13,7 @@ const PIECE = 1600;
  * machine whose loudspeaker takes its time each word came a second and a half late (Dec 31). @param {MediaStreamTrack} track @param {(x: Float32Array) => void} give
  */
 async function flow(track, give) {
-  const from = new MediaStreamTrackProcessor({ track }).readable.getReader();
+  const from = new MediaStreamTrackProcessor({ track, maxBufferSize: WAITING }).readable.getReader();
   let out = new Float32Array(PIECE), n = 0, left = 0, sum = 0, k = 0;
   for (let r; !(r = await from.read()).done;) {
     const a = r.value, x = new Float32Array(a.numberOfFrames), step = a.sampleRate / 16000;

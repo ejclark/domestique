@@ -30,7 +30,7 @@ const WORKER = `window.workers = 0; window.Worker = class {
     this.say({ k: 'loading', got: 80e6, all: 165e6 });
     if (this.n === 1) return this.say({ k: 'fail', why: 'the download stopped' });
     this.say({ k: 'ready' }); let was = '';
-    this.t = setInterval(() => { this.say({ k: 'pass', sound: 10, busy: 4 }); const now = window.line(); if (now === was) return; was = now; if (now) this.say({ k: 'line', text: now === 'song' ? 'oh baby' : now, done: true }); }, 20);
+    this.t = setInterval(() => { this.say({ k: 'pass', sound: performance.now() / 1000, busy: 1 }); const now = window.line(); if (now === was) return; was = now; if (now) this.say({ k: 'line', text: now === 'song' ? 'oh baby' : now, done: true }); }, 20);
   }
   terminate() { clearInterval(this.t); }
 }`;

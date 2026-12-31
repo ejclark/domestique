@@ -37,7 +37,7 @@ const drawn = (() => {
   return { count: (yes) => { on = yes; last = 0; }, read: () => { const a = ms > 500 ? (n * 1000) / ms : null; n = ms = 0; return a; } };
 })();
 
-let ears = null, listeners = [], busy = null, lost = false, track = null;
+let ears = null, listeners = [], busy = null, whole = null, first = null, lost = false, track = null;
 /** What to do with what a microphone wrote; and with one that dies on the way. */
 let heard = () => {}, died = () => {};
 const stop = () => { turn += 1; died = heard = () => {}; drawn.count(false); listeners.forEach((l) => l.stop()); listeners = []; ears?.close(); ears = null; track?.stop(); track = null; };
@@ -46,11 +46,11 @@ const rows = [], alone = { chrome: [], own: [] };
 
 /** Both microphones, open, the new one's model here. */
 async function open(bar, note) {
-  busy = null;
+  busy = whole = first = null;
   lost = false;
   ears = pageEar({ ...TUNED, engine: ENGINE, terms: TERMS, worker, sound: async () => track, tell: (k, d) => {
     if (k === 'loading' && d.all) { bar.value = d.got / d.all; note.textContent = d.got < d.all ? `${Math.round(d.got / 1e6)} of ${Math.round(d.all / 1e6)} MB` : 'All here. Waking it up.'; }
-    if (k === 'pass') busy = d.busy / d.sound;
+    if (k === 'pass') { const now = performance.now() / 1000; first ??= { at: now, sound: d.sound }; busy = d.busy / d.sound; whole = now - first.at > 20 ? Math.min(1, (d.sound - first.sound) / (now - first.at)) : null; }
     if (k === 'fail') died(new Error(d.why));
   } });
   await ears.load();
@@ -121,7 +121,7 @@ async function run() {
     await Promise.race([play(got, song), new Promise((_, no) => { died = no; })]); // a microphone that dies would read as one that hears badly
     rows.push(...got);
     for (const k of ['chrome', 'own']) alone[k].push(...song[k]);
-    const o = outcome({ rows, alone, lost, drawn: { before, during: drawn.read() }, busy });
+    const o = outcome({ rows, alone, lost, drawn: { before, during: drawn.read() }, busy, whole });
     stop();
     finish(o);
   } catch (err) {

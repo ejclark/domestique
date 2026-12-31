@@ -40,6 +40,7 @@ test('a laptop that can’t keep up, a choppy page and a lost connection to Goog
   assert.deepEqual(told({ rows: [...half('quiet', 0, 0, 20), ...half('music', 0, 0, 20)] }).notes, ['The page stayed smooth: 59 pictures a second.']);
   assert.match(told().notes.at(-1), /can still be luck/);
   assert.ok(told({ busy: 0.95 }).notes.some((n) => /couldn’t keep up/.test(n)));
+  assert.ok(told({ whole: 0.6 }).notes.some((n) => /couldn’t keep up/.test(n)) && /on 60% of the sound/.test(told({ whole: 0.6 }).text));
   assert.ok(told({ drawn: { before: 60, during: 40 } }).notes.some((n) => /choppy: 40 pictures a second, 60 before/.test(n)));
   assert.ok(told({ drawn: { before: null, during: null } }).notes.every((n) => !/pictures/.test(n)), 'nothing was counted, so nothing is said');
   assert.match(told({ lost: true }).notes[0], /lost its connection to Google/);
