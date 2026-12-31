@@ -297,8 +297,14 @@ export class Cdp {
       /** By way of about:blank or the front door this Chrome, on GitHub's machines, may never answer for a page of ours: told to leave in the instant the front door came, it hung the second time, the live version's files too; two seconds later, or once that page had loaded, never (Dec 31). A reload, a link and Back always do, and so did the live site by its address in another Chrome (Dec 30) */
       go: async (url) => {
         if (!process.env.BY_LINK || (await evaluate('location.origin')) !== new URL(url).origin) return this.send('Page.navigate', { url }, sessionId);
-        const there = new Promise((ok) => { const seen = (m) => { if (m.sessionId === sessionId && (m.method === 'Page.navigatedWithinDocument' || (m.method === 'Page.frameNavigated' && !m.params.frame.parentId))) { this.listeners.splice(this.listeners.indexOf(seen), 1); ok(); } }; this.listeners.push(seen); });
-        await evaluate(`void setTimeout(() => location.assign(${JSON.stringify(url)}))`, { userGesture: true }); return there; // as-released.mjs: from page to page as a person goes, by a link
+        let seen; const there = new Promise((ok) => { this.listeners.push(seen = (m) => {
+          if (m.sessionId !== sessionId) return;
+          if (m.method === 'Page.navigatedWithinDocument' || (m.method === 'Page.frameNavigated' && !m.params.frame.parentId)) ok(true);
+          if (m.method === 'Page.javascriptDialogOpening' && m.params.type === 'beforeunload') this.send('Page.handleJavaScriptDialog', { accept: true }, sessionId).catch(() => {}); // "Leave site?" Yes
+        }); });
+        await evaluate(`void setTimeout(() => location.assign(${JSON.stringify(url)}))`); // as-released.mjs: from page to page as a person goes, by a link
+        const went = await Promise.race([there, new Promise((ok) => setTimeout(ok, 5000))]); this.listeners.splice(this.listeners.indexOf(seen), 1);
+        return went ? undefined : this.send('Page.navigate', { url }, sessionId); // the very address it is on is no way anywhere by a link
       },
       shot: (params) => this.send('Page.captureScreenshot', params, sessionId),
       send: (method, params) => this.send(method, params, sessionId),
