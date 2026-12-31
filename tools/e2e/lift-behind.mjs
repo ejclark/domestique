@@ -16,7 +16,7 @@ const SAYS = `(() => { const e = document.getElementById('buddy-state'), m = doc
 export const liftBehindScenario = {
   name: 'the connection is slow: the lifting page says it is catching up, and nothing moves for it',
   async run(p, base) {
-    const bad = [], looks = [['', ''], ['words', "document.getElementById('buddy-mic').style.outline = '0'"], ['sign', "document.getElementById('buddy-mic').style.outline = ''; document.getElementById('buddy-state').style.opacity = '0'"], ['moment', "document.getElementById('buddy-state').style.opacity = ''; document.getElementById('buddy-state').textContent = 'Catching up. One moment.'"], ['buttons', "document.getElementById('buddy-state').textContent = 'Catching up. Buttons work.'"]];
+    const bad = [];
     let seen = 0;
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`), say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`), on = () => p.evaluate(`({ screen: document.getElementById('live').dataset.screen, ask: !document.getElementById('ask-box').hidden })`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
@@ -35,13 +35,10 @@ export const liftBehindScenario = {
         if (v.sign !== 'behind') console.error(`${size}, ${what}: ${JSON.stringify(v)}`), bad.push(`${size}, ${what}: words are on their way and it says ${JSON.stringify(v)}`);
         else {
           seen += 1;
-          if (v.text !== 'Catching up. Wait or tap.' || !v.whole || v.over) bad.push(`${size}, ${what}: ${JSON.stringify(v)}`);
+          if (v.text !== 'Catching up. Buttons work.' || !v.whole || v.over) bad.push(`${size}, ${what}: ${JSON.stringify(v)}`);
           const now = await p.evaluate(PLACES), m = now.screen === before.screen && now.held === before.held && now.gate === before.gate ? moved(before, now) : [];
           if (m.length) bad.push(`${size}, ${what}: moved for it: ${m.slice(0, 6).join(', ')}`);
-          if (process.env.SHOTS) for (const [name, js] of looks) {
-            await p.evaluate(`void (() => { ${js} })()`);
-            writeFileSync(`${process.env.SHOTS}/${[size, what, name].filter(Boolean).join('-').replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
-          }
+          if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${`${size} ${what}`.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
         }
         await p.evaluate('void (rehearsal.ear.slow = 0)'); await run(14000);
         v = await p.evaluate(SAYS);

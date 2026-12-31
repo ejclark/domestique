@@ -11,19 +11,13 @@
 .st-hears i:nth-child(4) { --up: 0.7; animation-delay: -0.5s !important; }
 .st-hears i:nth-child(5) { --up: 0.4; animation-delay: -0.25s !important; }
 @keyframes hears { from { transform: scaleY(0.18); } to { transform: scaleY(var(--up, 1)); } }
-/* The browser is behind: they light up one after the other. White, not the red of what is broken: he only has to wait */
-.st-hears[data-behind="true"] i { background: var(--strong); transform: scaleY(0.3); animation: behind 1.25s linear infinite; }
-.st-hears[data-behind="true"] i:nth-child(1) { animation-delay: 0s !important; }
-.st-hears[data-behind="true"] i:nth-child(2) { animation-delay: 0.25s !important; }
-.st-hears[data-behind="true"] i:nth-child(3) { animation-delay: 0.5s !important; }
-.st-hears[data-behind="true"] i:nth-child(4) { animation-delay: 0.75s !important; }
-.st-hears[data-behind="true"] i:nth-child(5) { animation-delay: 1s !important; }
-@keyframes behind { 0%, 20% { transform: scaleY(1); } 45%, 100% { transform: scaleY(0.3); } }
-@media (prefers-reduced-motion: reduce) { .st-hears[data-behind="true"] i { animation: none; } }
+/* The browser is behind: the bars go, since they look like live listening, and the microphone wears the three dots of "it's being worked on" (gear.css) */
+.st-lift .st-buddy .st-hears[data-behind="true"] { visibility: hidden; }
+.st-lift .st-buddy button.st-mic[data-sign="behind"] { --g: var(--sign-dots); }
+@media (prefers-reduced-motion: no-preference) { .st-lift .st-buddy button.st-mic[data-sign="behind"]::before { animation: coming 1s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .st-hears[data-moving="true"] i { animation: none; transform: scaleY(var(--up, 1)); } }
 
 .st-lift .st-buddy button.st-mic[data-sign="noted"] { background: var(--mark-cyan); color: var(--bg); }
-.st-lift .st-buddy button.st-mic[data-sign="behind"] { outline: 3px dotted var(--strong); outline-offset: 1.5px; }
 .st-lift .st-buddy button.st-mic[data-sign="missed"] { background: none; border-color: transparent; }
 
 /* "Back" stands in one corner through a whole workout, with its word: it is the word that is said */
