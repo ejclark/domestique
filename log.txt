@@ -1,0 +1,69 @@
+  0.1  it says: Rolling. Hold 155 to 180 watts watts.
+  0.4  it says: Are you on the trainer, or out on the road?
+  0.5  I say: on the trainer
+  0.5  it says: Good. I'll ask a few short ones as you go. Say skip any time, or no more questions.
+  1.4  it says: How long have you been riding?
+  1.5  I say: about two minutes
+  2.3  it says: Zone 3: tempo. Steady, with more leg effort than endurance.
+  2.4  it says: How hard is this, one to ten?
+  2.5  I tap: 6
+  3.9  it says: How did getting set up today go?
+  4.0  I say: good
+  7.1  it says: Can you hear the class and me at the same time?
+  8.1  it says: One to try when you like. Ask for a number while I'm still talking. No need to wait.
+  8.2  I say: how's my power
+  8.3  it says: 166 watts. Zone 3, tempo. 83 percent of FTP.
+ 11.3  it says: What do you wish you could see or hear from me right now?
+ 15.2  it says: How did asking me for a number go?
+ 15.3  it says: Lap 1: 15:10 at 167 watts, heart rate 153.
+ 21.1  I say: talk to me
+ 21.4  it says: How long have you been riding?
+ 21.5  I say: about two minutes
+ 23.1  I say: talk to me
+ 29.5  it says: How hard is this, one to ten?
+ 29.6  I tap: 6
+ 30.4  it says: Lap 2: 15:07 at 168 watts, heart rate 156.
+ 31.2  it says: Ease under 180 watts.
+ 31.4  it says: Heart rate 176, near your max of 190. Ease to about 150 watts.
+ 31.9  it says: Heart rate 174, still near your max. Ease to about 150 watts.
+ 32.5  it says: Ease under 180 watts.
+ 33.1  it says: Zone 4: threshold. Efforts of 10 to 30 minutes.
+ 33.5  it says: Ease under 180 watts.
+ 33.6  it says: Looks like you're getting after it. Still good?
+ 35.4  it says: One to try when you like. Say stop talking, or tap the megaphone. Talk to me brings me back.
+ 35.5  I say: stop talking
+ 46.5  it says: Heart rate 177, near your max of 190. Ease to about 150 watts.
+ 52.1  I tap: #pause
+ 53.1  I tap: #pause
+ 61.4  it says: Heart rate 178, still near your max. Ease to about 150 watts.
+ 76.2  it says: Heart rate 177, near your max of 190. Ease to about 150 watts.
+
+Finish screen: You answered 4 of 5 questions, 2 by tap. Your first word took 3.4 s fresh and 3.4 s mid-effort. New features: 1 worked, 8 still to try.
+
+## New features on real rides, so far
+Worked:
+- The new start screen: "good" (used 1 time)
+Used, no answer yet:
+- Seeing that the ride is paused (used 1 time, 1 by tap)
+- Seeing that the coach heard you (used 1 time, 1 by voice)
+- How soon the coach answers (used 1 time, 1 by voice)
+- Louder sounds (used 26 times)
+- The steps stacked on Overview (used 26 times)
+- Hushing the coach (used 1 time, 1 by voice)
+- Asking the coach for a number (used 1 time, asked 1 time with no answer)
+- Tapping an answer (used 2 times, 2 by tap)
+- Pause and Resume, one button (used 1 time, 1 by tap)
+- The push and ease calls (used 26 times)
+Still untried:
+- Talking over the coach (offered on 1 ride)
+- Pause says a newer version waits
+- Screens left out with no sensor for them
+- A new version in the middle of the ride
+- Riding with an experiment on
+- The zone strips inside Loop
+- Changing screens
+- Laps by voice
+
+Page errors: 0. Asked something outside: 0.
+(node:2450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
