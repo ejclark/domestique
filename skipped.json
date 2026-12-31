@@ -1,0 +1,544 @@
+{
+ "over": true,
+ "minutes": 41,
+ "asked": {
+  "weeks": 5,
+  "warm": "skip",
+  "kit": {
+   "pullbar": true
+  }
+ },
+ "setsDone": 21,
+ "setsSaved": 21,
+ "repsDone": "3,10,3,10,3,10,3,10,10,11,10,11,10,11,10,11,11,16,11,16,16",
+ "saved": {
+  "n": 21,
+  "name": "Bench and rows",
+  "warm": null,
+  "sets": [
+   "pull-up 3 0 left null",
+   "db-bench 10 20 left 2",
+   "pull-up 3 0 left null",
+   "db-bench 10 20 left 2",
+   "pull-up 3 0 left null",
+   "db-bench 10 20 left 2",
+   "pull-up 3 0 left null",
+   "db-bench 10 20 left 2",
+   "row 10 20 left null",
+   "close-press 11 12.5 left 2",
+   "row 10 20 left null",
+   "close-press 11 12.5 left 2",
+   "row 10 20 left null",
+   "close-press 11 12.5 left 2",
+   "row 10 20 left null",
+   "close-press 11 12.5 left 2",
+   "curl 11 12.5 left null",
+   "lean-lateral-raise 16 5 left null",
+   "curl 11 12.5 left null",
+   "lean-lateral-raise 16 5 left null",
+   "lean-lateral-raise 16 5 left null"
+  ]
+ },
+ "second": {
+  "n": 21,
+  "same": true,
+  "stillThere": "first",
+  "row": 0
+ },
+ "moves": [
+  {
+   "at": "  6:24",
+   "after": 2,
+   "clock": "0:41",
+   "words": ""
+  },
+  {
+   "at": "  9:01",
+   "after": 4,
+   "clock": "0:41",
+   "words": ""
+  }
+ ],
+ "differs": [
+  {
+   "at": "  0:07",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 5.13
+  },
+  {
+   "at": "  0:07",
+   "what": "name",
+   "phone": "two minute warm up first",
+   "second": "",
+   "sec": 5.13
+  },
+  {
+   "at": "  0:24",
+   "what": "screen",
+   "phone": "set",
+   "second": "ready",
+   "sec": 2.08
+  },
+  {
+   "at": "  1:33",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  2:53",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": "  4:44",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 13.5
+  },
+  {
+   "at": " 14:47",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 8.5
+  },
+  {
+   "at": " 16:16",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": " 16:39",
+   "what": "target",
+   "phone": "0 11 reps 12 5 lb each hand",
+   "second": "1 11 reps 12 5 lb each hand",
+   "sec": 2.5
+  },
+  {
+   "at": " 16:23",
+   "what": "name",
+   "phone": "close grip dumbbell press",
+   "second": "",
+   "sec": 61.91
+  },
+  {
+   "at": " 19:49",
+   "what": "name",
+   "phone": "close grip dumbbell press",
+   "second": "",
+   "sec": 62.58
+  },
+  {
+   "at": " 23:11",
+   "what": "screen",
+   "phone": "rest",
+   "second": "set",
+   "sec": 2.33
+  },
+  {
+   "at": " 23:11",
+   "what": "name",
+   "phone": "",
+   "second": "row",
+   "sec": 2.33
+  },
+  {
+   "at": " 23:11",
+   "what": "target",
+   "phone": "",
+   "second": "5 10 reps left arm 20 lb dumbbell",
+   "sec": 2.33
+  },
+  {
+   "at": " 23:24",
+   "what": "name",
+   "phone": "close grip dumbbell press",
+   "second": "",
+   "sec": 60.08
+  },
+  {
+   "at": " 26:48",
+   "what": "name",
+   "phone": "close grip dumbbell press",
+   "second": "",
+   "sec": 62.08
+  },
+  {
+   "at": " 28:51",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 8
+  },
+  {
+   "at": " 30:23",
+   "what": "held",
+   "phone": true,
+   "second": false,
+   "sec": 7
+  },
+  {
+   "at": " 30:46",
+   "what": "target",
+   "phone": "0 16 reps first side 5 lb dumbbell",
+   "second": "1 16 reps first side 5 lb dumbbell",
+   "sec": 2.5
+  },
+  {
+   "at": " 30:30",
+   "what": "name",
+   "phone": "lean away lateral raise",
+   "second": "",
+   "sec": 93.66
+  },
+  {
+   "at": " 34:43",
+   "what": "name",
+   "phone": "lean away lateral raise",
+   "second": "",
+   "sec": 92.83
+  },
+  {
+   "at": " 37:20",
+   "what": "name",
+   "phone": "lean away lateral raise",
+   "second": "",
+   "sec": 110.83
+  },
+  {
+   "at": " 38:52",
+   "what": "target",
+   "phone": "",
+   "second": "3 16 reps other side 5 lb dumbbell",
+   "sec": 19.33
+  }
+ ],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": "  1:00",
+   "name": "Pull-up",
+   "reps": 5,
+   "warmUp": true,
+   "again": 1
+  },
+  {
+   "at": " 23:11",
+   "name": "One-arm dumbbell row",
+   "reps": 10,
+   "again": 1
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "skip",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:24",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  1:40",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  4:58",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 14:56",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 16:24",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 29:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 30:31",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  1:00",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  1:01",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  2:21",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  2:21",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  3:29",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:29",
+   "after": 0,
+   "sec": 37
+  },
+  {
+   "at": "  4:29",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  4:30",
+   "after": 1,
+   "sec": 28,
+   "stood": 14
+  },
+  {
+   "at": "  5:50",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  5:51",
+   "after": 2,
+   "sec": 64
+  },
+  {
+   "at": "  7:18",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": "  7:18",
+   "after": 3,
+   "sec": 11
+  },
+  {
+   "at": "  8:27",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": "  8:28",
+   "after": 4,
+   "sec": 64
+  },
+  {
+   "at": "  9:55",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": "  9:56",
+   "after": 5,
+   "sec": 11
+  },
+  {
+   "at": " 11:05",
+   "after": 6,
+   "sec": 1
+  },
+  {
+   "at": " 11:06",
+   "after": 6,
+   "sec": 64
+  },
+  {
+   "at": " 12:33",
+   "after": 7,
+   "sec": 1
+  },
+  {
+   "at": " 12:34",
+   "after": 7,
+   "sec": 11
+  },
+  {
+   "at": " 13:45",
+   "after": 8,
+   "sec": 1
+  },
+  {
+   "at": " 13:45",
+   "after": 8,
+   "sec": 71,
+   "stood": 9
+  },
+  {
+   "at": " 16:04",
+   "after": 9,
+   "sec": 1
+  },
+  {
+   "at": " 16:04",
+   "after": 9,
+   "sec": 20,
+   "stood": 8
+  },
+  {
+   "at": " 17:25",
+   "after": 10,
+   "sec": 1
+  },
+  {
+   "at": " 17:25",
+   "after": 10,
+   "sec": 64
+  },
+  {
+   "at": " 19:36",
+   "after": 11,
+   "sec": 1
+  },
+  {
+   "at": " 19:37",
+   "after": 11,
+   "sec": 12
+  },
+  {
+   "at": " 20:50",
+   "after": 12,
+   "sec": 1
+  },
+  {
+   "at": " 20:51",
+   "after": 12,
+   "sec": 64
+  },
+  {
+   "at": " 23:11",
+   "after": 13,
+   "sec": 1
+  },
+  {
+   "at": " 23:12",
+   "after": 13,
+   "sec": 12
+  },
+  {
+   "at": " 24:24",
+   "after": 14,
+   "sec": 1
+  },
+  {
+   "at": " 24:24",
+   "after": 14,
+   "sec": 64
+  },
+  {
+   "at": " 26:35",
+   "after": 15,
+   "sec": 1
+  },
+  {
+   "at": " 26:36",
+   "after": 15,
+   "sec": 12
+  },
+  {
+   "at": " 27:49",
+   "after": 16,
+   "sec": 1
+  },
+  {
+   "at": " 27:50",
+   "after": 16,
+   "sec": 70,
+   "stood": 9
+  },
+  {
+   "at": " 30:11",
+   "after": 17,
+   "sec": 1
+  },
+  {
+   "at": " 30:11",
+   "after": 17,
+   "sec": 20,
+   "stood": 8
+  },
+  {
+   "at": " 32:04",
+   "after": 18,
+   "sec": 1
+  },
+  {
+   "at": " 32:04",
+   "after": 18,
+   "sec": 74
+  },
+  {
+   "at": " 34:29",
+   "after": 19,
+   "sec": 1
+  },
+  {
+   "at": " 34:29",
+   "after": 19,
+   "sec": 14
+  },
+  {
+   "at": " 36:16",
+   "after": 20,
+   "sec": 1
+  },
+  {
+   "at": " 36:16",
+   "after": 20,
+   "sec": 64
+  }
+ ],
+ "errors": [],
+ "took": 88
+}
