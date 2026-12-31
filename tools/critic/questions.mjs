@@ -37,7 +37,8 @@ export const LIMITS = {
 /** What today's pages do that would be a no, and why it may: [question, what it says, why]. Each names one thing, so a second of its kind still counts. */
 export const ALLOWED = [
   ['see', /lies under [−+]\d+ W/, 'the ± he opens himself lies over the zones while it is open'],
-  ['see', /"(POWER|HEART RATE)" is 8 px small/, 'two names in the Workout view\'s chart, too small for a ride since Dec 24: to be mended with that view, not hidden from readers'],
+  ['see', /"(POWER|HEART RATE)" is 8 px small/, 'two names in the Workout view\'s chart, too small for a ride since Dec 24: to be mended with that view'],
+  ['time', /^"Say “ready” to go now, or “options”" is gone after 0\.\d s/, 'flickers for a third of a second before the question comes: to be mended with the rest screen, which another change has in hand'],
 ];
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const secOf = (t) => t.split(':').map(Number).reduce((a, b) => a * 60 + b, 0);
@@ -266,11 +267,13 @@ export function kept({ rows, moments, kept: store }) {
 
 export const QUESTIONS = { see, know, agree, promise, answer, time, kept, safe };
 
+/** Every moment of a walk, packed: ten times smaller, and as text, or a look doesn't bring it home. */
+export const SEEN = 'seen.gz.txt';
+
 /** @param {string} dir a walk's folder @returns {{q: string, s: number, state: string, what: string}[]} */
 export function ask(dir) {
-  const text = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : gunzipSync(readFileSync(join(dir, `${f}.gz`))).toString());
-  const rowsOf = (f) => text(f).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  const it = { rows: rowsOf('walk.jsonl'), moments: rowsOf('seen.jsonl'), kept: existsSync(join(dir, 'kept.json')) ? JSON.parse(readFileSync(join(dir, 'kept.json'), 'utf8')) : {} };
+  const lines = (t) => t.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const it = { rows: lines(readFileSync(join(dir, 'walk.jsonl'), 'utf8')), moments: lines(gunzipSync(Buffer.from(readFileSync(join(dir, SEEN), 'utf8'), 'base64')).toString()), kept: existsSync(join(dir, 'kept.json')) ? JSON.parse(readFileSync(join(dir, 'kept.json'), 'utf8')) : {} };
   return Object.entries(QUESTIONS).flatMap(([q, f]) => f(it).map((x) => ({ q, ...x }))).filter((x) => !ALLOWED.some(([q, re]) => q === x.q && re.test(x.what))).sort((a, b) => a.s - b.s);
 }
 

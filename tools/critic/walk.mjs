@@ -10,7 +10,7 @@
  *   --day f3a: another workout than the easy day; kinds.mjs says which show every kind of lift
  *   --solid: with the 3D lifter, as his laptop draws him, not the flat figure that stands in where there is no graphics card
  *
- * Leaves seen.jsonl.gz (every moment as an eye meets it: questions.mjs) and kept.json (what the page saved), walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
+ * Leaves seen.gz.txt (every moment as an eye meets it: questions.mjs) and kept.json (what the page saved), walked.json (the page and its version), walk.jsonl, walk.txt (the same, to read), sizes.txt (how much of the screen each part takes), for a ride talk.txt (the coach's lines, talk.mjs), and NN.png beside them;
  * control.png is one screen spoilt on purpose, to check that a reader looks (critic.mjs).
  */
 import { createHash, randomInt } from 'node:crypto';
@@ -131,7 +131,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
   writeFileSync(join(out, 'walk.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
   writeFileSync(join(out, 'walk.txt'), toText(rows, device.metrics));
   writeFileSync(join(out, 'sizes.txt'), sizesText(rows));
-  writeFileSync(join(out, 'seen.jsonl.gz'), gzipSync(seen.map((r) => JSON.stringify({ ...r, s: Math.round((r.at - DAY) / 100) / 10, at: undefined })).join('\n') + '\n')); // for questions.mjs
+  writeFileSync(join(out, 'seen.gz.txt'), gzipSync(seen.map((r) => JSON.stringify({ ...r, s: Math.round((r.at - DAY) / 100) / 10, at: undefined })).join('\n') + '\n').toString('base64')); // for questions.mjs
   writeFileSync(join(out, 'kept.json'), JSON.stringify(kept));
   const page = as === 'ride' ? 'ride.html' : 'strength.html';
   writeFileSync(join(out, 'walked.json'), `${JSON.stringify({ page, fingerprint: fingerprint(root, page, load(ROOT).screens[page].also) })}\n`); // which version this was, for a walk made on another machine (critic.mjs --walked)

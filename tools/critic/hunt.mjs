@@ -60,9 +60,11 @@ async function walked(root, page, out) {
   const { load } = await import('./gate.mjs');
   const s = load(ROOT).screens[page];
   for (let n = 0; ; n += 1) {
-    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return; } }
+    try { await walk({ root, out, as: s.walk, size: s.size, onLaptop: Boolean(s.laptop) }); break; } catch (e) { if (n) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'broke.txt'), e.message); return [{ q: 'walk', s: 0, state: '', what: `the walk itself broke: ${e.message}` }]; } }
   }
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
+  const { ask } = await import('./questions.mjs');
+  return ask(out);
 }
 
 async function main(a) {
@@ -76,7 +78,7 @@ async function main(a) {
   const told = {};
   for (const j of jobs) {
     const root = copy(j.faults);
-    if (what === 'walk') for (const page of j.page ? [j.page] : ['strength.html', 'ride.html']) await walked(root, page, join(out, j.page ? j.id : `${j.id}-${page.replace('.html', '')}`));
+    if (what === 'walk') { told[j.id] = []; for (const page of j.page ? [j.page] : ['strength.html', 'ride.html']) told[j.id].push(...(await walked(root, page, join(out, j.page ? j.id : `${j.id}-${page.replace('.html', '')}`))).map((b) => `${b.q}: ${b.what}`)); }
     else told[j.id] = [...new Set(DO[what](root, { files: opt('--files')?.split(',') ?? ['test/*.test.js', 'test/*/*.test.js', 'test/*/*/*.test.js'], only: opt('--only'), part: opt('--part') }))];
     rmSync(root, { recursive: true, force: true });
     if (told[j.id]) console.log(`${j.id}: ${told[j.id].length ? told[j.id].join('\n    ') : 'nothing stops it'}`);
