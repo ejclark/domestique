@@ -4,7 +4,7 @@
  * The engine runs in a worker (two-mics-worker.js), and only on a page that is cross-origin isolated.
  */
 
-/** So many pieces of sound wait for a page that is busy with something else (about five seconds). Chrome's own ten are a tenth of a second, and what comes on top is thrown away without a word. */
+/** So many pieces of sound wait for a page that is busy with something else (about five seconds); what comes on top is thrown away without a word. */
 const WAITING = 500;
 /** A tenth of a second at 16 kHz. */
 const PIECE = 1600;

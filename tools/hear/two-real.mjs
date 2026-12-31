@@ -28,7 +28,8 @@ if (!url) {
   home = await serve(site);
   url = home.url;
 }
-const speaks = `(() => { const V = ${JSON.stringify(voice)}; let ac, box; navigator.mediaDevices.getUserMedia = async () => { ac = new AudioContext(); box = ac.createMediaStreamDestination(); await ac.resume();
+// a real microphone never stops sending, quiet or not; this one sent nothing between two lines, and no line ever ended (Dec 31): hence the hush
+const speaks = `(() => { const V = ${JSON.stringify(voice)}; let ac, box; navigator.mediaDevices.getUserMedia = async () => { ac = new AudioContext(); box = ac.createMediaStreamDestination(); const hush = ac.createConstantSource(); hush.offset.value = 0; hush.connect(box); hush.start(); await ac.resume();
   let was = ''; setInterval(async () => { const now = document.querySelector('.say p')?.textContent === 'Say' ? document.querySelector('.say b').textContent : ''; if (now === was) return; was = now; if (!V[now]) return; const s = ac.createBufferSource(); s.buffer = await ac.decodeAudioData(Uint8Array.from(atob(V[now]), (c) => c.charCodeAt(0)).buffer); s.connect(box); s.start(ac.currentTime + 0.3); }, 50);
   return box.stream; };
   window.SpeechRecognition = window.webkitSpeechRecognition = class extends EventTarget { start() { setTimeout(() => this.onstart?.({}), 0); } stop() { setTimeout(() => this.onend?.({}), 0); } abort() { this.stop(); } }; })()`;
@@ -45,5 +46,6 @@ try {
   const got = await walk(p, { shot, wait: 240000 }).catch(async (e) => { await shot('failed'); console.log(JSON.stringify({ errors: p.errors, seen: await p.evaluate('document.body.innerText') })); throw e; });
   console.log(JSON.stringify({ seconds: Math.round((Date.now() - at) / 1000), errors: p.errors, ...got }, null, 1));
   must(/new (9|10|[78]) of 10/.test(got.text), 'the real one hardly heard the computer voice');
+  must(/on (9\d|100)% of the sound/.test(got.text), 'sound got lost on the way to the new one');
   must(!p.errors.length, p.errors.join('; '));
 } finally { await browser.stop(); home?.close(); }
