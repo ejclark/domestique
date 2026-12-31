@@ -1,0 +1,15 @@
+{
+ "ask": [
+  "tools/critic/hunt.mjs",
+  "--out",
+  "{out}",
+  "--faults",
+  "test/faults/look-only.json",
+  "--do",
+  "ride",
+  "--together"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 27
+}
