@@ -10,8 +10,8 @@ export default {
   wrong: 'His low back arches and the hips tip forward, so the hip hardly moves.',
   pose(k, { breath = 1, wrong = 0 } = {}) {
     const by = mix(FROM, mix(TO, 7, wrong), k), hip = hipOverKnee(BACK, by), tuck = mix(1, -7, k) + 30 * wrong * k; // the hips tucked under: his seat goes down and in; the mistake: they tip the other way
-    const t = trunk(mix(3, 1, k) - 9 * wrong * k, { low: tuck, high: -5 * wrong * k, look: 0.5, breath }), hR = [hip[0], hip[1], -0.092], knee = frontKnee(hR, [0, SOLE, -OUT.R]);
-    return { hips: hipsAt(hip, t.pelvis), ...t, blades: { back: 2, up: -2 }, legs: { L: kneeling('L', BACK), R: ahead('R', 0) }, arms: { L: onThigh('L', hR, knee, 0.62), R: onThigh('R', hR, knee, 0.62) } };
+    const t = trunk(mix(3, 1, k) - 9 * wrong * k, { low: tuck, high: -5 * wrong * k, look: 0.5, breath }), hR = [hip[0], hip[1], -0.092], knee = frontKnee(hR, [0, SOLE, -OUT.R]), on = 0.64 + 0.13 * wrong * k; // his belly comes forward in the mistake: the hands make room
+    return { hips: hipsAt(hip, t.pelvis), ...t, blades: { back: 2, up: -2 }, legs: { L: kneeling('L', BACK), R: ahead('R', 0) }, arms: { L: onThigh('L', hR, knee, on), R: onThigh('R', hR, knee, on) } };
   },
   hands: restingHands, camera: {},
 };

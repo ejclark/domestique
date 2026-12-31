@@ -21,9 +21,9 @@ uniform vec3 litPath[4]; uniform float litWide; uniform float lit; uniform vec3 
 float litHere() {
   if (lit < 0.004) return 0.0; float best = 9.0, along = 0.0, over = 0.0;
   for (int i = 0; i < 3; i++) { vec3 a = litPath[i], b = litPath[i + 1] - a, p = vRest - a; float h = clamp(dot(p, b) / dot(b, b), 0.0, 1.0), d = length(p - b * h); if (d < best) { best = d; along = (float(i) + h) / 3.0; over = dot(p - b * h, normalize(cross(b, vRestN))); } }
-  float belly = 0.5 + 0.5 * sin(3.1416 * along), at = best / (litWide * belly), fine = 1.0 - smoothstep(0.0006, 0.0025, fwidth(over));
+  float belly = 0.28 + 0.72 * sin(3.1416 * clamp(along, 0.0, 1.0)), at = best / (litWide * belly), fine = 1.0 - smoothstep(0.0006, 0.0025, fwidth(over));
   float threads = 1.0 - 0.22 * fine * (0.5 + 0.5 * sin(over * 760.0 / belly + 2.0 * sin(along * 9.0))) - 0.12 * fine * (0.5 + 0.5 * sin(over * 1730.0 / belly));
-  return lit * smoothstep(1.0, 0.45, at) * smoothstep(0.0, 0.16, along) * smoothstep(1.0, 0.84, along) * threads;
+  return lit * smoothstep(1.0, 0.25, at) * smoothstep(0.0, 0.16, along) * smoothstep(1.0, 0.84, along) * threads;
 }`;
 /** What it does to the color there, and the little light it gives of its own. */
-export const GLOWS = 'float litNow = litHere(); diffuseColor.rgb = mix(diffuseColor.rgb, litHue * (0.35 + 0.9 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), 0.82 * litNow);', SHINES = 'totalEmissiveRadiance += litHue * 0.42 * litHere();';
+export const GLOWS = 'float litNow = litHere(); diffuseColor.rgb = mix(diffuseColor.rgb, litHue * (0.35 + 0.9 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), 0.72 * litNow);', SHINES = 'totalEmissiveRadiance += litHue * 0.3 * litHere();';
