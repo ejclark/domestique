@@ -1,0 +1,14 @@
+{
+ "ask": [
+  "tools/look/shots.mjs",
+  "--out",
+  "{out}",
+  "--at",
+  "tools/look/try-lift/index.html#button-incline-press,tools/look/try-lift/index.html#button-incline-press-open,tools/look/try-lift/index.html#button-curl,tools/look/try-lift/index.html#button-curl-open,tools/look/try-lift/index.html#steps-incline-press-1,tools/look/try-lift/index.html#steps-incline-press-2,tools/look/try-lift/index.html#steps-incline-press-3,tools/look/try-lift/index.html#steps-curl-1,tools/look/try-lift/index.html#always-incline-press,tools/look/try-lift/index.html#always-curl,tools/look/try-lift/index.html#always-cs-row,tools/look/try-lift/index.html#button-triceps-open",
+  "--size",
+  "412x860"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 41
+}
