@@ -73,7 +73,8 @@ export const liftPairRestScenario = {
     const shut = async () => !(await p.evaluate('rehearsal.ear.open')), lost = () => p.evaluate('rehearsal.ear.lost.length'); let asked = 0, was;
     if (process.argv.includes('--unheard')) { for (let i = 0; i < 400 && !await shut(); i += 1) await run(50); must(await shut(), 'the microphone never closed, so nothing was forced'); }
     do { was = await lost(); asked += 1; await say('what should I avoid'); } while (await lost() > was && asked < 4);
-    await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice, ${asked} times`); await snap('rest-asked');
+    const then = await p.evaluate(`JSON.stringify({ lost: rehearsal.ear.lost.slice(-6).join(' '), said: rehearsal.says.slice(-5).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), heard: rehearsal.heard.slice(-3).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), clock: document.getElementById('clock')?.innerText, on: document.querySelector('#steps li.on, #steps [data-on="true"]')?.innerText })`);
+    await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice, ${asked} times: ${then}`); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t], asked };
   },
 };
