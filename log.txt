@@ -1,0 +1,21 @@
+ok  seen: a number without limits
+ok  seen: a switch that says its state
+NO  seen: a number nobody listens to   it said: the ride's settings, saved before this version: #auto-lap was 3, and the screen says 5
+the ride's settings, saved before this version: [data-says="minute"] was true, and the screen says false
+the ride's settings: #icu-athlete said Grace, and after loading it says 
+ok  seen: a switch that isn't kept
+ok  seen: a list that isn't kept
+ok  seen: a switch that turns back
+ok  seen: something lies on a card
+ok  seen: two picked at once
+ok  seen: a card that isn't kept
+NO  seen: a name that isn't kept   it said: nothing
+ok  seen: a day that shows the other way round
+ok  seen: the place is lost on a pick
+ok  quiet: another look
+NO  quiet: other words on a switch   it said: the ride's settings, saved before this version: #auto-lap was 3, and the screen says 5
+the ride's settings, saved before this version: [data-says="minute"] was true, and the screen says false
+the ride's settings: #icu-athlete said Grace, and after loading it says 
+12 faults and 2 harmless changes, 3 wrong
+(node:2611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
