@@ -1,28 +1,47 @@
 {
-  "before": "79b18297ed568f49c8406e3fcb20a7fecdb6f01b",
-  "after": "2700196bece0159e0e589d761ff2255303d9942b",
-  "paths": 7,
+  "before": "f55d5238712ce45c71fc32f2666f925dee30165b",
+  "after": "6ad03cf76af16f4222df17773a3f3bdaf13d76d6",
+  "paths": 65,
   "kinds": {
     "visual": true,
-    "voice": false,
-    "numbers": false,
+    "voice": true,
+    "numbers": true,
     "other": [
-      "docs/lessons/a-quote-that-could-be-skipped.md",
-      "test/acceptance/lift-front.test.js",
-      "test/ship/bundle.test.js",
-      "tools/bundle/bundle.mjs",
-      "tools/e2e/lift-front.mjs",
-      "tools/e2e/ride-bar.mjs"
+      "docs/adr/0148-one-reading-one-clock.md",
+      "docs/lessons/two-rules-agreed-at-every-round-number.md",
+      "test/acceptance/r2-1a.test.js",
+      "test/director.test.js",
+      "test/instructions.test.js",
+      "test/kit/moments.test.js",
+      "test/kit/read.test.js",
+      "test/kit/time.test.js",
+      "test/metrics.test.js",
+      "test/ship/e2e.test.js",
+      "test/zones.test.js",
+      "tools/e2e/readings-plants.mjs",
+      "tools/e2e/readings.mjs",
+      "tools/e2e/run.mjs",
+      "tools/proto/clusters.html",
+      "tools/ux-eval/screens.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 91703,
-    "total": 93919
+    "voice": 1213,
+    "screens": 84644,
+    "total": 87818
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -90,16 +109,11 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": true,
-      "changed": 18801,
-      "strong": 791,
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 417,
-        "y0": 618,
-        "x1": 1020,
-        "y1": 2032
-      }
+      "box": null
     },
     {
       "screen": "demo-warmup",
@@ -339,10 +353,15 @@
       "screen": "apps",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 2993,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 54,
+        "y0": 69,
+        "x1": 998,
+        "y1": 2388
+      }
     },
     {
       "screen": "dinner-start",
@@ -381,7 +400,5 @@
       "box": null
     }
   ],
-  "kept": [
-    "strength-day:changed"
-  ]
+  "kept": []
 }
