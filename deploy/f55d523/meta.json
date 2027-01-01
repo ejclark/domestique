@@ -1,27 +1,41 @@
 {
-  "before": "5e89b08a0ad820d033aa91f6d16b1ef3756d52a4",
-  "after": "4bc779197c936ee8d917bb5f312f3703a7a93400",
-  "paths": 11,
+  "before": "147d23157e420b01ea8fc5028e956a18a74eeed7",
+  "after": "f55d5238712ce45c71fc32f2666f925dee30165b",
+  "paths": 63,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/four-small-questions-cost-580k.md",
+      "docs/adr/0145-a-plain-button-comes-from-the-kit.md",
+      "docs/adr/0147-which-day-it-is-has-one-answer.md",
+      "docs/lessons/a-midnight-is-still-the-evening-before.md",
+      "test/acceptance/body-map.test.js",
+      "test/acceptance/four-days.test.js",
+      "test/acceptance/lift-today.test.js",
+      "test/acceptance/lift-visits.test.js",
+      "test/acceptance/no-room-save.test.js",
+      "test/acceptance/today.test.js",
+      "test/day.test.js",
+      "test/kit/press.test.js",
+      "test/lessons/a-day-of-its-own.js",
+      "test/parts/format.test.js",
       "test/ship/e2e.test.js",
-      "test/strength/mic-behind.test.js",
-      "tools/e2e/lift-behind.mjs",
-      "tools/e2e/lift-mic.mjs",
-      "tools/e2e/run.mjs",
-      "tools/rehearse/world.js"
+      "test/strength/boot.test.js",
+      "test/strength/finish-line.test.js",
+      "test/strength/hurt.test.js",
+      "test/strength/lesson.test.js",
+      "tools/e2e/presses-plants.mjs",
+      "tools/e2e/presses.mjs",
+      "tools/e2e/run.mjs"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 75103,
-    "total": 77240
+    "screens": 117427,
+    "total": 119580
   },
   "skipped": [],
   "screens": [

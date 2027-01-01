@@ -1,5 +1,11 @@
 [
   {
+    "sha": "f55d523",
+    "at": "2027-01-01T04:49:06.210Z",
+    "run": "53090283053",
+    "note": "Draw Lifting's plain buttons with the kit's Press; Give \"which day is it\" one answer; Close what a fresh reader found round the two checks; +2 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "147d231",
     "at": "2027-01-01T04:15:05.903Z",
     "run": "53086900295",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T18:44:21.905Z",
     "run": "53018756768",
     "note": "Play the made-up workouts to a recogniser inside the page; Say what draws the lifter while a recogniser runs beside him; Let the whole lifting page talk to a Mac too; +12 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "4bc7791",
-    "at": "2026-12-31T15:30:09.376Z",
-    "run": "52990637105",
-    "note": "Say beside the microphone that it is catching up; Look at a slow connection as a laptop does; Say catching up in white: red is for what is broken; +1 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
