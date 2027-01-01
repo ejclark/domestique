@@ -86,7 +86,8 @@ test('every call in the app says what its press does, so no button waits for its
   assert.ok(n > 50, `only ${n} calls found: does this still read them?`);
 });
 
-const HOW = 'a plain button comes from src/kit/press/button.js, action() or actionNode(); if it holds more than words, stays pressed or is held, name it here with why';
+const HOW = `We have this button. Draw it with the kit, src/kit/press/button.js: action() writes text (a page's HTML holds what it writes), actionNode() makes an element. Held for a time: src/kit/hold.
+None of them fits, because it stays pressed, picks one of several or holds a picture? Name it in this file with why, in a few words: OTHERS (text in a script), IN_PAGES (a page) or MADE (made by code). Those lists are what the kit doesn't have yet.`;
 
 /** Buttons that read like plain ones here and aren't, such as one whose picture is in a value: a piece of its text, and why. None today. */
 const OTHERS = {};
@@ -120,7 +121,7 @@ const LATER = /^(strength\.html|src\/strength\/)/;
 /** In a page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
 const IN_PAGES = {
   'data-plan': 'picks one of several', 'data-cue': 'picks one of several', 'adj-hr': 'picks one of two', 'adj-power': 'picks one of two', 'plan-level': 'shows a value, and its name can\'t hold it',
-  start: 'held to finish (src/kit/hold)', 'effort-down': 'held (src/kit/hold)', 'effort-up': 'held (src/kit/hold)', 'sheet-down': 'held (src/kit/hold)', 'sheet-up': 'held (src/kit/hold)', 'adj-narrow': 'held (src/kit/hold)', 'adj-widen': 'held (src/kit/hold)',
+  start: 'held to finish: src/kit/hold draws it', 'effort-down': 'held: src/kit/hold draws it', 'effort-up': 'held: src/kit/hold draws it', 'sheet-down': 'held: src/kit/hold draws it', 'sheet-up': 'held: src/kit/hold draws it', 'adj-narrow': 'held: src/kit/hold draws it', 'adj-widen': 'held: src/kit/hold draws it',
 };
 const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
 const pages = list(':(glob)*.html').map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
@@ -162,5 +163,6 @@ test('planted, each is caught: ways somebody would write a plain button of their
 
 test('what is named here is still there', () => {
   const ride = pages.find(([f]) => f === 'ride.html')[1];
+  for (const [k, why] of [...Object.entries(IN_PAGES), ...Object.entries(OTHERS), ...Object.entries(MADE).map(([f, [, w]]) => [f, w])]) assert.ok(why.split(' ').length > 3, `${k}: say why no part of the kit fits, in a few words`);
   for (const k of Object.keys(IN_PAGES)) assert.ok(ride.includes(`id="${k}"`) || ride.includes(` ${k}="`), `${k}: take its line out`);
 });

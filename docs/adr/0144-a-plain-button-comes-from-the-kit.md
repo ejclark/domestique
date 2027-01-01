@@ -10,9 +10,9 @@ its press does, and a new one could be added past the library without a word.
 ## Decision
 - **`src/kit/press/button.js`**: `action()` writes the button as text, `actionNode()` as an element, both from the same values. What it does (`does`) has no default. Its name holds its words (`about`, `named`), or it is refused.
 - **A page's HTML carries exactly the text that `action()` writes.** `test/kit/press.test.js` reads each plain button's values back, writes it again and compares letter for letter; a wrong or new one stops the release, and the message
-  holds the text to put there. Nothing runs on the page for it, so nothing is drawn later than before.
+  names the part, holds the text to put there, and says where to write down why a new piece is needed when no part fits. Nothing runs on the page for it, so nothing is drawn later than before.
 - **A button made by code outside the kit stops the release** too, unless it is another part and named there.
-- **The release presses them**: `tools/e2e/presses.mjs` opens each screen fresh, presses each plain button once and compares what is kept, sent and shown with what it says. `presses-plants.mjs` puts lies in.
+- **The release presses them**: `tools/e2e/presses.mjs` presses each plain button of six screens once and compares what is kept, sent and shown with what it says. `presses-plants.mjs` puts lies in.
 - **No look moves.** The classes stay as they are; how many looks there are is a question of taste, for later.
 
 ## Options weighed
