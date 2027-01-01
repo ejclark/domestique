@@ -10,7 +10,7 @@ const CODES = { Tab: 9, Enter: 13, Escape: 27, Space: 32 };
 const MOST_MS = 100000;
 /** Where the folds and panels are met, and how to get further in. */
 export const PLACES = [
-  ['the ride\'s start', 'ride.html', ''], ['the ride\'s settings', 'ride.html#prefs', ''], ['the ride\'s samples', 'ride.html#build', ''], ['two riders', 'ride.html#try-link', ''], ['why', 'ride.html#why', ''],
+  ['the ride\'s start', 'ride.html', `document.getElementById('setup-bike').click()`], ['the ride\'s settings', 'ride.html#prefs', ''], ['the ride\'s samples', 'ride.html#build', ''], ['two riders', 'ride.html#try-link', ''], ['why', 'ride.html#why', ''],
   ['devices', 'devices.html', ''], ['dinner', 'dinner.html', ''],
 ];
 /** In-page. A thing is told by its id or its words, so a screen drawn anew still has it. */

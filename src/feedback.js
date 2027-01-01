@@ -130,6 +130,7 @@ function setupFeedback() {
   const dialog = document.createElement('dialog');
   dialog.id = 'feedback';
   dialog.className = 'fb-sheet';
+  dialog.setAttribute('aria-label', 'Quick feedback');
   dialog.innerHTML = sheetHtml();
   body.appendChild(dialog);
   const form = dialog.querySelector('.fb-form');
