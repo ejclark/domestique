@@ -1,5 +1,11 @@
 [
   {
+    "sha": "332c3f4",
+    "at": "2027-01-01T05:46:22.517Z",
+    "run": "53096121611",
+    "note": "Give the ride of the day one answer, the recovery page's own; Work out FTP from rides with one sum, after Garmin's own value; Time a lifting day with one sum, the workout's own clock; +7 more. Look at screens: lift-body."
+  },
+  {
     "sha": "6ad03cf",
     "at": "2027-01-01T05:39:28.671Z",
     "run": "53095406425",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T20:22:07.492Z",
     "run": "53032274851",
     "note": "Try the time between two sets as one clock, on a page of its own; Show the gap to the plan and keep the lifter clear of the clock; Keep the between-sets words off the lifter on small phones; +14 more. Look at screens: lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-watch, lift-taps, lift-taps-rest."
-  },
-  {
-    "sha": "7fa0ea3",
-    "at": "2026-12-31T19:34:30.778Z",
-    "run": "53026084095",
-    "note": "Write down every piece the release's walks meet; Stop a release on a piece nobody has accounted for; Know old pieces by every way we name them; +5 more. Nothing to rate: docs/test/tooling only."
   }
 ]
