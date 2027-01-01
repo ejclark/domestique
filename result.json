@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--only",
+  "nothing counted",
+  "--shots",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 12
+}

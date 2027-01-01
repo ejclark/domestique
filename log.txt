@@ -1,0 +1,2 @@
+pass  a try-out on a phone says that nothing counted  2567 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":11233,"results":[{"name":"a try-out on a phone says that nothing counted","device":"pixel6","ok":true,"ms":2567}]}
