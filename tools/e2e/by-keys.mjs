@@ -22,7 +22,7 @@ export const SCREENS = [
   ['today', 'today.html', there], ['lifting', 'strength.html?day=u4a', lift], ['plan settings', 'strength.html#settings', `${lift} && !document.getElementById('settings-panel').hidden`],
   ['the week', 'strength.html#week', `${lift} && !document.getElementById('week-panel').hidden`], ['in a workout', 'strength.html?day=u4a', lift, { then: `document.getElementById('start').click()`, stands: `document.getElementById('finish').checkVisibility()`, only: '#finish' }],
   ['a stopped workout', 'strength.html?day=u4a', lift, { then: `{ const seen = (s) => [...document.querySelectorAll(s)].find((b) => b.checkVisibility()), t = setInterval(() => { if (seen('#still')) return clearInterval(t); ([...document.querySelectorAll('#ask-box button')].find((b) => b.innerText.trim() === 'No') ?? seen('#count-wait') ?? seen('#more') ?? seen('#done'))?.click(); }, 400); document.getElementById('start').click(); }`, stands: `!document.getElementById('still').hidden`, round: '#still, #buddy-mic' }], ['the ride’s start', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`],
-  ['in a ride', 'ride.html?by-key', `${there} && Boolean(document.getElementById('demo'))`, { then: `document.getElementById('demo').click()`, stands: `document.body.dataset.riding === 'true' && document.getElementById('effort-up').checkVisibility({ opacityProperty: true })`, only: '#effort-up' }], ['dinner', 'dinner.html', there],
+  ['in a ride', 'ride.html', `${there} && Boolean(document.getElementById('demo'))`, { then: `document.getElementById('demo').click()`, stands: `document.body.dataset.riding === 'true' && document.getElementById('effort-up').checkVisibility({ opacityProperty: true })`, only: '#effort-up', out: `for (const id of ['pause', 'start', 'start']) document.getElementById(id).click()` }], ['dinner', 'dinner.html', there],
 ];
 /**
  * What is wrong today, said by its name. The list only gets shorter: one that is no longer wrong stops the release too, until its line is taken out here.
@@ -45,7 +45,7 @@ const EYES = `(() => {
   }; return true; })()`;
 
 /** @returns {Promise<string[]>} every fault of one screen, in words */
-async function walk(p, base, [where, at, ready, { then, stands, only, round } = {}], plant, last) {
+async function walk(p, base, [where, at, ready, { then, stands, only, round, out } = {}], plant, last) {
   const bad = new Set(), url = `${base}${at}`;
   /** Fresh each time: loaded again where only the part after # would change, since that alone draws nothing anew. */
   const open = async () => {
@@ -85,6 +85,7 @@ async function walk(p, base, [where, at, ready, { then, stands, only, round } = 
     } else if (r.moved) { await p.evaluate('history.back()'); await wait(350); } // a screen of the same page: back again, a load less for the walks beside this one. Wasn't it one, the next round opens the page anew
     else if (r.opened) await open();
   }
+  if (out) { await p.evaluate(out); await wait(300); } // a ride holds on to its page: it is ended first
   if (last) await open(); // left as it was found: the look at every piece on the page comes after
   return { bad: [...bad], missed };
 }
