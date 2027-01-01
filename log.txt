@@ -1,0 +1,2 @@
+light: kept {"db-bench":{"weight":45,"reps":10,"guess":false,"last":"hold","tempo":false}}
+light: to the end, 46 min, 19 sets done, 19 saved, 5 gentle moves, 9 times the two screens differed, 0 times the coach spoke over him, 0 errors (112 s)
