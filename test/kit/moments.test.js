@@ -37,7 +37,7 @@ function views({ live: l, mode = 'power', idx = 1, goneMs = 30000, stepMs }) {
     loop: words(loopSvg({ ...glanceModel({ ...o, asked: band, strips: stripsNow(o) }), words: true })), 'step row': words(stepSvg(facts)), dial: words(dialClusterSvg(lead, { facts, other: { text: '', rpm: '' }, h: 560 })),
     overview: words(overviewStepsSvg({ steps: stackModel({ plan, mode, anchor: a, band }), lead, other, cells: coreStrip(r), h: 560 })), power: words(powerClusterSvg(n.power, true, { act: n.hr.ask })), heart: words(hrClusterSvg(n.hr, true, { act: n.power.ask })),
     bars: words(zoneBarsSvg({ live, ftp, maxHr, band: { [mode]: band }, lead: mode, leftMs: plan.left(), stepKind: step.kind }).svg), data: feedGroups({ live, snap, ftp, maxHr, mode, step: facts }).flatMap((g) => g.rows.map((row) => row.join(': '))),
-    lanes: words(traceSvg({ live, history: [], now: 0, ftp, maxHr, ahead: [{ from: 0, to: 60, [mode]: band }], lead: mode }).svg), trial: words(powerSvg(powerModel({ watts: live.watts, ftp, reserve: new Reserve(ftp), zonesMs: [0, 0, 0, 0, 0, 0, 0] }))),
+    lanes: words(traceSvg({ live, history: [], now: 0, ftp, maxHr, ahead: { [mode]: [{ s0: 0, s1: 60, lo: band[0], hi: band[1] }] }, lead: mode, stepKind: step.kind }).svg), trial: words(powerSvg(powerModel({ watts: live.watts, ftp, reserve: new Reserve(ftp), zonesMs: [0, 0, 0, 0, 0, 0, 0] }))),
   };
   return Object.assign(w, { all: Object.entries(w) });
 }

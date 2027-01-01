@@ -164,7 +164,7 @@ const f1 = (n) => n.toFixed(1);
  *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
  * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
  */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null, capped = false }) {
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null, capped = false, stepKind = null }) {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   if (lost.includes('hr') || lost.includes('power')) drift = null; // heart rate against power: stale once either is gone (ho-08)
@@ -209,12 +209,13 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       const word = m === lead ? `${lead === 'power' ? 'keep' : 'ride'} by ${short}` : 'use this now';
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="${m === lead}" x="${x}" y="99" font-size="17"><title>${m === lead ? `no ${NAME[m].toLowerCase()} signal, ${word}` : word}</title>${word}</text>`);
     }
-    const dir = held || leadLost ? null : direction(v, nowBand[m]);
+    const way = held || leadLost ? null : direction(v, nowBand[m]);
+    const dir = way === 'up' && m === lead && stepKind === 'rest' ? 'ok' : way; // easier than easy is right, as the other views say (ADR 0148)
     const hotHere = Boolean(hot && v != null && !held && !leadLost && ((m === 'hr' && (hot.kind === 'ease' || m !== lead)) || (m === 'power' && m === lead && hot.kind === 'ease' && dir !== 'down')));
     if ((dir || hotHere) && (m === 'power' || m === 'hr')) {
       const coached = m === lead;
       const b = nowBand[m];
-      const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
+      const gap = sits(v, b).by;
       const u = m === 'power' ? 'W' : 'bpm';
       let word = coached
         ? (dir === 'ok' ? '\u2713 on target' : pillWords(dir, gap, u))
@@ -364,13 +365,14 @@ export class TraceView {
     if (!this.el) return;
     // the coach's stop (a light, or Pause) holds the workout; the screen says so instead of an arrow
     const held = coach.phase === 'stopped';
+    const stepKind = plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null;
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
+      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind }).html;
       return;
     }
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld) });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), stepKind });
     this.el.innerHTML = svg;
   }
 }
