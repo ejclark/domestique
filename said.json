@@ -1,0 +1,22 @@
+{
+ "text": "I walked through THE garden this morning and the tomatoes looked FINE THE beans are another story I think we should move them to the south side of the house OR maybe Maybe we leave them WHERE THEY are for one more week The path NEEDS NEW stones before the winter comes back I am not sure that we have enough of them WHAT I really want is a place to sit in the evening Nothing ELSE MATTERS to me that much",
+ "plain": "I walked through the garden this morning and the tomatoes looked fine The beans are another story I think we should move them to the south side of the house Or maybe Maybe we leave them where they are for one more week The path needs new stones before the winter comes back I am not sure that we have enough of them What I really want is a place to sit in the evening Nothing else matters to me that much",
+ "marks": [
+  "the louder, longer",
+  "fine louder, longer",
+  "The louder, longer",
+  "I louder, longer",
+  "Or louder, longer",
+  "where louder, longer",
+  "they louder, longer",
+  "needs louder, longer",
+  "new louder, longer",
+  "I louder, longer",
+  "What louder, longer",
+  "else louder, higher, longer",
+  "matters louder, higher, longer"
+ ],
+ "took": 490,
+ "sec": 31.196,
+ "errors": []
+}
