@@ -1,0 +1,11 @@
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mts:298
+      if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);
+                                    ^
+
+Error: page: TypeError: Cannot read properties of undefined (reading 'liftOpen')
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mts:298:37)
+    at async walk (file:///home/runner/work/domestique/domestique/job/tools/rehearse/tired.mts:86:3)
+    at async Promise.all (index 1)
+    at async file:///home/runner/work/domestique/domestique/job/tools/rehearse/tired.mts:116:7
+
+Node.js v24.24.0
