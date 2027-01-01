@@ -1,4 +1,4 @@
-/** What the kit says (src/kit/say, ADR 0151): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order; and no message is written any other way. */
+/** What the kit says (src/kit/say, ADR 0152): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order; and no message is written any other way. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -126,8 +126,8 @@ const files = list('src', ':(glob)*.html').filter((f) => /\.(m?js|html)$/.test(f
 const HOW = `We have this message. The answer to a press, in its place: say(), saidLine() or saidNode() from src/kit/say/said.js, heard by itself. A note that comes by itself, over a screen: a place in ORDER and notes.set() from src/kit/say/notes.js.
 Neither fits? Name it in OTHERS (test/kit/say.test.js) by a piece of its text, with why, in a few words. That list is what the kit doesn't have yet.`;
 
-/** How-said belongs to work that is under way: take it out with its move. */
-const LATER = /^(how-said\.html|src\/how-said-page\.js)/;
+/** Files left out whole, to be moved later. None today. */
+const LATER = /^$/;
 /** What only looks like a message, or is one that the kit can't bring: a piece of its text, and why. */
 const OTHERS = {
   'id="boot-failed"': 'shown by the style sheet when no script of ours came to run',
@@ -137,6 +137,9 @@ const OTHERS = {
   'id="talk-said"': 'the coach\'s own strip: what is said aloud, written',
   'id="talk-check-list"': 'a list that grows with what the microphone heard',
   'id="hear"': 'a page of one screen at a time, read whole at each step',
+  'id="said"': 'a page of one screen at a time, read whole at each step',
+  "shout.setAttribute('role', 'alert')": 'not moved yet: the talk page says that it hears nothing',
+  "told.setAttribute('role', 'status')": 'not moved yet: the talk page says how the talk stands',
   'id="two"': 'a page of one screen at a time, read whole at each step',
   'id="dn"': 'the dish itself: a swipe puts the next one in its place',
   'class="gear-lost"': 'a sign in the corner: an icon and one word',
