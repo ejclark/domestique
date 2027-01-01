@@ -618,7 +618,7 @@ function labeled(node, text) {
 /** @param ex a lift of the day on the screen */
 const aimOf = (ex: string) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
 /** The weight on a lift's own tile (tile-weight.ts). Drawn anew after each step, so the button under the finger or the keys is found again. */
-const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess, own: !guess } }); drawAims(); }, draw: () => drawAims() });
+const aims = tileWeight({ save: (ex, _lb, kept) => { store.setLifts({ [ex]: kept }); drawAims(); }, draw: () => drawAims() });
 function drawAims() {
   const at = document.activeElement?.dataset?.aim;
   drawPick();

@@ -135,7 +135,7 @@ test('Q: "I set 45. Why does it say 30?" What they set is what stands there, on 
   const at = (day, ex) => resolveDay(day, { kit, ...numbersOf(store.data) }).items.find((i) => i.ex === ex);
   assert.ok(at(EASY, 'row').weight < 40, 'light on purpose until they say otherwise');
   for (const ex of ['row', 'db-bench']) for (const lb of [45, 30, 12.5]) {
-    const w = tileWeight({ save: (id, weight, guess) => store.setLifts({ [id]: { weight, guess, own: !guess } }), draw: () => {} });
+    const w = tileWeight({ save: (id, _lb, kept) => store.setLifts({ [id]: kept }), draw: () => {} });
     const aim = () => w.of(at(EASY, ex), { kit, history: () => ({ best: {} }) });
     aim().set(lb); aim().ask?.take();
     assert.deepEqual([EASY, 'f3a', 'u4a'].map((day) => at(day, ex).weight), [lb, lb, lb], `${ex} at ${lb}`);

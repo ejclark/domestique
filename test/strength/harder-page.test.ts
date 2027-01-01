@@ -19,6 +19,6 @@ test('Q: "I moved up. Where did my weight go?" The workout is ended on the page,
   if (byId.summary.hidden) { byId.finish.click(); byId.finish.click(); }
   const { lifts } = JSON.parse(storage.get(KEY));
   assert.equal(lifts['split-squat'].to, 'rfe-split-squat', 'it did move up');
-  assert.deepEqual(lifts['rfe-split-squat'], his);
+  assert.deepEqual(lifts['rfe-split-squat'], { ...his, start: 52.5 }, 'and is begun at the lighter of the two');
   assert.match(byId['sum-lifts'].textContent, /next time move to /); assert.doesNotMatch(byId['sum-lifts'].textContent, /start at/, 'and no other weight is named for it');
 });
