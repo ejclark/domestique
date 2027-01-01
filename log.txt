@@ -1,0 +1,2 @@
+pass  views wait for their sensor  8796 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":9675,"results":[{"name":"views wait for their sensor","device":"pixel6","ok":true,"ms":8796,"detail":{"bare":"overview,data"}}]}
