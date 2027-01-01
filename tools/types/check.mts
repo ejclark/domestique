@@ -5,11 +5,12 @@
  *   node tools/types/check.mts [--base origin/main] [--list src/strength] [--json]     --list: what is still open in a folder, for whoever clears it
  * Strict: a folder named there is held to every strict rule and to none open. A folder is added when it is clean and never taken out (this check says so too).
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { kept, shelf } from '../ci/kept.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 type Found = { file: string, line: number, code: string, says: string };
@@ -21,11 +22,12 @@ export function tsc(root: string = ROOT): string {
   return at;
 }
 
-/** @param dir a checkout @returns what the checker has to say about it */
-export function complaints(dir: string, config = 'tsconfig.json'): Found[] {
-  const r = spawnSync(process.execPath, [tsc(), '-p', join(dir, config), '--pretty', 'false'], { cwd: dir, encoding: 'utf8', maxBuffer: 1e9 });
+/** @param dir a checkout @param notes where the checker keeps its own notes, so that it reads only what changed since @returns what the checker has to say about it */
+export async function complaints(dir: string, config = 'tsconfig.json', notes = ''): Promise<Found[]> {
+  const args = [tsc(), '-p', join(dir, config), '--pretty', 'false', ...(notes ? ['--incremental', '--tsBuildInfoFile', notes] : [])];
+  const r = await new Promise<{ error: Error | null, stdout: string, stderr: string }>((done) => { execFile(process.execPath, args, { cwd: dir, encoding: 'utf8', maxBuffer: 1e9 }, (error, stdout, stderr) => done({ error, stdout, stderr })); });
   const out = [...r.stdout.matchAll(/^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/gm)].map(([, file, line, code, says]) => ({ file, line: Number(line), code, says: says.replaceAll(dir.replace(/\/$/, ''), '') }));
-  if (r.error || (r.status && !out.length)) throw new Error(`the type checker did not run: ${r.error ?? r.stdout.slice(0, 500) + r.stderr.slice(0, 500)}`);
+  if (r.error && !out.length) throw new Error(`the type checker did not run: ${r.error.message.slice(0, 300)} ${r.stdout.slice(0, 500)}${r.stderr.slice(0, 500)}`);
   return out;
 }
 
@@ -54,25 +56,26 @@ const strictOf = (dir: string): string[] => (existsSync(join(dir, STRICT)) ? JSO
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const opt = (n: string) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null), t0 = performance.now(), list = opt('--list');
-  if (list !== null) { const all = complaints(ROOT).filter((f) => f.file.startsWith(list)); for (const f of all) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`); console.log(`${all.length} open in ${list}`); process.exit(0); }
+  if (list !== null) { const all = (await complaints(ROOT)).filter((f) => f.file.startsWith(list)); for (const f of all) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`); console.log(`${all.length} open in ${list}`); process.exit(0); }
   const base = git('merge-base', 'HEAD', opt('--base') ?? 'origin/main');
-  if (!git('ls-tree', '--name-only', base, 'tsconfig.json')) { console.log(`types: ${base.slice(0, 7)} is from before TypeScript; the count begins here, at ${complaints(ROOT).length} open`); process.exit(0); }
+  if (!git('ls-tree', '--name-only', base, 'tsconfig.json')) { console.log(`types: ${base.slice(0, 7)} is from before TypeScript; the count begins here, at ${(await complaints(ROOT)).length} open`); process.exit(0); }
   const dirs: string[] = [];
   /** A version as it was: what the checker says of it, and its holes. */
-  const look = (at: string) => {
+  const look = (at: string) => kept(`types-${git('rev-parse', `${at}^{tree}`)}`, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'types-')); dirs.push(dir);
     git('worktree', 'add', '-q', '--detach', '--no-checkout', dir, at); execFileSync('git', ['-C', dir, 'checkout', at, '--', ...['*.ts', '*.mts', '*.js', '*.mjs', '*.json'].map((x) => `:(glob)**/${x}`)], { stdio: 'ignore' }); /* no pictures, no films */ tsc(); symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
-    return { said: complaints(dir), holes: holes(dir), strict: strictOf(dir) };
-  };
+    return { said: await complaints(dir), holes: [...holes(dir)], strict: strictOf(dir) };
+  });
   try {
-    const { said: was, holes: w, strict: wasStrict } = look(base);
+    const reading = [complaints(ROOT, 'tsconfig.json', join(shelf(), 'types.notes')), complaints(ROOT, STRICT, join(shelf(), 'strict.notes'))]; // both at once, while the older version is looked up
+    const { said: was, holes: wasHoles, strict: wasStrict } = await look(base), w = new Map(wasHoles);
     // A draft from before the move brings JavaScript of its own, and that is old pile too: what stood in it the moment it came over (typescript/carry.sh) is no mistake of its next commit.
     const over = git('log', '-1', '--format=%H', '--grep=^Come over to TypeScript$', `${base}..HEAD`);
-    if (over) { const o = look(over); was.push(...fresh(o.said, was)); for (const [f, n] of o.holes) w.set(f, Math.max(n, w.get(f) ?? 0)); }
+    if (over) { const o = await look(over); was.push(...fresh(o.said, was)); for (const [f, n] of o.holes) w.set(f, Math.max(n, w.get(f) ?? 0)); }
     const renamed = new Map(git('diff', '-M', '--diff-filter=R', '--name-status', base).split('\n').filter(Boolean).map((l) => l.split('\t')).map(([, from, to]) => [to, from]));
-    const now = complaints(ROOT), bad = fresh(now, was, renamed), sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0), h = holes(ROOT);
+    const now = await reading[0], bad = fresh(now, was, renamed), sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0), h = holes(ROOT);
     const wider = sum(h) > sum(w) ? [...h].filter(([f, n]) => n > (w.get(renamed.get(f) ?? f) ?? 0)).map(([f, n]) => `${f}: ${n - (w.get(renamed.get(f) ?? f) ?? 0)} more`) : [];
-    const held = strictOf(ROOT), let_go = wasStrict.filter((x) => !held.includes(x)), ours = held.map((x) => x.replace(/\*.*/, '')), strict = complaints(ROOT, STRICT).filter((f) => ours.some((x) => f.file.startsWith(x))); // what such a folder borrows from others is theirs
+    const held = strictOf(ROOT), let_go = wasStrict.filter((x) => !held.includes(x)), ours = held.map((x) => x.replace(/\*.*/, '')), strict = (await reading[1]).filter((f) => ours.some((x) => f.file.startsWith(x))); // what such a folder borrows from others is theirs
     if (process.argv.includes('--json')) console.log(JSON.stringify({ open: now.length, before: was.length, holes: sum(h), holesBefore: sum(w), fresh: bad, wider, strict, let_go }));
     else {
       for (const f of bad) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`);

@@ -1,6 +1,6 @@
 # 0019 One shared push that tests a clean checkout
 
-- Status: accepted; the push to main is superseded by 0048
+- Status: accepted; the push to main is superseded by 0048, the whole suite in the push by 0155
 - Date: 2026-12-19
 - Supersedes the push command in 0006 (its file ownership stands)
 
