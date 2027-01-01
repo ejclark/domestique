@@ -19,10 +19,9 @@ const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const HERE = fileURLToPath(new URL('../../', import.meta.url)), OLD = resolve(opt('--root') ?? HERE), NEW = mkdtempSync(join(tmpdir(), 'laptop-'));
 execFileSync('tar', ['-x', '-C', NEW], { input: execFileSync('git', ['-C', HERE, 'archive', 'HEAD'], { maxBuffer: 2e9 }), maxBuffer: 2e9 });
 forLaptop(NEW);
-const own = (name) => import(pathToFileURL(['mjs', 'mts'].map((x) => join(OLD, `tools/local/${name}.${x}`)).find((f) => existsSync(f))).href); // the server he has running goes on as it is
-const { createLocal } = await own('serve'), { createKeeper } = await own('keep');
 const app = (f) => /\.(html|css|[jt]s|json|webmanifest)$/.test(f) || ['src', 'icons', 'vendor'].includes(f);
 const put = (from, to) => { for (const f of readdirSync(from)) if (app(f)) cpSync(join(from, f), join(to, f), { recursive: true }); };
+const tools = (from, to) => { for (const d of ['tools/local', 'tools/ts']) if (existsSync(join(from, d))) cpSync(join(from, d), join(to, d), { recursive: true }); };
 const files = (root, at = '') => readdirSync(join(root, at)).flatMap((f) => { const p = at ? `${at}/${f}` : f; return !at && !app(f) ? [] : statSync(join(root, p)).isDirectory() ? files(root, p) : [p]; });
 const changed = [...new Set([...files(OLD), ...files(NEW)])].filter((p) => !existsSync(join(OLD, p)) || !existsSync(join(NEW, p)) || !readFileSync(join(OLD, p)).equals(readFileSync(join(NEW, p))));
 const must = (ok, why) => { if (!ok) throw new Error(why); };
@@ -31,7 +30,9 @@ const at = `(() => { const l = document.getElementById('live'); return { live: !
 
 const go = (name: string, when: 'set'|'start'|'crash', day: string) => ({ name, long: true, async run(p) {
   const dir = mkdtempSync(join(tmpdir(), 'switch-')), root = join(dir, 'app'), lifts = join(dir, 'lifts');
-  put(OLD, root);
+  put(OLD, root); tools(OLD, root);
+  const own = (name) => import(pathToFileURL(['mjs', 'mts'].map((x) => join(root, `tools/local/${name}.${x}`)).find((f) => existsSync(f))).href); // the program he has running goes on as it is, and sends the page what is on the disk beside it
+  const { createLocal } = await own('serve'), { createKeeper } = await own('keep');
   const asked = []; let local, port, swapped = false;
   try {
     for (let left = 5; ; left -= 1) {
@@ -40,7 +41,7 @@ const go = (name: string, when: 'set'|'start'|'crash', day: string) => ({ name, 
       try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
     }
     local.server.prependListener('request', (req, res) => { if (swapped) res.on('finish', () => asked.push(`${res.statusCode} ${req.url.split('?')[0]}`)); });
-    const swap = () => { put(NEW, root); for (const f of changed) if (!existsSync(join(NEW, f))) rmSync(join(root, f), { force: true }); swapped = true; return local.touch(changed).length; };
+    const swap = () => { put(NEW, root); tools(NEW, root); for (const f of changed) if (!existsSync(join(NEW, f))) rmSync(join(root, f), { force: true }); swapped = true; return local.touch(changed).length; };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.wrong = []; addEventListener('error', (e) => wrong.push(String(e.message ?? e.target?.src ?? e.target?.href))); addEventListener('unhandledrejection', (e) => wrong.push('promise: ' + String(e.reason?.stack ?? e.reason).slice(0, 300)));` });
     await p.go(`http://localhost:${port}/strength.html?look=${day}&day=${day}`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
