@@ -27,7 +27,8 @@ export function box(dialog, { track, beside = false, back, onShut } = {}) {
   dialog.addEventListener('close', () => {
     track?.close(why ?? 'programmatic');
     onShut?.();
-    if (lost(dialog.ownerDocument ?? document)) back?.()?.focus({ preventScroll: true });
+    const doc = dialog.ownerDocument;
+    if (lost(doc) || dialog.contains(doc.activeElement)) back?.()?.focus({ preventScroll: true }); // while it slides out its own button still has it
   });
   if (beside) { // begun and ended beside it: a drag that started inside and slipped off shuts nothing
     dialog.addEventListener('pointerdown', (e) => { down = off(e); });

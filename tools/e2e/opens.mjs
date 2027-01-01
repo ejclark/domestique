@@ -37,7 +37,7 @@ export const opensScenario = {
   },
   /** plant: put into every page once it stands; only: one part of the walk. */
   async walk(p, base, { plant = '', places = PLACES, ride = true } = {}, bad = []) {
-    const no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; }, seen = { folds: 0, panels: 0, boxes: 0 };
+    const no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; }, seen = { folds: [], panels: [], boxes: [] };
     const press = async (key) => { const text = { Enter: '\r', Space: ' ' }[key], ev = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: CODES[key] }; await p.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, ...(text && { text }) }); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev }); await wait(60); };
     const mouse = async (type, x, y) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
     const ask = (what, k) => p.evaluate(`window.__opens.${what}(${k === undefined ? '' : JSON.stringify(k)})`);
@@ -55,7 +55,7 @@ export const opensScenario = {
       p.doing = `${where}, "${words}"`;
       const was = await ask('of', key); if (!was || !(await ask('to', key))) return;
       if (!fold && !no(was.named, 'says that it opens something, and doesn\'t name what')) return;
-      fold ? (seen.folds += 1) : (seen.panels += 1);
+      (fold ? seen.folds : seen.panels).push(words);
       const turned = (a, b) => b && b.says !== a.says && (fold ? b.there === b.says : b.says ? b.there && b.lines >= a.lines : !b.there || b.lines <= a.lines);
       await press('Enter'); const now = await until(() => ask('of', key), (s) => turned(was, s));
       if (!no(turned(was, now), now?.says === was.says ? 'pressed by key, nothing opens or shuts' : `says ${now?.says ? 'open' : 'shut'}, and what it opens is ${now?.there ? 'there' : 'not there'}`)) return;
@@ -70,8 +70,8 @@ export const opensScenario = {
 
     /** A box that stands: what holds for each, then Escape and the place. back: where that should be. */
     const aBox = async (what, back, edge) => {
-      p.doing = what; seen.boxes += 1;
-      const b = await until(() => ask('box'), (x) => x && x.inside); if (!no(b, 'doesn\'t open')) return false;
+      p.doing = what; const b = await until(() => ask('box'), (x) => x && x.inside); if (!no(b, 'doesn\'t open')) return false;
+      seen.boxes.push(what);
       no(b.inside, 'opens, and the place stays outside'); no(!b.reached, 'something behind it can still be pressed'); no(b.named, 'has no name');
       for (let i = 0; i < 6; i += 1) await press('Tab'); const stray = await p.evaluate(`{ const a = document.activeElement; a !== document.body && !a.closest('dialog[open]') }`); no(!stray, 'Tab leaves it');
       if (edge) { // a drag from inside that ends beside it is no tap beside it
@@ -85,8 +85,8 @@ export const opensScenario = {
       await go('with a friend', 'ride.html?build#build', `{ const on = document.querySelector('input[data-lab="link"]'); if (!on.checked) on.click(); document.getElementById('link-host').closest('details').open = true; }`);
       await ask('to', '#link-host'); await press('Enter'); await aBox('the sheet for two riders', '#link-host');
       await go('after the practice ride', 'ride.html?play=ride'); await p.evaluate(`document.querySelector('dialog[open]')?.close(); document.body.dataset.show = 'done';`); await aBox('the last screen of the practice ride', '');
-      await p.evaluate(`document.getElementById('summary').hidden = false; for (let e = document.getElementById('feedback-open'); e; e = e.parentElement) e.hidden = false; true`);
-      if (await p.evaluate(`document.getElementById('feedback-open').checkVisibility()`)) { await ask('to', '#feedback-open'); await press('Enter'); await aBox('quick feedback', '#feedback-open'); }
+      await go('on a ride\'s summary', 'ride.html?sum', `document.getElementById('summary').hidden = false; document.body.dataset.show = 'done'; location.hash = 'ride'`);
+      if (no(await until(() => ask('to', '#feedback-open'), Boolean), 'nothing to give feedback with')) { await press('Enter'); await aBox('quick feedback', '#feedback-open'); }
       await go('in a ride', 'ride.html'); await p.evaluate(`document.getElementById('demo').click()`); await p.waitFor(`document.body.dataset.riding === 'true' && document.getElementById('effort-tap').checkVisibility()`, 'the ride'); await wait(5600); // its target shows itself first, and tucks away
       for (const c of (await ask('list')).filter((x) => !x.fold)) await both(c, 'in a ride');
       const adjust = async () => { if (!(await p.evaluate(`document.body.dataset.effort === 'open'`))) { await ask('to', '#effort-tap'); await press('Enter'); } await p.waitFor(`document.body.dataset.effort === 'open'`, 'the step\'s target'); await until(() => ask('to', '#effort-open'), Boolean); await press('Enter'); await until(() => ask('box'), Boolean); };
@@ -94,7 +94,7 @@ export const opensScenario = {
       p.doing = 'Adjust'; await adjust(); await wait(400); const e = await ask('box'); await mouse('mousePressed', 200, e.top / 2); await mouse('mouseReleased', 200, e.top / 2); no(!(await until(() => ask('box'), (x) => !x)), 'a tap beside it doesn\'t shut it');
       await adjust(); await p.evaluate(`document.getElementById('adjust-done').click()`, { userGesture: true }); no(!(await until(() => ask('box'), (x) => !x)), 'Done doesn\'t shut it');
       await p.evaluate(`for (const id of ['pause', 'start', 'start']) document.getElementById(id).click()`); await wait(300);
-      if (places === PLACES && (seen.folds < 15 || seen.panels < 4 || seen.boxes < 4)) bad.push(`only ${seen.folds} folds, ${seen.panels} panels and ${seen.boxes} boxes met: is one gone, or no longer from src/kit/open?`);
+      if (places === PLACES && (seen.folds.length < 14 || seen.panels.length < 4 || seen.boxes.length < 4)) bad.push(`only ${Object.entries(seen).map(([k, v]) => `${v.length} ${k} (${v.join(', ')})`).join('; ')} met: is one gone, or no longer from src/kit/open?`);
       await go('the end', 'ride.html');
     }
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });

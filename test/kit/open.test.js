@@ -40,6 +40,7 @@ test('what has to stop with a box stops however it is shut; with its opener gone
   assert.deepEqual([stopped, place.length], [2, 2]);
   doc.activeElement = doc.getElementById('its opener'); b.open(); b.close('close-button');
   assert.equal(place.length, 2, 'the browser gave it back already');
+  doc.activeElement = { in: dialog }; dialog.contains = (x) => x.in === dialog; b.open(); b.close('close-button'); assert.equal(place.length, 3, 'its own button has it while it slides out');
 });
 
 /** Just enough of a page for a panel. */
