@@ -1,0 +1,279 @@
+{
+ "size": "laptop",
+ "rows": [
+  {
+   "step": {
+    "js": "localStorage.setItem(`domestique:strength:warm-up`,`1`)"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Progress | Body | Gear | Plan | Today | Incline | Gym buddy can't chat › | Start | Mon | Bench | Tue | Thighs | Wed | Rest | Thu | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Incline press | − | 15 | lb each | + | 4 × 10 | Curl | − | 12.5 | lb each | + | 4 × 11 | Supported row | − | 20 | lb each | + | 4 × 10 | Lateral raise | − | 5 | lb each | + | 3 × 16 | Overhead triceps | − | 8 | lb | + | 3 × 13 | Pull-apart | medium | 2 × 18",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 9
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Incline and curls.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 8
+   },
+   "coach": [
+    "-0.1 s: Two-minute warm-up first? Say “go” or “skip”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "warm",
+    "words": "Back | End workout | Arm swings, Slow squats, Band pull-aparts | Two-minute warm-up first? | Say “go” or “skip” | Go | Skip",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "skip",
+    "wait": 12
+   },
+   "coach": [
+    "0.1 s: First up, incline press, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. Back to 30. Seat to 10. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | 6:48 | Done by 7:27 | End workout | Say “ready” | Incline press | Warm-up, then 15 lb | 8 | reps | − | 7.5 | lb | each hand | + | back 30, seat 10 | How to do it | Swap this lift | Skip this lift | Say | ready | start | wait | stop the clock | back | undo the last thing | make it 10 | another weight | I'm ready",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "run": 60
+   },
+   "coach": [
+    "6.8 s: No Claude key, so I run the sets and write down what you say."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | 6:49 | Done by 7:27 | End workout | Say “ready” | Incline press | Warm-up, then 15 lb | 8 | reps | − | 7.5 | lb | each hand | + | back 30, seat 10 | How to do it | Swap this lift | Skip this lift | Say | ready | start | wait | stop the clock | back | undo the last thing | make it 10 | another weight | I'm ready",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 6
+   },
+   "coach": [
+    "-0.2 s: 8 reps. Say done. Follow my count."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | 6:50 | Done by 7:27 | End workout | Warm-up | 0 | 8 to go | 7.5 lb each hand | 8 reps | then | − | 15 | + | Starts in | 1",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "run": 25
+   },
+   "coach": [
+    "0.0 s: Go.",
+    "3.5 s: 1.",
+    "7.5 s: 2.",
+    "11.5 s: 3.",
+    "15.5 s: 4.",
+    "19.5 s: 5.",
+    "23.5 s: 6."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | 6:50 | Done by 7:27 | End workout | Warm-up | 6 | At 8, say “done” | 2 to go | 7.5 lb each hand | 8 reps | then | − | 15 | +",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 8
+   },
+   "coach": [
+    "-0.3 s: Weights to your chest, then knees up, sit up. Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:50 | Done by 7:27 | End workout | Rest | 0:37 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "what's next",
+    "wait": 9
+   },
+   "coach": [
+    "0.1 s: Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:50 | Done by 7:27 | End workout | Rest | 0:27 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Incline press, 10 pounds each hand. One dumbbell in each hand. Palms face your feet. Knees kick them up, one, then the other. Warm-up 2 of 2, 5 reps.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "make it fifteen pounds",
+    "wait": 6
+   },
+   "coach": [
+    "0.1 s: Incline press, 15 pounds each hand. Warm up with 10 pounds each hand."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:50 | Done by 7:27 | End workout | Rest | 0:19 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Incline press, 15 pounds each hand. Warm up with 10 pounds each hand.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "go back",
+    "wait": 6
+   },
+   "coach": [
+    "-0.1 s: Undone."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:51 | Done by 7:27 | End workout | Rest | 0:24 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "stop",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: Paused. Say carry on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:51 | Done by 7:27 | End workout | Rest | 0:24 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Paused. Say carry on.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "carry on",
+    "wait": 8
+   },
+   "coach": [
+    "0.7 s: Carrying on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Back | 6:51 | Done by 7:27 | End workout | Rest | 0:16 | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "end workout",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: End the workout here?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Back | 6:51 | Done by 7:27 | End workout | In place? | Say “ready” | Incline press | Warm-up 2 of 2 | , then 15 lb | 5 | reps | − | 10 | lb | each hand | + | End the workout here?",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 9
+   },
+   "coach": [
+    "-0.0 s: 0 sets in 1 minute. Same weights next time, a rep more. Anything to change next time?"
+   ],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Done at 6:51 | Incline and curls, not started | Done | Copy report | Details ›",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  }
+ ],
+ "errors": []
+}
