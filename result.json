@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--days",
+  "24",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"js\":\"localStorage.removeItem(`domestique:strength:warm-up`)\"},{\"reload\":true},{\"tap\":\"#start\",\"wait\":9},{\"say\":\"no\",\"wait\":8,\"pic\":\"warm-ask\"},{\"run\":60},{\"say\":\"ready\",\"wait\":6,\"pic\":\"old-ready\"},{\"run\":25},{\"say\":\"done\",\"wait\":8,\"pic\":\"old-done\"},{\"say\":\"what's next\",\"wait\":9}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 25
+}
