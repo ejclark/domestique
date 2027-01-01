@@ -91,7 +91,8 @@ export async function live(o) {
   };
   /** The same screen while only its clocks and counts move. */
   const still = (x) => x.replace(/START IN \d+|start in \d+/g, 'START IN n').replace(/\d+:\d\d/g, 'm:ss');
-  const lbs = (t) => { const m = /(\d+(?:\.\d+)?) ?lb/i.exec(t); return m ? Number(m[1]) : null; };
+  // the set's own weight: beside a warm-up the page also says what it leads up to, "Warm-up 1 of 2, then 35 lb", and that one is not to be picked up yet
+  const lbs = (t) => { const m = /(?<!then )(?<![\d.])(\d+(?:\.\d+)?) ?lb/i.exec(t); return m ? Number(m[1]) : null; };
   const label = () => text('label');
   const setOf = () => /(warm-up|set) (\d+) of (\d+)/i.exec(g.setName ?? '')?.slice(1, 3).join(' ').toLowerCase();
 
