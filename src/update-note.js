@@ -79,7 +79,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   let tries = 0;
   const plain = btn.textContent;
   let up = false; // on offer, whether or not another note stands before it
-  const stand = (on) => { up = on; if (place) place(on ? btn : null, { asked: Boolean(news) }); else btn.hidden = !on; };
+  const stand = (on, now = false) => { up = on; if (place) place(on ? btn : null, { asked: now }); else btn.hidden = !on; };
   let over = false; // a paused ride is on the screen
   let whole = null; // the last version known to be all there
   let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
@@ -111,7 +111,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     if (fresh) [news, offered] = [null, live];
     const on = step === 'offer' || Boolean(news);
     if (over && on) put(news?.words ?? pause.words());
-    stand(on);
+    stand(on, Boolean(news) || fresh); // what the coach is saying at this moment is what shows
     if (fresh) pause.onOffer();
     tellRider(live);
     if (step !== 'reload') return;

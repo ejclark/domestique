@@ -42,7 +42,7 @@ const texts = (n) => (n.childNodes?.length ? [...n.childNodes].map(texts).join('
 /**
  * @param {HTMLElement} box what holds the notes, each of them in it or not; the button that counts stands at its end
  * @param {{clock?: () => number, later?: typeof setTimeout, tell?: typeof hear, body?: HTMLElement}} [o] body: says data-riding and data-paused
- * @returns {{set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null}} set: this note is to be shown, or (null) is over; the same one with new words is set again. asked: it answers what he just pressed, so it comes at once
+ * @returns {{set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null}} set: this note is to be shown, or (null) is over; the same one with new words is set again. asked: it answers what he just pressed, or the coach is saying it, so it comes at once
  */
 export function notes(box, { clock = Date.now, later = setTimeout, tell = hear, body = document.body } = {}) {
   const on = new Map(), heldWords = new Map(), words = (n) => texts(n).replace(/\s+/g, ' ').trim();
