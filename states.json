@@ -1,0 +1,1320 @@
+{
+ "rows": [
+  {
+   "state": "look-done",
+   "size": "laptop",
+   "moment": "You tapped a workout that you have already done this week.",
+   "picture": "laptop/look-done.png",
+   "long": "laptop/look-done.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Done Tuesday Bench and rows about 27 min",
+    "[Back to today's Thighs and calves]",
+    "[Do it again today]",
+    "[Plan and settings]",
+    "Starter weights, not yours yet",
+    "[Sign in for your own]",
+    "[Gym buddy off]",
+    "Bench press 20 lb chest 3 × 8-12 each hand",
+    "One-arm row 20 lb back 3 × 8-12 each side",
+    "Close-grip press 12.5 lb arms 2 × 10-12 each hand",
+    "Hammer curl 12.5 lb arms 2 × 10-12 each hand",
+    "Lateral raise 5 lb shoulders 2 × 12-20 each hand",
+    "2 of 4 done this week",
+    "Today Thighs and calves",
+    "Fri rest",
+    "Sat Hips and core",
+    "Sun rest",
+    "Mon Bench and rows",
+    "Tue Thighs and calves",
+    "Wed rest",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Done Tuesday · Bench and rows · about 27 min",
+      "share": 6.3,
+      "letters": 60,
+      "box": [
+       42,
+       130,
+       399,
+       359
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       248,
+       1470,
+       345
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm row 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       345,
+       1470,
+       442
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip press 12.5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 l",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       442,
+       1470,
+       539
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hammer curl 12.5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       539,
+       1470,
+       637
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise 5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       637,
+       1470,
+       734
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back to today's Thighs and calves",
+      "share": 2.5,
+      "letters": 31,
+      "box": [
+       42,
+       380,
+       399,
+       472
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Do it again today",
+      "share": 2.1,
+      "letters": 30,
+      "box": [
+       42,
+       486,
+       399,
+       563
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starter weights, not yours yet",
+      "share": 1.6,
+      "letters": 26,
+      "box": [
+       67,
+       584,
+       399,
+       647
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri rest",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       588,
+       49,
+       735,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat Hips and core",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       735,
+       49,
+       882,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sun rest",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       882,
+       49,
+       1029,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon Bench and rows",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       1029,
+       49,
+       1176,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue Thighs and calves",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       1176,
+       49,
+       1323,
+       182
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [
+    "\"lb\" is 16 px"
+   ],
+   "said": []
+  },
+  {
+   "state": "start-midweek",
+   "size": "laptop",
+   "moment": "You lifted on Tuesday and on Wednesday, and open the app on Thursday. You train four days a week.",
+   "picture": "laptop/start-midweek.png",
+   "long": "laptop/start-midweek.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Thursday Thighs and calves about 23 min",
+    "[Start]",
+    "[Plan and settings]",
+    "Starter weights, not yours yet",
+    "[Sign in for your own]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Squat 15 lb legs 2 × 8-12 each hand",
+    "Leg curl 5 lb legs 2 × 10-15 of plates",
+    "Romanian deadlift 15 lb legs 2 × 8-12 each hand",
+    "Leg extension 10 lb legs 2 × 12-15 of plates",
+    "One-leg calf raise 20 lb legs 2 × 10-15 each side",
+    "2 of 4 done this week",
+    "Today Thighs and calves",
+    "Fri rest",
+    "Sat Hips and core",
+    "Sun rest",
+    "Mon Bench and rows",
+    "Tue Thighs and calves",
+    "Wed rest",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Thursday · Thighs and calves · about 23 min",
+      "share": 6.3,
+      "letters": 60,
+      "box": [
+       42,
+       130,
+       399,
+       359
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start",
+      "share": 3.2,
+      "letters": 44,
+      "box": [
+       42,
+       387,
+       399,
+       503
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 ",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       248,
+       1470,
+       345
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg curl 5 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb 35 lb ",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       345,
+       1470,
+       442
+      ],
+      "cut": false
+     },
+     {
+      "what": "Romanian deadlift 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       442,
+       1470,
+       539
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension 10 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb ",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       539,
+       1470,
+       637
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-leg calf raise 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 l",
+      "share": 2.9,
+      "letters": 23,
+      "box": [
+       1078,
+       637,
+       1470,
+       734
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 2,
+      "letters": 25,
+      "box": [
+       42,
+       641,
+       399,
+       715
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starter weights, not yours yet",
+      "share": 1.6,
+      "letters": 26,
+      "box": [
+       67,
+       524,
+       399,
+       587
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri rest",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       588,
+       49,
+       735,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat Hips and core",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       735,
+       49,
+       882,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sun rest",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       882,
+       49,
+       1029,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon Bench and rows",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       1029,
+       49,
+       1176,
+       182
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue Thighs and calves",
+      "share": 1.5,
+      "letters": 28,
+      "box": [
+       1176,
+       49,
+       1323,
+       182
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 62
+   },
+   "plain": [
+    "\"lb\" is 16 px"
+   ],
+   "said": []
+  },
+  {
+   "state": "look-done",
+   "size": "phone",
+   "moment": "You tapped a workout that you have already done this week.",
+   "picture": "phone/look-done.png",
+   "long": "phone/look-done.long.png",
+   "screens": 2.6,
+   "words": [
+    "[Done Tuesday. Back to today ›]",
+    "[Plan]",
+    "Bench",
+    "Chest, back, arms · 12 sets (below the screen)",
+    "About 27 min. Start now, done by 6:27. (below the screen)",
+    "Get out: bench, adjustable dumbbells. (below the screen)",
+    "Week 1 of 2, lighter on purpose: fewer sets while your body gets used to it. Full from week 3. (below the screen)",
+    "[Do it again today]",
+    "Starter weights, not yours yet (below the screen)",
+    "[Sign in for your own] (below the screen)",
+    "Your plan (below the screen)",
+    "[Today Thighs Fri Rest Sat Hips Sun Rest Mon Bench Tue Thighs Wed Rest] (below the screen)",
+    "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+    "Bench press",
+    "[−]",
+    "20 lb each",
+    "[+]",
+    "3 × 10",
+    "One-arm row",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "3 × 10",
+    "Close-grip press",
+    "[−]",
+    "12.5 lb each",
+    "[+]",
+    "2 × 11",
+    "Hammer curl",
+    "[−]",
+    "12.5 lb each",
+    "[+]",
+    "2 × 11",
+    "Lateral raise",
+    "[−]",
+    "5 lb each",
+    "[+]",
+    "2 × 16",
+    "[Your progress › 3 of 30 workouts · lifts, tape] (below the screen)",
+    "[This week › 2 of 4 done · Thighs and calves today] (below the screen)",
+    "[Plan settings › 4 days · Build · supersets] (below the screen)",
+    "[Pick what to work › Tap a part of the body to pick what to work] (below the screen)",
+    "[How heavy, how hard] (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Bench and rows without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Watch a 1-minute made-up workout] (below the screen)",
+    "Last: Incline and curls, Feb 10, 14 sets in 36 min. (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 15 s between, 75 s ",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       134,
+       400,
+       325
+      ],
+      "cut": false
+     },
+     {
+      "what": "2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s ",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       333,
+       400,
+       523
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lift 3 · rest 60 s between sets 3 Lateral raise: 2 × 12-20 (",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       531,
+       400,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Lateral raise: 2 × 12-20 (aim 16) · 5 lb each hand",
+      "share": 15.5,
+      "letters": 17,
+      "box": [
+       12,
+       531,
+       400,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Dumbbell bench press: 3 × 8-12 (aim 10) · 20 lb each hand",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       12,
+       134,
+       205,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       207,
+       134,
+       400,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2A Close-grip dumbbell press: 2 × 10-12 (aim 11) · 12.5 lb e",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       12,
+       333,
+       205,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2B Hammer curl: 2 × 10-12 (aim 11) · 12.5 lb each hand",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       207,
+       333,
+       400,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench",
+      "share": 7,
+      "letters": 69,
+      "box": [
+       0,
+       54,
+       326,
+       126
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Do it again today",
+      "share": 6,
+      "letters": 21,
+      "box": [
+       16,
+       737,
+       328,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lifts, in pairs: do A, then B, then rest 60 to 75 s. The w",
+      "share": 4.8,
+      "letters": 15,
+      "box": [
+       16,
+       755,
+       396,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Done Tuesday. Back to today ›",
+      "share": 4.1,
+      "letters": 15,
+      "box": [
+       0,
+       6,
+       299,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOUR PLAN",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       797,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Plan",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       326,
+       6,
+       412,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 15
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "start-midweek",
+   "size": "phone",
+   "moment": "You lifted on Tuesday and on Wednesday, and open the app on Thursday. You train four days a week.",
+   "picture": "phone/start-midweek.png",
+   "long": "phone/start-midweek.long.png",
+   "screens": 2.6,
+   "words": [
+    "[Starter weights. Sign in ›]",
+    "[Plan]",
+    "Thighs",
+    "Thu, Feb 11",
+    "Squat, leg curl and extension · 10 sets (below the screen)",
+    "About 23 min. Start now, done by 6:23. (below the screen)",
+    "Get out: leg attachment, adjustable dumbbells, fixed dumbbells (15 lb). (below the screen)",
+    "Week 1 of 2, lighter on purpose: fewer sets while your body gets used to it. Full from week 3. (below the screen)",
+    "[Start]",
+    "Starter weights, not yours yet (below the screen)",
+    "[Sign in for your own] (below the screen)",
+    "Your plan (below the screen)",
+    "[Today Thighs Fri Rest Sat Hips Sun Rest Mon Bench Tue Thighs Wed Rest] (below the screen)",
+    "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+    "Squat",
+    "[−]",
+    "15 lb each",
+    "[+]",
+    "2 × 10",
+    "Leg curl",
+    "[−]",
+    "5 lb",
+    "[+]",
+    "2 × 13",
+    "Romanian deadlift",
+    "[−]",
+    "15 lb each",
+    "[+]",
+    "2 × 10",
+    "Leg extension",
+    "[−]",
+    "10 lb",
+    "[+]",
+    "2 × 14",
+    "One-leg calf raise",
+    "[−]",
+    "20 lb",
+    "[+]",
+    "2 × 13",
+    "[Your progress › 3 of 30 workouts · lifts, tape] (below the screen)",
+    "[This week › 2 of 4 done · Thighs and calves today] (below the screen)",
+    "[Plan settings › 4 days · Build · supersets] (below the screen)",
+    "[Pick what to work › Tap a part of the body to pick what to work] (below the screen)",
+    "[How heavy, how hard] (below the screen)",
+    "[How the weights go up] (below the screen)",
+    "[Edit weights] (below the screen)",
+    "[Where these rules come from] (below the screen)",
+    "[I did Thighs and calves without the coach] (below the screen)",
+    "[Your gear: what the cards call each part] (below the screen)",
+    "[Watch a 1-minute made-up workout] (below the screen)",
+    "Last: Incline and curls, Feb 10, 14 sets in 36 min. (below the screen)",
+    "[Ride coach] (below the screen)",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "1. Superset (alternate 1A and 1B) · rest 15 s between, 75 s ",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       134,
+       400,
+       325
+      ],
+      "cut": false
+     },
+     {
+      "what": "2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s ",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       333,
+       400,
+       523
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lift 3 · rest 60 s between sets 3 Single-leg calf raise: 2 ×",
+      "share": 22,
+      "letters": 16,
+      "box": [
+       12,
+       531,
+       400,
+       721
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 3 Single-leg calf raise: 2 × 10-15 each side (aim 13) · 20 l",
+      "share": 15.5,
+      "letters": 17,
+      "box": [
+       12,
+       531,
+       400,
+       665
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1A Dumbbell squat: 2 × 8-12 (aim 10) · 15 lb each hand",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       12,
+       134,
+       205,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 1B Lying leg curl (bench attachment): 2 × 10-15 (aim 13) · 5",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       207,
+       134,
+       400,
+       269
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2A Dumbbell Romanian deadlift: 2 × 8-12 (aim 10) · 15 lb eac",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       12,
+       333,
+       205,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "button 2B Leg extension (bench attachment): 2 × 12-15 (aim 14) · 10",
+      "share": 7.7,
+      "letters": 17,
+      "box": [
+       207,
+       333,
+       400,
+       467
+      ],
+      "cut": false
+     },
+     {
+      "what": "Thighs",
+      "share": 6.9,
+      "letters": 69,
+      "box": [
+       0,
+       54,
+       320,
+       126
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start Thighs and calves",
+      "share": 6,
+      "letters": 28,
+      "box": [
+       16,
+       737,
+       328,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "5 lifts, in pairs: do A, then B, then rest 60 to 75 s. The w",
+      "share": 4.8,
+      "letters": 15,
+      "box": [
+       16,
+       755,
+       396,
+       797
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Starter weights. Sign in ›",
+      "share": 3.6,
+      "letters": 15,
+      "box": [
+       0,
+       6,
+       263,
+       52
+      ],
+      "cut": false
+     },
+     {
+      "what": "YOUR PLAN",
+      "share": 1.8,
+      "letters": 24,
+      "box": [
+       16,
+       797,
+       396,
+       813
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Plan",
+      "share": 1.2,
+      "letters": 16,
+      "box": [
+       326,
+       6,
+       412,
+       52
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 16
+   },
+   "plain": [
+    "\"Thighs and calves\" runs off the side"
+   ],
+   "said": []
+  },
+  {
+   "state": "look-done",
+   "size": "tv",
+   "moment": "You tapped a workout that you have already done this week.",
+   "picture": "tv/look-done.png",
+   "long": "tv/look-done.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Done Tuesday Bench and rows about 27 min",
+    "[Back to today's Thighs and calves]",
+    "[Do it again today]",
+    "[Plan and settings]",
+    "Starter weights, not yours yet",
+    "[Sign in for your own]",
+    "[Gym buddy off]",
+    "Bench press 20 lb chest 3 × 8-12 each hand",
+    "One-arm row 20 lb back 3 × 8-12 each side",
+    "Close-grip press 12.5 lb arms 2 × 10-12 each hand",
+    "Hammer curl 12.5 lb arms 2 × 10-12 each hand",
+    "Lateral raise 5 lb shoulders 2 × 12-20 each hand",
+    "2 of 4 done this week",
+    "Today Thighs and calves",
+    "Fri rest",
+    "Sat Hips and core",
+    "Sun rest",
+    "Mon Bench and rows",
+    "Tue Thighs and calves",
+    "Wed rest",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Done Tuesday · Bench and rows · about 27 min",
+      "share": 6.2,
+      "letters": 75,
+      "box": [
+       53,
+       163,
+       501,
+       451
+      ],
+      "cut": false
+     },
+     {
+      "what": "Bench press 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       310,
+       1867,
+       431
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-arm row 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 ",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       431,
+       1867,
+       554
+      ],
+      "cut": false
+     },
+     {
+      "what": "Close-grip press 12.5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 l",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       554,
+       1867,
+       678
+      ],
+      "cut": false
+     },
+     {
+      "what": "Hammer curl 12.5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       678,
+       1867,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "Lateral raise 5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       801,
+       1867,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Back to today's Thighs and calves",
+      "share": 2.5,
+      "letters": 40,
+      "box": [
+       53,
+       478,
+       501,
+       595
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Do it again today",
+      "share": 2.1,
+      "letters": 37,
+      "box": [
+       53,
+       612,
+       501,
+       709
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starter weights, not yours yet",
+      "share": 1.6,
+      "letters": 32,
+      "box": [
+       83,
+       736,
+       501,
+       815
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off",
+      "share": 1.2,
+      "letters": 32,
+      "box": [
+       53,
+       883,
+       501,
+       938
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri rest",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       742,
+       62,
+       929,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat Hips and core",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       929,
+       62,
+       1117,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sun rest",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1117,
+       62,
+       1305,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon Bench and rows",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1305,
+       62,
+       1492,
+       194
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 61
+   },
+   "plain": [],
+   "said": []
+  },
+  {
+   "state": "start-midweek",
+   "size": "tv",
+   "moment": "You lifted on Tuesday and on Wednesday, and open the app on Thursday. You train four days a week.",
+   "picture": "tv/start-midweek.png",
+   "long": "tv/start-midweek.long.png",
+   "screens": 1.2,
+   "words": [
+    "Lifting",
+    "Today, Thursday Thighs and calves about 23 min",
+    "[Start]",
+    "[Plan and settings]",
+    "Starter weights, not yours yet",
+    "[Sign in for your own]",
+    "[Gym buddy off Buttons only. Tap to turn on.]",
+    "Squat 15 lb legs 2 × 8-12 each hand",
+    "Leg curl 5 lb legs 2 × 10-15 of plates",
+    "Romanian deadlift 15 lb legs 2 × 8-12 each hand",
+    "Leg extension 10 lb legs 2 × 12-15 of plates",
+    "One-leg calf raise 20 lb legs 2 × 10-15 each side",
+    "2 of 4 done this week",
+    "Today Thighs and calves",
+    "Fri rest",
+    "Sat Hips and core",
+    "Sun rest",
+    "Mon Bench and rows",
+    "Tue Thighs and calves",
+    "Wed rest",
+    "[Sign in By invite] (below the screen)",
+    "Build dev (below the screen)"
+   ],
+   "sizes": {
+    "parts": [
+     {
+      "what": "Today, Thursday · Thighs and calves · about 23 min",
+      "share": 6.2,
+      "letters": 75,
+      "box": [
+       53,
+       163,
+       501,
+       451
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Start",
+      "share": 3.1,
+      "letters": 55,
+      "box": [
+       53,
+       487,
+       501,
+       632
+      ],
+      "cut": false
+     },
+     {
+      "what": "Squat 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 lb 20 ",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       310,
+       1867,
+       431
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg curl 5 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb 35 lb ",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       431,
+       1867,
+       554
+      ],
+      "cut": false
+     },
+     {
+      "what": "Romanian deadlift 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       554,
+       1867,
+       678
+      ],
+      "cut": false
+     },
+     {
+      "what": "Leg extension 10 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb ",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       678,
+       1867,
+       801
+      ],
+      "cut": false
+     },
+     {
+      "what": "One-leg calf raise 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 l",
+      "share": 3,
+      "letters": 29,
+      "box": [
+       1355,
+       801,
+       1867,
+       924
+      ],
+      "cut": false
+     },
+     {
+      "what": "button Gym buddy off Buttons only. Tap to turn on.",
+      "share": 2,
+      "letters": 32,
+      "box": [
+       53,
+       806,
+       501,
+       898
+      ],
+      "cut": false
+     },
+     {
+      "what": "Starter weights, not yours yet",
+      "share": 1.6,
+      "letters": 32,
+      "box": [
+       83,
+       658,
+       501,
+       738
+      ],
+      "cut": false
+     },
+     {
+      "what": "Fri rest",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       742,
+       62,
+       929,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sat Hips and core",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       929,
+       62,
+       1117,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Sun rest",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1117,
+       62,
+       1305,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Mon Bench and rows",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1305,
+       62,
+       1492,
+       194
+      ],
+      "cut": false
+     },
+     {
+      "what": "Tue Thighs and calves",
+      "share": 1.2,
+      "letters": 35,
+      "box": [
+       1492,
+       62,
+       1680,
+       194
+      ],
+      "cut": false
+     }
+    ],
+    "empty": 62
+   },
+   "plain": [],
+   "said": []
+  }
+ ],
+ "trouble": [
+  "which-day at 1376x920: Cannot read properties of undefined (reading 'metrics')"
+ ]
+}

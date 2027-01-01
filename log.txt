@@ -1,0 +1,9 @@
+{
+ "pictures": 6,
+ "trouble": [
+  "which-day at 1376x920: Cannot read properties of undefined (reading 'metrics')"
+ ],
+ "seconds": 12
+}
+(node:2458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
