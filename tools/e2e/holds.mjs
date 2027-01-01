@@ -111,7 +111,7 @@ export const liftHoldsScenario = {
     const fresh = async () => { await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page'); await p.evaluate(`(async () => { localStorage.clear(); const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the lifting page'); await wait(400); await p.evaluate(PAIRS); };
     const begin = async () => { await p.evaluate(`document.getElementById('start').click()`); await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box button, #usual-light')].find((b) => b.checkVisibility() && /^(No|Not sure)\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && !document.getElementById('live').hidden && window.__pairs.all().length > 0; })()`, 'the first set'); await wait(500); };
     const now = async (mouse) => { const a = await p.evaluate(`window.__pairs.all().find((b) => b.dataset.by === '1')?.dataset.again ?? ''`), [where, id] = a.split(' '); if (!id) return no(false, 'no pair before the first set'); await pair(where, id, mouse); };
-    await size(412, 785, true); await fresh(); await pair('day', 'db-bench', false); await begin(); await now(false);
+    await size(412, 785, true); await fresh(); await pair('day', 'db-bench', false); await fresh(); await begin(); await now(false);
     await size(1512, 860, false); await fresh(); await begin(); await now(true);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: bad });
     return { held };

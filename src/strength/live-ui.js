@@ -71,19 +71,19 @@ const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 
 /**
  * On a laptop or a TV the weight has a step lighter and a step heavier right beside it, before the first set, in a set and in a rest, mouse or
  * no mouse (lift-weight-now.css). A slab of its own was hidden until the mouse moved, and lay under whatever else came up (Eric, Dec 31).
- * @param {string} name @param {object|null} aim next-load.js comingAim @param {string} where which screen: the weight there is lbs-<where> @returns {HTMLElement[]} lighter, heavier
+ * @param {string} name @param {object|null} aim next-load.js comingAim @param {string} where which screen @param {string} shows the id of what says the weight @returns {HTMLElement[]} lighter, heavier
  */
-function byStep(name, aim, where) {
+function byStep(name, aim, where, shows) {
   if (!aim) return [];
   const pair = [['−', aim.down], ['+', aim.up]].map(([sign, go]) => Object.assign(el('button', 'st-by-step', sign), { type: 'button', disabled: !go }));
-  holdToRepeat(...pair, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}, now ${aim.weight} pounds`, shows: `lbs-${where}`, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
+  holdToRepeat(...pair, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}, now ${aim.weight} pounds`, shows, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
   return pair;
 }
 /** What makes two of them the same. */
 const stepKey = (aim) => (aim ? [aim.id, aim.weight, Boolean(aim.down), Boolean(aim.up)].join() : '');
 /** The weight between its two steps. A warm-up's number is the warm-up's: the step is the lift's, and both follow. */
 function stepped(kid, step, aim, where) {
-  const [less, more] = byStep(shortName(step), aim, where);
+  const shows = step.kind === 'warmup' ? `lbs-after-${where}` : `lbs-${where}`, [less, more] = byStep(shortName(step), aim, where, shows); // beside a warm-up it is the line under it that says the lift's own (warmFor)
   if (!less) return kid;
   kid.id = `lbs-${where}`;
   const per = kid.querySelector?.('.st-per');
@@ -94,7 +94,7 @@ function stepped(kid, step, aim, where) {
   return kid;
 }
 /** Beside a warm-up, what it is for: half the weight, alone, was taken for a mistake in the plan. */
-const warmFor = (step, aim) => (step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `Warm-up, then ${aim.weight} lb`)] : []);
+const warmFor = (step, aim) => (step.kind === 'warmup' && aim ? [Object.assign(el('span', 'st-warm-for', `Warm-up, then ${aim.weight} lb`), { id: 'lbs-after-set' })] : []);
 
 /** A weight as the thing it is; its words stay for a screen reader. */
 function loadMark(step, kit) {
@@ -452,7 +452,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
     const was = over ? [el('span', 'st-over', el('span', 'st-next-set', el('span', 'st-off', 'Done: ')), nameKid('b', '', from))] : []; // first that it is done, alone in its place (strength.css); what is next is there for a screen reader
     return [
       ...was,
-      el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set, ...(step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `, then ${aim.weight} lb`)] : [])), el('span', 'st-off', ': '),
+      el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set, ...(step.kind === 'warmup' && aim ? [Object.assign(el('span', 'st-warm-for', `, then ${aim.weight} lb`), { id: 'lbs-after-rest' })] : [])), el('span', 'st-off', ': '),
       el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim, 'rest'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])), onWeight(sayKid(from, step), step, pick),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
