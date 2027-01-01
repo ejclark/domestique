@@ -11,11 +11,11 @@ import { fresh } from './lift-mic.mts';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
-/** The day with the longest names beside a bench, the one with eight lifts, and the short one, whose names stand large. */
-const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift']];
+/** The day with the longest names beside a bench, the one with eight lifts, the short one, whose names stand large, and one where a lift stands in for another (Dec 31: that one had no control). */
+const DAYS = [[3, 'easy', 'Curl'], [3, 'f3a', 'Split squat'], [4, 'u4a', 'Close-grip press'], [4, 'l4b', 'deadlift'], [4, 'l4a', 'deadlift']];
 const SIZES = [['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 785, 360, true], ['laptop', 1512, 860, false], ['TV', 1920, 1080, false]];
-/** Page code: four days a week, and nothing lifted yet. */
-const FOUR = `(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`;
+/** Page code: four days a week, no leg curl on the bench, and nothing lifted yet. */
+const FOUR = `(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: { legcurl: false }, lifts: {}, sessions: [] })); })()`;
 /** Where every moment of a workout is walked: the three laptop sizes, a TV, and a phone each way. */
 const MOMENTS = [['laptop 1280', 1280, 720, false], ['laptop 1440', 1440, 900, false], ['laptop short', 1440, 700, false], ['TV', 1920, 1080, false], ['phone', 412, 785, true], ['small phone', 360, 640, true], ['phone on its side', 780, 360, true]];
 /** Page code: every weight's control that shows, and what is wrong with it. A size is in the page's own px, as a thumb meets it. */
@@ -106,6 +106,14 @@ export const liftWeightsScenario = {
       await look('laptop, the plan', 1512, 860, false, day);
     }
     must(!bad.length, bad.join('; '));
+    // every lift of the last day, the one that stands in too: a step on, and it is kept
+    const weights = () => p.evaluate(`Object.fromEntries([...document.querySelectorAll('#plan .st-lbs select')].map((s) => [s.dataset.aim, Number(s.value)]))`);
+    const before = await weights();
+    for (const ex of Object.keys(before)) await p.evaluate(`document.querySelector('#plan [data-aim="${ex}+"]').click()`);
+    const after = await weights();
+    await p.go(`${base}strength.html?look=${DAYS.at(-1)[1]}&again`); await p.waitFor(READY, 'the same day, opened again'); // a plain reload opens on today's
+    const kept = await weights(), stuck = Object.keys(before).filter((ex) => !(after[ex] > before[ex]) || kept[ex] !== after[ex]);
+    must(Object.keys(before).length === 5 && !stuck.length, `these don't change and stay: ${stuck.join(', ')} of ${JSON.stringify({ before, after, kept })}`);
     await p.evaluate('localStorage.clear()');
     await p.go(`${base}strength.html?look=f3a`); await p.waitFor(READY, 'the lifting page');
 
