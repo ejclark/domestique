@@ -90,10 +90,11 @@ test('what matters more waits until the one showing could be read; what he turne
   const l = lane(); l.put('update'); l.run(1000); l.put('room'); assert.equal(l.shows(), 'update'); l.run(READ_MS - 1000); assert.equal(l.shows(), 'room');
   l.press(); assert.equal(l.shows(), 'update'); l.run(60000); assert.equal(l.shows(), 'update', 'he turned to it');
   l.put('bluetooth'); l.run(READ_MS); assert.equal(l.shows(), 'update', 'less than what he reads'); l.put('voice'); assert.equal(l.shows(), 'room', 'news that matters more: back to the top');
+  const m = lane(); m.put('sensors', 'wake'); m.press(); assert.equal(m.shows(), 'wake'); m.run(READ_MS); m.put('sensors'); assert.equal(m.shows(), 'wake', 'no news'); m.made.sensors.textContent = 'strap and pedals'; m.put('sensors'); assert.equal(m.shows(), 'sensors', 'the second sensor is news too');
 });
 
 test('the answer to a press comes at once, and news that matters more still takes its place', () => {
-  const l = lane(); l.put('bluetooth', 'update'); l.run(1000); l.n.set('ride', l.made.ride, { asked: true }); assert.equal(l.shows(), 'ride'); l.run(READ_MS); l.put('voice'); assert.equal(l.shows(), 'voice');
+  const l = lane(); l.put('bluetooth', 'update'); l.run(1000); l.n.set('ride', l.made.ride, { asked: true }); assert.equal(l.shows(), 'ride'); l.run(READ_MS); l.put('voice', 'wake'); assert.equal(l.shows(), 'ride', 'its Undo isn\'t pushed away by what only a ride needs'); l.put('room'); assert.equal(l.shows(), 'room');
 });
 
 test('each is told once, the grave ones at once; the same note set again with other words is told again', () => {
@@ -111,6 +112,7 @@ test('in a ride only what the ride needs shows; a newer version waits for the pa
 test('a press that lands on a note as it changes by itself was for the one before, and does nothing', () => {
   const l = lane(), tap = (on) => { let stopped = false; l.box.on.click[0]({ target: on, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); return stopped; };
   l.put('sensors', 'voice'); l.over('sensors'); assert.equal(tap(l.made.voice), true); l.run(SLIP_MS); assert.equal(tap(l.made.voice), false);
+  l.made.voice.textContent = 'other words'; l.put('voice'); assert.equal(tap(l.made.voice), true, 'its buttons may have moved under his finger'); l.run(SLIP_MS);
   l.put('wake'); l.press(); assert.equal(tap(l.made.wake), false, 'he brought this one up himself'); assert.equal(first([], 'room', true, false), null);
 });
 

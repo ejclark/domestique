@@ -14,10 +14,10 @@ import { hear } from './said.js';
  */
 export const ORDER = {
   room: { why: 'the ride isn\'t being written down, and is gone if the page closes', urgent: true, in: 'ride' },
+  ride: { why: 'what became of the ride just ended, with its Undo: never in a ride, and after one nothing else is as easily lost' },
   sensors: { why: 'a strap or pedals the ride had are silent, and the coach steers by them', urgent: true, in: 'ride' },
   voice: { why: 'the coach can\'t be heard', urgent: true, in: 'ride' },
   wake: { why: 'the screen goes dark in a minute or so', urgent: true, in: 'ride' },
-  ride: { why: 'what became of the ride just ended, with its Undo' },
   update: { why: 'a newer version, and it waits well', in: 'pause' },
   bluetooth: { why: 'this browser never rides with sensors: true every day, so it stands behind any news' },
 };
@@ -75,7 +75,8 @@ export function notes(box, { clock = Date.now, later = setTimeout, tell = hear, 
       if (was && was !== node) was.hidden = true;
       if (!node && !was) return;
       if (node) { on.set(key, node); heldWords.set(key, words(node)); } else on.delete(key);
-      if (node && !was && KEYS.indexOf(key) < KEYS.indexOf(at)) picked = false; // news that matters more than the one he turned to
+      if (node && before !== words(node) && KEYS.indexOf(key) < KEYS.indexOf(at)) picked = false; // news that matters more than the one he turned to
+      if (node && !asked && was && key === at && before !== words(node)) slipped = clock(); // a button in it may have moved under his finger
       if (node && asked && before !== words(node) && waiting().includes(key)) show(key); // it has its five seconds too
       settle();
     },
