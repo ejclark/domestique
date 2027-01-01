@@ -1,0 +1,4 @@
+{ "hooks": {
+  "Stop": [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/review.mjs\"", "timeout": 180 }] }],
+  "SubagentStop": [{ "matcher": "^(.*:)?builder$|^general-purpose$", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/review.mjs\"", "timeout": 180 }] }]
+} }
