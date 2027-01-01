@@ -184,7 +184,7 @@ const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.from
 export function mergeLifts(data: Loose, updates: Loose) {
   for (const [ex, v] of Object.entries(updates)) {
     const had = data.lifts[ex] ?? {};
-    data.lifts[ex] = { ...had, ...(v.weight && had.start && { start: 0 }), ...(v.weight && had.day && { day: 0 }), ...(v.weight && v.weight !== had.weight && had.last === 'light' && { last: 'hold' }), ...v };
+    data.lifts[ex] = { ...had, ...(v.weight && had.start && { start: 0 }), ...(v.weight && had.day && { day: 0 }), ...(v.own && v.weight !== had.weight && { last: 'set' }), ...v };
   }
 }
 

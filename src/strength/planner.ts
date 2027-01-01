@@ -11,6 +11,7 @@
  * as straight sets.
  */
 import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.ts';
+import { ownWeight } from './progression.ts';
 
 /**
  * Seconds of rest. DIAL (turn the adjustable dumbbells to the other lift's weight) and SETUP (after the one light set: dial the
@@ -22,9 +23,11 @@ export const TIMING = { REST_STRAIGHT: 90, REST_SMALL: 60, MOVE: 15, DIAL: 10, R
 export const PAIR_MOVE = TIMING.MOVE + TIMING.DIAL;
 
 /** What the coach says of a light day: `usual`, the weight that comes back after one (progression.ts lightDay); `back`, the one that came back today. */
-function lightWords(it: {weight: number, usual?: number, last?: string, guess?: boolean, had?: number, light?: boolean, asIs?: boolean|string}, { load }: {load: string}): {usual?: number, back?: number} {
-  if (it.guess || it.light || it.asIs || it.had || it.last === 'up' || ['body', 'band'].includes(load)) return {};
-  return it.last !== 'light' ? { usual: it.usual ?? it.weight } : it.usual ? {} : { back: it.weight };
+function lightWords(it: Parameters<typeof ownWeight>[0], kit): {usual?: number, back?: number} {
+  if (EXERCISES[it.ex].load === 'band') return {};
+  if (it.last === 'light') return it.guess || it.asIs || it.had ? {} : { back: it.weight };
+  const usual = ownWeight(it, kit);
+  return usual ? { usual } : {};
 }
 
 /** One step's fields from a workout item. */
@@ -34,7 +37,7 @@ function workStep(it, set, kit) {
     kind: 'work', ex: ex.id, name: ex.name, load: ex.load, set, of: it.sets,
     reps: it.reps, low: it.low, high: it.high, weight: ex.load === 'body' ? 0 : it.weight,
     rir: it.rir ?? RIR[ex.kind], guess: Boolean(it.guess), side: Boolean(ex.side), tempo: Boolean(it.tempo),
-    ...lightWords(it, ex),
+    ...lightWords(it, kit),
     ...(it.light && { light: true }), ...(it.asIs && { asIs: true }), ...(it.told && { told: true, by: it.by }),
     ...(it.open && set === it.sets && { open: true }), // the last one: as many as they can (build-up.ts)
     ...(it.quiet && { quiet: true }), // light on purpose: how much was left says nothing

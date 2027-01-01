@@ -404,7 +404,9 @@ export function eachLeft(text: string): {two?: number[], both?: number, named?: 
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
 /** "Stay at 30", "30 from now on": that weight for good, and not for today (progression.ts heldToday). */
-export const fromNowOn = (text: string) => /\b(stay|staying|stick|sticking|(keep|leave) (it|me|that|this)( there)?|from now on)\b/.test(normal(text)) && !/\b(today|tonight|this time|for now|this (set|one))\b/.test(normal(text));
+export const fromNowOn = (text: string) => /\b(stay|staying|stick|sticking|(keep|leave) (it|me|that|this)( there)?|from now on)\b/.test(normal(text)) && !/\b(today|tonight|this time|for now|for (this|that|the (next|last|rest)))\b/.test(normal(text));
+/** The same with no number, as an answer: "no, stay there", "keep it at that". */
+export const stayThere = (text: string) => /^((no|nah|nope|actually|just|please|okay|ok|lets|id like to|i want to|ill) )*((stay|stick|keep|keep it|leave it|keep me)( (at|with))? (there|that|it|here|this weight|that weight)|(stay|keep|leave) (it|that)|from now on)( (from now on|for good|next time( too)?))?$/.test(normal(text));
 export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (all|it|everything|the lot)( of (it|them))?|nothing else|no more|just that|start)( (lets )?start| for now| thanks)?$/.test(normal(text));
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));

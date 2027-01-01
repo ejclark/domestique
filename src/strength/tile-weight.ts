@@ -6,7 +6,7 @@
  */
 import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.ts';
 import { typedLimit } from './limits.ts';
-import { onlyToday } from './progression.ts';
+import { onlyToday, ownWeight } from './progression.ts';
 
 /**
  * What to keep for a lift set to lb. Back where it stood, it is what it was: a guess again, if it was one, with the weight from before still kept (program.ts withNumbers).
@@ -14,11 +14,11 @@ import { onlyToday } from './progression.ts';
  * @param stood the lift as it stood
  */
 function keptAs(stood: Parameters<typeof onlyToday>[0], lb: number, kit) {
-  if (lb < stood.usual || onlyToday(stood, lb, kit)) return { weight: stood.usual ?? stood.weight, guess: false, own: true, day: lb };
+  if (onlyToday(stood, lb, kit)) return { weight: ownWeight(stood, kit), guess: false, own: true, day: lb, last: 'hold' };
   const back = lb === stood.weight;
   if (back && stood.had) return { weight: stood.had, guess: false, own: false, start: lb };
   const guess = back && Boolean(stood.guess);
-  return { weight: lb, guess, own: !guess };
+  return { weight: lb, guess, own: !guess, last: back ? stood.last : lb === ownWeight(stood, kit) ? 'hold' : 'set' };
 }
 
 /** @param o save keeps the weight (kept: what to keep for the lift), and draws */

@@ -11,7 +11,7 @@ import { normal } from '../talk.ts';
 import { teachingFor } from './teaching/index.ts';
 import { wholeLine } from './plain-talk.ts';
 import { READY_SEC } from './session.ts';
-import { askedBack, fromNowOn, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
+import { askedBack, fromNowOn, stayThere, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
 import * as W from './buddy-words.ts';
 import { tried } from './step-back.ts';
 import { MORE_SEC, moreSec } from './rest-flow.ts';
@@ -696,13 +696,24 @@ export const commands = {
   /** After a weight of their own was taken lighter: that it comes back, or that this one is theirs now; each once a lift, and only where it is so (progression.ts onlyToday). */
   justToday(ex: string): string {
     const s = this.session, step = s.steps.findLast((x) => x.ex === ex && x.kind === 'work'), own = step?.usual ?? step?.back;
-    if (!own || step.weight >= own || step.asIs) return '';
-    if (s.log.some((r) => r.ex === ex && r.kind === 'work' && (r.cut || r.weight > own || r.reps < step.low))) return '';
-    const say = step.stays || step.back ? W.STAYS_LINE : W.usualSay(step);
+    if (!own || step.weight >= own || step.asIs || s.sore) return '';
+    if (s.log.some((r) => r.ex === ex && r.kind === 'work' && (r.cut || r.reps < step.low))) return '';
+    const stays = step.stays || Boolean(step.back), say = stays ? W.STAYS_LINE : W.usualSay(step);
+    this.promised = stays ? null : ex;
     if (this.lightSaid.has(ex + say)) return '';
     this.lightSaid.add(ex + say);
     return say;
   },
+
+  /** "No, stay there", with no number in it, after "35 again next time". */
+  staysThere(text: string): boolean {
+    const ex = this.promised;
+    if (!ex || !stayThere(text)) return false;
+    this.session.stays(ex);
+    this.reply(this.justToday(ex).trim() || 'Okay.');
+    return true;
+  },
+
 
   /** "What's the next weight down?": told, not taken. */
   nextDown(): string|null {
@@ -737,7 +748,7 @@ export const commands = {
     if (to > mostOf(step)) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
-      if (stays) s.stays(ex);
+      s.stays(ex, stays);
       if (cameFrom(step) !== 'guess') (this.stood[ex] ??= new Set()).add(step.weight); // a guess of ours was never theirs
       if (this.limits.open?.ex === ex) this.limits.drop(); // another weight than it asked about: that question is over
       putOn(s, ex, lb, this.kit);
