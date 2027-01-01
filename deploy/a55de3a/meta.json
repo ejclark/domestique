@@ -1,28 +1,26 @@
 {
-  "before": "6b745dc5bd40760a0ba14af8f0fce5deaa7c6f99",
-  "after": "f5ee020a233e1cbb11610eb132acd3ddf7b22f79",
-  "paths": 15,
+  "before": "de5fa04ec5097d4199475334c50a3689b5b9087c",
+  "after": "a55de3ac981b454e4a53839b30cc6258d6906930",
+  "paths": 9,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/quiet-is-not-dead.md",
-      "test/acceptance/lift-deaf.test.js",
-      "test/listen-anew.test.js",
-      "test/strength/buddy-gym.js",
-      "test/strength/mic-level.test.js",
-      "tools/mic/level.mjs",
-      "tools/rehearse/two-screens.mjs",
-      "tools/rehearse/world.js"
+      "docs/lessons/an-exception-nobody-could-explain.md",
+      "docs/strength.md",
+      "test/acceptance/lift-every-weight.test.ts",
+      "test/strength/library.test.ts",
+      "tools/e2e/lift-taps.mts",
+      "tools/e2e/lift-weights.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 101573,
-    "total": 103805
+    "screens": 88596,
+    "total": 90862
   },
   "skipped": [],
   "screens": [
@@ -30,19 +28,29 @@
       "screen": "start",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 6529,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 81,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2273
+      }
     },
     {
       "screen": "start-strap",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4574,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 78,
+        "y0": 141,
+        "x1": 1037,
+        "y1": 2242
+      }
     },
     {
       "screen": "focus",
