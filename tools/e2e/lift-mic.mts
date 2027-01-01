@@ -34,13 +34,15 @@ export function moved(a, b) {
   return bad;
 }
 
+/** Page code: nothing is kept any more, a workout left half done neither (it would stand in today's place). */
+export const FORGET = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href), rows = records('lift'); for (const r of await rows.all()) await rows.remove(r.id); localStorage.clear(); sessionStorage.clear(); })()`;
 /** The start screen with nothing kept. Each screen has its own address (places.ts), so from one of them the plain one is no new page: another page of ours comes between, never about:blank (lift-places.mts load). */
 export async function fresh(p, base) {
   for (const clear of [true, false]) {
     p.doing = 'leaving the page'; await p.go(`${base}apps.html`);
     p.doing = 'opening the lifting page'; await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
-    p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate('localStorage.clear(); sessionStorage.clear()');
+    p.doing = clear ? 'clearing what it kept' : 'the workout'; if (clear) await p.evaluate(FORGET);
   }
 }
 

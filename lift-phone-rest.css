@@ -39,8 +39,8 @@
   .st-lift #live#live[data-screen="rest"]:has(> .st-kept:not([hidden]) .st-kept-lift) .st-last { margin-top: 20px; } /* the last set names its lift: the line is taken */
 
   /* That the coach went quiet matters more than what was: its line has theirs. A made-up workout says so where the set stands */
-  .st-lift #live#live[data-screen="rest"] > #voice-note:not([hidden]) { grid-area: past; z-index: 2; align-self: start; justify-self: start; margin: 0; white-space: nowrap; color: var(--text); font: 600 14px/20px var(--font-text); }
-  .st-lift #live#live#live[data-screen="rest"]:has(> #voice-note:not([hidden])) :is(.st-kept, .st-last) { display: none; }
+  .st-lift #live#live[data-screen="rest"] > #voice-note:not(:empty) { grid-area: past; z-index: 2; align-self: start; justify-self: start; margin: 0; white-space: nowrap; color: var(--text); font: 600 14px/20px var(--font-text); }
+  .st-lift #live#live#live[data-screen="rest"]:has(> #voice-note:not(:empty)) :is(.st-kept, .st-last) { display: none; }
   .st-lift main:has(> .st-buddy[data-state="trouble"]:not([hidden], [data-told="true"])) > #live#live#live[data-screen="rest"] :is(.st-kept, .st-last, #voice-note) { display: none; } /* what is wrong with the microphone has it first (lift-strip.css) */
   .st-lift #live#live#live[data-screen="rest"]:has(> .st-bar > .st-tag:not([hidden])) .st-next-set { display: none; }
 

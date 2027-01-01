@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { GEAR, gearFor, gearScene, gearSvg, gearView, gearDescribe, captionLines, partName, GEAR_ROW, GEAR_LATER } from '../../src/strength/gear.ts';
+import { GEAR, gearFor, gearScene, gearSvg, gearView, gearDescribe, captionLines, partName } from '../../src/strength/gear.ts';
 import { BACK_NOTCHES, SEAT_NOTCHES } from '../../src/strength/gear-draw.ts';
 import { PIC, FULL_H, CAP_LINES, cueBox } from '../../src/strength/card.ts';
 import { toText } from '../../src/strength/render.ts';
@@ -136,8 +136,6 @@ test('the sheet in words (blind lifters see this): every card, then each card\'s
   assert.match(t, /^1\. Adjustable dumbbells: Named: dial \(one on each end\), plates, cradle\. Dials: /m);
   assert.match(t, /^4\. Leg attachment: Named: pegs \(plates go here\), pivot, lower roller, upper roller, handle\./m);
   assert.match(t, /\[Big button\] Back to the program$/);
-  assert.equal(GEAR_ROW, 'New to this gear? 30-second look');
-  assert.match(GEAR_LATER, /^Your gear/);
 });
 
 test('drawings are our own: the gear modules import only the drawing engine and the move files, no images', () => {

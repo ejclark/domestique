@@ -9,6 +9,7 @@ import { phone, tab } from '../saved.ts';
 import { K } from '../saved-keys.ts';
 import { action } from '../kit/press/button.ts';
 import { box } from '../kit/open/open.ts';
+import { say as tell } from '../kit/say/said.ts';
 
 const TOUR_KEY = K.tour;
 const VIEW_KEY = K.view; // views.ts, which opens on the first one until someone picks another
@@ -86,7 +87,7 @@ function setupPlay(from) {
       phone.setItem(VIEW_KEY, VIEWS[0]); // the click saves its pick; put theirs back now, since they may leave mid-ride
     }
     $('show-ride').click();
-    if (lend || view === 'dial') $('show-note').textContent = KEY_LINE;
+    if (lend || view === 'dial') tell($('show-note'), KEY_LINE);
   };
   over.addEventListener('click', (e) => {
     const what = e.target.closest('[data-from]')?.dataset.from;

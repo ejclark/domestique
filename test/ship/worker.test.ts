@@ -9,6 +9,7 @@ import vm from 'node:vm';
 import { js } from '../../tools/ts/js.mts';
 import { readFileSync } from 'node:fs';
 import { hashOf } from '../../tools/weight/list.mts';
+import { TAKE } from '../../src/worker-here.ts';
 
 const SW = js(readFileSync(new URL('../../sw.ts', import.meta.url), 'utf8')), HOME = 'https://x.test/app/', bytes = (t) => new TextEncoder().encode(t);
 
@@ -19,7 +20,7 @@ const release = (version, files, { page = 'ride.html', later = [], list = true }
 };
 /** A phone: what it has stored outlives its worker. */
 function phone(src = SW) {
-  const stores = new Map(), windows = new Map(), p = { signal: true, asked: [], loadedAgain: 0, now: Date.now(), edge: {}, site: null };
+  const stores = new Map(), windows = new Map(), p = { signal: true, asked: [], loadedAgain: 0, claimed: 0, on: {} as Loose, now: Date.now(), edge: {}, site: null };
   const key = (r) => new URL(typeof r === 'string' ? r : r.url, HOME).href, plain = (u) => u.split('?')[0];
   const store = (m) => ({ match: async (r, o) => (o?.ignoreSearch ? [...m].find(([k]) => plain(k) === plain(key(r)))?.[1] : m.get(key(r)))?.clone(), put: async (r, res) => { m.set(key(r), res); }, delete: async (r) => m.delete(key(r)), keys: async () => [...m.keys()].map((url) => ({ url })) });
   const caches = { open: async (n) => { if (!stores.has(n)) stores.set(n, new Map()); return store(stores.get(n)); }, keys: async () => [...stores.keys()], delete: async (n) => stores.delete(n), match: async (r, o) => { for (const m of stores.values()) { const x = await store(m).match(r, o); if (x) return x; } } };
@@ -29,8 +30,8 @@ function phone(src = SW) {
     const text = f === 'files.json' ? from.json : from.all[f]; return text === undefined ? new Response('no such page', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : 'text/javascript' } });
   };
   const wake = () => {
-    const on: Loose = {}, self = { registration: { scope: HOME }, skipWaiting() {}, addEventListener: (n, h) => { on[n] = h; }, clients: { claim: async () => {}, get: async (id) => windows.get(id), matchAll: async () => [...windows.values()] } };
-    vm.runInNewContext(src, { self, caches, fetch, crypto, URL, Response, TextDecoder, Promise, Map, Set, Uint8Array, Object, JSON, String, Date: { now: () => p.now }, btoa, decodeURIComponent, setTimeout: (f) => setImmediate(f), console }); p.on = on;
+    p.on = {}; const self = { registration: { scope: HOME }, skipWaiting() {}, addEventListener: (n, h) => { p.on[n] = h; }, clients: { claim: async () => { p.claimed += 1; }, get: async (id) => windows.get(id), matchAll: async () => [...windows.values()] } };
+    vm.runInNewContext(src, { self, caches, fetch, crypto, URL, Response, TextDecoder, Promise, Map, Set, Uint8Array, Object, JSON, String, Date: { now: () => p.now }, btoa, decodeURIComponent, setTimeout: (f) => setImmediate(f), console });
   };
   wake();
   const settle = async (l) => { for (let i = 0; i < l.length; i++) await l[i]; };
@@ -134,4 +135,10 @@ test('two pages open on two versions each get their own; the hearing test, films
   const p = phone(), one = release('aaaaaaa', { 'src/x.js': 'x one' }), two = release('bbbbbbb', { 'src/x.js': 'x two' }); p.site = one; const a = await p.open(); p.site = two; const b = await p.open(); p.sleep();
   assert.deepEqual([await p.ask(a.id, 'src/x.js'), await p.ask(b.id, 'src/x.js')], ['x one', 'x two']);
   for (const [url, headers] of [['version.json', {}], ['voice/big.bin', {}], ['src/a.mp4', { range: 'bytes=0-' }]]) { let taken = false; p.on.fetch({ request: { url: HOME + url, method: 'GET', mode: 'cors', headers: new Headers(headers) }, respondWith: () => { taken = true; }, waitUntil() {} }); assert.equal(taken, false, url); }
+});
+
+test('a page that was still on its way as the worker got ready is taken when it asks, and nothing else it may be told does that', async () => {
+  const p = phone(), tell = async (data: string) => { const waits: Promise<void>[] = []; p.on.message({ data, waitUntil: (w: Promise<void>) => waits.push(w) }); await Promise.all(waits); };
+  await tell('something else'); assert.equal(p.claimed, 0);
+  await tell(TAKE); assert.equal(p.claimed, 1);
 });

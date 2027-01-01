@@ -8,6 +8,7 @@ import { readWatch, setsInFile } from './watch-icu.ts';
 import { matchSets, matchText, lookText, liftLines } from './watch-match.ts';
 import { saveReps } from './watch-save.ts';
 import { actionNode } from '../kit/press/button.ts';
+import { saidNode, drawn as toHear } from '../kit/say/said.ts';
 
 /** Said first, before the first lift, and shown until they say ready. */
 export const START_LINE = 'Start Strength on your watch.';
@@ -127,8 +128,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
         make('ul', { className: 'st-lifts' }, ...liftLines(found.rows).map((l) => make('li', {}, make('b', { textContent: l.name }), ` · ${l.reps}`))),
         button('Save these reps', 'save', save, 'st-primary st-wide'), button('Keep the planned reps', 'save', forget, 'st-ghost')];
     }
-    const said = make('p', { className: 'st-sub', textContent: WORDS[state] ?? WORDS.waiting });
-    said.setAttribute('role', 'status');
+    const said = saidNode(WORDS[state] ?? WORDS.waiting, { class: 'st-sub' });
     return [make('h2', { textContent: 'Reps from your watch' }), said,
       make('div', { className: 'st-row' }, button('Look now', 'run', () => check(true)), button('Skip', 'open', forget, 'st-ghost')), filePick()];
   }
@@ -140,6 +140,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
       if (!host) continue;
       host.hidden = !show && !saved;
       host.replaceChildren(...(show ? body() : saved ? [make('p', { className: 'st-up', textContent: saved })] : []));
+      toHear(host);
     }
   }
 

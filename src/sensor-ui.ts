@@ -8,6 +8,7 @@ import { SensorLink, SensorWatch, impossible, isReading } from './sensors.ts';
 import { zeroLine } from './zero.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
+import { say } from './kit/say/said.ts';
 
 const $ = (id) => document.getElementById(id);
 const deviceKey = (kind) => K.device + kind;
@@ -74,9 +75,9 @@ export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => fa
     if (!btn || !out) return;
     btn.addEventListener('click', async () => {
       btn.disabled = true;
-      out.textContent = 'Zeroing… keep the cranks still.';
+      say(out, 'Zeroing… keep the cranks still.');
       const r = await link.zero().catch((err) => ({ result: 'failed', error: String(err) }));
-      out.textContent = zeroLine(r);
+      say(out, zeroLine(r));
       out.dataset.result = typeof r === 'string' ? r : r.result;
       note('power-zero', typeof r === 'string' ? { result: r } : r);
       btn.disabled = false;

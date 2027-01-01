@@ -11,6 +11,7 @@
       "unwalked": {
         "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
         "gear": "a settings sheet; the page audit reads it",
+        "week-panel": "all workouts, far down Plan since the first screen has the week itself (ADR 0156): last read whole at K-da087915 and not changed since; states.mts opens it, and by-keys.mts and lift-places.mts hold it",
         "tech": "opens only from an old link: the lift itself, large, took its place and the walk opens that one. tools/e2e/lift-tips.mts, lift-pair.mts and lift-places.mts hold it",
         "position": "opens only from the split squat, large: tools/lifter3d/position.mts walks it on GitHub, by tap and by voice, and a person looks at the pictures"
       },

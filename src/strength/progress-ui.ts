@@ -3,9 +3,9 @@
  * address of its own, strength.html#progress, so it can be bookmarked and the phone's Back closes it. Adding a tape reading
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
-import { progressView, progressRow, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.ts';
+import { progressView, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.ts';
 import { localDay } from '../day.ts';
-import { anyNotCounted, drawLast } from './not-counted-ui.ts';
+import { drawLast } from './not-counted-ui.ts';
 import { readBody, saveTape, tapeFault } from './body-log.ts';
 import { sourceFor } from './sources.ts';
 import { weightText } from './words.ts';
@@ -13,6 +13,8 @@ import { EASE_WEEKS, buildWeek, isEased } from './build-up.ts';
 import { tapeSvg } from './body-map.ts';
 import { go, here, leave, onPlace, stateHere } from './places.ts';
 import { actionNode } from '../kit/press/button.ts';
+import { sayWrong } from '../kit/type/field.ts';
+import { say } from '../kit/say/said.ts';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -95,14 +97,23 @@ const HOW = (from) => [
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
+/** The number in a box, or null when it is empty. */
+const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
+
+/** Was a number that can't be taken out as he went to Save? Then it is said once, and nothing is kept behind his back: a second press leaves it out. */
+function takenOut() {
+  const off = ['tape-arm', 'tape-chest'].find((id) => $(id).ariaInvalid === 'true');
+  if (!off) return false;
+  sayWrong($(off), null);
+  say($('tape-said'), `Nothing saved yet: the ${off === 'tape-arm' ? 'arm' : 'chest'} can’t be right. Type it again, or press Save once more to leave it out.`, { again: true });
+  $('tape-said').dataset.fault = 'true';
+  $(off).focus();
+  return true;
+}
+
 /** @param o notCounted: a lift isn't to count, or is after all */
 export function wireProgress({ store, rows, storage, canOpen, notCounted }: {store: import('./store.ts').StrengthStore, rows: Loose|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}) {
   let turn = 0;
-
-  /** The row on the start screen: there once a workout is saved. */
-  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; if (!line) onlyThose(); };
-  /** No workout that counts so far, but one that was left out: the way to count it after all is still there. */
-  const onlyThose = async () => { if (anyNotCounted(await rows?.all().catch(() => []) ?? []) && !store.sessions.length) { $('progress-row').hidden = false; $('progress-sub').textContent = 'None counted so far'; } };
 
   async function drawSheet() {
     const mine = ++turn;
@@ -166,16 +177,16 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
   }
 
   function save() {
-    const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
+    if (takenOut()) return;
     const reading = { day: $('tape-day').value, arm: typed('tape-arm'), chest: typed('tape-chest') };
     const fault = tapeFault(reading, localDay(Date.now()));
     const kept = !fault && saveTape(storage, reading);
     const said = fault ?? (kept ? `Saved for ${dayWords(reading.day)}, on this device only.` : 'Not saved: this device has no room for it.');
-    $('tape-said').textContent = said;
+    say($('tape-said'), said, { again: true });
     $('tape-said').dataset.fault = String(!kept);
     if (!kept) return;
     for (const id of ['tape-arm', 'tape-chest']) $(id).value = '';
-    $('tape-kept').textContent = said;
+    say($('tape-kept'), said, { again: true });
     drawSheet();
     if (measuring()) back(); // the new reading is on the progress screen, and that it was kept
   }
@@ -190,9 +201,9 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
       $('tape-day').value = localDay(Date.now());
-      $('tape-said').textContent = 'Stays on this device.';
+      say($('tape-said'), 'Stays on this device.');
       $('tape-said').dataset.fault = 'false';
-      $('tape-kept').textContent = '';
+      say($('tape-kept'), '');
       drawSave();
     }
     globalThis.scrollTo?.(0, 0);
@@ -204,7 +215,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
     $('progress-sheet').hidden = false;
     $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
     $('tape-day').value = $('tape-day').max = localDay(Date.now());
-    $('tape-kept').textContent = '';
+    say($('tape-kept'), '');
     for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
     globalThis.scrollTo?.(0, 0);
     return drawSheet();
@@ -215,7 +226,6 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
     $('progress-sheet').hidden = true;
     if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
-    draw();
   }
 
   /** What the address says, shown. */
@@ -239,5 +249,5 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
   onPlace(look);
   /** Lifts came in from another device while it was open. */
   const refresh = () => { if (!$('progress-sheet').hidden) drawSheet(); };
-  return { draw, open, look, refresh };
+  return { open, look, refresh };
 }

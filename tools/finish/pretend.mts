@@ -37,7 +37,7 @@ export function pretendRows(days: number, away: number[] = []): Loose[] {
     const items = DAYS[id].items.map((it) => ({ ...it, slot: it.ex, ...(!it.light && keep[it.ex] && { weight: keep[it.ex].weight, reps: keep[it.ex].reps }) }));
     const log = items.flatMap((it, k) => doSets(it, DAYS[id].items[k].weight, trained / 4, ROUGH.includes(w) ? -4 : ((d * 7 + k * 5) % 5) - 2 > 1 ? -1 : 0));
     rows.push({ at: START + d * DAY, dayId: id, name: DAYS[id].name, pretend: true, items, log });
-    if (id !== 'easy') Object.assign(keep, liftUpdates({ items }, nextForWorkout({ items }, log, DEFAULT_KIT)));
+    if (id !== 'easy') Object.assign(keep, liftUpdates({ items }, nextForWorkout({ items }, log, DEFAULT_KIT), keep));
     trained += 1;
   }
   return rows;
