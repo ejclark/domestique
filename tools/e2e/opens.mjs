@@ -43,7 +43,7 @@ export const opensScenario = {
     const ask = (what, k) => p.evaluate(`window.__opens.${what}(${k === undefined ? '' : JSON.stringify(k)})`);
     /** Waits for what should be so, and hands back what is when it never comes. */
     const until = async (look, ok) => { let v; for (let i = 0; i < 25; i += 1) { v = await look(); if (ok(v)) return v; await wait(80); } return v; };
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); localStorage.clear(); localStorage.setItem('ride-coach:lab', '{"trial":true,"link":true}'); }` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); localStorage.clear(); localStorage.setItem('ride-coach:lab', '{"trial":true,"link":true}'); if (location.search.includes('play=ride')) speechSynthesis.speak = (u) => setTimeout(() => u.onerror?.({ error: 'not-allowed' }), 20); /* no voice without a tap, so the question comes up each time */ }` });
     const go = async (where, at, further = '') => {
       const url = `${base}${at}`; p.doing = where;
       if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
@@ -84,7 +84,10 @@ export const opensScenario = {
     if (ride) {
       await go('with a friend', 'ride.html?build#build', `{ const on = document.querySelector('input[data-lab="link"]'); if (!on.checked) on.click(); document.getElementById('link-host').closest('details').open = true; }`);
       await ask('to', '#link-host'); await press('Enter'); await aBox('the sheet for two riders', '#link-host');
-      await go('after the practice ride', 'ride.html?play=ride'); await p.evaluate(`document.querySelector('dialog[open]')?.close(); document.body.dataset.show = 'done';`); await aBox('the last screen of the practice ride', '');
+      const asked = async () => { await go('before the practice ride', 'ride.html?play=ride'); return no(await until(() => ask('box'), Boolean), 'the question doesn\'t come up'); };
+      if (await asked()) { await press('Escape'); no(await until(() => p.evaluate(`!location.pathname.endsWith('ride.html')`).catch(() => false), Boolean), 'Back from the question stays on the ride'); }
+      if (await asked()) { await p.evaluate(`document.querySelector('dialog[open]').close(); document.body.dataset.show = 'done'; true`); p.doing = 'after the practice ride'; }
+      await aBox('the last screen of the practice ride', '');
       await go('on a ride\'s summary', 'ride.html?sum', `document.getElementById('summary').hidden = false; document.body.dataset.show = 'done'; location.hash = 'ride'`);
       if (no(await until(() => ask('to', '#feedback-open'), Boolean), 'nothing to give feedback with')) { await press('Enter'); await aBox('quick feedback', '#feedback-open'); }
       await go('in a ride', 'ride.html'); await p.evaluate(`document.getElementById('demo').click()`); await p.waitFor(`document.body.dataset.riding === 'true' && document.getElementById('effort-tap').checkVisibility()`, 'the ride'); await wait(5600); // its target shows itself first, and tucks away
