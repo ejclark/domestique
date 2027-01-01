@@ -1,0 +1,58 @@
+/**
+ * A day to go easy on, pressed as a rider would (ADR 0150). A made-up phone: five hard intervals picked days ago, and a week of low heart
+ * rate variability. Today and the ride page both have the recovery spin; "Ride 5 × 3 min VO2 instead" gives the hard one back in one press
+ * from either page, it holds through a reload, and a later pick isn't undone by the address he came in on.
+ */
+const need = (ok, why) => { if (!ok) throw new Error(why); };
+const WEEK = { set: true, ride: { days: [0, 1, 2, 3, 4, 5, 6], at: '', weekend: '' }, lift: { days: [], at: '', weekend: '' }, work: { days: [], from: '', to: '', back: '' } };
+/** Saved on the page itself, so the nights are counted back from its own today. */
+const SEED = `{ localStorage.clear();
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); };
+  const wellness = Array.from({ length: 60 }, (_, n) => ({ day: day(n), hrv: n < 7 ? 34 : 55 + (n % 5), rhr: 50, sleepSecs: 24600, sleepScore: 75 })).reverse();
+  const read = { ok: true, at: Date.now(), ftp: 200, wellness };
+  for (const [k, v] of Object.entries({ 'ride-coach:plan': 'vo2', 'domestique:entry': 'setup', 'domestique:week': ${JSON.stringify(JSON.stringify(WEEK))}, 'ride-coach:icu-last': JSON.stringify({ read, good: read }) })) localStorage.setItem(k, v); }`;
+
+export const easierDayScenario = {
+  name: 'a day to go easy on',
+  async run(p, base) {
+    const on = () => p.evaluate(`document.querySelector('.wk-card[data-on="true"]').dataset.plan`);
+    const shown = (plan) => p.waitFor(`document.querySelector('.wk-card[data-on="true"]')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
+    const press = async (sel) => {
+      p.doing = `pressing ${sel}`;
+      const at = await p.evaluate(`(() => { const e = document.querySelector('${sel}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return { x, y, free: e.contains(hit), tall: r.height }; })()`);
+      need(at.free, `something lies over ${sel}`);
+      need(at.tall >= 44, `${sel} is ${at.tall} px tall`);
+      for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+    };
+
+    p.doing = 'opening Today';
+    await p.go(`${base}today.html`);
+    await p.evaluate(SEED);
+    await p.go(`${base}today.html`);
+    await p.waitFor(`document.querySelector('.td-other')`, 'the other ride on Today');
+    const card = await p.evaluate(`document.querySelector('.td-lead').textContent`);
+    need(/30 min recovery spin: your HRV is low/.test(card), `Today says: ${card}`);
+
+    p.doing = 'the ride page, by its own button';
+    await p.go(`${base}ride.html`);
+    await shown('recovery');
+    need(await p.evaluate(`!document.getElementById('wk-other').hidden && /your HRV is low/.test(document.getElementById('wk-other').textContent)`), 'the ride page does not say why');
+    await press('#wk-other [data-other]');
+    await shown('vo2');
+    need(await p.evaluate(`document.getElementById('wk-other').hidden && /Efforts/.test(document.getElementById('wk-target-main').textContent)`), 'after the press, the page still offers it or shows the easy target');
+    await p.go(`${base}ride.html`);
+    await shown('vo2');
+
+    p.doing = 'from Today, in one press';
+    await p.evaluate(SEED);
+    await p.go(`${base}today.html`);
+    await p.waitFor(`document.querySelector('.td-other')`, 'the other ride on Today again');
+    await press('.td-other');
+    await p.waitFor(`location.pathname.endsWith('ride.html') && document.readyState === 'complete'`, 'the ride page');
+    await shown('vo2');
+    need(!(await p.evaluate('location.search')).includes('pick'), 'the address still picks the ride');
+    await p.evaluate(`document.getElementById('wk-more').click(); document.querySelector('[data-plan="endurance"]').click(); location.reload()`);
+    await shown('endurance');
+    need((await on()) === 'endurance', 'a reload took his later pick back');
+  },
+};

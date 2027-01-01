@@ -18,7 +18,8 @@ count over seven days was called "this week". Each was right by its own sum.
 
 - **Nothing saved is rewritten.** The picked workout stays picked, and comes back on a day that allows it. An FTP in use stays until the rider changes it.
 - **A short lifting day keeps its lifts.** It was fitted to 25 minutes by the low sum, and took 24 to 31 by the workout's clock. The limit is now 30 by that clock, and a minute over still counts.
-- **A second answer stops the release**: one small judge for each row in `test/lessons/` (ADR 0119), over the whole app.
+- **A second answer stops the release**: one small judge for each row in `test/lessons/` (ADR 0119), over the whole app. The ride's answer is also pressed
+  on both pages by the release's walk `tools/e2e/easier-day.mjs`.
 
 ## Options weighed
 - Writing the easier ride over the picked one: simpler to read back, and it loses what the rider chose.
