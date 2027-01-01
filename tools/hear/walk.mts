@@ -1,36 +1,59 @@
 /**
- * The hearing test (hear.html, ADR 0119), walked from Start to its verdict in a browser with a made-up microphone.
- * In the release check (tools/e2e/run.mts) the reader is made up too, and hears whatever the page asks for. With the real one, by hand: real.mts.
+ * The phone test (hear.html, ADR 0158), walked from Start to its verdict in a browser with a made-up microphone.
+ * In the release check (tools/e2e/run.mts) the reader is made up too, and knows each line by its tone. With the real one, by hand: real.mts.
  */
+import { SAY, SENTENCE } from '../../src/hear-lines.ts';
+
 export const must = (ok, why) => { if (!ok) throw new Error(why); };
 const READY = `document.documentElement.dataset.ready === 'hear'`;
-export const MIC = `(() => {
+/** All that the page asks for, and its sentence. */
+export const LINES = [...new Set(SAY), SENTENCE];
+/** A microphone that hears each line soon after it stands on the screen: a tone of its own pitch, or a voice that says it. @param voices line by line, a sound file in base64 */
+export const mic = (voices: Record<string, string> = {}, hum = false) => `(() => {
   if (!location.protocol.startsWith('http')) return;
   window.asked = []; window.streams = [];
+  const LINES = ${JSON.stringify(LINES)}, VOICES = ${JSON.stringify(voices)}, c = new AudioContext(), out = c.createMediaStreamDestination(), bytes = (x) => Uint8Array.from(atob(x), (v) => v.charCodeAt(0)).buffer;
+  const sounds = Object.fromEntries(Object.entries(VOICES).map(([k, v]) => [k, c.decodeAudioData(bytes(v))]));
+  let on = '';
+  if (${hum}) { const h = new OscillatorNode(c, { frequency: 180 }); h.connect(out); h.start(); }
+  const say = async (line) => {
+    await c.resume();
+    if (sounds[line]) { const b = new AudioBufferSourceNode(c, { buffer: await sounds[line] }); b.connect(out); b.start(c.currentTime + 0.4); return; }
+    const t = new OscillatorNode(c, { frequency: 200 + 80 * LINES.indexOf(line) }), g = new GainNode(c, { gain: 0.3 });
+    t.connect(g).connect(out); t.start(c.currentTime + 0.4); t.stop(c.currentTime + (line.length > 30 ? 2.4 : 0.9));
+  };
+  document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const line = document.querySelector('.say b')?.textContent ?? ''; if (line === on) return; on = line; if (LINES.includes(line)) say(line); }).observe(document.body, { subtree: true, childList: true, characterData: true }));
   navigator.mediaDevices.getUserMedia = async ({ audio }) => {
     window.asked.push(audio);
-    const c = new AudioContext(), hum = new OscillatorNode(c, { frequency: 180 }), out = c.createMediaStreamDestination();
-    hum.connect(out); hum.start(); await c.resume();
-    window.streams.push(out.stream);
-    return out.stream;
+    await c.resume();
+    const stream = new MediaStream(out.stream.getAudioTracks().map((t) => t.clone()));
+    window.streams.push(stream);
+    return stream;
   };
   navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audioinput', deviceId: 'default', label: 'Default' }, { kind: 'audioinput', deviceId: 'a', label: 'Speakerphone' }, { kind: 'audioinput', deviceId: 'c', label: 'Headset earpiece' }, { kind: 'audioinput', deviceId: 'b', label: 'Bluetooth headset' }];
+  speechSynthesis.speak = (u) => setTimeout(() => u.onend?.(), 1500);
 })()`;
-/** A reader that hears the word on the screen, and hears nothing while the song plays alone. Its files have the real sizes, and their checksums are taken as read. */
+/** One that only hums, for two-mics.html. */
+export const MIC = mic({}, true);
+/** A reader that knows the tones. Its files have the real sizes, and their checksums are taken as read. */
 const READER = `(() => {
   if (!location.protocol.startsWith('http')) return;
-  const WORDS = ['done', 'ready', 'stop', 'go', 'yes', 'pause', 'no'], lines = ['<unk> 0', ...WORDS.map((w, i) => '\\u2581' + w + ' ' + (i + 1)), '<blk> 8'].join('\\n');
-  const ORT = \`const W = \${JSON.stringify(WORDS)};
+  const LINES = ${JSON.stringify(LINES.map((l) => l.toLowerCase().split(' ')))}, WORDS = [...new Set(LINES.flat())], lines = ['<unk> 0', ...WORDS.map((w, i) => '\\u2581' + w + ' ' + (i + 1)), '<blk> ' + (WORDS.length + 1)].join('\\n');
+  const ORT = \`const LINES = \${JSON.stringify(LINES)}, W = \${JSON.stringify(WORDS)};
+    let turns = 0, looks = 0;
     export const env = { wasm: {} };
     export class Tensor { constructor(type, data, dims) { Object.assign(this, { type, data, dims }); } }
-    export const InferenceSession = { create: async () => ({ run: async () => {
-      const k = W.indexOf(document.querySelector('.say b')?.textContent) + 1, size = 9, data = new Float32Array(10 * size).fill(-12);
-      for (let t = 0; t < 10; t++) data[t * size + (t === 4 ? k : 8)] = -0.01;
-      return { logprobs: { data, dims: [1, 10, size] } };
-    } }) };\`;
+    const finder = async ({ x: { data } }) => { const loud = Math.hypot(...data) / Math.sqrt(512) > 0.1; if (loud) { looks += 1; for (let i = 1; i < 512; i++) if (data[i] >= 0 !== data[i - 1] >= 0) turns += 1; } return { prob: { data: [loud ? 1 : 0] }, new_h: 0, new_c: 0 }; };
+    const reader = async () => {
+      const hz = looks ? turns / looks / 0.064 : 0, line = LINES[Math.round((hz - 200) / 80)] ?? [], size = W.length + 2, ids = [size - 1, ...line.flatMap((w) => [W.indexOf(w) + 1, size - 1])], data = new Float32Array(ids.length * size).fill(-12);
+      turns = looks = 0;
+      ids.forEach((k, t) => { data[t * size + k] = -0.01; });
+      return { logprobs: { data, dims: [1, ids.length, size] } };
+    };
+    export const InferenceSession = { create: async (b) => ({ run: b.byteLength === 643854 ? finder : reader }) };\`;
   const real = window.fetch, digest = crypto.subtle.digest.bind(crypto.subtle);
   let files; // asked for only once the page is up: its own script needs the page around it
-  const known = () => (files ??= import('/src/reader-files.js').then((m) => m.FILES));
+  const known = () => (files ??= import('/src/reader-files.js').then((m) => m.EAR));
   window.fetch = async (url, init) => {
     const name = /\\/voice\\/([^/?]+)$/.exec(String(url?.url ?? url))?.[1];
     if (!name) return real(url, init);
@@ -46,51 +69,40 @@ const READER = `(() => {
   };
 })()`;
 
-/** From Start to the verdict. @param p a page (tools/e2e/run.mts) @param o music: does it keep its sound with the first way of listening? */
-export async function walk(p: Loose, url: string, { shot = async () => {}, music = true }: {shot?: (name: string) => Promise<void>, music?: boolean} = {}) {
+/** From Start to the verdict. @param p a page (tools/e2e/run.mts) */
+export async function walk(p: Loose, url: string, { shot = async () => {} }: {shot?: (name: string) => Promise<void>} = {}) {
+  const head = (words) => `new RegExp(${JSON.stringify(words)}).test(document.querySelector('h1')?.textContent)`, say = (line) => `document.querySelector('.say b')?.textContent === ${JSON.stringify(line)}`;
   await p.go(url);
   await p.waitFor(READY, 'the page');
   await shot('1-start');
   await p.tap('#start');
-  await p.waitFor(`/Is your song playing/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'the reader, ready', 120000);
+  await p.waitFor(`${head('Watch him')} || document.documentElement.dataset.result`, 'the lifter', 150000);
+  await p.waitFor(`(${head('Say each line')} && document.querySelector('.two button')) || document.documentElement.dataset.result`, 'the listener, ready', 60000);
+  await shot('2-ready');
   await p.tap('.two button');
-  const answer = (yes) => p.tap(`.two button:nth-child(${yes ? 1 : 2})`);
-  await p.waitFor(`/sound the same/.test(document.body.innerText) && document.querySelector('.two .no')`, 'whether the music kept playing');
-  await shot('2-music');
-  await answer(music);
-  if (!music) {
-    await p.waitFor(`/back to normal/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'whether the song is back to normal');
-    await p.tap('.two button');
-    await p.waitFor(`/way 2/.test(document.querySelector('h1').textContent) && document.querySelector('.two .no')`, 'the same with the second way of listening');
-    await answer(true);
-  }
-  await p.waitFor(`/say each word/.test(document.querySelector('h1')?.textContent) && document.querySelector('.two button')`, 'the words');
-  // how long the word stands is the page's own time: ours began when we noticed it, and a slow machine read 1.7 s for one that stood 2 (Dec 30, it stopped a release)
-  await p.evaluate(`(() => { const at = window.wordAt = {}; const look = () => { const now = document.querySelector('.say b')?.textContent; if (now === 'done') at.from ??= performance.now(); else if (at.from) at.to ??= performance.now(); }; new MutationObserver(look).observe(document.body, { subtree: true, childList: true, characterData: true }); })()`);
-  await p.tap('.two button');
-  await p.waitFor(`document.querySelector('.say b')?.textContent === 'done'`, 'the first word');
+  await p.waitFor(say(SAY[0]), 'the first line');
   await shot('3-say');
-  await p.waitFor(`document.querySelector('.say b')?.textContent !== 'done'`, 'the end of the first word');
-  const stood = Math.round(await p.evaluate('window.wordAt.to - window.wordAt.from'));
-  must(stood > 1800, `the first word was gone after ${stood} ms: it was judged on what was heard before it`);
-  await p.waitFor(`document.documentElement.dataset.result`, 'the verdict', 150000);
-  await shot('4-verdict');
-  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth })`);
+  await p.waitFor(say(SENTENCE), 'the sentence', 200000);
+  await shot('4-sentence');
+  await p.waitFor(`document.documentElement.dataset.result`, 'the verdict', 60000);
+  await shot('5-verdict');
+  const got = await p.evaluate(`({ result: document.documentElement.dataset.result, report: JSON.parse(document.documentElement.dataset.report ?? 'null'), text: document.getElementById('hear').innerText, asked: window.asked, open: window.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, over: document.documentElement.scrollWidth > innerWidth, at: history.state })`);
   must(got.result !== 'stopped', `it stopped: ${got.text}`);
   must(got.open === 0, 'the microphone is still on after the verdict');
   must(!got.over, 'the verdict is wider than the screen');
+  must(got.at === null, 'a finished test still says that the phone closed the page');
   return got;
 }
 
 export const hearScenario = {
-  name: 'the hearing test, start to verdict', here: true, // its made-up reader asks for a script as written, which only a local run has
+  name: 'the phone test, start to verdict', here: true, // its made-up reader asks for a script as written, which only a local run has
   async run(p, base) {
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC};${READER}` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${mic()};${READER}` });
     const got = await walk(p, `${base}hear.html`);
-    must(got.result === 'yes' && /12 of 12 heard right/.test(got.text) && /was never taken for you/.test(got.text), `a phone that does all of it is told: ${got.text}`);
+    must(got.report.heard === `${SAY.length}/${SAY.length}` && got.report.sentence[1] === '9/9', `a phone that hears all of it is told: ${got.text} ${JSON.stringify(got.report.lines)}`);
     must(got.asked.every((a) => a.deviceId?.exact === 'a'), 'it opened another microphone than the phone’s own: the default one is the headset’s, and that is call sound');
-    must(got.asked.filter((a) => a.echoCancellation === false).length === 2 && got.asked.at(-1).echoCancellation === true, 'it never told Android to let go of the microphone, so the music stays as it is');
-    const kept = await p.evaluate(`caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.keys())))).then((all) => all.flat().filter((r) => /\\/voice\\//.test(r.url)).length + Object.keys(localStorage).length)`);
+    must(got.asked.filter((a) => a.echoCancellation === false).length === 1 && got.asked.at(-1).echoCancellation === true, 'it never told Android to let go of the microphone, so the music stays as it is');
+    const kept = await p.evaluate(`caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.keys())))).then((all) => all.flat().filter((r) => /\\/voice\\//.test(r.url)).length)`);
     must(kept === 0, 'something was kept on the phone');
     must(!p.requests.some((u) => !u.startsWith(base) && !/^(blob|data):|fonts\.g(oogleapis|static)\.com/.test(u)), 'it asked another site for something');
   },

@@ -18,6 +18,13 @@
 .hr li[data-ok="no"]::before { content: '✕'; color: var(--warn); }
 .hr li b { color: var(--strong); }
 
+/* The lifter above the line to say (hear.html, ADR 0158). */
+.hr .stage { position: relative; height: 46dvh; overflow: hidden; }
+.hr .stage + .say b { font-size: clamp(44px, 13vw, 72px); text-wrap: balance; }
+.hr .stage + .say b.long { font-size: clamp(30px, 8.5vw, 44px); }
+.hr .fell { color: var(--warn); font-weight: 700; }
+.hr .two > .all:only-child { grid-column: 1 / -1; }
+
 /* Two microphones on a laptop (two-mics.html): read from where he lifts, so everything is larger. */
 .hr.wide main { max-width: 860px; font-size: 26px; }
 .hr.wide h1 { font-size: 52px; }

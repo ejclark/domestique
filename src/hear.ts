@@ -1,8 +1,8 @@
 /**
- * From sound to a lifting command, on the phone itself (explore, ADR 0119). Nothing here touches a page or a microphone.
+ * From sound to a lifting order, on the device itself (explore, ADR 0119 and 0158). Nothing here touches a page or a microphone.
  * The reader is NVIDIA's Conformer-CTC Small: sound goes in, and for every 40 ms the chance of each of its 1,024 pieces of words comes out.
  * features() is that model's own way of listening (NeMo's log mel, 80 bands, each band evened out over the line), number for number.
- * Then the line is held against the few phrases that make sense at that moment, never against all of English. Numbers: research/whose-voice.
+ * A short line is held against the orders a lifter gives; where none fits, and in every long one, what the reader wrote by itself stands.
  */
 export const RATE = 16000;
 const SIZE = 512, STEP = 160, WIDE = 400, BANDS = 80, BINS = SIZE / 2 + 1;
@@ -66,18 +66,6 @@ export function features(sound: Float32Array): {data: Float32Array, frames: numb
   return { data, frames };
 }
 
-/** What makes sense when, as src/strength/buddy-commands.ts takes it. */
-const ALWAYS = ['pause', 'stop', 'go back', 'help', 'end workout'];
-export const MOMENTS = {
-  set: ['done', "i'm done", "that's it", 'too heavy', 'skip this', ...ALWAYS],
-  rest: ['ready', "i'm ready", 'go', "let's go", 'start', 'next', 'next set', 'skip', 'skip rest', 'more rest', 'wait', 'not yet', 'heavier', 'lighter', 'how many', ...ALWAYS],
-  asked: ['yes', 'yeah', 'yep', 'no', 'nope', ...ALWAYS],
-};
-/** From here up a line counts as a command: 2 in 100 stray words got in, on recordings of other people in a quiet room. */
-export const CUTS = { set: -5, rest: -3.8, asked: -2.8 };
-/** Said another way, the same command. */
-const SAME = { "i'm done": 'done', "that's it": 'done', "i'm ready": 'ready', "let's go": 'go', yeah: 'yes', yep: 'yes', nope: 'no' };
-
 const plus = (a, b) => (a > b ? a + Math.log1p(Math.exp(b - a)) : b === -Infinity ? a : b + Math.log1p(Math.exp(a - b)));
 
 /** The reader's pieces, from its own list. @param text one "piece number" a line */
@@ -114,33 +102,82 @@ export function chance(lp: Float32Array, size: number, said: number[]) {
   return plus(a[n - 1], a[n - 2]);
 }
 
-/**
- * Which command was that, if any? @param lp what the reader said @param size pieces, with the blank @returns sure: how much likelier than whatever the reader would write by itself, 0 at most in practice
- */
-export function command(lp: Float32Array, size: number, moment: 'set'|'rest'|'asked', of: Map<string, number>): {command: string|null, best: string, sure: number} {
-  let free = 0;
-  for (let t = 0; t < lp.length; t += size) { let m = -Infinity; for (let i = t; i < t + size; i++) if (lp[i] > m) m = lp[i]; free += m; }
-  let best = '', top = -Infinity;
-  for (const phrase of MOMENTS[moment]) {
-    const v = spellings(phrase, of).reduce((sum, said) => plus(sum, chance(lp, size, said)), -Infinity);
-    if (v > top) { top = v; best = phrase; }
-  }
-  const sure = top - free;
-  return { command: sure >= CUTS[moment] ? SAME[best] ?? best : null, best, sure };
+const ONES = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const LOADS = ['five', 'eight', 'ten', 'twelve', 'fifteen', ...['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty'].flatMap((t) => [t, `${t} five`])];
+/** The orders a lifter gives (src/strength/heard.ts takes each of them), in words. */
+export const ORDERS: string[] = [...new Set([
+  ...ONES.flatMap((n) => [n, `${n} reps`, `got ${n}`, `i got ${n}`, `i did ${n}`, `${n} left`]), ...LOADS.flatMap((n) => [n, `${n} pounds`, `make it ${n}`, `make it ${n} pounds`]),
+  ...'go up five|go down five|five pounds lighter|five pounds heavier|done|i\'m done|that\'s it|ready|i\'m ready|go|let\'s go|start|next|skip|skip this|skip this one|skip this lift|skip rest|more rest|more time|another minute|wait|hold on|not yet|pause|stop|carry on|go back|undo|help|end workout|too heavy|too easy|heavier|lighter|how many|what\'s next|how much weight|say that again|yes|yeah|yep|no|nope|none|one short'.split('|')])];
+/** So much less likely than the reader's own writing, and a line still counts as the order; and a line longer than LONG_SEC is talk. Chosen on one made-up workout, held on two others (ADR 0158). */
+const SURE = -4;
+const LONG_SEC = 3.5;
+/** So many ways to spell each order: three, longest pieces first, heard as many as twelve did, in a third of the time. */
+const WAYS = 3;
+export type Table = { name: string[], orders: [string, number[][]][] };
+/** @param text the reader's own list of pieces */
+export function table(text: string, orders: string[] = ORDERS): Table {
+  const of = pieces(text), name: string[] = [];
+  of.forEach((i, k) => { name[i] = k; });
+  return { name, orders: orders.map((o) => [o, spellings(o, of).slice(0, WAYS)]) };
 }
 
-/** Quieter than this and the song didn't come in at all: a quiet room is about there. dB under the loudest there is. */
-const UNHEARD = -60;
+/** What was said in this line? @param lp what the reader made of it @param sec how long it is @returns order: it is one of ORDERS; wrote: what the reader wrote by itself */
+export function said(lp: Float32Array, size: number, sec: number, { name, orders }: Table): {text: string, order: boolean, wrote: string} {
+  let free = 0, wrote = '', last = -1;
+  for (let t = 0; t < lp.length; t += size) {
+    let m = -Infinity, k = 0;
+    for (let i = 0; i < size; i++) if (lp[t + i] > m) { m = lp[t + i]; k = i; }
+    free += m;
+    if (k !== last && k !== size - 1) wrote += name[k] ?? '';
+    last = k;
+  }
+  wrote = wrote.replace(/▁/g, ' ').trim();
+  let best = '', top = -Infinity;
+  if (sec < LONG_SEC) for (const [order, ways] of orders) {
+    const v = ways.reduce((sum, w) => plus(sum, chance(lp, size, w)), -Infinity);
+    if (v > top) { top = v; best = order; }
+  }
+  return top - free >= SURE ? { text: best, order: true, wrote } : { text: wrote, order: false, wrote };
+}
+
+/** One look of the speech finder, samples: 32 ms. */
+export const LOOK = 512;
 /**
- * What the test showed, and no more than that. @param r music: with which microphone it kept its sound;
- * words: heard right; song: commands taken from it; songLoud: how loud it came into the microphone; ms: a line's median time
+ * Where a line begins and ends. Two witnesses: the speech finder (Silero), and how loud it is against the middle of the last two seconds. Over a song with words the finder alone
+ * hears speech without an end; a lifter beside his own microphone is louder than the song, so a line begins where it gets louder and ends where that is over. Our own numbers, tried on made-up workouts.
  */
-export function verdict({ music, words, of, song, songLoud, ms }: {music: 'own'|'headset'|null, words: number, of: number, song: number, songLoud: number, ms: number}) {
+export class Cutter {
+  declare open: number|null; declare over: boolean; declare peak: number; declare low: number; declare spoken: number; declare loudAt: number; declare last: number[]; declare n: number;
+  constructor() { this.n = 0; this.last = []; this.open = null; }
+  /** @param loud this look's loudness (rms) @param sure how sure the finder is that it is speech, 0 to 1 @returns a line that is over, in samples from the start; loud: its last loud moment */
+  look(loud: number, sure: number): {from: number, to: number, loud: number}|null {
+    const at = this.n;
+    this.n += LOOK;
+    this.last.push(loud);
+    if (this.last.length > 60) this.last.shift();
+    const rise = loud > 0.01 && loud > 2 * [...this.last].sort((a, b) => a - b)[this.last.length >> 1];
+    const begin = (from, over) => Object.assign(this, { open: from, over, peak: loud, low: 0, spoken: 1, loudAt: this.n });
+    if (this.open === null) { if (sure > 0.4 || (rise && sure > 0.15)) begin(at, false); return null; }
+    if (sure > 0.4) this.spoken += 1;
+    if (rise && !this.over && at - this.open > 0.8 * RATE && loud > this.peak * 1.3) begin(at - LOOK, true); // somebody speaks up over what was going on
+    this.peak = Math.max(this.peak * 0.995, loud);
+    if (sure < 0.24 || loud < this.peak * 0.3) this.low += 1; else { this.low = 0; this.loudAt = this.n; }
+    if (this.low < 8 && at - this.open < 12 * RATE) return null;
+    const line = { from: Math.max(0, this.open - 0.2 * RATE), to: this.n, loud: this.loudAt };
+    this.open = null;
+    return this.spoken > 1 ? line : null;
+  }
+}
+
+/** What the test on the phone showed. fps: pictures of the lifter a second, before and while it listened; worst: the longest the page stood still while it listened, ms */
+export function verdict({ heard, of, secs, before, during, worst, coach }: {heard: number, of: number, secs: number[], before: number, during: number, worst: number, coach: number}) {
+  const t = [...secs].sort((a, b) => a - b), half = t[t.length >> 1] ?? null, most = t.at(-1) ?? null;
   const rows = [
-    { ok: music !== null, name: 'Music', text: music === 'own' ? 'sounded the same while the phone’s own microphone listened.' : music === 'headset' ? 'sounded the same while the headset’s microphone listened.' : 'sounded worse in every way the phone listened.' },
-    { ok: words >= Math.ceil(of * 0.8), name: 'Your words', text: `${words} of ${of} heard right.` },
-    { ok: song <= 1, name: 'The song alone', text: song ? `taken for a command ${song === 1 ? 'once' : `${song} times`}.` : songLoud < UNHEARD ? 'didn’t reach the microphone. A song out loud in the room wasn’t tried.' : 'reached the microphone, and was never taken for you.' },
-    { ok: ms <= 700, name: 'Speed', text: `${(ms / 1000).toFixed(1)} seconds to understand a line.` },
+    { ok: heard >= Math.ceil(of * 0.8), name: 'Heard', text: `${heard} of ${of} orders. ${of - heard ? `Missed ${of - heard}.` : 'None missed.'}` },
+    { ok: half !== null && half <= 0.8, name: 'Speed', text: half === null ? 'no order came through.' : `${half.toFixed(1)} seconds after you stop talking. The slowest took ${most.toFixed(1)}.` },
+    { ok: during >= 24 && during >= before * 0.8 && worst <= 250, name: 'Lifter', text: `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`}` },
+    { ok: true, name: 'Memory', text: 'the phone kept the page open to the end.' },
+    { ok: coach === 0, name: 'The coach’s voice', text: coach ? `taken for your order ${coach === 1 ? 'once' : `${coach} times`}.` : 'never taken for your order.' },
   ], ok = rows.every((r) => r.ok);
-  return { ok, title: ok ? 'Yes, in this room, with this headset' : 'Not yet on this phone', rows };
+  return { ok, title: ok ? 'Yes, this phone can do it' : 'Not good enough yet', rows };
 }

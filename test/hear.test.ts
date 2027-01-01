@@ -1,4 +1,4 @@
-/** The hearing test (hear.html, ADR 0119): from the reader's numbers to a command, and what the lifter is told. How often it hears right: research/whose-voice, on recordings of other people. */
+/** The phone test (hear.html, ADR 0158): from the reader's numbers to an order, where a line begins and ends, and what the lifter is told. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -6,29 +6,49 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CUTS, MOMENTS, chance, command, features, pieces, spellings, verdict } from '../src/hear.ts';
+import { Cutter, LOOK, ORDERS, chance, features, pieces, said, spellings, table, verdict } from '../src/hear.ts';
+import { parseHeard } from '../src/strength/heard.ts';
 import { bring } from '../tools/hear/fetch.mts';
 
-const OF = pieces(['<unk> 0', '▁done 1', '▁d 2', 'one 3', '▁go 4', '▁stop 5', '▁back 6', '<blk> 7'].join('\n')), SIZE = 8;
+const LIST = ['<unk> 0', '▁done 1', '▁d 2', 'one 3', '▁go 4', '▁stop 5', '▁back 6', '<blk> 7'].join('\n'), OF = pieces(LIST), SIZE = 8;
 /** What the reader would say for these pieces, one a frame, sure of itself. */
-const said = (...ids) => Float32Array.from(ids.flatMap((k) => Array.from({ length: SIZE }, (_, i) => (i === k ? -0.01 : -9))));
+const lps = (...ids) => Float32Array.from(ids.flatMap((k) => Array.from({ length: SIZE }, (_, i) => (i === k ? -0.01 : -9))));
 
-test('a word is found however the reader spells it, held long or cut short', () => {
+const T = table(LIST, ['done', 'go', 'stop', 'go back']);
+test('an order is found however the reader spells it, held long or cut short', () => {
   assert.deepEqual(spellings('done', OF), [[1], [2, 3]]);
-  for (const lp of [said(7, 1, 7), said(1, 1, 1, 7), said(7, 2, 3, 7)]) assert.equal(command(lp, SIZE, 'set', OF).command, 'done');
+  for (const lp of [lps(7, 1, 7), lps(1, 1, 1, 7), lps(7, 2, 3, 7)]) assert.deepEqual(said(lp, SIZE, 1, T), { text: 'done', order: true, wrote: 'done' });
+});
+
+test('a near miss is the order, and talk stays as it was written', () => {
+  const near = lps(7, 4, 7, 5, 7); // "go stop", with "back" nearly as likely
+  near[3 * SIZE + 6] = -2;
+  assert.deepEqual(said(near, SIZE, 1, T), { text: 'go back', order: true, wrote: 'go stop' });
+  assert.equal(said(near, SIZE, 3.5, T).order, false, 'a long line is talk');
+  assert.deepEqual(said(lps(7, 4, 5, 1, 6, 7), SIZE, 1, T), { text: 'go stop done back', order: false, wrote: 'go stop done back' });
+  assert.equal(said(lps(7, 7, 7), SIZE, 1, T).text, '', 'silence is nobody’s order');
+});
+
+test('each order on the list is one that the lifting page takes; five are taken by the coach himself (buddy-commands.ts)', () => {
+  assert.deepEqual(ORDERS.filter((o) => !parseHeard(o)), ["that's it", 'skip this', 'stop', 'help', 'how many']);
+});
+
+/** Looks of 32 ms: [how many, loudness, how sure of speech]. */
+const cut = (...parts) => { const c = new Cutter(), out = []; for (const [n, loud, sure] of parts) for (let i = 0; i < n; i++) { const l = c.look(loud, sure); if (l) out.push([l.from, l.to, l.loud].map((x) => x / LOOK)); } return out; };
+test('a line begins with speech and ends a quarter of a second after it', () => {
+  assert.deepEqual(cut([40, 0.002, 0], [20, 0.1, 0.9], [20, 0.002, 0]), [[40 - 6.25, 68, 60]]);
+  assert.deepEqual(cut([40, 0.002, 0], [1, 0.1, 0.9], [20, 0.002, 0]), [], 'one look is a click');
+  assert.equal(cut([500, 0.05, 0.9]).length, 1, 'a song without an end is cut, and doesn’t pile up');
+});
+test('over a song that sounds like speech all the time, a louder voice is a line of its own', () => {
+  const [one] = cut([70, 0.03, 0.9], [15, 0.2, 0.9], [20, 0.03, 0.9]);
+  assert.ok(one[0] >= 60 && one[0] < 70 && one[1] <= 94 && one[2] === 85, `${one}`);
 });
 
 test('the chance of a spelling is the sum over every way it can lie in time', () => {
   const lp = Float32Array.from([0.6, 0.4, 0.3, 0.7].map(Math.log)); // two frames; piece 0, blank 1
   assert.ok(Math.abs(Math.exp(chance(lp, 2, [0])) - (0.6 * 0.3 + 0.6 * 0.7 + 0.4 * 0.3)) < 1e-6);
   assert.equal(Math.exp(chance(lp, 2, [0, 0])), 0, 'the same piece twice takes a blank between');
-});
-
-test('silence, and a word that makes no sense at that moment, are nobody’s command', () => {
-  assert.equal(command(said(7, 7, 7), SIZE, 'rest', OF).command, null);
-  assert.equal(command(said(7, 4, 7), SIZE, 'set', OF).command, null, '"go" does nothing in a set');
-  assert.equal(command(said(7, 4, 7), SIZE, 'rest', OF).command, 'go');
-  for (const m of Object.keys(MOMENTS)) assert.ok(MOMENTS[m].includes('pause') && CUTS[m] < 0);
 });
 
 test('what the reader is fed: 80 bands, a hundred steps a second, each band evened out', () => {
@@ -38,19 +58,15 @@ test('what the reader is fed: 80 bands, a hundred steps a second, each band even
   for (const b of [0, 40, 79]) assert.ok(Math.abs(data.subarray(b * frames, (b + 1) * frames).reduce((a, x) => a + x, 0) / frames) < 1e-3);
 });
 
-test('the verdict: one line for each thing that decides it, and yes only when all four hold', () => {
-  const good = { music: 'own' as const, words: 10, of: 12, song: 1, songLoud: -40, ms: 700 };
-  assert.equal(verdict(good).title, 'Yes, in this room, with this headset');
-  for (const bad of [{ music: null }, { words: 9 }, { song: 2 }, { ms: 701 }]) {
+test('the verdict: one line for each thing that decides it, and yes only when all hold', () => {
+  const good = { heard: 12, of: 14, secs: [0.5, 0.6, 1.9], before: 58, during: 50, worst: 90, coach: 0 };
+  assert.equal(verdict(good).title, 'Yes, this phone can do it');
+  assert.match(verdict(good).rows[1].text, /^0\.6 seconds.*slowest took 1\.9/);
+  for (const bad of [{ heard: 11 }, { secs: [0.9] }, { secs: [] }, { during: 23 }, { during: 46 }, { worst: 251 }, { coach: 1 }]) {
     const v = verdict({ ...good, ...bad });
     assert.equal(v.ok, false);
-    assert.equal(v.rows.filter((r) => !r.ok).length, 1);
+    assert.equal(v.rows.filter((r) => !r.ok).length, 1, JSON.stringify(bad));
   }
-  assert.match(verdict({ ...good, music: null, song: 0 }).rows[0].text, /sounded worse/, 'worse isn’t stopped');
-  assert.equal(verdict({ ...good, music: null, song: 0 }).rows[2].ok, true, 'and the song alone still counts');
-  assert.match(verdict({ ...good, song: 0, songLoud: -75 }).rows[2].text, /didn’t reach the microphone/, 'nor does one the phone never heard');
-  assert.match(verdict({ ...good, song: 0 }).rows[2].text, /reached the microphone, and was never/);
-  assert.match(verdict({ ...good, music: 'headset' }).rows[0].text, /headset’s microphone/);
 });
 
 test('a file that isn’t the one that was tested never reaches the site', async () => {
@@ -61,6 +77,8 @@ test('a file that isn’t the one that was tested never reaches the site', async
   const pack = readFileSync(join(dir, 'p.tar')), from = [{ url: 'https://example.com/p.tar', sha256: createHash('sha256').update(pack).digest('hex'), take: { 'reader.onnx': 'p/a' } }];
   await bring(out, { from, get: async () => new Response(pack) });
   assert.equal(readFileSync(join(out, 'reader.onnx'), 'utf8'), 'the reader');
+  await bring(out, { from: [{ ...from[0], take: undefined, as: 'alone' }], get: async () => new Response(pack) });
+  assert.deepEqual(readFileSync(join(out, 'alone')), pack, 'and one that comes by itself');
   await assert.rejects(bring(join(dir, 'other'), { from, get: async () => new Response('something else') }), /not the file that was tested/);
 });
 
