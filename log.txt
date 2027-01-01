@@ -1,0 +1,4 @@
+FAIL  the plain buttons do what they say  16438 ms  the ride's samples and checks: "Download ride log" (send): sends nothing, at dinner: "Let’s eat"; 2 did not load, first 404 http://127.0.0.1:43271/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":17492,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":false,"ms":16438,"why":"the ride's samples and checks: \"Download ride log\" (send): sends nothing, at dinner: \"Let’s eat\"; 2 did not load, first 404 http://127.0.0.1:43271/favicon.ico","errors":[]}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
