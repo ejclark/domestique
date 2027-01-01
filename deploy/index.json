@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c3a3fcf",
+    "at": "2027-01-01T23:47:16.739Z",
+    "run": "53218118007",
+    "note": "Take \"in workout\" for \"end workout\", and say when nothing counted; Say what a step back hands on, in types; Drop a line's false start where the turn is kept; +3 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "d120c8f",
     "at": "2027-01-01T23:38:50.298Z",
     "run": "53217389239",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T05:24:48.079Z",
     "run": "53094083797",
     "note": "Cut the one-skin check in two, each held to the same man; Plant one small fault a half, so the other lifts stay his usual man; Keep the two halves of the one-skin check on two machines. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "dca8f77",
-    "at": "2027-01-01T05:13:03.731Z",
-    "run": "53092465550",
-    "note": "Talk with Claude out loud, and let a coin judge the marks; Redraw whose turn it is when he goes on early; Know Claude's voice when it is misheard, and try real pauses; +10 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
