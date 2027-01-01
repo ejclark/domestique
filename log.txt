@@ -1,0 +1,7 @@
+0 kinds of piece in 0 looks: 0 from the library, 0 new on purpose, 0 not accounted for. Nothing new. 3.8 s
+FAIL  what opens and shuts does both, and gives the place back  27051 ms  Adjust, left open until its bar has gone: is shut, and the place is nowhere, not on #effort-tap
+only 14 folds, 2 panels and 3 boxes met: is one gone, or no longer from src/kit/open?, at the end; 2 did not load, first 404 http://127.0.0.1:42217/favicon.ico
+pass  every piece on every screen is accounted for  3786 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":32002,"results":[{"name":"what opens and shuts does both, and gives the place back","device":"pixel6","ok":false,"ms":27051,"why":"Adjust, left open until its bar has gone: is shut, and the place is nowhere, not on #effort-tap\nonly 14 folds, 2 panels and 3 boxes met: is one gone, or no longer from src/kit/open?, at the end; 2 did not load, first 404 http://127.0.0.1:42217/favicon.ico","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":3786,"why":""}]}
+(node:2467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
