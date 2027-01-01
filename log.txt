@@ -1,0 +1,17 @@
+ok  quiet: larger letters
+NO  seen: one that says open and shows nothing   it said: nothing
+NO  seen: words its name leaves out   it said: nothing
+NO  seen: one that names nothing   it said: nothing
+NO  seen: one that loses the place   it said: nothing
+NO  seen: a button that says shut while it stands open   it said: nothing
+ok  quiet: a panel done right
+NO  seen: a panel Escape leaves standing   it said: nothing
+NO  seen: a fold that shuts again by itself   it said: nothing
+ok  quiet: a button that opens nothing
+ok  seen: a box that isn't over the page
+NO  seen: a slip off it that shuts it   it said: the walk itself broke: timed out waiting for the step's target
+NO  seen: a box that gives the place to nobody   it said: the walk itself broke: timed out waiting for the step's target
+NO  seen: a box Escape doesn't shut   it said: the walk itself broke: timed out waiting for the step's target
+11 faults and 3 harmless changes, 10 wrong
+(node:2916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
