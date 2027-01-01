@@ -16,7 +16,7 @@ when the tests took 10 s; they take 55 to 95 s now. The check after a deploy ope
   owner's Pixel 6 size. Red or skipped, nothing goes live. The laptop size and the live site stay nightly.
 - A check in the gate looks at a moment it sets up, never one it happens to hit: wait for the ride clock, not a fixed time.
   One that fails now and then is a bug report. Find what differs between runs first; never loosen, retry or skip it.
-- After a deploy, `tools/smoke/pages.mjs` opens every page the build ships and expects each to draw itself without an
+- After a deploy, `tools/smoke/pages.mts` opens every page the build ships and expects each to draw itself without an
   error; a failure puts the last green build back, as for the ride. A new page without a ready sign fails `npm test`.
 
 - Dec 25: the two run on a machine each, the same two jobs for a pull request and a push, and the ship job waits for both.

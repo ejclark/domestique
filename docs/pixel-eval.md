@@ -2,7 +2,7 @@
 
 Parked Dec 23: why, and what brings them back, is in the registry of skill `evals`.
 
-The text render (`tools/ux-eval/render.mjs`) lets blind riders answer from a
+The text render (`tools/ux-eval/render.mts`) lets blind riders answer from a
 description of each screen. It can't show what a glancing rider actually
 uses: visual hierarchy, what each colour is doing, size, contrast, crowding.
 Pixel riders get the same task, persona and question, with a real phone
@@ -10,16 +10,16 @@ screenshot of the app in that state instead of the text.
 
 ## Run it
 ```sh
-node tools/pixel-eval/shoot.mjs                  # the starter five, day and night
-node tools/pixel-eval/shoot.mjs --ids live-01,live-08 --themes night --out /tmp/px
-node tools/pixel-eval/prompts.mjs --manifest /tmp/px/manifest.json --batch 5
+node tools/pixel-eval/shoot.mts                  # the starter five, day and night
+node tools/pixel-eval/shoot.mts --ids live-01,live-08 --themes night --out /tmp/px
+node tools/pixel-eval/prompts.mts --manifest /tmp/px/manifest.json --batch 5
 ```
-- `shoot.mjs` serves this checkout, opens headless Chrome as the owner's
-  Pixel 6, 412 × 915 CSS px at DPR 2.625 (`tools/e2e/devices.mjs`; Android Chrome user agent, touch, Central time, reduced motion) and
+- `shoot.mts` serves this checkout, opens headless Chrome as the owner's
+  Pixel 6, 412 × 915 CSS px at DPR 2.625 (`tools/e2e/devices.mts`; Android Chrome user agent, touch, Central time, reduced motion) and
   writes `<task>-day.png`, `<task>-night.png` and `manifest.json` (default
   `tools/pixel-eval/out/`, don't commit it). Without Chrome it prints
   `pixel-eval skipped` and exits 0. About 1 to 2 s of real time per minute ridden.
-- `prompts.mjs` writes `<task>-<theme>.md` (and `batch-<theme>-N.md`) that
+- `prompts.mts` writes `<task>-<theme>.md` (and `batch-<theme>-N.md`) that
   point at the PNGs by absolute path (`--images` if they'll be read from
   somewhere else). Same JSON reply as `.claude/agents/blind-rider.md`; no
   answer key, no screen text. The voice lines heard in the last 45 s come
@@ -28,22 +28,22 @@ node tools/pixel-eval/prompts.mjs --manifest /tmp/px/manifest.json --batch 5
   `tools/pixel-eval/**`) uploads everything as the artifact `pixel-eval`.
 
 ## How the real app reaches a task's state (no app hook)
-`tools/pixel-eval/harness.mjs` is injected before any app code and changes
+`tools/pixel-eval/harness.mts` is injected before any app code and changes
 only the page's own globals:
 1. **Storage seeds**: profile (FTP, max and threshold heart rate), coaching
    mode, bands, workout, theme (`ride-coach:theme`), view, and two
    remembered sensors.
 2. **Web Bluetooth**: a strap and pedals the page already has permission
    for, so the app's reconnect-on-boot links them; readings go through
-   `ble-parse.js`, the 3 s power average and crank cadence like real ones.
+   `ble-parse.ts`, the 3 s power average and crank cadence like real ones.
 3. **Speech**: spoken lines are kept (and heard by the rider) instead of played.
 4. **Virtual time**: Date, performance.now, timers and animation frames.
    The page boots in real time, then Start is pressed and the ride runs to
    the task's second in a few real seconds (a frame every 100 ms), then
    settles a few frames inside that same second.
 
-The rider is the replay harness's persona and seed (`tools/replay/riders.mjs`)
-aiming at the full plan's targets (`src/plan.js`), the same inputs the text
+The rider is the replay harness's persona and seed (`tools/replay/riders.mts`)
+aiming at the full plan's targets (`src/plan.ts`), the same inputs the text
 screens use, so the two renders can be compared task by task. Numbers can
 differ by a beat or a watt: the app averages power over 3 s and ticks on its
 own clock.

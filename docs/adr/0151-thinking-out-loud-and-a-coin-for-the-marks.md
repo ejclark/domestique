@@ -11,13 +11,13 @@ marks his words and stops there. Whether marks help a talk can't be told from ma
 
 ## Decision
 - **His turn ends by his words or his press, never by silence.** "Over to you", "your turn", a question that only makes sense to the one he talks to ("what do you think?"), or Space.
-  He pauses long in mid-thought, and the pauses are what is measured. A question to himself ("how do you even move a bed of beans?") doesn't count (`src/talk-turns.js`).
+  He pauses long in mid-thought, and the pauses are what is measured. A question to himself ("how do you even move a bed of beans?") doesn't count (`src/talk-turns.ts`).
 - **Too early costs nothing.** Words that come while Claude thinks give the turn back with all he had said. Words over its voice stop it, and Claude is told how much he heard.
-- **Its own voice is told apart by its words**, as the coach does (`buddy-echo.js`), and what was said over it is never measured, so its sound can't become a mark.
+- **Its own voice is told apart by its words**, as the coach does (`buddy-echo.ts`), and what was said over it is never measured, so its sound can't become a mark.
 - **Each turn is measured against all his turns so far.** Before sixty words nobody knows his usual: only silences are marked.
 - **A coin for each talk; the same prompt and the same work either way**, so neither the wait nor an answer gives it away. The prompt says to use the marks as a listener would and never to mention
   them. He learns which it was after one question: did it get what you meant?
-- **The rule stands in `src/talk-trial.js`, written before the first talk**: sixteen talks; the marks stay if "yes" came at least 40 points in 100 more often with them and chance alone would do that in
+- **The rule stands in `src/talk-trial.ts`, written before the first talk**: sixteen talks; the marks stay if "yes" came at least 40 points in 100 more often with them and chance alone would do that in
   fewer than 10 of 100 trials. It ends early once nothing could keep them. What such a rule finds and misses is written there.
 - **Who answers is one of the two there are.** On the public page his own key, as on the ride. From `npm run talk`, Claude Code on his laptop and his plan. That server has the page marked, as in
   0075, and fetches the listeners' files from the public site, because no checkout has them.

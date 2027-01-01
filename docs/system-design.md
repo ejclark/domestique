@@ -4,7 +4,7 @@ Status: proposal for review (Dec 17, 2026). Nothing here is built yet.
 
 Domestique grew one feature at a time: sensors, coach, voice, workouts,
 pivots, zones, the output map, haptics. Each one reads the live numbers in
-its own way and `app.js` wires them together by hand. This design puts every
+its own way and `app.ts` wires them together by hand. This design puts every
 feature on one organized data model, so they work as a system, and so a
 second rider (paired mode) is more of the same data rather than a new app.
 
@@ -82,15 +82,15 @@ line would skip "where" while a nudge on it is fresh.
 - `src/state.js` (new): the ride state, `riders[]` plus `group`, and a
   small subscribe/notify so outputs redraw when their slice changes.
 - `src/signals.js` (new): turns source events into the per-second signals
-  (today this lives inside `app.js`: 3 s power, 10 s balance, speed source).
+  (today this lives inside `app.ts`: 3 s power, 10 s balance, speed source).
 - Renderers take the state, not globals: `renderHero(state.rider)`.
-- `app.js` shrinks to: build state, connect sources, start the clock.
+- `app.ts` shrinks to: build state, connect sources, start the clock.
 - The replay harness drives the same state, so every feature, paired mode
   included, can be checked against the simulated riders before a real ride.
 
 Migration, each step shippable on its own with no visible change until 3:
 
-1. Add the state with one rider; `app.js` writes to it instead of `live`.
+1. Add the state with one rider; `app.ts` writes to it instead of `live`.
 2. Move renderers and the coach to read from it, one module at a time.
 3. Rider profile (name, color, FTP, max HR) in settings.
 4. Paired mode.

@@ -1,5 +1,5 @@
 /*
- * The Today page (today.html, src/today/draw.js). The owner tapped this look as a sketch and picked it (Dec 22): navy, one
+ * The Today page (today.html, src/today/draw.ts). The owner tapped this look as a sketch and picked it (Dec 22): navy, one
  * accent. One job each: cyan = the next thing and its button; pale = done; everything else is quiet. Colours from theme.css.
  */
 :root { --fig-ghost: color-mix(in srgb, var(--muted) 34%, var(--bg)); }

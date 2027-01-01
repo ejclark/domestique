@@ -9,7 +9,7 @@ checks again. In one night one fix lost its place four times.
 
 ## Decision
 - A new lesson is `docs/lessons/<name>.md`: a title with its date, what happened, one line `Rule: ...` of 300 bytes at most. The name is its id. Nothing shared is edited for it.
-- `node tools/kit/lessons.mjs --rules` prints the index and the new files' rules together: that is what is read before the first edit.
+- `node tools/kit/lessons.mts --rules` prints the index and the new files' rules together: that is what is read before the first edit.
 - `LESSONS.md` keeps its numbered entries and its index, and takes no more after 250. `--check`, which already blocks a release, holds the form of both.
 
 ## Not chosen

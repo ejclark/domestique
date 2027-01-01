@@ -15,8 +15,8 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 
 | Feature | Who does it | Domestique | Why / note |
 |---|---|---|---|
-| Effort word from intensity factor, load from TSS | TrainingPeaks [1] | have | `summary.js` effortWord, recoveryLine |
-| Time in each power and HR zone | Peloton, Garmin, Strava | have | `summary.js` zoneSeconds |
+| Effort word from intensity factor, load from TSS | TrainingPeaks [1] | have | `summary.ts` effortWord, recoveryLine |
+| Time in each power and HR zone | Peloton, Garmin, Strava | have | `summary.ts` zoneSeconds |
 | Power curve with records | Garmin (best power) [2], intervals.icu [3] | have | `curveSvg`, bests saved on the phone |
 | Max and average power and cadence | Garmin, Peloton | have | `rideSummary` avgW, maxW, avgRpm |
 | Decoupling (HR drift vs power) on steady rides, compared to your last | TrainingPeaks [4] | have | `takeaways`, steady-ride history |
@@ -33,14 +33,14 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 
 | Feature | Who does it | Domestique | Why / note |
 |---|---|---|---|
-| Seven Coggan power zones | Peloton Power Zone, TrainerRoad, Zwift | have | `zones.js` |
+| Seven Coggan power zones | Peloton Power Zone, TrainerRoad, Zwift | have | `zones.ts` |
 | HR zones on threshold HR (Coggan levels) | TrainingPeaks [1] | have | Optional threshold-HR setting (`applyHrThreshold`) |
 | Live zone on every view, time in target zone per interval | Peloton, Zwift, Garmin | have | Zone stripes, story rows |
 | Zone levels that rise with work done (1-10 per zone) | TrainerRoad Progression Levels [12] | missing | Per-zone level climbs when you finish a workout harder than your level; drops slightly after a struggle and with time off |
-| Workout difficulty level | TrainerRoad Workout Levels [12] | partial | `difficulty.js` adapts a plan's level; no labelled level per workout |
+| Workout difficulty level | TrainerRoad Workout Levels [12] | partial | `difficulty.ts` adapts a plan's level; no labelled level per workout |
 | Four-number power profile and rider type | Wahoo SYSTM 4DP (5 s, 1 min, 5 min, 20 min) [13] | partial | Power curve holds the same windows; no profile or type |
 | Critical power and W' fitted from your rides | intervals.icu (eFTP, Morton 3P, Monod-Scherrer) [3] | missing | Reserve uses W' fixed at 20 kJ; coaching-research.md flags W' varies 25-39 kJ |
-| FTP estimate from rides | intervals.icu eFTP [3], Garmin | have | `baselines.js`: 95% of best 20 min, from FIT imports too |
+| FTP estimate from rides | intervals.icu eFTP [3], Garmin | have | `baselines.ts`: 95% of best 20 min, from FIT imports too |
 
 ## 3. Power curve, records and gamification
 
@@ -48,7 +48,7 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 |---|---|---|---|
 | Ghost of a past effort to race | Zwift HoloReplay (90-day best or most recent, free rides only) [14] | lab | Ghost of your last interval, inside one ride |
 | Pacer bot at a fixed target | Zwift RoboPacers (fixed W/kg, up 10% uphill, down 20% downhill) [15] | lab | Pretend partner, Sam |
-| Record callout in the moment | (none found in-ride; Garmin shows records at the end [2]) | lab | `records.js`, efforts of 1 min and up |
+| Record callout in the moment | (none found in-ride; Garmin shows records at the end [2]) | lab | `records.ts`, efforts of 1 min and up |
 | Power curve against a 90-day or season best | intervals.icu season compare [3], HoloReplay's 90-day PB [14] | partial | All-time bests only; no time window |
 | Badges, streaks, milestones | Peloton (1, 10, 25, 50... classes; daily and weekly streaks) [16], Garmin | missing | Meta-analysis: gamification lifts activity modestly (g 0.49, +1,610 steps/day) and the effect fades after it stops [17]. Use rewards earned from real effort, not attendance |
 | XP for intervals completed | Zwift workout mode [18] | missing | |
@@ -59,9 +59,9 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 
 | Feature | Who does it | Domestique | Why / note |
 |---|---|---|---|
-| Timed coaching text in a workout | TrainerRoad instructional text (with an alert sound) [21] | lab | `facts.js` says one sourced zone fact on easy stretches |
+| Timed coaching text in a workout | TrainerRoad instructional text (with an alert sound) [21] | lab | `facts.ts` says one sourced zone fact on easy stretches |
 | Instructor cues | Peloton, SYSTM videos | partial | Voice director speaks targets and step changes |
-| Sources named for every cue | (none found) | have | `sources.js` plus a test that fails on an unsourced cue |
+| Sources named for every cue | (none found) | have | `sources.ts` plus a test that fails on an unsourced cue |
 | Review the tips after the ride | Requested by TrainerRoad users [21] | missing | Small: list what was said in the summary |
 
 ## 5. Next segment and where to be
@@ -80,7 +80,7 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 
 | Feature | Who does it | Domestique | Why / note |
 |---|---|---|---|
-| Import past rides (FIT) | Most | have | `fit.js`, Garmin Export Original .zip |
+| Import past rides (FIT) | Most | have | `fit.ts`, Garmin Export Original .zip |
 | Export the ride as FIT to Garmin Connect or Strava | All head units and trainer apps | missing | JSON download only; a FIT file would put Domestique rides in Garmin's training status and Strava |
 | Ride history list | Every app | missing | Last ride's summary and saved bests only (table stakes T3) |
 
@@ -91,7 +91,7 @@ Pages were read on Dec 19, 2026 unless noted. Notes are our own summaries.
 | Lap button | Garmin and Wahoo head units | missing | Table stakes T1; matters most on free-form HIIT rides |
 | Pause and resume | Every app | partial | Auto-holds when power stops; no pause control (T7) |
 | Rider weight, W/kg | Zwift, TrainerRoad, SYSTM, Garmin | missing | T6 |
-| Status voice cues, wake lock, crash-safe log | Most | have | `voice.js`, `wake.js`, `ride-log.js` |
+| Status voice cues, wake lock, crash-safe log | Most | have | `voice.ts`, `wake.ts`, `ride-log.ts` |
 
 ## Sources
 

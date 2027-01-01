@@ -10,7 +10,7 @@ The pilot rehearsal has one lifter who does what he is told, and the chaos runne
 reps was saved as 10, that a corrected number was dropped, or that a side change was silent.
 
 ## Decision
-- `tools/rehearse/first-lift.mjs`: thirteen made-up lifters live the whole easy day on the page the laptop serves, at a TV's size, touching nothing after Start.
+- `tools/rehearse/first-lift.mts`: thirteen made-up lifters live the whole easy day on the page the laptop serves, at a TV's size, touching nothing after Start.
   Each has a body (seconds to get in, a pace, reps really done) and one ordinary habit. What they did is set beside what was saved: a difference is a fault, no reader needed.
 - Clarity goes to fresh readers, each with one sense: the TV, the ears alone, or the hands and the gear. They found ten different things and agreed on three.
 - Not in the gate: four minutes for all. Run it on every joined version before a release that touches the workout.

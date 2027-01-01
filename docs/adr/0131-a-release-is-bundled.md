@@ -10,17 +10,17 @@ fetched all of it again: 1.1 MB of code and 1.9 MB of 3D files on the lifting pa
 requirement"; "The build should hash each chunk so you only load what changes".
 
 ## Decision
-- **The source stays plain files**: no build here, on the laptop or in the tests. `build-site.sh` bundles what it hands to Pages, `tools/bundle/bundle.mjs`, with Rspack.
+- **The source stays plain files**: no build here, on the laptop or in the tests. `build-site.sh` bundles what it hands to Pages, `tools/bundle/bundle.mts`, with Rspack.
 - **Pieces named by what is in them.** One entry a script a page names, one runtime a page. Shared code is cut in pieces of up to 70 KB of source; no piece names another, only the
   page's runtime and entries know the names, so a change renames its own piece and those. All a page starts with is in its html (`modulepreload`): one round trip, not eight.
 - **sw.js holds a page to its own version's list** (`files.json`: a hash a file) and keeps files by hash. Never half old, half new; a damaged copy is fetched again; no signal opens
   the page as it last was. An update in mid-ride is offered once every piece is on the phone, those it may ask for later included.
-- **The last three days' pieces stay on the site** (`tools/weight/keep.mjs`), so a page opened before a release can still get its lifter or a lesson after it.
+- **The last three days' pieces stay on the site** (`tools/weight/keep.mts`), so a page opened before a release can still get its lifter or a lesson after it.
 - **Rspack 2.3.7, exactly**, with a lockfile, installed by `npm ci --ignore-scripts` outside the repository, once a machine. The app itself still has no dependency.
-- **An error from his phone** names a bundled place: `node tools/bundle/where.mjs <commit> b/c-1a2b3c4d5e.js:1:523` says which line of ours. Maps are never published.
+- **An error from his phone** names a bundled place: `node tools/bundle/where.mts <commit> b/c-1a2b3c4d5e.js:1:523` says which line of ours. Maps are never published.
 - **A way back stays one step** (`tools/rollback.sh`). Every commit is built with its own tools, so the way back never goes through what may be at fault,
   and it goes out unbundled if npm is down. A release that can't be bundled stops instead, and the live site stays as it is.
-  Tried from the bundle to the live version in the middle of a workout (`tools/e2e/from-live.mjs --back`).
+  Tried from the bundle to the live version in the middle of a workout (`tools/e2e/from-live.mts --back`).
 
 ## The numbers
 Scripts only, squeezed, the last 13 real releases (Dec 29). "Again": what a phone fetches after a release, the middle one and the average.
@@ -55,4 +55,4 @@ A day and thirty releases later (Dec 31) the lifting page starts with 482 KB in 
 ## What it costs
 A package in the release, and a bundler that must understand how we find files at run time. What it can't see is rewritten first (`places`), and a
 warning from the bundler stops the build: one that nobody read had left the hearing test without its reader. The gate's browser walks the app as it goes out
-(`tools/e2e/as-released.mjs`), never the source. Styles are one file a page: a change in one sheet fetches that page's again, 20 to 60 KB.
+(`tools/e2e/as-released.mts`), never the source. Styles are one file a page: a change in one sheet fetches that page's again, 20 to 60 KB.

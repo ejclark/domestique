@@ -12,7 +12,7 @@ then met it in a workout. On paper 30 past misses lost nothing without these che
 
 ## Decision
 - **Benched, not deleted**, for changes that touch lifting and nothing else: builders' own checklist walks, and the taste judges. One list,
-  `metrics/bench.jsonl`, with state, reason and last sign of life; `node tools/loop/bench.mjs` prints it. Kept whole, nothing runs at rest.
+  `metrics/bench.jsonl`, with state, reason and last sign of life; `node tools/loop/bench.mts` prints it. Kept whole, nothing runs at rest.
 - **Back by evidence.** A new miss logged with `signal.mjs --miss` prints one question: would anything on the bench have caught this? It is
   tried on the version that had the fault. A yes puts the check back in use at once.
 - **One lifting change in ten** gets the benched checks anyway. Code picks it from the change's first commit, so nobody chooses.

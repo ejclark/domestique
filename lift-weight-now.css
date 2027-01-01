@@ -1,4 +1,4 @@
-/* The weight of the lift on the screen can be changed at every moment of a workout (src/strength/next-load.js comingAim). In a rest the − and the + have
+/* The weight of the lift on the screen can be changed at every moment of a workout (src/strength/next-load.ts comingAim). In a rest the − and the + have
    their place already (lift-phone-rest.css, lift-rest.css, strength-wide.css); here is the rest of it: before the first set, among a set's options,
    and the coming weight itself, which is a list to pick from also while a question stands where the − and the + were. */
 :is(.st-on-weight, .st-on-weight-go) { display: none; }
@@ -28,7 +28,7 @@
   .st-lift #live:is([data-screen="ready"], [data-screen="set"]) > .st-load-pick .st-lbs-n { padding-bottom: 0; }
 }
 /* A laptop, a TV: a step lighter and a step heavier stand right beside the weight, in the one line that says it, before the first set, in a set and in a
-   rest. They are there with the microphone on and the mouse at rest, and nothing else has their place (live-ui.js byStep) */
+   rest. They are there with the microphone on and the mouse at rest, and nothing else has their place (live-ui.ts byStep) */
 :is(.st-by-step, .st-warm-for, .st-next-lb) { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   .st-lift #live#live .st-by-step { display: inline-block; position: relative; z-index: 1; width: 34px; min-height: 0; height: 28px; margin: 0 8px 0 0; padding: 0; border: 0; border-radius: 9px; background: var(--track); color: var(--strong); font: 700 22px/28px var(--font-text); text-align: center; vertical-align: 0; }

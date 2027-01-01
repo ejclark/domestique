@@ -8,12 +8,12 @@ Four more behaviors of our own library (after Hold 0143, Press 0145, Open and cl
 A number box had limits that nothing held to: an FTP of 9999 was kept, a threshold heart rate of 50 wiped the one that was there.
 
 ## Decision
-- **The browser's own input, always.** `src/kit/type/field.js`, `number/number.js`, `switch/switch.js` and `pick/pick.js` write a real field, number box, checkbox, radio or list, with its label. Arrows, Space, Tab and the phone's keyboard come with it.
+- **The browser's own input, always.** `src/kit/type/field.ts`, `number/number.ts`, `switch/switch.ts` and `pick/pick.ts` write a real field, number box, checkbox, radio or list, with its label. Arrows, Space, Tab and the phone's keyboard come with it.
 - **A pick is a radio laid unseen over what is drawn** (`.opt`, theme.css), so a card with a picture is one too, and the whole face is what is pressed. What is picked is `checked` and nothing else; a style asks `:has(:checked)`.
 - **A number that can't be is not kept.** `keepNumbers()` hears a change before the page does: outside the limits the old number comes back with words beside the box, between two steps it goes to the nearest.
 - **A switch works at once, a tick is saved later or crosses a thing off.** Neither's words change with its state.
 - **Where somebody is isn't picked**: the ride's views and today's strip carry `aria-current`. They were called tabs and had none of a tab's keys.
-- A page's HTML holds letter for letter what the kit writes, as with Press. `test/kit/{type,number,switch,pick}.test.js` stop a handmade one and name the part; `tools/e2e/sets.mjs` works each by finger and key and loads the page anew; `sets-plants.mjs` puts faults in.
+- A page's HTML holds letter for letter what the kit writes, as with Press. `test/kit/{type,number,switch,pick}.test.js` stop a handmade one and name the part; `tools/e2e/sets.mts` works each by finger and key and loads the page anew; `sets-plants.mts` puts faults in.
 
 ## Options weighed
 - Buttons with `role="radio"` and arrows of our own: no style sheet would change, but the keys, the group and the state would be ours to keep right.

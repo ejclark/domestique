@@ -11,11 +11,11 @@ the place in or give it back, and left the ride behind it in reach of a key. Our
 ## Decision
 - **The browser first.** A fold is `<details>`; there is no part for it. Over the page is a `<dialog>` opened with `showModal()`: the place goes in and back, what is behind is out of reach, Escape and the phone's Back shut it, all without code of ours. Adjust
   became one, and so did the first and last screen of the practice ride. Its slide is now only its sheet's.
-- **`src/kit/open/open.js`** holds what the browser leaves over, as three functions imported by name: `box()` (why it went, a tap beside it, what stops with it, where the place goes when the opener is gone), `panel()` (a button that shows something among the
+- **`src/kit/open/open.ts`** holds what the browser leaves over, as three functions imported by name: `box()` (why it went, a tap beside it, what stops with it, where the place goes when the opener is gone), `panel()` (a button that shows something among the
   rest: the button's word, Escape for the newest, the place back from inside), `redraw()` (a screen drawn anew keeps its folds and the place). Its head says which to take.
-- **Nothing outside does it by hand**: `test/kit/open.test.js` refuses a dialog of one's own, an Escape of one's own, `aria-expanded` or a mark written by hand, hidden turned round, and a sheet over the whole page; it names the part and says where to write why none fits.
-- **The release opens and shuts them**: `tools/e2e/opens.mjs`, by key and by finger, with `opens-plants.mjs` beside it.
-- `watchDialog` (close-reasons.js) went into `box()`. The evals C-2 and C-3 went: a real browser asks for both.
+- **Nothing outside does it by hand**: `test/kit/open.test.ts` refuses a dialog of one's own, an Escape of one's own, `aria-expanded` or a mark written by hand, hidden turned round, and a sheet over the whole page; it names the part and says where to write why none fits.
+- **The release opens and shuts them**: `tools/e2e/opens.mts`, by key and by finger, with `opens-plants.mts` beside it.
+- `watchDialog` (close-reasons.ts) went into `box()`. The evals C-2 and C-3 went: a real browser asks for both.
 
 ## Options weighed
 - The browser's `popover` for the panels: it lifts them over everything, and these stand among the rest, under the pause sign or in place of the ride's drawing.
@@ -28,5 +28,5 @@ the place in or give it back, and left the ride behind it in reach of a key. Our
 - In a browser without `overlay` transitions (Safari today) Adjust slides in and goes at once.
 - Still passes: a full-screen layer made by width and height of 100%, a mark of its own under another word than "open", `popover`.
 - Back from the practice ride's question leaves the page, as it did; on its last screen Back shows the ride behind it.
-- `redraw()` is for a screen that changes now and then. What is drawn every second leaves its fold alone instead (`put`, src/trace.js): a screen reader would start over each time.
+- `redraw()` is for a screen that changes now and then. What is drawn every second leaves its fold alone instead (`put`, src/trace.ts): a screen reader would start over each time.
 - The phone's own Back on a dialog isn't pressed by any check of ours; it is the browser's promise.

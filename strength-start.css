@@ -1,4 +1,4 @@
-/* The start screen on a laptop, a tablet or a TV: today on one screen, no scrolling, read from across the room (day-map.js).
+/* The start screen on a laptop, a tablet or a TV: today on one screen, no scrolling, read from across the room (day-map.ts).
    Left: the day and the one button. Middle: the lifter, front and back. Right: every lift, with its
    muscle, its bench and its weight on its own row. On top the next seven days. Everything else waits behind "Plan and settings", as lift-start.css
    lays it out. A phone keeps that one, upright or on its side: this one is drawn for 864 by 491. */
@@ -69,7 +69,7 @@
     .st-day-lifts li > span > b:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; } /* too long a name gives way, never the weight beside it */
     .st-day-lb, .st-day-of { margin-left: auto; }
     .st-day-lb b { font-size: 26px; line-height: 1; margin-right: 4px; }
-    /* The weight is set here too (tile-weight.js), from the same box; for a step on each side of it a row has no room, and a mouse needs none */
+    /* The weight is set here too (tile-weight.ts), from the same box; for a step on each side of it a row has no room, and a mouse needs none */
     .st-day-lifts li { grid-template-columns: minmax(0, 1fr); }
     .st-day-lifts .st-lbs { --high: 28px; --lb: 19px; flex: none; grid-template-columns: 66px; margin: -4px 0 -3px auto; align-self: center; border-radius: 9px; }
     .st-day-lifts:not([data-many="true"], [data-tight="true"]) li:has(.st-lbs) > span > b:first-child { font-size: 18px; }

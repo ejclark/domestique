@@ -6,7 +6,7 @@
 
 ## Context
 Eric watched the lift animations and named weights that change shape, things that teleport, and elbows that bend both ways. The
-elbows had been fixed and tested (joints.test.js); the rest had no test, and he should not have to find the next one. The engine
+elbows had been fixed and tested (joints.test.ts); the rest had no test, and he should not have to find the next one. The engine
 blended two drawings line by line: it knew lines, not dumbbells, so a pad became a bar, a panel flew beside the hand, and a rack
 vanished halfway. Rules written for what a real body and real gear can't do found faults in 31 of 46 lifts, many he hadn't named:
 feet drawn backward on every bench lift, curls whose elbows swung out and back, feet dragged along the floor.
@@ -18,22 +18,22 @@ feet drawn backward on every bench lift, curls whose elbows swung out and back, 
 - **A physics or 3D engine**: a dependency and a new look, for flat pictures that need neither.
 
 ## Decision
-- **`rig.js`**: a shared drawing helper marks what it draws as one piece of gear. **`getin.js`** keeps each piece for the whole loop:
+- **`rig.ts`**: a shared drawing helper marks what it draws as one piece of gear. **`getin.ts`** keeps each piece for the whole loop:
   held (it goes with that hand) or at rest (it waits for the hand). Panels, words and arrows stay on the still cards.
-- **`tween.js`**: a limb on a still shoulder or hip swings from its joints; a foot that changes place steps.
-- **`figure.js`**: an ankle has limits, as knees and elbows do, so a foot can't be drawn backward.
-- **`test/strength/realism.js`** checks what the page draws, every 1% of every clip, on every push. Each rule has a planted fault it must catch.
+- **`tween.ts`**: a limb on a still shoulder or hip swings from its joints; a foot that changes place steps.
+- **`figure.ts`**: an ankle has limits, as knees and elbows do, so a foot can't be drawn backward.
+- **`test/strength/realism.ts`** checks what the page draws, every 1% of every clip, on every push. Each rule has a planted fault it must catch.
 - A fresh reader is the second look: shown frames only, asked whether a real person with real gear could move like that, with clips
   from the old engine mixed in to show the reader can tell.
 
-- **`test/strength/lift-rules.js`** (added Dec 24, after four fresh readers saw all 46 reps) asks the next question: does the rep read
+- **`test/strength/lift-rules.ts`** (added Dec 24, after four fresh readers saw all 46 reps) asks the next question: does the rep read
   as this lift? The weight is in the hand, hangs from a long arm, passes through nobody; what a lift keeps still stays still. 23 of 46
-  lifts broke one though every realism rule passed. Their fixes sit in the shared engine where they could: `tween.js` (a lunge's foot
+  lifts broke one though every realism rule passed. Their fixes sit in the shared engine where they could: `tween.ts` (a lunge's foot
   lands first, a rising heel turns on its toes, long arms stay long, a press goes up past the face), `dumbbell()`'s `yaw` (a palms-up
   curl shows the end of the dumbbell, so it no longer looks like a hammer curl), `onLegs()` (a hinge's weight rests against the legs).
 
 ## Consequences
-- A new lift gets the rules for free, and fails the push if it breaks one. One rule needs a line from you: `STILL` in `lift-rules.js` names
+- A new lift gets the rules for free, and fails the push if it breaks one. One rule needs a line from you: `STILL` in `lift-rules.ts` names
   the joint a lift keeps still.
 - `hold()` may return `over`: gear drawn in front of the near fist (a raise seen from the front).
 - Gear drawn by hand inside a move file, not by a helper, isn't carried until it is wrapped in `gear()`.

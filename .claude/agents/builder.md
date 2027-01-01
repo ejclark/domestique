@@ -13,15 +13,15 @@ don't own.
 
 - Edit only the files your issue or brief lists. Need another file: say so.
 - Failing test first; answer keys from the source or the documented rule.
-- Push only with `node tools/ci/push.mjs` (your branch; the
+- Push only with `node tools/ci/push.mts` (your branch; the
   orchestrator opens the pull request);
   never red or forced. A fan-out
   variant never pushes: commit on its local branch and report.
-- Before each push: `node tools/loop/reviewers.mjs --show`, walk the lenses
+- Before each push: `node tools/loop/reviewers.mts --show`, walk the lenses
   it names and say in your report what each said (skill `review`); a lens marked independent needs a
   reviewer you can't spawn, so report those files and don't push them.
 - No subagent tool: for riders or a judge, render prompt files and report paths.
 - Tag commits `Phase: explore|exploit`, `Refs #<issue>`. After the push,
-  `node tools/kit/close.mjs --sha <sha>`. Something real left over: a draft that fixes it or a GitHub issue, never a list.
+  `node tools/kit/close.mts --sha <sha>`. Something real left over: a draft that fixes it or a GitHub issue, never a list.
 - Report in under 200 words: commits, scores before/after, prompt file paths
   for riders, what's blocked, LESSONS added (their files in `docs/lessons/`).

@@ -10,11 +10,11 @@ frozen bank's live tasks were written for older panels. We needed a score for th
 seen, for few tokens.
 
 ## Decision
-- `tools/ux-eval/view-shots.mjs` shoots any view at any ride moment from any checkout, at the height Chrome leaves on the
+- `tools/ux-eval/view-shots.mts` shoots any view at any ride moment from any checkout, at the height Chrome leaves on the
   Pixel 6 (412 x 813), and writes what was true then (watts, target, time left, what's next) from the readings and plan.
 - A separate agent writes one question and key per moment from those facts, before seeing a screen: 12 moments to work on,
   12 held out for the last round, the same twelve kinds of question in both.
-- `tools/ux-eval/view-round.mjs` prompts one agent as a panel of three, opaque picture names, and grades. The honest n is
+- `tools/ux-eval/view-round.mts` prompts one agent as a panel of three, opaque picture names, and grades. The honest n is
   tasks (12), so the interval is wide: read the misses, and trust a gap only when several tasks flip.
 - Before and after are always shot from two checkouts with the same rider, and the last round rides unseen questions on both.
 

@@ -1,5 +1,5 @@
 # intervals.icu contract check against Eric's real account: does the app's
-# own reader (src/icu.js) understand what the live API sends? Needs two repo
+# own reader (src/icu.ts) understand what the live API sends? Needs two repo
 # secrets, ICU_ATHLETE_ID and ICU_API_KEY; without them it skips. The repo is
 # public, so the report (run summary only, no artifact) holds pass/fail,
 # counts and field names: no key, watts, heart rates or dates. Kept apart
@@ -21,20 +21,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Read intervals.icu the way the app does
         env:
           ICU_ATHLETE_ID: ${{ secrets.ICU_ATHLETE_ID }}
           ICU_API_KEY: ${{ secrets.ICU_API_KEY }}
-        run: node tools/icu-contract/run.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node tools/icu-contract/run.mts | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Field drift: do the live answers still carry the fields the app reads,
       # with the same types, as test/fixtures/icu/ (and so mock mode) do?
-      # Prints field paths and types only (tools/icu-contract/shape.mjs).
+      # Prints field paths and types only (tools/icu-contract/shape.mts).
       - name: Compare live field shapes with the fixtures
         if: always()
         env:
           ICU_ATHLETE_ID: ${{ secrets.ICU_ATHLETE_ID }}
           ICU_API_KEY: ${{ secrets.ICU_API_KEY }}
-        run: node tools/icu-contract/shape.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node tools/icu-contract/shape.mts | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

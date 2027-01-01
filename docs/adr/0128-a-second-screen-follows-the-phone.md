@@ -4,7 +4,7 @@
 - The account keeps finished lifts and the plan (ADR 0067, 0127), an open workout stayed on its phone (ADR 0052)
 
 ## Decision
-- **One row a person on the home online** (`live`, `home/migrations/0004-live.sql`): how the open workout stands, replaced whole as it changes, deleted when it is over. The phone writes, everybody else only reads (`src/strength/second-screen.js`).
+- **One row a person on the home online** (`live`, `home/migrations/0004-live.sql`): how the open workout stands, replaced whole as it changes, deleted when it is over. The phone writes, everybody else only reads (`src/strength/second-screen.ts`).
 - **The laptop's own Lifting page is the second screen.** Signed in, showing the first screen and with no workout of its own, it draws the phone's workout on the workout's own screens, from a session that stands where the phone's does. It makes no sound, keeps
   nothing and has nothing to press but "Show the plan".
 - **It asks once a second** while a workout is on and the page shows; every 2 s after 3 quiet minutes, every 10 s after 10. With none on: every 5 s, every 30 s after 10 minutes with nobody at it, never after 2 hours until somebody is back. A page left open overnight

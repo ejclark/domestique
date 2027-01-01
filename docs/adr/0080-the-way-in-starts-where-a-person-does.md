@@ -5,7 +5,7 @@
 - Structural: who owns the steps before a lift's own Set up, and the one call a screen makes
 
 ## Context
-A lift's Set up loop (getin.js) starts half way there: seated with the dumbbells on the thighs, or squatting with a hand on the bar.
+A lift's Set up loop (getin.ts) starts half way there: seated with the dumbbells on the thighs, or squatting with a hand on the bar.
 Blind readers asked to copy six of those loops from standing could copy none. Someone about to lift is standing, and the weights are on
 the floor.
 
@@ -15,10 +15,10 @@ the floor.
 - **Words only**: they were there already, and people still couldn't tell.
 
 ## Decision
-- **`leadin.js`** puts the missing steps in front of a lift: `leads/*.js`, one file a family, a pose and a line of words a step.
+- **`leadin.ts`** puts the missing steps in front of a lift: `leads/*.js`, one file a family, a pose and a line of words a step.
 - **A screen calls `leadIn(id)`** and nothing else: `null`, or `{ says, svg(t), stepAt(t), sec }`, t from 0 (standing) to 1 (the rep's first frame).
   It draws through the same calls as every other loop, so it wears whatever look is on (ADR 0079).
-- **`test/strength/lead-rules.js`** adds what getting set needs to ADR 0073's rules, every 1% of every clip: the hand (or both) on the handle
+- **`test/strength/lead-rules.ts`** adds what getting set needs to ADR 0073's rules, every 1% of every clip: the hand (or both) on the handle
   before a weight moves, the body's weight over its feet until something carries it, a flat back at the pick-up, a bar round the knees,
   the head and hips out of the bench, and an end that is the rep's first frame.
 - **A picture and its words get a reader each.** The side view can't show a grip; the words must, and agree with the teaching's (ADR 0078).

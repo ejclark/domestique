@@ -9,14 +9,14 @@ only what changes in a live region that was there, and to be seen, before its wo
 On a ride, the phone's own notes (no room, sensors, voice, screen) stood one above the other: five took 342 of a phone's 915 px. After a ride the word that answers Discard stood third, and the order among them was whatever the page's HTML and two style rules made it.
 
 ## Decision
-- **`src/kit/say/said.js`: the answer to a press, in its place.** `say()` changes the words of a line, `saidLine()` and `saidNode()` write one, `drawn()` hands over what is new after a screen is drawn anew. The line on the page is plain
+- **`src/kit/say/said.ts`: the answer to a press, in its place.** `say()` changes the words of a line, `saidLine()` and `saidNode()` write one, `drawn()` hands over what is new after a screen is drawn anew. The line on the page is plain
   words. One unseen live region per page, and one in a sheet that holds the page back, hands them over once: when they can be seen, when they are new, and again when somebody presses again. As React Aria's announcer does; patterns only.
-- **`src/kit/say/notes.js`: a note that comes by itself.** `ORDER` is the one list of what matters more than what, and of what has a place in a ride. One note shows. The others are counted on a button beside it, which brings up the next.
+- **`src/kit/say/notes.ts`: a note that comes by itself.** `ORDER` is the one list of what matters more than what, and of what has a place in a ride. One note shows. The others are counted on a button beside it, which brings up the next.
   None goes away by a clock. What matters more waits until the one showing has stood five seconds, and a press that lands just as a note changes by itself does nothing.
 - **Both sensors are one note with a button each**, so that neither has to be dealt with before the other.
-- **A message written any other way stops the release** (`test/kit/say.test.js`): a live region, a thing named a toast, an answer put on the screen that nobody hears, something that goes away by a clock. What only looks like a message is named there, with why.
-- **The release makes them come up**: `tools/e2e/says.mjs` brings answers about by the press that brings them, listens as the page's marks tell a screen reader to, and compares; and it makes notes of several features come together, in a
-  ride, in a pause and after one. `says-plants.mjs` puts faults in.
+- **A message written any other way stops the release** (`test/kit/say.test.ts`): a live region, a thing named a toast, an answer put on the screen that nobody hears, something that goes away by a clock. What only looks like a message is named there, with why.
+- **The release makes them come up**: `tools/e2e/says.mts` brings answers about by the press that brings them, listens as the page's marks tell a screen reader to, and compares; and it makes notes of several features come together, in a
+  ride, in a pause and after one. `says-plants.mts` puts faults in.
 
 ## Options weighed
 - A live region on each line, always there and empty until needed: right in the textbook, and every one of ours that was hidden or drawn anew shows how it ends.

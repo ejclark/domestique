@@ -15,23 +15,23 @@ and zones differing; "deviations, I feel like, should be something that we can j
 "a clean boundary and a clean way to deviate".
 
 ## Options
-- **One gauge drawing for every view** (chosen): `gaugeFan` in `src/cluster-draw.js`, given a number's zones and anchor.
+- **One gauge drawing for every view** (chosen): `gaugeFan` in `src/cluster-draw.ts`, given a number's zones and anchor.
 - Copy the needle and zones into Dial's own drawing: quicker, and the two drift apart, which is the complaint.
 - Riders only off Dial, still under Bars, Loop, Power trial and Lab: leaves the table in four places and the drawings small.
 
 ## Decision
 - **The rule:** a one-screen ride view uses the shared fan (`gaugeFan`) or the shared strip (`zoneStrip`), and its charter says
-  which (`gauge`), or says why it draws its own (`ownGauge`). Lab experiments are exempt. `test/acceptance/dial-riders.test.js`
+  which (`gauge`), or says why it draws its own (`ownGauge`). Lab experiments are exempt. `test/acceptance/dial-riders.test.ts`
   fails on a second drawing in `src/` and on a view that names neither.
 - Heart rate drops its flat strip for the fan, the same as Power with five zones, and the same row of numbers under it.
 - **Look apart from shape:** the gauge's colours, line weights and needle are `--gauge-*` values in one block of `cluster.css`; the
   drawing carries none. A later theme sets that block again. It may not change what a colour means. No themes are built.
-- Dial is a cluster view: `src/dial-draw.js`, the coached number alone on the shared gauge, seven power zones or five heart
+- Dial is a cluster view: `src/dial-draw.ts`, the coached number alone on the shared gauge, seven power zones or five heart
   rate zones, with Dial's own big clock, next-step card and two small numbers. Its scale is the whole range of zones and no
   longer zooms on the step, so the gap is said in words ("Push +8 W") and the edges asked for are named on the rail.
-- Riders (`src/riders-draw.js`) comes right after Dial: a row each, share of own FTP first, on power-zone strips that line up.
+- Riders (`src/riders-draw.ts`) comes right after Dial: a row each, share of own FTP first, on power-zone strips that line up.
   It is in the list only on a group ride, and is never the view a later ride opens on.
-- The riders table is gone from every other view, Lab included. The frozen task bank keeps its text (`tools/ux-eval/group-panel.mjs`).
+- The riders table is gone from every other view, Lab included. The frozen task bank keeps its text (`tools/ux-eval/group-panel.mts`).
 
 ## Consequences
 - Dial now follows the rider's target nudge, works on a ride with no plan (it was empty there) and keeps Pause and Stop

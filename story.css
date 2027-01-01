@@ -1,9 +1,9 @@
 /*
  * Focus and Workout, separate jobs (Eric, Dec 19: Focus is the compact
  * data view, Workout the visuals of where you are and where you need to be).
- * Focus: the numbers, each on its zone bar (zone-bars.js), workout card,
+ * Focus: the numbers, each on its zone bar (zone-bars.ts), workout card,
  * step controls. Workout ("all" in code): the 90-second lanes with targets
- * coming up, then how each step went (story.js), then time in zones and the
+ * coming up, then how each step went (story.ts), then time in zones and the
  * ride's totals; tapping the live row goes back to Focus. A choice (pivot) still shows here, since it waits
  * on the rider.
  */
@@ -131,7 +131,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 :root[data-theme="day"] .trace-svg text.tr-state[data-coached="false"] { fill: var(--muted); stroke: none; }
 .trace-svg .tr-nudge line, .trace-svg .tr-nudge path { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* After the ride (summary.js): how hard, recovery, zones, best efforts, what to take away */
+/* After the ride (summary.ts): how hard, recovery, zones, best efforts, what to take away */
 .sm { display: grid; gap: 10px; margin: 6px 0 14px; }
 .sm p { margin: 0; }
 .sm-purpose { margin: 0 0 10px; font-size: 16px; line-height: 1.35; color: var(--muted); } /* the productive headline: what the ride was for, and how it went */
@@ -156,7 +156,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-nums li { font-size: 13px; color: var(--muted); }
 .sm-nums b { font-size: 20px; color: var(--strong); font-family: var(--font-num); }
 .sm-nums .sm-k { margin: 2px 0 0; font-size: 12px; }
-/* Your power curve (power-curve.js): its own place under Past rides; the summary only flags a record */
+/* Your power curve (power-curve.ts): its own place under Past rides; the summary only flags a record */
 .pc-curve { display: block; width: 100%; max-width: 560px; height: auto; overflow: visible; margin: 6px 0; } /* capped so a tablet shows phone-sized labels */
 .pc-curve .pc-all { fill: none; stroke: var(--power); stroke-width: 3; }
 .pc-curve .pc-last { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; }
@@ -172,7 +172,7 @@ body[data-riding="true"][data-view="all"] .ride > #session::before { content: 'T
 .sm-rec[data-best="true"] b { color: var(--ok); }
 .sm-rec a { color: inherit; }
 
-/* Lab: zone bars in Focus (zone-bars.js) */
+/* Lab: zone bars in Focus (zone-bars.ts) */
 /* the speed number: cadence's neutral, darkened by day */
 :root[data-theme="day"] .trace-svg [data-m="speed"] { fill: var(--cadence); }
 /* :root and the double class outrank the day theme's per-metric fill on .trace-svg [data-m] */

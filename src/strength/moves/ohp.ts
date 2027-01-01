@@ -1,0 +1,73 @@
+/**
+ * Standing dumbbell shoulder press: feet hip-width, glutes and belly
+ * braced, press the dumbbells from the shoulders to straight arms over the
+ * shoulder joints. Move file format: docs/strength-moves.md. Cues are
+ * standard coaching cues, not trial results (no source in sources.ts
+ * covers form).
+ *
+ * scale 0.78 shrinks the figure so the arms fit under the title overhead.
+ * The rep starts at the bottom (dumbbells at the shoulders); a Finish card
+ * shows the way down: to the shoulders, then to your sides. muscles is
+ * empty on purpose: the deltoid is drawn by figure-presses.ts delts().
+ */
+import { dumbbell, leg, arm, blend, add } from '../figure.ts';
+import { delts, lime, overShoulder } from '../figure-presses.ts';
+
+const FEET = { near: leg([101, 177], 0, -1), far: leg([97, 177], 0, -1) };
+const DEPTH = [-4, -1];
+const stand = (near, far = add(near, DEPTH), more = {}) => ({ hip: [99, 98], lean: 0, head: 0, legs: FEET, arms: { near: arm(near, 1), far: arm(far, 1) }, ...more });
+const held = (at, faint = false) => dumbbell(at, { deg: 15, scale: 0.7, faint });
+const up = overShoulder(stand([0, 0]));
+const top = stand(up, add(up, [-4, 0]));
+// dumbbells at the shoulders: upper arm down and forward, forearm upright, hands at chin height
+const low = stand([113, 47], [112, 48]); // r9: the far hand a touch lower keeps its elbow inside 155°
+const sides = stand([100, 104.5], [97, 104.5], { arms: { near: arm([100, 104.5], -1), far: arm([97, 104.5], -1) } });
+
+export default {
+  id: 'ohp',
+  bail: 'overhead',
+  short: 'Standing press',
+  scale: 0.78,
+  starts: 'bottom',
+  muscles: [],
+  tempo: { down: 2, up: 1 },
+  depth: 'arms straight, the dumbbells over your shoulders',
+  up: 'press straight up to straight arms, biceps by your ears. Hips stay still.',
+  mistake: { fault: 'Leaning back to press', fix: 'ribs down, squeeze glutes, stand tall', parts: ['back'] },
+  supports: [],
+  sources: [],
+  kit: () => [],
+  hold: (j, card) => (card === 'setup' || card === 'finish'
+    ? { near: dumbbell(add(j.near.wrist, [0, 2]), { scale: 0.7 }), far: dumbbell(add(j.far.wrist, [0, 2]), { scale: 0.7, faint: true }) }
+    : { near: held(j.near.wrist), far: held(j.far.wrist, true) }),
+  cards: {
+    setup: {
+      pose: sides,
+    },
+    start: {
+      pose: low,
+      extra: lime(delts),
+    },
+    top: {
+      pose: top,
+      depthAt: { x0: 82, x1: 118, y: up[1] },
+      ghost: 'start',
+      extra: lime(delts),
+    },
+    down: {
+      pose: blend(top, low, 0.45),
+      ghost: 'top',
+      extra: lime(delts),
+    },
+    finish: {
+      pose: sides,
+      title: 'Finish safely',
+      ghost: 'start',
+    },
+    mistake: {
+      // hips pushed forward, chest tipped back: the press leans on the lower back
+      pose: stand([96, 2], add([96, 2], DEPTH), { hip: [104, 98], lean: -14, head: 6 }),
+      ghost: 'top',
+    },
+  },
+};

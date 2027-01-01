@@ -8,9 +8,9 @@ after "coach", because that microphone also hears his calls, whoever is in the r
 A set wrongly ended or saved is worse than a word said twice, so the name could go only if something else took over its job.
 
 ## What
-A trainer in a loud room goes by three things. So does `src/strength/room.js`, on the laptop alone:
+A trainer in a loud room goes by three things. So does `src/strength/room.ts`, on the laptop alone:
 
-- **The words** (`plain-talk.js`). A whole line that means something now: "racked it", "that's nine", "too heavy". "I'm done" is a set, "I'm
+- **The words** (`plain-talk.ts`). A whole line that means something now: "racked it", "that's nine", "too heavy". "I'm done" is a set, "I'm
   done with the dishes" is nothing: any word from outside, and the line is about something else. A telling phrase inside a longer line is
   marked loose, and is only asked about while others talk.
 - **The moment.** "Done" once the set has run most of its course by the count or the clock (from half way when the words are plain, else it asks); "ready" when a lift waits for it; a number when one was asked for.
@@ -27,7 +27,7 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **Its own voice** is known by word order and by when each word can have been spoken, not by single words.
 - *(Taken out Dec 29, with the figures for it further down: pain, a faint, a stuck weight. ADR 0118.)*
 - **"Stop"** pauses, and "carry on" undoes it. Wanting to leave ("I'm out", "that'll do me") asks "End the workout here?".
-- **Words nobody taught it** (`to-whom.js`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mjs`): does this sound like somebody
+- **Words nobody taught it** (`to-whom.ts`). Each word and pair of words has a weight, learned from 4,200 made-up lines (`tools/rehearse/word-weights.mts`): does this sound like somebody
   saying that to a trainer? It decides whether to ask, what is only talk in a quiet room, and whether the next set is said aloud; nothing that changes the workout. Each question nobody takes up raises the bar, so a TV is asked about less and less. 52 KB, 15 KB sent.
 - **A number has to fit.** "About two" is what was left; "two more" is him talking to himself; fewer than half the reps, or "that's ten" on the first arm, never ends a set by itself.
 - **Said again is a yes** (Dec 26, a made-up lifter said "done, got 1" twenty times and was asked each time). With nobody else about, the same thing said again within 45 s of the question ends it, the question over or not. A class that
@@ -36,12 +36,12 @@ a no, and the question lapses with its set or rest. Words it never heard, just a
 - **What is kept and sent.** Before, a line after "coach" and what followed it. Now a command, or a question or a word about the lifting while nobody else
   talks. So a stray question to himself is answered too, about one in five of such lines, and goes to Claude. Money, home, work and family are left out by their words. In company it needs a yes first, or is dropped. Not perfect: see the tables.
   The settings page says so: "what sounds meant for the coach, at times a line of a call or a film".
-- **What never goes** (`private.js`), a hard rule and no score: a line without "coach" in front that holds a long run of digits, a card, an account, a code, a password or an address. Not after a "yes" either, not as part of a longer
+- **What never goes** (`private.ts`), a hard rule and no score: a line without "coach" in front that holds a long run of digits, a card, an account, a code, a password or an address. Not after a "yes" either, not as part of a longer
   thought, not in two breaths, not among what was said in a set; and never again with a later question, even with "coach" in front. Nor is it kept. Weights, reps, seconds and a list of sets are ordinary; of 3,222 lines meant for the coach it holds back one. The phone says "I won't send that one."
 - **The phone** still takes every line as his. It gains the same plain words, whole lines only; a remark with one inside it goes to Claude as before.
 
 ## Measured (Dec 26)
-`node tools/rehearse/room.mjs`: 160 pretend workouts, a quarter each with a quiet room, a call, people, a TV; the speakers heard by the microphone in half. 437 lines to the coach and 474 between others, written apart,
+`node tools/rehearse/room.mts`: 160 pretend workouts, a quarter each with a quiet room, a call, people, a TV; the speakers heard by the microphone in half. 437 lines to the coach and 474 between others, written apart,
 never read by whoever built this and scored once at the end. Same lines, same rooms; a stand-in for Claude that understands every line it gets.
 
 | | "coach" first, before | no name, first try | no name, now | "coach" first, now |
@@ -59,7 +59,7 @@ never read by whoever built this and scored once at the end. Same lines, same ro
 In a quiet room 88% with at most one "yes". On two older sets, whose lines were not read either but whose totals steered the work, weight, rest and questions went from 64% to 86% and from 58% to 78%.
 After the one score two faults were fixed from the shape of what went wrong, not the lines: a count beside the word "one", and "yeah, I know" on a call taken for a yes. The table has both.
 
-`node tools/rehearse/danger.mjs` (now `stops.mjs`, for "stop" alone), same new lines, no name, noticed at once or after one "yes", quiet and loud alike:
+`node tools/rehearse/danger.mjs` (now `stops.mts`, for "stop" alone), same new lines, no name, noticed at once or after one "yes", quiet and loud alike:
 
 | | before | now |
 |---|---|---|
@@ -70,7 +70,7 @@ After the one score two faults were fixed from the shape of what went wrong, not
 | Others' talk that stopped anything | 0 of 948 | 1 of 948 |
 
 ### Questions, a second round (Dec 26)
-Asked about too often in a quiet room, and "what's next" got no answer with others talking. `node tools/rehearse/questions.mjs`, 90 ways of asking what comes next, 60 other questions, 40 private
+Asked about too often in a quiet room, and "what's next" got no answer with others talking. `node tools/rehearse/questions.mts`, 90 ways of asking what comes next, 60 other questions, 40 private
 lines and 48 conversations, new again and never read, each question said before the first set, in a set and in a rest:
 
 | | before | now |
@@ -111,6 +111,6 @@ The first try at these numbers was wrong: the coach's first line had grown to 20
 - Someone else saying just "done" or "yep" in the seconds the coach waits for that very word is taken for him. Undo puts it back.
 - Two people training together, both saying "ready", can't be told apart.
 - Somebody else's "my back hurts" stops his set. "I'm fine" or "carry on" takes it back; the set it ended stays short unless he corrects the count.
-- With others talking it asks about eight times a workout for nothing. If that grates, raise SOUNDS_LIKE.talk (room.js) first; it costs questions heard.
+- With others talking it asks about eight times a workout for nothing. If that grates, raise SOUNDS_LIKE.talk (room.ts) first; it costs questions heard.
 - One in ten ways of saying that something hurts still goes unnoticed. The button and "stop" are there for that.
 - All pretend: not yet a real room, a real microphone or the real Claude. Look again after his first three lifts without the name.
