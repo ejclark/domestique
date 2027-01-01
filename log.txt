@@ -1,0 +1,6 @@
+A nothing held: 8 x has it, worker active activated | then no signal: 8 x opens
+B second page 1.5 s late: 8 x has it, worker active activated | then no signal: 8 x opens
+C second page 1.5 s late, left only once the worker has the first: 8 x has it, worker active activated | then no signal: 8 x opens
+D worker file 3 s late: 8 x has it, worker active activated | then no signal: 8 x does NOT open
+E the pause walk, second page 0 ms late: [{"name":"paused, every view","device":"pixel6","ok":true,"ms":14445,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}}]
+E the pause walk, second page 1500 ms late: [{"name":"paused, every view","device":"pixel6","ok":true,"ms":15332,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}}]
