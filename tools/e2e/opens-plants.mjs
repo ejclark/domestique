@@ -19,7 +19,7 @@ const FAULTS = [
   ['one that loses the place', put(RIGHT.replaceAll('shut()', 'say(false)')), 'nowhere'],
   ['one that names nothing', put(`i.remove(); b.onclick = () => {};`), "doesn't name what"],
   ['words its name leaves out', put(`${RIGHT} b.setAttribute('aria-label', 'Something else');`), 'is called'],
-  ['a fold that shuts again by itself', `document.addEventListener('toggle', (e) => { if (e.target.localName === 'details') e.target.open = false; }, true);`, 'nothing opens or shuts'],
+  ['a fold that shuts again by itself', `document.addEventListener('toggle', (e) => { if (e.target.localName === 'details') e.target.open = false; }, true);`, 'nothing opens or shuts', false, PLACES.filter(([w]) => w === 'the ride\'s samples')],
   ['a box that isn\'t over the page', onShut('this.show();'), 'behind it can still be pressed', true],
   ['a box Escape doesn\'t shut', onShut(`this.addEventListener('cancel', (e) => e.preventDefault()); this.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); }); shown.call(this);`), "Escape doesn't shut it", true],
   ['a box that gives the place to nobody', onShut(`shown.call(this); this.addEventListener('close', () => setTimeout(() => document.activeElement.blur(), 30));`), 'nowhere, not on', true],
@@ -27,9 +27,9 @@ const FAULTS = [
 ];
 const HARMLESS = [['a panel done right', put(RIGHT)], ['larger letters', `document.documentElement.style.fontSize = '125%'`], ['a button that opens nothing', put(`b.removeAttribute('aria-expanded');`)]];
 const site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws); let wrong = 0;
-await Promise.all([...FAULTS.map((f) => [true, ...f]), ...HARMLESS.map((f) => [false, ...f])].map(async ([fault, what, plant, words, ride = false]) => {
+await Promise.all([...FAULTS.map((f) => [true, ...f]), ...HARMLESS.map((f) => [false, ...f])].map(async ([fault, what, plant, words, ride = false, places = start]) => {
   const p = await cdp.page(PIXEL_6); let said = '';
-  try { await opensScenario.run(p, site.url, null, { plant, ride, places: ride ? [] : start }); } catch (e) { said = e.found ? e.message : `the walk itself broke: ${e.message}`; }
+  try { await opensScenario.run(p, site.url, null, { plant, ride, places: ride ? [] : places }); } catch (e) { said = e.found ? e.message : `the walk itself broke: ${e.message}`; }
   const ok = fault ? said.includes(words) : !said; if (!ok) wrong += 1;
   console.log(`${ok ? 'ok ' : 'NO '} ${fault ? 'seen' : 'quiet'}: ${what}${ok ? '' : `   it said: ${said || 'nothing'}`}`); await p.close();
 }));

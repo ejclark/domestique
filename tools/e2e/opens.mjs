@@ -21,7 +21,7 @@ const EYES = `(() => {
   window.__opens = {
     list: () => [...document.querySelectorAll('summary, button[aria-expanded]')].filter((e) => up(e) && !e.disabled).map((e) => ({ key: key(e), words: words(e), fold: e.localName === 'summary' })),
     /* open: what it says; there: whether what it names is to be seen; on: whether the place is on it. A panel that is a list with one line left showing counts its lines */
-    of: (k) => { const e = find(k); if (!e) return null; const i = inner(e), says = e.localName === 'summary' ? e.parentElement.open : e.getAttribute('aria-expanded') === 'true'; return { says, named: Boolean(i), there: up(i), lines: i ? [...i.querySelectorAll('button, input, a, p, li')].filter(up).length : 0, on: document.activeElement === e, name: words(e), text: e.innerText.trim() }; },
+    of: (k) => { const e = find(k); if (!e) return null; const i = inner(e), says = e.localName === 'summary' ? e.parentElement.open : e.getAttribute('aria-expanded') === 'true'; return { says, named: Boolean(i), there: up(i), lines: i ? [...i.querySelectorAll('button, input, a, p, li')].filter(up).length : 0, on: document.activeElement === e || Boolean(says && e.localName !== 'summary' && i?.contains(document.activeElement)), name: words(e), text: e.innerText.trim() }; },
     to: (k) => { const e = find(k); e?.focus(); return Boolean(e) && document.activeElement === e; },
     into: (k) => { const c = [...(inner(find(k))?.querySelectorAll('button, input, a[href], select, textarea') ?? [])].filter((e) => up(e) && !e.disabled); c.at(-1)?.focus(); return c.length > 0 && document.activeElement === c.at(-1); },
     box: () => { const d = document.querySelector('dialog[open]'); if (!d) return null; const r = d.getBoundingClientRect(), a = document.activeElement, back = [...document.querySelectorAll('button, a[href]')].find((e) => !d.contains(e) && e.checkVisibility()); back?.focus(); const reached = back && document.activeElement === back; if (!reached) a?.focus?.(); let touched = false; for (const x of [0.1, 0.5, 0.9]) for (const y of [0.05, 0.5, 0.95]) { const hit = document.elementFromPoint(innerWidth * x, innerHeight * y); if (hit && !d.contains(hit) && hit !== document.documentElement) touched = true; } return { id: d.id || d.className, inside: d.contains(a), reached: Boolean(reached) || touched, named: Boolean(d.getAttribute('aria-label') || document.getElementById(d.getAttribute('aria-labelledby') ?? '')?.textContent.trim()), top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: innerHeight, w: innerWidth }; },
@@ -53,7 +53,7 @@ export const opensScenario = {
     /** One opener: a fold or a panel, whichever way it stands. */
     const both = async ({ key, words, fold }, where) => {
       p.doing = `${where}, "${words}"`;
-      const was = await ask('of', key); if (!was || !(await ask('to', key))) return;
+      const was = await ask('of', key); if (!no(was && await ask('to', key), 'the place can\'t be put on it')) return;
       if (!fold && !no(was.named, 'says that it opens something, and doesn\'t name what')) return;
       (fold ? seen.folds : seen.panels).push(words);
       const turned = (a, b) => b && b.says !== a.says && (fold ? b.there === b.says : b.says ? b.there && b.lines >= a.lines : !b.there || b.lines <= a.lines);
