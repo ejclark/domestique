@@ -1,0 +1,9 @@
+ok  seen: a dash turned into nought
+ok  seen: one view says push, the others hold
+NO  seen: one view's clock behind   it said: nothing
+ok  seen: a number of its own
+ok  quiet: another color
+ok  quiet: other words over the clock
+4 faults and 2 harmless changes, 1 wrong
+(node:2735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
