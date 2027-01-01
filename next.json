@@ -1,0 +1,305 @@
+{
+ "over": true,
+ "minutes": 29,
+ "asked": {
+  "weeks": 0,
+  "warm": "go",
+  "kit": {
+   "legcurl": false
+  },
+  "at": {
+   "1:rest": "make it twenty pounds"
+  }
+ },
+ "setsDone": 10,
+ "setsSaved": 10,
+ "repsDone": "10,10,13,13,10,14,10,14,13,13",
+ "saved": {
+  "n": 3,
+  "name": "Thighs and calves",
+  "warm": null,
+  "sets": [
+   "db-squat 10 15 left 2",
+   "db-squat 10 20 left null",
+   "sl-rdl 13 15 left 2",
+   "sl-rdl 13 15 left null",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left null"
+  ]
+ },
+ "second": {
+  "n": 3,
+  "same": true,
+  "stillThere": "first",
+  "row": 0
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:07",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 4.13
+  },
+  {
+   "at": "  0:07",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 5.13
+  },
+  {
+   "at": "  4:56",
+   "what": "screen",
+   "phone": "set",
+   "second": "rest",
+   "sec": 2.33
+  },
+  {
+   "at": "  4:56",
+   "what": "name",
+   "phone": "squat",
+   "second": "",
+   "sec": 2.33
+  },
+  {
+   "at": "  4:56",
+   "what": "target",
+   "phone": "0 10 reps 15 lb each hand",
+   "second": "",
+   "sec": 2.33
+  },
+  {
+   "at": "  4:56",
+   "what": "clock",
+   "phone": "",
+   "second": "Say “ready”",
+   "sec": 2.33
+  },
+  {
+   "at": "  9:24",
+   "what": "name",
+   "phone": "deadlift",
+   "second": "",
+   "sec": 116.66
+  },
+  {
+   "at": " 12:38",
+   "what": "name",
+   "phone": "deadlift",
+   "second": "",
+   "sec": 122.83
+  },
+  {
+   "at": " 17:04",
+   "what": "name",
+   "phone": "attachment",
+   "second": "",
+   "sec": 69.16
+  },
+  {
+   "at": " 20:20",
+   "what": "name",
+   "phone": "attachment",
+   "second": "",
+   "sec": 67.83
+  },
+  {
+   "at": " 27:24",
+   "what": "name",
+   "phone": "",
+   "second": "raise",
+   "sec": 17.33
+  }
+ ],
+ "over_each_other": [],
+ "again": [],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:29",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:48",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  4:56",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  7:11",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  9:25",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 16:06",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 17:04",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 22:40",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:08",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:09",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:14",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:15",
+   "after": 0,
+   "sec": 41,
+   "stood": 9
+  },
+  {
+   "at": "  5:42",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  5:43",
+   "after": 1,
+   "sec": 89,
+   "stood": 12
+  },
+  {
+   "at": "  7:57",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:58",
+   "after": 2,
+   "sec": 87,
+   "stood": 10
+  },
+  {
+   "at": " 11:20",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": " 11:20",
+   "after": 3,
+   "sec": 77
+  },
+  {
+   "at": " 14:40",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 14:40",
+   "after": 4,
+   "sec": 86,
+   "stood": 9
+  },
+  {
+   "at": " 16:52",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 16:53",
+   "after": 5,
+   "sec": 12,
+   "stood": 8
+  },
+  {
+   "at": " 18:13",
+   "after": 6,
+   "sec": 1
+  },
+  {
+   "at": " 18:13",
+   "after": 6,
+   "sec": 62
+  },
+  {
+   "at": " 20:09",
+   "after": 7,
+   "sec": 1
+  },
+  {
+   "at": " 20:09",
+   "after": 7,
+   "sec": 11
+  },
+  {
+   "at": " 21:28",
+   "after": 8,
+   "sec": 1
+  },
+  {
+   "at": " 21:28",
+   "after": 8,
+   "sec": 72,
+   "stood": 10
+  },
+  {
+   "at": " 24:35",
+   "after": 9,
+   "sec": 1
+  },
+  {
+   "at": " 24:35",
+   "after": 9,
+   "sec": 49
+  }
+ ],
+ "errors": [],
+ "took": 42
+}
