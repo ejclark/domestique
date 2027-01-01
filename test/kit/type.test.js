@@ -14,7 +14,7 @@ test('it writes its box with its words, and says which part it is', () => {
 
 test('as an element it is the same box', () => {
   const row = fieldNode(['Key'], { kind: 'password', name: 'k', spellcheck: 'false' }, new FakeDoc()), box = row.children.at(-1);
-  assert.deepEqual([row.tagName, row.textContent, box.type, box.getAttribute('name'), box.getAttribute('spellcheck'), box.dataset.part], ['LABEL', 'Key', 'password', 'k', 'false', 'atom.field']);
+  assert.deepEqual([row.tag, row.textContent, box.type, box.getAttribute('name'), box.getAttribute('spellcheck'), box.dataset.part], ['label', 'Key', 'password', 'k', 'false', 'atom.field']);
 });
 
 test('a field nobody can name, or one that is another part, is refused', () => {
