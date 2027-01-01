@@ -2,6 +2,7 @@
  * Right beside wrong on a lift's how-to page (src/lift-pair.js), in a real Chrome: two frames as big as each other fill the page, both are drawn from the first moment, they go round in step, the lines come, no
  * words under them, nothing scrolls. What it shows is tested in test/strength/lift-pair.test.js and test/acceptance/clip-teaches.test.js.
  *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--all | --lifts rdl,row] [--clip rdl] [--url <the live site>]     the same, with pictures; --clip: a whole round of that lift, 15 a second
+ *   ... --only rest --unheard     his question falls in the quarter second in which the microphone is closed: he has to ask twice
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -67,8 +68,13 @@ export const liftPairRestScenario = {
       await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
       await tap(0);
     }
-    await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); await p.waitFor(`!document.querySelector('#pair-over').hidden`, 'asked for by voice'); await snap('rest-asked');
-    return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
+    await tap(0); must(!(await at()).shown, 'the next line brings him back');
+    // Chrome closes the microphone after 8 quiet seconds and opens it again 0.25 s later: a word said in between is heard by nobody, and like anybody he asks again. Only then: a question that was heard and not answered is a fault
+    const shut = async () => !(await p.evaluate('rehearsal.ear.open')), lost = () => p.evaluate('rehearsal.ear.lost.length'); let asked = 0, was;
+    if (process.argv.includes('--unheard')) { for (let i = 0; i < 400 && !await shut(); i += 1) await run(50); must(await shut(), 'the microphone never closed, so nothing was forced'); }
+    do { was = await lost(); asked += 1; await say('what should I avoid'); } while (false);
+    await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice, ${asked} times`); await snap('rest-asked');
+    return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t], asked };
   },
 };
 
