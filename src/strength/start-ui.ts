@@ -20,9 +20,9 @@ export function dayLook(row: Row, { pulled = false, left = false }: {pulled?: bo
 }
 
 const SAYS = { done: ', done', missed: ', missed' };
-const dayNode = (r: Row) => ({
-  value: r.at, class: 'st-wd', named: `${longDay(r.at)}${r.today ? ', today' : ''}: ${r.name}${SAYS[r.state] ?? ''}`, 'data-today': r.today, 'data-state': r.state, 'data-free': !r.id,
-  words: [el('span', { className: 'st-wd-day', textContent: r.wd }), el('b', {}, el('span', { textContent: r.word }), r.state === 'done' ? mark('done') : null)],
+const dayNode = (c: Row) => ({
+  value: c.at, class: 'st-wd', named: `${longDay(c.at)}${c.today ? ', today' : ''}: ${c.name}${SAYS[c.state] ?? ''}`, 'data-today': c.today, 'data-state': c.state, 'data-free': !c.id,
+  words: [el('span', { className: 'st-wd-day', textContent: c.wd }), el('b', {}, el('span', { textContent: c.word }), c.state === 'done' ? mark('done') : null)],
 });
 
 /** @param on day: one of the seven was pressed, by its day; pull: a workout for today, or null to take it back */

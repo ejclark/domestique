@@ -28,6 +28,7 @@
   & > .st-far > button { width: auto; min-height: 0; padding: 0; border: 0; border-bottom: 1.5px solid var(--rule); border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 700 var(--small)/1.2 var(--font-text); }
 
   /* The day */
+  & > .st-front > button { border: 0; border-radius: 0; background: none; box-shadow: none; }
   & .st-front-date { grid-area: whose; color: var(--text); font: 700 14px/1.2 var(--font-text); }
   & .st-front-name { grid-area: name; color: var(--strong); font: 700 var(--name)/0.98 var(--font-num); letter-spacing: -0.03em; white-space: nowrap; }
   &[data-state="done"] .st-front-name::after { content: '✓'; margin-left: 0.2em; color: var(--done); font-size: 0.8em; }
@@ -106,7 +107,7 @@
 .st-week-note p { margin: 8px 0 0; font: 500 16px/1.4 var(--font-text); } .st-week-note p:empty { display: none; }
 .st-week-note .st-note-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; } .st-week-note .st-note-options:empty { display: none; }
 .st-lift .st-week-note button { width: 100%; min-height: 48px; margin: 0; padding: 6px 10px; font-size: 16px; line-height: 1.15; }
-.st-lift .st-week-note > #note-close { margin-top: 8px; border-color: transparent; background: none; color: var(--text); }
+.st-lift .st-week-note > #note-close { width: auto; margin: 8px auto 0; }
 
 /* ---------- a laptop, a TV, a tablet, half a window, a phone on its side ---------- */
 @media (orientation: landscape), (min-width: 600px) {
@@ -191,9 +192,9 @@
     /* he teaches it by himself (lift-lesson.css): his picture as high as there is room, one line under it, then his weight in the middle. On top the way back, his name, and all the small one left out */
     &:not([data-one=""], :not([data-one])) { padding-inline: 0; grid-template: "back pos" 50px "name name" 42px "whose whose" 24px "lifts lifts" auto / minmax(0, 1fr) auto;
       & > :is(.fr-bar, .st-far, .st-week-days) { display: none; }
-      & #front-back { grid-area: back; justify-self: start; display: flex; align-items: center; width: auto; min-height: 46px; padding: 0 16px; border: 0; background: none; box-shadow: none; color: var(--strong); font: 700 17px/1.15 var(--font-text); }
+      & #front-back { grid-area: back; justify-self: start; display: flex; align-items: center; width: auto; min-height: 46px; padding: 0 16px; color: var(--strong); font: 700 17px/1.15 var(--font-text); }
       & #front-back .st-mk { width: 14px; height: 14px; margin: 0 6px 0 0; }
-      & #front-position:not([hidden]) { grid-area: pos; align-self: center; width: auto; min-height: 44px; padding: 0 16px; border: 0; background: none; box-shadow: none; color: var(--strong); font: 700 15px/1.15 var(--font-text); }
+      & #front-position:not([hidden]) { grid-area: pos; align-self: center; width: auto; min-height: 44px; padding: 0 16px; color: var(--strong); font: 700 15px/1.15 var(--font-text); }
       & .st-front-name { padding: 0 14px; font-size: min(38px, calc((100vw - 28px) / (var(--len) * 0.54))); }
       & .st-front-date { display: block; align-self: center; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } }
     &:not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px) + 30px); --clear: 62px; height: calc(100dvh - var(--top) - var(--foot) - 14px - var(--row)); min-height: 200px; width: auto; border-radius: 0; background: none;
