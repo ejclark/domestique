@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/headset.mts",
+  "--out",
+  "{out}",
+  "--url",
+  "https://ejclark.github.io/domestique/"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 11
+}
