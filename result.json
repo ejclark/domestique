@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"js\":\"fetch(`hear.html`,{cache:`no-store`}).then(async r=>r.status+` `+(await r.text()).length)\"},{\"js\":\"import(new URL(`src/reader-files.js`,document.baseURI).href).then(m=>Promise.all(Object.keys(m.FILES).map(async n=>n+` `+(await fetch(new URL(n,m.AT),{method:`HEAD`})).status)))\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 4
+}
