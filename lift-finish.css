@@ -77,6 +77,7 @@ body.st-lift:has(#open-lift:not([hidden])):has(#pick:not([hidden])) > :is(p[data
 body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[data-build], p[data-home]) { display: none; } /* one place that scrolls, not the page around it too */
 .st-lift main:has(> .st-buddy:not([hidden])) > #summary > #sum-more { display: none; } /* the coach still asks and still writes: one thing at a time, and the report isn't whole yet */
 #summary[data-any="false"] > #sum-more { display: none; }
+#summary[data-any="false"] > .st-end-line { display: block; } /* a phone's page has no line of result, but a try-out says it counted for nothing (words.ts NOTHING_COUNTED) */
 
 @media (orientation: landscape), (min-width: 600px) {
   .st-stopped { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 34px; padding: 26px 30px 24px; }
