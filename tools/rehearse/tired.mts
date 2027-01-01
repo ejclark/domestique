@@ -83,7 +83,7 @@ async function walk(size) {
   };
 
   await finishOn(p, base, seedOf({ days: Number(opt('--days', 24)) }), { size: seat, open: true });
-  await p.evaluate(`(async () => { const { K } = await ${MODULE('src/saved.js')}; localStorage.removeItem(K.liftOpen); })()`);
+  await p.evaluate(`(async () => { const { K } = await ${MODULE('src/saved-keys.js')}; localStorage.removeItem(K.liftOpen); })()`);
   await p.send('Emulation.setDeviceMetricsOverride', device.metrics);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? SKIP : ''}` });
   await p.go(`${base}apps.html`);

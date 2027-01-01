@@ -10,6 +10,7 @@ import { stampAnchor } from './baseline.ts';
 import { Coach, DEFAULT_BAND } from './coach.ts';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.ts';
 import { holdToRepeat } from './kit/hold/repeat.ts';
+import { sayWrong } from './kit/type/field.ts';
 import { box } from './kit/open/open.ts';
 import { tracker } from './close-reasons.ts';
 import { K } from './saved-keys.ts';
@@ -169,10 +170,10 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     bar.style.setProperty('--v', value === null ? '-1' : at(value));
   }
   $('adj-width').textContent = `${coach.high - coach.low} ${unit}`;
-  $('adj-hr').dataset.on = String(coach.mode === 'hr');
-  $('adj-power').dataset.on = String(coach.mode === 'power');
+  $('adj-hr').checked = coach.mode === 'hr';
+  $('adj-power').checked = coach.mode === 'power';
   const cue = $('cue-sec').value;
-  document.querySelectorAll('[data-cue]').forEach((b) => (b.dataset.on = String(b.dataset.cue === cue)));
+  document.querySelectorAll('[data-cue]').forEach((b) => (b.checked = b.dataset.cue === cue));
 }
 
 /** Show the coach's settings in the settings boxes. */
@@ -217,8 +218,10 @@ export function wireCoachControls(coach: Coach, { onChange, onSettle }: {onChang
     $(id).addEventListener('change', () => {
       const low = Number($('band-low').value);
       const high = Number($('band-high').value);
-      if (low > 0 && high > low) coach.setBand(coach.mode, low, high);
-      onChange();
+      if (high > low) coach.setBand(coach.mode, low, high);
+      onChange(); // draws the band that holds: the old one, when these two cross
+      if (high > low) for (const one of ['band-low', 'band-high']) sayWrong($(one), null); // the two are right or wrong together
+      else sayWrong($(id), `The first number has to be the lower one. Still ${coach.low} to ${coach.high}.`);
     });
   }
   $('lthr').addEventListener('change', () => {

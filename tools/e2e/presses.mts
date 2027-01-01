@@ -25,7 +25,7 @@ export const LIFTER = { [KEY]: written({ days: 4, daysAt: 1, buddy: false, start
 const lift = `document.documentElement.dataset.ready === 'strength'`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
 /** Where, how to get to the rest, and when it stands: what has to be there first, and what comes of going further in. */
 export const LIFTING = [
-  ['lifting, and its plan', 'strength.html#plan', ALL, lift, up('mark')], ['lifting\'s week', 'strength.html#week', '', lift, up('week-close')],
+  ['lifting, the days', 'strength.html', '', lift, up('day-week')], ['lifting, and its plan', 'strength.html#settings', ALL, lift, up('mark')], ['lifting\'s week', 'strength.html#week', '', lift, up('week-close')],
   ['lifting\'s progress', 'strength.html#progress', ALL, lift, up('progress-close')], ['a tape reading', 'strength.html#measure', '', lift, up('tape-save')], ['the body map', 'strength.html#body', '', lift, up('body-close')],
   ['how a lift is done', 'strength.html#how-db-bench', '', lift, up('tech-done')],
   ['in a workout', 'strength.html', `document.getElementById('start').click()`, `${lift} && !document.getElementById('start').disabled`, `${up('finish')} && [...document.querySelectorAll('#live button')].filter((b) => b.checkVisibility()).length > 3 && performance.now() - (window.__up ??= performance.now()) > 700`], // a screen takes no press in its first moment: that one was meant for what stood there before

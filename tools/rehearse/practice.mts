@@ -92,7 +92,7 @@ try {
     const name = who === 'quiet' ? who : `${who}-${seed}`;
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } });
     await finishOn(p, base, seedOf({ days: Number(opt('--days', 28)) }), { size: 'phone', open: true });
-    await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
+    await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved-keys.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? NO_DRAWING : ''}` });
     await p.go(`${base}apps.html`);
     await p.go(`${base}${at}`);

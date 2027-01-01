@@ -31,6 +31,7 @@ import { goPage } from './start-pages.ts';
 import { PLANS, planSec, quickSteps } from './plan.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
+import { say } from './kit/say/said.ts';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
 export const SHOW_SEC = 130;
@@ -165,7 +166,7 @@ function setupShow() {
   const $ = (id) => document.getElementById(id);
   const body = document.body;
   const note = $('show-note');
-  if (note) note.textContent = showNote();
+  say(note, showNote());
   // a show cut off by a closed page left the coach in power: put the rider's mode back once the page is wired
   // (not when the show itself has just come back from picking up a newer version, swap.ts: it is still riding)
   window.addEventListener('domestique:booted', () => body.dataset.riding !== 'true' && returnMode($('coach-mode'), phone), { once: true });
@@ -174,6 +175,7 @@ function setupShow() {
     primeSpeech();
     borrowPower($('coach-mode'), phone);
     body.dataset.show = 'true';
+    say(note, note?.textContent, { again: true }); // it is to be seen from now on
     window.dispatchEvent(new CustomEvent('domestique:show', { detail: { source: new ShowRide(), plan: SHOW_PLAN } }));
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   });

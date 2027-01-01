@@ -283,8 +283,12 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
   const high = Math.max(base.high, mine.high ?? 0);
   const sets = day.id === BONUS ? base.sets : Math.min(MOST_SETS, base.sets + (mine.addSets ?? 0)); // the bonus stays short, and no lift goes over five
   const reps = Math.min(high, Math.max(base.low, mine.reps ?? base.reps));
-  return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }) };
+  const begin = mine.start ? { weight: Math.min(mine.start, mine.weight), guess: true, last: 'harder', had: mine.weight } : null; // moved up to it: the saved weight may be from long ago, so it is begun at the lighter
+  return { ...base, weight: EXERCISES[ex].fixedOnly ? atOrBelow(EXERCISES[ex], kit, mine.weight ?? base.weight) : mine.weight ?? base.weight, reps, high, sets, ...(day.id === BONUS && { fixedSets: true }), slotHigh: base.high, tempo: Boolean(mine.tempo), guess: Boolean(mine.guess), last: mine.last, addSets: mine.addSets, ...(mine.wasLight && mine.weight < base.weight && { wasLight: true }), ...begin };
 }
+
+/** Is it a workout of this plan, or one beside every plan? */
+export const isIn = (id: string, days: number) => OUTSIDE.includes(id) || (SPLITS[days]?.days ?? []).includes(id);
 
 /**
  * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of

@@ -11,6 +11,7 @@ IntelliSense and changes in many places made by script. We had 1,700 scripts wit
 - **All our scripts are `.ts`, tools `.mts`.** Node runs them as they are (22.18 and up). Only what it can strip is allowed (`erasableSyntaxOnly`): no enums, no decorators, nothing that makes code.
 - **The browser always sees `.js`.** Pages, addresses and the built site keep their names. `tools/ts/js.mts` takes the types out, for the release (`build-site.sh`) and for the servers we look at the source with. Spaces
   stand where the types stood, so a line in the browser is the line in the source.
+- **The gym laptop's branch is plain JavaScript too** (`tools/local/for-laptop.mts`): a window open there runs an older program that knows scripts by their .js names and takes updates in by itself.
 - **Stays JavaScript:** the 3D library as its makers ship it, `docs/picks/`, and `.claude/`.
 - **The ratchet** (`npm run types`, `tools/types/check.mts`; Eric: "I trust the ratchet in this case"): a change may bring no complaint that the code it starts from didn't have, and no new hole (`any`, `Loose`, `@ts-`). The checker
   reads both versions; nobody keeps a list. It runs before every push and on every pull request, and a red one can't merge.

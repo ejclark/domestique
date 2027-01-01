@@ -21,9 +21,7 @@ const lit = () => Object.keys({ back: 1, shoulders: 1, chest: 1, arms: 1, core: 
 $('body-fig').getBoundingClientRect = () => ({ left: 100, top: 50, width: BOX.w, height: BOX.h });
 const thumb = (x, y) => { for (const fn of $('body-fig').listeners.click) fn({ clientX: 100 + x - BOX.x, clientY: 50 + y - BOX.y }); };
 
-test('the row says which area has had the least of its share, and opens the map with it picked, seen from behind', () => {
-  assert.equal($('body-row-title').textContent, 'Pick what to work ›');
-  assert.equal($('body-row-sub').textContent, 'Next to fill in: back');
+test('Body opens the map with the area picked that has had the least of its share, seen from behind', () => {
   $('body-row').click();
   assert.equal($('body').hidden, false);
   assert.equal($('pick').hidden, true);
@@ -73,7 +71,7 @@ test('one lift runs with the coach, is saved with its sets, fills the map, and D
   assert.deepEqual([s.dayId, s.name, s.lifts.length, s.lifts[0].done, s.lifts[0].ex], [null, 'Back', 1, 3, s.lifts[0].ex]);
   $('again').click();
   assert.equal($('start').textContent, next);
-  assert.doesNotMatch($('body-row-sub').textContent, /back/, 'the back has had some now');
+  $('body-row').click(); assert.notDeepEqual(lit(), ['back'], 'the back has had some now'); $('body-close').click();
 });
 
 test('"I did it without the coach" fills the map too', () => {

@@ -35,7 +35,7 @@ export const liftPlacesScenario = {
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
     await load('?look=easy');
 
-    for (const [door, hash, screen, close] of [['week-row', '#week', 'week-panel', 'week-close'], ['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-later', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
+    for (const [door, hash, screen, close] of [['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-row', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
       await press(door); await is(hash, screen, `opening ${hash}`);
       await back(); await is('', 'pick', `Back from ${hash}`);
       await forward(); await is(hash, screen, `Forward to ${hash}`);
