@@ -35,16 +35,17 @@ export const SCENES = {
   dies: { weeks: 5, warm: 'go', at: { '2:set': 'dead' }, sets: 6 }, // it has heard him, and hears nothing from then on; on the laptop he lifts with: { "laptop": true }
   resting: { weeks: 5, warm: 'go', at: { '1:rest': 'dead' }, sets: 6 },
   comesBack: { weeks: 5, warm: 'go', at: { '2:set': 'dead', '4:rest': 'back' }, sets: 9 },
+  light: { weeks: 5, warm: 'go', lifts: { 'db-bench': { weight: 45, reps: 9, guess: false, last: 'light' } }, at: { '1:rest': 'stay at 40' } }, // last time was a light day: back at 45, and they want 40 from now on
   hushed: { weeks: 5, warm: 'go', at: { '2:set': 'long', '4:set': 'long' }, sets: 6 }, // nothing wrong: he takes two minutes over a set and says nothing
 };
 
 /** What is saved before he starts. weeks 0: a plan begun this week, its two upper days done on the last two evenings. */
-function savedOf(now, { weeks, kit }) {
+function savedOf(now, { weeks, kit, lifts = {} }) {
   const easy = (it) => ({ weight: it.weight, reps: it.reps }), days = ['u4a', 'l4a', 'u4b', 'l4b'], rows = [];
   if (weeks) for (let k = weeks * 4; k > 0; k -= 1) rows.push(madeUpRow(days[(weeks * 4 - k) % 4], now - Math.ceil(k * 1.75) * DAY - 3600000, easy));
   else rows.push(madeUpRow('u4a', now - 2 * DAY, easy), madeUpRow('u4b', now - DAY, easy));
   const said = rows.toReversed().map((r) => ({ ...r, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, planned: it.sets, sets: `${it.sets} × ${it.low}` })) }));
-  return { [KEY]: { days: 4, planAt: rows[0].at - 11 * 3600000, startAt: rows[0].at - 11 * 3600000, buddy: true, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: said, ...(kit && { kit: { ...DEFAULT_KIT, ...kit } }), ...(weeks && { ease: false }) } };
+  return { [KEY]: { days: 4, planAt: rows[0].at - 11 * 3600000, startAt: rows[0].at - 11 * 3600000, buddy: true, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts, sessions: said, ...(kit && { kit: { ...DEFAULT_KIT, ...kit } }), ...(weeks && { ease: false }) } };
 }
 
 /** Page code: what he can see and hear now. */
@@ -213,6 +214,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
     await run(60);
     const kept = await a.evaluate(KEPT), there = b ? await b.evaluate(KEPT) : null;
     for (const x of Object.values(apart)) differs.push(x);
+    if (scene.lifts) console.log(`${name}: kept ${await a.evaluate(`JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(scene.lifts))}.map((ex) => [ex, JSON.parse(localStorage.getItem('${KEY}')).lifts[ex]])))`)}`);
     const reached = s.screen === 'summary', real2 = done.filter((x) => !x.warmUp);
     const result = { over: reached, minutes: Math.round(at(s.now) / 60), asked: scene, setsDone: real2.length, setsSaved: kept.sets.length, repsDone: real2.map((x) => x.reps).join(','), saved: kept, second: there && { n: there.n, same: JSON.stringify(there.sets) === JSON.stringify(kept.sets), stillThere: l.screen, row: h.db.prepare('SELECT count(*) AS n FROM live').get().n }, moves, differs, over_each_other: over, again: done.filter((x) => x.again), waits, rests, errors: [...a.errors, ...(b?.errors ?? [])], took: Math.round((real() - began) / 1000) };
     writeFileSync(join(out, `${name}.json`), `${JSON.stringify(result, null, 1)}\n`);
