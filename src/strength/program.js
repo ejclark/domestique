@@ -19,7 +19,7 @@
 import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
 import { buildSteps } from './planner.js';
 import { planMin } from './pace.js';
-import { mondayOf } from './week-plan.js';
+import { liftDay, mondayOf } from '../day.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
@@ -136,9 +136,8 @@ export const AWAY_DAYS = 14;
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
 /** A saved workout's name as the day is called now: the four days were Upper 1 to Lower 2 before. Any other name stays as it was saved. */
 export const nameNow = (s) => (/^(Upper|Lower) [12]$/.test(s.name ?? '') ? DAYS[s.dayId]?.name ?? s.name : s.name);
-const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
-/** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
-const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
+/** Days of lifting from one moment to another, so a morning five minutes earlier is not a day less. */
+const daysBetween = (a, b) => Math.round((liftDay(b) - liftDay(a)) / 86400000);
 /** Long enough between two workouts to start easy again. */
 export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
 /** One lift's worth of sets: fewer is a workout opened and barely touched. */

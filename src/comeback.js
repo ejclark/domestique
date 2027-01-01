@@ -15,14 +15,13 @@
  */
 
 import { localDay } from './day.js';
+import { isoDayLabel } from './format.js';
 import { K } from './saved-keys.js';
 
 const DAY = 86400000;
 export const GAP_DAYS = 28; // the review's 4-week boundary
 export const RETEST_DAYS = 17; // our own: middle of 2 to 3 weeks
 const MIN_DROP = 0.05; // our own: smaller gaps are within a test's own error
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const words = (ms) => { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; };
 const noon = (iso) => Date.parse(`${iso}T12:00:00Z`);
 
 function ago(days) {
@@ -46,7 +45,7 @@ export function comebackOffer({ ftp, eftp, now }) {
     gapDays,
     // Wording checked with two blind riders Dec 19 (8/8 right, ease 6.4): they asked whether heart rate
     // zones move, whether an old estimate is still right, and how to retest. Shortened after Eric saw it live.
-    text: `Your last ride with power was ${words(noon(last.day))}, ${ago(gapDays)}. intervals.icu estimated ${last.w} W after it, and your targets use ${ftp} W, so they'd likely feel too hard. ${last.w} W may still be a little high after the break. Heart rate zones don't change.`,
+    text: `Your last ride with power was ${isoDayLabel(last.day)}, ${ago(gapDays)}. intervals.icu estimated ${last.w} W after it, and your targets use ${ftp} W, so they'd likely feel too hard. ${last.w} W may still be a little high after the break. Heart rate zones don't change.`,
     label: `Use ${last.w} W for 2 to 3 weeks`,
     keep: `Keep ${ftp} W`,
   };
@@ -93,6 +92,6 @@ export function comebackState(cb, now) {
   const due = now >= cb.at + RETEST_DAYS * DAY;
   const how = 'an FTP test (Peloton has one), or a few hard rides so intervals.icu updates its estimate';
   return due
-    ? { due, text: `You've ridden by ${cb.to} W since ${words(noon(localDay(cb.at)))}. Retest now: ${how}.` }
-    : { due, text: `Eased from ${cb.from} W after your break: intervals.icu estimated ${cb.to} W from your last ride with power. Retest around ${words(noon(localDay(cb.at + RETEST_DAYS * DAY)))}: ${how}.` };
+    ? { due, text: `You've ridden by ${cb.to} W since ${isoDayLabel(localDay(cb.at))}. Retest now: ${how}.` }
+    : { due, text: `Eased from ${cb.from} W after your break: intervals.icu estimated ${cb.to} W from your last ride with power. Retest around ${isoDayLabel(localDay(cb.at + RETEST_DAYS * DAY))}: ${how}.` };
 }

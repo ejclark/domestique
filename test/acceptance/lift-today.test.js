@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programView } from '../../src/strength/render.js';
-import { BONUS, DAYS, EASY, SPLITS } from '../../src/strength/program.js';
+import { BONUS, DAYS, EASY, SPLITS, didDay, isAway } from '../../src/strength/program.js';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { nextWorkout } from '../../src/strength/finish/view.js';
 import { lift } from '../../src/today/lift.js';
@@ -15,7 +15,10 @@ import { frontLine } from '../../src/strength/front.js';
 import { leadsToday } from '../../src/strength/visits.js';
 import { movedWord } from '../../src/strength/visits-ui.js';
 import { workoutsView } from '../../src/strength/finish-line.js';
-import { liftDay } from '../../src/strength/week-plan.js';
+import { dayAt, liftDay, localDay } from '../../src/day.js';
+import { bodyView } from '../../src/strength/areas.js';
+import { daysOf, teachLevel } from '../../src/strength/teach.js';
+import { historyOf } from '../../src/strength/limits.js';
 import { KEY, StrengthStore, memoryStorage } from '../../src/strength/store.js';
 
 const MON = new Date(2027, 2, 1); // a Monday
@@ -64,6 +67,10 @@ function play(seed) {
       if (JSON.stringify(l.v.seven) !== JSON.stringify(v.seven) || l.v.count !== v.count) faults.push(`${where}: a look at ${id} changed the week`);
       if (/^(Today|Tonight)/.test(l.v.today.header) || l.v.look.start === 'Start') faults.push(`${where}: ${id} reads as today's: ${l.v.today.header}, ${l.v.look.start}`);
     }
+    const line = { from: localDay(at(0)), weeks: 3, perWeek: 4, goal: 9 }, p = workoutsView(s.sessions, s.now, line, 4), nights = s.sessions.filter((x) => x.dayId !== BONUS && didDay(x)); // Your progress puts each on the evening it was, and stands in the same week
+    const byNight = [0, 0, 0]; for (const k of new Set(nights.map((x) => `${Math.floor((liftDay(x.at) - at(0, 0)) / 604800000)} ${liftDay(x.at)} ${x.dayId}`))) if (Number(k.split(' ')[0]) >= 0) byNight[Number(k.split(' ')[0])] += 1;
+    const early = nights.filter((x) => liftDay(x.at) < at(0, 0) && liftDay(x.at) >= at(-2, 0) && x.dayId !== EASY).length; // the weekend before the first week is its own rule
+    if (String(p.weeks) !== String([byNight[0] + early, byNight[1], byNight[2]]) || p.now !== Math.floor((liftDay(s.now) - at(0, 0)) / 604800000)) faults.push(`${where}: Your progress has ${p.weeks}, week ${p.now}; by the evenings ${byNight}`);
     return v;
   };
   for (let n = picked; n < 14; n++) {
@@ -184,4 +191,16 @@ test('Q: "I lifted at half past midnight after Sunday. Which week is it in?" The
   assert.deepEqual(workoutsView(s.sessions, s.now, line).weeks, [1, 0]);
   assert.equal(workoutsView(s.sessions, s.now, line).now, 0);
   assert.match(strip(s), /^Today l4b\+/);
+});
+
+test('Q: "I finished at twenty past midnight. What day does each page call it?" The evening it was, everywhere, and today is still that evening until 3', () => {
+  const row = (t, done = 3) => ({ ...did('u4a', t), lifts: [{ ex: 'db-bench', done, top: 20, sets: `${done} at 20 lb` }] }), night = at(2, 0, 20), map = (sessions, now) => bodyView(state({ sessions, now })).areas.chest.worked;
+  assert.deepEqual([map([row(night)], at(2, 1)), map([row(night)], at(2, 9)), map([row(night)], at(3, 9))], ['today', 'yesterday', null], 'the body map');
+  assert.deepEqual([map([row(at(1, 23))], at(2, 1)), map([row(at(1, 23))], at(2, 9))], ['today', 'yesterday'], 'the same for one begun at 11');
+  assert.equal(daysOf('db-bench', [row(night), row(at(1, 23))]).length, 1, 'one evening is once, for how much of a lift is still taught');
+  assert.equal(daysOf('db-bench', [row(at(2, 19)), row(night)]).length, 2, 'and the next evening is a second time');
+  assert.deepEqual([at(2, 1), at(2, 9)].map((now) => teachLevel('db-bench', [], now, { hid: at(1, 23) }).hidden), [true, false], '"not today" lasts as long as today');
+  assert.equal(historyOf([row(night), row(at(1, 23))], at(3)).most.chest, historyOf([row(night, 6)], at(3)).most.chest, 'the biggest day is the evening\'s, whole');
+  assert.deepEqual([isAway(night, at(15, 9)), isAway(night, at(14, 9)), isAway(at(1, 12), at(15, 1))], [true, false, false], 'two weeks from that evening');
+  assert.equal(dayAt(liftDay(night), 1), at(2, 0));
 });

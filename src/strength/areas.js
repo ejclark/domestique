@@ -11,6 +11,7 @@ import { dayPlan } from './build-up.js';
 import { buildSteps } from './planner.js';
 import { ownPace, planMin } from './pace.js';
 import { atOwnPace } from './teach.js';
+import { dayAt, liftDay } from '../day.js';
 
 /** The areas in the order ties go; muscles are the library's names. */
 export const AREAS = {
@@ -50,12 +51,11 @@ export const setsIn = (workout) => byArea([workout]);
 /** Sets by area over the last seven days. */
 export const setsByArea = (sessions, now) => byArea(sessions.filter((s) => s.at > now - WINDOW && s.at <= now).map((s) => ({ items: liftedItems(s) })));
 
-/** 'today' or 'yesterday' by this phone's calendar when an area was lifted directly, else null. */
+/** 'today' or 'yesterday' when an area was lifted directly, else null. */
 function workedOn(area, sessions, now) {
-  const midnight = new Date(now).setHours(0, 0, 0, 0);
-  const before = new Date(midnight).setDate(new Date(midnight).getDate() - 1);
+  const today = liftDay(now);
   const last = Math.max(0, ...sessions.filter((s) => liftedItems(s).some((it) => EXERCISES[it.ex].muscles.some((m) => AREAS[area].muscles.includes(m)))).map((s) => s.at));
-  return last >= midnight ? 'today' : last >= before ? 'yesterday' : null;
+  return liftDay(last) >= today ? 'today' : liftDay(last) >= dayAt(today, -1) ? 'yesterday' : null;
 }
 
 /** One lift, then a second for another of the area's muscles when it has one: the program's own, compounds first. */

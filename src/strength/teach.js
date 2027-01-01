@@ -16,6 +16,7 @@ import { figureAt } from './count.js';
 import { EXERCISES } from './library.js';
 import { isSetup } from './card.js';
 import { moveFor } from './technique.js';
+import { liftDay } from '../day.js';
 
 const DAY_MS = 86400000;
 
@@ -70,12 +71,12 @@ export function threeOf(ex, shown = null) {
   return isSetup(third.at) || third.at === 'start' ? [third.say, ...shown] : [...shown, third.say];
 }
 
-/** The workouts with at least one set of it, one a day, newest first. @returns {{at: number, top: number|null}[]} */
-function daysOf(ex, sessions) {
+/** The days with at least one set of it, newest first: how often somebody has done a lift is counted here and nowhere else. @returns {{at: number, top: number|null}[]} */
+export function daysOf(ex, sessions) {
   const days = new Map();
   for (const s of sessions) {
     const did = s.lifts?.find((l) => l.ex === ex && l.done > 0);
-    if (did) days.set(new Date(s.at).toDateString(), { at: s.at, top: did.top ?? null });
+    if (did) days.set(liftDay(s.at), { at: s.at, top: did.top ?? null });
   }
   return [...days.values()].sort((a, b) => b.at - a.at);
 }
@@ -94,7 +95,7 @@ export function teachLevel(ex, sessions, now, { weight = null, hid = null } = {}
   let level = days.length < less ? 1 : days.length < none ? 2 : 3;
   const [last] = days;
   if (last && (now - last.at > FADE.gapDays * DAY_MS || bigJump(weight, last.top))) level = Math.max(1, level - 1);
-  return { level, turn: days.length, hidden: Boolean(hid) && new Date(hid).toDateString() === new Date(now).toDateString() };
+  return { level, turn: days.length, hidden: Boolean(hid) && liftDay(hid) === liftDay(now) };
 }
 
 /** The three short steps, beside the figure in the rest before a lift, after its lesson: never between two sets of it. @returns {string[]} */

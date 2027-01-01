@@ -8,14 +8,14 @@
  */
 import { EXERCISES } from './library.js';
 import { DAYS } from './program.js';
-import { NIGHT, dayAt, liftDay } from './week-plan.js';
+import { liftDay, dayAt, NIGHT } from '../day.js';
 
-/** From 6 in the evening on, a workout has the next day too (our own number); the day itself ends at 3 at night (week-plan.js liftDay). */
+/** From 6 in the evening on, a workout has the next day too (our own number); the day itself ends at 3 at night (day.js liftDay). */
 const EVENING = 18;
 /** When a workout begun at `at` closes: the end of its day, or of the next one for one begun in the evening. By the calendar, so a change of the clocks moves nothing. */
 export function closesAt(at) {
-  const d = new Date(liftDay(at)), h = new Date(at).getHours();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (h >= EVENING || h < NIGHT ? 2 : 1), NIGHT).getTime();
+  const h = new Date(at).getHours();
+  return new Date(dayAt(liftDay(at), h >= EVENING || h < NIGHT ? 2 : 1)).setHours(NIGHT);
 }
 /** Does it close today, or tomorrow? */
 export const lastDay = (until, now) => liftDay(until - 1) <= liftDay(now);

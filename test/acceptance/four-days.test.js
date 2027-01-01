@@ -8,7 +8,8 @@ import { DAYS, SPLITS, BONUS, EASY, resolveDay, weeklySets, dayFromQuery, nameNo
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
 import { buildSteps, groups } from '../../src/strength/planner.js';
 import { planMin } from '../../src/strength/pace.js';
-import { planWeek, nextUp, missedDay, missAnswer, missWords, REASONS, WEEKDAYS, dayAt, isoOf, plannedOnDay } from '../../src/strength/week-plan.js';
+import { planWeek, nextUp, missedDay, missAnswer, missWords, REASONS, WEEKDAYS, plannedOnDay } from '../../src/strength/week-plan.js';
+import { localDay, dayAt } from '../../src/day.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { programView, toText } from '../../src/strength/render.js';
 
@@ -142,7 +143,7 @@ test('Q: "It asks what got in the way." Once, about the latest missed day, one t
   assert.equal(w.title, "Monday's Bench and rows didn't happen.");
   assert.equal(w.sub, 'It moves to today, and the week follows. What got in the way?');
   assert.equal(missedDay(see(0)), null, 'not on the day itself');
-  assert.equal(missedDay(see(1, [], { misses: [{ day: isoOf(MON), why: 'time', at: at(1) }] })), null);
+  assert.equal(missedDay(see(1, [], { misses: [{ day: localDay(MON), why: 'time', at: at(1) }] })), null);
   assert.equal(missedDay(see(2, [did('u4a', 1)])), null, 'back at it: not brought up again');
   assert.deepEqual(missedDay(see(3)).day, dayAt(MON, 2), 'three in a row: only the latest');
   assert.deepEqual(missedDay(see(1, [], { planAt: dayAt(MON, 1) })), null, 'nothing before the plan began');
@@ -153,7 +154,7 @@ test('Q: "It asks what got in the way." Once, about the latest missed day, one t
 });
 
 test('Q: "Again?" The same reason twice in four weeks works on the cause; a different one does not', () => {
-  const m = (n, why, on = n + 1) => ({ day: isoOf(dayAt(MON, n)), why, at: at(on) });
+  const m = (n, why, on = n + 1) => ({ day: localDay(dayAt(MON, n)), why, at: at(on) });
   for (const [why] of REASONS) {
     const once = missAnswer([m(0, why)], at(1));
     const twice = missAnswer([m(0, why), m(7, why)], at(8));
@@ -227,9 +228,9 @@ test('Q: "I missed a day" on the start screen: Start stays first, one question u
   const text = toText(vm);
   assert.ok(text.indexOf('[Big button] Start Bench and rows') < text.indexOf('[Note]'));
   assert.match(text, /\[Slept badly\] \[No time\] \[Sore or hurt\] \[Couldn't get going\] \[I did it, mark it done\] \[Skip the question\]/);
-  const after = pick(1, [], { misses: [{ day: isoOf(MON), why: 'time', at: at(1) }] }).note;
+  const after = pick(1, [], { misses: [{ day: localDay(MON), why: 'time', at: at(1) }] }).note;
   assert.deepEqual([after.kind, after.options.length], ['answer', 0]);
-  assert.equal(pick(1, [], { misses: [{ day: isoOf(MON), why: 'skip', at: at(1) }] }).note, null, 'skipped: gone, and nothing said back');
+  assert.equal(pick(1, [], { misses: [{ day: localDay(MON), why: 'skip', at: at(1) }] }).note, null, 'skipped: gone, and nothing said back');
   assert.equal(pick(1, [], { days: 3 }).note, null, 'three days keep no calendar');
 });
 
@@ -268,8 +269,8 @@ test('Q: "Do I have to lift today?" With nothing due it says so, and Start steps
 });
 
 test('the edges the bug planter found loose', () => {
-  assert.equal(isoOf(new Date(2027, 0, 5, 23, 59).getTime()), '2027-01-05');
-  assert.equal(isoOf(new Date(2027, 10, 12).getTime()), '2027-11-12');
+  assert.equal(localDay(new Date(2027, 0, 5, 23, 59).getTime()), '2027-01-05');
+  assert.equal(localDay(new Date(2027, 10, 12).getTime()), '2027-11-12');
   const full = [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)];
   assert.deepEqual(missedDay(see(8, full)), { day: dayAt(MON, 7), id: 'u4a', to: dayAt(MON, 8) }, 'the second week: it still moves to today');
   assert.deepEqual([MON, at(0, 3) - 1, at(0, 3)].map((now) => planWeek(see(0, [], { now })).today), [6, 6, 0], 'Sunday goes on until 3 at night');
