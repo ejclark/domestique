@@ -585,7 +585,7 @@ export const WALKS = [
     await snap('visits-left', 'You come back to the page some time later, with ten minutes to lift.');
     await h.tap('left-later'); await h.run(1);
     await snap('visits-later', 'You want to do the rest later today.');
-    await h.tap('left-row'); await h.run(1); await h.tap('left-end'); await h.run(1);
+    await h.tap('front-line'); await h.run(1); await h.tap('left-end'); await h.run(1);
     await snap('visits-end', 'You do not want to do the rest of this workout at all.');
     await h.tap('sure-stay'); await h.run(1); await h.tap('left-go'); await h.run(2);
     await snap('visits-on', 'You went on with the rest of the workout.');
@@ -633,7 +633,7 @@ export const WALKS = [
     await h.tap('body-chest');
     await snap('body-picked', 'You picked your chest.');
     await h.tap('body-close');
-    await h.tap('gear-later'); await h.run(1);
+    await h.tap('gear-row'); await h.run(1);
     await snap('gear', 'You want to know what your equipment is called.');
   } },
   { name: 'one-missed-a-week', now: BEHIND, saved: lifterSaved(BEHIND, { miss: [3, 7, 11], stall: ['row'] }), async go(h, snap) {

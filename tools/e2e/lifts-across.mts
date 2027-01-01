@@ -94,8 +94,8 @@ export const liftsAcrossScenario = {
       await lap.evaluate(lifted(tried, 'Easy day', 99, 2));
       await lap.evaluate(lifted(monday, 'Bench day', 30, 13));
       await lap.go(`${at}strength.html?again`);
-      await lap.waitFor(`${WAY} === 'Sign in See lifts on your phone'`, 'the way to sign in on the start screen');
-      const seen = await lap.evaluate(`(() => { const r = document.querySelector('[data-home] a').getBoundingClientRect(); const over = [...document.querySelectorAll('#pick :is(button, h1, li, b)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }); return { in: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40, over: over.map((e) => e.textContent.slice(0, 20)) }; })()`);
+      await lap.tap('#settings-row'); await lap.waitFor(`${WAY} === 'Sign in See lifts on your phone'`, 'the way to sign in, at the foot of Plan'); await lap.evaluate(`document.querySelector('[data-home] a').scrollIntoView({ block: 'end', behavior: 'instant' })`);
+      const seen = await lap.evaluate(`(() => { const r = document.querySelector('[data-home] a').getBoundingClientRect(); const over = [...document.querySelectorAll('#settings-panel :is(button, h1, li, b)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }); return { in: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40, over: over.map((e) => e.textContent.slice(0, 20)) }; })()`);
       must(seen.in && !seen.over.length, `the way to sign in can't be seen, or lies over something: ${JSON.stringify(seen)}`);
       await shot(lap, '1-laptop-start');
       await lap.tap('[data-home] a');
@@ -211,7 +211,7 @@ export const liftsAcrossScenario = {
       await phone.waitFor(`${LISTED}.then((l) => l.includes(${meanwhile}))`, 'the laptop’s lift, while the finish shows');
       must(!(await phone.evaluate(`document.getElementById('summary').hidden`)), 'the finish was taken away');
       await shot(phone, '8-phone-finish');
-      const START = `['today-title', 'today-did', 'today-next', 'week-sub', 'plan', 'strip', 'day-week'].map((id) => document.getElementById(id).textContent).join(' | ').replace(/\\s+/g, ' ')`;
+      const START = `['today-title', 'front-line', 'day-add', 'week-sub', 'plan', 'day-week'].map((id) => document.getElementById(id).textContent).join(' | ').replace(/\\s+/g, ' ')`;
       await phone.evaluate(`document.getElementById('again').click()`);
       const seenNow = await phone.evaluate(START);
       await shot(phone, '9-phone-back');

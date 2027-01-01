@@ -102,8 +102,8 @@ export const liftWeightsScenario = {
       await p.go(`${base}strength.html?look=${day}`); await p.waitFor(READY, `the lifting page on ${day}`); await p.letters();
       must((await p.evaluate(`document.getElementById('plan').textContent`)).includes(has), `${day} has no ${has}: another day stands there`);
       for (const s of SIZES) await look(...s, day);
-      await size(1512, 860, false); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`document.querySelector('#plan .st-lbs').checkVisibility()`, 'the plan on a laptop');
-      await look('laptop, the plan', 1512, 860, false, day);
+      await size(1512, 860, false); await p.waitFor(`document.querySelector('#plan .st-lbs').checkVisibility()`, 'the day on a laptop');
+      await look('laptop, the day', 1512, 860, false, day);
     }
     must(!bad.length, bad.join('; '));
     // every lift of the last day, the one that stands in too: a step on, and it is kept

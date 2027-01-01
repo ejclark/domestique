@@ -99,7 +99,7 @@ export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, 
   if (!p) return visit({ net, day, cpu, wait, root, change, ex, froze: 1, list });
   try {
     const now = () => p.run('performance.now()'), page = await p.run(`performance.now()`), state = async () => JSON.parse(await p.run(STATE.replace('IDEA', JSON.stringify(ex))));
-    await new Promise((ok) => setTimeout(ok, wait)); if (change) await p.run(`document.getElementById('easy-row').click()`); const tap = await now(); await p.run(`document.getElementById('start').click()`);
+    await new Promise((ok) => setTimeout(ok, wait)); if (change) await p.run(`document.getElementById('front-line').click()`); const tap = await now(); await p.run(`document.getElementById('start').click()`);
     let s; for (const end = Date.now() + 120000; Date.now() < end; ) { s = await state(); if (s.has || s.why) break; await new Promise((ok) => setTimeout(ok, 100)); }
     const there = await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
     const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), pics = (f) => /\/lifter3d\/(how|loops)\/.*\.(webp|mp4)$/.test(f), his = (f) => f.includes('/lifter3d/') && !pics(f);

@@ -23,7 +23,7 @@ const FAULTS = `(() => {
     if (!l.querySelector('.ll-line').textContent.trim()) say('no words'); if (words.height > line.height + 1 || words.left < edge.left || words.right > edge.right) say('the words leave their line: ' + l.querySelector('.ll-line').textContent);
     if (over(line, lb) || lb.bottom > row.top + 1 || lb.top < line.bottom - 1) say('the weight lies over something ' + JSON.stringify([line.bottom, lb.top, lb.bottom, row.top].map(Math.round)));
     const dose = ink($('front-date')), top = ink($('front-name')); if (over(top, dose, 5) || dose.bottom > pic.top + 2 || dose.right > W - 8) say('name, sets and picture run into each other ' + JSON.stringify([top.bottom, dose.top, dose.bottom, pic.top, dose.right].map(Math.round)));
-    if (over(ink($('front-back')), box($('front-plan')))) say('the way back lies over Plan'); if (Math.abs((lb.left + lb.right) / 2 - W / 2) > 3) say('the weight is not in the middle');
+    if (Math.abs((lb.left + lb.right) / 2 - W / 2) > 3) say('the weight is not in the middle');
     for (const b of c.querySelectorAll('.st-lbs > button')) if (Math.min(box(b).width, box(b).height) < 44) say(b.textContent + ' is small');
     cards.push(c);
   } else for (const c of cards) {
@@ -37,8 +37,8 @@ const FAULTS = `(() => {
     if (over(title, ink(dose))) say('the sets lie over the name'); if (over(title, box(lb), 3) || over(ink(dose), box(lb), 3)) say('the weight lies over the words'); if (title.height > 44) say('three lines of name');
     for (const b of c.querySelectorAll('.st-lbs > button')) { const q = box(b); if (Math.min(q.width, q.height) < 40) say(b.textContent + ' is ' + Math.round(q.width) + ' by ' + Math.round(q.height)); }
   }
-  if (box($('front-name')).left < 0 || ink($('front-name')).right > W) bad.push('the word runs off the page'); if (!one && seen($('front-date')) && over(ink($('front-name')), ink($('front-date')))) bad.push('the date lies over the word');
-  if (seen($('front-line')) && over(ink($('front-line')), box($('front-plan')))) bad.push('the line on top lies over Plan'); if (seen($('front-line')) && ink($('front-line')).height > 42) bad.push('the line on top takes three lines');
+  if (box($('front-name')).left < 0 || ink($('front-name')).right > W) bad.push('the word runs off the page'); if (!one && seen($('front-line')) && over(ink($('front-name')), ink($('front-line')))) bad.push('the line lies over the word');
+  if (seen($('front-line')) && ink($('front-line')).height > 42) bad.push('the line on top takes three lines');
   if (start.bottom > H || start.top < H - 100 || start.height < 56 || over(start, mic) || mic.width < 48) bad.push('Start or the microphone is out of place');
   if (document.documentElement.scrollWidth > W) bad.push('the page is wider than the phone');
   if (!one) { const whole = cards.filter((c) => box(c).bottom <= start.top + 2).length; if (whole < Math.min(4, cards.length)) bad.push('only ' + whole + ' lifts whole on the first screen'); }
@@ -96,7 +96,6 @@ export const liftFrontScenario = {
     await p.evaluate(`document.querySelector('#plan-row [data-ex="db-bench"]').click()`); must((await part('wrong', 'the bench press, wrong')) === 'Elbows too wide', 'the bench press says another mistake'); must((await part('in', 'getting in')) === 'First: knees kick the weights up', 'the way in has no words'); must(await p.evaluate(`[...${at}.querySelectorAll('.ll-way img')].every((i) => i.complete && i.naturalWidth)`), 'the way in has no pictures');
     await p.evaluate(`document.querySelector('#plan-row [data-ex="hammer-curl"]').click()`); await p.waitFor(`${at}?.getAttribute('lift') === 'hammer-curl'`, 'the hammer curl again');
     await p.tap('#front-back'); await p.waitFor(`!document.getElementById('pick').dataset.one`, 'all lifts, by the button');
-    await p.evaluate(`document.getElementById('front-plan').click(); new Promise((ok) => setTimeout(ok, 900))`); must((await p.evaluate(`document.getElementById('front-week').getBoundingClientRect().top`)) < 200, 'Plan does not go to the plan'); await shot('phone, the plan');
     await p.evaluate(`scrollBy(0, 700); new Promise((ok) => setTimeout(ok, 200))`); await shot('phone, further down');
     tell();
     return { screens: DAYS.length * SIZES.length * 2, firstPictureAt: Math.max(...tops) };

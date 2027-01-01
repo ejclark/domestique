@@ -3,18 +3,8 @@
  * Cyan is the plan and what is picked, lime is done, amber a missed day, the light outline is today: as everywhere on the page.
  */
 
-/* ---------- the week at a glance, on the start screen ---------- */
-.st-lift button.st-strip { display: flex; gap: 4px; width: 100%; min-height: 0; margin: 6px 0 12px; padding: 0; border: 0; border-radius: 10px; }
-.st-day { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; justify-items: center; padding: 7px 0; border-radius: 10px; background: var(--track); color: var(--strong); font: 700 14px/1.2 var(--font-text); }
-.st-day b { font: 600 13px/1.2 var(--font-num); color: var(--muted); }
-.st-day:not([data-state="open"]) { flex-grow: 1.4; } /* a workout's name needs the room a rest day doesn't */
-.st-day[data-state="open"] { background: none; color: var(--muted); font-weight: 500; }
-.st-day[data-state="done"] :is(b, span) { color: var(--ok); }
-.st-day[data-today] { box-shadow: 0 0 0 2px var(--strong) inset; }
-.st-day[data-today] b { color: var(--strong); }
-
-/* These screens have the page to themselves: the foot of the page (which build, your account) waits */
-body.st-lift:has(:is(#week-panel, #settings-panel, #usual):not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
+/* These screens have the page to themselves: its foot (which build, your account) stands on Plan alone, whatever the screen */
+body.st-lift:has(:is(#pick, #week-panel, #usual):not([hidden])) > :is(p[data-build], p[data-home]) { display: none; }
 .st-lift main:has(> :is(#week-panel, #settings-panel, #usual):not([hidden])) { padding-bottom: 14px; }
 .st-lift :is(.st-wks, .st-set, .st-usual) > .st-sheet-bar h1 { font-size: 30px; }
 .st-lift :is(.st-wks, .st-set) h2 { margin: 18px 0 6px; }

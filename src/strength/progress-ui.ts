@@ -3,9 +3,9 @@
  * address of its own, strength.html#progress, so it can be bookmarked and the phone's Back closes it. Adding a tape reading
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
-import { progressView, progressRow, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.ts';
+import { progressView, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.ts';
 import { localDay } from '../day.ts';
-import { anyNotCounted, drawLast } from './not-counted-ui.ts';
+import { drawLast } from './not-counted-ui.ts';
 import { readBody, saveTape, tapeFault } from './body-log.ts';
 import { sourceFor } from './sources.ts';
 import { weightText } from './words.ts';
@@ -114,11 +114,6 @@ function takenOut() {
 /** @param o notCounted: a lift isn't to count, or is after all */
 export function wireProgress({ store, rows, storage, canOpen, notCounted }: {store: import('./store.ts').StrengthStore, rows: Loose|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}) {
   let turn = 0;
-
-  /** The row on the start screen: there once a workout is saved. */
-  const draw = () => { const line = progressRow(store.sessions, Date.now()); $('progress-row').hidden = !line; $('progress-sub').textContent = line; if (!line) onlyThose(); };
-  /** No workout that counts so far, but one that was left out: the way to count it after all is still there. */
-  const onlyThose = async () => { if (anyNotCounted(await rows?.all().catch(() => []) ?? []) && !store.sessions.length) { $('progress-row').hidden = false; $('progress-sub').textContent = 'None counted so far'; } };
 
   async function drawSheet() {
     const mine = ++turn;
@@ -231,7 +226,6 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
     $('progress-sheet').hidden = true;
     if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
-    draw();
   }
 
   /** What the address says, shown. */
@@ -255,5 +249,5 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
   onPlace(look);
   /** Lifts came in from another device while it was open. */
   const refresh = () => { if (!$('progress-sheet').hidden) drawSheet(); };
-  return { draw, open, look, refresh };
+  return { open, look, refresh };
 }

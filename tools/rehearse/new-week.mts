@@ -164,7 +164,7 @@ async function week(l, { shots = '' }: { shots?: string } = {}) {
   const took: Loose = {};
   for (const [id, name, n] of DAYS) {
     await l.open(at(n));
-    if (id === 'bonus') { check(await l.p.evaluate(`document.getElementById('bonus-row').checkVisibility()`), 'the spare day does not offer the bonus'); await l.p.tap('#bonus-row'); }
+    if (id === 'bonus') { const extra = `[...document.querySelectorAll('#day-add-list button')].find((b) => b.dataset.pull === 'bonus')`; check(await l.p.evaluate(`Boolean(${extra}?.checkVisibility())`), 'the spare day does not offer the bonus'); await l.p.evaluate(`${extra}.click()`); }
     const title = await l.text('today-title');
     check(new RegExp(`^Today, \\w+day · ${name} ·`).test(title), `day ${n + 1} should open on ${name}: ${title}`);
     if (shots) await l.shot(`${shots}-${id}-start`);
@@ -211,7 +211,7 @@ async function pickFour(l) {
   return next;
 }
 /** What the first screen offers. */
-const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('left-row'), open: see('open-lift'), easy: see('easy-row'), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('today-next') }; })()`);
+const offered = (l) => l.p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), t = (id) => document.getElementById(id).textContent; return { left: see('left-over'), row: see('front-line') && /left/.test(t('front-line')), open: see('open-lift'), easy: see('front-line') && /easy/.test(t('front-line')), start: see('start') && t('start'), title: t('left-title'), moved: t('left-moved'), today: t('today-title'), next: t('day-add') }; })()`);
 /** The Monday: it opens on Bench and rows, offers nothing of the Saturday, goes to its end and leaves the Saturday's saved sets as they were. */
 async function monday(l, before, shots) {
   const goes = (await l.saved()).sessions, rows = await l.rows();
@@ -303,13 +303,12 @@ const scenarios = [
     check(JSON.stringify(now.lifts) === JSON.stringify(was.lifts) && JSON.stringify(now.sessions) === JSON.stringify(was.sessions), 'a saved lift changed');
     check(JSON.stringify(await l.rows()) === JSON.stringify(rowWas), 'the row that is copied online changed');
     check(/^Last: Easy day, /.test(await l.text('last')), `the lift from before does not show: ${await l.text('last')}`);
-    check(/^Next: Bench and rows on Monday/.test(await l.text('today-next')), `on Thursday night the first workout is Monday’s: ${await l.text('today-next')}`);
-    check(/^Today, \w+day · Done$/.test(await l.text('today-title')) && /^Next: Bench and rows on Monday/.test(await l.text('today-next')) && await l.p.evaluate(`document.getElementById('bonus-row').hidden`), 'just lifted, and it asks for more');
+    check(/^(Today, \w+day|Tonight) · Easy day · done$/.test(await l.text('today-title')) && /^Want more\?Bench/.test(await l.text('day-add')), `on Thursday night it is done, and the next one is Bench: ${await l.text('today-title')} ${await l.text('day-add')}`);
     await l.shot('buttons-first-open');
     await l.p.evaluate(`document.getElementById('note-options').children[0].click()`);
     // Monday starts from what was lifted
     await l.open(at(0));
-    check(await l.p.evaluate(`document.getElementById('week-note').hidden`), `the first Monday opens with a question: ${await l.text('note-title')}`);
+    check(await l.p.evaluate(`document.getElementById('front-line').hidden`), `the first Monday opens with a question: ${await l.text('note-title')}`);
     const plan = await l.p.evaluate(`document.getElementById('plan').textContent`);
     const bench = was.lifts['db-bench'].weight;
     check(bench !== 20, `the easy day left the bench where the program starts it, so this proves nothing: ${JSON.stringify([was.lifts['db-bench'], rowWas[0]?.log.filter((x) => x.ex === 'db-bench')])}`);
