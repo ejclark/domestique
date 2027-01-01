@@ -43,7 +43,7 @@ async function strandedRide(p, base) {
   await p.waitFor(`(JSON.parse(localStorage.getItem('ride-coach:current-log') ?? '{}').samples ?? []).length > 4`, 'the ride to be written down', 20000);
   await p.evaluate(`{ const k = 'ride-coach:current-log', d = JSON.parse(localStorage.getItem(k)); for (const s of d.samples) Object.assign(s, { watts: 150, hr: 120 }); sessionStorage.setItem('ridden', JSON.stringify(d)); }`);
   await p.send('Page.reload');
-  await p.waitFor(`Boolean(document.querySelector('[data-finish-act="resume"]')?.checkVisibility())`, 'the ride to be offered again');
+  await p.waitFor(`Boolean(document.querySelector('[data-finish-act="resume"]')?.checkVisibility())`, 'the ride to be offered again'); await wait(1000); // a tap right after it came up is taken for a slip
 }
 
 /** Each pile: how several features come to speak at the same moment. */
@@ -142,10 +142,10 @@ export const saysScenario = {
 };
 
 const mine = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (mine) { // the pile-ups, as pictures
+if (mine) (async () => { // the pile-ups, as pictures; not awaited at the top, since run.mjs takes this file in
   const { PIXEL_6 } = await import('./devices.mjs'), { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws), p = await cdp.page(PIXEL_6); let n = 0;
   const shot = async (name, s) => { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `${n += 1}.png`), Buffer.from(data, 'base64')); console.log(`${n}.png`, name, JSON.stringify(s)); };
   await saysScenario.run(p, site.url, null, { shot }).then((m) => console.log('all well', JSON.stringify(m)), (e) => console.log(e.message));
   cdp.ws.close(); await b.stop(); site.close(); process.exit(0);
-}
+})();

@@ -11,7 +11,7 @@ import { ANSWERS, saysScenario } from './says.mjs';
 const diag = ANSWERS.filter(([w]) => w === 'Copy diagnostics'), box = ANSWERS.filter(([w]) => w === 'the code of a friend');
 /** Something put right behind a change of the line. */
 const onLine = (js) => `new MutationObserver((_, o) => { const n = document.getElementById('diag-note'); o.disconnect(); ${js} o.observe(n, { childList: true, characterData: true, subtree: true }); }).observe(document.getElementById('diag-note'), { childList: true });`;
-const gone = `new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.dataset?.part === 'atom.hear') n.remove(); }).observe(document.body, { childList: true });`;
+const gone = `for (const n of document.querySelectorAll('[data-part="atom.hear"]')) n.remove(); new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.dataset?.part === 'atom.hear') n.remove(); }).observe(document.body, { childList: true });`;
 const note = (words, how = '') => `{ const n = document.createElement('p'); n.id = 'warn'; n.className = 'warn'; n.textContent = '${words}'; ${how} document.getElementById('pause')?.checkVisibility() && document.body.append(n); }`;
 /** [what, the change, a word of what has to be said, which answers, which piles] */
 const FAULTS = [
