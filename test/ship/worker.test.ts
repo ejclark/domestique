@@ -30,8 +30,8 @@ function phone(src = SW) {
     const text = f === 'files.json' ? from.json : from.all[f]; return text === undefined ? new Response('no such page', { status: 404 }) : new Response(text, { headers: { 'content-type': f.endsWith('.html') ? 'text/html' : 'text/javascript' } });
   };
   const wake = () => {
-    const on: Loose = {}, self = { registration: { scope: HOME }, skipWaiting() {}, addEventListener: (n, h) => { on[n] = h; }, clients: { claim: async () => { p.claimed += 1; }, get: async (id) => windows.get(id), matchAll: async () => [...windows.values()] } };
-    vm.runInNewContext(src, { self, caches, fetch, crypto, URL, Response, TextDecoder, Promise, Map, Set, Uint8Array, Object, JSON, String, Date: { now: () => p.now }, btoa, decodeURIComponent, setTimeout: (f) => setImmediate(f), console }); p.on = on;
+    p.on = {}; const self = { registration: { scope: HOME }, skipWaiting() {}, addEventListener: (n, h) => { p.on[n] = h; }, clients: { claim: async () => { p.claimed += 1; }, get: async (id) => windows.get(id), matchAll: async () => [...windows.values()] } };
+    vm.runInNewContext(src, { self, caches, fetch, crypto, URL, Response, TextDecoder, Promise, Map, Set, Uint8Array, Object, JSON, String, Date: { now: () => p.now }, btoa, decodeURIComponent, setTimeout: (f) => setImmediate(f), console });
   };
   wake();
   const settle = async (l) => { for (let i = 0; i < l.length; i++) await l[i]; };
