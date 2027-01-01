@@ -1,0 +1,4 @@
+FAIL  the plain buttons do what they say  14801 ms  only 16 buttons pressed, at dinner: "Let’s eat"; 2 did not load, first 404 http://127.0.0.1:44053/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":21975,"results":[{"name":"the plain buttons do what they say","device":"pixel6","ok":false,"ms":14801,"why":"only 16 buttons pressed, at dinner: \"Let’s eat\"; 2 did not load, first 404 http://127.0.0.1:44053/favicon.ico","errors":[]}]}
+(node:2620) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
