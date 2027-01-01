@@ -1,0 +1,13 @@
+lift.S.intro=0,lift.S.near=false,lift.S.play=false,lift.S.p= -> 1
+Math.round(lift.S.p) -> 10
+['after drag up, pose',Math.round(lift.S.p)] -> ["after drag up, pose",26]
+(()=>{const i=lift.M.pose(lift.S.shown),e=document.querySele -> 1
+['tapped his arm',lift.S.focus,lift.S.elbow] -> ["tapped his arm","biceps",false]
+['tap again leaves',lift.S.focus] -> ["tap again leaves","biceps"]
+document.getElementById('bWrong').click(),lift.S.wrong -> true
+document.getElementById('bRest').click(),lift.S.phase -> "rest"
+document.getElementById('bMic').hidden -> false
+document.getElementById('about').click(),document.getElement -> true
+errors []
+(node:3030) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
