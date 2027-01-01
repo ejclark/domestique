@@ -952,7 +952,7 @@ export class Buddy {
     if (phase === 'ready' && this.checked(mine)) return keep('check');
     let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
     if (!this.room && cmd && !parseHeard(mine) && this.tooSoon(cmd, mine, t)) cmd = null;
-    if (cmd && this.beganAgain(mine)) this.turn = null;
+    this.beganAgain(cmd, mine);
     const itself = cmd;
     if (!this.turn && this.session.phase !== 'checkin') cmd = this.inPassing(cmd, mine);
     const part = Boolean(itself && !cmd); // the end of a remark: told, and it changes nothing
@@ -1104,9 +1104,9 @@ export class Buddy {
   }
 
   /** "Make it", a breath, "make it 15": they began the same line again, so what stands open is only its first go and no story the order would be lost in. */
-  beganAgain(text: string): boolean {
+  beganAgain(cmd: object|null, text: string) {
     const { texts = [], notes = [] } = this.turn ?? {};
-    return texts.length === 1 && !notes.length && normal(text).startsWith(`${normal(texts[0])} `);
+    if (cmd && texts.length === 1 && !notes.length && normal(text).startsWith(`${normal(texts[0])} `)) this.turn = null;
   }
 
   /** The moment, in words, that a line is about. */
