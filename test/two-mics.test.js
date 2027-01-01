@@ -81,5 +81,5 @@ test('the headers are for this page alone: no other page asks for its helper, an
   for (const f of ['src/app.js', 'src/strength/main.js', 'src/talk-listen.js']) assert.doesNotMatch(read(f), /page-ear/);
   assert.doesNotMatch(read('two-mics-sw.js').replace(/caches\.open\('domestique-lists'\)\.then\(\(c\) => Promise\.all\(\['two-mics', 'how-said'\]/, ''), /caches/, 'of the app’s stores it touches two notes, the ones about these pages');
   for (const f of ['src/two-mics-page.js', 'src/how-said-page.js', 'src/page-store.js']) assert.doesNotMatch(read(f), /localStorage|indexedDB|sendBeacon|method: 'POST'|MediaRecorder/);
-  assert.match(read('.github/workflows/build-site.sh'), /two-mics\.html how-said\.html two-mics-sw\.js two-mics-worker\.js/);
+  assert.match(read('.github/workflows/build-site.sh'), /two-mics\.html how-said\.html two-mics-sw\.js two-mics-worker\.js two-mics-reader\.js/);
 });

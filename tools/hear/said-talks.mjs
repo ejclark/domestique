@@ -83,31 +83,5 @@ function people(dir, seed) {
 /** Longer, as high as before: pieces of 40 ms laid over each other. */
 function stretch(x, by) { const W = 640, H = 320, n = Math.floor(x.length * by), out = new Float32Array(n + W); for (let o = 0; o < n; o += H) { const a = Math.floor(o / by); let best = 0, top = -1e9; for (let d = -160; d <= 160; d += 4) { let s = 0; for (let i = 0; i < H; i += 4) s += out[o + i] * (x[a + d + i] ?? 0); if (s > top) { top = s; best = d; } } for (let i = 0; i < W; i += 1) out[o + i] += (x[a + best + i] ?? 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / W)); } return out.slice(0, n); }
 
-/**
- * Real people reading aloud, whole sentences (LibriSpeech, CC BY 4.0), each with a few things put in afterwards, at the word times the engine gave for the untouched reading.
- * @param {{who: string, sound: Float32Array, words: [string, number, number][]}[]} all @returns {{voice: string, truth: object[], sound: Float32Array}[]}
- */
-export function planted(all, seed) {
-  const rnd = dice(seed);
-  return all.map(({ who, sound, words }) => {
-    const n = words.length, truth = words.map(([w]) => ({ word: w.toLowerCase().replace(/[^a-z']/g, '') })), cuts = [], at = (s) => Math.round(s * 16000);
-    const spots = [0.12, 0.38, 0.62, 0.84].map((q) => Math.min(n - 6, Math.floor((q + rnd() * 0.08) * n))), kinds = ['silence', 'lean', 'silence', 'lean'];
-    spots.forEach((i, k) => {
-      if (kinds[k] === 'silence') { const s = at((words[i][2] + words[i + 1][1]) / 2), hole = [0.9, 1.3, 2][k % 3]; truth[i].after = hole; cuts.push([s, s, roomTone(sound, hole)]); return; }
-      let j = i; while (j < n - 3 && !LONG.test(truth[j].word)) j += 1;
-      const a = at(words[j][1]), b = at(words[j][2]), x = sound.slice(a, b), by = 1.19, m = Math.floor(x.length / by), z = Float32Array.from({ length: m }, (_, q) => { const p = q * by, f = Math.floor(p); return (x[f] + ((x[f + 1] ?? x[f]) - x[f]) * (p - f)) * 2.2; });
-      truth[j].lean = true;
-      cuts.push([a, b, stretch(z, 1.7).map((v) => Math.max(-1, Math.min(1, v)))]);
-    });
-    const parts = [];
-    let from = 0;
-    for (const [a, b, x] of cuts.sort((p, q) => p[0] - q[0])) { if (a < from) continue; parts.push(sound.subarray(from, a), x); from = b; }
-    parts.push(sound.subarray(from));
-    return { voice: `reader ${who}`, truth, sound: join32(parts) };
-  });
-}
-/** Silence as this room has it: the quietest quarter second, over and over. */
-function roomTone(x, sec) { const W = 4000; let best = 0, low = Infinity; for (let i = 0; i + W < x.length; i += 800) { let e = 0; for (let k = i; k < i + W; k += 8) e += x[k] * x[k]; if (e < low) { low = e; best = i; } } return Float32Array.from({ length: Math.round(sec * 16000) }, (_, i) => x[best + (Math.floor(i / W) % 2 ? W - 1 - (i % W) : i % W)]); }
-
 export const talks = (dir, seed = 1) => [...['pico', 'en-us', 'en-gb+m3', 'en-us+f3'].map((v, i) => talk(v, seed + i, dir)), ...people(dir, seed)];
 export { join32, read16 };

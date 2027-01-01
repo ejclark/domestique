@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { asPlain, asText, beats, marks, measure, pitch } from '../src/how-said.js';
 import { pageEar } from '../src/page-ear.js';
+import { cutAt, lay, spell, timer } from '../src/word-times.js';
 
 const RATE = 16000;
 /** A talk of buzzes: each word so many seconds long, so loud, so high, then so much quiet. */
@@ -65,13 +66,36 @@ test('the page gets a copy of the sound and the times of the words, and the last
   globalThis.MediaStreamTrackProcessor = class { constructor() { let n = 0; this.readable = { getReader: () => ({ read: async () => ((n += 1) > 4 ? new Promise(() => {}) : { done: false, value: { numberOfFrames: 1600, sampleRate: 16000, copyTo: (x) => x.fill(0.25), close() {} } }) }) }; } };
   try {
     let port = null;
-    const ear = pageEar({ engine: 'x', sound: async () => ({ stop() {} }), heard: (x) => got.push(x.length), tell: (k, d) => told.push([k, d?.words]), worker: () => (port = { postMessage: (d) => { sent.push(d.k); if (d.k === 'load') setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0); if (d.k === 'end') setTimeout(() => { port.onmessage({ data: { k: 'line', text: 'hi', done: true, at: '1', words: [['hi', 0, 0.2]] } }); port.onmessage({ data: { k: 'ended' } }); }, 0); }, terminate() {} }) });
+    const ear = pageEar({ engine: 'x', sound: async () => ({ stop() {} }), heard: (x) => got.push(x.length), tell: (k, d) => told.push([k, d?.sec]), worker: () => (port = { postMessage: (d) => { sent.push(d.k); if (d.k === 'load') setTimeout(() => port.onmessage({ data: { k: 'ready' } }), 0); if (d.k === 'end') setTimeout(() => { port.onmessage({ data: { k: 'line', text: 'hi', done: true, at: '1', from: 0, sec: 0.2 } }); port.onmessage({ data: { k: 'ended' } }); }, 0); }, terminate() {} }) });
     new ear.Recognition().start();
     for (let i = 0; i < 100 && got.length < 4; i += 1) await new Promise((ok) => { setTimeout(ok, 2); });
     await ear.end();
     ear.close();
     assert.deepEqual(got, [1600, 1600, 1600, 1600]);
-    assert.deepEqual(told.find(([k]) => k === 'line'), ['line', [['hi', 0, 0.2]]]);
+    assert.deepEqual(told.find(([k]) => k === 'line'), ['line', 0.2]);
     assert.equal(sent.at(-1), 'end');
   } finally { globalThis.MediaStreamTrackProcessor = was; }
+});
+
+/** A reader that is sure: piece by piece, a letter a moment. */
+const OF = new Map(['▁go', '▁', 'g', 'o', 'n', '▁home', '<blk>'].map((w, i) => [w, i])), sure = (ids) => { const lp = new Float32Array(ids.length * 7).fill(-20); ids.forEach((k, t) => { lp[t * 7 + k] = 0; }); return lp; };
+test('written words are laid where the small reader heard them', () => {
+  assert.deepEqual(spell('Go!', OF), [0]);
+  assert.deepEqual(spell('on', OF), [1, 3, 4]);
+  assert.deepEqual(spell('20', OF), [], 'a number has no pieces');
+  assert.deepEqual(lay(sure([6, 0, 0, 6, 6, 5, 6]), 7, ['Go', 'home.'], OF), [[1, 3], [5, 6]]);
+  assert.deepEqual(lay(sure([6, 0, 6, 0, 6]), 7, ['go', 'go'], OF), [[1, 2], [3, 4]], 'said twice');
+  assert.deepEqual(lay(sure([6]), 7, ['go', 'home'], OF), [null, null], 'no room for them');
+});
+test('a long talk is cut where it is quiet, and its times go on across the cut', async () => {
+  const x = new Float32Array(14 * 16000).fill(0.1), q = 11 * 16000;
+  x.fill(0, q, q + 3200);
+  const at = cutAt(x);
+  assert.ok(at >= q && at <= q + 3200 && at % 640 === 0, `cut at ${at / 16000}`);
+  const t = timer(async (s) => ({ size: 7, lp: sure(Array.from({ length: s.length / 640 }, (_, i) => (i === 25 ? 0 : 6))) })); // "go" one second into each part
+  for (let i = 0; i < 14; i += 1) t.give(x.slice(i * 16000, (i + 1) * 16000));
+  t.give(new Float32Array(32000));
+  const got = await t.words([{ text: 'Go', from: 0.8, sec: 1 }, { text: 'go 20', from: at / 16000 + 0.5, sec: 2 }], OF);
+  assert.deepEqual(got.map((w) => [w.word, !!w.lost]), [['Go', false], ['go', false], ['20', true]]);
+  [1, at / 16000 + 1, at / 16000 + 1].forEach((sec, i) => assert.ok(Math.abs(got[i].from - sec) < 0.05, `${got[i].word} at ${got[i].from}, not ${sec}`));
 });

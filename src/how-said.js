@@ -106,6 +106,7 @@ export function marks(given, cut = CUT) {
   w.forEach((x, i) => {
     if (x.after >= cut.pause && i < w.length - 1) out[i].after = Math.round(x.after * 10) / 10;
     if (FILL.test(x.word)) { out[i].fill = true; return; }
+    if (x.lost) return;
     if (i && x.word === w[i - 1].word && !/^(very|really|no|yeah|yes|so|that|had|bye)$/.test(x.word)) out[i - 1].again = true;
     if (i > 1 && x.word === w[i - 2].word && w[i - 1].word === w[i + 1]?.word && !out[i - 2].again) { out[i - 2].again = true; out[i - 1].again = true; }
     const last = x.after > 0.25 || i === w.length - 1, z = [(x.db - near(i, 'db')) / sd.db, x.high === null ? 0 : (x.high - near(i, 'high')) / sd.high, (Math.log2(x.long + 0.02) - usual) / sd.long - (last ? 1 : 0)]; // the last word before a stop is long for everybody

@@ -14,11 +14,16 @@ const MIC = `if (location.protocol.startsWith('http')) { window.streams = []; na
   const c = new AudioContext({ sampleRate: 48000 }), b = c.createBuffer(1, Math.ceil(TALKS * 48000), 48000), x = b.getChannelData(0), out = c.createMediaStreamDestination();
   TALK.forEach((w, i) => { const a = Math.round(TIMES[i][1] * 48000), n = Math.round(w.sec * 48000); for (let k = 0; k < n; k += 1) { let v = 0; for (let h = 1; h < 8; h += 1) v += Math.sin(2 * Math.PI * w.hz * h * k / 48000) / h; x[a + k] = v * w.loud * 0.4 * Math.min(1, k / 1000, (n - k) / 1000); } });
   const s = new AudioBufferSourceNode(c, { buffer: b }); s.connect(out); await c.resume(); window.play = () => s.start(); window.streams.push(out.stream); return out.stream; }; }`;
-/** The worker, made up: it counts the sound that comes, and once the whole talk is in writes its words. Its clock starts with the first piece that isn't silent. */
-const WORKER = `window.Worker = class { constructor() { this.n = 0; this.first = null; } say(d) { setTimeout(() => this.onmessage?.({ data: d }), 0); } terminate() {}
-  postMessage(d) { if (d.k === 'have') return this.say({ k: 'have', is: false }); if (d.k === 'load') { this.say({ k: 'loading', got: 80e6, all: 165e6 }); return setTimeout(() => this.say({ k: 'ready' }), 50); }
-    if (d.k === 'sound') { if (this.first === null) { const k = d.x.findIndex((v) => Math.abs(v) > 0.01); if (k >= 0) this.first = (this.n + k) / 16000 - TIMES[0][1]; } this.n += d.x.length; if (this.first !== null) this.say({ k: 'line', text: 'table window garden', done: false, at: '1', words: [] }); return; }
-    if (d.k === 'end') { this.say({ k: 'line', text: TALK.map((w) => w.word).join(' '), done: true, at: '1', words: TIMES.map(([w, a, b]) => [w, a + this.first, b + this.first]) }); this.say({ k: 'ended' }); } } }`;
+/**
+ * Both workers, made up. The listener counts the sound that comes and writes the talk; its clock starts with the first piece that isn't silent. The small reader
+ * is sure of each word from its first moment to its last.
+ */
+const WORKER = `window.Worker = class { constructor(url) { this.small = /reader/.test(url); this.n = 0; this.first = null; } say(d) { setTimeout(() => this.onmessage?.({ data: d }), 0); } terminate() {}
+  postMessage(d) { const names = [...new Set(TALK.map((w) => w.word))], size = names.length + 1;
+    if (d.k === 'have') return this.say({ k: 'have', is: false }); if (d.k === 'load') { this.say({ k: 'loading', got: 30e6, all: this.small ? 61e6 : 165e6 }); return setTimeout(() => this.say({ k: 'ready', pieces: [...names.map((w) => '▁' + w), '<blk>'].map((w, i) => w + ' ' + i).join('\\n') }), 50); }
+    if (d.k === 'read') { const T = Math.ceil(d.frames / 4), lp = new Float32Array(T * size).fill(-20); for (let t = 0; t < T; t += 1) { const at = t * 0.04 - window.FIRST, i = TIMES.findIndex(([, a, b]) => at >= a && at < b); lp[t * size + (i < 0 ? size - 1 : names.indexOf(TIMES[i][0]))] = 0; } return this.say({ k: 'read', id: d.id, lp, size }); }
+    if (d.k === 'sound') { if (this.first === null) { const k = d.x.findIndex((v) => Math.abs(v) > 0.01); if (k >= 0) window.FIRST = this.first = (this.n + k) / 16000 - TIMES[0][1]; } this.n += d.x.length; if (this.first !== null) this.say({ k: 'line', text: 'table window garden', done: false, at: '1', from: 0, sec: 1 }); return; }
+    if (d.k === 'end') { this.say({ k: 'line', text: TALK.map((w) => w.word).join(' '), done: true, at: '1', from: this.first, sec: TALKS }); this.say({ k: 'ended' }); } } }`;
 
 /** @param {object} p a page @param {{shot?: (name: string) => Promise<void>}} [o] from the first screen to the marks */
 export async function walkSaid(p, { shot = async () => {} } = {}) {

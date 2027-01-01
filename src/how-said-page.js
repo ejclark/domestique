@@ -4,7 +4,10 @@
  */
 import { asText, asPlain, marks, measure } from './how-said.js';
 import { pageEar } from './page-ear.js';
-import { ENGINE, ready, store, worker } from './page-store.js';
+import { features, pieces as spelled } from './hear.js';
+import { ENGINE, ready, second, store, worker } from './page-store.js';
+import { AT, FILES } from './reader-files.js';
+import { timer } from './word-times.js';
 
 const main = document.getElementById('said');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -55,26 +58,42 @@ function hearing(track, voice) {
   } };
 }
 
+/** The small reader that knows when each word was said. @param {(d: object) => void} tell @param {(why: Error) => void} fail */
+function reader(tell, fail) {
+  const w = second(), due = new Map();
+  let id = 0, up = null;
+  const loaded = new Promise((ok) => { up = ok; });
+  w.onerror = (e) => fail(new Error(e.message ?? 'its second worker never started'));
+  w.onmessage = ({ data: d }) => { if (d.k === 'ready') up(spelled(d.pieces)); else if (d.k === 'read') { due.get(d.id)(d); due.delete(d.id); } else if (d.k === 'fail') fail(new Error(d.why)); else tell(d); };
+  w.postMessage({ k: 'load', files: FILES, at: AT.href });
+  return { loaded, close: () => w.terminate(), read: (x) => new Promise((ok) => { const { data, frames } = features(x); id += 1; due.set(id, ok); w.postMessage({ k: 'read', id, data, frames }, [data.buffer]); }) };
+}
+/** Is the reader here, or away with it. @param {'have'|'drop'} k */
+const kept = (k) => new Promise((ok) => { const w = second(), end = (is) => { w.terminate(); ok(is); }; w.onmessage = ({ data: d }) => end(d.is); w.onerror = () => end(false); w.postMessage({ k, files: FILES }); });
+
 /** One talk, from the press to the words. */
 async function talk() {
   is('opening');
   const bar = el('progress', { max: 1, value: 0 }), note = p('Starting', 'small'), pieces = [], lines = new Map();
   bar.setAttribute('aria-label', 'How much has come');
-  let track = null, ears = null, lock = null, ear = null, n = 0, drawn = () => {}, over = () => {};
-  const close = () => { ear?.close(); ears?.close(); track?.stop(); lock?.release?.(); };
+  let track = null, ears = null, lock = null, ear = null, small = null, when = null, of = null, n = 0, drawn = () => {}, over = () => {};
+  const close = () => { ear?.close(); ears?.close(); small?.close(); track?.stop(); lock?.release?.(); };
   try {
     show(h1('Allow the microphone'), p('Chrome asks at the top left of the window.'));
     track = (await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } })).getAudioTracks()[0]; // with its gain evened out, a loud word is no louder than the rest
     lock = await navigator.wakeLock?.request('screen').catch(() => null);
     show(h1('Getting ready to listen'), bar, note);
     const died = new Promise((_, no) => {
-      ears = pageEar({ engine: ENGINE, worker, sound: async () => track, every: 0.3, tune: { word_timestamps: 'true' }, heard: (x) => { pieces.push(x); n += x.length; ear?.give(x); drawn(); if (n > MOST_SEC * 16000) over(); }, tell: (k, d) => {
-        if (k === 'loading' && d.all) { bar.value = d.got / d.all; note.textContent = d.got < d.all ? `${Math.round(d.got / 1e6)} of ${Math.round(d.all / 1e6)} MB` : 'All here. Waking it up.'; }
+      const loads = {}, share = (who, d) => { loads[who] = d; const all = Object.values(loads), got = all.reduce((s, q) => s + q.got, 0), whole = all.reduce((s, q) => s + q.all, 0); bar.value = got / whole; note.textContent = got < whole ? `${Math.round(got / 1e6)} of ${Math.round(whole / 1e6)} MB` : 'All here. Waking it up.'; };
+      small = reader((d) => share('reader', d), no);
+      ears = pageEar({ engine: ENGINE, worker, sound: async () => track, every: 0.3, heard: (x) => { pieces.push(x); n += x.length; ear?.give(x); when?.give(x); drawn(); if (n > MOST_SEC * 16000) over(); }, tell: (k, d) => {
+        if (k === 'loading' && d.all) share('listener', d);
         if (k === 'line') { lines.set(d.at, d); drawn(); }
         if (k === 'fail') no(new Error(d.why));
       } });
     });
-    await Promise.race([ears.load(), died]);
+    of = await Promise.race([Promise.all([small.loaded, ears.load()]).then(([map]) => map), died]);
+    when = timer(small.read);
     const live = el('div', { className: 'live' }, 'Go ahead, talk.'), clock = p('', 'small'), end = button('I’m done', 'end', () => over(), 'last');
     drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = `${Math.floor(n / 16000 / 60)}:${String(Math.floor(n / 16000) % 60).padStart(2, '0')}`; };
     ear = hearing(track, () => lines.size > 0);
@@ -86,10 +105,11 @@ async function talk() {
     end.disabled = true;
     end.textContent = 'One moment';
     await Promise.race([ears.end(), new Promise((ok) => { setTimeout(ok, LATE_MS); }), died]);
+    const words = await Promise.race([when.words([...lines.values()], of), died]);
     close();
     const x = new Float32Array(n);
     pieces.reduce((at, q) => { x.set(q, at); return at + q.length; }, 0);
-    finish(x, [...lines.values()]);
+    finish(x, words);
   } catch (err) {
     close();
     console.warn('how you say it', err);
@@ -110,15 +130,8 @@ function markOf(kind, label, word, sec) {
 const all = () => [...main.querySelectorAll('.mark')], wrong = () => all().filter((b) => b.ariaPressed === 'true');
 const tally = () => { const n = all().length, w = wrong().length; main.querySelector('#tally').textContent = `${n} ${n === 1 ? 'mark' : 'marks'}${w ? `, ${w} not true` : ''}. Press a mark that isn’t true.`; };
 
-/** The words with their times as the line has them written, commas and all. */
-function timed({ text, words }) {
-  const as = text.trim().split(/\s+/);
-  return words.map(([word, from, to], i) => ({ word: as.length === words.length ? as[i] : word, from, to }));
-}
-function finish(x, lines) {
-  const words = lines.flatMap(timed);
+function finish(x, words) {
   const said = marks(measure(x, words));
-  if (words.length < 5 && lines.map((l) => l.text).join(' ').split(' ').length > 9) { show(h1('It heard you, but not when'), p('The part of the listener that times your words didn’t come along. This is a fault of ours; your words are gone.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   if (words.length < 5) { show(h1('It heard almost nothing'), p('Is the right microphone picked? Click the icon left of the address to see.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   const heard = el('div', { className: 'talk heard' });
   for (const w of said.words) {
@@ -147,11 +160,11 @@ async function begin() {
   }
   if (!(await ready('how-said').catch(() => true))) return;
   if (!globalThis.crossOriginIsolated) { show(h1('The page couldn’t set itself up'), p('Nothing was downloaded.'), button('Load it again', 'start', () => location.reload(), 'last')); return is('unable'); }
-  const have = await store('have', true), part = !have && await store('have'), mb = part ? 82 : 247;
+  const ear = await store('have'), have = ear && await kept('have'), mb = ear ? 61 : 226;
   show(h1('How you say it, beside what you say'), p('Talk for a minute or two, about anything. Then you see your words twice: as Claude gets them today, and with the silences, the words you lean on and the changes of pace.'),
-    p(`Your voice stays in this page and is gone when you close it. Nothing is sent, and your words leave only if you copy them. ${have ? 'The listener is already here.' : `${part ? 'The listener is here; the part that times your words' : 'The listener'} downloads once, ${mb} MB, from its makers, Moonshine.`}`, 'small'),
+    p(`Your voice stays in this page and is gone when you close it. Nothing is sent, and your words leave only if you copy them. ${have ? 'The listener is already here.' : `${ear ? 'The listener is here. A small second one, for when each word was said,' : 'It'} downloads once, ${mb} MB.`}`, 'small'),
     button(have ? 'Start talking' : `Download ${mb} MB and start`, 'start', talk, 'last'));
-  if (have) main.append(button('Delete the 247 MB', 'drop', async () => { await store('drop'); begin(); }, 'quiet'));
+  if (have) main.append(button('Delete the 226 MB', 'drop', async () => { await Promise.all([store('drop'), kept('drop')]); begin(); }, 'quiet'));
   main.querySelector('#start').focus({ preventScroll: true });
   is('start');
 }
