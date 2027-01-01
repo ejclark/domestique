@@ -1,0 +1,11 @@
+ok  two halves say what the whole list would, 2000 times
+ok  standing and on the bench: red with the work is refused on db-bench
+ok  standing and on the bench: another man on row is refused
+NO  standing and on the bench: nothing is said of bodyweight-squat, which is as it was
+   it said, after 36 s: bodyweight-squat: he is 23.6 off his usual skin, darker; db-bench: his skin changes color with the work, by 36.1, in places 37.1; db-bench: he is 17.2 off his usual skin, darker; row: he is 10.9 off his usual skin, paler
+ok  leaning, curling and on the floor: red with the work is refused on curl
+ok  leaning, curling and on the floor: another man on push-up is refused
+NO  leaning, curling and on the floor: nothing is said of incline-press, which is as it was
+   it said, after 35 s: incline-press: he is 14.2 off his usual skin, darker; curl: his skin changes color with the work, by 36.2, in places 37.2; curl: he is 17.3 off his usual skin, darker; push-up: he is 14.7 off his usual skin, paler
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
