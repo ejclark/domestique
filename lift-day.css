@@ -223,8 +223,8 @@
 
   }
 }
-/* a small phone: the unit under its number, or "12.5 lb each" has no room between the two */
-@media (orientation: portrait) and (max-width: 399.98px) { .st-lift #pick:not([hidden], [data-open="true"]) { & .st-tile-words .st-lbs-n { flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; & > * { line-height: 1; } } } }
+/* a phone: the unit under its number, or "12.5 lb each" has no room between the two */
+@media (orientation: portrait) and (max-width: 599.98px), (orientation: landscape) and (max-height: 420px) and (pointer: coarse) { .st-lift #pick:not([hidden], [data-open="true"]) { & .st-tile-words .st-lbs-n { flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; & > * { line-height: 1; } } } }
 @media (orientation: portrait) and (max-width: 379.98px) {
   .st-lift #pick:not([hidden], [data-open="true"]) { --step: 38px; --lb: 18px; --lift: 14px; --name: 34px; & > .st-far { gap: 9px; } & .st-wd b { font-size: 11.5px; } }
 }
