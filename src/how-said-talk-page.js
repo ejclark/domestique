@@ -35,6 +35,13 @@ const COUNTS = 2;
 /** One line for his Terminal: his own copy of the app beside the lifting one, answered by his own Claude Code. */
 const LAPTOP = 'cd ~/Developer && { [ -d domestique-talk ] || git clone --depth 1 https://github.com/ejclark/domestique.git domestique-talk; } && cd domestique-talk && git pull -q --ff-only && npm run talk';
 
+/** A voice of this computer's own: a browser's "Google" voices are spoken far away, and the answers hold his thoughts. Where there is none, the browser picks. */
+function Spoken(text) {
+  const u = new SpeechSynthesisUtterance(text), own = speechSynthesis.getVoices().filter((v) => v.localService && /^en\b/i.test(v.lang)), v = own.find((x) => x.default) ?? own[0];
+  if (v) { u.voice = v; u.lang = v.lang; }
+  return u;
+}
+
 const partner = createPartner({ storage: phone });
 const judged = () => { try { return JSON.parse(phone.getItem(K.talkTrial)) ?? []; } catch { return []; } };
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
@@ -49,7 +56,7 @@ async function talk() {
   let turn = null;
   const begin = () => { turn = { at: n / 16000, parts: [], when: timer(ears.read) }; };
   const says = p('', 'whose'), its = p('', 'its'), live = el('div', { className: 'live' }), when = p('', 'small'), spent = p('', 'small'), note = p('', 'small');
-  const voice = createBuddyVoice({ onHealth: (h) => { note.textContent = h === 'ok' ? '' : 'This computer’s voice didn’t speak. The answer is on the screen.'; } });
+  const voice = createBuddyVoice({ Utterance: Spoken, onHealth: (h) => { note.textContent = h === 'ok' ? '' : 'This computer’s voice didn’t speak. The answer is on the screen.'; } });
   const main1 = button('Over to you (Space)', 'turn', () => (floor.whose === 'his' ? hand() : floor.whose === 'claude' ? stop() : again()), 'last');
   const draw = () => {
     root.dataset.whose = floor.whose;
@@ -196,7 +203,7 @@ function verdict(list) {
 /** No key here yet: his own, pasted into this page, or his laptop's Claude plan. */
 function door() {
   const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no', 'send');
-  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key. It stays in this browser and goes only to Claude.', input), actionNode('Use this key', { does: 'save', type: 'submit', id: 'keep', class: 'no' }));
+  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key, best one with a low spending limit. It stays in this browser and goes only to Claude.', input), actionNode('Use this key', { does: 'save', type: 'submit', id: 'keep', class: 'no' }));
   told.setAttribute('role', 'status');
   show(h1('Who answers you?'), p('Free, on your own Claude plan: paste this into Terminal on your Mac. The page opens from there.'), el('pre', { textContent: LAPTOP }), copy, p('Or here, for less than 10 cents per ten minutes:'), form, told);
   is('door');

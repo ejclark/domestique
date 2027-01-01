@@ -23,6 +23,9 @@ marks his words and stops there. Whether marks help a talk can't be told from ma
   0075, and fetches the listeners' files from the public site, because no checkout has them.
 - **Kept: a line a talk** (marks or not, got him or not, length, cost), in that browser only. Never a word.
 
+- **Answers are spoken by a voice of the computer's own.** A browser's "Google" voices are spoken on Google's machines, and an answer holds his thoughts (a fresh reader, Jan 1).
+- **His key lies where the ride keeps it**, which every page under the same github.io name could read. That is so since 0036; a name of its own for the app would end it.
+
 ## Rejected
 - Answering after some seconds of silence: every length is somebody's pause.
 - A balanced order instead of a coin: he sees each result, so he could work out the next.
