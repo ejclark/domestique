@@ -1,0 +1,22 @@
+{
+  "before": "0cfec9491dbb3edde0952e2daa9273bf0b11117b",
+  "after": "de5fa04ec5097d4199475334c50a3689b5b9087c",
+  "paths": 2,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/hooks/review.mjs",
+      "test/ship/quick.test.ts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 16
+  },
+  "skipped": [],
+  "kept": []
+}
