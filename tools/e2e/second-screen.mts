@@ -83,6 +83,8 @@ export const secondScreenScenario = {
       await clear('a set');
 
       p.doing = 'a rest, on both';
+      const apartBy = JSON.parse(await laptop.evaluate(`JSON.stringify(performance.getEntriesByType('resource').filter((e) => /\\/live\\/[1-9]/.test(e.name)).map((e) => Math.round(e.startTime)).map((t, i, all) => t - all[i - 1]).slice(1))`));
+      console.log(`second screen: with a workout on, the laptop asked every ${apartBy.join(', ')} ms`);
       for (const x of [mob, laptop]) await x.evaluate(WATCH);
       await mob.tap('#done');
       await mob.waitFor(`${SCREEN} === 'rest'`, 'the phone’s rest');
