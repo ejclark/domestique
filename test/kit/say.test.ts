@@ -1,8 +1,6 @@
-/** What the kit says (src/kit/say, ADR 0152): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order; and no message is written any other way. */
+/** What the kit says (src/kit/say, ADR 0152): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { saidLine, saidNode, say, drawn, hear, GONE_MS, MEETS_MS } from '../../src/kit/say/said.ts';
 import { notes, first, fits, ORDER, READ_MS, SLIP_MS } from '../../src/kit/say/notes.ts';
 
@@ -125,95 +123,4 @@ test('the button says how many wait, in one word more for two; and news behind t
 test('a note without a place in the order is refused, and every place says why it is there', () => {
   assert.throws(() => lane().n.set('sale', {}), /sale has no place in ORDER/);
   for (const [k, o] of Object.entries(ORDER)) assert.ok(o.why.split(' ').length > 4, k);
-});
-
-const SRC = new URL('../../', import.meta.url);
-const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
-const files = list('src', ':(glob)*.html').filter((f) => /\.(m?[jt]s|html)$/.test(f) && !f.startsWith('src/kit/say/')).map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
-
-const HOW = `We have this message. The answer to a press, in its place: say(), saidLine() or saidNode() from src/kit/say/said.ts, heard by itself. A note that comes by itself, over a screen: a place in ORDER and notes.set() from src/kit/say/notes.ts.
-Neither fits? Name it in OTHERS (test/kit/say.test.ts) by a piece of its text, with why, in a few words. That list is what the kit doesn't have yet.`;
-
-/** Files left out whole, to be moved later. None today. */
-const LATER = /^$/;
-/** What only looks like a message, or is one that the kit can't bring: a piece of its text, and why. */
-const OTHERS = {
-  'id="boot-failed"': 'shown by the style sheet when no script of ours came to run',
-  'id="pf-summary"': 'a reading: how many sensors are ready, with the list under it',
-  'id="voice-check-state"': 'the small line of a button, part of its words',
-  'id="rests"': 'a reading: which stretch of the curve is picked',
-  'id="talk-said"': 'the coach\'s own strip: what is said aloud, written',
-  'id="talk-check-list"': 'a list that grows with what the microphone heard',
-  'id="hear"': 'a page of one screen at a time, read whole at each step',
-  'id="said"': 'a page of one screen at a time, read whole at each step',
-  "shout.setAttribute('role', 'alert')": 'not moved yet: the talk page says that it hears nothing',
-  "told.setAttribute('role', 'status')": 'not moved yet: the talk page says how the talk stands',
-  'id="two"': 'a page of one screen at a time, read whole at each step',
-  'id="dn"': 'the dish itself: a swipe puts the next one in its place',
-  'class="gear-lost"': 'a sign in the corner: an icon and one word',
-  "offer.textContent = 'Feedback saved": 'the button that was pressed says so itself',
-  "e.target.textContent = 'Copied'": 'the button that was pressed says so itself',
-  "quick.textContent = 'Copied, now paste it'": 'the button that was pressed says so itself',
-  'id="buddy-state"': 'how the microphone stands, all the time',
-  'id="week-note"': 'a question with its answers, held by the plan',
-  'id="ask-box"': 'a question with its answers, and the coach asks it aloud',
-  "box.setAttribute('role', 'status')": 'a question with its answers: this weight, or the safe one',
-  'id="can-say"': 'a list of what can be said, when they ask for it',
-  'class="st-set-next"': 'a reading: the next workout as the settings make it',
-  'id="body-pick"': 'the name of the part they picked, over its own page',
-  'class="st-pos-words"': 'the step of a lesson, read as it turns',
-  "if (many) { text.setAttribute('aria-live'": 'a tip in a row of them, read as it turns',
-  'setTimeout(() => stood.remove(), MELT': 'the picture before, melting into the next',
-};
-const WORDS = '(?:Copied|Saved|Sent|Deleted|Kept|Not saved|Not sent|Done[.:]|Couldn.?t|Could not|Can.?t|Something went wrong|Try again|[\\w ]{0,24} (?:saved|copied|failed)\\b)';
-/** Ways a message is written by hand: what gives each away. */
-const SIGNS = [
-  [/(?<![\w-])aria-?live(?![\w-])(?!['"`]?\s*[=,:\]]+\s*\\?['"`]off)/gi, 'a live region'],
-  [/(?<![\w-])role\b['"`\]]*\s*[=,:]\s*\\?['"`](?:status|alert|log)\b/g, 'a live region'],
-  [/<output\b|(?<![.\w$])[\w$.]+\(\s*['"`]output['"`]/g, 'a live region'],
-  [/\bariaNotify\b/g, 'words handed to a screen reader'],
-  [/(?:\bclass(?:Name)?|\bid)\b\s*[=:]\s*\\?["'`][^"'`<>]*?(?<![a-z])(?:toast|snack(?:bar)?|flash-?(?:note|message)|notice|notification|alert)s?(?![a-z])/gi, 'named as a message'],
-  [new RegExp(`\\.(?:textContent|innerText|innerHTML)\\s*=\\s*['"\`](?:<[^>]*>)*${WORDS}`, 'g'), 'an answer nobody hears'],
-  [new RegExp(`\\.(?:replaceChildren|append|prepend)\\(\\s*['"\`]${WORDS}`, 'g'), 'an answer nobody hears'],
-  [new RegExp(`\\btextContent\\s*:\\s*['"\`]${WORDS}`, 'g'), 'an answer nobody hears'],
-  [/setTimeout\(\s*(?:\(\)|function ?\(\))\s*(?:=>)?\s*\{?\s*(?:void )?[\w$.?]+\.(?:remove\(\)|hidden = true|classList\.(?:remove|add)\()/g, 'something that goes away by a clock'],
-];
-/** Comments out, lines and places kept. Only whole ones: a // in an address is no comment. */
-const bare = (t, html) => t.replace(html ? /<!--[^]*?-->/g : /\/\*[^]*?\*\/|(?<=^|[\s;,{}()])\/\/ [^\n]*/g, (m) => m.replace(/[^\n]/g, ' '));
-/** What is written by hand in a file, in words. */
-function byHand(f, text, known = OTHERS) {
-  const t = bare(text, f.endsWith('.html')), out = [];
-  for (const [sign, what] of SIGNS) for (const m of t.matchAll(sign)) {
-    const from = Math.max(t.lastIndexOf('<', m.index), t.lastIndexOf('\n', m.index), m.index - 160), near = t.slice(Math.max(0, from), m.index + 160).split('\n')[t[from] === '\n' ? 1 : 0] ?? '';
-    if (Object.keys(known).some((k) => near.includes(k))) continue;
-    out.push(`${f}:${t.slice(0, m.index).split('\n').length}: ${what}: ${near.trim().slice(0, 110)}`);
-  }
-  return out;
-}
-
-test('no page and no script writes a message of its own', () => {
-  assert.deepEqual(files.filter(([f]) => !LATER.test(f)).flatMap(([f, t]) => byHand(f, t)), [], HOW);
-});
-
-test('each line in a page is letter for letter what the kit writes', () => {
-  let n = 0;
-  for (const [f, t] of files) for (const [whole, tag, attrs] of t.matchAll(/<([a-z]+)((?:\s+[\w-]+="[^"]*"|\s+[\w-]+)*)>/g)) if (/\sdata-said\b/.test(attrs)) {
-    const is = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));  n += 1;
-    assert.equal(saidLine('', { tag, ...is }), `${whole}</${tag}>`, f);
-  }
-  assert.ok(n >= 11, `only ${n} lines found: does this still read them?`);
-});
-
-test('planted, each is caught: ways somebody would write a message of their own; and what is none passes', () => {
-  const caught = ['<p role="status"></p>', "<p role='alert'>x</p>", '`<p class="x" role=\\"status\\">${t}</p>`', "n.setAttribute('role', 'status')", 'n.setAttribute("aria-live", "polite")', "n.ariaLive = 'assertive'", "el('p', { role: 'alert' })", "el('p', { 'aria-live': 'polite' })", "n.role = 'status'",
-    '<output id="x"></output>', "doc.createElement('output')", 'el("output", {})', "document.ariaNotify('Saved')", '<div class="x-toast">', "make('div', { className: 'snackbar' })", '<p id="alert">', "said.textContent = 'Copied.'", '$("x").textContent = "Couldn\'t copy here."', "n.innerHTML = '<b>Saved</b>'", 'n.textContent = `Ride saved`',
-    "box.replaceChildren('Copied')", "el('p', { textContent: 'Not saved: no room.' })", 'setTimeout(() => note.remove(), 3000)', 'setTimeout(() => { n.hidden = true; }, 4000)', "setTimeout(() => n.classList.remove('up'), 2000)"];
-  for (const t of caught) assert.ok(byHand('src/x.js', t, {}).length >= 1, t);
-  const fine = ['<section aria-live="off">', "node.ariaLive = 'off'", '<div role="alertdialog">', '<button role="switch">', "// role=\"status\" was here\n", '/* aria-live="polite" */', "say(note, 'Copied.')", "action('Save', { does: 'save' })", "b.textContent = 'Save'", "const toast = (r) => many(r)", "statusOf('log')", "h.textContent = 'Saved workouts'.length", "setTimeout(() => show(''), 3000)", 'class="alerted"', "import { say } from './kit/say/said.ts'"];
-  assert.deepEqual(fine.filter((t) => byHand('src/x.js', t, {}).length), ["h.textContent = 'Saved workouts'.length"], 'a title that begins with such a word has to be named: the one price of it');
-  assert.equal(byHand('src/x.js', "a.textContent = 'Copied'; // offer.textContent = 'Feedback saved").length, 1, 'a comment excuses nothing');
-});
-
-test('what is named here is still there, and says why', () => {
-  for (const [k, why] of Object.entries(OTHERS)) { assert.ok(why.split(' ').length > 5, k); assert.ok(files.some(([f, t]) => !LATER.test(f) && t.includes(k)), `${k}: take its line out`); }
 });

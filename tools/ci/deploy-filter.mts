@@ -16,10 +16,10 @@ import { pathToFileURL } from 'node:url';
 
 const REPO = process.env.GITHUB_REPOSITORY || 'ejclark/domestique';
 
-/** Paths that never reach the served site's behavior: docs, metrics, the agent kit, Markdown. */
-export const DOCS_ONLY = [/^docs\//, /^metrics\//, /^\.claude(-plugin)?\//, /\.md$/];
+/** Paths that never reach the served site's behavior: docs, metrics, the agent kit, Markdown, and tests, but not their fixtures: the site takes some along. */
+export const DOCS_ONLY = [/^docs\//, /^metrics\//, /^\.claude(-plugin)?\//, /\.md$/, /^test\/(?!fixtures\/)/];
 
-/** True when a path is docs, metrics, kit or Markdown. */
+/** True when a path is docs, metrics, kit, a test or Markdown. */
 export const isDocsPath = (path) => DOCS_ONLY.some((re) => re.test(path));
 
 /**
@@ -34,7 +34,7 @@ export function decide(live: string|null, cmp: {status?: string, files?: {filena
   if ((cmp.files ?? []).length >= 300) return { deploy: true, reason: 'file list truncated at 300' };
   const site = files.filter((f) => !isDocsPath(f));
   if (site.length) return { deploy: true, reason: `${site.length} site file(s) changed since live ${live}, first ${site[0]}` };
-  return { deploy: false, reason: `only docs, metrics, kit or Markdown changed since live ${live}` };
+  return { deploy: false, reason: `only docs, metrics, kit, tests or Markdown changed since live ${live}` };
 }
 
 /** The short sha in the live version.json ("abc1234 2026-12-19T10:00Z"), or null. */

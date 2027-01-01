@@ -17,10 +17,10 @@ const MOST_MS = Number(process.env.QUICK_MS || 2000);
 const isTest = (f: string) => /^test\/.*\.test\.ts$/.test(f);
 
 /** A test that reads every script itself (no handmade button, no day worked out twice): in one of these two places they take a third of a second. */
-const readsAll = (f: string, text: string) => /^test\/(?:kit\/)?[^/]+$/.test(f) && /readdirSync|ls-files/.test(text);
-/** The tests to run: those that changed, those that import a changed file themselves, and with a script of the app those that read them all. @param textOf the files of the repo and what is in them */
+const readsAll = (f: string, text: string) => /^test\/(?:kit\/)?[^/]+$/.test(f) && /readdirSync|ls-files|ci\/files\.mts/.test(text);
+/** The tests to run: those that changed, those that import a changed file themselves, and with a script of the app, or a lesson about them, those that read them all. @param textOf the files of the repo and what is in them */
 export function touched(changed: string[], textOf: Map<string, string>): string[] {
-  const ours = new Set(changed), app = changed.some((f) => f.startsWith('src/')), out = changed.filter((f) => isTest(f) && textOf.has(f));
+  const ours = new Set(changed), app = changed.some((f) => /^(src|test\/lessons)\//.test(f)), out = changed.filter((f) => isTest(f) && textOf.has(f));
   for (const [f, text] of textOf) {
     if (!isTest(f) || ours.has(f)) continue;
     if ((app && readsAll(f, text)) || [...text.matchAll(/(?:from|import\(?)\s*['"](\.{1,2}\/[^'"]+)['"]/g)].some(([, to]) => ours.has(normalize(join(dirname(f), to))))) out.push(f);
