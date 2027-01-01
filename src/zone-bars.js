@@ -135,7 +135,7 @@ export function zoneLine({ now, target, tail, clockTail = true }) {
  * @param {string|null} [d.nextKind] the next step's kind (work, rest...), for the countdown's words
  * @param {string|null} [d.stepKind] this step's kind: in a rest or cool-down easier is fine, never "go harder"
  */
-export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, whyOpen = false, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }) {
+export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHeading = null, zoneMs = null, drift = null, next = null, nextIn = null, held = false, leftMs = null, lost = [], fallback = null, hot = null, nextKind = null, stepKind = null, inBandMs = null, capped = false }) {
   const parts = [];
   const said = [];
   // the coached metric's row goes on top, so the first thing the eye lands on is the instruction
@@ -357,7 +357,7 @@ export function zoneBarsSvg({ live, ftp, maxHr, band = {}, lead = 'power', hrHea
   if (drifting) said.push(driftLine(drift));
   const svg = `<svg class="trace-svg zb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said.join(', ')}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
   // the reason behind the drift line, a tap away: why, whether it's bad, what to do (live-09)
-  const why = drifting ? `<details class="zb-why"${whyOpen ? ' open' : ''}><summary>Why drink?</summary><p>${driftWhy(drift)}</p></details>` : '';
+  const why = drifting ? `<details class="zb-why"><summary>Why drink?</summary><p>${driftWhy(drift)}</p></details>` : '';
   return { svg, html: svg + why };
 }
 
