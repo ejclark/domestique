@@ -71,7 +71,8 @@ export const easierDayScenario = {
     await p.waitFor(`location.pathname.endsWith('ride.html') && document.readyState === 'complete'`, 'the ride page');
     await shown('vo2');
     need(!(await p.evaluate('location.search')).includes('pick'), 'the address still picks the ride');
-    await p.evaluate(`document.getElementById('wk-more').click(); document.querySelector('[data-plan="endurance"]').click(); location.reload()`);
+    await p.evaluate(`document.getElementById('wk-more').click(); document.querySelector('[data-plan="endurance"]').click(); window.before = true; location.reload()`);
+    await p.waitFor(`!window.before && document.readyState === 'complete'`, 'the page loaded again'); // the old page shows his pick too, and was asked while it went away
     await shown('endurance');
     need((await on()) === 'endurance', 'a reload took his later pick back');
   },
