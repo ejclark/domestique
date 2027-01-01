@@ -82,7 +82,7 @@ export class Session {
   declare reopened: any; declare countOf: any; declare getIn: any; declare waitsFor: any; declare joined: number;
   declare nextLead: any; declare leadIn: any; declare reached: any; declare got: number; declare sures: number;
   declare sureOn: any; declare calledBack: number; declare calledAt: number; declare dropped: any[]; declare chosen: any;
-  declare sore: boolean; declare raised: Set<any>; declare limits: any[]; declare times: any; declare awayMs: number; declare aliveAt: number;
+  declare sore: boolean; declare doubts: {unsureAt: number|null, lowered: Record<string, number>}; declare raised: Set<any>; declare limits: any[]; declare times: any; declare awayMs: number; declare aliveAt: number;
   declare restAt: number; declare stillFrom: any; declare asked: boolean; declare moves: any[]; declare warmUp: any;
   declare trail: any[]; declare undone: any[]; declare page: any;
   /**
@@ -120,6 +120,7 @@ export class Session {
     this.dropped = null; // the plan as it was before a lift was skipped, while Undo can still bring it back
     this.chosen = {}; // the lifts whose next weight was picked by hand or voice since their last set, each with the set it was picked during, or -1
     this.sore = false; // something hurts today, told before it or during it: no weight comes back up by itself (progression.ts heldToday)
+    this.doubts = { unsureAt: null, lowered: {} }; // when something unsure was last said, and when a lift last went down (buddy-doubt.ts): kept through a reload
     this.raised = new Set(); // lifts that already went up a step today (buddy-plan.ts), by voice or by tap
     this.limits = []; // what was asked about a raise and what they answered (limits-live.ts)
     this.times = {}; // of the set to come, kept with it once done: wait (a lift not done yet began to be set up), ready (they said so), go (GO was called)
@@ -142,8 +143,8 @@ export class Session {
 
   /** Everything it takes to carry on after the page has closed, as plain data. */
   snapshot() {
-    const { sore, steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd, restAt, moves, warmUp, joined } = this;
-    return { sore, ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, ...(moves.length && { moves: structuredClone(moves) }), ...(warmUp && { warmUp }), raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd, restAt, ...(joined && { joined }) }) };
+    const { sore, doubts, steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, raised, taught, limits, times, stillFrom, asked, quick, got, restSec, restEnd, restAt, moves, warmUp, joined } = this;
+    return { sore, doubts, ...(this.undone.length && { undone: this.undone }), steps, phase, i, log, pending, startedAt, awayMs, dropped, chosen, ...(moves.length && { moves: structuredClone(moves) }), ...(warmUp && { warmUp }), raised: [...raised], ...(taught && { taught }), limits, times, stillFrom, ...(asked && { asked }), ...(quick && { short: { got } }), ...(phase === 'rest' && { restSec, restEnd, restAt, ...(joined && { joined }) }) };
   }
 
   /**
@@ -152,7 +153,7 @@ export class Session {
   static restore(data: ReturnType<Session['snapshot']>, { now, savedAt, restSec = 30 }: {now: number, savedAt: number, restSec?: number}) {
     const s = new Session(data.steps);
     Object.assign(s, { phase: data.phase, i: data.i, log: data.log, pending: data.pending, startedAt: data.startedAt, awayMs: data.awayMs ?? 0, dropped: data.dropped ?? null, undone: data.undone ?? [], taught: data.taught ?? null, chosen: typeof data.chosen === 'string' ? { [data.chosen]: -1 } : data.chosen ?? {}, // one lift's name, before a pair could have two
-       sore: Boolean(data.sore), raised: new Set(data.raised), moves: data.moves ?? [], warmUp: data.warmUp ?? null, limits: data.limits ?? [], times: data.times ?? {} });
+       sore: Boolean(data.sore), doubts: data.doubts ?? s.doubts, raised: new Set(data.raised), moves: data.moves ?? [], warmUp: data.warmUp ?? null, limits: data.limits ?? [], times: data.times ?? {} });
     if (s.phase === 'set') s.reopened = s.i;
     if (data.short) Object.assign(s, data.short, { quick: true }); // "did you get them all?" is still open
     s.gone(Math.max(0, now - (data.stillFrom ?? savedAt))); // it may have stood still before it closed

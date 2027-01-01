@@ -1,5 +1,5 @@
 /** What the coach hears beside a weight that goes down: whether it is a light day, or may be for something that hurts (maybe-hurt.ts, ADR 0157). Mixed into Buddy. */
-import { maybeHurt, notRight, plainOrder } from './maybe-hurt.ts';
+import { maybeHurt, plainOrder, saysLighter, saysNothing } from './maybe-hurt.ts';
 import type { Session } from './session.ts';
 
 /** A remark this close to a weight going down, before or after, is about it. */
@@ -11,7 +11,6 @@ interface Doubts {
   session: Session; now: () => number; mode: string; how: {hurt?: () => void}|null;
   /** What the line being answered asks for is an order and nothing more. */
   plain: boolean;
-  wrongAt: number; lowered: Map<string, number>;
   weighed: {steps: Session['steps'], at: Map<string, number>}|null;
 }
 /** Each lift's weight, as its last set has it. */
@@ -20,16 +19,15 @@ const weights = (steps: Session['steps']) => new Map<string, number>(steps.filte
 export const doubt = {
   /** A line of theirs, before it does anything. */
   weighReason(this: Doubts & typeof doubt, text: string, confidence = 0) {
-    const t = this.now(), half = confidence > 0 && confidence < HALF_HEARD;
+    const t = this.now(), half = confidence > 0 && confidence < HALF_HEARD, { doubts } = this.session;
     this.wentLighter();
     if (maybeHurt(text)) this.hurts();
-    const order = plainOrder(text);
-    if (half || (!order && notRight(text))) {
-      this.wrongAt = t;
-      if (this.mode === 'wrap') this.hurts(); // the page asks what went wrong: there it is about the whole of it
-      for (const [ex, at] of this.lowered) if (t - at < NEAR_MS) this.session.doubt(ex);
+    if (half || !saysNothing(text)) {
+      doubts.unsureAt = t;
+      if (this.mode === 'wrap') this.hurts(); // there it is about the whole of it
+      for (const [ex, at] of Object.entries(doubts.lowered as Record<string, number>)) if (t - at < NEAR_MS) this.session.doubt(ex);
     }
-    this.plain = order;
+    this.plain = plainOrder(text);
   },
 
   hurts(this: Doubts) {
@@ -38,12 +36,15 @@ export const doubt = {
   },
 
   /** Does what is being answered make a light day? Then the coach may say that the usual weight comes back. */
-  forToday(this: Doubts): boolean { return this.plain && this.now() - this.wrongAt >= NEAR_MS; },
+  forToday(this: Doubts): boolean {
+    const at = this.session.doubts.unsureAt;
+    return this.plain && (at === null || this.now() - at >= NEAR_MS);
+  },
 
   /** Something done later for what they said, once they had stopped or Claude had answered. */
   inTheirWords<T>(this: Doubts & typeof doubt, said: string, act: () => T): T {
     this.wentLighter();
-    this.plain = plainOrder(said);
+    this.plain = saysLighter(said);
     const did = act();
     this.wentLighter();
     this.plain = true;
@@ -52,13 +53,12 @@ export const doubt = {
 
   /** Has a weight gone down since it was last looked at, by the line just answered or by a tap? */
   wentLighter(this: Doubts & typeof doubt) {
-    const { steps } = this.session, was = this.weighed;
+    const { steps, doubts } = this.session, was = this.weighed;
     if (was?.steps === steps) return;
     const at = weights(steps);
-    this.weighed = { steps, at };
     for (const [ex, lb] of at) {
       if (!(lb < was?.at.get(ex))) continue;
-      this.lowered.set(ex, this.now());
+      doubts.lowered[ex] = this.now();
       if (!this.forToday()) this.session.doubt(ex);
     }
     this.weighed = { steps: this.session.steps, at };

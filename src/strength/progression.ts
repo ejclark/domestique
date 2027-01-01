@@ -221,12 +221,15 @@ export function liftUpdates(workout, next, lifts: Record<string, {weight?: numbe
     }
     out[it.ex] = keep;
   });
-  return workout.sore ? { ...out, ...settled(workout, next, lifts, out) } : out;
+  return workout.sore ? { ...out, ...settled(workout.earlier ?? {}, lifts, out) } : out;
 }
 
-/** A day something hurt: a lighter weight from before it was told stays too, set on the list (`day`) or lifted in an earlier go of the same workout. */
-function settled(workout: {items: {ex: string, before?: number}[]}, next: {action: string, from?: number}[], lifts: Record<string, {day?: number, last?: string}>, out: Record<string, unknown>) {
+/** A day something hurt: a lighter weight from before it was told stays too, set on the list (`day`) or lifted in an earlier go that day. */
+function settled(earlier: Record<string, number>, lifts: Record<string, {day?: number, last?: string}>, out: Record<string, unknown>) {
   const open = Object.entries(lifts).filter(([ex, l]) => l.day && !out[ex]).map(([ex, l]) => [ex, { weight: l.day, day: 0, last: 'hold' }]);
-  const goneOn = workout.items.flatMap((it, k) => (it.before && lifts[it.ex]?.last === 'light' ? [[it.ex, { weight: next[k].from, day: 0, last: 'hold' }]] : []));
-  return Object.fromEntries([...open, ...goneOn]);
+  const before = Object.entries(earlier).filter(([ex]) => lifts[ex]?.last === 'light' && !out[ex]).map(([ex, weight]) => [ex, { weight, day: 0, last: 'hold' }]);
+  return Object.fromEntries([...open, ...before]);
 }
+
+/** What each lift was last done at in these workouts, the oldest first. */
+export const lastDone = (rows: {log?: {ex: string, kind: string, weight: number}[]}[]): Record<string, number> => Object.fromEntries(rows.flatMap((r) => r.log ?? []).filter((l) => l.kind === 'work').map((l) => [l.ex, l.weight]));

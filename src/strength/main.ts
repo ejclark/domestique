@@ -52,7 +52,7 @@ import { drawWarm, moveFigure } from './gentle-ui.ts';
 import { MOVE_WORDS, moveNow, moveUnder, movesFor, skipMove, tickMove } from './between.ts';
 import { holdLine } from './hold-line.ts';
 import { summarize, sessionLifts, plannedLifts } from './summary.ts';
-import { heldToday, nextForWorkout, liftUpdates } from './progression.ts';
+import { heldToday, lastDone, nextForWorkout, liftUpdates } from './progression.ts';
 import { comingAim, loadAim } from './next-load.ts';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.ts';
 import { historyOf } from './limits.ts';
@@ -215,6 +215,8 @@ const readGoes = (): Promise<void> => tookIn.then(() => liftRows?.all()).catch((
   if (!run && !$('pick').hidden) drawPick();
   if (!run && !$('summary').hidden) drawDone();
 });
+/** Today's workouts so far, the oldest first. */
+const goneToday = (now = Date.now()) => goes.filter((r) => !r.discarded && liftDay(r.at) === liftDay(now)).toSorted((a, b) => a.at - b.at);
 /** The last workout while it is open, now: also when all that is left of it moved to the next one. */
 function openNow(now = Date.now(), rows = goes) {
   const s = { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, planAt: store.data.planAt ?? store.data.startAt, now };
@@ -937,7 +939,7 @@ function begin(demo, picked = null, open = null, rest = null) {
     hurt = new HurtAsk({ storage: phone, workout: picked ?? vm.workout, kit, sessions: store.sessions, misses: store.data.misses, now, onDay: (w) => run?.hurt === hurt && fitDay(w, steps(w)), onClose: (o) => run?.hurt === hurt && hurtOver(o) });
     const workout = hurt.workout; // an answer from a moment ago already counts
     const session = new Session(steps(workout));
-    session.sore = hurt.sore.length > 0;
+    session.sore = hurt.sore.length > 0 || goneToday().some((r) => r.items?.length && r.items.every((it) => it.stays)); // told in an earlier go of today (progression.ts heldToday)
     run = { demo: false, hurt, limits: limitsFor(session, workout, hurt.sore), session, workout, kit, dayId: rest ? rest.dayId : picked ? null : vm.today.id, partOf: rest?.at ?? null, watch: watch.on() && !workout.straight && !(picked && store.data.watched) }; // reps still on their way from the day's workout are not replaced by an extra lift
     run.lessons = lessonsFor(session, now);
     run.pace = new Pace(session.steps, now, ownPace(store.sessions));
@@ -1004,7 +1006,7 @@ function fitDay(workout, steps) {
   run.session.replan(steps);
   run.limits.plan(workout);
   run.limits.sore = run.hurt.sore;
-  run.session.sore = run.hurt.sore.length > 0;
+  run.session.sore ||= run.hurt.sore.length > 0;
 }
 
 /** The question about what hurts is answered. off: nothing left to do today; go: they said they are ready in the same breath. */
@@ -2015,7 +2017,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!run) return;
   sheetOff();
   goOff();
-  const { session, kit, demo, dayId, watch: counted, past = [] } = run, workout = heldToday(run.workout, session);
+  const { session, kit, demo, dayId, watch: counted, past = [] } = run, workout = { ...heldToday(run.workout, session), earlier: lastDone(goneToday()) };
   clearInterval(run.timer);
   releaseWakeLock();
   const { partOf = null } = run;

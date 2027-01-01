@@ -206,7 +206,7 @@ export class Buddy {
     this.seen = new Set(); // lifts already set up
     this.loads = {}; // the last load announced per lift
     this.stood = {}; // the weights each lift stood at before they were changed (goesBackTo)
-    Object.assign(this, { plain: true, wrongAt: -Infinity, lowered: new Map(), weighed: null }); // buddy-doubt.ts
+    Object.assign(this, { plain: true, weighed: null }); // buddy-doubt.ts
     this.promised = null; // the lift it was last said of that its weight comes back, until they say otherwise (staysThere)
     this.lightSaid = new Set(); // lifts taken lighter, where it was said that their usual weight comes back (justToday)
     this.rest = null;

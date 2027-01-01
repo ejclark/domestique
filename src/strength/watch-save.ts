@@ -16,7 +16,7 @@ const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))
 export function pendingFrom({ session, workout, sum, before, after }) {
   const touched = Object.keys(after).filter((ex) => !same(before[ex], after[ex]));
   const pick = (from) => Object.fromEntries(touched.map((ex) => [ex, copy(from[ex]) ?? null]));
-  return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), ...(workout.sore && { sore: true }) };
+  return { at: session.startedAt, end: session.endedAt, name: sum.name, items: copy(workout.items), log: copy(session.log), before: pick(before), after: pick(after), ...(workout.sore && { sore: true }), ...(workout.earlier && { earlier: workout.earlier }) };
 }
 
 /** Put sets right in a finished workout: the reps, and what they changed for next time. A lift whose numbers changed since is left alone. */
@@ -27,7 +27,7 @@ function redo(d, p, rows, extra?) {
     const { unsure, ...rest } = r; // somebody has looked at it
     return { ...rest, reps: row.reps };
   });
-  const workout = { name: p.name, items: p.items, sore: p.sore };
+  const workout = { name: p.name, items: p.items, sore: p.sore, earlier: p.earlier };
   const kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
   for (const [ex, was] of Object.entries(p.before)) {
     if (kept.includes(ex)) continue;

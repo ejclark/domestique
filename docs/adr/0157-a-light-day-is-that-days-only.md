@@ -20,11 +20,12 @@ lifter's memory. On the real rules one such day lowered seven of seven upper-bod
 - **When in doubt whether something hurts, the lower weight stays**, and nothing is said of next time. A list of the words for it never ends (the release of Jan 1 was held for "my shoulder is
   acting up, make it 30"), so it goes the other way round (`maybe-hurt.ts`, `buddy-doubt.ts`):
   - A light day is a weight taken down by a tap or by a plain order: every word of the line is one that orders are made of, or says it's heavy or that they're tired.
-  - Anything else in the line, a line only half heard, or what Claude made of a remark: that lift stays where it is. So does one with something vaguely wrong ("feels off") said
-    within three minutes of it, before or after.
-  - A word of pain or illness, or a part of the body in anything but a question, at any time of the day: no weight comes back, whichever lift it was (`session.sore`). Told before the first
-    set, after the last, by tap, or a set stopped for it is the same. A lighter weight from earlier that day stays as well (`settled`).
-  - Told on the finish page, what was to come back is taken back in what is saved already (`saveHurt`).
+  - Anything else in the line, a line only half heard, or what Claude made of a remark or of a "yes": that lift stays where it is.
+  - So does one with any line within three minutes of it, before or after, that isn't surely about something else (`saysNothing`): a word the workout runs on ("done", "two left"), a
+    question, the app, how hard it was. "My lat is cranky" and "it's giving me trouble" are on no list, and needn't be. What was said and when a weight went down outlive a reload.
+  - A word of pain or illness, or a part of the body in anything but a question of form ("where do my elbows go"), at any time of the day: no weight comes back, whichever lift it was (`session.sore`). Told before the first
+    set, after the last, by tap, or a set stopped for it is the same. A lighter weight from earlier that day stays as well, in a workout already saved too (`settled`, `earlier`).
+  - Told on the finish page, or anything there that isn't surely about something else: what was to come back is taken back in what is saved already (`saveHurt`).
 
 ## Measured
 - 60 made-up lifters, nine weeks each, with one workout in ten a step lighter all through, on the rules before and after: of ~700 lifts taken lighter, the next time began
@@ -38,7 +39,7 @@ lifter's memory. On the real rules one such day lowered seven of seven upper-bod
 - A light week that ends by itself: left out. A date in the app nobody asked for, and one light day at a time does the same.
 
 ## Consequences
-- A wrong doubt costs them a weight to put back by hand. Of 2,147 made-up lines to a coach (`test/fixtures/to-whom.json`) 4% hold the day, most of them about a body.
+- A wrong doubt costs them a weight to put back by hand: "my shirt is stuck" a minute after "make it 30" is one. Of 2,147 made-up lines to a coach (`test/fixtures/to-whom.json`) 4% hold the day, most of them about a body.
 - No mark of it goes online, but the weights do: a lift that stayed down after one lighter day can mean that it hurt, or that they said "stay at 30".
 - Someone who really got weaker meets the old weight once before it comes down.
 - How often the weight that came back is turned down can be counted from the saved lifts, with nothing logged for it: `tools/strength/light-days.mts`.

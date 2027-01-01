@@ -34,11 +34,11 @@ function phone(mine: object = { weight: 35, reps: 10, guess: false, last: 'hold'
   store.setLifts({ [EX]: mine });
   const plan = () => dayPlan('u4a', { ...store.data, now: NOW }), bench = () => plan().items.find((it) => it.ex === EX);
   let n = 0;
-  const week = (sets: Sets, { sore = false, item = bench() }: {sore?: boolean, item?: Record<string, unknown>} = {}) => {
+  const week = (sets: Sets, { sore = false, earlier = {}, item = bench() }: {sore?: boolean, earlier?: Record<string, number>, item?: Record<string, unknown>} = {}) => {
     aims.forget();
     const at = NOW + (n += 1);
     const log = sets.map(([weight, reps, cut], k) => ({ kind: 'work', ex: EX, load: 'each', set: k + 1, weight, reps, rir: 2, ...(cut && { cut }) }));
-    const workout = heldToday({ name: 'Pretend day', items: [item as {ex: string}] }, { steps: [], log, sore });
+    const workout = { ...heldToday({ name: 'Pretend day', items: [item as {ex: string}] }, { steps: [], log, sore }), earlier };
     const sum = summarize(workout, log, kit, { startedAt: at, endedAt: at + 60000, setsPlanned: 4 }), before = { ...store.lifts };
     store.addSession({ dayId: 'u4a', at, setsDone: log.length, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, kit), before));
     return { sum, pending: pendingFrom({ session: { startedAt: at, endedAt: at + 60000, log }, workout, sum, before, after: store.lifts }) };
@@ -106,8 +106,8 @@ test('Q: "I had set it lighter, and then my shoulder hurt." The lighter weight f
   assert.deepEqual([out.bench().weight, out.store.lifts[EX].day], [30, 0], 'and when the lift was left out for it');
   const goes = phone(); goes.week([[30, 10], [30, 10]]);
   assert.equal(goes.bench().weight, 35);
-  goes.week([[25, 10], [25, 10]], { sore: true, item: { ...goes.bench(), weight: 25, asIs: true, before: 2 } });
-  assert.deepEqual([goes.bench().weight, goes.store.lifts[EX].last], [25, 'hold']);
+  goes.week([[25, 10], [25, 10]], { sore: true, earlier: { [EX]: 30 }, item: { ...goes.bench(), weight: 25, asIs: true, before: 2 } });
+  assert.deepEqual([goes.bench().weight, goes.store.lifts[EX].last], [30, 'hold']);
 });
 
 test('what is for today only, one reason at a time; the fewest reps of the plan are enough, and a mark of their own is added once', () => {
