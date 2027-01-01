@@ -1,0 +1,17 @@
+ok  seen: a switch that says its state
+ok  seen: a number nobody listens to
+ok  seen: a number without limits
+ok  seen: a list that isn't kept
+ok  seen: a switch that isn't kept
+ok  seen: a switch that turns back
+ok  seen: two picked at once
+ok  seen: something lies on a card
+ok  seen: a card that isn't kept
+ok  seen: a name that isn't kept
+ok  seen: a day that shows the other way round
+ok  seen: the place is lost on a pick
+ok  quiet: another look
+ok  quiet: other words on a switch
+12 faults and 2 harmless changes, 0 wrong
+(node:2610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
