@@ -1,7 +1,8 @@
 /** Lifting: the next program day on a lift day, or what was lifted today. Same day, minutes and nudge as strength.html. */
 import { programView } from '../strength/render.js';
 import { BONUS, DAYS, didDay } from '../strength/program.js';
-import { keepsDays, plannedOnDay, dayAt, liftDay } from '../strength/week-plan.js';
+import { keepsDays, plannedOnDay } from '../strength/week-plan.js';
+import { liftDay, dayAt } from '../day.js';
 import { bodyView, setsIn } from '../strength/areas.js';
 import { workoutSvg } from '../strength/body-map.js';
 import { moveFor } from '../strength/technique.js';

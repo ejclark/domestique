@@ -5,11 +5,11 @@
  */
 import { fileURLToPath } from 'node:url';
 import { PIXEL_6 } from './devices.mjs';
-import { pressesScenario, PRESSED } from './presses.mjs';
+import { LIFTER, LIFTING, pressesScenario, PRESSED } from './presses.mjs';
 import { Cdp, findChrome, launch, serve } from './run.mjs';
 
 const dead = (id) => `{ const o = document.getElementById('${id}'), n = o.cloneNode(true); o.replaceWith(n); }`, does = (id, d) => `document.getElementById('${id}').dataset.does = '${d}'`;
-const PREFS = 0, BUILD = 1;
+const PREFS = PRESSED[0], BUILD = PRESSED[1], PLAN = LIFTING[0], WEEK = LIFTING[1];
 /** [what, screen, what is done to the page, a word of what has to be said] */
 const LIES = [
   ['takes the key away and says it only opens', PREFS, does('talk-forget', 'open'), 'away'],
@@ -19,6 +19,8 @@ const LIES = [
   ['copies and says it only runs', BUILD, does('diag-copy', 'run'), 'out of the app'],
   ['says it opens a sample and opens nothing', BUILD, dead('sample-free'), 'nothing changed'],
   ['says gone for good on a button that copies', BUILD, does('diag-copy', 'delete'), 'out of the app'],
+  ['in Lifting: says it keeps a workout and keeps nothing', PLAN, dead('mark'), 'nothing changed'],
+  ['in Lifting: shuts nothing', WEEK, dead('week-close'), 'nothing changed'],
 ];
 const HARMLESS = [
   ['another class', BUILD, `document.getElementById('diag-copy').className = 'fit-use'`],
@@ -27,7 +29,7 @@ const HARMLESS = [
 const b = await launch(findChrome()), cdp = await Cdp.open(b.ws), site = await serve(fileURLToPath(new URL('../../', import.meta.url))), todo = [...LIES, ...HARMLESS]; let wrong = 0;
 await Promise.all([0, 1, 2].map(async () => { for (let t = todo.shift(); t; t = todo.shift()) {
   const [what, screen, plant, words] = t, p = await cdp.page(PIXEL_6); let said = '';
-  try { await pressesScenario.run(p, site.url, PIXEL_6, { screens: [PRESSED[screen]], plant }); } catch (e) { said = e.found ? e.message : `the walk itself broke at ${p.doing}: ${e.message}`; }
+  try { await pressesScenario.run(p, site.url, PIXEL_6, { screens: [screen], plant, ...(LIFTING.includes(screen) && { kept: LIFTER }) }); } catch (e) { said = e.found ? e.message : `the walk itself broke at ${p.doing}: ${e.message}`; }
   const ok = words ? said.includes(words) : !said; if (!ok) wrong += 1;
   console.log(`${ok ? 'ok ' : 'NO '} ${words ? 'seen' : 'quiet'}: ${what}${ok ? '' : `   it said: ${said || 'nothing'}`}`);
   await p.close();

@@ -70,7 +70,7 @@ import { findSecrets } from '../../src/shape.js';
 import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { holdsScenario } from './holds.mjs';
-import { pressesScenario } from './presses.mjs';
+import { liftPressesScenario, pressesScenario } from './presses.mjs';
 import { opensScenario } from './opens.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
@@ -940,6 +940,7 @@ export const SCENARIOS = [
   rideBarScenario,
   holdsScenario,
   pressesScenario,
+  liftPressesScenario,
   opensScenario,
   nightRideScenario,
   pausedScenario,

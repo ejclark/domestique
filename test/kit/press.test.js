@@ -30,6 +30,9 @@ test('open and its name follow from values: whether it stands open, and what the
 test('its name holds its words, wherever they stand in it', () => {
   assert.equal(action('How am I doing?', { does: 'run', named: 'Ask the coach: how am I doing, and what next?' }), `<button aria-label="Ask the coach: how am I doing, and what next?"${END('run')}>How am I doing?</button>`);
   assert.throws(() => action('Next day', { does: 'open', named: 'Delete the plan' }), /leaves out its words/);
+  assert.throws(() => action('1', { does: 'save', named: '11 reps' }), /leaves out its words/, 'whole words: 1 isn\'t in 11');
+  assert.match(action('−', { does: 'save', named: 'Lighter' }), /aria-label="Lighter"/, 'a sign has no word to hold');
+  assert.equal(action('Use 8', { does: 'save', named: undefined, about: null }), `<button${END('save')}>Use 8</button>`, 'nothing given is nothing said, as with its other values');
 });
 
 test('as an element it is the same button, and one press is one call', () => {
@@ -116,18 +119,16 @@ test('no script writes a plain button by hand: the library draws it', () => {
   assert.deepEqual(found, [], HOW);
 });
 
-/** Lifting hasn't moved over yet: its page and its own scripts are left out of the two checks below. Take the line out with the move. */
-const LATER = /^(strength\.html|src\/strength\/)/;
-/** In the ride's page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
-const IN_PAGES = {
+/** In a page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
+const IN_PAGES = { 'strength.html': Object.fromEntries(['shoulders', 'arms', 'core', 'chest', 'back', 'legs'].map((a) => [`body-${a}`, 'picks one of six: body-ui.js marks it'])), 'ride.html': {
   'data-plan': 'picks one of several', 'data-cue': 'picks one of several', 'adj-hr': 'picks one of two', 'adj-power': 'picks one of two', 'plan-level': 'shows a value, and its name can\'t hold it',
   start: 'held to finish: src/kit/hold draws it', 'effort-down': 'held: src/kit/hold draws it', 'effort-up': 'held: src/kit/hold draws it', 'sheet-down': 'held: src/kit/hold draws it', 'sheet-up': 'held: src/kit/hold draws it', 'adj-narrow': 'held: src/kit/hold draws it', 'adj-widen': 'held: src/kit/hold draws it',
-};
+} };
 const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
 const pages = list(':(glob)*.html').map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
 
 /** What is wrong with a page's buttons, in words: each plain one is, letter for letter, what action() writes from its own values. */
-function wrongIn(html, named = IN_PAGES) {
+function wrongIn(html, named = IN_PAGES['ride.html']) {
   const out = [];
   for (const [whole, tag, words] of html.replace(/<!--[^]*?-->/g, '').matchAll(/<button(?![\w-])((?:"[^"]*"|[^">])*)>([^]*?)<\/button>/g)) {
     const has = Object.fromEntries([...tag.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true]));
@@ -141,18 +142,22 @@ function wrongIn(html, named = IN_PAGES) {
 }
 
 test('no page writes a plain button of its own: each is letter for letter what the kit writes', () => {
-  assert.deepEqual(pages.filter(([f]) => !LATER.test(f)).flatMap(([f, t]) => wrongIn(t, f === 'ride.html' ? IN_PAGES : {}).map((w) => `${f}: ${w}`)), [], HOW);
-  assert.ok(pages.find(([f]) => f === 'ride.html')[1].match(/data-part="atom\.action"/g).length > 30, 'does this still read the ride page?');
+  assert.deepEqual(pages.flatMap(([f, t]) => wrongIn(t, IN_PAGES[f] ?? {}).map((w) => `${f}: ${w}`)), [], HOW);
+  for (const f of ['ride.html', 'strength.html']) assert.ok(pages.find(([p]) => p === f)[1].match(/data-part="atom\.action"/g).length > 30, `does this still read ${f}?`);
 });
 
 /**
  * Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called (createElement, el, make), not to a question such as closest('button').
  * How many in a file, and what they are. Not seen: a tag name that is held in a value.
  */
-const MADE = { 'src/start-steps.js': [1, 'a workout card: a drawing and five lines, picked'], 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'] };
+const MADE = { 'src/start-steps.js': [1, 'a workout card: a drawing and five lines, picked'], 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'],
+  'src/strength/main.js': [1, 'a lift on the card of the day: its picture and its numbers'], 'src/strength/front.js': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.js': [2, 'a lift with its picture, and a part of the body with its bar'],
+  'src/strength/finish/page.js': [1, 'how hard it was, one to ten: a bar that stays pressed'], 'src/strength/lift-tile.js': [1, 'a tile\'s own: a sign with a word under it, or its picture'], 'src/strength/live-ui.js': [1, 'a weight to choose: its name, a bar and a time'],
+  'src/strength/look-round.js': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.js': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.js': [1, 'a step of the way in: the one he is on is marked'],
+  'src/strength/settings-ui.js': [1, 'picks one of a few, each with a line under it'], 'src/strength/technique-ui.js': [1, 'a picture of the lift with its name'], 'src/strength/tips.js': [1, 'an arrow: a picture and no words'] };
 const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;
 test('no script makes a button of its own out of an element', () => {
-  for (const [f, t] of scripts) if (!LATER.test(f)) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
+  for (const [f, t] of scripts) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
 });
 
 test('planted, each is caught: ways somebody would write a plain button of their own; and what is another part passes', () => {
@@ -165,7 +170,7 @@ test('planted, each is caught: ways somebody would write a plain button of their
 });
 
 test('what is named here is still there', () => {
-  const ride = pages.find(([f]) => f === 'ride.html')[1];
-  for (const [k, why] of [...Object.entries(IN_PAGES), ...Object.entries(OTHERS), ...Object.entries(MADE).map(([f, [, w]]) => [f, w])]) assert.ok(why.split(' ').length > 3, `${k}: say why no part of the kit fits, in a few words`);
-  for (const k of Object.keys(IN_PAGES)) assert.ok(ride.includes(`id="${k}"`) || ride.includes(` ${k}="`), `${k}: take its line out`);
+  const named = Object.entries(IN_PAGES).flatMap(([f, all]) => Object.entries(all).map(([k, why]) => [f, k, why]));
+  for (const [k, why] of [...named.map(([, k, why]) => [k, why]), ...Object.entries(OTHERS), ...Object.entries(MADE).map(([f, [, w]]) => [f, w])]) assert.ok(why.split(' ').length > 3, `${k}: say why no part of the kit fits, in a few words`);
+  for (const [f, k] of named) { const t = pages.find(([p]) => p === f)[1]; assert.ok(t.includes(`id="${k}"`) || t.includes(` ${k}="`), `${k}: take its line out`); }
 });
