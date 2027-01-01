@@ -1,0 +1,36 @@
+[
+ {
+  "name": "side-sunday-laptop",
+  "words": 35,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Starter weights. Sign in Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-rest-laptop",
+  "words": 35,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ }
+]
