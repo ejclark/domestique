@@ -21,7 +21,7 @@ mkdirSync(out, { recursive: true });
 const site = await serve();
 /** The page in a set of the lift, its count on. */
 async function inSet() {
-  const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse);
   for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
   await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {

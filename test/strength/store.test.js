@@ -38,22 +38,20 @@ test('lift numbers, kit, settings and sessions survive a reload; reset drops a l
   assert.equal(new StrengthStore(mem, 0).lifts['db-bench'], undefined);
 });
 
-test('changing days per week clears the day being viewed', () => {
-  const st = new StrengthStore(memoryStorage(), 0);
+test('a workout looked at is not kept, and one an older page kept is gone', () => {
+  const st = new StrengthStore(older({ days: 4 }), FRI);
   st.setPrefs({ pick: 'f3b' });
-  assert.equal(st.data.pick, 'f3b');
-  st.setPrefs({ days: 2 });
-  assert.equal(st.data.pick, null);
+  assert.equal(st.data.pick, undefined);
 });
 
 const FRI = new Date(2026, 11, 25, 9).getTime();
-const MON = new Date(2026, 11, 28).getTime();
+const MON = new Date(2026, 11, 28).getTime(), TODAY = new Date(2026, 11, 25).getTime();
 const older = (more = {}) => { const mem = memoryStorage(); mem.setItem(KEY, JSON.stringify({ days: 3, startAt: 5, pick: 'f3b', lifts: { row: { weight: 35 } }, sessions: [{ dayId: 'f3a', at: 6 }], ...more })); return mem; };
 
-test('a phone that already lifts on the old three days moves to four, from Monday, with everything it saved; one tap undoes it', () => {
+test('a phone that already lifts on the old three days moves to four, from that day on, with everything it saved; one tap undoes it', () => {
   const mem = older();
   const st = new StrengthStore(mem, FRI);
-  assert.deepEqual([st.data.days, st.data.was, st.data.planAt, st.data.pick], [4, 3, MON, null]);
+  assert.deepEqual([st.data.days, st.data.was, st.data.planAt], [4, 3, TODAY]);
   assert.deepEqual([st.lifts, st.sessions, st.data.startAt], [{ row: { weight: 35 } }, [{ dayId: 'f3a', at: 6 }], 5]);
   assert.equal(new StrengthStore(mem, MON).data.was, 3, 'the note waits until it is answered');
   st.setPrefs({ days: 3 }, FRI);
@@ -69,7 +67,7 @@ test('nobody else is moved: two days, four days, a new phone', () => {
   for (const days of [2, 4]) assert.deepEqual([new StrengthStore(older({ days }), FRI).data.days, new StrengthStore(older({ days }), FRI).data.was], [days, null]);
   assert.equal(new StrengthStore(older({ days: 4 }), FRI).data.planAt, new Date(2026, 11, 25).getTime(), 'four days already: this week goes on');
   const fresh = new StrengthStore(memoryStorage(), FRI);
-  assert.deepEqual([fresh.data.days, fresh.data.was, fresh.data.planAt], [3, null, MON]);
+  assert.deepEqual([fresh.data.days, fresh.data.was, fresh.data.planAt], [3, null, TODAY]);
 });
 
 test('a phone too full to write still shows the four days, and loses nothing', () => {
@@ -81,7 +79,7 @@ test('a phone too full to write still shows the four days, and loses nothing', (
 
 test('picking the days again restarts the plan; the same number again does not', () => {
   const st = new StrengthStore(memoryStorage(), FRI);
-  st.setPrefs({ days: 4 }, MON + 86400000);
+  st.setPrefs({ days: 4 }, MON + 86400000 + 9 * 3600000);
   assert.equal(st.data.planAt, new Date(2026, 11, 29).getTime());
   st.setPrefs({ days: 4 }, MON + 3 * 86400000);
   assert.equal(st.data.planAt, new Date(2026, 11, 29).getTime());

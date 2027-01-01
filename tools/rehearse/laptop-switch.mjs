@@ -38,7 +38,7 @@ const go = (name, when, day) => ({ name, long: true, async run(p) {
     local.server.prependListener('request', (req, res) => { if (swapped) res.on('finish', () => asked.push(`${res.statusCode} ${req.url.split('?')[0]}`)); });
     const swap = () => { put(NEW, root); for (const f of changed) if (!existsSync(join(NEW, f))) rmSync(join(root, f), { force: true }); swapped = true; return local.touch(changed).length; };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.wrong = []; addEventListener('error', (e) => wrong.push(String(e.message ?? e.target?.src ?? e.target?.href))); addEventListener('unhandledrejection', (e) => wrong.push('promise: ' + String(e.reason?.stack ?? e.reason).slice(0, 300)));` });
-    await p.go(`http://localhost:${port}/strength.html?day=${day}`);
+    await p.go(`http://localhost:${port}/strength.html?look=${day}`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.evaluate('globalThis.before = true');
     await p.tap('#buddy-row'); // by taps: there is no microphone

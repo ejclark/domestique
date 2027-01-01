@@ -324,7 +324,7 @@ async function main(argv) {
   }
   keepAwake(); // after any starting over, so there is only ever one
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
-  const url = `http://localhost:${port}/${onlyTalk(argv) ? 'how-said-talk.html' : `strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`}`;
+  const url = `http://localhost:${port}/${onlyTalk(argv) ? 'how-said-talk.html' : `strength.html${/^\w+$/.test(day ?? '') ? `?look=${day}` : ''}`}`;
   console.log(onlyTalk(argv) ? `\nThink out loud at ${url}\n${STAYS}\n` : `\nLifting is at ${url}\n${STAYS}${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
   const stop = () => { claude?.close(); process.exit(0); };
   process.on('SIGINT', stop).on('SIGTERM', stop);

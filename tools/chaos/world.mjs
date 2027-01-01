@@ -300,7 +300,7 @@ export class Tab {
       matchMedia: (q) => ({ matches: /landscape/.test(q), addEventListener() {} }),
       localStorage: store(world.storage, true), sessionStorage: store(tab.session, false),
       navigator: { userAgent: 'made-up laptop', onLine: true, vibrate: () => true, wakeLock: { request: async () => ({ addEventListener() {}, release() {} }) } },
-      location: { hostname: 'localhost', origin: 'http://localhost:8765', href: 'http://localhost:8765/strength.html', search: tab.search ?? '', reload() {} },
+      location: { hostname: 'localhost', origin: 'http://localhost:8765', href: 'http://localhost:8765/strength.html', search: tab.search ?? world.search ?? '', reload() {} },
       speechSynthesis: {
         get speaking() { return Boolean(world.line); }, get pending() { return world.queue.length > 0; },
         speak: (u) => void world.queue.push(u),

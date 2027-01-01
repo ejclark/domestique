@@ -46,7 +46,7 @@ test('a week is judged once it is over: moving a workout inside its week costs n
   const monday = workoutsView(week1, noon('2027-01-04'));
   assert.deepEqual([monday.state, monday.text], ['yes', '1 missed. You can miss 5 more and still reach 30.'], 'one is inside what the goal can take');
   assert.equal(workoutsView([did('2026-12-25'), ...week1.slice(1)], noon('2027-01-04')).state, 'no', 'two in the first week is not');
-  assert.equal(workoutsView([], dayStart('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'one day left can’t hold four');
+  assert.equal(workoutsView([], noon('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'one day left can’t hold four');
   assert.equal(workoutsView([did('2027-01-03')], noon('2027-01-03')).text, 'You can miss 3 and still reach 30.', 'nor once today’s is done');
   assert.equal(workoutsView([...week1, did('2027-01-03')], noon('2027-01-04')).state, 'yes');
   assert.match(workoutsView([], noon('2026-12-27')).text, /starts Dec 28/);

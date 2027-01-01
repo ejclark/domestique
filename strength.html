@@ -142,6 +142,8 @@
         <p id="dropped" class="st-sub"></p>
         <!-- What is left of the last workout, once they said later (visits.js): its pictures again. Start carries on with it, and says so; the plan's next one is #start-day -->
         <button id="left-row" class="st-row-btn st-easy-row" type="button" hidden><b id="left-row-title"></b><span id="left-row-sub"></span></button>
+        <!-- Another day's workout is on the screen: the way back to today's is the big button, and this one's own, #start, the quiet one under it (render.js `look`) -->
+        <button id="look-back" class="st-primary st-look-back" type="button" hidden></button>
         <p id="boot-failed" class="st-boot" role="alert" hidden>A part of this page didn't load. Check the connection, then load it again. Your workouts are kept.</p>
         <button id="start" class="st-primary st-huge" type="button" disabled>Getting ready</button><!-- main.js gives it its words and lets it go; until then the guard above has it -->
         <button id="start-day" class="st-ghost" type="button" hidden></button>
@@ -174,6 +176,7 @@
       <!-- What today works on a laptop or a TV, all of it at a glance (day-map.js, strength-start.css): the body front and back, every lift, the next seven days -->
       <div id="day-body" class="st-day-map"></div>
       <div id="day-side" class="st-day-side"><ol id="day-lifts" class="st-day-lifts"></ol></div>
+      <p id="day-count" class="st-day-count"></p>
       <ol id="day-week" class="st-day-week" aria-label="The next seven days"></ol>
       <div class="st-rows">
         <!-- Your progress (progress-ui.js), the Past lifts room of the app map: also at strength.html#progress -->

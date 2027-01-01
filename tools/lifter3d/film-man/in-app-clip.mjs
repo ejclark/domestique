@@ -17,7 +17,7 @@ const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f)
 const out = resolve(opt('--out', 'clip')), lifts = opt('--lift', 'db-bench,curl').split(','), man = opt('--man', 'film'), day = opt('--day', 'easy'), sec = +opt('--sec', 9), FPS = 15;
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...x) { if (!window.noDrawing) real.apply(this, x); }; }`;
 mkdirSync(out, { recursive: true });
-const { width, height } = PIXEL_6.metrics, site = await serve(), p = await open(`${site.url}strength.html?lifter=3d-any&man=${man}${day && `&day=${day}`}`, width, height, {
+const { width, height } = PIXEL_6.metrics, site = await serve(), p = await open(`${site.url}strength.html?lifter=3d-any&man=${man}${day && `&look=${day}`}`, width, height, {
   before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`,
   first: async (send) => { await send('Emulation.setDeviceMetricsOverride', { ...PIXEL_6.metrics, deviceScaleFactor: 2, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); },
 });

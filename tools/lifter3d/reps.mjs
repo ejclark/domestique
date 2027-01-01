@@ -19,7 +19,7 @@ const want = Object.fromEntries(parts.split(',').map((p) => { const [set, reps] 
 mkdirSync(out, { recursive: true });
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 const site = await serve();
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${Date.UTC(2027, 0, 4, 17, 5)}');${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${Date.UTC(2027, 0, 4, 17, 5)}');${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const in3d = (what) => p.run(`import('/src/strength/in3d.js').then((m) => ${what})`);
 for (let i = 0; i < 480 && !(await in3d('m.state().ready')); i += 1) { const why = await in3d('m.state().why'); if (why) throw new Error(why); await new Promise((ok) => setTimeout(ok, 250)); }
 if (lift !== 'bodyweight-squat') { // one short set of squats, then this lift: the way there is minutes shorter, and no weight has to be asked

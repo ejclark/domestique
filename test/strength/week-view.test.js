@@ -16,7 +16,7 @@ test('Q: "I missed Thursday. What now?" The day is struck, says where it went, a
   assert.deepEqual(w.columns.map(line), ['Mon Bench and rows done', 'Tue Thighs and calves done', 'Wed Rest', 'Thu Incline and curls missed, now Fri', 'Fri Incline and curls today', 'Sat Hips and core moved from Fri', 'Sun Rest']);
   assert.equal(w.sub, '2 of 4 done. Next: Incline and curls, today.');
   const [mon, , , , fri, sat] = w.columns;
-  assert.deepEqual([mon.minutes, mon.act, fri.act, sat.act], ['36 min', 'Do it again ›', 'Go to Start ›', 'Do it today ›']);
+  assert.deepEqual([mon.minutes, mon.act, fri.act, sat.act], ['36 min', 'See it ›', 'Go to Start ›', 'See it ›']);
 });
 
 test('Q: "All four are done. Which one is lit?" Next week\'s first, on a card of its own; Monday\'s stays done', () => {

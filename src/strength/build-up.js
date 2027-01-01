@@ -7,7 +7,7 @@
  */
 import { EXERCISES, KNOWS_EFFORT } from './library.js';
 import { BONUS, blockStart, DAYS, EASY, SPLITS, didDay, isAway, longAway, resolveDay, weekInfo } from './program.js';
-import { dayAt, mondayOf } from './week-plan.js';
+import { liftDay, mondayOf } from './week-plan.js';
 
 /** The lighter start is on unless the lifter says otherwise (store.js `ease`, null until they do). One line to change it for everyone. */
 export const EASED = true;
@@ -30,10 +30,10 @@ export function buildWeek({ days, sessions, now }) {
   for (const at of done) {
     if (isAway(at, after)) break;
     after = at;
-    if (!light.has(at)) (weeks[mondayOf(at)] ??= new Set()).add(dayAt(at));
+    if (!light.has(at)) (weeks[mondayOf(liftDay(at))] ??= new Set()).add(liftDay(at));
   }
   const half = SPLITS[days].days.length / 2;
-  return 1 + Object.entries(weeks).filter(([monday, on]) => Number(monday) < mondayOf(now) && on.size >= half).length;
+  return 1 + Object.entries(weeks).filter(([monday, on]) => Number(monday) < mondayOf(liftDay(now)) && on.size >= half).length;
 }
 
 /** A day with the sets of its week: 1 or 2 are lighter, from 3 on it is as planned. */
