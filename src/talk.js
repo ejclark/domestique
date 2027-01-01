@@ -241,7 +241,7 @@ export function powerLine(f) {
 
 /** How long this power could be held, always as an estimate (power-view.js sustain). */
 function holdLine(f) {
-  if (!f.hold) return NO_POWER;
+  if (!f.hold || f.hold.state === 'none') return NO_POWER;
   if (f.hold.state === 'rest') return 'You are spinning easy, so there is nothing to hold.';
   if (f.hold.state === 'long') return 'An hour or more at this power, by estimate.';
   if (f.hold.state === 'empty') return 'Close to nothing left above FTP, by estimate.';
@@ -273,7 +273,7 @@ const ANSWERS = {
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
   average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
-  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${lengthSaid(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${lengthSaid(f.stepLeftMs)} left, and this is the last one.` : `${lengthSaid(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? lengthSaid(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
+  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${lengthSaid(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${lengthSaid(f.stepLeftMs)} left, and this is the last one.` : `${lengthSaid(f.stepLeftMs)} left in this one. ${/minute/.test(lengthSaid(f.stepLeftMs)) ? Math.round(f.planLeftMs / 60000) : lengthSaid(f.planLeftMs)} left in all.`),
   next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${lengthSaid(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",

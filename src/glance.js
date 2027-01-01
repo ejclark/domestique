@@ -71,7 +71,8 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const band = ceiling ? [rideScale[0], hi] : [lo, hi];
   const scale = stepScale(band, ceiling);
   const at = sits(value, band).at;
-  const state = held ? 'held' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
+  const still = mode === 'power' && value === 0; // legs still: a reading, and no view sends him anywhere for it
+  const state = held ? 'held' : still ? 'missing' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -84,7 +85,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
     zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
-    say: instruction(state, step.kind, mode, band, unit),
+    say: still && !held ? 'Legs still' : instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
     rpm: `${shown(live.rpm)} rpm`,

@@ -82,6 +82,7 @@ test('no reading is a dash in every view: never 0, and nothing is judged, asked 
 
 test('still legs are nought watts, a reading: no view calls it missing, and none sends him anywhere for it', () => {
   const v = views({ live: { watts: 0, hr: 120, rpm: 0 } });
+  for (const k of ['loop', 'dial', 'overview', 'power']) assert.equal(asks(v)[k], undefined, k);
   for (const k of ['loop', 'dial', 'overview', 'power', 'bars', 'data', 'lanes']) assert.ok(v[k].some((x) => /(^|: )0( W)?$/.test(x)), `${k}: ${v[k].join(' | ')}`);
   for (const [k, s] of v.all) assert.ok(!s.some((x) => /no (power )?(reading|signal)/i.test(x)), `${k}: ${s.join(' | ')}`);
 });
