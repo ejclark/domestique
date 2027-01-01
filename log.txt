@@ -1,0 +1,73 @@
+110 kinds of piece in 33 looks: 6 from the library, 0 new on purpose, 104 not accounted for. Nothing new. 6.1 s
+pass  open mic (mock)  8000 ms
+pass  coach asks first (mock)  22697 ms
+pass  a newcomer finds the way to the coach (mock)  1441 ms
+pass  coach strip keeps every view clear (vo2, group)  35120 ms
+pass  coach strip keeps every view clear (steady, group)  32966 ms
+pass  coach strip keeps every view clear (vo2)  23775 ms
+pass  stop, resume, done  6359 ms
+pass  the holds do what they say  38092 ms
+pass  the plain buttons do what they say  32675 ms
+pass  what is typed, set and picked is what is kept  54798 ms
+pass  a day to go easy on  6684 ms
+pass  what it says is seen, and heard once; of several notes one shows  63402 ms
+pass  the ride views agree on one moment  16445 ms
+pass  paused, every view  18697 ms
+pass  the phone’s workout on the laptop, signed out and in  15141 ms
+pass  the workout open on the phone, on the laptop  36684 ms
+pass  front door  22298 ms
+pass  lifting from the laptop  22834 ms
+pass  two microphones, start to result  17483 ms
+pass  think out loud, to the one question  41725 ms
+pass  the connection is slow: the lifting page says it is catching up, and nothing moves for it  28052 ms
+pass  stop a workout now and copy the report, from a set and from a rest  25559 ms
+pass  one skin on the lifter, working or not, from every side: leaning, curling and on the floor  178870 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  23907 ms
+pass  no buttons while the microphone works, and back at once when it dies  39754 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  37201 ms
+pass  a how-to page shows right beside wrong, in step  21206 ms
+pass  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  36409 ms
+pass  a phone's rest, lifter first: every lift and 240 messy rests keep their places  40400 ms
+pass  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  20141 ms
+pass  a rest is read at a glance  20736 ms
+pass  dinner game  10039 ms
+pass  a new version mid-ride, no sensors  42053 ms
+FAIL  views wait for their sensor  51558 ms  timed out waiting for the ride on ccccccc: the page never left, so the tap or the word was not taken, at an update from a screen that is gone, /ride.html?go complete: HEART RATE Heart rate strap: tap to connect 1 more Z1 Z2 Z3 Z4 Z5 -- ride avg 120 bpm last 120 bpm, 0:36 ago: check the ; waiting for nothing; ? :67
+pass  every piece on every screen is accounted for  6116 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":211058,"results":[{"name":"open mic (mock)","device":"pixel6","ok":true,"ms":8000,"detail":{"heard":"did I go out too hard","report":48}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":22697,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"a newcomer finds the way to the coach (mock)","device":"pixel6","ok":true,"ms":1441,"detail":{"found":true}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":35120,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":32966,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":23775,"detail":{"checked":18}},{"name":"stop, resume, done","device":"pixel6","ok":true,"ms":6359,"detail":{"h":915,"page":915,"last":875}},{"name":"the holds do what they say","device":"pixel6","ok":true,"ms":38092,"detail":{"held":["effort-up","effort-down","sheet-up","adj-widen","sheet-down","adj-narrow","start"]}},{"name":"the plain buttons do what they say","device":"pixel6","ok":true,"ms":32675,"detail":{"screens":9,"pressed":20,"gone":[]}},{"name":"what is typed, set and picked is what is kept","device":"pixel6","ok":true,"ms":54798,"detail":{"number":12,"pick":60,"switch":20,"field":8,"groups":5,"tick":10,"gone":["input[data-plan=\"recovery\"][name=\"wk\"][value=\"recovery\"]","input[data-plan=\"endurance\"][name=\"wk\"][value=\"endurance\"]","input[data-plan=\"tempo\"][name=\"wk\"][value=\"tempo\"]","input[data-plan=\"sweetspot\"][name=\"wk\"][value=\"sweetspot\"]","input[data-plan=\"vo2\"][name=\"wk\"][value=\"vo2\"]","input[data-plan=\"anaerobic\"][name=\"wk\"][value=\"anaerobic\"]","#ease"]}},{"name":"a day to go easy on","device":"pixel6","ok":true,"ms":6684},{"name":"what it says is seen, and heard once; of several notes one shows","device":"pixel6","ok":true,"ms":63402,"detail":{"answers":["Copy diagnostics","Copy diagnostics, pressed once more","the same, refused","the same, refused, pressed once more","laps by themselves","a lap too long","a lap too long, pressed once more","a heart rate too high","a heart rate too high, pressed once more","a file that is no ride","no key for intervals.icu","the wrong kind of key","the code of a friend","dinner, copied","dinner, copied, pressed once more","a measure that can't be","a measure that can't be, pressed once more","the week, no room"],"piles":{"in a ride gone on with":["Phone is out of room: keep this page open until you save","Power pedals: tap to connectHeart rate strap: tap to connect","No voice in this browser: watch the screen","Screen may sleep: turn off auto-lock in phone Settings"],"the same ride, paused":["Screen may sleep: turn off auto-lock in phone Settings","Phone is out of room: keep this page open until you save","Power pedals: tap to connectHeart rate strap: tap to connect","No voice in this browser: watch the screen"],"after a ride, with a newer version":["0:05 ride discarded. Undo","New version ready. Tap to update.","No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone."]}}},{"name":"the ride views agree on one moment","device":"pixel6","ok":true,"ms":16445,"detail":{"moments":12,"views":7,"met":{"overview":"On target | 9:25 left","pwr":"9:24 left | On target","heart":"9:23 left | W on target | On target · Z2","dial":"9:22 | On target · Z2","lap":"9:21 | On target","workout":"now · 9:20 left | ON TARGET SO FAR | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 10:00 | 9:26 left · 119–159 W | 0:34 | 0:34 | 0:00 | 0:00 | 0:34 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:34 | 0:00 | 0:00 | 0:00 | 9:20","data":"9:19 left · 119–159 W | 0:41 | 0:41 | 0:00 | 0:00 | 0:41 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:41 | 0:00 | 0:00 | 0:00"}}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":18697,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":15141,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":36684,"detail":{"late":933,"apart":1}},{"name":"front door","device":"pixel6","ok":true,"ms":22298,"detail":{"wide":0}},{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":22834,"detail":{"back":"Done for now","file":"lift 2027-01-01T11-11-47 1798801907265.json"}},{"name":"two microphones, start to result","device":"pixel6","ok":true,"ms":17483},{"name":"think out loud, to the one question","device":"pixel6","ok":true,"ms":41725},{"name":"the connection is slow: the lifting page says it is catching up, and nothing moves for it","device":"pixel6","ok":true,"ms":28052,"detail":{"screens":9}},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":25559,"detail":{"ways":4}},{"name":"one skin on the lifter, working or not, from every side: leaning, curling and on the floor","device":"pixel6","ok":true,"ms":178870,"detail":{"incline-press":"55,12,15","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":true,"ms":23907,"detail":{"kept":"flat","next":"3D"}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":39754,"detail":{"sizes":3}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":37201,"detail":{"screens":10}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":21206,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift","device":"pixel6","ok":true,"ms":36409,"detail":{"two":{"db-hip-thrust":1,"ez-hip-thrust":1,"glute-bridge":1,"reverse-crunch":1,"face-pull":1,"push-up":1}}},{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":true,"ms":40400,"detail":{"rests":1020,"picks":57,"him":["phone 38%","address bar gone 43%","small phone 25%"],"blocked":["phone 8 s in 4 rests","small phone 9 s in 4 rests"]}},{"name":"by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":20141,"detail":{"screens":4,"known":0,"missed":["dinner: \"About this page\"","the ride’s start: \"Show me a ride Try it now: a guided ride of abou\"","the ride’s start: \"Talk with the coach Ask it anything out loud as \""]}},{"name":"a rest is read at a glance","device":"pixel6","ok":true,"ms":20736,"detail":{"rests":9}},{"name":"dinner game","device":"pixel6","ok":true,"ms":10039,"detail":{"list":15}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":42053,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"views wait for their sensor","device":"pixel6","ok":false,"ms":51558,"why":"timed out waiting for the ride on ccccccc: the page never left, so the tap or the word was not taken, at an update from a screen that is gone, /ride.html?go complete: HEART RATE Heart rate strap: tap to connect 1 more Z1 Z2 Z3 Z4 Z5 -- ride avg 120 bpm last 120 bpm, 0:36 ago: check the ; waiting for nothing; ? :67","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":6116,"why":""}]}
+ended after 24 s  the phone’s workout on the laptop, signed out and in  15141 ms
+ended after 28 s  paused, every view  18697 ms
+ended after 32 s  coach asks first (mock)  22697 ms
+ended after 33 s  coach strip keeps every view clear (vo2)  23775 ms
+ended after 42 s  coach strip keeps every view clear (steady, group)  32966 ms
+ended after 44 s  coach strip keeps every view clear (vo2, group)  35120 ms
+ended after 46 s  a newcomer finds the way to the coach (mock)  1441 ms
+ended after 51 s  open mic (mock)  8000 ms
+ended after 53 s  stop, resume, done  6359 ms
+ended after 61 s  the workout open on the phone, on the laptop  36684 ms
+ended after 74 s  a new version mid-ride, no sensors  42053 ms
+ended after 81 s  a day to go easy on  6684 ms
+ended after 85 s  views wait for their sensor  51558 ms  FAIL timed out waiting for the ride on ccccccc: the page never left, so the tap or the word was not taken, at an update from a screen that is gone, /ride.html?go complete: HEART RATE Heart rate strap: tap to connect 1 more Z1 Z2 Z3 Z4 Z5 -- ride avg 120 bpm last 120 bpm, 0:36 ago: check the ; waiting for
+ended after 86 s  the plain buttons do what they say  32675 ms
+ended after 89 s  the holds do what they say  38092 ms
+ended after 102 s  the ride views agree on one moment  16445 ms
+ended after 109 s  front door  22298 ms
+ended after 112 s  lifting from the laptop  22834 ms
+ended after 116 s  what is typed, set and picked is what is kept  54798 ms
+ended after 120 s  two microphones, start to result  17483 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 141 s  the connection is slow: the lifting page says it is catching up, and nothing moves for it  28052 ms
+ended after 142 s  stop a workout now and copy the report, from a set and from a rest  25559 ms
+ended after 144 s  the flat figure is never swapped for the 3D one while it is being read  23907 ms
+ended after 145 s  what it says is seen, and heard once; of several notes one shows  63402 ms
+ended after 151 s  think out loud, to the one question  41725 ms
+ended after 166 s  a how-to page shows right beside wrong, in step  21206 ms
+ended after 180 s  every lifting screen at its own address: Back, refresh, links, a second tab  37201 ms
+ended after 181 s  no buttons while the microphone works, and back at once when it dies  39754 ms
+ended after 182 s  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  36409 ms
+ended after 186 s  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  20141 ms
+ended after 192 s  dinner game  10039 ms
+ended after 192 s  a phone's rest, lifter first: every lift and 240 messy rests keep their places  40400 ms
+ended after 201 s  a rest is read at a glance  20736 ms
+ended after 207 s  one skin on the lifter, working or not, from every side: leaning, curling and on the floor  178870 ms
+ended after 211 s  every piece on every screen is accounted for  6116 ms
