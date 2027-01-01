@@ -13,7 +13,7 @@ A number box had limits that nothing held to: an FTP of 9999 was kept, a thresho
 - **A number that can't be is not kept.** `keepNumbers()` hears a change before the page does: outside the limits the old number comes back with words beside the box, between two steps it goes to the nearest.
 - **A switch works at once, a tick is saved later or crosses a thing off.** Neither's words change with its state.
 - **Where somebody is isn't picked**: the ride's views and today's strip carry `aria-current`. They were called tabs and had none of a tab's keys.
-- A page's HTML holds letter for letter what the kit writes, as with Press. `test/kit/{type,number,switch,pick}.test.js` stop a handmade one and name the part; `tools/e2e/sets.mts` works each by finger and key and loads the page anew; `sets-plants.mts` puts faults in.
+- A page's HTML holds letter for letter what the kit writes, as with Press. `test/lessons/kit/{type,number,switch,pick}.ts` stop a handmade one and name the part; `tools/e2e/sets.mts` works each by finger and key and loads the page anew; `sets-plants.mts` puts faults in.
 
 ## Options weighed
 - Buttons with `role="radio"` and arrows of our own: no style sheet would change, but the keys, the group and the state would be ours to keep right.
@@ -21,7 +21,7 @@ A number box had limits that nothing held to: an FTP of 9999 was kept, a thresho
 - Putting a number that is too high down to the limit: 25 typed for 250 would be kept as 60 without anybody meaning it.
 
 ## Consequences
-- Stay as they are, with why in `OWN` of the tests: Pause, the vote on a plate (a press that goes on), a word marked as not true, the effort gauge (a drag over a live reading). The microphone and the coach's voice have more than two states and belong to Talk.
-- On lifting's page stay, in `OWN` too: the six parts round the body, how hard it was (a second press takes it back), a day's card, the camera and the microphone. Its switches keep the look of a tick; whether they should look like the ride's is a matter of taste, left open.
+- Stay as they are, with why in `known` of those four: Pause, the vote on a plate (a press that goes on), a word marked as not true, the effort gauge (a drag over a live reading). The microphone and the coach's voice have more than two states and belong to Talk.
+- On lifting's page stay, in `known` too: the six parts round the body, how hard it was (a second press takes it back), a day's card, the camera and the microphone. Its switches keep the look of a tick; whether they should look like the ride's is a matter of taste, left open.
 - A stepper is Hold's repeat (0143); there is no second one. Nothing asks for typing mid-workout.
 - Still passes: a tag name held in a value, and a face drawn as picked by a class of its own beside the input.
