@@ -1,0 +1,5 @@
+✓ workout easy
+✗ workout f3a
+see      15:03 "#" is too faint
+✓ workout with detours, on a phone
+✓ ride
