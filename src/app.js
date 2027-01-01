@@ -14,6 +14,7 @@ import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { mayForget } from './home/sync.js';
+import { enterPicks } from './kit/pick/pick.js';
 import { keepNumbers } from './kit/number/number.js';
 import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
 import { RideStats, clock } from './metrics.js';
@@ -1087,6 +1088,7 @@ async function main() {
   setupFitExport(note, renderHistory);
   window.addEventListener('domestique:read', renderHistory); // intervals.icu may list a ride that was only here
   setupShare(note);
+  enterPicks(document);
   keepNumbers(); // before anything below listens: what hears a change only ever reads a number that can be
   setupWeight(phone);
   setupWhy();

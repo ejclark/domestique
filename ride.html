@@ -119,15 +119,15 @@
          (Eric, Dec 20: listing every name doesn't scale; dots are too small; buttons say swipe left or right) -->
     <nav class="views" aria-label="Ride view">
       <button class="vw-step" data-view-step="-1" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button data-view-pill="overview" role="tab"><i class="beaker" aria-hidden="true"></i>Overview</button>
-      <button data-view-pill="heart" role="tab"><i class="beaker" aria-hidden="true"></i>Heart rate</button>
-      <button data-view-pill="pwr" role="tab"><i class="beaker" aria-hidden="true"></i>Power</button>
-      <button data-view-pill="power" role="tab"><i class="beaker" aria-hidden="true"></i>Stamina</button>
-      <button data-view-pill="dial" role="tab"><i class="beaker" aria-hidden="true"></i>Dial</button>
-      <button data-view-pill="riders" role="tab"><i class="beaker" aria-hidden="true"></i>Riders</button>
-      <button data-view-pill="lap" role="tab"><i class="beaker" aria-hidden="true"></i>Loop</button>
-      <button data-view-pill="all" role="tab"><i class="beaker" aria-hidden="true"></i>Workout</button>
-      <button data-view-pill="data" role="tab"><i class="beaker" aria-hidden="true"></i>Data</button>
+      <button data-view-pill="overview"><i class="beaker" aria-hidden="true"></i>Overview</button>
+      <button data-view-pill="heart"><i class="beaker" aria-hidden="true"></i>Heart rate</button>
+      <button data-view-pill="pwr"><i class="beaker" aria-hidden="true"></i>Power</button>
+      <button data-view-pill="power"><i class="beaker" aria-hidden="true"></i>Stamina</button>
+      <button data-view-pill="dial"><i class="beaker" aria-hidden="true"></i>Dial</button>
+      <button data-view-pill="riders"><i class="beaker" aria-hidden="true"></i>Riders</button>
+      <button data-view-pill="lap"><i class="beaker" aria-hidden="true"></i>Loop</button>
+      <button data-view-pill="all"><i class="beaker" aria-hidden="true"></i>Workout</button>
+      <button data-view-pill="data"><i class="beaker" aria-hidden="true"></i>Data</button>
       <!-- While an experiment runs a beaker stands beside the view's name, which never moves for it (Eric, Dec 23); a tap on either opens what is on (src/lab-list.js) -->
       <button id="lab-open" class="lab-open" type="button" aria-expanded="false" aria-controls="lab-now" aria-label="Experiments being tried"></button>
       <button class="vw-step" data-view-step="1" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -370,15 +370,15 @@
         <button id="sheet-up" class="effort-btn">+</button>
       </div>
       <div class="adj-row"><span class="adj-k">Workout</span>
-        <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
+        <div class="seg seg-wrap" role="radiogroup" aria-label="Workout"><label class="opt"><input type="radio" name="plan" value="steady" data-plan="steady" data-part="atom.pick">Steady</label><label class="opt"><input type="radio" name="plan" value="tempo" data-plan="tempo" data-part="atom.pick">Tempo</label><label class="opt"><input type="radio" name="plan" value="sweetspot" data-plan="sweetspot" data-part="atom.pick">Sweet spot</label><label class="opt"><input type="radio" name="plan" value="threshold" data-plan="threshold" data-part="atom.pick">3 × 8 min</label><label class="opt"><input type="radio" name="plan" value="vo2" data-plan="vo2" data-part="atom.pick">5 × 3 min</label></div></div>
       <div class="adj-row"><span class="adj-k">Ride level</span>
         <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
       <div class="adj-row"><span class="adj-k">Coach by</span>
-        <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
+        <div class="seg" role="radiogroup" aria-label="Coach by"><label class="opt"><input id="adj-hr" type="radio" name="coach-by" value="hr" data-part="atom.pick">Heart rate</label><label class="opt"><input id="adj-power" type="radio" name="coach-by" value="power" data-part="atom.pick">Power</label></div></div>
       <div class="adj-row"><span class="adj-k">Band width</span>
         <div class="seg"><button id="adj-narrow">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen">+</button></div></div>
       <div class="adj-row"><span class="adj-k">Status cues</span>
-        <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
+        <div class="seg" role="radiogroup" aria-label="Status cues"><label class="opt"><input type="radio" name="cue" value="0" data-cue="0" data-part="atom.pick">Off</label><label class="opt"><input type="radio" name="cue" value="60" data-cue="60" data-part="atom.pick">1 min</label><label class="opt"><input type="radio" name="cue" value="120" data-cue="120" data-part="atom.pick">2 min</label><label class="opt"><input type="radio" name="cue" value="300" data-cue="300" data-part="atom.pick">5 min</label></div></div>
       <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
       <div class="adj-row ride-only"><span class="adj-k">Laps</span>
         <div class="seg"><button id="lap" class="lap-mark" data-part="atom.action" data-does="run">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden data-part="atom.action" data-does="undo">Undo lap</button></div></div>
@@ -489,7 +489,7 @@
       <label>FTP <input id="ftp" type="number" min="60" max="600" required data-part="atom.number"> watts</label>
       <p class="hint">Saved on this phone as soon as you leave the box, like every number here. No save button.</p>
       <p data-only class="hint" hidden><b>They are on this phone only.</b> <a href="devices.html">Sign in to keep a copy</a></p>
-      <label>Weight <input id="weight" type="number" inputmode="decimal" placeholder="optional" min="30" max="550" step="0.1" aria-describedby="wkg-hint" data-part="atom.number"> <select id="weight-unit" aria-label="Weight unit"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+      <label>Weight <input id="weight" type="number" inputmode="decimal" placeholder="optional" min="30" max="550" step="0.1" aria-describedby="wkg-hint" data-part="atom.number"> <select id="weight-unit" aria-label="Weight unit" data-part="atom.pick"><option value="lb">lb</option><option value="kg">kg</option></select></label>
       <p id="wkg-hint" class="hint">Add your weight to see watts per kilo.</p>
       </details>
       <details class="set-group">

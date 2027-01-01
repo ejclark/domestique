@@ -145,18 +145,18 @@ body {
 }
 
 /* Glass panels, tuned per mode */
-.tile, .effort-bar, .stat, .chart, .summary, .views, .sheet-body, button {
+.tile, .effort-bar, .stat, .chart, .summary, .views, .sheet-body, button, :where(.opt) {
   box-shadow: var(--shadow);
 }
 :root[data-theme="day"] .tile, :root[data-theme="day"] .effort-bar, :root[data-theme="day"] .stat,
 :root[data-theme="day"] .chart, :root[data-theme="day"] .summary, :root[data-theme="day"] .views,
-:root[data-theme="day"] .sheet-body, :root[data-theme="day"] button { backdrop-filter: none; }
+:root[data-theme="day"] .sheet-body, :root[data-theme="day"] :is(button, .opt) { backdrop-filter: none; }
 
 /* Text that was hard-white or hard-black now follows the mode */
 .tile[data-zone="in"] .num { color: var(--strong); text-shadow: none; }
 .warn, .badge { color: var(--on-accent); }
-.sheet-done, .seg button[data-on="true"], button.start { color: var(--on-accent); }
-.seg button[data-on="true"] { background: var(--ok); }
+.sheet-done, .seg .opt:has(:checked), button.start { color: var(--on-accent); }
+.seg .opt:has(:checked) { background: var(--ok); }
 button.start, .sheet-done { background: var(--go); color: var(--on-go); }
 .demo-go::before { color: var(--ok); }
 .demo-go:active { color: var(--text); }
@@ -190,3 +190,10 @@ button.start, .sheet-done { background: var(--go); color: var(--on-go); }
 /* Day or night screen (theme.js): a disc, half lit */
 .day-night { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 48px; margin: 0 -4px 0 -8px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted); }
 .day-night i { width: 20px; height: 20px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+
+/* The kit's own marks (src/kit/pick, src/kit/type): how a pick is pressed and how a fault is said. How either looks is the page's. Every page has this sheet. */
+:where(.opt) { position: relative; box-sizing: border-box; display: inline-grid; align-content: center; text-align: center; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* the input lies over the whole face: what is pressed, reached by key and read out is one thing, as big as it looks */
+label.opt > input[data-part] { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+label.opt:has(> :focus-visible) { outline: 3px solid var(--strong, currentColor); outline-offset: 2px; }
+.kit-wrong { display: block; margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }

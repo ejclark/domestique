@@ -5,6 +5,7 @@
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
 import { action } from '../kit/press/button.js';
+import { group, options } from '../kit/pick/pick.js';
 import { field as typed } from '../kit/type/field.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -94,7 +95,7 @@ const field = (name, label, value, type = 'time') => typed([`<span>${label}</spa
 /** Your usual week: a tap for each day, and the times. */
 export function drawWeek(week, { failed = false } = {}) {
   return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.</p>
-<div class="td-grid" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${KINDS.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
+<div class="td-grid" ${group({ named: 'Days', many: true })}>${DAY_NAMES.map((d, i) => `<b>${d}</b>${KINDS.map((k) => options({ name: `days-${k}`, many: true, now: week[k].days }, [{ value: i, words: LABEL[k], named: `${LABEL[k]} on ${d}`, 'data-kind': k, 'data-day': i }])).join('')}`).join('')}</div>
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}

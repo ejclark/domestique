@@ -71,7 +71,7 @@ export const dinnerScenario = {
     await p.tap('[data-act="other"]');
     await p.waitFor(`!/fajitas/i.test(${text('.hero h1')})`, 'another dinner');
     await p.tap('#o-mex');
-    await p.waitFor(`document.querySelector('#o-mex').getAttribute('aria-pressed') === 'true'`, 'Mexican');
+    await p.waitFor(`document.querySelector('#o-mex').checked`, 'Mexican');
     for (const way of ['delivery', 'pickup']) {
       await p.tap(`#w-${way}`);
       await p.waitFor(`/^Mexican, /.test(${text('.hero h1')})`, `Mexican, by ${way}`);

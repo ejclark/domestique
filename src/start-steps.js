@@ -22,6 +22,7 @@
  * tested; the rest wires the page.
  */
 
+import { optionNodes } from './kit/pick/pick.js';
 import { startLevel } from './carry.js';
 import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
 import { hrPlanNote, unitOf } from './instructions.js';
@@ -157,16 +158,13 @@ function drawProfile(steps) {
   return svg;
 }
 
-/** The workout cards, one button per plan, into #wk-cards. */
+/** The workout cards, one to pick per plan, into #wk-cards. */
 function renderCards() {
   const box = $('wk-cards');
   if (!box) return;
   for (const [key, plan] of Object.entries(PLANS)) {
-    const b = document.createElement('button');
-    b.className = 'wk-card';
-    b.dataset.plan = key;
-    b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-feel"></span><span class="wk-pick">\u2713 Picked</span><span class="wk-blurb"></span>`;
+    const [b] = optionNodes({ name: 'wk' }, [{ value: key, class: 'wk-card', words: [], named: plan.name, 'data-plan': key }]);
+    b.insertAdjacentHTML('beforeend', `<span class="wk-name"></span><span class="wk-len"></span><span class="wk-feel"></span><span class="wk-pick">\u2713 Picked</span><span class="wk-blurb"></span>`);
     b.querySelector('.wk-name').textContent = plan.name;
     b.querySelector('.wk-len').textContent = cardLen(plan.steps);
     b.querySelector('.wk-feel').textContent = cardMeasure(plan);
@@ -297,10 +295,7 @@ function setupStart() {
     setUp();
     $('voice-check')?.click();
   });
-  // The picked card says so (F-33): workout.js marks data-on, this mirrors it for screen readers
   const cards = $('wk-cards');
-  const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
-  if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
   globalThis.addEventListener?.('ride-carry', line);
   // The list folds to the picked card: Change opens it, picking one folds it back
@@ -314,10 +309,13 @@ function setupStart() {
   more?.addEventListener('click', () => {
     fold(body.dataset.wk !== 'open');
     // choosing takes the screen: with the sensors above it only two workouts fit, and the picked one was out of sight (critics, ADR 0094)
-    if (body.dataset.wk === 'open') (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
+    if (body.dataset.wk === 'open') (cards?.querySelector('.wk-card:has(:checked)') ?? cards)?.scrollIntoView?.({ block: 'center' });
   });
+  // By arrow somebody is still looking: the list stays open until Enter, Space or Done
+  let byArrow = false;
+  cards?.addEventListener('keydown', (e) => { byArrow = e.key.startsWith('Arrow'); }, { capture: true });
   cards?.addEventListener('click', (e) => {
-    if (e.target.closest?.('.wk-card') && body.dataset.wk === 'open') fold(false);
+    if (e.target.closest?.('.wk-card') && body.dataset.wk === 'open' && (e.detail || !byArrow)) fold(false); // an arrow's click has no finger in it
   });
   ['coach-mode', 'ftp', 'max-hr', 'lthr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
   // domestique:numbers: they changed with no box typed in (icu-ui.js: a read, the easing after a break)

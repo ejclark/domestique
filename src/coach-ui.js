@@ -178,10 +178,10 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     bar.style.setProperty('--v', value === null ? '-1' : at(value));
   }
   $('adj-width').textContent = `${coach.high - coach.low} ${unit}`;
-  $('adj-hr').dataset.on = String(coach.mode === 'hr');
-  $('adj-power').dataset.on = String(coach.mode === 'power');
+  $('adj-hr').checked = coach.mode === 'hr';
+  $('adj-power').checked = coach.mode === 'power';
   const cue = $('cue-sec').value;
-  document.querySelectorAll('[data-cue]').forEach((b) => (b.dataset.on = String(b.dataset.cue === cue)));
+  document.querySelectorAll('[data-cue]').forEach((b) => (b.checked = b.dataset.cue === cue));
 }
 
 /** Show the coach's settings in the settings boxes. @param {Coach} coach */

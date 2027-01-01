@@ -14,9 +14,9 @@
 
 /* Beside the view's name while an experiment runs. The name is centred by itself and the beaker takes no room of its own, so
    the name stands in the same spot with it on or off (Eric, Dec 23); the whole middle of the pill is the tap area. */
-.views [data-view-pill][aria-selected="true"] { font-size: 13px; } /* on or off: at 13 px the longest name leaves the beaker its 18 px before the arrow */
+.views [data-view-pill][aria-current="true"] { font-size: 13px; } /* on or off: at 13 px the longest name leaves the beaker its 18 px before the arrow */
 .views .beaker { display: none; }
-body[data-lab="on"] .views [aria-selected="true"] > .beaker { display: inline-block; /* so its own place is right before the name */ position: absolute; top: 50%; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: var(--text); color: var(--bg); transform: translate(calc(-100% - var(--gap, 6px)), -50%); }
+body[data-lab="on"] .views [aria-current="true"] > .beaker { display: inline-block; /* so its own place is right before the name */ position: absolute; top: 50%; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: var(--text); color: var(--bg); transform: translate(calc(-100% - var(--gap, 6px)), -50%); }
 .views [data-view-pill="heart"] { --gap: 2px; } /* the longest name */
 body[data-lab="on"] .views .beaker::before { inset: 2px 3px 3.500px; --beaker: var(--beaker-lit); }
 .views .lab-open { display: none; }
@@ -108,5 +108,5 @@ body[data-page="try-pivots"] .xp-card[data-xp="pivots"], body[data-page="try-tri
 .carry-q { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--rule); }
 .carry-q[hidden], body[data-wk="open"] .carry-q { display: none; }
 .carry-q p { grid-column: 1 / -1; margin: 0 0 2px; font: 700 17px/1.3 var(--font-text); color: var(--text); }
-.carry-q button { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--muted); font: 800 17px/1 var(--font-text); background: var(--panel-solid); color: var(--text); }
-.carry-q button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.carry-q .opt { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--muted); font: 800 17px/1 var(--font-text); background: var(--panel-solid); color: var(--text); }
+.carry-q .opt:has(:checked) { border-color: var(--text); background: var(--text); color: var(--bg); }

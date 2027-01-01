@@ -5,6 +5,7 @@
  * It was an experiment that carried the level without asking. A phone that had it on goes on starting there until its
  * rider taps "As planned"; from then on it asks like any other.
  */
+import { options } from './kit/pick/pick.js';
 import { Difficulty } from './difficulty.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
@@ -69,7 +70,7 @@ export function setupCarry(doc = globalThis.document, storage = phone) {
     if (!ask) return;
     const c = loadCarry(storage);
     const yes = c.use[plan()] ?? (c.always ? true : null);
-    box.innerHTML = `<p id="carry-ask">${ask.text}</p><button type="button" data-carry="yes" aria-pressed="${yes === true}">${ask.take}</button><button type="button" data-carry="no" aria-pressed="${yes === false}">As planned</button>`;
+    box.innerHTML = `<p id="carry-ask">${ask.text}</p>${options({ name: 'carry', now: yes }, [{ value: true, words: ask.take, 'data-carry': 'yes' }, { value: false, words: 'As planned', 'data-carry': 'no' }])}`;
   };
   box.addEventListener('click', (e) => {
     const to = e.target.closest?.('[data-carry]')?.dataset.carry;

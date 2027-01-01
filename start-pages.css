@@ -40,7 +40,7 @@ body:not([data-wk="open"]) .wk-card .wk-name { font-size: 18px; }
 body:not([data-wk="open"]) .wk-card .wk-len { font-size: 15px; }
 body:not([data-wk="open"]) .wk-card .wk-feel { font-size: 14px; grid-column: 1 / -1; }
 body:not([data-wk="open"]) .wk-card .wk-shape { left: 16px; right: 16px; width: calc(100% - 32px); }
-body:not([data-wk="open"]) .wk-cards .wk-card:not([data-on="true"]), body:not([data-wk="open"]) #wk-key { display: none; }
+body:not([data-wk="open"]) .wk-cards .wk-card:not(:has(:checked)), body:not([data-wk="open"]) #wk-key { display: none; }
 body[data-wk="open"]:not([data-page]) :is(.wk-cards, #wk-key) { padding: 0 12px 12px; }
 body[data-wk="open"] .wk-target { display: none; }
 /* The way out of the list stays in sight while it scrolls (clip, not hidden: hidden would make the panel its own scroller) */

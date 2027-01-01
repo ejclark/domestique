@@ -120,7 +120,7 @@ test('no script writes a plain button by hand: the library draws it', () => {
 const LATER = /^(strength\.html|src\/strength\/)/;
 /** In the ride's page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
 const IN_PAGES = {
-  'data-plan': 'picks one of several', 'data-cue': 'picks one of several', 'adj-hr': 'picks one of two', 'adj-power': 'picks one of two', 'plan-level': 'shows a value, and its name can\'t hold it',
+  'plan-level': 'shows a value, and its name can\'t hold it',
   start: 'held to finish: src/kit/hold draws it', 'effort-down': 'held: src/kit/hold draws it', 'effort-up': 'held: src/kit/hold draws it', 'sheet-down': 'held: src/kit/hold draws it', 'sheet-up': 'held: src/kit/hold draws it', 'adj-narrow': 'held: src/kit/hold draws it', 'adj-widen': 'held: src/kit/hold draws it',
 };
 const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
@@ -149,7 +149,7 @@ test('no page writes a plain button of its own: each is letter for letter what t
  * Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called (createElement, el, make), not to a question such as closest('button').
  * How many in a file, and what they are. Not seen: a tag name that is held in a value.
  */
-const MADE = { 'src/start-steps.js': [1, 'a workout card: a drawing and five lines, picked'], 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'] };
+const MADE = { 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'] };
 const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;
 test('no script makes a button of its own out of an element', () => {
   for (const [f, t] of scripts) if (!LATER.test(f)) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
@@ -159,7 +159,7 @@ test('planted, each is caught: ways somebody would write a plain button of their
   for (const html of ['<button>Copy version</button>', '<button id="x" class="fit-use" type="button">Copy version</button>', '<button\n id="x">Copy</button>', '<button data-part="atom.action">Copy</button>', '<button data-part="atom.action" data-does="copy">Copy</button>',
     '<button data-does="send" data-part="atom.action">Copy</button>', '<button aria-label="Delete all" data-part="atom.action" data-does="send">Copy</button>', '<button class="is-on" data-part="atom.action" data-does="run">Louder</button>', '<button data-part="atom.action" data-does="open"><svg></svg></button>']) assert.equal(wrongIn(html).length, 1, html);
   assert.match(wrongIn('<button id="x">Copy</button>')[0], /<button id="x" data-part="atom\.action" data-does="…">Copy<\/button>/, 'it says what to write');
-  for (const html of ['<button data-plan="vo2">5 min</button>', '<button id="start">Start ride</button>', '<button aria-pressed="false">Pause</button>', '<button><b>A</b> card</button>', '<button id="lab-open"></button>', '<!-- <button>Old</button> -->', action('Copy', { does: 'send', id: 'x', hidden: true })]) assert.deepEqual(wrongIn(html), [], html);
+  for (const html of ['<button id="start">Start ride</button>', '<button aria-pressed="false">Pause</button>', '<button><b>A</b> card</button>', '<button id="lab-open"></button>', '<!-- <button>Old</button> -->', action('Copy', { does: 'send', id: 'x', hidden: true })]) assert.deepEqual(wrongIn(html), [], html);
   for (const js of ["document.createElement('button')", 'doc.createElement("button")', "el('button', { textContent: 'Go' })", "const b = make('button', { type: 'button', textContent: 'Copy report' });", 'h(\n  `button`, {})', "box.append(tag('button'))"]) assert.equal(madeIn(js), 1, js);
   for (const js of ["el('div')", "e.target.closest('button')", "root.querySelectorAll('button')", "act.matches('button')"]) assert.equal(madeIn(js), 0, js);
 });

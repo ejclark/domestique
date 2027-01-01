@@ -155,7 +155,7 @@ export function setupViews(storage) {
     body.dataset.lens = lens;
     body.dataset.fit = CHARTERS[view]?.focus ? 'one' : '';
     if (keep && view !== 'riders') storage.setItem(KEY, view); // the next ride may be alone, so it never opens on Riders
-    pills.forEach((p) => p.setAttribute('aria-selected', String(p.dataset.viewPill === view)));
+    pills.forEach((p) => p.setAttribute('aria-current', String(p.dataset.viewPill === view)));
     nameSteps(view);
     if (main) main.scrollTop = 0; // each view opens at its top
     main?.classList.remove('view-enter');

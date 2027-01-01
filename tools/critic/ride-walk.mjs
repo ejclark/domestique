@@ -99,11 +99,11 @@ export async function RIDE(w) {
   if (await pass(20, { until: `document.getElementById('talk-bar')?.dataset.strip === 'asks'` })) { await pass(3); await take('the coach has asked something'); await say('on the trainer'); await pass(6); }
   await at(75);
   for (let i = 0; i < 8; i += 1) {
-    const from = await p.evaluate(`document.querySelector('[data-view-pill][aria-selected="true"], [data-view-pill].on')?.textContent ?? document.body.dataset.lens ?? ''`);
+    const from = await p.evaluate(`document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"]), [data-view-pill].on')?.textContent ?? document.body.dataset.lens ?? ''`);
     if (!await shows('[data-view-step="1"]') || await p.evaluate(`document.querySelector('[data-view-step="1"]').disabled`)) break;
     if (!await tap('[data-view-step="1"]', 'the arrow to the next view')) break;
     await pass(9);
-    const now = await p.evaluate(`document.querySelector('[data-view-pill][aria-selected="true"], [data-view-pill].on')?.textContent ?? document.body.dataset.lens ?? ''`);
+    const now = await p.evaluate(`document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"]), [data-view-pill].on')?.textContent ?? document.body.dataset.lens ?? ''`);
     if (now === from && i) break;
     await take(`the next view, riding on target`);
   }

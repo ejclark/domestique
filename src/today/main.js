@@ -3,6 +3,7 @@
  * Levels: the day, one thing (#one-<id>), your usual week (#week). They live in the address, so the phone's back gesture
  * steps out again. It writes one thing only, your usual week; rides and lifts are read, never touched.
  */
+import { enterPicks } from '../kit/pick/pick.js';
 import { SYSTEMS } from './systems.js';
 import { dayOf } from './day.js';
 import { drawDay, drawOne, drawWeek } from './draw.js';
@@ -131,15 +132,13 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     return cleanWeek({ ...edit, lift: { ...edit.lift, at: v('lift-at'), weekend: v('lift-weekend') }, ride: { ...edit.ride, at: v('ride-at'), weekend: v('ride-weekend') }, work: { ...edit.work, from: v('work-from'), to: v('work-to'), back: v('work-back') } });
   };
 
+  enterPicks(root);
+  root.addEventListener('change', ({ target: day }) => {
+    if (!day.dataset.kind) return;
+    const d = Number(day.dataset.day), rest = edit[day.dataset.kind].days.filter((x) => x !== d);
+    edit[day.dataset.kind].days = day.checked ? [...rest, d] : rest;
+  });
   root.addEventListener('click', (e) => {
-    const day = e.target.closest('[data-kind]');
-    if (day) {
-      const list = edit[day.dataset.kind].days;
-      const d = Number(day.dataset.day);
-      edit[day.dataset.kind].days = list.includes(d) ? list.filter((x) => x !== d) : [...list, d];
-      day.setAttribute('aria-pressed', String(edit[day.dataset.kind].days.includes(d)));
-      return;
-    }
     const b = e.target.closest('[data-open]');
     if (!b) return;
     const id = b.dataset.open;

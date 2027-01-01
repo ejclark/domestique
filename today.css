@@ -111,8 +111,8 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .td-week { display: grid; gap: 10px; padding-bottom: 16px; }
 .td-week h2 { font-size: 21px; margin-top: 12px; }
 .td-grid { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 6px; align-items: center; }
-.td .td-grid button { min-height: 48px; border-radius: 14px; border: 2px solid var(--rule); text-align: center; color: var(--muted); }
-.td .td-grid button[aria-pressed="true"] { background: color-mix(in srgb, var(--mark-cyan) 18%, var(--bg)); border-color: var(--mark-cyan); color: var(--strong); font-weight: 800; }
+.td .td-grid .opt { min-height: 48px; border-radius: 14px; border: 2px solid var(--rule); text-align: center; color: var(--muted); }
+.td .td-grid .opt:has(:checked) { background: color-mix(in srgb, var(--mark-cyan) 18%, var(--bg)); border-color: var(--mark-cyan); color: var(--strong); font-weight: 800; }
 .td-times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .td-week label { display: grid; gap: 4px; }
 .td-week label span { font-size: 15px; }

@@ -45,7 +45,7 @@ export const labScenario = {
     const watts = () => p.evaluate(`document.getElementById('wk-target-main').textContent`);
     const planned = await watts();
     await tap('[data-carry="yes"]');
-    await p.waitFor(`document.querySelector('[data-carry="yes"]').getAttribute('aria-pressed') === 'true'`, 'the answer to show');
+    await p.waitFor(`document.querySelector('[data-carry="yes"]').checked`, 'the answer to show');
     need((await watts()) !== planned, `3% easier, and it still says ${planned}`);
     await tap('[data-carry="no"]');
     await p.waitFor(`document.getElementById('wk-target-main').textContent === '${planned}'`, 'the planned watts again');
@@ -98,14 +98,14 @@ export const labScenario = {
     const pause = await box('#pause');
     const held = async (when) => { await still(); const now = await box('#pause'); need(Math.abs(now.top - pause.top) < 0.5 && now.h === pause.h, `${when}: Pause moved from ${pause.top} to ${now.top}`); };
     /** The name's own letters, not its button. */
-    const name = () => p.evaluate(`(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('[data-view-pill][aria-selected="true"]').lastChild); const { left, top, width, height } = r.getBoundingClientRect(); return { left, top, width, height }; })()`);
+    const name = () => p.evaluate(`(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"])').lastChild); const { left, top, width, height } = r.getBoundingClientRect(); return { left, top, width, height }; })()`);
     const shut = (how) => p.waitFor(`document.getElementById('lab-now').getClientRects().length === 0 && !history.state?.labList`, `the list to shut by ${how}`);
     const seen = [];
     for (;;) {
       const at = await view();
       seen.push(at);
       // the beaker: beside the name, clear of the arrow, and the name never moves for it
-      const [on, beaker, arrow] = [await name(), await box('[data-view-pill][aria-selected="true"] .beaker'), await box('[data-view-step="-1"]')];
+      const [on, beaker, arrow] = [await name(), await box('[data-view-pill]:is([aria-current="true"], [aria-selected="true"]) .beaker'), await box('[data-view-step="-1"]')];
       need(beaker.w >= 18 && beaker.right <= on.left && on.left - beaker.right <= 8 && beaker.left >= arrow.right && Math.abs(beaker.y - (on.top + on.height / 2)) <= 2, `${at}: the beaker (${beaker.left} to ${beaker.right}) is not between the arrow (${arrow.right}) and the name (${on.left})`);
       await p.evaluate(`document.body.dataset.lab = 'off'`);
       const off = await name();

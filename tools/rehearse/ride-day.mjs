@@ -69,7 +69,7 @@ async function day(size) {
   };
   const views = async (when) => {
     for (let i = 0; i < 9; i += 1) {
-      await look(`${when}, view ${await p.evaluate(`document.querySelector('[data-view-pill][aria-selected="true"]')?.textContent.trim() ?? i`.replace('?? i', `?? '${i}'`))}`);
+      await look(`${when}, view ${await p.evaluate(`document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"])')?.textContent.trim() ?? i`.replace('?? i', `?? '${i}'`))}`);
       if (!(await shown('[data-view-step="1"]')) || (await p.evaluate(`document.querySelector('[data-view-step="1"]').disabled`))) break;
       await p.tap('[data-view-step="1"]'); await run(2);
     }
