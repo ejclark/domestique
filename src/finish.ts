@@ -9,7 +9,7 @@
 import { shareModel } from './share-card.ts';
 import { dayLabel, clockLabel } from './format.ts';
 import { drawOnly } from './home/follow.ts';
-import { action } from './kit/press/button.ts';
+import { action, type Does } from './kit/press/button.ts';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -78,12 +78,12 @@ export function finishHtml(m: ReturnType<typeof finishModel>) {
  * @param what unkept: part of it is only in this page @param time the ride's time
  */
 export function noteHtml(what: 'saved'|'failed'|'unkept'|'discarded', time: string) {
-  const [text, act, word, does] = {
+  const [text, act, word, does] = ({
     saved: [`${time} ride saved.`, 'see', 'See it', 'open'],
     failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file', 'send'],
     unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file', 'send'],
     discarded: [`${time} ride discarded.`, 'undo', 'Undo', 'undo'],
-  }[what];
+  } satisfies Record<typeof what, [string, string, string, Does]>)[what];
   return `<p data-what="${what}">${text}</p>${action(word, { does, type: 'button', 'data-note-act': act })}`;
 }
 

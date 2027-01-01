@@ -35,7 +35,7 @@ const make = (tag, props = {}, ...kids) => {
   return e;
 };
 /** @param named what a screen reader says, where a sign stands for it */
-const button = (words, does: import('../kit/press/button.ts').DOES, onTap, className?, named?: string) => actionNode(words, { does, type: 'button', class: className, named }, onTap);
+const button = (words, does: import('../kit/press/button.ts').Does, onTap, className?, named?: string) => actionNode(words, { does, type: 'button', class: className, named }, onTap);
 
 /**
  * @param o hosts: the summary's place and the start screen's; onSaved: the numbers moved

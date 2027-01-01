@@ -444,7 +444,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   // a row's hint shows only on the next thing to fix or a sensor that's paired but silent (styles.css .pf-hint,
   // preflight.ts paint: no next fix once what's in hand is enough)
   const rows = Object.entries(states).filter(([k, s]) => k !== 'speed' || s !== 'off').map(([k, s]) => {
-    const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
+    const v = preflight.rowView(k as keyof typeof states, s as Parameters<typeof preflight.rowView>[1], { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     const shown = (!enough && k === ready.missing[0]) || v.tone === 'bad';
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value}${shown ? ` — ${v.hint}` : ''}]`;
   });

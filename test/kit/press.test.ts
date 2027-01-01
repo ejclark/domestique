@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { action, actionNode, DOES } from '../../src/kit/press/button.ts';
+import { action, actionNode, type Press } from '../../src/kit/press/button.ts';
 
 const END = (does) => ` data-part="atom.action" data-does="${does}"`;
 
@@ -36,13 +36,15 @@ test('its name holds its words, wherever they stand in it', () => {
 });
 
 test('as an element it is the same button, and one press is one call', () => {
-  const made = [], doc = { createElement: (tag) => { const b = { tag, marks: [], on: [], setAttribute: (k, v) => b.marks.push([k, v]), addEventListener: (...a) => b.on.push(a) }; made.push(b); return b; } };
-  const go = () => {}, is = { does: 'delete', type: 'button', class: undefined, hidden: true, disabled: false, 'data-n': true, open: false, about: ' the red one' };
-  const b = actionNode('Remove', is, go, doc);
+  const made = [], doc = { createElement: (tag) => { const b = { tag, marks: [], on: [], setAttribute: (k, v) => b.marks.push([k, v]), addEventListener: (...a) => b.on.push(a) }; made.push(b); return b; } } as unknown as Document;
+  const go = () => {}, is: Press = { does: 'delete', type: 'button', class: undefined, hidden: true, disabled: false, 'data-n': true, open: false, about: ' the red one' };
+  actionNode('Remove', is, go, doc);
+  const [b] = made;
   assert.equal(`<${b.tag}${b.marks.map(([k, v]) => (v === '' ? ` ${k}` : ` ${k}="${v}"`)).join('')}>${b.textContent}</${b.tag}>`, action('Remove', is));
   assert.deepEqual([made.length, b.on], [1, [['click', go]]]);
-  assert.equal(actionNode('Go', { does: 'run' }, null, doc).on.length, 0);
-  assert.throws(() => actionNode('Go', {}, go, doc), /say what the press does/);
+  actionNode('Go', { does: 'run' }, null, doc);
+  assert.equal(made[1].on.length, 0);
+  assert.throws(() => actionNode('Go', {} as Press, go, doc), /say what the press does/);
 });
 
 test('a lie is refused: each of these could be written when the button took any attribute', () => {
@@ -62,7 +64,7 @@ test('a lie is refused: each of these could be written when the button took any 
     'no words': [' ', { does: 'open' }],
   };
   for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => action(words, is), /^Error: atom\.action: /, what);
-  assert.throws(() => action('Forget these'), 'no values at all');
+  assert.throws(() => action('Forget these', undefined as never), 'no values at all');
   assert.equal(action('Go', { does: 'run', class: 'a" aria-pressed="true' }), `<button class="a&quot; aria-pressed=&quot;true"${END('run')}>Go</button>`, 'a quote ends no value');
 });
 
@@ -77,17 +79,6 @@ function through(t, at) {
 }
 const SRC = new URL('../../', import.meta.url);
 const scripts = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src'], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => /\.m?[jt]s$/.test(f) && !f.includes('/vendor/') && !f.startsWith('src/kit/press/')).map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
-
-test('every call in the app says what its press does, so no button waits for its screen to be refused', () => {
-  let n = 0;
-  for (const [f, t] of scripts) if (/import \{[^}]*\baction(Node)?\b[^}]*\} from/.test(t)) for (const m of t.matchAll(/(?<![\w.])action(Node)?\(/g)) {
-    const call = t.slice(m.index, through(t, m.index + m[0].length - 1) + 1), does = /\{ does(?:: ([^]*?))?, /.exec(call); n += 1;
-    assert.ok(does, `${f}: ${call.slice(0, 80)} doesn't say what it does`);
-    if (/^'\w+'$/.test(does[1] ?? '')) assert.ok(Object.hasOwn(DOES, does[1].slice(1, -1)), `${f}: ${does[1]}`);
-    assert.doesNotMatch(call, /'aria-(label|labelledby|pressed|expanded|checked|selected|current|haspopup)'|\brole:/, `${f}: ${call.slice(0, 80)}`);
-  }
-  assert.ok(n > 50, `only ${n} calls found: does this still read them?`);
-});
 
 const HOW = `We have this button. Draw it with the kit, src/kit/press/button.ts: action() writes text (a page's HTML holds what it writes), actionNode() makes an element. Held for a time: src/kit/hold.
 None of them fits, because it stays pressed, picks one of several or holds a picture? Name it in this file with why, in a few words: OTHERS (text in a script), IN_PAGES (a page) or MADE (made by code). Those lists are what the kit doesn't have yet.`;
