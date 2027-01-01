@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/first-lift.mts",
+  "--as",
+  "floor,early",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 80
+}
