@@ -109,6 +109,7 @@ import { savedPicks } from '../part-picks.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone, records } from '../saved.js';
 import { K } from '../saved-keys.js';
+import { say as tell } from '../kit/say/said.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
 const asker = new Asker();
@@ -1208,7 +1209,7 @@ function drawFollow() {
   if (!show) return;
   const silent = liveIn?.heardAt && Date.now() - liveIn.heardAt > SILENT_MS;
   const say = run?.follows ? (silent ? `Last heard from your phone at ${clockAt(liveIn.heardAt)}` : 'Following your phone') : 'Your phone has a workout open';
-  if ($('follow-say').textContent !== say) $('follow-say').textContent = say;
+  tell($('follow-say'), say);
   $('follow-go').textContent = run?.follows ? 'Show the plan' : 'Follow it here';
 }
 $('follow-go').addEventListener('click', () => { if (run?.follows) stopFollow(true); else if (onPhone && !run) { leftIt = null; startFollow(onPhone); drawFollow(); } });
@@ -2153,9 +2154,7 @@ function showDone(d, { sum = Object.assign(summarize(d.workout, d.log, d.kit, d.
 /* ---------- voice health ---------- */
 
 function voiceNote(h) {
-  const n = $('voice-note');
-  n.hidden = h === 'ok';
-  n.textContent = h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : buddy.hears() ? 'I can hear you but not talk yet. Touch anything once.' : 'The voice stopped. Tap any button to wake it.';
+  tell($('voice-note'), h === 'ok' ? '' : h === 'unsupported' ? 'This browser has no voice: watch the screen for the rest clock.' : buddy.hears() ? 'I can hear you but not talk yet. Touch anything once.' : 'The voice stopped. Tap any button to wake it.', { urgent: true });
 }
 
 const updates = setupUpdateNote({

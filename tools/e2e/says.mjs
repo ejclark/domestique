@@ -89,6 +89,7 @@ export const ANSWERS = [
   ['the wrong kind of key', 'ride.html#prefs', `document.getElementById('talk-key').value = 'zzz'; ${click('talk-save')}`, '#talk-state', /\w{3}/],
   ['the code of a friend', 'ride.html#try-link', `{ const on = document.querySelector('input[data-lab="link"]'); if (on && !on.checked) on.click(); document.getElementById('link-join').click(); document.getElementById('ls-code').value = 'zzz'; setTimeout(() => document.getElementById('ls-use').click(), 600); }`, '#ls-say', /Try again|code/i],
   ['dinner, copied', 'dinner.html', `document.querySelector('[data-act="picks"]').click()`, '#copied2', /^Copied\.$/, 'same'],
+  ['a measure that can\'t be', 'strength.html#measure', `${type('tape-arm', '99')} ${click('tape-save')}`, '#tape-said', /^Check the arm/, 'same'],
   ['the week, no room', 'today.html#week', `sessionStorage.setItem('full', 'all'); document.querySelector('.td-go').click();`, '.td-warn', /^This phone didn.t keep it/],
 ];
 const MOST_MS = 100000;

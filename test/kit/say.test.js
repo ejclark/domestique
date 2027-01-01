@@ -122,8 +122,8 @@ const files = list('src', ':(glob)*.html').filter((f) => /\.(m?js|html)$/.test(f
 const HOW = `We have this message. The answer to a press, in its place: say(), saidLine() or saidNode() from src/kit/say/said.js, heard by itself. A note that comes by itself, over a screen: a place in ORDER and notes.set() from src/kit/say/notes.js.
 Neither fits? Name it in OTHERS (test/kit/say.test.js) by a piece of its text, with why, in a few words. That list is what the kit doesn't have yet.`;
 
-/** Lifting hasn't moved over yet, and how-said belongs to work that is under way: take each out with its move. */
-const LATER = /^(strength\.html|src\/strength\/|how-said\.html|src\/how-said-page\.js)/;
+/** How-said belongs to work that is under way: take it out with its move. */
+const LATER = /^(how-said\.html|src\/how-said-page\.js)/;
 /** What only looks like a message, or is one that the kit can't bring: a piece of its text, and why. */
 const OTHERS = {
   'id="boot-failed"': 'shown by the style sheet when no script of ours came to run',
@@ -138,6 +138,17 @@ const OTHERS = {
   'class="gear-lost"': 'a sign in the corner: an icon and one word',
   "offer.textContent = 'Feedback saved": 'the button that was pressed says so itself',
   "e.target.textContent = 'Copied'": 'the button that was pressed says so itself',
+  "quick.textContent = 'Copied, now paste it'": 'the button that was pressed says so itself',
+  'id="buddy-state"': 'how the microphone stands, all the time',
+  'id="week-note"': 'a question with its answers, held by the plan',
+  'id="ask-box"': 'a question with its answers, and the coach asks it aloud',
+  "box.setAttribute('role', 'status')": 'a question with its answers: this weight, or the safe one',
+  'id="can-say"': 'a list of what can be said, when they ask for it',
+  'class="st-set-next"': 'a reading: the next workout as the settings make it',
+  'id="body-pick"': 'the name of the part they picked, over its own page',
+  'class="st-pos-words"': 'the step of a lesson, read as it turns',
+  "if (many) { text.setAttribute('aria-live'": 'a tip in a row of them, read as it turns',
+  'setTimeout(() => stood.remove(), MELT': 'the picture before, melting into the next',
 };
 const WORDS = '(?:Copied|Saved|Sent|Deleted|Kept|Not saved|Not sent|Done[.:]|Couldn.?t|Could not|Can.?t|Something went wrong|Try again|[\\w ]{0,24} (?:saved|copied|failed)\\b)';
 /** Ways a message is written by hand: what gives each away. */

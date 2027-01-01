@@ -82,14 +82,14 @@ export const liftTopScenario = {
       };
       await tag('before the first set');
       await p.waitFor(`document.getElementById('live').dataset.screen === 'set'`, 'its first set');
-      await p.evaluate(`(() => { const n = document.getElementById('voice-note'); n.hidden = false; n.textContent = 'The voice stopped. Tap any button to wake it.'; })()`);
+      await p.evaluate(`(() => { const n = document.getElementById('voice-note'); n.textContent = 'The voice stopped. Tap any button to wake it.'; })()`);
       await tag('in a set');
       for (const id of ['done', 'set-line', 'track']) if (await p.evaluate(touch('voice-note', id))) say(`in a set: "The voice stopped" lies over ${id}`);
       await shot('set');
       // put back where they stood on Dec 28, this check has to say so
       const old = await p.evaluate(`(() => { const css = document.createElement('style'); css.textContent = '.st-lift #live#live#live .st-bar > .st-time { max-width: none; margin-right: auto; } #live#live#live > #voice-note { margin: 0; }'; document.head.append(css); const out = [${touch('demo-tag', 'track')}, ${touch('voice-note', 'done')}]; css.remove(); return out; })()`);
       if (!mobile) must(old.every(Boolean), `${size}: the old places lie over each other, and this check says nothing: ${old}`);
-      await p.evaluate(`(() => { document.getElementById('voice-note').hidden = true; document.getElementById('done').click(); })()`);
+      await p.evaluate(`(() => { document.getElementById('voice-note').textContent = ''; document.getElementById('done').click(); })()`);
       await p.waitFor(`document.getElementById('live').dataset.screen === 'rest'`, 'its first rest');
       await tag('in a rest');
       // two lines at the foot (a sideways phone gives them one): is the lower one's ink inside the page?

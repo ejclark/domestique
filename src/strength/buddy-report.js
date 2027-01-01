@@ -4,6 +4,7 @@
  * manners as the ride's (talk-report-ui.js), with the last workout first.
  */
 import { reportText, tally } from './buddy-log.js';
+import { saidNode, say } from '../kit/say/said.js';
 
 export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it.";
 const WIPE = 'Delete from this device';
@@ -30,8 +31,7 @@ export function mountReport(host, { log, env, sent = () => '', away = () => fals
   if (!host) return () => {};
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });
-  const said = make('p', { className: 'st-sub' });
-  said.setAttribute('role', 'status');
+  const said = saidNode('', { class: 'st-sub' });
   const copy = make('button', { type: 'button', className: 'st-ghost st-wide', textContent: 'Copy report' });
   const share = make('button', { type: 'button', className: 'st-ghost', textContent: 'Share', hidden: !globalThis.navigator?.share });
   const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: WIPE });
@@ -43,14 +43,14 @@ export function mountReport(host, { log, env, sent = () => '', away = () => fals
   const toClipboard = async () => {
     try {
       await navigator.clipboard.writeText(text());
-      said.textContent = 'Copied. Paste it into the chat.';
+      say(said, 'Copied. Paste it into the chat.', { again: true });
       return true;
     } catch {
       box.value = text();
       read.open = true;
       box.focus?.();
       box.select?.();
-      said.textContent = "Couldn't copy here. It's selected below, so copy it by hand.";
+      say(said, "Couldn't copy here. It's selected below, so copy it by hand.", { again: true });
       return false;
     }
   };
@@ -62,9 +62,9 @@ export function mountReport(host, { log, env, sent = () => '', away = () => fals
   share.addEventListener('click', async () => {
     try {
       await navigator.share({ title: 'Domestique gym report', text: text() });
-      said.textContent = 'Handed to the app you picked.';
+      say(said, 'Handed to the app you picked.', { again: true });
     } catch (err) {
-      if (err?.name !== 'AbortError') said.textContent = "Couldn't open the share sheet. Use Copy report instead.";
+      if (err?.name !== 'AbortError') say(said, "Couldn't open the share sheet. Use Copy report instead.", { again: true });
     }
   });
   wipe.addEventListener('click', () => {
@@ -77,7 +77,7 @@ export function mountReport(host, { log, env, sent = () => '', away = () => fals
   function draw() {
     host.hidden = !log.workouts.length;
     if (quick) { quick.hidden = host.hidden || away(); quick.textContent = 'Copy report'; }
-    said.textContent = log.saved ? '' : "This device's storage is full, so copy it before you leave the page.";
+    say(said, log.saved ? '' : "This device's storage is full, so copy it before you leave the page.");
     wipe.textContent = WIPE;
     read.open = false;
     about.textContent = [reportLine(log.workouts), sent()].filter(Boolean).join(' ');

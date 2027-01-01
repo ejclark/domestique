@@ -31,9 +31,9 @@ test('a tap is not a drag; a drag turns him, two fingers bring him nearer, and i
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 3, clientY: 2 }); fig.fire('pointerup', {}); assert.deepEqual(did, [], 'a tap');
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 40, clientY: 0 }); fig.fire('pointerup', {}); assert.deepEqual(did.splice(0), [['drag', 10, 0], 'over']);
     fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointerdown', { pointerId: 2, clientX: 0, clientY: 50 }); fig.fire('pointermove', { pointerId: 2, clientX: 0, clientY: 90 }); assert.deepEqual(did.splice(0), [['zoom', true]]); fig.fire('pointerup', {}); fig.fire('pointerup', { pointerId: 2 }); did.length = 0;
-    const [box, line] = stage.kids, back = box.kids.at(-1); look.draw({ buttons: true, hears: true }); assert.deepEqual([box.hidden, back.hidden, line.hidden], [false, true, true]);
-    box.kids[0].on.click(); look.draw({ buttons: false, hears: true }); assert.equal(did.pop(), 'side'); assert.deepEqual([box.hidden, back.hidden, line.hidden, line.textContent], [true, false, false, 'Side · say “back”']);
-    there = false; look.draw({ buttons: true, hears: true }); assert.ok(box.hidden && line.hidden, 'no 3D: nothing to turn'); fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 90, clientY: 0 }); assert.equal(did.length, 0);
+    const [box, line] = stage.kids, back = box.kids.at(-1); look.draw({ buttons: true, hears: true }); assert.deepEqual([box.hidden, back.hidden, !line.textContent], [false, true, true]);
+    box.kids[0].on.click(); look.draw({ buttons: false, hears: true }); assert.equal(did.pop(), 'side'); assert.deepEqual([box.hidden, back.hidden, !line.textContent, line.textContent], [true, false, false, 'Side · say “back”']);
+    there = false; look.draw({ buttons: true, hears: true }); assert.ok(box.hidden && !line.textContent, 'no 3D: nothing to turn'); fig.fire('pointerdown', { clientX: 0, clientY: 0 }); fig.fire('pointermove', { clientX: 90, clientY: 0 }); assert.equal(did.length, 0);
   } finally { globalThis.document = was; }
 });
 for (const room of [false, true]) test(`said with hands full${room ? ', on the laptop across the room' : ''}: the camera hears it in a set and in a rest, and the set and the clock do not`, async () => {

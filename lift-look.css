@@ -2,7 +2,7 @@
 .st-demo-fig:has(> .st-3d) { cursor: grab; touch-action: pan-y; }
 .st-demo-fig[data-held="true"] { cursor: grabbing; }
 .st-look { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; display: flex; gap: 6px; }
-.st-look[hidden], .st-look-to[hidden], .st-look-now[hidden] { display: none; }
+.st-look[hidden], .st-look-to[hidden] { display: none; }
 .st-lift .st-look-to { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 10px; background: color-mix(in srgb, var(--panel-solid) 80%, transparent); color: var(--strong); font: 600 15px/1 var(--font-text); cursor: pointer; }
 .st-lift .st-look-to[aria-pressed="true"] { border-color: var(--mark-cyan); }
 .st-lift .st-look-to:focus-visible { outline: 2px solid var(--mark-cyan); outline-offset: 2px; }

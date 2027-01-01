@@ -9,6 +9,7 @@ import { climbSvg } from './scene.js';
 import { likely } from '../short-set.js';
 import { sayThis } from '../ask-ui.js';
 import { WORDS, setNotCounted } from '../not-counted.js';
+import { saidNode, say, drawn } from '../../kit/say/said.js';
 
 /** Later than this after the last set the answer is a guess (our own rule). */
 export const FRESH_MS = 30 * 60000;
@@ -75,10 +76,10 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
       b.addEventListener('click', () => { if (Date.now() - shown.since >= SETTLE_MS) rate(v === shown.n ? null : v); });
       return b;
     }));
-    const said = el('p', { className: 'st-hard-said', textContent: fault || STAYS }); // there from the start: a line that came with the answer pushed the bars up under the finger. On a laptop the title's own line says it
+    const said = saidNode(fault || STAYS, { class: 'st-hard-said' }); // there from the start: a line that came with the answer pushed the bars up under the finger. On a laptop the title's own line says it
     said.dataset.fault = String(Boolean(fault));
-    said.setAttribute('role', 'status');
     hard.replaceChildren(el('h2', { textContent: TITLE }, el('small', { textContent: shown.hears && !n ? ' Say a number' : ' On this device' })), bars, said);
+    drawn(hard);
   }
 
   /** The first set nobody has spoken for. @returns {{i: number, lift: string, set: number, reps: number, near: boolean}|null} */
@@ -120,7 +121,7 @@ export function wireFinish({ storage, rows, store, hosts, log, onNot = () => {} 
   function drawNot(said = '') {
     hosts.not.hidden = !shown || !rows;
     hosts.not.textContent = shown?.not ? WORDS.undo : WORDS.tap;
-    hosts.notSaid.textContent = said || (shown?.not ? WORDS.kept : '');
+    say(hosts.notSaid, said || (shown?.not ? WORDS.kept : ''));
   }
 
   function drawNext() {
