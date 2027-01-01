@@ -300,11 +300,11 @@ export function install(win: any, opts: {epoch: number, storage?: Record<string,
      * */
     async ride(spec: {at: number, persona?: string, seed?: number, plan?: string, mode?: 'hr'|'power',   ftp: number, maxHr: number, lthr?: number, heart?: {hrShift?: number, from?: number, driftPct?: number}, band: [number, number], settleMs?: number}): Promise<{clock: string|null, heard: Array<{ago: number, text: string}>, readings: number}> {
       const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400, quiet = [], rpm = null, mph = null } = spec;
-      const base = opts.base ?? win.document.baseURI;
+      const base = opts.base ?? win.document.baseURI, script = (f) => new URL(String(base).startsWith('file:') ? f : f.replace(/ts$/, 'js'), base).href; // in the page a script has its browser's name
       hold(); // before the imports: their real-time load must not move the clock
       const [{ Rider }, P] = await Promise.all([
-        import(new URL('tools/replay/riders.mts', base).href),
-        import(new URL('src/plan.ts', base).href),
+        import(script('tools/replay/riders.mts')),
+        import(script('src/plan.ts')),
       ]);
       const rider = new Rider(persona, { seed, ftp, maxHr, lthr, ...heart }); // the same body and heart as the text screens
       hearers.push((text) => rider.hear(text));

@@ -17,7 +17,7 @@ const type = (p, id, v) => p.evaluate(`(() => { const e = document.getElementByI
 /** The boxes in Settings, as they read. */
 const BOXES = `['ftp', 'max-hr', 'lthr', 'weight', 'weight-unit'].map((id) => document.getElementById(id).value).join(' ')`;
 /** The lifting page: the kit's boxes, the days, the goal, and next time's bench. */
-const LIFTING = `import('./src/strength/store.ts').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.ts'); const s = new StrengthStore(phone);
+const LIFTING = `import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone);
   return JSON.stringify({ kit: [...document.querySelectorAll('#kit-boxes input')].map((i) => i.checked), bar: document.querySelector('[data-kit="ezBar"]').value, days: s.data.days, phase: s.data.phase, superset: s.data.superset, startAt: s.data.startAt, bench: s.lifts['db-bench'], usual: s.data.usual?.weights }); })`;
 
 export const homeSetsScenario = {
@@ -52,7 +52,7 @@ export const homeSetsScenario = {
       await lifting(p);
       check(await p.evaluate(`[...document.querySelectorAll('#settings-panel [data-only]')].some((e) => !e.hidden)`), 'signed out, the plan settings don’t say so');
       await p.evaluate(`(() => { const b = [...document.querySelectorAll('#kit-boxes label')].find((l) => /Preacher/.test(l.textContent)).querySelector('input'); b.click(); const e = document.querySelector('[data-kit="ezBar"]'); e.value = '15'; e.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById('superset').click(); [...document.querySelectorAll('#phase button')].at(-1).click(); })()`);
-      await p.evaluate(`import('./src/strength/store.ts').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.ts'); const s = new StrengthStore(phone); s.setUsual({ 'db-bench': 45 }); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false } }); })`);
+      await p.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); s.setUsual({ 'db-bench': 45 }); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false } }); })`);
       const setup = await p.evaluate(LIFTING);
       check(!online().length, 'something went before anybody signed in');
 
@@ -187,7 +187,7 @@ export const sameWorkoutScenario = {
       await shot(mob, 'whose-signed-out-phone');
 
       p.doing = 'the phone, two days a week'; // a plan that is always due, whatever day this runs on, and not the one everybody starts with
-      await mob.evaluate(`import('./src/strength/store.ts').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.ts'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
+      await mob.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
         s.setPrefs({ days: 2, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true }, row: { weight: 42.5, reps: 8, guess: false } });  })`);
       await mob.go(`${base}devices.html`);
       await signIn(mob);
@@ -205,7 +205,7 @@ export const sameWorkoutScenario = {
       await shot(laptop, 'whose-his');
 
       p.doing = 'a weight changed on the phone';
-      await mob.evaluate(`import('./src/strength/store.ts').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.ts'); new StrengthStore(phone).setLifts({ 'db-bench': { weight: 50 } }); })`);
+      await mob.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); new StrengthStore(phone).setLifts({ 'db-bench': { weight: 50 } }); })`);
       const row = () => JSON.stringify(h.db.prepare("SELECT changed FROM rows WHERE kind = 'set' AND id = 'weights'").all());
       const was = row();
       for (let i = 0; i < 100 && row() === was; i++) await new Promise((r) => setTimeout(r, 200));

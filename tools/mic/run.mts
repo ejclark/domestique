@@ -352,7 +352,7 @@ async function main() {
     else {
       await p.go(`${site.url}src/talk-listen.js`);
       await p.waitFor(`document.readyState === 'complete' && location.pathname.endsWith('.js')`, 'the page');
-      console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.ts')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
+      console.log(await p.evaluate(`(${listen})(${JSON.stringify({ way, fresh: Number(opt('--fresh', '0')), file, ear: `/${opt('--ear', 'src/talk-listen.js')}`, interim: !has('--whole'), props: JSON.parse(opt('--rec', '{}')) })})`, { userGesture: true }));
     }
     await p.waitFor(`window.micLog.some((x) => x.k === 'audiostart')`, 'the microphone', engine ? 240000 : 60000).catch((e) => console.log(e.message));
     await p.evaluate(`micMark('play'); micGaps.length = 0`);

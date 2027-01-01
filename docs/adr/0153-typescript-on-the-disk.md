@@ -1,4 +1,4 @@
-# 0148 TypeScript on the disk, JavaScript in the browser, and a ratchet on types
+# 0153 TypeScript on the disk, JavaScript in the browser, and a ratchet on types
 
 - Status: accepted
 - Date: 2027-01-01

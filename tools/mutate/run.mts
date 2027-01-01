@@ -16,6 +16,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { trouble } from '../ts/js.mts';
 
 const [file, ...tests] = process.argv.slice(2);
 const limit = Number(process.env.MUTANTS ?? 400);
@@ -88,7 +89,7 @@ try {
     copy[m.i] = m.next;
     writeFileSync(file, copy.join('\n'));
     // a mutant that breaks the syntax is caught by the parser, not the tests: don't count it
-    if (spawnSync(process.execPath, ['--check', file]).status !== 0) continue;
+    if (trouble(file)) continue;
     if (run()) survivors.push(m);
     else caught += 1;
   }

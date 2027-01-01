@@ -9,8 +9,8 @@
 export async function drive({ ride, truth: T }: {ride: Loose, truth: Loose}): Promise<{end: 'done'|'reload'|'tab', truth: Loose, found: Loose[], log: any[]}> {
   const w = window.rehearsal;
   const c = window.chaos;
-  const { PLANS, bandOf } = await import(new URL('src/plan.ts', location.href).href);
-  const { bodyOf, heartStep } = await import(new URL('src/heart-model.ts', location.href).href);
+  const { PLANS, bandOf } = await import(new URL('src/plan.js', location.href).href);
+  const { bodyOf, heartStep } = await import(new URL('src/heart-model.js', location.href).href);
   const body = bodyOf({ hr: 190, power: 200, lthr: 173 });
   const steps = () => PLANS[T.plan].steps;
   const found = [];

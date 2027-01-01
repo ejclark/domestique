@@ -34,7 +34,7 @@ export const secondScreenScenario = {
       const lifting = async (x, q = '') => { await x.go(`${base}strength.html${q}`); await x.waitFor(READY, 'the lifting page'); };
       for (const x of [mob, laptop]) {
         await lifting(x);
-        if (x === mob) await x.evaluate(`import('./src/strength/store.ts').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.ts'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
+        if (x === mob) await x.evaluate(`import('./src/strength/store.js').then(async ({ StrengthStore }) => { const { phone } = await import('./src/saved.js'); const s = new StrengthStore(phone); const t = Date.now() - 2 * 86400000;
           s.setPrefs({ days: 4, ease: false }, t); s.setLifts({ 'db-bench': { weight: 45, reps: 9, guess: false, own: true } }); })`);
         await x.go(`${base}devices.html`);
         await x.waitFor(`document.getElementById('google')`, 'Google’s button');
@@ -111,7 +111,7 @@ export const secondScreenScenario = {
       p.doing = 'the page opened anew in the middle';
       await lifting(laptop, '?late');
       await laptop.waitFor(`!document.getElementById('live').hidden && !document.getElementById('follow').hidden`, 'the workout on a page opened late', 10000);
-      check(await laptop.evaluate(`import('./src/saved.ts').then(async ({ records, phone }) => (await records('lift').ids()).length === 0 && !Object.keys(localStorage).some((k) => /open/.test(k) && localStorage[k] && localStorage[k] !== 'null'))`), 'the laptop kept something of it');
+      check(await laptop.evaluate(`import('./src/saved.js').then(async ({ records, phone }) => (await records('lift').ids()).length === 0 && !Object.keys(localStorage).some((k) => /open/.test(k) && localStorage[k] && localStorage[k] !== 'null'))`), 'the laptop kept something of it');
 
       p.doing = 'the phone is through';
       await mob.evaluate(`document.getElementById('finish').click(); document.getElementById('finish').click()`);

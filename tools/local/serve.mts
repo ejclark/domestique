@@ -23,7 +23,7 @@ import { keepAwake } from './awake.mts';
 import { createClaude, planEnv } from './claude.mts';
 import { createKeeper } from './keep.mts';
 import { coachReady } from './ready.mts';
-import { js, onDisk, served } from '../ts/js.mts';
+import { js, onDisk, served, trouble } from '../ts/js.mts';
 import { ANSWER_MS as TALK_MS, SCHEMA as TALK_SCHEMA, SYSTEM as TALK_SYSTEM, readTurn as readTalkTurn, talkText } from './talk.mts';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -210,7 +210,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears =
     listen: () => new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok)),
     /** Files changed: tell the page, when it uses one of them. @param paths from the root */
     touch(paths: string[]) {
-      const ours = paths.filter((p) => loaded.has(p));
+      const ours = paths.map((p) => p.replace(/\.ts$/, '.js')).filter((p) => loaded.has(p)); // the page knows a script by its browser's name
       if (!ours.length) return [];
       version += 1;
       changed = [...changed, ...ours.map((path) => ({ v: version, path }))].slice(-500);
@@ -232,7 +232,7 @@ const run = promisify(execFile);
 /** A script with a typing mistake in it never reaches the screen. */
 async function sound(paths: string[], root) {
   for (const p of paths.filter((x) => /\.[jt]s$/.test(x))) {
-    try { await run(process.execPath, ['--check', join(root, p)]); } catch (err) { return `${p}: ${String(err.stderr).split('\n').find((l) => /Error/.test(l)) ?? 'not valid'}`; }
+    const bad = trouble(join(root, p)); if (bad) return `${p}: ${bad}`;
   }
   return null;
 }
@@ -252,7 +252,7 @@ function watchFiles(local, root, onPath) {
   };
   watch(root, { recursive: true }, (_, name) => {
     const path = name && relative(root, join(root, name)).split(sep).join('/');
-    if (!path || !appPath(`/${path}`)) return;
+    if (!path || !appPath(`/${path.replace(/\.ts$/, '.js')}`)) return;
     paths.add(path);
     clearTimeout(timer);
     timer = setTimeout(flush, 150);

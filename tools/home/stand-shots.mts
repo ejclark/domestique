@@ -40,7 +40,7 @@ try {
     };
     await p.go(`${site.url}devices.html`);
     const T = Date.now() - 3 * 86400000;
-    await p.evaluate(`import('./src/saved.ts').then(async ({ records }) => {
+    await p.evaluate(`import('./src/saved.js').then(async ({ records }) => {
       for (const id of [${T}, ${T + 86400000}, ${T + 2 * 86400000}]) await records('ride').put({ id, sum: { moving: '20:00' }, events: [], samples: Array.from({ length: 60 }, (_, i) => ({ t: id + i * 1000, watts: 150, hr: 130, rpm: 85, mph: 18 })) });
       await records('lift').put({ id: ${T + 7}, at: ${T + 7}, dayId: 'f3a', name: 'Pretend day', coached: true, minutes: 40, setsDone: 12, reps: 90, lifts: [], items: [], weights: {}, log: [] }); })`);
     await door('out');

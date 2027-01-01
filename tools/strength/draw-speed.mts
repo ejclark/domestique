@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 
 /** In the page: draw `frames` frames of each lift in one look; { median, p95, late, kb }. */
 const measure = (look, frames) => `(async () => {
-  const [{ setLook }, card, { MOVES }] = [await import('./src/strength/look.ts'), await import('./src/strength/card.ts'), await import('./src/strength/technique.ts')];
+  const [{ setLook }, card, { MOVES }] = [await import('./src/strength/look.js'), await import('./src/strength/card.js'), await import('./src/strength/technique.js')];
   setLook('${look}');
   const host = document.body.appendChild(document.createElement('div'));
   host.style.cssText = 'position:fixed;inset:80px auto auto 6px;width:400px;z-index:99';

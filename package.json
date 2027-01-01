@@ -5,7 +5,7 @@
   "description": "Live voice coaching for cycling, as a phone web app",
   "type": "module",
   "scripts": {
-    "test": "node --test ${TEST_PART:+--test-shard=$TEST_PART} test/*.test.ts test/*/*.test.ts test/*/*/*.test.ts",
+    "test": "node --test --test-reporter=tap ${TEST_PART:+--test-shard=$TEST_PART} test/*.test.ts test/*/*.test.ts test/*/*/*.test.ts",
     "info": "node tools/info.mts",
     "serve": "node tools/ts/serve.mts",
     "gym": "node tools/local/serve.mts --follow --open",

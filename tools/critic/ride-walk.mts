@@ -90,7 +90,7 @@ export async function RIDE(w: Loose) {
   await take('both sensors on');
 
   // the warm-up: every view, a question each way, hushed, a strap that drops out
-  await p.evaluate(`(${legs})(new URL('src/heart-model.ts', location.href).href)`);
+  await p.evaluate(`(${legs})(new URL('src/heart-model.js', location.href).href)`);
   if (!await tap('#start', 'Start ride')) throw new Error('the walk found no Start (tools/critic/ride-walk.mts)');
   const start = await sec();
   const at = async (s, until?) => { const left = start + s - (await sec()); if (left > 0) await pass(left, until ? { until } : {}); };

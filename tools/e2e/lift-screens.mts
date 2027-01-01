@@ -168,7 +168,7 @@ const walk = (name, store?) => ({
   },
 });
 
-export const liftScreensScenario = walk('every lifting screen: a dozen words, nothing cut, lifts still new');
+export const liftScreensScenario = { ...walk('every lifting screen: a dozen words, nothing cut, lifts still new'), apart: 'long' };
 export const liftScreensKnownScenario = walk('every lifting screen: a dozen words, nothing cut, lifts they know', known);
 
 /** Page code: with "show me again" up (src/strength/peek-ui.ts; here only its place, there is no 3D), what lies on or over "Set done", the button pressed when tired: '' when nothing does. */

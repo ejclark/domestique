@@ -36,7 +36,7 @@ const SEEN = `(() => { const shown = (e) => { for (let n = e; n && n !== documen
   for (let t = w.nextNode(); t; t = w.nextNode()) if (t.data.trim() && shown(t.parentElement)) { const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) said.push(t.data.trim()); }
   const live = document.getElementById('live'); return { top: top.id, stage: live.hidden ? 'none' : live.dataset.screen + (live.dataset.held === 'true' ? ' held' : ''), words: said.join(' | '), bar: (document.getElementById('buddy-bar')?.innerText ?? '').replace(/\\s*\\n\\s*/g, ' | '), y: Math.round(scrollY), at: location.pathname.split('/').pop() + location.search + location.hash }; })()`;
 /** Page code: what is saved: the open workout, or the newest finished one. */
-const KEPT = `(async () => { const { K, records } = await ${MODULE('src/saved.ts')}; const row = (r) => [r.ex, r.reps, r.weight, 'left ' + r.rir].join(' '); const o = JSON.parse(localStorage.getItem(K.liftOpen) ?? 'null')?.session; const done = (await records('lift').all()).sort((x, y) => (x.id > y.id ? 1 : -1)); const st = o && o.steps[o.phase === 'rest' ? o.i + 1 : o.i];
+const KEPT = `(async () => { const { K, records } = await ${MODULE('src/saved.js')}; const row = (r) => [r.ex, r.reps, r.weight, 'left ' + r.rir].join(' '); const o = JSON.parse(localStorage.getItem(K.liftOpen) ?? 'null')?.session; const done = (await records('lift').all()).sort((x, y) => (x.id > y.id ? 1 : -1)); const st = o && o.steps[o.phase === 'rest' ? o.i + 1 : o.i];
   return { open: o ? { phase: o.phase, i: o.i, of: o.steps.length, next: st ? [st.kind, st.ex, st.reps, st.weight].join(' ') : null, log: o.log.map(row) } : null, finished: done.length, last: (done.at(-1)?.log ?? []).filter((r) => r.kind === 'work').map(row), lifts: JSON.stringify(JSON.parse(localStorage.getItem(K.strength) ?? '{}').lifts ?? {}) }; })()`;
 const STAGE = `(() => { const l = document.getElementById('live'); return l.hidden ? 'end' : l.dataset.held === 'true' ? 'held' : l.dataset.screen; })()`;
 
@@ -83,7 +83,7 @@ async function walk(size) {
   };
 
   await finishOn(p, base, seedOf({ days: Number(opt('--days', 24)) }), { size: seat, open: true });
-  await p.evaluate(`(async () => { const { K } = await ${MODULE('src/saved.ts')}; localStorage.removeItem(K.liftOpen); })()`);
+  await p.evaluate(`(async () => { const { K } = await ${MODULE('src/saved.js')}; localStorage.removeItem(K.liftOpen); })()`);
   await p.send('Emulation.setDeviceMetricsOverride', device.metrics);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? SKIP : ''}` });
   await p.go(`${base}apps.html`);

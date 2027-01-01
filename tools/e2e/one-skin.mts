@@ -14,7 +14,7 @@ export const oneSkinScenarios = HALVES.map(([how, lifts], at) => ({
   name: `one skin on the lifter, working or not, from every side: ${how}`,
   here: true, // it draws this checkout, in a browser of its own that can draw in 3D: the one the other checks share sees the flat figure
   long: true,
-  apart: 'skin', // on one machine the two draw against each other and take as long as the whole did: 167 s (Dec 31)
+  apart: 'long', // on one machine the two draw against each other and take as long as the whole did: 167 s (Dec 31)
   async run() { // a process of its own, as release-shots.mts: the drawing tool reads the e2e runner, which is reading this
     const dir = mkdtempSync(join(tmpdir(), 'skin-')), out = join(dir, 'skin.json');
     try {

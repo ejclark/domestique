@@ -26,7 +26,7 @@ export const liftTapsScenario = {
       else for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
     };
     const open = async (query, saved = null) => {
-      await p.evaluate(`(async () => { localStorage.clear(); sessionStorage.clear(); const { KEY } = await import(new URL('src/strength/store.ts', document.baseURI).href); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [], ...${JSON.stringify(saved ?? {})} })); })()`);
+      await p.evaluate(`(async () => { localStorage.clear(); sessionStorage.clear(); const { KEY } = await import(new URL('src/strength/store.js', document.baseURI).href); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [], ...${JSON.stringify(saved ?? {})} })); })()`);
       await p.go(`${base}strength.html?taps=${visit += 1}${query}`); await p.waitFor(READY, `the lifting page, ${query}`); await p.letters(); await wait(300);
     };
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');

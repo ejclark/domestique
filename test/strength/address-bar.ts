@@ -43,6 +43,8 @@ function step(by) {
 globalThis.addEventListener = (t, fn) => (listeners[t] ??= []).push(fn);
 globalThis.sessionStorage = { getItem: (k) => tabs.get(k) ?? null, setItem: (k, v) => tabs.set(k, v), removeItem: (k) => tabs.delete(k) };
 
+Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); // Node 24 has them, one for all pages of this process: a refreshed page would find itself still open
+
 /** The other tabs' line (one-tab.ts), and what this page said on it. */
 export const line = { said: [], hear: null };
 globalThis.BroadcastChannel = class { constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } };

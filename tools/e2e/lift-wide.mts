@@ -75,7 +75,7 @@ export const liftWideScenario = {
     // the finish, with a set that never got its count: opened once, then worded at its longest
     const seed = seedOf({ days: 24 }), open = seed.open.session.log.filter((r) => r.kind === 'work')[1]; Object.assign(open, { unsure: true, set: 2 });
     await finishOn(p, base, seed);
-    for (const [title, line, asks] of ENDS) await look(`the finish, "${line}"${asks ? ', a set still open' : ''}`, `(async () => { const m = await import(new URL('src/strength/finish/scene-end.ts', document.baseURI).href), $ = (id) => document.getElementById(id);
+    for (const [title, line, asks] of ENDS) await look(`the finish, "${line}"${asks ? ', a set still open' : ''}`, `(async () => { const m = await import(new URL('src/strength/finish/scene-end.js', document.baseURI).href), $ = (id) => document.getElementById(id);
       $('sum-title').textContent = ${JSON.stringify(title)}; $('sum-title').setAttribute('style', '--letters: ' + m.lettersInTwo(${JSON.stringify(title)})); m.sayLine ? m.sayLine(${JSON.stringify(line)}) : $('sum-line').textContent = ${JSON.stringify(line)};
       $('sum-copy').hidden = false; $('sum-weights').textContent = '3 of 6 lifts go up next time, 1 of 6 start lighter'; const h = document.querySelector('#hard h2'); if (h && !h.querySelector('small')) h.append(Object.assign(document.createElement('small'), { textContent: ' Say a number' }));
       if (!$('sum-open').children.length) throw new Error('no set is asked about'); $('sum-open').hidden = ${!asks}; })()`);
@@ -95,7 +95,7 @@ export const liftWideScenario = {
     }
     // and every workout there is, in the window where a row is narrowest: one of them had its weight pushed out of the page, and it was none of the three above (Dec 31)
     for (const [days, all] of [[4, ['u4a', 'l4a', 'u4b', 'l4b', 'easy', 'bonus']], [3, SPLITS[3].days], [2, SPLITS[2].days]]) for (const kit of days === 4 ? [{}, { pullbar: true }] : [{}]) {
-      await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.ts'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: ${JSON.stringify(kit)}, lifts: Object.fromEntries(['db-bench', 'incline-press', 'cs-row', 'row', 'curl', 'rdl'].map((ex) => [ex, { weight: 52.5, reps: 10, guess: false }])), sessions: [], usual: { at: 1, weights: {} } })); })()`);
+      await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, kit: ${JSON.stringify(kit)}, lifts: Object.fromEntries(['db-bench', 'incline-press', 'cs-row', 'row', 'curl', 'rdl'].map((ex) => [ex, { weight: 52.5, reps: 10, guess: false }])), sessions: [], usual: { at: 1, weights: {} } })); })()`);
       for (const day of all) { await to('', `&look=${day}`); await look(`the start on ${day}, ${days} days${kit.pullbar ? ', with a bar' : ''}`, null, [HIS]); }
     }
     await p.evaluate(`localStorage.clear(); sessionStorage.clear()`);

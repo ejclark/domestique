@@ -99,7 +99,7 @@ async function both(cdp, here, base) {
   const bare = await cdp.page(MAC_LAPTOP);
   await bare.go(`${base}two-mics.html`);
   await bare.waitFor(state('start'), 'the page with its real worker', 20000);
-  must(await bare.evaluate(`crossOriginIsolated && new Promise((ok) => { const w = new Worker('two-mics-worker.ts', { type: 'module' }); w.onmessage = ({ data }) => ok(data.k === 'have' && data.is === false); w.onerror = () => ok(false); w.postMessage({ k: 'have' }); })`), 'the real worker doesn’t start under the headers');
+  must(await bare.evaluate(`crossOriginIsolated && new Promise((ok) => { const w = new Worker('two-mics-worker.js', { type: 'module' }); w.onmessage = ({ data }) => ok(data.k === 'have' && data.is === false); w.onerror = () => ok(false); w.postMessage({ k: 'have' }); })`), 'the real worker doesn’t start under the headers');
   // and the app is as it was: its own helper, none of the headers
   await lap.go(`${base}strength.html`);
   await lap.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page after it', 60000);

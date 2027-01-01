@@ -36,7 +36,7 @@ export const liftLargeScenario = {
   async run(p, base) {
     const bad = [], shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/large-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async (width, height, hand) => { await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand }); };
-    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.ts'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
+    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
     const drawn = (id = '') => p.waitFor(`${LESSON}?.dataset.drawn && (!'${id}' || ${LESSON}.getAttribute('lift') === '${id}')`, `him, large ${id}`, 15000);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);` });
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
@@ -64,7 +64,7 @@ export const liftLargeScenario = {
     await p.evaluate(`(() => { const n = ${LESSON}, h = n.parentElement; n.remove(); h.append(n); })()`);
     const said = [await part('rep'), await part('wrong')]; if (said.join() !== 'Elbows stay put,Elbows drifting') bad.push(`good form, then the mistake: ${said}`);
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${LESSON}.dataset.state === 'held'`, 'a click to hold him');
-    bad.push(...await p.evaluate(`(async () => { const { HOW } = await import('./src/lifter3d/how/index.ts'), { lessonOf } = await import('./src/strength/how-show.ts'), line = ${LESSON}.querySelector('.ll-line'), out = [];
+    bad.push(...await p.evaluate(`(async () => { const { HOW } = await import('./src/lifter3d/how/index.js'), { lessonOf } = await import('./src/strength/how-show.js'), line = ${LESSON}.querySelector('.ll-line'), out = [];
       for (const id of Object.keys(HOW)) for (const w of Object.values(lessonOf(id).words).filter(Boolean)) { line.style.setProperty('--c', String(w.length + 2)); line.firstChild.textContent = w; const r = document.createRange(); r.selectNodeContents(line); if (r.getBoundingClientRect().height > line.getBoundingClientRect().height + 1 || r.getBoundingClientRect().width > line.getBoundingClientRect().width) out.push(id + ': ' + w); } return out; })()`));
     // from Plan and settings too, and back to it
     await p.evaluate('history.back()'); await p.waitFor(`!location.hash`, 'the day'); await p.evaluate(`document.getElementById('day-more').click()`); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings'); await p.evaluate(`document.querySelector('#plan [data-lift="row"]').click()`); await drawn('row'); await p.tap('#front-back'); await p.waitFor(`location.hash === '#plan'`, 'Plan and settings again');

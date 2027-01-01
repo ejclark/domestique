@@ -15,9 +15,9 @@ test('no part is left out, and without a part `npm test` runs them all', () => {
   assert.match(unit, /fail-fast: false/, 'a part that fails lets the others say what they found');
   const line = JSON.parse(read('package.json')).scripts.test;
   const says = (env) => execFileSync('sh', ['-c', `cd / && ${line.replace(/^node/, 'echo')}`], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' }).trim();
-  const all = '--test test/*.test.ts test/*/*.test.ts test/*/*/*.test.ts';
+  const all = '--test --test-reporter=tap test/*.test.ts test/*/*.test.ts test/*/*/*.test.ts';
   assert.equal(says({}), all, 'by hand and in the push tool');
-  assert.equal(says({ TEST_PART: '2/3' }), all.replace('--test ', '--test --test-shard=2/3 '));
+  assert.equal(says({ TEST_PART: '2/3' }), all.replace('=tap ', '=tap --test-shard=2/3 '));
 });
 
 test('each part is held to three quarters of an even share of the floor: files are dealt out, so the parts are never even', () => {

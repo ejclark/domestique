@@ -125,7 +125,7 @@ const scenario = (name, root, run) => ({ name, long: true, async run(p) {
     },
     text: (id) => p.evaluate(`document.getElementById('${id}').textContent`),
     saved: () => p.evaluate(`JSON.parse(localStorage.getItem('domestique:strength:v2'))`),
-    rows: () => p.evaluate(`import('./src/saved.ts').then(({ records }) => records('lift').all()).then((l) => l.sort((a, b) => b.id - a.id))`),
+    rows: () => p.evaluate(`import('./src/saved.js').then(({ records }) => records('lift').all()).then((l) => l.sort((a, b) => b.id - a.id))`),
     async walk(o = {}) {
       const w = await p.evaluate(`(${byButtons})(${JSON.stringify(o)})`);
       check(!w.bad.length, w.bad.slice(0, 3).join('; '));
@@ -158,7 +158,7 @@ const scenario = (name, root, run) => ({ name, long: true, async run(p) {
 } });
 
 /** Working sets by muscle from what was really saved, by the program's own count. */
-const HARD = (rows) => `Promise.all([import('./src/strength/program.ts'), import('./src/strength/areas.ts')]).then(([{ weeklySets }, { setsIn }]) => weeklySets(${JSON.stringify(rows)}.map((r) => ({ items: [...new Set(r.log.map((l) => l.ex))].map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }))))`;
+const HARD = (rows) => `Promise.all([import('./src/strength/program.js'), import('./src/strength/areas.js')]).then(([{ weeklySets }, { setsIn }]) => weeklySets(${JSON.stringify(rows)}.map((r) => ({ items: [...new Set(r.log.map((l) => l.ex))].map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }))))`;
 
 async function week(l, { shots = '' }: { shots?: string } = {}) {
   const took: Loose = {};

@@ -81,7 +81,7 @@ async function him(p) {
 const a = process.argv.slice(2), opt = (f, d?) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
 const out = resolve(opt('--out', 'practice')), seeds = opt('--seeds', '1,2,3').split(',').map(Number);
 mkdirSync(out, { recursive: true });
-const SETS = `(async () => { const { records } = await import(new URL('src/saved.ts', document.baseURI).href); return (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, log: (r.log ?? r.sets ?? []).filter((x) => x.kind === 'work').map((x) => [x.ex, x.reps, x.weight].join(' ')) })); })()`;
+const SETS = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); return (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, log: (r.log ?? r.sets ?? []).filter((x) => x.kind === 'work').map((x) => [x.ex, x.reps, x.weight].join(' ')) })); })()`;
 
 const at = opt('--at', 'strength.html'), solid = /lifter=3d-any/.test(at);
 const site = await serve(a.includes('--root') ? resolve(opt('--root')) : undefined), browser = await launch(findChrome(), { solid }), cdp = await Cdp.open(browser.ws);
@@ -92,7 +92,7 @@ try {
     const name = who === 'quiet' ? who : `${who}-${seed}`;
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } });
     await finishOn(p, base, seedOf({ days: Number(opt('--days', 28)) }), { size: 'phone', open: true });
-    await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.ts', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
+    await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? NO_DRAWING : ''}` });
     await p.go(`${base}apps.html`);
     await p.go(`${base}${at}`);

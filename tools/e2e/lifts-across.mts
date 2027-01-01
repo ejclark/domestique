@@ -18,10 +18,10 @@ const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 const WAY = `(document.querySelector('[data-home] a')?.innerText ?? '').replace(/\\s+/g, ' ').trim()`;
-const LISTED = `Promise.all([import('./src/saved.ts'), import('./src/saved-keys.ts')]).then(([{ phone }, { K }]) => (JSON.parse(phone.getItem(K.strength))?.sessions ?? []).map((s) => s.at))`;
-const WEIGHT = `Promise.all([import('./src/saved.ts'), import('./src/saved-keys.ts')]).then(([{ phone }, { K }]) => JSON.parse(phone.getItem(K.strength)).lifts['db-bench']?.weight)`;
+const LISTED = `Promise.all([import('./src/saved.js'), import('./src/saved-keys.js')]).then(([{ phone }, { K }]) => (JSON.parse(phone.getItem(K.strength))?.sessions ?? []).map((s) => s.at))`;
+const WEIGHT = `Promise.all([import('./src/saved.js'), import('./src/saved-keys.js')]).then(([{ phone }, { K }]) => JSON.parse(phone.getItem(K.strength)).lifts['db-bench']?.weight)`;
 /** A finished lift, kept the way the lifting page keeps it. */
-const lifted = (at, name, weight, setsDone, dayId = 'u4a', ex = 'db-bench') => `Promise.all([import('./src/strength/store.ts'), import('./src/strength/lift-rows.ts'), import('./src/saved.ts')]).then(async ([{ StrengthStore }, { keepLift }, { phone, records }]) => {
+const lifted = (at, name, weight, setsDone, dayId = 'u4a', ex = 'db-bench') => `Promise.all([import('./src/strength/store.js'), import('./src/strength/lift-rows.js'), import('./src/saved.js')]).then(async ([{ StrengthStore }, { keepLift }, { phone, records }]) => {
   const store = new StrengthStore(phone);
   const sum = { at: ${at}, dayId: '${dayId}', name: ${JSON.stringify(name)}, coached: true, minutes: 41, setsDone: ${setsDone}, setsPlanned: 13, reps: 100, upCount: 0, lifts: [] };
   const more = { items: [{ ex: '${ex}', sets: 3, reps: [8, 10] }], weights: { '${ex}': { weight: ${weight}, guess: false } }, log: [{ ex: '${ex}', reps: 10, weight: ${weight}, at: ${at} + 60000 }], end: ${at} + 2460000, awayMs: 0 };
@@ -171,7 +171,7 @@ export const liftsAcrossScenario = {
       const { identifier } = await phone.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const { setItem } = Storage.prototype; Storage.prototype.setItem = function (k, v) { if (k === ${JSON.stringify(K.strength)}) throw new DOMException('full', 'QuotaExceededError'); return setItem.call(this, k, v); }; }` }); // from its first moment: the copy comes at once
       await phone.go(`${site.base}strength.html?full`);
       await phone.waitFor(READY, 'the phone');
-      await phone.waitFor(`import('./src/saved.ts').then(({ records }) => records('lift').ids()).then((l) => l.length === 2)`, 'the lift itself on a full phone');
+      await phone.waitFor(`import('./src/saved.js').then(({ records }) => records('lift').ids()).then((l) => l.length === 2)`, 'the lift itself on a full phone');
       must((await phone.evaluate(LISTED)).length === 1, 'the phone was not full');
       await phone.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
       await phone.go(`${site.base}strength.html?later`);
@@ -180,7 +180,7 @@ export const liftsAcrossScenario = {
       must((await phone.evaluate(WEIGHT)) === 35, 'the newest lift does not set the weight');
 
       // one thrown away on the laptop goes from the phone, with the weight it had set
-      await lap.evaluate(`Promise.all([import('./src/strength/leave-out.ts'), import('./src/saved.ts')]).then(([m, s]) => m.leaveOut(s.phone, s.records('lift'), ${later}))`);
+      await lap.evaluate(`Promise.all([import('./src/strength/leave-out.js'), import('./src/saved.js')]).then(([m, s]) => m.leaveOut(s.phone, s.records('lift'), ${later}))`);
       for (let i = 0; i < 100 && !online().includes(`lift ${later} gone`); i += 1) await sleep(100);
       await phone.go(`${site.base}strength.html?gone`);
       await phone.waitFor(`${LISTED}.then((l) => l.length === 1)`, 'the lift to leave the phone’s list');

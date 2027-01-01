@@ -58,7 +58,7 @@ export const liftFrontScenario = {
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: true }); await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); // the change itself is looked at once, below
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     for (const [days, day] of DAYS) {
-      await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.ts'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, was: ${day === 'u4a' ? 3 : null}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: { 'db-bench': { weight: 52.5 }, 'close-press': { weight: 12.5 } }, sessions: [] })); })()`);
+      await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, was: ${day === 'u4a' ? 3 : null}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: { 'db-bench': { weight: 52.5 }, 'close-press': { weight: 12.5 } }, sessions: [] })); })()`);
       for (const [size, width, height] of SIZES) {
         await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
         await p.go(`${base}strength.html?look=${day}&front=${size.replace(' ', '')}`); await p.waitFor(READY, `${day} on a ${size}`);
@@ -73,7 +73,7 @@ export const liftFrontScenario = {
     tell();
     // the page under it, and the change as he sees it: he grows out of his tile, and + leaves the picture shut
     await p.send('Emulation.setEmulatedMedia', { features: [] }); await p.send('Emulation.setDeviceMetricsOverride', { width: 412, height: 846, deviceScaleFactor: 2, mobile: true });
-    await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.ts'); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), lifts: {}, sessions: [] })); })()`);
+    await p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, was: 3, startAt: Date.now(), planAt: Date.now(), lifts: {}, sessions: [] })); })()`);
     await p.go(`${base}strength.html?look=u4a`); await p.waitFor(READY, 'the page once more');
     await p.tap('#plan [data-aim="db-bench+"]'); must(!(await p.evaluate(`document.getElementById('pick').dataset.one || location.hash`)), 'a tap on + opened the lift');
     must((await p.evaluate(`document.querySelector('#plan .st-lbs-n b').textContent`)) === '22.5', 'and + did nothing'); await look('phone, a weight changed');
@@ -88,7 +88,7 @@ export const liftFrontScenario = {
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${at}.dataset.state === 'held'`, 'a tap to hold him'); must(!(await p.evaluate(`document.getElementById('pick').hidden || !location.hash.startsWith('#lift-')`)), 'a tap on him opened something');
     await p.tap('#plan [data-on="true"] .st-tile-go'); await p.waitFor(`${at}.dataset.state === 'plays'`, 'a tap to go on'); await part('calm', 'only good form in the end');
     // on every lift there is: his picture is there, and its words fit
-    const all = await p.evaluate(`(async () => { const [{ HOW }, { lessonOf }] = [await import('./src/lifter3d/how/index.ts'), await import('./src/strength/how-show.ts')], host = ${at}.parentElement, bad = []; const old = ${at}; old.remove();
+    const all = await p.evaluate(`(async () => { const [{ HOW }, { lessonOf }] = [await import('./src/lifter3d/how/index.js'), await import('./src/strength/how-show.js')], host = ${at}.parentElement, bad = []; const old = ${at}; old.remove();
       for (const [i, id] of Object.keys(HOW).entries()) { const n = Object.assign(document.createElement('lift-lesson'), lessonOf(id)); n.setAttribute('lift', id); host.append(n); const end = performance.now() + 9000, plays = i % 8 === 0; /* every eighth is played: each film is a file of its own, but one player plays them */ while (plays && performance.now() < end && n.dataset.state !== 'plays') await new Promise(requestAnimationFrame); if (plays && n.dataset.state !== 'plays') bad.push(id + ' does not play');
         const line = n.querySelector('.ll-line'); for (const w of Object.values(n.words).filter(Boolean)) { line.firstChild.textContent = w; const r = document.createRange(); r.selectNodeContents(line); if (r.getBoundingClientRect().height > line.clientHeight + 1) bad.push(id + ': ' + w); } n.remove(); }
       host.append(old); return bad; })()`); bad.push(...all);

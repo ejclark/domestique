@@ -10,7 +10,7 @@ const check = (ok, say) => { if (!ok) throw new Error(say); };
 const seed = (now) => `(async () => {
   const at = ${now} - ${2 * DAY};
   const samples = Array.from({ length: 900 }, (_, i) => ({ t: at + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 }));
-  const { rideFromLog } = await import('./src/ride-keep.ts');
+  const { rideFromLog } = await import('./src/ride-keep.js');
   const { startedAt, sum, extra } = rideFromLog({ startedAt: new Date(at).toISOString(), events: [], samples }, { ftp: 200, maxHr: 190 });
   await new Promise((ok, no) => {
     const r = indexedDB.open('domestique-history', 1);
@@ -28,7 +28,7 @@ const seed = (now) => `(async () => {
 /** As the page from before the rows opens the rides: by name, at version 1. */
 const OLD_RIDES = `new Promise((ok, no) => { const r = indexedDB.open('domestique-history', 1); r.onerror = () => no(r.error);
   r.onsuccess = () => { const q = r.result.transaction('rides').objectStore('rides').getAll(); q.onsuccess = () => { r.result.close(); ok(q.result.map((x) => ({ id: x.id, n: x.samples.length, discarded: x.discarded ?? null, changed: x.changed ?? null }))); }; }; })`;
-const LIFTS = `import('./src/saved.ts').then(({ records }) => records('lift').all())`;
+const LIFTS = `import('./src/saved.js').then(({ records }) => records('lift').all())`;
 
 export const savedScenario = {
   name: 'what the phone already holds',
@@ -64,7 +64,7 @@ export const savedScenario = {
       await p.waitFor(ready, `${page} on a full phone`);
     }
     check((await value()) === now, 'a full phone changed the old copy of the lifts');
-    const stray = await p.evaluate(`import('./src/saved-keys.ts').then(({ kindOf }) => Object.keys(localStorage).filter((k) => !k.startsWith('filler') && !kindOf(k)))`);
+    const stray = await p.evaluate(`import('./src/saved-keys.js').then(({ kindOf }) => Object.keys(localStorage).filter((k) => !k.startsWith('filler') && !kindOf(k)))`);
     check(!stray.length, `saved under a name that is not on the list: ${stray}`);
     return { lifts: rows.length, readings: ride.n };
   },

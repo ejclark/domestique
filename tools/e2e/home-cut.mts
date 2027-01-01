@@ -14,7 +14,7 @@ import { findChrome, launch, Cdp } from './run.mts';
 const check = (ok, say) => { if (!ok) throw new Error(say); };
 const NOW = `(document.querySelector('.dv-now')?.textContent ?? '')`;
 const COPIED = `/^Copied online/.test(${NOW})`;
-const rows = (kind) => `import('./src/saved.ts').then(({ records }) => records('${kind}').all()).then((all) => all.map((r) => r.id).sort())`;
+const rows = (kind) => `import('./src/saved.js').then(({ records }) => records('${kind}').all()).then((all) => all.map((r) => r.id).sort())`;
 const SIGNED = `Boolean(localStorage.getItem('domestique:home-sign-in'))`;
 
 /**
@@ -63,7 +63,7 @@ export const homeCutScenario = (serve) => ({
       const source = before({ home: home.url.slice(0, -1), google: 'trial-client' }, h.card('rider@example.com'));
       const as = async (page) => { await page.send('Page.addScriptToEvaluateOnNewDocument', { source }); return page; };
       const T = Date.now() - 9 * 86400000;
-      const save = (page, rides, lifts = []) => page.evaluate(`import('./src/saved.ts').then(async ({ records }) => {
+      const save = (page, rides, lifts = []) => page.evaluate(`import('./src/saved.js').then(async ({ records }) => {
         for (const id of ${JSON.stringify(rides)}) await records('ride').put({ id, sum: { moving: '15:00', bests: [{ sec: 60, w: 200 + (id % 10) }] }, events: [], samples: Array.from({ length: 900 }, (_, i) => ({ t: id + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) });
         for (const at of ${JSON.stringify(lifts)}) await records('lift').put({ id: at, at, dayId: 'f3a', name: 'Pretend day ' + (at % 10), coached: true, minutes: 40, setsDone: 20, reps: 90, lifts: [], items: [], weights: { 'db-bench': { lb: 30 + (at % 10) } }, log: [] });
       })`);

@@ -17,7 +17,7 @@ const withBar = { kit: { ...DEFAULT_KIT, pullbar: true } };
 const lift = `document.getElementById('exercise').textContent`, live = `document.getElementById('live').dataset`;
 const must = async (ok, what) => { if (!await ok) throw new Error(what); };
 /** Every set the page saved in this workout: "pull-up 3", in order. */
-const SETS = `(async () => { const { records } = await import(new URL('src/saved.ts', document.baseURI).href); const all = (await records('lift').all()).sort((a, b) => a.at - b.at); return (all.at(-1)?.log ?? []).filter((l) => l.kind === 'work').map((l) => \`\${l.ex} \${l.lower ? 'slow ' : ''}\${l.reps}\`); })()`;
+const SETS = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); const all = (await records('lift').all()).sort((a, b) => a.at - b.at); return (all.at(-1)?.log ?? []).filter((l) => l.kind === 'work').map((l) => \`\${l.ex} \${l.lower ? 'slow ' : ''}\${l.reps}\`); })()`;
 
 /** On to the finish: every set done, every rest cut short, what is asked answered. */
 async function toTheEnd(h, p) {

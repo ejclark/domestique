@@ -14,7 +14,7 @@ export const liftVisitsScenario = {
     await p.go(`${base}strength.html`);
     await p.waitFor(READY, 'the lifting page');
     await p.evaluate(`(async () => {
-      const { resolveDay } = await import('./src/strength/program.ts'), { DEFAULT_KIT } = await import('./src/strength/library.ts');
+      const { resolveDay } = await import('./src/strength/program.js'), { DEFAULT_KIT } = await import('./src/strength/library.js');
       const { items, name } = resolveDay('f3a', { kit: DEFAULT_KIT }), at = Date.now() - 30 * 60000;
       const log = items.slice(0, 2).flatMap((it) => Array.from({ length: it.sets }, (_, k) => ({ kind: 'work', ex: it.ex, set: k + 1, reps: it.reps, weight: it.weight, rir: 2 })));
       const said = { dayId: 'f3a', name, at, coached: true, minutes: 15, setsDone: log.length, setsPlanned: items.reduce((n, it) => n + it.sets, 0), reps: 60, upCount: 0, lifts: items.map((it, i) => ({ ex: it.ex, name: it.ex, done: i < 2 ? it.sets : 0, sets: '', nextText: '' })) };

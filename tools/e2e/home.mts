@@ -14,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const check = (ok, say) => { if (!ok) throw new Error(say); };
 const SAID = `document.getElementById('dv-said')?.textContent ?? ''`;
 const TITLE = `document.querySelector('#devices h1')?.textContent`;
-const RIDES = `import('./src/saved.ts').then(({ records }) => records('ride').all())`;
+const RIDES = `import('./src/saved.js').then(({ records }) => records('ride').all())`;
 
 /** Before the page's scripts: where the home is, and Google's button as one that hands over a made-up card. */
 export const before = (where, card) => `globalThis.domestiqueHome = ${JSON.stringify(where)};
@@ -60,7 +60,7 @@ export const homeScenario = {
       await p.go(`${base}devices.html?a`);
       await p.waitFor(`document.getElementById('google')`, 'the page');
       const id = Date.now() - 86400000;
-      await p.evaluate(`import('./src/saved.ts').then(({ records }) => records('ride').put({ id: ${id}, sum: { moving: '15:00', bests: [{ sec: 60, w: 240 }] }, events: [], talk: [{ heard: 'pretend' }],
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id}, sum: { moving: '15:00', bests: [{ sec: 60, w: 240 }] }, events: [], talk: [{ heard: 'pretend' }],
         samples: Array.from({ length: 900 }, (_, i) => ({ t: ${id} + i * 1000, watts: 200, hr: 140, rpm: 85, mph: 18 })) }))`);
       await signIn(p, base);
       check(h.db.prepare('SELECT count(*) AS n FROM rows').get().n === 1, 'the ride was not sent');
@@ -77,9 +77,9 @@ export const homeScenario = {
       check(wide <= 0, `the page is ${wide} px too wide`);
 
       // by itself, from then on: a ride saved on the second device, the ride page opened on the first
-      await q.evaluate(`import('./src/saved.ts').then(({ records }) => records('ride').put({ id: ${id + 5000}, sum: { moving: '1:00' }, events: [], samples: [{ t: ${id + 5000}, watts: 200 }] }))`);
+      await q.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').put({ id: ${id + 5000}, sum: { moving: '1:00' }, events: [], samples: [{ t: ${id + 5000}, watts: 200 }] }))`);
       await q.go(`${base}today.html`);
-      await q.waitFor(`import('./src/home/sync.ts').then(async (m) => { const { phone } = await import('./src/saved.ts'); return Object.keys(m.markOf(phone, 1).sent).length === 2; })`, 'the second ride to go by itself');
+      await q.waitFor(`import('./src/home/sync.js').then(async (m) => { const { phone } = await import('./src/saved.js'); return Object.keys(m.markOf(phone, 1).sent).length === 2; })`, 'the second ride to go by itself');
       await p.go(`${base}ride.html#past`);
       await p.waitFor(`document.querySelectorAll('#history li').length === 2`, 'it in Past rides on the first device');
 
@@ -113,7 +113,7 @@ export const homeScenario = {
       // Only what is asked of the home counts, and a switch that joined a round already going is switched again: that round had asked
       // before anybody listened, and this one waited 175 s for the page's own look at its version, one run in seven (Dec 30)
       const went = await p.evaluate(`(async () => {
-        const { records } = await import('./src/saved.ts');
+        const { records } = await import('./src/saved.js');
         const { fetch } = window;
         let asked = false;
         const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -134,7 +134,7 @@ export const homeScenario = {
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
       check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
-      await p.evaluate(`import('./src/saved.ts').then(({ records }) => records('ride').remove(${id + 7000}))`);
+      await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
       h.db.exec('DROP TRIGGER full');
 
       // what was said on a ride goes to the account by itself, with nothing to tap (ADR 0120): here one whose page closed before it could
@@ -146,7 +146,7 @@ export const homeScenario = {
 
       // a ride thrown away never goes, and one discarded later is emptied online (the owner, Dec 23: that is said once, as the ride ends)
       const online = () => h.db.prepare('SELECT id, gone, length(body) AS bytes FROM rows ORDER BY id').all();
-      const put = (more) => p.evaluate(`import('./src/saved.ts').then(async ({ records }) => { const r = records('ride'); await r.put(${more}); })`);
+      const put = (more) => p.evaluate(`import('./src/saved.js').then(async ({ records }) => { const r = records('ride'); await r.put(${more}); })`);
       await put(`{ id: ${id + 9000}, discarded: Date.now(), sum: { moving: '0:40' }, events: [], samples: [{ t: ${id + 9000}, watts: 100 }] }`);
       await put(`{ ...(await r.get(${id})), discarded: Date.now() }`);
       for (let i = 0; i < 60 && !online()[0].gone; i++) await sleep(200);

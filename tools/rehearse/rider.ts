@@ -9,7 +9,7 @@
  */
 export async function rider({ min, script = [], ftp = 200, answers = [] }: {min: number, script?: {at: number, say?: string, tap?: string, over?: boolean, open?: boolean, aim?: number, run?: string}[], ftp?: number, answers?: [string, string|{tap: number}|{run: string}][]}) {
   const r = window.rehearsal;
-  const { bodyOf, heartStep } = await import(new URL(`${window.ownScripts ?? 'src'}/heart-model.ts`, location.href).href);
+  const { bodyOf, heartStep } = await import(new URL(`${window.ownScripts ?? 'src'}/heart-model.js`, location.href).href);
   const body = bodyOf({ hr: 190, power: ftp, lthr: 173 });
   const log = [];
   const from = r.now();

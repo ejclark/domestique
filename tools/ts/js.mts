@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * The disk has TypeScript, the browser always sees JavaScript: one rule, in one place (ADR 0148). The types are taken out by Node's own stripper, which puts
+ * The disk has TypeScript, the browser always sees JavaScript: one rule, in one place (ADR 0153). The types are taken out by Node's own stripper, which puts
  * spaces where they stood, so a line and a column in the browser are the same line and column in the source, and no map is needed.
  *   node tools/ts/js.mts <built site>      every .ts in it becomes the .js that the pages ask for (build-site.sh)
  * The servers we look at the source with (tools/e2e/run.mts, tools/local/serve.mts) do the same to a file as it is asked for.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import * as node from 'node:module';
 import { join } from 'node:path';
@@ -23,6 +24,13 @@ export const onDisk = (file: string): string | null => (existsSync(file) ? file 
 
 /** What a browser gets for a file on the disk. */
 export const served = (file: string): string | Buffer => (/\.m?ts$/.test(file) ? js(readFileSync(file, 'utf8')) : readFileSync(file));
+
+/** What is wrong with the writing of a script, or null. `node --check` says nothing about a .ts file, whatever is in it, so the types come out first. */
+export function trouble(file: string): string | null {
+  let text; try { text = readFileSync(file, 'utf8'); if (/\.m?ts$/.test(file)) text = plain(text); } catch (e) { return String(e); }
+  const r = spawnSync(process.execPath, ['--check', '--input-type=module', '-'], { input: text, encoding: 'utf8' });
+  return r.status === 0 ? null : r.stderr.split('\n').find((l) => /Error/.test(l)) ?? 'not valid';
+}
 
 /** A whole site, in place. @returns how many */
 export function emit(dir: string): number {

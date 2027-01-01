@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The ratchet on types (ADR 0148): a change may bring no complaint that the code it starts from didn't have, and no new hole. What was there may stay until somebody
+ * The ratchet on types (ADR 0153): a change may bring no complaint that the code it starts from didn't have, and no new hole. What was there may stay until somebody
  * gets to it, so the pile only shrinks. Nobody keeps a list: the checker reads both versions, this one and the one it starts from, in about 3 s each.
  *   node tools/types/check.mts [--base origin/main] [--list src/strength] [--json]     --list: what is still open in a folder, for whoever clears it
  * Strict: a folder named there is held to every strict rule and to none open. A folder is added when it is clean and never taken out (this check says so too).
@@ -39,9 +39,10 @@ function holes(dir: string): Map<string, number> {
   return new Map(files.map((f) => [f, holesIn(readFileSync(join(dir, f), 'utf8'))]));
 }
 
-/** What is new: the same words about the same file, counted, so a line that only moved isn't. A file that only got another name isn't either. */
+/** What is new: the same kind about the same name in the same file, counted, so a line that only moved isn't, nor one whose long type reads a little differently now. A file
+ * that only got another name isn't either. */
 export function fresh(now: Found[], was: Found[], renamed: Map<string, string> = new Map()): Found[] {
-  const key = (f: Found, name = f.file) => `${name} ${f.code} ${f.says}`, left = new Map<string, number>();
+  const key = (f: Found, name = f.file) => `${name} ${f.code} ${/'([\w$.]+)'/.exec(f.says)?.[1] ?? ''}`, left = new Map<string, number>();
   for (const f of was) left.set(key(f), (left.get(key(f)) ?? 0) + 1);
   return now.filter((f) => { const k = key(f, renamed.get(f.file) ?? f.file), n = left.get(k) ?? 0; if (n) left.set(k, n - 1); return !n; });
 }
@@ -56,13 +57,22 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (list !== null) { const all = complaints(ROOT).filter((f) => f.file.startsWith(list)); for (const f of all) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`); console.log(`${all.length} open in ${list}`); process.exit(0); }
   const base = git('merge-base', 'HEAD', opt('--base') ?? 'origin/main');
   if (!git('ls-tree', '--name-only', base, 'tsconfig.json')) { console.log(`types: ${base.slice(0, 7)} is from before TypeScript; the count begins here, at ${complaints(ROOT).length} open`); process.exit(0); }
-  const dir = mkdtempSync(join(tmpdir(), 'types-'));
+  const dirs: string[] = [];
+  /** A version as it was: what the checker says of it, and its holes. */
+  const look = (at: string) => {
+    const dir = mkdtempSync(join(tmpdir(), 'types-')); dirs.push(dir);
+    git('worktree', 'add', '-q', '--detach', '--no-checkout', dir, at); execFileSync('git', ['-C', dir, 'checkout', at, '--', ...['*.ts', '*.mts', '*.js', '*.mjs', '*.json'].map((x) => `:(glob)**/${x}`)], { stdio: 'ignore' }); /* no pictures, no films */ tsc(); symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+    return { said: complaints(dir), holes: holes(dir), strict: strictOf(dir) };
+  };
   try {
-    git('worktree', 'add', '-q', '--detach', '--no-checkout', dir, base); execFileSync('git', ['-C', dir, 'checkout', base, '--', ...['*.ts', '*.mts', '*.js', '*.mjs', '*.json'].map((x) => `:(glob)**/${x}`)], { stdio: 'ignore' }); /* no pictures, no films */ tsc(); symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+    const { said: was, holes: w, strict: wasStrict } = look(base);
+    // A draft from before the move brings JavaScript of its own, and that is old pile too: what stood in it the moment it came over (typescript/carry.sh) is no mistake of its next commit.
+    const over = git('log', '-1', '--format=%H', '--grep=^Come over to TypeScript$', `${base}..HEAD`);
+    if (over) { const o = look(over); was.push(...fresh(o.said, was)); for (const [f, n] of o.holes) w.set(f, Math.max(n, w.get(f) ?? 0)); }
     const renamed = new Map(git('diff', '-M', '--diff-filter=R', '--name-status', base).split('\n').filter(Boolean).map((l) => l.split('\t')).map(([, from, to]) => [to, from]));
-    const now = complaints(ROOT), was = complaints(dir), bad = fresh(now, was, renamed), sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0), [h, w] = [holes(ROOT), holes(dir)];
+    const now = complaints(ROOT), bad = fresh(now, was, renamed), sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0), h = holes(ROOT);
     const wider = sum(h) > sum(w) ? [...h].filter(([f, n]) => n > (w.get(renamed.get(f) ?? f) ?? 0)).map(([f, n]) => `${f}: ${n - (w.get(renamed.get(f) ?? f) ?? 0)} more`) : [];
-    const held = strictOf(ROOT), let_go = strictOf(dir).filter((x) => !held.includes(x)), ours = held.map((x) => x.replace(/\*.*/, '')), strict = complaints(ROOT, STRICT).filter((f) => ours.some((x) => f.file.startsWith(x))); // what such a folder borrows from others is theirs
+    const held = strictOf(ROOT), let_go = wasStrict.filter((x) => !held.includes(x)), ours = held.map((x) => x.replace(/\*.*/, '')), strict = complaints(ROOT, STRICT).filter((f) => ours.some((x) => f.file.startsWith(x))); // what such a folder borrows from others is theirs
     if (process.argv.includes('--json')) console.log(JSON.stringify({ open: now.length, before: was.length, holes: sum(h), holesBefore: sum(w), fresh: bad, wider, strict, let_go }));
     else {
       for (const f of bad) console.log(`${f.file}:${f.line} ${f.code} ${f.says}`);
@@ -72,5 +82,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       console.log(`types: ${bad.length} new, ${now.length} open (${was.length} before), ${sum(h)} holes (${sum(w)} before), ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     }
     process.exitCode = bad.length || wider.length || strict.length || let_go.length ? 1 : 0;
-  } finally { try { git('worktree', 'remove', '--force', dir); } catch { rmSync(dir, { recursive: true, force: true }); } }
+  } finally { for (const dir of dirs) try { git('worktree', 'remove', '--force', dir); } catch { rmSync(dir, { recursive: true, force: true }); } }
 }

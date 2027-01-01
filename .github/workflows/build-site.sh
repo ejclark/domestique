@@ -23,7 +23,7 @@ done
 # addresses are bookmarked, so they answer in every build, a rollback to an older commit too.
 [ -e "$OUT/ride.html" ] || cp "$OUT/index.html" "$OUT/ride.html"
 [ -e "$OUT/apps.html" ] || cp "$OUT/index.html" "$OUT/apps.html"
-# The disk has TypeScript, the browser sees JavaScript (docs/adr/0148). From here on the site has only the names that its pages ask for.
+# The disk has TypeScript, the browser sees JavaScript (docs/adr/0153). From here on the site has only the names that its pages ask for.
 node "$(dirname "${BASH_SOURCE[0]}")/../../tools/ts/js.mts" "$OUT"
 # Mock mode (?mock=icu, src/mock.ts) reads the sanitized intervals.icu fixtures.
 if [ -d "$SRC/test/fixtures/icu" ]; then mkdir -p "$OUT/test/fixtures" && cp -r "$SRC/test/fixtures/icu" "$OUT/test/fixtures/"; fi

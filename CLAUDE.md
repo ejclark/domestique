@@ -41,7 +41,7 @@ one file per miss when you finish: `docs/lessons/<name>.md` (ADR 0125).
 ## Test and measure
 ```sh
 npm test                                  # ~4,500 tests, 3-5 min in one go; faster as three at once: TEST_PART=1/3 npm test, 2/3, 3/3
-npm run types                             # the ratchet: no type mistake and no `any` that main doesn't have (ADR 0148; .ts on the disk, .js in the browser)
+npm run types                             # the ratchet: no type mistake and no `any` that main doesn't have (ADR 0153; .ts on the disk, .js in the browser)
 npm run audit                             # page audit; severity 3+ fails (each task's answer on screen: tools/ux-eval/evidence.mts)
 node tools/ux-eval/render.mts --batch     # blind-rider prompts (15 a batch), no keys
 node tools/ux-eval/round.mts prep|report  # a whole blind round: spawn.json, then report.md + draft findings
