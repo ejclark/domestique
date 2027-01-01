@@ -57,7 +57,7 @@ jobs:
         env:
           ASK: ${{ inputs.ask }}
           MINUTES: ${{ inputs.minutes }}
-        run: node tool/tools/look/run.mjs --root job --out out
+        run: node tool/tools/look/run.mts --root job --out out
       - uses: actions/upload-artifact@v4
         if: always()
         with:

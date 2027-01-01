@@ -86,7 +86,7 @@ export async function walk({ root = ROOT, out, as = 'lift', size, onLaptop = fal
     /** Until the page says so: what it loads comes in by the machine's clock, what it waits for by ours. */
     if (held) p.waitFor = async (is, what) => {
       for (let i = 0; i < 1200 && !await p.evaluate(`document.readyState === 'complete' && location.protocol !== 'about:'`).catch(() => false); i += 1) await new Promise((ok) => setTimeout(ok, 25));
-      await p.evaluate(`Promise.all(${JSON.stringify(files)}.map((f) => new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/' + f, onload: ok, onerror: ok })))))`); // what the page fetches later is there the moment it asks
+      await p.evaluate(`Promise.all(${JSON.stringify(files)}.map((f) => new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/' + f.replace(/ts$/, 'js'), onload: ok, onerror: ok })))))`); // what the page fetches later is there the moment it asks
       for (let i = 0; i < 240; i += 1) {
         for (let n = 0; n < 12; n += 1) { if (await p.evaluate(`steady.step().then(() => Boolean(${is}))`)) return; await new Promise((ok) => setTimeout(ok, 25)); } // the machine first, for a third of a second: our clock moves only when the page waits for it
         await p.evaluate('rehearsal.run(125)');

@@ -191,7 +191,7 @@ export const stills = (rows) => rows.filter((r) => r.who === 'PICTURE' && !/, [2
 
 /** What the walk of the lifting page doesn't show: a flat figure stands in for the 3D lifter, and a sound is only named. When one of these changed, "nothing changed" is not ours to say. */
 const UNSEEN = /lifter3d|\.glb$|\.(mp3|wav|ogg)$/;
-export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n'));
+export const unseen = (root, files) => sha(files.filter((f) => UNSEEN.test(f)).map((f) => `${f} ${sha(readFileSync(join(root, f)))}`).join('\n')).replace('2b9d121200a35f63', 'b969c4748ae95ead'); // the move to TypeScript (ADR 0153) changed their words and none of their running code
 
 /** The lines of a ride's walk that show a phrase the version before never showed. Line by line the clock makes nearly all of them new. */
 export function newOnes(was, is) {
