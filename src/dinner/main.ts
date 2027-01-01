@@ -16,6 +16,10 @@ import { phone } from '../saved.ts';
 import { K } from '../saved-keys.ts';
 import { redraw } from '../kit/open/open.ts';
 import { action } from '../kit/press/button.ts';
+import { enterPicks, group, options } from '../kit/pick/pick.ts';
+import { tick as ticked } from '../kit/switch/switch.ts';
+import { copyBox, field } from '../kit/type/field.ts';
+import { say, saidLine } from '../kit/say/said.ts';
 import { gone } from '../kit/time/clock.ts';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
@@ -59,7 +63,7 @@ const VIEW = {
     <div class="cloth both" aria-hidden="true"><div class="pl a">${dish('santafe', 'chicken salad with beans, corn and avocado')}</div><div class="pl b">${dish('honeychicken', 'glazed chicken over rice')}</div></div>
     <div class="deck"><h1 tabindex="-1">What’s for dinner?</h1>
     <p>Tap what looks good, pass the phone, and find the dinner you both want. About a minute each.</p>
-    <div class="names"><label class="r">Goes first<input id="n0" maxlength="16" autocomplete="off" placeholder="Name (optional)" value="${esc(S.players[0].name)}"></label><label class="b">Goes second<input id="n1" maxlength="16" autocomplete="off" placeholder="Name (optional)" value="${esc(S.players[1].name)}"></label></div>
+    <div class="names">${[['r', 'Goes first'], ['b', 'Goes second']].map(([c, t], i) => field([t], { id: `n${i}`, maxlength: 16, autocomplete: 'off', placeholder: 'Name (optional)', value: esc(S.players[i].name), row: { class: c } })).join('')}</div>
     ${action('Let’s eat', { does: 'open', class: 'go', 'data-act': 'begin' })}${VIEW.about()}</div></div>`,
 
   /** Small print, photo credits and the way into a test round, folded away from a first-time player. */
@@ -76,9 +80,9 @@ const VIEW = {
   never() {
     const p = S.players[S.who];
     return `<div class="screen nev p${S.who}"><div class="cloth slim"><div class="bar">${action('Back', { does: 'open', class: 'back', 'data-act': 'undo' })}<b>${nm(S.who)}</b><span>Last bit</span></div><h1 tabindex="-1">Tap what you’d never eat</h1></div>
-      <div class="deck"><div class="chips">${CROSS.map(k => `<button id="x-${k}" data-act="never" data-k="${k}" aria-pressed="${p.never.includes(k)}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg><span>${NEVER[k]}</span></button>`).join('')}</div>
+      <div class="deck"><div class="chips">${options({ name: 'never', many: true, now: p.never }, CROSS.map(k => ({ value: k, id: `x-${k}`, 'data-act': 'never', 'data-k': k, words: `<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg><span>${NEVER[k]}</span>` })))}</div>
       <p class="note">Every dinner starts mild. You can turn up the heat later.</p>
-      <fieldset><legend>And meat at dinner?</legend><div class="meat">${[['any', 'Any night'], ['some', 'Now and then'], ['none', 'Leave it out']].map(([k, t]) => `<button id="m-${k}" data-act="meat" data-k="${k}" aria-pressed="${p.meat === k}">${t}</button>`).join('')}</div></fieldset>
+      <fieldset><legend>And meat at dinner?</legend><div class="meat">${few('meat', 'm-', [['any', 'Any night'], ['some', 'Now and then'], ['none', 'Leave it out']], p.meat)}</div></fieldset>
       ${action(p.never.length ? 'Done' : 'Nope, I’m easy', { does: 'open', class: 'go', 'data-act': 'done' })}</div></div>`;
   },
 
@@ -93,24 +97,24 @@ const VIEW = {
   places() {
     const all = S.places.map((p, i) => ({ ...p, i })).filter(p => !S.deals || p.deal), fits = all.filter(p => S.mood === 'any' || p.k === S.mood), rest = all.filter(p => !fits.includes(p));
     const row = p => `<li><div><b>${esc(p.n)}</b><small>${esc(p.k === 'any' ? 'Any mood' : MOODS[p.k])}</small>${p.deal ? `<p class="deal">${esc(p.deal.t)}<small>You typed this in on ${esc(p.deal.on)}. Check it still works.</small></p>` : ''}</div><div class="row">${action(p.deal ? 'Change deal' : 'Add a deal', { does: 'open', class: 'small', id: `d-${p.i}`, 'data-act': 'deal', 'data-n': p.i })}${action('Remove', { does: 'delete', class: 'small', 'data-act': 'unplace', 'data-n': p.i, about: ` ${esc(p.n)}` })}</div>
-      ${asked === p.i ? `<div class="type"><input id="dealtext" maxlength="90" autocomplete="off" aria-label="Deal at ${esc(p.n)}" placeholder="The deal, and where you saw it" value="${esc(p.deal?.t || '')}">${action('Save', { does: 'save', 'data-act': 'dealsave', 'data-n': p.i })}</div>` : ''}</li>`;
-    return `<section class="shop out"><details id="places"><summary>Your own places<small>${S.places.length ? `${S.places.length} saved, add another` : 'Add the ones you like'}</small></summary>${S.places.some(p => p.deal) ? `<div class="row"><button class="small" id="dealsonly" data-act="deals" aria-pressed="${S.deals}">${S.deals ? '✓ ' : ''}Only with a deal</button></div>` : ''}
+      ${asked === p.i ? `<div class="type">${field(null, { id: 'dealtext', maxlength: 90, autocomplete: 'off', named: `Deal at ${esc(p.n)}`, placeholder: 'The deal, and where you saw it', value: esc(p.deal?.t || '') })}${action('Save', { does: 'save', 'data-act': 'dealsave', 'data-n': p.i })}</div>` : ''}</li>`;
+    return `<section class="shop out"><details id="places"><summary>Your own places<small>${S.places.length ? `${S.places.length} saved, add another` : 'Add the ones you like'}</small></summary>${S.places.some(p => p.deal) ? `<div class="row">${options({ name: 'deals', many: true, now: S.deals ? [1] : [] }, [{ value: 1, class: 'small', id: 'dealsonly', 'data-act': 'deals', words: `<span>${S.deals ? mark('✓') : ''}Only with a deal</span>` }])}</div>` : ''}
       ${fits.length ? `<ul>${fits.map(row).join('')}</ul>` : ''}${rest.length ? `<h3>Or something else</h3><ul>${rest.map(row).join('')}</ul>` : ''}
-      <h3>Add a place</h3><div class="type"><input id="placetext" maxlength="40" autocomplete="off" aria-label="Name of a takeout place" placeholder="${S.mood === 'any' ? 'Name of the place' : `A place for ${MOODS[S.mood].toLowerCase()}`}">${action('Add', { does: 'save', 'data-act': 'place' })}</div></details></section>`;
+      <h3>Add a place</h3><div class="type">${field(null, { id: 'placetext', maxlength: 40, autocomplete: 'off', named: 'Name of a takeout place', placeholder: S.mood === 'any' ? 'Name of the place' : `A place for ${MOODS[S.mood].toLowerCase()}` })}${action('Add', { does: 'save', 'data-act': 'place' })}</div></details></section>`;
   },
 
   end() {
     const ps = active(), timed = ps.every(p => p.sec > 0);
     return `<section class="band end"><details id="mine"><summary>Your picks</summary><p>${!timed ? '' : S.solo ? `That took ${clock(ps[0].sec)}. ` : `${nm(0)} took ${clock(ps[0].sec)}, ${nm(1)} took ${clock(ps[1].sec)}. `}They stay in this phone’s browser. Copy them if you want to keep them.</p>
-      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div><p class="note" id="copied2" role="status"></p><textarea id="raw2" readonly hidden aria-label="Your picks as text"></textarea>${credits()}</details></section></div>`;
+      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div>${saidLine('', { id: 'copied2', class: 'note' })}${copyBox({ named: 'Your picks as text', id: 'raw2', hidden: true })}${credits()}</details></section></div>`;
   },
 
   result() {
     const out = S.time === 'out', tools = `<section class="band ask"><details id="moodbox"${S.mood !== 'any' || S.time === 'quick' ? ' open' : ''}><summary>In the mood for something?</summary>
-      <div class="moods" role="group" aria-label="Mood">${Object.keys(MOODS).map(k => `<button id="o-${k}" data-act="mood" data-k="${k}" aria-pressed="${S.mood === k}">${MOODS[k]}</button>`).join('')}</div>
-      ${out ? '' : `<div class="moods pair" role="group" aria-label="Cooking time">${['plan', 'quick'].map(k => `<button id="t-${k}" data-act="time" data-k="${k}" aria-pressed="${S.time === k}">${TIMES[k]}</button>`).join('')}</div>`}</details></section>`;
+      <div class="moods" ${group({ named: 'Mood' })}>${few('mood', 'o-', Object.entries(MOODS), S.mood)}</div>
+      ${out ? '' : `<div class="moods pair" ${group({ named: 'Cooking time' })}>${few('time', 't-', ['plan', 'quick'].map(k => [k, TIMES[k]]), S.time)}</div>`}</details></section>`;
     // One plate, one name, how to get it, one thing to press. Cooking and ordering share this shape.
-    const ways = `<div class="ways" role="group" aria-label="How to get it">${[['cook', 'Cook it'], ['delivery', 'Delivered'], ['pickup', 'Pick it up']].map(([k, t]) => `<button id="w-${k}" data-act="way" data-k="${k}" aria-pressed="${k === (out ? S.way : 'cook')}">${t}</button>`).join('')}</div>`;
+    const ways = `<div class="ways" ${group({ named: 'How to get it' })}>${few('way', 'w-', [['cook', 'Cook it'], ['delivery', 'Delivered'], ['pickup', 'Pick it up']], out ? S.way : 'cook')}</div>`;
     const plain = (h, p) => `<div class="res"><header class="cloth both plainhead"><h1 tabindex="-1">${h}</h1><p>${p}</p>${ways}</header>${tools}`, end = VIEW.end();
     const big = (why, pic, name, meta, act, under = '') => `<div class="res"><header class="cloth both hero${reveal ? ' reveal' : ''}"><p class="why">${why}</p><div class="big" style="--rim:var(--red)">${pic}<svg class="cover" viewBox="0 0 320 320" aria-hidden="true">${LID}</svg></div>
       <div class="name"><h1 tabindex="-1">${name}</h1><p>${meta}</p></div>${ways}<div class="two">${act}</div></header>${under}${tools}`;
@@ -126,7 +130,7 @@ const VIEW = {
     const why = r => r.v.includes(null) ? `${S.mood === 'any' ? 'Worth a try' : { mex: 'Mexican', chi: 'Chinese', ita: 'Pizza or pasta', com: 'Comfort food', bur: 'Burger', lig: 'Lighter' }[S.mood]} tonight` : S.solo ? `${nm(0)} said ${SAY[r.v[0]]} to` : r.v.every(x => x === 2) ? 'You both said yum to' : r.v.every(Boolean) ? 'You’d both eat' : 'One yum, one nope';
     const notes = r => (r.left.length ? `<p class="chg">Left out for ${list(players().filter(i => r.why.some(k => S.players[i].never.includes(k) || S.players[i].meat === 'none' && MEATS.includes(k))).map(nm))}: ${list(r.left)}.</p>` : '') + (r.swaps.length ? `<p class="chg">My swap, not in their recipe: ${r.swaps.join('; ')}.</p>` : '');
     /** Pick-one buttons: what's inside, how hot, which chips. */
-    const pickRow = (title, act, id, opts, now) => `<h4>${title}</h4><div role="group" aria-label="${title}">${opts.map(o => `<button id="${act}-${id}-${o.k}" data-act="${act}" data-d="${id}" data-k="${o.k}" aria-pressed="${o.k === now}">${o.t}</button>`).join('')}</div>`;
+    const pickRow = (title, act, id, opts, now) => `<h4>${title}</h4><div ${group({ named: title })}>${options({ name: `${act}-${id}`, now }, opts.map(o => ({ value: o.k, id: `${act}-${id}-${o.k}`, 'data-act': act, 'data-d': id, 'data-k': o.k, words: o.t })))}</div>`;
     const inner = r => {
       const id = r.d.id, heat = heatOf(r.d), hot = !!S.hot[id], no = players().filter(i => S.players[i].never.includes('spicy')).map(nm);
       return `${r.kinds.length > 1 ? `<div class="sides">${pickRow('What’s inside', 'kind', id, r.kinds, r.k)}</div>` : ''}${heat.length ? `<div class="sides">${pickRow('How hot', 'heat', id, [{ k: 'mild', t: 'Mild' }, { k: 'hot', t: 'Turn it up' }], hot ? 'hot' : 'mild')}<p class="chg">${hot ? `Adds ${list(heat)}${r.d.mine ? ', which is my idea' : ', the way the recipe has it'}.${no.length ? ` ${list(no)} said no to spicy earlier.` : ''}` : `Turning it up adds ${list(heat)}.`}</p></div>` : ''}`;
@@ -135,7 +139,7 @@ const VIEW = {
     /** Sides and recipe, the same on the big dinner and on the small cards. */
     const inside = (r, open?) => {
       const d = r.d, cup = Object.keys(r.cup).map(c => `${spoon(r.cup[c])} ${CUP[c].toLowerCase()}`);
-      return `${B.picks.includes(d.id) ? inner(r) : ''}${B.picks.includes(d.id) && offer(r).length ? `<div class="sides"><h4>Goes well with</h4><div>${offer(r).map(x => { const got = (B.sides[d.id] || []).includes(x.k); return `<button id="z-${d.id}-${x.k}" data-act="side" data-d="${d.id}" data-k="${x.k}" aria-pressed="${got}">${got ? '✓' : '+'} ${x.d.name}</button>`; }).join('')}</div>${dips(r)}</div>` : ''}
+      return `${B.picks.includes(d.id) ? inner(r) : ''}${B.picks.includes(d.id) ? wellWith(d.id, offer(r), B.sides[d.id] || [], dips(r)) : ''}
         ${B.picks.includes(d.id) && sides(r).length ? `<details id="y-${d.id}"><summary>How to make the side${sides(r).length > 1 ? 's' : ''}</summary>${sides(r).map(VIEW.side).join('')}</details>` : ''}
         ${open ? '<div>' : `<details id="r-${d.id}"><summary>How to make it</summary>`}<h4>What goes in</h4><ul>${r.food.map(f => `<li>${f.text}</li>`).join('')}</ul>${cup.length ? `<h4>From the cupboard</h4><ul class="cols">${cup.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
         <h4>Steps</h4><ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>${d.tip ? `<p><b>Tip:</b> ${d.tip}</p>` : ''}
@@ -145,7 +149,7 @@ const VIEW = {
       const on = B.picks.includes(r.d.id), d = r.d;
       return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
-        <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}" aria-label="${on ? 'On the list' : 'Add to the list'}: ${esc(d.name)}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
+        ${action(on ? '✓ On the list' : 'Add to the list', { does: on ? 'undo' : 'save', named: `${on ? 'On the list, take it off' : 'Add to the list'}: ${esc(d.name)}`, id: `p-${d.id}`, class: on ? 'pick got' : 'pick', 'data-act': 'pick', 'data-k': d.id })}</div>${inside(r)}</article>`;
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];
@@ -153,17 +157,26 @@ const VIEW = {
       `${action(cooking === hero.d.id ? 'Hide the recipe' : 'See the recipe', { does: 'open', class: 'go', 'data-act': 'cook', 'data-k': hero.d.id, open: cooking === hero.d.id })}${more ? action('Something else', { does: 'run', 'data-act': 'other' }) : ''}`,
       cooking === hero.d.id ? `<section class="band"><article class="din on solo" id="tonight"><h2 tabindex="-1">${hero.d.name}</h2>${notes(hero)}${inside(hero, true)}</article></section>` : '') + `
 `;
-    const tickRow = x => `<li><label><input type="checkbox" id="g-${x.key}" data-act="got" data-k="${x.key}"${B.got.includes(x.key) ? ' checked' : ''}><span><b>${x.name}</b>${x.used && many ? `<small>${x.used.join(', ')}</small>` : ''}</span><em>${x.qty}</em></label></li>`;
+    const tickRow = x => `<li>${ticked(['', `<span><b>${x.name}</b>${x.used && many ? `<small>${x.used.join(', ')}</small>` : ''}</span><em>${x.qty}</em>`], { on: B.got.includes(x.key), id: `g-${x.key}`, 'data-act': 'got', 'data-k': x.key })}</li>`;
     const all = [...L.aisles.flatMap(g => g.items), ...L.cup];
     return top + `
       ${also.length ? `<section class="band"><h2>Also on your list</h2><div class="grid">${also.map(card).join('')}</div></section>` : ''}
       ${rest.length + splits.length ? `<section class="band"><details class="more" id="more"${hero ? '' : ' open'}><summary>${S.solo ? 'More you’d like' : rest.length ? 'More you both like' : 'One yum, one nope: worth a talk'}</summary>${rest.length ? `<div class="grid">${rest.map(card).join('')}</div>` : ''}${splits.length ? `${rest.length ? '<h2>One yum, one nope</h2>' : ''}<div class="grid">${splits.map(card).join('')}</div>` : ''}</details></section>` : ''}
       ${R.off.length ? `<section class="band"><p class="note">Left out because of a never-food: ${list(R.off.map(o => o.d.name.toLowerCase()))}.</p></section>` : ''}
-      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}<p class="note" id="copied" role="status"></p><textarea id="raw" readonly hidden aria-label="The list as text"></textarea>
+      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}${saidLine('', { id: 'copied', class: 'note' })}${copyBox({ named: 'The list as text', id: 'raw', hidden: true })}
         ${L.aisles.map(g => `<h3>${g.a}</h3><ul>${g.items.map(tickRow).join('')}</ul>`).join('')}${L.cup.length ? `<h3>Check the cupboard first</h3><ul>${L.cup.map(tickRow).join('')}</ul>` : ''}</details></section>` : ''}` + end;
   },
 };
 
+/** A few side by side, one of them picked: [what is kept, its words]. */
+const few = (act, id, all, now) => options({ name: act, now }, all.map(([k, t]) => ({ value: k, id: id + k, 'data-act': act, 'data-k': k, words: t })));
+/** What goes well with a dinner, each with its sign. @param sides all there are @param got the ones picked @param dips the rows under it */
+const wellWith = (id, sides, got, dips) => {
+  const all = sides.map(x => ({ value: x.k, id: `z-${id}-${x.k}`, 'data-act': 'side', 'data-d': id, 'data-k': x.k, words: `<span>${mark(got.includes(x.k) ? '✓' : '+')}${x.d.name}</span>` }));
+  return all.length ? `<div class="sides"><h4>Goes well with</h4><div>${options({ name: `side-${id}`, many: true, now: got }, all)}</div>${dips}</div>` : '';
+};
+/** A sign beside the words that is seen and not said: the state is said by itself. */
+const mark = s => `<i class="sign" aria-hidden="true">${s} </i>`;
 const toBuy = L => { const n = L.aisles.reduce((a, g) => a + g.items.length, 0); return `${n} thing${n === 1 ? '' : 's'} to buy`; };
 /** Places to order one kind of food from: today only the ones they typed in, all taken to deliver and to do pickup. */
 const placesFor = k => S.places.filter(p => (p.k === k || p.k === 'any') && (!S.deals || p.deal));
@@ -189,8 +202,8 @@ const names = () => [0, 1].forEach(i => { const e = $('n' + i); if (e) S.players
 const round = i => { S.who = i; S.i = 0; S.step = 'dish'; clear(); last = Date.now(); };
 const picksText = () => 'Our dinner picks\n' + active().map((p, i) => `${p.name || PLATES[i]}\n` + [2, 1, 0].map(k => `- ${SAY[k]}: ${DECK.filter(d => p.votes[d.id] === k).map(d => d.name).join(', ') || 'none'}`).join('\n') + `\n- never: ${p.never.map(k => NEVER[k]).join(', ') || 'none'}\n- meat: ${{ any: 'any night', some: 'now and then', none: 'leave it out' }[p.meat]}`).join('\n');
 function copy(text, note, raw) {
-  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); $(note).textContent = 'Copy was blocked here. The text is selected below, so copy it from there.'; };
-  try { navigator.clipboard.writeText(text).then(() => { if ($(note)) $(note).textContent = 'Copied.'; }, fail); } catch { fail(); }
+  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); say($(note), 'Copy was blocked here. The text is selected below, so copy it from there.', { again: true }); };
+  try { navigator.clipboard.writeText(text).then(() => { say($(note), 'Copied.', { again: true }); }, fail); } catch { fail(); }
 }
 
 const flip = (a, k) => { const i = a.indexOf(k); i < 0 ? a.push(k) : a.splice(i, 1); }, any = a => a[Math.floor(Math.random() * a.length)];
@@ -236,6 +249,7 @@ const ACT = {
   picks() { copy(picksText(), 'copied2', 'raw2'); },
 };
 $('app').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b); });
+$('app') && enterPicks($('app'));
 $('app').addEventListener('input', e => { if (/^n[01]$/.test(e.target.id)) { names(); save(); } });
 $('app').addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'placetext') ACT.place(); if (e.target.id === 'dealtext') e.target.nextElementSibling.click(); });
 const good = d => d && d.v === 1 && VIEW[d.step] && Array.isArray(d.players) && d.players.length === 2;

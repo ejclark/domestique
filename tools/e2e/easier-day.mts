@@ -15,8 +15,8 @@ const SEED = `{ localStorage.clear();
 export const easierDayScenario = {
   name: 'a day to go easy on',
   async run(p, base) {
-    const on = () => p.evaluate(`document.querySelector('.wk-card[data-on="true"]').dataset.plan`);
-    const shown = (plan) => p.waitFor(`document.querySelector('.wk-card[data-on="true"]')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
+    const on = () => p.evaluate(`document.querySelector('#wk-cards [data-plan]:checked').dataset.plan`);
+    const shown = (plan) => p.waitFor(`document.querySelector('#wk-cards [data-plan]:checked')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
     const press = async (sel) => {
       p.doing = `pressing ${sel}`;
       // a person presses what stands still. On Jan 1 a press came to nothing twice in a dozen releases, on a page still coming in; if it does again, it says where it landed
@@ -59,6 +59,10 @@ export const easierDayScenario = {
     await p.evaluate(`localStorage.setItem('ride-coach:icu-last', sessionStorage.getItem('walk-nights')); dispatchEvent(new Event('domestique:read'))`);
     await p.waitFor(`/Just in: your HRV is low/.test(document.getElementById('wk-other').textContent)`, 'the offer of the easy ride');
     need((await on()) === 'vo2', 'the ride changed by itself');
+    // drawn again with nothing new, the button is the same one: swapped for a copy between finger down and finger up, it loses the press (Jan 1)
+    await p.evaluate(`document.querySelector('#wk-other [data-new]').same = true; dispatchEvent(new Event('domestique:read'))`);
+    await new Promise((ok) => setTimeout(ok, 300));
+    need(await p.evaluate(`document.querySelector('#wk-other [data-new]')?.same === true`), 'the button was swapped for a copy of itself');
     await press('#wk-other [data-new]');
     await shown('recovery');
     await p.waitFor(`/Ride 5 × 3 min VO2 instead/.test(document.getElementById('wk-other').textContent)`, 'the way back to the hard one');

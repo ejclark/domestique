@@ -185,13 +185,13 @@
   "id": "H14",
   "page": "strength.html",
   "kind": "layout",
-  "what": "The note that says why the coach can't hear or talk stands in a colour that hardly differs from the background.",
+  "what": "The one quiet line, such as the one that says the coach can't hear, stands in a colour that hardly differs from the background.",
   "where": "start screen, phone held upright",
   "edits": [
    {
-    "file": "lift-phone-start.css",
-    "from": ".st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--text);",
-    "to": ".st-front-why:not([hidden]) { order: 4; display: block; margin-block: 0 12px; color: var(--rule);"
+    "file": "lift-day.css",
+    "from": "color: var(--text); font: 600 var(--small)/1.25 var(--font-text); text-align: left;",
+    "to": "color: var(--rule); font: 600 var(--small)/1.25 var(--font-text); text-align: left;"
    }
   ]
  },

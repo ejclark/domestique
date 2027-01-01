@@ -209,3 +209,11 @@ test('a workout left open on a phone that died: slower and slower, and after hal
   assert.ok(n < 700, `${n} questions`);
   assert.deepEqual([nextAsk({ on: true, quiet: 0, idle: 9e9 }), nextAsk({ on: false, quiet: 0, idle: 9e9 })], [1000, Infinity]);
 });
+
+test('"Does the laptop keep up with my phone?" It asks every second, though a browser’s seconds come a few ms early or late', async () => {
+  let now = T, n = 0;
+  const tv = new LiveIn({ clock: () => now, open: async () => JSON.parse(JSON.stringify(snapshotOf(begun()))), onNews: () => {}, ask: async () => { n += 1; return Response.json({ now, begun: T, v: 5, at: T, skew: 0, body: btoa('x') }); } });
+  const begun = () => { const w = workout(); w.session.start(T); return w; };
+  for (let s = 0; s < 60; s++) { now = T + s * 1000 + [3, 0, 12, 1][s % 4]; await tv.tick(true); }
+  assert.equal(n, 60);
+});

@@ -7,8 +7,16 @@
 import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.ts';
 import { typedLimit } from './limits.ts';
 
-/** @param o save keeps the weight, and draws */
-export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess: boolean) => void, draw: () => void}) {
+/** What to keep for a lift set to lb. Back where it stood, it is what it was: a guess again, if it was one, with the weight from before still kept (program.ts withNumbers). */
+function keptAs(stood: {weight: number, guess?: boolean, had?: number}, lb: number) {
+  const back = lb === stood.weight;
+  if (back && stood.had) return { weight: stood.had, guess: false, own: false, start: lb };
+  const guess = back && Boolean(stood.guess);
+  return { weight: lb, guess, own: !guess };
+}
+
+/** @param o save keeps the weight (kept: what to keep for the lift), and draws */
+export function tileWeight({ save, draw }: {save: (ex: string, lb: number, kept: ReturnType<typeof keptAs>) => void, draw: () => void}) {
   const first = new Map(); // ex: the lift as it stood before its first change, so many small steps are still one big one
   const agreed = new Map(); // ex: the big step they said yes to, which the next one is measured from
   let asked = null; // { ex, lb }
@@ -28,7 +36,7 @@ export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess
         if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; return draw(); }
         if (lb === big) agreed.set(it.ex, { ...from, weight: lb });
         first.set(it.ex, from);
-        save(it.ex, lb, lb === from.weight && Boolean(from.guess)); // back where it was: a guess again, if it was one
+        save(it.ex, lb, keptAs(from, lb));
       };
       const [up, down] = [nextWeight(ex, kit, it.weight), prevWeight(ex, kit, it.weight)];
       return {

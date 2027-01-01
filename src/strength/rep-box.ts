@@ -1,6 +1,6 @@
 /**
  * A lift framed by its whole rep, on the first screen of a phone: whatever size or shape its place has, no weight and no hand ever leaves the picture, and he is as large as that allows.
- * The arithmetic is the sheet's own (lift-phone-start.css .st-rep): here stand only the shares of the square picture it works with. All of it is of the films' camera (lifter3d/how/), never of
+ * The arithmetic is the sheet's own (lift-day.css .st-rep): here stand only the shares of the square picture it works with. All of it is of the films' camera (lifter3d/how/), never of
  * the list's stills, which stand closer: a film starts on its first picture, and nothing jumps.
  *
  *   repPic(id)      his picture at the far end of the rep, in its frame; null for a lift with none

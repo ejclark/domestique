@@ -97,10 +97,10 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
 test('Q: "I just lifted. Now what?" The evening of an easy day before the plan starts says done, and offers no more', () => {
   const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21), planAt: at(-4) }));
   assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Bench and rows on Monday, about 27 min.']);
-  assert.equal(v.bonus.offer, false);
+  assert.equal(v.rows.find((d) => d.today)?.state, 'done');
   assert.match(v.today.header, /^Next: Monday · Bench and rows/);
   const next = programView(see(-3, [did(EASY, -4)], { planAt: at(-4) }));
-  assert.deepEqual([next.today.rest.word, next.bonus.offer], ['Rest day', true]);
+  assert.deepEqual([next.today.rest.word, next.extras.map((x) => x.id).includes(BONUS)], ['Rest day', true]);
 });
 
 const session = (id, s = see(0)) => { const x = new Session(buildSteps(dayPlan(id, s), { superset: true, kit, warmup: false })); x.start(0); return x; };

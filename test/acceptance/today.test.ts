@@ -173,7 +173,7 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(timeOn(loadWeek(s), 'ride', 1), 1080);
   assert.equal(timeOn(loadWeek(s), 'ride', 5), 600, 'weekends have their own time');
   assert.equal(saveWeek({ getItem: () => null, setItem() { throw new Error('full'); } }, WEEK), false);
-  assert.match(drawWeek(WEEK, { failed: true }), /role="alert"/);
+  assert.match(drawWeek(WEEK, { failed: true }), /data-urgent="true" data-said/);
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);
 });
 

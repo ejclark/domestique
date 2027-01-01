@@ -20,7 +20,7 @@ test('one arrow each side of the view name, wired to step one view', () => {
 
 test('only the current view name shows; the arrows are sweaty-hand size and dim at the ends', () => {
   assert.match(css, /\.views \[data-view-pill\] \{ display: none; \}/);
-  assert.match(css, /\[data-view-pill\]\[aria-selected="true"\] \{ display: block;/);
+  assert.match(css, /\[data-view-pill\]\[aria-current="true"\] \{ display: block;/);
   assert.match(css, /\.vw-step \{[^}]*width: 48px; min-height: 48px;/);
   assert.match(css, /\.vw-step:disabled \{ opacity/);
 });
