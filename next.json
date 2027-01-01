@@ -1,0 +1,277 @@
+{
+ "over": true,
+ "minutes": 29,
+ "asked": {
+  "weeks": 0,
+  "warm": "go",
+  "kit": {
+   "legcurl": false
+  },
+  "at": {
+   "2:rest": "make it twenty pounds"
+  }
+ },
+ "setsDone": 10,
+ "setsSaved": 10,
+ "repsDone": "10,10,13,13,10,14,10,14,13,13",
+ "saved": {
+  "n": 3,
+  "name": "Thighs and calves",
+  "warm": null,
+  "sets": [
+   "db-squat 10 15 left 2",
+   "db-squat 10 15 left null",
+   "sl-rdl 13 20 left 2",
+   "sl-rdl 13 20 left null",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "rdl 10 15 left null",
+   "leg-extension 14 10 left 2",
+   "calf-raise 13 20 left 2",
+   "calf-raise 13 20 left null"
+  ]
+ },
+ "second": {
+  "n": 3,
+  "same": true,
+  "stillThere": "first",
+  "row": 0
+ },
+ "moves": [],
+ "differs": [
+  {
+   "at": "  0:07",
+   "what": "screen",
+   "phone": "warm",
+   "second": "first",
+   "sec": 4.13
+  },
+  {
+   "at": "  0:07",
+   "what": "name",
+   "phone": "first",
+   "second": "",
+   "sec": 5.13
+  },
+  {
+   "at": "  9:21",
+   "what": "name",
+   "phone": "deadlift",
+   "second": "",
+   "sec": 115.66
+  },
+  {
+   "at": " 12:33",
+   "what": "name",
+   "phone": "deadlift",
+   "second": "",
+   "sec": 122.83
+  },
+  {
+   "at": " 17:00",
+   "what": "name",
+   "phone": "attachment",
+   "second": "",
+   "sec": 78.49
+  },
+  {
+   "at": " 20:25",
+   "what": "name",
+   "phone": "attachment",
+   "second": "",
+   "sec": 67.83
+  },
+  {
+   "at": " 27:29",
+   "what": "name",
+   "phone": "",
+   "second": "raise",
+   "sec": 17.33
+  }
+ ],
+ "over_each_other": [],
+ "again": [
+  {
+   "at": " 18:17",
+   "name": "Leg extension (bench attachment)",
+   "reps": 14,
+   "again": 1
+  }
+ ],
+ "waits": [
+  {
+   "at": "  0:07",
+   "said": "no",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  0:11",
+   "said": "go",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  2:30",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  3:48",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  4:56",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": "  9:21",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 16:01",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 17:00",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  },
+  {
+   "at": " 22:44",
+   "said": "ready",
+   "sec": 0.5,
+   "times": 1
+  }
+ ],
+ "rests": [
+  {
+   "at": "  3:08",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  3:09",
+   "after": 0,
+   "sec": 40,
+   "stood": 8
+  },
+  {
+   "at": "  4:15",
+   "after": 0,
+   "sec": 1
+  },
+  {
+   "at": "  4:15",
+   "after": 0,
+   "sec": 41,
+   "stood": 9
+  },
+  {
+   "at": "  5:42",
+   "after": 1,
+   "sec": 1
+  },
+  {
+   "at": "  5:43",
+   "after": 1,
+   "sec": 79
+  },
+  {
+   "at": "  7:53",
+   "after": 2,
+   "sec": 1
+  },
+  {
+   "at": "  7:54",
+   "after": 2,
+   "sec": 88,
+   "stood": 11
+  },
+  {
+   "at": " 11:16",
+   "after": 3,
+   "sec": 1
+  },
+  {
+   "at": " 11:17",
+   "after": 3,
+   "sec": 77
+  },
+  {
+   "at": " 14:36",
+   "after": 4,
+   "sec": 1
+  },
+  {
+   "at": " 14:36",
+   "after": 4,
+   "sec": 86,
+   "stood": 9
+  },
+  {
+   "at": " 16:48",
+   "after": 5,
+   "sec": 1
+  },
+  {
+   "at": " 16:48",
+   "after": 5,
+   "sec": 12,
+   "stood": 8
+  },
+  {
+   "at": " 18:17",
+   "after": 6,
+   "sec": 1
+  },
+  {
+   "at": " 18:18",
+   "after": 6,
+   "sec": 62
+  },
+  {
+   "at": " 20:13",
+   "after": 7,
+   "sec": 1
+  },
+  {
+   "at": " 20:14",
+   "after": 7,
+   "sec": 11
+  },
+  {
+   "at": " 21:32",
+   "after": 8,
+   "sec": 1
+  },
+  {
+   "at": " 21:33",
+   "after": 8,
+   "sec": 72,
+   "stood": 10
+  },
+  {
+   "at": " 24:39",
+   "after": 9,
+   "sec": 1
+  },
+  {
+   "at": " 24:40",
+   "after": 9,
+   "sec": 49
+  }
+ ],
+ "errors": [],
+ "took": 40
+}

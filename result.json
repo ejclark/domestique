@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mts",
+  "--out",
+  "{out}",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--as",
+  "next",
+  "--scene",
+  "{\"weeks\":0,\"kit\":{\"legcurl\":false},\"at\":{\"2:rest\":\"make it twenty pounds\"}}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 50
+}
