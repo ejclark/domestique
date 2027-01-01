@@ -202,7 +202,7 @@ async function pickFour(l) {
   await l.p.evaluate('rehearsal.run(500)');
   await l.p.tap('#settings-row');
   await l.p.evaluate('rehearsal.run(800)');
-  await l.p.evaluate(`[...document.querySelectorAll('#days label')].find((b) => /^4/.test(b.textContent)).click()`);
+  await l.p.evaluate(`[...document.querySelectorAll('#days :is(label, button)')].find((b) => /^4/.test(b.textContent)).click()`);
   await l.p.evaluate('rehearsal.run(800)');
   const next = await l.text('settings-next');
   await l.p.tap('#settings-close');

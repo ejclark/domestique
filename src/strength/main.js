@@ -654,10 +654,12 @@ function drawEdit() {
 }
 
 function drawKit() {
+  const at = document.activeElement?.dataset?.piece; // drawn anew at each tick: whoever goes through it by key keeps the place
   $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
     const note = k === 'pullbar' && store.kit.pullbar && el('small', { className: 'st-sub st-kit-note', textContent: BAR_CHECK });
     const row = tickNode(['', note ? el('span', {}, label, note) : ` ${label}`], { on: Boolean(store.kit[k]), 'data-piece': k }), input = row.control;
     input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
+    if (at === k) queueMicrotask(() => input.focus({ preventScroll: true }));
     return row;
   }));
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];

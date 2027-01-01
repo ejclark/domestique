@@ -6,7 +6,7 @@
 
 /** In the page: every switch and choice of Plan settings that can be seen, and how each is told apart from the others. */
 const ALL = `[...document.querySelectorAll('#settings-panel :is(input:is([type=checkbox],[type=radio]),[role=radio],[role=switch])')].filter((e) => (e.closest('label') ?? e).getClientRects().length && !e.disabled)`;
-const CHOICES = `${ALL}.map((e) => [((e.closest('label') ?? e).innerText || e.getAttribute('aria-label') || e.id).split('\\n')[0].trim().slice(0, 40), String(e.checked ?? e.getAttribute('aria-checked') === 'true'), e.matches('[role=radio]')])`;
+const CHOICES = `${ALL}.map((e) => [((e.closest('label') ?? e).innerText || e.getAttribute('aria-label') || e.id).split('\\n')[0].trim().slice(0, 40), String(e.checked ?? e.getAttribute('aria-checked') === 'true'), e.matches('[role=radio], [type=radio]')])`;
 const press = (i) => `(async () => { ${ALL}[${i}].click(); await rehearsal.run(400); })()`;
 
 const text = (id) => `(document.getElementById('${id}')?.textContent ?? '').replace(/\\s+/g, ' ').trim()`;

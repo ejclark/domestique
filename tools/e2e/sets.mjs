@@ -30,10 +30,10 @@ const EYES = `(() => {
   const key = (e) => e.id ? '#' + e.id : e.localName + Object.entries(e.dataset).filter(([k]) => k !== 'part').map(([k, v]) => '[data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + '="' + v + '"]').join('') + (e.type === 'radio' ? '[name="' + e.name + '"][value="' + e.value + '"]' : '');
   const face = (e) => e.closest('label') ?? e, up = (e) => { const f = e.closest('label.opt') ?? e; return f.checkVisibility({ visibilityProperty: true }) && f.getBoundingClientRect().width > 0; };
   const says = (e) => ['checkbox', 'radio'].includes(e.type) ? String(e.checked) : e.value, all = () => [...document.querySelectorAll('input, select, textarea')].filter((e) => OURS.includes(e.dataset.part) && up(e) && !e.disabled && e.type !== 'password' && e.type !== 'date');
-  const name = (e) => (e.getAttribute('aria-label') || face(e).querySelector('b')?.innerText || face(e).innerText || e.id).replace(/\\s+/g, ' ').trim().slice(0, 40);
+  const name = (e) => (e.getAttribute('aria-label') || face(e).querySelector('b')?.innerText || [...face(e).querySelectorAll('small')].reduce((t, s) => t.replace(s.innerText, ''), face(e).innerText) || e.id).replace(/\\s+/g, ' ').trim().slice(0, 40);
   window.__sets = {
     list: () => all().map((e) => ({ key: key(e), part: e.dataset.part.slice(5), tag: e.localName, type: e.type, group: e.type === 'radio' ? e.name : '', words: name(e), min: e.min, max: e.max })),
-    of: (k) => { const e = document.querySelector(k); if (!e) return null; const on = e.type === 'radio' ? [...document.getElementsByName(e.name)].filter((x) => x.checked).length : 1, line = document.getElementById(e.getAttribute('aria-describedby')); return { says: says(e), on, words: name(e), at: document.activeElement === e, wrong: e.getAttribute('aria-invalid') === 'true' && line && line.checkVisibility() ? line.innerText : '' }; },
+    of: (k) => { const e = document.querySelector(k); if (!e) return null; const on = e.type === 'radio' ? [...document.getElementsByName(e.name)].filter((x) => x.checked).length : 1, line = document.getElementById(e.getAttribute('aria-describedby')); return { there: up(e), says: says(e), on, words: name(e), at: document.activeElement === e, wrong: e.getAttribute('aria-invalid') === 'true' && line && line.checkVisibility() ? line.innerText : '' }; },
     all: () => Object.fromEntries(all().map((e) => [key(e), says(e)])),
     where: (k) => { const e = document.querySelector(k), f = e?.closest('label.opt') ?? e; if (!f) return null; f.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = f.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); return { x, y, ours: hit === e || Boolean(hit && f.contains(hit)), h: r.height }; },
     to: (k) => { const e = document.querySelector(k); e?.focus(); return Boolean(e) && document.activeElement === e; },
@@ -72,10 +72,11 @@ export const setsScenario = {
       const here = await ask('list'); no(here.length, 'nothing to type in, set or pick is on the screen');
       for (const b of here) {
         p.doing = `${where}, "${b.words}"`; met[b.part] = (met[b.part] ?? 0) + 1;
-        const was = await ask('of', b.key); if (!no(was, 'went away before it was its turn')) continue;
+        const was = await ask('of', b.key); if (!was?.there) { (met.gone ??= []).push(b.key); continue; } // another choice took it off the screen
         if (b.type === 'checkbox') {
           if (await tap(b.key)) { const now = await until(() => ask('of', b.key), (s) => s?.says !== was.says); no(now?.says !== was.says, 'pressed, and it stays as it was'); no(now?.words.replace(/^[^\p{L}\d]+/u, '') === was.words.replace(/^[^\p{L}\d]+/u, ''), `its words change with its state: "${was.words}", "${now?.words}"`); }
           await ask('to', b.key); await press('Space'); const back = await until(() => ask('of', b.key), (s) => s?.says === was.says); no(back?.says === was.says && back.at, back?.at ? 'Space doesn\'t turn it back' : 'the place is lost after Space'); if (!b.key.includes('data-lab')) await press('Space'); // an experiment left off takes the boxes under it away
+          set[b.key] = (await ask('of', b.key))?.says;
         } else if (b.type === 'radio') {
           if (groups.has(b.group)) continue; groups.add(b.group);
           const all = (await ask('list')).filter((x) => x.group === b.group); p.doing = `${where}, the group "${b.group}"`; met.groups = (met.groups ?? 0) + 1;
@@ -91,7 +92,7 @@ export const setsScenario = {
           const to = String((from === '' ? Number(b.min) : Number(from)) + (Number(from) + 1 <= Number(b.max) && b.key !== '#band-low' ? (b.key === '#cue-sec' ? 5 : 1) : -1)); await type(b.key, to); const then = await ask('of', b.key); if (!['#auto-lap', '#cue-sec'].includes(b.key)) set[b.key] = to; /* those two have a unit and a switch that change them */ no(then?.says === to && !then.wrong, `${to} is fine, and it says ${then?.says}${then?.wrong ? ` and "${then.wrong}"` : ''}`);
         } else if (b.type === 'time') { await ask('put', b.key, '18:45'); } else { await type(b.key, 'Grace'); const now = (await ask('of', b.key)).says; no(now === 'Grace', `"Grace" is typed, and it says "${now}"`); }
       }
-      p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all'); for (const [k, v] of Object.entries(set)) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
+      p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all'); for (const [k, v] of Object.entries(set)) if (k in left) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
       if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
       await go(where, at, further); const again = await ask('all');
       for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
