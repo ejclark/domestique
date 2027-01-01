@@ -31,17 +31,23 @@ const no = (why) => { throw new Error(`hold.repeat: ${why}`); };
  * @param {HTMLButtonElement} less
  * @param {HTMLButtonElement} more
  * @param {{turns: keyof TURNS, name: (word: string) => string, shows: string, step: (by: -1|1) => void}} o There is no default for any.
+ * @returns {(name: (word: string) => string) => void} say the names anew, when what a step comes to has changed
  *   turns: what changes. name: the button's name round its word ("This step 1 percent harder"). shows: the id of what shows the number that changes. step: one notch
  */
 export function holdToRepeat(less, more, { turns, name, shows, step }) {
   const words = Object.hasOwn(TURNS, turns ?? '') ? TURNS[turns] : no(`say what it changes (turns), one of ${Object.keys(TURNS).join(', ')}; this said ${turns}`);
   if (!shows) no('say what shows the change (shows)');
-  for (const [btn, by, word] of [[less, -1, words[0]], [more, 1, words[1]]]) {
-    const said = name(word);
+  const pair = [[less, -1, words[0]], [more, 1, words[1]]];
+  /** Both names, each round its own word. */
+  const say = (named) => { for (const [btn, , word] of pair) {
+    const said = named(word);
     if (!said.toLowerCase().includes(word)) no(`the name has to hold its word "${word}"; this is "${said}"`);
+    if (btn.getAttribute('aria-label') !== said) btn.setAttribute('aria-label', said);
+  } };
+  say(name);
+  for (const [btn, by] of pair) {
     btn.dataset.hold = 'repeat';
     btn.dataset.by = String(by);
-    btn.setAttribute('aria-label', said);
     btn.setAttribute('aria-controls', shows);
     press(btn, {
       ms: repeatDelay(0),
@@ -53,4 +59,5 @@ export function holdToRepeat(less, more, { turns, name, shows, step }) {
       onPress: (e) => { if (!e.detail) step(by); }, // a click with a finger's detail began on another button, and this one came up under it
     });
   }
+  return say;
 }

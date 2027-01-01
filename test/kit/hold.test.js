@@ -18,7 +18,7 @@ const page = () => {
 const fakeBtn = () => {
   const on = {};
   const attrs = {}, css = {};
-  return { dataset: {}, attrs, css, words: [], style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: page(), addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
+  return { dataset: {}, attrs, css, words: [], style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, getAttribute: (k) => attrs[k] ?? null, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: page(), addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
     fire(ev, e = {}) {
       const event = { pointerId: 1, pointerType: 'touch', button: 0, detail: 1, clientX: 195, clientY: 738, prevented: false, preventDefault() { this.prevented = true; }, ...e };
       for (const fn of on[ev] ?? []) fn(event);
@@ -184,6 +184,11 @@ test('end: what it says, how long it fills and what a screen reader hears come f
   assert.equal(btn.words.startsWith(holdLabel('finish')), true);
   hold.say('Then save it', true); assert.equal(btn.words, 'Press again to finish Then save it');
   hold.hush(); assert.deepEqual([btn.dataset.hold, btn.attrs], [undefined, {}]);
+});
+
+test('repeat: the names can be said anew, each still round its own word', () => {
+  const less = fakeBtn(), more = fakeBtn(), say = holdToRepeat(less, more, { turns: 'effort', name: (w) => `1 percent ${w}`, shows: 'n', step() {} });
+  say((w) => `2 beats ${w}`); assert.deepEqual([less, more].map((b) => b.attrs['aria-label']), ['2 beats easier', '2 beats harder']); assert.throws(() => say(() => 'harder'), /hold its word/);
 });
 
 test('neither can be used without saying what it does', () => {

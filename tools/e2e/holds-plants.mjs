@@ -15,7 +15,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url)), PRESS = 'src/kit
 /** [what, file, from, to, a word of what has to be said] */
 const LIES = [
   ['says harder and goes easier', RIDE, 'gauge.nudge(by)', 'gauge.nudge(-by)', 'tapped'],
-  ['the names of a pair changed round', REPEAT, "setAttribute('aria-label', said)", "setAttribute('aria-label', name(words[by < 0 ? 1 : 0]))", "its name doesn't"],
+  ['the names of a pair changed round', REPEAT, 'const said = named(word);', 'const said = named(words[word === words[0] ? 1 : 0]); if (said) { btn.setAttribute("aria-label", said); continue; }', "its name doesn't"],
   ['says it changes something else', RIDE, "shows: 'effort-pct'", "shows: 'version'", 'This step'],
   ['says it repeats and steps once', PRESS, 'if (next && finger !== null)', 'if (!next && finger !== null)', 'held for a second'],
   ['runs on after the finger lifted', PRESS, 'const letGo = () => {', 'const letGo = () => { if (next) return;', 'finger lifted'],
@@ -28,7 +28,7 @@ const LIES = [
 ];
 const HARMLESS = [
   ['a little quicker', END, 'HOLD_MS = 900', 'HOLD_MS = 800'],
-  ['another name round the same word', RIDE, '`This step 1 percent ${word}`', '`Make it ${word}`'],
+  ['another name round the same word', RIDE, '`This step only, ${tap} ${unit} ${word}`', '`Make it ${word}`'],
   ['two percent a step', RIDE, 'gauge.nudge(by)', 'gauge.nudge(2 * by)'],
 ];
 

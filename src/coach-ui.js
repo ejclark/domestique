@@ -159,9 +159,9 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     const text = `${sign}${tap}${unit}`;
     if (btn && btn.textContent !== text) {
       btn.innerHTML = `${sign}${tap}<span class="effort-u">${unit}</span>`;
-      btn.setAttribute('aria-label', `This step only, ${tap} ${unit} ${sign === '+' ? 'harder' : 'easier'}`);
     }
   }
+  nameSteps((word) => `This step only, ${tap} ${unit} ${word}`);
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100
@@ -194,6 +194,8 @@ export function showCoachSettings(coach) {
   $('ftp').value = coach.anchors.power;
 }
 
+/** Says anew what the two steps under the big number come to, once they are wired (holdToRepeat). */
+let nameSteps = () => {};
 /** A word that starts a name. */
 const first = (word) => word[0].toUpperCase() + word.slice(1);
 
@@ -213,7 +215,7 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     onSettle: (pct) => onSettle(effortCue(coach, pct)),
   });
   const nudge = (by) => gauge.nudge(by);
-  holdToRepeat($('effort-down'), $('effort-up'), { turns: 'effort', name: (word) => `This step 1 percent ${word}`, shows: 'effort-pct', step: nudge });
+  nameSteps = holdToRepeat($('effort-down'), $('effort-up'), { turns: 'effort', name: (word) => `This step 1 percent ${word}`, shows: 'effort-pct', step: nudge });
   holdToRepeat($('sheet-down'), $('sheet-up'), { turns: 'effort', name: (word) => `${first(word)} by 1 percent`, shows: 'gauge', step: nudge });
   wireAdjustPanel(coach, onChange, gauge);
   $('coach-mode').addEventListener('change', () => {
