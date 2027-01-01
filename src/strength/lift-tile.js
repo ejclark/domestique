@@ -50,14 +50,14 @@ export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under
     b.dataset.aim = `${aim.id}${sign}`;
     return b;
   };
-  const less = step('−', aim.down, why[0]), more = step('+', aim.up, why[1]), number = Object.assign(quiet(el('b', '', String(weight))), { id: `lbs-${where}-${aim.id}` });
-  holdToRepeat(less, more, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}`, shows: number.id, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
+  const less = step('−', aim.down, why[0]), more = step('+', aim.up, why[1]), shows = `lbs-${where}-${aim.id}`;
+  holdToRepeat(less, more, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}`, shows, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
   const pick = el('select', '', ...aim.weights.map((w) => Object.assign(el('option', '', `${w} lb`), { value: String(w), selected: w === weight })));
   pick.value = String(weight);
   pick.dataset.aim = aim.id;
   pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
-  return el('span', 'st-lbs', less ?? quiet(el('i')), el('span', 'st-lbs-n', number, unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), more ?? quiet(el('i')));
+  return el('span', 'st-lbs', less ?? quiet(el('i')), Object.assign(el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), { id: shows }), more ?? quiet(el('i')));
 }
 /** What a change leaves beside it: the big step to say yes to, or what the weight was. null: nothing */
 export function weightNews(aim) {
