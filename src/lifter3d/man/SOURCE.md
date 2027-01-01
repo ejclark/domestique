@@ -5,6 +5,6 @@
 - **Body, bones and weights:** the app's own (`../body/SOURCE.md`, CC0), with muscles, skin colors, eyes and hairs written by our own scripts. No photo is in any of these files.
 - **Shorts:** hung on him by our own cloth simulation.
 
-The head and the pores are credited in the app: plan settings, by "Your lifter" (`CREDIT` in `../who.js`).
+The head and the pores are credited in the app: plan settings, by "Your lifter" (`CREDIT` in `../who.ts`).
 
-`phone/` and `laptop/`: `shape.bin` is gzip (`film-man-file.js` reads it, `shape.json` says where each part is), and pictures for color, relief, shade and the iris.
+`phone/` and `laptop/`: `shape.bin` is gzip (`film-man-file.ts` reads it, `shape.json` says where each part is), and pictures for color, relief, shade and the iris.

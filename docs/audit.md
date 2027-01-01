@@ -1,7 +1,7 @@
 # Persona audit
 
 `npm run audit` turns rider types into measured checks with pass marks
-(tools/audit/run.mjs). The marks come from published standards, so they
+(tools/audit/run.mts). The marks come from published standards, so they
 are hypotheses until a rider confirms them. Two checks keep them honest.
 
 ## 1. Does the screen render what the audit assumes?
@@ -47,7 +47,7 @@ fix the pill needed 206 px with 137 px of room; it now takes 108 px.
 ## 4. Sweaty-hand rows (Dec 19)
 The audit now carries the measurable sweaty-hand criteria
 (`docs/ux-eval.md`, S1, S2, S4): every mid-ride control's guaranteed
-height while riding against 48 px (`tools/audit/targets.mjs`, a small CSS
+height while riding against 48 px (`tools/audit/targets.mts`, a small CSS
 cascade over `ride.html` and its sheets; under 44 px is severity 3), the
 smallest other button against WCAG 2.5.8's 24 px, one instruction at a
 glance (the lines that say act must agree, severity 3), and the product-line

@@ -11,9 +11,9 @@ The lifting page passed every check, and one real evening turned up 33 faults. O
 A better pair finds 18 to 21 (`docs/critics.md`), which is worth nothing if it isn't run.
 
 ## Decision
-- **A receipt, checked by plain code.** `tools/critic/gate.mjs` hashes every file that can reach the page's screen or speaker. A push needs a row in
+- **A receipt, checked by plain code.** `tools/critic/gate.mts` hashes every file that can reach the page's screen or speaker. A push needs a row in
   `metrics/critic.jsonl` for that hash, and an answer to each point where a critic says a person would stop or the change made something worse. No model, no key and no money in CI.
-- **It holds where something ships**: first thing in `tools/ci/push.mjs`, and in `npm test` when CI runs it, so a pull request goes red and a release
+- **It holds where something ships**: first thing in `tools/ci/push.mts`, and in `npm test` when CI runs it, so a pull request goes red and a release
   stops. Not on save or in a local `npm test`: a reading costs about 260,000 tokens and half-done work isn't worth one.
 - **Unchanged is free.** Every push that touches a shared file changes the hash; a scripted walk (20 s) then shows that no word and no drawing changed.
 - **A new page or section fails** until `tools/critic/screens.json` says who looks at it.
@@ -31,4 +31,4 @@ A better pair finds 18 to 21 (`docs/critics.md`), which is worth nothing if it i
 - A lifting change that shows costs 150,000 to 260,000 tokens and about three minutes per push. If that is too much for a week of small changes, batch them; don't loosen the gate.
 - Builders who merge main see their pull request go red until they judge the joined version. That is the version that would ship.
 - Four of the lifts are walked. The other drawings are held by rules in code (ADR 0073), and their words by nobody.
-- Look again on Jan 14: how many "stops" were fixed against answered, and what `critic.mjs score` says about his own finds.
+- Look again on Jan 14: how many "stops" were fixed against answered, and what `critic.mts score` says about his own finds.

@@ -1,5 +1,5 @@
 /*
- * The body map on the lifting page (src/strength/body-ui.js, ADR 0045): the row that opens it and its sheet; and the gear sheet's grid.
+ * The body map on the lifting page (src/strength/body-ui.ts, ADR 0045): the row that opens it and its sheet; and the gear sheet's grid.
  * One colour job each: cyan = the picked area or the nudge. The rest is one quiet grey that brightens as more of an
  * area's share of the week is done; an area not worked yet is simply unlit, never red or amber.
  */
@@ -20,7 +20,7 @@
 .st-lift #body:not([hidden]) { display: flex; flex-direction: column; gap: 6px; }
 /* The figure takes the height the words, pictures and buttons leave (about 440 px), so the sheet fits one screen */
 .st-bm-map { --bm-h: clamp(250px, min(calc(100vh - 440px), calc((100vw - 232px) * 2.033)), 440px); --bm-h: clamp(250px, min(calc(100dvh - 440px), calc((100vw - 232px) * 2.033)), 440px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--bm-h) * 180 / 366) minmax(0, 1fr); }
-/* Each name stands at the height its line leaves from (body-map.js NAMES), so a name is beside its part */
+/* Each name stands at the height its line leaves from (body-map.ts NAMES), so a name is beside its part */
 .st-bm-side { position: relative; height: var(--bm-h); }
 .st-lift .st-bm-side button { position: absolute; left: 0; right: 0; transform: translateY(-50%); min-height: min(52px, calc(var(--bm-h) * 0.17)); padding: 2px 4px; font-size: 16px; line-height: 1.15; }
 .st-bm-side button:nth-child(1) { top: 16.9%; }
@@ -63,7 +63,7 @@
   .st-lift #body > .st-bm-map { grid-area: 2 / 1 / 5 / 2; align-self: start; --bm-h: clamp(220px, calc(100 * var(--dvh) - 104px), 440px); }
   .st-lift #body > .st-bm-go { align-content: start; margin-top: 8px; }
   .st-bm-pic :is(svg, img) { aspect-ratio: auto; height: min(170px, calc(100 * var(--dvh) - 330px)); min-height: 60px; }
-  /* Your gear (gear-ui.js): four across, so every piece is there to find; nothing to swipe with a mouse */
+  /* Your gear (gear-ui.ts): four across, so every piece is there to find; nothing to swipe with a mouse */
   .st-lift #gear-cards { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 4px 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .st-bm [data-tone] { transition: none; } }

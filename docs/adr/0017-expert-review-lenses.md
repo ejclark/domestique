@@ -19,7 +19,7 @@ description is loaded into every session.
   triggers in `.claude/skills/review/lenses.json` (path regexes, added-line
   regexes, areas spanned, and which paths need an independent reviewer);
   checklists in `lenses.md`, one section each.
-- `node tools/loop/reviewers.mjs` routes a diff to lenses deterministically
+- `node tools/loop/reviewers.mts` routes a diff to lenses deterministically
   (zero tokens); `--show` prints only the needed sections. One skill, `review`,
   says how; one agent, `reviewer`, takes a lens id when independence is
   required (ADR changes, task bank and scoring changes, fixtures, workflows,
@@ -72,8 +72,8 @@ triggers (every doc, every tool, any `setInterval` line, every ideas edit)
 pulled them into routine diffs. Those four now fire only on their own files
 (each section's "Fires on" line in `lenses.md`): dual-audience on ADRs,
 `metrics/README.md` and the CLI cards agents read first; performance on
-`sw.js`, the build step, ride hot paths and images, with no added-line
-triggers; systems on workflows, `tools/ci|smoke|rollback` and `sw.js`;
+`sw.ts`, the build step, ride hot paths and images, with no added-line
+triggers; systems on workflows, `tools/ci|smoke|rollback` and `sw.ts`;
 product on vision, roadmap, the bar's targets and a new page. The other five
 keep their nets. Replayed over the last 200 commits: 1.54 lenses a commit
 before, 1.18 after; the four fired 112 times before, 38 after. Harder: a

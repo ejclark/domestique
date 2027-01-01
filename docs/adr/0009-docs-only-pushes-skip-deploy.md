@@ -9,7 +9,7 @@ full ship (build, Pages deploy, smoke) that changed nothing a rider sees,
 held the serialized ship queue (ADR 0001) and added noise to push-to-live.
 
 ## Decision
-The ship job's Plan step (`tools/ci/deploy-filter.mjs`) lists files changed
+The ship job's Plan step (`tools/ci/deploy-filter.mts`) lists files changed
 between what is live (its `version.json` sha) and the pushed commit. If all
 are under `docs/`, `metrics/`, `.claude/` or end in `.md`, the tests still
 run but build, deploy and smoke are skipped. Any doubt deploys: live version

@@ -12,12 +12,12 @@ chaos, let the unpredictable feed the fixes. Pure chance is mostly noise; the me
 stay true, then break things, and look only where it stopped being true.
 
 ## Decision
-- **Twelve rules first** (`rules.mjs`), about what a lifter would lose: sets, truth, safety, time, a way out. Checked from outside, against
+- **Twelve rules first** (`rules.mts`), about what a lifter would lose: sets, truth, safety, time, a way out. Checked from outside, against
   what the made-up lifter really did, never by asking the app whether it did well.
 - **The real page, whole**, run by Node in a sealed room with a made-up browser round it. Not the coach's class alone: half of
   what went wrong on that evening sat between the parts (page, clock, voice, storage, reload).
 - **Faults that happen to people**, each a line of data. A seed and a list play again exactly, so a failure can be cut down.
-- **No AI in it.** What is only strange, and breaks no rule, goes to a critic with its picture (`judge.mjs`).
+- **No AI in it.** What is only strange, and breaks no rule, goes to a critic with its picture (`judge.mts`).
 - **Its workouts break nothing today, so any broken rule is red.** Breaks we know and haven't fixed are in `known.json`, for the
   random runs by hand; the fixed set leaves them out, so that nothing there is excused.
 - **It proves itself on every run.** Four bugs we once had are put back as the page is read; unseen, or no longer possible to put back, the test is red.
@@ -25,8 +25,8 @@ stay true, then break things, and look only where it stopped being true.
 - **It blocks, and nobody keeps it alive** (ADR 0117): the fixed set runs with every change. There is no nightly job, no list of finds to feed.
 
 ## Options weighed
-- Headless Chrome with `tools/rehearse/world.js`: truer, but a workout takes tens of seconds, so hundreds and not thousands. It stays for the release's own walk.
-- The coach's class with `test/strength/buddy-gym.js`: faster still, and blind to screens, storage, reloads and two tabs.
+- Headless Chrome with `tools/rehearse/world.ts`: truer, but a workout takes tens of seconds, so hundreds and not thousands. It stays for the release's own walk.
+- The coach's class with `test/strength/buddy-gym.ts`: faster still, and blind to screens, storage, reloads and two tabs.
 - Random taps and words with no model of a lifter: finds crashes, and no lies.
 
 ## Consequences

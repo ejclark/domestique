@@ -172,5 +172,5 @@
   body.st-lift { --k: min(tan(atan2(100vw, 864px)), tan(atan2(100dvh, 491px))); --vw: calc(1vw / var(--k)); --dvh: calc(1dvh / var(--k)); zoom: var(--k); }
 }
 
-/* From the feet the shins come toward you and out of the picture: they leave by the window's edge (turned.js) */
+/* From the feet the shins come toward you and out of the picture: they leave by the window's edge (turned.ts) */
 .st-turned { overflow: visible; }

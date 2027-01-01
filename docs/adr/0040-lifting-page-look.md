@@ -18,8 +18,8 @@ each picture. The ride views had just moved to hairlines, one big number a cell 
 ## Decision
 - **One screen that never scrolls during a workout**, buddy on or off, at 412 x 813. The moving lift gives up height first.
 - **One number a cell.** Reps and load are big numbers; units and "each side" are small. The pieces read in a row are the
-  same sentence as before (`words.js targetParts`), so the voice, the text riders and a screen reader get the same words.
-- **Marks:** a mark a working set, grouped by pair (`live-ui.js setMarks`): light = this set, cyan = next. Five marks for
+  same sentence as before (`words.ts targetParts`), so the voice, the text riders and a screen reader get the same words.
+- **Marks:** a mark a working set, grouped by pair (`live-ui.ts setMarks`): light = this set, cyan = next. Five marks for
   the reps to leave, the aim outlined in cyan, in place of a paragraph read from the floor; the sentence stays under them.
 - **The rest screen asks with the same five marks but never marks the aim there**: it would lead the answer, and the
   answer decides the next weight.
@@ -32,4 +32,4 @@ each picture. The ride views had just moved to hairlines, one big number a cell 
 ## Consequences
 - Done is 104 px high, not 40% of the screen: still over twice the 48 px the audit asks. Untested with sweaty hands.
 - The rules on the start screen fold away once a workout is saved.
-- `tools/deploy-shots/lift.mjs` photographs eleven moments of a workout, so a change to this page now comes with pictures.
+- `tools/deploy-shots/lift.mts` photographs eleven moments of a workout, so a change to this page now comes with pictures.

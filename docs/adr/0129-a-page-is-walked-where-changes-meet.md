@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-30
-- Structural: test method, workflow (`reading` in `deploy.yml`, `tools/critic/same.mjs`, `metrics/critic/rows/`)
+- Structural: test method, workflow (`reading` in `deploy.yml`, `tools/critic/same.mts`, `metrics/critic/rows/`)
 - Changes: 0083 (which version of a page counts as looked at), 0110 (who says that a draft owes a reading). Extends: 0125, 0126
 
 ## Context
@@ -30,7 +30,7 @@ A page with one word of comment more, never read: cleared by itself, a job of 37
 
 ## Consequences
 - Easier: a finished change waits for nobody whose change it can't meet. Replayed on that night's 90 clashes: 41 are gone; of the 49 left 23 are in files both really changed, 15 in the index of decisions, 11 the wanted kind; with no more rows in that index its 15 go too.
-- Harder: whether a page may ship needs a browser now, half a minute to three, beside longer jobs. `gate.mjs` by itself only says which pages have no reading of their own.
+- Harder: whether a page may ship needs a browser now, half a minute to three, beside longer jobs. `gate.mts` by itself only says which pages have no reading of their own.
 - No two walks fall quite alike. On 45 pairs of walks of one lifting version a third differed, and on the ride most did: a check that asked once would hold a good
   release. So up to three walks of the lifting page and five of the ride are held together (`alikeIn`): what is in all of them counts. Then the lifting page passed in two walks 98 times of 100,
   the ride in five 6 times of 6, and all 1,101 pairs of lifting versions that differed walk by walk still did. The ride's walk sometimes misses a whole screen: that is the walk's to mend.

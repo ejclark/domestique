@@ -1,5 +1,5 @@
 /*
- * The Lab: experiments, off by default (lab.js). Each piece shows only when
+ * The Lab: experiments, off by default (lab.ts). Each piece shows only when
  * its switch is on (body[data-lab-<id>="on"]) and only on the Focus dial.
  */
 
@@ -38,7 +38,7 @@ body[data-riding="true"][data-view="focus"][data-lab-wind="on"] .lab-wind:not([h
 body:not([data-lab-partner="on"]) .lp-mark { display: none; }
 body[data-linked="true"] .lp-mark { display: none; }
 
-/* Group ride with a friend (link-ui.js): Host and Join under the Lab's
+/* Group ride with a friend (link-ui.ts): Host and Join under the Lab's
    switches, shown only when that experiment is on. Unlink replaces them
    once the phones are linked. */
 body:not([data-lab-link="on"]) details:has(> #link) { display: none !important; } /* nothing to open until it is switched on: Settings, Experiments (ADR 0068) */

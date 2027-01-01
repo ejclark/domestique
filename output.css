@@ -21,7 +21,7 @@ body[data-riding="true"][data-view="focus"] .tile.is-hero .meta { display: none 
 body[data-riding="true"][data-view="focus"] #tile-hr.is-hero,
 body[data-riding="true"][data-view="focus"] #tile-watts.is-hero { grid-template-rows: minmax(0, 1fr); }
 
-/* The dial is a wide 210-degree arc (about 3:2, see ring.js VIEW), sized to
+/* The dial is a wide 210-degree arc (about 3:2, see ring.ts VIEW), sized to
    the panel's width or height, whichever runs out first, so it fills a short,
    wide panel instead of leaving empty sides. The readout sits a little low,
    where the arc's centre is. */
@@ -112,7 +112,7 @@ body[data-riding="true"][data-view="all"] .ride > .controls { order: 4; }
 body[data-riding="true"] #warn { display: none; }
 
 /* Focus: no watch words. A rider glances now and then and would miss them;
-   the lit tile shows where to look and the voice says what (spotlight.js).
+   the lit tile shows where to look and the voice says what (spotlight.ts).
    Except an act-now line (amber: a coached sensor gone quiet, heart rate
    near max on a steady effort): that one stays in view (held-out ho-08/09/11). */
 body[data-riding="true"][data-view="focus"] .plan .watch:not([data-act="true"]) { display: none; }
@@ -142,7 +142,7 @@ body[data-riding="true"][data-view="focus"] #tile-out { grid-column: 1 / -1; }
 
 
 
-/* The dial is a template, not text (dial-target.js gapParts). The step
+/* The dial is a template, not text (dial-target.ts gapParts). The step
    line, the gap pill and the target line keep their places even when
    empty, and the gap is three fixed slots, arrow, number, unit, so a
    reading that changes every second only changes digits. */
@@ -167,7 +167,7 @@ body[data-riding="true"][data-view="focus"] #tile-out { grid-column: 1 / -1; }
 .tile-out[data-zone="above"] .om-pa { fill: var(--bad); }
 .om-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Effort dial grips (gauge.js): small arrows just past each end of the
+/* Effort dial grips (gauge.ts): small arrows just past each end of the
    band that point the way it slides. Opening Adjust nudges them outward
    until the rider has dragged once. Held + and − glow while repeating. */
 .gauge-grip { fill: var(--text); opacity: 0.75; transition: transform 0.18s ease-out; }

@@ -43,12 +43,12 @@ zone, a gap between them that becomes a word, and a feedback rule. The
 proprietary part is the workout scoring, which we can't and shouldn't copy.
 
 ## 3. Map to Domestique
-- **Have:** `src/difficulty.js` already keeps a level per plan (85-115% of
+- **Have:** `src/difficulty.ts` already keeps a level per plan (85-115% of
   targets), nudged mid-ride by the rider's choices (+2% harder, -3% easier)
   and each interval's verdict (+1% strong, -2% weak), saved for next time.
-  That is a live, richer struggle signal than an after-ride survey. `plan.js`
+  That is a live, richer struggle signal than an after-ride survey. `plan.ts`
   has five workouts, each one zone (tempo Z3, sweet spot Z3-Z4, threshold Z4,
-  VO2 Z5, plus Steady). `history.js` keeps real rides. `trained.js` names the
+  VO2 Z5, plus Steady). `history.ts` keeps real rides. `trained.ts` names the
   zone a ride trained.
 - **Can't support honestly:** a 1-10 difficulty across hundreds of workouts
   (we have five), a detraining rule (no source we've read gives one we can
@@ -63,7 +63,7 @@ the gap, and a fair feedback rule. Expression ours, with a rule we can state.
 
 - **The number is ours and transparent:** a workout's level is the share of
   its written targets you last completed cleanly (e.g. "104%"), which
-  `difficulty.js` already computes. No invented 1-10 scale.
+  `difficulty.ts` already computes. No invented 1-10 scale.
 - **Clean** = every work interval met (no `weak` verdict), no "easier" choice,
   no stop mid-interval. Clean ride: next time starts one step up (+2%, the
   existing harder nudge). Struggle: next time starts where the ride ended
@@ -87,9 +87,9 @@ the gap, and a fair feedback rule. Expression ours, with a rule we can state.
   Promise ("sets your pace"), adds no new asset.
 - **Not copied:** their level scale, label names, colors, formula and copy.
 
-Owners: `difficulty.js` and `plan.js` are in no stream yet (assign to W4 or
-W3); the picker rows are W3 (`start-steps.js`, `start.css`); the summary line
-is W0 (`summary.js`); new task screens need W1 (`tools/ux-eval/screens.mjs`).
+Owners: `difficulty.ts` and `plan.ts` are in no stream yet (assign to W4 or
+W3); the picker rows are W3 (`start-steps.ts`, `start.css`); the summary line
+is W0 (`summary.ts`); new task screens need W1 (`tools/ux-eval/screens.mts`).
 
 ## 5. Test that proves the outcome
 New task-bank tasks (new ids; questions phrased as rider jobs, not as the
@@ -106,7 +106,7 @@ Unit tests (answer keys, both sides of each edge): clean vs one `weak`
 interval; an "easier" choice at any point; FTP 200 to 210 W rescales 104% to
 99% (104 x 200 / 210 = 99.05); clamp at 85% and 115%; "last ridden" at 13
 and 14 days ("13 days ago" vs "2 weeks ago"). Pass: blind riders 90%+ and ease 6+ on prog-01..04,
-no severity 3-4, `evidence.mjs` finds each answer on screen.
+no severity 3-4, `evidence.mts` finds each answer on screen.
 
 ## What the wargame taught the skill
 1. The black box was partly proprietary (an unpublished ML formula). The
@@ -119,7 +119,7 @@ no severity 3-4, `evidence.mjs` finds each answer on screen.
 3. The first task drafts asked "what's my threshold level?", which presumes
    the design. Rewritten as rider jobs. Added: test questions are jobs, not
    feature names.
-4. Most of the mechanic already existed (`difficulty.js`). Added: find the
+4. Most of the mechanic already existed (`difficulty.ts`). Added: find the
    smallest slice that proves the outcome with today's code and data, and
    name the owning streams, including unowned files.
 5. Their words are their copy: "Breakthrough", "Progression Levels". Added

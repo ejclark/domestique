@@ -9,7 +9,7 @@ Our jobs run as cloud threads of a project. Tested on Dec 23, such a job lists n
 `blind-rider` by name, so riders, judges and reviewers start as general helpers. A general helper opens at 137,797 tokens;
 one limited to two tools, as a rider is, at 73,133; ours are not measured yet. Anthropic's guide says these jobs should load a
 repo's agents except in a few cases that don't seem to fit us, so why ours are skipped is unknown. It also says plugins turned
-on for an account do load there (`docs.mjs plugins/loading synced`).
+on for an account do load there (`docs.mts plugins/loading synced`).
 
 ## Decision
 - The repo is also a plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `domestique`.

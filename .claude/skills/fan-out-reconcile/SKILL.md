@@ -27,14 +27,14 @@ report the paths; they never score their own variant.
 ## 2. Build (parallel builders, `.claude/agents/builder.md`)
 Each builder: a local branch `var/<problem>/<letter>` from current main, owned
 files only, test-first, `npm test` green, **no push**. Then:
-`node tools/ux-eval/render.mjs --ids <tasks> --out /tmp/fan/<letter>` and a
+`node tools/ux-eval/render.mts --ids <tasks> --out /tmp/fan/<letter>` and a
 one-paragraph design note (what it bets on). Report branch, commit, paths.
 
 ## 3. Score (orchestrator spawns, blind)
 - For each variant and the baseline, 3 fresh blind riders (new, owner, fader
   personas; `.claude/agents/blind-rider.md`) on the same prompt files. Shuffle
   which rider sees which variant; riders never see design notes.
-- `node tools/ux-eval/score.mjs answers-<letter>.json --dry` per variant:
+- `node tools/ux-eval/score.mts answers-<letter>.json --dry` per variant:
   trial rows stay out of `docs/ux-scores.csv`; only the shipped winner is
   scored without `--dry`.
 - Heuristics per variant: `npm run audit`, replay for voice changes, Nielsen

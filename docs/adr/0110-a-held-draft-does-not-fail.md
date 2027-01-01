@@ -11,11 +11,11 @@ workflow failed, each one a job asking a question and being told "no". A mail th
 ## Decision
 - **A draft that only owes a reading passes, and its last check isn't called `test`** but "held, something is owed" (from ADR 0124 also a word about a draft that goes live inside it). The rule on main asks
   for `test`: a commit without it can't be merged. So the green of a held draft is no use to a merge, whoever marks it ready and however.
-- **One list decides both.** `gate.mjs --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
+- **One list decides both.** `gate.mts --owed` names the pages, for a draft only. The tests let by the missing reading of those pages and
   nothing else; a draft's check says "owed" unless that list came back empty. A word lost on the way means held; a crash fails the job.
 - **Marking it ready runs the whole gate again** (`ready_for_review`), with nothing let by: `test` comes back red while a reading is owed.
 - **Ready and really broken is red, as `test`**, reading or not (until Dec 30 a draft too, see below). A new page no critic knows, or a stop nobody answered on a page that was read: also red.
-- **A look that says "no" is an answer, not a broken run.** The job that asked gets the code and ask.mjs ends with 1 on it. The run is red
+- **A look that says "no" is an answer, not a broken run.** The job that asked gets the code and ask.mts ends with 1 on it. The run is red
   only when nobody got an answer: the tool isn't there, or was cut off. A tool that crashed by itself is one more "no": its job reads why.
 
 ## Options weighed

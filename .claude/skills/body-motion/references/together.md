@@ -3,7 +3,7 @@ Six layers. Each hands the next one thing, and no layer reaches back into anothe
 
 | # | Layer | Skill | Hands over |
 |---|---|---|---|
-| 1 | Form: is the lift done right? | the lift's file and `limits.js` | joint angles, seconds, what may not move |
+| 1 | Form: is the lift done right? | the lift's file and `limits.ts` | joint angles, seconds, what may not move |
 | 2 | Movement: how does he get there? | `body-motion` | one skin shape a picture, each point's resting place, effort 0 to 1 for each muscle, 0 to 1 for how tight the skin is |
 | 3 | Looks: is he alive? | `human-model` | a material tied to the resting place, that answers to those numbers |
 | 4 | Light: where from, and what does the eye go to? | the lighting skill, once it's there | lamps |

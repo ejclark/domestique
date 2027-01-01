@@ -1,5 +1,5 @@
 /*
- * Parts: the gauges and chips that more than one screen draws (src/parts.js).
+ * Parts: the gauges and chips that more than one screen draws (src/parts.ts).
  * Theme tokens only (theme.css), so day and night both work and each colour
  * keeps its one job: lime on target, amber outside the band, cyan for the band.
  */

@@ -1,4 +1,4 @@
-/* Clusters (src/clusters.js, src/cluster-draw.js): one kind of information each, folded to a lead row or open to
+/* Clusters (src/clusters.ts, src/cluster-draw.ts): one kind of information each, folded to a lead row or open to
    its detail. Every colour is a token here, so a style pick restyles all clusters at once. */
 .cl { display: block; width: 100%; height: auto; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; --cl-track: #16233d; }
 :root[data-theme="day"] .cl { --cl-track: #dfe6f1; }
@@ -10,7 +10,7 @@
 .cl-zt { fill: none; opacity: 0.75; transition: stroke-width 0.95s linear; }
 .cl-zl { font-size: 11px; font-weight: 700; fill: var(--muted); }
 .cl-ftp { stroke: var(--mark-cyan); stroke-width: 2; stroke-dasharray: 3 3; }
-.cl-needle { transform-box: view-box; transform-origin: 206px 176px; /* the fan's centre, CX CY in cluster-draw.js */ }
+.cl-needle { transform-box: view-box; transform-origin: 206px 176px; /* the fan's centre, CX CY in cluster-draw.ts */ }
 .cl-big { font-size: 58px; font-weight: 800; fill: var(--text); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 /* a gauge's own icon, over its number: which number this is, never how it is going. Red for a heart, yellow for power, as
    riders know them (Eric, Dec 22), and nowhere else. They never blink or change, so neither reads as an alarm; both sit
@@ -65,7 +65,7 @@
    apart by place and label; colour has two jobs only: where you are (light) and where to aim (cyan, the plan). */
 .cl { --cl-quiet: #1f2a42; --cl-quiet-2: #344262; }
 :root[data-theme="day"] .cl { --cl-quiet: #dde3ee; --cl-quiet-2: #c3ccdc; }
-/* The shared gauge's look, apart from its shape and mechanics (src/cluster-draw.js gaugeFan; ADR 0050). Every colour and
+/* The shared gauge's look, apart from its shape and mechanics (src/cluster-draw.ts gaugeFan; ADR 0050). Every colour and
    line weight of the gauge is one of these, so a style is a block that sets them again and no drawing code changes
    (Eric, Dec 22: themes as "a clean boundary and a clean way to deviate"). A style may set the needle's outline too, with
    the CSS property d. What a colour means is not style: light = where you are, cyan = where to aim, amber = act. */
@@ -133,7 +133,7 @@
 
 /* a heart near its last zone, unasked: that zone warms at its edge, never the whole number (Eric, Dec 21) */
 .cl-corner[data-near="true"] { fill: var(--warn); }
-/* Dial (src/dial-draw.js): the Power view's gauge for the coached number. The cyan is the plan's, as everywhere: the
+/* Dial (src/dial-draw.ts): the Power view's gauge for the coached number. The cyan is the plan's, as everywhere: the
    edges asked for and what is next. */
 .dl-big { font-size: 64px; }
 .dl-act { font-size: 21px; font-weight: 700; fill: var(--text); }
@@ -144,7 +144,7 @@
 .dl-next-n { font-size: 24px; font-weight: 700; fill: var(--mark-cyan); }
 .dl-next-d { font-size: 16px; font-weight: 600; fill: var(--mark-cyan); }
 .dl-other { font-size: 20px; font-weight: 700; fill: var(--text); opacity: 0.85; font-variant-numeric: tabular-nums; }
-/* Riders (src/riders-draw.js): one row a rider, told apart by row and name */
+/* Riders (src/riders-draw.ts): one row a rider, told apart by row and name */
 .rd-n { font-size: 20px; font-weight: 800; fill: var(--text); }
 .rd-say { font-size: 18px; font-weight: 700; fill: var(--text); }
 .rd-pct { font-size: 56px; }

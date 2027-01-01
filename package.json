@@ -5,17 +5,22 @@
   "description": "Live voice coaching for cycling, as a phone web app",
   "type": "module",
   "scripts": {
-    "test": "node --test ${TEST_PART:+--test-shard=$TEST_PART} test/*.test.js test/*/*.test.js test/*/*/*.test.js",
-    "info": "node tools/info.mjs",
-    "serve": "python3 -m http.server 8000",
-    "gym": "node tools/local/serve.mjs --follow --open",
-    "talk": "node tools/local/serve.mjs --talk --open",
-    "gym:measure": "node tools/local/measure.mjs",
-    "audit": "node tools/audit/run.mjs",
-    "e2e": "node tools/e2e/run.mjs",
-    "parts:tokens": "node tools/parts/tokens.mjs"
+    "test": "node --test ${TEST_PART:+--test-shard=$TEST_PART} test/*.test.ts test/*/*.test.ts test/*/*/*.test.ts",
+    "info": "node tools/info.mts",
+    "serve": "node tools/ts/serve.mts",
+    "gym": "node tools/local/serve.mts --follow --open",
+    "talk": "node tools/local/serve.mts --talk --open",
+    "gym:measure": "node tools/local/measure.mts",
+    "audit": "node tools/audit/run.mts",
+    "e2e": "node tools/e2e/run.mts",
+    "parts:tokens": "node tools/parts/tokens.mts",
+    "types": "node tools/types/check.mts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   }
 }

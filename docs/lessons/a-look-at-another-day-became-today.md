@@ -4,4 +4,4 @@ A workout looked at was saved, shared with the other devices and kept for the da
 
 A change of settings was only tried on an empty week, so "begins next Monday" never met a workout already done.
 
-Rule: what several places on a page say about one thing is asked of all of them at once, over many made-up weeks (`test/acceptance/lift-today.test.js`); what somebody only looks at is never saved; and a setting is changed in the middle of a used week, not only on a fresh phone.
+Rule: what several places on a page say about one thing is asked of all of them at once, over many made-up weeks (`test/acceptance/lift-today.test.ts`); what somebody only looks at is never saved; and a setting is changed in the middle of a used week, not only on a fresh phone.

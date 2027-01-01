@@ -26,16 +26,16 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
   didn't measure better here.
 
 ## Decision
-- `tools/kit/done.mjs --ask` prints that plain question, in the wording tested (only the app's own description is brought up to date), with the hand-back. One fresh reader a job answers for all its pushes.
-- `close.mjs` refuses a push that adds or removes 60 or more lines in what he loads until the answer is logged, and a "not yet" until it is
+- `tools/kit/done.mts --ask` prints that plain question, in the wording tested (only the app's own description is brought up to date), with the hand-back. One fresh reader a job answers for all its pushes.
+- `close.mts` refuses a push that adds or removes 60 or more lines in what he loads until the answer is logged, and a "not yet" until it is
   settled or named as his to settle. 60 lines takes in 20 of the 22 misses and 2 of the 12 fine ones. It covers every commit of the push.
 - It sits after the push, so a rollback or an urgent fix is always live first; the refusal prints the one command that closes it. One switch,
-  `ON` in `done.mjs`, turns off the question, the refusal and the line in the brief. The third-time count has its own, `on` in `metrics/repeats.json`.
+  `ON` in `done.mts`, turns off the question, the refusal and the line in the brief. The third-time count has its own, `on` in `metrics/repeats.json`.
 - Every asking leaves a line in the private folder (`loop/done.jsonl`): held or closed, why, the push that fixed it, and `back` when he had to come
-  back about it (`signal.mjs`, by the sha he reacted to). `done.mjs --trend` adds them up by week: the trend is what tells whether this earns its keep.
+  back about it (`signal.mjs`, by the sha he reacted to). `done.mts --trend` adds them up by week: the trend is what tells whether this earns its keep.
 - When the hand-back itself says it was tried on a stand-in (a pretend phone, a headless browser), the close-out says to tell him so.
   That is how the coach's lag and the Stop button got through, and the plain question missed both.
-- The third miss of a kind since its last fix starts a fix (`tools/loop/repeats.mjs`): a script, a question, a skill that must beat no skill, or
+- The third miss of a kind since its last fix starts a fix (`tools/loop/repeats.mts`): a script, a question, a skill that must beat no skill, or
   taking out the fix that isn't holding. One at a time. Counted by code from rows logged with each correction.
 
 ## What it can't do
@@ -47,7 +47,7 @@ knew nothing of what came after decided "done" or "not yet", and why. The keys w
   mostly small, so the 60-line mark is a starting point.
 
 ## Keep it or remove it
-By Jan 14, or after 20 readings if sooner, read `done.mjs --trend`: how many "held" led to a fix, and how many we called done that he came back
+By Jan 14, or after 20 readings if sooner, read `done.mts --trend`: how many "held" led to a fix, and how many we called done that he came back
 about. Fewer than 1 in 5 readings leading to a fix: switch it off.
 
 ## Added Dec 27: said twice, it reaches the next job by itself
@@ -63,13 +63,13 @@ picture does. The lesson maker also turned two of four passing thoughts into les
 - Every brief now asks for the plain question on a picture, clip, screen or message too, from someone who didn't make it. That is what the
   trial supports. Builders often can't start a helper: they then report that nobody has looked, and whoever shows it to him looks first.
 - **A bet, not shown by the trial:** each kind of miss has one `ask` in `metrics/repeats.json`. Brought up on two occasions in two days, it goes
-  into every brief by itself (`brief.mjs`), three at most. Remarks less than half an hour apart are one occasion. Said once it's a note, which
+  into every brief by itself (`brief.mts`), three at most. Remarks less than half an hour apart are one occasion. Said once it's a note, which
   makes it less likely, not impossible, that a joke or a passing thought becomes a rule. The lines are our questions about a kind of miss, not his words.
-- `repeats.mjs`, and every brief on its error line, say so when nothing was logged for two days, when nothing is logged at all, or when a logged kind isn't registered.
+- `repeats.mts`, and every brief on its error line, say so when nothing was logged for two days, when nothing is logged at all, or when a logged kind isn't registered.
 - On the record so far (245 remarks) the line for the right kind would have been in the brief for 62, an hour or more before he said it again.
   That shows it would have been there, not that it would have helped, and the two days were picked on that same record.
 - What gets harder: someone has to log each remark the same day, and briefs carry up to three more lines. To hold the brief's length, some other lines were shortened.
 
-**Judged on Jan 14**, with `repeats.mjs --told`: each brief logs which kinds it carried (`loop/briefs.jsonl`, private). Before briefs carried any,
+**Judged on Jan 14**, with `repeats.mts --told`: each brief logs which kinds it carried (`loop/briefs.jsonl`, private). Before briefs carried any,
 12 of 16 such spikes came back within two days. With 15 or more counted, keep the lines if at most half came back; otherwise take them out.
 With fewer, say so and give it two more weeks. A spike also fades by itself, so this compares spikes with spikes, not with quiet kinds. Briefs written by hand don't count.

@@ -2,4 +2,4 @@
 
 It was placed over the old rows from another sheet. The rows moved, and no walk had a blocked microphone, so only the live page showed it.
 
-Rule: move a row, then look for what other sheets lay over it, with each trouble the page can have on the screen (`tools/e2e/lift-phone-rest.mjs`, `blocked`).
+Rule: move a row, then look for what other sheets lay over it, with each trouble the page can have on the screen (`tools/e2e/lift-phone-rest.mts`, `blocked`).

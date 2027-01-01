@@ -10,9 +10,9 @@ The owner wants all of what is on our screens visible and accounted for: somethi
 The library names 28 pieces, and its own checks look only at those. Most screens are written as text inside our code, so a search of the source can't tell a button from a sentence.
 
 ## Decision
-- **The running page is read, not the source** (`tools/pieces/look.js`): controls, numbers with their unit, cards and drawings, at every stop the release's walks already make. No walk of its own.
-- **Three answers, never two.** Drawn by the library (`data-part`, in the catalog); new on purpose, named in `tools/pieces/on-purpose.js` with one line of why; or not accounted for.
-- **The ceiling is main's own source**, the main the change was merged with, read anew at each release (`names.mjs`): a piece passes when its first class, its id, or the tag in its holder is in the main it goes into. Nobody
+- **The running page is read, not the source** (`tools/pieces/look.ts`): controls, numbers with their unit, cards and drawings, at every stop the release's walks already make. No walk of its own.
+- **Three answers, never two.** Drawn by the library (`data-part`, in the catalog); new on purpose, named in `tools/pieces/on-purpose.ts` with one line of why; or not accounted for.
+- **The ceiling is main's own source**, the main the change was merged with, read anew at each release (`names.mts`): a piece passes when its first class, its id, or the tag in its holder is in the main it goes into. Nobody
   keeps a list of them, a piece that goes leaves the ceiling with it, and a walk that is sent further than yesterday's finds old pieces without calling them new.
 - **A new one stops the release** with where it stands and the two ways out. So does a copy of a library piece that doesn't say which it is, and a part under a name the catalog lacks.
 - **From the same looks:** every control has a name that can be said out loud, and no two that do different things share one.
@@ -25,13 +25,13 @@ The library names 28 pieces, and its own checks look only at those. Most screens
   comment, and most of the writing is in `strength.html`, where neither helps. It won only on a name that is also a word (`lap`: 35 places against 113).
 
 ## Consequences
-- It can't see a new variant of an old family (`st-ghost st-late`), nor one more nameless button among nameless buttons. Both stand in `plants.mjs`, called blind.
+- It can't see a new variant of an old family (`st-ghost st-late`), nor one more nameless button among nameless buttons. Both stand in `plants.mts`, called blind.
 - "In main" means that main has the name, not that it has this piece: a new button that takes an old class, or a plain word that some id already uses, passes. So does a name put together from an old start and an old word.
 - The two rules on what a control is called have no ceiling and no way out: a walk that reaches an old screen with such a button stops, and the button gets a name.
-- A button the library draws (`atom.action`, `src/kit/press/button.js`, ADR 0145) is a part and still a control: both rules on names hold for it. Without that, each button folded in would have left the check.
+- A button the library draws (`atom.action`, `src/kit/press/button.ts`, ADR 0145) is a part and still a control: both rules on names hold for it. Without that, each button folded in would have left the check.
 - That button takes values, not attributes: what its press does (no default, so the one that can't be taken back isn't forgotten), whether what it opens stands open, what its name adds to its words. Its look for a screen
   reader follows from them, and the same thing written by hand is refused. It can't know that a value is false: a press and a look at what changed would (not built).
-- A plain button written as text in a script stops `npm test` (`test/kit/press.test.js`), and so does one in a page's own HTML or made by code (ADR 0145). Not seen by that: lifting's page until it moves, and ones that hold a picture or stay pressed, which have no part yet.
+- A plain button written as text in a script stops `npm test` (`test/kit/press.test.ts`), and so does one in a page's own HTML or made by code (ADR 0145). Not seen by that: lifting's page until it moves, and ones that hold a picture or stay pressed, which have no part yet.
 - Whoever takes a piece out that is named on purpose takes its line out too; a test says so.
 - Left out, because nobody would build them alone: plain words, headings, boxes that only hold others, bars without words, what is inside a button, a number inside a sentence.
 - A screen that no walk opens isn't counted.

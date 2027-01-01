@@ -5,7 +5,7 @@
 
 ## Context
 Many builders push to `main` at once. A few files (`index.html`,
-`src/app.js`, `styles.css`, `story.css`, `test/acceptance.test.js`) took most
+`src/app.ts`, `styles.css`, `story.css`, `test/acceptance.test.ts`) took most
 edits and most conflicts.
 
 ## Decision
@@ -24,4 +24,4 @@ push red, never force-push.
 ## Consequences
 High throughput with rare conflicts, paid for by a full test run (seconds)
 after each rebase. Hotspot files stay contended until the shared ride state
-shrinks `src/app.js`. Ownership lives in issues, so it must be kept current.
+shrinks `src/app.ts`. Ownership lives in issues, so it must be kept current.

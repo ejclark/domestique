@@ -1,4 +1,4 @@
-/* Laps in the Adjust sheet (laps-ui.js, ADR 0039): mark one by hand with no mic, and take it back for a few seconds.
+/* Laps in the Adjust sheet (laps-ui.ts, ADR 0039): mark one by hand with no mic, and take it back for a few seconds.
    The Undo stands beside the button it undoes and covers nothing. */
 #adjust .seg :is(.lap-mark, .lap-undo) { min-height: 48px; }
 .lap-undo { border: 2px solid var(--mark-cyan); }

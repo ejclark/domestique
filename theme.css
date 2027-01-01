@@ -9,10 +9,10 @@
  *   power = sand (warm white), heart rate = orchid (magenta, not red),
  *           cadence = the text grey.
  * Every colour in the app is a token here; other sheets use var() only
- * (test/acceptance/col.test.js), so day mode can darken all of it.
+ * (test/acceptance/col.test.ts), so day mode can darken all of it.
  * Space Grotesk for numbers, Manrope for words.
  *
- * Two lighting modes (theme.js sets html[data-theme]):
+ * Two lighting modes (theme.ts sets html[data-theme]):
  *   night: dim navy, no pure white, softened accents, for evening rides
  *   day:   cool white with deeper accents that still read in sun
  * Loaded after styles.css and output.css, so its tokens win.
@@ -54,7 +54,7 @@
   --cadence: #c8d3e6;
   --mark-lime: #c6ff3d;
   --mark-cyan: #22d3ee;
-  --cue: #62dcf0; /* "do this": a step in a rest (lift-rest.css, src/strength/rest-wire.js), the one cue in a set (src/strength/set-ring.js) */
+  --cue: #62dcf0; /* "do this": a step in a rest (lift-rest.css, src/strength/rest-wire.ts), the one cue in a set (src/strength/set-ring.ts) */
   --icon-heart: #ff5470; /* the gauges' own icons only (cluster.css .cl-ico) */
   --icon-bolt: #ffe680;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -118,7 +118,7 @@
 /*
  * The garage at night, with the lights on (Eric, Dec 27; docs/palette.md, ADR 0111): a page asks for it with <html data-room="garage">. Always dark. Four meanings, a color
  * each, and never the color alone: finished is a pass of green paint, press this a filled blue button with a word, working on it chalk, and what needs you a triangle.
- * One place for the tones: change one here and every page in the garage follows. Check it first: node tools/palette/check.mjs
+ * One place for the tones: change one here and every page in the garage follows. Check it first: node tools/palette/check.mts
  */
 :root[data-room="garage"] {
   color-scheme: dark;
@@ -187,6 +187,6 @@ button.start, .sheet-done { background: var(--go); color: var(--on-go); }
 .wordmark { font-family: var(--font-num); letter-spacing: -0.03em; background: none; -webkit-text-fill-color: currentColor; color: var(--strong); }
 .tagline { color: var(--muted); }
 
-/* Day or night screen (theme.js): a disc, half lit */
+/* Day or night screen (theme.ts): a disc, half lit */
 .day-night { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 48px; margin: 0 -4px 0 -8px; padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; color: var(--muted); }
 .day-night i { width: 20px; height: 20px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }

@@ -9,11 +9,11 @@ Both are wanted. A new body is being made, so whatever he wears has to move to i
 ## Decision
 - **The tank is numbers on the body's own points** (`body/tank.bin`, 23 KB): how far the cloth stands off the skin, how far inside the edge. It has the skin's bones and shares, so it can't come apart from him. Real cloth was dropped on him in Blender to get those numbers (`tools/lifter3d/tank/README.md`).
 - **Skin well under the cloth isn't drawn** while he wears it, so he costs about what he did bare (within 5% of the triangles, tested).
-- **What it looks like is data** (`outfits.js` TANK): color, wear, mark, chalk. Lifter, clothes, room and light stay four parts that can each be changed alone.
-- **A tank for everybody, bare as a choice** in the lifting settings, kept on that phone (`strength/wears.js`). The live lifter, the lesson and the pictures all follow the one word. The muscle map stays bare: it is about the muscles.
-- **Pictures are kept per outfit** (`stills.mjs`, `how.mjs` and `loops.mjs`, each with `--outfit bare`; the bare ones in a folder `bare/`), and a changed shirt makes the test ask for new ones, as a changed pose does.
+- **What it looks like is data** (`outfits.ts` TANK): color, wear, mark, chalk. Lifter, clothes, room and light stay four parts that can each be changed alone.
+- **A tank for everybody, bare as a choice** in the lifting settings, kept on that phone (`strength/wears.ts`). The live lifter, the lesson and the pictures all follow the one word. The muscle map stays bare: it is about the muscles.
+- **Pictures are kept per outfit** (`stills.mts`, `how.mts` and `loops.mts`, each with `--outfit bare`; the bare ones in a folder `bare/`), and a changed shirt makes the test ask for new ones, as a changed pose does.
 
-- **Changed Dec 29**: the points are still the skin's, the bones are not. With the skin's shares a strap turned with the arm and sank into the shoulder in 27 of 48 lifts. From the ribs up the cloth now goes with the collarbone and the chest (`tank-file.js` shares()), and `tools/lifter3d/tank/wears.mjs` measures it in every lift before a release.
+- **Changed Dec 29**: the points are still the skin's, the bones are not. With the skin's shares a strap turned with the arm and sank into the shoulder in 27 of 48 lifts. From the ribs up the cloth now goes with the collarbone and the chest (`tank-file.ts` shares()), and `tools/lifter3d/tank/wears.mts` measures it in every lift before a release.
 
 ## Options weighed
 - A shirt as a mesh of its own, bound to the bones: the usual way, but skin came through at the straps, and every new body needs its shares painted again.
