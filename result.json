@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "a day to go easy on"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 3
+}

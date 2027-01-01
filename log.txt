@@ -1,0 +1,4 @@
+FAIL  a day to go easy on  1500 ms  after the press, the page still offers it or shows the easy target, at pressing #wk-other [data-other]; 1 did not load, first 404 http://127.0.0.1:40699/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":2860,"results":[{"name":"a day to go easy on","device":"pixel6","ok":false,"ms":1500,"why":"after the press, the page still offers it or shows the easy target, at pressing #wk-other [data-other]; 1 did not load, first 404 http://127.0.0.1:40699/favicon.ico","errors":[]}]}
+(node:2638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
