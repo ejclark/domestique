@@ -12,7 +12,7 @@ import { Cdp, findChrome, launch, serve } from './run.mjs';
 const reword = (at, change) => `{ const wrote = new WeakMap(); new MutationObserver(() => { for (const el of document.querySelectorAll('${at}')) { if (wrote.get(el) === el.textContent) continue; const t = (${change})(el.textContent); if (t !== el.textContent) el.textContent = t; wrote.set(el, t); } }).observe(document.body, { subtree: true, childList: true, characterData: true }); }`;
 /** [what, what is done to the page, a word of what has to be said] */
 const FAULTS = [
-  ['one view\'s clock behind', reword('.cl-step .st-t', (t) => t.replace(/\d(?=\D*$)/, (d) => (Number(d) + 5) % 10)), 'left, the workout'],
+  ['one view\'s clock behind', reword('.cl-step .st-t', (t) => t.replace(/(\d)\s*left/, (_, d) => `${(Number(d) + 5) % 10} left`)), 'left, the workout'],
   ['one view says push, the others hold', reword('.cl-power .cl-st', (t) => t.replace(/On target/, 'Push +9 W')), 'pwr says push'],
   ['a dash turned into nought', reword('.cl-big', (t) => t.replace(/^--$/, '0')), 'has no power and says 0'],
   ['a number of its own', reword('.dl-big', (t) => t.replace(/^\d+$/, '333')), 'dial doesn\'t show'],
