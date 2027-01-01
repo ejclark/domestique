@@ -1,8 +1,7 @@
-/** The kit's number (src/kit/number, ADR 0149): limits that are said, a number that can't be is never kept, and no number box written any other way. */
+/** The kit's number (src/kit/number, ADR 0149): limits that are said, a number that can't be is never kept. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keepNumbers, number, possible } from '../../src/kit/number/number.ts';
-import { boxes, byHand, pages, scripts } from './marks.ts';
 import { FakeDoc } from './fake-doc.ts';
 
 test('it writes its limits, its step and its unit, and may be empty only where that is said', () => {
@@ -28,26 +27,4 @@ test('on the page: the old number comes back with the words beside it, and nobod
   assert.deepEqual([type('', true), box.value], [false, '200']);
   assert.deepEqual([type('250.4'), box.value, doc.getElementById('wrong-ftp')], [true, '250', null]);
   doc.on.change[0]({ target: { dataset: {}, value: 'x' } });
-});
-
-const HOW = 'We have this box. Write it with the kit, src/kit/number/number.ts: number() (a page\'s HTML holds what it writes). Turned up and down while it is looked at: a minus and a plus that run while held, src/kit/hold/repeat.ts. One of a few, as the weights somebody owns: src/kit/pick.';
-/** What stays a number of its own: how many in a file, and why. */
-const OWN = { 'src/gauge.ts': [1, 'the effort gauge: a band dragged over the live reading, no box to type in'] };
-test('no script writes a number box of its own', () => { for (const [f, t] of scripts) assert.equal(byHand(t).number.length, OWN[f]?.[0] ?? 0, `${f}: ${byHand(t).number.join(' ')}\n${HOW}`); });
-
-/** What is wrong with a page's number boxes. */
-export const wrongNumbers = (html) => boxes(html).filter((b) => ['number', 'range'].includes(b.is.type)).flatMap((b) => {
-  const { type, 'data-part': _, 'aria-describedby': says, 'aria-label': named, 'aria-labelledby': by, min, max, step, required, ...is } = b.is;
-  try {
-    const right = number(named || by ? null : b.label ? [b.label] : null, { ...is, min: Number(min ?? NaN), max: Number(max ?? NaN), step: step === 'any' ? step : Number(step ?? 1), empty: required ? undefined : 'ok', says, named, by }).replace(/^<label>[^<]*|<\/label>$/g, '');
-    return right === b.whole ? [] : [`${b.whole}\n  write it as ${right}`];
-  } catch (e) { return [`${b.whole}\n  ${e.message}`]; }
-});
-test('no page writes a number box of its own', () => assert.deepEqual(pages.flatMap(([f, t]) => wrongNumbers(t).map((w) => `${f}: ${w}`)), [], HOW));
-
-test('planted, each is caught', () => {
-  for (const js of ['`<input type="number">`', "el('input', { type: 'number' })", "make('input', { inputMode: 'decimal', type: \"number\" })", '`<input id="a" type=\'range\'>`', "b.setAttribute('role', 'spinbutton')", "{ role: 'slider' }"]) assert.equal(byHand(js).number.length, 1, js);
-  for (const html of ['<label>FTP <input type="number"></label>', '<label>FTP <input type="number" min="1" data-part="atom.number"></label>', '<input type="number" min="1" max="2" data-part="atom.number">', '<label>FTP <input type="number" id="f" min="1" max="2" data-part="atom.number"></label>']) assert.equal(wrongNumbers(html).length, 1, html);
-  // a label names its first box alone: the second one needs a name of its own
-  assert.equal(wrongNumbers('<label>Band <input type="number" min="1" max="2" data-part="atom.number"> to <input type="number" min="1" max="2" data-part="atom.number"></label>').length, 1);
 });

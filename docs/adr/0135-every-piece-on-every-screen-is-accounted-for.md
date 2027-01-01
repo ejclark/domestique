@@ -31,7 +31,7 @@ The library names 28 pieces, and its own checks look only at those. Most screens
 - A button the library draws (`atom.action`, `src/kit/press/button.ts`, ADR 0145) is a part and still a control: both rules on names hold for it. Without that, each button folded in would have left the check.
 - That button takes values, not attributes: what its press does (no default, so the one that can't be taken back isn't forgotten), whether what it opens stands open, what its name adds to its words. Its look for a screen
   reader follows from them, and the same thing written by hand is refused. It can't know that a value is false: a press and a look at what changed would (not built).
-- A plain button written as text in a script stops `npm test` (`test/kit/press.test.ts`), and so does one in a page's own HTML or made by code (ADR 0145). Not seen by that: lifting's page until it moves, and ones that hold a picture or stay pressed, which have no part yet.
+- A plain button written as text in a script stops `npm test` (`test/lessons/kit/press.ts`), and so does one in a page's own HTML or made by code (ADR 0145). Not seen by that: lifting's page until it moves, and ones that hold a picture or stay pressed, which have no part yet.
 - Whoever takes a piece out that is named on purpose takes its line out too; a test says so.
 - Left out, because nobody would build them alone: plain words, headings, boxes that only hold others, bars without words, what is inside a button, a number inside a sentence.
 - A screen that no walk opens isn't counted.

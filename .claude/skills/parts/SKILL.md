@@ -23,9 +23,9 @@ A new one comes in the same change as the screen that draws it: one that no scre
 - No colour values in parts; classes in parts.css on tokens, picked by job
   in tools/parts/theme-tokens.ts; a new token declares its job and pairs (tokens test, col test).
 - A button comes from `action()` or `actionNode()` (`src/kit/press/button.ts`; ADR 0145) and gets what its press does as a value (`does`); never write its `aria-label`,
-  `aria-expanded`, `role` or `is-on` by hand (`test/kit/press.test.ts` prints the right text). One that stays pressed or holds a picture has no part yet.
+  `aria-expanded`, `role` or `is-on` by hand (`test/lessons/kit/press.ts` prints the right text). One that stays pressed or holds a picture has no part yet.
 - A press that is held comes from `src/kit/hold/` (`end.ts`, `repeat.ts`; ADR 0143) and gets what it ends or turns as a value; no other file times
-  a press (`test/kit/one-home.test.ts`).
+  a press (`test/lessons/kit/hold.ts`).
 - Convention: select parts in tests and CSS by `data-part` (with
   `data-variant`, `data-state`), never by position or attribute order.
 
