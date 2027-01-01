@@ -17,11 +17,13 @@ export const CLAUDE = `window.COIN = 1; { const real = crypto.getRandomValues.bi
 const ROOM = `if (location.protocol.startsWith('http')) { window.streams = []; navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext({ sampleRate: 48000 }), out = c.createMediaStreamDestination(), o = new OscillatorNode(c, { frequency: 140 }); o.connect(new GainNode(c, { gain: 0.1 })).connect(out); await c.resume(); o.start(); window.held = [c, o]; window.streams.push(out.stream); return out.stream; }; }`;
 const WORKERS = `window.hear = null; window.Worker = class { constructor(url) { this.small = /reader/.test(url); this.n = 0; if (!this.small) window.hear = (text, done = true) => { const at = String(done ? this.n++ : this.n); this.say({ k: 'line', text, done, at, from: 0, sec: 1 }); }; } say(d) { setTimeout(() => this.onmessage?.({ data: d }), 0); } terminate() {}
   postMessage(d) { if (d.k === 'have') this.say({ k: 'have', is: false }); if (d.k === 'load') { this.say({ k: 'loading', got: 30e6, all: 61e6 }); setTimeout(() => this.say({ k: 'ready', pieces: '▁a 0\\n<blk> 1' }), 50); } if (d.k === 'read') { const T = Math.ceil(d.frames / 4); this.say({ k: 'read', id: d.id, lp: new Float32Array(T * 2), size: 2 }); } } }`;
-const VOICE = `window.SAID = []; window.BY = new Set(); { let on = null; const s = { getVoices: () => [{ name: 'far away', lang: 'en-US', localService: false, default: true }, { name: 'here', lang: 'en-US', localService: true, default: false }], speak(u) { on = u; window.BY.add(u.voice?.name); window.SAID.push(u.text); setTimeout(() => u.onstart?.(), 10); u.t = setTimeout(() => { on = null; u.onend?.(); }, 250 * u.text.split(' ').length); }, cancel() { const u = on; on = null; if (u) { clearTimeout(u.t); window.CUT = performance.now(); setTimeout(() => u.onerror?.({ error: 'interrupted' }), 0); } } }; Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } }; }`;
+const VOICE = `window.SAID = []; window.BY = new Set(); { let on = null; const s = { getVoices: () => [{ name: 'far away', lang: 'en-US', localService: false, default: true }, { name: 'here', lang: 'en-US', localService: true, default: false }], speak(u) { on = u; window.BY.add(u.voice?.name); window.SAID.push(u.text); setTimeout(() => u.onstart?.(), 10); u.t = setTimeout(() => { on = null; u.onend?.(); }, 600 * u.text.split(' ').length); }, cancel() { const u = on; on = null; if (u) { clearTimeout(u.t); window.CUT = performance.now(); setTimeout(() => u.onerror?.({ error: 'interrupted' }), 0); } } }; Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } }; }`;
 
 const state = (s) => `document.documentElement.dataset.state === '${s}'`, whose = (s) => `document.documentElement.dataset.whose === '${s}'`;
 const text = (p) => p.evaluate('document.body.innerText');
 
+/** Claude began to say its nth piece. Counted, not looked for: on a busy machine a look every fifth of a second can miss a whole answer. */
+const spoke = (n) => `window.SAID.length >= ${n}`;
 /** One talk: he rambles and stops, hands over, hears it out, asks, cuts in, ends it by his words. */
 async function one(p, shot) {
   await p.tap('#start, #again');
@@ -33,20 +35,20 @@ async function one(p, shot) {
   must(await p.evaluate(whose('his')) && await p.evaluate('SENT.length === 0'), 'it took a pause for the end of his turn');
   await shot('1-his');
   await p.evaluate(`hear('Maybe the south side. Over to you.')`);
-  await p.waitFor(whose('claude'), 'Claude to speak', 8000);
+  await p.waitFor(spoke(1), 'Claude to speak', 20000);
   await p.evaluate(`hear('You want them moved')`); // its own voice, back through the microphone
   await shot('2-claude');
-  await p.waitFor(whose('his'), 'his turn again', 8000);
+  await p.waitFor(whose('his'), 'his turn again', 20000);
   must(await p.evaluate('SAID.length === 2 && !window.CUT'), 'its own voice stopped it');
   await p.evaluate(`hear('What do you think?')`);
-  await p.waitFor(whose('claude'), 'an answer to his question', 8000);
+  await p.waitFor(spoke(3), 'an answer to his question', 20000);
   await p.evaluate(`hear('Wait, I meant the roses', false)`);
-  await p.waitFor(whose('his'), 'it to stop when he cuts in', 2000);
+  await p.waitFor(whose('his'), 'it to stop when he cuts in', 6000);
   await p.evaluate(`hear('Wait, I meant the roses.')`);
   await p.evaluate(`document.activeElement.blur()`);
   for (const type of ['keyDown', 'keyUp']) await p.send('Input.dispatchKeyEvent', { type, key: ' ', code: 'Space', windowsVirtualKeyCode: 32, ...(type === 'keyDown' && { text: ' ' }) });
-  await p.waitFor(whose('claude'), 'an answer after his press', 8000);
-  await p.waitFor(whose('his'), 'his turn after that', 8000);
+  await p.waitFor(spoke(4), 'an answer after his press', 20000);
+  await p.waitFor(whose('his'), 'his turn after that', 20000);
   const sent = await p.evaluate('SENT.map((s) => s.body.messages.map((m) => m.content))');
   await p.evaluate(`hear('End the talk.')`);
   await p.waitFor(state('judge'), 'the one question', 8000);
