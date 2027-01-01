@@ -1,0 +1,8 @@
+22 kinds of piece in 5 looks: 1 from the library, 0 new on purpose, 21 not accounted for. Nothing new. 3.2 s
+pass  coach strip keeps every view clear (vo2, group)  37312 ms
+pass  coach strip keeps every view clear (steady, group)  30251 ms
+pass  coach strip keeps every view clear (vo2)  24185 ms
+pass  ride bar, every view  37571 ms
+pass  paused, every view  17091 ms
+pass  every piece on every screen is accounted for  3194 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":48564,"results":[{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":37312,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":30251,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":24185,"detail":{"checked":18}},{"name":"ride bar, every view","device":"pixel6","ok":true,"ms":37571,"detail":{"views":["focus overview","focus heart","focus pwr","focus power","focus dial","focus riders","focus lap","all workout","all data"]}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":17091,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":3194,"why":""}]}
