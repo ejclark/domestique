@@ -1,0 +1,39 @@
+NO  seen: one view's clock behind   it said: 10 where the views don't agree:
+on target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+far over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+between two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+ok  seen: a dash turned into nought
+ok  seen: one view says push, the others hold
+NO  quiet: other words over the clock   it said: 10 where the views don't agree:
+on target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+far over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+between two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+NO  quiet: another color   it said: 10 where the views don't agree:
+on target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+far over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+between two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+ok  seen: a number of its own
+4 faults and 2 harmless changes, 3 wrong
+(node:2737) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
