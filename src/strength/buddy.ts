@@ -1496,7 +1496,7 @@ export class Buddy {
    * @param line what has to be said before anything else @param how where "how hard was it" and the reps of a set nobody answered for go (finish/page.ts); null: it isn't asked
    * @param bye the goodbye, worked out as it is said: a workout that isn't counted changes what comes next
    */
-  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, open?: () => Loose|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
+  finished(line: string, how: {rate: (n: number) => {kept: boolean}, rated: () => boolean, hurt?: () => void, open?: () => Loose|null, fix?: (i: number, reps: number) => boolean, not?: (on: boolean) => Promise<boolean>}|null = null, bye: (() => string)|null = null) {
     this.how = how;
     this.bye = how && this.canHear ? bye : null;
     const all = [this.lastKept, line, this.bye ? '' : bye?.()].filter(Boolean).join(' ');

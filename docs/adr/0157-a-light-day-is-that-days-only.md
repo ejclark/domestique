@@ -21,8 +21,9 @@ lifter's memory. On the real rules one such day lowered seven of seven upper-bod
   acting up, make it 30"), so it goes the other way round (`maybe-hurt.ts`, `buddy-doubt.ts`):
   - A light day is a weight taken down by a tap or by a plain order: every word of the line is one that orders are made of, or says it's heavy or that they're tired.
   - Anything else in the line, a line only half heard, or what Claude made of a remark or of a "yes": that lift stays where it is.
-  - So does one with any line within three minutes of it, before or after, that isn't surely about something else (`saysNothing`): a word the workout runs on ("done", "two left"), a
-    question, the app, how hard it was. "My lat is cranky" and "it's giving me trouble" are on no list, and needn't be. What was said and when a weight went down outlive a reload.
+  - So does one with any line within three minutes of it, before or after, that isn't surely about something else (`saysNothing`): each word of it is one that orders, sets and the talk
+    around them are made of (`SAFE`), or it asks about form. "My lat is cranky", "done, it twinged" and "why does it do that" are on no list, and needn't be. What was said and when a
+    weight went down outlive a reload.
   - A word of pain or illness, or a part of the body in anything but a question of form ("where do my elbows go"), at any time of the day: no weight comes back, whichever lift it was (`session.sore`). Told before the first
     set, after the last, by tap, or a set stopped for it is the same. A lighter weight from earlier that day stays as well, in a workout already saved too (`settled`, `earlier`).
   - Told on the finish page, or anything there that isn't surely about something else: what was to come back is taken back in what is saved already (`saveHurt`).
@@ -31,6 +32,9 @@ lifter's memory. On the real rules one such day lowered seven of seven upper-bod
 - 60 made-up lifters, nine weeks each, with one workout in ten a step lighter all through, on the rules before and after: of ~700 lifts taken lighter, the next time began
   under the old weight in 42%, now 19% (what is left: raises turned down, and lighter twice). Sets short of the plan 13.1%, now 13.4%. No fault of `tools/season` became more common.
 - With no light day in it, a season comes out the same as before in every number.
+- Lines by two writers who knew nothing of the rule (`test/fixtures/hurt-lines.json`, run by `lift-light-lines.test.ts`). Of the first 100 that tell a hurt one got through ("when I push up
+  it really her"): a question word, or a known word anywhere in a line, had been enough to let it pass. Since every word has to be safe, none of those and none of 50 new ones. Of 50 new
+  ordinary ones, chatty on purpose, 26 were a light day as written; with their commonest words taken in, 71 of all 100.
 
 ## Options weighed
 - More words for pain on the list: each reader found some more, and each miss would send a sore shoulder back up.

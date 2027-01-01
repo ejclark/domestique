@@ -54,5 +54,3 @@ export const aboutHealth = (text: string) => new RegExp(`\\b${HURT}\\b`).test(no
 export const namesPart = (text: string) => MY_PART.test(normal(text)) || (PART.test(normal(text)) && !DRAWN.test(normal(text)));
 /** Illness, medicine or how a body feels, pain among it. */
 export const feltIn = (text: string) => FELT.test(normal(text));
-/** Is the app in it, by name? */
-export const aboutApp = (text: string) => APP.test(normal(text));
