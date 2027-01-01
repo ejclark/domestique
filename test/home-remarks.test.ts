@@ -12,7 +12,7 @@ import { CASES } from '../tools/home/remarks-cases.mts';
 
 const HOME = 'http://home.test';
 /** @param reads what the reader answers to a stretch of talk */
-async function start(reads: (text: string) => unknown, { bell = '7', doubts = () => '{"who":"person","about":"app"}' }: { bell?: string, doubts?: (text: string) => string } = {}) {
+async function start(reads: (text: string) => unknown, { bell = '7', doubts = () => '{"is":"remark"}' }: { bell?: string, doubts?: (text: string) => string } = {}) {
   const h = home(), rung = [];
   Object.assign(h.env, {
     BELL: bell, GITHUB_KEY: 'k', down: false,
@@ -101,7 +101,7 @@ test('talk with nothing in it starts nothing', async () => {
 });
 
 test('a find gets a second look: what a singer, a class or an order said is dropped, and no second answer lets the first stand', async () => {
-  const looks: string[] = [], tries: [string, number][] = [['{"who":"singer","about":"app"}', 0], ['{"who":"person","about":"workout"}', 0], ['{"who":"person","about":"app"}', 1], ['sorry', 1]];
+  const looks: string[] = [], tries: [string, number][] = [['{"is":"song"}', 0], ['{"is":"order"}', 0], ['{"is":"remark"}', 1], ['sorry', 1], ['{}', 1]];
   for (const [answer, n] of tries) {
     const s = await start(() => found('rest hard'), { doubts: (said) => { looks.push(said); return answer; } });
     await s.say('0:58 rest: ready\n1:00 rest: too small');
