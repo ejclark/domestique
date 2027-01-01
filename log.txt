@@ -1,0 +1,16 @@
+FAIL  the ride views agree on one moment  4134 ms  12 where the views don't agree:
+on target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+far over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+between two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: heart says a heart beats 0 times a minute
+the strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: pwr has no power and says easy
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":14598,"results":[{"name":"the ride views agree on one moment","device":"pixel6","ok":false,"ms":4134,"why":"12 where the views don't agree:\non target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\na hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nfar over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nbetween two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\na strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\na strap off the skin: heart says a heart beats 0 times a minute\nthe strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe pedals quiet: pwr has no power and says easy","errors":[]}]}
+(node:3231) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
