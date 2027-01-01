@@ -106,9 +106,7 @@ export function liftLine(it, kit, { markGuess = false }: { markGuess?: boolean }
   if (it.tempo) say('lower over 3 s', 'lower over 3 s');
   if (it.swappedFrom === 'leg-curl') say('leg curl instead if your leg attachment has it: tick it in Equipment');
   else if (it.swappedFrom) say(`instead of ${EXERCISES[it.swappedFrom].name} (not in your kit)`);
-  if (it.usual > it.weight && it.last !== 'light') say(`lighter this time, back to ${it.usual} lb after`, `${it.usual} next time`);
-  else if (it.last === 'light' && !it.usual && !it.asIs && !it.guess) say('back to your weight: last time was light', 'back to yours');
-  else if (it.had > it.weight) say(`the harder version, begun lighter: you had ${it.had} lb`, `you had ${it.had}`);
+  if (it.had > it.weight) say(`the harder version, begun lighter: you had ${it.had} lb`, `you had ${it.had}`);
   else if (it.last === 'harder') say('new: the harder version, weight is a guess', 'new: harder');
   else if (it.told) say('from what you usually lift');
   else if (it.wasLight) say("light on your easy day: go up if it's easy", 'light last time');

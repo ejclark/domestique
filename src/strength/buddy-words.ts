@@ -64,17 +64,11 @@ const handsSay = (from, next, kit) => say(gearStep(from, next, kit)).replace(/^P
 
 const reps = (step) => `${plural(step.reps, 'rep')}${step.side ? ' each side' : ''}`;
 const setOf = (step) => `${step.kind === 'warmup' ? 'Warm-up' : 'Set'} ${step.set} of ${step.of}`;
-/** Before the first set at a weight that came back by itself after a light day (planner.ts lightWords): heavier than last time, so it says why. */
-const backSay = (step) => (step.back && step.set === 1 && step.weight === step.back ? 'Back to your usual: last time was a light day.' : '');
-/** A weight taken lighter, and what comes back after it. */
-export const usualSay = (step) => ` Just for today: ${step.usual} again next time.`;
-/** They went lighter again, or said to stay there: from now on it is theirs. */
-export const STAYS_LINE = " That's your weight from now on.";
 const sentence = (...bits) => bits.filter(Boolean).join(' ');
 
 /** How a lift is done, while it is set up: the guidelines it is still taught (teach.ts), or how to hold it where none are written. */
 const howSay = (step, guide: string[]|null) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : gripSay(step));
-export const introLine = (step, kit, first = '', guide = null, bench = '') => sentence(first, `First up, ${lower(liftName(step))}${step.load === 'body' ? '' : `, ${loadSay(step, kit)}`}.`, backSay(step), bench, howSay(step, guide), READY);
+export const introLine = (step, kit, first = '', guide = null, bench = '') => sentence(first, `First up, ${lower(liftName(step))}${step.load === 'body' ? '' : `, ${loadSay(step, kit)}`}.`, bench, howSay(step, guide), READY);
 
 /** One thing to think of in this set. */
 const cueOf = (step, guide) => (guide ? guide.map((g) => `${say(g)}.`).join(' ') : formCue(step.ex, step.set));
@@ -125,7 +119,7 @@ export const downLine = (from, next, kit) => /^Put .*?\.(?= |$)/.exec(handsSay(f
 export const landLine = ({ sec, down = '', said = '' }) => sentence(down, said, sec > PAIR_MOVE ? `Rest ${sec}.` : down || said ? '' : 'Logged.');
 
 /** The lift, and its load when that is new, for a set whose rest was over before there was time to say them. */
-export const nowLine = (step, kit, load) => sentence(`Now ${lower(liftName(step))}${step.load === 'body' || !load ? '' : `, ${loadSay(step, kit)}`}.`, backSay(step));
+export const nowLine = (step, kit, load) => `Now ${lower(liftName(step))}${step.load === 'body' || !load ? '' : `, ${loadSay(step, kit)}`}.`;
 
 /**
  * Once they have landed (land.ts), what comes next. gate: the next lift has to be set up, so its load comes now; dial: one done before, at a new weight, so it waits too; changed: same lift, new weight.
@@ -139,10 +133,9 @@ export function restLine({ sec, from = null, next, kit, move, gate, dial = false
   const gear = !gate ? plain : next.kind === 'warmup' ? sentence('Warm-up first.', plain) : next.light && next.told && plain ? sentence(plain, 'Light on purpose today.') : plain;
   const hands = gear && ['each', 'one'].includes(next.load); // the gear step has just said how many and how heavy
   const what = hands ? '' : `, ${loadSay(next, kit)}`;
-  const back = backSay(next);
   const grip = guide ? howSay(next, guide) : hands ? gripSay(next).replace(/\bOne dumbbell(?: in each hand)?[.,] ?([a-z]?)/i, (_, c) => c.toUpperCase()) : gripSay(next);
-  if (sec <= PAIR_MOVE) return gate || dial ? sentence(beat, `Now ${name}${what}.`, back, bench, gear, gate ? grip : '', READY) : sentence(beat, `Now ${name}, ${reps(next)}.`, back, bench, formCue(next.ex, next.set));
-  return sentence(beat, gate ? sentence(`${upper(name)} next${what}.`, back, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`, back) : move ? sentence(`Then ${name}.`, bench) : '');
+  if (sec <= PAIR_MOVE) return gate || dial ? sentence(beat, `Now ${name}${what}.`, bench, gear, gate ? grip : '', READY) : sentence(beat, `Now ${name}, ${reps(next)}.`, bench, formCue(next.ex, next.set));
+  return sentence(beat, gate ? sentence(`${upper(name)} next${what}.`, bench, gear, grip) : changed ? sentence(gear || `Next one's ${loadSay(next, kit)}.`) : move ? sentence(`Then ${name}.`, bench) : '');
 }
 
 /**

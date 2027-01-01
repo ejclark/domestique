@@ -152,7 +152,6 @@ export class Lessons {
   /** What is left of the day, around what hurts. @returns what comes next, when that changed */
   fit({ out, held }): string {
     const was = this.session.next?.ex;
-    this.session.sore = true;
     this.session.holdLight(held);
     for (const ex of out) this.drop(ex);
     const { next } = this.session;

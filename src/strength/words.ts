@@ -246,18 +246,10 @@ export function speechFor(ev): {say?: string, p: Kind, chime?: Chime, buzz?: Buz
   }
 }
 
-/** Why a weight is held, after "aim for 9 reps". */
-const HOLDS: Record<string, string> = {
-  'light-day': ': today was a light one', unsure: ': one set never got its count', 'too-close': ': a set went closer to failure than planned', again: '. Do that once more and it goes up',
-  near: '. A new weight gets a second go', 'hard-day': ': you pushed that part of the body to the end today',
-};
-const holdText = (n: {reps: number, why?: string, back?: boolean, held?: boolean}, load: string) =>
-  `${n.back ? `Back to ${load} next time` : `Same weight next time (${load})`}, aim for ${n.reps} reps${n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : HOLDS[n.why] ?? ''}`;
-
 /**
  * Next time, in words, for one lift (progression; maxed-load).
  * */
-export function nextText(n: {action: string, weight: number, reps: number, from: number, why?: string, back?: boolean, held?: boolean}, ex: {name?: string, load: string, high: number}) {
+export function nextText(n: {action: string, weight: number, reps: number, from: number}, ex: {name?: string, load: string, high: number}) {
   const w = (x) => weightText({ load: ex.load, weight: x });
   if (n.by === 'reps') return `Up next time: ${n.reps} reps a set`;
   if (n.action === 'up') return `Up next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
@@ -271,13 +263,15 @@ export function nextText(n: {action: string, weight: number, reps: number, from:
   }
   if (ex.climbs && n.action === 'hold') return `${n.reps} reps a set next time${n.why === 'too-close' ? '. You got them, with less left than planned: get them with 2 to spare and it goes up' : n.why === 'unsure' ? ': one set never got its count' : ''}`;
   if (n.why === 'missed') return `Lighter next time: ${w(n.from)} → ${w(n.weight)}, aim for ${n.reps} reps`;
-  if (n.action === 'hold') return holdText(n, w(n.weight));
+  if (n.action === 'hold') {
+    return `${n.back ? `Back to ${w(n.weight)} next time` : `Same weight next time (${w(n.weight)})`}, aim for ${n.reps} reps${n.why === 'unsure' ? ': one set never got its count' : n.held && n.why === 'too-close' ? '. You got the reps, with less left than planned. Do that once more and it goes up' : n.why === 'too-close' ? ': a set went closer to failure than planned' : n.why === 'again' ? '. Do that once more and it goes up' : n.why === 'near' ? '. A new weight gets a second go' : n.why === 'hard-day' ? ': you pushed that part of the body to the end today' : ''}`;
+  }
   if (n.why === 'set') return 'Next time’s weight was set earlier today'; // begun in an earlier go (visits.ts)
   return n.why === 'light' ? 'Light today. Next time starts from your usual weight' : 'Not done this time';
 }
 
 /** Next time in one line, when nothing gets heavier or lighter: a rep more only if that is what every lift done brings (summary.ts nextMark). */
-export const sameLine = (lifts = []) => `${lifts.some((l) => l.next?.why === 'light-day') ? 'Your usual' : 'Same'} weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
+export const sameLine = (lifts = []) => `Same weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
 
 /** The spoken wrap-up. */
 export function finishLine(sum) {

@@ -34,7 +34,7 @@ const numberEach = (o, sure) => byExercise(o, (ex, v) => Object.entries(named({ 
 const ANCHORS = { power: num, hr: num, lthr: num };
 const EASED = { from: num, to: num, at: when, prevAt: when, day: when, skip: word };
 /** Of an exercise's next time (liftUpdates in strength/progression.ts), and of the program (store.ts). */
-const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, own: yes, last: word, high: num, addSets: num, to: word, start: num, day: num };
+const LIFT = { weight: num, reps: num, tempo: yes, guess: yes, own: yes, last: word, high: num, addSets: num, to: word, start: num };
 export const PLAN = { days: num, phase: oneOf('build', 'lean'), short: yes, superset: yes, ease: yes, effort: (v) => nums(v) && v.length === 2 };
 const DATES = { startAt: num, planAt: num, was: num };
 /** What the first screen shows today beside the program: the workout they ended for good, what the lifter wears, which missed days were answered (never why). */

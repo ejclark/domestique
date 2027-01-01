@@ -26,7 +26,7 @@ const HUSH = {
     const cuts = cutsOf(row.log ?? []);
     return {
       ...row,
-      ...(row.items && { items: row.items.map(({ asIs, stays, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
+      ...(row.items && { items: row.items.map(({ asIs, light, ...it }) => (!light || (asIs && asIs !== 'light') ? it : { ...it, light })) }),
       // like any set that ended early and was told: fewer reps that nobody had told, or that nobody was sure of, would stand out too
       ...(row.log && { log: row.log.map(({ cut, unsure, ...set }) => (cut ? { ...set, toldReps: true, told: true } : { ...set, ...(unsure !== undefined && { unsure }) })) }),
       ...(row.lifts && cuts.size && { lifts: row.lifts.map((l) => (cuts.has(l.ex) && l.sets ? { ...l, sets: answered(l.sets, cuts.get(l.ex)) } : l)) }),

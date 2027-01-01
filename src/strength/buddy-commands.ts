@@ -11,7 +11,7 @@ import { normal } from '../talk.ts';
 import { teachingFor } from './teaching/index.ts';
 import { wholeLine } from './plain-talk.ts';
 import { READY_SEC } from './session.ts';
-import { askedBack, fromNowOn, stayThere, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
+import { askedBack, isOffDay, liftOnly, parseHeard, startsLight, thatsAll, usualIn, usualNumber } from './heard.ts';
 import * as W from './buddy-words.ts';
 import { tried } from './step-back.ts';
 import { MORE_SEC, moreSec } from './rest-flow.ts';
@@ -308,7 +308,7 @@ export const commands = {
         if (cmd.bare && unit == null && this.echo.lately(text)) return true;
         this.lastSaid = 'weight';
         if (cmd.fix && this.limits.open) this.limits.take('no'); // it was asked about the number they take back
-        this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each, fromNowOn(text)));
+        this.reply(this.weightTo(cmd.weight, cmd.lift, cmd.each));
         return true;
       }
       case 'timeleft': {
@@ -690,30 +690,8 @@ export const commands = {
     const about = aim ? `, about ${aim} reps` : '';
     const next = this.session.phase === 'rest' ? this.session.next : null;
     const gear = withGear && next?.ex === row.ex ? W.gearSay(row, next, this.kit) : '';
-    return (gear ? `${dir === 'lighter' ? 'Lighter' : 'Heavier'} for the next set${about}. ${gear}` : `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} for the next set${about}.`) + this.justToday(row.ex);
+    return gear ? `${dir === 'lighter' ? 'Lighter' : 'Heavier'} for the next set${about}. ${gear}` : `${dir === 'lighter' ? 'Down' : 'Up'} to ${load(to)} for the next set${about}.`;
   },
-
-  /** After a weight of their own was taken lighter: that it comes back, or that this one is theirs now; each once a lift, and only where it is so (progression.ts onlyToday). */
-  justToday(ex: string): string {
-    const s = this.session, step = s.steps.findLast((x) => x.ex === ex && x.kind === 'work'), own = step?.usual ?? step?.back;
-    if (!own || step.weight >= own || step.asIs || s.sore) return '';
-    if (s.log.some((r) => r.ex === ex && r.kind === 'work' && (r.cut || r.reps < step.low))) return '';
-    const stays = step.stays || Boolean(step.back), say = stays ? W.STAYS_LINE : W.usualSay(step);
-    this.promised = stays ? null : ex;
-    if (this.lightSaid.has(ex + say)) return '';
-    this.lightSaid.add(ex + say);
-    return say;
-  },
-
-  /** "No, stay there", with no number in it, after "35 again next time". */
-  staysThere(text: string): boolean {
-    const ex = this.promised;
-    if (!ex || !stayThere(text)) return false;
-    this.session.stays(ex);
-    this.reply(this.justToday(ex).trim() || 'Okay.');
-    return true;
-  },
-
 
   /** "What's the next weight down?": told, not taken. */
   nextDown(): string|null {
@@ -729,7 +707,7 @@ export const commands = {
    * guess it is theirs to set, on every set of that first time; down is always theirs. A big step up, or one the program
    * would wait with, is asked about first (limits-live.ts). Says the change back.
    * @param want pounds @param lift the lift they named, in a word: "curl" @param pair said as "in each hand" */
-  weightTo(want: number, lift: string = '', pair: boolean = false, stays: boolean = false): string {
+  weightTo(want: number, lift: string = '', pair: boolean = false): string {
     const s = this.session;
     const { now, ahead, ex: mine } = this.atHand();
     const has = (x) => Boolean(x) && EXERCISES[x.ex].name.toLowerCase().includes(lift) && ahead.some((y) => y.ex === x.ex);
@@ -748,7 +726,6 @@ export const commands = {
     if (to > mostOf(step)) return `Staying at ${load(step.weight)}: this one stays light today.`;
     const did = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
     const set = (lb) => {
-      s.stays(ex, stays);
       if (cameFrom(step) !== 'guess') (this.stood[ex] ??= new Set()).add(step.weight); // a guess of ours was never theirs
       if (this.limits.open?.ex === ex) this.limits.drop(); // another weight than it asked about: that question is over
       putOn(s, ex, lb, this.kit);
@@ -760,7 +737,7 @@ export const commands = {
       this.loads[ex] = next.ex === ex ? next.weight : lb;
       this.log.add('weight', { lift: step.name, asked: want, from: step.weight, to: lb });
       const warm = next.ex === ex && next.kind === 'warmup' ? ` Warm up with ${load(next.weight)}.` : '';
-      return `${W.liftName(step)}, ${load(lb)}${lb === want || lb !== to ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}${this.justToday(ex)}`;
+      return `${W.liftName(step)}, ${load(lb)}${lb === want || lb !== to ? '' : `. That's the nearest your gear sets`}.${fits && s.next.ex === ex ? ` Aim for ${s.next.reps}.` : ''}${warm}`;
     };
     if (to > step.weight && !this.goesBackTo(ex, to)) {
       const no = step.guess ? null : mayGoUp(s, this.lastWork()?.ex === ex ? this.lastWork() : null, this.kit, this.raised);
