@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "opens and shuts",
+  "--pieces"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 45
+}

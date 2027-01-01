@@ -1,0 +1,6 @@
+6 kinds of piece in 1 looks: 0 from the library, 0 new on purpose, 6 not accounted for. Nothing new. 5.3 s
+pass  what opens and shuts does both, and gives the place back  30927 ms
+pass  every piece on every screen is accounted for  5319 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":44537,"results":[{"name":"what opens and shuts does both, and gives the place back","device":"pixel6","ok":true,"ms":30927,"detail":{"folds":["Your numbers","Coaching","What the coach says","Ride screens","Experiments","Garmin and intervals.icu","Talk to the coach","Bike and speed","Samples and checks","Ride with a friend","Event log","Ride with a friend","Where the advice comes from (28 sources)","About this page"],"panels":["Coach's voice Optional, add a key","Change workout","Experiments being tried","Change this step's target"],"boxes":["the sheet for two riders","the last screen of the practice ride","quick feedback","Adjust, left open until its bar has gone"]}},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":5319,"why":""}]}
+(node:2653) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
