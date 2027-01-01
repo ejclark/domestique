@@ -169,7 +169,7 @@ export async function stage(p, serve: Function, first: string = repo, world: Loo
       for (const from = Date.now(); Date.now() - from < 25000;) {
         await s.run(1500);
         const words = await s.offered();
-        if (/^New version ready/.test(words)) return words;
+        if (/^New version ready/.test(words)) { await new Promise((r) => setTimeout(r, 50)); await s.run(500); return words; } // nobody presses sooner: in its first 0.4 s a press was meant for the note before it (src/kit/say/notes.ts)
         await new Promise((r) => setTimeout(r, 150));
       }
       throw new Error(`${what}: the newer version was never offered`);
