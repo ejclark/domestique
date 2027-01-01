@@ -1,0 +1,509 @@
+{
+ "text": "[faster] I walked through the garden this morning and the tomatoes looked FINE. THE beans ARE another story. I think we SHOULD move them to the south side of the house. OR MAYBE, [again] Maybe we LEAVE THEM WHERE THEY are for one more week. THE path needs new stones before the winter comes back. [slower] I am not sure that we have enough of them. What I really WANT is a place to sit in the evening. Nothing ELSE MATTERS to me that much.",
+ "plain": "I walked through the garden this morning and the tomatoes looked fine. The beans are another story. I think we should move them to the south side of the house. Or maybe, Maybe we leave them where they are for one more week. The path needs new stones before the winter comes back. I am not sure that we have enough of them. What I really want is a place to sit in the evening. Nothing else matters to me that much.",
+ "lines": [
+  {
+   "k": "line",
+   "text": "I walked through the garden this morning and the tomatoes looked fine.",
+   "done": true,
+   "at": "18161357469123779550",
+   "words": [
+    [
+     "I",
+     0,
+     1.9040000438690186
+    ],
+    [
+     "walked",
+     1.9040000438690186,
+     0
+    ],
+    [
+     "through",
+     0,
+     0
+    ],
+    [
+     "the",
+     0,
+     0
+    ],
+    [
+     "garden",
+     0,
+     0
+    ],
+    [
+     "this",
+     0,
+     0
+    ],
+    [
+     "morning",
+     0,
+     0
+    ],
+    [
+     "and",
+     0,
+     0
+    ],
+    [
+     "the",
+     0,
+     0
+    ],
+    [
+     "tomatoes",
+     0,
+     0
+    ],
+    [
+     "looked",
+     0,
+     0
+    ],
+    [
+     "fine",
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "The beans are another story.",
+   "done": true,
+   "at": "18161357469123779551",
+   "words": [
+    [
+     "The",
+     4.288000106811523,
+     4.378000259399414
+    ],
+    [
+     "beans",
+     4.378000259399414,
+     4.418000221252441
+    ],
+    [
+     "are",
+     4.418000221252441,
+     5.248000144958496
+    ],
+    [
+     "another",
+     5.248000144958496,
+     4.288000106811523
+    ],
+    [
+     "story",
+     4.288000106811523,
+     4.288000106811523
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "I think we should move them to the south side of the house.",
+   "done": true,
+   "at": "18161357469123779552",
+   "words": [
+    [
+     "I",
+     6.656000137329102,
+     6.7069091796875
+    ],
+    [
+     "think",
+     6.7069091796875,
+     6.7069091796875
+    ],
+    [
+     "we",
+     6.7069091796875,
+     6.7069091796875
+    ],
+    [
+     "should",
+     6.7069091796875,
+     8.447999954223633
+    ],
+    [
+     "move",
+     8.447999954223633,
+     6.656000137329102
+    ],
+    [
+     "them",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "to",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "the",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "south",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "side",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "of",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "the",
+     6.656000137329102,
+     6.656000137329102
+    ],
+    [
+     "house",
+     6.656000137329102,
+     6.656000137329102
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "Or maybe,",
+   "done": true,
+   "at": "18161357469123779553",
+   "words": [
+    [
+     "Or",
+     10.751999855041504,
+     10.88942813873291
+    ],
+    [
+     "maybe",
+     10.88942813873291,
+     11.005714416503906
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "Maybe we leave them where they are for one more week.",
+   "done": true,
+   "at": "18161357469123779554",
+   "words": [
+    [
+     "Maybe",
+     11.871999740600586,
+     11.963384628295898
+    ],
+    [
+     "we",
+     11.963384628295898,
+     11.963384628295898
+    ],
+    [
+     "leave",
+     11.963384628295898,
+     12.521845817565918
+    ],
+    [
+     "them",
+     12.521845817565918,
+     12.542153358459473
+    ],
+    [
+     "where",
+     12.542153358459473,
+     13.37476921081543
+    ],
+    [
+     "they",
+     13.37476921081543,
+     13.455999374389648
+    ],
+    [
+     "are",
+     13.455999374389648,
+     11.871999740600586
+    ],
+    [
+     "for",
+     11.871999740600586,
+     11.871999740600586
+    ],
+    [
+     "one",
+     11.871999740600586,
+     11.871999740600586
+    ],
+    [
+     "more",
+     11.871999740600586,
+     11.871999740600586
+    ],
+    [
+     "week",
+     11.871999740600586,
+     11.871999740600586
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "The path needs new stones before the winter comes back.",
+   "done": true,
+   "at": "18161357469123779555",
+   "words": [
+    [
+     "The",
+     15.584000587463379,
+     17.296001434326172
+    ],
+    [
+     "path",
+     17.296001434326172,
+     15.584000587463379
+    ],
+    [
+     "needs",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "new",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "stones",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "before",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "the",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "winter",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "comes",
+     15.584000587463379,
+     15.584000587463379
+    ],
+    [
+     "back",
+     15.584000587463379,
+     15.584000587463379
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "I am not sure that we have enough of them.",
+   "done": true,
+   "at": "18161357469123779556",
+   "words": [
+    [
+     "I",
+     19.520000457763672,
+     21.968000411987305
+    ],
+    [
+     "am",
+     21.968000411987305,
+     19.520000457763672
+    ],
+    [
+     "not",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "sure",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "that",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "we",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "have",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "enough",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "of",
+     19.520000457763672,
+     19.520000457763672
+    ],
+    [
+     "them",
+     19.520000457763672,
+     19.520000457763672
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "What I really want is a place to sit in the evening.",
+   "done": true,
+   "at": "18161357469123779557",
+   "words": [
+    [
+     "What",
+     24.928001403808594,
+     25.01841926574707
+    ],
+    [
+     "I",
+     25.01841926574707,
+     25.01841926574707
+    ],
+    [
+     "really",
+     25.01841926574707,
+     25.01841926574707
+    ],
+    [
+     "want",
+     25.01841926574707,
+     26.656002044677734
+    ],
+    [
+     "is",
+     26.656002044677734,
+     24.928001403808594
+    ],
+    [
+     "a",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "place",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "to",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "sit",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "in",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "the",
+     24.928001403808594,
+     24.928001403808594
+    ],
+    [
+     "evening",
+     24.928001403808594,
+     24.928001403808594
+    ]
+   ]
+  },
+  {
+   "k": "line",
+   "text": "Nothing else matters to me that much.",
+   "done": true,
+   "at": "18161357469123779558",
+   "words": [
+    [
+     "Nothing",
+     28.54400062561035,
+     28.634000778198242
+    ],
+    [
+     "else",
+     28.634000778198242,
+     29.423999786376953
+    ],
+    [
+     "matters",
+     29.423999786376953,
+     31.083999633789062
+    ],
+    [
+     "to",
+     31.083999633789062,
+     29.82400131225586
+    ],
+    [
+     "me",
+     29.82400131225586,
+     28.54400062561035
+    ],
+    [
+     "that",
+     28.54400062561035,
+     28.54400062561035
+    ],
+    [
+     "much",
+     28.54400062561035,
+     28.54400062561035
+    ]
+   ]
+  }
+ ],
+ "marks": [
+  "I faster",
+  "fine. louder, longer",
+  "The louder, longer",
+  "are louder, longer",
+  "should louder, longer",
+  "Or louder, longer",
+  "maybe, louder, longer",
+  "leave louder, longer",
+  "them louder, longer",
+  "where louder, longer",
+  "they louder, longer",
+  "The louder, longer",
+  "I slower",
+  "want louder, longer",
+  "else louder, longer",
+  "matters louder, longer"
+ ],
+ "took": 207,
+ "sec": 31.196,
+ "errors": []
+}
