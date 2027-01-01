@@ -4,10 +4,10 @@ The kit lets a cold Claude session pick up Domestique work from the repo
 alone, keeps the always-loaded part small, and measures and upgrades itself.
 
 ```
-owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ issue in a stream
+owner idea ──▶ absorb (if a reference) ──▶ docs/ideas.md ─▶ issue or brief
                                                                │
  CLAUDE.md (always loaded, <120 lines)                         ▼
- LESSONS.md (read first)            stream-pickup ──▶ build test-first ──▶ push
+ LESSONS.md (read first)                  builder ──▶ build test-first ──▶ push
                                           │   ▲                            │
                      open design question ▼   │ keep only if scores hold   ▼
                               fan-out-reconcile ──▶ scored-loop ◀──────────┘
@@ -23,10 +23,10 @@ owner idea ──▶ absorb (if a reference) ──▶ idea-intake ──▶ iss
 | Roles | `.claude/agents/` builder, blind-rider, judge, reviewer | when spawned; in a cloud job as `domestique:<name>`, else by hand (ADR 0070) |
 | Anthropic's docs, one section at a time | `node tools/kit/docs.mts`; what we rely on: `docs/anthropic-docs.json` | when a question is about Claude itself |
 | Kit self-measure | `node .claude/kit-check.mjs` | by retro |
-| Ideas and their fate | `docs/ideas.md` | by idea-intake |
+| Ideas and their fate | `docs/ideas.md`, and how one is taken in | he drops an idea |
 | Reverse-engineered references | `docs/absorb/` | by absorb |
 | Evals: every check that scores behavior, its cost, when it runs, how it retires | skill `evals` (its `registry.json` and `stale.mjs`), `docs/evals.md` (ADR 0020) | adding, choosing or trimming one |
-| Why the repo is shaped this way | `docs/adr/` (skill `adr`) | on a structural call |
+| Why the repo is shaped this way | `docs/adr/` (how: its README) | on a structural call |
 | Research method (method, sample, SEQ, intervals, AI-rider bias) | skill `ux-research`; deep brief in the project folder `experts/ux-research.md` | planning or judging an evaluation |
 | Expert lenses (architect, systems, data, product, information architecture, a11y, security, perf, UX research, dual audience) | skill `review`, `tools/loop/reviewers.mts`, agent `reviewer` (ADR 0017) | before a push |
 | Numbers | `metrics/README.md` says which files are still written and which are history | by scored-loop |
@@ -79,3 +79,6 @@ Recorded by `node .claude/kit-check.mjs`.
 ## How the kit upgrades itself
 The `retro` skill, when the kit feels slow or long: take out what no recent run needed, before adding anything. Rule of thumb for newer
 models: state the outcome and the check that proves it; delete procedure and warnings that no recent run needed.
+
+Retired Jan 1, 2027: `adr` (records came out the same without it, two cases each way; now `docs/adr/README.md`), `stream-pickup` (work starts from a brief,
+which says the same; now the agent `builder`), `idea-intake` (repeated `docs/ideas.md`, and asked for his words in a public file).

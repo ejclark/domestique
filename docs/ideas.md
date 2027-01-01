@@ -1,9 +1,18 @@
 # Ideas
 
 Every idea the owner drops, and our own competing ones, with what became of
-each. Process: `.claude/skills/idea-intake/SKILL.md`. References (another
-app, a screenshot, a video) go through `absorb` first; results in
-`docs/absorb/`.
+each. References (another app, a screenshot, a video) go through `absorb`
+first; results in `docs/absorb/`.
+
+When he drops one: write it down at once, no questions back. This repo is public, so
+in our words, not his. His example is a construct to extract, not a spec: name the
+rider job it stands for, then a variant or two and **one competing idea of ours** that
+solves it another way or argues the opposite. Wargame each against the principles, a
+new, an owner and a fading rider (mid-ride and after), the brand rubric, and what it
+pushes off the screen. A risky one ships as an experiment first: off until switched on
+in Settings (ADR 0068), with what it must prove and by when. When it is next, one issue
+per stream it touches, label `flow: queued`, titled with its id. When to come back to
+him: `CLAUDE.md`, "Talking to the owner".
 
 Ids: **I-n** for the owner's ideas, **O-n** for ours. Never renumber.
 Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
@@ -13,7 +22,7 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 ## Format
 ```
 ### I-n: <short name>  (YYYY-MM-DD, status, phase, stream, issue #)
-> "<his words, verbatim>" (where he said it)
+> <the idea, in our words> (where he said it)
 - Construct: <the rider job or principle behind the example, one sentence>
 - Variants: <V1>; <V2>. Ours: O-n <competing idea>
 - Wargame: <one line per thing that failed: principle, persona, brand>
@@ -33,7 +42,7 @@ Status: `new` → `shaped` → `queued` (issue open) → `building` → `kept` |
 - Wargame: no sourced detraining rule, so no silent decay (shows "last ridden"
   instead); picker must stay glanceable for a new rider (prog-02).
 - Score: moves new tasks prog-01..04 (not yet in the bank); confidence 0.5;
-  cost M; rank pending idea-intake.
+  cost M; rank pending.
 - Absorb: docs/absorb/trainerroad-progression-levels.md
 - Outcome: -
 
