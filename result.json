@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/gap-walk.mts",
+  "--root",
+  "{root}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 121
+}
