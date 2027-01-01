@@ -1,0 +1,2 @@
+{"net":"slow","day":"easy","cpu":4,"froze":0,"page":8214,"tap":11329,"there":19082,"afterTap":7753,"man":"drawn","why":"","loads":1,"loadMs":10616,"longest":1537,"kb":{"page":1077,"solid":1750,"pics":429},"files":{"page":373,"solid":118},"solidFrom":2278,"solidIn":18903}
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
