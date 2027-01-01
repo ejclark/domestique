@@ -14,7 +14,7 @@ export const CLAUDE = `window.COIN = 1; { const real = crypto.getRandomValues.bi
     const body = JSON.parse(o.body); if (/one word: ready/.test(body.messages[0].content)) return new Response(JSON.stringify({ content: [{ type: 'text', text: 'ready' }], usage: { input_tokens: 20, output_tokens: 5 } }));
     window.SENT.push({ at: performance.now(), body }); await new Promise((ok) => setTimeout(ok, 700));
     return new Response(JSON.stringify({ content: [{ type: 'text', text: window.ANSWERS.shift() ?? 'Go on.' }], usage: { input_tokens: 1500, output_tokens: 200 } })); }; }`;
-export const ROOM = `if (location.protocol.startsWith('http')) { window.streams = []; navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext({ sampleRate: 48000 }), out = c.createMediaStreamDestination(), o = new OscillatorNode(c, { frequency: 140 }); o.connect(new GainNode(c, { gain: 0.1 })).connect(out); await c.resume(); o.start(); window.held = [c, o]; window.streams.push(out.stream); return out.stream; }; }`; // held, or the browser may tidy the made-up room away while he talks, and the microphone is gone
+const ROOM = `if (location.protocol.startsWith('http')) { window.streams = []; navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext({ sampleRate: 48000 }), out = c.createMediaStreamDestination(), o = new OscillatorNode(c, { frequency: 140 }); o.connect(new GainNode(c, { gain: 0.1 })).connect(out); await c.resume(); o.start(); window.held = [c, o]; window.streams.push(out.stream); return out.stream; }; }`;
 const WORKERS = `window.hear = null; window.Worker = class { constructor(url) { this.small = /reader/.test(url); this.n = 0; if (!this.small) window.hear = (text, done = true) => { const at = String(done ? this.n++ : this.n); this.say({ k: 'line', text, done, at, from: 0, sec: 1 }); }; } say(d) { setTimeout(() => this.onmessage?.({ data: d }), 0); } terminate() {}
   postMessage(d) { if (d.k === 'have') this.say({ k: 'have', is: false }); if (d.k === 'load') { this.say({ k: 'loading', got: 30e6, all: 61e6 }); setTimeout(() => this.say({ k: 'ready', pieces: '▁a 0\\n<blk> 1' }), 50); } if (d.k === 'read') { const T = Math.ceil(d.frames / 4); this.say({ k: 'read', id: d.id, lp: new Float32Array(T * 2), size: 2 }); } } }`;
 const VOICE = `window.SAID = []; window.BY = new Set(); { let on = null; const s = { getVoices: () => [{ name: 'far away', lang: 'en-US', localService: false, default: true }, { name: 'here', lang: 'en-US', localService: true, default: false }], speak(u) { on = u; window.BY.add(u.voice?.name); window.SAID.push(u.text); setTimeout(() => u.onstart?.(), 10); u.t = setTimeout(() => { on = null; u.onend?.(); }, 250 * u.text.split(' ').length); }, cancel() { const u = on; on = null; if (u) { clearTimeout(u.t); window.CUT = performance.now(); setTimeout(() => u.onerror?.({ error: 'interrupted' }), 0); } } }; Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } }; }`;
@@ -60,13 +60,13 @@ export const talkScenario = {
     try { await both(await Cdp.open(browser.ws), device === MAC_LAPTOP ? null : p, base); } finally { await browser.stop(); }
   },
 };
-export async function both(cdp, here, base, shot = async () => {}, room = ROOM) {
+export async function both(cdp, here, base, shot = async () => {}) {
   const phone = here ?? await cdp.page(PIXEL_6);
   await phone.go(`${base}how-said-talk.html`);
   await phone.waitFor(state('phone'), 'the page on a phone', 20000);
   const lap = await cdp.page(MAC_LAPTOP), { waitFor } = lap;
   lap.waitFor = async (...a) => waitFor(...a).catch(async (err) => { throw new Error(`${err.message}; the laptop shows ${JSON.stringify(await lap.evaluate('({ ...document.documentElement.dataset, sent: window.SENT?.length, said: window.SAID?.length, cut: window.CUT, now: performance.now(), text: document.body.innerText.slice(0, 300) })').catch((e) => e.message))} ${lap.errors.join('; ')}`); });
-  await lap.send('Page.addScriptToEvaluateOnNewDocument', { source: [CLAUDE, room, WORKERS, VOICE].join('\n') });
+  await lap.send('Page.addScriptToEvaluateOnNewDocument', { source: [CLAUDE, ROOM, WORKERS, VOICE].join('\n') });
   await lap.go(`${base}how-said-talk.html`);
   await lap.waitFor(state('door'), 'who answers, with no key here', 20000);
   await shot(lap, '0-door');
