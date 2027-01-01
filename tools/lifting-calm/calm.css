@@ -50,9 +50,9 @@ main:has(.line) .mic svg { stroke: var(--warn); } main:has(.line) .mic path { st
 .top { display: flex; align-items: center; justify-content: space-between; }
 
 @media (min-aspect-ratio: 1/1) {
-  main { grid-template-columns: calc(372 * var(--u)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  main { grid-template-columns: calc(380 * var(--u)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
   .top, header, .week { grid-column: 1; } .lifts, .rounds, .pull, .stage { grid-column: 2; grid-row: 1 / 4; }
-  .ways { gap: calc(24 * var(--u)); } .ways button { font-size: calc(22 * var(--u)); }
+  .logo { width: calc(48 * var(--u)); height: calc(48 * var(--u)); } .ways { gap: calc(20 * var(--u)); } .ways button { font-size: calc(22 * var(--u)); }
   header { margin-top: calc(4 * var(--u)); } .go { margin-top: calc(18 * var(--u)); }
   .week { grid-template-columns: 1fr; gap: 0; align-self: end; } .day { grid-template-columns: calc(84 * var(--u)) 1fr; align-items: baseline; min-height: calc(56 * var(--u)); } .wd { justify-self: start; font-size: calc(22 * var(--u)); } .what { font-size: calc(28 * var(--u)); }
   .lifts[data-n="5"] { grid-template-columns: repeat(6, 1fr); } .lifts[data-n="5"] .lift { grid-column: span 2; } .lifts[data-n="5"] .lift:nth-child(-n + 2) { grid-column: span 3; }
@@ -65,7 +65,7 @@ main:has(.line) .mic svg { stroke: var(--warn); } main:has(.line) .mic path { st
   html { --u: calc(100vw / 412); }
   main { width: 100vw; padding: calc(10 * var(--u)) calc(12 * var(--u)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: calc(8 * var(--u)); }
   .logo { width: calc(40 * var(--u)); height: calc(40 * var(--u)); } .ways { gap: calc(14 * var(--u)); } .ways button { font-size: calc(15 * var(--u)); min-height: calc(40 * var(--u)); min-width: calc(44 * var(--u)); text-align: center; }
-  .week { grid-row: 2; gap: 0; } .day { padding: calc(7 * var(--u)) 0; justify-items: center; gap: calc(3 * var(--u)); border-radius: calc(12 * var(--u)); min-height: calc(54 * var(--u)); } .wd { font-size: calc(13 * var(--u)); } [data-today="true"] .wd { margin: 0; } .what { font-size: calc(13.5 * var(--u)); letter-spacing: -0.02em; } .day { position: relative; } .day .tick { position: absolute; right: calc(1 * var(--u)); top: calc(9 * var(--u)); margin: 0; }
+  .week { grid-row: 2; gap: 0; } .day { padding: calc(7 * var(--u)) 0; justify-items: center; gap: calc(3 * var(--u)); border-radius: calc(12 * var(--u)); min-height: calc(54 * var(--u)); } .wd { font-size: calc(13 * var(--u)); } [data-today="true"] .wd { margin: 0; } .what { font-size: calc(13.5 * var(--u)); letter-spacing: -0.02em; } .day { position: relative; } .day .tick { position: absolute; right: calc(1 * var(--u)); top: calc(9 * var(--u)); margin: 0; } .day[data-today="true"] .tick { top: 0; }
   header { display: contents; } main > *, header > * { grid-column: 1; } h1 { grid-row: 3; font-size: calc(46 * var(--u)); } .go { grid-row: 5; margin: 0; } .go > button:first-child { min-height: calc(62 * var(--u)); border-radius: calc(18 * var(--u)); padding: 0 calc(18 * var(--u)); } .go b { font-size: calc(26 * var(--u)); } .go i { font-size: calc(17 * var(--u)); } .ghost b { font-size: calc(21 * var(--u)); } .mic { width: calc(62 * var(--u)); border-radius: calc(18 * var(--u)); }
   .undo, .line { grid-row: 3; justify-self: end; align-self: center; font-size: calc(15 * var(--u)); margin: 0; max-width: calc(190 * var(--u)); text-align: right; }
   .whose { grid-row: 3; align-self: start; display: none; }
