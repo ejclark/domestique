@@ -1,0 +1,250 @@
+[
+ {
+  "name": "floor",
+  "who": "cannot see the TV while lying down or bent over: hears only",
+  "minutes": 30.9,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "text": "(what hurts: kept out of the report)"
+   },
+   {
+    "text": "bench thirty five and rows forty"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "yes"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "2 left"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "yes"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "10"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "yes"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "yes"
+   }
+  ],
+  "time": {
+   "lift": 562,
+   "rest": 909,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 212,
+   "putDown": 87,
+   "end": 37
+  },
+  "files": 1,
+  "errors": [],
+  "faults": []
+ },
+ {
+  "name": "early",
+  "who": "stops short of the reps, does not always say so, and ends the workout early",
+  "minutes": 16.5,
+  "end": "the summary",
+  "stuck": false,
+  "taps": 0,
+  "notes": [],
+  "pauses": 0,
+  "wrote": [
+   {
+    "text": "(what hurts: kept out of the report)"
+   },
+   {
+    "text": "bench thirty five and rows forty"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "no"
+   },
+   {
+    "text": "4"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "no"
+   },
+   {
+    "text": "11"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "0 left"
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "no"
+   },
+   {
+    "text": "3"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "ready"
+   },
+   {
+    "text": "done"
+   },
+   {
+    "text": "I'm done for the day"
+   },
+   {
+    "text": "yes"
+   }
+  ],
+  "time": {
+   "lift": 308,
+   "rest": 492,
+   "questions": 46,
+   "setUp": 0,
+   "countIn": 77,
+   "putDown": 68,
+   "end": 0
+  },
+  "files": 1,
+  "errors": [],
+  "faults": [
+   {
+    "kind": "kept",
+    "s": 729.3,
+    "what": "Dumbbell bench press, set 3: 7 reps done, 9 kept"
+   },
+   {
+    "kind": "deaf",
+    "s": 84.5,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "deaf",
+    "s": 650.3,
+    "what": "said again: “done”"
+   },
+   {
+    "kind": "warm",
+    "s": 365.3,
+    "what": "Dumbbell bench press, warm-up 1: 3 reps done, 8 kept"
+   },
+   {
+    "kind": "warm",
+    "s": 423.3,
+    "what": "Dumbbell bench press, warm-up 2: 3 reps done, 5 kept"
+   }
+  ]
+ }
+]
