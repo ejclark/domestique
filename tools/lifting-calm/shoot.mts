@@ -17,12 +17,14 @@ const out = resolve(opt('--out', 'out')), list = (f: string, d: string) => opt(f
 /** What is on the screen: its words, its smallest letters, what wraps, what runs out of its box, what can be pressed and how small that gets. */
 const count = `(() => {
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  document.head.insertAdjacentHTML('beforeend', '<style>* { pointer-events: auto !important; }</style>'); // what is hidden under something or cut off is found by pointing at it
+  const zoom = (e) => e.currentCSSZoom ?? 1, shown = (p, b) => document.elementsFromPoint(Math.min(innerWidth - 1, (b.left + b.right) / 2), Math.min(innerHeight - 1, (b.top + b.bottom) / 2)).includes(p);
   const texts = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t; (t = walk.nextNode());) { const p = t.parentElement, s = t.textContent.trim(); if (!s || !seen(p) || p.closest('script,style,option,select')) continue;
     const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(), lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
     if (b.width < 2 || b.height < 2 || b.top >= innerHeight || b.bottom <= 0 || b.left >= innerWidth) continue;
-    const c = getComputedStyle(p); if (c.clipPath !== 'none' || p.closest('.st-off')) continue;
-    texts.push({ s, px: parseFloat(c.fontSize), lines, out: b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1 }); }
+    const c = getComputedStyle(p); if (c.clipPath !== 'none' || p.closest('.st-off') || !shown(p, b)) continue;
+    texts.push({ s, px: Math.round(parseFloat(c.fontSize) * zoom(p) * 10) / 10, lines, out: b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1 }); }
   const press = [...document.querySelectorAll('button,a,select,summary,input')].filter((e) => seen(e) && !e.disabled).map((e) => { const b = e.getBoundingClientRect(); return { w: b.width, h: b.height, top: b.top, say: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40) }; }).filter((b) => b.w > 1 && b.h > 1 && b.top < innerHeight);
   const words = texts.flatMap((t) => t.s.split(/\\s+/)).filter((w) => /[a-z0-9]/i.test(w));
   return JSON.stringify({ words: words.length, smallest: Math.min(...texts.map((t) => t.px)), small: texts.filter((t) => t.px === Math.min(...texts.map((x) => x.px))).slice(0, 3).map((t) => t.s), wraps: texts.filter((t) => t.lines > 1).map((t) => t.s), out: texts.filter((t) => t.out).map((t) => t.s),

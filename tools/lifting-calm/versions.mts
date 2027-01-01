@@ -4,11 +4,12 @@
  *   stage  the same left side; one lift large, the others small beside it, and a press makes another one large
  * Dropped after round 1: the week as seven tall pictures (men cut in strips, lifts too small), and a strip on top (it takes height from the pictures).
  */
+import { repStyle, repUrl } from '../../src/strength/rep-box.ts';
 import type { Day, Lift, World } from './days.mts';
 
 export type Version = 'side'|'stage';
-const still = (id: string, big = false) => `/src/lifter3d/stills/${big ? 'big/' : ''}${id}-far.webp`;
-const pic = (id: string, big = false) => `<img src="${still(id, big)}" alt="">`;
+/** Him at the far end of the rep, framed by the whole of it (rep-box.ts), so no weight and no head is cut off in a tile of any shape. */
+const pic = (id: string) => `<span class="rep" style="${repStyle(id)}"><img src="/${(repUrl(id) ?? '').split('/domestique/').pop()?.replace(/^.*?\/src\//, 'src/')}" alt=""></span>`;
 const TICK = '<svg class="tick" viewBox="0 0 16 16" role="img" aria-label="done"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg>';
 
 const lead = (d: Day) => d.lifts[0]?.id;
@@ -20,11 +21,11 @@ const weight = (l: Lift, steps: boolean) => {
   return steps ? `<span class="lb steps"><button aria-label="Lighter: ${l.name}">−</button>${n}<button aria-label="Heavier: ${l.name}">+</button></span>` : `<span class="lb">${n}</span>`;
 };
 /** A lift: the whole picture is the button, so it needs no arrow. */
-const tile = (l: Lift, steps = true) => `<li class="lift"><button class="open" data-open="${l.id}" aria-label="${l.name}, ${l.sets}: see how">${pic(l.id, true)}<span class="nm"><b>${l.name}</b><i>${l.sets}</i></span></button>${weight(l, steps)}</li>`;
+const tile = (l: Lift, steps = true) => `<li class="lift"><button class="open" data-open="${l.id}" aria-label="${l.name}, ${l.sets}: see how">${pic(l.id)}<span class="nm"><b>${l.name}</b><i>${l.sets}</i></span></button>${weight(l, steps)}</li>`;
 /** One of the others beside the large one. */
 const small = (l: Lift, n: number, on: boolean) => `<li class="small"><button class="open" data-large="${n}" aria-pressed="${on}" aria-label="${l.name}, ${l.sets}">${pic(l.id)}<span class="nm"><b>${l.name}</b><i>${l.n ? `${l.n} lb` : l.of}</i></span></button></li>`;
 
-const MIC = '<button class="mic" aria-label="Gym buddy is on"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>';
+const MIC = '<button class="mic" aria-label="Gym buddy"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>';
 /** What Start does on the day that is looked at. */
 function act(w: World, n: number, pulled: string|null) {
   const d = w.days[n];
@@ -33,7 +34,7 @@ function act(w: World, n: number, pulled: string|null) {
   return d.today ? go('start', 'data-start', 'Start', pulled ? '<button class="undo" data-pull="">Undo</button>' : '') : go('ghost', `data-pull="${d.id}"`, 'Do it today');
 }
 /** A free or finished day: three workouts that can be pulled in, as pictures. */
-const pull = (w: World, d: Day) => `<div class="pull"><h2>${d.state === 'done' ? 'Want more?' : 'Add a workout'}</h2><ul>${w.extras.map((e) => `<li class="lift"><button class="open" data-pull="${e.id}" aria-label="Add ${e.name}, ${e.minutes} minutes">${pic(e.id === 'easy' ? 'row' : lead(e), true)}<span class="nm"><b>${e.word}</b><i>${e.minutes} min</i></span></button></li>`).join('')}</ul></div>`;
+const pull = (w: World, d: Day) => `<div class="pull"><h2>${d.state === 'done' ? 'Want more?' : 'Add a workout'}</h2><ul>${w.extras.map((e) => `<li class="lift"><button class="open" data-pull="${e.id}" aria-label="Add ${e.name}, ${e.minutes} minutes">${pic(e.id === 'easy' ? 'row' : lead(e))}<span class="nm"><b>${e.word}</b><i>${e.minutes} min</i></span></button></li>`).join('')}</ul></div>`;
 const WAYS = `<nav class="ways">${['Progress', 'Body map', 'Plan'].map((x) => `<button>${x}</button>`).join('')}</nav>`;
 const LOGO = '<a class="logo" href="#" aria-label="Domestique"><svg viewBox="0 0 24 24"><path d="M10 5h9l-2 3H8zM7 10h9l-2 3H5zM4 15h9l-2 3H2z"/></svg></a>';
 
