@@ -72,7 +72,7 @@ export const liftPairRestScenario = {
     // Chrome closes the microphone after 8 quiet seconds and opens it again 0.25 s later: a word said in between is heard by nobody, and like anybody he asks again. Only then: a question that was heard and not answered is a fault
     const shut = async () => !(await p.evaluate('rehearsal.ear.open')), lost = () => p.evaluate('rehearsal.ear.lost.length'); let asked = 0, was;
     if (process.argv.includes('--unheard')) { for (let i = 0; i < 400 && !await shut(); i += 1) await run(50); must(await shut(), 'the microphone never closed, so nothing was forced'); }
-    do { was = await lost(); asked += 1; await say('what should I avoid'); } while (false);
+    do { was = await lost(); asked += 1; await say('what should I avoid'); } while (await lost() > was && asked < 4);
     await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice, ${asked} times`); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t], asked };
   },
