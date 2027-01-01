@@ -25,6 +25,7 @@ function liftWords(l, o) {
     (l.high || 0) !== (o?.high || 0) && (l.high ? `up to ${l.high} reps` : 'usual reps'),
     (l.to ?? '') !== (o?.to ?? '') && (EXERCISES[l.to] ? `then ${EXERCISES[l.to].name}` : 'no change of lift'),
     (l.start || 0) !== (o?.start || 0) && (l.start ? `begun at ${l.start} lb` : 'no lighter start'),
+    (l.day || 0) !== (o?.day || 0) && (l.day ? `${l.day} lb for one workout` : 'no lighter day'),
   ].filter(Boolean);
   return [l.weight ? `${l.weight} lb` : '', l.reps ? `for ${l.reps}` : '', o && how.length ? `(${how.join(', ')})` : ''].filter(Boolean).join(' ');
 }
