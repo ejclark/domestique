@@ -56,6 +56,7 @@ test('a fast and a slow stretch are held against his own usual', () => {
 test('a word said twice is kept and marked', () => { const got = mark({ 4: { word: 'paper' } }); assert.deepEqual(only(got, 'again'), [3]); assert.match(asText({ words: got }), /paper \[again\] paper/); });
 test('low and high voices are read at their own pitch, a hiss at none', () => {
   for (const hz of [85, 130, 210, 300]) { const [x] = buzz([{ word: 'a', sec: 0.6, gap: 0.1, hz, loud: 1 }]); assert.ok(Math.abs(pitch(x, 0.5) - 12 * Math.log2(hz / 50)) < 0.4, `${hz} Hz read as ${50 * 2 ** (pitch(x, 0.5) / 12)}`); }
+  for (const hz of [30, 45]) { const v = pitch(Float32Array.from({ length: 16000 }, (_, i) => 0.3 * Math.sin((2 * Math.PI * hz * i) / RATE)), 0.5); assert.ok(v === null || v < 30, `a hum of ${hz} Hz read as ${v && 50 * 2 ** (v / 12)}`); }
   let k = 1;
   assert.equal(pitch(Float32Array.from({ length: 16000 }, () => { k = (k * 16807) % 2147483647; return (k / 2147483647 - 0.5) * 0.2; }), 0.5), null);
 });
