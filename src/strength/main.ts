@@ -280,6 +280,7 @@ function drawAgain() {
 function drawToday(open: Loose|null) {
   const on = startsLeft(open) ? restOf(open) : null, takes = later && open && !looked.pulled && leadsToday(open, vm.seven[0].id, Date.now()) ? restOf(open) : null;
   if (takes && takes.id !== vm.seven[0].id) { const { seven, rows } = viewWith({ left: takes.id }); vm = { ...vm, seven, rows }; } // it takes today, and the plan's moves on
+  if (!stands()) { looked = HERE; return drawPick(); }
   const row = dayOn(), cell = row, look = dayLook(row, { pulled: Boolean(looked.pulled), left: Boolean(on) }), minutes = on ? leftMinutes(open) : vm.today.minutes;
   const name = on?.name ?? row.name, when = row.today ? todayWord(Date.now()) : longDay(cell.at), lifts = ['start', 'other'].includes(look.kind);
   $('today-title').textContent = [when, name, row.state === 'done' && !on ? 'done' : lifts && `about ${minutes} min${on ? ' left' : ''}`].filter(Boolean).join(' · ');
@@ -294,7 +295,6 @@ function drawToday(open: Loose|null) {
 function drawPick() {
   drawnOn = liftDay(Date.now());
   vm = view();
-  if (!stands()) { looked = HERE; vm = view(); }
   drawOpen();
   drawToday(drawLeftOver());
   $('dropped').textContent = vm.today.dropped;
