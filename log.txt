@@ -1,0 +1,3 @@
+second screen: 1005 ms after the phone; in ms from its rest, the phone told 43 to 46 (longest stall 0), the laptop asked 912 to 914 (longest stall 0)
+pass  the workout open on the phone, on the laptop  32543 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":42414,"results":[{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":32543,"detail":{"late":1005,"apart":1}}]}
