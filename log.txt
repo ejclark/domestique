@@ -1,0 +1,11 @@
+the same page again with no signal: does not open
+a page opened in the gap: FAIL 11990 ms timed out waiting for the service worker, / complete: This site can’t be reached The webpage at http://127.0.0.1:33405/ride.html?again might be temporarily down or it may hav; waiting for nothing; idle; 2 did not load, first net::ERR_FAILED http:
+the same page again with no signal: does not open
+a page opened in the gap: FAIL 11571 ms timed out waiting for the service worker, / complete: This site can’t be reached The webpage at http://127.0.0.1:36627/ride.html?again might be temporarily down or it may hav; waiting for nothing; idle; 2 did not load, first net::ERR_FAILED http:
+the same page again with no signal: does not open
+a page opened in the gap: FAIL 11575 ms timed out waiting for the service worker, / complete: This site can’t be reached The webpage at http://127.0.0.1:40039/ride.html?again might be temporarily down or it may hav; waiting for nothing; idle; 2 did not load, first net::ERR_FAILED http:
+the pause walk, in the gap: FAIL 16647 ms timed out waiting for the service worker, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; ? :67
+met: true
+the pause walk, in the gap: FAIL 16637 ms timed out waiting for the service worker, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; idle
+met: true
+the pause walk, as it is: pass 13783 ms 
