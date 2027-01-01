@@ -66,7 +66,7 @@ Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`doc
 ```sh
 node tools/ci/push.mts   # refuses untracked code; merges main in; tests what changed on a clean checkout; pushes your branch. GitHub runs the whole suite
 ```
-- Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it;
+- Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it (agreed already: open it ready, or every job runs twice);
   then it is marked ready with auto-merge (`docs/ship-safety.md`, ADR 0048). Refused? Stop and say so; no other route.
 - Small commits: imperative subject under 72 chars, a why-body, `Refs #<issue>`, a `Phase: explore` or `Phase: exploit` trailer (below).
 - **No process that somebody has to keep alive** (Eric, Dec 29; ADR 0117): a check goes into the release check, where it blocks, or it isn't built.
