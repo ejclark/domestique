@@ -1,5 +1,7 @@
 /** Band curl, standing on the band with both feet: palms forward, only the forearms turn round the elbows, hardest at the top. */
-import { hinged, standing, underfoot, mix, clamp, SIDES } from './family-arms.js';
+import { hinged, standing, underfoot } from './family-arms.js';
+import { mix, clamp } from '../maths.js';
+import { SIDES } from '../rig.js';
 
 export default {
   id: 'band-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.035,

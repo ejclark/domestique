@@ -1,4 +1,4 @@
-/* The ride bar (start-stop.js), the same on every ride view (Eric, Dec 21: joined, easy to hit). Riding, it is one wide
+/* The ride bar (src/ride-bar.js), the same on every ride view (Eric, Dec 21: joined, easy to hit). Riding, it is one wide
    Pause; paused, it splits into Resume and Finish, half each (Eric, Dec 22), so nothing mid-effort can end the ride.
    One outline and one hairline; both halves are set the same way, so the only differences are the ones that mean
    something: Finish is red because it ends the ride, and Resume is lime, as Start is, because it is the way back.
@@ -29,9 +29,9 @@ body[data-riding="true"][data-paused="true"] .controls > .pause { padding-inline
   body[data-riding="true"][data-paused="true"] .controls > .start { padding-inline: 4px; }
   body[data-riding="true"][data-paused="true"] .controls > .start small { font-size: 12px; }
 }
-/* Stop's fill shows how long is left to hold: HOLD_MS in start-stop.js */
+/* Stop's fill shows how long is left to hold: --hold comes from src/kit/hold/end.js */
 body[data-riding="true"] .controls > .start::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bad) 25%, transparent); transform: scaleX(0); transform-origin: left; }
-body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform 0.9s linear; }
+body[data-riding="true"] .controls > .start[data-holding="true"]::after { transform: scaleX(1); transition: transform var(--hold) linear; }
 /* Workout, Data and Lab scroll: the bar stays at the foot instead of below the last number, so a tap never needs a scroll first */
 body[data-riding="true"][data-view="all"] .controls { position: sticky; bottom: 0; z-index: 2; flex: 0 0 auto; background: var(--panel-solid); }
 /* One button while riding: Finish waits for the pause */

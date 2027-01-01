@@ -1,7 +1,7 @@
 # Lift technique pictures: the move file
 
 One lift = one file, `src/strength/moves/<lift-id>.js` (the id from
-`src/strength/library.js`), plus one line in `src/strength/moves/index.js`
+`src/strength/library.js`), plus its import and its name in `src/strength/technique.js`
 (alphabetical; on a rebase conflict keep both lines). Nothing else changes:
 `figure.js` draws (body, bench, dumbbell, EZ bar, band, measures), `card.js`
 puts a pose in its picture. A move file holds poses and gear, no coaching: what a

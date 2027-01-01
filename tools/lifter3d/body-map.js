@@ -4,13 +4,13 @@
  *   const levels = dayLevels([['db-bench', 3], ['curl', 2]], LIFTS)     LIFTS: strength/muscle-parts (each lift's `shades`), given in
  *   const map = makeBodyMap(canvas, body, { width, height, levels });   map.draw(turn)   turn: degrees, 0 his front, 180 his back
  */
-import * as T from './vendor/three.js';
-import { COLOR, BASE, makeBody } from './lifter.js';
-import { LOOKS } from './looks.js';
-import { makeLights } from './light.js';
-import { solve, SIDES } from './rig.js';
-import { standing, hinged } from './lifts/family-arms.js';
-import { FILM } from './outfits.js';
+import * as T from '../../src/lifter3d/vendor/three.js';
+import { COLOR, BASE, makeBody } from '../../src/lifter3d/lifter.js';
+import { LOOKS } from '../../src/lifter3d/looks.js';
+import { makeLights } from '../../src/lifter3d/light.js';
+import { solve, SIDES } from '../../src/lifter3d/rig.js';
+import { standing, hinged } from '../../src/lifter3d/lifts/family-arms.js';
+import { FILM } from '../../src/lifter3d/outfits.js';
 
 /** The one hue of a working muscle, and a man toned down so it reads. Change the hue here, or hand another in. */
 export const MAP = { hue: 0x9a6cff, skin: 0x747a8a, cloth: 0x303850, band: 0x39415a, hair: 0x14161d, shoe: 0x7c8499, floor: 0.1 };

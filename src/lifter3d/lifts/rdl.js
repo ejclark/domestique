@@ -1,5 +1,7 @@
 /** Dumbbell Romanian deadlift: the hips go back over the heels, the back stays one flat piece, the dumbbells slide down the front of the legs. */
-import { SIDES, fold, hinged, shinsFront, rope, hug, offBell, HEAD, facing, legTo, flat, hipsAt, hipOver, SOLE } from './family-hinges.js';
+import { fold, hinged, shinsFront, rope, hug, offBell, HEAD } from './family-hinges.js';
+import { SIDES, facing } from '../rig.js';
+import { legTo, flat, hipsAt, hipOver, SOLE } from './kit.js';
 
 const ANKLE = [0, SOLE];
 /** Degrees his back bends in the mistake, from his hips to between his shoulders. */

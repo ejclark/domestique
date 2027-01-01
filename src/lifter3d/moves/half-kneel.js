@@ -2,7 +2,9 @@
  * One knee down, one foot flat ahead: the stance the hip hold and the ankle rocks share, so whoever does one after the other doesn't get up between them.
  * The kneeling side is his left, the near one; the page turns the picture over for the other side. Written like a lift's pose (../lifts/kit.js), facing -x.
  */
-import { add, mul, unit, sub, rad, mix, SOLE, legTo, onBall, flat, sign, openHand, reachTo, BODY, hipsAt } from '../lifts/kit.js';
+import { legTo, onBall, flat, openHand, reachTo, BODY } from '../lifts/kit.js';
+import { add, mul, unit, sub, rad } from '../maths.js';
+import { sign } from '../rig.js';
 import { fingers } from '../lifts/hands.js';
 
 /** How high the knee's joint is over the floor with its skin on it, metres, measured on this body; how far each leg stands off the middle line. */
@@ -35,4 +37,3 @@ export function frontKnee(hip, ankle) {
 }
 /** The two hands' fingers, once the body is solved. */
 export const restingHands = (rig, solved) => ['L', 'R'].reduce((b, s) => fingers(rig, b, s, LYING), solved);
-export { hipsAt, mix, SOLE };

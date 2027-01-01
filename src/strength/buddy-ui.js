@@ -15,6 +15,7 @@ import { ReportOut } from './report-out.js';
 import { gentleOut } from './between.js';
 import { figures } from './in3d.js';
 import { WRAP_LINE } from './buddy-words.js';
+import { micLevel } from './mic-level.js';
 import { framed } from './frame.js';
 import { tried } from './step-back.js';
 import { ALWAYS, micLook } from './mic-look.js';
@@ -40,6 +41,7 @@ export const TROUBLE = {
   'no-mic': "Chrome can't get the mic. Is a call using it?",
   offline: "No internet: I can't hear you. Still trying.",
   quiet: "Can't hear you. Check Chrome's microphone.",
+  lost: "Can't hear a thing. Trying again. Use buttons.",
   unsupported: "This browser can't hear you. Use the buttons.",
 };
 
@@ -187,8 +189,21 @@ export function setupBuddy({ storage, voice, wanted }) {
     drawReport();
   };
 
+  let before = 0; // sounds the listeners before this one heard, this workout
+  const ears = {
+    sounds: () => before + (ear ? ear.ears.sound + ear.ears.speech : 0),
+    /** Its level, and it listens anew where that is dead. Where nothing tells, only once it is known to be lost: a word said in the third of a second between is gone, and he has just been asked for one. @param {boolean} lost */
+    async tryAgain(lost) {
+      const level = await micLevel();
+      if (level === 'dead' || (lost && level === 'unknown')) ear?.anew();
+      log.add('mic', { state: `quiet: ${level}` });
+      return level;
+    },
+  };
+
   const openEar = () => {
     const mine = buddy;
+    before = ears.sounds();
     mic = 'opening';
     ear = new Listener({
       Recognition,
@@ -249,6 +264,8 @@ export function setupBuddy({ storage, voice, wanted }) {
     active: () => Boolean(buddy),
     /** On, and hearing nothing (deaf.js)? */
     deaf: () => Boolean(buddy?.deaf.why),
+    /** "Set done" or "I'm ready" was pressed. */
+    byHand: () => buddy?.byHand(),
     /** Is the microphone open and turning speech into words? */
     hears: () => Boolean(buddy) && mic === 'listening' && !buddy.deaf.why,
     drawReport,
@@ -263,7 +280,7 @@ export function setupBuddy({ storage, voice, wanted }) {
       seen.clear();
       log.begin({ name, build });
       log.gentle = () => gentleOut(session);
-      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ...hooks });
+      buddy = new Buddy({ session, name, kit, voice, echo: new Echo(), log, getKey: mind.key, ask: mind.ask, room: mind.by === 'laptop', play, onStart, onStop: close, preflight, ears, ...hooks });
       if (again) buddy.again(again.brief);
       else buddy.intro();
       openEar();

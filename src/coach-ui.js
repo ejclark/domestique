@@ -3,15 +3,15 @@
  * (kept on the phone so each mode remembers its own), max heart rate and
  * FTP for the effort dial's percent, the slim inline effort bar, and the
  * Adjust panel (full dial, coach by, band width, status cue interval).
- * Every + and − keeps stepping while held (hold-repeat.js).
+ * Every + and − keeps stepping while held (kit/hold/repeat.js).
  */
 
 import { stampAnchor } from './baseline.js';
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
-import { holdRepeat } from './hold-repeat.js';
+import { holdToRepeat } from './kit/hold/repeat.js';
 import { tracker } from './close-reasons.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.coach;
 /** Starting guesses until the rider enters their own. */
@@ -159,9 +159,9 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     const text = `${sign}${tap}${unit}`;
     if (btn && btn.textContent !== text) {
       btn.innerHTML = `${sign}${tap}<span class="effort-u">${unit}</span>`;
-      btn.setAttribute('aria-label', `This step only, ${tap} ${unit} ${sign === '+' ? 'harder' : 'easier'}`);
     }
   }
+  nameSteps((word) => `This step only, ${tap} ${unit} ${word}`);
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100
@@ -194,6 +194,11 @@ export function showCoachSettings(coach) {
   $('ftp').value = coach.anchors.power;
 }
 
+/** Says anew what the two steps under the big number come to, once they are wired (holdToRepeat). */
+let nameSteps = () => {};
+/** A word that starts a name. */
+const first = (word) => word[0].toUpperCase() + word.slice(1);
+
 /**
  * Wire the effort dial, its buttons and the settings boxes.
  * @param {Coach} coach
@@ -209,9 +214,9 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     },
     onSettle: (pct) => onSettle(effortCue(coach, pct)),
   });
-  for (const [id, dir] of [['effort-down', -1], ['effort-up', 1], ['sheet-down', -1], ['sheet-up', 1]]) {
-    holdRepeat($(id), () => gauge.nudge(dir)); // hold to keep stepping
-  }
+  const nudge = (by) => gauge.nudge(by);
+  nameSteps = holdToRepeat($('effort-down'), $('effort-up'), { turns: 'effort', name: (word) => `This step 1 percent ${word}`, shows: 'effort-pct', step: nudge });
+  holdToRepeat($('sheet-down'), $('sheet-up'), { turns: 'effort', name: (word) => `${first(word)} by 1 percent`, shows: 'gauge', step: nudge });
   wireAdjustPanel(coach, onChange, gauge);
   $('coach-mode').addEventListener('change', () => {
     const mode = $('coach-mode').value;
@@ -288,12 +293,11 @@ function wireAdjustPanel(coach, onChange, gauge) {
       onChange();
     });
   }
-  for (const [id, dir] of [['adj-narrow', -1], ['adj-widen', 1]]) {
-    holdRepeat($(id), () => {
-      coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, dir), Date.now());
-      onChange();
-    });
-  }
+  const resize = (by) => {
+    coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, by), Date.now());
+    onChange();
+  };
+  holdToRepeat($('adj-narrow'), $('adj-widen'), { turns: 'width', name: (word) => `${first(word)} band`, shows: 'adj-width', step: resize });
   document.querySelectorAll('[data-cue]').forEach((b) =>
     b.addEventListener('click', () => {
       $('cue-sec').value = b.dataset.cue;

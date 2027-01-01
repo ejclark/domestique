@@ -388,13 +388,13 @@ shows the commit it is running.
 - `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
 - `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
 - `src/chart.js` — 10-minute trend chart
-- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/meters.js` their small gauges; `src/hold-repeat.js` hold + or − to keep stepping; `src/stroke.js` where in the pedal stroke power lands
+- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/meters.js` their small gauges; `src/stroke.js` where in the pedal stroke power lands
 - `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/dial-target.js` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
 - `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
 - `src/demo.js` — simulated sensors and log replay
 - `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker
 - `src/preflight.js` — the start screen checklist: a sensor is ready only on real numbers
-- `src/start-stop.js` — tap to start, hold to stop
+- `src/ride-bar.js` — the bar under a ride: Pause, Resume, Finish, Start; `src/kit/hold/` how a press that is held behaves, for every screen
 - `src/app.js` — page wiring
 - `docs/system-design.md` — the system design: one ride state, the data model, what each view and voice line answers, paired mode
 - `tools/replay/` — the replay harness: `run.mjs` the command line, `replay.mjs` the engine and scoring, `riders.mjs` the simulated riders, `fake-dom.mjs` a stand-in page

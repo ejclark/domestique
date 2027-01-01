@@ -33,7 +33,7 @@
  * Easing is never capped above the floor: a rider who needs less gets it.
  */
 
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const NUDGE = { harder: 0.02, easier: -0.03, strong: 0.01, weak: -0.02 };
 /** Most the level may rise within one ride (ACSM 2009: 2-10% steps, low end). */

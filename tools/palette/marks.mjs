@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The family (docs/palette.md): every icon of the garage, drawn with the one brush of src/hand.js, and the two passes of paint. Shapes only: a page gives each its color
+ * The family (docs/palette.md): every icon of the garage, drawn with the one brush of hand.js, and the two passes of paint. Shapes only: a page gives each its color
  * by its job. Change a stroke here, run it, and every place follows.
  *   node tools/palette/marks.mjs           writes marks.css and icons/marks/*.png
  *   node tools/palette/marks.mjs --check   exit 1 when they no longer are what this file draws (a test asks the same)
@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { hull, nibOf, path, sweep } from '../../src/hand.js';
+import { hull, nibOf, path, sweep } from './hand.js';
 import { passOf, png } from './paint.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));

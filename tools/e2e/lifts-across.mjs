@@ -11,15 +11,15 @@ import { before } from './home.mjs';
 import { findChrome, launch, Cdp } from './run.mjs';
 import { MAC_LAPTOP } from './devices.mjs';
 import { TAP_MS } from '../../src/home/page.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const shot = async (p, name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 const WAY = `(document.querySelector('[data-home] a')?.innerText ?? '').replace(/\\s+/g, ' ').trim()`;
-const LISTED = `import('./src/saved.js').then(({ K, phone }) => (JSON.parse(phone.getItem(K.strength))?.sessions ?? []).map((s) => s.at))`;
-const WEIGHT = `import('./src/saved.js').then(({ K, phone }) => JSON.parse(phone.getItem(K.strength)).lifts['db-bench']?.weight)`;
+const LISTED = `Promise.all([import('./src/saved.js'), import('./src/saved-keys.js')]).then(([{ phone }, { K }]) => (JSON.parse(phone.getItem(K.strength))?.sessions ?? []).map((s) => s.at))`;
+const WEIGHT = `Promise.all([import('./src/saved.js'), import('./src/saved-keys.js')]).then(([{ phone }, { K }]) => JSON.parse(phone.getItem(K.strength)).lifts['db-bench']?.weight)`;
 /** A finished lift, kept the way the lifting page keeps it. */
 const lifted = (at, name, weight, setsDone, dayId = 'u4a', ex = 'db-bench') => `Promise.all([import('./src/strength/store.js'), import('./src/strength/lift-rows.js'), import('./src/saved.js')]).then(async ([{ StrengthStore }, { keepLift }, { phone, records }]) => {
   const store = new StrengthStore(phone);

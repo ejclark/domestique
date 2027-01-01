@@ -11,7 +11,7 @@
  */
 import { EXERCISES } from './library.js';
 import { normal } from '../talk.js';
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 /** Seconds of each. Our own number: three make the two minutes. */
 export const ONE_SEC = 40;

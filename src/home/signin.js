@@ -2,7 +2,7 @@
  * Swapping Google's card for a sign-in of this device's own (ADR 0067), and keeping it. The page You does both; for Lifting on
  * the owner's laptop one window does the first and the page that opened it the second (laptop.js, ADR 0104).
  */
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { asker } from './sync.js';
 import { doubt } from './follow.js';
 

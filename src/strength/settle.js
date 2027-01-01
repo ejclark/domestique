@@ -3,7 +3,7 @@
  * One place for a lift that comes from another device, one thrown away here or there, and one put back (ADR 0104). The weights go lift by
  * lift, not workout by workout: a bench day that arrives late still sets the bench, also after a leg day done since.
  */
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { KEEP, StrengthStore, mergeLifts } from './store.js';
 
 /** What the list holds of a lift; the rest is the row's own (liftDetail in lift-rows.js). */

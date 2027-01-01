@@ -1,6 +1,9 @@
 /** Bodyweight squat: sits down between the heels to level thighs, arms floating up in front to balance the hips. */
 import { fingers } from './hands.js';
-import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, smooth, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding } from './family-squats.js';
+import { mix, clamp, smooth } from '../maths.js';
+import { way, swung, limb, openHand, flat, legTo, hipsAt } from './kit.js';
+import { SIDES } from '../rig.js';
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */

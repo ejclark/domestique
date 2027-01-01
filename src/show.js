@@ -29,7 +29,8 @@
 import { DemoRide } from './demo.js';
 import { goPage } from './start-pages.js';
 import { PLANS, planSec, quickSteps } from './plan.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
 export const SHOW_SEC = 130;

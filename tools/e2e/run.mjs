@@ -68,6 +68,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findSecrets } from '../../src/shape.js';
 import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
+import { holdsScenario } from './holds.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
@@ -933,6 +934,7 @@ export const SCENARIOS = [
     },
   },
   rideBarScenario,
+  holdsScenario,
   nightRideScenario,
   pausedScenario,
   labScenario,

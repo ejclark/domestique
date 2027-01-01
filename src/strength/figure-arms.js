@@ -14,7 +14,7 @@
  *   foot to the hand, a door frame to lean away from, a preacher pad.
  */
 import { gear, unmarked } from './rig.js';
-import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
+import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -129,7 +129,6 @@ export function note(at, s, { anchor = 'start', c = 'sub' } = {}) {
   return [{ k: 'text', at, s, size: 9, c, anchor, weight: 700 }];
 }
 
-export { front, THICK };
 
 /**
  * A standing side-on pose for curls: feet hip-width under the hips, knees

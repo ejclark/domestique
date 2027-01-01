@@ -12,7 +12,8 @@ import { esc, list, mins, spoon } from './words.js';
 import { dayLabel } from '../format.js';
 import '../theme.js'; // day or night, the same pick as the other apps
 import { setupUpdateNote } from '../update-note.js';
-import { K, phone } from '../saved.js';
+import { phone } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { action } from '../part-action.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;

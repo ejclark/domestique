@@ -268,7 +268,7 @@ if (meta.dataset.behind !== undefined) { // on the start screen only: nobody can
 }
 follow();
 try {
-  saved = await import('/src/saved.js');
+  saved = { ...await import('/src/saved.js'), ...await import('/src/saved-keys.js') };
   back();
   copy();
 } catch (err) {

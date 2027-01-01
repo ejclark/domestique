@@ -34,13 +34,12 @@ import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 import { missAfter, missSpoken } from './missed.js';
-import { effortWords, hrPlanNote } from './instructions.js';
+import { effortWords } from './instructions.js';
 import { fading, FADE_LEFT_MS, FADING_SAID, headsUpName, roomLeft, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
 import { finishedWork, knownPlace, putBack } from './ride-place.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
-export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
 const $ = (id) => document.getElementById(id);
 const KEY = K.plan;

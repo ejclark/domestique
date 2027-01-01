@@ -16,7 +16,8 @@
  */
 
 import { watchDialog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 import { action } from './part-action.js';
 
 /** Where the sessions are kept on the phone. */

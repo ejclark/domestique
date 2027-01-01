@@ -1,18 +1,19 @@
 /** The bundle a release is made of (tools/bundle, docs/adr/0131): every page has one, nothing is in it twice, nothing it finds by name or place at run time is lost, and it tells nobody anything. */
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bundle } from '../../tools/bundle/bundle.mjs';
 import { where } from '../../tools/bundle/where.mjs';
+import { dead, old, shapes, waits } from '../../tools/bundle/dead.mjs';
 import { build } from '../../tools/weight/check.mjs';
 
 const root = new URL('../../', import.meta.url).pathname, dirs = [], dir = () => (dirs.push(mkdtempSync(join(tmpdir(), 'bundle-'))), dirs.at(-1)); after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 const site = build(dir()), scripts = readdirSync(join(site, 'b')).filter((f) => f.endsWith('.js')), text = (f) => readFileSync(join(site, f), 'utf8'), code = scripts.map((f) => text(`b/${f}`)).join('\n');
 const made = dir(); for (const f of [...readdirSync(root).filter((x) => /\.(html|css)$/.test(x) || x === 'pulse.js'), 'src']) cpSync(join(root, f), join(made, f), { recursive: true, filter: (x) => !/\.(mp4|webp|jpg|bin)$/.test(x) });
 cpSync(join(made, 'index.html'), join(made, 'apps.html')); const again = dir(); cpSync(made, again, { recursive: true }); await bundle(again, 'another'); // the same code in another folder, for another version
-const { outputs, unused, entries, stats } = await bundle(made, 'abc1234', { maps: true });
+const { outputs, unused, spare, entries, stats } = await bundle(made, 'abc1234', { maps: true });
 
 test('every page asks for bundled files only, by names that say what is in them, with its version on its styles', () => {
   for (const p of readdirSync(site).filter((f) => f.endsWith('.html'))) {
@@ -54,4 +55,30 @@ test('every picture a style names is still there: the small marks drawn in the s
   const p = text('strength.html'), asked = [...readFileSync(join(root, 'strength.html'), 'utf8').matchAll(/<link rel="stylesheet" href="([^":?]+\.css)/g)].map((m) => readFileSync(join(root, m[1]), 'utf8').replace(/\/\*[^]*?\*\//g, '')).join('\n');
   assert.ok(drawn(asked) > 10); assert.equal(drawn(text(p.match(/href="(b\/[\w-]+\.css)/)[1])), drawn(asked), 'as many marks as the page has at home');
 });
-test('what no page reaches stays home', () => { assert.equal(readdirSync(join(site, 'src'), { recursive: true }).some((f) => f.endsWith('.js')), false); assert.ok(unused.length < 20, unused.join(' ')); });
+test('what no page reaches stays home', () => { assert.equal(readdirSync(join(site, 'src'), { recursive: true }).some((f) => f.endsWith('.js')), false); });
+
+const ours = readdirSync(join(root, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && !f.includes('vendor')).map((f) => `src/${f}`), read = (f) => readFileSync(join(root, f), 'utf8');
+test('nothing new that nobody uses: no script that no page reaches, no export for nobody, no barrel, no list that keeps everything', () => { // docs/adr/0142
+  const was = old(), fresh = dead({ unused, spare }, read, ours).filter((x) => !was.includes(x));
+  assert.deepEqual(fresh, [], 'take it out, or put it in with the screen that uses it. For a test or a tool alone? Then it lives there. A barrel: import from the file that has it. A list whose every entry the app can ask for says so (tools/bundle/dead.mjs)');
+});
+test('planted, each is caught: a script, an export and a gauge nobody uses, a barrel in both its forms, a glued list', async () => {
+  const plant = dir(), put = (f, js) => writeFileSync(join(plant, f), js); mkdirSync(join(plant, 'src'));
+  put('index.html', '<head></head><script type="module" src="src/app.js"></script>');
+  put('src/app.js', "import { used } from './parts.js';\nimport { near } from './door.js';\nconst lazy = () => import('./later.js');\ndocument.title = used() + near; lazy();");
+  put('src/parts.js', "/** other() is spoken of here, which is no use of it */\nexport const used = () => tested();\nexport const other = () => 'nobody';\nexport const tested = () => 'by a test, and used above';\nexport const GAUGE = /* #__PURE__ */ Object.freeze({ id: 'gauge.new' });");
+  put('src/door.js', "import { near } from './near.js';\nexport { near };\nexport { far } from './near.js';"); put('src/near.js', "export const near = 'n', far = 'f';\nimport { used, other } from './parts.js';\nexport const ALL = { used, other };\nconsole.log(ALL);");
+  put('src/later.js', "export default 'asked for while it runs';"); put('src/alone.js', 'export const forgotten = 1;');
+  const files = readdirSync(join(plant, 'src')).map((f) => `src/${f}`), text = Object.fromEntries(files.map((f) => [f, readFileSync(join(plant, f), 'utf8')]));
+  assert.deepEqual(dead(await bundle(plant, 'planted'), (f) => text[f], files), ['src/alone.js: file', 'src/door.js: barrel far', 'src/door.js: barrel near', 'src/near.js: catalog ALL', 'src/near.js: export far', 'src/parts.js: export GAUGE']); // other(): the glued list keeps it, so the bundler can't say
+});
+test('a list that says why it holds everything passes; so does one of its own things, or one that uses what it names', () => {
+  const two = "import { a } from './a.js';\nimport { b } from './b.js';\n";
+  assert.deepEqual(shapes(`${two}export const ALL = { ...a, ...b };`), ['catalog ALL']); assert.deepEqual(shapes("import * as ALL from './all.js';\nconst BY = Object.fromEntries(Object.values(ALL).map((m) => [m.id, m]));"), ['catalog BY']);
+  assert.deepEqual(shapes(`${two}/** any of them can be asked for: by the lift he is on */\nexport const ALL = { ...a, ...b };`), []);
+  assert.deepEqual(shapes(`${two}const x = { left: a(1), right: b.width };\nexport { x };`), []);
+});
+test('a script that waits for its screen passes until its day and not after', () => {
+  const js = '/**\n * Waits for its screen: the finish page, by 2027-01-31.\n */';
+  assert.deepEqual([waits(js, '2027-01-31'), waits(js, '2027-02-01'), waits('/** Waits for its screen: some day */', '2027-01-01'), waits('', '2027-01-01')], [true, false, false, false]);
+});

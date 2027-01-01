@@ -7,7 +7,7 @@
 
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
-import { statusCue, minuteCue, balanceText } from './cue.js';
+import { statusCue, minuteCue } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
 import { Director } from './director.js';
@@ -19,9 +19,9 @@ import { RideStats, clock } from './metrics.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
-import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
+import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
 import { barClock, pausedFor, pausedSince, resumeHint } from './paused.js';
-import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './start-stop.js';
+import { startStopButton, pauseButton, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './ride-bar.js';
 import { setupEffortPop } from './effort-pop.js';
 import { setupGear } from './gear.js';
 import { SpeedMoment } from './speed-moment.js';
@@ -33,7 +33,8 @@ import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from '
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
+import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, rideMiles } from './hero.js';
+import { noteStroke, demoStroke } from './stroke.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupIcu, loadLast } from './icu-ui.js';
@@ -84,7 +85,8 @@ import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
-import { K, phone, records as rowsOf, tab } from './saved.js';
+import { phone, records as rowsOf, tab } from './saved.js';
+import { K } from './saved-keys.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -567,9 +569,11 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** Finish, once it is wired: what it says is Hold's (ride-bar.js). */
+let ending = null;
 /** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
 function showStop(demo, asking = false) {
-  barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
+  ending.say(stopNote(demo), asking);
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
 /** The mic, the coach's voice and any lost sensor, top right (gear.js): repainted once a second, and as soon as one changes. */
@@ -886,6 +890,7 @@ function stopRide() {
   riding = false;
   stay();
   document.body.dataset.riding = 'false';
+  ending.hush();
   $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
@@ -1095,7 +1100,7 @@ async function main() {
     wordsBox.addEventListener('change', () => phone.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
   pauseButton($('pause'), { isRiding: () => riding, onToggle: togglePause });
-  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
+  ending = startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));

@@ -7,7 +7,7 @@
  * questions", never in a hard part or in a rest being compared. quiz.js knows the ride; this knows the features. Pure.
  */
 import { CHECKS, WENT } from './ride-checks.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** After friction said with one tap: what it was, in the rider's words. */
 export const WHY = 'What got in the way?';

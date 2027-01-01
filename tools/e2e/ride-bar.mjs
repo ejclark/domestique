@@ -5,7 +5,7 @@
  * on. Then the same by key. On each view the ± opens the step's target with -2 and +2 above it. What only Android itself
  * does with a long press is tools/touch's job.
  */
-import { HOLD_MS } from '../../src/start-stop.js';
+import { HOLD_MS } from '../../src/kit/hold/end.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const need = (ok, why) => { if (!ok) throw new Error(why); };

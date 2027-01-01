@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { named, shared } from '../../tools/strength/by-name.mjs';
 
-const STILL = { 'batch.js': 7, 'bench-set.js': 2, 'buddy-commands.js': 3, 'count.js': 2, 'demo.js': 2, 'frame.js': 5, 'gear-draw.js': 2, 'heard.js': 9, 'hurt.js': 20, 'ink-stance.js': 5, 'kick-up.js': 3, 'lift-tile.js': 8, 'limits.js': 2, 'out-of-sight.js': 17, 'part-film.js': 21, 'position.js': 2, 'put-down.js': 4, 'render.js': 1, 'set-cues.js': 3, 'split-front.js': 6, 'to-whom.js': 1, 'usual-ui.js': 1 };
+const STILL = { 'bench-set.js': 2, 'buddy-commands.js': 3, 'count.js': 2, 'demo.js': 2, 'frame.js': 5, 'gear-draw.js': 2, 'heard.js': 9, 'hurt.js': 20, 'ink-stance.js': 5, 'kick-up.js': 3, 'lift-tile.js': 8, 'limits.js': 2, 'out-of-sight.js': 17, 'part-film.js': 21, 'position.js': 2, 'put-down.js': 4, 'render.js': 1, 'set-cues.js': 3, 'split-front.js': 6, 'to-whom.js': 1, 'usual-ui.js': 1 };
 
 test('no shared code of the lifting page names a lift it did not name before', () => {
   const now = shared();

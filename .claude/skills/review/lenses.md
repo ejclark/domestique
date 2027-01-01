@@ -95,6 +95,9 @@ person using it? Finding nothing is a good result: many screens are fine as they
 - Together: what must be held in mind at once sits together, and a control sits by what it changes, once.
 - No hidden need: an item that works only when something else is on, linked or set says so, there.
 - Agrees with itself: no two statuses, numbers or headings say different things.
+- Keeps their place: after choosing one thing, can they still read and use what they need beside it? Lost when it vanishes with the tap.
+- Says what happens: would a newcomer expect what the button does? "Close" misleads when nothing lies on top.
+- A score helps them act: does it show what to work on? One overall grade alone hides that.
 - Findable: a new feature or page has a goal in `tools/loop/doors.mjs`, in the rider's words, and it passes. Then
   someone told only what the rider wants, not where it is, starts at the front door and gets there.
 

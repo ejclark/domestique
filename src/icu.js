@@ -20,7 +20,7 @@
 import { quarters, historyPath, parseHistory, eftpPoints } from './icu-history.js';
 import { parseWellness } from './readiness.js';
 import { isoDayLabel } from './format.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const ICU_KEY = K.icu;
 /** The last read, never the key (icu-ui.js writes it; the Today page reads it). */
