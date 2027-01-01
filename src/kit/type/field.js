@@ -34,6 +34,7 @@ export const copyBox = (is) => text(copied(is));
 /** @param {Parameters<typeof copyBox>[0]} is @param {Document} [doc] @returns {any} */
 export const copyBoxNode = (is, doc = document) => node(copied(is), doc);
 
+let lines = 0;
 /**
  * Say beside a box what is wrong with it, in words; null takes it back. The box says it too, for who can't see it.
  * A box with a line of its own (says) has the words written there, and the page clears them; any other gets one under its label for as long as it lasts.
@@ -48,7 +49,7 @@ export function sayWrong(box, words) {
   }
   box.setAttribute('aria-invalid', 'true');
   if (own) { own.textContent = words; return; }
-  const at = `wrong-${box.id || box.name}`;
+  const at = id?.startsWith('wrong-') ? id : `wrong-${box.id || (lines += 1)}`; // a box with no id of its own gets a line of its own too
   let line = doc.getElementById(at);
   if (!line) {
     line = doc.createElement('small');

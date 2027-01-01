@@ -33,6 +33,15 @@ test('what is wrong is said under it and by the box itself, and goes when it is 
   assert.deepEqual([doc.body.children.length, box.getAttribute('aria-invalid'), box.getAttribute('aria-describedby')], [1, null, null]);
 });
 
+test('two boxes with no id of their own each have their line under themselves', () => {
+  const doc = new FakeDoc(), [a, b] = [0, 1].map(() => { const label = doc.createElement('label'), box = doc.createElement('input'); label.append('Reps', box); doc.body.append(label); return box; });
+  sayWrong(a, 'From 1 to 30.'); sayWrong(b, 'From 2 to 300.');
+  const [one, two] = [a, b].map((x) => doc.getElementById(x.getAttribute('aria-describedby')));
+  assert.deepEqual([one.textContent, two.textContent], ['From 1 to 30.', 'From 2 to 300.']);
+  sayWrong(b, null);
+  assert.deepEqual([doc.body.children.length, a.getAttribute('aria-invalid')], [3, 'true']);
+});
+
 const HOW = 'We have this box. Write it with the kit, src/kit/type/field.js: field() or fieldNode() (a page\'s HTML holds what it writes), copyBox() for words to take out by hand.';
 /** Boxes of their own that stay, how many in a file and why. None today. A file picker is the browser's own and has no part. */
 const OWN = {};

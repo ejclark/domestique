@@ -231,7 +231,8 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
       const high = Number($('band-high').value);
       if (high > low) coach.setBand(coach.mode, low, high);
       onChange(); // draws the band that holds: the old one, when these two cross
-      sayWrong($(id), high > low ? null : `The first number has to be the lower one. Still ${coach.low} to ${coach.high}.`);
+      if (high > low) for (const one of ['band-low', 'band-high']) sayWrong($(one), null); // the two are right or wrong together
+      else sayWrong($(id), `The first number has to be the lower one. Still ${coach.low} to ${coach.high}.`);
     });
   }
   $('lthr').addEventListener('change', () => {

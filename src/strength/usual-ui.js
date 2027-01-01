@@ -66,7 +66,7 @@ export function setupUsual({ store, canOpen, onChange }) {
   /** How close to failure, the same for every lift. */
   function effortRow() {
     const [on] = effortOf(store.data) ?? KNOWS_EFFORT;
-    effort = chooseNode(null, EFFORTS.map((e, k) => ({ value: k, words: `${e[0]} to ${e[1]} more` })), { now: EFFORTS.findIndex((e) => e[0] === on), named: 'When you stop a set, how many more could you do?' });
+    effort = chooseNode(null, EFFORTS.map((e, k) => ({ value: k, words: `${e[0]} to ${e[1]} more` })), { now: Math.max(0, EFFORTS.findIndex((e) => e[0] === on)), named: 'When you stop a set, how many more could you do?' });
     effort.addEventListener('change', () => { chose = true; });
     return el('label', { className: 'st-us-effort' }, el('span', {}, 'When you stop a set, how many more could you do?', el('small', { textContent: 'It tells the coach how hard you train.' })), effort);
   }

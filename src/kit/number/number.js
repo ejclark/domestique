@@ -2,7 +2,7 @@
  * Set a number: the browser's own number box, which steps by the arrow keys, and never keeps a number that can't be (ADR 0149).
  * Use it for a number somebody knows and types now and then, in settings. A number that is turned up and down while he looks at it gets a minus and a plus that run while held: src/kit/hold/repeat.js.
  * A number that is one of a few, as the weights somebody owns, is a list of just those: src/kit/pick.
- * Outside its limits nothing changes: the number from before comes back and the line beside it says from where to where. Between two steps it goes to the nearest. Left empty only where that means something (empty: 'ok').
+ * Outside its limits nothing changes: the number that stood in the box comes back and the line beside it says from where to where. Between two steps it goes to the nearest. Left empty only where that means something (empty: 'ok').
  * The page calls keepNumbers() once, before its own code listens: what hears a change then only ever reads a number that can be.
  * On the page: data-part="atom.number".
  */
@@ -33,7 +33,7 @@ export const numberNode = (words, is, doc = document) => node(drawn(words, is), 
  * @param {string} typed @param {{min: number, max: number, step?: number|'any', empty?: boolean, had?: string}} o @returns {{value?: string, no?: string}}
  */
 export function possible(typed, { min, max, step = 1, empty = false, had = '' }) {
-  const raw = String(typed).trim(), n = Number(raw), still = had === '' ? '' : ` Still ${had}.`;
+  const raw = String(typed).trim(), n = Number(raw), still = had === '' ? '' : ` Back to ${had}.`;
   if (!raw && empty) return { value: '' };
   if (!raw || !Number.isFinite(n) || n < min || n > max) return { no: `From ${min} to ${max}.${still}` };
   if (step === 'any') return { value: raw };

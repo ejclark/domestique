@@ -13,6 +13,7 @@ import { EASE_WEEKS, buildWeek, isEased } from './build-up.js';
 import { tapeSvg } from './body-map.js';
 import { go, here, leave, onPlace, stateHere } from './places.js';
 import { actionNode } from '../kit/press/button.js';
+import { sayWrong } from '../kit/type/field.js';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -166,6 +167,13 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   }
 
   function save() {
+    const off = ['tape-arm', 'tape-chest'].find((id) => $(id).ariaInvalid === 'true');
+    if (off) { // a number that can't be was taken out as he went to Save: nothing is kept behind his back
+      sayWrong($(off), null);
+      $('tape-said').textContent = `Nothing saved yet: the ${off === 'tape-arm' ? 'arm' : 'chest'} can’t be right. Type it again, or press Save once more to leave it out.`;
+      $('tape-said').dataset.fault = 'true';
+      return $(off).focus();
+    }
     const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
     const reading = { day: $('tape-day').value, arm: typed('tape-arm'), chest: typed('tape-chest') };
     const fault = tapeFault(reading, localDay(Date.now()));
