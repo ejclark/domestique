@@ -1,0 +1,7 @@
+0 kinds of piece in 0 looks: 0 from the library, 0 new on purpose, 0 not accounted for. Nothing new. 4.1 s
+FAIL  what is typed, set and picked is what is kept  21687 ms  the ride's settings, loaded anew: #cue-sec said 50, and went back to 0 by itself
+two riders, "Your name": what is typed isn't what it says, at dinner; 1 did not load, first 404 http://127.0.0.1:35333/favicon.ico
+pass  every piece on every screen is accounted for  4078 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":34173,"results":[{"name":"what is typed, set and picked is what is kept","device":"pixel6","ok":false,"ms":21687,"why":"the ride's settings, loaded anew: #cue-sec said 50, and went back to 0 by itself\ntwo riders, \"Your name\": what is typed isn't what it says, at dinner; 1 did not load, first 404 http://127.0.0.1:35333/favicon.ico","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":4078,"why":""}]}
+(node:2683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
