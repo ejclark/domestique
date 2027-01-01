@@ -68,7 +68,7 @@ const THURSDAY = Date.UTC(2027, 1, 11, 18);
 function twoDone(now, three = false) {
   const night = (n) => new Date(new Date(now).setHours(18, 30, 0, 0)).getTime() - n * 86400000;
   const go = (dayId, at) => ({ dayId, name: DAYS[dayId].name, at, coached: true, setsDone: 14, setsPlanned: 14, minutes: 36, reps: 140, upCount: 1, lifts: [] });
-  return { [KEY]: { days: 4, planAt: new Date(new Date(now).setHours(0, 0, 0, 0)).getTime() + 4 * 86400000, startAt: now - 12 * 86400000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [...(three ? [go('l4a', night(1))] : []), go('u4b', night(three ? 2 : 1)), go('u4a', night(three ? 3 : 2)), go('f3a', night(6))] } };
+  return { [KEY]: { days: 4, planAt: new Date(new Date(now).setHours(0, 0, 0, 0)).getTime() + (three ? 3 : 4) * 86400000, startAt: now - 12 * 86400000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [...(three ? [go('l4a', night(1))] : []), go('u4b', night(three ? 2 : 1)), go('u4a', night(three ? 3 : 2)), go('f3a', night(6))] } };
 }
 
 /** Somebody five weeks in, as the page keeps them. */
@@ -651,7 +651,7 @@ export const WALKS = [
     await h.press('#week .st-wk[data-done="true"]:last-of-type, #week .st-wk[data-done="true"]'); await new Promise((r) => setTimeout(r, 300)); await h.run(1);
     await snap('look-done', 'You tapped a workout that you have already done this week.');
   } },
-  { name: 'rest-day', now: THURSDAY + 86400000, saved: twoDone(THURSDAY, true), async go(h, snap) {
+  { name: 'rest-day', now: THURSDAY + 86400000, saved: twoDone(THURSDAY + 86400000, true), async go(h, snap) {
     await snap('start-rest', 'You lifted on the last three days and open the app on Friday.');
   } },
   { name: 'left-open', now: LATER, saved: lifterSaved(LATER), async go(h, snap, p) {
