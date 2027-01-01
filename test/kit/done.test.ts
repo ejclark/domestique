@@ -18,7 +18,7 @@ test('Q: Nobody asked whether he can use it. Does the push close? Not from the l
 test('Q: The page is broken and I need the fix out now. Does this stop it? Never the push; one word closes it; one switch turns it off', () => {
   assert.equal(hold({ sha, lines: 900, rows: [row({ log: sha, skip: 'urgent: the ride page did not start' }, now)] }), null);
   assert.equal(hold({ sha, lines: 900, rows: [], on: false }), null);
-  for (const f of ['tools/ci/push.mts', '.github/workflows']) assert.doesNotMatch(execFileSync('grep', ['-rhoE', 'done\\.mjs|done\\.jsonl|$', f]).toString(), /done\.(mjs|jsonl)/, `${f} must not wait for the question`);
+  for (const f of ['tools/ci/push.mts', '.github/workflows']) assert.doesNotMatch(execFileSync('grep', ['-rhoE', 'done\\.m[jt]s|done\\.jsonl|$', f]).toString(), /done\.(m[jt]s|jsonl)/, `${f} must not wait for the question`);
 });
 
 test('Q: The reader said not yet. What opens it? Saying how it was settled, or that it is his to settle; never a bare done', () => {

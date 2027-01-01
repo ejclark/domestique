@@ -5,9 +5,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { conflictLines, badJsonl } from '../../tools/ci/push.mts';
+import { files } from '../../tools/ci/files.mts';
 
 const ROOT = new URL('../../', import.meta.url);
 const TEXT = /\.(m?[jt]s|cjs|css|html|json|jsonl|md|csv|yml|yaml|sh|txt|svg|webmanifest)$/;
@@ -20,13 +20,11 @@ test('the hygiene checks catch markers and broken rows', () => {
 });
 
 test('no tracked text file holds merge-conflict markers', () => {
-  const files = execFileSync('git', ['ls-files'], { cwd: ROOT }).toString().split('\n').filter((f) => TEXT.test(f));
-  const hits = files.flatMap((f) => { try { return conflictLines(readFileSync(new URL(f, ROOT), 'utf8')).map((n) => `${f}:${n}`); } catch { return []; } });
+  const hits = files(TEXT).flatMap((f) => { try { return conflictLines(readFileSync(new URL(f, ROOT), 'utf8')).map((n) => `${f}:${n}`); } catch { return []; } });
   assert.deepEqual(hits, []);
 });
 
 test('every metrics ledger row parses as JSON', () => {
-  const dir = new URL('metrics/', ROOT);
-  const bad = readdirSync(dir).filter((f) => f.endsWith('.jsonl')).flatMap((f) => badJsonl(readFileSync(new URL(f, dir), 'utf8')).map((n) => `metrics/${f}:${n}`));
+  const bad = files(/^metrics\/[^/]*\.jsonl$/).flatMap((f) => badJsonl(readFileSync(new URL(f, ROOT), 'utf8')).map((n) => `${f}:${n}`));
   assert.deepEqual(bad, []);
 });

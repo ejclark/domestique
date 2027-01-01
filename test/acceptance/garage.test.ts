@@ -3,13 +3,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TOKENS, pairChecks, parseTheme } from '../../tools/parts/theme-tokens.ts';
 import { LOOKS, measure } from '../../tools/palette/check.mts';
 import { ICONS } from '../../tools/palette/marks.mts';
 import { HELD, nibOf, sweep, wideAt } from '../../tools/palette/hand.ts';
+import { files } from '../../tools/ci/files.mts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), read = (f) => readFileSync(root + f, 'utf8'), plain = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const block = read('theme.css').split(':root[data-room="garage"] {')[1].split('}')[0], own = Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]));
@@ -29,7 +30,7 @@ test('Q: "Is it one set of colors?" The page wears the ones that were picked and
 
 test('Q: "Is that a button, or is it done?" What is finished never has the color of a button or of what they are working on', () => {
   assert.equal(new Set([garage.done, garage.go, garage.ok, garage.warn]).size, 4);
-  const sheets = readdirSync(root).filter((f) => /^(lift-|strength|garage|progress|week|asks)/.test(f) && f.endsWith('.css')).map((f) => plain(read(f))).join('\n');
+  const sheets = files(/^(lift-|strength|garage|progress|week|asks)[^/]*\.css$/).map((f) => plain(read(f))).join('\n');
   for (const m of sheets.matchAll(/([^{}]+)\{([^{}]*var\(--done\)[^{}]*)\}/g)) assert.doesNotMatch(m[1], /button|st-primary|st-go\b/, m[1].trim());
 });
 
