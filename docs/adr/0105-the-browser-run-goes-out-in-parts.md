@@ -1,4 +1,4 @@
-# 0105 The gate goes out in parts, a machine each: the browser run in four, the tests in three
+# 0105 The gate goes out in parts, a machine each: the browser run in five, the tests in three
 
 - Status: accepted
 - Date: 2026-12-26
@@ -42,3 +42,8 @@ Three scenarios run by themselves, last. They were counted like the rest, all th
 From 47 paths to 86, the three machines were full: of 24 parts that evening seven took over 270 s of their 330, up to 319, and two of those were cut
 off with nothing wrong. Two walks more (0139) tipped it. Shared out by newer seconds alone, all three would still end near 320. In four each is
 planned to end by 240 s on a usual evening and by 285 on a slow one, less than a release waited before. A test holds the plan 30 s under the limit, so the next time says so before it is red.
+
+## Update, 2026-12-31, night: the browser run in five
+In four, of 67 parts that night five took over 300 s of their 330, up to 323, with nothing wrong, and one was cut off. Looked at first: the same four
+machines, shared out by the seconds of that night. All four would be planned to end at 315, so no sharing makes the room. In five, on the same standard
+machine, each is planned to end at about 250 s, 80 under the limit. Two that draw the 3D lifter in software stand on two machines (`apart`, parts.mjs).

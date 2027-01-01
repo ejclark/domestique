@@ -10,6 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, minuteCue } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
+import { notes } from './kit/say/notes.js';
 import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
@@ -17,7 +18,9 @@ import { mayForget } from './home/sync.js';
 import { enterPicks } from './kit/pick/pick.js';
 import { keepNumbers } from './kit/number/number.js';
 import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
-import { RideStats, clock } from './metrics.js';
+import { RideStats } from './metrics.js';
+import { gone } from './kit/time/clock.js';
+import { beats } from './kit/read/reading.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
@@ -97,7 +100,8 @@ const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
-const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
+const onTop = notes($('notes'));
+const health = platformHealth({ notes: onTop, box: $('platform-note'), isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
   report: (type, detail) => {
@@ -229,7 +233,7 @@ const surfaces = new Surfaces()
   .add('clock', (s) => {
     $('clock').textContent = barClock(s.snap);
     $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
-    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${clock(s.plan.total())}` : 'ride time';
+    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${gone(s.plan.total())}` : 'ride time';
   })
   .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
@@ -921,7 +925,7 @@ function stopRide() {
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   const stops = coach.totals.stops;
-  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
+  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${gone(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;
   if (!demoRide) showOpen({ ride, data: log.data, here: true });
   else if (document.body.dataset.show !== 'true') goPage('ride'); // show.js brings its own up
@@ -1032,8 +1036,8 @@ async function readVersion() {
 /** Entry point. */
 async function main() {
   if (!navigator.bluetooth) {
-    $('warn').hidden = false;
     $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
+    onTop.set('bluetooth', $('warn'));
   }
   // Not waited for: on a slow signal nothing on the page would answer a tap until it came
   readVersion();
@@ -1041,7 +1045,7 @@ async function main() {
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
     strapBpm = bpm;
-    live.hr = strap.doubted ? null : bpm; // too low to believe: no surface or cue reads it (strap-check.js)
+    live.hr = strap.doubted ? null : beats(bpm); // too low to believe: no surface or cue reads it (strap-check.js)
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
@@ -1067,7 +1071,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport() });
+  finish = setupFinish({ notes: onTop, onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport() });
   pastList = setupPast({ onOpen: openPast, onDiscard: moveRide(discardPast), onBack: moveRide(putBack) });
   $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
@@ -1157,7 +1161,7 @@ async function main() {
     },
     onTake: takeUpdate,
   };
-  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ place: (btn, o) => onTop.set('update', btn, o), isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   if (returned) updates.tell(!returned.changed ? FAILED_SHOWN : returned.free ? CHANGED_SHOWN : BACK_SHOWN);
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down

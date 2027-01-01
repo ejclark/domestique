@@ -2,6 +2,7 @@
  * Right beside wrong on a lift's how-to page (src/lift-pair.js), in a real Chrome: two frames as big as each other fill the page, both are drawn from the first moment, they go round in step, the lines come, no
  * words under them, nothing scrolls. What it shows is tested in test/strength/lift-pair.test.js and test/acceptance/clip-teaches.test.js.
  *   node tools/look/ask.mjs run tools/e2e/lift-pair.mjs --out "{out}" [--size phone,360x640,side,laptop,tv] [--only rest] [--all | --lifts rdl,row] [--clip rdl] [--url <the live site>]     the same, with pictures; --clip: a whole round of that lift, 15 a second
+ *   ... --only rest --unheard     his question falls in the quarter second in which the microphone is closed
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -67,7 +68,13 @@ export const liftPairRestScenario = {
       await p.waitFor(`document.querySelector('#pair-over lift-loop')?.film?.currentTime > 0 && document.querySelector('#pair-over lift-loop').pair?.lines`, `${other} in the same place`); await stand(p, 3.7, '#pair-over'); await snap(`rest-${other}`);
       await tap(0);
     }
-    await tap(0); must(!(await at()).shown, 'the next line brings him back'); await say('what should I avoid'); await p.waitFor(`!document.querySelector('#pair-over').hidden`, 'asked for by voice'); await snap('rest-asked');
+    await tap(0); must(!(await at()).shown, 'the next line brings him back');
+    // Chrome closes the microphone after 8 quiet seconds and opens it again 0.25 s later. A word said in between is heard by nobody, and then this waited for an answer to half a question: he speaks when it listens
+    const until = async (open) => { for (let i = 0; i < 400 && await p.evaluate('rehearsal.ear.open') !== open; i += 1) await run(50); must(await p.evaluate('rehearsal.ear.open') === open, `the microphone never ${open ? 'opened' : 'closed'}`); };
+    if (process.argv.includes('--unheard')) await until(false);
+    await until(true); await say('what should I avoid');
+    const then = await p.evaluate(`JSON.stringify({ lost: rehearsal.ear.lost.slice(-6).join(' '), said: rehearsal.says.slice(-5).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), heard: rehearsal.heard.slice(-3).map((l) => Math.round((l.at - rehearsal.now()) / 100) / 10 + ' ' + l.text), clock: document.getElementById('clock')?.innerText, on: document.querySelector('#steps li.on, #steps [data-on="true"]')?.innerText })`);
+    await p.waitFor(`!document.querySelector('#pair-over').hidden`, `asked for by voice: ${then}`); await snap('rest-asked');
     return { half: [a[2] - a[0], a[3] - a[1]], stage: [r - l, u - t] };
   },
 };

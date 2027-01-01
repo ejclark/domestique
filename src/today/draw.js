@@ -7,6 +7,7 @@ import { DAY_NAMES, KINDS } from './week.js';
 import { action } from '../kit/press/button.js';
 import { group, options } from '../kit/pick/pick.js';
 import { field as typed } from '../kit/type/field.js';
+import { saidLine } from '../kit/say/said.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -37,6 +38,9 @@ const subLine = (x, t) => [t, x.min ? `${x.min} min` : '', x.sub].filter(Boolean
 const linksOf = (x, items, now) => reasons(x, items, now).filter((w) => w.icon !== x.icon);
 const linkList = (ws) => (ws.length ? `<ul class="td-from">${ws.map((w) => `<li>${icon(w.icon, 18)}<span>${esc(w.text)}</span></li>`).join('')}</ul>` : '');
 
+/** The one thing to press, and what goes in its place, quieter. */
+const goOf = (x) => (x.go ? `<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a>${x.other ? `<a class="td-other" href="${esc(x.other.href)}">${esc(x.other.label)}</a>` : ''}` : '');
+
 /** One stop: its icon, name, and time. The whole row opens it. */
 function stop(x, now, cls = '', links = '') {
   const when = x.past ? '' : whenText(x, { now });
@@ -48,7 +52,7 @@ const title = (x, lead, now) => { const w = x.past ? '' : whenText(x, { lead, no
 
 /** The item that leads: open, with its picture, and the one button. */
 function card(x, now, links = '') {
-  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button>${links}<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a></div></div>`;
+  return `<div class="td-lead"><span class="td-ic td-on">${icon(x.icon)}</span><div class="td-box"><button type="button" class="td-top${x.pic?.wide ? ' td-tall' : ''}" data-open="${esc(x.id)}"><span class="td-words"><b>${esc(title(x, x, now))}</b>${big(x)}<span>${esc(x.sub)}</span>${x.aim ? `<span class="td-aim">${esc(x.aim)}</span>` : ''}</span>${pictureOf(x)}${cap(x)}</button>${links}${goOf(x)}</div></div>`;
 }
 
 /** Nothing leads: either all of it is done, or nothing was planned. */
@@ -86,7 +90,7 @@ export function drawOne({ items, lead }, id, { now }) {
   const why = reasons(x, items, now);
   const pic = x.pic?.wide ? pictureOf(x) : x.pic?.body ? `${x.pic.first ? `<div class="td-first">${x.pic.first}</div>` : ''}${pictureOf(x)}` : `<div class="td-bare">${RIDGES}</div>`;
   return `<div class="td-one">${head}<div class="td-hero${x.pic?.wide ? ' td-has-wide' : x.pic?.body ? ' td-has-body' : ''}"><h2 tabindex="-1">${esc(x.done ? `${x.name}, done` : title(x, lead, now))}</h2>${big(x)}<p>${esc(x.sub)}</p>${x.aim ? `<p class="td-aim">${esc(x.aim)}</p>` : ''}${pic}${cap(x)}</div>`
-    + `<ul class="td-why">${why.map((w) => `<li>${icon(w.icon, 22)}<span>${esc(w.text)}</span></li>`).join('')}</ul>${x.go && !x.done ? `<a class="td-go" href="${esc(x.go.href)}">${esc(x.go.label)}</a>` : ''}${strip}</div>`;
+    + `<ul class="td-why">${why.map((w) => `<li>${icon(w.icon, 22)}<span>${esc(w.text)}</span></li>`).join('')}</ul>${x.done ? '' : goOf(x)}${strip}</div>`;
 }
 
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
@@ -103,5 +107,5 @@ export function drawWeek(week, { failed = false, planned = false } = {}) {
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}
-${failed ? '<p class="td-warn" role="alert">This phone didn’t keep it. Its storage may be full.</p>' : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
+${failed ? saidLine('This phone didn’t keep it. Its storage may be full.', { class: 'td-warn', 'data-urgent': 'true' }) : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
 }

@@ -73,7 +73,10 @@ import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { holdsScenario } from './holds.mjs';
 import { liftPressesScenario, pressesScenario } from './presses.mjs';
 import { setsScenario } from './sets.mjs';
+import { easierDayScenario } from './easier-day.mjs';
 import { opensScenario } from './opens.mjs';
+import { saysScenario } from './says.mjs';
+import { readingsScenario } from './readings.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
 import { homeScenario } from './home.mjs';
@@ -945,7 +948,10 @@ export const SCENARIOS = [
   pressesScenario,
   setsScenario,
   liftPressesScenario,
+  easierDayScenario,
   opensScenario,
+  saysScenario,
+  readingsScenario,
   nightRideScenario,
   pausedScenario,
   labScenario,

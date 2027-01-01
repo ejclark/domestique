@@ -10,6 +10,7 @@
 import { W, f1, cap, esc, zoneStrip } from './cluster-draw.js';
 import { POWER_ZONES } from './zones.js';
 import { BEAKER_DISC } from './experiments.js';
+import { NONE } from './kit/read/reading.js';
 
 const PAD = 20;
 /** A row is never taller than this, or two riders would drift apart and stop reading as a pair. */
@@ -36,9 +37,9 @@ function row(r, me, y, rh, act) {
   if (full) {
     const base = y + 30 + Math.min(72, rh - 86);
     p.push(`<text class="cl-fv rd-pct" x="${PAD}" y="${f1(base)}">${esc(r.pct.replace('%', ''))}<tspan class="cl-unit" dx="4">% FTP</tspan></text>`);
-    [['of max', r.hr.replace('%', ''), '%'], ['cadence', r.rpm, ''], ['watts', r.watts.replace(' W', '') || '--', '']].forEach(([k, v, u], i) => {
+    [['of max', r.hr.replace('%', ''), '%'], ['cadence', r.rpm, ''], ['watts', r.watts.replace(' W', '') || NONE, '']].forEach(([k, v, u], i) => {
       const x = 214 + i * 66;
-      p.push(`<text class="cl-k" x="${x}" y="${f1(base - 26)}">${k}</text><text class="cl-v" x="${x}" y="${f1(base)}">${esc(v)}<tspan class="cl-vu" dx="1">${v === '--' ? '' : u}</tspan></text>`);
+      p.push(`<text class="cl-k" x="${x}" y="${f1(base - 26)}">${k}</text><text class="cl-v" x="${x}" y="${f1(base)}">${esc(v)}<tspan class="cl-vu" dx="1">${v === NONE ? '' : u}</tspan></text>`);
     });
   } else p.push(`<text class="cl-v" x="120" y="${f1(y + 24)}">${esc(r.pct)}</text>`);
   // the strip Overview and every folded number use, so a mark means the same thing on each

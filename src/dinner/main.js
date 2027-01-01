@@ -19,6 +19,8 @@ import { action } from '../kit/press/button.js';
 import { enterPicks, group, options } from '../kit/pick/pick.js';
 import { tick as ticked } from '../kit/switch/switch.js';
 import { copyBox, field } from '../kit/type/field.js';
+import { say, saidLine } from '../kit/say/said.js';
+import { gone } from '../kit/time/clock.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
@@ -49,7 +51,7 @@ function tonight() {
 }
 // Counts playing time only: a pause longer than 20 seconds counts as 20.
 const tick = () => { const n = Date.now(); if (last) S.players[S.who].sec += Math.min(20, (n - last) / 1000); last = n; };
-const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : gone(s * 1000); };
 
 const CROSS = Object.keys(NEVER).filter(k => k !== 'spicy'); // spicy isn't something to refuse: dinners start mild
 const from = d => `From <a href="${/^https/.test(d.src[0]) ? '' : BB}${d.src[0]}" target="_blank" rel="noopener">${d.src[1]} at ${d.src[2] || 'Budget Bytes'}</a>`;
@@ -104,7 +106,7 @@ const VIEW = {
   end() {
     const ps = active(), timed = ps.every(p => p.sec > 0);
     return `<section class="band end"><details id="mine"><summary>Your picks</summary><p>${!timed ? '' : S.solo ? `That took ${clock(ps[0].sec)}. ` : `${nm(0)} took ${clock(ps[0].sec)}, ${nm(1)} took ${clock(ps[1].sec)}. `}They stay in this phone’s browser. Copy them if you want to keep them.</p>
-      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div><p class="note" id="copied2" role="status"></p>${copyBox({ named: 'Your picks as text', id: 'raw2', hidden: true })}${credits()}</details></section></div>`;
+      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div>${saidLine('', { id: 'copied2', class: 'note' })}${copyBox({ named: 'Your picks as text', id: 'raw2', hidden: true })}${credits()}</details></section></div>`;
   },
 
   result() {
@@ -147,7 +149,7 @@ const VIEW = {
       const on = B.picks.includes(r.d.id), d = r.d;
       return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
-        ${action(on ? '✓ On the list' : 'Add to the list', { does: on ? 'undo' : 'save', ...(on && { named: 'On the list, take it off' }), id: `p-${d.id}`, class: on ? 'pick got' : 'pick', 'data-act': 'pick', 'data-k': d.id })}</div>${inside(r)}</article>`;
+        ${action(on ? '✓ On the list' : 'Add to the list', { does: on ? 'undo' : 'save', named: `${on ? 'On the list, take it off' : 'Add to the list'}: ${esc(d.name)}`, id: `p-${d.id}`, class: on ? 'pick got' : 'pick', 'data-act': 'pick', 'data-k': d.id })}</div>${inside(r)}</article>`;
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];
@@ -161,7 +163,7 @@ const VIEW = {
       ${also.length ? `<section class="band"><h2>Also on your list</h2><div class="grid">${also.map(card).join('')}</div></section>` : ''}
       ${rest.length + splits.length ? `<section class="band"><details class="more" id="more"${hero ? '' : ' open'}><summary>${S.solo ? 'More you’d like' : rest.length ? 'More you both like' : 'One yum, one nope: worth a talk'}</summary>${rest.length ? `<div class="grid">${rest.map(card).join('')}</div>` : ''}${splits.length ? `${rest.length ? '<h2>One yum, one nope</h2>' : ''}<div class="grid">${splits.map(card).join('')}</div>` : ''}</details></section>` : ''}
       ${R.off.length ? `<section class="band"><p class="note">Left out because of a never-food: ${list(R.off.map(o => o.d.name.toLowerCase()))}.</p></section>` : ''}
-      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}<p class="note" id="copied" role="status"></p>${copyBox({ named: 'The list as text', id: 'raw', hidden: true })}
+      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}${saidLine('', { id: 'copied', class: 'note' })}${copyBox({ named: 'The list as text', id: 'raw', hidden: true })}
         ${L.aisles.map(g => `<h3>${g.a}</h3><ul>${g.items.map(tickRow).join('')}</ul>`).join('')}${L.cup.length ? `<h3>Check the cupboard first</h3><ul>${L.cup.map(tickRow).join('')}</ul>` : ''}</details></section>` : ''}` + end;
   },
 };
@@ -195,8 +197,8 @@ const names = () => [0, 1].forEach(i => { const e = $('n' + i); if (e) S.players
 const round = i => { S.who = i; S.i = 0; S.step = 'dish'; clear(); last = Date.now(); };
 const picksText = () => 'Our dinner picks\n' + active().map((p, i) => `${p.name || PLATES[i]}\n` + [2, 1, 0].map(k => `- ${SAY[k]}: ${DECK.filter(d => p.votes[d.id] === k).map(d => d.name).join(', ') || 'none'}`).join('\n') + `\n- never: ${p.never.map(k => NEVER[k]).join(', ') || 'none'}\n- meat: ${{ any: 'any night', some: 'now and then', none: 'leave it out' }[p.meat]}`).join('\n');
 function copy(text, note, raw) {
-  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); $(note).textContent = 'Copy was blocked here. The text is selected below, so copy it from there.'; };
-  try { navigator.clipboard.writeText(text).then(() => { if ($(note)) $(note).textContent = 'Copied.'; }, fail); } catch { fail(); }
+  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); say($(note), 'Copy was blocked here. The text is selected below, so copy it from there.', { again: true }); };
+  try { navigator.clipboard.writeText(text).then(() => { say($(note), 'Copied.', { again: true }); }, fail); } catch { fail(); }
 }
 
 const flip = (a, k) => { const i = a.indexOf(k); i < 0 ? a.push(k) : a.splice(i, 1); }, any = a => a[Math.floor(Math.random() * a.length)];

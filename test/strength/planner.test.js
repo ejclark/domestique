@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { DAYS, resolveDay } from '../../src/strength/program.js';
-import { buildSteps, estimates, estimateSec, TIMING, groups, restText } from '../../src/strength/planner.js';
+import { buildSteps, TIMING, groups, restText, workSets } from '../../src/strength/planner.js';
+import { CHANGE, planMin, planSec, setSec } from '../../src/strength/pace.js';
 
 const kit = DEFAULT_KIT;
 const order = (steps) => steps.filter((s) => s.kind === 'work').map((s) => `${s.ex}${s.set}`);
@@ -59,21 +60,19 @@ test('work steps carry per-side reps and slow lowering for the screen and voice'
   assert.equal(s.tempo, true);
 });
 
-test('setup time: a minute each time a new lift (or a new pair) starts, not between rounds', () => {
+test('a change of lift takes its own time each time a new lift (or a new pair) starts, not between rounds', () => {
   const two = { items: [{ ...dayA.items[0], sets: 1 }, { ...dayA.items[1], sets: 1 }] };
+  const sets = (steps) => steps.reduce((t, s) => t + setSec(s), 0);
   const straight = buildSteps(two, { kit, warmup: false });
-  assert.equal(estimateSec(straight), 2 * TIMING.SIDE_SEC + TIMING.REST_STRAIGHT + TIMING.SETUP);
   const pair = buildSteps(two, { kit, warmup: false, superset: true });
-  assert.equal(estimateSec(pair), 2 * TIMING.SIDE_SEC + TIMING.MOVE + TIMING.DIAL, 'the B lift of a pair shares the pair setup');
+  const over = (steps) => planSec(steps) - sets(steps);
+  assert.equal(Math.round(over(straight) - over(pair)), TIMING.REST_STRAIGHT + CHANGE - TIMING.MOVE - TIMING.DIAL, 'the B lift of a pair shares the pair setup');
 });
 
-test('Day A: about 59 min straight, about 39 with supersets (supersets cut about a third)', () => {
-  const e = estimates(dayA, kit);
-  assert.equal(e.straight, 59);
-  assert.equal(e.superset, 39);
-  assert.equal(e.sets, 22);
-  const cut = 1 - e.superset / e.straight;
-  assert.ok(cut > 0.25 && cut < 0.45, `cut ${cut}`);
+test('Day A: about 64 min straight, about 49 with supersets, and the same sets', () => {
+  const [straight, paired] = [false, true].map((superset) => buildSteps(dayA, { kit, superset }));
+  assert.deepEqual([planMin(straight), planMin(paired)], [64, 49]);
+  assert.deepEqual([workSets(straight), workSets(paired)], [22, 22]);
 });
 
 test('rest words for the plain list', () => {

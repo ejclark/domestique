@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
 import { DAYS, resolveDay } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, hasKit } from '../../src/strength/library.js';
-import { buildSteps, estimates } from '../../src/strength/planner.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { planMin } from '../../src/strength/pace.js';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.js';
 import { BACKUP, backupOf, swapAgain, swapDay, swapItem, swapSteps } from '../../src/strength/swap.js';
 import { parseHeard } from '../../src/strength/heard.js';
@@ -22,8 +23,8 @@ test('Q: Which squat do I open with, and what is the other one? Two dumbbells at
   assert.ok(ids(day('l4a')).includes('db-squat'), 'on Tuesday, from the first one');
   assert.equal(backupOf('db-squat', kit, ids(day('l4a'))), 'goblet-squat');
   assert.deepEqual([EXERCISES['db-squat'].load, EXERCISES['db-squat'].muscles], ['each', EXERCISES['goblet-squat'].muscles]);
-  const e = estimates(day('l4a'), kit);
-  assert.ok(e.superset <= 35, `${e.superset} minutes`);
+  const min = planMin(buildSteps(day('l4a'), { superset: true, kit }));
+  assert.ok(min <= 35, `${min} minutes`);
 });
 
 test('Q: Does every lift in the plan have another one? Same muscles or their neighbour, gear I have, never a lift the day already has', () => {

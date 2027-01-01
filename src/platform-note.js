@@ -4,8 +4,9 @@
  * to do. Both channels used to fail into the log only, so a rider could ride
  * on with no voice and a screen about to sleep and never know.
  *
- * platformNotes is pure and tested; paintPlatformNotes draws the strip.
+ * platformNotes is pure and tested; paintPlatformNotes draws them, and src/kit/say/notes.js shows one at a time.
  */
+import { actionNode } from './kit/press/button.js';
 
 /**
  * What to show, most important first.
@@ -25,50 +26,44 @@ export function platformNotes({ voice, wake, room = null, sensors = null, riding
   return notes;
 }
 
+/** Which note of the page's each belongs to (ORDER in src/kit/say/notes.js): the sensors are one, with a button for each. */
+const GROUP = { hr: 'sensors', power: 'sensors' };
+const GROUPS = ['room', 'sensors', 'voice', 'wake'];
+
 /**
- * Draw the notes as a strip at the top of the page (before #warn), shown
- * during a ride too. Each note with an action is a button.
- * @param {ReturnType<typeof platformNotes>} notes
- * @param {(action: 'voice'|'wake'|'power'|'hr') => void} onTap
+ * Draws them, and hands each to what decides which shows. Each with an action is a button.
+ * @param {ReturnType<typeof platformNotes>} list @param {(action: 'voice'|'wake'|'power'|'hr') => void} onTap @param {{set: (key: string, node: HTMLElement|null) => void}} notes @param {HTMLElement} box holds them
  */
-export function paintPlatformNotes(notes, onTap) {
-  let box = document.getElementById('platform-note');
-  if (!notes.length) {
-    if (box) box.hidden = true;
-    return;
-  }
-  if (!box) {
-    box = document.createElement('div');
-    box.id = 'platform-note';
-    box.setAttribute('role', 'alert');
-    const anchor = document.getElementById('warn');
-    if (anchor) anchor.before(box);
-    else document.body.prepend(box);
-  }
-  box.hidden = false;
-  box.replaceChildren(
-    ...notes.map((n) => {
-      const el = document.createElement(n.action ? 'button' : 'p');
-      el.className = 'warn';
-      el.dataset.note = n.key;
-      el.textContent = n.text;
-      if (n.action) el.addEventListener('click', () => onTap(n.action));
+export function paintPlatformNotes(list, onTap, notes, box) {
+  for (const group of GROUPS) {
+    const mine = list.filter((n) => (GROUP[n.key] ?? n.key) === group);
+    let node = [...box.children].find((c) => c.dataset.group === group);
+    if (!mine.length) { notes.set(group, null); continue; }
+    if (!node) {
+      node = document.createElement('div');
+      node.dataset.group = group;
+      box.append(node);
+    }
+    node.replaceChildren(...mine.map((n) => {
+      const el = n.action ? actionNode(n.text, { does: 'run', type: 'button', class: 'warn', 'data-note': n.key }, () => onTap(n.action)) : document.createElement('p');
+      if (!n.action) Object.assign(el, { className: 'warn', textContent: n.text }).dataset.note = n.key;
       return el;
-    }),
-  );
+    }));
+    notes.set(group, node);
+  }
 }
 
 /**
- * Keeps the voice and wake health and repaints the note on every change.
- * @param {{isRiding: () => boolean, onTap: (action: 'voice'|'wake'|'power'|'hr') => void}} o
+ * Keeps the voice and wake health and repaints the notes on every change.
+ * @param {{isRiding: () => boolean, onTap: (action: 'voice'|'wake'|'power'|'hr') => void, notes: Parameters<typeof paintPlatformNotes>[2], box: HTMLElement}} o
  */
-export function platformHealth({ isRiding, onTap }) {
+export function platformHealth({ isRiding, onTap, notes, box }) {
   const state = { voice: null, wake: null, room: null, sensors: null };
   return {
     /** @param {'voice'|'wake'|'room'|'sensors'} key @param {string|string[]|null} h */
     set(key, h) {
       state[key] = h;
-      paintPlatformNotes(platformNotes({ ...state, riding: isRiding() }), onTap);
+      paintPlatformNotes(platformNotes({ ...state, riding: isRiding() }), onTap, notes, box);
     },
   };
 }

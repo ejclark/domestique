@@ -132,7 +132,7 @@ export const homeScenario = {
       })()`);
       check(went, 'copying switched on three times, and the home was asked nothing');
       await p.waitFor(`document.querySelector('.dv-now').textContent === '1 workout is only on this device' && document.querySelector('[data-do="copy"]')`, 'the ride that can’t go, named');
-      check(!/Everything is copied/.test(await p.evaluate('document.body.textContent')), 'a ride is only here, and the page says that everything is copied');
+      check(!/Everything is copied/.test(await p.evaluate(`document.getElementById('devices').textContent`)), 'a ride is only here, and the page says that everything is copied');
       await shot(p, 'one-only-here');
       await p.evaluate(`import('./src/saved.js').then(({ records }) => records('ride').remove(${id + 7000}))`);
       h.db.exec('DROP TRIGGER full');

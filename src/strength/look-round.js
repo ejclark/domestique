@@ -6,6 +6,7 @@
  *   drawsNow(o)        may the light be there now? While they learn and while they rest; wiped before a set gets hard
  *   wireLook(o)        a finger, a mouse or a wheel on his picture, and a small button for each view beside it
  */
+import { saidNode, say } from '../kit/say/said.js';
 
 /** What is in front of the view's name, and never changes it. */
 const LEAD = /^(ok|okay|hey|coach|now|and|please|can|could|you|i|we|let|me|lets|just|show|see|look|get|give|go|turn|move|have|want|to|at|it|him|that|this|the|lift|a|from) /;
@@ -56,8 +57,7 @@ const SAID_MS = 4000;
 export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }) {
   if (!stage?.append || !globalThis.document?.createElement) return { draw() {} };
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
-  const box = make('div', { className: 'st-look', hidden: true }), line = make('p', { className: 'st-look-now', hidden: true });
-  line.setAttribute('role', 'status');
+  const box = make('div', { className: 'st-look', hidden: true }), line = saidNode('', { class: 'st-look-now' });
   const chips = ['side', 'front', 'closer', 'home'].map((name) => {
     const b = make('button', { type: 'button', className: 'st-look-to', textContent: name === 'home' ? 'Back' : NAMED[name] });
     b.setAttribute('aria-label', { side: 'See the lift from the side', front: 'See the lift from the front', closer: 'Closer', home: 'Back to the usual view' }[name]);
@@ -82,8 +82,7 @@ export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () =>
       const view = can() ? now() : null, t = Date.now(); if (view !== was) { was = view; saidAt = view ? t : 0; }
       box.hidden = !can() || !buttons; stage.dataset.turned = String(Boolean(view));
       for (const [name, b] of chips) { b.setAttribute('aria-pressed', String(name === view)); if (name === 'home') b.hidden = !view; }
-      line.hidden = !view || !box.hidden || t - saidAt > SAID_MS;
-      if (!line.hidden) line.textContent = `${NAMED[view] ?? 'Turned'}${hears ? ' · say “back”' : ''}`;
+      say(line, !view || !box.hidden || t - saidAt > SAID_MS ? '' : `${NAMED[view] ?? 'Turned'}${hears ? ' · say “back”' : ''}`);
     },
   };
 }

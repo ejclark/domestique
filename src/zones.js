@@ -11,6 +11,7 @@
  *   at FTP" score, and intensity factor (NP over FTP).
  * - ZoneClock: time spent in each zone this ride.
  */
+import { NONE } from './kit/read/reading.js';
 
 /** @typedef {{key: string, name: string, lo: number, hi: number}} Zone */
 
@@ -158,12 +159,12 @@ export class Reserve {
  * @param {Reserve} reserve
  */
 export function holdText(watts, ftp, reserve) {
-  if (!watts) return '--';
+  if (!watts) return NONE;
   const secs = reserve.secondsLeft(watts);
   // At or under FTP the reserve doesn't drain; FTP is the power held for about an hour
   // (Coggan), so under it, an hour or more. (Effort lengths per zone are how long to train
   // there, not how long you could hold it: the Dec 19 summary mixed the two up.)
-  if (secs === null) return watts <= ftp ? 'an hour or more' : '--';
+  if (secs === null) return watts <= ftp ? 'an hour or more' : NONE;
   if (secs < 60) return `${Math.max(0, Math.round(secs))} s`;
   return `${Math.round(secs / 60)} min`;
 }
@@ -215,10 +216,4 @@ export class ZoneClock {
 export function vo2Time(powerMs, hrMs) {
   const withPower = powerMs.some((m) => m > 0);
   return withPower ? powerMs.slice(4).reduce((a, b) => a + b, 0) : hrMs[4] ?? 0;
-}
-
-/** "6:12" from milliseconds. @param {number} ms */
-export function clock(ms) {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

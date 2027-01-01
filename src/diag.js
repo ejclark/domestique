@@ -19,6 +19,7 @@ import { voiceErrors } from './voice-errors.js';
 import { closes as closeLog } from './close-reasons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
+import { say } from './kit/say/said.js';
 
 /** Close records carried in the blob (the summary covers all kept). */
 const LAST_CLOSES = 20;
@@ -141,11 +142,11 @@ function setup() {
     try {
       await navigator.clipboard.writeText(text);
       box.hidden = true;
-      if (note) note.textContent = `Copied ${kb}. No keys, ids or names inside. Paste it into the chat.`;
+      say(note, `Copied ${kb}. No keys, ids or names inside. Paste it into the chat.`, { again: true });
     } catch {
       box.hidden = false;
       box.select();
-      if (note) note.textContent = `Couldn't copy here: the ${kb} below is selected, copy it by hand.`;
+      say(note, `Couldn't copy here: the ${kb} below is selected, copy it by hand.`, { again: true });
     }
   });
 }

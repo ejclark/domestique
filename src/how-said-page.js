@@ -7,6 +7,7 @@ import { asText, asPlain, marks, measure } from './how-said.js';
 import { begins, kept, listen } from './how-said-ear.js';
 import { store } from './page-store.js';
 import { timer } from './word-times.js';
+import { gone } from './kit/time/clock.js';
 
 const main = document.getElementById('said');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -30,7 +31,7 @@ async function talk() {
     const { died, ear } = ears;
     when = timer(ears.read);
     const live = el('div', { className: 'live' }, 'Go ahead, talk.'), clock = p('', 'small'), end = button('I’m done', 'end', () => over(), 'last');
-    drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = `${Math.floor(n / 16000 / 60)}:${String(Math.floor(n / 16000) % 60).padStart(2, '0')}`; };
+    drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = gone(n / 16); };
     show(el('div', { className: 'top' }, ear.node, clock), ear.shout, live, p('Not sure where to start? What bothered you in the app today, and what should it have done?', 'small'), end);
     end.focus({ preventScroll: true });
     ears.start();

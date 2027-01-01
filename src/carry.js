@@ -8,6 +8,7 @@
 import { options } from './kit/pick/pick.js';
 import { Difficulty } from './difficulty.js';
 import { phone } from './saved.js';
+import { ridePick } from './ride-pick.js';
 import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
 
@@ -63,7 +64,7 @@ export function setupCarry(doc = globalThis.document, storage = phone) {
   const cards = doc.getElementById('wk-cards');
   if (!box || !cards) return;
   save(storage, loadCarry(storage)); // carried over from the Lab before its picks are written again
-  const plan = () => storage.getItem(K.plan) ?? '';
+  const plan = () => ridePick(storage).key;
   const draw = () => {
     const ask = plan() ? carryAsk(Difficulty.load(storage, plan())) : null;
     box.hidden = !ask;
@@ -81,6 +82,7 @@ export function setupCarry(doc = globalThis.document, storage = phone) {
     globalThis.dispatchEvent?.(new Event('ride-carry')); // the target line under it names the watts it now starts at
   });
   cards.addEventListener('click', () => setTimeout(draw, 0)); // another workout picked
+  globalThis.addEventListener?.('ride-pick', draw); // or the ride that last night's sleep offers
   new MutationObserver(draw).observe(doc.body, { attributes: true, attributeFilter: ['data-riding'] }); // a ride just ended moves the level
   draw();
 }

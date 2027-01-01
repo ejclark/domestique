@@ -7,6 +7,7 @@
 import { rideToFit, fitName } from './fit-write.js';
 import { markHome, loadHome } from './ride-home.js';
 import { phone } from './saved.js';
+import { say } from './kit/say/said.js';
 
 let shown = null;
 
@@ -24,7 +25,7 @@ function drawHome() {
   if (!btn || !said) return;
   const home = Boolean(shown?.id) && loadHome(phone).includes(shown.id);
   btn.hidden = !shown?.id || home;
-  said.hidden = !home;
+  say(said, home ? 'Noted: this ride is taken care of.' : '');
 }
 
 /**

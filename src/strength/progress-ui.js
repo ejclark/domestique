@@ -14,6 +14,7 @@ import { tapeSvg } from './body-map.js';
 import { go, here, leave, onPlace, stateHere } from './places.js';
 import { actionNode } from '../kit/press/button.js';
 import { sayWrong } from '../kit/type/field.js';
+import { say } from '../kit/say/said.js';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -170,7 +171,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     const off = ['tape-arm', 'tape-chest'].find((id) => $(id).ariaInvalid === 'true');
     if (off) { // a number that can't be was taken out as he went to Save: nothing is kept behind his back
       sayWrong($(off), null);
-      $('tape-said').textContent = `Nothing saved yet: the ${off === 'tape-arm' ? 'arm' : 'chest'} can’t be right. Type it again, or press Save once more to leave it out.`;
+      say($('tape-said'), `Nothing saved yet: the ${off === 'tape-arm' ? 'arm' : 'chest'} can’t be right. Type it again, or press Save once more to leave it out.`, { again: true });
       $('tape-said').dataset.fault = 'true';
       return $(off).focus();
     }
@@ -179,11 +180,11 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     const fault = tapeFault(reading, localDay(Date.now()));
     const kept = !fault && saveTape(storage, reading);
     const said = fault ?? (kept ? `Saved for ${dayWords(reading.day)}, on this device only.` : 'Not saved: this device has no room for it.');
-    $('tape-said').textContent = said;
+    say($('tape-said'), said, { again: true });
     $('tape-said').dataset.fault = String(!kept);
     if (!kept) return;
     for (const id of ['tape-arm', 'tape-chest']) $(id).value = '';
-    $('tape-kept').textContent = said;
+    say($('tape-kept'), said, { again: true });
     drawSheet();
     if (measuring()) back(); // the new reading is on the progress screen, and that it was kept
   }
@@ -198,9 +199,9 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
       $('tape-day').value = localDay(Date.now());
-      $('tape-said').textContent = 'Stays on this device.';
+      say($('tape-said'), 'Stays on this device.');
       $('tape-said').dataset.fault = 'false';
-      $('tape-kept').textContent = '';
+      say($('tape-kept'), '');
       drawSave();
     }
     globalThis.scrollTo?.(0, 0);
@@ -212,7 +213,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-sheet').hidden = false;
     $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
     $('tape-day').value = $('tape-day').max = localDay(Date.now());
-    $('tape-kept').textContent = '';
+    say($('tape-kept'), '');
     for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
     globalThis.scrollTo?.(0, 0);
     return drawSheet();

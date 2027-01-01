@@ -82,7 +82,7 @@ Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
 - **Phase**: Build (now) or Lean out (later). Same lifts and volume; one line
   says why (keeping the training holds the muscle while food does the
   leaning). No food numbers here.
-- **Short on time**: a 25-minute switch keeps the first two pairs (main
+- **Short on time**: a switch to about half an hour keeps the first two pairs (main
   lifts), names what it skipped, and fits the window.
 - **This week** (`week-view.js` works it out, `week-ui.js` draws it, `strength.html#week`; every screen has its place in the address, ADR 0107 and `places.js`): a card a day with its lifts and how long,
   days off narrow, a missed day struck through with where it went, next week's first beside a week all done; the easy day and the bonus
@@ -240,13 +240,13 @@ source; `test/strength/sources.test.js` checks each module's header cites its
 ids. New in the program: weekly sets and half credit (dose-response), planned
 variation (exercise-variation), the lean phase (recomposition), short day
 (time-efficient), and the kit facts: dumbbell settings, leg attachment, EZ
-bar weight. Starting weights, set length (40 s) and setup (60 s per new lift
-or pair) are design estimates, labelled so.
+bar weight. Starting weights, the pace of a rep and 30 s for a change of lift
+(`count.js`, `pace.js`) are design estimates, labelled so.
 
 ## Code
 Pure logic, unit-tested: `library.js` (exercises, kit, real weights, plates,
 swaps), `program.js` (days, splits, rotation, weekly sets, short day,
-next day), `planner.js` (order, rests, estimates), `session.js`,
+next day), `planner.js` (order, rests), `pace.js` (the one sum for how long), `session.js`,
 `progression.js` (double progression + ceiling ladder, per-lift updates),
 `next-load.js`, `last-time.js`, `words.js`, `summary.js`, `store.js` (localStorage v2), `heard.js`, `demo.js`,
 `render.js` (program view, live, summary + text), `batch.js` (screens for

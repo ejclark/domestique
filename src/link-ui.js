@@ -25,6 +25,7 @@ import { tracker } from './close-reasons.js';
 import { box } from './kit/open/open.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
+import { say as tell } from './kit/say/said.js';
 
 const NAME_KEY = K.riderName;
 const $ = (id) => globalThis.document?.getElementById(id);
@@ -64,9 +65,8 @@ let sheet = null;
 /** Fill the sheet for one step. */
 function step({ title, say, code = '', scan = false, scanReply = false, friend = '' }) {
   const t = $('ls-title');
-  const s = $('ls-say');
   if (t) t.textContent = title;
-  if (s) s.textContent = say;
+  tell($('ls-say'), say);
   myCode = code;
   const qr = $('ls-qr');
   if (qr) {
@@ -127,10 +127,7 @@ async function startCam() {
   look();
 }
 
-function note(text) {
-  const s = $('ls-say');
-  if (s) s.textContent = text;
-}
+const note = (text) => tell($('ls-say'), text, { again: true });
 
 let role = '';
 

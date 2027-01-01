@@ -9,7 +9,8 @@ import { SYSTEMS } from '../../src/today/systems.js';
 import { dayOf, dayText, fitLine, isItem, leadOf, reasons, timeText, whenText } from '../../src/today/day.js';
 import { cleanWeek, loadWeek, saveWeek, plannedOn, timeOn, WEEK_KEY } from '../../src/today/week.js';
 import { drawDay, drawOne, drawWeek } from '../../src/today/draw.js';
-import { freshWellness, keptWellness, readDay } from '../../src/today/main.js';
+import { freshWellness, readDay } from '../../src/today/main.js';
+import { keptWellness } from '../../src/ride-pick.js';
 import { workoutSvg } from '../../src/strength/body-map.js';
 import { nightsSvg } from '../../src/today/sleep.js';
 import { aimText } from '../../src/today/ride.js';
@@ -172,7 +173,7 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(timeOn(loadWeek(s), 'ride', 1), 1080);
   assert.equal(timeOn(loadWeek(s), 'ride', 5), 600, 'weekends have their own time');
   assert.equal(saveWeek({ setItem() { throw new Error('full'); } }, WEEK), false);
-  assert.match(drawWeek(WEEK, { failed: true }), /role="alert"/);
+  assert.match(drawWeek(WEEK, { failed: true }), /data-urgent="true" data-said/);
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);
 });
 
