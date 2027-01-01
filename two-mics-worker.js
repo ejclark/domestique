@@ -7,6 +7,8 @@
 const STORE = 'moonshine-models-v1';
 /** Our mark in it: the model once came whole and worked. Without it the page says that there is something to download. */
 const WHOLE = '/two-mics/whole';
+/** The same, for the page that needs to know when each word was said: one more file, which their own list leaves out. Without it they answer with no times and no error (Jan 1). */
+const TIMED = '/two-mics/timed', TIMES = ['decoder_kv.ort', 'decoder_kv_with_attention.ort'], TIMES_BYTES = 82e6;
 const ARCH = { tiny: 2, small: 4, medium: 5 };
 let stream = null, due = false, sound = 0, busy = 0, told = 0;
 /** Our own ear for the end of a line: loud, and then so many tenths of a second quiet. Its makers' waits longer (cut, 0: only theirs). */
@@ -32,7 +34,16 @@ function pass() {
 /** No byte for this long and the download stops with a word, instead of a bar that stands still. */
 const STALL_MS = 30000;
 /** Their downloader shows a file only once it is stored whole, and gives up when there is no room to store it. This one shows it as it comes, and storing is a bonus. */
-const downloader = (AssetDownloader, onProgress) => new (class extends AssetDownloader {
+const downloader = (AssetDownloader, onProgress, timed) => new (class extends AssetDownloader {
+  downloadManifest(json) {
+    const m = JSON.parse(json), files = m.groups.flatMap((g) => g.files);
+    this.all = files.reduce((n, f) => n + f.size, timed ? TIMES_BYTES : 0);
+    const one = files.find((f) => f.name === TIMES[0]);
+    if (timed && one) m.groups[0].files.push({ name: TIMES[1], url: one.url.replace(...TIMES) });
+    return super.downloadManifest(JSON.stringify(m));
+  }
+  /** They know no total once one file's size is missing. */
+  inSession(all, body) { return super.inSession(all ?? this.all, body); }
   async fetchFile(url) {
     const store = await caches.open(STORE).catch(() => null);
     if (await store?.match(url).catch(() => null)) return super.fetchFile(url);
@@ -53,17 +64,17 @@ const downloader = (AssetDownloader, onProgress) => new (class extends AssetDown
 })({ onProgress });
 
 async function load(d) {
-  const { Transcriber, AssetDownloader } = await import(d.engine);
+  const { Transcriber, AssetDownloader } = await import(d.engine), timed = d.tune?.word_timestamps === 'true';
   let last = -1;
   const show = (got, all) => { const mb = Math.round(got / 1e6); if (mb !== last) { last = mb; postMessage({ k: 'loading', got, all }); } };
-  const t = await Transcriber.load({ language: 'en', modelArch: ARCH[d.size], options: d.tune, downloader: downloader(AssetDownloader, show) });
+  const t = await Transcriber.load({ language: 'en', modelArch: ARCH[d.size], options: d.tune, downloader: downloader(AssetDownloader, show, timed) });
   if (d.terms) t.setKeyterms(d.terms);
   stream = t.createStream({ updateInterval: d.every });
   const tell = (done) => ({ line }) => postMessage({ k: 'line', text: line.text ?? '', done, at: line.id, words: (line.words ?? []).map((w) => [w.text, w.start, w.end]) });
   stream.addListener({ onLineTextChanged: tell(false), onLineCompleted: tell(true), onError: (e) => postMessage({ k: 'fail', why: String(e.error) }) });
   stream.start();
   cut = d.cut;
-  await caches.open(STORE).then((c) => c.put(WHOLE, new Response('yes'))).catch(() => {});
+  await caches.open(STORE).then((c) => Promise.all([WHOLE, ...(timed ? [TIMED] : [])].map((m) => c.put(m, new Response('yes'))))).catch(() => {});
   postMessage({ k: 'ready' });
 }
 function hear(x) {
@@ -73,7 +84,7 @@ function hear(x) {
   if (!due) { due = true; setTimeout(pass, 0); }
 }
 onmessage = async ({ data: d }) => {
-  if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: Boolean(await (d.k === 'have' ? caches.has(STORE).then((is) => is && caches.open(STORE).then((c) => c.match(WHOLE))) : caches.delete(STORE)).catch(() => false)) }); return; }
+  if (d.k === 'have' || d.k === 'drop') { postMessage({ k: d.k, is: Boolean(await (d.k === 'have' ? caches.has(STORE).then((is) => is && caches.open(STORE).then((c) => c.match(d.timed ? TIMED : WHOLE))) : caches.delete(STORE)).catch(() => false)) }); return; }
   try { if (d.k === 'load') await load(d); else if (d.k === 'end') { stream.stop(); postMessage({ k: 'ended' }); } else if (stream) hear(d.x); } catch (e) {
     if (d.k === 'load' && !/download/.test(e?.message)) await caches.delete(STORE).catch(() => false); // whatever is wrong with what is kept, the next try starts afresh
     postMessage({ k: 'fail', why: String(e?.message ?? e).slice(0, 200) }); }

@@ -5,7 +5,7 @@
  * talks.json: what was put in and what the engine wrote. sounds.webm: the sound, one after the other, to measure again without the engine.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,16 +19,20 @@ execFileSync('sudo', ['apt-get', 'update', '-qq']);
 execFileSync('sudo', ['apt-get', 'install', '-y', '-qq', 'libttspico-utils', 'espeak-ng', 'ffmpeg']);
 await bring(join(dir, 'voice'));
 writeFileSync(join(dir, 'voice/moonshine/package.json'), '{"type":"module"}');
-const { Transcriber } = await import(pathToFileURL(join(dir, 'voice/moonshine/index.js')).href);
+const { Transcriber, AssetDownloader } = await import(pathToFileURL(join(dir, 'voice/moonshine/index.js')).href);
 const seed = Number(opt('--seed') ?? 1), all = talks(dir, seed);
-const t = await Transcriber.load({ language: 'en', modelArch: 4, options: { word_timestamps: 'true' } });
+/** With the file that times the words, as two-mics-worker.js adds it. */
+const downloader = new (class extends AssetDownloader { downloadManifest(json) { const m = JSON.parse(json), one = m.groups[0].files.find((f) => f.name === 'decoder_kv.ort'); m.groups[0].files.push({ name: 'decoder_kv_with_attention.ort', url: one.url.replace('decoder_kv', 'decoder_kv_with_attention') }); return super.downloadManifest(JSON.stringify(m)).then((files) => { console.log('the file that times words:', files.get('decoder_kv_with_attention.ort').byteLength); return files; }); } })();
+const t = await Transcriber.load({ language: 'en', modelArch: 4, options: { word_timestamps: 'true' }, downloader });
+const proof = t.transcribe(all[0].sound, { sampleRate: 16000 }).lines.flatMap((l) => l.words ?? []).length;
+if (!proof) { console.log('no times of words'); process.exit(1); }
 const lineOf = (l) => ({ text: l.text, start: l.startTime, sec: l.duration, words: (l.words ?? []).map((w) => [w.text, +w.start.toFixed(3), +w.end.toFixed(3)]) });
 /** Real people reading, about half a minute each: 20 of them, other ones with another seed. */
 execFileSync('curl', ['-sSfL', '-o', join(dir, 'r.tgz'), 'https://www.openslr.org/resources/31/dev-clean-2.tar.gz']);
 execFileSync('tar', ['xzf', join(dir, 'r.tgz'), '-C', dir]);
 const box = join(dir, 'LibriSpeech/dev-clean-2'), people = readdirSync(box).sort();
-const readers = people.map((who) => { const book = readdirSync(join(box, who)).sort()[0], parts = []; let n = 0; for (const f of readdirSync(join(box, who, book)).filter((x) => x.endsWith('.flac')).sort()) { if (n > 30 * 16000) break; const x = read16(join(box, who, book, f)); parts.push(x); n += x.length; } const sound = join32(parts); return { who, sound, words: t.transcribe(sound, { sampleRate: 16000 }).lines.flatMap((l) => (l.words ?? []).map((w) => [w.text, w.start, w.end])) }; });
-writeFileSync(join(out, 'words-at.json'), JSON.stringify(readers.map(({ who, words, sound }) => ({ who, sec: sound.length / 16000, words: words.slice(0, 40) }))));
+const readers = people.map((who) => { const book = readdirSync(join(box, who)).sort()[0], parts = [], used = []; let n = 0; for (const f of readdirSync(join(box, who, book)).filter((x) => x.endsWith('.flac')).sort()) { if (n > 30 * 16000) break; const x = read16(join(box, who, book, f)); parts.push(x); used.push(f); n += x.length; } const sound = join32(parts); const text = Object.fromEntries(readFileSync(join(box, who, book, readdirSync(join(box, who, book)).find((f) => f.endsWith('.trans.txt'))), 'utf8').trim().split('\n').map((l) => [l.split(' ')[0], l.slice(l.indexOf(' ') + 1)])); return { who, said: used.map((f) => text[f.replace('.flac', '')]).join(' '), sound, words: t.transcribe(sound, { sampleRate: 16000 }).lines.flatMap((l) => (l.words ?? []).map((w) => [w.text, w.start, w.end])) }; });
+writeFileSync(join(out, 'words-at.json'), JSON.stringify(readers.map(({ who, words, sound, said }) => ({ who, said, sec: sound.length / 16000, words: words.slice(0, 40) }))));
 all.push(...planted(readers.filter((r) => r.words.length > 30).slice(0, 38), seed));
 const raw = join(dir, 'all.f32');
 writeFileSync(raw, Buffer.concat(all.map((k) => Buffer.from(k.sound.buffer, k.sound.byteOffset, k.sound.byteLength))));

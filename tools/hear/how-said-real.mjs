@@ -48,6 +48,7 @@ try {
   const sec = await p.evaluate('window.play()');
   await new Promise((ok) => { setTimeout(ok, (sec - 6) * 1000); });
   await shot('2-talking-tv');
+  must(await p.evaluate(`document.querySelector('.shout').hidden`), 'it shouts though it hears');
   await new Promise((ok) => { setTimeout(ok, 8000); });
   const at = Date.now();
   await p.tap('#end');

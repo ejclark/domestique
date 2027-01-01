@@ -14,23 +14,61 @@ const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { document.documentElement.dataset.ready = 'how-said'; document.documentElement.dataset.state = state; };
 /** Longer than this and it ends by itself: the sound is held in memory. */
 const MOST_SEC = 300;
+/** What a microphone that is on never gives for long: even a quiet room hums. Below this for a few seconds it is muted, or gone. */
+const NOTHING = 1e-4, DEAF_SEC = 4;
+/** Long enough to have said something, s. */
+const NO_VOICE_SEC = 8;
 /** After his press the last words may still be on their way, ms. */
 const LATE_MS = 6000;
+
+/** Two low tones, for eyes that are elsewhere. */
+function alarm() {
+  const c = new AudioContext();
+  for (const at of [0, 0.35]) { const o = new OscillatorNode(c, { frequency: 330, type: 'triangle' }), g = new GainNode(c, { gain: 0.3 }); o.connect(g).connect(c.destination); o.start(at); o.stop(at + 0.22); }
+  setTimeout(() => c.close(), 1000);
+}
+/** Is he heard, at every moment: a bar that moves with his voice, the name of the microphone, and a shout when no sound comes. @param {MediaStreamTrack} track @param {() => boolean} voice some words came */
+function hearing(track, voice) {
+  const bar = el('i'), says = el('b', { textContent: 'Listening' }), shout = el('div', { className: 'shout', hidden: true }), node = el('div', { className: 'ear' }, el('span', {}, bar), says, el('small', { textContent: track.label }));
+  const from = performance.now();
+  let last = from, level = 0, deaf = false, lost = 0;
+  shout.setAttribute('role', 'alert');
+  node.ariaLive = 'off';
+  const look = () => {
+    const now = performance.now(), gone = (now - last) / 1000, was = deaf;
+    deaf = track.muted || gone > DEAF_SEC;
+    const unsure = !deaf && !voice() && now - from > NO_VOICE_SEC * 1000;
+    says.textContent = deaf ? 'No sound' : level > 0.12 ? 'I hear you' : lost ? `I hear you again. ${lost} s were lost.` : 'Listening';
+    node.classList.toggle('deaf', deaf);
+    if (deaf) lost = Math.round(gone);
+    if (deaf && !was) { alarm(); shout.replaceChildren(el('strong', { textContent: 'I can’t hear you' }), 'No sound comes from the microphone. Is it muted, or off for this page? What you say now is lost.'); }
+    else if (unsure && shout.hidden) shout.replaceChildren(el('strong', { textContent: 'No words yet' }), `I listen through “${track.label}”. Is that the right one? Click the icon left of the address to pick another.`);
+    shout.hidden = !deaf && !unsure;
+    document.title = deaf ? 'No sound! How you say it' : 'How you say it';
+  };
+  const clock = setInterval(look, 200);
+  return { node, shout, close: () => { clearInterval(clock); document.title = 'How you say it'; }, give: (x) => {
+    const loud = Math.hypot(...x) / Math.sqrt(x.length);
+    if (x.some((v) => Math.abs(v) > NOTHING)) last = performance.now();
+    level = Math.max(level * 0.8, Math.min(1, Math.max(0, 1 + Math.log10(loud + 1e-6) / 2.2)) ** 2); // 0 at about 1/160 of full, 1 at full
+    bar.style.scale = `${level.toFixed(2)} 1`;
+  } };
+}
 
 /** One talk, from the press to the words. */
 async function talk() {
   is('opening');
   const bar = el('progress', { max: 1, value: 0 }), note = p('Starting', 'small'), pieces = [], lines = new Map();
   bar.setAttribute('aria-label', 'How much has come');
-  let track = null, ears = null, lock = null, n = 0, drawn = () => {}, over = () => {};
-  const close = () => { ears?.close(); track?.stop(); lock?.release?.(); };
+  let track = null, ears = null, lock = null, ear = null, n = 0, drawn = () => {}, over = () => {};
+  const close = () => { ear?.close(); ears?.close(); track?.stop(); lock?.release?.(); };
   try {
     show(h1('Allow the microphone'), p('Chrome asks at the top left of the window.'));
     track = (await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } })).getAudioTracks()[0]; // with its gain evened out, a loud word is no louder than the rest
     lock = await navigator.wakeLock?.request('screen').catch(() => null);
     show(h1('Getting ready to listen'), bar, note);
     const died = new Promise((_, no) => {
-      ears = pageEar({ engine: ENGINE, worker, sound: async () => track, every: 0.3, tune: { word_timestamps: 'true' }, heard: (x) => { pieces.push(x); n += x.length; drawn(); if (n > MOST_SEC * 16000) over(); }, tell: (k, d) => {
+      ears = pageEar({ engine: ENGINE, worker, sound: async () => track, every: 0.3, tune: { word_timestamps: 'true' }, heard: (x) => { pieces.push(x); n += x.length; ear?.give(x); drawn(); if (n > MOST_SEC * 16000) over(); }, tell: (k, d) => {
         if (k === 'loading' && d.all) { bar.value = d.got / d.all; note.textContent = d.got < d.all ? `${Math.round(d.got / 1e6)} of ${Math.round(d.all / 1e6)} MB` : 'All here. Waking it up.'; }
         if (k === 'line') { lines.set(d.at, d); drawn(); }
         if (k === 'fail') no(new Error(d.why));
@@ -39,7 +77,8 @@ async function talk() {
     await Promise.race([ears.load(), died]);
     const live = el('div', { className: 'live' }, 'Go ahead, talk.'), clock = p('', 'small'), end = button('I’m done', 'end', () => over(), 'last');
     drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = `${Math.floor(n / 16000 / 60)}:${String(Math.floor(n / 16000) % 60).padStart(2, '0')}`; };
-    show(clock, live, p('Not sure where to start? What bothered you in the app today, and what should it have done?', 'small'), end);
+    ear = hearing(track, () => lines.size > 0);
+    show(el('div', { className: 'top' }, ear.node, clock), ear.shout, live, p('Not sure where to start? What bothered you in the app today, and what should it have done?', 'small'), end);
     end.focus({ preventScroll: true });
     new ears.Recognition().start();
     is('talking');
@@ -74,6 +113,7 @@ const tally = () => { const n = all().length, w = wrong().length; main.querySele
 function finish(x, lines) {
   const words = lines.flatMap((l) => l.words.map(([word, from, to]) => ({ word, from, to })));
   const said = marks(measure(x, words));
+  if (words.length < 5 && lines.map((l) => l.text).join(' ').split(' ').length > 9) { show(h1('It heard you, but not when'), p('The part of the listener that times your words didn’t come along. This is a fault of ours; your words are gone.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   if (words.length < 5) { show(h1('It heard almost nothing'), p('Is the right microphone picked? Click the icon left of the address to see.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   const heard = el('div', { className: 'talk heard' });
   for (const w of said.words) {
@@ -102,11 +142,11 @@ async function begin() {
   }
   if (!(await ready('how-said').catch(() => true))) return;
   if (!globalThis.crossOriginIsolated) { show(h1('The page couldn’t set itself up'), p('Nothing was downloaded.'), button('Load it again', 'start', () => location.reload(), 'last')); return is('unable'); }
-  const have = await store('have');
+  const have = await store('have', true), part = !have && await store('have'), mb = part ? 82 : 247;
   show(h1('How you say it, beside what you say'), p('Talk for a minute or two, about anything. Then you see your words twice: as Claude gets them today, and with the silences, the words you lean on and the changes of pace.'),
-    p(`Your voice stays in this page and is gone when you close it. Nothing is sent, and your words leave only if you copy them. ${have ? 'The listener is already here.' : 'The listener downloads 165 MB once, from its makers, Moonshine.'}`, 'small'),
-    button(have ? 'Start talking' : 'Download 165 MB and start', 'start', talk, 'last'));
-  if (have) main.append(button('Delete the 165 MB', 'drop', async () => { await store('drop'); begin(); }, 'quiet'));
+    p(`Your voice stays in this page and is gone when you close it. Nothing is sent, and your words leave only if you copy them. ${have ? 'The listener is already here.' : `${part ? 'The listener is here; the part that times your words' : 'The listener'} downloads once, ${mb} MB, from its makers, Moonshine.`}`, 'small'),
+    button(have ? 'Start talking' : `Download ${mb} MB and start`, 'start', talk, 'last'));
+  if (have) main.append(button('Delete the 247 MB', 'drop', async () => { await store('drop'); begin(); }, 'quiet'));
   main.querySelector('#start').focus({ preventScroll: true });
   is('start');
 }

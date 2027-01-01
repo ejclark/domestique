@@ -29,6 +29,8 @@ export async function walkSaid(p, { shot = async () => {} } = {}) {
   await p.waitFor(`/garden/.test(document.querySelector('.live')?.textContent)`, 'his words while he talks');
   await p.evaluate('new Promise((ok) => setTimeout(ok, TALKS * 1000 + 400))');
   await shot('2-talking');
+  await p.waitFor(`/^I can’t hear you/.test(document.querySelector('.shout:not([hidden])')?.innerText)`, 'a shout once the microphone gives nothing', 8000);
+  await shot('2b-deaf');
   await p.tap('#end');
   await p.waitFor(state('done'), 'the marks', 15000);
   await shot('3-marks');

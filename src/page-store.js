@@ -5,8 +5,8 @@
 const SITE = new URL('../', import.meta.url).href;
 export const ENGINE = `${SITE}two-mics/voice/index.js`;
 export const worker = () => new Worker(`${SITE}two-mics-worker.js`, { type: 'module' });
-/** The model's store is the worker's: is it there, or away with it. @param {'have'|'drop'} k @returns {Promise<boolean>} */
-export const store = (k) => new Promise((ok) => { const w = worker(), end = (yes) => { w.terminate(); ok(yes); }; w.onmessage = ({ data }) => { if (data.k === k) end(data.is); }; w.onerror = () => end(false); w.postMessage({ k }); });
+/** The model's store is the worker's: is it there, or away with it. @param {'have'|'drop'} k @param {boolean} [timed] with the file that times each word @returns {Promise<boolean>} */
+export const store = (k, timed = false) => new Promise((ok) => { const w = worker(), end = (yes) => { w.terminate(); ok(yes); }; w.onmessage = ({ data }) => { if (data.k === k) end(data.is); }; w.onerror = () => end(false); w.postMessage({ k, timed }); });
 
 /** Loaded for the second time, with its helper in place. */
 const AGAIN = '?again';

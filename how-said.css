@@ -1,6 +1,15 @@
 /* How you say it (how-said.html): the same words twice, side by side, read from across a room. A mark says in words what was heard, so nothing has to be learned. */
 .hs main { max-width: 1500px; }
 .hs .live { flex: 1; display: flex; align-items: center; color: var(--strong); font: 600 clamp(36px, 4.6vw, 74px)/1.25 var(--font-text); text-wrap: pretty; }
+.hs .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hs .ear { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.hs .ear span { width: min(260px, 30vw); height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 25%, transparent); overflow: hidden; }
+.hs .ear i { display: block; height: 100%; scale: 0 1; transform-origin: left; background: var(--go); transition: scale .1s linear; }
+.hs .ear b { color: var(--strong); font: 700 24px/1.2 var(--font-text); }
+.hs .ear small { color: var(--muted); font-size: 16px; }
+.hs .shout { margin: 20px 0 0; padding: 20px 28px; border-radius: 18px; background: var(--warn); color: var(--on-warn); font: 500 clamp(20px, 1.7vw, 28px)/1.35 var(--font-text); }
+.hs .shout[hidden] { display: none; }
+.hs .shout strong { display: block; font-size: 1.7em; line-height: 1.2; }
 .hs .pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px 56px; align-items: start; }
 .hs h2 { margin: 0 0 14px; color: var(--muted); font: 700 20px/1.2 var(--font-text); }
 .hs .talk { font-size: clamp(24px, 2.1vw, 34px); line-height: 1.5; }
