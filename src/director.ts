@@ -25,6 +25,7 @@ export const KINDS = {
   // line, and it starts no quiet gap of its own, so a nudge or warning right after it still plays
   report: { p: 2, quiet: 8000 },
 };
+export type Kind = keyof typeof KINDS;
 
 /** Lines the coach says that read better as a chime. */
 export const AS_CHIME = [[/^Back in your band\.?$/, 'good']];
@@ -61,7 +62,7 @@ export class Director {
    * @param o urgent: now, even over the rider
    * @returns whether it was spoken (or chimed), or a step is kept until the rider has finished
    */
-  say(text: string, kind: keyof KINDS = 'info', { urgent = false }: {urgent?: boolean} = {}): boolean {
+  say(text: string, kind: Kind = 'info', { urgent = false }: {urgent?: boolean} = {}): boolean {
     if (!text) return false;
     const now = this.now();
     for (const [re, tone] of AS_CHIME) if (re.test(text.trim())) return this.tone(tone);

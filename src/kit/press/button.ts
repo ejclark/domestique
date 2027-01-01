@@ -18,6 +18,7 @@ export const DOES = {
   open: 'shows or hides something, or goes to another step or screen, or shuts this one',
   run: 'anything else it sets going',
 };
+export type Does = keyof typeof DOES;
 
 /** Follows from the values, or belongs to another part: refused when written by hand. */
 const OURS = /^(aria-(label|labelledby|pressed|expanded|checked|selected|current|haspopup)|role|data-(does|part))$/;
@@ -48,6 +49,10 @@ function marks(words, { does, ...is }) {
   return [...out, ['data-part', 'atom.action'], ['data-does', does]];
 }
 
+/** What the button writes from its values. Written by hand beside them, each could say something else. */
+type Ours = 'role' | 'data-does' | 'data-part' | `aria-${'label' | 'labelledby' | 'pressed' | 'expanded' | 'checked' | 'selected' | 'current' | 'haspopup'}`;
+export type Press = { does: Does, open?: boolean, about?: string, named?: string } & { [K in Ours]?: never } & { [attribute: string]: string | number | boolean | null | undefined };
+
 /**
  * @param words what it says, as HTML: whoever calls it has made it safe already (esc), as beside any other text. Words only: a picture needs another part
  * @param is
@@ -55,12 +60,12 @@ function marks(words, { does, ...is }) {
  *   named: the whole name instead, where the words stand in the middle of it; the rest are its attributes, in the order they are written, values as HTML too. true writes the name alone (disabled), false and nothing leave it out;
  *   for data-… true and false are words, and are written. No type is assumed: without one it sends the form it stands in, as in HTML.
  * */
-export const action = (words: string, is: {does: keyof DOES, open?: boolean, about?: string, named?: string} & Record<string, string|number|boolean|null|undefined> = {}): string => `<button${marks(words, is).map(([k, v]) => (v === true && !/^(data|aria)-/.test(k) ? ` ${k}` : put(k, v))).join('')}>${words}</button>`;
+export const action = (words: string, is: Press): string => `<button${marks(words, is).map(([k, v]) => (v === true && !/^(data|aria)-/.test(k) ? ` ${k}` : put(k, v))).join('')}>${words}</button>`;
 
 /**
  * The same button as an element, for a screen that builds with elements. Words and values are plain text here, not HTML.
  * */
-export function actionNode(words: string, is: Parameters<typeof action>[1], onPress: ((e: Event) => void)|null = null, doc: Document = document): HTMLButtonElement {
+export function actionNode(words: string, is: Press, onPress: ((e: Event) => void)|null = null, doc: Document = document): HTMLButtonElement {
   const b = doc.createElement('button');
   for (const [k, v] of marks(words, is)) b.setAttribute(k, v === true && !/^(data|aria)-/.test(k) ? '' : String(v));
   b.textContent = words;

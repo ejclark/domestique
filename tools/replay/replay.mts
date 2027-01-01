@@ -22,7 +22,7 @@ import { installFakeDom, memoryStorage } from './fake-dom.mts';
 import { Rider, askedWatts, logReadings, wattsAt } from './riders.mts';
 import { LTHR_OF_MAX } from '../../src/heart-model.ts';
 import { Coach, DEFAULT_BAND } from '../../src/coach.ts';
-import { Director, speechMs } from '../../src/director.ts';
+import { Director, speechMs, type Kind } from '../../src/director.ts';
 import { Workout } from '../../src/workout.ts';
 import { PLANS } from '../../src/plan.ts';
 import { minuteCue } from '../../src/cue.ts';
@@ -53,7 +53,7 @@ export function replay(o: ReplayOptions = {}): {lines: Array<{t: number, text: s
     const rider = log ? null : o.source ?? new Rider(persona, { seed, maxHr, ftp, lthr, ...heart });
     const readings = log ? logReadings(log) : null;
     const director = new Director({ speak() {}, chime: (kind) => chimes.push({ t: vt - START, kind }), now: () => vt });
-    const say = (text, kind = 'info') => {
+    const say = (text, kind: Kind = 'info') => {
       if (!text) return false;
       const spoken = director.say(text, kind);
       const chime = AS_CHIME.some(([re]) => re.test(text.trim())); // played as a tone, not words
@@ -64,7 +64,7 @@ export function replay(o: ReplayOptions = {}): {lines: Array<{t: number, text: s
     const coach = new Coach({ mode, opts });
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: maxHr, power: ftp, ...(lthr ? { lthr } : {}) };
-    const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
+    const workout = new Workout({ say: (t, k: Kind = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
     if (!workout.start(coach, vt, quick, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
 
     const total = readings ? readings.length : o.seconds ?? Math.round((workout.plan ? workout.plan.total() : 1140000) / 1000) + 60;

@@ -30,10 +30,10 @@ const no = (why) => { throw new Error(`hold.repeat: ${why}`); };
  * @returns say the names anew, when what a step comes to has changed
  *   turns: what changes. name: the button's name round its word ("This step 1 percent harder"). shows: the id of what shows the number that changes. step: one notch
  */
-export function holdToRepeat(less: HTMLButtonElement, more: HTMLButtonElement, { turns, name, shows, step }: {turns: keyof TURNS, name: (word: string) => string, shows: string, step: (by: -1|1) => void}): (name: (word: string) => string) => void {
+export function holdToRepeat(less: HTMLButtonElement, more: HTMLButtonElement, { turns, name, shows, step }: {turns: keyof typeof TURNS, name: (word: string) => string, shows: string, step: (by: -1|1) => void}): (name: (word: string) => string) => void {
   const words = Object.hasOwn(TURNS, turns ?? '') ? TURNS[turns] : no(`say what it changes (turns), one of ${Object.keys(TURNS).join(', ')}; this said ${turns}`);
   if (!shows) no('say what shows the change (shows)');
-  const pair = [[less, -1, words[0]], [more, 1, words[1]]];
+  const pair: [HTMLButtonElement, -1|1, string][] = [[less, -1, words[0]], [more, 1, words[1]]];
   /** Both names, each round its own word. */
   const say = (named) => { for (const [btn, , word] of pair) {
     const said = named(word);

@@ -14,6 +14,7 @@
  */
 
 import { flash } from './fx.ts';
+import type { Kind } from './director.ts';
 import { bandOf } from './plan.ts';
 import { feelCue, HR_SHORT_SEC } from './instructions.ts';
 import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.ts';
@@ -120,7 +121,7 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
  * @returns
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind: 'power'|'hr'|'speed', change: 'lost'|'back', { mode, planned, fallback = null, reads = null, target = '' }: {mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}): {screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean} {
+export function lossLine(kind: 'power'|'hr'|'speed', change: 'lost'|'back', { mode, planned, fallback = null, reads = null, target = '' }: {mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}): {screen: string, say: string|null, kind: Kind, tone: 'warn'|'bad', act?: boolean} {
   const n = NAME[kind];
   const coached = kind === mode;
   const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
