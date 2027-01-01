@@ -1,0 +1,271 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "localStorage.setItem(`domestique:strength:warm-up`,`1`)"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Progress | Body | Gear | Plan | Thighs | Gym buddy can't chat › | Start | Mon | Bench | Tue | Thighs | Wed | Rest | Thu | Incline | Fri | Hips | Sat | Rest | Sun | Rest | Squat | − | 15 | lb each | + | 3 × 10 | Leg curl | − | 5 | lb | + | 3 × 13 | Romanian deadlift | − | 15 | lb each | + | 3 × 10 | Leg extension | − | 10 | lb | + | 3 × 14 | One-leg | calf raise | − | 20 | lb | + | 3 × 13",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 9
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Thighs and calves.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 8
+   },
+   "coach": [
+    "-0.1 s: Two-minute warm-up first? Say “go” or “skip”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "warm",
+    "words": "Back | End workout | Arm swings, Slow squats, Band pull-aparts | Two-minute warm-up first? | Say “go” or “skip” | Go | Skip",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "skip",
+    "wait": 12
+   },
+   "coach": [
+    "0.1 s: First up, dumbbell squat, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:19 | End workout | Say “ready” | Dumbbell squat | 8 | reps | 7.5 | lb | How to do it | Swap this lift | Skip this lift | − | Lighter | 15 | lb each | 7.5 to warm up | + | Heavier | I'm ready",
+    "bar": "First up, dumbbell squat, 7.5 pounds each hand. Dial both ends in the cradle. Shake it: no plate moves. A dumbbell in each hand, arms hanging. Palms face your legs. Say ready.",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "run": 60
+   },
+   "coach": [
+    "0.4 s: No Claude key, so I run the sets and write down what you say."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:19 | End workout | Say “ready” | Dumbbell squat | Thighs level with the floor | 8 | reps | 7.5 | lb | How to do it | Swap this lift | Skip this lift | − | Lighter | 15 | lb each | 7.5 to warm up | + | Heavier | I'm ready",
+    "bar": "No Claude key, so I run the sets and write down what you say.",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 6
+   },
+   "coach": [
+    "-0.2 s: 8 reps. Say done."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 8 | Go",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "run": 25
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 6 | / 8 | At 8, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 8
+   },
+   "coach": [
+    "-0.3 s: Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 0:37 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "what's next",
+    "wait": 9
+   },
+   "coach": [
+    "0.1 s: Dumbbell squat, 10 pounds each hand. A dumbbell in each hand, arms hanging. Palms face your legs. Warm-up 2 of 2, 5 reps."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 0:27 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Dumbbell squat, 10 pounds each hand. A dumbbell in each hand, arms hanging. Palms face your legs. Warm-up 2 of 2, 5 reps.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "make it fifteen pounds",
+    "wait": 6
+   },
+   "coach": [
+    "0.0 s: Dumbbell squat, 15 pounds each hand. Warm up with 10 pounds each hand."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | 0:19 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Dumbbell squat, 15 pounds each hand. Warm up with 10 pounds each hand.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "go back",
+    "wait": 6
+   },
+   "coach": [
+    "-0.1 s: Undone."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | Rep 1 | 0:24 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "stop",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: Paused. Say carry on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | Rep 3 | 0:24 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Paused. Say carry on.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "carry on",
+    "wait": 8
+   },
+   "coach": [
+    "0.7 s: Carrying on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:19 | Rest | Rep 5 | 0:16 | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "end workout",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: End the workout here?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:19 | Say “ready” | Dumbbell squat | Warm-up 2 of 2 | 5 | reps | End the workout here?",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 9
+   },
+   "coach": [
+    "0.0 s: 0 sets in 1 minute. Same weights next time, a rep more. Anything to change next time?"
+   ],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Thighs and calves, not started | Done | Copy report | Nothing to save: no sets were done. | Lifts are kept in this device only. | Sign in to keep a copy | Report for the chat | Everything said in your last workout. | Copy report | Delete from this device | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it. | Read it first",
+    "bar": "Anything to change next time? | Say it, like “the rests are too long” | Nothing",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "error": "page: TypeError: Cannot read properties of undefined (reading 'liftOpen')"
+  }
+ ],
+ "errors": []
+}
