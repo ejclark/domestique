@@ -85,7 +85,9 @@ export const setsScenario = {
           const moved = await until(on, (i) => i === next); no(moved === next, 'the arrow doesn\'t pick the next one'); const stands = await ask('of', all[next].key); no(stands?.on === 1, `${stands?.on} are picked at once`); no(stands?.at, 'the place is lost after an arrow');
           await press('Tab'); no((await ask('at'))?.group !== b.group, 'Tab stays in the group');
           const last = all[(next + 1) % all.length]; if (further?.includes('wk-more')) await p.evaluate(`if (document.body.dataset.wk !== 'open') document.getElementById('wk-more').click()`);
-          if (await tap(last.key)) { const now = await until(() => ask('of', last.key), (s) => s?.says === 'true'); no(now?.says === 'true' && now.on === 1, 'pressed, and it isn\'t the one that is picked'); set[last.key] = 'true'; }
+          if (await tap(last.key)) { const now = await until(() => ask('of', last.key), (s) => s?.says === 'true'); no(now?.says === 'true' && now.on === 1, 'pressed, and it isn\'t the one that is picked');
+            let end = last; if (all.length === 2 && at.startsWith('strength')) { await ask('to', last.key); await press('ArrowRight'); end = all[next]; } // of two, the last is the one it began with: one not kept would look right (elsewhere such a pair changes the numbers beside it)
+            set[end.key] = 'true'; }
         } else if (b.tag === 'select') { const other = await p.evaluate(`[...document.querySelector(${JSON.stringify(b.key)}).options].map((o) => o.value).find((v) => v !== ${JSON.stringify(was.says)} && v !== 'off')`); await ask('put', b.key, other); no((await ask('of', b.key)).says === other, `set to ${other}, and it says something else`);
         } else if (b.part === 'number') {
           const from = (await ask('of', b.key)).says; await type(b.key, String(Number(b.max) * 10 + 9)); const now = await until(() => ask('of', b.key), (s) => s?.wrong); no(now?.says === from, `${Number(b.max) * 10 + 9} can't be, and it says ${now?.says}, not ${from}`); no(now?.wrong, 'says nothing about a number that can\'t be');
