@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--require",
+  "--only",
+  "what to avoid is right beside",
+  "--unheard"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 31
+}
