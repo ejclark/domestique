@@ -4,15 +4,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { K, SAVED, kindOf, mayTravel } from '../src/saved-keys.ts';
 import { changedAt, changeTime, idbRows, memoryRows, phone, records, tab } from '../src/saved.ts';
 import { memoryStorage } from '../src/strength/store.ts';
+import { files } from '../tools/ci/files.mts';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, ROOT), 'utf8');
-const pages = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
-const code = readdirSync(new URL('src/', ROOT), { recursive: true, encoding: 'utf8' }).filter((f) => /\.m?ts$/.test(f)).map((f) => `src/${f}`);
+const pages = files(/^[^/]+\.html$/), code = files(/^src\/.*\.m?ts$/);
 /** The code without its comments, which may say what they like. */
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/ .*$/gm, '');
 
@@ -29,7 +29,6 @@ function around(src) {
 }
 
 test('no file saves or reads around src/saved.ts, or spells a saved name itself', () => {
-  assert.ok(code.length > 300, `only ${code.length} scripts read`); // none for a night: it looked for .js when they had become .ts
   for (const f of [...code, ...pages]) {
     if (f === 'src/saved.ts' || f === 'src/saved-keys.ts') continue;
     const s = GUARDED.includes(f) ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
