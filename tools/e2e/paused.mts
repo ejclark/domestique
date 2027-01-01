@@ -47,7 +47,6 @@ export const pausedScenario = {
     await p.go(`${base}ride.html`);
     await p.waitFor('window.started', 'the page');
     await p.evaluate(`localStorage.setItem('ride-coach:lab', '{"partner":true,"trial":true}'); localStorage.setItem('domestique:views-added', '["dial","lap","all"]'); window.started = false`);
-    await p.waitFor('navigator.serviceWorker.controller', 'the service worker'); // as in realRide: loaded again while it starts, a page can be left without one
     await realRide(p, { url: base, run });
     const legs = (watts) => p.evaluate(`Object.assign(rehearsal.ble, { watts: ${watts}, rpm: ${watts ? 88 : 0}, hr: 150 })`);
     await p.evaluate('rehearsal.held = true');
