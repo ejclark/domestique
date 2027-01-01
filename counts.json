@@ -1,0 +1,38 @@
+[
+ {
+  "name": "side-rest-after-pull-laptop",
+  "words": 61,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 30,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Incline Start 30 min Undo Mon Bench Tue Thighs Wed Incline Thu Rest Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ },
+ {
+  "name": "side-rest-after-pull-phone",
+  "words": 59,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 30,
+  "low": [
+   "Undo"
+  ],
+  "scroll": false,
+  "text": "Progress Body map Plan Incline Start 30 min Undo Mon Bench Tue Thighs Wed Incline Thu Rest Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ }
+]
