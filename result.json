@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/laptop-switch.mts",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 165
+}
