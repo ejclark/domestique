@@ -4,8 +4,8 @@
 /* The week stands on top of a laptop's first screen (strength-start.css), so there the line goes to the foot, under the lifter, and he makes room for it */
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine), (orientation: portrait) and (min-width: 600px) {
   .st-lift main:has(> #pick:not([hidden], [data-more="true"], [data-open="true"])) > .st-follow { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .st-lift main:has(> .st-follow:not([hidden])) > #pick:not([data-more="true"], [data-open="true"]) > .st-day-map { align-self: start; }
-  .st-lift main:has(> .st-follow:not([hidden])) > #pick:not([data-more="true"], [data-open="true"]) .st-day-fig img { height: min(338px, calc(100 * var(--dvh, 1dvh) - 156px)); }
+  .st-lift main:has(> .st-follow:not([hidden])) > #pick:not([data-more="true"], [data-open="true"]) > .st-day-map { align-self: start; margin-top: 82px; }
+  .st-lift main:has(> .st-follow:not([hidden])) > #pick:not([data-more="true"], [data-open="true"]) .st-day-fig img { height: min(330px, calc(100 * var(--dvh, 1dvh) - 164px)); }
 }
 .st-lift .st-follow[hidden] { display: none; }
 .st-follow p { margin: 0; color: var(--text); font: 600 15px/1.25 var(--font-text); white-space: nowrap; }

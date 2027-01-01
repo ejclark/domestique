@@ -256,7 +256,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
   & a { min-height: 40px; padding: 2px 9px; gap: 6px; } & svg { width: 20px; } & a[data-state="out"] svg { display: none; }
 }
 body.st-lift:has(#follow:not([hidden])) > p[data-home] { display: none; }
-body.st-lift:has(> p[data-home] a) #pick:not([data-more="true"], [data-open="true"]) { & > .st-day-map { align-self: start; } & .st-day-fig img { height: min(338px, calc(100 * var(--dvh, 1dvh) - 156px)); } } }` }));
+body.st-lift:has(> p[data-home] a) #pick:not([data-more="true"], [data-open="true"]) { & > .st-day-map { align-self: start; margin-top: 82px; } & .st-day-fig img { height: min(330px, calc(100 * var(--dvh, 1dvh) - 164px)); } } }` }));
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:50%;top:4px;translate:-50%;z-index:99;margin:0;padding:3px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';

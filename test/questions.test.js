@@ -60,6 +60,7 @@ test('agree: a number said is a number shown, a count adds up, and what is lost 
   assert.match(length(51)[0], /34 min in one place and 51/);
   const other = (back) => no('agree', { moments: [...at(1, '', 'Easy day', 'about 34 min', ...back), ...at(5, '', 'Your next workout', 'Day A, today, about 49 min')] });
   assert.deepEqual(other(["Back to today's Day A"]), [], 'another workout than today\'s is on the screen, and it says so');
+  assert.deepEqual(other(['Back to', "today's Day A"]), [], 'on two lines too');
   assert.match(other([])[0], /34 min in one place and 49/);
   const lost = (now) => no('agree', { rows: [says(1, 'Keep riding, power lost. Go by feel.'), says(20, 'Power back.')], moments: at(9, 'ride', now, 'Next: 212–240 W') });
   assert.deepEqual(lost('Feel 6–7 of 10'), []);
