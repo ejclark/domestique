@@ -933,7 +933,8 @@ function begin(demo, picked = null, open = null, rest = null) {
   } else {
     const kit = store.kit;
     const steps = (w) => goOnSteps(stepsFor(w, kit), w.items);
-    const hurt = new HurtAsk({ storage: phone, workout: picked ?? vm.workout, kit, sessions: store.sessions, misses: store.data.misses, now, onDay: (w) => run?.hurt === hurt && fitDay(w, steps(w)), onClose: (o) => run?.hurt === hurt && hurtOver(o) });
+    let hurt: HurtAsk|null = null; // it fits the day while it is being made, when something hurt a moment ago: a const isn't there yet then, and Start did nothing
+    hurt = new HurtAsk({ storage: phone, workout: picked ?? vm.workout, kit, sessions: store.sessions, misses: store.data.misses, now, onDay: (w) => run?.hurt === hurt && fitDay(w, steps(w)), onClose: (o) => run?.hurt === hurt && hurtOver(o) });
     const workout = hurt.workout; // an answer from a moment ago already counts
     const session = new Session(steps(workout));
     session.sore = hurt.sore.length > 0;
