@@ -15,6 +15,7 @@ export const js = (text: string): string => plain(text).replace(/\.(m?)ts(?=['"`
 
 /** The same file without its types, its names as they are: for a tool that loads the scripts itself, off the disk. */
 export function plain(text: string): string {
+  if (!node.stripTypeScriptTypes) return text; // a Node before 22.13 has no stripper: only the laptop's copy runs on one, and it is plain already (tools/local/for-laptop.mts)
   const warn = process.emitWarning; process.emitWarning = () => {}; // "experimental", once a run: Node runs all our tools by this very code
   try { return node.stripTypeScriptTypes(text); } finally { process.emitWarning = warn; }
 }
