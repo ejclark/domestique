@@ -28,7 +28,7 @@ const CARD = `{ const p = WebGL2RenderingContext.prototype, was = p.getParameter
 export const lifterSwapScenario = {
   name: 'the flat figure is never swapped for the 3D one while it is being read',
   async run() {
-    const site = await serve(), p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, 412, 915, { before: LATE + CARD, ready: `document.documentElement?.dataset.ready === 'strength'` });
+    const site = await serve(), p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, 412, 915, { before: LATE + CARD, ready: `document.documentElement?.dataset.ready === 'strength'` });
     const rest = (ms) => new Promise((ok) => setTimeout(ok, ms)), shot = (id) => p.run(`show('${id}')`);
     const until = async (what, why, ms = 30000) => { for (const t = Date.now(); !(await p.run(what)); await rest(100)) if (Date.now() - t > ms) throw new Error(`timed out waiting for ${why}`); };
     const shows = () => p.run(`(() => { const f = document.getElementById('demo-fig'); return f.hidden ? 'nothing' : f.querySelector('.st-3d') ? '3D' : f.querySelector('.st-coming') ? 'the sign' : f.querySelector('svg') ? 'flat' : 'nothing'; })()`);

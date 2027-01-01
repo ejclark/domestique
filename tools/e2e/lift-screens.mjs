@@ -94,7 +94,7 @@ const walk = (name, store) => ({
   async run(p, base) {
     const seed = store ? `;if (!localStorage.getItem('domestique:strength:v2')) localStorage.setItem('domestique:strength:v2', ${JSON.stringify(JSON.stringify(store()))});` : '';
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) + seed });
-    await p.go(`${base}strength.html?day=easy`);
+    await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const say = (t) => p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`);
@@ -186,7 +186,7 @@ export const liftHandsScenario = {
     // always the same time of day, one with wide figures in it: "Done by 10:48" once took a line more than "Done by 9:40", and this passed or failed by the hour it ran at
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http') && !sessionStorage.getItem('rehearsal:clock')) sessionStorage.setItem('rehearsal:clock', new Date(new Date().setHours(34, 26, 0, 0)).getTime());` });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-    await p.go(`${base}strength.html?day=easy`);
+    await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);
     const say = async (t) => { await p.evaluate(`rehearsal.ear.say(${JSON.stringify(t)})`); await run(4000); };
@@ -266,7 +266,7 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 export const liftReloadScenario = {
   name: 'a page that loads again in the middle of a lift goes on by itself',
   async run(p, base) {
-    const page = `${base}strength.html?day=easy`;
+    const page = `${base}strength.html?look=easy`;
     const ready = `document.documentElement.dataset.ready === 'strength' && window.rehearsal`;
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${worldSource({ killed: true })};navigator.permissions.query = async ({ name }) => ({ state: name === 'microphone' ? (sessionStorage.getItem('mic') ?? 'granted') : 'prompt' });` });
     const run = (ms) => p.evaluate(`rehearsal.run(${ms})`);

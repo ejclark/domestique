@@ -53,7 +53,7 @@ test('Q: "What will Monday be?" The next workout is sized for its own day, not f
   assert.match(fri.buildUp, /^Week 2 of 2/);
   assert.equal(fri.today.meta, programView(see(7, fullWeek(0))).today.meta);
   const three = [-14, -12, -10, -7, -5].map((n, k) => did(['f3a', 'f3b', 'f3c'][k % 3], n));
-  const move = programView(see(-4, three, { was: 3 }));
+  const move = programView(see(-2, three, { was: 3 }));
   assert.equal(move.buildUp, '', 'lifting for two weeks already: Monday is the whole plan');
   assert.doesNotMatch(move.note.sub, /lighter/);
 });
@@ -95,11 +95,11 @@ test('Q: "Does an easy day hold me down?" What was light on purpose opens at tha
 });
 
 test('Q: "I just lifted. Now what?" The evening of an easy day before the plan starts says done, and offers no more', () => {
-  const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21) }));
+  const v = programView(see(-4, [did(EASY, -4)], { now: at(-4, 21), planAt: at(-4) }));
   assert.deepEqual([v.today.rest.word, v.today.rest.next], ['Done', 'Next: Bench and rows on Monday, about 27 min.']);
   assert.equal(v.bonus.offer, false);
   assert.match(v.today.header, /^Next: Monday · Bench and rows/);
-  const next = programView(see(-3, [did(EASY, -4)]));
+  const next = programView(see(-3, [did(EASY, -4)], { planAt: at(-4) }));
   assert.deepEqual([next.today.rest.word, next.bonus.offer], ['Rest day', true]);
 });
 

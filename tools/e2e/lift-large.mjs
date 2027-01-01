@@ -45,7 +45,7 @@ export const liftLargeScenario = {
     for (const [days, day, sizes] of DAYS) {
       await seed(days);
       for (const [what, width, height, hand] of sizes) {
-        await size(width, height, hand); await p.go(`${base}strength.html?day=${day}&at=${width}`); await p.waitFor(READY, `${day} on ${what}`);
+        await size(width, height, hand); await p.go(`${base}strength.html?look=${day}&at=${width}`); await p.waitFor(READY, `${day} on ${what}`);
         const n = await p.evaluate(`[...document.querySelectorAll('.st-day-go')].filter((e) => e.checkVisibility()).length`); if (!hand && !n) { bad.push(`${what}, ${day}: nothing on the list opens`); continue; }
         await p.evaluate(`(${hand} ? document.querySelector('#plan .st-tile-go') : document.querySelector('.st-day-go')).click()`);
         await drawn(); await shot(`${what}, ${day}`);
@@ -57,7 +57,7 @@ export const liftLargeScenario = {
     await still(false);
     const tell = () => { if (bad.length) throw new Error(`${bad.length}: ${bad.slice(0, 14).join('; ')}`); };
     // what he does there: well, the mistake, held by a click; every lift's words fit their line
-    await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
+    await seed(4); await size(1512, 860, false); await p.go(`${base}strength.html?look=u4a`); await p.waitFor(READY, 'the laptop'); await shot('laptop, the day');
     const part = async (want) => { const says = await p.evaluate(`new Promise((ok) => { const end = performance.now() + 25000, look = () => { const l = ${LESSON}; if (l?.dataset.part === '${want}') ok(l.querySelector('.ll-line').textContent); else if (performance.now() > end) ok('nothing'); else requestAnimationFrame(look); }; look(); })`); await wait(1200); await shot(`laptop, ${want}`); return says; }; // read as it comes: asked for later, a busy machine was at the next one
     must(await p.evaluate(`['li:nth-child(4) b', 'li:nth-child(4) .st-day-sets'].every((s) => { const e = document.querySelector('.st-day-lifts ' + s), q = e.getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.matches('.st-day-go'); })`), 'a click on a name of the list does not land on its row');
     await p.tap('.st-day-lifts li:nth-child(4) .st-day-go'); await drawn('hammer-curl'); await p.waitFor(`${LESSON}.dataset.state === 'plays'`, 'his film', 15000);
@@ -72,7 +72,7 @@ export const liftLargeScenario = {
     const work = `(JSON.parse(localStorage.getItem('domestique:strength:open') ?? 'null')?.session.log.filter((r) => r.kind === 'work').length ?? 0)`, live = () => p.evaluate(`document.getElementById('live').dataset.screen`);
     for (const [what, width, height, hand] of [['phone', 412, 846, true], ['laptop', 1512, 860, false]]) {
       const open = hand ? `#plan [data-lift="hammer-curl"]` : `.st-day-lifts li:nth-child(4) .st-day-go`;
-      await size(width, height, hand); await seed(4); await p.go(`${base}strength.html?day=u4a&half=${what}`); await p.waitFor(READY, `the ${what}`);
+      await size(width, height, hand); await seed(4); await p.go(`${base}strength.html?look=u4a&half=${what}`); await p.waitFor(READY, `the ${what}`);
       await p.evaluate(`document.querySelector('${open}').click()`); await drawn('hammer-curl'); await p.tap('#start'); await p.waitFor(`location.hash === '#workout'`, 'Start, from the large lift');
       await p.waitFor(`document.getElementById('live').dataset.screen === 'ready'`, 'before the first set'); for (let i = 0; i < 12 && (await live()) === 'ready'; i += 1) { await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === 'No')?.click()`); await wait(700); await p.evaluate(`{ const d = document.getElementById('done'); if (document.getElementById('live').dataset.screen === 'ready' && !d.hidden) d.click(); }`); await wait(300); }
       must((await live()) === 'set', `${what}: the first set never came`);

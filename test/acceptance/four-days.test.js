@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { DAYS, SPLITS, BONUS, EASY, resolveDay, weeklySets, dayFromQuery, nameNow } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
 import { estimates, groups } from '../../src/strength/planner.js';
-import { planWeek, nextUp, missedDay, missAnswer, missWords, startOf, REASONS, WEEKDAYS, dayAt, isoOf, plannedOnDay } from '../../src/strength/week-plan.js';
+import { planWeek, nextUp, missedDay, missAnswer, missWords, REASONS, WEEKDAYS, dayAt, isoOf, plannedOnDay } from '../../src/strength/week-plan.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { programView, toText } from '../../src/strength/render.js';
 
@@ -67,21 +67,18 @@ test('Q: "What do I do on a spare day?" Core, shoulders and calves: no bench, th
     assert.ok(moveFor(it.ex), `${it.ex} has pictures`);
   }
   assert.ok(new Set(b.items.filter((it) => EXERCISES[it.ex].load !== 'body' && !LIGHT_DB.includes(it.weight)).map((it) => it.weight)).size <= 1, 'one setting of the dials');
-  assert.equal(dayFromQuery('?day=bonus', 4), BONUS);
+  assert.equal(dayFromQuery('?look=bonus', 4), BONUS);
   assert.ok(!SPLITS[4].days.includes(BONUS));
   assert.equal(resolveDay(EASY, { kit, block: 2 }).items.at(-1).ex, 'curl', 'days outside the week keep their gear in every block');
 });
 
-test('Q: "What is my week?" Upper Monday and Thursday, legs Tuesday and Friday; the first Monday after a late-week start', () => {
+test('Q: "What is my week?" Upper Monday and Thursday, legs Tuesday and Friday; picked on a weekend it begins on the Monday', () => {
   assert.equal(line(see(0)), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b');
-  assert.deepEqual([2, 3, 4, 5, 6].map((n) => startOf(at(n))), [7, 7, 7, 7, 7].map((n) => dayAt(MON, n)));
-  assert.deepEqual([0, 1].map((n) => startOf(at(n))), [0, 1].map((n) => dayAt(MON, n)));
   const early = see(-2); // the Saturday before
-  assert.equal(planWeek(early).today, -1);
-  assert.equal(line(early), 'Mon u4a, Tue l4a, Thu u4b, Fri l4b');
+  assert.equal(line(early), '', 'nothing of it is left this week, and nothing was missed');
   assert.deepEqual(nextUp(early), { id: 'u4a', at: MON });
   assert.equal(missedDay(early), null);
-  assert.equal(line(see(2, [], { planAt: dayAt(MON, 2) })), 'Wed u4a, Thu l4a, Fri u4b, Sat l4b', 'picked on a Wednesday');
+  assert.equal(line(see(2, [did('f3a', -1)], { planAt: dayAt(MON, 2) })), 'Thu u4b, Fri l4b', 'picked on a Wednesday: the days that are left, no catching up (lift-today.test.js)');
 });
 
 test('Q: "I missed Monday. Now what?" It moves to today, Wednesday takes the slack, the rest stays', () => {
@@ -193,14 +190,13 @@ test('every lift on the four days and the bonus has its pictures, and DAYS names
 
 const pick = (n, sessions = [], more = {}) => programView({ days: 4, phase: 'build', short: false, superset: true, kit, lifts: {}, sessions, startAt: MON - 9 * 86400000, planAt: MON, now: at(n), ...more });
 
-test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and yesterday\'s look is forgotten', () => {
+test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and another workout says whose it is', () => {
   assert.match(pick(0).today.header, /^Today, Monday · Bench and rows · about 27 min$/, 'the first week is lighter (first-weeks.test.js)');
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Next: Tuesday · Thighs and calves ·/);
   assert.match(pick(-2).today.header, /^Today, Saturday · Easy day ·/, 'never lifted, and nothing planned today: start easy (lift-start-today.test.js)');
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Next: Monday · Bench and rows ·/, 'all four done');
   assert.match(toText(pick(1)), /^\[Strip\] Today Bench · Wed Thighs · Thu Incline · Fri Hips · Sat Rest · Sun Rest · Mon Bench$/m);
-  assert.match(pick(1, [], { pick: 'l4b', pickAt: at(1) }).today.header, /^Viewing · Hips and core/);
-  assert.match(pick(1, [], { pick: 'l4b', pickAt: at(0) }).today.header, /^Today, \w+day · Bench and rows/);
+  assert.match(pick(1, [], { pick: 'l4b' }).today.header, /^Friday's workout · Hips and core/);
   assert.deepEqual(pick(4).week.map((d) => d.when), ['Fri', 'Sat', 'Next week', 'Next week']);
 });
 
@@ -243,7 +239,7 @@ test('Q: "Nothing today?" A spare day offers the bonus; a lift day, a day alread
   assert.equal(pick(1, [did('u4a', 0)]).bonus.offer, false);
   assert.equal(pick(1, full).bonus.offer, false);
   assert.equal(pick(2, [did('bonus', 2), ...full]).bonus.offer, false);
-  assert.match(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.header, /^Today, Wednesday · Bonus · about 18 min$/);
+  assert.match(pick(2, full, { pick: 'bonus' }).today.header, /^Extra, not in the plan · Bonus · about 18 min$/);
   assert.equal(pick(2, []).bonus.offer, false, 'nothing lifted in weeks: the easy day is offered instead');
 });
 
@@ -267,7 +263,7 @@ test('Q: "Do I have to lift today?" With nothing due it says so, and Start steps
   assert.deepEqual(said(pick(2, full)), ['Rest day', 'Next: Incline and curls tomorrow, about 30 min.', 'Start Incline and curls early']);
   assert.deepEqual(said(pick(1, full)), ['Done', 'Next: Incline and curls on Thursday, about 30 min.', 'Start Incline and curls early']);
   assert.deepEqual(said(pick(3, full)), [undefined, undefined, 'Start Incline and curls']);
-  assert.equal(pick(2, full, { pick: 'bonus', pickAt: at(2) }).today.rest, null);
+  assert.equal(pick(2, full, { pick: 'bonus' }).today.rest, null);
 });
 
 test('the edges the bug planter found loose', () => {
@@ -275,7 +271,7 @@ test('the edges the bug planter found loose', () => {
   assert.equal(isoOf(new Date(2027, 10, 12).getTime()), '2027-11-12');
   const full = [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)];
   assert.deepEqual(missedDay(see(8, full)), { day: dayAt(MON, 7), id: 'u4a', to: dayAt(MON, 8) }, 'the second week: it still moves to today');
-  assert.equal(planWeek(see(0, [], { now: MON })).today, 0, 'midnight on Monday is Monday');
+  assert.deepEqual([MON, at(0, 3) - 1, at(0, 3)].map((now) => planWeek(see(0, [], { now })).today), [6, 6, 0], 'Sunday goes on until 3 at night');
   const moved = planWeek(see(1)).cells.map((c) => c.from);
   assert.deepEqual(moved, [null, 0, 1, null, null, null, null], 'only what moved says from where');
 });

@@ -22,7 +22,7 @@ import { showsOf } from './how-show.js';
 import { buildSteps, estimates, groups, restText, PAIR_MOVE } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
-import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, dayLabelOf, dayAt, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven } from './week-plan.js';
+import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, dayAt, liftDay, mondayOf, noonOf, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven, sevenWith } from './week-plan.js';
 import { sameLine, targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -64,14 +64,6 @@ const isGuess = (it) => Boolean(it.guess) && !it.told && !it.known && !['body', 
 function withHistory(workout, sessions) {
   const seen = new Set(sessions.filter((x) => x.coached !== false).flatMap((x) => (x.lifts ?? []).filter((l) => l.done !== 0).map((l) => l.ex)));
   return { ...workout, items: workout.items.map((it) => (seen.has(it.ex) ? { ...it, known: true } : it)) };
-}
-
-/** Monday 00:00 local of the week holding t. */
-function weekStart(t) {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getTime();
 }
 
 /** The weight a lift is set to, with how to load it when that isn't obvious. */
@@ -193,20 +185,40 @@ function weekNote(s, planned) {
 }
 
 /**
- * Seven days from today for the strip on the start screen (week-plan.js nextSeven); what was missed has its own note, and the week's
- * own screen has the days behind. own: the easy day or the bonus picked for today, or done today, on a day the plan leaves open; the
- * easy day also in place of the day planned.
+ * Seven days from today for the start screen (week-plan.js nextSeven); what was missed has its own note, and the week's
+ * own screen has the days behind. own: the easy day a free day opens on, or an extra done today, on a day the plan leaves open.
  */
-const stripOf = (cells, own) => cells.map((cell, n) => {
-  const c = own && !n && (!cell.id || (own.id === EASY && cell.state === 'plan')) ? { ...cell, ...own } : cell;
-  return { day: n ? WEEKDAYS[dowOf(c.at)] : 'Today', state: c.state, today: !n, half: c.id ? DAYS[c.id].name.split(' ')[0] : '', name: c.id ? DAYS[c.id].name : '' };
+const stripOf = (cells, own = null) => cells.map((cell, n) => {
+  const c = own && !n && !cell.id ? { ...cell, ...own } : cell, name = c.id ? DAYS[c.id]?.name ?? 'Done' : ''; // a day only a newer version knows, lifted on another device
+  return { day: n ? WEEKDAYS[dowOf(c.at)] : 'Today', id: c.id, state: c.state, today: !n, half: name.split(' ')[0], name };
 });
+/** The same for a split without days of its own: today's, then its suggested week, in turn. @param {object|null} done today's, once it is done @param {string} next the workout that is next; what is left of another one (s.left) takes today, and it moves on */
+function suggested(s, day, done, next) {
+  const { days, week } = SPLITS[s.days];
+  const first = done?.dayId ?? s.left ?? next;
+  let turn = days.indexOf(next) + (!done && first === next ? 1 : 0);
+  return stripOf(WEEKDAYS.map((_, n) => {
+    const at = dayAt(day, n);
+    if (!n) return { at, id: first, state: done ? 'done' : 'plan' };
+    return week.includes(WEEKDAYS[dowOf(at)]) ? { at, id: days[turn++ % days.length], state: 'plan' } : { at, id: null, state: 'open' };
+  }));
+}
+
+/** Why today is off, in a few words: a day without a workout and without a reason reads as a fault (the owner, Dec 31). @param {object[]} cells this week's @param {boolean} all the week's workouts are done */
+function offWhy(cells, day, all) {
+  if (all) return 'All done this week.';
+  const before = cells.find((c) => c.at === dayAt(day, -1)), next = cells.find((c) => c.state === 'plan');
+  const upper = (c) => c.id.startsWith('u');
+  if (before?.state === 'done' && SPLITS[4].days.includes(before.id) && next && upper(before) === upper(next)) return `Your ${upper(next) ? 'upper body rests' : 'legs rest'} today.`;
+  return next ? 'A day off between workouts.' : cells.some((c) => c.state === 'done') ? 'No workouts left this week.' : 'Your plan starts Monday.';
+}
 
 /**
  * The start screen: the program.
  * @param {{days: number, phase: string, short: boolean, superset: boolean, kit: object, lifts: object,
- *   sessions: object[], startAt: number, now: number, pick?: string|null, pickAt?: number, planAt?: number, was?: number|null,
- *   misses?: object[]}} s pickAt, planAt, was and misses: the split that keeps to a calendar (week-plan.js)
+ *   sessions: object[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null, left?: string|null,
+ *   misses?: object[]}} s planAt, was and misses: the split that keeps to a calendar (week-plan.js); pick: another workout than today's, looked at by hand; left: the workout Start goes on with, when it is another one.
+ *   It changes what stands on the screen and behind the quiet button, never what today is: the strip, the week and every word about today stay the plan's
  */
 export function programView(s) {
   const split = SPLITS[s.days];
@@ -215,15 +227,17 @@ export function programView(s) {
   const planned = cal && nextUp(cal);
   const cells = cal ? planWeek(cal).cells : [];
   const seven = cal ? nextSeven(cal) : [];
+  const day = liftDay(s.now); // today, and the only one: every "today" below is this day
   const today = planned ? planned.id : nextDay(s.days, s.sessions);
-  const picked = s.pick && ([EASY, BONUS].includes(s.pick) || split.days.includes(s.pick)) && !(cal && s.pickAt && dayAt(s.pickAt) !== dayAt(s.now)); // a day looked at yesterday isn't today's
-  const open = planned && dayAt(planned.at) > dayAt(s.now); // the plan leaves today free
-  const pick = picked ? s.pick : open && longAway(s.sessions, s.now) ? EASY : today; // nothing lifted for two weeks, or ever: a free day opens on the easy one
+  const open = planned && planned.at > day; // the plan leaves today free
+  const own = open && longAway(s.sessions, s.now) ? EASY : today; // nothing lifted for two weeks, or ever: a free day opens on the easy one
+  const picked = Boolean(s.pick) && s.pick !== own && ([EASY, BONUS].includes(s.pick) || split.days.includes(s.pick));
+  const pick = picked ? s.pick : own;
   const outside = [EASY, BONUS].includes(pick);
-  const since = weekStart(s.now);
-  const doneIds = new Set(s.sessions.filter((x) => x.at >= since && didDay(x)).map((x) => x.dayId));
-  const bonusDone = s.sessions.some((x) => x.dayId === BONUS && dayAt(x.at) === dayAt(s.now));
-  const then = { ...s, now: planned ? Math.max(s.now, planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
+  const since = mondayOf(day);
+  const doneIds = new Set(s.sessions.filter((x) => liftDay(x.at) >= since && didDay(x)).map((x) => x.dayId));
+  const bonusDone = s.sessions.some((x) => x.dayId === BONUS && liftDay(x.at) === day);
+  const then = { ...s, now: planned && open ? noonOf(planned.at) : s.now }; // the next workout is sized for its own day: on Friday, Monday's is next week's
   const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
   const pace = ownPace(s.sessions);
@@ -245,47 +259,62 @@ export function programView(s) {
   const cellOf = (id) => cells.find((c) => c.id === id && c.state !== 'missed');
   const whenOf = (id, k) => (!cal ? split.week[k] : cellOf(id) ? WEEKDAYS[cells.indexOf(cellOf(id))] : 'Next week');
   const week = split.days.map((id, k) => ({ id, name: DAYS[id].name, focus: DAYS[id].focus, when: whenOf(id, k), done: doneIds.has(id), today: id === today, on: id === pick }));
-  const now = cells.find((c) => c.at === dayAt(s.now));
+  const now = cells.find((c) => c.at === day);
   const easyOffer = pick !== EASY && longAway(s.sessions, s.now);
-  const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && dayAt(x.at) === dayAt(s.now)); // also a day before the plan begins
-  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && !outside && !bonusDone; // a day picked by hand fills the day
-  const last = s.sessions.find((x) => x.dayId && didDay(x) && dayAt(x.at) === dayAt(s.now));
-  const part = lifted ? null : s.sessions.find((x) => x.dayId && x.setsDone && !didDay(x) && !x.discarded && dayAt(x.at) === dayAt(s.now)); // ended early today: the plan is still due, but it was not for nothing
-  const early = pick === today && (planned ? dayAt(planned.at) > dayAt(s.now) : lifted && !picked); // nothing left to do today: Start still works, but it is the next workout's
-  const nextWhen = !planned ? (lifted ? ' after a day off' : '') : ` ${dayAt(planned.at) === dayAt(s.now, 1) ? 'tomorrow' : `on ${whenWord(planned.at, s.now)}`}`; // no calendar: the plan's own rule, a day off after each (week-view.js)
-  const dueToday = planned ? dayAt(planned.at) === dayAt(s.now) : !lifted;
-  const tomorrow = planned && dueToday ? nextUp({ ...cal, now: dayAt(s.now, 1) }) : null; // where it goes if today passes without it
-  const dueWhen = !planned ? '' : !dueToday ? nextWhen.trim() : tomorrow.id === today && dayAt(tomorrow.at) === dayAt(s.now, 1) ? 'today or tomorrow' : 'today';
-  const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && dayAt(x.at) === dayAt(s.now))?.dayId;
-  const own = ownDone ? { id: ownDone, state: 'done' } : outside ? { id: pick, state: 'plan' } : null;
+  const lifted = s.sessions.some((x) => x.dayId && x.dayId !== BONUS && didDay(x) && liftDay(x.at) === day); // also a day before the plan begins
+  const spare = Boolean(cal) && !easyOffer && !lifted && !(now && ['plan', 'done'].includes(now.state)) && !picked && own !== EASY && !bonusDone; // beside another workout that is looked at, one offer is enough
+  const last = s.sessions.find((x) => x.dayId && didDay(x) && liftDay(x.at) === day);
+  const part = lifted ? null : s.sessions.find((x) => x.dayId && x.setsDone && !didDay(x) && !x.discarded && liftDay(x.at) === day); // ended early today: the plan is still due, but it was not for nothing
+  const early = own === today && (planned ? open : lifted); // nothing left to do today: Start still works, but it is the next workout's
+  const nextWhen = !planned ? (lifted ? ' after a day off' : '') : ` ${planned.at === dayAt(day, 1) ? 'tomorrow' : `on ${whenWord(planned.at, s.now)}`}`; // no calendar: the plan's own rule, a day off after each (week-view.js)
+  const dueToday = planned ? planned.at === day : !lifted;
+  const tomorrow = planned && dueToday ? nextUp({ ...cal, now: noonOf(dayAt(day, 1)) }) : null; // where it goes if today passes without it
+  const dueWhen = !planned ? '' : !dueToday ? nextWhen.trim() : tomorrow.id === today && tomorrow.at === dayAt(day, 1) ? 'today or tomorrow' : 'today';
+  const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && liftDay(x.at) === day)?.dayId;
+  const extra = ownDone ? { id: ownDone, state: 'done' } : own === EASY ? { id: EASY, state: 'plan' } : null;
+  const week7 = cal ? stripOf(s.left && s.left !== seven[0].id ? sevenWith(cal, s.left) : seven, extra) : suggested(s, day, lifted ? last : null, today);
+  // how the week stands, counted once for every place that says it: workouts of the week, one of the plan before this one too, and never the extras
+  const did = new Set(s.sessions.filter((x) => DAYS[x.dayId] && !DAYS[x.dayId].outside && didDay(x) && liftDay(x.at) >= since).map((x) => x.dayId)).size, whole = split.days.length;
+  const left = cells.filter((c) => c.state === 'plan').length;
+  const counted = did === whole ? `All ${did} done` : did > whole ? `${did} done` : !cal || did + left === whole ? `${did} of ${whole} done` : `${did} done, ${left} to go`;
+  const count = cal && !did && !left ? 'Your plan starts Monday' : /to go$/.test(counted) ? counted.replace(' done', ' done this week') : `${counted} this week`;
+  // the workout looked at, when it isn't today's: whose it is, in words, and what its button does
+  const at = picked && ((c) => c && { at: c.at, done: c.state === 'done' ? s.sessions.find((x) => x.dayId === pick && didDay(x) && liftDay(x.at) === c.at).at : null })([...cells, ...seven].find((c) => c.id === pick && c.state !== 'missed'));
+  const whose = !picked ? '' : outside ? 'Extra, not in the plan' : at ? whoseDay(at.at, at.done, s.now) : doneIds.has(pick) ? 'Done this week' : "Not today's workout";
+  const on = at ? seven.findIndex((c) => c.at === at.at) : cal || doneIds.has(pick) ? -1 : week7.findIndex((d) => d.id === pick); // its place in the seven days; one that is behind has none
+  const look = picked ? { id: pick, on, whose, extra: outside, start: outside ? `Start the ${DAYS[pick].name.toLowerCase()}` : at?.done || doneIds.has(pick) ? 'Do it again today' : 'Do it today instead',
+    back: early ? 'Back to today' : `Back to today's ${DAYS[own].name}` } : null;
   const phase = PHASES[s.phase] ?? PHASES.build;
-  const doneCount = week.filter((d) => d.done).length;
   const daysMin = (n) => { const m = SPLITS[n].days.map((id) => minutesOf(dayPlan(id, { ...then, days: n, ease: false }))); return Math.round(m.reduce((a, b) => a + b) / m.length); };
-  const settings = settingsScreen({ s, steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: e.saved, past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
-    today: { name: DAYS[pick].name, minutes }, when: planned && pick === today ? whenWord(planned.at, s.now) : 'Today' });
+  const ownW = picked ? sized(own) : w; // the settings speak of the plan's next workout, whatever is looked at
+  const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: e.saved, past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
+    today: { name: DAYS[own].name, minutes: picked ? minutesOf(ownW) : minutes }, when: planned && own === today ? whenWord(planned.at, s.now) : 'Today' });
   return {
     screen: 'pick',
     title: 'Your strength program',
     phases: Object.values(PHASES).map((p) => ({ id: p.id, name: p.name, on: p.id === s.phase })),
     phaseLine: phase.line,
     week,
-    weekScreen: weekScreen({ week, cells, sessions: s.sessions, now: s.now, planned, swapIn, workoutOf: sized, minutesOf, extras: [{ id: EASY, on: pick === EASY, minutes: minutesOf(easy) }, { id: BONUS, on: pick === BONUS, minutes: minutesOf(bonus) }] }),
+    weekScreen: weekScreen({ week, counted, cells, sessions: s.sessions, now: s.now, planned, swapIn, workoutOf: sized, minutesOf, extras: [{ id: EASY, on: pick === EASY, minutes: minutesOf(easy) }, { id: BONUS, on: pick === BONUS, minutes: minutesOf(bonus) }] }),
     weekRow: `This week: ${week.map((d) => `${d.when} ${d.name}${d.done ? ' (done ✓)' : d.today ? ' (next up)' : ''}`).join(' · ')}`,
-    weekSub: `${doneCount} of ${week.length} done${s.sessions.some((x) => x.at >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${outside && picked ? `${DAYS[pick].name} today, then ${DAYS[today].name}` : `${DAYS[today].name} ${dueToday ? 'today' : 'next'}`}`,
+    weekSub: `${counted}${s.sessions.some((x) => x.at >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${DAYS[today].name} ${dueToday ? 'today' : planned ? nextWhen.trim() : 'next'}`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `shorter workouts, about ${shortMin} min` : `full workouts, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · shorter' : ''}${s.superset ? ' · supersets' : ''}`,
-    strip: stripOf(seven, own),
+    seven: week7, // today and the six days after it, for every screen that shows them
+    strip: cal ? week7 : [], // on a phone: a split without days of its own has no week to show
+    count, // how the week stands, in a line
+    look, // another workout than today's is on the screen, or null
     note: cal ? weekNote({ ...cal, then }, planned) : null,
     settings,
     days: s.days,
     today: {
       id: pick,
       // a day with nothing left to do: what was done, and when the lifts on the screen are for
-      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${dayLabelOf(s.now, s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.`, when: nextWhen.trim() },
+      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${todayWord(s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', why: last ? '' : offWhy(cells, day, did >= whole), next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.`, when: nextWhen.trim() },
       part: part ? `Done today: ${part.setsDone} set${part.setsDone === 1 ? '' : 's'} of ${part.name}, ended early.` : '',
       name: DAYS[pick].name,
       minutes,
-      header: `${pick !== today && !outside ? 'Viewing' : dayLabelOf(planned && !outside ? planned.at : s.now, s.now)} · ${DAYS[pick].name} · about ${minutes} min`,
+      header: `${look ? whose : early && planned ? `Next: ${longDay(planned.at)}` : todayWord(s.now)} · ${DAYS[pick].name} · about ${minutes} min`,
       meta: `${DAYS[pick].focus} · ${e.sets} sets`,
       gear: gearOut(w, s.kit),
       how: `${early && !picked ? 'Next time: ' : ''}${howLine(all, steps)}`,
@@ -311,7 +340,7 @@ export function programView(s) {
     weekly: `Hard sets per muscle a week (aim about 10; a row counts half for biceps): ${MUSCLES.map((m) => `${m.replace('-', ' ')} ${Math.round(weekly[m] ?? 0)}`).join(', ')}.`,
     due: { id: today, when: dueWhen }, // the next workout still to do, and its day in words; '' without a calendar
     after: lifted && !dueToday ? `Next: ${DAYS[today].name}${nextWhen}.` : '', // a workout just finished: what is next, and when
-    start: `Start ${DAYS[pick].name}${early ? ' early' : ''}`,
+    start: `Start ${DAYS[pick].name}${early && !picked ? ' early' : ''}`,
     markDone: `I did ${DAYS[pick].name} without the coach`,
     show: 'Watch a 1-minute made-up workout',
     showSub: 'It plays by itself. Nothing is saved',
