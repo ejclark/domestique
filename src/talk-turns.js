@@ -11,12 +11,17 @@ export const SAID_MS = 1200;
 export const ASKED_MS = 2500;
 /** The listener writes a word a little after it was said: for so long after Claude's voice ends, a new line may still be that voice. */
 const TAIL_MS = 700;
-/** Of a line heard over Claude's voice, so many of the words being Claude's make it an echo. */
+/** Of a few letters heard over Claude's voice, so many of the words being Claude's make it an echo. */
 const ALIKE = 0.6;
-/** Or so few of its letters wrong: a voice from a loudspeaker is misheard ("the stones", "this tones"), and word by word that looks like somebody else. Tried on made-up lines in test/how-said-talk.test.js. */
+/**
+ * In more than a few, letters decide: a voice from a loudspeaker is misheard ("the stones", "this tones"), and word by word that looks like somebody else. Words of
+ * his have this share of their letters wrong against Claude's, or more. Set on lines the real listener wrote (test/how-said-talk.test.js).
+ */
 const MISHEARD = 0.4;
 /** Fewer letters than that fit anywhere by chance. */
 const LETTERS = 10;
+/** So many words of his, seen in two looks at the line, stop Claude: the listener's first look at an echo is often quite another sentence. */
+const ENOUGH = 3, LOOKS = 2;
 
 const sentences = (text) => text.split(/(?<=[.?!])\s+/).filter(Boolean);
 const LEAD = '(?:so |and |but |or |okay |ok |well |then |now |all right |alright |claude )*';
@@ -37,15 +42,17 @@ export function handsOver(text) {
 const GO_ON = new Set('yeah yes yep mhm mm hmm hm uh huh right okay ok sure true exactly oh ah cool nice good'.split(' '));
 const STOP = /^(?:wait|stop|hold on|hang on|no no|let me|sorry)\b/;
 
-/** How badly these letters fit where they fit best in those, 0 to 1 (Sellers: an edit distance that may begin and end anywhere). */
-function misfit(a, b) {
+/** How many letters are wrong in each beginning of a, where it fits best in b (Sellers: an edit distance that may start and end anywhere in b). @returns {number[]} */
+function misfits(a, b) {
   let row = new Array(b.length + 1).fill(0);
+  const out = [0];
   for (let i = 1; i <= a.length; i += 1) {
     const next = [i];
     for (let j = 1; j <= b.length; j += 1) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
     row = next;
+    out.push(Math.min(...row));
   }
-  return Math.min(...row) / a.length;
+  return out;
 }
 
 export class Floor {
@@ -60,10 +67,16 @@ export class Floor {
     this.quietAt = -Infinity;
   }
 
-  /** Is this Claude's own voice, back through the microphone? */
-  echoed(text) {
-    const w = words(text), its = this.echo.lines.filter((l) => this.now() < l.until).flatMap((l) => l.words), a = w.join('');
-    return w.length > 0 && (w.filter((x) => its.includes(x)).length / w.length >= ALIKE || (a.length >= LETTERS && misfit(a, its.join('')) <= MISHEARD));
+  /** What is his in a line heard over Claude's voice. It begins as the echo and may go on as his words: the line is cut where the letters fit best that way. @param {string} text */
+  his(text) {
+    const raw = text.split(/\s+/).filter((x) => words(x).length), w = raw.map((x) => words(x).join('')), its = this.echo.lines.filter((l) => this.now() < l.until).flatMap((l) => l.words), all = w.join('');
+    if (!its.length || !w.length) return text;
+    if (all.length < LETTERS) return w.filter((x) => its.includes(x)).length / w.length >= ALIKE ? '' : text;
+    const wrong = misfits(all, its.join(''));
+    let best = Infinity, cut = 0;
+    for (let k = 0, n = 0; k <= w.length; n += w[k]?.length ?? 0, k += 1) { const cost = wrong[n] + MISHEARD * (all.length - n); if (cost <= best) { best = cost; cut = k; } }
+    const tail = raw.slice(cut);
+    return tail.length >= ENOUGH || STOP.test(w.slice(cut).join(' ')) ? this.echo.strip(tail.join(' '), { over: true }) : '';
   }
 
   /**
@@ -74,14 +87,12 @@ export class Floor {
     const text = d.text.trim(), t = this.now(), had = this.lines.get(d.at);
     if (this.used.has(d.at) || (!text && !had)) return null;
     const over = had?.over ?? (this.whose === 'claude' || t - this.quietAt < TAIL_MS);
-    const mine = !over ? text : this.echoed(text) ? '' : this.echo.strip(text, { over: true });
-    this.lines.set(d.at, { ...d, text: mine, over });
-    if (words(mine).join(' ') === words(had?.text ?? '').join(' ')) return null;
-    this.grew = t;
-    if (this.whose === 'thinking') return 'more';
-    if (this.whose !== 'claude') return null;
-    const w = words(mine).filter((x) => !GO_ON.has(x));
-    return w.length > 2 || STOP.test(words(mine).join(' ')) ? 'cut' : null;
+    const mine = over ? this.his(text) : text, his = words(mine).filter((x) => !GO_ON.has(x)).length >= ENOUGH, looks = his ? (had?.looks ?? 0) + 1 : 0;
+    this.lines.set(d.at, { ...d, text: mine, over, looks });
+    const grew = words(mine).join(' ') !== words(had?.text ?? '').join(' ');
+    if (grew) this.grew = t;
+    if (this.whose === 'thinking') return grew ? 'more' : null;
+    return this.whose === 'claude' && (STOP.test(words(mine).join(' ')) || looks >= LOOKS || (his && d.done)) ? 'cut' : null;
   }
 
   /** His words of this turn. */

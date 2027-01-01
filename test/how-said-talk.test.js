@@ -62,6 +62,13 @@ test('Q: Can I talk over it, and does it stop for itself? My words stop it; its 
   for (const t of ['So the beans worry you, but the stones decide it.', 'Count the stones first.', 'What would make you leave the beans alone?']) loud.echo.said(t);
   for (const t of ['so the beings worry you', 'but this tones to side it', 'Count this tones first', 'counter stones fursed', 'what would mate you lead the beans a loan']) assert.equal(loud.say(t), null, t);
   for (const t of ['I was talking about the roses', 'that is not what I meant', 'but I already counted all of them', 'we have plenty of time for that', 'maybe I should ask my neighbor', 'no the roses by the door']) assert.equal(loud.say(t), 'cut', t);
+  // as the real listener wrote it, look by look (Jan 1): its first look at an echo is often quite another sentence
+  for (const looks of [['Turn with the sun.', 'Here are the stones first'], ['Here are the system.', 'Count the stones first']]) for (const t of looks) assert.equal(loud.say(t, { at: looks[1], done: false }), null, t);
+  const both = floor();
+  both.f.take(); both.f.speaks(); both.echo.said('Put it where the evening sun falls, and plant nothing new until you have used it for a whole month and know which corner you like best.');
+  const grows = ['Put it where it is.', 'Put it where the evening starts.', 'Put it where the evening sun falls, and it', 'Put it where the evening sun falls and play nothing', 'Put it where the evening sun falls and play nothing that is not', 'Put it where the evening sun falls and play nothing that is not what i meant'];
+  assert.deepEqual(grows.map((t) => both.say(t, { at: 'one', done: false })), [null, null, null, null, null, 'cut'], 'a line that begins as its voice and goes on as his');
+  assert.equal(both.f.text, 'that is not what i meant');
   const late = floor();
   late.f.take(); late.f.speaks(); late.echo.said('See if they come back.'); late.f.quiet();
   late.c.t += 500; late.say('come back');

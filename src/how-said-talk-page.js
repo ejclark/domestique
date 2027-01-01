@@ -195,7 +195,7 @@ function door() {
   const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no');
   const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key. It stays in this browser and goes only to Claude.', input), el('button', { type: 'submit', id: 'keep', textContent: 'Use this key', className: 'no' }));
   told.setAttribute('role', 'status');
-  show(h1('Who answers you?'), p('Free, on your own Claude plan: paste this into Terminal on your Mac. The page opens from there.'), el('pre', { textContent: LAPTOP }), copy, p('Or here, for about 5 cents per ten minutes:'), form, told);
+  show(h1('Who answers you?'), p('Free, on your own Claude plan: paste this into Terminal on your Mac. The page opens from there.'), el('pre', { textContent: LAPTOP }), copy, p('Or here, for less than 10 cents per ten minutes:'), form, told);
   is('door');
 }
 
@@ -208,7 +208,7 @@ async function begin() {
   const ear = await store('have'), have = ear && await kept('have'), mb = ear ? 61 : 226, list = judged();
   show(h1('Think out loud, and hear an answer'), p('Talk as long as you like. A pause never ends your turn. Say “over to you”, ask it something, or press Space, and Claude answers. Talk over it to stop it.'), ...verdict(list),
     p(`A coin decides whether Claude gets how you say things or your words alone. You see which after you’ve said whether it got you. ${progress(list)}`, 'small'),
-    p(`Your sound stays in this page. Your words go to Claude${partner.by === 'laptop' ? ', on your own plan' : ', for about 5 cents per ten minutes'}. ${have ? '' : `The listener downloads once, ${mb} MB.`}`, 'small'),
+    p(`Your sound stays in this page. Your words go to Claude${partner.by === 'laptop' ? ', on your own plan' : ', for less than 10 cents per ten minutes'}. ${have ? '' : `The listener downloads once, ${mb} MB.`}`, 'small'),
     button(have ? 'Start talking' : `Download ${mb} MB and start`, 'start', talk, 'last'));
   main.querySelector('#start').focus({ preventScroll: true });
   is('start');
