@@ -24,5 +24,6 @@ its press does, and a new one could be added past the library without a word.
 ## Consequences
 - Lifting's page and scripts are left out until the work on its front page is in (`LATER` in the test): about 50 in the page, 9 made by code.
 - Buttons that hold a picture, a row or a card, stay pressed or pick one of several aren't this part. The ones with no words until a script fills them aren't seen.
+- Still passes, written down because each is rare: a tag name held in a value, words wrapped in a tag of their own (`<button><span>Copy</span></button>`), an `<input type="button">`, a condition with `<` in a script's text.
 - A wrong word between `open` and `run` passes, and so does a lie on a button that no walked screen shows.
 - Delete the page check when pages are drawn from the kit.

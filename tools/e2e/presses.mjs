@@ -2,7 +2,7 @@
  * Every plain button does what it says (src/kit/press, ADR 0145): each one the kit drew (data-part="atom.action") is pressed, on a fresh page after any press that changed something, and what happened is compared with its data-does.
  * Three things are looked at: what is kept on the phone, what left the app (the clipboard, a share, a file), and what stands on the screen.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "buttons do"        node tools/look/ask.mjs run tools/e2e/presses-plants.mjs puts lies in: each has to be seen
- * Not seen: a wrong word between open and run, a lie on a button no screen here shows, and what is kept in a database of its own (rides).
+ * Not seen: a wrong word between open and run, what an open or a run does later than the first thing it shows, a lie on a button no screen here shows, and what is kept in a database of its own (rides).
  */
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Made up. With a key and an account the buttons that take them away are there to press; with a ride that is over, there is a file to take. */
@@ -15,7 +15,9 @@ export const PRESSED = [
 ];
 
 /** Before the page's own scripts: what leaves the app is written down and goes nowhere, and nobody is asked over the network. */
-const DOORS = `(() => { if (!location.protocol.startsWith('http')) return; window.__sent = []; const gone = (what) => async () => { window.__sent.push(what); };
+const DOORS = `(() => { if (!location.protocol.startsWith('http')) return; window.__sent = [];
+  addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); /* a press may start a ride, and a ride asks "Leave site?": nobody answers, and the browser hangs (Dec 31, twice; Hold met it too) */
+  window.confirm = () => true; window.alert = () => {}; window.prompt = () => null; const gone = (what) => async () => { window.__sent.push(what); };
   for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) if (!localStorage.getItem(k)) localStorage.setItem(k, v);
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: gone('copied'), write: gone('copied') } }); navigator.share = gone('shared'); navigator.canShare = () => true;
   const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) window.__sent.push('a file'); else click.call(this); };
@@ -40,12 +42,21 @@ export function unlike(does, a, b) {
   return '';
 }
 
+/** Fewer than this and it looked at too little to say anything: about 30 are met today. */
+const LEAST = 25;
+/** It takes about 20 s. A walk that stands still says where, before it takes the whole run with it. */
+const MOST_MS = 120000;
+
 export const pressesScenario = {
   name: 'the plain buttons do what they say',
-  async run(p, base, device, { screens = PRESSED, plant } = {}) {
+  async run(p, base, device, o = {}) {
     if (device && !device.metrics.mobile) return { skipped: 'a press is the same on every size' };
+    let late; const cut = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${MOST_MS / 1000} s, at ${p.doing}`)), MOST_MS); });
+    try { return await Promise.race([pressesScenario.walk(p, base, o), cut]); } finally { clearTimeout(late); }
+  },
+  async walk(p, base, { screens = PRESSED, plant } = {}) {
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: DOORS });
-    const bad = []; let pressed = 0;
+    const bad = [], gone = []; let pressed = 0;
     for (const [where, at, further] of screens) {
       const url = `${base}${at}`;
       /** Loaded again where only the part after # would change, as by-keys.mjs does: to an empty page and back hung (Dec 31). */
@@ -60,7 +71,7 @@ export const pressesScenario = {
         p.doing = `${where}: "${b.words}"`;
         const key = JSON.stringify(b.key), see = () => p.evaluate(`window.__press?.see(${key}) ?? null`).catch(() => null), go = () => p.evaluate(`window.__press?.go(${key}) ?? false`, { userGesture: true }).catch(() => false);
         if (used) { await open(); used = false; }
-        let was = await see(); if (!was || !(await go())) { await open(); was = await see(); if (!(await go())) continue; } // gone by itself since the list was made
+        let was = await see(); if (!was || !(await go())) { await open(); was = await see(); if (!(await go())) { gone.push(b.words); continue; } } // gone by itself since the list was made
         pressed += 1; let now = null, why = '';
         for (let i = 0; i < 12; i += 1) { // a busy machine is given time; what is right at once is not waited for
           await wait(150); now = await see();
@@ -70,7 +81,8 @@ export const pressesScenario = {
         if (why) bad.push(`${where}: "${b.words}" (${b.does}): ${why}`);
       }
     }
+    if (screens === PRESSED && pressed < LEAST) bad.push(`only ${pressed} buttons pressed${gone.length ? `; gone when it came to them: ${gone.join(', ')}` : ''}`);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
-    return { screens: screens.length, pressed };
+    return { screens: screens.length, pressed, gone };
   },
 };
