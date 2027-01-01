@@ -205,7 +205,7 @@ async function run() {
     const v = verdict({ heard: hits.length, of: SAY.length, secs: hits.map((r) => r.hit.after / 1000), before: before.fps, during: three.ready ? during.fps : 0, worst: during.worst, coach: own.filter((d) => d.order).length });
     const wrote = talk.hit?.text ?? talk.got.map((d) => d.text).join(' ');
     const report = JSON.stringify({ test: 'phone-ear 1', ok: v.ok, heard: `${hits.length}/${SAY.length}`, lines: rows.map((r) => [r.line, r.over ? 'over coach' : '', r.hit ? Math.round(r.hit.after) : null, r.got.join(' | ')]), readMs: rows.flatMap((r) => (r.hit ? [Math.round(r.hit.took)] : [])), coachAlone: own.map((d) => [d.text, d.order]), sentence: [wrote, `${words(wrote)}/${plain(SENTENCE).split(' ').length}`], before, during, lifter: three, mic: now.name, broughtSec: Math.round(brought / 1000), loadedMs: Math.round(loaded), cores: navigator.hardwareConcurrency, agent: navigator.userAgent });
-    const say = el('p', { className: 'small', role: 'status' });
+    const say = el('p', { className: 'small' });
     show(el('h1', { textContent: v.title }),
       el('ul', {}, ...v.rows.map((r) => { const li = el('li', {}, el('b', { textContent: `${r.name}: ` }), r.text); li.dataset.ok = r.ok ? 'yes' : 'no'; return li; })),
       el('p', { textContent: `Your sentence came out as “${wrote || 'nothing'}”.` }),

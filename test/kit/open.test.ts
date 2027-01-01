@@ -1,8 +1,6 @@
-/** Open and close (src/kit/open, ADR 0146): a box and a panel keep their rules, and nothing outside opens or shuts something by hand. A real browser is asked in tools/e2e/opens.mts. */
+/** Open and close (src/kit/open, ADR 0146): a box and a panel keep their rules. A real browser is asked in tools/e2e/opens.mts. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { box, panel, redraw } from '../../src/kit/open/open.ts';
 import { fakeDoc, tapBeside } from '../../tools/evals/fake-dom.mts';
 
@@ -92,76 +90,4 @@ test('a screen drawn anew keeps its folds and the place, by id or by what a thin
   root.nodes[3].dataset = { n: 1 }; root.nodes.unshift(node('summary', { dataset: { n: 1 }, textContent: 'Another' })); doc.activeElement = root.nodes[4]; redraw(root, 'folds'); assert.equal(root.nodes.includes(doc.activeElement), false, 'a fold that is gone hands its place to no other');
   const far = node('button'); doc.activeElement = far; redraw(root, 'news'); assert.equal(doc.activeElement, far, 'never taken from somewhere else');
   const drawn: Loose = {}; redraw(drawn, 'x'); assert.equal(drawn.innerHTML, 'x');
-});
-
-/* ---- nobody does it by hand ---- */
-const HOW = `We have this. Something that opens and shuts comes from src/kit/open/open.ts: a fold is the browser's <details>; over the page is box() on a <dialog>; shown by a button, among the rest, is panel(); a screen drawn anew is redraw(). Its head says which to take.
-None of them fits? Say why, in a few words, in this file: OTHERS. That list is what the kit doesn't have yet.`;
-/** Lifting hasn't moved over yet: its page, its scripts and its sheets. Take the line out with the move. */
-const LATER = /^(strength\.html|src\/strength\/|src\/lifter3d\/|(strength|lift|limits|how-pics|reps|body|week|progress|second-screen)[\w-]*\.css)/;
-/** file: [a piece of its text, why no part fits]. */
-const OTHERS = {
-  'front.css': ['.ap-scene {', 'a picture behind the front page, nothing to open'],
-  'night.css': ['z-index: -1', 'the night sky behind everything, nothing to open'],
-  'from.css': ['.fr-over', 'the look of a dialog that box() opens (src/apps/from.ts)'],
-};
-/** Buttons in a page's own HTML that say whether something is open, and the script whose panel() keeps them true. */
-const IN_PAGES = { 'lab-open': 'src/lab-list.ts', 'effort-tap': 'src/effort-pop.ts', 'wk-more': 'src/start-steps.ts', 'voice-check': 'src/voice-check.ts' };
-const BY_HAND = [
-  ['opens a dialog itself', /\.showModal\b|\.setAttribute\(\s*['"`]open\b|\bdialog\w*\.show\(/g],
-  ['hears Escape itself', /['"`]Esc(?:ape)?['"`]|keyCode\s*={2,3}\s*27\b/g],
-  ['says by itself whether something is open', /aria-expanded|ariaExpanded/g],
-  ['makes a box of something that is none', /role\s*(?:=|:|['"`]\s*,)\s*\\?['"`]?(?:alert)?dialog|aria-modal|ariaModal|\.inert\b|['"`]inert['"`]/g],
-  ['shows what was hidden and the other way round, by itself', /\.hidden\s*=\s*!\s*[\w.$()'"]+\.hidden\b|toggleAttribute\(\s*['"`]hidden|classList\.toggle\(\s*['"`](?:is-)?(?:open|shown|show|visible|expanded)['"`]/g],
-];
-const KEEPS_A_MARK = /dataset\.\w+\s*=[^=;][^;]*(?<!==\s*)['"`]open['"`]/g;
-const COVERS = /\{[^{}]*position:\s*fixed[^{}]*\}/g;
-const bare = (t) => t.replace(/\/\*[^]*?\*\/|<!--[^]*?-->/g, (c) => c.replace(/[^\n]/g, ' ')).replace(/(^|\s)\/\/.*$/gm, '$1');
-
-/** What is wrong with a file, in words. */
-function wrong(file, text) {
-  if (file.startsWith('src/kit/') || LATER.test(file)) return [];
-  const t = bare(text), out = [], takes = (part) => new RegExp(`import \\{[^}]*\\b${part}\\b[^}]*\\} from '[^']*kit/open/open\\.ts'`).test(t), tell = (what, i) => { const line = t.slice(t.lastIndexOf('\n', i) + 1, i + 90).split('\n')[0]; if (!line.includes(OTHERS[file]?.[0] ?? '\0')) out.push(`${file}:${t.slice(0, i).split('\n').length} ${what}: ${line.trim().slice(-110)}`); };
-  if (file.endsWith('.css')) { for (const m of t.matchAll(COVERS)) if (/inset:\s*0(?![\d.])(?!\s+auto|\s*auto)|(?=[^]*\btop:\s*0)(?=[^]*\bbottom:\s*0)(?=[^]*\bleft:\s*0)|100d?vh/.test(m[0]) && !/::?backdrop/.test(t.slice(t.lastIndexOf('}', m.index) + 1, m.index))) tell('lies over the whole page', m.index); return out; }
-  for (const [what, re] of BY_HAND) for (const m of t.matchAll(re)) {
-    if (m[0] === 'aria-expanded' && file.endsWith('.html')) { const tag = t.slice(t.lastIndexOf('<', m.index), m.index + 60); if (Object.keys(IN_PAGES).some((id) => tag.includes(`id="${id}"`))) continue; }
-    tell(what, m.index);
-  }
-  if (!file.endsWith('.html')) {
-    if (!takes('panel')) for (const m of t.matchAll(KEEPS_A_MARK)) tell('keeps a mark of its own of what is open', m.index);
-    if (!takes('box')) for (const m of t.matchAll(/(['"`])dialog\1|<dialog\b/g)) tell('has a dialog that box() doesn\'t open', m.index);
-  }
-  return out;
-}
-const SRC = new URL('../../', import.meta.url);
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.ts', '*.html', '*.css'], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !/^(test|tools|metrics|docs|home|\.claude|\.github)\/|\/vendor\//.test(f)).flatMap((f) => { try { return [[f, readFileSync(new URL(f, SRC), 'utf8')]]; } catch { return []; } });
-const text = Object.fromEntries(files);
-
-test('no screen opens or shuts something by hand', () => {
-  assert.ok(files.length > 200 && text['ride.html'] && text['styles.css'], `${files.length} files read`);
-  assert.deepEqual(files.flatMap(([f, t]) => wrong(f, t)), [], HOW);
-});
-
-test('each dialog and each button named here belongs to the part that keeps it true', () => {
-  const all = files.filter(([f]) => f.endsWith('.ts')).map(([, t]) => t).join('\n');
-  for (const [f, t] of files) if (f.endsWith('.html') && !LATER.test(f)) for (const [, tag] of bare(t).matchAll(/<dialog\b([^>]*)>/g)) { const id = /\bid="([^"]+)"/.exec(tag)?.[1]; assert.ok(id && (all.includes(`box($('${id}')`) || all.includes(`sheet: $('${id}')`)), `${f}: nothing hands <dialog${tag}> to box(). ${HOW}`); assert.doesNotMatch(tag, /\bopen\b/, `${id}: a dialog that is open from the start holds nothing`); }
-  for (const [id, f] of Object.entries(IN_PAGES)) { assert.match(text['ride.html'], new RegExp(`id="${id}"[^>]*aria-expanded="false"`), `${id}: take its line out`); assert.match(text[f], /\bpanel\(/, f); }
-  for (const [f, [piece, why]] of Object.entries(OTHERS)) { assert.ok(text[f]?.includes(piece), `${f}: take its line out`); assert.ok(why.split(' ').length > 4, f); }
-});
-
-test('planted, each is caught: ways somebody would write one of their own', () => {
-  const js = { 'a dialog opened directly': "$('x').showModal();", 'and without the browser\'s help': "dialog.setAttribute('open', '');", 'not over the page, but a dialog': 'dialog.show();', 'made by code': "const d = document.createElement('dialog');", 'made by a helper': "const d = el(\"dialog\", {});", 'written as text': '`<dialog id="x">`',
-    'Escape by name': "if (e.key === 'Escape') shut();", 'Escape by its old name': "if (e.key === 'Esc') shut();", 'Escape by number': 'if (e.keyCode === 27) shut();', 'its own word on whether it is open': "btn.setAttribute('aria-expanded', String(open));", 'the same as a property': 'btn.ariaExpanded = open;', 'in a drawing': '`<button aria-expanded="${open}">`',
-    'a section that says it is a box': '`<section role="dialog">`', 'set by code': "s.setAttribute('role', 'dialog');", 'as a value': "el('div', { role: 'alertdialog' })", 'the page behind put out of use': "$('main').inert = true;",
-    'hidden turned round': "box.hidden = !box.hidden;", 'the same through a helper': "$('box').hidden = !$('box').hidden;", 'by the attribute': "box.toggleAttribute('hidden');", 'by a class': "box.classList.toggle('is-open');", 'by a mark on the page': "document.body.dataset.menu = on ? 'open' : 'shut';" };
-  for (const [what, code] of Object.entries(js)) assert.ok(wrong('src/new-screen.ts', code).length, what);
-  for (const html of ['<div role="dialog">', '<div aria-modal="true">', '<button id="x" aria-expanded="false">More</button>']) assert.ok(wrong('new.html', html).length, html);
-  for (const css of ['.over { position: fixed; inset: 0; }', '.over { z-index: 9; inset: 0;\n position: fixed }', '.over { position: fixed; top: 0; left: 0; right: 0; bottom: 0; }', '.over { position: fixed; height: 100dvh; }']) assert.ok(wrong('new.css', css).length, css);
-  assert.ok(wrong('night.css', '.menu { position: fixed; inset: 0; }').length, 'another one in a file that is named here');
-  assert.match(wrong('src/new-screen.ts', "\nif (e.key === 'Escape') shut();")[0], /^src\/new-screen\.[jt]s:2 hears Escape itself/, 'it says where');
-});
-
-test('and what is none of it passes', () => {
-  for (const code of ["import { panel } from './kit/open/open.ts';\npanel(btn, list, { show(open) { document.body.dataset.menu = open ? 'open' : 'shut'; } });", "import { box } from './kit/open/open.ts';\nconst d = document.createElement('dialog'); const b = box(d); b.open();", '`<details><summary>More</summary>x</details>`', 'd.open = !d.open;', 'box.hidden = !rows.length;', "// Escape: 'Escape'", "row.dataset.state === 'open'", "store.open = 'open';"]) assert.deepEqual(wrong('src/new-screen.ts', code), [], code);
-  for (const css of ['.bar { position: fixed; inset: auto 0 0; }', '.x::backdrop { position: fixed; inset: 0; }', '.note { position: fixed; top: 8px; }', '.a { position: absolute; inset: 0; }']) assert.deepEqual(wrong('new.css', css), [], css);
 });
