@@ -1,5 +1,5 @@
 /**
- * Press: one press, one thing (ADR 0144). The plain button: words, and what happens when they are pressed.
+ * Press: one press, one thing (ADR 0145). The plain button: words, and what happens when they are pressed.
  * Use it for every button that holds only words and doesn't stay pressed. Not for one that is held (src/kit/hold), stays on, picks one of several, or holds a picture, a row or a card.
  * Ways in: a finger, a mouse, Enter, Space, a screen reader. The browser's own button brings them all, and sliding off takes the press back.
  * It is handed values and writes what follows from them: what the press does (`does`), whether what it opens stands open (`open`), and what its name says beyond its words (`about`, `named`).

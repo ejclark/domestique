@@ -1,5 +1,5 @@
 /**
- * Every plain button does what it says (src/kit/press, ADR 0144): each one the kit drew (data-part="atom.action") is pressed, on a fresh page after any press that changed something, and what happened is compared with its data-does.
+ * Every plain button does what it says (src/kit/press, ADR 0145): each one the kit drew (data-part="atom.action") is pressed, on a fresh page after any press that changed something, and what happened is compared with its data-does.
  * Three things are looked at: what is kept on the phone, what left the app (the clipboard, a share, a file), and what stands on the screen.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "buttons do"        node tools/look/ask.mjs run tools/e2e/presses-plants.mjs puts lies in: each has to be seen
  * Not seen: a wrong word between open and run, a lie on a button no screen here shows, and what is kept in a database of its own (rides).

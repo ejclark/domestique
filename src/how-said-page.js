@@ -143,7 +143,7 @@ function finish(x, words) {
   const copy = button('Copy it for Claude', 'copy', async () => {
     const text = [`How I said it (Domestique, ${Math.round(x.length / 16000)} s)`, '', asText(said), '', `${all().length} marks, ${wrong().length} not true${wrong().length ? `: ${wrong().map((b) => `${b.dataset.kind} ${b.querySelector('b')?.textContent ?? b.innerText}`.trim()).join('; ')}` : ''}`].join('\n');
     copy.textContent = await navigator.clipboard.writeText(text).then(() => 'Copied. Paste it in the chat.', () => 'The copy was refused');
-  });
+  }, undefined, 'send');
   show(el('div', { className: 'pair' }, el('section', {}, el('h2', { textContent: 'What Claude gets today' }), el('div', { className: 'talk', textContent: asPlain(said) })), el('section', {}, el('h2', { textContent: 'With how you said it' }), heard)),
     p('', 'small'), el('div', { className: 'row' }, copy, button('Talk again', 'again', talk, 'no')));
   main.querySelector('.small:not(small)').id = 'tally';

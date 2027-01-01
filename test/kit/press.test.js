@@ -1,4 +1,4 @@
-/** The kit's plain button (src/kit/press, ADR 0144): exactly what it is given, what follows from its values, no way to write a lie beside them, and no plain button written any other way. */
+/** The kit's plain button (src/kit/press, ADR 0145): exactly what it is given, what follows from its values, no way to write a lie beside them, and no plain button written any other way. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
