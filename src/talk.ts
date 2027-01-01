@@ -32,7 +32,7 @@ export function isDialogue(text: string, confidence?: number) {
 export const strip = (t) => t.replace(/^((hey|ok|okay|so|and|well|yeah|coach|domestique|please|can you|could you|tell me|give me|show me|let me know) )+/, '').replace(/( (please|coach|right now|now|again|currently|at the moment))+$/, '');
 /** Starts like a question about me or the ride. */
 const ASK = /^(whats|what is|what are|hows|how is|how much|how many|how fast|check|say|read)\b/;
-const METRIC = [
+const METRIC: [string, RegExp][] = [
   ['average', /\b(average|avg)\b/],
   ['cadence', /\b(cadence|rpm)\b/],
   ['hr', /\b(heart ?rate|pulse|bpm|beats)\b/],
@@ -105,7 +105,7 @@ export const TIRED = 3;
  *   Eric's first ride (Dec 21)
  * @returns why: plain words for the check
  */
-export function judge(text: string, confidence?: number, { echo = false, sinceCoachMs, skips, engaged }: {echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean} = {}): {act: 'answer'|'claude'|'ignore', intent?: string, why: string} {
+export function judge(text: string, confidence?: number, { echo = false, sinceCoachMs, skips, engaged }: {echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean} = {}): {act: 'answer'|'claude'|'ignore', intent?: string, why?: string} {
   if (!isDialogue(text, confidence)) return { act: 'ignore', why: 'ignored: noise or unclear' };
   const intent = understand(text);
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
@@ -202,7 +202,7 @@ export class EchoGuard {
  * The numbers an answer may use, once, so every answer and the note to Claude read the same ones.
  * @param s choice: the workout is offering one to tap
  */
-export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }: {live: Loose, watts5?: number|null, ftp?: number, maxHr?: number, reserve?: Loose, snap: Loose, coach: Loose, plan?: Loose|null, lost?: string[], paused?: boolean, choice?: boolean}) {
+export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }: {live: Loose, watts5?: number|null, ftp?: number, maxHr?: number, reserve?: Parameters<typeof sustain>[2], snap: Loose, coach: Loose, plan?: Loose|null, lost?: string[], paused?: boolean, choice?: boolean}) {
   const has = (v) => Number.isFinite(v);
   const watts = lost.includes('power') || !has(live.watts) ? null : Math.round(has(watts5) ? watts5 : live.watts);
   const hr = lost.includes('hr') || !(live.hr > 0) ? null : Math.round(live.hr);

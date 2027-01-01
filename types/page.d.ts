@@ -5,14 +5,24 @@ type Loose = Record<string, any>;
  * What a page's own things are, said more loosely than the browser's own list: a found element is taken for any of the elements we use. Each line is a hole too,
  * and goes the day the last place that leans on it says which element it means. A name that no element of ours has is still a mistake.
  */
-type Found = HTMLElement & { value: any; checked: boolean; disabled: boolean; open: boolean; files: any; src: string; href: string; type: string; name: string; width: any; height: any; min: string; max: string; step: string; placeholder: string; content: string;
+type Found = HTMLElement & { value: any; checked: boolean; disabled: boolean; open: boolean; files: any; src: string; alt: string; href: string; type: string; name: string; width: any; height: any; min: string; max: string; step: string; placeholder: string; content: string;
   select(): void; showModal(): void; show(): void; close(how?: string): void; returnValue: string; getContext(kind: string, how?: any): any; toDataURL(kind?: string, how?: number): string; form: any; options: any; selectedIndex: number; elements: any;
   play(): Promise<void>; pause(): void; load(): void; currentTime: number; paused: boolean; ended: boolean; muted: boolean; readyState: number; duration: number; poster: string; playbackRate: number; videoWidth: number; videoHeight: number; naturalWidth: number; naturalHeight: number; complete: boolean; loop: boolean;
   getTotalLength(): number; getPointAtLength(at: number): DOMPoint; getBBox(): DOMRect; viewBox: any; contentWindow: any; contentDocument: any };
 interface ParentNode { querySelector(ask: string): Found; querySelectorAll(ask: string): NodeListOf<Found> }
 interface Document { getElementById(id: string): Found }
 interface Element { closest(ask: string): Found }
-interface EventTarget { closest?(ask: string): Found; id?: string; dataset?: DOMStringMap; value?: any; nextElementSibling?: any }
+interface EventTarget { closest?(ask: string): Found; id?: string; dataset?: DOMStringMap; value?: any; nextElementSibling?: any; checked?: boolean }
+/** What our own parts of a page tell each other. came: it is the home's own copy, so it needn't go back. */
+interface WindowEventMap { 'domestique:kept': CustomEvent<{ came?: boolean } | null>; 'domestique:round': CustomEvent<{ did: string, at?: number }>; 'domestique:set': CustomEvent<null> }
+interface Window { MutationObserver: typeof MutationObserver; Element: typeof Element }
 interface Navigator { userAgentData?: any; connection?: any; bluetooth?: any; standalone?: boolean }
 type BluetoothDevice = any;
 declare var domestiqueHome: any, webkitSpeechRecognition: any, SpeechRecognition: any, clients: any, registration: any, skipWaiting: any, MediaStreamTrackProcessor: any;
+
+/** Where the phone keeps things, as much of it as somebody asks for: to read only, to read and write, or to take away too. The browser's own `localStorage` is one, and so is a made-up one in a test. */
+type ReadsShelf = Pick<Storage, 'getItem'>;
+type KeepsShelf = Pick<Storage, 'getItem' | 'setItem'>;
+type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+/** Asking a server, as much of its answer as we read: the browser's own `fetch` is one, and so is a made-up server in a test. */
+type Asks<Read extends keyof Response = 'ok' | 'status' | 'json'> = (url: string | URL | Request, how?: RequestInit) => Promise<Pick<Response, Read>>;

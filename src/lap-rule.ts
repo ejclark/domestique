@@ -91,7 +91,7 @@ const BARE = /^((ok|okay|so|yes|yeah|no|actually|coach) )*((make|change|set|swit
  * What a line asks of the lap setting, or null when it asks nothing of it.
  * @param o about: laps are already the subject, so "every two miles" is enough
  * */
-export function lapWords(text: string, { about = false }: {about?: boolean} = {}): {rule: {every: number, unit: string}}|{ask: 'unit', every: number}|{ask: 'amount'|'range'|'metric'}|{tell: true}|null {
+export function lapWords(text: string, { about = false }: {about?: boolean} = {}): {rule?: {every: number, unit: string}, ask?: 'unit'|'amount'|'range'|'metric', every?: number, tell?: true}|null {
   const t = plain(text);
   const every = numberIn(t);
   const bare = about && every !== null && BARE.test(t);

@@ -39,7 +39,7 @@ export function readZeroReply(v: DataView): {result: string, offset: number|null
  * */
 export function zeroLine(r: {result: string}|'timeout'|'no-control-point'|'not-connected') {
   if (r === 'timeout') return "The pedals didn't answer. Turn the cranks to wake them, then try again.";
-  if (r === 'no-control-point' || r?.result === 'unsupported') return "These pedals don't zero from here. Use their own app.";
+  if (r === 'no-control-point' || (typeof r === 'object' && r?.result === 'unsupported')) return "These pedals don't zero from here. Use their own app.";
   if (r === 'not-connected') return 'Connect the power pedals first.';
   if (r?.result === 'ok') return 'Pedals zeroed. Clip in and ride.';
   return "Zeroing didn't finish. Unclip, let the cranks hang still, and try again.";

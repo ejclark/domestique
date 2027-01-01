@@ -166,7 +166,7 @@ test('a glance gets one picture of a moving strip, eleven at most, first and las
 });
 
 test('the prompts: seven looks in order, every picture named, nothing about who built it; a recheck asks for the old points first', () => {
-  const o = { as: 'lift', dir: '/d', pictures: ['01.png', '02.png'], out: '/d/looks.json' };
+  const o = { as: 'lift' as const, dir: '/d', pictures: ['01.png', '02.png'], out: '/d/looks.json' };
   const p = looksPrompt(o);
   assert.equal(LOOKS.length, 7);
   assert.deepEqual([...p.matchAll(/^\d\. ([A-Z]+)\. /gm)].map((m) => m[1]), LOOKS.map(([k]) => k));

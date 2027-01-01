@@ -39,7 +39,7 @@ test('what the reader is fed: 80 bands, a hundred steps a second, each band even
 });
 
 test('the verdict: one line for each thing that decides it, and yes only when all four hold', () => {
-  const good = { music: 'own', words: 10, of: 12, song: 1, songLoud: -40, ms: 700 };
+  const good = { music: 'own' as const, words: 10, of: 12, song: 1, songLoud: -40, ms: 700 };
   assert.equal(verdict(good).title, 'Yes, in this room, with this headset');
   for (const bad of [{ music: null }, { words: 9 }, { song: 2 }, { ms: 701 }]) {
     const v = verdict({ ...good, ...bad });

@@ -11,6 +11,7 @@
 import { bandOf, stepName, targetOf } from './plan.ts';
 import { left, length } from './kit/time/clock.ts';
 import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.ts';
+import type { Step } from './plan.ts';
 
 /** How each kind of step is said as an instruction. */
 const VERB = { work: 'Hold', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
@@ -18,13 +19,16 @@ const VERB = { work: 'Hold', warmup: 'Build to', cooldown: 'Spin down to', stead
 /** Unit after a band. */
 export const unitOf = (mode: 'hr'|'power') => (mode === 'hr' ? 'bpm' : 'W');
 
+/** What to ride by when the coached sensor is gone (spotlight.ts fallbackTarget). easy: heart rate is near max, so it asks for nothing more. */
+export type Fallback = {by: 'power'|'hr'|'feel', detail: string, screen: string, say: string, easy?: string};
+
 /**
  * How hard a work step should feel, on a 10-point scale: the perceived
  * exertion of the Coggan level its power target sits in (zones.ts
  * POWER_RPE), e.g. "6–7 of 10" for a VO2 interval. '' for a step with no
  * power target.
  * */
-export function effortWords(step: Loose|null|undefined) {
+export function effortWords(step: Partial<Step>|null|undefined) {
   if (!step) return '';
   const [lo, hi] = targetOf(step, 'power');
   const i = zoneIndex((lo + hi) / 2, 1, POWER_ZONES);
@@ -37,7 +41,7 @@ export function effortWords(step: Loose|null|undefined) {
  * the scale's top named, so a rider who has never used it can place it,
  * "6–7 of 10 (10 = all out)".
  * */
-export function feelCue(step: Loose|null|undefined) {
+export function feelCue(step: Partial<Step>|null|undefined) {
   if (!step) return '';
   const [lo, hi] = targetOf(step, 'power');
   const i = zoneIndex((lo + hi) / 2, 1, POWER_ZONES);
@@ -70,7 +74,7 @@ export function hrPlanNote(plan: {steps: Loose[]}) {
  * @param kind step kind, or 'steady' for a ride with no plan
  * @param step the step itself, for its effort by feel
  */
-export function doLine(kind: string, mode: 'hr'|'power', low: number, high: number, step?: Loose) {
+export function doLine(kind: string, mode: 'hr'|'power', low: number, high: number, step?: Partial<Step>) {
   // a rest has a ceiling, not a band (easier is fine): the same target the voice says, "Ease under 110 watts" (task live-07)
   if (kind === 'rest') return `Under ${high} ${unitOf(mode)}`;
   const feel = kind === 'work' && mode === 'hr' ? effortWords(step) : '';
@@ -88,7 +92,7 @@ export function doLine(kind: string, mode: 'hr'|'power', low: number, high: numb
  * 145–160 bpm" never stays up over a strap that's gone (ho-08):
  * "By power: about 128 W", "By feel: 6–7 of 10", "By heart rate: 165 bpm".
  * */
-export function lostDoLine(fallback: {by: 'power'|'hr'|'feel', detail: string}|null) {
+export function lostDoLine(fallback: Partial<Fallback>|null) {
   if (!fallback?.by) return 'By feel: same effort';
   if (fallback.easy) return fallback.easy; // heart rate near max: "Easy spin: 2–3 of 10" (spotlight.ts fallbackTarget)
   if (fallback.by === 'hr') return `By heart rate: ${fallback.detail.replace(/^about /, '')}`;
@@ -133,7 +137,7 @@ export function plannedLine(hot: {kind: string}|null|undefined, step: {kind: str
  * @param step the next step (with ms)
  * @param lost the fallback
  * */
-export function nextLostLine(step: Loose|null, reps: number, lost: {by: string}, ftp: number) {
+export function nextLostLine(step: Partial<Step>|null, reps: number, lost: {by: string}, ftp: number) {
   if (!step) return 'Finish';
   if (lost.by === 'power') return nextLine(step, reps, 'power', ftp, 0);
   const feel = step.kind === 'rest' || step.kind === 'cooldown' ? 'spin easy' : effortWords(step) ? `feel ${effortWords(step)}` : '';
@@ -154,7 +158,7 @@ const targetText = (kind, mode, lo, hi) => (kind === 'rest' ? `under ${hi} ${uni
  * @param anchor FTP or max heart rate
  * @param leftMs time left in the current step
  */
-export function nextLine(step: Loose|null, reps: number, mode: 'hr'|'power', anchor: number, leftMs?: number) {
+export function nextLine(step: Partial<Step>|null, reps: number, mode: 'hr'|'power', anchor: number, leftMs?: number) {
   const when = leftMs > 0 ? ` in ${left(leftMs)}` : '';
   if (!step) return `Finish${when}`;
   const [lo, hi] = bandOf(step, mode, anchor);
@@ -226,7 +230,7 @@ const setKept = (id, text) => {
  * @param plan the running workout, or null on a steady ride
  * @param lost the fallback while the coached sensor is lost
  */
-export function renderInstructions(coach: {mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}, plan: import('./plan.ts').Plan|null, lost: {screen: string}|null = null) {
+export function renderInstructions(coach: {mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}, paused?: boolean, hot?: ReturnType<typeof import('./heart-guard.ts').hotHeart>}, plan: import('./plan.ts').Plan|null, lost: Fallback|null = null) {
   const hot = coach.paused ? null : coach.hot; // a pause asks nobody to ease off
   const panel = $('plan');
   if (!panel) return;

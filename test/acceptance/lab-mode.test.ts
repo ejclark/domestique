@@ -143,7 +143,7 @@ test('Q: I had Carry difficulty on: does it go on starting there? Until I tap As
 });
 
 test('Q: I take 3% easier: do the watts under it follow?', () => {
-  const o = { plan: PLANS.vo2, mode: 'power', ftp: 200, maxHr: 190, own: { power: true, hr: true } };
+  const o = { plan: PLANS.vo2, mode: 'power' as const, ftp: 200, maxHr: 190, own: { power: true, hr: true } };
   assert.equal(targetLine(o).main, 'Efforts at 212\u2013240 W');
   assert.equal(targetLine({ ...o, level: 0.97 }).main, 'Efforts at 206\u2013233 W');
 });

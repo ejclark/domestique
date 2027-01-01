@@ -111,7 +111,7 @@ export function hotInRest(step: import('./plan.ts').Step|null, live: {hr: number
  */
 export function legsAnswer(offer: Offer, held: number[], watts: number|null, stepEnding: boolean): 0|1|null {
   if (watts === null || watts === undefined || !offer.legs) return null;
-  for (const i of [0, 1]) {
+  for (const i of [0, 1] as const) {
     const leg = offer.legs[i];
     const ok = leg.test(watts);
     held[i] = ok ? held[i] + 1 : 0;

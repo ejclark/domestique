@@ -23,10 +23,13 @@ const hasNote = (s) => s.lines.some(([, type]) => type === 'question' || type ==
 /** The newest few, and older ones that hold a question. */
 const keepers = (all: Loose[]) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
+/** One ride's or lift's talk, as it is written down: lines: when, what kind, and the rest. goes: its words go with the next report; thrown: of a ride thrown away. */
+export type TalkPart = {lines: [number, string, Loose][], kind?: string, at?: number, goes?: boolean, thrown?: boolean, dropped?: number, [more: string]: unknown};
+
 export class TalkLog {
   declare storage: any; declare now: any; declare next: any; declare open: any; declare holds: any; declare wrote: any;
   declare wiped: any; declare begun: Set<any>; declare sessions: any[]; declare raw: any;
-  constructor({ storage, now = () => Date.now() }: {storage: Storage, now?: () => number}) {
+  constructor({ storage, now = () => Date.now() }: {storage: ReadsShelf, now?: () => number}) {
     Object.assign(this, { storage, now });
     this.next = null; // a session starts with its first line, so rides with no talk leave nothing
     this.open = null;
@@ -67,7 +70,7 @@ export class TalkLog {
   }
 
   /** Which stay when another begins: one that falls off but has something still to go keeps that alone. */
-  room(all: Loose[]) {
+  room(all: TalkPart[]) {
     const keep = keepers(all);
     return all.filter((s) => keep.includes(s) || this.holds(s)).map((s) => (keep.includes(s) ? s : Object.assign(s, { lines: unsent(s) })));
   }
@@ -127,12 +130,12 @@ export class TalkLog {
   }
 
   /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.ts), however many come after. */
-  of(from, to): Loose[] {
+  of(from, to): TalkPart[] {
     return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && !s.thrown && s.at >= from && s.at <= to);
   }
 
   /** Take them out: the ride is being discarded. What they said in it still goes to their account. @returns for give() */
-  take(from, to): Loose[] {
+  take(from, to): TalkPart[] {
     this.refresh();
     const out = this.of(from, to);
     const left = out.filter((s) => this.holds(s)).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
@@ -174,7 +177,7 @@ export class TalkLog {
 }
 
 /** How many lines of each kind, for the "## " line and the screen. */
-export function tally(s: {lines: any[]}) {
+export function tally(s: Partial<TalkPart>) {
   const heard = s.lines.filter(([, type]) => type === 'heard');
   return {
     heard: heard.length,
@@ -190,7 +193,7 @@ export function tally(s: {lines: any[]}) {
  * How long he waited, from his last word to an answer he could really hear: the middle one, where the time went, how many were
  * cut off, and what got no answer at all (`answered` lines, talk-reply.ts; the parts are the `lag` lines, talk-session.ts). A
  * report from before Dec 23 has only the parts, which left out every answer cut off or never given. */
-export function waits(s: {lines: any[]}): string {
+export function waits(s: Partial<TalkPart>): string {
   const of = (kind) => s.lines.filter(([, type]) => type === kind).map(([, , d]) => d);
   const lag = of('lag');
   const felt = of('answered');
@@ -212,7 +215,7 @@ export function waits(s: {lines: any[]}): string {
  * @param env
  *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.ts report)
  */
-export function reportText(sessions: Loose[], { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }: {build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null; tail?: any }) {
+export function reportText(sessions: Partial<TalkPart>[], { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }: {build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null; tail?: any }) {
   const head = [
     'domestique-talk-report v1',
     `build: ${build}`,

@@ -7,7 +7,7 @@ import { uncountRide } from '../ride-keep.ts';
 import { localDay } from '../day.ts';
 
 /** @param had what this device had of it @param kept the sums of the other rides kept here */
-export function rideCame(storage: Storage, row: Loose, had: Loose|null, kept: Loose[] = []) {
+export function rideCame(storage: KeepsShelf, row: Loose, had: Loose|null, kept: Loose[] = []) {
   if (!row.sum) return;
   const counted = Boolean(had && !had.discarded);
   if (row.discarded) { if (counted) uncountRide(storage, row.sum, kept); return; }

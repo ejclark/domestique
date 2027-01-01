@@ -12,11 +12,12 @@
 import { targetOf } from './plan.ts';
 import { POWER_ZONES, zoneIndex } from './zones.ts';
 import { ZONE_COLORS } from './ring.ts';
+import type { Step } from './plan.ts';
 
 const TOP = 1.4; // share of FTP at the top of the strip
 
 /** Zone color for a step, from the middle of its power target. */
-export function stepColor(step: Loose) {
+export function stepColor(step: Partial<Step>) {
   const [lo, hi] = targetOf(step, 'power');
   return ZONE_COLORS[zoneIndex((lo + hi) / 2, 1, POWER_ZONES)];
 }
@@ -25,7 +26,7 @@ export function stepColor(step: Loose) {
  * Color of the trace at one point.
  * @param f effort as a share of FTP
  * */
-export function traceColor(step: Loose, f: number): string {
+export function traceColor(step: Partial<Step>, f: number): string {
   const [lo, hi] = targetOf(step, 'power');
   if (step.kind === 'rest' && f > hi * 1.15) return '#ff4d6d';
   if (step.kind === 'work' && f < lo * 0.9) return '#ffb020';

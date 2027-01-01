@@ -331,7 +331,7 @@ async function main(argv) {
   process.on('SIGINT', stop).on('SIGTERM', stop);
   if (claude) {
     const status = () => run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout)).catch((e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
-    const skip = has('--open') && process.stdin.isTTY ? new Promise((ok) => { process.stdin.once('data', () => ok()); }) : null;
+    const skip = has('--open') && process.stdin.isTTY ? new Promise<void>((ok) => { process.stdin.once('data', () => ok()); }) : null;
     await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(onlyTalk(argv) ? s.replace(/\bthe coach\b/gi, 'Claude') : s), skip });
     process.stdin.pause();
   }

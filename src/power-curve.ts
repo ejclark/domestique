@@ -42,7 +42,10 @@ export function curveFromRides(rides: {at: number, bests: {sec: number, w: numbe
   return out;
 }
 
-const recentOf = (rides, now) => rides.filter((r) => r.at <= now && now - r.at <= RECENT_DAYS * DAY);
+/** A ride, and its best average power over each length. best: the longest record; was: what it beat. */
+type PastBest = {at: number, bests?: {sec: number, w: number, best?: boolean, was?: number|null}[]};
+
+const recentOf = (rides: PastBest[], now: number) => rides.filter((r) => r.at <= now && now - r.at <= RECENT_DAYS * DAY);
 
 /**
  * The record your last 6 weeks came closest to without beating, among the
@@ -69,7 +72,7 @@ export function recentRecords(rides, now) {
 }
 
 /** The lengths whose record the last 6 weeks set, shortest first. */
-export function recentRecordSecs(rides, now) {
+export function recentRecordSecs(rides: PastBest[], now: number) {
   return [...new Set(recentOf(rides, now).flatMap((r) => (r.bests ?? []).filter((b) => b.best && b.was).map((b) => b.sec)))].sort((a, b) => a - b);
 }
 
@@ -97,7 +100,7 @@ function curveSvg(curve, last) {
 /**
  * The power curve page, or '' with no bests yet.
  * */
-export function powerCurveHtml({ curve, last, lastAt = null, chase, records, recordSecs = [], timeZone }: {curve: Record<number, {w: number, at: number|null}>, last: {sec: number, w: number}[], chase: Loose|null, records: number, recordSecs?: number[], timeZone?: string; lastAt?: any }) {
+export function powerCurveHtml({ curve, last, lastAt = null, chase, records, recordSecs = [], timeZone }: {curve: Record<number, {w: number, at: number|null}>, last: {sec: number, w: number}[], chase: ReturnType<typeof chaseRecord>, records: number, recordSecs?: number[], timeZone?: string; lastAt?: any }) {
   const secs = BEST_WINDOWS.filter((sec) => curve[sec]);
   if (!secs.length) return '';
   const day = (at) => (at == null ? 'date not kept' : dayLabel(at, timeZone));

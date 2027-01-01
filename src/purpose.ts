@@ -27,6 +27,7 @@ import { againstLast } from './last-time.ts';
 import { BEST_WINDOWS } from './summary.ts';
 import { RECENT_DAYS } from './power-curve.ts';
 import { dayLabel } from './format.ts';
+import type { LastRun } from './last-time.ts';
 
 const pct = (part, all) => Math.round((part / all) * 100);
 const dateOf = (at, timeZone) => dayLabel(at, timeZone);
@@ -51,8 +52,8 @@ function bandWords(aim) {
 }
 
 /** Whole-number shares that add up to 100 (largest remainder), so the line never reads 55% and 46%. */
-function shares(parts, all) {
-  const raw = Object.entries(parts).map(([k, v]) => [k, (v / all) * 100]);
+function shares(parts: Record<string, number>, all: number) {
+  const raw = Object.entries(parts).map(([k, v]): [string, number] => [k, (v / all) * 100]);
   const out = Object.fromEntries(raw.map(([k, v]) => [k, Math.floor(v)]));
   let left = 100 - Object.values(out).reduce((a, b) => a + b, 0);
   for (const [k] of [...raw].sort((a, b) => (b[1] % 1) - (a[1] % 1))) if (left-- > 0) out[k] += 1;
@@ -126,7 +127,7 @@ function curveLine(curve: {rides: {at: number, bests?: {sec: number, w: number}[
  * @param p
  *   planned: how many intervals the workout planned, so a ride stopped early says so (F-4)
  * */
-export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], curve = null, maxHr, ftp, timeZone, planned = null }: {aim?: {mode: 'hr'|'power', low: number, high: number, inBandMs: number, belowMs: number, aboveMs: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], lastRun?: {at: number, avgDiff: number}|null, past?: {at: number, purpose?: Loose|null}[], maxHr: number, ftp: number, timeZone?: string, planned?: number|null; curve?: any }): {kind: string, headline: string, growth: string, mode?: string, share?: number, effortW?: number, effortSec?: number}|null {
+export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], curve = null, maxHr, ftp, timeZone, planned = null }: {aim?: {mode: 'hr'|'power', low: number, high: number, inBandMs: number, belowMs: number, aboveMs: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], lastRun?: LastRun|null, past?: {at: number, purpose?: Loose|null}[], maxHr: number, ftp: number, timeZone?: string, planned?: number|null; curve?: any }): {kind: string, headline: string, growth: string, mode?: string, share?: number, effortW?: number, effortSec?: number}|null {
   const kind = purposeKind({ aim, checks, efforts, maxHr, ftp });
   if (!kind) return null;
   const mine = (past ?? []).filter((r) => r?.purpose?.kind === kind);

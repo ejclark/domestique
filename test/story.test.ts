@@ -42,10 +42,10 @@ test('rows show what was ridden, what is being ridden and what is next', async (
 test('the head counts intervals on target once one is done', async () => {
   const { storyHead } = await import('../src/story.ts');
   const rows = [
-    { kind: 'work', state: 'done', verdict: 'ok' },
-    { kind: 'rest', state: 'done', verdict: 'hot' },
-    { kind: 'work', state: 'done', verdict: 'under' },
-    { kind: 'work', state: 'now', verdict: 'ok' },
+    { kind: 'work', state: 'done' as const, verdict: 'ok' },
+    { kind: 'rest', state: 'done' as const, verdict: 'hot' },
+    { kind: 'work', state: 'done' as const, verdict: 'under' },
+    { kind: 'work', state: 'now' as const, verdict: 'ok' },
   ];
   assert.equal(storyHead(rows), 'Interval 1 on target, interval 2 under target; 1 to go');
 });

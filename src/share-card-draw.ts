@@ -21,7 +21,7 @@ const WORDS = 'Manrope, ui-sans-serif, system-ui, sans-serif';
 /** The Echelon mark, still: the rider in front lit lime, three behind in cyan. */
 function mark(ctx, x, y, s) {
   const pts = [[59, 17], [89, 17], [78, 29], [48, 29]];
-  [[0, 0, LIME, 1], [-14, 17, CYAN, 1], [-28, 34, CYAN, 0.62], [-42, 51, CYAN, 0.34]].forEach(([dx, dy, fill, a]) => {
+  ([[0, 0, LIME, 1], [-14, 17, CYAN, 1], [-28, 34, CYAN, 0.62], [-42, 51, CYAN, 0.34]] satisfies [number, number, string, number][]).forEach(([dx, dy, fill, a]) => {
     ctx.globalAlpha = a;
     ctx.fillStyle = fill;
     ctx.beginPath();

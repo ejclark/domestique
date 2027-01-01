@@ -8,7 +8,7 @@
 import { K } from './saved-keys.ts';
 
 /** The picks this phone saved, or none. */
-export function savedPicks(storage: Storage|undefined|null): Record<string, string> {
+export function savedPicks(storage: ReadsShelf|undefined|null): Record<string, string> {
   try {
     return JSON.parse(storage?.getItem(K.partPicks) ?? '{}') ?? {};
   } catch {

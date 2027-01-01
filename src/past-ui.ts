@@ -28,7 +28,7 @@ export function rowHtml(r: {id: number, sum: Loose, discarded?: number}, { here 
 export function setupPast({ onOpen, onDiscard, onBack, now = () => Date.now() }: {onOpen: (id: number) => void, onDiscard: (id: number) => Promise<void>, onBack: (id: number) => Promise<void>, now?: () => number}) {
   const [list, gone] = [document.getElementById('history'), document.getElementById('history-gone')];
   const here = new Set(); // discarded on this visit: they keep their place in the list
-  let rows = { kept: [], gone: [], missing: () => false };
+  let rows: {kept: Parameters<typeof rowHtml>[0][], gone: Parameters<typeof rowHtml>[0][], missing: (id: number) => boolean} = { kept: [], gone: [], missing: () => false };
   let last = { id: null, at: -Infinity };
   let work = Promise.resolve(); // one at a time, in the order tapped
   const newest = (a, b) => b.id - a.id;
@@ -65,7 +65,7 @@ export function setupPast({ onOpen, onDiscard, onBack, now = () => Date.now() }:
     });
   }
   return {
-    draw(next: {kept: Loose[], gone: Loose[], missing: (id: number) => boolean}) {
+    draw(next: typeof rows) {
       rows = next;
       draw();
     },

@@ -7,7 +7,7 @@ import { loadWeight, saveWeight, ftpWkgText } from './weight.ts';
 const $ = (id) => document.getElementById(id);
 
 /** Wire the weight box; the hint follows both weight and FTP. */
-export function setupWeight(storage: Storage) {
+export function setupWeight(storage: KeepsShelf) {
   const input = $('weight');
   const unit = $('weight-unit');
   const hint = $('wkg-hint');

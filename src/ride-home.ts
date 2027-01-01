@@ -30,7 +30,7 @@ export function loadHome(storage: {getItem: (k: string) => string|null}): number
 }
 
 /** Note a ride as gone home. @param id its start, as history.ts keeps it */
-export function markHome(storage: Storage, id: number) {
+export function markHome(storage: KeepsShelf, id: number) {
   storage.setItem(HOME_KEY, JSON.stringify([...new Set([...loadHome(storage), id])].slice(-50)));
 }
 
@@ -52,7 +52,7 @@ export function whereIs(id: number, { home, read }: {home: number[], read: {at: 
  * The start screen's line, or null when every recent ride is home or may still be on its way.
  * @param rides newest first
  * */
-export function homeLine(rides: {id: number, sum: {moving?: string}}[], { home, read, now, timeZone }: {home: number[], read: Loose|null, now: number, timeZone?: string}): {text: string, ids: number[]}|null {
+export function homeLine(rides: {id: number, sum: {moving?: string}}[], { home, read, now, timeZone }: {home: number[], read: {at: number, rideSpans?: [number, number][]|null}|null, now: number, timeZone?: string}): {text: string, ids: number[]}|null {
   const out = rides.filter((r) => now - r.id < LOOK_BACK).map((r) => ({ ...r, at: whereIs(r.id, { home, read }) })).filter((r) => r.at === 'missing' || r.at === 'unknown');
   if (!out.length) return null;
   const known = out.every((r) => r.at === 'missing');

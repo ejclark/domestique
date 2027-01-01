@@ -18,7 +18,7 @@ import { pageFor } from './experiments.ts';
  * Each page: its title, the question it answers, and its line in the menu (none: it opens from where it belongs). `from`:
  * the page and the place on it that its way back leads to.
  */
-export const PAGES = {
+export const PAGES: Record<string, {title: string, question: string, line?: string, from?: string[]}> = {
   menu: { title: 'Menu', question: 'Where is everything that is not this ride?' },
   past: { title: 'Past rides', question: 'What have I ridden, and how did it go?', line: 'What you rode and how it went' },
   curve: { title: 'Your power', question: 'What do my targets rest on, and am I getting stronger?', line: 'Your best power for each length, and what targets rest on' },
@@ -53,7 +53,7 @@ export function goPage(page: keyof typeof PAGES|'', at?: string) {
 }
 
 /** Wire the pages. */
-export function setupPages(win: Window = globalThis) {
+export function setupPages(win: typeof globalThis = globalThis) {
   const doc = win.document;
   const body = doc.body;
   const $ = (id) => doc.getElementById(id);

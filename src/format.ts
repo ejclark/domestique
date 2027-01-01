@@ -25,7 +25,7 @@ export function isoDayLabel(iso: string, o: {weekday?: boolean} = {}) {
 /**
  * A clock time: "7:05 PM", or "7:05:09 PM" with seconds.
  */
-export function clockLabel(at: number|Date, timeZone: string|undefined, { seconds = false }: {seconds?: boolean} = {}) {
+export function clockLabel(at: number|Date, timeZone?: string, { seconds = false }: {seconds?: boolean} = {}) {
   return new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}), timeZone });
 }
 

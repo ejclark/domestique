@@ -351,7 +351,7 @@ export function wideCell(c: Loose, m: Loose, n: number, { y, h, size: most = 68 
     pair ? `<text class="ov-v ov-pair" x="${f1(px)}" y="${f1(base)}" style="font-size:${Math.round(size * 0.46)}px">${pair.text}</text><text class="cl-k ov-u2" x="${f1(px + 1)}" y="${f1(base - size * 0.46 * 0.73 - 9)}">rpm</text>` : '',
     `<text class="ov-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || c.lost)}" x="${W - 20}" y="${f1(base)}" text-anchor="end">${act || place}</text>`,
     `<text class="ov-wz" x="${W - 20}" y="${f1(base - 25)}" text-anchor="end">${act ? place : ''}</text>`,
-    zoneStrip(20, f1(base + 20) * 1, W - 40, n, m, 18, true)];
+    zoneStrip(20, Number(f1(base + 20)), W - 40, n, m, 18, true)];
   if (fast) p.push(`<g class="ov-fast" data-state="${fast.state}"><rect x="${W - 192}" y="${f1(top - 9)}" width="172" height="30" rx="15"/><text x="${W - 106}" y="${f1(top + 11.5)}" text-anchor="middle">${fast.mph.toFixed(1)} mph \u00b7 ${fast.state === 'best' ? 'new best' : `best ${fast.best.toFixed(1)}`}</text></g>`);
   return p.join('');
 }
@@ -363,7 +363,7 @@ export function wideCell(c: Loose, m: Loose, n: number, { y, h, size: most = 68 
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
  * @param o a cell left out drops out, and the rest closes up
  */
-export function overviewSvg({ power, hr, cells, h = 520, fast = null, lead = 'hr' }: {power: Loose, hr: Loose, cells: Loose[], h?: number, fast?: Loose|null, lead?: 'hr'|'power'}) {
+export function overviewSvg({ power, hr, cells, h = 520, fast = null, lead = 'hr' }: {power: Loose, hr: Loose, cells: Loose[], h?: number, fast?: ReturnType<import('./speed-moment.ts').SpeedMoment['add']>, lead?: 'hr'|'power'}) {
   const heartFirst = lead === 'hr';
   const upper = Math.round(h * (heartFirst ? 0.46 : 0.54));
   const pair = heartFirst ? { y: upper, h: h - upper } : { y: 0, h: upper };

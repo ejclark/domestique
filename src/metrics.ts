@@ -129,11 +129,14 @@ export class RideStats {
   }
 }
 
+/** One second of a ride. held: the rider had paused. */
+export type Sample = {t: number, hr?: number|null, watts?: number|null, rpm?: number|null, mph?: number|null, held?: boolean};
+
 /**
  * Metrics for a whole saved ride.
  * @returns RideStats snapshot
  */
-export function summarize(samples: Array<{t: number, hr?: number|null, watts?: number|null, rpm?: number|null}>): Loose {
+export function summarize(samples: Sample[]): Loose {
   const stats = new RideStats();
   for (const s of samples) stats.add(s);
   return stats.snapshot();
