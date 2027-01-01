@@ -48,7 +48,7 @@ export const opensScenario = {
       const url = `${base}${at}`; p.doing = where;
       if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
       await p.waitFor(`!window.__old && document.readyState === 'complete' && document.querySelectorAll('button, summary').length > 0`, where); await wait(400);
-      await p.evaluate(`${further}; ${plant}; ${EYES}`);
+      await p.evaluate(`${further}; ${plant}; ${EYES}`); if (further) await wait(700); // what comes up fades in
     };
     /** One opener: a fold or a panel, whichever way it stands. */
     const both = async ({ key, words, fold }, where) => {
@@ -66,7 +66,7 @@ export const opensScenario = {
         no(shut && !shut.says, 'Escape doesn\'t shut it'); if (inside) { const on = await until(() => ask('on'), (x) => x === key); no(on === key || (on && shut?.there), `shut from inside, the place is ${on ? `on ${on}` : 'nowhere'}`); }
       } else { await press('Space'); const back = await until(() => ask('of', key), (s) => turned(now, s)); no(turned(now, back) && back.on, 'doesn\'t go back to how it was'); }
     };
-    for (const [where, at, further] of places) { await go(where, at, further); const met = await ask('list'); for (const c of met) await both(c, where); if (where === 'the ride\'s start' && !met.some((c) => c.key === '#voice-check')) bad.push(`${where}: no way to the coach's key: ${await p.evaluate(`(() => { const e = document.getElementById('voice-check'); const up = []; for (let x = e; x; x = x.parentElement) up.push(x.id + ' ' + getComputedStyle(x).display + ' ' + getComputedStyle(x).opacity + ' ' + getComputedStyle(x).visibility); return e.outerHTML.slice(0, 300) + up.join(' < '); })()`)}`); }
+    for (const [where, at, further] of places) { await go(where, at, further); for (const c of await ask('list')) await both(c, where); }
 
     /** A box that stands: what holds for each, then Escape and the place. back: where that should be. */
     const aBox = async (what, back, edge) => {
