@@ -31,7 +31,7 @@ const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')
 const bare = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['at', 'id', 'start', 'end', 'startedAt', 'endedAt', 'savedAt', 'from', 'to'].includes(k) ? undefined : v)));
 
 export async function walk(base, way) {
-  const w = WAYS[way], p = await open(`${base}strength.html?day=easy&lifter=${w.mode}`, 900, 560, { before: `${worldSource({})};${NO_DRAWING};${w.before ?? ''};if (!localStorage.getItem('domestique:strength:v2')) { ${SETUP} }`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const w = WAYS[way], p = await open(`${base}strength.html?look=easy&lifter=${w.mode}`, 900, 560, { before: `${worldSource({})};${NO_DRAWING};${w.before ?? ''};if (!localStorage.getItem('domestique:strength:v2')) { ${SETUP} }`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   try {
     const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
     for (let i = 0; i < 240; i++) { const s = await state(); if (s.ready || s.why || w.mode === 'flat' || (w.never && i > 8)) break; await new Promise((ok) => setTimeout(ok, 250)); }

@@ -100,20 +100,18 @@ export const GROUPS = {
     guess: (v, s) => alike(named(v, PLAN), PLAN_START) && !read(s, K.strength)?.sessions?.length,
     same: (a, b) => alike(planSeen(a), planSeen(b)), // only its dates differ: the ones online count, so every device is in the same week
     write: (s, v) => editLifting(s, (d) => {
-      if (v.days !== d.days) d.pick = null;
       Object.assign(d, { ease: null, effort: null, was: null }, FITS.program(v));
     }),
   },
   today: {
     app: 'lift',
     read: (s) => { const v = read(s, K.strength); const missed = [...new Set((v?.misses ?? []).map((m) => m.day))].sort().slice(-60); return v && FITS.today({ ...v, ...(missed.length ? { missed } : { missed: null }) }); },
-    guess: (v) => !v.pick && !v.letGo && !v.top && !v.missed,
-    same: () => true, // nothing to ask anybody: the later pick counts, and so does the later workout ended for good
+    guess: (v) => !v.letGo && !v.top && !v.missed,
+    same: () => true, // nothing to ask anybody: the later workout ended for good counts
     write: (s, { missed = [], ...v }) => editLifting(s, (d) => {
       const answered = new Set((d.misses ?? []).map((m) => m.day));
-      if (d.pickAt > (v.pickAt ?? 0)) Object.assign(v, { pick: d.pick, pickAt: d.pickAt });
       if (d.letGo > (v.letGo ?? 0)) v.letGo = d.letGo;
-      Object.assign(d, { pick: null, letGo: null, top: null }, v, { misses: [...missed.filter((day) => !answered.has(day)).map((day) => ({ day, why: 'skip', at: 0 })), ...(d.misses ?? [])] }); // answered elsewhere: not asked again, and why isn't known here
+      Object.assign(d, { letGo: null, top: null }, v, { misses: [...missed.filter((day) => !answered.has(day)).map((day) => ({ day, why: 'skip', at: 0 })), ...(d.misses ?? [])] }); // answered elsewhere: not asked again, and why isn't known here
     }),
   },
 };

@@ -58,7 +58,7 @@ export const liftPileupsScenario = {
     await finishOn(p, base, seedOf({ days: 24 }), { size: 'mac', open: true });
     await p.evaluate(`localStorage.removeItem('domestique:strength:open')`);
     await size(SIZES[1]);
-    await p.go(`${base}apps.html`); await p.go(`${base}strength.html?day=u4a`);
+    await p.go(`${base}apps.html`); await p.go(`${base}strength.html?look=u4a`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     if (await p.evaluate(`/off/i.test(document.getElementById('buddy-title')?.textContent ?? '')`)) await p.evaluate(`document.getElementById('buddy-row').click()`);
     await p.evaluate(PHONE);

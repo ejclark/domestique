@@ -18,7 +18,7 @@ import { worldSource } from '../rehearse/world.js';
 import { madeUpLifter, madeUpRow } from '../../test/strength/made-up-lifter.js';
 import { K } from '../../src/saved-keys.js';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
-import { resolveDay } from '../../src/strength/program.js';
+import { DAYS, resolveDay } from '../../src/strength/program.js';
 import { looker } from './look.js';
 import { laptop } from './walk.mjs';
 
@@ -61,6 +61,14 @@ function lastGo(now) {
   const saved = lastSetIn(now, { 'ez-curl': [10, 10, 10], 'lateral-raise': [12, 12], 'band-pull-apart': [15, 15] }), open = saved[K.liftOpen];
   open.workout = { ...open.workout, items: open.workout.items.filter((it) => ['ez-curl', 'lateral-raise', 'band-pull-apart'].includes(it.ex)) };
   return { ...fiveDone(now), [K.liftOpen]: { ...open, partOf: now - 8 * 3600000 } };
+}
+
+/** Thursday at noon where he lifts, and the evening in the cloud: one day on either clock. The plan was changed to four days that week and saved as beginning on the Monday after, as pages did until Dec 31; two of its workouts are done. */
+const THURSDAY = Date.UTC(2027, 1, 11, 18);
+function twoDone(now, three = false) {
+  const night = (n) => new Date(new Date(now).setHours(18, 30, 0, 0)).getTime() - n * 86400000;
+  const go = (dayId, at) => ({ dayId, name: DAYS[dayId].name, at, coached: true, setsDone: 14, setsPlanned: 14, minutes: 36, reps: 140, upCount: 1, lifts: [] });
+  return { [KEY]: { days: 4, planAt: new Date(new Date(now).setHours(0, 0, 0, 0)).getTime() + (three ? 3 : 4) * 86400000, startAt: now - 12 * 86400000, buddy: false, watch: false, gearSeen: true, superset: true, usual: { at: 1, weights: {} }, lifts: {}, sessions: [...(three ? [go('l4a', night(1))] : []), go('u4b', night(three ? 2 : 1)), go('u4a', night(three ? 3 : 2)), go('f3a', night(6))] } };
 }
 
 /** Somebody five weeks in, as the page keeps them. */
@@ -158,7 +166,7 @@ export function hands(p) {
 
 /** Each walk: { name, now, saved, path, deaf, go(h, snap) }. snap(state, moment): the moment in the person's own words, for whoever judges the picture. */
 export const WALKS = [
-  { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+  { name: 'first-voice', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) {
     await snap('start-first', 'You have never used this. You just opened it and want to start lifting.');
     await h.tap('start');
     await h.run(3);
@@ -208,7 +216,7 @@ export const WALKS = [
     await h.run(2);
     await snap('rest-waiting', 'The rest is over and the app waits for you to be set up at the bench.');
   } },
-  { name: 'later-sets', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+  { name: 'later-sets', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap) {
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light');
@@ -234,7 +242,7 @@ export const WALKS = [
     await h.run(10);
     await snap('side-other', 'You are lifting with your second arm.');
   } },
-  { name: 'later-rests', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+  { name: 'later-rests', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap) {
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light');
@@ -282,7 +290,7 @@ export const WALKS = [
     await rests('to-incline', '/incline/i');
     await rests('to-curl', '/curl/i');
   } },
-  { name: 'first-voice-told', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+  { name: 'first-voice-told', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) {
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(6);
@@ -298,7 +306,7 @@ export const WALKS = [
     await p.evaluate(`rehearsal.ear.say('go ahead'), rehearsal.run(2500)`);
     await snap('was-that-for-me', 'You were talking to somebody else in the room, and then said "go ahead".');
   } },
-  { name: 'set-moments', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) {
+  { name: 'set-moments', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) {
     const rep = (n) => `document.querySelector('#target .st-n').textContent === '${n}'`;
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
@@ -330,7 +338,7 @@ export const WALKS = [
     await h.until(counts('switch'), 120); await h.run(1);
     await snap('moment-switch', 'You finished one arm. The other one is still to do.');
   } },
-  { name: 'voice-looks', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // what the microphone shows, and the words that always work (mic-look.js, step-back.js)
+  { name: 'voice-looks', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) { // what the microphone shows, and the words that always work (mic-look.js, step-back.js)
     const coming = (t) => p.evaluate(`rehearsal.ear.coming(${JSON.stringify(t)}), rehearsal.run(250)`);
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
@@ -351,7 +359,7 @@ export const WALKS = [
     await h.run(3); await h.say('back'); await h.run(1);
     await snap('voice-back', 'You ended the set by mistake, and said "back".');
   } },
-  { name: 'asked', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
+  { name: 'asked', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) { // every question the coach puts in a workout, on the screen with its answers (buddy-asks.js)
     const asks = (re) => h.until(`!document.getElementById('ask-box').hidden && ${re}.test(document.querySelector('#ask-box .st-ask-line').textContent)`, 60);
     const must = async (what, ok) => { if (!await ok) throw new Error(`${what} never came up`); };
     const pick = async (id) => { await h.run(1); await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent.startsWith(${JSON.stringify(id)}))?.click()`, { userGesture: true }); }; // a question takes no tap in its first moment
@@ -395,7 +403,7 @@ export const WALKS = [
     await p.evaluate(`document.getElementById('sure-go').click()`, { userGesture: true }); await h.run(3);
     if (!await p.evaluate(`!document.getElementById('summary').hidden`)) throw new Error('End workout did not end it');
   } },
-  { name: 'uncounted', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a set stopped early that nobody answered for: "10?" until somebody does (session.js, unsure)
+  { name: 'uncounted', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) { // a set stopped early that nobody answered for: "10?" until somebody does (session.js, unsure)
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light');
@@ -419,7 +427,7 @@ export const WALKS = [
     await p.evaluate(`[...document.querySelectorAll('#sum-open button')].at(-2).click()`, { userGesture: true }); await h.run(3);
     await snap('uncounted-put-right', 'You tapped a number.');
   } },
-  { name: 'goblet', voice: true, now: LATER, path: 'strength.html?day=l4a', saved: beforeSaved(LATER), async go(h, snap, p) { // the squat of the other pair of hands, in words and drawing
+  { name: 'goblet', voice: true, now: LATER, path: 'strength.html?look=l4a', saved: beforeSaved(LATER), async go(h, snap, p) { // the squat of the other pair of hands, in words and drawing
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)'); await h.run(14);
     const next = `(document.getElementById('live').dataset.screen === 'rest' ? document.getElementById('next') : document.getElementById('exercise')).textContent`;
@@ -433,7 +441,7 @@ export const WALKS = [
     await h.run(2);
     await snap('goblet-how', 'You asked how to do the goblet squat.');
   } },
-  { name: 'rest-flow', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // one clock (ADR 0136): what was heard, whole; "wait"; far behind the plan
+  { name: 'rest-flow', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) { // one clock (ADR 0136): what was heard, whole; "wait"; far behind the plan
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(14); await h.say('start light'); await h.toLift(/bench press/i);
@@ -448,7 +456,7 @@ export const WALKS = [
     for (let n = 0; n < 30 && !await p.evaluate(`Boolean(document.querySelector('.st-offer'))`); n += 1) { if (await h.is(`${screen} === 'set'`)) { await h.until(counts('finished'), 120); await h.say('done'); } else if (await h.is(`document.getElementById('live').dataset.held === 'true'`)) await h.say('ready'); else await h.say('two left'); await h.run(4); }
     await snap('rest-flow-late', 'You rest. You took a long break earlier, and the workout is behind its plan.');
   } },
-  { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
+  { name: 'rest-touched', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap, p) { // a touch while the microphone works: what shares a place, together
     const touch = async () => { await p.evaluate("dispatchEvent(new Event('pointerdown'))"); await h.run(0.3); };
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
@@ -468,7 +476,7 @@ export const WALKS = [
     await h.tap('options');
     await snap('touched-weights-options', 'You are resting and pressed Options.');
   } },
-  { name: 'with-history', voice: true, now: LATER, path: 'strength.html?day=u4a', saved: beforeSaved(LATER), async go(h, snap) {
+  { name: 'with-history', voice: true, now: LATER, path: 'strength.html?look=u4a', saved: beforeSaved(LATER), async go(h, snap) {
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(8);
@@ -487,7 +495,7 @@ export const WALKS = [
     await h.until(`${screen} === 'rest' && document.getElementById('live').dataset.soon === 'true'`, 200);
     await snap('rest-last-time-soon', 'Your rest is nearly over.');
   } },
- { name: 'first-touch', now: FIRST, path: 'strength.html?day=easy', deaf: true, async go(h, snap) {
+ { name: 'first-touch', now: FIRST, path: 'strength.html?look=easy', deaf: true, async go(h, snap) {
     await snap('start-first-deaf', 'You have never used this. You just opened it, in a browser that cannot listen.');
     await h.tap('start');
     await snap('usual-touch', 'You just pressed Start for the first time.');
@@ -521,7 +529,7 @@ export const WALKS = [
     await h.run(1500);
     await snap('paused', 'You walked off in the middle of a set and come back 25 minutes later.');
   } },
-  { name: 'finish', voice: true, now: FIRST, path: 'strength.html?day=easy', async go(h, snap) {
+  { name: 'finish', voice: true, now: FIRST, path: 'strength.html?look=easy', async go(h, snap) {
     await h.tap('start'); await h.run(3);
     await h.press('#ask-box .st-ask-ways button:nth-of-type(1)');
     await h.run(6); await h.run(8); await h.say('start light');
@@ -636,6 +644,15 @@ export const WALKS = [
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
     await h.tap('week-row'); await h.run(1);
     await snap('week-missed', 'You missed one day this week and want to see what became of it.');
+  } },
+  { name: 'which-day', now: THURSDAY, saved: twoDone(THURSDAY), async go(h, snap) { // what today is, and a look at another day (render.js `look`)
+    await snap('start-midweek', 'You lifted on Tuesday and on Wednesday, and open the app on Thursday. You train four days a week.');
+    await h.tap('week-row'); await h.run(1);
+    await h.press('#week .st-wk[data-done="true"]:last-of-type, #week .st-wk[data-done="true"]'); await new Promise((r) => setTimeout(r, 300)); await h.run(1);
+    await snap('look-done', 'You tapped a workout that you have already done this week.');
+  } },
+  { name: 'rest-day', now: THURSDAY + 86400000, saved: twoDone(THURSDAY + 86400000, true), async go(h, snap) {
+    await snap('start-rest', 'You lifted on the last three days and open the app on Friday.');
   } },
   { name: 'left-open', now: LATER, saved: lifterSaved(LATER), async go(h, snap, p) {
     await h.tap('start'); await h.run(2);

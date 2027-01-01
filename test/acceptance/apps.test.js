@@ -152,7 +152,7 @@ test('the example never touches the visitor’s own phone', async () => {
 
 test('how do I get back: the mark at the top left of every app is the home button; the tour leads back to its day', () => {
   assert.deepEqual(readFrom('?play=ride'), { from: 'apps', play: true });
-  for (const s of ['', '?day=a', '?from=elsewhere', '?from=constructor']) assert.deepEqual(readFrom(s), { from: 'apps', play: false }, s);
+  for (const s of ['', '?look=a', '?from=elsewhere', '?from=constructor']) assert.deepEqual(readFrom(s), { from: 'apps', play: false }, s);
   assert.equal(readFrom('?from=tour').from, 'tour');
   assert.match(nameHtml('Domestique · Lifting'), /^<span class="fr-name"><a class="fr-home" href="\.\/" aria-label="Home, all apps" title="Home, all apps"><svg.*<\/a>Lifting<\/span>$/);
   assert.match(barHtml('tour'), /href="today\.html\?from=tour".*The example day/);

@@ -17,7 +17,8 @@ one study that tested it (`sources.js` `split-day`); breaks of an hour weren't t
   Whatever reads the sets themselves (last time, a lift's progress) reads the rows through `wholeRows()`, which leaves out what isn't counted before it joins.
 - **A lift the plan's next workout trains today or tomorrow moves to it** instead of being done twice in a day. It leaves today's pictures for one line under them: "3 for now, 3 moved
   to Monday". Among them, faded, it read as undone. Inside the four-day week this never happens.
-- **Opening Lifting lands on what is left**, by the front door, a bookmark or a refresh, also on a day with a workout of its own; an address that names a day goes there. "Later" makes
+- **Opening Lifting lands on what is left**, by the front door, a bookmark or a refresh; an address that names a day goes there. Changed on Dec 31 (ADR 0074, "open it, see today's
+  workout, start it"): what is left of last night's leads the next day only while that day has no workout or the same one again. With another one due, that one leads and the rest is a row under it (`leadsToday`). "Later" makes
   it a row above Start until the page is opened again, writes nothing and starts nothing. "End this workout", small, closes it for good after one question.
 - **After something hurt, nothing more of that workout is offered** on that device; the mark stays with the other body answers and never leaves it.
 - **A day begun and put down is never asked "what got in the way?"** Under half its sets it still comes round again whole.

@@ -33,7 +33,7 @@ test('what is next: on a day with both, the morning lift leads, and the day read
   assert.equal(day.lead.id, 'lift');
   assert.equal(whenText(day.lead, { lead: day.lead, now: ctx.now }), 'now', '30 minutes ahead already counts as now');
   assert.match(html, /Lift now/);
-  assert.match(html, /href="strength\.html\?day=/);
+  assert.match(html, /href="strength\.html"/);
   assert.equal(html.match(/<a class="td-go"/g).length, 1, 'one filled button a screen');
   assert.match(dayText(day, ctx.now), /^Slept.*\n> Lift · now · \d+ min · .+\nWork · 9:00 AM · until 5:00 PM\nRide · 6:00 PM · /);
 });

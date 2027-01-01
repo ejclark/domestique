@@ -8,12 +8,10 @@
  */
 import { EXERCISES } from './library.js';
 import { DAYS } from './program.js';
-import { dayAt } from './week-plan.js';
+import { NIGHT, dayAt, liftDay } from './week-plan.js';
 
-/** A day of lifting ends at 3 at night, by this phone's clock, not at midnight; from 6 in the evening on, a workout has the next day too (our own numbers). */
-const NIGHT = 3, EVENING = 18;
-/** The day a moment belongs to: 1 at night is still the evening before. */
-const liftDay = (t) => dayAt(t, new Date(t).getHours() < NIGHT ? -1 : 0);
+/** From 6 in the evening on, a workout has the next day too (our own number); the day itself ends at 3 at night (week-plan.js liftDay). */
+const EVENING = 18;
 /** When a workout begun at `at` closes: the end of its day, or of the next one for one begun in the evening. By the calendar, so a change of the clocks moves nothing. */
 export function closesAt(at) {
   const d = new Date(liftDay(at)), h = new Date(at).getHours();
@@ -58,7 +56,7 @@ function openOf(kept, last, { now, letGo = null, next = null }) {
   const at = rootOf(last), until = closesAt(at);
   const goes = lifted.filter((r) => rootOf(r) === at).toSorted((a, b) => a.at - b.at);
   if (now >= until || at === letGo || goes[0].at !== at) return null; // the first go is gone, or isn't counted: nothing says what the day was
-  const other = next && next.id !== last.dayId && next.at <= dayAt(now, 1) ? next : null;
+  const other = next && next.id !== last.dayId && next.at <= dayAt(liftDay(now), 1) ? next : null;
   const all = toGo(goes);
   const back = other ? all.filter((x) => sameMuscle(x.item.ex, other.items)).map((x) => x.item.ex) : [];
   const left = all.filter((x) => !back.includes(x.item.ex));
@@ -69,6 +67,11 @@ function openOf(kept, last, { now, letGo = null, next = null }) {
 /** The weight a lift was last done at, over the goes: a lift made lighter halfway goes on lighter. */
 const lastWeight = (goes, ex) => goes.flatMap((g) => g.log ?? []).findLast((l) => l.kind === 'work' && l.ex === ex)?.weight;
 
+/**
+ * Does the page open on what is left? Of a workout begun today, always. Of last night's, while today has none of its own or has the same one again; another one
+ * leads today, and the rest is a row under it. @param {{at: number, dayId: string|null}} open @param {string|null} todayId the plan's own for today, null for none
+ */
+export const leadsToday = (open, todayId, now) => liftDay(open.at) === liftDay(now) || !todayId || todayId === open.dayId;
 /** What is left, as a workout to do. A lift begun in an earlier go goes on at the weight of its last set (asIs), and its sets go on counting from there (`before`). */
 export function restOf(open) {
   const { straight, brisk, focus } = DAYS[open.dayId] ?? {};

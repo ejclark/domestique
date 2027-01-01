@@ -297,7 +297,7 @@ async function main(argv) {
   }
   keepAwake(); // after any starting over, so there is only ever one
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
-  const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
+  const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?look=${day}` : ''}`;
   console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
   const stop = () => { claude?.close(); process.exit(0); };
   process.on('SIGINT', stop).on('SIGTERM', stop);

@@ -26,7 +26,7 @@ a setting on Monday morning.
   and from the day's third lift on, never under 2; week 3 is the whole plan. The week is counted from workouts done (half of a week's makes
   it count), so a changed setting can't restart it and two weeks away does. Our own rule, not a sourced one. On unless the lifter says
   otherwise in Plan settings; `EASED` turns it off for everyone.
-- A plan picked from Wednesday on starts the Monday after. A weight an easy day kept light carries over as a guess and says why; a lift
+- A plan begins the day it is picked (changed Dec 31, below). A weight an easy day kept light carries over as a guess and says why; a lift
   not done yet starts from its nearest real one (`LIKE` in `program.js`). One arm lift goes up in a day (`buddy-plan.js`).
 - The saved value gains `planAt`, `was`, `misses`, `pickAt` and `ease`; a set gains `go`, `wait` and `ready`; nothing is renamed or removed, so an older page still reads it.
 - Time estimates count a set done one side at a time as 60 s, and 10 s more between two lifts that turn the same dumbbells' dials.
@@ -45,4 +45,15 @@ a setting on Monday morning.
   minute (our own number, for the clock). The overhead triceps extension uses only the short fixed dumbbells: the adjustable one is long enough
   to reach the pad and the head, so it tops out at 8 lb and adds reps. The start
   screen's seven cells begin with today, on the phone as on the laptop; a missed day is told in its own note, not in the strip.
+- **Changed Dec 31: one answer to "what is today".** A plan picked from Wednesday on used to start the Monday after. Changed in a week
+  with workouts of it already done, the page said only days off, under a big Start for one of those. Now a plan begins the day it is
+  picked and joins the week where it is (`beginOf`): what was done of it that week counts, the days that are left get their workouts, nothing is caught up.
+  Somebody who hasn't lifted for two weeks still begins on the Monday, and a free day opens on the easy one. A "next Monday" saved before reads as today, so
+  no phone needs a change of settings; until that Monday a day skipped in such a week is let go without a word. A day of lifting ends at 3 at night (`liftDay`) in the
+  week, the first screen, the Today page and Your progress. The blocks of five weeks count from the Monday of the plan's first week.
+- **A workout looked at is no state.** It was saved (`pick`), went to his other devices, lasted all day, and the Today page wrote it into its link, so an
+  address from the evening before could bring it back. Now it lives in the open page alone (main.js `lookedAt`), says whose it is, and the big button leads back to
+  today; its own is the quiet one under it and never says just "Start". Links are `?look=u4b`; `?day=` is no longer heard. `programView` gives every screen the same
+  `seven` days and one count of what is done (the plan before this one's workouts too, never an extra); `test/acceptance/lift-today.test.js` plays made-up fortnights and stops a release where two places disagree.
+- The seven days stand on top of the laptop's first screen, with how the week stands ("2 of 4 done this week"); a rest day says why.
 - Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.

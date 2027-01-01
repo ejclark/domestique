@@ -52,12 +52,12 @@ const WALKS = [
     await p.evaluate(`${box}.scrollIntoView({ block: 'center' })`); await h.run(1);
     await snap('gear-on', 'You ticked the pull-up bar.');
     await must(p.evaluate(`/feet on the floor/i.test(${box}.textContent)`), 'no word about checking the bar');
-    await p.go(`${await p.evaluate('location.origin + location.pathname')}?day=u4a`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
+    await p.go(`${await p.evaluate('location.origin + location.pathname')}?look=u4a`); await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the page again', 60000); await p.evaluate('rehearsal.held = true, rehearsal.run(1500)');
     await snap('start', 'You open today\'s workout after ticking the bar.');
     await p.evaluate(`location.hash = '#lift-pull-up'`); await h.run(6);
     await snap('large', 'You tapped the pull-up to see how it goes.');
   } },
-  { name: 'bar-on', voice: true, warmUp: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(withBar), async go(h, snap, p) {
+  { name: 'bar-on', voice: true, warmUp: true, now: NOW, path: 'strength.html?look=u4a', saved: saved(withBar), async go(h, snap, p) {
     await snap('on-start', 'You open today\'s workout. You own a pull-up bar.');
     await begin(h, p, 'go', snap);
     await snap('on-ready', 'The warm-up is over. The first lift comes now.');
@@ -83,14 +83,14 @@ const WALKS = [
     const sets = await p.evaluate(SETS); console.log('bar on:', sets.join(', '));
     await must(count(sets, 'pull-up') === 4 && count(sets, 'pull-up slow') >= 2 && count(sets, 'db-bench') === 4 && count(sets, 'curl') === 2, `saved with the bar: ${sets.join(', ')}`);
   } },
-  { name: 'bar-off', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) {
+  { name: 'bar-off', voice: true, now: NOW, path: 'strength.html?look=u4a', saved: saved(), async go(h, snap, p) {
     await snap('off-start', 'You open today\'s workout.');
     await begin(h, p); await toTheEnd(h, p); await h.run(8);
     await snap('off-finish', 'You finished the workout.');
     const sets = await p.evaluate(SETS); console.log('bar off:', sets.join(', '));
     await must(!count(sets, 'pull-up') && count(sets, 'db-bench') === 4 && count(sets, 'curl') === 4, `saved without the bar: ${sets.join(', ')}`);
   } },
-  { name: 'said', voice: true, now: NOW, path: 'strength.html?day=u4a', saved: saved(), async go(h, snap, p) { // the bar told to the coach before the first set, and the page loaded again halfway, as an update does
+  { name: 'said', voice: true, now: NOW, path: 'strength.html?look=u4a', saved: saved(), async go(h, snap, p) { // the bar told to the coach before the first set, and the page loaded again halfway, as an update does
     await begin(h, p);
     await h.say('I have a pull-up bar now'); await h.run(10);
     await snap('said-bar', 'You told the coach that you have a pull-up bar now.');

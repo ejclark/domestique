@@ -33,7 +33,7 @@ export const liftPlacesScenario = {
     // by way of another page of ours, as a person comes back: from about:blank this Chrome never came back once a clip had been fetched (Dec 29), and no way a person has of leaving did that
     const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go(`${base}apps.html`); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-    await load('?day=easy');
+    await load('?look=easy');
 
     for (const [door, hash, screen, close] of [['week-row', '#week', 'week-panel', 'week-close'], ['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-later', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
       await press(door); await is(hash, screen, `opening ${hash}`);
@@ -43,7 +43,8 @@ export const liftPlacesScenario = {
       await press(close); await is('', 'pick', `closing ${hash}`);
     }
 
-    // a workout: started, one set, left for the first screen, and back in
+    // a workout: started, one set, left for the first screen, and back in; the easy day, whose first set is a set (a day of the plan begins with a warm-up, and a warm-up alone is no workout)
+    await load('?look=easy');
     await p.tap('#start');
     await is('#workout', 'live', 'Start');
     for (let i = 0; i < 12 && (await at()).screen === 'ready'; i += 1) { await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === 'No')?.click()`); await wait(700); await p.evaluate(`{ const d = document.getElementById('done'); if (document.getElementById('live').dataset.screen === 'ready' && !d.hidden) d.click(); }`); await wait(300); }

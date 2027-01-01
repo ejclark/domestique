@@ -77,7 +77,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     const p = await cdp.page({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${monday ? `if (location.protocol.startsWith('http')) sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${seven}');` : ''}${worldSource({ echo })};localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', ${JSON.stringify(JSON.stringify(saved))});if (location.protocol.startsWith('http')) (${room})();` });
-    const url = `http://localhost:${port}/strength.html${monday ? '' : `?day=${day}`}`;
+    const url = `http://localhost:${port}/strength.html${monday ? '' : `?look=${day}`}`;
     const open = async () => { await p.go(url); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page'); await p.evaluate('rehearsal.held = true'); };
     const shoot = async (at, why) => {
       if (!pictures) { // the smallest picture there is: with no frame ever drawn, what fades in never comes up, and nobody can answer it

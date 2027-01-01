@@ -15,7 +15,7 @@ const arg = (name, or) => { const i = process.argv.indexOf(`--${name}`); return 
 const out = arg('out', 'around-app'), ids = arg('lifts', 'split-squat,row').split(','), [W, H] = arg('size', '1512x860').split('x').map(Number);
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 mkdirSync(out, { recursive: true });
-const site = await serve(), p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const site = await serve(), p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
 await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {
