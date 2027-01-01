@@ -56,7 +56,7 @@ export async function LIFT(w) {
   if (await p.evaluate(shown('settings-panel')) && !await tap('settings-close')) await tap('settings-row');
   if (more && other) { // "Back to today" would go to today's: the browser's own Back goes to the workout that was on the screen
     add({ s: await sec(), who: 'I TAP', what: "the browser's Back" });
-    for (let i = 0; i < 9 && await p.evaluate('Boolean(location.hash)'); i += 1) { await p.evaluate('history.back()'); await settle(); }
+    for (let i = 0; i < 9 && await p.evaluate('Boolean(location.hash)'); i += 1) { await p.evaluate('history.back()'); await new Promise((ok) => setTimeout(ok, 80)); } // real time, not the walk's
   } else if (more) await tap('day-more');
   await p.evaluate('scrollTo(0, 0)');
   await pass(1);
