@@ -1,7 +1,7 @@
 /**
  * How well does the reader of remarks do (ADR 0122)? Cloudflare's own models over made-up talk (remarks-cases.mts): remarks it missed, talk it took for one, and whether
  * anything private got into an issue. Needs the account's key (home.yml, or by hand from there: Actions, home, Run workflow); files nothing and keeps nothing.
- *   node tools/home/remarks-trial.mts [--last | --gym | --new | --all] [--first=model:effort] [--second=model:effort] [--doubt]
+ *   node tools/home/remarks-trial.mts [--last | --gym | --new | --all] [--first=model:effort] [--second=model:effort,model:effort] [--doubt]
  *   --doubt: the second look alone, at every line of every stretch: a remark holds when one of its lines does, the rest when none does
  */
 import { spawn } from 'node:child_process';
@@ -21,8 +21,9 @@ const PORT = 8899;
 type Row = { c: Case, got?: string[], err?: string, ms?: number, used?: Record<string, number>, said?: string[] };
 
 const args = process.argv.slice(2).flatMap((a) => a.split(/\s+/)), flag = (k: string) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const lookOf = (k: 'first'|'second'): Look => { const [model, effort] = (flag(k) ?? '').split(':'); return model ? { model: `@cf/${model}`, effort: effort || null } : LOOKS[k]; };
-const looks = { first: lookOf('first'), second: lookOf('second') }, doubt = args.includes('--doubt');
+const lookOf = (said: string|undefined, own: Look): Look => { const [model, effort] = (said ?? '').split(':'); return model ? { model: `@cf/${model}`, effort: effort || null } : own; };
+/** Several for the second look, with commas between: one after the other. */
+const seconds = (flag('second') ?? '').split(',').map((m) => lookOf(m, LOOKS.second)), looks = { first: lookOf(flag('first'), LOOKS.first), second: seconds[0] }, doubt = args.includes('--doubt');
 const set = (['last', 'gym', 'new'] as const).find((k) => args.includes(`--${k}`));
 const cases = CASES.filter((c) => args.includes('--all') || (set ? c[set] : !c.last && !c.gym && !c.new));
 
@@ -75,9 +76,12 @@ try {
     if (Date.now() > until) throw new Error('the trial server did not start');
     await new Promise((r) => setTimeout(r, 250));
   }
-  const all: Row[] = cases.map((c) => ({ c })), left = [...all];
-  await Promise.all(Array.from({ length: 4 }, async () => { for (let r = left.shift(); r; r = left.shift()) Object.assign(r, await ask(r.c).catch((err) => ({ err: err.message })), { c: r.c }); }));
-  report(all);
+  for (const second of seconds) {
+    looks.second = second;
+    const all: Row[] = cases.map((c) => ({ c })), left = [...all];
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let r = left.shift(); r; r = left.shift()) Object.assign(r, await ask(r.c).catch((err) => ({ err: err.message })), { c: r.c }); }));
+    report(all);
+  }
   ok = true; // measured: a low score is a result to read, no broken run that mails somebody
 } catch (err) {
   console.error(`FAIL: ${err.message}\n${log.slice(-2000)}`);
