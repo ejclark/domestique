@@ -1,5 +1,11 @@
 [
   {
+    "sha": "67e72a4",
+    "at": "2027-01-01T05:59:24.070Z",
+    "run": "53097510593",
+    "note": "Force the two walks that went red by chance; Ask again when nobody heard it, and hold the clock while looking; Say what was heard and said when what to avoid doesn't come; +1 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "332c3f4",
     "at": "2027-01-01T05:46:22.517Z",
     "run": "53096121611",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T21:55:37.373Z",
     "run": "53044174494",
     "note": "Teach the lifter the gentle moves of a rest; Say which rests get a gentle move, and never at a rest's cost; Soften the lit muscle, and show the calf from behind; +46 more. Look at screens: lift-today."
-  },
-  {
-    "sha": "4c2b63c",
-    "at": "2026-12-31T20:22:07.492Z",
-    "run": "53032274851",
-    "note": "Try the time between two sets as one clock, on a page of its own; Show the gap to the plan and keep the lifter clear of the clock; Keep the between-sets words off the lifter on small phones; +14 more. Look at screens: lift-set, lift-rest, lift-remark, lift-next, lift-bar, lift-last, lift-watch, lift-taps, lift-taps-rest."
   }
 ]
