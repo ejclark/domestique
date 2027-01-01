@@ -113,8 +113,8 @@ test('Q: "I lift at midnight." Begun at twenty to twelve or at ten past, it is t
 
 test('Q: "Is this today\'s?" Another workout on the screen says whose it is, what its button does, and the way back', () => {
   const s = state({ sessions: [did('u4a', at(0))], now: at(1) }), look = (pick, o = {}) => programView({ ...s, ...o, pick }).look;
-  assert.deepEqual(look('u4b'), { id: 'u4b', whose: "Thursday's workout", extra: false, start: 'Do it today instead', back: "Back to today's Thighs and calves" });
-  assert.deepEqual([look('u4a').whose, look('u4a').start], ['Done last night', 'Do it again today']);
+  assert.deepEqual(look('u4b'), { id: 'u4b', on: 2, whose: "Thursday's workout", extra: false, start: 'Do it today instead', back: "Back to today's Thighs and calves" });
+  assert.deepEqual([look('u4a').whose, look('u4a').start, look('u4a').on], ['Done last night', 'Do it again today', -1], 'behind: next week\'s is another one');
   assert.equal(look('l4a'), null, "today's own is no look");
   assert.deepEqual([look(BONUS).whose, look(BONUS).start], ['Extra, not in the plan', 'Start the bonus']);
   const v = programView({ ...s, pick: 'u4b' });

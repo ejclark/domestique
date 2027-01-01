@@ -63,8 +63,8 @@ function lastGo(now) {
   return { ...fiveDone(now), [K.liftOpen]: { ...open, partOf: now - 8 * 3600000 } };
 }
 
-/** Thursday at seven in the evening. The plan was changed to four days that week and saved as beginning on the Monday after, as pages did until Dec 31; two of its workouts are done. */
-const THURSDAY = Date.UTC(2027, 1, 12, 1);
+/** Thursday at noon where he lifts, and the evening in the cloud: one day on either clock. The plan was changed to four days that week and saved as beginning on the Monday after, as pages did until Dec 31; two of its workouts are done. */
+const THURSDAY = Date.UTC(2027, 1, 11, 18);
 function twoDone(now, three = false) {
   const night = (n) => new Date(new Date(now).setHours(18, 30, 0, 0)).getTime() - n * 86400000;
   const go = (dayId, at) => ({ dayId, name: DAYS[dayId].name, at, coached: true, setsDone: 14, setsPlanned: 14, minutes: 36, reps: 140, upCount: 1, lifts: [] });

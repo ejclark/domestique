@@ -220,7 +220,7 @@ const leads = (open) => Boolean(open) && !vm.look && (liftDay(open.at) === liftD
 const startsLeft = (open) => Boolean(open && later && leads(open));
 /** The big button and what it starts, in words: a workout stopped half way was one line above a Start that meant another. @param {object|null} open */
 function drawStart(open) {
-  const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : vm.look ? [vm.look.start, ''] : vm.today.rest ? ['Start early', `: ${vm.today.name}`] : ['Start', vm.start.replace(/^Start/, '')];
+  const [word, name] = open ? leftWords(open, { now: Date.now(), minutes: 0 }).start : vm.look ? (vm.look.extra ? ['Start', vm.look.start.replace(/^Start/, '')] : [vm.look.start, '']) : vm.today.rest ? ['Start early', `: ${vm.today.name}`] : ['Start', vm.start.replace(/^Start/, '')];
   $('start').replaceChildren(word, el('span', { textContent: name }));
   $('start').classList.toggle('st-goes-on', Boolean(open));
   $('start').classList.toggle('st-early', Boolean(!open && (vm.today.rest || (vm.look && !vm.look.extra)))); // the next workout before its day is the quiet one, what is left of this one isn't
@@ -228,6 +228,7 @@ function drawStart(open) {
   $('pick').dataset.look = vm.look ? vm.look.id : '';
   $('look-back').hidden = !vm.look;
   $('look-back').textContent = vm.look?.back ?? '';
+  $('look-back').classList.toggle('st-early', Boolean(vm.look?.extra)); // one big button: an extra was asked for by name, another day's workout goes back
   $('start-day').textContent = `${vm.start} instead`;
   $('done-by').hidden = Boolean(open); // it says when the plan's own workout would be over
 }
@@ -372,15 +373,14 @@ function drawDay(workout) {
   const many = rows.length > 5;
   const left = workout === vm.workout ? null : workout;
   $('day-lifts').dataset.many = String(many);
-  $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
+  $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 16 || (l.weight.of && l.sets.includes('side'))));
   $('day-count').textContent = vm.count;
   const seven = left && left.id !== vm.seven[0].id ? viewWith({ left: left.id }).seven : vm.seven; // what is left of another workout takes today, and the plan's moves on
-  const on = vm.look?.id && seven.findIndex((d) => d.id === vm.look.id);
   $('day-week').replaceChildren(...seven.map((d, k) => {
     const name = left && !k ? left.name : d.name; // today is what Start goes on with, and it isn't done
-    const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, name || 'rest', ...(d.state === 'done' && !(left && !k) ? [mark('done')] : [])));
+    const n = el('li', {}, el('span', {}, d.day, ...(d.state === 'done' && !(left && !k) ? [mark('done')] : [])), el('b', { textContent: name || 'rest' }));
     n.dataset.on = String(Boolean(name));
-    if (on === k) { n.dataset.look = 'true'; n.append(el('small', { textContent: 'on the screen' })); }
+    if (vm.look?.on === k) { n.dataset.look = 'true'; n.setAttribute('aria-current', 'true'); }
     return n;
   }));
 }

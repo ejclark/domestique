@@ -278,7 +278,8 @@ export function programView(s) {
   // the workout looked at, when it isn't today's: whose it is, in words, and what its button does
   const at = picked && ((c) => c && { at: c.at, done: c.state === 'done' ? s.sessions.find((x) => x.dayId === pick && didDay(x) && liftDay(x.at) === c.at).at : null })([...cells, ...seven].find((c) => c.id === pick && c.state !== 'missed'));
   const whose = !picked ? '' : outside ? 'Extra, not in the plan' : at ? whoseDay(at.at, at.done, s.now) : doneIds.has(pick) ? 'Done this week' : "Not today's workout";
-  const look = picked ? { id: pick, whose, extra: outside, start: outside ? `Start the ${DAYS[pick].name.toLowerCase()}` : at?.done || doneIds.has(pick) ? 'Do it again today' : 'Do it today instead',
+  const on = at ? seven.findIndex((c) => c.at === at.at) : cal || doneIds.has(pick) ? -1 : week7.findIndex((d) => d.id === pick); // its place in the seven days; one that is behind has none
+  const look = picked ? { id: pick, on, whose, extra: outside, start: outside ? `Start the ${DAYS[pick].name.toLowerCase()}` : at?.done || doneIds.has(pick) ? 'Do it again today' : 'Do it today instead',
     back: early ? 'Back to today' : `Back to today's ${DAYS[own].name}` } : null;
   const phase = PHASES[s.phase] ?? PHASES.build;
   const doneCount = week.filter((d) => d.done).length;
