@@ -155,7 +155,7 @@
 @media (orientation: portrait) and (max-width: 599.98px) {
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --top: 152px; max-width: none; padding: 0 0 calc(var(--foot) + 4px); }
   .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-open="true"])) { --top: 116px; }
-  .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 42px; --lb: 20px; padding-inline: 12px;
+  .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 44px; --lb: 20px; padding-inline: 12px;
     grid-template: "far far" 52px "week week" 52px "name line" 48px "lifts lifts" auto / auto minmax(0, 1fr);
     & > .st-far { gap: 16px; } & > .st-far > button { min-width: 40px; min-height: 40px; font-size: 15px; text-align: center; }
     & > .fr-bar .fr-home { width: 42px; height: 42px; }
