@@ -13,6 +13,8 @@ the version the change started from, which was the same each time.
   What isn't done in 2 s is counted and left to GitHub.
 - The checks read less. Coach reads only the files that differ. The types of main are kept beside git's own things, by what the files hold (`tools/ci/kept.mts`).
 - The push runs the tests of what changed on a clean checkout, up to a minute. GitHub runs the whole suite, and nothing merges without it.
+- A pull request's newer run ends its older one. Opened as a draft and marked ready seconds later, all 14 jobs ran twice on the same commit, and the two
+  waited for the same machines. The draft's run never counted: its last check has another name (ADR 0110).
 - A commit written on the line without a why is asked for one. 80 of the last 100 had it; the rest were small mends.
 
 ## Measured

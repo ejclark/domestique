@@ -96,12 +96,16 @@ test('the ship goes live only when all passed on main, and a rollback needs neit
 
 test('one run on main at a time, tests and all, so an older push whose tests ran longer never lands on a newer one', () => {
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
-  const [, group, cancel] = yml.split('\njobs:\n')[0].match(/^concurrency:\n  group: \$\{\{ (.*) \}\}\n  cancel-in-progress: (\w+)$/m);
-  assert.equal(cancel, 'false', 'a running ship finishes');
-  const of = (event_name, ref, run_id) => new Function('github', `return ${group}`)({ event_name, ref, run_id });
+  const [, group, cancel] = yml.split('\njobs:\n')[0].match(/^concurrency:\n  group: \$\{\{ (.*) \}\}\n  cancel-in-progress: \$\{\{ (.*) \}\}$/m);
+  const say = (what: string, event_name: string, ref: string, run_id: number, number?: number) => new Function('github', 'format', `return ${what}`)({ event_name, ref, run_id, event: { pull_request: { number } } }, (t: string, n: number) => t.replace('{0}', String(n)));
+  const of = (event_name: string, ref: string, run_id: number, number?: number) => say(group, event_name, ref, run_id, number);
+  for (const e of ['push', 'workflow_dispatch']) assert.equal(say(cancel, e, 'refs/heads/main', 1), false, 'a running ship finishes');
   assert.equal(of('push', 'refs/heads/main', 1), 'pages');
   assert.equal(of('workflow_dispatch', 'refs/heads/main', 2), 'pages', 'a rollback waits its turn too');
-  assert.equal(of('pull_request', 'refs/pull/1/merge', 3), 3, 'pull requests wait for nobody');
+  assert.equal(of('workflow_dispatch', 'refs/heads/a', 3), 3, 'a branch run by hand waits for nobody');
+  assert.notEqual(of('pull_request', 'refs/pull/1/merge', 3, 1), of('pull_request', 'refs/pull/2/merge', 4, 2), 'two pull requests never wait for each other');
+  assert.equal(of('pull_request', 'refs/pull/1/merge', 3, 1), of('pull_request', 'refs/pull/1/merge', 5, 1));
+  assert.equal(say(cancel, 'pull_request', 'refs/pull/1/merge', 5, 1), true, 'its newer run ends its older one, so one commit is tested once');
 });
 
 const get = (url, path) => new Promise((resolve) => request(new URL(url), { path }, (res) => {
