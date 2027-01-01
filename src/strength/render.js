@@ -13,13 +13,13 @@
  */
 import { EXERCISES, LIGHT_DB, platesText, hornText } from './library.js';
 import { moveFor } from './technique.js';
-import { ownPace, planSec } from './pace.js';
+import { ownPace, planMin, supersetSaves } from './pace.js';
 import { atOwnPace } from './teach.js';
 import { spentLine } from './summary.js';
 import { thumbLabel, LOAD_RULE } from './card.js';
 import { benchSays } from './bench-set.js';
 import { showsOf } from './how-show.js';
-import { buildSteps, estimates, groups, restText, PAIR_MOVE } from './planner.js';
+import { buildSteps, groups, restText, workSets, PAIR_MOVE } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
 import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, dayAt, liftDay, mondayOf, noonOf, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven, sevenWith } from './week-plan.js';
@@ -241,7 +241,7 @@ export function programView(s) {
   const resolve = (id) => dayPlan(id, then);
   const full = resolve(pick);
   const pace = ownPace(s.sessions);
-  const minutesOf = (wk) => Math.round(planSec(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now), pace) / 60); // the length the finish time is made of (pace.js), so the two always agree
+  const minutesOf = (wk) => planMin(atOwnPace(buildSteps(wk, { superset: s.superset, kit: s.kit }), s.sessions, s.now), pace); // the length the finish time is made of (pace.js), so the two always agree
   const shortW = fitMinutes(full, SHORT_MIN, s.kit);
   const shortMin = minutesOf(shortW);
   const w = s.short && !DAYS[pick].outside ? shortW : full;
@@ -249,7 +249,6 @@ export function programView(s) {
   const superset = s.superset && !w.straight;
   const easy = resolve(EASY);
   const bonus = resolve(BONUS);
-  const e = estimates(w, s.kit);
   const minutes = minutesOf(w);
   const weekly = weeklySets(split.days.map(resolve));
   const swapIn = wk.swapWeek - wk.week;
@@ -287,7 +286,7 @@ export function programView(s) {
   const phase = PHASES[s.phase] ?? PHASES.build;
   const daysMin = (n) => { const m = SPLITS[n].days.map((id) => minutesOf(dayPlan(id, { ...then, days: n, ease: false }))); return Math.round(m.reduce((a, b) => a + b) / m.length); };
   const ownW = picked ? sized(own) : w; // the settings speak of the plan's next workout, whatever is looked at
-  const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: e.saved, past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
+  const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: w.straight ? 0 : supersetSaves(w, s.kit), past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
     today: { name: DAYS[own].name, minutes: picked ? minutesOf(ownW) : minutes }, when: planned && own === today ? whenWord(planned.at, s.now) : 'Today' });
   return {
     screen: 'pick',
@@ -315,7 +314,7 @@ export function programView(s) {
       name: DAYS[pick].name,
       minutes,
       header: `${look ? whose : early && planned ? `Next: ${longDay(planned.at)}` : todayWord(s.now)} · ${DAYS[pick].name} · about ${minutes} min`,
-      meta: `${DAYS[pick].focus} · ${e.sets} sets`,
+      meta: `${DAYS[pick].focus} · ${workSets(steps)} sets`,
       gear: gearOut(w, s.kit),
       how: `${early && !picked ? 'Next time: ' : ''}${howLine(all, steps)}`,
       hint: guessHint(seen),

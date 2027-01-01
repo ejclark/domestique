@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DAYS, SPLITS, BONUS, EASY, resolveDay, weeklySets, dayFromQuery, nameNow } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
-import { estimates, groups } from '../../src/strength/planner.js';
+import { buildSteps, groups } from '../../src/strength/planner.js';
+import { planMin } from '../../src/strength/pace.js';
 import { planWeek, nextUp, missedDay, missAnswer, missWords, REASONS, WEEKDAYS, dayAt, isoOf, plannedOnDay } from '../../src/strength/week-plan.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { programView, toText } from '../../src/strength/render.js';
@@ -19,13 +20,13 @@ const see = (n, sessions = [], more = {}) => ({ days: 4, sessions, planAt: MON, 
 const line = (s) => planWeek(s).cells.filter((c) => c.state !== 'open').map((c) => `${WEEKDAYS[(new Date(c.at).getDay() + 6) % 7]} ${{ missed: '-', done: '+', plan: '' }[c.state]}${c.id}`).join(', ');
 const week = SPLITS[4].days.map((id) => resolveDay(id, { kit }));
 
-test('Q: "Is it really about 35 minutes?" Every day runs 27 to 36 with supersets, both blocks, and the bonus under 15', () => {
+test('Q: "Is it really about 40 minutes?" Every day runs 33 to 44 with supersets by the workout’s own clock, both blocks, and the bonus under 20', () => {
   for (const block of [1, 2]) for (const id of SPLITS[4].days) {
-    const m = estimates(resolveDay(id, { kit, block }), kit).superset;
-    assert.ok(m >= 27 && m <= 36, `${id} block ${block}: ${m} min`);
+    const m = planMin(buildSteps(resolveDay(id, { kit, block }), { superset: true, kit }));
+    assert.ok(m >= 33 && m <= 44, `${id} block ${block}: ${m} min`);
   }
-  const b = estimates(resolveDay(BONUS, { kit }), kit).superset;
-  assert.ok(b >= 10 && b <= 15, `bonus ${b} min`);
+  const b = planMin(buildSteps(resolveDay(BONUS, { kit }), { superset: true, kit }));
+  assert.ok(b >= 10 && b <= 19, `bonus ${b} min`);
 });
 
 test('Q: "Do chest and arms lead?" 10 or more hard sets a week each; nothing big under 6', () => {

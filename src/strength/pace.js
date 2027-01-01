@@ -10,6 +10,7 @@
  */
 import { paceOf, switchSec } from './count.js';
 import { getInRest, spaced } from './session.js';
+import { buildSteps } from './planner.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
@@ -58,6 +59,25 @@ export const planSec = (steps, own = null) => {
   const p = parts(steps);
   return p.set + p.rest + p.change + (own ? p.sets * own.set + (p.rests - p.changes) * own.rest + p.changes * own.change : 0);
 };
+
+/** The same in minutes, as every screen says it (ADR 0150). */
+export const planMin = (steps, own = null) => Math.round(planSec(steps, own) / 60);
+
+/** What supersets save on a workout, in minutes of the plan. */
+export const supersetSaves = (workout, kit) => planMin(buildSteps(workout, { kit })) - planMin(buildSteps(workout, { kit, superset: true }));
+
+/**
+ * About how long a workout under way still takes, seconds: the rest on the clock, then every set, rest and change to come, at the
+ * plan's pace. For the made-up workout, which learns nobody's pace; a real one has Pace.
+ */
+export function leftSec(session, now) {
+  if (session.phase === 'done') return 0;
+  const over = session.phase === 'rest' || session.phase === 'checkin';
+  const to = session.steps.slice(session.i + (over ? 1 : 0));
+  const p = parts(to, over ? session.step : null);
+  const clock = session.phase === 'rest' && to[0] ? Math.max(0, (session.restEnd - now) / 1000 - getInRest(session.step, to[0], (s) => paceOf(s).getIn)) : 0; // the last of a rest is the next set's getting in, and counted there
+  return clock + p.set + p.rest + p.change;
+}
 
 /** Their own pace counts once two workouts have one, and comes from the last three. Our own numbers. */
 const OWN_FROM = 2;

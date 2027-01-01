@@ -8,7 +8,9 @@
 import { EXERCISES } from './library.js';
 import { DAYS, SPLITS, BONUS, SHORT_MIN, fitMinutes, weeklySets } from './program.js';
 import { dayPlan } from './build-up.js';
-import { estimates } from './planner.js';
+import { buildSteps } from './planner.js';
+import { ownPace, planMin } from './pace.js';
+import { atOwnPace } from './teach.js';
 
 /** The areas in the order ties go; muscles are the library's names. */
 export const AREAS = {
@@ -82,7 +84,8 @@ export function bodyView(s) {
   const least = KEYS.filter((a) => plan[a] && !areas[a].worked).sort((a, b) => areas[a].share - areas[b].share)[0];
   const nudge = best > 0 && least && areas[least].share <= best * BEHIND ? least : null;
   const extra = [dayPlan(BONUS, s)];
-  const timed = (items) => { const e = estimates({ items }, kit); return { items, minutes: superset ? e.superset : e.straight }; };
+  const pace = ownPace(sessions);
+  const timed = (items) => ({ items, minutes: planMin(atOwnPace(buildSteps({ items }, { superset, kit }), sessions, now), pace) }); // what the workout's own clock will say once it runs
   const lifts = Object.fromEntries(KEYS.map((a) => [a, liftsFor(a, a === 'core' ? [...week, ...extra] : week)]));
   const options = Object.fromEntries(KEYS.map((a) => [a, lifts[a].map((_, i) => timed(lifts[a].slice(0, i + 1)))]));
   const alone = Object.fromEntries(KEYS.map((a) => [a, lifts[a].map((it) => timed([it]))]));

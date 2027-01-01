@@ -17,7 +17,8 @@
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
 import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
-import { estimates } from './planner.js';
+import { buildSteps } from './planner.js';
+import { planMin } from './pace.js';
 import { mondayOf } from './week-plan.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
@@ -323,8 +324,9 @@ export function weeklySets(workouts) {
 /** The muscles the weekly-sets line reports, in body order. */
 export const MUSCLES = ['quads', 'hamstrings', 'glutes', 'chest', 'back', 'shoulders', 'rear-delts', 'biceps', 'triceps'];
 
-/** A short day, minutes. */
-export const SHORT_MIN = 25;
+/** A short day, minutes: our own, about half an hour by the one sum for how long (pace.js), and a minute over is still that. */
+export const SHORT_MIN = 30;
+const OVER_MIN = 1;
 
 /**
  * A shorter version of a day for a short window (short-day): drop the last
@@ -337,7 +339,7 @@ export const SHORT_MIN = 25;
 export function fitMinutes(workout, minutes, kit) {
   let items = workout.items.slice();
   const dropped = [];
-  const fits = (its) => estimates({ brisk: workout.brisk, items: its }, kit).superset <= minutes;
+  const fits = (its) => planMin(buildSteps({ brisk: workout.brisk, items: its }, { superset: true, kit })) <= minutes + OVER_MIN;
   const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
     if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes
