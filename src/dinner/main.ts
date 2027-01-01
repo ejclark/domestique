@@ -139,7 +139,7 @@ const VIEW = {
     /** Sides and recipe, the same on the big dinner and on the small cards. */
     const inside = (r, open?) => {
       const d = r.d, cup = Object.keys(r.cup).map(c => `${spoon(r.cup[c])} ${CUP[c].toLowerCase()}`);
-      return `${B.picks.includes(d.id) ? inner(r) : ''}${B.picks.includes(d.id) && offer(r).length ? `<div class="sides"><h4>Goes well with</h4><div>${options({ name: `side-${d.id}`, many: true, now: B.sides[d.id] || [] }, offer(r).map(x => ({ value: x.k, id: `z-${d.id}-${x.k}`, 'data-act': 'side', 'data-d': d.id, 'data-k': x.k, words: `<span>${mark((B.sides[d.id] || []).includes(x.k) ? '✓' : '+')}${x.d.name}</span>` })))}</div>${dips(r)}</div>` : ''}
+      return `${B.picks.includes(d.id) ? inner(r) : ''}${B.picks.includes(d.id) ? wellWith(d.id, offer(r), B.sides[d.id] || [], dips(r)) : ''}
         ${B.picks.includes(d.id) && sides(r).length ? `<details id="y-${d.id}"><summary>How to make the side${sides(r).length > 1 ? 's' : ''}</summary>${sides(r).map(VIEW.side).join('')}</details>` : ''}
         ${open ? '<div>' : `<details id="r-${d.id}"><summary>How to make it</summary>`}<h4>What goes in</h4><ul>${r.food.map(f => `<li>${f.text}</li>`).join('')}</ul>${cup.length ? `<h4>From the cupboard</h4><ul class="cols">${cup.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
         <h4>Steps</h4><ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>${d.tip ? `<p><b>Tip:</b> ${d.tip}</p>` : ''}
@@ -170,6 +170,11 @@ const VIEW = {
 
 /** A few side by side, one of them picked: [what is kept, its words]. */
 const few = (act, id, all, now) => options({ name: act, now }, all.map(([k, t]) => ({ value: k, id: id + k, 'data-act': act, 'data-k': k, words: t })));
+/** What goes well with a dinner, each with its sign. @param sides all there are @param got the ones picked @param dips the rows under it */
+const wellWith = (id, sides, got, dips) => {
+  const all = sides.map(x => ({ value: x.k, id: `z-${id}-${x.k}`, 'data-act': 'side', 'data-d': id, 'data-k': x.k, words: `<span>${mark(got.includes(x.k) ? '✓' : '+')}${x.d.name}</span>` }));
+  return all.length ? `<div class="sides"><h4>Goes well with</h4><div>${options({ name: `side-${id}`, many: true, now: got }, all)}</div>${dips}</div>` : '';
+};
 /** A sign beside the words that is seen and not said: the state is said by itself. */
 const mark = s => `<i class="sign" aria-hidden="true">${s} </i>`;
 const toBuy = L => { const n = L.aisles.reduce((a, g) => a + g.items.length, 0); return `${n} thing${n === 1 ? '' : 's'} to buy`; };

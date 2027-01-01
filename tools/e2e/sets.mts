@@ -50,58 +50,107 @@ export const setsScenario = {
   },
   /** plant: put into every page once it stands. */
   async walk(p, base, { plant = '', places = PLACES }: { plant?: string; places?: any } = {}, bad = []) {
-    const no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; }, met: Loose = {};
-    const press = async (key) => { const text = { Enter: '\r', Space: ' ' }[key], ev = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: CODES[key] }; await p.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, ...(text && { text }) }); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev }); await wait(40); };
-    const ask = (what, ...a) => p.evaluate(`window.__sets.${what}(${a.map((x) => JSON.stringify(x)).join(', ')})`);
-    const until = async (look, ok) => { let v; for (let i = 0; i < 25; i += 1) { v = await look(); if (ok(v)) return v; await wait(60); } return v; };
+    const no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return Boolean(ok); }, met: Record<string, number> = {}, gone: string[] = [];
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (location.protocol.startsWith('http')) { addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); if (!sessionStorage.getItem('__put')) { sessionStorage.setItem('__put', '1'); localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) localStorage.setItem(k, v); } if (localStorage.getItem('domestique:strength:warm-up') === '') localStorage.setItem('domestique:strength:warm-up', '1'); }` }); // switched on here, it stays on: run.mts would put an empty one off again (NO_WARM_UP); 1 is one that ended long ago
-    const go = async (where, at, further = '') => {
-      const url = `${base}${at}`; p.doing = where;
-      if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
-      await p.waitFor(`!window.__old && document.readyState === 'complete' && document.querySelectorAll('input, button').length > 0`, where); await wait(400);
-      await p.evaluate(`for (const d of document.querySelectorAll('.settings details')) d.open = true; ${further}; ${plant}; ${EYES}`); await wait(further ? 400 : 100);
-    };
-    /** Pressed where it is drawn, as a finger would. */
-    const tap = async (k) => { const at = await ask('where', k); if (!no(at, 'is not there to press') || !no(at.ours, 'something else lies on it')) return false; for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); await wait(40); return true; };
-    const type = async (k, v) => { await ask('to', k); await p.evaluate(`document.activeElement.select?.()`); await p.send('Input.insertText', { text: v }); await press('Enter'); await p.evaluate(`document.activeElement?.blur?.()`); await wait(30); };
-    for (const [where, at, before, further, save, kept] of places) {
-      if (kept) { await p.go(`${base}devices.html`); await p.evaluate(`for (const [k, v] of Object.entries(${JSON.stringify(kept)})) localStorage.setItem(k, v)`); } // here: with a plan, the usual week asks less
-      await go(where, at, further);
-      for (const [k, v] of Object.entries(before)) { p.doing = `${where}, saved before this version`; const now = await ask('of', k); no(now?.says === v, `${k} was ${v}, and the screen says ${now?.says}`); }
-      const groups = new Set(), set: Loose = {};
-      const here = await ask('list'); no(here.length, 'nothing to type in, set or pick is on the screen');
-      for (const b of here) {
-        p.doing = `${where}, "${b.words}"`; met[b.part] = (met[b.part] ?? 0) + 1;
-        const was = await ask('of', b.key); if (!was?.there) { (met.gone ??= []).push(b.key); continue; } // another choice took it off the screen
-        if (b.type === 'checkbox') {
-          if (await tap(b.key)) { const now = await until(() => ask('of', b.key), (s) => s?.says !== was.says); no(now?.says !== was.says, 'pressed, and it stays as it was'); no(now?.words.replace(/^[^\p{L}\d]+/u, '') === was.words.replace(/^[^\p{L}\d]+/u, ''), `its words change with its state: "${was.words}", "${now?.words}"`); }
-          await ask('to', b.key); await press('Space'); const back = await until(() => ask('of', b.key), (s) => s?.says === was.says); no(back?.says === was.says && back.at, back?.at ? 'Space doesn\'t turn it back' : 'the place is lost after Space'); if (!b.key.includes('data-lab')) await press('Space'); // an experiment left off takes the boxes under it away
-          set[b.key] = (await ask('of', b.key))?.says;
-        } else if (b.type === 'radio') {
-          if (groups.has(b.group)) continue; groups.add(b.group);
-          const all = (await ask('list')).filter((x) => x.group === b.group); p.doing = `${where}, the group "${b.group}"`; met.groups = (met.groups ?? 0) + 1;
-          const on = async () => (await Promise.all(all.map((x) => ask('of', x.key)))).findIndex((s) => s?.says === 'true');
-          const start = Math.max(0, await on()); await ask('to', all[start].key); await press('ArrowRight'); const next = (start + 1) % all.length;
-          const moved = await until(on, (i) => i === next); no(moved === next, 'the arrow doesn\'t pick the next one'); const stands = await ask('of', all[next].key); no(stands?.on === 1, `${stands?.on} are picked at once`); no(stands?.at, 'the place is lost after an arrow');
-          await press('Tab'); no((await ask('at'))?.group !== b.group, 'Tab stays in the group');
-          const last = all[(next + 1) % all.length]; if (further?.includes('wk-more')) await p.evaluate(`if (document.body.dataset.wk !== 'open') document.getElementById('wk-more').click()`);
-          if (await tap(last.key)) { const now = await until(() => ask('of', last.key), (s) => s?.says === 'true'); no(now?.says === 'true' && now.on === 1, 'pressed, and it isn\'t the one that is picked');
-            let end = last; if (all.length === 2 && at.startsWith('strength')) { await ask('to', last.key); await press('ArrowRight'); end = all[next]; } // of two, the last is the one it began with: one not kept would look right (elsewhere such a pair changes the numbers beside it)
-            set[end.key] = 'true'; }
-        } else if (b.tag === 'select') { const other = await p.evaluate(`[...document.querySelector(${JSON.stringify(b.key)}).options].map((o) => o.value).find((v) => v !== ${JSON.stringify(was.says)} && v !== 'off')`); await ask('put', b.key, other); no((await ask('of', b.key)).says === other, `set to ${other}, and it says something else`);
-        } else if (b.part === 'number') {
-          const from = (await ask('of', b.key)).says; await type(b.key, String(Number(b.max) * 10 + 9)); const now = await until(() => ask('of', b.key), (s) => s?.wrong); no(now?.says === from, `${Number(b.max) * 10 + 9} can't be, and it says ${now?.says}, not ${from}`); no(now?.wrong, 'says nothing about a number that can\'t be');
-          const to = String((from === '' ? Number(b.min) : Number(from)) + (Number(from) + 1 <= Number(b.max) && b.key !== '#band-low' ? (b.key === '#cue-sec' ? 5 : 1) : -1)); await type(b.key, to); const then = await ask('of', b.key); if (!['#auto-lap', '#cue-sec'].includes(b.key)) set[b.key] = to; /* those two have a unit and a switch that change them */ no(then?.says === to && !then.wrong, `${to} is fine, and it says ${then?.says}${then?.wrong ? ` and "${then.wrong}"` : ''}`);
-        } else if (b.type === 'time') { await ask('put', b.key, '18:45'); } else { await type(b.key, 'Grace'); const now = (await ask('of', b.key)).says; no(now === 'Grace', `"Grace" is typed, and it says "${now}"`); }
-      }
-      p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all'); for (const [k, v] of Object.entries(set)) if (k in left) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
-      if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
-      await go(where, at, further); const again = await ask('all');
-      for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
-        again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
-    }
-    if (places === PLACES) for (const [part, least] of Object.entries({ number: 9, switch: 8, pick: 30, field: 5, tick: 8, groups: 5 })) if ((met[part] ?? 0) < least) bad.push(`only ${met[part] ?? 0} of ${part} met, ${least} before: does a screen no longer show what it did?`);
+    for (const place of places) await onePlace({ p, base, plant, no, met, gone }, place);
+    if (places === PLACES) bad.push(...missed(met));
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
-    return met;
+    return { ...met, ...(gone.length && { gone }) };
   },
 };
+
+/** What every step is handed: the page, what a planted fault puts in, how a fault is told, what was met; of this place also its groups and what each box was set to. */
+type Page = { doing: string; evaluate: (js: string) => Promise<any>; send: (what: string, o?: object) => Promise<unknown>; go: (url: string) => Promise<unknown>; waitFor: (js: string, what: string) => Promise<unknown> };
+type Walk = { p: Page; base: string; plant: string; no: (ok: unknown, why: string) => boolean; met: Record<string, number>; gone: string[] };
+type Place = Walk & { where: string; at: string; further: string; groups: Set<string>; set: Record<string, string> };
+type Box = { key: string; part: string; tag: string; type: string; group: string; words: string; min: string; max: string };
+/** What a box says now. */
+type Says = { there: boolean; says: string; on: number; words: string; at: boolean; wrong: string };
+
+const press = async (p, key) => { const text = { Enter: '\r', Space: ' ' }[key], ev = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: CODES[key] }; await p.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, ...(text && { text }) }); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev }); await wait(40); };
+const ask = (p, what, ...a) => p.evaluate(`window.__sets.${what}(${a.map((x) => JSON.stringify(x)).join(', ')})`);
+const until = async (look, ok) => { let v; for (let i = 0; i < 25; i += 1) { v = await look(); if (ok(v)) return v; await wait(60); } return v; };
+/** To a place, loaded anew if it is open already. */
+async function go({ p, base, plant }: Walk, where: string, at: string, further = '') {
+  const url = `${base}${at}`; p.doing = where;
+  if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
+  await p.waitFor(`!window.__old && document.readyState === 'complete' && document.querySelectorAll('input, button').length > 0`, where); await wait(400);
+  await p.evaluate(`for (const d of document.querySelectorAll('.settings details')) d.open = true; ${further}; ${plant}; ${EYES}`); await wait(further ? 400 : 100);
+}
+/** Pressed where it is drawn, as a finger would. */
+async function tap({ p, no }: Walk, k: string) {
+  const at = await ask(p, 'where', k); if (!no(at, 'is not there to press') || !no(at.ours, 'something else lies on it')) return false;
+  for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+  await wait(40); return true;
+}
+const type = async (p, k, v) => { await ask(p, 'to', k); await p.evaluate(`document.activeElement.select?.()`); await p.send('Input.insertText', { text: v }); await press(p, 'Enter'); await p.evaluate(`document.activeElement?.blur?.()`); await wait(30); };
+
+/** One place: it shows what was saved before, every box gets something else, and loaded anew it says the same again. */
+async function onePlace(w: Walk, [where, at, before, further, save, kept]) {
+  const { p, no } = w;
+  if (kept) { await p.go(`${w.base}devices.html`); await p.evaluate(`for (const [k, v] of Object.entries(${JSON.stringify(kept)})) localStorage.setItem(k, v)`); } // here: with a plan, the usual week asks less
+  await go(w, where, at, further);
+  for (const [k, v] of Object.entries(before)) { p.doing = `${where}, saved before this version`; const now = await ask(p, 'of', k); no(now?.says === v, `${k} was ${v}, and the screen says ${now?.says}`); }
+  const here = await ask(p, 'list'), set: Record<string, string> = {}, groups = new Set<string>(); no(here.length, 'nothing to type in, set or pick is on the screen');
+  for (const b of here) await oneBox({ ...w, where, at, further, groups, set }, b);
+  p.doing = `${where}, loaded anew`; await ask(p, 'at'); const left = await ask(p, 'all'); for (const [k, v] of Object.entries(set)) if (k in left) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
+  if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
+  await go(w, where, at, further); const again = await ask(p, 'all');
+  for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
+    again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
+}
+const kindOf = (b: Box) => (['checkbox', 'radio', 'time'].includes(b.type) ? b.type : b.tag === 'select' ? 'select' : b.part === 'number' ? 'number' : 'text');
+async function oneBox(w: Place, b: Box) {
+  const { p, met, gone } = w; p.doing = `${w.where}, "${b.words}"`; met[b.part] = (met[b.part] ?? 0) + 1;
+  const was = await ask(p, 'of', b.key); if (!was?.there) { gone.push(b.key); return; } // another choice took it off the screen
+  await BOXES[kindOf(b)](w, b, was);
+}
+const bare = (words: string) => words.replace(/^[^\p{L}\d]+/u, '');
+const BOXES: Record<string, (w: Place, b: Box, was: Says) => Promise<void>> = {
+  async checkbox(w, b, was) {
+    const { p, no } = w;
+    if (await tap(w, b.key)) { const now = await until(() => ask(p, 'of', b.key), (s) => s?.says !== was.says); no(now?.says !== was.says, 'pressed, and it stays as it was'); no(now && bare(now.words) === bare(was.words), `its words change with its state: "${was.words}", "${now?.words}"`); }
+    await ask(p, 'to', b.key); await press(p, 'Space'); const back = await until(() => ask(p, 'of', b.key), (s) => s?.says === was.says); no(back?.says === was.says && back.at, back?.at ? 'Space doesn\'t turn it back' : 'the place is lost after Space');
+    if (!b.key.includes('data-lab')) await press(p, 'Space'); // an experiment left off takes the boxes under it away
+    w.set[b.key] = (await ask(p, 'of', b.key))?.says;
+  },
+  /** A group, once: by arrow, out of it by Tab, and by finger. */
+  async radio(w, b) {
+    const { p, no, met } = w; if (w.groups.has(b.group)) return; w.groups.add(b.group);
+    const all = (await ask(p, 'list')).filter((x) => x.group === b.group); p.doing = `${w.where}, the group "${b.group}"`; met.groups = (met.groups ?? 0) + 1;
+    const on = async () => (await Promise.all(all.map((x) => ask(p, 'of', x.key)))).findIndex((s) => s?.says === 'true');
+    const start = Math.max(0, await on()), next = (start + 1) % all.length; await ask(p, 'to', all[start].key); await press(p, 'ArrowRight');
+    const moved = await until(on, (i) => i === next); no(moved === next, 'the arrow doesn\'t pick the next one'); const stands = await ask(p, 'of', all[next].key); no(stands?.on === 1, `${stands?.on} are picked at once`); no(stands?.at, 'the place is lost after an arrow');
+    await press(p, 'Tab'); no((await ask(p, 'at'))?.group !== b.group, 'Tab stays in the group');
+    if (w.further?.includes('wk-more')) await p.evaluate(`if (document.body.dataset.wk !== 'open') document.getElementById('wk-more').click()`);
+    await byFinger(w, all, next);
+  },
+  async select(w, b, was) {
+    const { p, no } = w, other = await p.evaluate(`[...document.querySelector(${JSON.stringify(b.key)}).options].map((o) => o.value).find((v) => v !== ${JSON.stringify(was.says)} && v !== 'off')`);
+    await ask(p, 'put', b.key, other); no((await ask(p, 'of', b.key)).says === other, `set to ${other}, and it says something else`);
+  },
+  async number(w, b) {
+    const { p, no } = w, from = (await ask(p, 'of', b.key)).says, far = String(Number(b.max) * 10 + 9);
+    await type(p, b.key, far); const now = await until(() => ask(p, 'of', b.key), (s) => s?.wrong); no(now?.says === from, `${far} can't be, and it says ${now?.says}, not ${from}`); no(now?.wrong, 'says nothing about a number that can\'t be');
+    const to = nextTo(b, from); await type(p, b.key, to); const then = await ask(p, 'of', b.key);
+    if (!['#auto-lap', '#cue-sec'].includes(b.key)) w.set[b.key] = to; // those two have a unit and a switch that change them
+    no(then?.says === to && !then.wrong, `${to} is fine, and it says ${then?.says}${then?.wrong ? ` and "${then.wrong}"` : ''}`);
+  },
+  async time({ p }, b) { await ask(p, 'put', b.key, '18:45'); },
+  async text({ p, no }, b) { await type(p, b.key, 'Grace'); const now = (await ask(p, 'of', b.key)).says; no(now === 'Grace', `"Grace" is typed, and it says "${now}"`); },
+};
+/** The one after the next, pressed. */
+async function byFinger(w: Place, all: Box[], next: number) {
+  const { p, no } = w, last = all[(next + 1) % all.length]; if (!await tap(w, last.key)) return;
+  const now = await until(() => ask(p, 'of', last.key), (s) => s?.says === 'true'); no(now?.says === 'true' && now.on === 1, 'pressed, and it isn\'t the one that is picked');
+  let end = last; if (all.length === 2 && w.at.startsWith('strength')) { await ask(p, 'to', last.key); await press(p, 'ArrowRight'); end = all[next]; } // of two, the last is the one it began with: one not kept would look right (elsewhere such a pair changes the numbers beside it)
+  w.set[end.key] = 'true';
+}
+/** A number beside the one it says that can be: one more, or one less at the top. */
+function nextTo(b: Box, from: string) {
+  const up = Number(from) + 1 <= Number(b.max) && b.key !== '#band-low', step = b.key === '#cue-sec' ? 5 : 1;
+  return String((from === '' ? Number(b.min) : Number(from)) + (up ? step : -1));
+}
+/** Parts that a whole walk met fewer of than before. */
+const missed = (met: Record<string, number>) => Object.entries({ number: 9, switch: 8, pick: 30, field: 5, tick: 8, groups: 5 }).filter(([part, least]) => (met[part] ?? 0) < least)
+  .map(([part, least]) => `only ${met[part] ?? 0} of ${part} met, ${least} before: does a screen no longer show what it did?`);
