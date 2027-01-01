@@ -34,10 +34,10 @@ test('the screen says what the drop meant in the HRV-guided study, sleep last ni
   const low = parseWellness(days((a) => ({ hrv: a < 7 ? 38 : 48 + ((a % 5) - 2), restingHR: a < 7 ? 55 : 50, sleepSecs: a === 0 ? 23400 : 27000, sleepScore: a === 0 ? 68 : 80 })));
   const v = readinessView(low, NOW, 2);
   assert.equal(v.head, 'Suggested today: an easy ride or rest.');
-  assert.match(v.lines[0], /^HRV: this week's average 38 ms, below your normal range of \d+ to \d+\. In an HRV-guided training study, a drop like this meant an easy day or rest\.$/);
+  assert.match(v.lines[0], /^HRV: your last 7 days average 38 ms, below your normal range of \d+ to \d+\. In an HRV-guided training study, a drop like this meant an easy day or rest\.$/);
   assert.deepEqual(v.lines.slice(1), [
     'Sleep last night: 6 h 30 min, score 68; your usual is 7 h 30 min.',
-    "Resting heart rate: this week's average 55 bpm, usual 51.",
+    "Resting heart rate: your last 7 days average 55 bpm, usual 51.",
     'Not yet compared with how your rides went: that needs 10 rides with power (a minimum we set), and there are 2 in the last 90 days.',
   ]);
   const ok = readinessView(parseWellness(days((a) => ({ hrv: 48 + ((a % 5) - 2) }))), NOW, 12);
@@ -82,7 +82,7 @@ test('sleep, resting HR and the ride count read exactly', () => {
   const d = parseWellness(days((a) => ({ hrv: 48, restingHR: a < 7 ? (a < 3 ? 51 : 50) : 49, sleepSecs: a === 2 ? 25529 : null, sleepScore: a === 2 ? 77 : null })));
   const v = readinessView(d, NOW, 10);
   assert.equal(v.lines[1], 'Sleep on Dec 17: 7 h 05 min, score 77.');
-  assert.equal(v.lines[2], "Resting heart rate: this week's average 50 bpm, usual 49."); // (3x51+4x50)/7 = 50.4; 60-day 49.4
+  assert.equal(v.lines[2], "Resting heart rate: your last 7 days average 50 bpm, usual 49."); // (3x51+4x50)/7 = 50.4; 60-day 49.4
   assert.equal(v.lines[3], 'Compared with how your rides went: coming next, with 10 rides with power to learn from.');
   const noScore = readinessView(parseWellness(days((a) => ({ hrv: 48, sleepSecs: a === 0 ? 27000 : null }))), NOW, 9);
   assert.equal(noScore.lines[1], 'Sleep last night: 7 h 30 min.');

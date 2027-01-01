@@ -27,6 +27,7 @@ const LIST = {
   // the rider's settings
   coach: ['ride-coach:coach', 'setting', 'power or heart rate, the bands, FTP and max heart rate'],
   plan: ['ride-coach:plan', 'setting', 'the workout picked'],
+  planAt: ['ride-coach:plan-at', 'setting', 'when it was picked: on that day it stands, whatever the night was'],
   level: ['ride-coach:level:', 'setting', 'how hard each workout is set', 'starts'],
   comeback: ['ride-coach:comeback', 'setting', 'eased numbers after a break'],
   autoLap: ['ride-coach:auto-lap', 'setting', 'when a lap ends by itself'],
@@ -59,6 +60,7 @@ const LIST = {
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
+  talkTrial: ['domestique:talk-trial', 'device', 'talks out loud with Claude: which had the marks, whether it got him, how long and what it cost; never a word of them'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
   icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],

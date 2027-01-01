@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.js';
 import { DAYS, JOINS, SPLITS, resolveDay, weeklySets } from '../../src/strength/program.js';
-import { buildSteps, estimates } from '../../src/strength/planner.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { planMin } from '../../src/strength/pace.js';
 import { liftUpdates, nextForWorkout, nextTime } from '../../src/strength/progression.js';
 import { nextText, targetText, setLine } from '../../src/strength/words.js';
 import { comingAim } from '../../src/strength/next-load.js';
@@ -38,7 +39,7 @@ test('Q: where are my pull-ups? First on both upper days, four sets of 3; on the
 });
 
 test('Q: is it still a workout I can finish, and is my back worked enough?', () => {
-  for (const id of ['u4a', 'u4b']) { const e = estimates(day(id), KIT); assert.ok(e.superset <= 60 && e.straight <= 75, `${id}: ${e.superset} to ${e.straight} min`); }
+  for (const id of ['u4a', 'u4b']) { const [paired, alone] = [true, false].map((superset) => planMin(buildSteps(day(id), { superset, kit: KIT }))); assert.ok(paired <= 60 && alone <= 75, `${id}: ${paired} to ${alone} min`); }
   const week = (kit) => weeklySets(SPLITS[4].days.map((d) => day(d, kit)));
   const [was, now] = [week(DEFAULT_KIT), week(KIT)];
   assert.deepEqual([was.back, now.back], [8, 12]); // 10 a week grows more (weekly-sets)

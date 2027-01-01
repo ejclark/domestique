@@ -24,6 +24,8 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 
 /* The filled button: one a screen */
 .td a.td-go, .td button.td-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 18px; background: var(--go); color: var(--on-go); font-weight: 800; font-size: 20px; text-decoration: none; text-align: center; }
+/* What can be pressed in its place: a link, not a second button */
+.td a.td-other { display: flex; align-items: center; justify-content: center; flex: none; min-height: 48px; color: var(--text); font-size: 17px; text-underline-offset: 4px; }
 
 /* ---------- the day in order ---------- */
 .td-ic { position: relative; display: grid; place-items: center; width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; background: var(--panel-solid); border: 3px solid color-mix(in srgb, var(--muted) 45%, var(--bg)); color: var(--text); flex: none; }
@@ -51,6 +53,7 @@ body.td { margin: 0; color: var(--text); font: 600 16px/1.35 var(--font-text); }
 .td-top .td-wide { height: 84px; margin: 8px -14px 0 -18px; }
 .td-wide svg { display: block; width: 100%; height: 100%; }
 .td .td-box a.td-go { width: auto; margin: 8px 14px 14px; }
+.td .td-box a.td-other { margin: -6px 14px 6px; }
 .td-shape rect { fill: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
 .td-shape rect:is([data-kind="work"], [data-kind="steady"]) { fill: var(--mark-cyan); }
 

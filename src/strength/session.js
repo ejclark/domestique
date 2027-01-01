@@ -15,7 +15,7 @@
 
 import { EXERCISES } from './library.js';
 import { OVER_SEC } from './rest-flow.js';
-import { leftSec } from './planner.js';
+import { leftSec } from './pace.js';
 import { back, tried } from './step-back.js';
 import { keepMove } from './between.js';
 
