@@ -43,6 +43,7 @@ one file per miss when you finish: `docs/lessons/<name>.md` (ADR 0125).
 npm test                                  # ~4,500 tests, 3-5 min in one go; faster as three at once: TEST_PART=1/3 npm test, 2/3, 3/3
 npm run types                             # the ratchet: no type mistake and no `any` that main doesn't have (ADR 0153; .ts on the disk, .js in the browser)
 npm run review                            # those types, and Coach: no forbidden import, no more hard-to-follow code (ADR 0154; runs by itself at the end of a turn)
+npm run quick                             # before a commit, by itself: the review and the tests nearest to the change, 2 to 4 s (ADR 0155)
 npm run audit                             # page audit; severity 3+ fails (each task's answer on screen: tools/ux-eval/evidence.mts)
 node tools/ux-eval/render.mts --batch     # blind-rider prompts (15 a batch), no keys
 node tools/ux-eval/round.mts prep|report  # a whole blind round: spawn.json, then report.md + draft findings
@@ -63,7 +64,7 @@ Copy diagnostics gives a no-secrets blob to ask for instead of screenshots (`doc
 
 ## Push rule (work on a branch; main takes pull requests that pass `test`)
 ```sh
-node tools/ci/push.mts   # refuses untracked code; merges main in; tests a clean checkout; pushes your branch
+node tools/ci/push.mts   # refuses untracked code; merges main in; tests what changed on a clean checkout; pushes your branch. GitHub runs the whole suite
 ```
 - Never push another way, never push red or force-push. The pull request stays a **draft** until the owner agreed to it;
   then it is marked ready with auto-merge (`docs/ship-safety.md`, ADR 0048). Refused? Stop and say so; no other route.

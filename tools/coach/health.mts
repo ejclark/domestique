@@ -22,7 +22,7 @@ async function row(sha: string, before: string) {
   try {
     const [found, was] = await Promise.all([all(dir, true), all(old, false)]);
     const types: Record<string, number> = {};
-    for (const { file } of complaints(dir)) { const p = file.split('/'), k = p[0] === 'src' && p.length > 2 ? `src/${p[1]}` : p.length > 1 ? p[0] : 'the pages'; types[k] = (types[k] ?? 0) + 1; }
+    for (const { file } of await complaints(dir)) { const p = file.split('/'), k = p[0] === 'src' && p.length > 2 ? `src/${p[1]}` : p.length > 1 ? p[0] : 'the pages'; types[k] = (types[k] ?? 0) + 1; }
     const kinds: Record<string, number> = {};
     for (const f of found) { const k = f.rule_id.split('.').pop()!; kinds[k] = (kinds[k] ?? 0) + 1; }
     const hard = (mine: boolean) => { // the app, and apart from it the tools and tests
