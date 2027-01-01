@@ -1,0 +1,392 @@
+[
+ {
+  "name": "now-workout-laptop",
+  "words": 114,
+  "smallest": 9.18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Incline and curls",
+   "Starter weights, not yours yet",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [
+   "Sign in for your own"
+  ],
+  "scroll": true,
+  "text": "Lifting Today, Thursday Incline and curls about 30 min Start Plan and settings Starter weights, not yours yet Sign in for your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves Wed rest",
+  "errors": []
+ },
+ {
+  "name": "wall-workout-laptop",
+  "words": 56,
+  "smallest": 18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 29,
+  "low": [],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "doors-workout-laptop",
+  "words": 55,
+  "smallest": 18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Supported row",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 28,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Thu Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest",
+  "errors": []
+ },
+ {
+  "name": "one-workout-laptop",
+  "words": 44,
+  "smallest": 18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 19,
+  "low": [],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 15 lb Curl 12.5 lb Supported row 20 lb Lateral raise 5 lb Overhead triceps 8 lb Pull-apart medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "rail-workout-laptop",
+  "words": 56,
+  "smallest": 18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 29,
+  "low": [],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "now-workout-phone",
+  "words": 71,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Starter weights. Sign in Plan Incline Thu, Jan 7 Today, Thursday Incline and curls Start The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Incline press 15 lb each 3 10 Curl 12.5 lb each 2 11 Supported row 20 lb each 3 10 Lateral raise 5 lb each 2 16 Overhead triceps 8 lb 2 13 Pull-apart medium 2 18",
+  "errors": []
+ },
+ {
+  "name": "wall-workout-phone",
+  "words": 56,
+  "smallest": 13,
+  "small": [
+   "Thu",
+   "Fri",
+   "Sat"
+  ],
+  "wraps": [
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 29,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "doors-workout-phone",
+  "words": 54,
+  "smallest": 13,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Supported row",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 28,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Progress Body map Plan Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest",
+  "errors": []
+ },
+ {
+  "name": "one-workout-phone",
+  "words": 44,
+  "smallest": 13,
+  "small": [
+   "Thu",
+   "Fri",
+   "Sat"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 19,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 15 lb Curl 12.5 lb Supported row 20 lb Lateral raise 5 lb Overhead triceps 8 lb Pull-apart medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "rail-workout-phone",
+  "words": 56,
+  "smallest": 13,
+  "small": [
+   "Thu",
+   "Fri",
+   "Sat"
+  ],
+  "wraps": [
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 29,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Wed Rest Incline Start 30 min Incline press 3 10 15 lb Curl 2 11 12.5 lb Supported row 3 10 20 lb Lateral raise 2 16 5 lb Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "now-rest-laptop",
+  "words": 113,
+  "smallest": 9.18,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "A day off between workouts.",
+   "Next: Incline and curls tomorrow, about 30 min.",
+   ": Incline and curls",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Wednesday Rest day A day off between workouts. Next: Incline and curls tomorrow, about 30 min. Start early Incline and curls Plan and settings Gym buddy can't chat Spare day? Do the bonus Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today rest Thu Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves",
+  "errors": []
+ },
+ {
+  "name": "wall-rest-laptop",
+  "words": 31,
+  "smallest": 20,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "doors-rest-laptop",
+  "words": 30,
+  "smallest": 20,
+  "small": [
+   "Wed",
+   "30 min",
+   "34 min"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 13,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Wed Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs",
+  "errors": []
+ },
+ {
+  "name": "one-rest-laptop",
+  "words": 31,
+  "smallest": 20,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "rail-rest-laptop",
+  "words": 31,
+  "smallest": 20,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "now-rest-phone",
+  "words": 69,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Rest day. Next one tomorrow Plan Incline Today, Wednesday Rest day Start early The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Incline press 15 lb each 3 10 Curl 12.5 lb each 2 11 Supported row 20 lb each 3 10 Lateral raise 5 lb each 2 16 Overhead triceps 8 lb 2 13 Pull-apart medium 2 18",
+  "errors": []
+ },
+ {
+  "name": "wall-rest-phone",
+  "words": 31,
+  "smallest": 13,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "doors-rest-phone",
+  "words": 29,
+  "smallest": 13,
+  "small": [
+   "Thu",
+   "Fri",
+   "Sat"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 13,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Progress Body map Plan Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs",
+  "errors": []
+ },
+ {
+  "name": "one-rest-phone",
+  "words": 31,
+  "smallest": 13,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ },
+ {
+  "name": "rail-rest-phone",
+  "words": 31,
+  "smallest": 13,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 14,
+  "low": [
+   "Plan"
+  ],
+  "scroll": false,
+  "text": "Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Mon Bench Tue Thighs Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min Progress Body map Plan",
+  "errors": []
+ }
+]
