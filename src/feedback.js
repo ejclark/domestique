@@ -19,6 +19,7 @@ import { watchDialog } from './close-reasons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
+import { localDay } from './day.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
@@ -79,10 +80,7 @@ export function saveFeedback(storage, record) {
 }
 
 /** Today as YYYY-MM-DD on the phone's clock. */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const today = () => localDay(Date.now());
 
 /** The sheet's markup: a row per task, the open question, then save. */
 function sheetHtml() {

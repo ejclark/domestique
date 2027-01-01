@@ -9,7 +9,7 @@
 import { EXERCISES } from './library.js';
 import { whole, wholeRows } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
-import { liftDay } from './week-plan.js';
+import { liftDay, localDay, mondayOf } from '../day.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
 export const LINE = { from: '2026-12-28', weeks: 9, perWeek: 4, goal: 30 };
@@ -32,14 +32,11 @@ const LINE_DAYS = LINE.weeks * 7;
  */
 export function lineFor(sessions, line = LINE) {
   const first = Math.min(...sessions.filter((s) => !s.discarded).map((s) => s.at));
-  if (!Number.isFinite(first) || daysFrom(line.from, dayOf(first)) < LINE_DAYS) return line;
-  const d = new Date(first);
-  return { ...line, from: dayOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7), 12).getTime()) };
+  if (!Number.isFinite(first) || daysFrom(line.from, localDay(liftDay(first))) < LINE_DAYS) return line;
+  return { ...line, from: localDay(mondayOf(liftDay(first))) };
 }
 /** Midnight, on the phone's clock, of a day written 2026-12-28. */
 export const dayStart = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
-/** The day a moment falls on, on the phone's clock, written the same way. */
-export const dayOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const dayWords = (day) => { const [, m, d] = day.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
 /** Whole days between two days, whatever the clocks did in between. */
 const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
@@ -50,7 +47,7 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
  * @returns {{weeks: number[], first: string|null}} for each week, how many; and the day of the very first one, on the line or before it */
 function byWeek(sessions, line) {
   const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
-  const done = [...new Map(did.map((s) => [`${dayOf(liftDay(s.at))} ${s.dayId}`, { d: dayOf(liftDay(s.at)), id: s.dayId }])).values()];
+  const done = [...new Map(did.map((s) => [`${localDay(liftDay(s.at))} ${s.dayId}`, { d: localDay(liftDay(s.at)), id: s.dayId }])).values()];
   const first = done.map((w) => w.d).sort()[0] ?? null;
   const weeks = Array(line.weeks).fill(0);
   for (const { d, id } of done) {
@@ -85,14 +82,14 @@ const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '
 export function workoutsView(sessions, now, line = LINE, days = line.perWeek) {
   const { weeks, first } = byWeek(sessions, line);
   const { began, owed } = owedByWeek(weeks, first, line);
-  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, dayOf(liftDay(now))) / 7)));
+  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, localDay(liftDay(now))) / 7)));
   const planned = line.weeks * line.perWeek;
   const done = weeks.reduce((a, n) => a + n, 0);
   const missed = Math.max(0, weeks.slice(0, Math.max(0, nowWeek)).reduce((a, n, i) => a + owed[i] - n, 0)); // of the weeks that are over
   const v = { done, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
   if (nowWeek < 0) return { ...v, state: 'early', text: `The count starts ${dayWords(line.from)}.` };
-  const today = dayOf(liftDay(now));
-  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => dayOf(liftDay(s.at)) === today && s.dayId && s.dayId !== BONUS && didDay(s)) ? 1 : 0); // of this week, today too while it is open
+  const today = localDay(liftDay(now));
+  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => localDay(liftDay(s.at)) === today && s.dayId && s.dayId !== BONUS && didDay(s)) ? 1 : 0); // of this week, today too while it is open
   /** The most it can end on at so many a week. */
   const mostAt = (n) => (nowWeek === line.weeks ? done : done + Math.max(0, Math.min(n - (weeks[nowWeek] ?? 0), daysLeft)) + (line.weeks - nowWeek - 1) * n);
   const most = mostAt(line.perWeek);
@@ -206,7 +203,7 @@ export function tapeView(tape, now = null) {
   const text = !arm && !chest ? 'No reading yet. The first one is your start.'
     : Math.max(arm?.n ?? 0, chest?.n ?? 0) < 2 ? 'The start is in. A second reading shows a change.'
       : !arm || arm.n < 2 ? '' : real ? 'Your arm moved more than a tape can be off.' : `An arm change under ${ARM_REAL} in can be the tape, not you.`;
-  const since = now === null || !tape.length ? null : daysFrom(tape.at(-1).day, dayOf(now));
+  const since = now === null || !tape.length ? null : daysFrom(tape.at(-1).day, localDay(now));
   return { arm, chest, state: real && arm.change > 0 ? 'yes' : 'early', text, again: since >= TAPE_AGAIN ? `Last measured ${since} days ago.` : '' };
 }
 
@@ -268,8 +265,8 @@ export function progressView({ rows, sessions, days, body, now, line = null, kee
   const workouts = workoutsView(all, now, line, days);
   const lifts = liftsView(rows, days);
   if (!keeps) Object.assign(lifts, { lifts: [], up: 0, flat: 0, state: 'early', text: 'This browser doesn’t keep your sets, so lifts can’t be compared here.' });
-  const end = dayOf(dayStart(line.from) + (line.weeks * 7 - 1) * DAY_MS + DAY_MS / 2); // noon, so a clock change can't move it
-  const left = daysFrom(dayOf(now), end);
+  const end = localDay(dayStart(line.from) + (line.weeks * 7 - 1) * DAY_MS + DAY_MS / 2); // noon, so a clock change can't move it
+  const left = daysFrom(localDay(liftDay(now)), end);
   return {
     screen: 'progress',
     from: line.from,
