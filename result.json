@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/says.mjs",
+  "--out",
+  "{out}",
+  "--root",
+  "{root}"
+ ],
+ "code": 13,
+ "ran": true,
+ "seconds": 0
+}
