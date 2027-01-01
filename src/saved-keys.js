@@ -27,6 +27,7 @@ const LIST = {
   // the rider's settings
   coach: ['ride-coach:coach', 'setting', 'power or heart rate, the bands, FTP and max heart rate'],
   plan: ['ride-coach:plan', 'setting', 'the workout picked'],
+  planAt: ['ride-coach:plan-at', 'setting', 'when it was picked: on that day it stands, whatever the night was'],
   level: ['ride-coach:level:', 'setting', 'how hard each workout is set', 'starts'],
   comeback: ['ride-coach:comeback', 'setting', 'eased numbers after a break'],
   autoLap: ['ride-coach:auto-lap', 'setting', 'when a lap ends by itself'],

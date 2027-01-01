@@ -10,13 +10,13 @@ import { loadWeek, saveWeek, cleanWeek } from './week.js';
 import { rodeMinutes } from './ride.js';
 import { applyTheme } from '../theme.js';
 import { History } from '../history.js';
-import { PLAN_KEY } from '../start-steps.js';
+import { ridePick, keptWellness, keepNights } from '../ride-pick.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
 import { setWears } from '../strength/wears.js';
 import { framed } from '../strength/stills.js';
-import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
+import { loadIcu, authHeader } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { dayAt, localDay } from '../day.js';
 import { dayLabel } from '../format.js';
@@ -48,19 +48,9 @@ export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
     dow: (then.getDay() + 6) % 7, iso: localDay(then.getTime()),
     week: loadWeek(storage), rides, rode, wellness,
     strength: { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions },
-    planned: keepsDays(store.data.days), planKey: storage.getItem(PLAN_KEY),
+    planned: keepsDays(store.data.days), pick: ridePick(storage, { wellness, now: nowMs }),
     coach: { mode: coach.mode, anchor: coach.anchors[coach.mode], own: ownNumbers(storage)[coach.mode] },
   };
-}
-
-/** The wellness days the ride page last read. */
-export function keptWellness(storage) {
-  try {
-    const kept = JSON.parse(storage.getItem(ICU_LAST));
-    return kept?.read?.wellness ?? kept?.good?.wellness ?? [];
-  } catch {
-    return [];
-  }
 }
 
 /** Last night's sleep, fresh from intervals.icu with the key saved on the ride page; null when it can't be read. */
@@ -175,7 +165,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     readAt = clock();
     const fresh = await freshWellness(storage, { nowMs: clock() });
     readOk = Boolean(fresh?.some((d) => d.day === localDay(clock()) && d.sleepSecs));
-    if (fresh) { wellness = fresh; if (location.hash !== '#week') draw(); }
+    if (fresh) { wellness = fresh; keepNights(storage, fresh); if (location.hash !== '#week') draw(); }
   }
   draw();
   return load();

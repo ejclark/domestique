@@ -55,6 +55,13 @@ const ABOUT_HOUR_MS = 3780 * 1000;
 const SETTLE = 'A 20-minute all-out test settles whether to lower it: 95% of its average is your FTP.';
 
 /**
+ * The FTP that rides show: 95% of the best 20 minutes or the best hour, whichever is higher (sources.js ftp-estimate). The one sum
+ * for it (ADR 0150): kept rides and ride files both ask here. The rider's own value on intervals.icu, from Garmin, goes before it.
+ * @param {{twenty?: number|null, hour?: number|null}} best average watts @returns {number|null}
+ */
+export const ftpFrom = ({ twenty, hour }) => Math.max(Math.round((twenty ?? 0) * 0.95), Math.round(hour ?? 0)) || null; // the one place
+
+/**
  * @param {{ftp: number, ftpAt?: number|null, lthr?: number|null, lthrAt?: number|null, rides: {at: number, bests?: {sec: number, w: number}[]}[], now: number, timeZone?: string, today?: {np?: number|null, movingMs?: number}|null}} p
  *   rides: kept rides, today's included; today: this ride's normalized power and moving time, when there is one
  * @returns {{ftp: {text: string, answer: string, detail: string, problem: boolean, estimate: number|null, status: 'fits'|'low'|'unconfirmed'|'unknown', doubt: string|null}, lthr: {text: string}|null}}
@@ -64,9 +71,9 @@ export function baselineCheck({ ftp, ftpAt = null, lthr = null, lthrAt = null, r
   const recent = (rides ?? []).filter((r) => r.at <= now && now - r.at <= RECENT_DAYS * DAY);
   const twenty = bestAt(recent, 1200);
   const hour = bestAt(recent, 3600);
-  const fromTwenty = twenty ? Math.round(twenty.w * 0.95) : 0;
+  const fromTwenty = ftpFrom({ twenty: twenty?.w }) ?? 0;
   const fromHour = hour ? hour.w : 0;
-  const estimate = Math.max(fromTwenty, fromHour) || null;
+  const estimate = ftpFrom({ twenty: twenty?.w, hour: hour?.w });
   const set = setWords(ftpAt, timeZone);
   // A new rider has never heard of FTP, so every line says what it is the first time (blind test, Dec 19: the bare word read as "the data is broken").
   const yours = `Your FTP, the power you can hold for about an hour, is ${ftp} W (${set})`;

@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_KIT, EXERCISES, hasKit } from '../../src/strength/library.js';
-import { estimates } from '../../src/strength/planner.js';
+import { buildSteps } from '../../src/strength/planner.js';
+import { planMin } from '../../src/strength/pace.js';
 import { DAYS, SPLITS, MUSCLES, ROTATION, BLOCK_WEEKS, resolveDay, nextDay, weeklySets, weekInfo, fitMinutes, rotate } from '../../src/strength/program.js';
 
 const kit = DEFAULT_KIT;
@@ -62,11 +63,14 @@ test('a row counts half a set for biceps', () => {
   assert.deepEqual(weeklySets([{ items: [{ ex: 'row', sets: 3 }] }]), { back: 3, biceps: 1.5, 'rear-delts': 1.5 });
 });
 
-test('session length with supersets: 3 days about 37 to 41 min, 4 days 27 to 35, 2 days 45 to 50', () => {
-  const band = { 3: [35, 41], 4: [27, 35], 2: [44, 50] };
+/** Minutes with supersets, by the workout's own clock. */
+const lasts = (w) => planMin(buildSteps(w, { superset: true, kit }));
+
+test('session length with supersets: 3 days about 46 to 53 min, 4 days 33 to 41, 2 days 54 to 61', () => {
+  const band = { 3: [45, 54], 4: [33, 42], 2: [53, 62] };
   for (const n of [2, 3, 4]) {
     for (const w of week(n)) {
-      const m = estimates(w, kit).superset;
+      const m = lasts(w);
       assert.ok(m >= band[n][0] && m <= band[n][1], `${w.id} ${m} min`);
     }
   }
@@ -127,19 +131,19 @@ test('next day: the one after the last session in this split, else the first', (
   assert.equal(nextDay(4, [{ dayId: 'f3c' }]), 'u4a', 'a session from another split does not count');
 });
 
-test('25-minute version of four sets a lift: a set less of each, before a lift goes', () => {
-  const s = fitMinutes(resolveDay('u4a', { kit }), 25, kit);
+test('short version of four sets a lift: a set less of each, before a lift goes', () => {
+  const s = fitMinutes(resolveDay('u4a', { kit }), 30, kit);
   assert.deepEqual(s.items.map((it) => [it.ex, it.sets]), [['db-bench', 3], ['row', 3], ['close-press', 3], ['hammer-curl', 3]]);
   assert.deepEqual(s.dropped, ['lateral-raise']);
-  assert.ok(estimates(s, kit).superset <= 25);
+  assert.ok(lasts(s) <= 31);
 });
 
-test('25-minute version: keeps the first two pairs (the main lifts), drops the rest, fits the window', () => {
+test('short version: keeps the first two pairs (the main lifts), drops the rest, fits the window', () => {
   for (const id of ['f3a', 'f3b', 'f3c']) {
     const full = resolveDay(id, { kit });
-    const s = fitMinutes(full, 25, kit);
+    const s = fitMinutes(full, 30, kit);
     assert.deepEqual(s.items.map((it) => it.ex), full.items.slice(0, 4).map((it) => it.ex), id);
-    assert.ok(estimates(s, kit).superset <= 25, id);
+    assert.ok(lasts(s) <= 31, id);
     assert.equal(s.dropped.length, full.items.length - 4, id);
   }
 });
@@ -164,16 +168,16 @@ test('rotated-in accessories start at their own guess, not the lift they replace
 
 test('the short version: an odd-length day drops its single last lift first; an exact fit drops nothing', () => {
   const l = resolveDay('l4a', { kit });
-  const s = fitMinutes(l, 25, kit);
+  const s = fitMinutes(l, 30, kit);
   assert.deepEqual(s.dropped, ['calf-raise']);
-  const exact = estimates(l, kit).superset;
+  const exact = lasts(l);
   assert.equal(fitMinutes(l, exact, kit).dropped.length, 0);
   const tiny = fitMinutes(l, 5, kit);
   assert.equal(tiny.items.length, 2);
 });
 
-test('a 33-minute window drops only the last pair of Day A', () => {
-  assert.deepEqual(fitMinutes(resolveDay('f3a', { kit }), 33, kit).dropped, ['lateral-raise', 'band-pull-apart']);
+test('a 40-minute window drops only the last pair of Day A', () => {
+  assert.deepEqual(fitMinutes(resolveDay('f3a', { kit }), 40, kit).dropped, ['lateral-raise', 'band-pull-apart']);
 });
 
 test('with a preacher pad, other block-2 swaps keep their own starting guess', () => {
