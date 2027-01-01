@@ -115,7 +115,7 @@ test('two workouts running: that part rests without another question, and it say
   assert.equal(between.step, 'move');
   assert.equal(ask({ storage, sessions }).again('legs'), false);
   const today = memoryStorage();
-  saveHurt(today, T - 5 * HOUR, { arms: 'load' });
+  saveHurt(today, T - 3 * HOUR, { arms: 'load' });
   assert.equal(ask({ storage: today }).again('arms'), false);
 });
 

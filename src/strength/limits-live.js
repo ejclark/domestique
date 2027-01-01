@@ -14,6 +14,7 @@ import { liftName, loadSay } from './buddy-words.js';
 import { longDay } from './week-plan.js';
 import { normal } from '../talk.js';
 import { NO_HISTORY, THEIR_CALL, areasOf, cameFrom, extraFor, hardAreas, shownBy, tooMuch } from './limits.js';
+import { liftDay } from '../day.js';
 
 const area = (a) => AREAS[a].name.toLowerCase();
 const has = (a) => (/s$/.test(area(a)) ? 'have' : 'has');
@@ -146,7 +147,7 @@ export class Limits {
 
   put(q) {
     const say = (w) => (w == null ? '' : EXERCISES[q.ex].load === 'band' ? loadSay({ load: 'band', weight: w }, this.kit) : String(w));
-    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', extra: q.to == null ? this.extra() : null };
+    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(liftDay(this.history.past[q.area])) : '', extra: q.to == null ? this.extra() : null };
     o.line = limitLine(o, this.theirCall, this.ears);
     o.choice = limitChoice(o, this.theirCall, this.ears);
     o.buttons = limitButtons(o, this.theirCall);

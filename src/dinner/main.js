@@ -145,7 +145,7 @@ const VIEW = {
       const on = B.picks.includes(r.d.id), d = r.d;
       return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
-        <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
+        <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}" aria-label="${on ? 'On the list' : 'Add to the list'}: ${esc(d.name)}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];

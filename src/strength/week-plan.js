@@ -7,29 +7,14 @@
  * by its last day (`by`) is let go, and Monday starts the week over, less what was done early on the weekend. Two upper days or two lower days never run together.
  *
  * A plan begins the day it is picked and joins the week where it is (beginOf): what was done of it this week counts, and nothing before it was missed.
- * A day of lifting ends at 3 at night (liftDay): a workout begun just before midnight, or just after, is the evening's.
+ * A day of lifting ends at 3 at night (day.js liftDay): a workout begun just before midnight, or just after, is the evening's.
  */
 import { BONUS, DAYS, EASY, SPLITS, didDay, longAway } from './program.js';
+import { NIGHT, dayAt, dowOf, liftDay, localDay, mondayOf, noonOf } from '../day.js';
 
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-/** Midnight by this phone's calendar, n days on. */
-export function dayAt(t, n = 0) {
-  const d = new Date(t);
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime();
-}
-/** A day of lifting ends at this hour, by this phone's clock, not at midnight (our own number). */
-export const NIGHT = 3;
-/** The day a moment belongs to, as its midnight: 1 at night is still the evening before. Every "today" and "done that day" of Lifting goes by it. */
-export const liftDay = (t) => dayAt(t, new Date(t).getHours() < NIGHT ? -1 : 0);
-/** A moment in the middle of a day, to look at the plan as it stands on that day: midnight itself still belongs to the evening before. */
-export const noonOf = (day) => new Date(day).setHours(12);
-/** 0 = Monday. */
-export const dowOf = (t) => (new Date(t).getDay() + 6) % 7;
-/** The day as the phone keeps it, "2026-12-28": the same day after a flight. */
-export const isoOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-export const mondayOf = (t) => dayAt(t, -dowOf(t));
 export const longDay = (t) => LONG[dowOf(t)];
 
 /** Does this split keep to a calendar? */
@@ -72,7 +57,7 @@ function weekOf(s, day) {
   const late = start > dayAt(monday, 1) ? dowOf(start) : 0;
   const first = [on.findIndex((n) => n >= late), ...did(late).map((id) => order.indexOf(id))].filter((k) => k >= 0);
   // somebody who hasn't lifted for two weeks begins on the Monday; until then a free day opens on the easy one (render.js)
-  const fresh = !did(late).some((id) => order.includes(id)) && longAway(sessions.filter((x) => x.at < start), start);
+  const fresh = !did(late).some((id) => order.includes(id)) && longAway(sessions.filter((x) => liftDay(x.at) < start), noonOf(start));
   const join = !late ? 0 : fresh ? order.length : Math.min(order.length, ...first);
   let left = [...order.keys()].slice(Math.max(from, join));
   const dropped = [];
@@ -146,7 +131,7 @@ export function missedDay(s) {
   const past = before >= s.planAt ? weekOf(s, before).cells : [];
   const cell = [...past.map((c) => (dayAt(c.at) === before && c.state === 'plan' ? { ...c, state: 'missed' } : c)), ...week.cells].findLast((c) => c.state === 'missed');
   if (!cell) return null;
-  if ((s.misses ?? []).some((m) => m.day === isoOf(cell.at))) return null;
+  if ((s.misses ?? []).some((m) => m.day === localDay(cell.at))) return null;
   if (s.sessions.some((x) => x.dayId === cell.id && x.setsDone > 0 && liftDay(x.at) === cell.at)) return null; // begun, and put down again: nothing got in the way of nothing
   if (s.sessions.some((x) => [...SPLITS[s.days].days, EASY].includes(x.dayId) && didDay(x) && liftDay(x.at) > cell.at)) return null;
   const moved = week.cells.find((c) => c.state === 'plan' && c.id === cell.id && c.at > cell.at && past.every((p) => p.at !== cell.at));

@@ -9,7 +9,8 @@ import { dayMenu } from './render.js';
 import { way } from './still-ui.js';
 import { tileName } from './lift-tile.js';
 import { EXERCISES } from './library.js';
-import { dayAt, liftDay, longDay } from './week-plan.js';
+import { longDay } from './week-plan.js';
+import { liftDay, dayAt } from '../day.js';
 import { lastDay } from './visits.js';
 
 const $ = (id) => document.getElementById(id);

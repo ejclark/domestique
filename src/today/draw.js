@@ -57,12 +57,12 @@ const calm = (items) => (items.some((x) => x.done)
 /**
  * The day in order.
  * @param {{items: object[], lead: object|null}} day @param {{now: number, date: string, set: boolean, tomorrow: object[]}} o
- *   links: say under each open item what the others told it
+ *   links: say under each open item what the others told it; planned: the lifting plan has its own days
  */
-export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false }) {
+export function drawDay({ items, lead }, { now, date, set, tomorrow, links = false, planned = false }) {
   // Until the week is set nothing leads: asking for it is the one button
   const c = calm(items);
-  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride, lift and work. Then this page knows what today is.</span>${action('Set your usual week', { does: 'open', type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
+  const ask = set ? '' : `<div class="td-ask"><b>What’s your usual week?</b><span>Tell it once which days you ride${planned ? ' and work, and when you lift' : ', lift and work'}. Then this page knows what today is.</span>${action('Set your usual week', { does: 'open', type: 'button', class: 'td-go', 'data-open': 'week' })}</div>`;
   const from = (x) => (links && x.go && !x.done ? linkList(linksOf(x, items, now)) : '');
   const rows = items.map((x) => (x === lead && set ? card(x, now, from(x)) : from(x) ? `<div>${stop(x, now, '', from(x))}</div>` : stop(x, now))).join('');
   const none = lead ? '' : `<div class="td-calm">${RIDGES}<h2>${c.head}</h2><p>${c.line}</p></div>`;
@@ -90,10 +90,14 @@ export function drawOne({ items, lead }, id, { now }) {
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
 const field = (name, label, value, type = 'time') => `<label><span>${label}</span><input id="wk-${name}" name="${name}" type="${type}" value="${esc(value)}"></label>`;
 
-/** Your usual week: a tap for each day, and the times. */
-export function drawWeek(week, { failed = false } = {}) {
-  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.</p>
-<div class="td-grid" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${KINDS.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
+/**
+ * Your usual week: a tap for each day, and the times.
+ * @param {object} week @param {{failed?: boolean, planned?: boolean}} [o] planned: the lifting plan keeps to days of its own (week-plan.js keepsDays), so it isn't asked for them: nothing would hear the answer. The hour still counts
+ */
+export function drawWeek(week, { failed = false, planned = false } = {}) {
+  const kinds = planned ? KINDS.filter((k) => k !== 'lift') : KINDS;
+  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.${planned ? ' Your lifting plan has its own days.' : ''}</p>
+<div class="td-grid" data-kinds="${kinds.length}" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${kinds.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}
