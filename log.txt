@@ -1,0 +1,9 @@
+file:///home/runner/work/domestique/domestique/job/tools/e2e/parts.mts:17
+  if (!m || Number(m[1]) > Number(m[2])) throw new Error(`--part ${text}: say which of how many, like 2/3`);
+                                               ^
+
+Error: --part /5: say which of how many, like 2/3
+    at partOf (file:///home/runner/work/domestique/domestique/job/tools/e2e/parts.mts:17:48)
+    at file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mts:1177:127
+
+Node.js v24.24.0
