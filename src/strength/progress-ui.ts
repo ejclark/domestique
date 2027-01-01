@@ -13,6 +13,7 @@ import { EASE_WEEKS, buildWeek, isEased } from './build-up.ts';
 import { tapeSvg } from './body-map.ts';
 import { go, here, leave, onPlace, stateHere } from './places.ts';
 import { actionNode } from '../kit/press/button.ts';
+import { sayWrong } from '../kit/type/field.ts';
 import { say } from '../kit/say/said.ts';
 
 export const HASH = '#progress';
@@ -96,6 +97,20 @@ const HOW = (from) => [
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
+/** The number in a box, or null when it is empty. */
+const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
+
+/** Was a number that can't be taken out as he went to Save? Then it is said once, and nothing is kept behind his back: a second press leaves it out. */
+function takenOut() {
+  const off = ['tape-arm', 'tape-chest'].find((id) => $(id).ariaInvalid === 'true');
+  if (!off) return false;
+  sayWrong($(off), null);
+  say($('tape-said'), `Nothing saved yet: the ${off === 'tape-arm' ? 'arm' : 'chest'} can’t be right. Type it again, or press Save once more to leave it out.`, { again: true });
+  $('tape-said').dataset.fault = 'true';
+  $(off).focus();
+  return true;
+}
+
 /** @param o notCounted: a lift isn't to count, or is after all */
 export function wireProgress({ store, rows, storage, canOpen, notCounted }: {store: import('./store.ts').StrengthStore, rows: Loose|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}) {
   let turn = 0;
@@ -167,7 +182,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }: {sto
   }
 
   function save() {
-    const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
+    if (takenOut()) return;
     const reading = { day: $('tape-day').value, arm: typed('tape-arm'), chest: typed('tape-chest') };
     const fault = tapeFault(reading, localDay(Date.now()));
     const kept = !fault && saveTape(storage, reading);

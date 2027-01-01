@@ -3,6 +3,7 @@
  * and nowhere else (report-out.ts); a tap puts it on the clipboard or opens Android's share sheet, and the lifter picks where it goes. Same
  * manners as the ride's (talk-report-ui.ts), with the last workout first.
  */
+import { copyBoxNode } from '../kit/type/field.ts';
 import { reportText, tally } from './buddy-log.ts';
 import { actionNode } from '../kit/press/button.ts';
 import { saidNode, say } from '../kit/say/said.ts';
@@ -36,8 +37,7 @@ export function mountReport(host: HTMLElement|null, { log, env, sent = () => '',
   const copy = actionNode('Copy report', { does: 'send', type: 'button', class: 'st-ghost st-wide' });
   const share = actionNode('Share', { does: 'send', type: 'button', class: 'st-ghost', hidden: !globalThis.navigator?.share });
   const wipe = actionNode(WIPE, { does: 'delete', type: 'button', class: 'st-ghost' });
-  const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
-  box.setAttribute('aria-label', 'The report');
+  const box = copyBoxNode({ named: 'The report', class: 'st-report-text', rows: 8 });
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
   host.replaceChildren(make('h2', { textContent: 'Report for the chat' }), about, copy, make('div', { className: 'st-row' }, share, wipe), said, make('p', { className: 'st-sub', textContent: HOLDS }), read);
 

@@ -72,6 +72,7 @@ import { partOf, shares } from './parts.mts';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mts';
 import { holdsScenario } from './holds.mts';
 import { liftPressesScenario, pressesScenario } from './presses.mts';
+import { setsScenario } from './sets.mts';
 import { easierDayScenario } from './easier-day.mts';
 import { opensScenario } from './opens.mts';
 import { saysScenario } from './says.mts';
@@ -943,6 +944,7 @@ export const SCENARIOS = [
   rideBarScenario,
   holdsScenario,
   pressesScenario,
+  setsScenario,
   liftPressesScenario,
   easierDayScenario,
   opensScenario,

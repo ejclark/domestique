@@ -4,6 +4,7 @@
  * gone with the page unless he copies them. What is kept is one line a talk: marks or not, got him or not, how long, what it cost.
  */
 import { actionNode } from './kit/press/button.ts';
+import { fieldNode } from './kit/type/field.ts';
 import { asPlain, asText, marks, measure } from './how-said.ts';
 import { begins, kept, listen } from './how-said-ear.ts';
 import { gone } from './kit/time/clock.ts';
@@ -202,8 +203,8 @@ function verdict(list) {
 
 /** No key here yet: his own, pasted into this page, or his laptop's Claude plan. */
 function door() {
-  const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no', 'send');
-  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key, best one with a low spending limit. It stays in this browser and goes only to Claude.', input), actionNode('Use this key', { does: 'save', type: 'submit', id: 'keep', class: 'no' }));
+  const typed = fieldNode(['Your own Claude key, best one with a low spending limit. It stays in this browser and goes only to Claude.'], { kind: 'password', autocomplete: 'off', spellcheck: 'false', name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no', 'send');
+  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, form.key.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, typed, actionNode('Use this key', { does: 'save', type: 'submit', id: 'keep', class: 'no' }));
   told.setAttribute('role', 'status');
   show(h1('Who answers you?'), p('Free, on your own Claude plan: paste this into Terminal on your Mac. The page opens from there.'), el('pre', { textContent: LAPTOP }), copy, p('Or here, for less than 10 cents per ten minutes:'), form, told);
   is('door');

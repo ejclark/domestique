@@ -6,6 +6,7 @@
  * writes that one number (0 is off), so the three always agree. Off until it is asked for: on target the coach is quiet, and a rider in
  * the band heard their numbers read out twenty times in twenty minutes (critics, ADR 0094).
  */
+import { onOff } from './kit/switch/switch.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
 import { savedPicks } from './lab-state.ts';
@@ -32,7 +33,7 @@ export const says = (id: string, storage: Storage = phone) => loadSays(storage)[
 export const every = (sec: number) => (sec === 60 ? 'Every minute' : sec % 60 === 0 ? `Every ${sec / 60} minutes` : `Every ${sec} seconds`);
 
 /** One switch as a row. */
-const row = (s: {id: string, name: string, line: string}, on: boolean) => `<label class="lb-row"><span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span><input type="checkbox" role="switch" data-says="${s.id}"${on ? ' checked' : ''}></label>`;
+const row = (s: {id: string, name: string, line: string}, on: boolean) => onOff([`<span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span>`], { on, 'data-says': s.id, row: { class: 'lb-row' } });
 
 export const saysHtml = (on: Record<string, boolean>): string => SAYS.map((s) => row(s, on[s.id] === true)).join('');
 
@@ -47,6 +48,7 @@ export function setupSays(doc: Document = globalThis.document, storage: Storage 
   const cue = doc.getElementById('cue-sec');
   if (!list || !cue) return;
   keep(storage, loadSays(storage)); // carried over from the Lab before its picks are written again
+  cue.value = storage?.getItem?.(K.cueSec) ?? cue.value; // the box is filled by app.ts, later than this: the switch said off while the cue was on
   const sec = () => Math.max(0, Number(cue.value) || 0);
   let last = sec() || 60; // the time to go back to when it is switched on again
   list.innerHTML = saysHtml({ ...loadSays(storage), minute: sec() > 0 });

@@ -60,7 +60,7 @@
 /* the switch keeps its size and both arrows their place, or a thumb on its way to the next view lands on the warning (critics, ADR 0094) */
 .ridebar .views { anchor-name: --views; }
 .ridebar > .gear-lost, .ridebar .gears > .gear-lost { position: absolute; z-index: 1; left: anchor(--views center); top: anchor(--views center); translate: -50% -50%; pointer-events: none; }
-.ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-selected="true"] { opacity: 0; }
+.ridebar:has(.gear-lost:not([hidden])) .views [data-view-pill][aria-current="true"] { opacity: 0; }
 /* An hour in, the clock has three more characters: they come out of the dot and the size */
 .clock[data-long="true"] { font-size: 17px; letter-spacing: 0; }
 .ride-clock:has(.clock[data-long="true"]) .live-dot { display: none; }

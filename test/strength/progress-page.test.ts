@@ -56,6 +56,14 @@ test('a reading typed in is kept for its day, a slip is caught in words, and wha
   assert.equal(readBody(globalThis.localStorage).energy.length, body.energy.length, 'the ratings beside them stay');
 });
 
+test('a number that was taken out as he went to Save keeps the other one back once, and says which', () => {
+  const before = readBody(globalThis.localStorage).tape.length, chest = $('tape-chest');
+  Object.assign(chest, { ariaInvalid: 'true', ownerDocument: globalThis.document, getAttribute: () => null, removeAttribute: () => { chest.ariaInvalid = null; }, focus() {} });
+  type('2026-12-30', '11.2', '');
+  assert.match(text('tape-said'), /^Nothing saved yet: the chest can’t be right\. Type it again, or press Save once more to leave it out\.$/);
+  assert.deepEqual([$('tape-arm').value, readBody(globalThis.localStorage).tape.length, chest.ariaInvalid], ['11.2', before, null]);
+});
+
 test('Save says when it would write over a reading', () => {
   $('tape-day').value = '2026-12-24'; $('tape-day').change();
   assert.equal(text('tape-save'), 'Replace Dec 24’s reading');

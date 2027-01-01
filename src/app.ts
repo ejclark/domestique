@@ -15,6 +15,8 @@ import { Director } from './director.ts';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.ts';
 import { RideLog } from './ride-log.ts';
 import { mayForget } from './home/sync.ts';
+import { enterPicks } from './kit/pick/pick.ts';
+import { keepNumbers } from './kit/number/number.ts';
 import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.ts';
 import { RideStats } from './metrics.ts';
 import { gone } from './kit/time/clock.ts';
@@ -1088,6 +1090,8 @@ async function main() {
   setupFitExport(note, renderHistory);
   window.addEventListener('domestique:read', renderHistory); // intervals.icu may list a ride that was only here
   setupShare(note);
+  enterPicks(document);
+  keepNumbers(); // before anything below listens: what hears a change only ever reads a number that can be
   setupWeight(phone);
   setupWhy();
   laps = setupLaps({ storage: phone, note, say: (line) => voice.say(line, 'step'), buzz: () => buzz('tick'), riding: () => riding });
@@ -1123,7 +1127,7 @@ async function main() {
   $('test-cue').addEventListener('click', () => speaker.retry(minuteCue(live, coach)));
   $('cue-sec').addEventListener('change', restartCues);
   $('download').addEventListener('click', () => log.download() || note('no-log-yet'));
-  for (const [id, name] of [['cal-mph', K.calMph], ['cal-watts', K.calWatts], ['cue-sec', K.cueSec]]) {
+  for (const [id, name] of [['cal-mph', K.calMph], ['cal-watts', K.calWatts], ['cue-sec', K.cueSec], ['wheel-mm', K.wheelMm]]) {
     $(id).value = phone.getItem(name) ?? $(id).value;
     $(id).addEventListener('change', () => phone.setItem(name, $(id).value));
   }

@@ -44,7 +44,7 @@ const ALL = `(async () => {
   };
   const next = () => [...document.querySelectorAll('[data-view-step="1"]')].at(-1);
   const prev = () => document.querySelector('[data-view-step="-1"]');
-  const tab = () => document.querySelector('[data-view-pill][aria-selected="true"]')?.textContent;
+  const tab = () => document.querySelector('[data-view-pill]:is([aria-current="true"], [aria-selected="true"])')?.textContent;
   const first = tab();
   out.opens = first;
   for (let i = 0; i < 12; i++) { out['view ' + tab()] = words(); if (next().disabled) break; next().click(); await rehearsal.run(1200); }

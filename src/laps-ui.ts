@@ -50,6 +50,7 @@ export function setupLaps({ storage, note, say, buzz, riding }: {storage: Storag
     box.unit.value = r.every ? r.unit : 'off';
     box.n.value = r.every ? String(r.every) : '';
     box.n.hidden = !r.every;
+    [box.n.min, box.n.max] = (LIMITS[r.unit] ?? LIMITS.mi).map(String);
     tell(box.said, r.every ? `A lap closes every ${amount(r)}.` : 'Laps close only when you mark one.');
   };
   const setRule = (rule) => {

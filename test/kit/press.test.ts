@@ -121,7 +121,7 @@ test('no script writes a plain button by hand: the library draws it', () => {
 
 /** In a page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
 const IN_PAGES = { 'strength.html': Object.fromEntries(['shoulders', 'arms', 'core', 'chest', 'back', 'legs'].map((a) => [`body-${a}`, 'picks one of six: body-ui.js marks it'])), 'ride.html': {
-  'data-plan': 'picks one of several', 'data-cue': 'picks one of several', 'adj-hr': 'picks one of two', 'adj-power': 'picks one of two', 'plan-level': 'shows a value, and its name can\'t hold it',
+  'plan-level': 'shows a value, and its name can\'t hold it',
   start: 'held to finish: src/kit/hold draws it', 'effort-down': 'held: src/kit/hold draws it', 'effort-up': 'held: src/kit/hold draws it', 'sheet-down': 'held: src/kit/hold draws it', 'sheet-up': 'held: src/kit/hold draws it', 'adj-narrow': 'held: src/kit/hold draws it', 'adj-widen': 'held: src/kit/hold draws it',
 } };
 const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
@@ -150,11 +150,10 @@ test('no page writes a plain button of its own: each is letter for letter what t
  * Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called (createElement, el, make), not to a question such as closest('button').
  * How many in a file, and what they are. Not seen: a tag name that is held in a value.
  */
-const MADE = { 'src/start-steps.ts': [1, 'a workout card: a drawing and five lines, picked'], 'src/how-said-page.ts': [1, 'a word he marks as not true: stays pressed'],
+const MADE = { 'src/how-said-page.ts': [1, 'a word he marks as not true: stays pressed'],
   'src/strength/main.ts': [1, 'a lift on the card of the day: its picture and its numbers'], 'src/strength/front.ts': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.ts': [2, 'a lift with its picture, and a part of the body with its bar'],
   'src/strength/finish/page.ts': [1, 'how hard it was, one to ten: a bar that stays pressed'], 'src/strength/lift-tile.ts': [1, 'a tile\'s own: a sign with a word under it, or its picture'], 'src/strength/live-ui.ts': [1, 'a weight to choose: its name, a bar and a time'],
-  'src/strength/look-round.ts': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.ts': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.ts': [1, 'a step of the way in: the one he is on is marked'],
-  'src/strength/settings-ui.ts': [1, 'picks one of a few, each with a line under it'], 'src/strength/technique-ui.ts': [1, 'a picture of the lift with its name'], 'src/strength/tips.ts': [1, 'an arrow: a picture and no words'] };
+  'src/strength/look-round.ts': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.ts': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.ts': [1, 'a step of the way in: the one he is on is marked'], 'src/strength/technique-ui.ts': [1, 'a picture of the lift with its name'], 'src/strength/tips.ts': [1, 'an arrow: a picture and no words'] };
 const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;
 test('no script makes a button of its own out of an element', () => {
   for (const [f, t] of scripts) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
@@ -164,7 +163,7 @@ test('planted, each is caught: ways somebody would write a plain button of their
   for (const html of ['<button>Copy version</button>', '<button id="x" class="fit-use" type="button">Copy version</button>', '<button\n id="x">Copy</button>', '<button data-part="atom.action">Copy</button>', '<button data-part="atom.action" data-does="copy">Copy</button>',
     '<button data-does="send" data-part="atom.action">Copy</button>', '<button aria-label="Delete all" data-part="atom.action" data-does="send">Copy</button>', '<button class="is-on" data-part="atom.action" data-does="run">Louder</button>', '<button data-part="atom.action" data-does="open"><svg></svg></button>']) assert.equal(wrongIn(html).length, 1, html);
   assert.match(wrongIn('<button id="x">Copy</button>')[0], /<button id="x" data-part="atom\.action" data-does="…">Copy<\/button>/, 'it says what to write');
-  for (const html of ['<button data-plan="vo2">5 min</button>', '<button id="start">Start ride</button>', '<button aria-pressed="false">Pause</button>', '<button><b>A</b> card</button>', '<button id="lab-open"></button>', '<!-- <button>Old</button> -->', action('Copy', { does: 'send', id: 'x', hidden: true })]) assert.deepEqual(wrongIn(html), [], html);
+  for (const html of ['<button id="start">Start ride</button>', '<button aria-pressed="false">Pause</button>', '<button><b>A</b> card</button>', '<button id="lab-open"></button>', '<!-- <button>Old</button> -->', action('Copy', { does: 'send', id: 'x', hidden: true })]) assert.deepEqual(wrongIn(html), [], html);
   for (const js of ["document.createElement('button')", 'doc.createElement("button")', "el('button', { textContent: 'Go' })", "const b = make('button', { type: 'button', textContent: 'Copy report' });", 'h(\n  `button`, {})', "box.append(tag('button'))"]) assert.equal(madeIn(js), 1, js);
   for (const js of ["el('div')", "e.target.closest('button')", "root.querySelectorAll('button')", "act.matches('button')"]) assert.equal(madeIn(js), 0, js);
 });

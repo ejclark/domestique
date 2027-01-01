@@ -1,0 +1,17 @@
+/**
+ * Switch: on or off, and it works at once. And its plain sister, the tick: a list that is gone through or saved later (ADR 0149).
+ * Use onOff() for a setting; tick() where nothing happens until a button is pressed, or a thing on a list is done. Several of a few that look like buttons: src/kit/pick (many).
+ * Its words name the thing and never change with its state: "Buzz on a step change", not "Buzz is on". The state is the switch's own.
+ * Ways in: a press anywhere on its row, Space, a screen reader. The browser's own checkbox brings them.
+ * On the page: data-part="atom.switch" or "atom.tick".
+ */
+import { boxed, marks, node, text } from '../write.ts';
+
+function drawn(part: string, words: any[], { on = false, row, named, by, ...is }: Loose) {
+  if (typeof on !== 'boolean') throw new Error(`${part}: on is true or false; this said ${on}`);
+  return boxed(part, words, ['input', [['type', 'checkbox'], ...(part === 'atom.switch' ? [['role', 'switch']] : []), ...marks(part, is), ...(on ? [['checked', true]] : [])]], { row, named, by });
+}
+/** @param words what stands before it and after it, in its label @param is on: how it stands; row: the label's own attributes */
+export const onOff = (words: any[], is: {on?: boolean, row?: Loose} & Record<string, any> = {}): string => text(drawn('atom.switch', words, is));
+export const tick = (words: Parameters<typeof onOff>[0], is: Parameters<typeof onOff>[1] = {}): string => text(drawn('atom.tick', words, is));
+export const tickNode = (words: Parameters<typeof onOff>[0], is: Parameters<typeof onOff>[1] = {}, doc: Document = document): any => node(drawn('atom.tick', words, is), doc);
