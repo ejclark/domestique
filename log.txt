@@ -1,0 +1,12 @@
+ok  seen: says gone for good and does nothing
+ok  seen: takes the key away and says it only opens
+ok  seen: takes the key away and says it only runs
+ok  seen: says it opens a sample and opens nothing
+ok  seen: says copy and copies nothing
+ok  seen: copies and says it only runs
+ok  quiet: other words on it
+NO  quiet: another class   it said: the ride's samples and checks: "Download ride log" (send): sends nothing
+ok  seen: says gone for good on a button that copies
+7 lies and 2 harmless changes, 1 wrong
+(node:2433) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

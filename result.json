@@ -1,0 +1,8 @@
+{
+ "ask": [
+  "tools/e2e/presses-plants.mjs"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 34
+}
