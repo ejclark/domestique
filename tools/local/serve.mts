@@ -12,7 +12,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync, watch } from 'node:fs';
+import { existsSync, readFileSync, watch } from 'node:fs';
 import { readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
@@ -229,9 +229,9 @@ const onlyTalk = (argv) => argv.includes('--talk');
 const TROUBLE = { key: "Claude Code isn't signed in. In another Terminal tab, run `claude auth login`, then ask the coach again. Nothing here needs restarting.", limit: 'your Claude plan has reached its limit for now', old: 'this Claude Code is too old. Run `claude update`, then start this again.', missing: '`claude` was not found in this window', slow: 'it took over 12 seconds', busy: 'Claude is busy', declined: 'Claude declined' };
 const run = promisify(execFile);
 
-/** A script with a typing mistake in it never reaches the screen. */
-async function sound(paths: string[], root) {
-  for (const p of paths.filter((x) => /\.[jt]s$/.test(x))) {
+/** A script with a typing mistake in it never reaches the screen. One that an update took away has none: held against it, no update would come in again. */
+export async function sound(paths: string[], root): Promise<string|null> {
+  for (const p of paths.filter((x) => /\.[jt]s$/.test(x) && existsSync(join(root, x)))) {
     const bad = trouble(join(root, p)); if (bad) return `${p}: ${bad}`;
   }
   return null;
