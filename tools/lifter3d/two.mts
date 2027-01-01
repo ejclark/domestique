@@ -14,5 +14,4 @@ for (let i = 0; i < +times; i++) for (const k of i % 2 ? ['now', 'was'] : ['was'
   console.log(k, JSON.stringify({ page: r.page, tap: r.tap, there: r.there, longest: r.longest, kb: r.kb }));
 }
 for (const k in all) console.log(k, 'mean', Math.round(all[k].reduce((a, b) => a + b, 0) / all[k].length), all[k].join(' '));
-const src = await visit({ day: '', change: true }); console.log('source', src.there, 'drew', src.drew);
 process.exit(0);

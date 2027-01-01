@@ -8,7 +8,7 @@
  */
 import { createSecureServer } from 'node:http2';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize } from 'node:path';
@@ -59,15 +59,18 @@ const CARD = `performance.setResourceTimingBufferSize(2000); window.stood = []; 
   // Chrome slows down only the page's own thread: a picture painted on another one is held back until a phone would have it too
   { const Real = Worker; window.Worker = class extends Real { postMessage(m) { this.asked = performance.now(); super.postMessage(m); } set onmessage(f) { super.onmessage = (e) => setTimeout(() => f(e), (performance.now() - this.asked) * (SLOWER - 1)); } }; }
   { const p = WebGL2RenderingContext.prototype, was = p.getParameter; p.getParameter = function (x) { return x === 37446 ? 'A Fast Card' : was.call(this, x); };
-  for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'readPixels']) p[f] = () => { window.drew ??= performance.now(); };
+  for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'readPixels']) p[f] = () => {};
   const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return g.call(this, k, o && { ...o, failIfMajorPerformanceCaveat: false }); }; }`;
 const STATE = `import('/src/strength/in3d.js').then((m) => JSON.stringify({ ...m.state(), has: m.has(IDEA) }))`;
-/** The app as it goes out has no script under its own name, so there he is known by his first picture, tried a moment before he may be shown. */
-const DREW = `JSON.stringify({ has: Boolean(window.drew), loads: 1 })`;
+/** The app as it goes out has no script under its own name: there the line that notes when he stood (in3d.ts) tells the page too. */
+const STOOD = /(\.openMs=)(performance\.now\(\))/g, TOLD = `JSON.stringify({ has: Boolean(window.stands), loads: window.stands?.length ?? 0 })`;
 /** The app as a phone gets it, built by the release's own script. @param repo a checkout, whole */
 export function released(repo: string = ROOT): string {
   const site = join(mkdtempSync(join(tmpdir(), 'phone-site-')), 'site'), r = spawnSync('bash', [join(repo, '.github/workflows/build-site.sh'), repo, site, 'a5'.repeat(20)], { encoding: 'utf8' });
   if (r.status || /NOT bundled/.test(r.stderr)) throw new Error(r.stderr);
+  let told = 0;
+  for (const f of readdirSync(join(site, 'b')).filter((f) => f.endsWith('.js'))) { const at = join(site, 'b', f), js = readFileSync(at, 'utf8'), now = js.replace(STOOD, (_, a, b) => { told++; return `${a}((window.stands??=[]).push(${b}),${b})`; }); if (now !== js) writeFileSync(at, now); }
+  if (told < 1) throw new Error('in3d.ts notes in another way when he stands: STOOD has to know it');
   return site;
 }
 
@@ -106,12 +109,12 @@ export async function visit({ net = 'slow', day = 'easy', cpu = 4, wait = 3000, 
   }).catch((e) => { site.close(); if (froze || !t.frozen()) throw e; return null; });
   if (!p) return visit({ net, day, cpu, wait, root, change, ex, froze: 1, list });
   try {
-    const now = () => p.run('performance.now()'), page = await p.run(`performance.now()`), state = async () => JSON.parse(await p.run(bundled ? DREW : STATE.replace('IDEA', JSON.stringify(ex))));
+    const now = () => p.run('performance.now()'), page = await p.run(`performance.now()`), state = async () => JSON.parse(await p.run(bundled ? TOLD : STATE.replace('IDEA', JSON.stringify(ex))));
     await new Promise((ok) => setTimeout(ok, wait)); if (change) for (let n = 0; !(await p.run(`(() => { const b = [...document.querySelectorAll('#week button')].find((b) => b.textContent.includes('Easy day')); b?.click(); return Boolean(b); })()`)); n++) { if (n > 100) throw new Error(`no easy day to pick: ${await p.run(`document.getElementById('week')?.innerText.slice(0, 300) + ' / ' + document.body.innerText.slice(0, 600)`)}`); await new Promise((ok) => setTimeout(ok, 100)); } const tap = await now(); await p.run(`document.getElementById('start').click()`);
     let s; for (const end = Date.now() + 120000; Date.now() < end; ) { s = await state(); if (s.has || s.why) break; await new Promise((ok) => setTimeout(ok, 100)); }
-    const drew = await p.run('window.drew ?? null'), there = bundled && drew ? drew : await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
+    const there = bundled && s.has ? await p.run('window.stands[0]') : await now(), files = JSON.parse(await p.run(`JSON.stringify(performance.getEntriesByType('resource').map((r) => [new URL(r.name).pathname, r.startTime, r.responseEnd]))`)), stood = JSON.parse(await p.run('JSON.stringify(stood)')).filter(([at]) => at > page).map(([, ms]) => ms);
     const solid = files.filter(([f]) => f.includes('/lifter3d/')), kb = (is) => Math.round([...site.sent].reduce((a, [f, b]) => a + (is(f) ? b : 0), 0) / 1024), pics = (f) => /\/lifter3d\/(how|loops)\/.*\.(webp|mp4)$/.test(f), his = (f) => f.includes('/lifter3d/') && !pics(f);
-    return { net, day, cpu, froze, page: Math.round(page), tap: Math.round(tap), there: s.has ? Math.round(there) : null, afterTap: s.has ? Math.max(0, Math.round(there - tap)) : null, man: s.man, why: s.why, drew: drew && Math.round(drew), loads: s.loads, loadMs: s.loadMs,
+    return { net, day, cpu, froze, page: Math.round(page), tap: Math.round(tap), there: s.has ? Math.round(there) : null, afterTap: s.has ? Math.max(0, Math.round(there - tap)) : null, man: s.man, why: s.why, loads: s.loads, loadMs: s.loadMs,
       longest: Math.round(Math.max(0, ...stood)), kb: { page: kb((f) => !his(f) && !pics(f)), solid: kb(his), pics: kb(pics) }, files: { page: files.length - solid.length, solid: solid.length }, solidFrom: Math.round(Math.min(...solid.map((f) => f[1]))), solidIn: Math.round(Math.max(...solid.map((f) => f[2]))), ...(list && { list: files.map(([f, a, b]) => [f, Math.round(a), Math.round(b), site.sent.get(f) ?? 0]) }) };
   } finally { await p.close(); site.close(); }
 }
