@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Pictures and counts of today's Lifting start page and the versions beside it, by one camera: node tools/look/ask.mts run tools/lifting-calm/shoot.mts --out "{out}" --from <branch>
- *   --only wall,rail   some versions   --states workout,rest   some days   --size laptop,tv,phone   --press 1  after a press on that day   --now  today's page too
+ *   --only wall,rail   some versions   --states workout,rest   some days   --size laptop,tv,phone   --press pull  after presses, in order: a day's number, or pull, large3   --line "words"  the one quiet line   --now  today's page too
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Cdp, findChrome, launch, serve } from '../e2e/run.mts';
 import { deviceOf } from '../look/shots.mts';
-import { STATES, daysOf, savedOf } from './days.mts';
+import { STATES, savedOf, worldOf } from './days.mts';
 import { type Version, pageOf } from './versions.mts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -32,11 +32,11 @@ const count = `(() => {
 mkdirSync(out, { recursive: true });
 const tmp = join(ROOT, 'tools/lifting-calm/made');
 mkdirSync(tmp, { recursive: true });
-const versions = list('--only', 'wall,doors,one,rail') as Version[], states = list('--states', 'workout,rest') as (keyof typeof STATES)[], sizes = list('--size', 'laptop,phone'), press = opt('--press', '');
+const versions = list('--only', 'side,stage') as Version[], states = list('--states', 'workout,rest') as (keyof typeof STATES)[], sizes = list('--size', 'laptop,phone'), press = opt('--press', '');
 const jobs: { name: string, path: string, size: string, state: keyof typeof STATES, press: string }[] = [];
 for (const state of states) {
-  for (const v of versions) writeFileSync(join(tmp, `${v}-${state}.html`), pageOf(v, daysOf(state)));
-  for (const size of sizes) for (const v of [...(a.includes('--now') ? ['now'] : []), ...versions]) jobs.push({ name: `${v}-${state}${press && v !== 'now' ? `-day${press}` : ''}-${size}`, path: v === 'now' ? 'strength.html' : `tools/lifting-calm/made/${v}-${state}.html`, size, state, press: v === 'now' ? '' : press });
+  for (const v of versions) writeFileSync(join(tmp, `${v}-${state}.html`), pageOf(v, (pulled) => worldOf(state, pulled), opt('--line', '')));
+  for (const size of sizes) for (const v of [...(a.includes('--now') ? ['now'] : []), ...versions]) jobs.push({ name: `${v}-${state}${press && v !== 'now' ? `-after-${press.replaceAll('+', '-')}` : ''}-${size}`, path: v === 'now' ? 'strength.html' : `tools/lifting-calm/made/${v}-${state}.html`, size, state, press: v === 'now' ? '' : press });
 }
 const site = await serve(ROOT), browser = await launch(findChrome()) as { ws: string, stop: () => Promise<void> }, cdp = await Cdp.open(browser.ws) as Loose, rows: object[] = [];
 try {
@@ -47,7 +47,7 @@ try {
     await p.go(`${site.url}${j.path}`);
     await p.waitFor("document.readyState === 'complete'", j.name);
     await new Promise((ok) => { setTimeout(ok, j.path === 'strength.html' ? 1600 : 500); });
-    if (j.press) { await p.evaluate(`document.querySelector('[data-day="${j.press}"]').click()`); await new Promise((ok) => { setTimeout(ok, 400); }); }
+    for (const at of j.press ? j.press.split('+') : []) { await p.evaluate(`document.querySelector('${/^\d$/.test(at) ? `[data-day="${at}"]` : at.startsWith('large') ? `[data-large="${at.slice(5)}"]` : '.open[data-pull], .ghost'}').click()`); await new Promise((ok) => { setTimeout(ok, 400); }); }
     rows.push({ name: j.name, ...JSON.parse(await p.evaluate(count)), errors: p.errors });
     writeFileSync(join(out, `${j.name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     await p.close();
