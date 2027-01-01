@@ -19,7 +19,7 @@ export type Extra = { id: string, name: string, word: string, minutes: number, l
 /** What to call the workout of a day. One only a newer version knows, lifted on another device, was still done. */
 const rowOf = (c: Cell, today: number): Row => {
   const name = c.id ? DAYS[c.id]?.name ?? 'Done' : 'Rest';
-  return { at: c.at, id: c.id, state: c.state, wd: WEEKDAYS[dowOf(c.at)], word: bigName(name)[0], name, today: c.at === today };
+  return { at: c.at, id: c.id, state: c.state, wd: WEEKDAYS[dowOf(c.at)], word: bigName(name)[0].replace(/ day$/, ''), name, today: c.at === today };
 };
 
 /**

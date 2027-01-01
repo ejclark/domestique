@@ -49,7 +49,7 @@ const STATES: Record<string, State> = {
 /** Page code: what the page says and can do, and whether it holds together: one day, by one name, in the title, in the week and on the button. */
 const SAYS = `(() => { const $ = (id) => document.getElementById(id), up = (e) => Boolean(e?.checkVisibility()), lit = document.querySelector('#day-week :checked'), cells = [...document.querySelectorAll('#day-week .st-wd')], bad = [];
   const title = $('today-title').textContent, name = $('front-name').textContent, large = Boolean($('pick').dataset.one), week = lit?.closest('.st-wd').querySelector('b').textContent.trim();
-  if (!large && name !== week) bad.push('the big word says ' + name + ', the week ' + week); if (!large && !title.split(' · ')[1].startsWith(name)) bad.push('the title says ' + title + ', the big word ' + name);
+  if (!large && !(name + ' ').startsWith(week + ' ')) bad.push('the big word says ' + name + ', the week ' + week); if (!large && !title.split(' · ')[1].startsWith(name)) bad.push('the title says ' + title + ', the big word ' + name);
   if (up($('start')) && !$('start').textContent.includes(title.split(' · ')[1])) bad.push('Start says ' + $('start').textContent + ', the title ' + title);
   if (cells.length !== 7 || new Set(cells.map((c) => c.textContent.slice(0, 3))).size !== 7) bad.push('the week has not seven days of their own'); if (up($('start')) && up($('day-do'))) bad.push('two big buttons');
   if (!large && !document.querySelector('dialog[open]')) for (const c of cells) { const b = c.querySelector('b'), r = document.createRange(); r.selectNodeContents(b); const q = r.getBoundingClientRect(), e = c.getBoundingClientRect(); if (q.left < e.left - 1 || q.right > e.right + 1) bad.push(b.textContent + ' runs out of its day in the week'); }
@@ -73,7 +73,8 @@ export const liftDayScenario = {
       for (const [size, width, height, hand] of s.every ? SIZES : SIZES.filter(([n]) => ['laptop', 'side', 'phone'].includes(n))) {
         const where = `${name}, ${size}`;
         await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand });
-        await p.evaluate(`localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('made-up-now', '${s.now}'); localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(s.value))}); ${s.open ? `localStorage.setItem(${JSON.stringify(K.liftOpen)}, ${JSON.stringify(JSON.stringify(s.open))});` : ''}`);
+        await p.evaluate(`(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href), rows = records('lift'); for (const r of await rows.all()) await rows.remove(r.id); // another state's workouts
+          localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('made-up-now', '${s.now}'); localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(s.value))}); ${s.open ? `localStorage.setItem(${JSON.stringify(K.liftOpen)}, ${JSON.stringify(JSON.stringify(s.open))});` : ''} })()`);
         await open(where);
         if (s.open) { await p.evaluate(press('#open-done')); await p.waitFor(`document.getElementById('again').checkVisibility()`, 'the finish'); await p.evaluate(press('#again')); await p.waitFor(`document.getElementById('left-later').checkVisibility()`, 'what is left'); await shot(`${where} asked`); await p.evaluate(press('#left-later')); }
         for (const act of s.then ?? []) await p.evaluate(act);

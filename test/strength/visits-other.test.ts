@@ -36,7 +36,7 @@ test('Q: "I put the rest of my easy day off. What does this page start?" The eas
   const left = day.items.length - 2;
   assert.equal($('plan').all().filter((e) => e.className === 'st-tile-go').length, left);
   const week = () => $('day-week').children.map((c) => c.textContent).filter((t) => !/Rest$/.test(t));
-  assert.deepEqual(week().slice(0, 2), ['MonEasy day', 'WedDay A'], 'today in the week is that workout too, and the plan moves on by a day');
+  assert.deepEqual(week().slice(0, 2), ['MonEasy', 'WedDay A'], 'today in the week is that workout too, and the plan moves on by a day');
   assert.equal(text('week-sub'), '0 of 3 done · Easy day today, then Day A');
   const next = $('day-week').children.find((c) => c.textContent === 'WedDay A'); next.control.click();
   assert.deepEqual([$('start').hidden, $('day-do').textContent], [true, 'Do it today'], 'the plan’s own next workout is a day away in the week');
