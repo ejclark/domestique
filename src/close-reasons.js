@@ -159,37 +159,3 @@ export function tracker(what, { log, now = () => Date.now() } = {}) {
     },
   };
 }
-
-/**
- * Track a native <dialog>: a 'cancel' event (Escape, or the back gesture)
- * marks the reason escape; code that closes it says why first with
- * because(reason); the 'close' event records the reason, or programmatic
- * when nobody said. Call opened() right after showModal().
- * @param {{addEventListener: Function}|null|undefined} dialog
- * @param {string} what
- * @param {{log?: ReturnType<typeof makeLog>, now?: () => number}} [o]
- */
-export function watchDialog(dialog, what, o = {}) {
-  const t = tracker(what, o);
-  let why = null;
-  dialog?.addEventListener?.('cancel', () => {
-    why = 'escape';
-  });
-  dialog?.addEventListener?.('close', () => {
-    t.close(why ?? 'programmatic');
-    why = null;
-  });
-  return {
-    opened() {
-      why = null;
-      t.open();
-    },
-    /** Say why before closing it from code. @param {string} reason */
-    because(reason) {
-      why = reason;
-    },
-    get isOpen() {
-      return t.isOpen;
-    },
-  };
-}

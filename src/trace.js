@@ -19,6 +19,7 @@
  */
 
 import { bandOf, hrGuided } from './plan.js';
+import { redraw } from './kit/open/open.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
@@ -318,13 +319,11 @@ export class TraceView {
   }
 
   /**
-   * Focus redraws once a second, so the drift "Why drink?" panel's open state lives here, not in the
-   * DOM; a tap on the drift line opens it too. Listens once, on the panel itself.
+   * A tap on the drift line opens its "Why drink?" too. Listens once, on the panel itself: Focus redraws once a second.
    */
   watchWhy() {
     if (this.whyWired || !this.el?.addEventListener) return;
     this.whyWired = true;
-    this.el.addEventListener('toggle', (e) => { if (e.target?.classList?.contains('zb-why')) this.whyOpen = e.target.open; }, true);
     this.el.addEventListener('click', (e) => {
       if (!e.target?.closest?.('[data-drift], .zb-drift-box')) return;
       const d = this.el.querySelector('.zb-why');
@@ -368,7 +367,7 @@ export class TraceView {
     // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
+      redraw(this.el, zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html);
       return;
     }
     const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld) });

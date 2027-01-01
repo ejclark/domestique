@@ -23,6 +23,7 @@
  */
 
 import { startLevel } from './carry.js';
+import { panel } from './kit/open/open.js';
 import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
 import { hrPlanNote, unitOf } from './instructions.js';
 import { goPage } from './start-pages.js';
@@ -305,20 +306,12 @@ function setupStart() {
   globalThis.addEventListener?.('ride-carry', line);
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');
-  const fold = (open) => {
+  const list = more && panel(more, cards, { words: { open: ['Done', ', keep this workout'], shut: ['Change', ' workout'] }, show(open) {
     body.dataset.wk = open ? 'open' : 'closed';
-    more.setAttribute('aria-expanded', String(open));
-    more.setAttribute('aria-label', open ? 'Keep this workout' : 'Change workout');
-    more.textContent = open ? 'Done' : 'Change';
-  };
-  more?.addEventListener('click', () => {
-    fold(body.dataset.wk !== 'open');
     // choosing takes the screen: with the sensors above it only two workouts fit, and the picked one was out of sight (critics, ADR 0094)
-    if (body.dataset.wk === 'open') (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
-  });
-  cards?.addEventListener('click', (e) => {
-    if (e.target.closest?.('.wk-card') && body.dataset.wk === 'open') fold(false);
-  });
+    if (open) (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
+  } });
+  cards?.addEventListener('click', (e) => { if (e.target.closest?.('.wk-card')) list?.close(); });
   ['coach-mode', 'ftp', 'max-hr', 'lthr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
   // domestique:numbers: they changed with no box typed in (icu-ui.js: a read, the easing after a break)
   window.addEventListener('domestique:numbers', line);
