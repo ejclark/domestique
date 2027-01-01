@@ -1,0 +1,6 @@
+5 kinds of piece in 1 looks: 1 from the library, 0 new on purpose, 4 not accounted for. Nothing new. 5.9 s
+pass  what is typed, set and picked is what is kept  19632 ms
+pass  every piece on every screen is accounted for  5869 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":32628,"results":[{"name":"what is typed, set and picked is what is kept","device":"pixel6","ok":true,"ms":19632,"detail":{"number":11,"pick":53,"switch":12,"field":8,"groups":2}},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":5869,"why":""}]}
+(node:2611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
