@@ -33,7 +33,7 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
   ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
 /** What is saved, by field. A new one is copied to the other devices or said to stay here: home/sets-fit.ts. */
-export type Saved = ReturnType<typeof blank>;
+export type Saved = ReturnType<typeof blank> & { hand?: Record<string, number>, forRows?: {at: number}[] };
 /** Missed days kept: enough to see a reason come back. */
 const MISSES = 20;
 /** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
@@ -78,7 +78,7 @@ export class StrengthStore {
    * @param o again: made once more with the next change if the phone has no room now
    * @returns whether it is on the phone
    */
-  edit(change: (data: Loose) => void, { again = true }: {again?: boolean} = {}): boolean {
+  edit(change: (data: Saved) => void, { again = true }: {again?: boolean} = {}): boolean {
     const now = () => {
       const { data } = readFrom(this.storage, this.data.startAt);
       for (const c of this.unsaved) c(data);

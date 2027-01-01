@@ -46,7 +46,7 @@ function holes(dir: string): Map<string, number> {
 /** What is new: the same kind about the same name in the same file, counted, so a line that only moved isn't, nor one whose long type reads a little differently now. A file
  * that only got another name isn't either. */
 export function fresh(now: Found[], was: Found[], renamed: Map<string, string> = new Map()): Found[] {
-  const key = (f: Found, name = f.file) => `${name} ${f.code} ${/'([\w$.]+)'/.exec(f.says)?.[1] ?? ''}`, left = new Map<string, number>();
+  const key = (f: Found, name = f.file) => `${name} ${f.code} ${[...f.says.matchAll(/'([\w$.]+)'/g)].map((m) => m[1]).join()}`, left = new Map<string, number>();
   for (const f of was) left.set(key(f), (left.get(key(f)) ?? 0) + 1);
   return now.filter((f) => { const k = key(f, renamed.get(f.file) ?? f.file), n = left.get(k) ?? 0; if (n) left.set(k, n - 1); return !n; });
 }

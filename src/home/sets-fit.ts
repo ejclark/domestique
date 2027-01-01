@@ -45,8 +45,8 @@ const KIT = { dumbbells: yes, dbWeights: nums, lightdb: yes, ezbar: yes, ezBar: 
  * Every field that lifting saves (store.ts) is copied, or stays on the device for a reason given here. The type checker refuses one that is in neither:
  * a new one that nobody thought of stayed on the phone without a word (docs/lessons/a-new-tick-stayed-on-the-phone.md).
  */
-type Copied = keyof typeof PLAN | keyof typeof DATES | 'letGo' | 'top' | 'kit' | 'gearSeen' | 'lifts' | 'usual';
-type Stays = 'sessions' // each goes online as a row of its own (strength/lift-rows.ts)
+type Copied = keyof typeof PLAN | keyof typeof DATES | Exclude<keyof typeof TODAY, 'missed'> | 'kit' | 'gearSeen' | 'lifts' | 'usual' | 'hand';
+type Stays = 'sessions' | 'forRows' // each goes online as a row of its own (strength/lift-rows.ts); forRows wait for that
   | 'misses' // only which days were answered goes, as `missed`: never why
   | 'buddy' | 'count' | 'watch' // choices for this device: the gym buddy, counting along, the watch
   | 'watched' | 'known'; // of the workout and the day, here

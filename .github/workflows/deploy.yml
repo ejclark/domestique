@@ -37,11 +37,10 @@ env:
 # finishes, smoke and revert included, so no build is left live unchecked, and
 # an older push whose tests ran longer never goes live over a newer one. A
 # newer push waits, and replaces any older one still waiting. Pull requests
-# wait for nobody, and a pull request's newer run ends its older one: opened as
-# a draft and marked ready 2 s later, the whole gate ran twice on one commit (ADR 0155).
+# and other branches wait for nobody.
 concurrency:
-  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'pages' || github.event_name == 'pull_request' && format('pull-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'pages' || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   # On main, right after a merge: did these very files pass `test` in the pull request? Then the tests below aren't run a second time and the
