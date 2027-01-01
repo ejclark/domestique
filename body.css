@@ -12,10 +12,6 @@
 .st-bm [data-tone="aim"] { fill: var(--mark-cyan); }
 .st-bm .st-bm-ring { fill: none; stroke: var(--strong); stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 
-.st-lift button.st-bm-row { display: grid; grid-template-columns: 36px 1fr; gap: 0 14px; align-items: center; width: 100%; min-height: 88px; padding: 8px 4px; text-align: left; }
-.st-bm-row-fig { width: 36px; height: 73px; pointer-events: none; }
-.st-bm-row .st-bm-row-words { display: grid; gap: 1px; }
-.st-row-btn .st-bm-row-words b { font-size: 17px; color: var(--strong); }
 
 .st-lift #body:not([hidden]) { display: flex; flex-direction: column; gap: 6px; }
 /* The figure takes the height the words, pictures and buttons leave (about 440 px), so the sheet fits one screen */

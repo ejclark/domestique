@@ -12,12 +12,12 @@ import { moveFor } from './technique.ts';
 import { teaches } from './position.ts';
 import { backTo, letGo, spotLeft } from './spot.ts';
 
-/** Each place but the start screen (no hash), a lift's how-to (#how-goblet-squat), a lift large on a phone's first screen (#lift-db-bench) and the practice of its position (#position-split-squat). */
-export const PLACES = ['plan', 'workout', 'demo', 'done', 'week', 'settings', 'usual', 'progress', 'measure', 'body', 'gear'];
+/** Each place but the start screen (no hash), a lift's how-to (#how-goblet-squat), a lift large on the first screen (#lift-db-bench) and the practice of its position (#position-split-squat). */
+export const PLACES = ['workout', 'demo', 'done', 'week', 'settings', 'usual', 'progress', 'measure', 'body', 'gear'];
 const HOW = 'how-';
 export const howHash = (id) => `#${HOW}${id}`;
 const LIFT = 'lift-';
-/** One of today's lifts, large on the first screen of a phone (front.ts). */
+/** One of today's lifts, large on the first screen (front.ts). */
 export const liftHash = (id) => `#${LIFT}${id}`;
 const POSITION = 'position-';
 export const positionHash = (id) => `#${POSITION}${id}`;
@@ -37,7 +37,7 @@ export function placeOf(hash: string): {name: string, lift: string|null} {
  * @param is run: before its first set, under way, the made-up one; done: a summary to show
  */
 export function placeFor(name: string, { run, done }: {run: 'ready'|'on'|'demo'|null, done: boolean}) {
-  if (['start', 'plan', 'how', 'lift'].includes(name)) return name;
+  if (['start', 'how', 'lift'].includes(name)) return name;
   if (run === 'on') return 'workout';
   if (name === 'workout') return run === 'ready' ? name : 'start';
   return name === 'done' && !done ? 'start' : name;

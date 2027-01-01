@@ -26,6 +26,11 @@ export function seer() {
       if (g?.a > 0) under.push(g);
       if (g?.a > 0.98) break;
     }
+    if (svg) { // a number drawn on a plate: its ground is the shape under it, not the page
+      const t = e.getBoundingClientRect(), [x, y] = [(t.left + t.right) / 2, (t.top + t.bottom) / 2];
+      const on = [...e.closest('svg').querySelectorAll('rect, circle, ellipse')].filter((o) => { const q = o.getBoundingClientRect(); return o.compareDocumentPosition(e) & 4 && q.left <= x && q.right >= x && q.top <= y && q.bottom >= y && rgba(getComputedStyle(o).fill)?.a > 0.5; }).at(-1);
+      if (on) under.unshift(rgba(getComputedStyle(on).fill));
+    }
     const ground = under.reverse().reduce((b, f) => over(f, b), root());
     ink = over({ ...ink, a: ink.a * faint }, ground);
     const [hi, lo] = [lum(ink), lum(ground)].sort((x, y) => y - x);

@@ -566,10 +566,7 @@ export function drawLoads(host, name, aim: Loose|null, after: boolean = false) {
     weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
 }
 
-/** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */
-export const dotted = (host, text) => host.replaceChildren(...text.split(' · ').flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), el('span', 'st-part', t)]));
-
-/** The same, with each part's number apart from its unit: "4 of 22 sets · 38 reps". */
+/** A line of parts, each with its number apart from its unit: "4 of 22 sets · 38 reps". */
 export const factCells = (host, parts) => host.replaceChildren(...parts.flatMap((t, k) => {
   const m = /^(.*\d)( \D+)$/.exec(t);
   return [...(k ? [el('span', 'st-off', ' · ')] : []), el('span', 'st-cell', el('b', 'st-n', m?.[1] ?? t), ...(m ? [el('span', 'st-u', m[2])] : []))];

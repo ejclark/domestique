@@ -141,8 +141,8 @@ test('no page writes a plain button of its own: each is letter for letter what t
  * Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called (createElement, el, make), not to a question such as closest('button').
  * How many in a file, and what they are. Not seen: a tag name that is held in a value.
  */
-const MADE = { 'src/how-said-page.ts': [1, 'a word he marks as not true: stays pressed'],
-  'src/strength/main.ts': [1, 'a lift on the card of the day: its picture and its numbers'], 'src/strength/front.ts': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.ts': [2, 'a lift with its picture, and a part of the body with its bar'],
+const MADE = { 'src/strength/start-ui.ts': [1, 'a workout to take in: a picture, with its name and its minutes on it'], 'src/how-said-page.ts': [1, 'a word he marks as not true: stays pressed'],
+  'src/strength/front.ts': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.ts': [2, 'a lift with its picture, and a part of the body with its bar'],
   'src/strength/finish/page.ts': [1, 'how hard it was, one to ten: a bar that stays pressed'], 'src/strength/lift-tile.ts': [1, 'a tile\'s own: a sign with a word under it, or its picture'], 'src/strength/live-ui.ts': [1, 'a weight to choose: its name, a bar and a time'],
   'src/strength/look-round.ts': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.ts': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.ts': [1, 'a step of the way in: the one he is on is marked'], 'src/strength/technique-ui.ts': [1, 'a picture of the lift with its name'], 'src/strength/tips.ts': [1, 'an arrow: a picture and no words'] };
 const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;

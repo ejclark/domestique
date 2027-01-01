@@ -147,7 +147,7 @@ export async function season(R: Loose, who: ReturnType<typeof import('./lifter.t
     const gone = who.away && day >= who.awayFrom && day < who.awayFrom + who.away;
     if (!gone) {
       let vm = view(now);
-      const today = R.keepsDays(store.data.days) ? (vm.strip.find((x) => x.today) ?? null) : null;
+      const today = R.keepsDays(store.data.days) ? (vm.seven[0] ?? null) : null;
       const easyFirst = today?.state === 'plan' && vm.today.id === R.EASY; // a free day before the first lift opens on the easy one: an offer, not the plan
       const planned = today?.state === 'plan' && !easyFirst;
       if (vm.note?.kind === 'plan') store.keepPlan();
@@ -155,7 +155,7 @@ export async function season(R: Loose, who: ReturnType<typeof import('./lifter.t
       const weekend = (day + 7) % 7 > 4;
       const missDay = who.misses === 'one a week' ? [0, 1, 3, 4][Math.floor(c.of('miss day', week) * 4)] : -1;
       const skips = day % 7 === missDay || (who.misses !== 'none' && c.of('skip', day) < 0.04) || (weekend && !who.weekend);
-      const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, strip: vm.strip.map((x) => x.state), block: vm.weekLine, now };
+      const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, strip: vm.seven.map((x) => x.state), block: vm.weekLine, now };
       const early = who.early && !planned && weekend && (easyFirst || (today?.state === 'open' && vm.today.id === 'u4a')) && c.of('early', day) < 0.4;
       if (early && easyFirst && !who.easy) vm = view(now, 'u4a');
       if (early || (planned && !skips)) {
@@ -166,7 +166,7 @@ export async function season(R: Loose, who: ReturnType<typeof import('./lifter.t
         cell.did = w.dayId;
         out.workouts.push({ ...w, week });
       } else if (who.byHand && planned) { markDone(R, store, vm, now); cell.did = vm.today.id; }
-      else if (!planned && vm.bonus.offer && who.bonus && c.of('bonus', day) < 0.6) {
+      else if (!planned && !vm.easy.offer && vm.today.rest && !vm.today.rest.did && vm.extras.some((x) => x.id === 'bonus') && who.bonus && c.of('bonus', day) < 0.6) {
         store.setPrefs({ pick: R.BONUS }, now);
         vm = view(now);
         const w = await workOut(R, store, rows, vm, who, now, { body, c, day, set: (step, t, id) => (set ?? doSet)(body, step, t, id) });

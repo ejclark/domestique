@@ -27,7 +27,7 @@ const el = (tag, props = {}, ...kids) => {
 };
 /** The question over the bars, which carry their own numbers; out loud it says "1 to 10" (hard.ts ASK_LINE). */
 const TITLE = 'How hard was it?';
-/** The start screen's own lifter (day-body/), so there is one body in the app. */
+/** The 3D lifter standing (day-body/), so there is one body in the app. */
 const figure = () => new URL('../day-body/front.webp', import.meta.url).href;
 
 /**

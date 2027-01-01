@@ -154,7 +154,7 @@ export const homeSetsScenario = {
 };
 
 /** What the first lifting screen says: whether it is held back, the day, each lift's weight, and what stands beside it about whose plan it is. */
-const FIRST = `JSON.stringify({ wait: document.getElementById('pick').dataset.wait === 'true', title: document.getElementById('today-title').innerText.replace(/\\s+/g, ' ').trim(), lifts: [...document.querySelectorAll('#day-lifts li')].map((l) => [(l.querySelector('.st-tile-name') ?? l.querySelector('b')).textContent.trim(), l.querySelector('select')?.value ?? ''].join(' ')), note: document.getElementById('week-note').hidden ? '' : document.getElementById('week-note').innerText.replace(/\\s+/g, ' ').trim() })`;
+const FIRST = `JSON.stringify({ wait: document.getElementById('pick').dataset.wait === 'true', title: document.getElementById('today-title').innerText.replace(/\\s+/g, ' ').trim(), lifts: [...document.querySelectorAll('#plan .st-lift-card')].map((l) => [l.querySelector('.st-tile-name').textContent.trim(), l.querySelector('select')?.value ?? ''].join(' ')), note: document.getElementById('front-line').hidden ? '' : document.getElementById('front-line').innerText.replace(/\\s+/g, ' ').trim() })`;
 
 /**
  * Eric, Dec 29: his phone had Bench, his laptop, signed in at the same address, "a completely different workout". A phone some days into four days a week, and a laptop
@@ -180,7 +180,7 @@ export const sameWorkoutScenario = {
       p.doing = 'the laptop, signed out';
       await lifting(laptop);
       const starter = await first(laptop);
-      check(/This is a starter plan.*Sign in/.test(starter.note), `signed out, nothing says whose plan it is: ${JSON.stringify(starter)}`);
+      check(/Starter plan\. Sign in/.test(starter.note), `signed out, nothing says whose plan it is: ${JSON.stringify(starter)}`);
       await shot(laptop, 'whose-signed-out');
       await lifting(mob);
       check(/Starter plan\. Sign in/.test(await mob.evaluate(`document.getElementById('front-line').innerText`)), 'nor on a phone');
@@ -197,9 +197,9 @@ export const sameWorkoutScenario = {
       check(/Day A/.test(his.title) && his.lifts.some((l) => /45/.test(l)), `the made-up phone is not as meant: ${JSON.stringify(his)}`);
 
       p.doing = 'one tap on the laptop, and the sign-in';
-      await laptop.evaluate(`document.querySelector('#note-sub a').click()`);
+      await laptop.evaluate(`document.getElementById('front-line').click()`);
       await signIn(laptop);
-      await laptop.waitFor(`document.documentElement.dataset.ready === 'strength' && /45/.test([...document.querySelectorAll('#day-lifts select')].map((s) => s.value).join()) && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone’s workout on the laptop', 20000);
+      await laptop.waitFor(`document.documentElement.dataset.ready === 'strength' && /45/.test([...document.querySelectorAll('#plan select')].map((s) => s.value).join()) && document.getElementById('pick').dataset.wait !== 'true'`, 'the phone’s workout on the laptop', 20000);
       const there = await first(laptop);
       check(JSON.stringify([there.lifts, there.note]) === JSON.stringify([his.lifts, his.note]) && /Day A/.test(there.title), `the phone has ${JSON.stringify(his)}, the laptop ${JSON.stringify(there)}`);
       await shot(laptop, 'whose-his');
@@ -210,7 +210,7 @@ export const sameWorkoutScenario = {
       const was = row();
       for (let i = 0; i < 100 && row() === was; i++) await new Promise((r) => setTimeout(r, 200));
       await lifting(laptop, '?again');
-      await laptop.waitFor(`[...document.querySelectorAll('#day-lifts li')].some((l) => /50/.test(l.textContent))`, 'the new weight on the laptop', 10000);
+      await laptop.waitFor(`[...document.querySelectorAll('#plan select')].some((s) => s.value === '50')`, 'the new weight on the laptop', 10000);
       check(![...mob.errors, ...laptop.errors].length, `an error: ${[...mob.errors, ...laptop.errors][0]}`);
       cdp.ws.close();
       return { same: true };

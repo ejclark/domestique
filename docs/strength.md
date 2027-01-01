@@ -135,10 +135,13 @@ reason, or the ceiling rung), Show me (a 1-minute made-up workout).
 - A question by tap has the place it has by voice: the answers on the line of words, the question over them. What is wrong with the microphone stands beside the number in a
   set; in a rest it lies over the line of words for 9 s, then the amber microphone says it.
 
-### Upright on the phone: the lifts are the first screen (`lift-phone-start.css`, `src/strength/front.ts`, ADR 0123)
-All of the day's lifts, each with its picture, name, sets and weight; pairs stand together. A tap makes one large (`#lift-<id>`), the others in a row; there he teaches it himself (ADR 0141), and a second tap holds him still. On a laptop or a TV the day's list opens the same. Start and the microphone's
-switch stay under the thumb. One line on top at most (`frontLine`); the week, its note, the gear, settings and progress stand below, where Plan goes. A picture is framed by the whole rep
-(`rep-box.ts`; `LOW` is measured in the films: a film drawn anew is measured anew). Checked by `tools/e2e/lift-front.mts`.
+### The first screen, every size: when on the left, what on the right (`lift-day.css`, `src/strength/start-week.ts`, `start-ui.ts`, `front.ts`, ADR 0156)
+- **Left**: the ways on by name (Progress, Body, Gear, Plan), the day in one word, Start with its minutes, one quiet line at most (`frontLine`), and the week, a day a press. **Right**: every lift as a picture that is its
+  own button, with its sets and its weight; what is done together shares a frame. On a phone held upright the week is on top and Start under the thumb.
+- **A day is pressed** and its workout stands there, with "Do it today". A rest day and a finished one offer three: the next one, the easy day, the bonus. What is taken into today is the page's own until Start; Undo takes it back.
+  Title, week and Start are one answer (`dayOn` in `main.ts`), so they can't name two workouts.
+- **A lift pressed is large** (`#lift-<id>`) and teaches itself (ADR 0141), with its rep range, its muscle and the bench's angle beside its sets. A picture is framed by the whole rep (`rep-box.ts`; `LOW` is measured in the films: a film drawn anew is measured anew).
+- What is seldom needed stands on Plan, under the settings. Checked in every state at nine sizes by `tools/e2e/lift-day.mts`; the large one by `lift-front.mts` and `lift-large.mts`.
 
 ### Upright on the phone: a rest has one frame, the lifter first (`lift-phone-rest.css`)
 - The name, the lifter, one row for whatever is said or asked, the weight ("Get two 15s", "Same two 15s": `live-ui.ts loadSay`), the time and the reps. Each keeps its place and its size

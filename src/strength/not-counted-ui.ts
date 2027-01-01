@@ -17,7 +17,6 @@ const el = (tag, props = {}, ...kids) => {
 };
 /** One that counts, or that they didn't count; one deleted or left out for another reason isn't offered. */
 const mine = (r) => r.at && (!r.discarded || r.notCounted);
-export const anyNotCounted = (rows) => rows.some((r) => r.notCounted);
 
 /** @param host a details element @param rows saved workouts, any order @param set draws all of it again when it worked */
 export function drawLast(host: HTMLElement, rows: Loose[], set: (id: number, on: boolean) => Promise<boolean>) {
