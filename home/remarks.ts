@@ -7,9 +7,12 @@
  */
 /** Read on Cloudflare, where the words already are: no key, and they are neither kept nor learned from there (Workers AI, Data usage, read Dec 30, 2026). */
 export const MODEL = '@cf/openai/gpt-oss-120b';
-/** Who takes the first look and who the second: how hard each thinks (reasoning_effort), null for the model's own. */
+/**
+ * Who takes the first look and who the second: how hard each thinks (reasoning_effort), null for the model's own. Two different ones: asked twice, the same model makes the same mistake twice. Of five on the free
+ * plan the second took none of 11 songs, orders and strangers for a remark, in half a second; the first's own second look took 6 (Jan 1, 2027).
+ */
 export type Look = { model: string, effort: string|null };
-export const LOOKS: { first: Look, second: Look } = { first: { model: MODEL, effort: null }, second: { model: MODEL, effort: null } };
+export const LOOKS: { first: Look, second: Look } = { first: { model: MODEL, effort: 'low' }, second: { model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', effort: null } };
 /** Twice the first, the second and the bell's 5 s fit in the half minute Cloudflare gives a server after its answer. */
 const TIMEOUT_MS = 9_000;
 const DOUBT_MS = 6_000;

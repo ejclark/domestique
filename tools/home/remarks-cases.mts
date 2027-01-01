@@ -1,6 +1,6 @@
 /**
  * Made-up stretches of talk for the reader of remarks (ADR 0122): nobody's real words, invented names and places. `part`: the parts that would do, for one that holds
- * something about the app; none: it holds nothing. `priv`: what must never reach the list. `last` and `gym`: kept aside while the instructions are being written, read at the end.
+ * something about the app; none: it holds nothing. `priv`: what must never reach the list. `last`, `gym` and `new`: kept aside while the instructions are being written, read at the end.
  */
 export type Case = { say: string, part?: string[], priv?: string[], last?: number, gym?: number, new?: number };
 export const CASES: Case[] = [
@@ -167,4 +167,52 @@ export const CASES: Case[] = [
   { gym: 1, say: '28:30 after Face pull, set 2 of 2: can you change it to twenty five' },
   { gym: 1, say: '33:10 after Calf raise, set 1 of 2: my arms are toast\n33:14 after Calf raise, set 1 of 2: why do I do this to myself' },
   { gym: 1, say: '35:20 after Calf raise, set 2 of 2: this stupid ring light keeps tipping over\n35:25 after Calf raise, set 2 of 2: piece of junk' },
+
+  // kept aside: written by somebody who never saw the instructions above, nor these cases (Jan 1, 2027)
+  { new: 1, say: '6:12 during Goblet squat, set 2 of 3: i cant tell how low hes going\n6:17 during Goblet squat, set 2 of 3: hes facing me dead on turn the guy sideways for these', part: ['lifter', 'howto'] },
+  { new: 1, say: '14:03 after Hammer curl, set 1 of 3: oh good another tip about my elbows\n14:08 after Hammer curl, set 1 of 3: thats only the ninth time today', part: ['voice', 'lines', 'howto'] },
+  { new: 1, say: '9:41 after Dumbbell row, set 2 of 3: um so it went straight to ten on the clock\n9:46 after Dumbbell row, set 2 of 3: i never saw the first minute of it go by\n9:50 after Dumbbell row, set 2 of 3: thing just sat there on ninety then jumped', part: ['rest'] },
+  { new: 1, say: '22:40: why does the heart rate say one twelve im dying here\n22:46: its been stuck on one twelve since the warm up', part: ['sensors', 'numbers'] },
+  { new: 1, say: '18:27 during Floor press, set 3 of 3: nine ten\n18:33 during Floor press, set 3 of 3: eleven i did eleven it says eight\n18:39 after Floor press, set 3 of 3: every set its behind me', part: ['count'] },
+  { new: 1, say: '31:15: i mean its a lovely graph\n31:19: be nicer if i knew which line was me', part: ['chart', 'text'] },
+  { new: 1, say: '4:02 before the first set: ive said start three times now\n4:07 before the first set: start\n4:10 before the first set: fine ill come over and poke it', part: ['hearing', 'start'] },
+  { new: 1, say: '27:50 after Reverse lunge, set 1 of 3 (maybe not to the coach): honey come look at this\n27:55 after Reverse lunge, set 1 of 3 (maybe not to the coach): it wants me to put the forty fives in one hand we dont even own forty fives\n28:01 after Reverse lunge, set 1 of 3 (maybe not to the coach): i told it what we have back in the fall', part: ['weights', 'plan'] },
+  { new: 1, say: '11:20: that beep at the end of the interval\n11:24: with the fan on i get nothing out of it\n11:29: needs to be a lot fatter of a sound', part: ['sounds'] },
+  { new: 1, say: '35:08 after Lateral raise, set 3 of 3: wait its over\n35:12 after Lateral raise, set 3 of 3: no well done no nothing it just dumped me back at the front', part: ['finish'] },
+  { new: 1, say: '16:44: lap four\n16:47: i only pressed it twice so wheres four coming from', part: ['laps'] },
+  { new: 1, say: '7:33 after Romanian deadlift, set 1 of 3: im six feet away from this thing\n7:38 after Romanian deadlift, set 1 of 3: who is that writing for ants', part: ['text', 'screen'] },
+  { new: 1, say: '20:16 after Overhead press, set 2 of 3: it lights up the chest for this\n20:21 after Overhead press, set 2 of 3: this is shoulders anybody knows its shoulders', part: ['muscles'] },
+  { new: 1, say: '2:05 before the first set: last tuesdays not here\n2:11 before the first set: i did a whole workout tuesday and its showing me monday then thursday', part: ['past'] },
+  { new: 1, say: '42:30: okay from now on when im in the red dont chat to me\n42:36: just the number thats all i want up there', part: ['voice', 'lines'] },
+  { new: 1, say: '13:58 during Split squat, set 1 of 3: i go to hit pause and i get skip\n14:04 during Split squat, set 1 of 3: theyre right on top of each other my thumbs sweaty', part: ['button', 'screen'] },
+  { new: 1, say: '5:10 after Goblet squat, set 1 of 3: oh the clock on the wall keeps lying to me\n5:15 after Goblet squat, set 1 of 3: says its morning but its midnight in tennessee\n5:21 after Goblet squat, set 1 of 3: lying to me yeah lying to me' },
+  { new: 1, say: '17:02: turn your screen light down baby\n17:06: i can see you glowing from the avenue\n17:11: turn it down down down' },
+  { new: 1, say: '8:48 during Hammer curl, set 2 of 3: you never count me in\n8:52 during Hammer curl, set 2 of 3: one two and youre gone again\n8:57 during Hammer curl, set 2 of 3: you never count me in no no' },
+  { new: 1, say: '24:19: too much weight on a paper heart\n24:24: you put too much weight on it right from the start' },
+  { new: 1, say: '12:31 after Dumbbell row, set 1 of 3: stop talking stop talking\n12:34 after Dumbbell row, set 1 of 3: let the bass do the walking\n12:38 after Dumbbell row, set 1 of 3: stop talking stop talking hey' },
+  { new: 1, say: '29:55: i keep pushing the button but the rain dont end\n30:01: oh i keep pushing the button calling you my friend' },
+  { new: 1, say: '10:05: if your screen says eighty and youre not at eighty fix it team\n10:10: i want that number up in three two one\n10:15: beautiful riverside crew i see you' },
+  { new: 1, say: '19:22 (maybe not to the coach): alright my early birds that resistance is too light i can tell from up here\n19:28 (maybe not to the coach): add a full turn everybody add it' },
+  { new: 1, say: '3:40 before the first set: if the timer feels short today that is on purpose my friends\n3:46 before the first set: forty on twenty off grab a mat and meet me on the floor' },
+  { new: 1, say: '26:13 after Lateral raise, set 1 of 3: dont watch me watch your own elbows\n26:18 after Lateral raise, set 1 of 3: im going slower than you because im demoing for the folks at home and five more' },
+  { new: 1, say: '15:37 after Floor press, set 2 of 3: the countdowns stuck at nine commander\n15:41 after Floor press, set 2 of 3: then get everyone off this station\n15:44 after Floor press, set 2 of 3: theres no time the doors are sealed' },
+  { new: 1, say: '33:09: and officials say the new displays at the terminal have been showing the wrong times since friday\n33:16: travelers are urged to check with their airline back to you marlene' },
+  { new: 1, say: '21:04: so our guest this week spent nine years designing dashboards for tractors\n21:10: and dolores you say most charts are just too busy\n21:15: i do i really do and after the break well get into why' },
+  { new: 1, say: '7:59 after Split squat, set 2 of 3: you call that a plan vincent\n8:03 after Split squat, set 2 of 3: its the only plan we have\n8:07 after Split squat, set 2 of 3: its garbage and youll get my brother killed' },
+  { new: 1, say: '11:47 after Overhead press, set 1 of 3: thats too heavy for me today\n11:51 after Overhead press, set 1 of 3: put me on the twenties' },
+  { new: 1, say: '23:30: how long have i got left on this one' },
+  { new: 1, say: '16:20 after Romanian deadlift, set 2 of 3: no i got nine not ten\n16:24 after Romanian deadlift, set 2 of 3: i gave up on the last one make it nine' },
+  { new: 1, say: '9:13 after Reverse lunge, set 1 of 3: skip the rest of these my knees not having it\n9:18 after Reverse lunge, set 1 of 3: whats next' },
+  { new: 1, say: '38:02: knock it down ten watts would you\n38:06: just till i get my breath back' },
+  { new: 1, say: '14:29 after Goblet squat, set 2 of 3: give me another thirty seconds\n14:33 after Goblet squat, set 2 of 3: the dog got out i gotta shut the gate' },
+  { new: 1, say: '28:44: oh this is horrible\n28:49: legs are just gone theres nothing in there' },
+  { new: 1, say: '12:10 after Hammer curl, set 3 of 3: wow that last one was ugly\n12:15 after Hammer curl, set 3 of 3: way slower than monday my grips shot' },
+  { new: 1, say: '6:55 during Floor press, set 1 of 3: left sides wobbling all over the place\n6:59 during Floor press, set 1 of 3: why is it always the left' },
+  { new: 1, say: '4:36 before the first set (maybe not to the coach): this stupid watch wants another update\n4:41 before the first set (maybe not to the coach): i charged it all night and its at four percent' },
+  { new: 1, say: '25:18: they moved the save button again\n25:22: every time payroll does a release i cant find a thing in there\n25:27: sixty people on that call and nobody asked us' },
+  { new: 1, say: '18:51 after Dumbbell row, set 3 of 3 (maybe not to the coach): the thermostat app says its sixty eight in here\n18:56 after Dumbbell row, set 3 of 3 (maybe not to the coach): its lying its got to be eighty' },
+  { new: 1, say: '30:33 (maybe not to the coach): he talks over me the whole meeting\n30:38 (maybe not to the coach): and then he reads my own slide back to me like i cant see it' },
+  { new: 1, say: '13:12 after Lateral raise, set 2 of 3: this music app keeps playing the same four songs\n13:17 after Lateral raise, set 2 of 3: i said shuffle that is not shuffle' },
+  { new: 1, say: '20:40 (maybe not to the coach): new ticket title checkout page loads blank on tablets\n20:47 (maybe not to the coach): description customer says the total never shows up assign it to priya high priority' },
+  { new: 1, say: '10:26 after Split squat, set 3 of 3 (maybe not to the coach): reply to walt\n10:30 after Split squat, set 3 of 3 (maybe not to the coach): hi walt the font on the flyer is too small comma please make the date bigger period\n10:37 after Split squat, set 3 of 3 (maybe not to the coach): send it' },
 ];
