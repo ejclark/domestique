@@ -1,0 +1,989 @@
+{
+  "before": "9fddd95fce887807873cb517115db558edc9074c",
+  "after": "864fa187e6de1f8a9f8a994035ac57e250f6d2fd",
+  "paths": 289,
+  "kinds": {
+    "visual": true,
+    "voice": true,
+    "numbers": false,
+    "other": [
+      "docs/adr/0123-the-lifts-are-the-first-screen.md",
+      "docs/adr/0149-what-is-typed-set-switched-and-picked-comes-from-the-kit.md",
+      "docs/adr/0152-what-happened-is-said-from-one-part.md",
+      "docs/adr/0156-one-first-screen-for-lifting.md",
+      "docs/adr/README.md",
+      "docs/e2e.md",
+      "docs/lessons/a-copy-of-the-name-went-stale.md",
+      "docs/lessons/a-page-on-its-way-was-left-out.md",
+      "docs/lessons/a-page-that-threw-stayed-on-the-screen-before.md",
+      "docs/lessons/a-planted-bug-came-along-into-the-commit.md",
+      "docs/lessons/a-second-that-came-early-was-skipped.md",
+      "docs/lessons/a-style-others-leaned-on.md",
+      "docs/lessons/the-reader-who-was-waved-off.md",
+      "docs/strength.md",
+      "metrics/critic/K-4912f1a0.json",
+      "metrics/critic/K-4912f1a0.txt",
+      "metrics/critic/K-77510df5.json",
+      "metrics/critic/K-77510df5.txt",
+      "metrics/critic/K-da087915.json",
+      "metrics/critic/K-da087915.txt",
+      "metrics/critic/K-f7b78728.json",
+      "metrics/critic/K-f7b78728.txt",
+      "metrics/critic/newest/ride.txt",
+      "metrics/critic/newest/strength.txt",
+      "metrics/critic/rows/K-4912f1a0.1.json",
+      "metrics/critic/rows/K-4912f1a0.2.json",
+      "metrics/critic/rows/K-4912f1a0.3.json",
+      "metrics/critic/rows/K-4912f1a0.4.json",
+      "metrics/critic/rows/K-4912f1a0.json",
+      "metrics/critic/rows/K-77510df5.1.json",
+      "metrics/critic/rows/K-77510df5.2.json",
+      "metrics/critic/rows/K-77510df5.json",
+      "metrics/critic/rows/K-da087915.1.json",
+      "metrics/critic/rows/K-da087915.10.json",
+      "metrics/critic/rows/K-da087915.11.json",
+      "metrics/critic/rows/K-da087915.12.json",
+      "metrics/critic/rows/K-da087915.13.json",
+      "metrics/critic/rows/K-da087915.14.json",
+      "metrics/critic/rows/K-da087915.2.json",
+      "metrics/critic/rows/K-da087915.3.json",
+      "metrics/critic/rows/K-da087915.4.json",
+      "metrics/critic/rows/K-da087915.5.json",
+      "metrics/critic/rows/K-da087915.6.json",
+      "metrics/critic/rows/K-da087915.7.json",
+      "metrics/critic/rows/K-da087915.8.json",
+      "metrics/critic/rows/K-da087915.9.json",
+      "metrics/critic/rows/K-da087915.json",
+      "metrics/critic/rows/K-f7b78728.1.json",
+      "metrics/critic/rows/K-f7b78728.10.json",
+      "metrics/critic/rows/K-f7b78728.11.json",
+      "metrics/critic/rows/K-f7b78728.12.json",
+      "metrics/critic/rows/K-f7b78728.2.json",
+      "metrics/critic/rows/K-f7b78728.3.json",
+      "metrics/critic/rows/K-f7b78728.4.json",
+      "metrics/critic/rows/K-f7b78728.5.json",
+      "metrics/critic/rows/K-f7b78728.6.json",
+      "metrics/critic/rows/K-f7b78728.7.json",
+      "metrics/critic/rows/K-f7b78728.8.json",
+      "metrics/critic/rows/K-f7b78728.9.json",
+      "metrics/critic/rows/K-f7b78728.json",
+      "sw.ts",
+      "test/acceptance/first-weeks.test.ts",
+      "test/acceptance/four-days.test.ts",
+      "test/acceptance/lift-clock.test.ts",
+      "test/acceptance/lift-day-meanwhile.test.ts",
+      "test/acceptance/lift-day.test.ts",
+      "test/acceptance/lift-every-weight.test.ts",
+      "test/acceptance/lift-front.test.ts",
+      "test/acceptance/lift-light-only.test.ts",
+      "test/acceptance/lift-open-count.test.ts",
+      "test/acceptance/lift-pull-ups.test.ts",
+      "test/acceptance/lift-season.test.ts",
+      "test/acceptance/lift-start-today.test.ts",
+      "test/acceptance/lift-swap.test.ts",
+      "test/acceptance/lift-today.test.ts",
+      "test/acceptance/lift-visits.test.ts",
+      "test/acceptance/lift-weight-control.test.ts",
+      "test/acceptance/lift-weights.test.ts",
+      "test/acceptance/open-mic.test.ts",
+      "test/acceptance/strength.test.ts",
+      "test/acceptance/switcher.test.ts",
+      "test/acceptance/today.test.ts",
+      "test/acceptance/watch-reps.test.ts",
+      "test/faults/look-only.json",
+      "test/faults/sealed.json",
+      "test/home.test.ts",
+      "test/kit/fake-doc.ts",
+      "test/kit/marks.ts",
+      "test/kit/number.test.ts",
+      "test/kit/pick.test.ts",
+      "test/kit/press.test.ts",
+      "test/kit/say.test.ts",
+      "test/kit/switch.test.ts",
+      "test/kit/type.test.ts",
+      "test/parts/tokens.test.ts",
+      "test/platform-note.test.ts",
+      "test/saved.test.ts",
+      "test/second-screen.test.ts",
+      "test/ship/bundle.test.ts",
+      "test/ship/e2e.test.ts",
+      "test/ship/one-offs.test.ts",
+      "test/ship/worker.test.ts",
+      "test/strength/body-page.test.ts",
+      "test/strength/buddy-page.test.ts",
+      "test/strength/day-map.test.ts",
+      "test/strength/finish-line.test.ts",
+      "test/strength/finish/page.test.ts",
+      "test/strength/four-days-page.test.ts",
+      "test/strength/gear.test.ts",
+      "test/strength/harder-page.test.ts",
+      "test/strength/hurt-private.test.ts",
+      "test/strength/hurt.test.ts",
+      "test/strength/light-day-page.test.ts",
+      "test/strength/limits-lifter.ts",
+      "test/strength/look-round.test.ts",
+      "test/strength/page-dom.ts",
+      "test/strength/page.test.ts",
+      "test/strength/places.test.ts",
+      "test/strength/progress-page.test.ts",
+      "test/strength/progression.test.ts",
+      "test/strength/spot.test.ts",
+      "test/strength/visits-other.test.ts",
+      "test/strength/visits-page.test.ts",
+      "test/strength/words.test.ts",
+      "test/worker-here.test.ts",
+      "tools/chaos/dom.mts",
+      "tools/chaos/ride/drive.ts",
+      "tools/critic/errands.mts",
+      "tools/critic/ride-walk.mts",
+      "tools/critic/screens.json",
+      "tools/critic/scripts.mts",
+      "tools/critic/seer.ts",
+      "tools/critic/states.mts",
+      "tools/deploy-shots/lift.mts",
+      "tools/e2e/by-keys.mts",
+      "tools/e2e/dinner.mts",
+      "tools/e2e/easier-day.mts",
+      "tools/e2e/home-sets.mts",
+      "tools/e2e/home.mts",
+      "tools/e2e/lab.mts",
+      "tools/e2e/left-early.mts",
+      "tools/e2e/lift-back.mts",
+      "tools/e2e/lift-day.mts",
+      "tools/e2e/lift-front.mts",
+      "tools/e2e/lift-large.mts",
+      "tools/e2e/lift-mic.mts",
+      "tools/e2e/lift-places.mts",
+      "tools/e2e/lift-top.mts",
+      "tools/e2e/lift-visits.mts",
+      "tools/e2e/lift-weights.mts",
+      "tools/e2e/lift-wide.mts",
+      "tools/e2e/lifts-across.mts",
+      "tools/e2e/presses.mts",
+      "tools/e2e/readings.mts",
+      "tools/e2e/return.mts",
+      "tools/e2e/run.mts",
+      "tools/e2e/says-plants.mts",
+      "tools/e2e/says.mts",
+      "tools/e2e/second-screen.mts",
+      "tools/e2e/sets-plants.mts",
+      "tools/e2e/sets.mts",
+      "tools/e2e/swap.mts",
+      "tools/e2e/times.json",
+      "tools/finish/pretend.mts",
+      "tools/layout/screen-checks.mts",
+      "tools/lifter3d/phone.mts",
+      "tools/local/page.ts",
+      "tools/parts/list.ts",
+      "tools/pieces/look.ts",
+      "tools/pieces/on-purpose.ts",
+      "tools/rehearse/by-voice-words.ts",
+      "tools/rehearse/headset-test.json",
+      "tools/rehearse/headset.mts",
+      "tools/rehearse/joined.mts",
+      "tools/rehearse/new-week.mts",
+      "tools/rehearse/old-saves.mts",
+      "tools/rehearse/practice.mts",
+      "tools/rehearse/ride-day.mts",
+      "tools/rehearse/tired.mts",
+      "tools/rehearse/two-screens.mts",
+      "tools/season/season.ts"
+    ]
+  },
+  "themes": [
+    "day",
+    "night"
+  ],
+  "ms": {
+    "voice": 1051,
+    "screens": 160197,
+    "total": 162188
+  },
+  "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
+  "screens": [
+    {
+      "screen": "start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "start-strap",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "stopped",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "summary",
+      "theme": "day",
+      "kept": true,
+      "changed": 17982,
+      "strong": 11247,
+      "dh": -42,
+      "box": {
+        "x0": 65,
+        "y0": 4841,
+        "x1": 1015,
+        "y1": 4961
+      }
+    },
+    {
+      "screen": "summary",
+      "theme": "night",
+      "kept": true,
+      "changed": 17302,
+      "strong": 11074,
+      "dh": -42,
+      "box": {
+        "x0": 65,
+        "y0": 4841,
+        "x1": 1015,
+        "y1": 4961
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "day",
+      "kept": true,
+      "changed": 696884,
+      "strong": 325832,
+      "dh": -21,
+      "box": {
+        "x0": 32,
+        "y0": 2323,
+        "x1": 1039,
+        "y1": 4546
+      }
+    },
+    {
+      "screen": "settings",
+      "theme": "night",
+      "kept": true,
+      "changed": 740005,
+      "strong": 327773,
+      "dh": -21,
+      "box": {
+        "x0": 32,
+        "y0": 2323,
+        "x1": 1039,
+        "y1": 4546
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "day",
+      "kept": true,
+      "changed": 1732751,
+      "strong": 290323,
+      "dh": 0,
+      "box": {
+        "x0": 27,
+        "y0": 14,
+        "x1": 1054,
+        "y1": 2369
+      }
+    },
+    {
+      "screen": "strength",
+      "theme": "night",
+      "kept": true,
+      "changed": 1732751,
+      "strong": 290323,
+      "dh": 0,
+      "box": {
+        "x0": 27,
+        "y0": 14,
+        "x1": 1054,
+        "y1": 2369
+      }
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-warmup",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-effort",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "demo-end",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "workout",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-list",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lab-choice",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "group",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "focus-hr",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "free",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "reopened",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "track",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dial",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-today",
+      "theme": "day",
+      "kept": true,
+      "changed": 1620747,
+      "strong": 289981,
+      "dh": -3504,
+      "box": {
+        "x0": 27,
+        "y0": 14,
+        "x1": 1054,
+        "y1": 2462
+      }
+    },
+    {
+      "screen": "lift-today",
+      "theme": "night",
+      "kept": true,
+      "changed": 1620747,
+      "strong": 289981,
+      "dh": -3504,
+      "box": {
+        "x0": 27,
+        "y0": 14,
+        "x1": 1054,
+        "y1": 2462
+      }
+    },
+    {
+      "screen": "lift-body",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-body",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-ready",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-set",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-set",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-remark",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-remark",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-next",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-next",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-bar",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-last",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-last",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-done",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-done",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-watch",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "lift-taps-rest",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "apps",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-play",
+      "theme": "night",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "day",
+      "kept": true,
+      "changed": 17437,
+      "strong": 4534,
+      "dh": 0,
+      "box": {
+        "x0": 142,
+        "y0": 1267,
+        "x1": 961,
+        "y1": 1308
+      }
+    },
+    {
+      "screen": "dinner-match",
+      "theme": "night",
+      "kept": true,
+      "changed": 88156,
+      "strong": 4371,
+      "dh": 0,
+      "box": {
+        "x0": 142,
+        "y0": 1267,
+        "x1": 961,
+        "y1": 1308
+      }
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "day",
+      "kept": true,
+      "changed": 17250,
+      "strong": 4526,
+      "dh": 0,
+      "box": {
+        "x0": 142,
+        "y0": 1307,
+        "x1": 961,
+        "y1": 1348
+      }
+    },
+    {
+      "screen": "dinner-out",
+      "theme": "night",
+      "kept": true,
+      "changed": 58562,
+      "strong": 4374,
+      "dh": 0,
+      "box": {
+        "x0": 142,
+        "y0": 1307,
+        "x1": 961,
+        "y1": 1348
+      }
+    }
+  ],
+  "kept": [
+    "summary-day:changed",
+    "summary-night:changed",
+    "settings-day:changed",
+    "settings-night:changed",
+    "strength-day:changed",
+    "strength-night:changed",
+    "lift-today-day:changed",
+    "lift-today-night:changed",
+    "dinner-match-day:changed",
+    "dinner-match-night:changed",
+    "dinner-out-day:changed",
+    "dinner-out-night:changed"
+  ]
+}

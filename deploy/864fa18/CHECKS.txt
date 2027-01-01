@@ -22,10 +22,10 @@ ok   dial
 ok   loop
 ok   start page
 look sensors found quiet
-     moves (high): button "Zero the pedals" moved 35 px down, and 5 more moved, y 305
+     moves (high): button "Zero the pedals" moved 35 px down, and 4 more moved, y 305
      moves (high): heading or label "Unclip, hold the cranks still, tap" moved 35 px down, and 1 more moved, y 310
 look change workout
-     moves (low): on another view, button "5 × 3 min VO2 47 min · load 48 top Z5, …" moved 743 px down, and 1 more moved, y 513
+     moves (low): on another view, button "Change workout" moved 455 px down, y 469
 ok   menu
 ok   settings
 ok   settings, experiments
@@ -45,4 +45,4 @@ look lifting, set done
      moves (high): heading or label "Options" moved 5 px right, y 725
 ok   today
 ok   dinner
-37 screens in 28 s
+37 screens in 16 s
