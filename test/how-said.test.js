@@ -30,6 +30,15 @@ test('a silence is marked with its length, and a short stop is not', () => {
   assert.ok(Math.abs(got[9].after - 1.5) <= 0.1, `it says ${got[9].after}`);
   assert.match(asText({ words: got }), /pocket \[1\.[456] s silence\] table/);
 });
+test('a silence that the listener gave to a word is still a silence, and the word is no longer for it', () => {
+  const [x, w] = buzz(talk({ 9: { gap: 1.5 }, 14: { gap: 1.1 } }));
+  w[9].to = w[10].from; // given to the word before
+  w[15].from = w[14].to; // and to the one after
+  const got = marks(measure(x, w)).words;
+  assert.deepEqual(only(got, 'after'), [9, 14]);
+  assert.deepEqual(only(got, 'lean'), []);
+});
+test('small words are known as the listener writes them', () => assert.deepEqual(only(mark({ 8: { word: 'The', loud: 2.4, sec: 0.55 } }), 'lean'), only(mark({ 8: { word: 'the', loud: 2.4, sec: 0.55 } }), 'lean')));
 test('a word is leaned on only when two things stand out, and it says which', () => {
   assert.deepEqual(only(mark({ 8: { loud: 2.4, hz: 170, sec: 0.55 } }), 'lean'), [8]);
   assert.equal(mark({ 8: { loud: 2.4, hz: 170, sec: 0.55 } })[8].lean, 'louder, higher, longer');

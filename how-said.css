@@ -1,5 +1,5 @@
 /* How you say it (how-said.html): the same words twice, side by side, read from across a room. A mark says in words what was heard, so nothing has to be learned. */
-.hs main { max-width: 1500px; }
+.hr.hs main { max-width: 1500px; }
 .hs .live { flex: 1; display: flex; align-items: center; color: var(--strong); font: 600 clamp(36px, 4.6vw, 74px)/1.25 var(--font-text); text-wrap: pretty; }
 .hs .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .hs .ear { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

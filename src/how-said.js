@@ -56,11 +56,25 @@ const top = (a, share) => { const b = [...a].sort((x, y) => x - y); return b.len
 /** About how many beats a word has, from its letters. */
 export const beats = (w) => Math.max(1, (w.toLowerCase().replace(/e$/, '').match(/[aeiouy]+/g) ?? []).length);
 
-/** Words with where they really begin and end, and how each was said. @param {Float32Array} x the sound @param {{word: string, from: number, to: number}[]} list */
-export function measure(x, list) {
-  const db = loudness(x), at = (s) => Math.max(0, Math.min(db.length - 1, Math.round(s / HOP_SEC)));
+/** A stop inside a word's time isn't part of the word: a listener gives the times from one word to the next, and the quiet between goes to either. Each word is cut to its own sound. */
+function settle(db, still, list) {
+  const LEAST = 20, holes = [];
+  for (let k = 0, a = 0; k <= db.length; k += 1) if (k === db.length || db[k] >= still) { if (k - a >= LEAST) holes.push([a, k]); a = k + 1; }
+  const out = list.map((w) => ({ ...w })), sec = (k) => k * HOP_SEC;
+  for (const w of out) for (const [a, b] of holes) {
+    const from = sec(a), to = sec(b);
+    if (to <= w.from || from >= w.to || (from <= w.from && to >= w.to)) continue;
+    if (from - w.from >= w.to - to) w.to = Math.min(w.to, from + 0.02); else w.from = Math.max(w.from, to - 0.02); // the bigger part is the word
+  }
+  return out;
+}
+
+/** Words with where they really begin and end, and how each was said. @param {Float32Array} x the sound @param {{word: string, from: number, to: number}[]} given */
+export function measure(x, given) {
+  const db = loudness(x), at = (s) => Math.max(0, Math.min(db.length - 1, Math.round(s / HOP_SEC))), floor = top(db, 0.05);
+  const list = settle(db, Math.max(floor + 6, mid(given.map((w) => Math.max(...db.subarray(at(w.from), at(w.to) + 1)))) - 26), given);
   const loud = list.map((w, i) => Math.max(...db.subarray(at(Math.max(w.from - 0.05, list[i - 1]?.to ?? 0)), at(Math.min(w.to + 0.1, list[i + 1]?.from ?? Infinity)) + 1))); // never the neighbour's loudness
-  const voice = mid(loud), floor = top(db, 0.05), still = Math.max(floor + 6, voice - 26); // quieter than this is silence, for this voice in this room
+  const voice = mid(loud), still = Math.max(floor + 6, voice - 26); // quieter than this is silence, for this voice in this room
   return list.map((w, i) => {
     const next = list[i + 1]?.from ?? x.length / RATE, a = at(w.to), b = at(next);
     let run = 0, best = 0, end = 0, sounds = 0, hole = 0;
@@ -80,11 +94,11 @@ const SMALL = new Set('a an the of to and or is are was be been am i it its in o
 const FILL = /^(u+h*m+|u+h+|e+r+m*|h+m+|m+h*m+)$/;
 
 /**
- * The marks. @param {ReturnType<typeof measure>} w @param {typeof CUT} [cut]
+ * The marks. @param {ReturnType<typeof measure>} given @param {typeof CUT} [cut]
  * @returns {{words: {word: string, lean?: string, fill?: boolean, again?: boolean, after?: number, pace?: 'faster'|'slower', quiet?: boolean}[]}} lean: what stood out; pace and quiet: on the first and the last word of the stretch
  */
-export function marks(w, cut = CUT) {
-  const out = w.map(({ word }) => ({ word }));
+export function marks(given, cut = CUT) {
+  const out = given.map(({ word }) => ({ word })), w = given.map((x) => ({ ...x, word: x.word.toLowerCase().replace(/[^a-z'’0-9]/g, '') }));
   if (!w.length) return { words: out };
   const plain = w.filter((x) => !SMALL.has(x.word) && !FILL.test(x.word)), near = (i, k) => mid(w.slice(Math.max(0, i - 6), i + 7).map((x) => x[k]).filter((v) => v !== null));
   const sd = { db: spread(plain.map((x) => x.db), 2.5), high: spread(plain.map((x) => x.high).filter((v) => v !== null), 1.5), long: spread(plain.map((x) => Math.log2(x.long + 0.02)), 0.35) };

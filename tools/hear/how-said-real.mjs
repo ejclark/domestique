@@ -5,7 +5,7 @@
  *   ... --url https://...                                                                     the live page
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { MAC_LAPTOP } from '../e2e/devices.mjs';
@@ -21,6 +21,7 @@ const lean = (w) => `<volume level="170"><pitch level="125"><speed level="70">${
 /** Made up: a talk about a garden, with two silences, two words leaned on and a slow stretch. */
 const TALK = `I walked through the garden this morning and the tomatoes look fine. <break time="500ms"/> The beans are another story. <break time="500ms"/> I think we should move them to the ${lean('south')} side of the house. <break time="500ms"/> Or maybe <break time="1600ms"/> maybe we leave them where they are for one more week. <break time="500ms"/> The path needs new stones before the winter comes back. <break time="500ms"/> <speed level="50">I am not sure that we have enough of them.</speed> <break time="500ms"/> What I really want is a place to ${lean('sit')} in the evening. <break time="1200ms"/> Nothing else matters to me that much.`;
 execFileSync('pico2wave', ['-l', 'en-US', '-w', wav, TALK]);
+copyFileSync(wav, join(out, 'talk.wav'));
 let url = opt('--url'), home = null;
 if (!url) {
   const site = mkdtempSync(join(tmpdir(), 'hs-site-'));
@@ -31,10 +32,12 @@ if (!url) {
 const MIC = `if (location.protocol.startsWith('http')) navigator.mediaDevices.getUserMedia = async () => {
   const c = new AudioContext({ sampleRate: 48000 }), b = await c.decodeAudioData(Uint8Array.from(atob('${readFileSync(wav).toString('base64')}'), (x) => x.charCodeAt(0)).buffer), out = c.createMediaStreamDestination(), s = new AudioBufferSourceNode(c, { buffer: b });
   s.connect(out); await c.resume(); window.play = () => { s.start(); return b.duration; }; return out.stream; };`;
+/** What the engine itself wrote, with the time of each word, to measure again elsewhere. */
+const LINES = `window.LINES = []; { const W = window.Worker; window.Worker = class extends W { constructor(...a) { super(...a); this.addEventListener('message', ({ data: d }) => { if (d.k === 'line' && d.done) window.LINES.push(d); }); } }; }`;
 const browser = await launch(findChrome());
 try {
   const p = await (await Cdp.open(browser.ws)).page(MAC_LAPTOP);
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: MIC });
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${MIC}\n${LINES}` });
   const size = (width, height) => p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const shot = async (name) => writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
   const state = (s) => `['stopped', '${s}'].includes(document.documentElement.dataset.state)`;
@@ -57,7 +60,7 @@ try {
   await shot('3-marks-tv');
   await size(1440, 820);
   await shot('3-marks-laptop');
-  const got = await p.evaluate(`({ text: document.getElementById('said').dataset.text, plain: document.querySelector('.talk').textContent, marks: [...document.querySelectorAll('.mark')].map((b) => b.innerText.replace(/\\s+/g, ' ')) })`);
+  const got = await p.evaluate(`({ text: document.getElementById('said').dataset.text, plain: document.querySelector('.talk').textContent, lines: window.LINES, marks: [...document.querySelectorAll('.mark')].map((b) => b.innerText.replace(/\\s+/g, ' ')) })`);
   writeFileSync(join(out, 'said.json'), JSON.stringify({ ...got, took, sec, errors: p.errors }, null, 1));
-  console.log(JSON.stringify(got, null, 1), took, 'ms after the press');
+  console.log(got.text, took, 'ms after the press');
 } finally { await browser.stop(); home?.close(); }

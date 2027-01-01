@@ -12,8 +12,8 @@ const h1 = (textContent) => el('h1', { textContent }), p = (textContent, classNa
 const button = (textContent, id, onclick, className = '') => el('button', { type: 'button', id, textContent, onclick, className });
 const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { document.documentElement.dataset.ready = 'how-said'; document.documentElement.dataset.state = state; };
-/** Longer than this and it ends by itself: the sound is held in memory. */
-const MOST_SEC = 300;
+/** Longer than this and it ends by itself: the sound is held in memory, 4 MB a minute. Half an hour takes a few seconds to measure. */
+const MOST_SEC = 1800;
 /** What a microphone that is on never gives for long: even a quiet room hums. Below this for a few seconds it is muted, or gone. */
 const NOTHING = 1e-4, DEAF_SEC = 4;
 /** Long enough to have said something, s. */
@@ -110,8 +110,13 @@ function markOf(kind, label, word, sec) {
 const all = () => [...main.querySelectorAll('.mark')], wrong = () => all().filter((b) => b.ariaPressed === 'true');
 const tally = () => { const n = all().length, w = wrong().length; main.querySelector('#tally').textContent = `${n} ${n === 1 ? 'mark' : 'marks'}${w ? `, ${w} not true` : ''}. Press a mark that isn’t true.`; };
 
+/** The words with their times as the line has them written, commas and all. */
+function timed({ text, words }) {
+  const as = text.trim().split(/\s+/);
+  return words.map(([word, from, to], i) => ({ word: as.length === words.length ? as[i] : word, from, to }));
+}
 function finish(x, lines) {
-  const words = lines.flatMap((l) => l.words.map(([word, from, to]) => ({ word, from, to })));
+  const words = lines.flatMap(timed);
   const said = marks(measure(x, words));
   if (words.length < 5 && lines.map((l) => l.text).join(' ').split(' ').length > 9) { show(h1('It heard you, but not when'), p('The part of the listener that times your words didn’t come along. This is a fault of ours; your words are gone.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   if (words.length < 5) { show(h1('It heard almost nothing'), p('Is the right microphone picked? Click the icon left of the address to see.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
