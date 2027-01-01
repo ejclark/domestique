@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mjs",
+  "--out",
+  "{out}",
+  "--size",
+  "laptop,phone",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--steps",
+  "[{\"tap\":\"#start\",\"wait\":9,\"pic\":\"start\"},{\"say\":\"no\",\"wait\":6},{\"run\":60},{\"say\":\"ready\",\"wait\":6},{\"run\":25},{\"say\":\"done\",\"wait\":8},{\"say\":\"what's next\",\"wait\":9},{\"say\":\"make it fifteen pounds\",\"wait\":6},{\"say\":\"go back\",\"wait\":6},{\"say\":\"stop\",\"wait\":5},{\"say\":\"carry on\",\"wait\":6},{\"say\":\"end workout\",\"wait\":5},{\"say\":\"yes\",\"wait\":6},{\"say\":\"don't count this workout\",\"wait\":9,\"pic\":\"end\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 31
+}
