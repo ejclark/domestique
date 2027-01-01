@@ -1,6 +1,6 @@
 /** A plain button comes from the kit (ADR 0145): written by hand, it could say one thing and do another. A page holds, letter for letter, what action() writes. */
 import { action, type Press } from '../../../src/kit/press/button.ts';
-import { bare as said, lineAt, places, type Found } from '../../kit/code.ts';
+import { bare as said, isScript, lineAt, places, type Found } from '../../kit/code.ts';
 
 export const how = `src/kit/press/button.ts: action() writes text (a page's HTML holds what it writes), actionNode() makes an element. Held for a time: src/kit/hold.`;
 export const not = /^src\/kit\/press\//;
@@ -23,7 +23,7 @@ function written(t: string): Found[] {
     for (let i = m.index; i < t.length && !bare.endsWith('</button>'); i += 1) if (t[i] === '$' && t[i + 1] === '{') { const to = through(t, i + 1); bare += `{${/\b(icon|svg|picture\w*)\(|<\w/i.test(t.slice(i, to)) ? '<i' : ''}}`; i = to; } else bare += t[i];
     const [, tag, words] = /^<button((?:"[^"]*"|[^">])*)>([^]*)<\/button>$/.exec(bare) ?? [];
     if (tag === undefined || /aria-(pressed|current|haspopup)|role=/.test(tag) || !words.trim() || /<\w/.test(words) || /<i\}/.test(tag)) continue;
-    out.push({ line: lineAt(t, m.index), what: `a plain button, as text: ${bare}` });
+    out.push({ line: lineAt(t, m.index), what: `a plain button, as text: ${bare}`, always: true });
   }
   return out;
 }
@@ -39,7 +39,7 @@ function inPage(t: string): Found[] {
   for (const m of t.matchAll(/<button(?![\w-])((?:"[^"]*"|[^">])*)>([^]*?)<\/button>/g)) {
     const [whole, tag, words] = m, has: Record<string, string | true> = Object.fromEntries([...tag.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true]));
     if (has['data-part'] !== 'atom.action' && (!words.trim() || /<\w/.test(words) || has['aria-pressed'] || has['aria-current'] || has.role)) continue;
-    const { 'data-part': _, 'data-does': does, ...rest } = has, is = { does } as Press, tell = (says: string) => out.push({ line: lineAt(t, m.index), what: `${whole}\n  ${says}` });
+    const { 'data-part': _, 'data-does': does, ...rest } = has, is = { does } as Press, tell = (says: string) => out.push({ line: lineAt(t, m.index), what: `${whole}\n  ${says}`, always: has['data-part'] === 'atom.action' });
     for (const [k, v] of Object.entries(rest)) if (k === 'aria-expanded') is.open = v === 'true'; else if (k === 'aria-label') { const name = String(v); if (name.startsWith(words)) is.about = name.slice(words.length); else is.named = name; } else is[k] = v;
     try { const right = action(words, is); if (right !== whole) tell(`write it as ${right}`); } catch (e) { tell(`${(e as Error).message}${does ? '' : asked(words, is)}`); }
   }
@@ -48,7 +48,7 @@ function inPage(t: string): Found[] {
 /** Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called, not to a question such as closest('button'). Not seen: a tag name that is held in a value. */
 const MADE: [string, RegExp][] = [['makes a button', /(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g]];
 export function look(code: string, file: string): Found[] {
-  return file.endsWith('.html') ? inPage(said(code)) : /\.ts$/.test(file) ? [...written(code), ...places(said(code), MADE)] : [];
+  return file.endsWith('.html') ? inPage(said(code, file)) : isScript(file) ? [...written(code), ...places(said(code, file), MADE)] : [];
 }
 
 /** What stays pressed, picks one of several or holds a picture: what the kit doesn't have yet. */
@@ -65,13 +65,20 @@ export const known = [
   ['src/strength/position-ui.ts', 1, 'a step of the way in: the one he is on is marked'],
   ['src/strength/technique-ui.ts', 1, 'a picture of the lift with its name'],
   ['src/strength/tips.ts', 1, 'an arrow: a picture and no words'],
-  ...['shoulders', 'arms', 'core', 'chest', 'back', 'legs'].map((a) => ['strength.html', `id="body-${a}"`, 'picks one of six: body-ui.ts marks it']),
-  ['ride.html', 'id="plan-level"', 'shows a value, and its name can\'t hold it'],
-  ...['start', 'effort-down', 'effort-up', 'sheet-down', 'sheet-up'].map((id) => ['ride.html', `id="${id}"`, 'held: src/kit/hold draws it']),
-  ...['adj-narrow', 'adj-widen'].map((id) => ['ride.html', id, 'held: src/kit/hold draws it']),
+  ...['shoulders', 'arms', 'core', 'chest', 'back', 'legs'].map((a) => ['strength.html', `<button id="body-${a}" type="button">`, 'picks one of six: body-ui.ts marks it']),
+  ['ride.html', '<button id="plan-level" ', 'shows a value, and its name can\'t hold it'],
+  ...['start" class="start', ...['effort-down', 'effort-up', 'sheet-down', 'sheet-up'].map((id) => `${id}" class="effort-btn`), 'adj-narrow', 'adj-widen'].map((id) => ['ride.html', `<button id="${id}">`, 'held: src/kit/hold draws it']),
+];
+
+/** A lie on the kit's own, under a name that is known; one that only has such a name in it; and one as text in place of one made. */
+export const never = [
+  ...['<button id="start" class="start is-on" data-part="atom.action" data-does="run">Start</button>', '<button class="adj-narrow-too">Narrower</button>', '<button data-id="start">Go now</button>'].map((t) => ['ride.html', t]),
+  ['src/strength/front.ts', '`<button type="button">Go</button>`'],
 ];
 
 export const caught = [
+  "pick.accept = 'image/*';\nconst b = document.createElement('button');\n/** the next */", "label = 'a // b'; const b = document.createElement('button');", ['src/new.mts', "document.createElement('button')"], ['src/new.js', "document.createElement('button')"],
+  ['new.html', '<input type="file" accept="image/*"><button>Plain</button><style>/* x */</style>'],
   '`<p>a</p><button type="button" class="${on ? "a" : "b"}"${x > 1 ? \' disabled\' : \'\'}>Go ${n}</button>`',
   '`<button>${x // it\'s\n}Go</button>`',
   "document.createElement('button')", 'doc.createElement("button")', "el('button', { textContent: 'Go' })", "const b = make('button', { type: 'button', textContent: 'Copy report' });", 'h(\n  `button`, {})', "box.append(tag('button'))",

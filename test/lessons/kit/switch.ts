@@ -1,6 +1,6 @@
 /** A switch and a tick come from the kit (ADR 0149): the browser's own checkbox, and words that name the thing and not its state. A page holds, letter for letter, what the kit writes. */
 import { onOff, tick } from '../../../src/kit/switch/switch.ts';
-import { boxesMade, held, boxes, type Found } from '../../kit/code.ts';
+import { boxesMade, held, isScript, boxes, type Found } from '../../kit/code.ts';
 
 export const how = 'src/kit/switch/switch.ts: onOff() works at once, tick() is saved later or crosses a thing off. Several of a few that look like buttons: src/kit/pick.';
 export const not = /^src\/kit\//;
@@ -11,7 +11,7 @@ const inPage = (html: string): Found[] => boxes(html).filter((b) => b.is.type ==
   if (STATE.test(b.label)) throw new Error(`"${b.label}" says a state, not a thing`);
   return (part === 'atom.tick' ? tick : onOff)([b.label], { ...is, by, on: Boolean(checked) }).replace(/^<label>[^<]*|<\/label>$/g, '');
 }));
-export const look = (code: string, file: string): Found[] => (file.endsWith('.html') ? inPage(code) : /\.ts$/.test(file) ? boxesMade(code, 'switch') : []);
+export const look = (code: string, file: string): Found[] => (file.endsWith('.html') ? inPage(code) : isScript(file) ? boxesMade(code, file, 'switch') : []);
 
 export const known = [];
 

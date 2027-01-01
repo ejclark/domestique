@@ -19,12 +19,12 @@ const SIGNS: [string, RegExp][] = [
 ];
 
 export function look(code: string, file: string): Found[] {
-  const t = bare(code), out = file.endsWith('.css') ? [] : places(t, SIGNS);
+  const t = bare(code, file), out = file.endsWith('.css') ? [] : places(t, SIGNS);
   for (const m of t.matchAll(/<([a-z]+)((?:\s+[\w-]+="[^"]*"|\s+[\w-]+)*)>/g)) if (/\sdata-said\b/.test(m[2])) {
     const is: Parameters<typeof saidLine>[1] = { tag: m[1] as 'p', ...Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])) };
     let says = '';
     try { const right = saidLine('', is); if (right !== `${m[0]}</${m[1]}>`) says = `write it as ${right}`; } catch (e) { says = (e as Error).message; }
-    if (says) out.push({ line: lineAt(t, m.index), what: `${m[0]}\n  ${says}` });
+    if (says) out.push({ line: lineAt(t, m.index), what: `${m[0]}\n  ${says}`, always: true });
   }
   return out;
 }
@@ -59,7 +59,11 @@ export const known = [
   ['src/strength/position-ui.ts', 'setTimeout(() => stood.remove(), MELT', 'the picture before, melting into the next'],
 ];
 
+/** A reading that is known, and then says that the kit wrote it. */
+export const never = [['ride.html', '<section id="rests" data-said aria-live="polite">']];
+
 export const caught = [
+  ['new.html', '<input type="file" accept="image/*"><p role="status"></p><style>/* x */</style>'],
   '<p role="status"></p>', "<p role='alert'>x</p>", '`<p class="x" role=\\"status\\">${t}</p>`', "n.setAttribute('role', 'status')", 'n.setAttribute("aria-live", "polite")', "n.ariaLive = 'assertive'", "el('p', { role: 'alert' })", "el('p', { 'aria-live': 'polite' })", "n.role = 'status'",
     '<output id="x"></output>', "doc.createElement('output')", 'el("output", {})', "document.ariaNotify('Saved')", '<div class="x-toast">', "make('div', { className: 'snackbar' })", '<p id="alert">', "said.textContent = 'Copied.'", '$("x").textContent = "Couldn\'t copy here."', "n.innerHTML = '<b>Saved</b>'", 'n.textContent = `Ride saved`',
     "box.replaceChildren('Copied')", "el('p', { textContent: 'Not saved: no room.' })", 'setTimeout(() => note.remove(), 3000)', 'setTimeout(() => { n.hidden = true; }, 4000)', "setTimeout(() => n.classList.remove('up'), 2000)",

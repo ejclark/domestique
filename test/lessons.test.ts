@@ -11,7 +11,7 @@ import { files } from '../tools/ci/files.mts';
 import { wrongIn, type Judge } from './kit/code.ts';
 
 /** The app as it ships: the pages, their sheets and every script. The lesson has no say in this list. */
-const app = new Map([...files(/^[^/]+\.(html|css|ts)$/), ...files(/^src\/.*\.m?ts$/)].map((f) => [f, readFileSync(f, 'utf8')]));
+const app = new Map(files(/^(src\/.*|[^/]+)\.(html|css|m?[jt]s)$/, /\/vendor\//).map((f) => [f, readFileSync(f, 'utf8')]));
 const as = (piece: string | [string, string]): [string, string] => (typeof piece === 'string' ? ['src/new.ts', piece] : piece);
 
 for (const file of files(/^test\/lessons\/.*\.ts$/)) {
@@ -22,7 +22,7 @@ for (const file of files(/^test\/lessons\/.*\.ts$/)) {
     assert.ok(caught?.length && fine?.length, 'a lesson brings both: the fault as it stood, and work it must let pass');
     for (const was of caught) assert.ok(at(was).length, `missed: ${was}`);
     for (const ok of fine) assert.deepEqual(at(ok), [], `a false alarm: ${ok}`);
-    for (const no of never) assert.ok(at(no).some((x) => x.always), `a reason would excuse it: ${no}`);
+    for (const [f, no] of never) assert.ok(wrongIn(judge, f, no, app).some((x) => x.line), `a reason excuses it: ${f}, ${no}`);
     for (const [f, piece, why] of known) assert.ok(why.split(' ').length > 2, `${f}, ${piece}: say why it stays, in a few words`);
   });
 

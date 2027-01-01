@@ -1,5 +1,5 @@
 /** A clock or a length of time comes from the kit (ADR 0148): minutes and seconds were written in a dozen ways, and two of them disagreed on one screen. */
-import { bare, lines } from '../../kit/code.ts';
+import { bare, isScript, lines } from '../../kit/code.ts';
 
 export const how = `src/kit/time/clock.ts: left() for time to go, gone() for time that has passed, length() for how long something lasts, lengthSaid() for a voice, ran() for a clock that is fed once a second.`;
 export const not = /^src\/(lifter3d|kit\/time)\//;
@@ -9,7 +9,7 @@ const BY_HAND = [
   /toISOString\(\)\s*\.(slice|substring|substr)\(1[1-9]/, /minute: ?['"][^}]*second: ?['"]/, /DurationFormat/, // a date dressed as a clock
   /Math\.min\([^;\n]*?-[^;\n]*?,\s*(5000|5_000|5e3)\)/, /Math\.min\((5000|5_000|5e3|5),[^;\n]*-/, // a sleeping phone, capped by hand
 ];
-export const look = (code: string, file: string) => (/\.ts$/.test(file) ? lines(bare(code), BY_HAND) : []);
+export const look = (code: string, file: string) => (isScript(file) ? lines(bare(code, file), BY_HAND) : []);
 
 export const known = [
   ['src/format.ts', 'min % 60', 'hours and minutes of a night or a month, no seconds'], ['src/format.ts', '...(seconds ? { second', 'a time of day'], ['src/part-gauges.ts', 'min % 60', 'hours of sleep short of a goal'], ['src/summary.ts', '(sec % 3600) / 60', 'a total told in a sentence, rounded: "1 h 20 min"'],

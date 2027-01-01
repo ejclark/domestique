@@ -5,7 +5,8 @@
 import { bare, place, type Found } from '../../kit/code.ts';
 
 export const how = 'src/kit/hold: end.ts holds to end, repeat.ts holds to repeat. press.ts is the bare press, which says nothing of what it does: only those two take it.';
-export const not = /^src\/kit\/hold\//;
+/** The bare press, and the two that say what it does. */
+export const not = /^src\/kit\/hold\/(press|end|repeat)\.ts$/;
 /** A press beginning, by its name in quotes or as an on… of an element. contextmenu is what Android sends after a long press. */
 const DOWN = /(?<!new (?:Pointer|Mouse|Touch)?Event\(\s*)(['"`])(?:pointerdown|mousedown|touchstart|contextmenu)\1|\bon(?:pointerdown|mousedown|touchstart|contextmenu)\s*=/gi;
 const CLOCK = /\b(?:setTimeout|setInterval|requestAnimationFrame|timeStamp|performance\.now)\b/;
@@ -17,10 +18,10 @@ function statement(t: string, at: number): string {
   return t.slice(at);
 }
 export function look(code: string, file: string): Found[] {
-  const t = bare(code);
+  const t = bare(code, file);
   if (file.endsWith('.css')) return [];
   return [...[...t.matchAll(DOWN)].map((m) => (CLOCK.test(statement(t, m.index)) ? { ...place(t, m.index, 'times a press by itself'), always: true } : place(t, m.index, 'hears a press begin'))),
-    ...[...t.matchAll(/['"][^'"]*hold\/press\.[jt]s['"]/g)].map((m) => place(t, m.index, 'takes the bare press'))];
+    ...[...t.matchAll(/['"](?:[^'"]*hold|\.)\/press\.[jt]s['"]/g)].map((m) => ({ ...place(t, m.index, 'takes the bare press'), always: file !== 'src/ride-bar.ts' }))];
 }
 
 /** Drags, and notes that somebody is there: how many such places a file has, and what they are. */
@@ -43,8 +44,8 @@ export const caught = [
   "b.addEventListener('pointerdown', begin);\nfunction begin() { t = setInterval(step, 80); }", // the timer in a function elsewhere
   "b.addEventListener('mousedown', () => { at = Date.now(); }); b.addEventListener('mouseup', () => { if (Date.now() - at > 500) menu(); });", // timed when it lifts
   "for (const [type, fn] of [['touchstart', down], ['touchend', up]]) b.addEventListener(type, fn);", 'b.onpointerdown = down;', ['new.html', '<button onpointerdown="down()">Go</button>'],
-  "b.addEventListener('contextmenu', openMenu);", 'b.addEventListener("pointerdown", down);', "import { press } from './kit/hold/press.ts';",
+  "b.addEventListener('contextmenu', openMenu);", 'b.addEventListener("pointerdown", down);', "import { press } from './kit/hold/press.ts';", ['src/kit/hold/mine.ts', "import { press } from './press.ts';"],
 ];
 export const fine = ["b.addEventListener('click', () => setTimeout(go, 900));", "b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); setTimeout(up, 900);", '/* on pointerdown it waits: setTimeout */ // \'pointerdown\'', 'holdToRepeat(b, step);', "b.addEventListener('pointerup', go);", "import { holdToEnd } from './kit/hold/end.ts';"];
-/** A clock in a place that is known as a drag. */
-export const never = ["s.addEventListener('pointerdown', (e) => { drag(e); t = setTimeout(go, 500); });"];
+/** A clock in a place that is known as a drag, and the bare press in place of the drag. */
+export const never = ["s.addEventListener('pointerdown', (e) => { drag(e); t = setTimeout(go, 500); });", "import { press } from './kit/hold/press.ts';"].map((t) => ['src/gauge.ts', t]);

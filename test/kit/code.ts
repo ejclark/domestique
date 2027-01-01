@@ -5,11 +5,15 @@
 /** One place. always: no reason excuses it. */
 export type Found = { line: number, what: string, always?: boolean };
 
-const kept = (m: string) => m.replace(/[^\n]/g, ' '), seen = new Map<string, string>();
-/** Without what is only said about the code, every line and place kept. An address (https://) is no comment. */
-export function bare(code: string): string {
-  if (!seen.has(code)) seen.set(code, code.replace(/\/\*[^]*?\*\/|<!--[^]*?-->|(?<=^|[\s;,{}()])\/\/.*$/gm, kept));
-  return seen.get(code)!;
+export const isScript = (file: string): boolean => /\.m?[jt]s$/.test(file);
+const seen = new Map<string, string>();
+/** What is only said about the code: in a page, in a sheet, in a script. There a line's own text goes first: 'image/*' and 'a // b' open no comment, and what follows them is code. */
+const REMARK = { html: /<!--[^]*?-->/g, css: /\/\*[^]*?\*\//g, script: /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|(?<!\w)\/\*[^]*?\*\/|(?<=^|[\s;,{}])\/\/.*$/gm };
+/** Without its remarks, every line and place kept. */
+export function bare(code: string, file: string): string {
+  const as = file.endsWith('.html') ? 'html' : file.endsWith('.css') ? 'css' : 'script', key = as + code;
+  if (!seen.has(key)) seen.set(key, code.replace(REMARK[as], (m) => (/^['"]/.test(m) ? m : m.replace(/[^\n]/g, ' '))));
+  return seen.get(key)!;
 }
 export const lineAt = (t: string, i: number): number => t.slice(0, i).split('\n').length;
 /** A place in the code, with the words round it: from the tag it stands in, or the start of its line. */
@@ -26,8 +30,8 @@ const KIND = { number: 'number', range: 'number', checkbox: 'switch', radio: 'pi
 export const partOf = (tag: string, type = 'text'): string => (tag === 'textarea' ? 'type' : tag === 'select' ? 'pick' : tag === 'input' ? KIND[type] ?? 'type' : '');
 
 /** The boxes that a script makes by hand and that would be this part: in text, by a call of any name, by a property, by an attribute. */
-export function boxesMade(code: string, want: string): Found[] {
-  const t = bare(code), out: Found[] = [];
+export function boxesMade(code: string, file: string, want: string): Found[] {
+  const t = bare(code, file), out: Found[] = [];
   const put = (part: string, m: RegExpMatchArray) => { if (part === want) out.push(place(t, m.index!, 'made by hand')); };
   for (const m of t.matchAll(/<(input|textarea|select)\b((?:\$\{[^}]*\}|[^>])*)>/g)) put(partOf(m[1], /\btype=\\?["']?(\w+)/.exec(m[2])?.[1]), m);
   for (const m of t.matchAll(/(?<![.\w$])(?:[\w$]+\.)?(?!closest|matches|querySelector|getElementsByTagName|querySelectorAll)[\w$]+\(\s*(['"`])(input|textarea|select)\1([^]{0,80})/g)) if (!/addEventListener|dispatchEvent|removeEventListener|new Event|Event\(|\$\(/.test(m[0].slice(0, 30))) put(partOf(m[2], /\btype['"]?\s*[:=,]\s*['"`](\w+)/.exec(m[3])?.[1]), m);
@@ -41,7 +45,7 @@ export function boxesMade(code: string, want: string): Found[] {
 export type Box = { tag: string, is: Record<string, any>, whole: string, label: string, line: number };
 /** Each box in a page, with the words of the label round it. */
 export function boxes(html: string): Box[] {
-  const t = bare(html), out: Box[] = [];
+  const t = bare(html, '.html'), out: Box[] = [];
   for (const m of t.matchAll(/<(input|textarea|select)\b((?:"[^"]*"|[^">])*)>(?:([^]*?)<\/\1>)?/g)) {
     const own = m[1] === 'input' ? `<input${m[2]}>` : m[0];
     const before = t.slice(0, m.index), at = before.lastIndexOf('<label'), inside = at > before.lastIndexOf('</label>') && !/<(input|select|textarea)\b/.test(before.slice(at)); // a label names the first box in it alone
@@ -60,8 +64,8 @@ export function held(b: Box, write: () => string): Found[] {
 /** A judge: what it finds, work it must stop and work it must let pass (a piece of code, or a file's name and what is in it). */
 export type Judge = {
   look: (code: string, file: string, app: Map<string, string>) => Found[], caught: (string | [string, string])[], fine: (string | [string, string])[],
-  /** What to take instead, its own home, what no reason excuses. */
-  how?: string, not?: RegExp, never?: string[],
+  /** What to take instead; its own home; and work that no known place excuses, in the file that has one. */
+  how?: string, not?: RegExp, never?: [string, string][],
   /** Places that may stay: the file, a piece of the text or how many there are, and why. */
   known?: [string, string | number, string][],
 };

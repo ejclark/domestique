@@ -1,6 +1,6 @@
 /** A field comes from the kit (ADR 0149): a name that stays while somebody types, and a fault said beside it. A page holds, letter for letter, what field() writes. */
 import { copyBox, field } from '../../../src/kit/type/field.ts';
-import { boxesMade, held, boxes, type Found } from '../../kit/code.ts';
+import { boxesMade, held, isScript, boxes, type Found } from '../../kit/code.ts';
 
 export const how = 'src/kit/type/field.ts: field() or fieldNode() (a page\'s HTML holds what it writes), copyBox() for words to take out by hand.';
 export const not = /^src\/kit\//;
@@ -8,7 +8,7 @@ const inPage = (html: string): Found[] => boxes(html).filter((b) => b.tag === 't
   const { type, 'data-part': part, 'aria-describedby': says, 'aria-label': named, 'aria-labelledby': by, readonly, ...is } = b.is;
   return part === 'atom.copybox' ? copyBox({ named, ...is }) : field(named || by ? null : b.label ? [b.label] : null, { kind: b.tag === 'textarea' ? 'long' : type, says, named, by, ...is }).replace(/^<label>[^<]*|<\/label>$/g, '');
 }));
-export const look = (code: string, file: string): Found[] => (file.endsWith('.html') ? inPage(code) : /\.ts$/.test(file) ? boxesMade(code, 'type') : []);
+export const look = (code: string, file: string): Found[] => (file.endsWith('.html') ? inPage(code) : isScript(file) ? boxesMade(code, file, 'type') : []);
 
 /** Boxes of their own that stay. None today. A file picker is the browser's own and has no part. */
 export const known = [];

@@ -1,6 +1,6 @@
 /** A live number, and where it is against its target, comes from the kit (ADR 0148): the strap came off and one view said 0 while another showed a dash. */
 import { LOST, SILENT } from '../../../src/kit/read/reading.ts';
-import { bare, lines } from '../../kit/code.ts';
+import { bare, isScript, lines } from '../../kit/code.ts';
 
 export const how = `src/kit/read/reading.ts: whole() and shown() for the number, NONE where there is none, sits() for where it is against its target, LOST and SILENT for a sensor that is gone.`;
 export const not = /^src\/(lifter3d|kit\/read|strength)\//;
@@ -11,13 +11,14 @@ const BY_HAND = [
   /\b(live|last|snap)\??\.(watts|hr|rpm)\s*(\?\?|\|\|)\s*0/, /Number\((live|last)\.(watts|hr|rpm)\)|[^\w.]\+(live|last)\.(watts|hr|rpm)\b/, // a missing one turned into nought
   new RegExp(`['"\`>](${words})\\b`), // a lost sensor, named by hand
 ];
-export const look = (code: string, file: string) => (/\.ts$/.test(file) ? lines(bare(code), BY_HAND) : []);
+export const look = (code: string, file: string) => (isScript(file) ? lines(bare(code, file), BY_HAND) : []);
 
 export const known = [
   ['src/parts.ts', 'return v < band[0] ?', 'Today\'s gauges: hours of sleep and the like, with their decimals'], ['src/part-atoms.ts', "'–'", 'the same gauges\' own dash'], ['src/two-mics.ts', "'–'", 'a table of seconds on a test page'], ['pulse.ts', "set('cadence'", 'how often we release, in the cockpit'],
 ];
 
 export const caught = [
+  "const h = `<div style=\"background:url(//a.b/c.png)\">${v ?? '--'}</div>`;", "const a = '<!--', c = v ?? '--', z = '-->';", ['src/new.mts', "v ?? '--'"], ['src/new.js', "v ?? '--'"],
   "el.textContent = v ?? '--';", 'el.textContent = v ?? "--";', 'el.textContent = `${v ?? `--`}`;', "const DASH = '--';", "return '—';", "x = v ?? '-';", 'if (v < band[0]) push();', "const at = v > band.hi ? 'over' : 'on';", 'const ok = live.watts >= aimBand[0];', 'if (band[0] > live.watts) push();',
   'if (band.lo > v) push();', 'draw(live.watts ?? 0);', 'draw(live.hr || 0);', 'const w = Number(live.watts);', 'const w = +live.watts;', "text('strap lost');", '`<text>no heart signal</text>`', 'const t = `pedals lost: wake them`;', 'if (v<band[ 0 ]) push();', 'const o = { lost: "no power signal" };',
 ];
