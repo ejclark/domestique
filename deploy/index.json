@@ -1,5 +1,11 @@
 [
   {
+    "sha": "37d80b0",
+    "at": "2027-01-01T08:12:00.408Z",
+    "run": "53111208276",
+    "note": "Have Coach review how the code is built, as a one-way ratchet; Read both versions whole, so moved code can't slip past the ratchet. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "c5dfafc",
     "at": "2027-01-01T07:52:37.773Z",
     "run": "53109317564",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T23:03:40.221Z",
     "run": "53052321878",
     "note": "Rehearse a whole workout on two screens at once; Know one rest from the next by the sets behind it; Let the pictures arrive before they are taken; +3 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "ddce5d0",
-    "at": "2026-12-31T22:15:05.251Z",
-    "run": "53046743038",
-    "note": "Let the rehearsed ride day take its pictures without waiting on its own clock; Have the stand-in for Claude skip a song, not a question asked after one. Nothing to rate: docs/test/tooling only."
   }
 ]

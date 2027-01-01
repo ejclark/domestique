@@ -1,0 +1,36 @@
+{
+  "before": "c5dfafc923d712dfd462abf7ef27f9a425b2baae",
+  "after": "37d80b08fdd9c87b162adf2d1af946409e72e02f",
+  "paths": 16,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      ".claude/agents/.claude-plugin/plugin.json",
+      ".claude/agents/hooks/hooks.json",
+      ".claude/agents/hooks/review.mjs",
+      ".github/workflows/deploy.yml",
+      "CLAUDE.md",
+      "docs/adr/0154-coach-reviews-how-the-code-is-built.md",
+      "docs/adr/README.md",
+      "docs/lessons/a-finding-called-noise-before-it-was-read.md",
+      "package-lock.json",
+      "package.json",
+      "test/ship/coach.test.ts",
+      "tools/ci/push.mts",
+      "tools/coach/health.mts",
+      "tools/coach/layers.json",
+      "tools/coach/ratchet.mts",
+      "tsconfig.json"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 10
+  },
+  "skipped": [],
+  "kept": []
+}
