@@ -3,7 +3,7 @@
  * Each feature makes its note and hands it in; which of them shows is decided here, by ORDER, and nowhere else. One shows at a time. The others wait behind a button that counts them, so that nothing takes its
  * place while he reads or taps, and nothing he may want is out of reach. A note stands until what it says is over, or it was answered: none goes away by a clock.
  * Not for the answer to a press (src/kit/say/said.js), a question that holds the page (src/kit/open), or a reading.
- * On the page: what holds them has data-part="atom.notes", and data-more while others wait.
+ * On the page: what holds them has the class notes, and data-more while others wait. It is no part with a name: then the checks of every piece would stop at it, and not look at the notes in it.
  */
 import { actionNode } from '../press/button.js';
 import { hear } from './said.js';
