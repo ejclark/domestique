@@ -1,0 +1,6 @@
+0 kinds of piece in 0 looks: 0 from the library, 0 new on purpose, 0 not accounted for. Nothing new. 5.4 s
+FAIL  what opens and shuts does both, and gives the place back  44441 ms  timed out waiting for the step's target, at Adjust, /ride.html complete: OVERVIEW POWERW 130 Z2 Endurance CADENCErpm 85 HEARTbpm 114 Push +19 bpm Z2 Z1 Z3 Z4 Z5 0:30 SIM Pause Pause to finish; waiting for nothing; render :172; 2 did not load, first 404 http://127.0.0.1:45091/favicon.ico
+pass  every piece on every screen is accounted for  5441 ms
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":79908,"results":[{"name":"what opens and shuts does both, and gives the place back","device":"pixel6","ok":false,"ms":44441,"why":"timed out waiting for the step's target, at Adjust, /ride.html complete: OVERVIEW POWERW 130 Z2 Endurance CADENCErpm 85 HEARTbpm 114 Push +19 bpm Z2 Z1 Z3 Z4 Z5 0:30 SIM Pause Pause to finish; waiting for nothing; render :172; 2 did not load, first 404 http://127.0.0.1:45091/favicon.ico","errors":[]},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":5441,"why":""}]}
+(node:2439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
