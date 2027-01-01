@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "ride views agree"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 31
+}

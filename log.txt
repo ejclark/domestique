@@ -1,0 +1,14 @@
+FAIL  the ride views agree on one moment  5800 ms  10 where the views don't agree:
+on target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+far over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+between two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+a strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+the pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":27819,"results":[{"name":"the ride views agree on one moment","device":"pixel6","ok":false,"ms":5800,"why":"10 where the views don't agree:\non target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\na hair under the target: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nfar over: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nbetween two seconds: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\na strap off the skin: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe strap quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe strap back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe phone slept a minute: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe phone's clock went back: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data\nthe pedals quiet: the walk never saw all, only overview, pwr, heart, dial, lap, workout, data","errors":[]}]}
+(node:2742) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
