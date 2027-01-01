@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-/** Scratch: does he stand sooner in this commit than in another, as a phone gets both? node tools/lifter3d/two.mts <other commit> [times] */
+/**
+ * Does the 3D lifter stand sooner in this commit than in another, as a slow phone gets both? Built by the release's own script and opened in turns on one machine, about 20 s a visit:
+ *   node tools/look/ask.mts run tools/lifter3d/two.mts <the other commit, whole> [4]
+ */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -17,11 +17,9 @@
  */
 import { setWears, wears } from './wears.ts';
 import { cutAt, framed } from './frame.ts';
-import { asked, card, found } from './early.ts';
 import { isMove } from '../lifter3d/moves/index.ts';
 
-export { IN_3D, asked, noCard } from './early.ts';
-
+export const IN_3D = true;
 export const MOVED = [
   'split-squat', 'rfe-split-squat', 'rfe-1half', 'goblet-squat', 'db-squat', 'bodyweight-squat', 'reverse-lunge', 'leg-extension', 'leg-curl', 'calf-raise', 'calf-raise-bw',
   'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
@@ -48,9 +46,15 @@ export function slowness(most = SLOW_MS, over = SLOW_FOR) {
     clear() { list = []; sum = 0; },
   };
 }
+/** @param search the address's own part */
+export function asked(search: string = globalThis.location?.search, on = IN_3D): 'off'|'on'|'any' {
+  const v = new URLSearchParams(search ?? '').get('lifter');
+  return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
+}
+
 let mode = null; let live = null; let canvas = null; let marks = null; let why = ''; const ids = new Set(); let wanted = []; let loading = null; let was = 0; let shot = null;
 const took = { loadMs: 0, frameMs: 0, loads: 0 };
-const seen = { openMs: 0, at: 0, quality: '', pictures: 0, ms: 0, slow: 0 };
+const seen = { openMs: 0, at: 0, card: '', quality: '', pictures: 0, ms: 0, slow: 0 };
 /** A picture this late is one the eye catches, ms. */
 const LATE_MS = 50;
 const pace = slowness();
@@ -107,6 +111,15 @@ function besides(host, { left, right, top, bottom }, mirrored) {
 }
 
 
+/** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns what is wrong, or '' */
+export function noCard(make: (...a: any[]) => any = () => document.createElement('canvas')): string {
+  const gl = make().getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return 'no graphics card for 3D';
+  const info = gl.getExtension('WEBGL_debug_renderer_info'), name = seen.card = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+  gl.getExtension('WEBGL_lose_context')?.loseContext(); // a page may hold only so many
+  return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
+}
+
 /** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.ts QUALITY). */
 export const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
 
@@ -140,7 +153,7 @@ async function load(first) {
 }
 /** Everything that is wanted, one lift after the other: the one that is wanted first is always next. */
 async function loadAll() {
-  if (!live && mode !== 'any') { const none = card(); if (none) return stop(none); }
+  if (!live && mode !== 'any') { const none = noCard(); if (none) return stop(none); }
   for (let next; !why && (next = wanted.find((id) => !ids.has(id))); ) {
     if (!live) await load(next);
     else { await live.add(next); if (live) ids.add(next); }
@@ -253,7 +266,7 @@ export const has = (ex) => Boolean(live && ids.has(ex));
 export function figures() {
   if (!mode || mode === 'off') return null;
   const one = (v) => Math.round(v * 10) / 10, { pictures: n } = seen;
-  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, man: state().man, card: found.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
+  return { ready: seen.at ? one(seen.openMs / 1000) : null, at: seen.at || null, load: one(took.loadMs / 1000), tried: took.frameMs, quality: seen.quality, man: state().man, card: seen.card.slice(0, 80), shown: n, gap: n ? one(seen.ms / n) : null, late: n ? one((100 * seen.slow) / n) : null, flat: why };
 }
 export const state = () => ({ on: mode, ready: Boolean(live), man: live ? (live.filmed() ? 'film' : 'drawn') : null, why, ...took, fps: pace.mean() ? Math.round(1000 / pace.mean()) : 0, now: live?.at() ?? null, shot });
 /** The picture on screen once more, for the check that takes a photo of it. */

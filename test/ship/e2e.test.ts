@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { partOf, shares } from '../../tools/e2e/parts.mts';
 import { Cdp, waited, e2e, findChrome, liveToo, serve, SCENARIOS, turns } from '../../tools/e2e/run.mts';
-import { traffic } from '../../tools/lifter3d/phone.mts';
+import { telling, traffic } from '../../tools/lifter3d/phone.mts';
 
 test('without Chrome the run is skipped with a clear line, not failed', async () => {
   assert.equal(findChrome({ CHROME: '' }), null);
@@ -158,6 +158,10 @@ test('the live site is asked what it can answer, and never what a stand-in on th
 });
 
 // Dec 27: in one run of a release "the page never got ready". The same happened with a page of 290 made-up files: Chrome's own brake on the network hangs.
+test('the phone timing knows when he stands in a bundle too: the line that notes it is still written the way it looks for', () => {
+  assert.equal(telling(readFileSync(new URL('../../src/strength/in3d.ts', import.meta.url), 'utf8')).split('window.stands??=[]').length, 2);
+});
+
 test('a hung network brake is told from a page that never opens', () => {
   const told = (events, wait = 20000) => {
     let now = 0;
