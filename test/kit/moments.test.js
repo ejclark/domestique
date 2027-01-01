@@ -18,6 +18,7 @@ import { feedGroups } from '../../src/data-feed.js';
 import { feed, numbersOf, stepFacts, stripsNow } from '../../src/cluster-views.js';
 import { coreStrip } from '../../src/clusters.js';
 import { powerModel, powerSvg } from '../../src/power-view.js';
+import { StepLog, storyHtml, storyRows } from '../../src/story.js';
 import { Reserve } from '../../src/zones.js';
 
 const ftp = 212, maxHr = 186, anchors = { power: ftp, hr: maxHr };
@@ -39,11 +40,11 @@ function views({ live: l, mode = 'power', idx = 1, goneMs = 30000, stepMs }) {
     bars: words(zoneBarsSvg({ live, ftp, maxHr, band: { [mode]: band }, lead: mode, leftMs: plan.left(), stepKind: step.kind }).svg), data: feedGroups({ live, snap, ftp, maxHr, mode, step: facts }).flatMap((g) => g.rows.map((row) => row.join(': '))),
     lanes: words(traceSvg({ live, history: [], now: 0, ftp, maxHr, ahead: { [mode]: [{ s0: 0, s1: 60, lo: band[0], hi: band[1] }] }, lead: mode, stepKind: step.kind }).svg), trial: words(powerSvg(powerModel({ watts: live.watts, ftp, reserve: new Reserve(ftp), zonesMs: [0, 0, 0, 0, 0, 0, 0] }))),
   };
-  return Object.assign(w, { all: Object.entries(w) });
+  return Object.assign(w, { all: Object.entries(w), workout: words(storyHtml(storyRows(plan, new StepLog(), ftp, maxHr, live), ftp, maxHr, mode)).filter((s) => / left$/.test(s)) }); // the list of steps: its clock alone
 }
 const CLOCK = /\b(?:\d+:)?\d{1,2}:\d\d\b/g;
 /** Every clock that counts this step down, by view. */
-const clocks = (v) => Object.fromEntries(['loop', 'step row', 'dial', 'overview', 'bars', 'data'].map((k) => [k, v[k].find((s) => CLOCK.test(s) && !(CLOCK.lastIndex = 0))?.match(CLOCK)[0]]));
+const clocks = (v) => Object.fromEntries(['loop', 'step row', 'dial', 'overview', 'bars', 'data', 'workout'].map((k) => [k, v[k].find((s) => CLOCK.test(s) && !(CLOCK.lastIndex = 0))?.match(CLOCK)[0]]));
 const PUSH = /push \+|more$|go harder|^push above|pick it up/i, EASE = /ease -|less$|ease off|^ease under/i, HOLD = /on target|hold it|resting right/i;
 /** Which way each view that coaches sends him. */
 const asks = (v) => Object.fromEntries(['loop', 'dial', 'overview', 'power', 'heart', 'bars', 'lanes'].map((k) => [k, [...new Set(v[k].map((s) => (HOLD.test(s) ? 'hold' : PUSH.test(s) ? 'push' : EASE.test(s) ? 'ease' : null)).filter(Boolean))].join()]).filter(([, s]) => s));

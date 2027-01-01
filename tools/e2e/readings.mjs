@@ -69,8 +69,8 @@ export const readingsScenario = {
     await p.evaluate(`{ let n = 0; Object.defineProperty(rehearsal.ble, 'watts', { configurable: true, get: () => ((n += 1) % 6 < 2 ? ${lo - 1} : ${lo}), set(v) { Object.defineProperty(rehearsal.ble, 'watts', { value: v, writable: true, configurable: true }); } }); }`);
     await moment('a hair under the target', {}, 12000, { number: String(lo), way: 'hold' });
     await moment('far over', { watts: hi + 90 }, 12000, { number: String(hi + 90), way: 'ease' });
-    // between two seconds: a tap on the phone held one look back by 0.4 s, so each from here on falls nearer to the next second than to the one it is in
-    await p.evaluate('rehearsal.sleep(400)'); await moment('between two seconds', { watts: Math.round((lo + hi) / 2) }, 12000, { way: 'hold' });
+    // between two seconds: a busy phone looks 0.4 s late each time, so one of the three falls nearer to the second it is coming to than to the one it is in
+    for (const n of [1, 2, 3]) { await p.evaluate('rehearsal.sleep(1400)'); await moment(`between two seconds, ${n}`, { watts: Math.round((lo + hi) / 2) }, n === 1 ? 12000 : 2000, { way: 'hold' }); }
     await moment('a strap off the skin', { hr: 0 }, 2000, { gone: 'hr' });
     await moment('the strap quiet', {}, 8000, { gone: 'hr' });
     await moment('the strap back', { hr: 150 }, 4000, { way: 'hold' });
