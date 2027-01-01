@@ -1,0 +1,362 @@
+[
+ {
+  "name": "now-easy-laptop",
+  "words": 99,
+  "smallest": 16.1,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Starter weights, not yours yet",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [
+   "Sign in for your own"
+  ],
+  "scroll": true,
+  "text": "Lifting Today, Wednesday Easy day about 34 min Start Plan and settings Starter weights, not yours yet Sign in for your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Squat no weight legs 3 10-15 Bench press 20 lb chest 3 8-12 each hand One-arm row 15 lb back 2 8-12 each side Incline press 15 lb chest 3 8-12 each hand Curl 8 lb arms 2 10-15 each hand Your plan starts Monday Today Easy day Thu rest Fri rest Sat rest Sun rest Mon Bench and rows Tue Thighs and calves",
+  "errors": []
+ },
+ {
+  "name": "side-easy-laptop",
+  "words": 54,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 27,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "now-easy-phone",
+  "words": 61,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how."
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Starter weights. Sign in Plan Easy day Wed, Jan 6 Start The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Squat no weight 3 13 Bench press 20 lb each 3 10 One-arm row 15 lb 2 10 Incline press 15 lb each 3 10 Curl 8 lb each 2 13",
+  "errors": []
+ },
+ {
+  "name": "side-easy-phone",
+  "words": 53,
+  "smallest": 13,
+  "small": [
+   "Wed",
+   "Thu",
+   "Fri"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 27,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "now-easy-tv",
+  "words": 99,
+  "smallest": 20.2,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Starter weights, not yours yet",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [
+   "Sign in for your own"
+  ],
+  "scroll": true,
+  "text": "Lifting Today, Wednesday Easy day about 34 min Start Plan and settings Starter weights, not yours yet Sign in for your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Squat no weight legs 3 10-15 Bench press 20 lb chest 3 8-12 each hand One-arm row 15 lb back 2 8-12 each side Incline press 15 lb chest 3 8-12 each hand Curl 8 lb arms 2 10-15 each hand Your plan starts Monday Today Easy day Thu rest Fri rest Sat rest Sun rest Mon Bench and rows Tue Thighs and calves",
+  "errors": []
+ },
+ {
+  "name": "side-easy-tv",
+  "words": 54,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 27,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Easy Start 34 min Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "now-finished-laptop",
+  "words": 120,
+  "smallest": 16.1,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Thighs and calves: 14 sets in 31 min.",
+   "Next: Incline and curls on Thursday, about 30 min.",
+   ": Incline and curls",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Thighs and calves",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Tuesday Done Thighs and calves: 14 sets in 31 min. Next: Incline and curls on Thursday, about 30 min. Start early Incline and curls Plan and settings Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today Thighs and calves Wed rest Thu Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows",
+  "errors": []
+ },
+ {
+  "name": "side-finished-laptop",
+  "words": 31,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-finished-phone",
+  "words": 66,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [
+   "Done today. Next one on Thursday ›",
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Done today. Next one on Thursday Plan Incline Start early The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Incline press 15 lb each 3 10 Curl 12.5 lb each 2 11 Supported row 20 lb each 3 10 Lateral raise 5 lb each 2 16 Overhead triceps 8 lb 2 13 Pull-apart medium 2 18",
+  "errors": []
+ },
+ {
+  "name": "side-finished-phone",
+  "words": 30,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-finished-tv",
+  "words": 120,
+  "smallest": 20.2,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Thighs and calves: 14 sets in 31 min.",
+   "Next: Incline and curls on Thursday, about 30 min.",
+   ": Incline and curls",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Thighs and calves",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Tuesday Done Thighs and calves: 14 sets in 31 min. Next: Incline and curls on Thursday, about 30 min. Start early Incline and curls Plan and settings Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today Thighs and calves Wed rest Thu Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows",
+  "errors": []
+ },
+ {
+  "name": "side-finished-tv",
+  "words": 31,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Thighs Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-sunday-laptop",
+  "words": 106,
+  "smallest": 16.1,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Next: Bench and rows tomorrow, about 35 min.",
+   ": Bench and rows",
+   "Bench and rows",
+   "Thighs and calves",
+   "Incline and curls",
+   "Hips and core"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Sunday Rest day All done this week. Next: Bench and rows tomorrow, about 35 min. Start early Bench and rows Plan and settings Gym buddy can't chat Spare day? Do the bonus Bench press 20 lb chest 4 8-12 each hand One-arm row 20 lb back 4 8-12 each side Close-grip press 12.5 lb arms 3 10-12 each hand Hammer curl 12.5 lb arms 3 10-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand All 4 done this week Today rest Mon Bench and rows Tue Thighs and calves Wed rest Thu Incline and curls Fri Hips and core Sat rest",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-laptop",
+  "words": 32,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-sunday-phone",
+  "words": 62,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how."
+  ],
+  "out": [],
+  "press": 19,
+  "low": [],
+  "scroll": true,
+  "text": "Rest day. Next one tomorrow Plan Bench Start early The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Bench press 20 lb each 4 10 One-arm row 20 lb 4 10 Close-grip press 12.5 lb each 3 11 Hammer curl 12.5 lb each 3 11 Lateral raise 5 lb each 2 16",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-phone",
+  "words": 31,
+  "smallest": 13,
+  "small": [
+   "Sun",
+   "Mon",
+   "Tue"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-sunday-tv",
+  "words": 106,
+  "smallest": 20.2,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Next: Bench and rows tomorrow, about 35 min.",
+   ": Bench and rows",
+   "Bench and rows",
+   "Thighs and calves",
+   "Incline and curls",
+   "Hips and core"
+  ],
+  "out": [],
+  "press": 10,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Sunday Rest day All done this week. Next: Bench and rows tomorrow, about 35 min. Start early Bench and rows Plan and settings Gym buddy can't chat Spare day? Do the bonus Bench press 20 lb chest 4 8-12 each hand One-arm row 20 lb back 4 8-12 each side Close-grip press 12.5 lb arms 3 10-12 each hand Hammer curl 12.5 lb arms 3 10-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand All 4 done this week Today rest Mon Bench and rows Tue Thighs and calves Wed rest Thu Incline and curls Fri Hips and core Sat rest",
+  "errors": []
+ },
+ {
+  "name": "side-sunday-tv",
+  "words": 32,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 15,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Rest Sun Rest Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Add a workout Bench 35 min Easy 34 min Bonus 18 min",
+  "errors": []
+ }
+]
