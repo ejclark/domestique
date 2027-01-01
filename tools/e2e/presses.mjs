@@ -81,6 +81,7 @@ export const pressesScenario = {
         used = !now || now.at !== was.at || now.boxes !== was.boxes || JSON.stringify(now.kept) !== JSON.stringify(was.kept);
         if (why) bad.push(`${where}: "${b.words}" (${b.does}): ${why}`);
       }
+      if (used || where === screens.at(-1)[0]) await open(); // left as it was found: the look at every piece on the page comes after
     }
     if (screens === PRESSED && pressed < LEAST) bad.push(`only ${pressed} buttons pressed${gone.length ? `; gone when it came to them: ${gone.join(', ')}` : ''}`);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
