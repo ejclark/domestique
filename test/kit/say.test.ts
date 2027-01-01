@@ -148,7 +148,6 @@ const OTHERS = {
   'id="said"': 'a page of one screen at a time, read whole at each step',
   "shout.setAttribute('role', 'alert')": 'not moved yet: the talk page says that it hears nothing',
   "told.setAttribute('role', 'status')": 'not moved yet: the talk page says how the talk stands',
-  "line.setAttribute('role', 'alert')": 'what is wrong with a box, under that box: src/kit/type/field.ts sayWrong()',
   'id="two"': 'a page of one screen at a time, read whole at each step',
   'id="dn"': 'the dish itself: a swipe puts the next one in its place',
   'class="gear-lost"': 'a sign in the corner: an icon and one word',

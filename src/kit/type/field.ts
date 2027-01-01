@@ -5,6 +5,7 @@
  * Ways in: the phone's own keyboard, paste, its own voice typing, its own wheels for a day and a time.
  * On the page: data-part="atom.field"; a box that only holds words to copy is atom.copybox.
  */
+import { say, saidNode } from '../say/said.ts';
 import { boxed, marks, node, text } from '../write.ts';
 
 const KINDS = ['text', 'password', 'date', 'time'];
@@ -44,16 +45,13 @@ export function sayWrong(box: any, words: string|null) {
     return;
   }
   box.setAttribute('aria-invalid', 'true');
-  if (own) { own.textContent = words; return; }
+  if (own) return say(own, words, { again: true });
   const at = id?.startsWith('wrong-') ? id : `wrong-${box.id || (lines += 1)}`; // a box with no id of its own gets a line of its own too
   let line = doc.getElementById(at);
   if (!line) {
-    line = doc.createElement('small');
-    line.id = at;
-    line.className = 'kit-wrong';
-    line.setAttribute('role', 'alert');
+    line = saidNode('', { tag: 'small', id: at, class: 'kit-wrong' }, doc);
     (box.closest('label') ?? box).after(line);
     box.setAttribute('aria-describedby', at);
   }
-  line.textContent = words;
+  say(line, words, { again: true });
 }

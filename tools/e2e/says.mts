@@ -84,6 +84,7 @@ export const ANSWERS = [
   ['the same, refused', 'ride.html#build', `window.__refuse = true; ${click('diag-copy')}`, '#diag-note', /^Couldn't copy here/, 'same'],
   ['laps by themselves', 'ride.html#prefs', type('auto-lap-unit', 'min'), '#auto-lap-said', /^A lap closes every/],
   ['a lap too long', 'ride.html#prefs', type('auto-lap', '9999'), '#auto-lap-said', /^From 1 to 180\./, 'same'],
+  ['a heart rate too high', 'ride.html#prefs', type('max-hr', '9999'), '#wrong-max-hr', /^From \d+ to \d+\./, 'same'],
   ['a file that is no ride', 'ride.html#prefs', `{ const d = new DataTransfer(), i = document.getElementById('fit-files'); d.items.add(new File(['x'], 'x.fit')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); }`, '#fit-result', /^No Garmin rides found/],
   ['no key for intervals.icu', 'ride.html#prefs', click('icu-connect'), '#icu-head', /^Paste your API key first/],
   ['the wrong kind of key', 'ride.html#prefs', `document.getElementById('talk-key').value = 'zzz'; ${click('talk-save')}`, '#talk-state', /\w{3}/],

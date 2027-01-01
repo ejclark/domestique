@@ -28,7 +28,7 @@ test('what is wrong is said under it and by the box itself, and goes when it is 
   box.id = 'k'; label.append('Key', box); doc.body.append(label);
   sayWrong(box, 'That is no key.'); sayWrong(box, 'Still no key.');
   const line = doc.getElementById('wrong-k');
-  assert.deepEqual([doc.body.children.length, line.textContent, line.getAttribute('role'), box.getAttribute('aria-invalid'), box.getAttribute('aria-describedby')], [2, 'Still no key.', 'alert', 'true', 'wrong-k']);
+  assert.deepEqual([line.textContent, line.dataset.said, box.getAttribute('aria-invalid'), box.getAttribute('aria-describedby')], ['Still no key.', '', 'true', 'wrong-k']);
   sayWrong(box, null);
   assert.deepEqual([doc.body.children.length, box.getAttribute('aria-invalid'), box.getAttribute('aria-describedby')], [1, null, null]);
 });
