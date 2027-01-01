@@ -1,0 +1,3 @@
+pass  the 3D lifter stands soon on a slow phone, whatever day is picked  20472 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":21258,"results":[{"name":"the 3D lifter stands soon on a slow phone, whatever day is picked","device":"pixel6","ok":true,"ms":20472,"detail":{"stands":"16.0 s","afterStart":"11.9 s","still":"1.4 s","kb":1379,"pics":429}}]}
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
