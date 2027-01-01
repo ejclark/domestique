@@ -1,0 +1,13 @@
+{"kind":"ride","after":1,"died":1020,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1021,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1034,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1030,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1014,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1038,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1051,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1022,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1022,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1018,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1032,"device":true,"online":false,"lost":false}
+{"kind":"ride","after":1,"died":1029,"device":true,"online":false,"lost":false}
+ride, 1 s after the line: 0 of 12 lost; on the device 12, in the account 0
