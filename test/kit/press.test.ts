@@ -1,8 +1,6 @@
-/** The kit's plain button (src/kit/press, ADR 0145): exactly what it is given, what follows from its values, no way to write a lie beside them, and no plain button written any other way. */
+/** The kit's plain button (src/kit/press, ADR 0145): exactly what it is given, what follows from its values, no way to write a lie beside them. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { action, actionNode, type Press } from '../../src/kit/press/button.ts';
 
 const END = (does) => ` data-part="atom.action" data-does="${does}"`;
@@ -66,101 +64,4 @@ test('a lie is refused: each of these could be written when the button took any 
   for (const [what, [words, is]] of Object.entries(lies)) assert.throws(() => action(words, is), /^Error: atom\.action: /, what);
   assert.throws(() => action('Forget these', undefined as never), 'no values at all');
   assert.equal(action('Go', { does: 'run', class: 'a" aria-pressed="true' }), `<button class="a&quot; aria-pressed=&quot;true"${END('run')}>Go</button>`, 'a quote ends no value');
-});
-
-/** From an opening bracket to the one that closes it, over strings and the ${…} in them. A lone apostrophe, in a comment, ends with its line. */
-function through(t, at) {
-  let deep = 0;
-  for (let i = at; i < t.length; i += 1) {
-    const c = t[i];
-    if (c === "'" || c === '"') { for (i += 1; i < t.length && t[i] !== c && t[i] !== '\n'; i += 1) if (t[i] === '\\') i += 1; } else if (c === '`') { for (i += 1; i < t.length && t[i] !== '`'; i += 1) if (t[i] === '\\') i += 1; else if (t[i] === '$' && t[i + 1] === '{') i = through(t, i + 1); } else if ('({['.includes(c)) deep += 1; else if (')}]'.includes(c) && (deep -= 1) === 0) return i;
-  }
-  return t.length;
-}
-const SRC = new URL('../../', import.meta.url);
-const scripts = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src'], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => /\.m?[jt]s$/.test(f) && !f.includes('/vendor/') && !f.startsWith('src/kit/press/')).map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
-
-const HOW = `We have this button. Draw it with the kit, src/kit/press/button.ts: action() writes text (a page's HTML holds what it writes), actionNode() makes an element. Held for a time: src/kit/hold.
-None of them fits, because it stays pressed, picks one of several or holds a picture? Name it in this file with why, in a few words: OTHERS (text in a script), IN_PAGES (a page) or MADE (made by code). Those lists are what the kit doesn't have yet.`;
-
-/** Buttons that read like plain ones here and aren't, such as one whose picture is in a value: a piece of its text, and why. None today. */
-const OTHERS: Loose = {};
-
-/** The plain buttons that a script writes by hand as HTML text: a tag that says nothing of staying pressed, round nothing but words. */
-function byHand(t) {
-  const out = [];
-  for (const m of t.matchAll(/<button(?![\w-])/g)) {
-    let bare = '';
-    for (let i = m.index; i < t.length && !bare.endsWith('</button>'); i += 1) if (t[i] === '$' && t[i + 1] === '{') { const to = through(t, i + 1); bare += `{${/\b(icon|svg|picture\w*)\(|<\w/i.test(t.slice(i, to)) ? '<i' : ''}}`; i = to; } else bare += t[i];
-    const [, tag, words] = /^<button((?:"[^"]*"|[^">])*)>([^]*)<\/button>$/.exec(bare) ?? [];
-    if (tag === undefined || /aria-(pressed|current|haspopup)|role=/.test(tag) || !words.trim() || /<\w/.test(words) || /<i\}/.test(tag)) continue;
-    out.push(bare);
-  }
-  return out;
-}
-
-test('a script it can\'t follow doesn\'t hold it up', () => {
-  for (const t of ['`<button>${x /* it\'s */}Go</button>`', '`<button>${x // it\'s\n}Go</button>`', '`<button>${', '`<button']) byHand(t);
-});
-
-test('no script writes a plain button by hand: the library draws it', () => {
-  assert.equal(byHand('`<p>a</p><button type="button" class="${on ? "a" : "b"}"${x > 1 ? \' disabled\' : \'\'}>Go ${n}</button>`').length, 1);
-  assert.equal(byHand('`<button type="button" aria-pressed="${on}">Go</button><button>${icon(\'a\')}Go</button><button><b>a</b></button><button-row>x</button-row><button aria-label="x"></button>`').length, 0, 'these are other parts');
-  const found = scripts.flatMap(([f, t]) => byHand(t).filter((b) => !Object.keys(OTHERS).some((k) => b.includes(k))).map((b) => `${f}: ${b.slice(0, 100)}`));
-  assert.deepEqual(found, [], HOW);
-});
-
-/** In a page: no plain button, though it holds only words. By id or by the attribute that marks the group, and why. */
-const IN_PAGES = { 'strength.html': Object.fromEntries(['shoulders', 'arms', 'core', 'chest', 'back', 'legs'].map((a) => [`body-${a}`, 'picks one of six: body-ui.js marks it'])), 'ride.html': {
-  'plan-level': 'shows a value, and its name can\'t hold it',
-  start: 'held to finish: src/kit/hold draws it', 'effort-down': 'held: src/kit/hold draws it', 'effort-up': 'held: src/kit/hold draws it', 'sheet-down': 'held: src/kit/hold draws it', 'sheet-up': 'held: src/kit/hold draws it', 'adj-narrow': 'held: src/kit/hold draws it', 'adj-widen': 'held: src/kit/hold draws it',
-} };
-const list = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/'));
-const pages = list(':(glob)*.html').map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
-
-/** What is wrong with a page's buttons, in words: each plain one is, letter for letter, what action() writes from its own values. */
-function wrongIn(html, named = IN_PAGES['ride.html']) {
-  const out = [];
-  for (const [whole, tag, words] of html.replace(/<!--[^]*?-->/g, '').matchAll(/<button(?![\w-])((?:"[^"]*"|[^">])*)>([^]*?)<\/button>/g)) {
-    const has = Object.fromEntries([...tag.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true]));
-    const ours = has['data-part'] === 'atom.action';
-    if (!ours && (!words.trim() || /<\w/.test(words) || has['aria-pressed'] || has['aria-current'] || has.role || Object.keys(named).some((k) => k === has.id || k in has))) continue;
-    const { 'data-part': _, 'data-does': does, ...rest } = has, is = { does };
-    for (const [k, v] of Object.entries(rest)) if (k === 'aria-expanded') is.open = v === 'true'; else if (k === 'aria-label') is[v.startsWith(words) ? 'about' : 'named'] = v.startsWith(words) ? v.slice(words.length) : v; else is[k] = v;
-    try { const right = action(words, is); if (right !== whole) out.push(`${whole.slice(0, 120)}\n  write it as ${right}`); } catch (e) { out.push(`${whole.slice(0, 120)}\n  ${e.message}${does ? '' : `. Then it is ${action(words, { ...is, does: 'run' }).replace('"run"', '"…"')}`}`); }
-  }
-  return out;
-}
-
-test('no page writes a plain button of its own: each is letter for letter what the kit writes', () => {
-  assert.deepEqual(pages.flatMap(([f, t]) => wrongIn(t, IN_PAGES[f] ?? {}).map((w) => `${f}: ${w}`)), [], HOW);
-  for (const f of ['ride.html', 'strength.html']) assert.ok(pages.find(([p]) => p === f)[1].match(/data-part="atom\.action"/g).length > 30, `does this still read ${f}?`);
-});
-
-/**
- * Made by code: 'button' as the first word handed to any function of a file's own, whatever it is called (createElement, el, make), not to a question such as closest('button').
- * How many in a file, and what they are. Not seen: a tag name that is held in a value.
- */
-const MADE = { 'src/strength/start-ui.ts': [1, 'a workout to take in: a picture, with its name and its minutes on it'], 'src/how-said-page.ts': [1, 'a word he marks as not true: stays pressed'],
-  'src/strength/front.ts': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.ts': [2, 'a lift with its picture, and a part of the body with its bar'],
-  'src/strength/finish/page.ts': [1, 'how hard it was, one to ten: a bar that stays pressed'], 'src/strength/lift-tile.ts': [1, 'a tile\'s own: a sign with a word under it, or its picture'], 'src/strength/live-ui.ts': [1, 'a weight to choose: its name, a bar and a time'],
-  'src/strength/look-round.ts': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.ts': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.ts': [1, 'a step of the way in: the one he is on is marked'], 'src/strength/technique-ui.ts': [1, 'a picture of the lift with its name'], 'src/strength/tips.ts': [1, 'an arrow: a picture and no words'] };
-const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;
-test('no script makes a button of its own out of an element', () => {
-  for (const [f, t] of scripts) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
-});
-
-test('planted, each is caught: ways somebody would write a plain button of their own; and what is another part passes', () => {
-  for (const html of ['<button>Copy version</button>', '<button id="x" class="fit-use" type="button">Copy version</button>', '<button\n id="x">Copy</button>', '<button data-part="atom.action">Copy</button>', '<button data-part="atom.action" data-does="copy">Copy</button>',
-    '<button data-does="send" data-part="atom.action">Copy</button>', '<button aria-label="Delete all" data-part="atom.action" data-does="send">Copy</button>', '<button class="is-on" data-part="atom.action" data-does="run">Louder</button>', '<button data-part="atom.action" data-does="open"><svg></svg></button>']) assert.equal(wrongIn(html).length, 1, html);
-  assert.match(wrongIn('<button id="x">Copy</button>')[0], /<button id="x" data-part="atom\.action" data-does="…">Copy<\/button>/, 'it says what to write');
-  for (const html of ['<button id="start">Start ride</button>', '<button aria-pressed="false">Pause</button>', '<button><b>A</b> card</button>', '<button id="lab-open"></button>', '<!-- <button>Old</button> -->', action('Copy', { does: 'send', id: 'x', hidden: true })]) assert.deepEqual(wrongIn(html), [], html);
-  for (const js of ["document.createElement('button')", 'doc.createElement("button")', "el('button', { textContent: 'Go' })", "const b = make('button', { type: 'button', textContent: 'Copy report' });", 'h(\n  `button`, {})', "box.append(tag('button'))"]) assert.equal(madeIn(js), 1, js);
-  for (const js of ["el('div')", "e.target.closest('button')", "root.querySelectorAll('button')", "act.matches('button')"]) assert.equal(madeIn(js), 0, js);
-});
-
-test('what is named here is still there', () => {
-  const named = Object.entries(IN_PAGES).flatMap(([f, all]) => Object.entries(all).map(([k, why]) => [f, k, why]));
-  for (const [k, why] of [...named.map(([, k, why]) => [k, why]), ...Object.entries(OTHERS), ...Object.entries(MADE).map(([f, [, w]]) => [f, w])]) assert.ok(why.split(' ').length > 3, `${k}: say why no part of the kit fits, in a few words`);
-  for (const [f, k] of named) { const t = pages.find(([p]) => p === f)[1]; assert.ok(t.includes(`id="${k}"`) || t.includes(` ${k}="`), `${k}: take its line out`); }
 });

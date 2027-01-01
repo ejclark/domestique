@@ -13,7 +13,7 @@ the place in or give it back, and left the ride behind it in reach of a key. Our
   became one, and so did the first and last screen of the practice ride. Its slide is now only its sheet's.
 - **`src/kit/open/open.ts`** holds what the browser leaves over, as three functions imported by name: `box()` (why it went, a tap beside it, what stops with it, where the place goes when the opener is gone), `panel()` (a button that shows something among the
   rest: the button's word, Escape for the newest, the place back from inside), `redraw()` (a screen drawn anew keeps its folds and the place). Its head says which to take.
-- **Nothing outside does it by hand**: `test/kit/open.test.ts` refuses a dialog of one's own, an Escape of one's own, `aria-expanded` or a mark written by hand, hidden turned round, and a sheet over the whole page; it names the part and says where to write why none fits.
+- **Nothing outside does it by hand**: `test/lessons/kit/open.ts` refuses a dialog of one's own, an Escape of one's own, `aria-expanded` or a mark written by hand, hidden turned round, and a sheet over the whole page; it names the part and says where to write why none fits.
 - **The release opens and shuts them**: `tools/e2e/opens.mts`, by key and by finger, with `opens-plants.mts` beside it.
 - `watchDialog` (close-reasons.ts) went into `box()`. The evals C-2 and C-3 went: a real browser asks for both.
 

@@ -1,41 +1,82 @@
-/** Reads where the app writes a box of its own instead of taking the kit's: shared by the tests of Type, Number, Switch and Pick. */
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+/**
+ * Reading the app's code for a thing that is made by hand instead of taken from the kit: what the judges in test/lessons/kit/ share. Each says what it looks for, what a
+ * screen takes instead, and which places may stay; test/lessons.test.ts goes over the app with them.
+ */
+/** One place. always: no reason excuses it. */
+export type Found = { line: number, what: string, always?: boolean };
 
-const ROOT = new URL('../../', import.meta.url);
-const files = (...what) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', ...what], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !f.includes('/vendor/') && !f.startsWith('src/kit/'));
-const read = (f) => [f, readFileSync(new URL(f, ROOT), 'utf8')];
-export const pages = files(':(glob)*.html').map(read), scripts = files('src', ':(glob)*.js').filter((f) => /\.m?[jt]s$/.test(f)).map(read);
+const kept = (m: string) => m.replace(/[^\n]/g, ' '), seen = new Map<string, string>();
+/** Without what is only said about the code, every line and place kept. An address (https://) is no comment. */
+export function bare(code: string): string {
+  if (!seen.has(code)) seen.set(code, code.replace(/\/\*[^]*?\*\/|<!--[^]*?-->|(?<=^|[\s;,{}()])\/\/.*$/gm, kept));
+  return seen.get(code)!;
+}
+export const lineAt = (t: string, i: number): number => t.slice(0, i).split('\n').length;
+/** A place in the code, with the words round it: from the tag it stands in, or the start of its line. */
+export function place(t: string, i: number, what: string): Found {
+  const from = Math.max(t.lastIndexOf('<', i), t.lastIndexOf('\n', i) + 1, i - 160);
+  return { line: lineAt(t, i), what: `${what}: ${t.slice(from, i + 160).split('\n')[0].trim()}` };
+}
+export const places = (t: string, signs: [string, RegExp][]): Found[] => signs.flatMap(([what, sign]) => [...t.matchAll(sign)].map((m) => place(t, m.index, what)));
+/** Each line with one of these in it, once. */
+export const lines = (t: string, signs: RegExp[]): Found[] => t.split('\n').flatMap((l, i) => (signs.some((re) => re.test(l)) ? [{ line: i + 1, what: l.trim() }] : []));
 
 const KIND = { number: 'number', range: 'number', checkbox: 'switch', radio: 'pick', file: 'file', hidden: 'hidden' };
 /** Which part a tag would be. */
-export const partOf = (tag, type = 'text') => (tag === 'textarea' ? 'type' : tag === 'select' ? 'pick' : tag === 'input' ? KIND[type] ?? 'type' : '');
+export const partOf = (tag: string, type = 'text'): string => (tag === 'textarea' ? 'type' : tag === 'select' ? 'pick' : tag === 'input' ? KIND[type] ?? 'type' : '');
 
-/** Without what is only said about the code. An address (https://) is no comment. */
-const bare = (t) => t.replace(/<!--[^]*?-->/g, '').replace(/\/\*[^]*?\*\//g, '').replace(/(^|[\s;{}(,])\/\/.*$/gm, '$1');
-
-/** What a script makes by hand, by part: in text, by a call of any name, by a property, by an attribute. */
-export function byHand(js: string): Record<string, string[]> {
-  const out = { type: [], number: [], switch: [], pick: [], file: [], hidden: [] }, t = bare(js);
-  const put = (part, what) => part && out[part].push(what.replace(/\s+/g, ' ').slice(0, 90));
-  for (const m of t.matchAll(/<(input|textarea|select)\b((?:\$\{[^}]*\}|[^>])*)>/g)) put(partOf(m[1], /\btype=\\?["']?(\w+)/.exec(m[2])?.[1]), m[0]);
-  for (const m of t.matchAll(/(?<![.\w$])(?:[\w$]+\.)?(?!closest|matches|querySelector|getElementsByTagName|querySelectorAll)[\w$]+\(\s*(['"`])(input|textarea|select)\1([^]{0,80})/g)) if (!/addEventListener|dispatchEvent|removeEventListener|new Event|Event\(|\$\(/.test(m[0].slice(0, 30))) put(partOf(m[2], /\btype['"]?\s*[:=,]\s*['"`](\w+)/.exec(m[3])?.[1]), m[0]);
-  for (const m of t.matchAll(/\bcontenteditable|\.contentEditable\b/gi)) put('type', m[0]);
-  for (const m of t.matchAll(/(?<!\[)(?:\brole['"]?\s*[=:,]\s*|\brole=\\?)["'`](switch|checkbox|radio|radiogroup|tab|tablist|listbox|option|menuitemradio|menuitemcheckbox|spinbutton|slider|textbox|searchbox|combobox)["'`]/g)) put(/switch|checkbox/.test(m[1]) ? 'switch' : /spin|slider/.test(m[1]) ? 'number' : /box$/.test(m[1]) && m[1] !== 'listbox' ? 'type' : 'pick', m[0]);
-  for (const m of t.matchAll(/\baria-(checked|selected)\b|\baria(Checked|Selected)\b/g)) put('pick', m[0]);
-  for (const m of t.matchAll(/\baria-pressed\b(?!["'\]=]*["']?\]|="(?:true|false)"\])|\bariaPressed\b/g)) put('pick', m[0]);
+/** The boxes that a script makes by hand and that would be this part: in text, by a call of any name, by a property, by an attribute. */
+export function boxesMade(code: string, want: string): Found[] {
+  const t = bare(code), out: Found[] = [];
+  const put = (part: string, m: RegExpMatchArray) => { if (part === want) out.push(place(t, m.index!, 'made by hand')); };
+  for (const m of t.matchAll(/<(input|textarea|select)\b((?:\$\{[^}]*\}|[^>])*)>/g)) put(partOf(m[1], /\btype=\\?["']?(\w+)/.exec(m[2])?.[1]), m);
+  for (const m of t.matchAll(/(?<![.\w$])(?:[\w$]+\.)?(?!closest|matches|querySelector|getElementsByTagName|querySelectorAll)[\w$]+\(\s*(['"`])(input|textarea|select)\1([^]{0,80})/g)) if (!/addEventListener|dispatchEvent|removeEventListener|new Event|Event\(|\$\(/.test(m[0].slice(0, 30))) put(partOf(m[2], /\btype['"]?\s*[:=,]\s*['"`](\w+)/.exec(m[3])?.[1]), m);
+  for (const m of t.matchAll(/\bcontenteditable|\.contentEditable\b/gi)) put('type', m);
+  for (const m of t.matchAll(/(?<!\[)(?:\brole['"]?\s*[=:,]\s*|\brole=\\?)["'`](switch|checkbox|radio|radiogroup|tab|tablist|listbox|option|menuitemradio|menuitemcheckbox|spinbutton|slider|textbox|searchbox|combobox)["'`]/g)) put(/switch|checkbox/.test(m[1]) ? 'switch' : /spin|slider/.test(m[1]) ? 'number' : /box$/.test(m[1]) && m[1] !== 'listbox' ? 'type' : 'pick', m);
+  for (const m of t.matchAll(/\baria-(checked|selected)\b|\baria(Checked|Selected)\b/g)) put('pick', m);
+  for (const m of t.matchAll(/\baria-pressed\b(?!["'\]=]*["']?\]|="(?:true|false)"\])|\bariaPressed\b/g)) put('pick', m);
   return out;
 }
 
+export type Box = { tag: string, is: Record<string, any>, whole: string, label: string, line: number };
 /** Each box in a page, with the words of the label round it. */
-export function boxes(html: string): {tag: string, is: Record<string, any>, whole: string, label: string}[] {
-  const t = html.replace(/<!--[^]*?-->/g, ''), out = [];
+export function boxes(html: string): Box[] {
+  const t = bare(html), out: Box[] = [];
   for (const m of t.matchAll(/<(input|textarea|select)\b((?:"[^"]*"|[^">])*)>(?:([^]*?)<\/\1>)?/g)) {
     const own = m[1] === 'input' ? `<input${m[2]}>` : m[0];
     const before = t.slice(0, m.index), at = before.lastIndexOf('<label'), inside = at > before.lastIndexOf('</label>') && !/<(input|select|textarea)\b/.test(before.slice(at)); // a label names the first box in it alone
     const label = inside ? t.slice(at, t.indexOf('</label>', m.index)).replace(own, '').replace(/<(input|select|textarea)\b[^]*$/, '').replace(/<[^>]*>/g, '').trim() : '';
-    out.push({ tag: m[1], whole: own, label, is: Object.fromEntries([...m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true])) });
+    out.push({ tag: m[1], whole: own, label, line: lineAt(t, m.index), is: Object.fromEntries([...m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true])) });
   }
   return out;
 }
+/** Is the box, letter for letter, what the kit writes from its own values? @param write the kit's own hand; it refuses by throwing */
+export function held(b: Box, write: () => string): Found[] {
+  let says: string;
+  try { const right = write(); if (right === b.whole) return []; says = `write it as ${right}`; } catch (e) { says = (e as Error).message; }
+  return [{ line: b.line, what: `${b.whole}\n  ${says}` }];
+}
 
+/** A judge: what it finds, work it must stop and work it must let pass (a piece of code, or a file's name and what is in it). */
+export type Judge = {
+  look: (code: string, file: string, app: Map<string, string>) => Found[], caught: (string | [string, string])[], fine: (string | [string, string])[],
+  /** What to take instead, its own home, what no reason excuses. */
+  how?: string, not?: RegExp, never?: string[],
+  /** Places that may stay: the file, a piece of the text or how many there are, and why. */
+  known?: [string, string | number, string][],
+};
+/** What is wrong with a file, less what may stay. A place that is known and no longer there is said too. */
+export function wrongIn({ look, not, known = [] }: Judge, file: string, code: string, app = new Map<string, string>()): Found[] {
+  if (not?.test(file)) return [];
+  let left = look(code, file, app);
+  const of = known.filter(([f]) => f === file), gone: Found[] = [];
+  for (const [, piece] of of) if (typeof piece === 'string') {
+    const rest = left.filter((x) => x.always || !x.what.includes(piece));
+    if (rest.length === left.length) gone.push({ line: 0, what: `nothing here needs to be known as ${piece} any more: take its line out` });
+    left = rest;
+  }
+  const many = of.find(([, n]) => typeof n === 'number')?.[1] as number | undefined, plain = left.filter((x) => !x.always);
+  if (many === undefined) return [...left, ...gone];
+  if (plain.length < many) gone.push({ line: 0, what: `${many} known, ${plain.length} left: put its number right` });
+  return [...left.filter((x) => x.always || plain.length > many), ...gone];
+}

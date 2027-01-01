@@ -18,6 +18,10 @@ gauges. The clock above the same gauge kept the fault for a week, and a test of 
   brings it, and that change can't land until every place is mended. That is the bar going up.
 - **Only what plain code can see.** What needs an eye goes to the page's fresh reader, as a new way to look and not a new wording.
 
+- **The parts of the kit are held the same way** (Jan 1, 2027): `test/lessons/kit/` has one judge for each part, and nobody makes that part by hand. Ten tests did this, each
+  with its own list of files, its own way to skip a comment and its own list of excuses. A judge there also brings `how`, what to take instead, and `known`, the places that may stay,
+  each with why; the runner asks that each is still there and excuses nothing else. 5,792 mistakes were planted in real files: all were stopped but four, which the old tests let pass too.
+
 ## Options weighed
 - More rows in LESSONS.md: read at the start, no effect on the next result in our own test (0 of 7).
 - A count of repeats: 25 kinds, no fix in five days.

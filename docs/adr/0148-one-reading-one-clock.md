@@ -13,7 +13,7 @@ backwards when the phone's clock did. Fed the same made-up moment, the views dis
   five seconds at most, never less than none.
 - **Time left goes by the nearest second**, on the screen, in the ticks and in the voice. A ride draws once a second, a few milliseconds early or late: rounding down or up then skips a second or holds one.
 - **`src/kit/read/reading.ts`** says whether there is a reading, and where it is against its target. A number is judged as it is shown. No reading is a dash and is never called easy; nought watts is a reading, a heart at nought is a strap off the skin.
-- **A handmade one stops the release** (`test/kit/time.test.ts`, `test/kit/read.test.ts`): the message names the function to take, and where to write why none fits. What is on purpose is named there, a reason each.
+- **A handmade one stops the release** (`test/lessons/kit/time.ts`, `read.ts`): the message names the function to take, and where to write why none fits. What is on purpose is named there, a reason each.
 - **The release asks the views**: `test/kit/moments.test.ts` compares what ten drawings say of the same moments, and `tools/e2e/readings.mts` walks the swipe line of a running ride with sensors that fall silent and a phone that sleeps. `readings-plants.mts` puts a view out of step.
 
 ## Options weighed
