@@ -81,7 +81,7 @@ test('the words and shares at their edges', () => {
   assert.match(bodyText(n, 'back'), /^\[Button\] Start, 12 min: One-arm dumbbell row$/m);
   assert.match(bodyText(n, 'back'), /^\[Button\] Start both, 19 min: One-arm dumbbell row \+ Chest-supported row/m);
   assert.match(bodyText(see([extra('row', 3, 60)]), 'arms'), /^Arms\. 2 of 21 planned sets/m, '1.5 sets of help reads as 2');
-  assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Your week is even so far/);
+  assert.match(bodyText(see([day('f3a', 100), day('f3b', 52), day('f3c', 30)])), /Even over the last 7 days/);
 });
 
 test('a compound lift comes first where the area has one, and straight sets take the longer time', () => {

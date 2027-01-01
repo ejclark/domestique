@@ -108,22 +108,22 @@ export function readinessView(days, now, ridesWithPower = 0) {
   if (h.state === 'thin') head = `No suggestion yet: Domestique needs ${MIN_BASELINE} HRV readings in 60 days to learn your normal range (a minimum we set), and has ${h.readings}.`;
   else if (h.state === 'below') {
     head = 'Suggested today: an easy ride or rest.';
-    hrvLine.push(`HRV: this week's average ${h.week} ms, below your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, a drop like this meant an easy day or rest.`);
+    hrvLine.push(`HRV: your last 7 days average ${h.week} ms, below your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, a drop like this meant an easy day or rest.`);
   } else {
     // Blind round Dec 19 (A moderate vs B "hard but short"; 4 riders, all right): "hard is fine" beside
     // 5 h 40 min read as a contradiction, and "a hard session was on" under a moderate headline did too.
     head = call.call === 'moderate' ? `Suggested today: a moderate session (steady, no hard intervals), since you slept ${hm(sl.secs)}.`
       : sl ? 'Suggested today: a hard session is fine.' : "Suggested today: a hard session is fine by your HRV. Last night's sleep hasn't come in yet, so it isn't counted.";
     hrvLine.push(call.call === 'moderate'
-      ? `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. On its own that would allow a hard session; last night's short sleep is why today is moderate.`
-      : `HRV: this week's average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
+      ? `HRV: your last 7 days average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. On its own that would allow a hard session; last night's short sleep is why today is moderate.`
+      : `HRV: your last 7 days average ${h.week} ms, ${h.state === 'above' ? 'above' : 'in'} your normal range of ${h.low} to ${h.high}. In an HRV-guided training study, that meant a hard session was on.`);
   }
   const lines = [...hrvLine];
   const last = [...days].reverse().find((d) => d.sleepSecs && daysAgo(d.day, now) >= 0);
   if (last) lines.push(`Sleep ${sl ? 'last night' : `on ${isoDayLabel(last.day)}`}: ${hm(last.sleepSecs)}${last.sleepScore ? `, score ${last.sleepScore}` : ''}${sl?.usual ? `; your usual is ${hm(sl.usual)}` : ''}.${sl || call?.call === 'hard' ? '' : " Last night's hasn't come in yet."}`); // a hard day's headline has said so
   const rhrWeek = within(days, 'rhr', 7, now).map((d) => d.rhr);
   const rhrBase = within(days, 'rhr', 60, now).map((d) => d.rhr);
-  if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: this week's average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
+  if (rhrWeek.length >= MIN_WEEK && rhrBase.length >= MIN_BASELINE) lines.push(`Resting heart rate: your last 7 days average ${Math.round(mean(rhrWeek))} bpm, usual ${Math.round(mean(rhrBase))}.`);
   lines.push(ridesWithPower >= PAIR_FLOOR
     ? `Compared with how your rides went: coming next, with ${ridesWithPower} rides with power to learn from.`
     : `Not yet compared with how your rides went: that needs ${PAIR_FLOOR} rides with power (a minimum we set), and there are ${ridesWithPower} in the last 90 days.`);

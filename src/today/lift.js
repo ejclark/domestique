@@ -27,7 +27,7 @@ export const lift = {
     const map = bodyView(s);
     const move = moveFor(workout.items[0]?.ex);
     const why = [];
-    if (map.nudge) why.push({ icon: 'bell', text: `Next to fill in this week: ${map.nudge}` });
+    if (map.nudge) why.push({ icon: 'bell', text: `Least done in the last 7 days: ${map.nudge}` });
     if (rode) why.push({ icon: 'bike', text: `You rode ${rode} min yesterday` });
     return [...did, { ...base, name: 'Lift', when, min: today.minutes, sub: `${today.name} of your program`, aim: DAYS[today.id].focus, why,
       pic: { body: workoutSvg(setsIn(workout)), first: move ? stillPic(move) : '' },

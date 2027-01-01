@@ -102,7 +102,7 @@ export function areaChoices(view, area) {
   const both = view.options[area][1];
   return both ? [...alone, { name: 'Both', go: `Start both, ${both.minutes} min`, items: both.items }] : alone;
 }
-/** Every area's week so far, for the sheet before anything is picked. */
+/** Every area's last seven days, for the sheet before anything is picked. */
 export const areaWeek = (view) => KEYS.map((a) => ({ area: a, name: AREAS[a].name, share: view.areas[a].share, text: view.areas[a].planned ? `${whole(view.areas[a].done)} of ${whole(view.areas[a].planned)} sets` : 'extra' }));
 
 const whole = (n) => `${Math.round(n)}`; // a helper counts half, so a sum can end in .5; nobody does half a set
@@ -113,7 +113,7 @@ export function bodyWords(view, area = null) {
     return { title: area === view.nudge ? `${AREAS[area].name} is next to fill in`.replace(/^(Shoulders|Arms|Legs) is/, '$1 are') : AREAS[area].name,
       line: `${a.planned ? `${whole(a.done)} of ${whole(a.planned)} planned sets in the last 7 days.` : NOT_PLANNED}${a.worked ? ` You worked this ${a.worked}.` : ''}` };
   }
-  return { title: 'Pick what to work', line: view.nudge ? `Next to fill in: ${view.nudge}` : view.any ? 'Your week is even so far' : 'Tap a part of the body to pick what to work' };
+  return { title: 'Pick what to work', line: view.nudge ? `Next to fill in: ${view.nudge}` : view.any ? 'Even over the last 7 days' : 'Tap a part of the body to pick what to work' };
 }
 
 /** The map as text, for readers who can't see it (ADR 0018). */
