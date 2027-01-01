@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/rehearse/two-screens.mts",
+  "--out",
+  "{out}",
+  "--as",
+  "whole"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 42
+}
