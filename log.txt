@@ -1,0 +1,17 @@
+the hearing test's files: reader.onnx, tokens.txt, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, moonshine/moonshine.wasm, moonshine/moonshine.mjs, moonshine/agent-flow.js, moonshine/asset-downloader.js, moonshine/embedding-model.js, moonshine/enums.js, moonshine/errors.js, moonshine/events.js, moonshine/grapheme-to-phonemizer.js, moonshine/index.js, moonshine/intent-recognizer.js, moonshine/mic-transcriber.js, moonshine/microphone-transcriber.js, moonshine/module.js, moonshine/stream.js, moonshine/stt-worker-host.js, moonshine/stt-worker-protocol.js, moonshine/text-to-speech.js, moonshine/transcriber.js, moonshine/tts-worker-host.js, moonshine/tts-worker-protocol.js, moonshine/types.js, moonshine/voice-clone.js
+I walked through the garden this morning and the tomatoes looked fine. [1.1 s silence] The bees are another story. [1.1 s silence] I think we should move them to the SOUTH side of the house. [1.2 s silence] Or maybe, [again] Maybe we leave them where they are for one more week. [1.2 s silence] The path needs new stones before the winter comes back. [1.2 s silence] [slower] I am not sure that we have enough of them. [1.1 s silence] What I really want is a place to SIT in the evening. [0.8 s silence] Nothing else matters to me that much. 810 ms after the press
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:2458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

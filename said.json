@@ -1,0 +1,94 @@
+{
+ "text": "I walked through the garden this morning and the tomatoes looked fine. [1.1 s silence] The bees are another story. [1.1 s silence] I think we should move them to the SOUTH side of the house. [1.2 s silence] Or maybe, [again] Maybe we leave them where they are for one more week. [1.2 s silence] The path needs new stones before the winter comes back. [1.2 s silence] [slower] I am not sure that we have enough of them. [1.1 s silence] What I really want is a place to SIT in the evening. [0.8 s silence] Nothing else matters to me that much.",
+ "plain": "I walked through the garden this morning and the tomatoes looked fine. The bees are another story. I think we should move them to the south side of the house. Or maybe, Maybe we leave them where they are for one more week. The path needs new stones before the winter comes back. I am not sure that we have enough of them. What I really want is a place to sit in the evening. Nothing else matters to me that much.",
+ "lines": [
+  {
+   "k": "line",
+   "text": "I walked through the garden this morning and the tomatoes looked fine.",
+   "done": true,
+   "at": "9278202323402134606",
+   "from": 0,
+   "sec": 3.871999979019165
+  },
+  {
+   "k": "line",
+   "text": "The bees are another story.",
+   "done": true,
+   "at": "9278202323402134607",
+   "from": 4.383999824523926,
+   "sec": 1.9200000762939453
+  },
+  {
+   "k": "line",
+   "text": "I think we should move them to the south side of the house.",
+   "done": true,
+   "at": "9278202323402134608",
+   "from": 6.751999855041504,
+   "sec": 3.584000587463379
+  },
+  {
+   "k": "line",
+   "text": "Or maybe,",
+   "done": true,
+   "at": "9278202323402134609",
+   "from": 10.815999984741211,
+   "sec": 1.184000015258789
+  },
+  {
+   "k": "line",
+   "text": "Maybe we leave them where they are for one more week.",
+   "done": true,
+   "at": "9278202323402134610",
+   "from": 11.967999458312988,
+   "sec": 3.1680002212524414
+  },
+  {
+   "k": "line",
+   "text": "The path needs new stones before the winter comes back.",
+   "done": true,
+   "at": "9278202323402134611",
+   "from": 15.64799976348877,
+   "sec": 3.456000328063965
+  },
+  {
+   "k": "line",
+   "text": "I am not sure that we have enough of them.",
+   "done": true,
+   "at": "9278202323402134612",
+   "from": 19.61600112915039,
+   "sec": 4.895998001098633
+  },
+  {
+   "k": "line",
+   "text": "What I really want is a place to sit in the evening.",
+   "done": true,
+   "at": "9278202323402134613",
+   "from": 24.992000579833984,
+   "sec": 3.4879989624023438
+  },
+  {
+   "k": "line",
+   "text": "Nothing else matters to me that much.",
+   "done": true,
+   "at": "9278202323402134614",
+   "from": 28.608001708984375,
+   "sec": 2.591999053955078
+  }
+ ],
+ "marks": [
+  "1.1 s",
+  "1.1 s",
+  "south louder, higher",
+  "1.2 s",
+  "maybe, said twice",
+  "1.2 s",
+  "1.2 s",
+  "I slower",
+  "1.1 s",
+  "sit louder, higher",
+  "0.8 s"
+ ],
+ "took": 810,
+ "sec": 31.196,
+ "errors": []
+}
