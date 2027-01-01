@@ -81,7 +81,7 @@ const edit = (storage, change) => {
 
 /** One lift, new here or changed, or thrown away. @param rows every lift kept here
  * @param known it is in the weights here already (home/sets.ts), so it only joins the list @returns whether the list took it */
-export const settleLift = (storage: ReadsShelf, row: Loose, rows: Loose[] = [], known: boolean = false): boolean => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, known); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, known)));
+export const settleLift = (storage: KeepsShelf, row: Loose, rows: Loose[] = [], known: boolean = false): boolean => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, known); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, known)));
 
 /** The lifts kept here that belong in the list and aren't, newest first. */
 export function unlisted(storage: KeepsShelf, rows: Loose[]) {

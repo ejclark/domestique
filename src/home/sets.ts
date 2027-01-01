@@ -207,7 +207,7 @@ function take(storage, note, g, set, changed, at, knows = null) {
  * @returns
  *   ask: all but what the person has to choose; toSend: what only the second look may send; lifts: the number of each lift on the home's list, by id
  */
-export async function syncSets({ ask, storage, person, used, busy, send = true, handheld = false, has = () => true, clock = Date.now }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: ReadsShelf, person: number, used: {ride: boolean, lift: boolean}, busy: () => boolean, send?: boolean, handheld?: boolean, has?: (id: string, changed: number) => boolean, clock?: () => number}): Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts: Map<string, number>, why?: string}> {
+export async function syncSets({ ask, storage, person, used, busy, send = true, handheld = false, has = () => true, clock = Date.now }: {ask: ReturnType<typeof import('./sync.ts').asker>, storage: KeepsShelf, person: number, used: {ride: boolean, lift: boolean}, busy: () => boolean, send?: boolean, handheld?: boolean, has?: (id: string, changed: number) => boolean, clock?: () => number}): Promise<{did: 'all'|'ask'|'part'|'stopped'|'later'|'signed-out', took: string[], sent: string[], toSend: string[], lifts: Map<string, number>, why?: string}> {
   const [took, sent, left, toSend] = [[], [], [], []];
   const lifts = new Map();
   const end = (did, why?) => ({ did, took, sent, toSend, lifts, ...(why && { why }) });
@@ -351,7 +351,7 @@ const turnedDown = (note, g, set, at, has) => { note.undo[g] = [{ at, set }, ...
  * @param o key: pairKey of what the button said
  * @returns false when it is no longer that question
  */
-export function choose(storage: ReadsShelf, person: number, g: string, which: 'here'|'online', { at = Date.now(), key }: {at?: number, key?: string} = {}): boolean {
+export function choose(storage: KeepsShelf, person: number, g: string, which: 'here'|'online', { at = Date.now(), key }: {at?: number, key?: string} = {}): boolean {
   const note = setsNote(storage, person);
   const asked = note.ask[g];
   const mine = GROUPS[g].read(storage);

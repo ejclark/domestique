@@ -162,7 +162,7 @@ export async function look(ask): Promise<Map<string, {kind: string, id: string, 
  * @returns part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
-export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: ReadsShelf; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
+export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: KeepsShelf; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
   const mark = markOf(storage, person);
   mark.had ??= {};
   const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };
