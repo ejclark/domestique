@@ -135,7 +135,7 @@ function finish(x, words) {
   if (words.length < 5) { show(h1('It heard almost nothing'), p('Is the right microphone picked? Click the icon left of the address to see.'), button('Talk again', 'again', talk, 'last')); return is('empty'); }
   const heard = el('div', { className: 'talk heard' });
   for (const w of said.words) {
-    if (w.pace) heard.append(markOf(w.pace, w.pace, w.word)); else heard.append(w.lean ? markOf('leaned on', w.lean, w.word) : w.quiet ? markOf('gets quiet', 'gets quiet', w.word) : w.again ? markOf('said twice', 'said twice', w.word) : w.word);
+    if (w.pace) heard.append(markOf(w.pace, w.pace, w.word)); else heard.append(w.lean ? markOf('leaned on', w.lean, w.word) : w.again ? markOf('said twice', 'said twice', w.word) : w.word);
     heard.append(' ');
     if (w.after) heard.append(markOf('silence', `${w.after} s`, '', w.after), ' ');
   }

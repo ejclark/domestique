@@ -13,7 +13,7 @@ holds up badly from one person to the next.
 
 ## Decision
 - **A mark says what was heard, never a feeling**: a silence and its length, a word leaned on (with what stood out: louder, higher, longer), a faster or slower stretch, a
-  sentence that gets quiet, a word said twice. All of it is measured from the sound (`src/how-said.js`), none of it guessed by a model.
+  word said twice. All of it is measured from the sound (`src/how-said.js`), none of it guessed by a model.
 - **Against his own usual in the same talk.** A loud voice isn't loud all the time. A word counts as leaned on only when two of the three stand out.
 - **Missing beats false.** The cuts are set on talk with known answers (`tools/hear/said-talks.mjs`) so that a mark is rarely wrong. A kind that can't be told well enough is left out.
 - **A second, small reader tells when each word was said.** The engine's own word times are wrong while it streams (Jan 1: twelve words of a line at one moment, a
@@ -31,6 +31,7 @@ holds up badly from one person to the next.
 - Signs of conversation analysis (arrows, degree signs, colons): exact, and nobody reads them without learning them.
 - Laughs, sighs and breath for now: see the context.
 - A speech-in model of somebody else's: an account, and his voice would leave the laptop.
+- A sentence that trails off: found once in four on speech with known answers. "Um": the engine leaves most of them out of its words.
 
 ## Consequences
 - If an AI doesn't understand him better with the marks, the page goes, and this record says why.

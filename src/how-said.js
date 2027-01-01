@@ -1,6 +1,6 @@
 /**
  * How something was said, beside what was said (explore, ADR 0144). Sound and the words with their times go in; how loud, how high and how long each was, and
- * from those a few marks, come out. A mark says only what was heard: silence, a word leaned on, faster, slower, getting quiet, a word said twice. Never a
+ * from those a few marks, come out. A mark says only what was heard: silence, a word leaned on, faster, slower, a word said twice. Never a
  * feeling. Everything is held against the same person's own usual in the same talk. Nothing here touches a page or a microphone.
  */
 import { RATE } from './hear.js';
@@ -14,7 +14,6 @@ export const CUT = {
   lean: 2.6, // how far a word stands out in loud, high and long together, in its own usual spread
   leanOne: 1.2, // and in two of the three at least this far
   fast: 1.35, slow: 0.7, // pace of a stretch against his usual
-  quiet: 9, // dB under the same sentence, at its end
 };
 
 /** dB every 10 ms, over 25 ms. @param {Float32Array} x @returns {Float32Array} */
@@ -95,7 +94,7 @@ const FILL = /^(u+h*m+|u+h+|e+r+m*|h+m+|m+h*m+)$/;
 
 /**
  * The marks. @param {ReturnType<typeof measure>} given @param {typeof CUT} [cut]
- * @returns {{words: {word: string, lean?: string, fill?: boolean, again?: boolean, after?: number, pace?: 'faster'|'slower', quiet?: boolean}[]}} lean: what stood out; pace and quiet: on the first and the last word of the stretch
+ * @returns {{words: {word: string, lean?: string, fill?: boolean, again?: boolean, after?: number, pace?: 'faster'|'slower'}[]}} lean: what stood out; pace: on the first word of the stretch
  */
 export function marks(given, cut = CUT) {
   const out = given.map(({ word }) => ({ word })), w = given.map((x) => ({ ...x, word: x.word.toLowerCase().replace(/[^a-z'’0-9]/g, '') }));
@@ -119,14 +118,10 @@ export function marks(given, cut = CUT) {
   const pace = ([a, b]) => { const sec = w.slice(a, b + 1).reduce((s, x) => s + x.long * beats(x.word), 0); return w.slice(a, b + 1).reduce((s, x) => s + beats(x.word), 0) / (sec + 1e-3); };
   const big = runs.filter(([a, b]) => b - a >= 3), his = mid(big.map(pace));
   if (big.length >= 3) for (const r of big) { const v = pace(r) / his; if (v >= cut.fast) out[r[0]].pace = 'faster'; if (v <= cut.slow) out[r[0]].pace = 'slower'; }
-  for (const [a, b] of runs) if (b - a >= 3) {
-    const before = mid(w.slice(a, b - 1).map((x) => x.db)), end = Math.max(w[b].db, w[b - 1].db);
-    if (before - end >= cut.quiet) out[b].quiet = true;
-  }
   return { words: out };
 }
 
 const secs = (s) => `${s < 10 ? s.toFixed(1) : Math.round(s)} s`;
 /** As an AI gets it: one line of text, nothing to look up. */
-export const asText = ({ words: list }) => list.map((w) => [w.pace && `[${w.pace}]`, w.lean ? w.word.toUpperCase() : w.word, w.again && '[again]', w.quiet && '[gets quiet]', w.after && `[${secs(w.after)} silence]`].filter(Boolean).join(' ')).join(' ');
+export const asText = ({ words: list }) => list.map((w) => [w.pace && `[${w.pace}]`, w.lean ? w.word.toUpperCase() : w.word, w.again && '[again]', w.after && `[${secs(w.after)} silence]`].filter(Boolean).join(' ')).join(' ');
 export const asPlain = ({ words: list }) => list.map((w) => w.word).join(' ');

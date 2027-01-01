@@ -53,7 +53,6 @@ test('a fast and a slow stretch are held against his own usual', () => {
   assert.equal(mark(pace(0.6))[12].pace, 'slower');
   assert.deepEqual(only(mark(Object.fromEntries(Array.from({ length: 24 }, (_, i) => [i, { sec: 0.6 }]))), 'pace'), [], 'somebody who is always slow isn’t slower');
 });
-test('a sentence that dies away is marked at its end', () => assert.deepEqual(only(mark({ 10: { loud: 0.2 }, 11: { loud: 0.15 } }), 'quiet'), [11]));
 test('a word said twice is kept and marked', () => { const got = mark({ 4: { word: 'paper' } }); assert.deepEqual(only(got, 'again'), [3]); assert.match(asText({ words: got }), /paper \[again\] paper/); });
 test('low and high voices are read at their own pitch, a hiss at none', () => {
   for (const hz of [85, 130, 210, 300]) { const [x] = buzz([{ word: 'a', sec: 0.6, gap: 0.1, hz, loud: 1 }]); assert.ok(Math.abs(pitch(x, 0.5) - 12 * Math.log2(hz / 50)) < 0.4, `${hz} Hz read as ${50 * 2 ** (pitch(x, 0.5) / 12)}`); }
