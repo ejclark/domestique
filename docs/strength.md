@@ -24,7 +24,7 @@ weigh yours and set it in Equipment), an adjustable bench with a plate-loaded
 leg attachment (leg extension; leg curl and a preacher pad are "if yours has
 it" boxes, off by default), two bands. No rack, so bar lifts start from the
 floor (RDL, bent row, hip thrust, floor press, curls, skull crushers).
-Every lift has a swap (`alt`) for a missing piece, down to bodyweight.
+Every lift has a swap (`alt`) for a missing piece, down to bodyweight. The one that stands in keeps a weight of its own, like any other.
 
 ## The program
 - **Days a week** is a setting: 3 full-body days (a new phone's start, about 37 to

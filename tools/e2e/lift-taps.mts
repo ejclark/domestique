@@ -32,10 +32,10 @@ export const liftTapsScenario = {
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
     for (const s of SIZES) {
       const [name, , , finger] = s; await size(s);
-      for (const [day, kit] of [['u4a'], ['l4a'], ['l4a', { legcurl: false }], ['u4b'], ['l4b'], ['easy']]) { // no leg curl: another lift stands in for it, and its weight is only told, as on his screen of Dec 30
+      for (const [day, kit] of [['u4a'], ['l4a'], ['l4a', { legcurl: false }], ['u4b'], ['l4b'], ['easy']]) { // no leg curl: another lift stands in for it, as on his screen of Dec 30
         await open(`&look=${day}`, kit && { kit }); await look(`${name}, ${day}`);
         if (!finger) continue;
-        // each lift large, and a finger on him: he stands still, whether his weight can be set here or not
+        // each lift large, and a finger on him: he stands still
         const ids = await p.evaluate(`[...document.querySelectorAll('#plan .st-tile-go')].map((b) => b.dataset.lift)`);
         for (const [i, id] of ids.entries()) {
           if (tapped.has(id) && !(kit && id === 'sl-rdl')) continue; tapped.add(id); // the same tile on another day
