@@ -36,13 +36,16 @@ export function first(waiting, at, read, picked) {
 /** Has it a place on the screen now? @param {string} key @param {boolean} riding @param {boolean} paused */
 export const fits = (key, riding, paused) => !riding || ORDER[key].in === 'ride' || (paused && ORDER[key].in === 'pause');
 
+/** The words of a note, with a space between its pieces: two buttons side by side aren't one word. */
+const texts = (n) => (n.childNodes?.length ? [...n.childNodes].map(texts).join(' ') : n.textContent);
+
 /**
  * @param {HTMLElement} box what holds the notes, each of them in it or not; the button that counts stands at its end
  * @param {{clock?: () => number, later?: typeof setTimeout, tell?: typeof hear, body?: HTMLElement}} [o] body: says data-riding and data-paused
  * @returns {{set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null}} set: this note is to be shown, or (null) is over; the same one with new words is set again. asked: it answers what he just pressed, so it comes at once
  */
 export function notes(box, { clock = Date.now, later = setTimeout, tell = hear, body = document.body } = {}) {
-  const on = new Map(), heldWords = new Map(), words = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+  const on = new Map(), heldWords = new Map(), words = (n) => texts(n).replace(/\s+/g, ' ').trim();
   const waiting = () => KEYS.filter((k) => on.has(k) && fits(k, body.dataset.riding === 'true', body.dataset.paused === 'true'));
   let at = null, since = -Infinity, picked = false, told = '', slipped = -Infinity;
   const next = actionNode('1 more', { does: 'open', type: 'button', class: 'notes-more', about: ' note' }, () => { const all = waiting(); show(all[(all.indexOf(at) + 1) % all.length], true); }, box.ownerDocument);

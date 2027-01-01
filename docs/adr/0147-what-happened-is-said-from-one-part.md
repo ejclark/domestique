@@ -5,8 +5,8 @@
 
 ## Context
 Say something is the next behavior of our own library (after Hold, Press and Open and close, ADR 0143, 0145, 0146). A message told a screen reader of itself in 52 places, each written by hand, in 39 looks or homes. A browser hands over
-only what changes in a live region that was there, and to be seen, before its words came. Many of ours were hidden until then, drawn anew with their screen, or stood in a sheet and had no mark: seen, and never heard.
-On a ride, the phone's own notes (no room, sensors, voice, screen) stood one above the other, a newer version lay over the pause, and the order among them was whatever the page's HTML and two style rules made it.
+only what changes in a live region that was there, and to be seen, before its words came. Some of ours were hidden until then, came new with their screen, or stood in a sheet and had no mark: seen, and by that rule not heard. Of ten answers the walk brings about, one was silent on the version before (the sheet for two phones); the others were found by reading.
+On a ride, the phone's own notes (no room, sensors, voice, screen) stood one above the other: five took 342 of a phone's 915 px. After a ride the word that answers Discard stood third, and the order among them was whatever the page's HTML and two style rules made it.
 
 ## Decision
 - **`src/kit/say/said.js`: the answer to a press, in its place.** `say()` changes the words of a line, `saidLine()` and `saidNode()` write one, `drawn()` hands over what is new after a screen is drawn anew. The line on the page is plain
