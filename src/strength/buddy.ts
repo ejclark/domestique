@@ -136,7 +136,7 @@ export class Buddy {
   declare hearing: any; declare others: any[]; declare wonder: any; declare wonderedAt: any; declare toldWords: Set<any>;
   declare lineAt: any; declare orderedAt: number; declare earAt: number; declare missedAt: number; declare calledAt: number;
   declare canHear: boolean; declare ear: string; declare wasDeaf: boolean; declare deaf: any; declare ears: any;
-  declare nudgedAt: any; declare standsAt: any; declare hint: string; declare turn: any; declare wordsAt: number;
+  declare nudgedAt: any; declare standsAt: any; declare hint: string; declare busy: (t: number, sure?: boolean) => boolean; declare turn: any; declare wordsAt: number;
   declare story: any; declare partial: any; declare rescued: any; declare asking: any; declare kept: any;
   declare queue: any[]; declare saying: any; declare saidUp: boolean; declare saidUnder: Set<any>; declare cares: boolean;
   declare saidStuck: boolean; declare history: any[]; declare aside: any[]; declare raised: Set<any>; declare seen: Set<any>;
