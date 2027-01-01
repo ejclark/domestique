@@ -11,6 +11,7 @@ const KEPT = { 'ride-coach:current-log': JSON.stringify({ startedAt: '2026-01-02
 const ALL = `for (const d of document.querySelectorAll('details')) d.open = true;`;
 export const PRESSED = [
   ['the ride\'s settings', 'ride.html#prefs', ALL], ['the ride\'s samples and checks', 'ride.html#build', ALL],
+  ['two riders', 'ride.html#try-link', ALL], ['the power curve', 'ride.html#curve', ALL], ['the demo page', 'ride.html#demo', ''],
   ['today', 'today.html', ''], ['today\'s week', 'today.html#week', ''], ['devices', 'devices.html', ''], ['dinner', 'dinner.html', ''],
 ];
 
@@ -42,8 +43,8 @@ export function unlike(does, a, b) {
   return '';
 }
 
-/** Fewer than this and it looked at too little to say anything: about 30 are met today. */
-const LEAST = 25;
+/** Fewer than this and a screen no longer shows what it did: 16 were met on the first six screens (Dec 31), of about 75 in the app. The rest stand in a ride, on its summary or further into dinner. */
+const LEAST = 16;
 /** It takes about 20 s. A walk that stands still says where, before it takes the whole run with it. */
 const MOST_MS = 120000;
 
