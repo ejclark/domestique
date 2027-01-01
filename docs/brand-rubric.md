@@ -63,9 +63,9 @@ jobs, the mark, Space Grotesk numerals) stay the same in every line (R2, R9).
 | Fuel | apricot | `#f8b884` | `#5a1b00` (cinnamon) | warm, homely, food (was grain until Dec 22, ADR 0063: gold beside near-black read as another brand's) |
 
 Tokens live in `theme.css` (`--mood-*`, used by `parts.css [data-line]`).
-Enforced by `npm run audit` (`moodChecks` in `tools/audit/run.mjs`, all
+Enforced by `npm run audit` (`moodChecks` in `tools/audit/run.mts`, all
 severity 3, so a clash fails the run; planted-colour tests in
-`test/sweaty.test.js`), measured as every audit colour check is: CIE76 dE,
+`test/sweaty.test.ts`), measured as every audit colour check is: CIE76 dE,
 colour-blind vision simulated with Machado 2009 at full severity.
 - Normal vision: each mood at least 20 dE from every status (lime, amber,
   red, cyan, the mark's lime and cyan), zone (periwinkle fills; by day also

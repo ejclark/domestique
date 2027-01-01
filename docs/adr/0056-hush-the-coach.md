@@ -26,7 +26,7 @@ Evidence for a starting point, none of it about voice in wind:
   power is the biggest number on screen.
 - **Two icons, two states**: a megaphone for the coach's voice, crossed out on a filled block once hushed; the mic beside it, lit
   while it listens. Hushed, the whole strip is one button that brings the voice back. Shape first, colour second.
-- **One switch, two ways in.** Tap and word call one function (talk-ui.js `setHush`), and each asks for a state, never a flip, so
+- **One switch, two ways in.** Tap and word call one function (talk-ui.ts `setHush`), and each asks for a state, never a flip, so
   the second to arrive changes nothing. Within 1.5 s of a change by the other way in, a tap or word is dropped: it was aimed at
   what is no longer there. Canned replies already work this way: a tap goes the way the words would, and either puts the other away.
 - "Quiet" or "stop talking" hushes; "talk to me" or "unmute" brings it back. **The microphone keeps listening**; "stop listening"
@@ -43,7 +43,7 @@ Evidence for a starting point, none of it about voice in wind:
 - The report logs each change as `hush {"act","by":"tap|voice"}`.
 
 ## Consequences
-- A new spoken line needs nothing: the director (src/director.js `give`) keeps it off the speaker while `muted` says so.
-- A new near-max line must keep the words "your max", or hush holds it (test/acceptance/hush.test.js).
+- A new spoken line needs nothing: the director (src/director.ts `give`) keeps it off the speaker while `muted` says so.
+- A new near-max line must keep the words "your max", or hush holds it (test/acceptance/hush.test.ts).
 - The strip must stay on screen without a key, or a practice ride is silent with no way back (e2e "hush the coach").
 - Unproven: hitting it with a sweaty thumb, and whether "quiet" is heard in wind. The report's `by` counts will show which he uses.

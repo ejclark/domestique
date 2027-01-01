@@ -1,12 +1,12 @@
 # Lift technique pictures: the move file
 
-One lift = one file, `src/strength/moves/<lift-id>.js` (the id from
-`src/strength/library.js`), plus one line in `src/strength/moves/index.js`
+One lift = one file, `src/strength/moves/<lift-id>.ts` (the id from
+`src/strength/library.ts`), plus its import and its name in `src/strength/technique.ts`
 (alphabetical; on a rebase conflict keep both lines). Nothing else changes:
-`figure.js` draws (body, bench, dumbbell, EZ bar, band, measures), `card.js`
+`figure.ts` draws (body, bench, dumbbell, EZ bar, band, measures), `card.ts`
 puts a pose in its picture. A move file holds poses and gear, no coaching: what a
 lift says is in `src/strength/teaching/`, one line a cue, and its how-to page is
-picked by `how-show.js` (ADR 0114). ADR: `docs/adr/0013-technique-pictures.md`.
+picked by `how-show.ts` (ADR 0114). ADR: `docs/adr/0013-technique-pictures.md`.
 
 Its poses ("cards"): `setup`, `start`, `bottom`, `up`, `mistake`. A rep that
 begins low (rows, curls, raises, hip thrusts, face pulls) sets `starts: 'bottom'`
@@ -16,20 +16,20 @@ figure faces +x unless `face: -1`). Colors: cyan = plan (how far), amber = the
 mistake only; no color on a working muscle.
 
 ```js
-import { bench, dumbbell, leg, arm, blend, add } from '../figure.js';
+import { bench, dumbbell, leg, arm, blend, add } from '../figure.ts';
 const start = { hip: [106, 106], lean: 4, head: -4,          // pose: hip, torso lean (deg)
   legs: { near: leg([140, 177], 0, -1), far: leg([64, 135], 182, -1) }, // ankle, foot angle, knee side
   arms: { near: arm([112, 112], -1), far: arm([109, 111], -1) } };     // wrist, elbow side
 export default {
-  id: 'rfe-split-squat', short: 'Split squat',   // name comes from library.js
+  id: 'rfe-split-squat', short: 'Split squat',   // name comes from library.ts
   muscles: ['quads', 'glutes'],                    // lime; must be in the library's muscles/also
   tempo: { down: 2, up: 1 },                       // seconds; the loop uses it
-  grip: 'One dumbbell in each hand, palms facing in.', // what the hands hold and which way the palms face; must match hold(). Optional beside it: bench, way (how the weights get up), sides, fixedKit: technique.js
+  grip: 'One dumbbell in each hand, palms facing in.', // what the hands hold and which way the palms face; must match hold(). Optional beside it: bench, way (how the weights get up), sides, fixedKit: technique.ts
   depth: 'back knee just above the floor',         // how deep
   up: 'push the floor away through the front heel and stand tall.',
   mistake: { fault: 'Front heel lifts', fix: 'heel down, longer stride', parts: ['heel'] },
   supports: [{ x0: 6, x1: 70, y: 140 }],           // surfaces a foot may stand on besides the floor
-  sources: [],                                     // ids in sources.js; [] = standard coaching cues
+  sources: [],                                     // ids in sources.ts; [] = standard coaching cues
   bail: 'press',  // it can trap you with no spotter: 'press'|'bar'|'skull'|'overhead'|'hinge'; its teaching must then say the way out (down)
   kit: (j, card) => bench({ x0: 6, x1: 70, y: 140 }),          // drawn behind the body
   hold: (j, card) => ({ near: dumbbell(j.near.wrist), far: dumbbell(j.far.wrist, { faint: true }) }), // over: gear in front of the fist
@@ -47,14 +47,14 @@ export default {
 };
 ```
 
-The way in, moving (`getin.js`): step 1 -> each step -> Start (1.5 s a step; the
+The way in, moving (`getin.ts`): step 1 -> each step -> Start (1.5 s a step; the
 way out is it backwards); a one-card Set up moves with `ghost: 'start'`; never with a front-view step. `setup.loop: false` turns
 it off; a step only about gear says `still: true`. Poses blend as a body moves
-(`tween.js`). Gear drawn by a shared helper is a
-marked thing (`rig.js`): it is held or it rests, for the whole loop. A new kind
-of gear wraps its lines in `gear(prims, { kind, at })` (ADR 0073; checked by realism.js, lift-rules.js). The way in from standing: `leadin.js` (steps in `leads/`, checked by lead-rules.js; ADR 0080).
+(`tween.ts`). Gear drawn by a shared helper is a
+marked thing (`rig.ts`): it is held or it rests, for the whole loop. A new kind
+of gear wraps its lines in `gear(prims, { kind, at })` (ADR 0073; checked by realism.ts, lift-rules.ts). The way in from standing: `leadin.ts` (steps in `leads/`, checked by lead-rules.ts; ADR 0080).
 
-Views (`src/strength/figure-views.js`): a card with `view: 'front'` reads its
+Views (`src/strength/figure-views.ts`): a card with `view: 'front'` reads its
 pose from the front (hip = mid-pelvis, lean = bend toward you, `near` = the
 picture's right side; arm `bend: 0` = straight at you) for arms out to the
 sides or in front, or a bent torso; rep cards share one view. Move `scale: 0.8`
@@ -63,8 +63,8 @@ stay in pose units.
 
 ## Check it: the coach's words live in `src/strength/teaching/` (ADR 0078), its technique sheet in `technique-sheets/` (ADR 0087); a new lift needs both
 ```sh
-node --test test/strength/technique.test.js   # format, geometry, colors
-node tools/strength/technique.mjs --read <lift-id>   # its angles; without --read: where it misses its sheet
-node tools/strength/frames.mjs /tmp/<you> --only <lift-id> --morph
+node --test test/strength/technique.test.ts   # format, geometry, colors
+node tools/strength/technique.mts --read <lift-id>   # its angles; without --read: where it misses its sheet
+node tools/strength/frames.mts /tmp/<you> --only <lift-id> --morph
 ```
 Look at every PNG before pushing. The tests also pin: limbs keep length, hands and feet reach marks, feet on the floor or a support.

@@ -13,18 +13,18 @@ reference, not his spec, so this weighs it against what he needs soon.
 Pro; no iPhone. Chrome on Android has Web Bluetooth and installs the site
 as a PWA (home-screen icon, full screen, `manifest.webmanifest`), so the web
 app covers his phone and his laptop. The Pixel 6 in Chrome is the primary
-test device (`tools/e2e/devices.mjs`, `docs/e2e.md`).
+test device (`tools/e2e/devices.mts`, `docs/e2e.md`).
 
 
 | Need (soonest first) | Static web app today |
 |---|---|
-| Real Peloton ride next week: heart rate strap and power pedals over Bluetooth on his Pixel 6 | Works: Web Bluetooth in Chrome on Android (`src/sensors.js`) |
+| Real Peloton ride next week: heart rate strap and power pedals over Bluetooth on his Pixel 6 | Works: Web Bluetooth in Chrome on Android (`src/sensors.ts`) |
 | An app icon and full screen on his phone | Works: Chrome on Android installs the site as a PWA |
 | Garmin as source of truth (rides, FTP, sleep, HRV) | Works: intervals.icu's API (ADR 0004); no HealthKit or Health Connect needed |
 | Show it to others; any phone | Works: Show me a ride needs no sensors (ADR 0012) |
 | Strength and Recovery lines (ADR 0007) | Works: pages in the same site (`strength.html`) |
 | Sensors on an iPhone | Gap, but not his: no iPhone browser has Web Bluetooth (all use Apple's engine); matters only for other riders |
-| Voice with the screen locked or the phone in a pocket | Gap: a hidden page's timers and speech are throttled or stopped; today the wake lock keeps the screen on instead (`src/wake.js`) |
+| Voice with the screen locked or the phone in a pocket | Gap: a hidden page's timers and speech are throttled or stopped; today the wake lock keeps the screen on instead (`src/wake.ts`) |
 | A watch, later | Gap for phone-to-watch messaging (a Wear OS companion needs a native Android app); a Garmin Connect IQ app on the watch itself doesn't depend on this choice |
 | Android's health store (Health Connect) | Gap: no web API; not needed while Garmin via intervals.icu is the source of truth |
 

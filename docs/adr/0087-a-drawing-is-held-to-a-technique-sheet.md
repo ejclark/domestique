@@ -13,20 +13,20 @@ and a panel said "elbows 45°" beside an arm drawn at 19. A copied fault can hur
 - **A sheet per lift** (`src/strength/technique-sheets/`): ranges for each moment of the rep, what each one protects (a joint, or the
   work on the muscle), what backs it and how good that proof is. A joint check needs two independent sources or says why not. A number
   no source gives is marked ours.
-- **A ruler** (`test/strength/technique-measure.js`) reads the drawing in three directions. Limbs have one length, so one drawn shorter
+- **A ruler** (`test/strength/technique-measure.ts`) reads the drawing in three directions. Limbs have one length, so one drawn shorter
   points at the viewer: that gives the elbow's real angle from a flat picture. Handles are read from the drawn shape, not its settings.
-- **The gate** (`technique-truth.test.js`, in `npm test`): a drawing off its sheet fails, a lift with no sheet fails, a Don't card that
+- **The gate** (`technique-truth.test.ts`, in `npm test`): a drawing off its sheet fails, a lift with no sheet fails, a Don't card that
   doesn't show its fault fails, a small view that states an angle the big one doesn't draw fails.
 - **Two lists that only shrink**: `WAITING` (no sheet yet) and `technique-debt.json` (known wrong, not redrawn). A settled line left in
-  fails too; `node tools/strength/technique.mjs --prune` clears it.
+  fails too; `node tools/strength/technique.mts --prune` clears it.
 - **Questions as data** (`ask/`): "what if I do it differently?", one change at a time, each with the muscles that gain or lose, the part
   that takes more strain, the kind of proof, and what it became: a check, a view, words or nothing. The test follows that pointer.
 
-- **The bench is held to its real setting** (`benches.js`, `benchMisses`): Eric said on Dec 25 that a bench with
+- **The bench is held to its real setting** (`benches.ts`, `benchMisses`): Eric said on Dec 25 that a bench with
   its leg attachment on is never flat. The maker's page and photos agree: one 15 degree slope, high end at the lever, no backrest. We had drawn the curl flat and
   the extension against an upright pad, which that bench can't do. One table now says how back pad and seat stand for every bench
   lift; the gate reads the drawn pads' slope, which end the knees are at, and the notches in the set-up words.
-- **The copy test, beside it** (`test/strength/copy/`, `tools/strength/copy.mjs`; Eric's idea, Dec 24): a drawing can measure right and
+- **The copy test, beside it** (`test/strength/copy/`, `tools/strength/copy.mts`; Eric's idea, Dec 24): a drawing can measure right and
   still teach another lift. A fresh reader, told nothing, sees only the pictures, says how he would do it, and answers a few questions
   from the sheet, each with "saw" or "guessed", and names what the pictures leave open. A point is taught only if he saw it. One reader
   a lift, two more when the first is unsure, and only when the drawing changed. Answers are kept (`readings.json`).
@@ -38,7 +38,7 @@ and a panel said "elbows 45°" beside an arm drawn at 19. A copied fault can hur
 
 ## Evidence
 On the Dec 24 drawings the first five lifts missed 23 checks, both of Eric's bench faults among them. The same five lifts posed right
-(`technique-right.js`) pass every check, so the sheets can be met; planted faults on each are caught by name.
+(`technique-right.ts`) pass every check, so the sheets can be met; planted faults on each are caught by name.
 
 The copy test, first run: the bench from the feet reads right on elbow depth 3 times of 3, and not one reader saw it ("closer to the feet
 or closer to the floor"), as Eric said of the same picture. From the side all 3 saw it. Our first rule counted a right guess and let the

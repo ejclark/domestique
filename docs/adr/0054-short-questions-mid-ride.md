@@ -15,7 +15,7 @@ and taps to take over, and wants that tested, not assumed.
 - **Trainer only.** The first question of a ride is "trainer or road". Without "trainer" nothing more is asked; "road" also stops
   the coach's other questions. The phone can't tell by itself (no speed sensor indoors or out proves it), and a remembered answer
   would be wrong the first warm day.
-- **About five** (`src/quiz.js`): how long is left (graded against the clock) and how hard, one to ten, both fresh and again in a
+- **About five** (`src/quiz.ts`): how long is left (graded against the clock) and how hard, one to ten, both fresh and again in a
   hard part; and "what do you feel most right now" in a rest. Fresh answers are the control for the microphone.
 - **Rests**: every other one is asked in, 40% of the way through and only with heart rate 8 beats down; the ones between are silent,
   no cheers or chat either, and the order swaps each ride. Heart rate is kept every 5 s through each.

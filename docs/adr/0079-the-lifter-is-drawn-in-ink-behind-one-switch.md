@@ -16,15 +16,15 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 - **Pictures or video**: a download, and a second set of joints that can disagree with the first.
 
 ## Decision
-- **`look.js`** holds the switch, `LOOK`: `'ink'` or `'flat'`. `figure.js` keeps the look being worn (`wear`, `worn`) and asks it to draw the
+- **`look.ts`** holds the switch, `LOOK`: `'ink'` or `'flat'`. `figure.ts` keeps the look being worn (`wear`, `worn`) and asks it to draw the
   body, the muscles and the weights. Cards, sets and the way in all follow, because they draw through the same calls.
-- **A look only paints.** `anatomy.js` puts outlines round the solved joints. A test holds every joint inside its part and every weight where the plain look hangs it.
+- **A look only paints.** `anatomy.ts` puts outlines round the solved joints. A test holds every joint inside its part and every weight where the plain look hangs it.
 - **What moves means something, or stays still.** The stroke is where the weight just was; the headband's ends follow the head; both are gone at rest.
   The mark at the height to reach, and the dot on the part that must reach it, turn lime when it does.
-- **Before the set only:** the hand big (`grips.js` says which grip), and for squats and hinges a still from the front (`ink-stance.js`).
+- **Before the set only:** the hand big (`grips.ts` says which grip), and for squats and hinges a still from the front (`ink-stance.ts`).
 - **A lift is looked at from where its hard part shows.** A press opens its elbows toward the viewer, and a side view has nowhere to put
-  "out": the bench read as tucked, weights over the stomach, and the owner saw it where no check had. `figure.js` now solves that arm in
-  depth, `solid.js` is a small camera with round shapes, and `angled.js` draws the bench from the feet, a little above, from the same joints.
+  "out": the bench read as tucked, weights over the stomach, and the owner saw it where no check had. `figure.ts` now solves that arm in
+  depth, `solid.ts` is a small camera with round shapes, and `angled.ts` draws the bench from the feet, a little above, from the same joints.
   Tried and dropped the same night: a straight-from-above panel beside the side view (two pictures to join up in your head).
 - **One body, no parts** (Dec 25). Each near limb is one outline, hip to toe and shoulder to hand (`solid()`); a knee or elbow is told by its shape
   and a crease, never by a ring. The owner had read the rings as prosthetics.
@@ -33,8 +33,8 @@ from the side, where the feet and knees go. The joints, paths and weights had ju
 - **The feet camera stands low** (36°), so up is up the screen; from higher up a press read as going toward the head.
 
 ## Consequences
-- A new lift needs one line in `grips.js`, or a test fails. A new look is one file with the same hooks.
+- A new lift needs one line in `grips.ts`, or a test fails. A new look is one file with the same hooks.
 - A frame is about 30 kB of drawing against 5 (20 when timed; not timed again since the one-outline limbs). In a real browser slowed four times it takes 5.8 ms (95% under 7.9) against 2.5, of the
-  33 ms there are, and no frame was late (GitHub's machine, Dec 25 03:34 UTC). `node tools/strength/draw-speed.mjs` times it again.
+  33 ms there are, and no frame was late (GitHub's machine, Dec 25 03:34 UTC). `node tools/strength/draw-speed.mts` times it again.
 - Readers were models, one a round: a filter, not proof. A squat's direction still leans on the headband alone, and a reader missed it on the way up.
 - Tests that read the plain figure's own shapes put the plain look on first.

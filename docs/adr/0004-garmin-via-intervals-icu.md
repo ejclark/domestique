@@ -15,13 +15,13 @@ heart rate) and offers a personal API key.
 Read the owner's Garmin data through intervals.icu with Garmin linked
 there. Where sources conflict (rides, FTP, threshold heart rate, sleep,
 HRV), the Garmin-sourced value wins and the screen names its source
-(`src/sources.js`). Domestique's own rides export as FIT so they can go back
+(`src/sources.ts`). Domestique's own rides export as FIT so they can go back
 into Garmin and keep the record whole.
 
 ## Options weighed
 - Garmin API directly: closed to individuals.
 - Strava: token server, AI-use terms, no wellness data.
-- Manual Garmin export (`src/fit.js` reads it): no wellness and a chore each time.
+- Manual Garmin export (`src/fit.ts` reads it): no wellness and a chore each time.
 
 ## Consequences
 One more service in the chain, and its settings matter (Garmin link,

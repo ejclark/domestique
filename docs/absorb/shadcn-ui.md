@@ -51,7 +51,7 @@ Doesn't fit: React, Tailwind, Radix (build + packages); its widget set
 - Not copied: no names, code, token names or art from shadcn.
 
 ## 5. Tests that prove it
-`test/parts/tokens.test.js`, `test/parts/tree.test.js` (drawn pieces equal
+`test/parts/tokens.test.ts`, `test/parts/tree.test.js` (drawn pieces equal
 declared slots both ways; a sneaky undeclared slot is caught; tree text;
 atoms named on a drawn screen). No rider task: nothing on a ride screen moved.
 

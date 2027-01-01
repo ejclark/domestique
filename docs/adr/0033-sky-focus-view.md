@@ -9,7 +9,7 @@ glance needs: time left, then the target or the instruction; what's next leads i
 should be the coached metric (power for intervals, heart rate for zone 2).
 
 ## Decision
-- `src/sky-view.js` (pure model + SVG, a surface in app.js) draws Focus while a plan step is live and its coached sensor reads:
+- `src/sky-view.js` (pure model + SVG, a surface in app.ts) draws Focus while a plan step is live and its coached sensor reads:
   your number as a sun over the cyan target band, on one fixed scale per ride, with time left and the band-edge instruction
   fixed at the top. `sky.css` hides the old Focus panels then; with no plan, a finished plan or a lost sensor the old Focus returns.
 - The plan card shows in Focus only while a fork (pivot) is up.

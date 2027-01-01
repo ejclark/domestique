@@ -11,19 +11,19 @@ better, not just the score. Method details: `docs/ux-eval.md`; which method, sam
 instrument for the question, and AI-rider bias controls: skill `ux-research`.
 
 ## Levels
-- **Quick check** (after a change): `node tools/ux-eval/evidence.mjs`, then
+- **Quick check** (after a change): `node tools/ux-eval/evidence.mts`, then
   3 blind personas (new rider, owner, fader) on the tasks for the area touched:
-  `node tools/ux-eval/render.mjs --area <live|start|settings|summary|history>`.
+  `node tools/ux-eval/render.mts --area <live|start|settings|summary|history>`.
 - **Full round** (every 3 features, or before a real ride), scripted (F-67):
-  `node tools/ux-eval/round.mjs prep --round R --out <dir> --heldout <bank>`
+  `node tools/ux-eval/round.mts prep --round R --out <dir> --heldout <bank>`
   (tuned, expert and held-out batches, slice on odd rounds, full set on even;
   tuned and held-out ride as one panel agent per batch, plus one separate
   rider as the independence check, ADR 0029; writes `spawn.json`) → spawn
   one blind-rider per entry, `prompt` verbatim →
-  `round.mjs report --out <dir> --commit <sha>` (`report.md`, dry
+  `round.mts report --out <dir> --commit <sha>` (`report.md`, dry
   `findings-draft.jsonl`; a flagged Independence check means rerun that
   batch with `--panel 0`) → review the drafts → `report ... --log --tokens T` (scores, rounds, cost).
-  Also `npm run audit` and `node tools/replay/run.mjs --all --md`. Details:
+  Also `npm run audit` and `node tools/replay/run.mts --all --md`. Details:
   `docs/ux-eval.md` "Running a blind round".
 
 ## Blind riders
@@ -31,10 +31,10 @@ instrument for the question, and AI-rider bias controls: skill `ux-research`.
   prompt file and replies with JSON. Whoever wrote or read the answer keys
   can't be a rider, and riders never see the repo.
 - Only the session that holds the Agent tool can spawn riders. A builder
-  without it runs `round.mjs prep`, puts the `spawn.json` path in its report,
+  without it runs `round.mts prep`, puts the `spawn.json` path in its report,
   and stops.
-- `round.mjs report` joins replies and grades them; a one-off quick check can
-  still use `node tools/ux-eval/score.mjs answers.json` (appends to
+- `round.mts report` joins replies and grades them; a one-off quick check can
+  still use `node tools/ux-eval/score.mts answers.json` (appends to
   `docs/ux-scores.csv`, method `blind`).
 
 ## Read the misses (the regex keys are lenient; read answers, not just %)

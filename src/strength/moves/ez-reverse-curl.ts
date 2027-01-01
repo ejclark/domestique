@@ -1,0 +1,78 @@
+/**
+ * EZ-bar reverse curl, standing, palms down (knuckles up), seen side-on: the
+ * light plate shows as a small ring at the hands. Set up is one full-size
+ * picture of the pick-up off the end of the bench pad (pickupPose: knees
+ * bent, back flat, bar close) with the spring clips in a front view; the
+ * rep starts at the bottom (arms straight, bar at the thighs), and the
+ * Finish card sets it back down the same way. Move file format:
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
+ */
+import { add, ghost, bench } from '../figure.ts';
+import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, clipsPanel, PICK_BENCH } from '../figure-arms.ts';
+
+const bottom = standSide([113.6, 103], { farOff: [-2, 0] }); // the bar rests on the front of the thighs, not in them
+const top = standSide(curlHand(-60, { upperDeg: 0 }), { farOff: [1, 0] }); // r9: inside the elbow's 150° // forearms near vertical, the elbow under the shoulder
+const pick = pickupPose();
+const lime = (j) => biceps(j);
+const DROP = [2, 12]; // where the fist sags to when the wrist bends
+const onBench = (card) => card === 'setup' || card === 'finish';
+const gripPanel = () => ezGripPanel(118, 34, 'palms down');
+
+export default {
+  id: 'ez-reverse-curl',
+  short: 'Reverse curl',
+  starts: 'bottom',
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
+  tempo: { down: 2, up: 1 },
+  depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
+  up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',
+  mistake: { fault: 'Wrists bend down', fix: 'wrists straight; bending? Remove one plate pair', parts: ['hands'] },
+  supports: [],
+  sources: [],
+  kit: (j, card) => (onBench(card) ? bench(PICK_BENCH) : []),
+  // on the Don't card the hand flexes: the bar sags below the line of the forearm
+  hold: (j, card) => ({ near: ezLight(add(j.near.wrist, card === 'mistake' ? DROP : [1, 1])), far: [] }),
+  cards: {
+    setup: {
+      // one full-size picture (r4): the pick-up is the step to see; the Start card is standing tall
+      pose: pick,
+      extra: () => clipsPanel(6, 34),
+    },
+    start: {
+      pose: bottom,
+      extra: (j) => [...lime(j), ...gripPanel()],
+    },
+    top: {
+      pose: top,
+      ghost: 'start',
+      depthAt: { x0: 132, x1: 164, y: 54 },
+      extra: lime,
+    },
+    down: {
+      pose: standSide(curlHand(22), { farOff: [-2, 0] }),
+      ghost: 'top',
+      extra: lime,
+    },
+    finish: {
+      title: 'Set it down',
+      pose: pick,
+    },
+    mistake: {
+      // halfway up, the knuckles drop: the wrist bends and the bar sags
+      pose: standSide(curlHand(10), { farOff: [-2, 0] }),
+      behind: (j) => ghost(ezLight(add(j.near.wrist, [4, -1]))),
+      // the bent wrist: the fist hangs below the line of the forearm
+      extra: (j) => [
+        { k: 'cap', a: j.near.wrist, b: add(j.near.wrist, DROP), w: 10.5, c: 'bg' },
+        { k: 'cap', a: j.near.wrist, b: add(j.near.wrist, DROP), w: 7, c: 'body' },
+        // close-up: the wrist bent (wrong) beside the wrist straight (right)
+        { k: 'rect', x: 116, y: 120, w: 80, h: 56, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
+        { k: 'cap', a: [122, 140], b: [141, 140], w: 8, c: 'body' }, { k: 'cap', a: [143, 141], b: [148, 151], w: 8, c: 'amber' },
+        { k: 'cap', a: [160, 140], b: [180, 140], w: 8, c: 'body' }, { k: 'cap', a: [182, 140], b: [189, 140], w: 8, c: 'cyan' },
+        { k: 'text', at: [136, 168], s: 'bent', size: 9, c: 'amber', anchor: 'middle', weight: 800 },
+        { k: 'text', at: [175, 168], s: 'straight', size: 9, c: 'cyan', anchor: 'middle', weight: 800 },
+      ],
+    },
+  },
+};

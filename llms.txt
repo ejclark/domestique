@@ -12,13 +12,10 @@
 - [docs/adr/README.md](docs/adr/README.md): every architecture decision record, by number
 
 ## Parts
-- [docs/parts.md](docs/parts.md): how parts work, how to add a metric, variant or view
-- `npm run parts:docs -- --list`: every part, one line with the rider question it answers
-- `npm run parts:docs -- <id>`: one part's page, printed from the catalogue
-- `npm run parts:catalog -- --tree <id>`: what a part is built from
+- [docs/parts.md](docs/parts.md): how parts work, how to add one
 
 ## Colour jobs
-- [src/tokens.js](src/tokens.js): every theme token with its job and contrast pairs
+- [tools/parts/theme-tokens.js](tools/parts/theme-tokens.js): every theme token with its job and contrast pairs
 - `npm run parts:tokens -- --text`: the same, one fact per line
 
 ## Commands

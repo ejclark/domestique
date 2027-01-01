@@ -10,9 +10,9 @@ there's a better design but just out of reach"). Separately, nothing measured wh
 ## Decision
 - New screens or redesigns start with a sketch round: freeform SVG art from many starting metaphors, same scenario data,
   shown to the owner unscored, then judged blind and checked by a held-out round (new questions, new personas).
-- What a ride screen shows is ranked by the deprivation test (`tools/ux-eval/deprive.mjs`, docs/deprivation-test.md):
+- What a ride screen shows is ranked by the deprivation test (`tools/ux-eval/deprive.mts`, docs/deprivation-test.md):
   power only, then riders add signals one at a time; Borda rank plus the glance cut sets the hierarchy.
 
 ## Consequences
 - Round cost: 4 sketch agents + 4 blind + 2 held-out + 2 deprivation panels (~2.5M tokens round 1); scale width to usage.
-- The scenario in deprive.mjs is fixed data; changing it changes every later comparison, so change it on purpose.
+- The scenario in deprive.mts is fixed data; changing it changes every later comparison, so change it on purpose.

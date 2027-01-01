@@ -7,12 +7,12 @@ Two methods for deciding what a ride screen shows and how it looks (ADR 0032).
 What information is missing, or that you wish you could see?" (Eric's words, paraphrased.)
 
 1. Riders (persona panel, several per agent, LESSONS 85) see **only live power** at each ride moment
-   (`interval`, `rest`, `last30`, `fading`): `node tools/ux-eval/deprive.mjs show <moment>`.
+   (`interval`, `rest`, `last30`, `fading`): `node tools/ux-eval/deprive.mts show <moment>`.
 2. **Free list first**, before the menu: what's missing, in their words. This catches needs we don't offer.
 3. **Ladder**: `catalog`, then add one signal at a time in the order the rider wants it, looking at the new screen
    (`show <moment> id,id`) after each. Record where the screen first becomes **enough for a 2-second glance**,
    keep going for what belongs **one tap away**, note what the rider would **not** want. Outside the menu: `wish:<text>`.
-4. `node tools/ux-eval/deprive.mjs tally <files>` ranks signals by Borda score per moment and overall, with glance share.
+4. `node tools/ux-eval/deprive.mts tally <files>` ranks signals by Borda score per moment and overall, with glance share.
    Glance items earn the top of the screen; the next items go one tap away or small; never-asked items leave Focus.
 
 Moments, signal values and FTP live in the tool, so every round asks the same thing. Change the scenario there.

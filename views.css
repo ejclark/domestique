@@ -1,5 +1,5 @@
 /*
- * The three ride views (views.js), after Eric's Dec 18 note: Focus is the
+ * The three ride views (views.ts), after Eric's Dec 18 note: Focus is the
  * one-screen glance; Data is everything else in one scroll, with nothing
  * shown twice; what the Lab
  * shows is in lab-mode.css.
@@ -60,6 +60,6 @@ body[data-riding="true"][data-view="all"] #zt-power { white-space: normal; line-
 :root[data-theme="day"] .trace-svg text.tr-dir[data-dir="ok"] { fill: var(--ok); }
 :root[data-theme="day"] .trace-svg text.tr-count, :root[data-theme="day"] .trace-svg text.tr-next { fill: var(--accent); stroke: none; }
 /* F-46: the plan's own target under the near-max do line, small and muted (not cyan: it is on hold, not
-   what to ride now), so the rider sees what the block was meant to be (instructions.js plannedLine) */
+   what to ride now), so the rider sees what the block was meant to be (instructions.ts plannedLine) */
 .plan-was { grid-row: 3; grid-column: 1 / -1; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plan-was:empty { display: none; }

@@ -1,4 +1,4 @@
-"""The start screen's two pictures from the sheet day-body.js draws: python3 tools/lifter3d/day-body.py <sheet.png> src/strength/day-body"""
+"""The start screen's two pictures from the sheet day-body.ts draws: python3 tools/lifter3d/day-body.py <sheet.png> src/strength/day-body"""
 import sys
 import numpy as np
 from PIL import Image

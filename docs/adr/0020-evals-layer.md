@@ -29,12 +29,12 @@ noise and history, so the way to judge them is to sample those widely.
 - Scores go to `metrics/evals.jsonl` (append-only); two loops on the board,
   `coach` (evals.coach) and `agents` (evals.agents).
 - Bug museum: a fixed finding without a test that names its id fails the
-  push (`tools/evals/museum.mjs`, `test/evals.test.js`); a finding no code
+  push (`tools/evals/museum.mts`, `test/evals.test.ts`); a finding no code
   can check is marked `guard: "none: why"` instead.
 - A finding from a sweep becomes an acceptance test in
-  `test/acceptance/evals.test.js`, so `npm test` holds it on every push.
+  `test/acceptance/evals.test.ts`, so `npm test` holds it on every push.
 - The full run is ~4 minutes, so it runs per lap and after voice or
-  decision changes. A slice of about 4 s (`test/evals-gate.test.js`) runs in
+  decision changes. A slice of about 4 s (`test/evals-gate.test.ts`) runs in
   `npm test`, so every push and CI run gates on it (owner's pick, Dec 19).
   The slice is checked by planting the bug it guards.
 
@@ -48,7 +48,7 @@ noise and history, so the way to judge them is to sample those widely.
 
 ## Addendum (2026-12-20): close reasons
 Sheets, dialogs and voice lines record why they went away
-(`src/close-reasons.js`, a fixed vocabulary; mechanic from Base UI and Radix
+(`src/close-reasons.ts`, a fixed vocabulary; mechanic from Base UI and Radix
 open-change events). Suite `closes` asserts it through a fake DOM and a
 seeded speaker (C-1..C-5, `docs/evals.md`); known gaps (Adjust has no
 Escape, returns no focus) are capability cases at 0%, not fixes. The log is
@@ -58,7 +58,7 @@ Copy diagnostics, with no text or rider numbers (ADR 0003).
 ## Addendum (2026-12-23): one life cycle, and nothing dropped without a note
 The owner asked for one place that says what an eval is made of, when it runs and how it ends. Skill `evals` holds it;
 `.claude/skills/evals/registry.json` has a row per eval, code or model, and names what it leaves out; `stale.mjs` there reads
-it with run.mjs's case list, the score logs and git. It exits 1 when a guarded file is gone, a reason is missing, a scored case
+it with run.mts's case list, the score logs and git. It exits 1 when a guarded file is gone, a reason is missing, a scored case
 no longer runs, or a row was deleted, with no note. It can't see a guard taken off a row or a check that got weaker.
 **Replaces** "runs per lap" in the decision above: a code suite runs when a file it guards changes, the agents suite with a wide
 round. The laps weren't running it anyway (none from Dec 19 to 23, over 18 commits to what the voice suite guards); given up is

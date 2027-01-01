@@ -22,6 +22,6 @@ Reply with only a JSON array, no prose:
 [{"id": "<task id>", "answer": "...", "ease": <1-7>}]
 
 When the prompt that started you names answer files (scripted rounds,
-`tools/ux-eval/round.mjs`), write each JSON array to exactly its path with
+`tools/ux-eval/round.mts`), write each JSON array to exactly its path with
 Write (one per rider it names), write no other file, and make your final
 message only the word done.

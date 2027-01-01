@@ -1,5 +1,5 @@
 /*
- * Quick feedback sheet after a show ride (src/feedback.js): four tasks, each
+ * Quick feedback sheet after a show ride (src/feedback.ts): four tasks, each
  * done / not done and ease 1 to 7, one open question, then the answers to
  * copy or share. Plain and roomy: the tester is new and holding someone
  * else's phone. Lime marks a chosen answer (done, picked), as on target.

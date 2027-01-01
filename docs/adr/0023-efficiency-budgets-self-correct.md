@@ -36,7 +36,7 @@ purpose records `keep` with its reason.
   owner reads one analogy line per number that moved.
 - Budgets only tighten, so the bar for process cost climbs like the UX bar.
 - Each builder's lap may append a row and sparks; like other append-only
-  ledgers, parallel appends can collide on rebase (push.mjs refuses conflict
+  ledgers, parallel appends can collide on rebase (push.mts refuses conflict
   markers) and two checkouts can file the same breach once each.
 - Repeated agent steps join the audit once a ledger records them (F-67).
 
@@ -48,6 +48,6 @@ purpose records `keep` with its reason.
   records `last_round`). Only data after the metric's last ratchet counts.
 - Union merge leaves ratchet rows in no meaningful order, so a budget is
   the tightest of budgets.json and its ratchet rows (min for max budgets,
-  max for min budgets), never the last row. `tools/ci/ledgers.mjs` keys
+  max for min budgets), never the last row. `tools/ci/ledgers.mts` keys
   `budget-ratchets.jsonl` by `metric|from`: two ratchets from one budget
   are two parallel runs and are caught after the rebase.

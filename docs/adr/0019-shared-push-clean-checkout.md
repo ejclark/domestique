@@ -1,6 +1,6 @@
 # 0019 One shared push that tests a clean checkout
 
-- Status: accepted; the push to main is superseded by 0048
+- Status: accepted; the push to main is superseded by 0048, the whole suite in the push by 0155
 - Date: 2026-12-19
 - Supersedes the push command in 0006 (its file ownership stands)
 
@@ -12,7 +12,7 @@ tree has files the commit doesn't, so testing the tree proves nothing about
 the commit. CI held the deploy both times, but main was red for everyone.
 
 ## Decision
-Every builder pushes with `node tools/ci/push.mjs`: it refuses untracked
+Every builder pushes with `node tools/ci/push.mts`: it refuses untracked
 code files, rebases on main, runs the full tests on a clean worktree of
 the commit, and pushes; if main moved meanwhile it rebases and tests
 again (up to 3 times). `CLAUDE.md` and the builder role name it as the

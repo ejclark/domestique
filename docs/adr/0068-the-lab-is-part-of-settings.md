@@ -13,17 +13,17 @@ while something is on, swipes that end at Data, and Bars gone. On the beaker ove
 heading down".
 
 ## Decision
-- **Three groups in Settings**, each thing where its kind belongs: *What the coach says* (`src/says.js`: preferences, two people can both
+- **Three groups in Settings**, each thing where its kind belongs: *What the coach says* (`src/says.ts`: preferences, two people can both
   be right with opposite choices), *Ride screens* (finished views to add: Dial, Loop, Workout) and *Experiments* (on trial).
 - **An experiment opens on a page of its own** (`#try-pivots`): what you get, where it shows, one switch. Back lands on Settings with
   Experiments open. It has one name everywhere, short enough for the view switcher beside the beaker: Power trial is **Stamina**.
 - **No switch over all of them.** Nothing on is the clean app. `ride-coach:lab-mode` is only read: `off` on a phone from before means
   nothing ran. It is still written as `on`, so an older page finds the same picks after a rollback.
 - **On the ride**, the beaker stands left of the view's name while an experiment runs. It takes no room of its own, so the name is
-  in the same spot on or off; `tools/e2e/lab.mjs` measures that on every view. A tap opens only what is on; Back, on the screen or the
+  in the same spot on or off; `tools/e2e/lab.mts` measures that on every view. A tap opens only what is on; Back, on the screen or the
   phone, shuts it. A switch mid-ride can only take something away; finding more is for before a ride.
 - **A third door out of the Lab** (0027): some things were never a trial but a taste or a question. New bests is a switch. Carry
-  difficulty is a question on the workout, when the last one ended easier or harder (`src/carry.js`): no answer rides it as planned.
+  difficulty is a question on the workout, when the last one ended easier or harder (`src/carry.ts`): no answer rides it as planned.
 - **Bars is gone**, with its drawing. Overview says the watt range in words and has the same act. The layout it gave its name to,
   `body[data-view="focus"]`, stays: every one-screen view sits in it.
 - **Nobody loses what ran**: picks, new bests and added screens carry over; whoever had Carry difficulty on goes on starting there until
@@ -47,4 +47,4 @@ Our picks, put to Eric as suggestions and not agreed yet. One that doesn't prove
 
 ## Consequences
 The Lab is no longer met by swiping, so its way in is the menu's line for Settings, which names it. Which views a sensor leaves out was said on the
-Lab stop; Settings says it in one line now. The ride asks how riding with an experiment went (`src/ride-checks.js`). No real ride on it yet.
+Lab stop; Settings says it in one line now. The ride asks how riding with an experiment went (`src/ride-checks.ts`). No real ride on it yet.

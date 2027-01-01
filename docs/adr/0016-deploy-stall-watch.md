@@ -13,7 +13,7 @@ needs to see a stall from any cause, not only this one.
 ## Decision
 A scheduled workflow (`.github/workflows/stall-watch.yml`, every 15
 minutes) runs `tools/ci/stall.mjs`: if the live site's version is behind
-main by a site-changing commit (the same rule as `deploy-filter.mjs`) and
+main by a site-changing commit (the same rule as `deploy-filter.mts`) and
 the oldest undeployed commit is over 30 minutes old, the run fails, which
 alerts the repo owner like any failed workflow. Docs-only changes, a
 deliberate rollback still in place, and an unreadable live site (the smoke
