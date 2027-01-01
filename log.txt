@@ -1,0 +1,3 @@
+pass  last week’s phone, then the whole week by buttons  68006 ms  {"Bench and rows":"12 sets, 20 min","Thighs and calves":"10 sets, 17 min","Bonus":"9 sets, 14 min","Incline and curls":"14 sets, 22 min","Hips and core":"11 sets, 21 min"}
+pass  the whole week, phone on its side  58413 ms  {"Bench and rows":"12 sets, 20 min","Thighs and calves":"10 sets, 17 min","Bonus":"9 sets, 14 min","Incline and curls":"14 sets, 22 min","Hips and core":"11 sets, 21 min"}
+pass  they drift off, the phone sleeps, the page closes  24133 ms  {"sets":12,"minutes":29}
