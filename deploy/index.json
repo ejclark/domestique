@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5b3b623",
+    "at": "2027-01-01T07:25:57.784Z",
+    "run": "53106163758",
+    "note": "Move every script to TypeScript, and hold types to a ratchet; Give the browser run a fifth machine, and share it out by that night's times. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "67e72a4",
     "at": "2027-01-01T05:59:24.070Z",
     "run": "53097510593",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T22:01:35.581Z",
     "run": "53044961217",
     "note": "Rehearse a whole ride day in a loud room, start to saved; Say watts once as a free ride opens, and keep the count out of what stands in. Look at voice: 14 spoken lines differ in 7 rides (voice-diff.md)."
-  },
-  {
-    "sha": "bdfd144",
-    "at": "2026-12-31T21:55:37.373Z",
-    "run": "53044174494",
-    "note": "Teach the lifter the gentle moves of a rest; Say which rests get a gentle move, and never at a rest's cost; Soften the lit muscle, and show the calf from behind; +46 more. Look at screens: lift-today."
   }
 ]
