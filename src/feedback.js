@@ -15,7 +15,8 @@
  * (test/acceptance/s2.test.js); setupFeedback wires the sheet.
  */
 
-import { watchDialog } from './close-reasons.js';
+import { tracker } from './close-reasons.js';
+import { box } from './kit/open/open.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
@@ -127,12 +128,13 @@ function setupFeedback() {
   const dialog = document.createElement('dialog');
   dialog.id = 'feedback';
   dialog.className = 'fb-sheet';
+  dialog.setAttribute('aria-label', 'Quick feedback');
   dialog.innerHTML = sheetHtml();
   body.appendChild(dialog);
   const form = dialog.querySelector('.fb-form');
   const out = dialog.querySelector('.fb-out');
   const json = dialog.querySelector('.fb-json');
-  const watch = watchDialog(dialog, 'feedback'); // why it closed (close-reasons.js); recording only
+  const sheet = box(dialog, { track: tracker('feedback') });
 
   const offer = actionNode('Quick feedback: 4 short tasks, about a minute', { does: 'open', id: 'feedback-open', type: 'button', class: 'fb-offer', hidden: true });
   $('summary')?.prepend(offer);
@@ -142,14 +144,13 @@ function setupFeedback() {
     if (form.hidden) form.reset();
     form.hidden = false;
     out.hidden = true;
-    dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
-    watch.opened();
+    sheet.open();
   };
   offer.addEventListener('click', open);
   form.addEventListener('submit', (e) => {
     const why = e.submitter?.value;
     if (why !== 'save') {
-      watch.because('close-button'); // "Back to the summary" closes the dialog (method="dialog"), marks kept
+      sheet.because('close-button'); // "Back to the summary" closes the dialog (method="dialog"), marks kept
       return;
     }
     e.preventDefault();
@@ -171,10 +172,7 @@ function setupFeedback() {
   const share = dialog.querySelector('.fb-share');
   if (!navigator.share) share.hidden = true;
   share.addEventListener('click', () => navigator.share?.({ title: 'Domestique feedback', text: json.value }).catch(() => {}));
-  dialog.querySelector('.fb-close').addEventListener('click', () => {
-    watch.because('close-button');
-    return dialog.close?.() ?? dialog.removeAttribute('open');
-  });
+  dialog.querySelector('.fb-close').addEventListener('click', () => sheet.close('close-button'));
 
   // only a show ride's summary offers it; a real ride's summary stays as it was
   new MutationObserver(() => {

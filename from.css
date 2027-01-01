@@ -9,8 +9,8 @@
 .fr-home:hover { background: var(--rule); }
 .fr-home:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .fr-bar a:not(.fr-home) svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.fr-over { position: fixed; inset: 0; z-index: 60; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px max(20px, calc(50vw - 220px)); overflow-y: auto; background: var(--bg); color: var(--text); font: 600 18px/1.4 var(--font-text); }
-.fr-over[hidden] { display: none; }
+.fr-over { position: fixed; inset: 0; box-sizing: border-box; width: auto; max-width: none; height: auto; max-height: none; margin: 0; border: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px max(20px, calc(50vw - 220px)); overflow-y: auto; background: var(--bg); color: var(--text); font: 600 18px/1.4 var(--font-text); }
+.fr-over:not([open]) { display: none; }
 .fr-over h2 { margin: 0; font: 700 34px/1.08 var(--font-num); letter-spacing: -0.02em; text-transform: none; color: var(--strong); text-wrap: balance; }
 .fr-over h2:focus { outline: none; }
 .fr-over p { margin: 0 0 8px; }

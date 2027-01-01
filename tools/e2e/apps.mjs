@@ -9,12 +9,12 @@ export const appsScenario = {
     const ride = async () => {
       await p.waitFor(`${at('ride.html')} && document.querySelector('.fr-home')`, 'the ride page');
       // the tap on the page before may count or not: both ways end in a ride
-      await p.waitFor(`document.body.dataset.riding === 'true' || document.querySelector('.fr-over:not([hidden]) [data-from="start"]')`, 'the ride, or its start button');
+      await p.waitFor(`document.body.dataset.riding === 'true' || document.querySelector('.fr-over[open] [data-from="start"]')`, 'the ride, or its start button');
       if (await p.evaluate(`document.body.dataset.riding !== 'true'`)) await p.tap('.fr-over [data-from="start"]');
       await p.waitFor(`document.body.dataset.riding === 'true' && /how hard you push/.test(${text('#show-note')})`, 'the ride, with its numbers explained');
       await p.waitFor(`document.querySelector('.cl-dial')?.getClientRects().length`, 'the gauge');
       await p.evaluate(`document.getElementById('start').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`); // hold Stop
-      await p.waitFor(`document.querySelector('.fr-over:not([hidden]) a.fr-go')`, 'what comes next');
+      await p.waitFor(`document.querySelector('.fr-over[open] a.fr-go')`, 'what comes next');
       const left = await p.evaluate(`new Promise((ok) => setTimeout(() => ok({ search: location.search, view: localStorage.getItem('ride-coach:view'), up: !document.querySelector('.fr-over').hidden }), 400))`);
       if (/play/.test(left.search)) throw new Error('Back would start the demo again');
       if (left.view !== 'overview') throw new Error(`the demo left the ride page on ${left.view}`);
