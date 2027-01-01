@@ -32,6 +32,8 @@ const blank = (now) => ({ kit: { ...DEFAULT_KIT }, days: DEFAULT_DAYS, phase: 'b
   usual: null, // { at, weights: { lift: lb } }: what they say they usually lift, asked once before the first workout (usual-ui.ts); null until then
   effort: null, // [low, high] reps left at the end of a set, once chosen (build-up.ts effortOf)
   ease: null }); // the lighter first weeks (build-up.ts): null until they choose, so the page's own default holds
+/** What is saved, by field. A new one is copied to the other devices or said to stay here: home/sets-fit.ts. */
+export type Saved = ReturnType<typeof blank>;
 /** Missed days kept: enough to see a reason come back. */
 const MISSES = 20;
 /** The plan a phone that already lifts moves to from the old default, with a note and a way back (ADR 0074). */
