@@ -32,10 +32,10 @@ type State = { now: number, value: object, open?: object, then?: string[], says:
 const PART = [did('u4a', 0), ...LAST], HALF = [did('l4a', 1), ...PART];
 const STATES: Record<string, State> = {
   workout: { now: at(1), value: own({ sessions: PART }), says: { title: /^Today, Tuesday · Thighs and calves · about \d+ min$/, start: /^Start Thighs and calves$/, lifts: 5 }, every: true },
-  'other day': { now: at(1), value: own({ sessions: PART }), then: [dayOf('Fri')], says: { title: /^Friday · Hips and core · about \d+ min$/, does: 'Do it today', lifts: 6 }, every: true },
+  'other day': { now: at(1), value: own({ sessions: PART }), then: [dayOf('Fri')], says: { title: /^Friday · Hips and core · about \d+ min$/, does: 'Do it today', lifts: 5 }, every: true },
   'one large': { now: at(1), value: own({ sessions: PART }), then: [press('#plan .st-tile-go')], says: { title: /^Today, Tuesday/, start: /^Start/ }, every: true },
   rest: { now: at(2), value: own({ sessions: HALF }), says: { title: /^Today, Wednesday · Rest$/, line: /rests? today$|day off/, adds: 3 }, every: true },
-  'pulled in': { now: at(2), value: own({ sessions: HALF }), then: [press('#day-add-list button')], says: { title: /^Today, Wednesday · Incline and curls · about \d+ min$/, start: /^Start Incline and curls$/, lifts: 5, undo: true }, every: true },
+  'pulled in': { now: at(2), value: own({ sessions: HALF }), then: [press('#day-add-list button')], says: { title: /^Today, Wednesday · Incline and curls · about \d+ min$/, start: /^Start Incline and curls$/, lifts: 6, undo: true }, every: true },
   'one by one': { now: at(2), value: own({ sessions: HALF }), then: [press('#day-add-list li:nth-child(2) button')], says: { title: /^Today, Wednesday · Easy day/, start: /^Start Easy day$/, lifts: 5, undo: true }, every: true },
   done: { now: at(1, 19), value: own({ sessions: HALF }), says: { title: /^(Today, Tuesday|Tonight) · Thighs and calves · done$/, adds: 3 }, every: true },
   'week done': { now: at(6), value: own({ sessions: [did('l4b', 4), did('u4b', 3), ...HALF] }), says: { title: /^Today, Sunday · Rest$/, line: /^All done this week$/, adds: 3 } },

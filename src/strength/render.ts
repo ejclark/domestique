@@ -213,12 +213,12 @@ function pulledWeek(s, cal: object|null, day) {
   return cal ? stripOf(sevenWith({ ...s, ...cal, sessions: after.sessions }, s.pulled)) : suggested({ ...after, left: s.pulled }, day, null, nextDay(s.days, after.sessions));
 }
 type Work = { items: {ex: string}[] };
-/** Workouts a day with none of its own can take in: the plan's next one, the easy day, the bonus until it is done. Each with the picture of its first lift that has a weight in it and isn't there yet. */
+/** Workouts a day with none of its own can take in: the plan's next one, the easy day, the bonus until it is done. Each with the picture of its first lift that has a weight in it and works a muscle none beside it shows. */
 function extrasOf(ids: (string|null|undefined)[], workoutOf: (id: string) => Work, minutesOf: (w: Work) => number): Extra[] {
   const shown: string[] = [];
   return ids.filter((id) => id != null).map((id) => {
-    const w = workoutOf(id), lifts = w.items.map((it) => it.ex), { name } = DAYS[id], lift = lifts.find((ex) => !shown.includes(ex) && EXERCISES[ex].load !== 'body') ?? lifts[0];
-    shown.push(lift);
+    const w = workoutOf(id), lifts = w.items.map((it) => it.ex), { name } = DAYS[id], lift = lifts.find((ex) => !shown.includes(EXERCISES[ex].muscles[0]) && EXERCISES[ex].load !== 'body') ?? lifts[0];
+    shown.push(EXERCISES[lift].muscles[0]);
     return { id, name, word: bigName(name)[0], minutes: minutesOf(w), lift };
   });
 }
