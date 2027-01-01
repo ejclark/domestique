@@ -213,7 +213,7 @@
       & .st-tile-words > .st-lbs { --step: 54px; --high: 50px; --lb: 23px; --wide: 122px; grid-row: 1; justify-content: center; }
       & .st-tile-words > .st-tile-load { grid-row: 1; padding: 0; min-height: 50px; }
       & .st-tile-words > .st-note { grid-area: 2 / 1; padding: 0; } }
-    &:has(.st-plan-row[data-rows="2"]):not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(2 * (clamp(42px, calc(7 * var(--dvh, 1dvh)), 60px) + 30px)); }
+    &:has(.st-plan-row[data-rows="2"]):not([data-one=""], :not([data-one])) .st-lift-card { --row: calc(2 * (clamp(40px, calc(7 * var(--dvh, 1dvh)), 60px) + 30px)); }
     &:not([data-one=""], :not([data-one])) .st-plan-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 8px 4px 0; }
     & .st-plan-row > button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; justify-items: center; align-content: start; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
     & .st-plan-row > button > .st-rep { position: relative; inset: auto; width: 100%; height: clamp(58px, calc(10 * var(--dvh, 1dvh)), 86px); border-radius: 9px; background: #0a0f1a; }
