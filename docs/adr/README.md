@@ -2,15 +2,20 @@
 
 One file per structural decision, numbered `NNNN-kebab-title.md` (next free
 number; never reuse one). Write or update one in the same push as any
-structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
-changes by a new record that supersedes the old; the old one stays, with its
-status set to `superseded by NNNN`.
+structural judgment call, and for any call a later builder would otherwise undo by
+accident (a data source, a test method, who owns what). If a record already covers
+it, update that one, or just name it with the trailer below. A reversed decision gets
+a new record; the old one stays, with its status set to `superseded by NNNN`.
+
+Facts, not hopes: cite the files, measures or quotes that forced the choice, one line
+per option weighed, and say what gets harder. `proposed` while the owner must choose,
+`accepted` once it shipped. Under about 40 lines; detail belongs in the doc it points to.
 
 The table below ends with 0127: later records have no row, `npm run info` lists them all from
 their own title and status.
 
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
-`.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
+`.github/workflows/`, `src/*state*.ts` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer
 (`Structural: no` opts a routine edit out). It passes when it touches
 `docs/adr/` or names the covering record with an `ADR: NNNN` trailer.
