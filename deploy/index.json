@@ -1,5 +1,11 @@
 [
   {
+    "sha": "221a7eb",
+    "at": "2027-01-01T03:15:02.569Z",
+    "run": "53080515971",
+    "note": "Give one answer to what today's workout is; Keep the plan's workout in the week when another is left open; Keep one big button and the week clear of the lifter; +6 more. Look at screens: strength."
+  },
+  {
     "sha": "271d97b",
     "at": "2027-01-01T02:55:57.738Z",
     "run": "53078356011",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T15:16:59.984Z",
     "run": "52988728051",
     "note": "Look at two pages before their letters came; Hold our lettering back on purpose in the browser checks; Measure the front door and the workout's top line in our own letters; +3 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "314af14",
-    "at": "2026-12-31T14:07:04.568Z",
-    "run": "52978272110",
-    "note": "Replace a connection that hears him and writes nothing; Let the old connection finish its word when noise goes on; Say something at every moment of a change of connection; +3 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

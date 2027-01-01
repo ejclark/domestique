@@ -1,28 +1,105 @@
 {
-  "before": "4d28c6ace31e260d7aa2523b04580c4076d009d7",
-  "after": "314af1424b71d9ba40eb909496baf191d9707bf8",
-  "paths": 9,
+  "before": "271d97bdbde2a3e199b1bf0e0bee9847f1667997",
+  "after": "221a7eb3cba8661545164aeada25032b8768c966",
+  "paths": 103,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
-      "docs/lessons/the-practice-room-was-silent.md",
-      "docs/lessons/three-good-workouts-hid-a-rare-fault.md",
-      "test/mic-fitness.test.js",
-      "test/mic.test.js",
-      "test/strength/long-line.test.js",
-      "tools/mic/chrome.mjs",
-      "tools/mic/run.mjs",
-      "tools/mic/talk.mjs"
+      "docs/adr/0074-four-short-days-on-a-calendar.md",
+      "docs/adr/0109-a-workout-in-two-or-three-goes.md",
+      "docs/lessons/a-look-at-another-day-became-today.md",
+      "docs/look.md",
+      "docs/picks/README.md",
+      "docs/strength.md",
+      "metrics/critic/K-da4b7808.json",
+      "metrics/critic/K-da4b7808.txt",
+      "metrics/critic/newest/strength.txt",
+      "metrics/critic/rows/K-da4b7808.1.json",
+      "metrics/critic/rows/K-da4b7808.2.json",
+      "metrics/critic/rows/K-da4b7808.3.json",
+      "metrics/critic/rows/K-da4b7808.4.json",
+      "metrics/critic/rows/K-da4b7808.5.json",
+      "metrics/critic/rows/K-da4b7808.6.json",
+      "metrics/critic/rows/K-da4b7808.7.json",
+      "metrics/critic/rows/K-da4b7808.json",
+      "test/acceptance/apps.test.js",
+      "test/acceptance/first-weeks.test.js",
+      "test/acceptance/four-days.test.js",
+      "test/acceptance/lift-clock.test.js",
+      "test/acceptance/lift-start-today.test.js",
+      "test/acceptance/lift-today.test.js",
+      "test/acceptance/strength.test.js",
+      "test/acceptance/today.test.js",
+      "test/local/laptop.test.js",
+      "test/local/picks.test.js",
+      "test/plan-everywhere.test.js",
+      "test/questions.test.js",
+      "test/season/season.test.js",
+      "test/strength/between-page.test.js",
+      "test/strength/day-map.test.js",
+      "test/strength/finish-line.test.js",
+      "test/strength/four-days-page.test.js",
+      "test/strength/in3d.test.js",
+      "test/strength/page.test.js",
+      "test/strength/program.test.js",
+      "test/strength/store.test.js",
+      "test/strength/visits-other.test.js",
+      "test/strength/week-view.test.js",
+      "tools/chaos/sim.mjs",
+      "tools/chaos/world.mjs",
+      "tools/critic/errands.mjs",
+      "tools/critic/film.mjs",
+      "tools/critic/questions.mjs",
+      "tools/critic/rest.mjs",
+      "tools/critic/scripts.mjs",
+      "tools/critic/states.mjs",
+      "tools/e2e/by-keys.mjs",
+      "tools/e2e/home-sets.mjs",
+      "tools/e2e/laptop.mjs",
+      "tools/e2e/lift-back.mjs",
+      "tools/e2e/lift-front.mjs",
+      "tools/e2e/lift-large.mjs",
+      "tools/e2e/lift-mic.mjs",
+      "tools/e2e/lift-motion.mjs",
+      "tools/e2e/lift-pileups.mjs",
+      "tools/e2e/lift-places.mjs",
+      "tools/e2e/lift-screens.mjs",
+      "tools/e2e/lift-taps.mjs",
+      "tools/e2e/lift-weights.mjs",
+      "tools/e2e/lift-wide.mjs",
+      "tools/e2e/lifter-phone.mjs",
+      "tools/e2e/lifts-across.mjs",
+      "tools/e2e/return.mjs",
+      "tools/e2e/second-screen.mjs",
+      "tools/lifter3d/around-app.mjs",
+      "tools/lifter3d/film-man/in-app-clip.mjs",
+      "tools/lifter3d/frame-look.mjs",
+      "tools/lifter3d/in-app-look.mjs",
+      "tools/lifter3d/in-app.mjs",
+      "tools/lifter3d/peek-app.mjs",
+      "tools/lifter3d/phone.mjs",
+      "tools/lifter3d/reps.mjs",
+      "tools/lifter3d/way-in-app.mjs",
+      "tools/local/page.js",
+      "tools/local/serve.mjs",
+      "tools/pieces/plants.mjs",
+      "tools/rehearse/by-voice-words.js",
+      "tools/rehearse/first-lift.mjs",
+      "tools/rehearse/hear.mjs",
+      "tools/rehearse/laptop-switch.mjs",
+      "tools/rehearse/pull-ups.mjs",
+      "tools/rehearse/two-screens.mjs",
+      "tools/season/season.js"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 87264,
-    "total": 89550
+    "screens": 121863,
+    "total": 124011
   },
   "skipped": [],
   "screens": [
@@ -92,11 +169,16 @@
     {
       "screen": "strength",
       "theme": "day",
-      "kept": false,
-      "changed": 0,
-      "strong": 0,
+      "kept": true,
+      "changed": 18801,
+      "strong": 791,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 417,
+        "y0": 618,
+        "x1": 1020,
+        "y1": 2032
+      }
     },
     {
       "screen": "demo-warmup",
@@ -345,58 +427,40 @@
       "screen": "dinner-start",
       "theme": "day",
       "kept": false,
-      "changed": 833,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 53,
-        "y0": 1816,
-        "x1": 795,
-        "y1": 2298
-      }
+      "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 62,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 907,
-        "y0": 196,
-        "x1": 996,
-        "y1": 225
-      }
+      "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 681,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 130,
-        "y0": 1076,
-        "x1": 820,
-        "y1": 2313
-      }
+      "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 1845,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 104,
-        "y0": 1023,
-        "x1": 979,
-        "y1": 2063
-      }
+      "box": null
     }
   ],
-  "kept": []
+  "kept": [
+    "strength-day:changed"
+  ]
 }
