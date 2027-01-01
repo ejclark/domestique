@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/as-released.mts",
+  "--only",
+  "the workout open on the phone, on the laptop"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 57
+}
