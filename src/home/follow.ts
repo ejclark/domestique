@@ -57,7 +57,7 @@ const SIGN = { copied: '<path class="hw-ok" d="M15 18.500l2.500 2.500 5-6"/>', w
 export const wayHtml = ({ state, title, note }: {state: string, title: string, note: string}, from?: string) => `<a href="${wayTo(from)}" data-state="${state}"><svg viewBox="0 0 24 24" aria-hidden="true">${FACE}${SIGN[state] ?? ''}</svg><span><b>${title}</b><small>${note}</small></span></a>`;
 
 /** Something was saved here: until the next look nobody may call it copied, also after this page closes. */
-export function doubt(storage: Storage) {
+export function doubt(storage: KeepsShelf) {
   const me = signedIn(storage);
   if (!me) return;
   const mark = markOf(storage, me.person);
@@ -95,7 +95,7 @@ const setsState = (storage, me, where = WHERE): ''|'ask'|'going' => (me && sets 
  * @param o
  *   both: the numbers too; came: something from another device is in place, told as it happens
  */
-export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: Storage, person: number, rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}): Promise<{did: string, sent: number, got: number, why?: string, sets?: Loose|null}> {
+export async function oneRound({ ask, storage, person, rows, busy, both, handheld = false, came = () => {} }: {ask: ReturnType<typeof asker>, storage: KeepsShelf, person: number, rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>|null>, busy: () => boolean, both: boolean, handheld?: boolean, came?: () => void}): Promise<{did: string, sent: number, got: number, why?: string, sets?: Loose|null}> {
   const [{ rideCame }, { settleLift, settleLifts, unlisted }, { syncSets, settled, inWeights, setsWaiting }] = await Promise.all([import('./arrive.ts'), import('../strength/settle.ts'), loadSets()]);
   let some = false;
   const lifts = new Map<number, {id?: number, discarded?: number}>((await rows.lift?.readable().catch(() => null))?.rows.map((r) => [r.id, r])); // to tell which weights a lift that comes may set

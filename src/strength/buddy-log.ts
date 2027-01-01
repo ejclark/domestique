@@ -33,11 +33,11 @@ export const KEEP_LINES = 1200;
 const THEIRS = new Set(['heard', 'safety']);
 
 export class BuddyLog {
-  declare storage: any; declare now: any; declare figures: any; declare holds: any; declare waits: any; declare gentle: any;
+  declare storage: Shelf; declare now: any; declare figures: any; declare holds: any; declare waits: any; declare gentle: any;
   declare quiet: any; declare wrote: any; declare wiped: any; declare open: any; declare next: any; declare saved: boolean;
   declare begun: Set<any>; declare workouts: any[]; declare raw: any;
   /** @param o figures: the 3D lifter's times on this device (in3d.ts) */
-  constructor({ storage, now = () => Date.now(), figures = () => null }: {storage: Storage, now?: () => number, figures?: () => Loose|null}) {
+  constructor({ storage, now = () => Date.now(), figures = () => null }: {storage: Shelf, now?: () => number, figures?: () => Loose|null}) {
     Object.assign(this, { storage, now, figures });
     this.holds = () => false; // a workout with something in it still to go out (words-out.ts)
     this.waits = () => false; // one whose whole report still has to go to the account (report-out.ts): kept as it is

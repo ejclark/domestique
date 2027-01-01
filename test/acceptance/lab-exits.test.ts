@@ -17,7 +17,7 @@ test('Q2 an experiment leaves by one door, and its switch goes', () => {
   const ids = EXPERIMENTS.map((e) => e.id);
   const left = DOORS.flatMap((d) => [...d]);
   assert.equal(new Set(left).size, left.length, 'one left by two doors');
-  const html = rowsHtml(loadLab({ getItem: () => null })) + pagesHtml(loadLab({ getItem: () => null }));
+  const html = rowsHtml(loadLab({ getItem: () => null, setItem() {} })) + pagesHtml(loadLab({ getItem: () => null, setItem() {} }));
   for (const id of left) {
     assert.ok(ids.includes(id), `${id} is not an experiment`);
     assert.ok(!html.includes(`data-lab="${id}"`) && !html.includes(`data-xp="${id}"`), `${id} still shows`);

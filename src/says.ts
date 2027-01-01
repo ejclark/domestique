@@ -20,14 +20,14 @@ export const SAYS = [
 ];
 
 /** The switches kept on this phone. New bests was an experiment: a phone that had it on keeps it. */
-export function loadSays(storage: Storage = phone): Record<string, boolean> {
+export function loadSays(storage: KeepsShelf = phone): Record<string, boolean> {
   let kept = null;
   try { kept = JSON.parse(storage?.getItem?.(K.says) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   const was = kept && typeof kept === 'object' ? kept : { records: savedPicks(storage).records === true };
   return Object.fromEntries(SAYS.filter((s) => s.id !== 'minute').map((s) => [s.id, typeof was[s.id] === 'boolean' ? was[s.id] : Boolean(s.on)]));
 }
 
-export const says = (id: string, storage: Storage = phone) => loadSays(storage)[id] === true;
+export const says = (id: string, storage: KeepsShelf = phone) => loadSays(storage)[id] === true;
 
 /** "Every minute", "Every 2 minutes", "Every 90 seconds": the status cue's own time in its line. */
 export const every = (sec: number) => (sec === 60 ? 'Every minute' : sec % 60 === 0 ? `Every ${sec / 60} minutes` : `Every ${sec} seconds`);
@@ -43,7 +43,7 @@ const keep = (storage, on) => {
 };
 
 /** Draw the switches and keep what they say. */
-export function setupSays(doc: Document = globalThis.document, storage: Storage = phone) {
+export function setupSays(doc: Document = globalThis.document, storage: KeepsShelf = phone) {
   const list = doc.getElementById('says-list');
   const cue = doc.getElementById('cue-sec');
   if (!list || !cue) return;

@@ -7,7 +7,7 @@ import { settleLift } from './settle.ts';
 const kept = async (rows) => (await rows.readable()).rows;
 
 /** @param why kept on the row with it, until it is put back: notCounted, watched (not-counted.ts) */
-export async function leaveOut(storage: Storage, rows: ReturnType<typeof import('../saved.ts').records>, id: number, now = Date.now(), why: Loose = {}) {
+export async function leaveOut(storage: ReadsShelf, rows: ReturnType<typeof import('../saved.ts').records>, id: number, now = Date.now(), why: Loose = {}) {
   const row = await rows.get(id);
   if (!row || row.discarded) return;
   const gone = await rows.put({ ...row, ...why, discarded: now }); // first: with the row marked, a page closed right here can't send it, and the next round settles the list

@@ -156,7 +156,7 @@ const speedFactor = () =>
   calibrateSpeedFactor(Number($('cal-mph').value), Number($('cal-watts').value)) ?? DEFAULT_SPEED_FACTOR;
 
 /** Add a line to the on-screen event list and the ride log. */
-function note(type, detail = {}) {
+function note(type: string, detail: {text?: string, name?: string, [more: string]: unknown} = {}) {
   log.event(Date.now(), type, detail);
   talk?.seen?.(type, detail);
   const li = document.createElement('li');
@@ -259,7 +259,7 @@ function tick() {
   // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.ts fallbackTarget)
   const fallbackOf = (kind) => rideBy(kind, planned ? workout.plan.current() : null, now);
   for (const { kind, change } of sensors.watch.check(now)) {
-    if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
+    if (kind === coach.mode && change === 'lost') [lostW, lostHr] = (['watts', 'hr'] as const).map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
     const l = lossLine(kind, change, { mode: coach.mode, planned, fallback: fallbackOf(kind), reads: kind === 'hr' ? strap.reads : null, target: coach.hot ? '' : workout.target() }); // near max, no word of building
     note(`${kind}-signal-${change}`, kind === 'hr' && strap.doubted ? { reads: strap.reads } : {});
     if (l.say && !coach.paused) voice.say(l.say, l.kind);
@@ -299,7 +299,7 @@ function tick() {
 }
 
 /** One sourced zone fact on an easy stretch (facts.ts). It reads only the ride state. */
-const facts = { said: new Set(), zone: null, since: 0 };
+const facts = { said: new Set<number>(), zone: null, since: 0 };
 function factsEngine(s) {
   if (!says('facts')) return;
   const ftp = coach.anchors.power;
@@ -618,7 +618,7 @@ function awaitSensors(kinds) {
 
 /** The sensors this ride has had: a view none of them can fill stays out of the swipe line (views.ts). */
 const sensed = new Sensed();
-const connected = () => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
+const connected = (): ('hr'|'power')[] => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
 function showSensed() {
   if (sensed.kinds) document.body.dataset.sensed = sensed.kinds.join(' ');
   else delete document.body.dataset.sensed;
@@ -629,7 +629,7 @@ function rideOn(demo) {
   riding = true;
   document.body.dataset.riding = 'true';
   showStop(demo);
-  $('start').dataset.riding = true;
+  $('start').dataset.riding = 'true';
   $('summary').hidden = true;
   finish.close();
   $('demo').disabled = true;
@@ -898,7 +898,7 @@ function stopRide() {
   document.body.dataset.riding = 'false';
   ending.hush();
   $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
-  $('start').dataset.riding = false;
+  $('start').dataset.riding = 'false';
   clearInterval(cueTimer);
   clearInterval(sampleTimer);
   talk?.stop();

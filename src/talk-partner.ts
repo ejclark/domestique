@@ -34,7 +34,7 @@ export function readTalk(text: string): string|null { try { const { say } = JSON
 /** An answer in pieces a voice can take one after the other, so that what he heard of it is known. */
 export const pieces = (text: string) => text.split(/(?<=[.?!]["”’)]?)\s+/).map((s) => s.trim()).filter(Boolean);
 
-export function createPartner({ storage, mark = laptopMark(), fetchImpl = (url, o) => globalThis.fetch(url, o) }: {storage: ReadsShelf, mark?: string|null, fetchImpl?: typeof fetch}): {by: 'api'|'laptop', ready: () => boolean, ask: (turn: Turn) => Promise<{text?: string, why?: string, usage?: Loose}>} {
+export function createPartner({ storage, mark = laptopMark(), fetchImpl = (url, o) => globalThis.fetch(url, o) }: {storage: KeepsShelf, mark?: string|null, fetchImpl?: typeof fetch}): {by: 'api'|'laptop', ready: () => boolean, ask: (turn: Turn) => Promise<{text?: string, why?: string, usage?: Loose}>} {
   const why = (r) => r.why ?? LAPTOP_WHY[mark ? r.error : ''] ?? WHY[r.error] ?? WHY.busy;
   if (mark) return { by: 'laptop', ready: () => true, ask: async ({ said, history }) => {
     const r = await askLaptop(mark, { said, history: history.slice(-KEEP) }, fetchImpl, { path: '/local/talk', ms: ANSWER_MS + 1000 }), text = r.text && readTalk(r.text);

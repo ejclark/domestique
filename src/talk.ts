@@ -218,7 +218,7 @@ export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coac
     hrZone: hr ? zoneIndex(hr, maxHr, HR_ZONES) : -1,
     hold: watts === null || !reserve ? null : sustain(watts, ftp, reserve),
     avgWatts: has(snap?.avgWatts) ? Math.round(snap.avgWatts) : null, avgHr: has(snap?.avgHr) ? Math.round(snap.avgHr) : null,
-    elapsedMs: snap?.elapsedMs ?? 0, mode: coach.mode, band: [coach.low, coach.high], hot: coach.hot?.kind === 'ease' ? coach.hot : null,
+    elapsedMs: snap?.elapsedMs ?? 0, mode: coach.mode, band: [coach.low, coach.high] as [number, number], hot: coach.hot?.kind === 'ease' ? coach.hot : null,
     step: named(step), stepLeftMs: on ? on.left() : null, next: named(next), planLeftMs: on ? on.total() - on.elapsed() : null,
   };
 }

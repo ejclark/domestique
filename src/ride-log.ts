@@ -25,11 +25,11 @@ const hasRide = (data) => Boolean(data?.startedAt && data.samples?.some((s) => s
 const oldDiscard = (data) => data.open === undefined && data.events?.some((e) => e.type === 'ride-stop' && e.text === 'discarded after reload');
 
 export class RideLog {
-  declare storage: any; declare data: any; declare inTheWay: boolean;
+  declare storage: Shelf|null; declare data: any; declare inTheWay: boolean;
   static KEY = KEY;
 
   /** @param storage localStorage, or null in tests */
-  constructor(storage: ReadsShelf|null = phone) {
+  constructor(storage: Shelf|null = phone) {
     this.storage = storage;
     this.data = { startedAt: null, version: null, samples: [], events: [] };
   }
@@ -51,7 +51,7 @@ export class RideLog {
     this.data.events.push({ t: nowMs, type, hidden: globalThis.document?.hidden ?? null, ...detail });
   }
 
-  sample(nowMs: number, live: {hr: number|null, watts?: number|null, rpm?: number|null, mph?: number|null}) {
+  sample(nowMs: number, live: {hr: number|null, watts?: number|null, rpm?: number|null, mph?: number|null, rr?: number[], [more: string]: unknown}) {
     this.data.samples.push({ t: nowMs, ...live });
   }
 
@@ -84,7 +84,7 @@ export class RideLog {
   }
 
   /** @returns the last saved ride, if any */
-  static loadSaved(storage = phone): Loose|null {
+  static loadSaved(storage: ReadsShelf|null = phone): Loose|null {
     return bringUp(parse(storage?.getItem(KEY)), UNDER_WAY);
   }
 
@@ -92,7 +92,7 @@ export class RideLog {
    * The ride waiting for the rider's word: begun, and neither kept (Save) nor thrown away (Discard), however long
    * ago. A log from before ADR 0046 has no `open`; it waits if it was never stopped.
    * */
-  static waiting(storage: Storage|null): Loose|null {
+  static waiting(storage: ReadsShelf|null): Loose|null {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.dropped) return null;
     return data.open ?? !data.events?.some((e) => e.type === 'ride-stop') ? data : null;
@@ -101,13 +101,13 @@ export class RideLog {
   /**
    * The ride left a moment ago on purpose (swap.ts), readings or none: a ride by talk alone counts too.
    * */
-  static underWay(storage: Storage|null): Loose|null {
+  static underWay(storage: ReadsShelf|null): Loose|null {
     const data = RideLog.loadSaved(storage);
     return data?.startedAt && data.open && !data.dropped && Array.isArray(data.samples) ? data : null;
   }
 
   /** Does the last log hold this ride? Another page may have started one since. @returns it */
-  static of(storage: Storage, startedAt: number): Loose|null {
+  static of(storage: ReadsShelf, startedAt: number): Loose|null {
     const data = RideLog.loadSaved(storage);
     return data && Date.parse(data.startedAt) === startedAt ? data : null;
   }
@@ -117,7 +117,7 @@ export class RideLog {
    * @param startedAt only if it is this ride's
    * @returns written, or nothing to change
    */
-  static mark(storage: Storage, change: Loose, startedAt: number = null): boolean {
+  static mark(storage: KeepsShelf, change: Loose, startedAt: number = null): boolean {
     const data = startedAt === null ? RideLog.loadSaved(storage) : RideLog.of(storage, startedAt);
     if (!data) return true;
     try {
@@ -129,14 +129,14 @@ export class RideLog {
   }
 
   /** Rides the rider kept that Past rides may not have yet: the last one and any set aside. */
-  static leftovers(storage: Storage): {key: string, data: Loose}[] {
+  static leftovers(storage: ListsShelf): {key: string, data: Loose}[] {
     const keys = Array.from({ length: storage.length ?? 0 }, (_, i) => storage.key(i)).filter((k) => k === KEY || k?.startsWith(ASIDE));
     const waits = RideLog.waiting(storage) !== null;
     return keys.filter((k) => k !== KEY || !waits).map((key) => ({ key, data: bringUp(parse(storage.getItem(key)), UNDER_WAY) })).filter(({ data }) => hasRide(data) && !data.filed && !data.dropped && !oldDiscard(data));
   }
 
   /** Past rides has this log whole: a set-aside copy goes, the last ride's stays for Replay and Download, marked. */
-  static filed(storage, key, startedAt) {
+  static filed(storage: Shelf, key: string, startedAt: string) {
     if (key !== KEY) return storage.removeItem(key);
     if (RideLog.loadSaved(storage)?.startedAt !== startedAt) return undefined; // another ride has started since
     if (!RideLog.mark(storage, { filed: true, open: false })) storage.removeItem(key); // no room to say so: left as it was it would be offered as unfinished
@@ -144,7 +144,7 @@ export class RideLog {
   }
 
   /** Move a last ride that is neither filed nor thrown away out of the next one's way. @returns false when it couldn't be */
-  static setAside(storage: Storage): boolean {
+  static setAside(storage: Shelf): boolean {
     const data = RideLog.loadSaved(storage);
     if (!hasRide(data) || data.filed || data.dropped || oldDiscard(data)) return true;
     const raw = storage.getItem(KEY);

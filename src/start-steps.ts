@@ -25,6 +25,7 @@
 import { optionNodes } from './kit/pick/pick.ts';
 import { startLevel } from './carry.ts';
 import { panel } from './kit/open/open.ts';
+import type { Step } from './plan.ts';
 import { PLANS, TARGETS, planSec, quickSteps, bandOf, stepZone, topZone } from './plan.ts';
 import { hrPlanNote, unitOf } from './instructions.ts';
 import { goPage } from './start-pages.ts';
@@ -50,7 +51,7 @@ const $ = (id) => document.getElementById(id);
  * @param w width to fill
  * @param h tallest bar
  * */
-export function profileBars(steps: {kind: string, sec: number, target?: number[]}[], w: number = 100, h: number = 24): {x: number, w: number, h: number, kind: string}[] {
+export function profileBars(steps: Step[], w: number = 100, h: number = 24): {x: number, w: number, h: number, kind: string}[] {
   if (!steps.length) return [{ x: 0, w, h: h * (0.7 / 1.2), kind: 'steady' }];
   const total = planSec(steps);
   let x = 0;
@@ -80,7 +81,7 @@ export function entryOf({ choice, known, own }: {choice: string|null, known: boo
  * blind task start-05). No load words: their cut points had no source
  * (coaching-research.md).
  * */
-export const cardLen = (steps: {kind: string, sec: number, target?: number[]}[]) => {
+export const cardLen = (steps: Step[]) => {
   if (!steps.length) return 'Any length';
   const load = plannedLoad(steps, TARGETS);
   return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load}`;
@@ -98,7 +99,7 @@ const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all
 /**
  * A card's difficulty word: how the hardest step feels (its power zone).
  * */
-export function cardFeel(plan: {steps: {kind: string, target?: number[]}[]}): string {
+export function cardFeel(plan: {steps: Step[]}): string {
   if (!plan.steps.length) return 'one steady effort';
   const top = topZone(plan.steps);
   return FEEL[top] ?? FEEL[FEEL.length - 1];
@@ -113,7 +114,7 @@ const Z5 = 4;
  * Length and load are on the card's other line (cardLen). "top Z5, very hard
  * · 15 min at Z5+"; Steady keeps "one steady effort".
  * */
-export function cardMeasure(plan: {steps: {kind: string, sec: number, target?: number[]}[]}): string {
+export function cardMeasure(plan: {steps: Step[]}): string {
   if (!plan.steps.length) return cardFeel(plan);
   const top = topZone(plan.steps);
   const head = `top Z${top + 1}, ${cardFeel(plan)}`;
@@ -180,7 +181,7 @@ export function demoLine({ plan }: {plan: {name: string, steps: Loose[]}}): stri
  *   eased: the FTP before it was eased for a comeback (comeback.ts), or 0
  *   level: where the rider chose to start it (carry.ts), 1 as written
  * */
-export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0, level = 1 }: {plan: {steps: Loose[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number, level?: number}): {main: string, from: string, page: 'curve'|'prefs', at: string} {
+export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0, level = 1 }: {plan: {steps: Step[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number, level?: number}): {main: string, from: string, page: 'curve'|'prefs', at: string} {
   const unit = unitOf(mode);
   const power = mode === 'power';
   if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' };
@@ -270,7 +271,7 @@ function setupStart() {
     $('wk-target').setAttribute('href', `#${t.page}`);
     const other = $('wk-other');
     other.hidden = !now.other;
-    const html = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...(now.other.fresh && { 'data-new': '' }) })}` : '';
+    const html = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...('fresh' in now.other && now.other.fresh && { 'data-new': '' }) })}` : '';
     if (html !== offer) other.innerHTML = offer = html; // the same button swapped for its copy while a finger is on it loses the press
   };
   // The first question's second answer: keep it, and open the setup at the sensors

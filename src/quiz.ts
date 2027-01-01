@@ -83,13 +83,13 @@ const sec = (ms) => Math.round(ms / 100) / 10;
 const near = (list, ms) => list.reduce((a, b) => (Math.abs(b.ms - ms) < Math.abs(a.ms - ms) ? b : a));
 
 export class Quiz {
-  declare storage: any; declare trace: any; declare checks: any; declare back: any; declare state: any; declare began: number;
+  declare storage: KeepsShelf|null; declare trace: any; declare checks: any; declare back: any; declare state: any; declare began: number;
   declare places: any; declare askedAt: number; declare queue: any; declare results: any[]; declare rests: any[];
   declare cuts: any; declare n: any; declare open: any; declare stretch: any; declare rest: any; declare planned: any;
   declare worked: any; declare silenced: any; declare turnAt: any; declare turn: number; declare restN: any;
   declare first: boolean; declare effort: any; declare aloneUntil: number; declare unheard: boolean;
   /** @param o trace: the ride's own report (talk-log.ts); checks: the features to ask about */
-  constructor({ storage = null, trace = () => {}, checks = null }: {storage?: ReadsShelf|null, trace?: (type: string, detail: Loose) => void, checks?: import('./checks.ts').Checks|null} = {}) {
+  constructor({ storage = null, trace = () => {}, checks = null }: {storage?: KeepsShelf|null, trace?: (type: string, detail: Loose) => void, checks?: import('./checks.ts').Checks|null} = {}) {
     Object.assign(this, { storage, trace, checks });
     this.start(0, { off: true });
   }

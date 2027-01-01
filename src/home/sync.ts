@@ -48,7 +48,7 @@ export const pack = async (row) => through(new TextEncoder().encode(JSON.stringi
 export const unpack = async (bytes) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
 /** This device's sign-in, or null. */
-export function signedIn(storage: Storage): {token: string, person: number, who: string}|null {
+export function signedIn(storage: KeepsShelf): {token: string, person: number, who: string}|null {
   try {
     const s = JSON.parse(storage.getItem(K.homeSignIn) ?? 'null');
     return s?.token ? s : null;
@@ -116,7 +116,7 @@ export function onlyHere(here: Record<string, Loose[]>, mark: Loose): {kind: str
  * May what was thrown away a week ago leave this device? Not before the last look found all settled: with the row gone and its copy still
  * online, or no note of it, the workout would come back, or stay online with nobody left to say so. Signed out, nobody can look: it waits
  * for the next sign-in, if there ever was one here. */
-export function mayForget(storage: Storage) {
+export function mayForget(storage: KeepsShelf) {
   const me = signedIn(storage);
   if (!me) return !storage.getItem(K.homeWas) && !storage.getItem(K.homeMark);
   const { at, unsure } = markOf(storage, me.person);
@@ -127,7 +127,7 @@ export function mayForget(storage: Storage) {
 export class SignedOut extends Error {}
 
 /** Ask the home one thing. */
-export const asker = (home: string, token: string, get: typeof fetch = globalThis.fetch.bind(globalThis)) => async (path, { headers, ...o } = {}) => {
+export const asker = (home: string, token: string, get: typeof fetch = globalThis.fetch.bind(globalThis)) => async (path: string, { headers, ...o }: RequestInit = {}) => {
   const res = await get(home + path, { ...o, headers: { authorization: `Bearer ${token}`, ...headers }, signal: AbortSignal.timeout(20_000), credentials: 'omit' });
   if (res.status === 401) throw new SignedOut('signed out');
   if (!res.ok) throw Object.assign(new Error(`the home said ${res.status}`), { status: res.status });
@@ -162,7 +162,7 @@ export async function look(ask): Promise<Map<string, {kind: string, id: string, 
  * @returns part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
-export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: Storage; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
+export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }: { ask: ReturnType<typeof asker>; storage: ReadsShelf; person: number; rows: Record<'ride'|'lift', ReturnType<typeof import('../saved.ts').records>>; busy: () => boolean; came?: (kind: string, row: Loose, had: Loose|null, seq: number) => void; now?: any }): Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}> {
   const mark = markOf(storage, person);
   mark.had ??= {};
   const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };

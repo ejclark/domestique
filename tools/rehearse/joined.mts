@@ -10,7 +10,7 @@ import { DAYS, resolveDay } from '../../src/strength/program.ts';
 
 type Page = { send: (m: string, o: object) => Promise<unknown>, go: (u: string) => Promise<void>, waitFor: (js: string, what: string, ms?: number) => Promise<unknown>, evaluate: (js: string) => Promise<string>, tap: (sel: string) => Promise<void>, shot: (o: object) => Promise<{ data: string }>, close: () => Promise<void> };
 const out = process.argv[process.argv.indexOf('--out') + 1]; mkdirSync(out, { recursive: true });
-const site = await serve(), b = await launch(findChrome()) as { ws: string, stop: () => Promise<void> }, cdp = await Cdp.open(b.ws) as { page: (on: object) => Promise<Page> };
+const site = await serve(), b = await launch(findChrome()), cdp = await Cdp.open(b.ws);
 const MON = new Date(2026, 11, 28).getTime(), DAY = 86400000, at = (n: number, h: number) => MON + n * DAY + h * 3600000, wait = (ms: number) => new Promise((ok) => { setTimeout(ok, ms); });
 const did = (dayId: string, n: number) => ({ dayId, name: DAYS[dayId].name, at: at(n, 8), coached: true, setsDone: 19, setsPlanned: 19, minutes: 44, lifts: [] });
 const lifts = Object.fromEntries(Object.values(DAYS).flatMap((d) => resolveDay(d.id, { kit: DEFAULT_KIT }).items).map((it) => [it.ex, { weight: it.weight, reps: it.reps, tempo: false, guess: false, last: 'hold' }]));

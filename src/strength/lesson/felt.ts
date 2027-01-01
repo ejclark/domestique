@@ -38,14 +38,14 @@ export function spotIn(ex, text): Loose|null {
 const UNSURE_WORDS = /^(no|nope|no thanks|nothing|none|not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
 
 export class FeltAsk {
-  declare ex: any; declare storage: any; declare at: any; declare left: any; declare kit: any; declare sessions: any;
+  declare ex: any; declare storage: KeepsShelf; declare at: any; declare left: any; declare kit: any; declare sessions: any;
   declare now: any; declare onPain: any; declare say: any; declare pain: any; declare isOpen: boolean; declare since: any;
   declare answered: boolean; declare spots: any; declare area: any; declare had: string; declare legs: boolean;
   /**
    * @param o
    *   at: the workout's start; left: the lifts still to come, as a day's items; onPain: lifts to drop and to make lighter, and what to say after; say: the last word
    */
-  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }: {ex: string, storage: Storage, at: number, left?: () => Loose[], kit: Loose, sessions?: Loose[], now?: () => number, onPain?: (o: {out: string[], less: Loose[]}) => string, say?: (line: string) => void}) {
+  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }: {ex: string, storage: KeepsShelf, at: number, left?: () => Loose[], kit: Loose, sessions?: Loose[], now?: () => number, onPain?: (o: {out: string[], less: Loose[]}) => string, say?: (line: string) => void}) {
     Object.assign(this, { ex, storage, at, left, kit, sessions, now, onPain, say, pain: null, isOpen: true, since: now(), answered: false });
     this.spots = LESSONS[ex].felt;
   }

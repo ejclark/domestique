@@ -11,6 +11,18 @@ async function motion({ p, pass, take }, why, n = 4) {
   for (let i = 0; i < n; i += 1) { await take(`${why}, ${i + 1} of ${n}, a second apart`); await pass(1); }
 }
 
+/** Press one after the other until the sheet is open. The last one may not be there yet: its own sheet is still opening on a busy machine, so that one is waited for. */
+async function opening({ p, pass, count, opens, by }: { p: Loose, pass: (sec: number) => Promise<unknown>, count: () => unknown, opens: string, by: string }): Promise<{ named: string, m: unknown }> {
+  let named = '', m, at = 0;
+  for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
+    const now = await p.evaluate(`(() => { const all = ${by}, b = all[${at}]; if (!b?.getClientRects().length) return all[${at} + 1] ? null : ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
+    if (now) { named = now; m = count(); await pass(1); }
+    if (now !== '') at += 1; else await new Promise((ok) => setTimeout(ok, 50)); // the last one isn't there yet: its sheet is still opening on a busy machine
+  }
+  if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mts)`);
+  return { named, m };
+}
+
 /** A lifting workout by voice. @param w the walk's own tools */
 export async function LIFT(w: Loose) {
   const { p, url, pass, take, add, sec, settle, minutes, solid = false, day = 'easy' } = w;
@@ -39,12 +51,7 @@ export async function LIFT(w: Loose) {
     await pass(1);
   }
   for (const [opens, by, closes, why] of [['front-back', "[...document.querySelectorAll('#plan .st-tile-go')]", 'front-back', 'the first lift, large: he shows how it is done'], ['usual', "[document.getElementById('settings-row'), document.getElementById('usual-row')]", 'usual-close', 'the weights it asks about']]) {
-    let named = '', m;
-    for (let i = 0; i < 40 && !await p.evaluate(shown(opens)); i += 1) {
-      const now = await p.evaluate(`(() => { const b = ${by}[${i}]; if (!b?.getClientRects().length) return ''; b.scrollIntoView({ block: 'center' }); const said = (b.getAttribute('aria-label') ?? b.textContent).replace(/\\s+/g, ' ').trim().slice(0, 60); b.click(); return said; })()`);
-      if (now) { named = now; m = w.count(); await pass(1); }
-    }
-    if (!await p.evaluate(shown(opens))) throw new Error(`the walk could not open "${opens}" (tools/critic/scripts.mts)`);
+    const { named, m } = await opening({ p, pass, count: () => w.count(), opens, by });
     add({ s: await sec(), who: 'I TAP', what: named, m });
     await pass(2);
     await take(why);

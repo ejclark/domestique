@@ -40,7 +40,7 @@ const MISSES = 20;
 const MOVED = { from: 3, to: 4 };
 
 /** What the phone holds, with whatever an older version lacked filled in. */
-function readFrom(storage: Storage, now: number) {
+function readFrom(storage: KeepsShelf, now: number) {
   let saved: Loose = {};
   try {
     saved = JSON.parse(storage.getItem(KEY) ?? '{}') ?? {};
@@ -55,9 +55,9 @@ function readFrom(storage: Storage, now: number) {
 }
 
 export class StrengthStore {
-  declare storage: any; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
+  declare storage: KeepsShelf; declare kept: Set<any>; declare unsaved: any[]; declare data: any;
   /** @param now start date for a fresh program */
-  constructor(storage: Storage, now: number = Date.now()) {
+  constructor(storage: KeepsShelf, now: number = Date.now()) {
     this.storage = storage;
     this.kept = new Set(); // sessions that have a row of their own, by `at`: only these may drop off the end of the list
     this.unsaved = []; // changes a full phone turned down, made again with the next one

@@ -50,7 +50,7 @@ const EASE_ENDS = ['Very hard', 'Very easy'];
  * @param o
  *   trains: the tester trains with power or heart-rate zones (the bank's owner persona) or not (new)
  * */
-export function feedbackRecord({ answers, open = '', trains = false, date, commit: build }: {answers: Object<string, {done?: boolean, ease?: number}>, open?: string, trains?: boolean,   date: string, commit: string}): {format: string, date: string, commit: string, method: string, persona: string, header: string,   rows: string[], tasks: Loose[], open: string} {
+export function feedbackRecord({ answers, open = '', trains = false, date, commit: build }: {answers: Record<string, {done?: boolean, ease?: number}>, open?: string, trains?: boolean,   date: string, commit: string}): {format: string, date: string, commit: string, method: string, persona: string, header: string,   rows: string[], tasks: Loose[], open: string} {
   const commit = String(build).trim().split(/[\s,]+/)[0] || 'unknown'; // the footer's "11085eb 2026-12-19T14:55Z": the sha alone
   const persona = trains ? 'owner' : 'new';
   const tasks = FEEDBACK_TASKS.filter((t) => typeof answers[t.id]?.done === 'boolean').map((t) => {

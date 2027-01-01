@@ -26,7 +26,7 @@ const WIDTH = { hr: { step: 2, min: 6 }, power: { step: 10, min: 20 } };
  * Build the coach from saved settings.
  * @returns with `bands` (band per mode) and `anchors` (max HR, FTP)
  */
-export function loadCoach(storage: Storage): Coach {
+export function loadCoach(storage: ReadsShelf): Coach {
   const saved = held(storage) ?? {};
   const bands = { ...DEFAULT_BAND, ...saved.bands };
   const mode = saved.mode === 'power' ? 'power' : 'hr';
@@ -51,7 +51,7 @@ function held(storage) {
  * The numbers this page didn't change follow what the phone holds: another tab, or another device (home/sets.ts), may have set them since.
  * @param now what the phone holds @returns whether this page changed one
  */
-export function followNumbers(coach: Coach, now: Loose|null): boolean {
+export function followNumbers(coach: Pick<Coach, 'anchors'|'anchorsAt'|'read'>, now: Loose|null): boolean {
   if (!coach.read) return true;
   const at = (coach.anchorsAt ??= {});
   let mine = false;
@@ -69,13 +69,13 @@ export function followNumbers(coach: Coach, now: Loose|null): boolean {
 }
 
 /** Read the numbers again. */
-export const readNumbers = (storage: Storage, coach: Coach) => followNumbers(coach, held(storage));
+export const readNumbers = (storage: ReadsShelf, coach: Coach) => followNumbers(coach, held(storage));
 
 /**
  * fresh: nobody has set a number here since the phone held none, so these are the app's guesses. by: the page that set them knows of
  * other devices (2); one from before that writes none, so what it writes over newer numbers can be told (home/sets.ts).
  * */
-export function saveCoach(storage: Storage, coach: Coach) {
+export function saveCoach(storage: KeepsShelf, coach: Pick<Coach, 'mode'|'low'|'high'|'bands'|'anchors'|'anchorsAt'|'read'>) {
   coach.bands[coach.mode] = [coach.low, coach.high];
   const now = held(storage);
   const mine = followNumbers(coach, now);
@@ -125,7 +125,7 @@ export function resizeBand(mode: 'hr'|'power', low: number, high: number, dir: 1
  * @param gone the coached sensor is lost
  * @param kind the step's kind (instructions.ts sets it on #plan): a rest shows its ceiling
  */
-export function effortBandText(coach: {mode: 'hr'|'power', low: number, high: number, hot?: {kind: string, to?: {effort: string}}|null}, gone: boolean = false, kind: string = '') {
+export function effortBandText(coach: {mode: 'hr'|'power', low: number, high: number, paused?: boolean, hot?: {kind: string, to?: {effort: string}}|null}, gone: boolean = false, kind: string = '') {
   if (!coach.paused && coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
   if (gone) return 'no signal';
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';

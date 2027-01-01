@@ -20,7 +20,7 @@ test('while a ride can\'t be written down the ride screen says so, and what to d
 
 test('ending a ride goes all the way through on a full phone: no small value stops it', () => {
   assert.doesNotThrow(() => new Difficulty().save(s, 'vo2'));
-  assert.doesNotThrow(() => saveCoach(s, { mode: 'hr', low: 1, high: 2, bands: {}, anchors: {} }));
+  assert.doesNotThrow(() => saveCoach(s, { mode: 'hr', low: 1, high: 2, bands: {}, anchors: { hr: null, power: null } }));
   const top = new SpeedMoment(s); top.top = 31;
   assert.doesNotThrow(() => top.keep());
 });

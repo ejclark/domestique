@@ -24,7 +24,7 @@ const HOWS = ['move', 'load', 'rest'];
 const list = (v) => (Array.isArray(v) ? v : []);
 const inRange = (part, v) => Number.isFinite(v) && v >= TAPE_RANGE[part][0] && v <= TAPE_RANGE[part][1];
 
-export function readBody(storage: Storage): {hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]} {
+export function readBody(storage: KeepsShelf): {hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]} {
   let v = null;
   try {
     v = JSON.parse(storage.getItem(K.liftBody) ?? 'null');

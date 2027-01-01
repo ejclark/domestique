@@ -92,7 +92,7 @@ test('Q: Is the only difference between two talks the marks? One prompt, which n
 });
 
 test('Both ways to Claude give words or say what to do about it', async () => {
-  const storage = { getItem: () => 'sk-ant-made-up' }, turn = { said: 'hello', history: [] };
+  const storage = { getItem: () => 'sk-ant-made-up', setItem() {} }, turn = { said: 'hello', history: [] };
   const api = createPartner({ storage, mark: null, fetchImpl: async () => ({ ok: true, json: async () => ({ content: [{ type: 'text', text: 'Leave **it**.' }], usage: { input_tokens: 10, output_tokens: 5 } }) }) });
   assert.deepEqual(await api.ask(turn), { text: 'Leave it.', usage: { input_tokens: 10, output_tokens: 5 } });
   const sent = [], lap = (answer) => createPartner({ storage, mark: 'm', fetchImpl: async (path, o) => { sent.push([path, JSON.parse(o.body)]); return { json: async () => answer }; } });

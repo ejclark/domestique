@@ -103,7 +103,7 @@ export function waitLine(v) {
 /**
  * @param o wanted: is the buddy switched on
  */
-export function setupBuddy({ storage, voice, wanted }: {storage: Storage, voice: ReturnType<typeof import('./buddy-voice.ts').createBuddyVoice>, wanted: () => boolean, onTap?: () => void}) {
+export function setupBuddy({ storage, voice, wanted }: {storage: Shelf, voice: ReturnType<typeof import('./buddy-voice.ts').createBuddyVoice>, wanted: () => boolean, onTap?: () => void}) {
   const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition ?? null;
   const log = new BuddyLog({ storage, figures });
   const mind = createMind({ storage }); // who thinks for the coach: the lifter's own key, or the laptop this page is served from

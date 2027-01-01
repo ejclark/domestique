@@ -190,7 +190,7 @@ test('a ride or workout left open is one tap away, whoever opens the list, and i
   assert.deepEqual(leftOpen(s), [], 'a kept ride is finished');
   s.setItem(OPEN_KEY, JSON.stringify({ savedAt: 1, workout: { items: [] }, session: { i: 0, steps: [{}], log: [] } }));
   assert.match(drawOpen(leftOpen(s)), /href="strength\.html">Back to your workout/);
-  assert.deepEqual(leftOpen({ getItem() { throw new Error('blocked'); } }), []);
+  assert.deepEqual(leftOpen({ getItem() { throw new Error('blocked'); }, setItem() {} }), []);
 });
 
 test('each app has its own address, on its page and on the home screen icon', () => {

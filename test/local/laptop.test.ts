@@ -40,7 +40,7 @@ async function serve(o = {}) {
   const keeper = createKeeper(folder());
   const local = createLocal({ port, keeper, ask: async (turn) => ({ text: JSON.stringify({ say: `Heard ${turn.said}`, sets: [], weight: 'same', act: 'none', feedback: false }), parts: { allMs: 5, claudeMs: 3 } }), ...o });
   await local.listen();
-  const send = (method, path, { headers = {}, body }: { headers?: any; body?: any } = {}) => new Promise((ok, no) => {
+  const send = (method, path, { headers = {}, body }: { headers?: any; body?: any } = {}) => new Promise<{ status: number, text: string, headers: Loose }>((ok, no) => {
     const req = request({ host: '127.0.0.1', port, method, path, headers: { host: `localhost:${port}`, ...headers } }, (res) => {
       let text = '';
       res.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => ok({ status: res.statusCode, headers: res.headers, text }));
@@ -346,7 +346,7 @@ test('Q: Its own “coach, done” comes out of the TV and back into the microph
   await g.wait(0.5);
   g.buddy.cue(() => 'Still going? Say done when you finish.');
   await g.wait(12);
-  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]]) {
+  for (const [w, over] of [['still going say coach done when you finish', true], ['coach done when you finish', false], ['coach done when you finish', true]] as const) {
     g.buddy.heard(w, 0.9, over);
     assert.equal(g.session.phase, 'set', w);
   }

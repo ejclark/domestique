@@ -36,7 +36,7 @@ const minuteOf = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.
 /**
  * Everything the systems read, for today (ahead 0) or tomorrow (ahead 1).
  * */
-export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }: {storage: Storage, rides: Loose[], wellness: Loose[], nowMs: number, ahead?: number}) {
+export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }: {storage: KeepsShelf, rides: Loose[], wellness: Loose[], nowMs: number, ahead?: number}) {
   const midnight = dayAt(nowMs);
   const then = new Date(nowMs);
   then.setDate(then.getDate() + ahead);
@@ -68,7 +68,7 @@ export async function freshWellness(storage, { fetchFn = globalThis.fetch, nowMs
   }
 }
 
-export function setupToday({ root, storage, history, clock = Date.now, systems = SYSTEMS, links = false }: {root: HTMLElement, storage: Storage, history: History, clock?: () => number, systems?: Loose[], links?: boolean}) {
+export function setupToday({ root, storage, history, clock = Date.now, systems = SYSTEMS, links = false }: {root: HTMLElement, storage: KeepsShelf, history: History, clock?: () => number, systems?: typeof SYSTEMS, links?: boolean}) {
   let rides = [];
   let wellness = keptWellness(storage);
   let edit = null; // the usual week while it is being changed

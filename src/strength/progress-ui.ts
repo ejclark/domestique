@@ -112,7 +112,7 @@ function takenOut() {
 }
 
 /** @param o notCounted: a lift isn't to count, or is after all */
-export function wireProgress({ store, rows, storage, canOpen, notCounted }: {store: import('./store.ts').StrengthStore, rows: Loose|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}) {
+export function wireProgress({ store, rows, storage, canOpen, notCounted }: {store: import('./store.ts').StrengthStore, rows: Loose|null, storage: KeepsShelf, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}) {
   let turn = 0;
 
   async function drawSheet() {

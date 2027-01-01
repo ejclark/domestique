@@ -81,10 +81,10 @@ const edit = (storage, change) => {
 
 /** One lift, new here or changed, or thrown away. @param rows every lift kept here
  * @param known it is in the weights here already (home/sets.ts), so it only joins the list @returns whether the list took it */
-export const settleLift = (storage: Storage, row: Loose, rows: Loose[] = [], known: boolean = false): boolean => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, known); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, known)));
+export const settleLift = (storage: ReadsShelf, row: Loose, rows: Loose[] = [], known: boolean = false): boolean => (row.discarded ? edit(storage, (d) => { takeOut(d, row, rows, known); return true; }) : Boolean(row.at) && edit(storage, (d) => putIn(d, row, rows, known)));
 
 /** The lifts kept here that belong in the list and aren't, newest first. */
-export function unlisted(storage: Storage, rows: Loose[]) {
+export function unlisted(storage: KeepsShelf, rows: Loose[]) {
   const listed = new Set(new StrengthStore(storage).sessions.map((s) => s.at));
   return rows.filter((r) => !r.discarded && r.at).sort((a, b) => b.id - a.id).slice(0, KEEP).filter((r) => !listed.has(r.at));
 }
@@ -94,7 +94,7 @@ export function unlisted(storage: Storage, rows: Loose[]) {
  * away meanwhile leaves it. A round fetches nothing twice, so nobody else would. Lifts older than a full list stay out.
  * @param rows every lift kept here @param known as in settleLift, for each @returns whether the list changed
  */
-export function settleLifts(storage: Storage, rows: Loose[], known: (row: Loose) => boolean = () => false): boolean {
+export function settleLifts(storage: KeepsShelf, rows: Loose[], known: (row: Loose) => boolean = () => false): boolean {
   if (storage.getItem(K.liftOpen)) return false; // a full phone keeps a finished lift open: finishing it again adds it
   const listed = new Set(new StrengthStore(storage).data.sessions.map((s) => s.at));
   const gone = rows.filter((r) => r.discarded && listed.has(r.id));

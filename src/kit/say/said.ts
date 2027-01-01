@@ -15,12 +15,12 @@ const no = (why) => { throw new Error(`atom.said: ${why}`); };
 /** Follows from the part, or is another one. */
 const OURS = /^(role|aria-.*|data-said|hidden)$/;
 
-function marks({ tag = 'p', ...is }) {
+function marks({ tag = 'p', ...is }: Parameters<typeof saidLine>[1]): [string, [string, string][]] {
   if (!/^(p|span|small|div|b)$/.test(tag)) no(`a line is a p, span, small, div or b, not ${tag}`);
-  const out = [];
+  const out: [string, string][] = [];
   for (const [k, v] of Object.entries(is)) {
     if (!/^[a-z][a-z-]*$/.test(k) || OURS.test(k)) no(`${k} isn't written by hand: it is heard by itself, and with no words it isn't there`);
-    if (v != null && v !== false) out.push([k, v]);
+    if (v != null && v !== false) out.push([k, String(v)]);
   }
   return [tag, [...out, ['data-said', '']]];
 }

@@ -54,7 +54,7 @@ export async function keepSignIn({ token, person, who, email }: {token?: string,
 }
 
 /** Both, on one page. @returns '' when signed in, else what to say */
-export async function takeCard(credential, { home, storage, get }): Promise<string> {
+export async function takeCard(credential: string, { home, storage, get }: {home: string, storage: Shelf, get?: Asks}): Promise<string> {
   const got = await swapCard(credential, { home, get });
   return got.said ?? keepSignIn(got, { home, storage, get });
 }
