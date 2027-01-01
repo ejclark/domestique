@@ -1,0 +1,2 @@
+FAIL  a try-out on a phone says that nothing counted  2756 ms  it ends on: nothing in sight, at the workout; 2 did not load, first 503 https://ejclark.github.io/domestique/b/c-d5b5c6e994.js
+{"ok":false,"base":"https://ejclark.github.io/domestique/","localOnly":[],"devices":["pixel6"],"ms":12780,"results":[{"name":"a try-out on a phone says that nothing counted","device":"pixel6","ok":false,"ms":2756,"why":"it ends on: nothing in sight, at the workout; 2 did not load, first 503 https://ejclark.github.io/domestique/b/c-d5b5c6e994.js","errors":[]}]}
