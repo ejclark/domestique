@@ -1,24 +1,48 @@
 {
-  "before": "f5ee020a233e1cbb11610eb132acd3ddf7b22f79",
-  "after": "153b5874ead230eaf0553625cc84e19bad49ebf6",
-  "paths": 3,
+  "before": "a55de3ac981b454e4a53839b30cc6258d6906930",
+  "after": "c947ce40703d0c4adde1200933420c8cdad5ecfe",
+  "paths": 32,
   "kinds": {
     "visual": true,
-    "voice": false,
+    "voice": true,
     "numbers": false,
     "other": [
-      ".claude/skills/review/lenses.md",
-      "docs/lessons/a-rule-kept-in-notes-was-broken-again.md"
+      "CLAUDE.md",
+      "docs/adr/0155-a-quick-check-before-a-commit.md",
+      "docs/lessons/a-check-that-read-nothing-stayed-green.md",
+      "docs/lessons/a-new-tick-stayed-on-the-phone.md",
+      "docs/ship-safety.md",
+      "test/director-key.test.ts",
+      "test/haptics.test.ts",
+      "test/kit/lies.ts",
+      "test/kit/press.test.ts",
+      "test/lessons.test.ts",
+      "test/saved.test.ts",
+      "tools/e2e/easier-day.mts",
+      "tools/e2e/holds.mts",
+      "tools/e2e/ride-bar.mts",
+      "tools/replay/replay.mts",
+      "tools/types/check.mts",
+      "tools/ux-eval/screens.mts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 92312,
-    "total": 93639
+    "voice": 1149,
+    "screens": 90569,
+    "total": 91859
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",

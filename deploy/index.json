@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c947ce4",
+    "at": "2027-01-01T10:00:14.393Z",
+    "run": "53122401346",
+    "note": "Let the type checker hold a button to what it says; Refuse a saved field that nobody copies to the other devices; End a pull request's older run when a newer one starts; +5 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "a55de3a",
     "at": "2027-01-01T09:32:59.864Z",
     "run": "53119592144",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T00:27:53.079Z",
     "run": "53061899954",
     "note": "Give a held press one home, and have it say what it does; Give Finish's words a name the page doesn't have yet; Read a hold's number once the button has heard the lift; +5 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "153b587",
-    "at": "2027-01-01T00:14:32.620Z",
-    "run": "53060314040",
-    "note": "Hold the lifter to teaching form, and the front door to its list; Say what the lifter is for, and leave the way there open; Put what the lifter is for at the top of his README. Nothing to rate: no screen or spoken line differs."
   }
 ]
