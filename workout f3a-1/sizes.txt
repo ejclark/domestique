@@ -1,0 +1,585 @@
+01.png (the page as it opens): 61% of the window is empty.
+   5.1%  Today, Monday · Day A · about 49 min, letters 59 px
+   3.2%  button Start, letters 44 px
+   2.5%  One-arm row 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 , letters 23 px
+   2.5%  Bench press 20 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 , letters 23 px
+   2.5%  Romanian deadlift 15 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb, letters 23 px
+   2.5%  Leg extension 10 lb 0 lb 5 lb 10 lb 15 lb 20 lb 25 lb 30 lb , letters 23 px
+   2.5%  EZ curl 30 lb 20 lb 25 lb 30 lb 35 lb 40 lb 45 lb 50 lb 55 l, letters 23 px
+   2.5%  Lateral raise 5 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5, letters 23 px
+   2.5%  Pull-apart medium band shoulders 2 × 15-20, letters 23 px
+   2.4%  Split squat 10 lb 5 lb 7.5 lb 8 lb 10 lb 12.5 lb 15 lb 17.5 , letters 23 px
+   1.1%  button First lift in a while? Start easy ›, letters 25 px
+   1.1%  Practice: nothing is saved, letters 24 px
+     1%  button Plan and settings, letters 24 px
+     1%  Today Day A, letters 28 px
+
+02.png (the plan and the settings): 27% of the window is empty.
+  10.7%  1. Superset (alternate 1A and 1B) · rest 25 s between, 75 s , letters 28 px
+  10.7%  2. Superset (alternate 2A and 2B) · rest 15 s between, 75 s , letters 28 px
+  10.7%  3. Superset (alternate 3A and 3B) · rest 15 s between, 75 s , letters 28 px
+  10.7%  4. Superset (alternate 4A and 4B) · rest 15 s between, 75 s , letters 28 px
+   6.5%  8 lifts, in pairs: do A, then B, then rest 75 s. The weights, letters 23 px
+   5.6%  TODAY, MONDAY · Day A ·, letters 60 px
+   5.1%  button 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each han, letters 30 px
+   5.1%  button 1B One-arm dumbbell row: 3 × 8-12 each side (aim 10) · 20 lb, letters 30 px
+   5.1%  button 2A Dumbbell bench press: 3 × 8-12 (aim 10) · 20 lb each hand, letters 30 px
+   5.1%  button 2B Dumbbell Romanian deadlift: 3 × 8-12 (aim 10) · 15 lb eac, letters 30 px
+   5.1%  button 3A Leg extension (bench attachment): 3 × 12-15 (aim 14) · 10, letters 30 px
+   5.1%  button 3B EZ-bar curl: 3 × 10-12 (aim 11) · 30 lb total on the EZ b, letters 30 px
+   5.1%  button 4A Lateral raise: 2 × 12-20 (aim 16) · 5 lb each hand, letters 30 px
+   5.1%  button 4B Band pull-apart: 2 × 15-20 (aim 18) · medium band, letters 30 px
+
+03.png (the week ahead): 21% of the window is empty.
+    16%  button Workout 1 next up Day A Split squat One-arm row Bench press , letters 30 px
+    16%  button Workout 2 Day B Hip thrust Chest-supported row Incline press, letters 30 px
+    16%  button Workout 3 Day C Reverse lunge One-arm row Bench press Single, letters 30 px
+   7.6%  button Any day Easy day Light. For a first lift, or after a break. , letters 30 px
+   7.6%  button Spare day Bonus Core, shoulders, calves. No bench needed. 18, letters 30 px
+   3.3%  Do them in this order, with a day off after each: Mon, Wed, , letters 23 px
+   3.3%  In 5 weeks a few of the smaller lifts change for variety. Yo, letters 23 px
+   2.9%  0 of 3 done. Next: Day A., letters 30 px
+   1.1%  Practice: nothing is saved, letters 24 px
+     1%  button Close, letters 29 px
+   0.9%  This week, letters 49 px
+
+04.png (how the plan is set up): 56% of the window is empty.
+     8%  YOUR NEXT WORKOUT Day A, today, about 49 min, 22 sets Change, letters 28 px
+   7.5%  To Google: the sound, to turn it into words. To Claude: what, letters 23 px
+   3.7%  button What you usually lift › Nothing filled in: new lifts start l, letters 28 px
+     3%  Day A, today, about 49 min, 22 sets, letters 37 px
+   2.6%  Build: the weight goes up each time you get all the reps., letters 24 px
+   1.9%  button Build gain muscle, letters 26 px
+   1.9%  button Lean out lose fat, letters 26 px
+   1.4%  button 2 days full body 58 min, letters 26 px
+   1.4%  button 3 days full body 49 min, letters 26 px
+   1.4%  button 4 days upper, lower 38 min, letters 26 px
+   1.2%  Plan settings, letters 49 px
+   1.1%  DAYS A WEEK, letters 22 px
+   1.1%  GOAL, letters 22 px
+   1.1%  YOUR WEIGHTS, letters 22 px
+
+05.png (the first lift, large: he shows how it is done): 37% of the window is empty.
+    44%  button 1A Split squat: 3 × 8-12 each side (aim 10) · 10 lb each han, letters 30 px
+   5.6%  Chest stays tall, letters 60 px
+   3.6%  button Start, letters 44 px
+   2.3%  Split squat, letters 73 px
+   1.4%  button 10 lb, letters 30 px
+   1.4%  button 20 lb, letters 30 px
+   1.4%  button 20 lb, letters 30 px
+   1.4%  button 15 lb, letters 30 px
+   1.4%  button 10 lb, letters 30 px
+   1.4%  button 30 lb, letters 30 px
+   1.4%  button 5 lb, letters 30 px
+   1.4%  button Light, letters 30 px
+   1.1%  Practice: nothing is saved, letters 24 px
+   0.9%  button Practice ›, letters 28 px
+
+06.png (the weights it asks about): 77% of the window is empty.
+  10.4%  button Keep these, letters 32 px
+   8.6%  The pounds in each hand you can lift 10 times, with 1 or 2 m, letters 28 px
+   2.4%  What do you usually lift?, letters 49 px
+   1.1%  Practice: nothing is saved, letters 24 px
+     1%  button Back, letters 29 px
+
+07.png (after Start): 47% of the window is empty.
+  11.7%  the drawing
+  11.7%  the drawing
+   7.7%  Anything hurting, not just tired?, letters 63 px
+   6.5%  button No, letters 31 px
+   2.3%  Say “no” or “my shoulder”, letters 30 px
+   2.1%  button Back upper, lower, letters 31 px
+   2.1%  button Shoulders neck, letters 31 px
+   2.1%  button Chest ribs, letters 31 px
+   2.1%  button Arms elbow, wrist, letters 31 px
+   2.1%  button Core stomach, side, letters 31 px
+   2.1%  button Legs hip, knee, ankle, letters 31 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+08.png (the coach asks something): 47% of the window is empty.
+  11.7%  the drawing
+  11.7%  the drawing
+   7.7%  Anything hurting, not just tired?, letters 63 px
+   6.5%  button No, letters 31 px
+   2.3%  Say “no” or “my shoulder”, letters 30 px
+   2.1%  button Back upper, lower, letters 31 px
+   2.1%  button Shoulders neck, letters 31 px
+   2.1%  button Chest ribs, letters 31 px
+   2.1%  button Arms elbow, wrist, letters 31 px
+   2.1%  button Core stomach, side, letters 31 px
+   2.1%  button Legs hip, knee, ankle, letters 31 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+09.png (the coach asks something): 40% of the window is empty.
+  42.2%  the drawing
+     9%  Two-minute warm-up first?, letters 70 px
+   2.9%  Arm swings, Slow squats, Band pull-aparts, letters 28 px
+   2.5%  button Go, letters 37 px
+   2.5%  button Skip, letters 37 px
+   1.6%  Say “go” or “skip”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+10.png (the warm-up): 40% of the window is empty.
+  42.2%  the drawing
+   5.6%  Arm swings, letters 70 px
+   5.1%  button Skip warm-up, letters 37 px
+   3.4%  Swing your arms wide, then across. Big and loose., letters 29 px
+   2.9%  1:53 left, then slow squats, letters 28 px
+   1.6%  Say “skip”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+11.png (the warm-up): 45% of the window is empty.
+  42.2%  the drawing
+   5.6%  Slow squats, letters 70 px
+   5.1%  button Skip warm-up, letters 37 px
+   2.9%  1:12 left, then band pull-aparts, letters 28 px
+   1.7%  Slow squats, as deep as feels easy., letters 30 px
+   1.6%  Say “skip”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+12.png (the warm-up): 45% of the window is empty.
+  42.2%  the drawing
+   5.6%  Band pull-aparts, letters 70 px
+   5.1%  button Skip warm-up, letters 37 px
+   2.9%  0:31 left, letters 28 px
+   1.7%  Light band. Pull it apart, arms straight., letters 30 px
+   1.6%  Say “skip”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+13.png (the coach asks something): 79% of the window is empty.
+     9%  button Not sure, start light, letters 32 px
+   6.6%  What do you usually lift for 10 reps, in each hand?, letters 55 px
+   4.3%  Say “bench press 40” or “not sure”, letters 30 px
+     1%  button End workout, letters 24 px
+   0.7%  button Back, letters 26 px
+
+14.png (the set, moving, 1 of 4, a second apart): 58% of the window is empty.
+  20.6%  the drawing
+   4.4%  8 to go, letters 70 px
+   4.2%  5 lb each hand 8 reps each side then − 10 +, letters 39 px
+   3.9%  First side first, starts in 3, letters 42 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 1 of 2 · start in 3, letters 31 px
+   1.5%  3:03 Done by 3:52 0 of 22 sets · 0:04, letters 28 px
+     1%  Got “ready”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:52, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 8 reps first side × 5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+   0.6%  5, letters 118 px
+
+15.png (the set, moving, 2 of 4, a second apart): 59% of the window is empty.
+  20.6%  the drawing
+   4.4%  8 to go, letters 70 px
+   4.2%  5 lb each hand 8 reps each side then − 10 +, letters 39 px
+   3.9%  First side first, starts in 2, letters 42 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 1 of 2 · start in 2, letters 31 px
+   1.5%  3:03 Done by 3:52 0 of 22 sets · 0:05, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:52, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 8 reps first side × 5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+   0.6%  5, letters 118 px
+   0.5%  Warm-up, letters 31 px
+
+16.png (the set, moving, 3 of 4, a second apart): 59% of the window is empty.
+  20.6%  the drawing
+   4.4%  8 to go, letters 70 px
+   4.2%  5 lb each hand 8 reps each side then − 10 +, letters 39 px
+   3.9%  First side first, starts in 1, letters 42 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 1 of 2 · start in 1, letters 31 px
+   1.5%  3:03 Done by 3:52 0 of 22 sets · 0:06, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:52, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 8 reps first side × 5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+   0.6%  5, letters 118 px
+   0.5%  Warm-up, letters 31 px
+
+17.png (the set, moving, 4 of 4, a second apart): 63% of the window is empty.
+  20.6%  the drawing
+   4.4%  8 to go, letters 70 px
+   4.2%  5 lb each hand 8 reps each side then − 10 +, letters 39 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 1 of 2 · count with me, letters 31 px
+   1.5%  3:03 Done by 3:52 0 of 22 sets · 0:07, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:52, letters 43 px
+   0.9%  Go, letters 42 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 8 reps first side × 5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+   0.6%  5, letters 118 px
+   0.5%  Warm-up, letters 31 px
+
+18.png (after asking how): 63% of the window is empty.
+  20.6%  the drawing
+   4.4%  7 to go, letters 70 px
+   4.2%  5 lb each hand 8 reps each side then − 10 +, letters 39 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 1 of 2 · count with me, letters 31 px
+   1.5%  3:03 Done by 3:52 0 of 22 sets · 0:12, letters 28 px
+     1%  Got “show me”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:52, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  1 / 8 reps first side × 5 lb each hand, letters 28 px
+   0.6%  1, letters 118 px
+   0.6%  5, letters 118 px
+   0.5%  Warm-up, letters 31 px
+
+19.png (the rest): 59% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   4.1%  Dial both ends in the cradle. Shake it: no plate moves., letters 35 px
+   1.5%  3:04 Done by 3:48 0 of 22 sets · 0:58, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:48, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  Rest, letters 32 px
+   0.2%  button −, letters 39 px
+   0.2%  7.5, letters 39 px
+   0.2%  button +, letters 39 px
+   0.1%  5, letters 39 px
+
+20.png (just after the coach's answer): 58% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   3.1%  Here I answer you in my own words., letters 28 px
+   1.6%  Here I answer you in my own words., letters 35 px
+   1.5%  3:04 Done by 3:48 0 of 22 sets · 1:32, letters 28 px
+     1%  Heard “what's next and why”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:48, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  button −, letters 39 px
+   0.2%  7.5, letters 39 px
+   0.2%  button +, letters 39 px
+   0.1%  5, letters 39 px
+
+21.png (six seconds later): 59% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   3.1%  Here I answer you in my own words., letters 28 px
+   1.6%  Here I answer you in my own words., letters 35 px
+   1.5%  3:05 Done by 3:48 0 of 22 sets · 1:38, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:48, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  button −, letters 39 px
+   0.2%  7.5, letters 39 px
+   0.2%  button +, letters 39 px
+   0.1%  5, letters 39 px
+
+22.png (ready to start): 56% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , Warm-up 2 of 2, then 10 lb : 5 reps, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   4.1%  Dial both ends in the cradle. Shake it: no plate moves., letters 35 px
+   3.1%  Here I answer you in my own words., letters 28 px
+   1.5%  3:05 Done by 3:48 0 of 22 sets · 1:56, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:48, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  button −, letters 39 px
+   0.2%  7.5, letters 39 px
+   0.2%  button +, letters 39 px
+   0.1%  5, letters 39 px
+
+23.png (the set): 57% of the window is empty.
+  20.6%  the drawing
+   4.4%  5 to go, letters 70 px
+   4.2%  7.5 lb each hand 5 reps each side then − 10 +, letters 39 px
+   3.9%  First side first, starts in 3, letters 42 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 2 of 2 · start in 3, letters 31 px
+   1.5%  3:05 Done by 3:51 0 of 22 sets · 2:00, letters 28 px
+   1.5%  7.5, letters 118 px
+     1%  Got “ready”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:51, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 5 reps first side × 7.5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+
+24.png (the set): 59% of the window is empty.
+  20.6%  the drawing
+   4.4%  5 to go, letters 70 px
+   4.2%  7.5 lb each hand 5 reps each side then − 10 +, letters 39 px
+   3.4%  Set done? Starts in 4, letters 42 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Warm-up 2 of 2 · now the other side, start in 4, letters 31 px
+   1.5%  3:05 Done by 3:51 0 of 22 sets · 2:23, letters 28 px
+   1.5%  7.5, letters 118 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:51, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 5 reps × 7.5 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+   0.5%  Warm-up, letters 31 px
+
+25.png (still in the set: I finished a while ago and forgot to say so): 59% of the window is empty.
+  20.6%  the drawing
+   4.4%  ​, letters 70 px
+   4.2%  7.5 lb each hand 5 reps each side then − 10 +, letters 39 px
+   2.6%  button Set done, letters 39 px
+   1.7%  Warm-up 2 of 2 · that's 5, letters 31 px
+   1.7%  Rest now? Say “done”, letters 42 px
+   1.5%  3:08 Done by 3:51 0 of 22 sets · 4:53, letters 28 px
+   1.5%  7.5, letters 118 px
+   1.4%  button Options, letters 26 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:51, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  5 / 5 reps other side × 7.5 lb each hand, letters 28 px
+   0.6%  5, letters 118 px
+
+26.png (the rest): 49% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , set 1 of 3 : 10 reps each side × −1, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   3.1%  button Shorter rests done by 3:54, letters 30 px
+   3.1%  button Drop pull-apart done by 3:53, letters 30 px
+   3.1%  button Keep going done by 3:57, letters 30 px
+   1.5%  3:08 Done by 3:57 4 min late 0 of 22 sets · 5:01, letters 28 px
+   1.4%  About 4 minutes behind, letters 28 px
+   1.3%  Say “shorter rests” or “keep going”, letters 35 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  Rest, letters 32 px
+   0.2%  10, letters 39 px
+
+27.png (the coach asks something): 46% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , set 1 of 3 : 10 reps each side × −1, letters 28 px
+   7.5%  About 4 minutes behind. Say shorter rests, or drop the last , letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   3.1%  button Shorter rests done by 3:54, letters 30 px
+   3.1%  button Drop pull-apart done by 3:53, letters 30 px
+   3.1%  button Keep going done by 3:57, letters 30 px
+   1.5%  3:09 Done by 3:57 4 min late 0 of 22 sets · 5:38, letters 28 px
+   1.4%  About 4 minutes behind, letters 28 px
+   1.3%  Say “shorter rests” or “keep going”, letters 35 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  10, letters 39 px
+
+28.png (the rest): 53% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , set 1 of 3 : 10 reps each side × −1, letters 28 px
+   7.5%  About 4 minutes behind. Say shorter rests, or drop the last , letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   4.1%  About 4 minutes behind. Say shorter rests, or drop the last , letters 32 px
+   1.5%  3:09 Done by 3:57 4 min late 0 of 22 sets · 5:44, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  10, letters 39 px
+   0.2%  button +, letters 39 px
+
+29.png (ready to start): 56% of the window is empty.
+  20.6%  the drawing
+  14.1%  SAME LIFT: Split squat , set 1 of 3 : 10 reps each side × −1, letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   4.1%  Dial both ends in the cradle. Shake it: no plate moves., letters 35 px
+   3.2%  That was a warm-up, so it isn't counted., letters 28 px
+   1.5%  3:09 Done by 3:57 4 min late 0 of 22 sets · 6:04, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  10, letters 39 px
+   0.2%  button +, letters 39 px
+
+30.png (the coach asks something): 58% of the window is empty.
+  20.6%  the drawing
+  14.1%  NEW LIFT: Row , set 1 of 3 : 10 reps each side × −20 lb dumb, letters 28 px
+   7.1%  Row, letters 119 px
+   2.5%  button Yes, all 10, letters 49 px
+   2.5%  button No, fewer, letters 49 px
+   2.2%  Last set: all 10?, letters 46 px
+   1.5%  3:10 Done by 3:57 4 min late 1 of 22 sets · 7:29, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  Rest, letters 32 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  20, letters 39 px
+
+31.png (the rest): 57% of the window is empty.
+  20.6%  the drawing
+  14.1%  NEW LIFT: Row , set 1 of 3 : 10 reps each side × −20 lb dumb, letters 28 px
+   7.1%  Row, letters 119 px
+   4.1%  Last set: how many more could you have done?“Two left”, or s, letters 32 px
+   3.2%  Last set: how many more could you have done?, letters 31 px
+   1.5%  3:11 Done by 3:57 4 min late 1 of 22 sets · 7:35, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.9%  button Split squat 10 reps, letters 29 px
+   0.7%  button Back, letters 26 px
+   0.2%  Rest, letters 32 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  20, letters 39 px
+
+32.png (ready to start): 59% of the window is empty.
+  20.6%  the drawing
+  14.1%  NEW LIFT: Row , set 1 of 3 : 10 reps each side × −20 lb dumb, letters 28 px
+   7.1%  Row, letters 119 px
+   3.8%  Then your back pulls it, not a swing., letters 35 px
+   1.5%  3:11 Done by 3:57 4 min late 1 of 22 sets · 8:17, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  20, letters 39 px
+   0.2%  button +, letters 39 px
+
+33.png (the set): 58% of the window is empty.
+  20.6%  the drawing
+   4.4%  10 to go, letters 70 px
+   4.2%  20 lb dumbbell 10 reps each side next set − 20 +, letters 39 px
+     4%  Right arm first, starts in 3, letters 42 px
+   1.7%  Set 1 of 3 · start in 3, letters 31 px
+   1.7%  Chest faces the floor, letters 42 px
+   1.5%  3:11 Done by 3:57 1 of 22 sets · 8:23, letters 28 px
+   1.2%  20, letters 118 px
+     1%  Got “ready”, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 10 reps right arm × 20 lb dumbbell, letters 28 px
+   0.6%  0, letters 118 px
+
+34.png (the coach asks something): 58% of the window is empty.
+  20.6%  the drawing
+  14.1%  SWITCH LIFT: Split squat , set 2 of 3 : 10 reps each side × , letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   2.5%  button Yes, all 10, letters 49 px
+   2.5%  button No, fewer, letters 49 px
+   2.2%  Last set: all 10?, letters 46 px
+   1.5%  3:13 Done by 3:57 4 min late 2 of 22 sets · 9:44, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.2%  Rest, letters 32 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  10, letters 39 px
+
+35.png (the rest): 57% of the window is empty.
+  20.6%  the drawing
+  14.1%  SWITCH LIFT: Split squat , set 2 of 3 : 10 reps each side × , letters 28 px
+   7.3%  Split squat, letters 119 px, CUT OFF at the side
+   4.1%  Last set: how many more could you have done?“Two left”, or s, letters 32 px
+   3.2%  Last set: how many more could you have done?, letters 31 px
+   1.5%  3:13 Done by 3:57 4 min late 2 of 22 sets · 9:50, letters 28 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:57, letters 43 px
+   0.7%  button Back, letters 26 px
+   0.6%  button Row 10 reps, letters 29 px
+   0.2%  Rest, letters 32 px
+   0.2%  10, letters 39 px
+   0.2%  button −, letters 39 px
+   0.2%  10, letters 39 px
+
+36.png (where I stopped): 58% of the window is empty.
+  20.6%  the drawing
+   4.4%  10 to go, letters 70 px
+   4.3%  First side first, starts in 12, letters 42 px
+   4.2%  10 lb each hand 10 reps each side next set − 10 +, letters 39 px
+   2.3%  Push through your front heel, letters 42 px
+   1.7%  Set 2 of 3 · start in 12, letters 31 px
+   1.5%  3:14 Done by 3:55 2 of 22 sets · 10:43, letters 28 px
+   1.2%  10, letters 118 px
+     1%  button End workout, letters 24 px
+   0.9%  Done by 3:55, letters 43 px
+   0.8%  12, letters 102 px
+   0.7%  button Back, letters 26 px
+   0.7%  0 / 10 reps first side × 10 lb each hand, letters 28 px
+   0.6%  0, letters 118 px
+
+37.png (the workout is over): 45% of the window is empty.
+   5.2%  Split squat: 2 more sets left Split squat 2 more sets, letters 28 px
+   5.2%  One-arm dumbbell row: 2 more sets left One-arm row 2 more se, letters 28 px
+   5.2%  Dumbbell bench press: 3 sets left Bench press 3 sets, letters 28 px
+   5.2%  Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 , letters 28 px
+   5.2%  Leg extension: 3 sets left Leg extension 3 sets, letters 28 px
+   5.2%  EZ-bar curl: 3 sets left EZ curl 3 sets, letters 28 px
+   5.2%  Lateral raise: 2 sets left Lateral raise 2 sets, letters 28 px
+   5.2%  Band pull-apart: 2 sets left Pull-apart 2 sets, letters 28 px
+   3.3%  How hard was it? Say a number, letters 38 px
+   2.2%  Done at 3:14, letters 35 px
+   2.2%  Done for now, letters 57 px
+   1.8%  2 sets in 11 minutes, letters 38 px
+   1.6%  8 lifts left, open today., letters 35 px
+   1.1%  button Done, letters 35 px
+
+38.png (back at the start page, one workout done): 44% of the window is empty.
+   5.3%  button Carry on About 44 min, letters 46 px
+   4.6%  Split squat: 2 more sets left Split squat 2 more sets, letters 28 px
+   4.6%  One-arm dumbbell row: 2 more sets left One-arm row 2 more se, letters 28 px
+   4.6%  Dumbbell bench press: 3 sets left Bench press 3 sets, letters 28 px
+   4.6%  Dumbbell Romanian deadlift: 3 sets left Romanian deadlift 3 , letters 28 px
+   4.6%  Leg extension: 3 sets left Leg extension 3 sets, letters 28 px
+   4.6%  EZ-bar curl: 3 sets left EZ curl 3 sets, letters 28 px
+   4.6%  Lateral raise: 2 sets left Lateral raise 2 sets, letters 28 px
+   4.6%  Band pull-apart: 2 sets left Pull-apart 2 sets, letters 28 px
+   4.2%  8 left, letters 112 px
+   3.9%  button Later Open today, letters 33 px
+   1.7%  button End this workout, letters 28 px
+   1.6%  Day A, letters 32 px
+   1.1%  Practice: nothing is saved, letters 24 px
+
+39.png (the lifts left kept for later): 60% of the window is empty.
+   5.1%  Today, Monday · Day A · about 44 min left, letters 59 px
+   3.2%  button Carry on Day A, letters 35 px
+   2.5%  One-arm row 20lb back 2 × 8-12 each side, letters 23 px
+   2.5%  Bench press 20lb chest 3 × 8-12 each hand, letters 23 px
+   2.5%  Romanian deadlift 15lb legs 3 × 8-12 each hand, letters 23 px
+   2.5%  Leg extension 10lb legs 3 × 12-15 of plates, letters 23 px
+   2.5%  EZ curl 30lb arms 3 × 10-12 with the EZ bar, letters 23 px
+   2.5%  Lateral raise 5lb shoulders 2 × 12-20 each hand, letters 23 px
+   2.5%  Pull-apart medium band shoulders 2 × 15-20, letters 23 px
+   2.4%  Split squat 10lb legs 2 × 8-12 each side each hand, letters 23 px
+     2%  Done today: 2 sets of Day A, ended early., letters 28 px
+   1.2%  button 8 lifts left in Day A ›, letters 25 px
+   1.1%  Practice: nothing is saved, letters 24 px
+     1%  button Plan and settings, letters 24 px
+
+40.png (my progress after one workout): 53% of the window is empty.
+   8.3%  1 2 3 4 5 6 7 8 9, letters 28 px
+   7.5%  Still to come: Dumbbell bench press, Dumbbell Romanian deadl, letters 25 px
+   3.5%  0 of 30 to reach, letters 30 px
+   3.4%  Too soon to tell, letters 66 px
+     3%  Split squat start, 10 lb, letters 28 px
+     3%  One-arm dumbbell row start, 20 lb, letters 28 px
+   2.1%  A workout counts once half its sets are done., letters 30 px
+   1.9%  9 weeks left, to Mar 4, letters 25 px
+   1.9%  At 3 days a week you end on 27. 30 takes 4 days., letters 27 px
+   1.9%  No reading yet. The first one is your start., letters 25 px
+   1.9%  Not rated yet. It asks once after each workout., letters 25 px
+   1.8%  The first weights are in. The second time shows a change., letters 25 px
+   1.6%  WORKOUTS, WEEK 1 OF 9, letters 22 px
+   1.6%  HOW HARD IT WAS, letters 22 px
