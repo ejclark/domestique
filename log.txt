@@ -1,0 +1,34 @@
+[
+ {
+  "name": "ride-prefs.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "ride-workouts.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "strength-progress.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "strength-measure.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "ride-prefs.phone.png",
+  "errors": []
+ },
+ {
+  "name": "ride-workouts.phone.png",
+  "errors": []
+ },
+ {
+  "name": "strength-progress.phone.png",
+  "errors": []
+ },
+ {
+  "name": "strength-measure.phone.png",
+  "errors": []
+ }
+]
