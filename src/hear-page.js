@@ -5,15 +5,8 @@
  */
 import { actionNode } from './kit/press/button.js';
 import { RATE, command, features, pieces, verdict } from './hear.js';
+import { AT, FILES } from './reader-files.js';
 
-const AT = new URL('../voice/', import.meta.url);
-export const FILES = {
-  'reader.onnx': [46419854, '66cfde4ce0b6da9e1a4352e58f0c968f87da23070cf229c81ae0d520cddad2a2'],
-  'tokens.txt': [11611, '1adce7866285e6a4aac6208b120d5b8e4302b7cae5f2ae541c343097773fd988'],
-  'ort.wasm.min.mjs': [53725, 'c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234'],
-  'ort-wasm-simd-threaded.mjs': [24738, '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3'],
-  'ort-wasm-simd-threaded.wasm': [14848852, '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d'],
-};
 /** What to say, and the moment it would be said in. "Done" and "ready" most: nobody has recordings of them. */
 export const SAY = [['done', 'set'], ['ready', 'rest'], ['stop', 'set'], ['go', 'rest'], ['done', 'set'], ['yes', 'asked'], ['ready', 'rest'], ['pause', 'set'], ['done', 'set'], ['no', 'asked'], ['ready', 'rest'], ['go', 'rest']];
 const LINE_SEC = 2.6;

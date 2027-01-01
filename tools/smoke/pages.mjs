@@ -20,6 +20,7 @@ export const READY = {
   'index.html': `document.querySelectorAll('#apps a').length > 1`,
   'hear.html': `document.documentElement.dataset.ready === 'hear'`,
   'two-mics.html': `document.documentElement.dataset.ready === 'two-mics'`,
+  'how-said.html': `document.documentElement.dataset.ready === 'how-said'`,
   'pulse.html': `/\\d/.test(document.getElementById('cadence-real').textContent)`,
 };
 

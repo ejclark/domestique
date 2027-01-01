@@ -5,8 +5,8 @@
  * Not seen: a wrong word between open and run, a lie on a button no screen here shows, and what is kept in a database of its own (rides).
  */
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
-/** Made up. With a key and an account the buttons that take them away are there to press. */
-const KEPT = { 'ride-coach:claude': 'sk-ant-fake-not-real', 'ride-coach:icu': '{"athlete":"i0","key":"not-real"}' };
+/** Made up. With a key and an account the buttons that take them away are there to press; with a ride that is over, there is a file to take. */
+const KEPT = { 'ride-coach:current-log': JSON.stringify({ startedAt: '2026-01-02T10:00:00.000Z', open: false, samples: [{ t: 1767348000000, watts: 150 }, { t: 1767348001000, watts: 150 }], events: [{ t: 1767348002000, type: 'ride-stop' }] }), 'ride-coach:claude': 'sk-ant-fake-not-real', 'ride-coach:icu': '{"athlete":"i0","key":"not-real"}' };
 /** Where, and how to get to the buttons that stand further in. Settings of the ride are shown all at once, so that one visit meets them all. */
 const ALL = `for (const d of document.querySelectorAll('details')) d.open = true;`;
 export const PRESSED = [

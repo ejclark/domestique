@@ -146,10 +146,10 @@ test('no page writes a plain button of its own: each is letter for letter what t
 });
 
 /** Made by code with createElement or a helper called el: how many in a file, and what they are. */
-const MADE = { 'src/start-steps.js': [1, 'a workout card: a drawing and five lines, picked'] };
+const MADE = { 'src/start-steps.js': [1, 'a workout card: a drawing and five lines, picked'], 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'] };
 const madeIn = (t) => [...t.matchAll(/\b(?:createElement|el)\(\s*(['"`])button\1/g)].length;
 test('no script makes a button of its own out of an element', () => {
-  for (const [f, t] of scripts) if (!LATER.test(f)) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f}: ${HOW}`);
+  for (const [f, t] of scripts) if (!LATER.test(f)) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);
 });
 
 test('planted, each is caught: ways somebody would write a plain button of their own; and what is another part passes', () => {
