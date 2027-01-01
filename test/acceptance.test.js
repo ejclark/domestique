@@ -41,7 +41,7 @@ test('Q: With power I still get the power load, not the heart rate one', () => {
 });
 
 test('Q: After two rides, can I find both, newest first, and reopen the first one\'s story?', async () => {
-  const { History, memoryBackend, listLine } = await import('../src/history.js');
+  const { History, listLine } = await import('../src/history.js'), { memoryRows: memoryBackend } = await import('../src/saved.js');
   const h = new History(memoryBackend());
   const tues = rideSummary({ samples: ride(3600, { hr: 150, watts: 160 }), np: 160, movingMs: 3600000, ftp: 200, maxHr: 190 });
   const thurs = rideSummary({ samples: ride(1800, { hr: 172, watts: 210 }), np: 210, movingMs: 1800000, ftp: 200, maxHr: 190 });
@@ -288,7 +288,7 @@ test('Q: Do I hear the same plain opening and closing every ride, without a list
   const { OPENING, freeStartLine, workoutStartLead, closingLine } = await import('../src/bookends.js');
   assert.equal(OPENING, 'Rolling.'); // a rider needs the next thing to do, not word that lines will come (critics, ADR 0094)
   // free ride and workout both open with the same words, then the one thing to do
-  assert.equal(freeStartLine('power', '150 to 180'), 'Rolling. Hold 150 to 180 watts.');
+  assert.equal(freeStartLine('power', '150 to 180 watts'), 'Rolling. Hold 150 to 180 watts.');
   assert.equal(freeStartLine('hr', '140 to 150'), 'Rolling. Keep your heart rate 140 to 150.');
   assert.ok(workoutStartLead('Over-unders. ').startsWith(OPENING + ' Over-unders.'));
   // every ride closes the same way; the one headline sits between, the numbers stay on screen
@@ -426,9 +426,9 @@ test('Q: If I open the app while a new version is still publishing and a file fa
   assert.ok(guard, 'ride.html has an inline boot guard that needs no file of its own');
   // it runs before any module script, so a module that fails can't stop it
   assert.ok(page.indexOf('id="boot-guard"') < page.indexOf('type="module"'));
-  const run = (retries, { boot = false, scriptError = false } = {}) => {
+  const run = (retries, { boot = false, scriptError = false }                                            = {}) => {
     const store = new Map(retries ? [['domestique:boot-retry', String(retries)]] : []);
-    const listeners = {};
+    const listeners        = {};
     const timers = [];
     const env = {
       reloads: 0,

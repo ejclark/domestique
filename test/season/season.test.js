@@ -80,7 +80,7 @@ const PLANTS = {
   'a missed range never comes down': { edits: [['src/strength/buddy-plan.js', 'return Boolean(plan && !row.unsure && row.reps < plan.low);', 'return false;'], [P, 'if (half && lighter < from', 'if (false']], check: 'never-comes-down', as: 'starts too heavy' },
   'upper days may run together': { edits: [['src/strength/week-plan.js', 'if (before !== null && (before - left[0]) % 2 === 0) return cell;', '']], check: 'piled-up', as: 'loses a week', also: [['src/strength/program.js', 'by: [5, 6, 5, 6], ease', 'by: [6, 6, 6, 6], ease'], ['src/strength/program.js', "days: ['u4a', 'l4a', 'u4b', 'l4b']", "days: ['u4a', 'u4b', 'l4a', 'l4b']"]] },
   'a workout counted in the week after': { edits: [['src/strength/finish-line.js', 'const w = Math.floor(daysFrom(line.from, d) / 7);', 'const w = Math.floor(daysFrom(line.from, d) / 7) + 1;']], check: 'wrong-count', as: 'ordinary' },
-  'done shown a day late': { edits: [['src/strength/week-plan.js', "&& didDay(s) && dayAt(s.at) === dayAt(monday, n))", "&& didDay(s) && dayAt(s.at, 1) === dayAt(monday, n))"]], check: 'wrong-day', as: 'ordinary' },
+  'done shown a day late': { edits: [['src/strength/week-plan.js', "&& didDay(s) && liftDay(s.at) === day);", "&& didDay(s) && dayAt(liftDay(s.at), 1) === day);"]], check: 'wrong-day', as: 'ordinary' },
   'half the bench sets': { edits: [['src/strength/program.js', "S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'", "S('db-bench', 1, 8, 12, 20), S('row', 4, 8, 12, 20),\n    S('close-press'"]], check: 'few-sets', as: 'ordinary' },
 };
 /** Two seasons of one kind of lifter, judged. */
@@ -90,7 +90,7 @@ const judged = (rules, as) => Promise.all([0, 1].map(async (k) => {
 }));
 /** In how many of them a check caught something, and how many times in all. */
 const seen = (hits, check) => ({ in: hits.filter((h) => h[check]?.length).length, times: hits.reduce((a, h) => a + (h[check]?.length ?? 0), 0) });
-const whole = {}; // the rules as they are, once for each kind of lifter
+const whole        = {}; // the rules as they are, once for each kind of lifter
 
 for (const [name, plant] of Object.entries(PLANTS)) test(`broken on purpose, ${name}: "${plant.check}" sees it, over twice as often as without`, async () => {
   assert.ok(CHECKS.some((c) => c.id === plant.check));

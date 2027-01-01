@@ -43,5 +43,5 @@ through the usual checks on his yes, and one thing was missing: his phone taking
 - A version whose workout has other steps goes on as a free ride, and says so. The Lab's called-out records start over.
 - A replayed ride is never offered one. A group ride's link has to be joined again.
 - A practice rider's legs now stop on Pause, and the script waits.
-- Rehearsed in the gate (`tools/e2e/swap.mjs`): a 52-minute ride by voice, a 15-minute one through a missing file, no signal, an old page and a
+- Rehearsed in the gate (`tools/e2e/swap.mts`): a 52-minute ride by voice, a 15-minute one through a missing file, no signal, an old page and a
   version that doesn't start, and the three practice rides by tap. A real phone, strap and pedals are still to come.

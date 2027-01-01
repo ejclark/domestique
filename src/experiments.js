@@ -3,12 +3,13 @@
  * with a way back like any other page there), and the short list the beaker opens on a ride. One row shape for both: a
  * picture, the name, one plain line, then a chevron where it opens a page or a switch where it is only taste.
  *
- * Pure strings; lab.js wires the experiments, views.js the screens. The pictures hold no readings, so none can be taken for
+ * Pure strings; lab.ts wires the experiments, views.ts the screens. The pictures hold no readings, so none can be taken for
  * the rider's own.
  */
 
 import { WAITING } from './lab-state.js';
 import { CHARTERS } from './view-charters.js';
+import { action } from './kit/press/button.js';
 
 const pic = (body) => `<svg class="lb-pic" viewBox="0 0 116 82" aria-hidden="true">${body}</svg>`;
 const line = (d, c = 'lb-ink', w = 3) => `<path class="${c}" d="${d}" stroke-width="${w}"/>`;
@@ -42,18 +43,18 @@ export const SPOTS = {
   'Its own screen': screen(slab(12, 28, 66, 85, 6, 'lb-fill')),
 };
 
-/** The page an experiment opens on (start-pages.js). @param {string} id */
-export const pageFor = (id) => `try-${id}`;
+/** The page an experiment opens on (start-pages.ts). */
+export const pageFor = (id        ) => `try-${id}`;
 
-/** Settings, Experiments: a row each, which opens its page. @param {Record<string, boolean>} on what runs */
-export const rowsHtml = (on) => WAITING.map((e) => `<a class="xp-row" href="#${pageFor(e.id)}" data-on="${on[e.id] === true}" data-xp="${e.id}">${pic(PICTURES[e.id] ?? '')}<span><b>${e.name}</b><small>${e.line}</small></span><em>${on[e.id] ? 'On' : 'Off'}</em></a>`).join('');
+/** Settings, Experiments: a row each, which opens its page. @param on what runs */
+export const rowsHtml = (on                         ) => WAITING.map((e) => `<a class="xp-row" href="#${pageFor(e.id)}" data-on="${on[e.id] === true}" data-xp="${e.id}">${pic(PICTURES[e.id] ?? '')}<span><b>${e.name}</b><small>${e.line}</small></span><em>${on[e.id] ? 'On' : 'Off'}</em></a>`).join('');
 
-/** Each experiment's page: what you get and where, in words, and its one switch. @param {Record<string, boolean>} on */
-export const pagesHtml = (on) => WAITING.map((e) => `<div class="xp-card" data-xp="${e.id}"><div class="xp-pics"><figure><div>${pic(PICTURES[e.id] ?? '')}</div><figcaption>What you get</figcaption></figure><figure><div>${SPOTS[e.where]}</div><figcaption>${e.where}</figcaption></figure></div><p>${e.what}</p><p class="xp-note">${e.note}</p>`
-  + `${e.id === 'link' ? '<button id="link-first" class="xp-do" type="button">Link the phones</button>' : ''}<label class="xp-switch"><span><b>Try it</b><small>On every ride, until you turn it off</small></span>${toggle(`data-lab="${e.id}"`, on[e.id])}</label></div>`).join('');
+/** Each experiment's page: what you get and where, in words, and its one switch. */
+export const pagesHtml = (on                         ) => WAITING.map((e) => `<div class="xp-card" data-xp="${e.id}"><div class="xp-pics"><figure><div>${pic(PICTURES[e.id] ?? '')}</div><figcaption>What you get</figcaption></figure><figure><div>${SPOTS[e.where]}</div><figcaption>${e.where}</figcaption></figure></div><p>${e.what}</p><p class="xp-note">${e.note}</p>`
+  + `${e.id === 'link' ? action('Link the phones', { does: 'open', id: 'link-first', class: 'xp-do', type: 'button' }) : ''}<label class="xp-switch"><span><b>Try it</b><small>On every ride, until you turn it off</small></span>${toggle(`data-lab="${e.id}"`, on[e.id])}</label></div>`).join('');
 
-/** The beaker's list on a ride: only what was on as it opened, each with its switch. @param {Record<string, boolean>} on */
-export const nowHtml = (on) => WAITING.filter((e) => on[e.id]).map((e) => `<label class="lb-row"><span><b>${e.name}</b><small>${e.line}</small></span>${toggle(`data-lab="${e.id}"`, true)}</label>`).join('');
+/** The beaker's list on a ride: only what was on as it opened, each with its switch. */
+export const nowHtml = (on                         ) => WAITING.filter((e) => on[e.id]).map((e) => `<label class="lb-row"><span><b>${e.name}</b><small>${e.line}</small></span>${toggle(`data-lab="${e.id}"`, true)}</label>`).join('');
 
 /** Settings, Ride screens: one plain line for each screen a rider can add. */
 const SCREEN_LINES = {
@@ -61,5 +62,5 @@ const SCREEN_LINES = {
   lap: 'One lap of a track for each part of a workout',
   all: 'The whole workout: done, and still to come',
 };
-/** @param {string[]} views in the line's order @param {string[]} added */
-export const screensHtml = (views, added) => views.map((v) => `<label class="xp-row">${pic(VIEW_PICTURES[v] ?? '')}<span><b>${CHARTERS[v].pill}</b><small>${SCREEN_LINES[v]}</small></span>${toggle(`data-add-view="${v}"`, added.includes(v))}</label>`).join('');
+/** @param views in the line's order */
+export const screensHtml = (views          , added          ) => views.map((v) => `<label class="xp-row">${pic(VIEW_PICTURES[v] ?? '')}<span><b>${CHARTERS[v].pill}</b><small>${SCREEN_LINES[v]}</small></span>${toggle(`data-add-view="${v}"`, added.includes(v))}</label>`).join('');

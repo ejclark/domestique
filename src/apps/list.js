@@ -1,6 +1,6 @@
 /**
  * The front door's apps (ADR 0057): one entry each, in the order they show. To add one, write its entry here and nothing
- * else; test/acceptance/apps.test.js joins an app nobody planned to prove it. An app goes `open` when a stranger can
+ * else; test/acceptance/apps.test.ts joins an app nobody planned to prove it. An app goes `open` when a stranger can
  * try it with nothing to connect; until then it is listed as "Not open yet", with no link.
  *
  * An app: { id, name, line, pic, go, own, big, pair, open }
@@ -28,7 +28,7 @@ export const APPS = [
   // its photo is credited at the foot of the page (index.html)
   { id: 'dinner', name: 'Dinner', line: 'Two people tap what looks good. It finds what you both want.', pic: night('dinner'), open: true,
     go: { label: 'Open Dinner', href: 'dinner.html' } },
-  // where the apps meet: your own day, and a made-up person's (src/apps/example.js) for whoever has none yet
+  // where the apps meet: your own day, and a made-up person's (src/apps/example.ts) for whoever has none yet
   { id: 'today', name: 'Today', line: 'See them work together: sleep, the ride and the lift in one day.', pair: true, open: true,
     pic: night('today'),
     own: { label: 'My day', href: 'today.html' },

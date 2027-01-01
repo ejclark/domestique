@@ -1,6 +1,6 @@
 /**
  * hplan (issue #4): heuristic findings H4 and H5, as rider questions with
- * answer keys worked out from the stated rules (difficulty.js, story.js).
+ * answer keys worked out from the stated rules (difficulty.ts, story.ts).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

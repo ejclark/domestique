@@ -7,10 +7,10 @@
  *   date, how they compare, and which one Domestique coaches with now.
  * - Why the power curve is empty, from the rides intervals.icu shared, and
  *   what the rider can do about it.
- * Pure: it is given the read (icu.js readIcu) and the values set here.
+ * Pure: it is given the read (icu.ts readIcu) and the values set here.
  */
 
-const GUESS_FTP = 200; // coach-ui.js DEFAULT_ANCHORS: a guess until the rider sets it (LESSONS: a guess shown as a fact)
+const GUESS_FTP = 200; // coach-ui.ts DEFAULT_ANCHORS: a guess until the rider sets it (LESSONS: a guess shown as a fact)
 const LEN_WORDS = { 10: '10 seconds', 30: '30 seconds', 60: 'minute', 180: '3 minutes', 600: '10 minutes', 1200: '20 minutes', 1800: '30 minutes', 3600: 'hour' };
 
 const fmt = (at, timeZone, o) => new Date(at).toLocaleString('en-US', { timeZone, ...o });
@@ -75,11 +75,10 @@ function curveWords(read) {
 }
 
 /**
- * @param {object|null} read the latest readIcu result (null: never read)
- * @param {{ftp: number, ftpAt?: number|null, lthr?: number|null, lthrAt?: number|null}} here values Domestique coaches with
- * @param {{now: number, timeZone?: string, kept: boolean, lastGood?: object|null}} o
- */
-export function icuStatus(read, here, { now, timeZone, kept, lastGood = null }) {
+ * @param read the latest readIcu result (null: never read)
+ * @param here values Domestique coaches with
+ * */
+export function icuStatus(read            , here                                                                              , { now, timeZone, kept, lastGood = null }                                                                        ) {
   const empty = { rows: null, compare: '', inUse: '', use: null, curve: null };
   if (!kept) return { state: 'none', head: 'Not connected. Paste your athlete ID and key, then tap Connect.', ...empty };
   if (!read) return { state: 'none', head: 'Key saved, not read yet. Tap Read again to see your numbers.', ...empty };

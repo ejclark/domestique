@@ -8,13 +8,9 @@
  */
 
 /**
- * @param {number|null} watts
- * @param {number|null} rpm
- * @param {number} low
- * @param {number} high
- * @returns {string} e.g. "8 rpm faster, or add resistance"; '' when on target or unknown
+ * @returns e.g. "8 rpm faster, or add resistance"; '' when on target or unknown
  */
-export function fixHint(watts, rpm, low, high) {
+export function fixHint(watts             , rpm             , low        , high        )         {
   if (!watts || !rpm || rpm < 30) return '';
   if (watts >= low && watts <= high) return '';
   const target = watts < low ? low : high;
@@ -26,9 +22,9 @@ export function fixHint(watts, rpm, low, high) {
 
 /**
  * The same fix as a spoken sentence, for the end of a power nudge.
- * @returns {string} e.g. "Spin 8 rpm faster, or add resistance." or ''
+ * @returns e.g. "Spin 8 rpm faster, or add resistance." or ''
  */
-export function spokenFix(watts, rpm, low, high) {
+export function spokenFix(watts, rpm, low, high)         {
   const h = fixHint(watts, rpm, low, high);
   if (!h) return '';
   return /^\d/.test(h) ? `Spin ${h}.` : `${h}.`;

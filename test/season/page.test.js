@@ -1,5 +1,5 @@
 /**
- * The season follows the page's wiring call for call, since main.js can't be imported in pieces. So: the same two weeks, the
+ * The season follows the page's wiring call for call, since main.ts can't be imported in pieces. So: the same two weeks, the
  * same odd sets, once through the real page's buttons and once through tools/season. What each leaves saved must be the same.
  */
 import { test, mock } from 'node:test';

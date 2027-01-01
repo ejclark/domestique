@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Ninety minutes on the trainer with no workout, as with a class, in a made-up world (world.js): a rider who tries what the
- * coach offers and answers what it asks (ADR 0054, 0058). Not in the gate, which rides 50 minutes of a workout (tools/e2e/pilot.mjs);
+ * Ninety minutes on the trainer with no workout, as with a class, in a made-up world (world.ts): a rider who tries what the
+ * coach offers and answers what it asks (ADR 0054, 0058). Not in the gate, which rides 50 minutes of a workout (tools/e2e/pilot.mts);
  * run it after a change to when questions come. Prints what was said and when, then the end of the report.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/ninety.mjs
+ *   CHROME=/path/to/chrome node tools/rehearse/ninety.mts
  */
 import { e2e } from '../e2e/run.mjs';
 import { worldSource } from './world.js';

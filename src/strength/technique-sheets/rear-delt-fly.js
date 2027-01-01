@@ -1,4 +1,4 @@
-/** Rear-delt fly, chest supported. How to read a sheet: index.js. */
+/** Rear-delt fly, chest supported. How to read a sheet: index.ts. */
 export default {
   id: 'rear-delt-fly',
   job: 'Load the back of the shoulders: chest on a sloped pad, light dumbbells swing out to the sides until the arms are level with the back.',

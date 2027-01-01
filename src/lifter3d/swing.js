@@ -2,7 +2,7 @@
  * The camera that shows what one side view can't: the lift moves in its main view, stops at the moment that matters,
  * the camera goes round him and closes in on the spot, waits while one line is read, comes back, and the reps go on.
  * One unbroken path, the floor always level, and he only moves while the camera is home, so up never turns into another way.
- * A lift gives data only (spots.js). Nothing here draws.
+ * A lift gives data only (spots.ts). Nothing here draws.
  *
  * A place to look from, "seat" below: { at: the point looked at [x, y, z], round: degrees round him (0 his left side, 90 his
  * front or the foot end, 180 his right), up: degrees above level, tall: how many metres fill the height of the picture, slide: metres the
@@ -49,7 +49,7 @@ export const LIGHT = { out: 0.4, back: 0.5 };
 /** How much light there is at a moment, with marks up over these stretches [[from, to]]. */
 const lit = (now, marks) => marks.reduce((least, [a, b]) => Math.min(least, now < b ? clamp((a - now) / LIGHT.out) : clamp((now - b) / LIGHT.back)), 1);
 
-export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE, holds = () => [] }) {
+export function swingClock({ rep, spots, before = 1, after = 1, pace = PACE, holds = () => [] }                                                                                                     ) {
   const beats = []; let clock = 0, lift = 0;
   const run = (to) => { if (to - lift > 1e-6) { beats.push({ kind: 'move', from: clock, to: clock + (to - lift), lift, until: to }); clock += to - lift; lift = to; } };
   spots.forEach((s, i) => {

@@ -1,8 +1,8 @@
 /**
  * Looking at the 3D lifter from any side, on the page: the words for it, the hand on his picture, and when the light beside him is drawn.
- * The camera itself is ../lifter3d/around.js; the count, the clock and the lesson never hear of any of this.
+ * The camera itself is ../lifter3d/around.ts; the count, the clock and the lesson never hear of any of this.
  *
- *   viewIn(text)       "side view", "from the front", "zoom in" -> the name of a view, or null. "Back" is heard as any other "back": a turned lifter goes back first (buddy-commands.js)
+ *   viewIn(text)       "side view", "from the front", "zoom in" -> the name of a view, or null. "Back" is heard as any other "back": a turned lifter goes back first (buddy-commands.ts)
  *   drawsNow(o)        may the light be there now? While they learn and while they rest; wiped before a set gets hard
  *   wireLook(o)        a finger, a mouse or a wheel on his picture, and a small button for each view beside it
  */
@@ -26,8 +26,8 @@ const VIEWS = [
 /** Words that turn into a view only with something said in front of them: "turn right" is one, "right" is an answer. */
 const TURNS = /^(?:ok |okay |now |and |please |can you |could you )*(?:turn|move|go|rotate|spin)(?: (?:it|him|the camera))?(?: to the)? (left|right)$/;
 
-/** @param {string} t said, in lower case with no marks (heard.js normal) @returns {string|null} */
-export function viewIn(t) {
+/** @param t said, in lower case with no marks (heard.ts normal) */
+export function viewIn(t        )              {
   const way = TURNS.exec(t); if (way) return way[1];
   let s = t; while (TAIL.test(s)) s = s.replace(TAIL, '');
   const whole = VIEWS.find(([, r]) => r.test(s)); if (whole) return whole[0];
@@ -38,8 +38,8 @@ export function viewIn(t) {
 
 /** The first reps of a set are for looking; and as long as this after he turned the lifter in one, ms: two reps of the figure's. */
 export const LOOK_REPS = 2, LOOK_MS = 9000;
-/** @param {{phase: string, reps?: number|null, turnedAt?: number, now?: number}} o reps: how many the count is at, null while nobody counts */
-export const drawsNow = ({ phase, reps = null, turnedAt = -Infinity, now = 0 }) => ['ready', 'rest'].includes(phase) || (phase === 'set' && ((reps !== null && reps < LOOK_REPS) || now - turnedAt < LOOK_MS));
+/** @param o reps: how many the count is at, null while nobody counts */
+export const drawsNow = ({ phase, reps = null, turnedAt = -Infinity, now = 0 }                                                                      ) => ['ready', 'rest'].includes(phase) || (phase === 'set' && ((reps !== null && reps < LOOK_REPS) || now - turnedAt < LOOK_MS));
 
 /** What each view is called on its button, and in the line that says how to get back. */
 export const NAMED = { side: 'Side', other: 'Other side', front: 'Front', behind: 'From behind', above: 'From above', closer: 'Closer', left: 'Turned', right: 'Turned', hand: 'Turned' };
@@ -49,11 +49,10 @@ const STARTS = 6;
 const SAID_MS = 4000;
 
 /**
- * @param {{stage: HTMLElement, fig: HTMLElement, turn: (name: string) => boolean, drag: (way: [number, number]) => boolean, zoom: (by: number) => boolean, now: () => string|null, can: () => boolean, after?: () => void}} o
+ * @param o
  *   can: is the 3D lifter there to be turned; after: a drag is over
- * @returns {{draw: (o: {buttons: boolean, hears: boolean}) => void}}
- */
-export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }) {
+ * */
+export function wireLook({ stage, fig, turn, drag, zoom, now, can, after = () => {} }                                                                                                                                                                                                                  )                                                          {
   if (!stage?.append || !globalThis.document?.createElement) return { draw() {} };
   const make = (tag, props) => Object.assign(document.createElement(tag), props);
   const box = make('div', { className: 'st-look', hidden: true }), line = make('p', { className: 'st-look-now', hidden: true });

@@ -234,8 +234,8 @@ test('Q: Can I just tell it the weight, and does it say the change back?', async
   g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false }));
   await g.say('make it 45');
   await g.wait(2);
-  assert.equal(g.session.next.weight, 20, 'a weight known from last time goes up by the program (a starting guess is theirs: lift-weights.test.js)');
-  assert.match(g.last(), /^45 is a big jump from 20\./, 'and says why, then it is their call (knows-limits.test.js)');
+  assert.equal(g.session.next.weight, 20, 'a weight known from last time goes up by the program (a starting guess is theirs: lift-weights.test.ts)');
+  assert.match(g.last(), /^45 is a big jump from 20\./, 'and says why, then it is their call (knows-limits.test.ts)');
   await g.wait(5);
   await g.say('make it 19');
   await g.wait(2);
@@ -314,7 +314,7 @@ test('Q: After the last set, can I say what should change before it hangs up? An
   await g.wait(9);
   await g.say(RAMBLE);
   await g.wait(6);
-  assert.equal(g.last(), 'Got it.');
+  assert.equal(g.last(), 'Written down.');
   assert.equal(g.log.workouts[0].lines.find(([, , d]) => d.text === RAMBLE)[2].about, 'after the workout');
   assert.equal(g.stopped, 0);
   await g.wait(20);

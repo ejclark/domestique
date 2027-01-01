@@ -217,7 +217,7 @@ test('Q: Back after ten minutes, it says "Say ready". Does the next set of the s
   await g.say('done');
   await g.wait(5);
   await g.say('two left');
-  Object.assign(g.session, { restSec: 30, restEnd: g.now() + 30_000, fired: new Set() }); // open-lift.js: the rest a workout comes back to
+  Object.assign(g.session, { restSec: 30, restEnd: g.now() + 30_000, fired: new Set() }); // open-lift.ts: the rest a workout comes back to
   g.b.again();
   const tick = g.b.tick.bind(g.b);
   g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach
@@ -253,7 +253,7 @@ test('Q: A new version came in two seconds before my rest was over, and the coac
   await g.say('done');
   await g.wait(5);
   await g.say('two left');
-  Object.assign(g.session, { restSec: 45, restEnd: g.now() + (g.session.leadSec + 2) * 1000, fired: new Set() }); // as open-lift.js brings a rest back
+  Object.assign(g.session, { restSec: 45, restEnd: g.now() + (g.session.leadSec + 2) * 1000, fired: new Set() }); // as open-lift.ts brings a rest back
   g.b.again({ gate: true });
   const tick = g.b.tick.bind(g.b);
   g.b.tick = () => {}; // as on the page: the workout's clock first, then the coach

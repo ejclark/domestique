@@ -1,7 +1,7 @@
 /**
- * The way in, moving (src/strength/getin.js): a lift's Set up step cards
+ * The way in, moving (src/strength/getin.ts): a lift's Set up step cards
  * loop from step 1 through each step to Start, and what the lifter holds
- * stays in the hand (realism.test.js runs the physical rules on every frame). Blind beginners on the presses, hip thrust, leg curl
+ * stays in the hand (realism.test.ts runs the physical rules on every frame). Blind beginners on the presses, hip thrust, leg curl
  * and triceps all named the getting-in move as the hardest thing to
  * picture from stills (strength round 9).
  */

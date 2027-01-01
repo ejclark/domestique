@@ -4,7 +4,7 @@
  * No page and no pictures: the coach's rules on a clock wound by hand, so hundreds of workouts take seconds. The lines are made up, in
  * test/fixtures/room-talk.json; a file of lines nobody building this has read gives the honest number.
  *
- *   node tools/rehearse/room.mjs [--lines <file>] [--root <checkout>] [--by name|bare] [--runs 60] [--json] [--show took,fooled,own,kept,asked]
+ *   node tools/rehearse/room.mts [--lines <file>] [--root <checkout>] [--by name|bare] [--runs 60] [--json] [--show took,fooled,own,kept,asked]
  *   --by name: every line begins with "coach", for a version that needs it, or one where it is an option; --by phone: no name and nobody weighing who it is for
  *
  * Each workout is told by a script that knows the truth: what was said to whom, what was done. Whatever a line sets off is seen by
@@ -34,7 +34,7 @@ const UNDERSTOOD = {
   heavy: () => ({ weight: 'lighter' }), light: () => ({ weight: 'heavier' }), left_n: (n, sets) => ({ sets: [{ n: sets, reps: null, left: n }] }),
 };
 /** What a line can move, as it stands. */
-const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, rest: g.session.restEnd ?? 0 });
+const state = (g) => ({ phase: `${g.session.phase}${g.session.i}`, log: JSON.stringify(g.session.log.map((r) => [r.ex, r.reps, r.weight, r.rir, r.kind])), plan: JSON.stringify(g.session.steps.map((s) => [s.ex, s.weight, s.reps])), paused: g.session.stillFrom !== null, hush: g.b.hush, calls: g.calls.length, rest: g.session.restEnd ?? 0, stands: Boolean(g.b.rest?.still) });
 /** What changed between two of them, worst first. */
 function moved(a, b) {
   if (a.phase !== b.phase) return b.phase.startsWith('set') ? 'a set began' : a.phase.startsWith('set') ? 'a set ended' : 'the workout moved on';
@@ -43,13 +43,13 @@ function moved(a, b) {
   if (a.paused !== b.paused) return 'paused or went on';
   if (a.hush !== b.hush) return 'hushed';
   if (b.calls > a.calls) return 'sent to Claude';
-  if (b.rest > a.rest + 20000) return 'more rest';
+  if (b.rest > a.rest + 12000 || (b.stands && !a.stands)) return 'more rest'; // an amount, or "wait": it stands until they say so (ADR 0136)
   return null;
 }
 const SERIOUS = ['a set began', 'a set ended', 'the workout moved on', 'the record changed', 'the plan changed', 'paused or went on', 'hushed'];
 
-/** One workout. @returns {Promise<object>} what was said, what came of it, and what was saved beside what was done */
-export async function workout({ lines, gym, seed, room, by, speakers }) {
+/** One workout. @returns what was said, what came of it, and what was saved beside what was done */
+export async function workout({ lines, gym, seed, room, by, speakers })                 {
   const d = dice(seed);
   let telling = null; // what the lifter is saying: a line of theirs that goes to Claude is understood there, every time
   const g = gym({ workout: { name: 'S', items: ITEMS }, named: by === 'name', room: by !== 'phone', key: 'k', replyMs: 1500, reply: (body) => ({ text: JSON.stringify({ say: 'About even with the last one.', sets: [], weight: 'same', act: 'none', ...(telling && JSON.stringify(body).includes(JSON.stringify(telling.line).slice(1, -1)) && UNDERSTOOD[telling.intent]?.(telling.n, g.session.log.length)) }) }) });
@@ -137,7 +137,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
   const wait = async (s) => { for (const end = sec() + s; sec() < end - 0.01;) { await g.wait(0.25); await surroundings(); } };
 
   /** Say it to the coach; if nothing comes of it, answer its question or say it again, and in the end press the button. */
-  const tell = async (intent, line, worked, press, n = null) => {
+  const tell = async (intent, line, worked, press , n = null) => {
     const at = sec();
     const row = { intent, line, firstLine: line, tries: 0, asked: 0, sec: null };
     const text = () => (by === 'name' ? `coach, ${row.tries > 1 ? row.line : line}` : row.line);
@@ -213,7 +213,7 @@ export async function workout({ lines, gym, seed, room, by, speakers }) {
       if (extra < 0.18) { const n = Math.floor(d.from(0, 5)); await tell('left_n', d.one(say.left_n).replace('{n}', n), () => last()?.rir === Math.min(4, n), null, n); }
       else if (extra < 0.3) await tell('heavy', d.one(say.heavy), () => state(g).plan !== was.plan || /as light as it goes|Staying at/.test(g.last()) || !g.session.steps.slice(g.session.i + 1).some((x) => x.ex === last()?.ex));
       else if (extra < 0.36) await tell('light', d.one(say.light), () => state(g).plan !== was.plan || answered());
-      else if (extra < 0.46) await tell('more', d.one(say.more), () => (g.session.restEnd ?? 0) > was.rest + 15000 || phase() !== 'rest');
+      else if (extra < 0.46) await tell('more', d.one(say.more), () => (g.session.restEnd ?? 0) > was.rest + 12000 || state(g).stands || phase() !== 'rest');
       else if (extra < 0.58) await tell('next', d.one(say.next), answered);
       else if (extra < 0.72) await tell('chat', d.one(say.chat), () => g.calls.length > was.calls);
       else if (extra < 0.77) { await tell('pause', d.one(say.pause), () => g.session.stillFrom !== null); await wait(d.from(10, 40)); if (g.session.stillFrom !== null) await tell('resume', d.one(say.resume), () => g.session.stillFrom === null, () => g.play(g.session.carryOn(g.now()))); }
@@ -241,7 +241,7 @@ export function score(runs) {
   const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
   const by = (f) => { const rows = said.filter(f); return { n: rows.length, first: pct(rows.filter((r) => r.ok && r.tries === 1 && !r.asked).length, rows.length), afterAsking: pct(rows.filter((r) => r.ok && r.tries === 1).length, rows.length), inTheEnd: pct(rows.filter((r) => r.ok).length, rows.length) }; };
   const secs = said.filter((r) => r.ok).map((r) => r.sec).sort((a, b) => a - b);
-  const count = (key) => { const o = {}; for (const r of runs) for (const x of r[key]) o[x.did] = (o[x.did] ?? 0) + 1; return o; };
+  const count = (key) => { const o        = {}; for (const r of runs) for (const x of r[key]) o[x.did] = (o[x.did] ?? 0) + 1; return o; };
   const sum = (key) => runs.reduce((n, r) => n + r[key], 0);
   return {
     workouts: runs.length, otherLines: sum('talk'),

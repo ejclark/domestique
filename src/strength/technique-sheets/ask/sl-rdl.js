@@ -1,4 +1,4 @@
-/** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.js. */
+/** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.ts. */
 export default {
   ask: [
     { ask: 'What if I hold the dumbbell on the same side as my standing leg?', change: 'load',

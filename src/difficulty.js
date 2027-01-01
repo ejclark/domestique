@@ -16,7 +16,7 @@
  * Raises are small, earned and capped (heuristic review H4: one overcooked
  * first interval, the usual mistake, used to raise the plan with no ceiling):
  * - "Strong" is an average at the top of the range, 98% to 103% of its top
- *   (103% is where story.js stops calling an interval "just over" and calls
+ *   (103% is where story.ts stops calling an interval "just over" and calls
  *   it "over"); over that is over, and raises nothing.
  * - A raise is kept for the next ride only after repeated success: two or
  *   more strong intervals in the ride. One strong interval lifts the rest of
@@ -33,7 +33,7 @@
  * Easing is never capped above the floor: a rider who needs less gets it.
  */
 
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const NUDGE = { harder: 0.02, easier: -0.03, strong: 0.01, weak: -0.02 };
 /** Most the level may rise within one ride (ACSM 2009: 2-10% steps, low end). */
@@ -41,23 +41,22 @@ export const RIDE_RAISE_CAP = 0.02;
 /** Highest level over the plan as written: past it a band leaves its Coggan level. */
 export const TOTAL_CAP = 1.05;
 export const RANGE = [0.85, TOTAL_CAP];
-/** "Strong" window, as shares of the band top: at the top, not over it (story.js: over 103% is "over"). */
+/** "Strong" window, as shares of the band top: at the top, not over it (story.ts: over 103% is "over"). */
 export const STRONG = [0.98, 1.03];
 const KEY = K.level;
 
 export class Difficulty {
-  /** @param {number} [level] */
-  constructor(level = 1) {
+                                                                       
+  constructor(level         = 1) {
     this.level = clamp(level);
     this.start = this.level;
     this.strong = 0; // strong intervals this ride: two earn a kept raise
   }
 
   /**
-   * @param {'harder'|'easier'|'strong'|'weak'|null|undefined} kind
-   * @returns {number} the change applied (0 at the edges, at a cap, or for null)
+   * @returns the change applied (0 at the edges, at a cap, or for null)
    */
-  nudge(kind) {
+  nudge(kind                                                  )         {
     const before = this.level;
     if (kind && NUDGE[kind]) {
       let next = this.level + NUDGE[kind];
@@ -71,10 +70,9 @@ export class Difficulty {
   /**
    * A finished interval's verdict (repVerdict): strong lifts, weak eases,
    * within the caps; strong ones are counted for what the next ride keeps.
-   * @param {'strong'|'weak'|null|undefined} kind
-   * @returns {number} the change applied
+   * @returns the change applied
    */
-  interval(kind) {
+  interval(kind                                )         {
     if (kind === 'strong') this.strong += 1;
     return kind === 'strong' || kind === 'weak' ? this.nudge(kind) : 0;
   }
@@ -93,14 +91,13 @@ export class Difficulty {
     return `${Math.round(this.level * 100)}%`;
   }
 
-  /** Level kept for a plan, 1 when none. @param {Storage} storage @param {string} plan */
-  static load(storage, plan) {
+  /** Level kept for a plan, 1 when none. */
+  static load(storage         , plan        ) {
     const v = Number(storage.getItem(KEY + plan));
     return Number.isFinite(v) && v > 0 ? clamp(v) : 1;
   }
 
-  /** @param {Storage} storage @param {string} plan */
-  save(storage, plan) {
+  save(storage         , plan        ) {
     try {
       storage.setItem(KEY + plan, String(this.kept()));
     } catch { /* storage full: ending the ride matters more */ }
@@ -109,11 +106,9 @@ export class Difficulty {
 
 /**
  * How an interval went, from its average watts against its range.
- * @param {number|null} avg
- * @param {[number, number]} band watts
- * @returns {'strong'|'weak'|null}
- */
-export function repVerdict(avg, [lo, hi]) {
+ * @param band watts
+ * */
+export function repVerdict(avg             , [lo, hi]                  )                       {
   if (avg === null || !Number.isFinite(avg)) return null;
   // at the top, not over it: an interval over its band was over, and raises nothing (H4)
   if (avg >= hi * STRONG[0] && avg <= hi * STRONG[1]) return 'strong';
@@ -125,13 +120,12 @@ export function repVerdict(avg, [lo, hi]) {
  * Why an interval moved the plan, in its own numbers, so the rider can see
  * what made it strong or missed (task live-14). Screen: "averaged 249 W,
  * 9 W over its 212–240 W band". Voice: "it averaged 249 watts, 9 over the band".
- * @param {'strong'|'weak'|null} kind repVerdict's answer
- * @param {number} avg the interval's average watts
- * @param {[number, number]} band its watts band
- * @param {'screen'|'voice'} [say]
- * @returns {string} '' when the interval didn't move the plan
+ * @param kind repVerdict's answer
+ * @param avg the interval's average watts
+ * @param band its watts band
+ * @returns '' when the interval didn't move the plan
  */
-export function reasonText(kind, avg, [lo, hi], say = 'screen') {
+export function reasonText(kind                      , avg        , [lo, hi]                  , say                   = 'screen')         {
   if ((kind !== 'strong' && kind !== 'weak') || !Number.isFinite(avg)) return '';
   const a = Math.round(avg);
   const voice = say === 'voice';

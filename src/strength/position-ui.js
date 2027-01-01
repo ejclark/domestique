@@ -1,7 +1,7 @@
 /**
- * The page of "Practice the position" (position.js says what each step is, ../lifter3d/way-in/scene.js draws him). It opens from a lift's how-to and has its own
+ * The page of "Practice the position" (position.ts says what each step is, ../lifter3d/way-in/scene.ts draws him). It opens from a lift's how-to and has its own
  * address. Every step is a button and a word: Next, Again, a step by its name; "next", "again", "back", "stop". The microphone is on only while this is open,
- * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D, or while it is slow to come, a still of him at the end of that step stands there (position-pics.js).
+ * only after they came here by a tap, and what it hears is matched here and kept nowhere. With no 3D, or while it is slow to come, a still of him at the end of that step stands there (position-pics.ts).
  */
 import { wears } from './wears.js';
 import { after, asksFor, begin, flows, LESSONS, mirrored, nextWords, partOf, roundOf, roundWords, stepsOf, teaches } from './position.js';
@@ -186,14 +186,13 @@ const close = () => { if (!at || leaving) return; leaving = true; leave(); };
 function look() {
   const { name, lift } = placeOf(here());
   if (name === 'position') show(lift); else hide();
-  const door = $('tech-position');
-  door.hidden = !(name === 'how' && teaches(lift));
+  $('tech-position').hidden = !(name === 'how' && teaches(lift)); $('front-position').hidden = !(name === 'lift' && teaches(lift)); // its doors: on the lift, large, and on a link's how-to
 }
 
 /** Wire the screen and its door on the how-to (call once, before the page looks at its address). */
 export function wirePosition() {
   onPlace(look);
-  $('tech-position').addEventListener('click', () => { byTap = true; go(positionHash(placeOf(here()).lift)); });
+  for (const door of ['tech-position', 'front-position']) $(door).addEventListener('click', () => { byTap = true; go(positionHash(placeOf(here()).lift)); });
   $('position-close').addEventListener('click', close);
   $('position-next').addEventListener('click', () => act('next'));
   $('position-again').addEventListener('click', () => act('again'));

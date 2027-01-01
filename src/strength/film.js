@@ -6,7 +6,7 @@
  *   filmOf(ex, o) -> { ex, sec, at(t), step(t), svg(t), without(t), joints(t), box(t) }   t: seconds since it began; never needs the frame before
  *
  * sec is where the clean reps begin. at(t): where the rep is, 0 (its start) to 1 (its far end). step(t): which of `steps` it is
- * showing, or -1. without(t): the same film with the rest of its teaching sent away at t. How it moves is card.js, getin.js and leadin.js; the words are teaching/'s. figure-clock.js gives it its time.
+ * showing, or -1. without(t): the same film with the rest of its teaching sent away at t. How it moves is card.ts, getin.ts and leadin.ts; the words are teaching/'s. figure-clock.ts gives it its time.
  */
 import { taughtIn } from './teach.js';
 import { repSec } from './count.js';
@@ -31,7 +31,7 @@ const ease = (x) => 0.5 - Math.cos(Math.PI * clamp(x)) / 2;
 const lerp = (a, b, u) => a + (b - a) * u;
 
 const OPEN = '<svg class="st-fig" viewBox="" role="img"></svg>';
-/** Where in the rep a step is (teaching/index.js `at`): 0 its start, 1 its far end. The way back ends where it began. */
+/** Where in the rep a step is (teaching/index.ts `at`): 0 its start, 1 its far end. The way back ends where it began. */
 const placeOf = (at) => (typeof at === 'number' ? (at > 1 ? 2 - at : at) : { start: 0, far: 1, back: 0 }[at] ?? null);
 
 /** The guidelines to stop at, in the rep's own order: at most the three the coach says too. */
@@ -42,16 +42,16 @@ function pointsOf(ex, core) {
 }
 
 /**
- * @param {string} ex @param {{lead?: boolean, teach?: 'all'|'core'|null, cut?: number}} [o] lead: from standing; teach: the slow rep's guidelines; from: the lift
- *   just finished, whose last picture this one goes on from (passage.js); begin: the first guideline to stop at (part-film.js); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
- * @returns {{ex: string, sec: number, rep: number (one clean rep, seconds; they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
+ * @param o lead: from standing; teach: the slow rep's guidelines; from: the lift
+ *   just finished, whose last picture this one goes on from (passage.ts); begin: the first guideline to stop at (part-film.ts); cut: they sent it away at this second: the move under way is finished, and the clean reps follow
+ * @returns they begin at sec), without: (t: number) => object, at: (t: number) => number, step: (t: number) => number, svg: (t: number) => string}|null}
  */
-export function filmOf(ex, { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS, begin = 0 } = {}) {
+export function filmOf(ex        , { lead = false, teach = null, cut = Infinity, from = null, stand = STAND_SEC, down = 0, swing = SWINGS, begin = 0 }                                                                                                                                  = {})      {
   const pass = from && passage(from, ex, down);
   if (pass) return joined(pass, filmOf(ex, { lead: Boolean(pass.lead), teach, cut: cut - pass.sec, stand: 0.2, swing, begin }));
   const move = moveFor(ex);
   if (!move) return null;
-  const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.js): back down with the weights, and on
+  const back = !from && !lead && down > 0 && wayIn(move) ? down : 0; // sitting up after the last set (put-down.ts): back down with the weights, and on
   const way = back ? move : lead && viewOf(move, 'start') !== 'front' ? fromStart(move) : null; // a rep seen from the front starts there: turning the camera would be a cut
   const keys = way ? wayIn(way).length - 1 : 0;
   const n = back || keys;
@@ -147,9 +147,8 @@ function joined(pass, film) {
 /**
  * The clean reps counted, so that the last one ends as the rest does: whole reps only, and stood still for the part of one that
  * is left over. More time than the set takes: the first ones go by without a number.
- * @param {number} left seconds of rest when they begin @returns {{wait: number, skip: number}}
- */
-export function countdown({ rep }, reps, left) {
+ * @param left seconds of rest when they begin */
+export function countdown({ rep }        , reps, left        )                               {
   const whole = Math.floor(left / rep);
   return { wait: left - whole * rep, skip: Math.max(0, whole - reps) };
 }

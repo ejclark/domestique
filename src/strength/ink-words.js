@@ -1,6 +1,6 @@
 /**
  * The words under the ink look's pictures before a set: the teaching's own
- * (teaching/index.js), cut to the part the picture shows. None are written
+ * (teaching/index.ts), cut to the part the picture shows. None are written
  * here, so a picture and the coach can't say one thing two ways.
  */
 import { teachingFor } from './teaching/index.js';

@@ -3,10 +3,10 @@
  * Two jobs beside the big screen (docs/picks/README.md): pack a picture, a clip or a page into one file to hand to it, and keep what
  * he said about it, as plain lines, so we can tell whether our critics see what he sees.
  *
- *   node tools/local/tv.mjs pack "<question>" a.html [b.png …] [--now] [--name "few words"] [--id name] [--guess "…"] [--critics "…"] [--seconds 5] [--out folder]
- *   node tools/local/tv.mjs keep [lines.jsonl] [--log file]          lines from tv.unsaved(), from a file or typed in; twice is once
- *   node tools/local/tv.mjs catch <reaction id> "<his words>" [--critics first|missed] [--proof "<their words>"] [--from file --at time]
- *   node tools/local/tv.mjs trend [--json]                           of what he catches, the share our critics caught first
+ *   node tools/local/tv.mts pack "<question>" a.html [b.png …] [--now] [--name "few words"] [--id name] [--guess "…"] [--critics "…"] [--seconds 5] [--out folder]
+ *   node tools/local/tv.mts keep [lines.jsonl] [--log file]          lines from tv.unsaved(), from a file or typed in; twice is once
+ *   node tools/local/tv.mts catch <reaction id> "<his words>" [--critics first|missed] [--proof "<their words>"] [--from file --at time]
+ *   node tools/local/tv.mts trend [--json]                           of what he catches, the share our critics caught first
  *
  * One file, nothing to install, and it runs from anywhere: it reads nothing else in the repo. What he says is his: it never
  * writes inside a git checkout.
@@ -19,8 +19,8 @@ export const LOG = '/mnt/project-files/domestique/quick-picks/private/reactions.
 /** What one handing over may hold (the browser tool's own limit is 3.8 MB for a call). */
 export const MAX = 3_800_000;
 
-/** One file with the card and everything it names in it. @param {{ask: string, files: string[], opts?: object}} o */
-export function pack({ ask, files, opts = {} }, read = readFileSync) {
+/** One file with the card and everything it names in it. */
+export function pack({ ask, files, opts = {} }                                              , read = readFileSync) {
   if (!ask?.trim()) throw new Error('it needs a question');
   if (!files.length) throw new Error('it needs a picture, a clip or a page');
   if (files.length > 9) throw new Error('up to nine side by side');
@@ -36,8 +36,8 @@ export function pack({ ask, files, opts = {} }, read = readFileSync) {
 
 const isTime = (t) => typeof t === 'string' && !Number.isNaN(Date.parse(t));
 
-/** What is wrong with a line that says it is a reaction, or nothing. @returns {string|null} */
-export function wrongLine(l) {
+/** What is wrong with a line that says it is a reaction, or nothing. */
+export function wrongLine(l)              {
   if (l?.type !== 'reaction') return 'not a reaction';
   if (typeof l.id !== 'string' || !l.id) return 'it has no id';
   if (!isTime(l.at)) return 'it has no time';
@@ -50,8 +50,8 @@ export function wrongLine(l) {
 const lines = (text) => text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const readLog = (log) => (existsSync(log) ? lines(readFileSync(log, 'utf8')) : []);
 
-/** The new ones among these lines, each checked. @returns {{add: object[], had: string[]}} */
-export function fresh(had, got) {
+/** The new ones among these lines, each checked. */
+export function fresh(had, got)                                {
   const known = new Set(had.map((l) => l.id));
   for (const l of got) { const bad = wrongLine(l); if (bad) throw new Error(`${l?.id ?? 'a line'}: ${bad}`); }
   return { add: got.filter((l) => !known.has(l.id) && known.add(l.id)), had: got.map((l) => l.id) };
@@ -61,9 +61,9 @@ export function fresh(had, got) {
  * One thing he caught, tied to his own words, and whether the critics had said it before he saw the screen.
  * "First" needs their words, found where they are said to be, from before he had said anything about that screen: after that they could
  * have heard it from him. Nobody asked them: that is what it says.
- * @returns {object} the line
+ * @returns the line
  */
-export function caught({ all, of, words, critics, proof, from, at, read = (f) => readFileSync(f, 'utf8') }) {
+export function caught({ all, of, words, critics, proof, from, at, read = (f) => readFileSync(f, 'utf8') })        {
   const r = all.find((l) => l.type === 'reaction' && l.id === of);
   if (!r) throw new Error(`no reaction is called ${of}`);
   if (!words?.trim() || !r.words?.includes(words)) throw new Error('that is not in what he said: copy his words exactly');

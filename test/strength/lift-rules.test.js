@@ -1,5 +1,5 @@
 /**
- * Every rep reads as its lift, done by a person (lift-rules.js): the misses
+ * Every rep reads as its lift, done by a person (lift-rules.ts): the misses
  * four blind readers found that the realism rules had passed. On the engine
  * they watched (f372be64) 23 of 46 lifts broke at least one of these. Each
  * control puts one of those misses back, so a rule that goes blind fails.
@@ -22,7 +22,7 @@ test('every rep shows its lift: weight in the hand, long arms under a hanging we
 });
 
 /** The rules a lift breaks once its poses and hold are changed. */
-function broken(id, { pose = (p) => p, hold = MOVES[id].hold, kit } = {}) {
+function broken(id, { pose = (p) => p, hold = MOVES[id].hold, kit }                                        = {}) {
   const m = MOVES[id];
   const cards = Object.fromEntries(Object.entries(m.cards).map(([k, c]) => [k, c.pose ? { ...c, pose: pose(structuredClone(c.pose), k), ...(kit && k === card.farCard(m) ? kit : {}) } : c]));
   return new Set(run({ ...m, cards, hold }).map((f) => f.rule));

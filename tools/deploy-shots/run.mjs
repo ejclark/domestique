@@ -3,13 +3,13 @@
  * Deploy shots: one folder of before/after artifacts per deploy, for the
  * owner to rate it from (docs/deploy-shots.md).
  *
- *   node tools/deploy-shots/run.mjs --before <sha> --after <sha> --out <dir>
- *   node tools/deploy-shots/run.mjs --before X --after X --out dir --control   # noise check: must keep nothing
- *   node tools/deploy-shots/run.mjs range     # CI: before=, after=, short= for $GITHUB_OUTPUT
- *   node tools/deploy-shots/run.mjs index <index.json> <sha> <run>   # CI: add, print folders to drop
+ *   node tools/deploy-shots/run.mts --before <sha> --after <sha> --out <dir>
+ *   node tools/deploy-shots/run.mts --before X --after X --out dir --control   # noise check: must keep nothing
+ *   node tools/deploy-shots/run.mts range     # CI: before=, after=, short= for $GITHUB_OUTPUT
+ *   node tools/deploy-shots/run.mts index <index.json> <sha> <run>   # CI: add, print folders to drop
  *
  * The folder: before-/after-<screen>-<theme>.png for screens whose pixels
- * differ (shots.mjs), voice-diff.md when coaching files changed (voice.mjs),
+ * differ (shots.mts), voice-diff.md when coaching files changed (voice.mts),
  * numbers.md when the after-ride numbers changed, NOTE.md always, and
  * meta.json (what ran, how long). Both commits are checked out as git
  * worktrees in a temp folder and removed after. Synthetic data only.
@@ -27,7 +27,7 @@ import { RIDES } from './voice.mjs';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 }).trim();
 
-/** Run voice.mjs on a checkout for some rides; resolves its JSON. */
+/** Run voice.mts on a checkout for some rides; resolves its JSON. */
 function voiceOf(root, rides) {
   return new Promise((resolve, reject) => {
     const p = spawn(process.execPath, [join(ROOT, 'tools/deploy-shots/voice.mjs'), '--root', root, '--rides', rides.join(',')], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -35,7 +35,7 @@ function voiceOf(root, rides) {
     let err = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (err += d));
-    p.on('exit', (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error(`voice.mjs failed: ${err.slice(-300)}`))));
+    p.on('exit', (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error(`voice.mts failed: ${err.slice(-300)}`))));
   });
 }
 
@@ -49,10 +49,10 @@ async function voices(roots) {
 
 /**
  * Make the folder for a range.
- * @param {{before: string, after: string, out: string, chrome?: string|null, control?: boolean}} o
+ * @param o
  *   control: shoot and ride every screen even if no path calls for it (run it with before = after to measure noise)
  */
-export async function deployShots({ before, after, out, chrome = findChrome(), control = false }) {
+export async function deployShots({ before, after, out, chrome = findChrome(), control = false }                                                                                       ) {
   const t0 = Date.now();
   before = git('rev-parse', before);
   after = git('rev-parse', after);

@@ -1,10 +1,10 @@
 /**
  * Extra props and marks for the legs group's technique pictures, on top of
- * the shared engine (figure.js, which stays untouched): a calf highlight,
- * a stair step (the leg attachment's bench and lever: leg-bench.js), a dumbbell seen end-on,
+ * the shared engine (figure.ts, which stays untouched): a calf highlight,
+ * a stair step (the leg attachment's bench and lever: leg-bench.ts), a dumbbell seen end-on,
  * and the hanging-foot list for lifts whose feet are off the floor on
  * purpose (leg extension, leg curl, the tucked foot of a one-leg calf
- * raise). Same primitives and color roles as figure.js.
+ * raise). Same primitives and color roles as figure.ts.
  */
 import { gear } from './rig.js';
 import { tween } from './tween.js';
@@ -34,7 +34,7 @@ export function handle(at) {
 }
 
 /** A short grey note with a thin leader line to what it names (kit, not a body part). from: where the line leaves the words. */
-export function kitNote(at, lines, to, { anchor = 'start', from = [at[0] + (anchor === 'end' ? -2 : 2), at[1] + 2] } = {}) {
+export function kitNote(at, lines, to, { anchor = 'start', from = [at[0] + (anchor === 'end' ? -2 : 2), at[1] + 2] }                                  = {}) {
   const P = [];
   if (to) P.push({ k: 'line', pts: [from, to], w: 1.2, c: 'sub' });
   lines.forEach((s, i) => P.push({ k: 'text', at: [at[0], at[1] + i * 11], s, size: 10, c: 'sub', anchor, weight: 800 }));
@@ -47,7 +47,7 @@ export function step({ x0, x1, y }) {
 }
 
 /** A dumbbell seen end-on (handle pointing at you): the near head as a ring. */
-export function dbEnd(at, { faint = false, r = 9.5 } = {}) {
+export function dbEnd(at, { faint = false, r = 9.5 }                                  = {}) {
   const c = faint ? 'far' : 'kit';
   return gear([
     { k: 'circle', at, r, c: 'panel', stroke: c, sw: KIT_W + 0.4 },
@@ -92,7 +92,7 @@ export function ghostPose(pose) {
  * wrong: also draw the knee caving in behind it (dim; amber with tone
  * 'amber' on a Don't card, where ok: false drops the right line).
  */
-export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost', label = 'from the front', ok = true } = {}) {
+export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost', label = 'from the front', ok = true }                                                                                  = {}) {
   const W = 72;
   const H = 84;
   const cx = x + W / 2;
@@ -136,7 +136,7 @@ export function kneeInset(x, y, { kind = 'squat', wrong = false, tone = 'ghost',
  * tracks", the front foot on one and the back foot stepping straight back
  * on the other (never onto a tightrope behind the front foot).
  */
-export function tracksInset(x, y, { label = 'hip-width', w = 72, k = 1 } = {}) {
+export function tracksInset(x, y, { label = 'hip-width', w = 72, k = 1 }                                             = {}) {
   const W = w * k; // narrower (56) where an arrow needs the room beside it; k enlarges the whole panel
   const H = 84 * k;
   const cx = x + W / 2;
@@ -180,7 +180,7 @@ export function pivotMark(at, label = 'pivot', labelAt = null) {
 }
 
 /** A wall at the card's left edge (x0 to x1, top y), hatched, with its name. */
-export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70] } = {}) {
+export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70] }                                                                          = {}) {
   const P = [{ k: 'rect', x: x0, y, w: x1 - x0, h: FLOOR - y, rx: 1, c: 'panel', stroke: 'rule', sw: 1.4 }];
   for (let yy = y + 8; yy < FLOOR - 2; yy += 10) P.push({ k: 'line', pts: [[x0, yy + 4], [x1, yy]], w: 1, c: 'rule' });
   if (label) P.push({ k: 'text', at: labelAt, s: label, size: 10, c: 'sub', anchor: 'start', weight: 800 });
@@ -194,7 +194,7 @@ export function wall({ x0 = 2, x1 = 7, y = 58, label = 'wall', labelAt = [10, 70
  * the feet stay hip-width apart sideways even though one is behind.
  * bench: the back foot is up on a bench (a dim bar behind the back shin).
  */
-export function tracksFront(x, y, { w = 68, bench: onBench = true, label = ['railroad tracks', 'not a tightrope'] } = {}) {
+export function tracksFront(x, y, { w = 68, bench: onBench = true, label = ['railroad tracks', 'not a tightrope'] }                                               = {}) {
   const cx = x + w / 2;
   const floor = y + 56;
   const cap = (a, b, ww, c) => ({ k: 'cap', a, b, w: ww, c });
@@ -232,7 +232,7 @@ export function thickPad(j, r = 17, thick = 9) {
 }
 
 /** An EZ bar seen end-on with a small plate (a 10 lb, about half a 45's size): ring, hub, bar end. */
-export function ezEndSmall(at, { faint = false, r = 11, clip = false } = {}) {
+export function ezEndSmall(at, { faint = false, r = 11, clip = false }                                                  = {}) {
   const c = faint ? 'far' : 'kit';
   const P = [
     { k: 'circle', at, r, c: 'none', stroke: c, sw: KIT_W + 0.6 },
@@ -272,7 +272,7 @@ export function cupInset(x, y) {
  * from where they lay toward the roller (dim), with a cyan arrow. A small
  * ✕ past the roller: never climb down over it. Labels under it.
  */
-export function swingOffInset(x, y, { label = ['legs off the side,', 'not past the roller'], w = 72 } = {}) {
+export function swingOffInset(x, y, { label = ['legs off the side,', 'not past the roller'], w = 72 }                              = {}) {
   const W = w;
   const kx = w / 72; // a wider panel stretches the drawing sideways
   const X = (v) => x + v * kx;
@@ -311,7 +311,7 @@ function arrowHead(a, b) {
  * dumbbells go down beside the feet (to). Fix list r7: riders read a pick-up
  * off the floor as rep 1 unless the card says where the weights come from.
  */
-export function cradleTo(x0, to, { w = 40, label = 'cradles', bow = -14, labelAt = null } = {}) {
+export function cradleTo(x0, to, { w = 40, label = 'cradles', bow = -14, labelAt = null }                                                           = {}) {
   const top = FLOOR - 12;
   const P = gear([{ k: 'rect', x: x0, y: top, w, h: 12, rx: 2, c: 'panel', stroke: 'far', sw: KIT_W }], { kind: 'cradle', still: true });
   const mid = [x0 + w / 2, top - 4];

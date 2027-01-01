@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Every control of a workout, and what the coach does with the words a person would use for it. No browser: the coach's own rules on a
- * made-up clock (test/strength/buddy-gym.js), as on the phone, where every line heard is the lifter's.
+ * made-up clock (test/strength/buddy-gym.ts), as on the phone, where every line heard is the lifter's.
  *
- *   node tools/rehearse/by-voice.mjs            the controls whose words do nothing, or something else
+ *   node tools/rehearse/by-voice.mts            the controls whose words do nothing, or something else
  *   ... --all      every control and every line     --md <file>   the same as a table     --json
  *
  * A control in strength.html with no row here is named and fails: a button nobody can say is found the day it is added.
@@ -27,9 +27,15 @@ function wired(g) {
   return did;
 }
 
+/** Pull-ups first, for what is only there on one. */
+const ON_THE_BAR = { name: 'Day T', items: [{ ex: 'pull-up', sets: 3, low: 3, high: 10, reps: 3, weight: 0 }, { ex: 'row', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
+
 /** A workout brought to a moment. */
 export async function at(moment) {
-  const g = gym({ key: null });
+  if (moment.startsWith('bar ')) return bring(gym({ key: null, workout: ON_THE_BAR }), moment.slice(4));
+  return bring(gym({ key: null }), moment);
+}
+async function bring(g, moment) {
   const did = wired(g);
   await g.wait(20);
   if (moment === 'ready') return { g, did };
@@ -49,7 +55,7 @@ export async function at(moment) {
   return { g, did };
 }
 
-const stand = ({ g, did }) => { const s = g.session, r = s.log.at(-1); return { phase: s.phase, i: s.i, sets: s.log.length, reps: r?.reps ?? null, weight: r?.weight ?? null, next: (s.phase === 'rest' ? s.next : s.step)?.weight ?? null, lift: (s.phase === 'rest' ? s.next : s.step)?.ex ?? null, steps: s.steps.filter((x, k) => !s.dropped?.has?.(k)).length, restEnd: s.restEnd ?? null, still: s.stillFrom !== null, ending: Boolean(g.b.ending), mode: g.b.mode, note: Boolean(g.b.turn?.note), did: did.length }; };
+const stand = ({ g, did }) => { const s = g.session, r = s.log.at(-1); return { phase: s.phase, i: s.i, sets: s.log.length, reps: r?.reps ?? null, weight: r?.weight ?? null, next: (s.phase === 'rest' ? s.next : s.step)?.weight ?? null, lift: (s.phase === 'rest' ? s.next : s.step)?.ex ?? null, steps: s.steps.filter((x, k) => !s.dropped?.has?.(k)).length, restEnd: s.restEnd ?? null, still: s.stillFrom !== null, ending: Boolean(g.b.ending), mode: g.b.mode, note: Boolean(g.b.turn?.note), lower: s.steps.some((x, k) => k >= s.i && x.lower), did: did.length }; };
 
 /** One line said at one moment. */
 export async function tryLine(moment, line, want) {
@@ -88,7 +94,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const l of r.lines) if (a.includes('--all') || !l.ok) console.log(`    ${l.ok ? 'ok' : 'NO'} "${l.line}" -> ${l.acts.join(',') || '-'} [${l.did.join(',')}] ${l.said.slice(0, 110)}`);
   }
   const md = a.includes('--md') ? a[a.indexOf('--md') + 1] : null;
-  if (md) writeFileSync(md, `# Every control of a workout, by voice\n\nMade by tools/rehearse/by-voice.mjs. The words as text, on the phone's rules: a real microphone is another question.\n\n| Moment | Control | Say | Works | Doesn't |\n|---|---|---|---|---|\n${rows.map((r) => `| ${r.moment} | ${r.what} | ${r.good}/${r.of} | ${r.lines.filter((l) => l.ok).map((l) => l.line).join('; ')} | ${r.lines.filter((l) => !l.ok).map((l) => l.line).join('; ')} |`).join('\n')}\n`);
+  if (md) writeFileSync(md, `# Every control of a workout, by voice\n\nMade by tools/rehearse/by-voice.mts. The words as text, on the phone's rules: a real microphone is another question.\n\n| Moment | Control | Say | Works | Doesn't |\n|---|---|---|---|---|\n${rows.map((r) => `| ${r.moment} | ${r.what} | ${r.good}/${r.of} | ${r.lines.filter((l) => l.ok).map((l) => l.line).join('; ')} | ${r.lines.filter((l) => !l.ok).map((l) => l.line).join('; ')} |`).join('\n')}\n`);
   if (left.length) console.log(`no row for: ${left.join(', ')}`);
   if (left.length) process.exitCode = 1;
 }

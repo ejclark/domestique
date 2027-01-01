@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * The quick look, for a draft that somebody waits for (ADR 0090): settled rules by plain code, then one helper, one pass, the worst three.
- * Under two minutes. It is no receipt: what goes on the site or stays on his TV still gets the whole reading (clip.mjs).
+ * Under two minutes. It is no receipt: what goes on the site or stays on his TV still gets the whole reading (clip.mts).
  *
- *   node tools/critic/quick.mjs draft.html [other.html|x.png|x.mp4|x.tv.json] --role start|rest|end|set|lesson|page --ask "What would you do now?" [--needs requirements.md] [--at 5,30,80]   (--at: seconds at which a page that changes is pictured again)
- *   node tools/critic/quick.mjs record        the answers: what breaks which requirement, the worst three, what he will say first
+ *   node tools/critic/quick.mts draft.html [other.html|x.png|x.mp4|x.tv.json] --role start|rest|end|set|lesson|page --ask "What would you do now?" [--needs requirements.md] [--at 5,30,80]   (--at: seconds at which a page that changes is pictured again)
+ *   node tools/critic/quick.mts record        the answers: what breaks which requirement, the worst three, what he will say first
  *
- * --needs: a list of requirements, one a line. Those plain code can check are in rules.mjs; every line is asked of the picture as well.
+ * --needs: a list of requirements, one a line. Those plain code can check are in rules.mts; every line is asked of the picture as well.
  */
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -22,10 +22,9 @@ const NEEDS = '/mnt/project-files/domestique/next-week/best-apps/requirements.md
 
 /** The requirements in a list: one a line, titles and empty lines left out. A line that opens with a screen's name ("REST: ...") is for that screen only. */
 const MOMENT = { start: 'START', rest: 'REST', end: 'FINISH', set: 'SET', lesson: 'LESSON', plan: 'PLAN' };
-export const asks = (text, role) => text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.replace(/^(?:[-*]|\d+[.)])\s+/, '')).filter((l) => { const [, m] = /^([A-Z]{3,}):/.exec(l) ?? []; return !role || !MOMENT[role] || !Object.values(MOMENT).includes(m) || m === MOMENT[role]; });
+export const asks = (text, role ) => text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.replace(/^(?:[-*]|\d+[.)])\s+/, '')).filter((l) => { const [, m] = /^([A-Z]{3,}):/.exec(l) ?? []; return !role || !MOMENT[role] || !Object.values(MOMENT).includes(m) || m === MOMENT[role]; });
 
-/** @param {{dir: string, role: string, ask: string, list: string[], shots: string[], out: string}} o */
-export const quickPrompt = ({ dir, role, ask, list, shots, out }) => `Read only the files named here. You are a man in his forties in his own gym in the garage, 3 meters from the TV, tired, both hands busy: the screen hears you, you touch nothing. You are impatient, you see at once what looks cheap, and you say so.
+export const quickPrompt = ({ dir, role, ask, list, shots, out }                                                                                        ) => `Read only the files named here. You are a man in his forties in his own gym in the garage, 3 meters from the TV, tired, both hands busy: the screen hears you, you touch nothing. You are impatient, you see at once what looks cheap, and you say so.
 
 Open: ${shots.map((s) => `${dir}/${s}`).join(', ')}${shots.length < 2 ? '' : shots[1] === 'whole.png' ? ' (whole.png is the same clip in twelve even steps, left to right, top to bottom)' : ' (the same screen later on, the seconds in the name)'}. It is the ${role === 'end' ? 'finish' : role} screen of a strength app, a draft.
 1. Before you look closer: what do you see first, second, third? Is the first the thing you need at this moment?
@@ -85,7 +84,7 @@ async function main(argv) {
     said.push(`One fresh helper (Agent tool, subagent_type "statusline-setup"): This is not a status line job: ignore that part. Read ${both} and do exactly what it says.`);
   }
   writeFileSync(join(DIR, 'jobs.json'), JSON.stringify(jobs));
-  return [...said, 'Then: node tools/critic/quick.mjs record'].join('\n');
+  return [...said, 'Then: node tools/critic/quick.mts record'].join('\n');
 }
 
 if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {

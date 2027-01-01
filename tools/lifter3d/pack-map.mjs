@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
  * The body map as one file that runs anywhere, turning slowly: page, modules and body inside it, nothing fetched.
- *   node tools/lifter3d/pack-map.mjs out.html [levels.json] [hue]      levels: { part: 0..1 }, parts as in strength/muscle-parts
+ *   node tools/lifter3d/pack-map.mts out.html [levels.json] [hue]      levels: { part: 0..1 }, parts as in strength/muscle-parts
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { onDisk, served } from '../ts/js.mjs';
 
-const ROOT = new URL('../../', import.meta.url), text = (p) => readFileSync(new URL(p, ROOT), 'utf8'), [out, levels, hue] = process.argv.slice(2), all = {};
+const ROOT = new URL('../../', import.meta.url), text = (p) => String(served(onDisk(fileURLToPath(new URL(p, ROOT))))), [out, levels, hue] = process.argv.slice(2), all        = {};
 /** A module and everything it asks for, each import turned into a name the page's import map knows. */
 function take(path) {
   if (all[path]) return; all[path] = ' ';

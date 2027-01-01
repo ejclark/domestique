@@ -1,8 +1,8 @@
 /**
  * One question at a time on the workout's screen, over whatever the moment shows. Before the first set it is the whole screen, and
- * everything the coach asks out loud is on it, big, with what can be said back: what hurts (hurt-ask.js), beside a body to point at,
- * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.js):
- * a line and its buttons, and so is anything else the coach asks in a rest (buddy-asks.js). And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
+ * everything the coach asks out loud is on it, big, with what can be said back: what hurts (hurt-ask.ts), beside a body to point at,
+ * then what they usually lift, a picture a lift, filling in as it is heard. In a workout it is a raise that is a lot (limits-live.ts):
+ * a line and its buttons, and so is anything else the coach asks in a rest (buddy-asks.ts). And the same check beside a weight typed before Start. The words come from the rule files; this only draws them.
  */
 import { typedLimit } from './limits.js';
 import { AREAS } from './areas.js';
@@ -13,20 +13,16 @@ import { moveFor } from './technique.js';
 import { usualIn } from './heard.js';
 import { HEARD_NOTE, JOINTS, NOTE } from './hurt-ask.js';
 import { usualRows } from './usual-ui.js';
+import { actionNode } from '../kit/press/button.js';
 
 const SURE = 'Tap again to delete';
-/** A tap this soon after a question appears was meant for what was there before (main.js settles its own buttons the same way). */
+/** A tap this soon after a question appears was meant for what was there before (main.ts settles its own buttons the same way). */
 const SETTLE_MS = 600;
 const make = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
-const button = (label, className, fn) => {
-  const b = make('button', className, label);
-  b.type = 'button';
-  b.addEventListener('click', fn);
-  return b;
-};
+const button = (label, does, className, fn) => actionNode(label, { does, type: 'button', class: className || undefined }, fn);
 
-/** "Say “no” or “my shoulder”": answers that work. @param {string[]} words */
-export const sayThis = (words) => (words.length ? `Say ${words.map((w) => `“${w}”`).join(' or ')}` : '');
+/** "Say “no” or “my shoulder”": answers that work. */
+export const sayThis = (words          ) => (words.length ? `Say ${words.map((w) => `“${w}”`).join(' or ')}` : '');
 
 /** The body, front and back, what hurts lit; a tap on it names the part, as its button does. */
 function body(sore, on, onPick) {
@@ -81,8 +77,7 @@ function liftTile(r, onPick) {
   const weight = make('span', 'st-ask-lb');
   weight.append(lb, each);
   tile.append(pic, words, weight, pick);
-  /** @param {number|null} w */
-  const fill = (w) => {
+  const fill = (w             ) => {
     lb.textContent = w ? String(w) : '';
     tile.dataset.on = String(Boolean(w));
     if (pick.value !== String(w ?? '')) pick.value = String(w ?? '');
@@ -91,12 +86,11 @@ function liftTile(r, onPick) {
 }
 
 /**
- * @param {HTMLElement} host @param {{onPick: (id: string) => void, onWipe: () => void}} o
- * @returns {(q: object|null) => void} draws a question (questionOf), or none. What is heard while it is up goes in without drawing it again
+ * @returns draws a question (questionOf), or none. What is heard while it is up goes in without drawing it again
  */
-export function askBox(host, { onPick, onWipe }) {
+export function askBox(host             , { onPick, onWipe }                                                    )                          {
   let shown = '';
-  let hear = () => {};
+  let hear                       = () => {};
   /** Before the first set: the question, how to answer it, the answers, and beside them the body or the lifts. */
   function whole(q, live) {
     const pick = (id) => live(() => onPick(id));
@@ -107,17 +101,17 @@ export function askBox(host, { onPick, onWipe }) {
     top.append(line, say);
     const ways = make('div', 'st-ask-ways');
     ways.append(...q.buttons.map(([id, label]) => {
-      const b = button(label, id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id));
+      const b = button(label, 'save', id === q.main ? 'st-primary' : AREAS[id] ? 'st-ask-part' : '', pick(id));
       if (JOINTS[id]) b.append(make('small', '', JOINTS[id]));
       b.dataset.sore = String(Boolean(q.sore?.includes(id)));
       return b;
     }));
     ways.dataset.parts = String(q.buttons.some(([id]) => AREAS[id]));
     const foot = make('div', 'st-ask-foot');
-    if (q.back) foot.append(button(`‹ ${q.back[1]}`, 'st-ghost', pick(q.back[0])));
+    if (q.back) foot.append(button(`‹ ${q.back[1]}`, 'open', 'st-ghost', pick(q.back[0])));
     if (q.sub) foot.append(make('p', 'st-sub', q.sub));
     if (q.wipe) {
-      const w = button(q.wipe, 'st-ghost st-ask-wipe', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
+      const w = button(q.wipe, 'delete', 'st-ghost st-ask-wipe', live(() => { if (w.textContent === SURE) onWipe(); else w.textContent = SURE; }));
       foot.append(w);
     }
     const tiles = (q.lifts ?? []).map((r) => liftTile(r, onPick));
@@ -136,8 +130,10 @@ export function askBox(host, { onPick, onWipe }) {
   function small(q, live) {
     const box = make('div', 'st-ask-ways');
     box.dataset.n = String(q.buttons.length);
-    box.append(...q.buttons.map(([id, label], k) => button(label, k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
-    return [make('p', 'st-ask-line', q.line), ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
+    box.append(...q.buttons.map(([id, label], k) => button(label, 'save', k || q.plain ? '' : 'st-primary', live(() => onPick(id)))));
+    const line = make('p', 'st-ask-line', q.choice ? q.line.slice(0, -q.choice.length) : q.line);
+    if (q.choice) line.append(make('span', 'st-ask-choice', q.choice)); // what the buttons say again: a phone's rest has no room for it
+    return [line, ...(q.say ? [make('p', 'st-ask-say', q.say)] : []), box];
   }
   return (q) => {
     host.hidden = !q;
@@ -156,22 +152,22 @@ export function askBox(host, { onPick, onWipe }) {
   };
 }
 
-/** Each lift by the name the coach is sure to hear (heard.js usualIn): what a tile is called is what they will say. */
+/** Each lift by the name the coach is sure to hear (heard.ts usualIn): what a tile is called is what they will say. */
 const heard = (ex) => shortName({ ex });
-/** The weights picked by tap, as the line that says the same out loud. @param {Record<string, number>} picks */
-export const usualLine = (picks) => Object.entries(picks).map(([ex, w]) => `${heard(ex)} ${w}`).join(', ') || 'not sure';
+/** The weights picked by tap, as the line that says the same out loud. */
+export const usualLine = (picks                        ) => Object.entries(picks).map(([ex, w]) => `${heard(ex)} ${w}`).join(', ') || 'not sure';
 /** The question itself, on the screen: a pair of dumbbells has two numbers, and it wants the one in each hand. */
 const USUAL_LINE = 'What do you usually lift for 10 reps, in each hand?';
 
 /**
  * What the screen asks now, if anything.
- * @param {{hurt?: object|null, limits?: object|null, picks?: Record<string, number>, kit?: object, session?: object}} run
- * @param {{view?: object|null, hears?: boolean}} [coach] who asks out loud: what it is hearing (Buddy.view), and whether its microphone works
+ * @param coach who asks out loud: what it is hearing (Buddy.view), and whether its microphone works
  */
-export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }, { view = null, hears = false } = {}) {
+export function questionOf({ hurt = null, limits = null, picks = {}, kit = null, session = null }                                                                                                        , { view = null, hears = false }                                       = {}) {
   const h = hurt?.view();
   const say = (words) => (!view ? '' : hears ? sayThis(words) : 'Tap your answer');
-  if (h && hurt.inRest) return { line: h.title, buttons: h.options, plain: true }; // where they felt a lift, asked in a rest (lesson/felt.js): a line and its answers, like the limits
+  if (h && hurt.shows) return { kind: 'warm', line: h.title, say: hears ? say(h.say) : '', buttons: h.options, plain: true }; // the warm-up (warm-up.ts): its two ways, none brighter
+  if (h && hurt.inRest) return { line: h.title, buttons: h.options, plain: true }; // where they felt a lift, asked in a rest (lesson/felt.ts): a line and its answers, like the limits
   if (h) {
     const point = h.options.some(([id]) => AREAS[id]);
     return { first: true, kind: 'hurt', line: h.title, say: h.say.length ? say(h.say) : '', sub: hears ? h.sub.replace(NOTE, HEARD_NOTE) : h.sub, buttons: h.options, main: ['move', 'where'].includes(hurt.step) ? null : h.options[0][0], back: h.back, wipe: h.wipe, news: h.news,
@@ -186,15 +182,14 @@ export function questionOf({ hurt = null, limits = null, picks = {}, kit = null,
   }
   const l = limits?.view() ?? null;
   if (l || !view?.ask) return l;
-  const { line, words, free, buttons } = view.ask; // what the coach has just asked out loud (buddy-asks.js)
+  const { line, words, free, buttons } = view.ask; // what the coach has just asked out loud (buddy-asks.ts)
   return { kind: 'coach', plain: true, line, say: `${say(words)}${free ? ', or nothing' : ''}`, buttons: buttons.map(([id, label]) => [`coach:${id}`, label]) };
 }
 
 /**
  * A weight typed on the edit screen: kept at once, or asked about first when it is a big jump.
- * @param {HTMLElement} row the lift's row, where the question goes @param {{ex: string, lb: number, was: object, history: object, kit: object, keep: (lb: number) => void}} o
- */
-export function typedWeight(row, { ex, lb, was, history, kit, keep }) {
+ * @param row the lift's row, where the question goes */
+export function typedWeight(row             , { ex, lb, was, history, kit, keep }                                                                                              ) {
   row.querySelector?.('.st-typed')?.remove();
   const over = typedLimit(ex, lb, { was, history, kit });
   if (!over) return keep(lb);
@@ -202,10 +197,7 @@ export function typedWeight(row, { ex, lb, was, history, kit, keep }) {
   const ways = make('div', 'st-ask-ways');
   ways.dataset.n = '2';
   for (const [w, label] of [[over.safe, `${over.safe} instead`], [lb, `${lb} anyway`]]) {
-    const b = make('button', '', label);
-    b.type = 'button';
-    b.addEventListener('click', () => keep(w));
-    ways.append(b);
+    ways.append(button(label, 'save', '', () => keep(w)));
   }
   box.append(make('p', '', over.line), ways);
   box.setAttribute('role', 'status');

@@ -1,14 +1,14 @@
 /**
- * Ride views, each answering one rider question (charters: src/view-charters.js;
+ * Ride views, each answering one rider question (charters: src/view-charters.ts;
  * Eric, Dec 19 10:34-10:42 PM: "a more explicit purpose defined for each view",
  * "one view should revolve around the workout", "one view should be raw data"):
  * - all (shown as "Workout"): how is this workout going, and what's left?
  * - data: every number, raw: the lanes, zone times, ride so far
- * - power ("Stamina"): an experiment, in the line only while it is switched on (lab-state.js, ADR 0068)
- * - lap ("Loop"): a one-screen glance view (glance.js)
- * - overview, pwr, heart, dial: one-screen views built from the clusters (cluster-views.js)
+ * - power ("Stamina"): an experiment, in the line only while it is switched on (lab-state.ts, ADR 0068)
+ * - lap ("Loop"): a one-screen glance view (glance.ts)
+ * - overview, pwr, heart, dial: one-screen views built from the clusters (cluster-views.ts)
  * - riders: who is working how hard on a group ride; riding alone, swipes pass it by
- * A real ride leaves out the views none of its sensors can fill (`needs` in view-charters.js, sensed.js).
+ * A real ride leaves out the views none of its sensors can fill (`needs` in view-charters.ts, sensed.ts).
  *
  * "Focus" is a setting a view has, not one view (Eric, Dec 21: "by making
  * focus a feature, the view becomes generic"): a view whose charter says
@@ -26,7 +26,7 @@
 import { CHARTERS } from './view-charters.js';
 import { loadLab } from './lab-state.js';
 import { screensHtml } from './experiments.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /**
  * Every view in swipe order; the first is what a new phone opens on. Which of them are in a rider's line: lineOf. Heart rate
@@ -45,17 +45,17 @@ const FOCUS_LENSES = ['dial', 'riders', 'lap', 'power', 'overview', 'pwr', 'hear
 const KEY = K.view;
 const SWIPE_PX = 60;
 
-/** Can this ride's sensors fill the view? @param {string} view @param {string[]} [sensed] left out: made-up readings fill them all */
-export const fills = (view, sensed) => !sensed || !CHARTERS[view]?.needs || CHARTERS[view].needs.some((k) => sensed.includes(k));
+/** Can this ride's sensors fill the view? @param sensed left out: made-up readings fill them all */
+export const fills = (view        , sensed           ) => !sensed || !CHARTERS[view]?.needs || CHARTERS[view].needs.some((k) => sensed.includes(k));
 
 /**
  * The views in the line now. Riders only on a group ride, the Stamina trial only while it is switched on, the ADDABLE ones
  * once added, and only those the ride's sensors can fill. The view on screen always is, so nobody is stranded on one that left.
- * @param {string} view the one on screen
- * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power', sensed?: string[]}} [has] lead: the number the
+ * @param view the one on screen
+ * @param has lead: the number the
  *   ride is coached by; sensed: the sensors it has had, left out for a practice ride
  */
-export function lineOf(view, { group = false, trial = false, added = [], lead = 'hr', sensed } = {}) {
+export function lineOf(view        , { group = false, trial = false, added = [], lead = 'hr', sensed }                                                                                               = {}) {
   const inLine = (v) => fills(v, sensed) && (v === 'riders' ? group : v === 'power' ? trial : !ADDABLE.includes(v) || added.includes(v));
   return (lead === 'power' ? POWER_FIRST : VIEWS).filter((v) => v === view || inLine(v));
 }
@@ -63,9 +63,8 @@ export function lineOf(view, { group = false, trial = false, added = [], lead = 
 /**
  * The views this phone has added. A phone from before views were added keeps the one it was on, whichever that was: it
  * is what its rider opens on, so it stays in the line without being asked for.
- * @param {Storage} storage @returns {string[]}
- */
-export function addedViews(storage) {
+ * */
+export function addedViews(storage         )           {
   let list = null;
   try { list = JSON.parse(storage.getItem(ADDED_KEY) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   if (!Array.isArray(list)) {
@@ -78,12 +77,10 @@ export function addedViews(storage) {
 
 /**
  * The view one swipe away.
- * @param {string} view
- * @param {1|-1} dir 1 = next (swipe left), -1 = previous
- * @param {{group?: boolean, trial?: boolean, added?: string[], lead?: 'hr'|'power'}} [has] what else is in the line (lineOf)
- * @returns {string}
- */
-export function neighbor(view, dir, has) {
+ * @param dir 1 = next (swipe left), -1 = previous
+ * @param has what else is in the line (lineOf)
+ * */
+export function neighbor(view        , dir      , has                                                                            )         {
   const list = lineOf(view, has);
   const i = Math.max(0, list.indexOf(view));
   return list[Math.min(list.length - 1, Math.max(0, i + dir))];
@@ -92,19 +89,17 @@ export function neighbor(view, dir, has) {
 /**
  * The view a phone opens on: the one last used. One that is gone (Bars, the Lab stop) is Overview, also for a ride that was
  * on it when the page took an update.
- * @param {Storage} storage
- */
-export function firstView(storage) {
+ * */
+export function firstView(storage         ) {
   const kept = storage.getItem(KEY);
   return VIEWS.includes(kept) ? kept : VIEWS[0];
 }
 
 /**
  * Wire the view pills and swipes.
- * @param {Storage} storage
- * @returns {(view: string) => void} set the view
+ * @returns set the view
  */
-export function setupViews(storage) {
+export function setupViews(storage         )                         {
   const body = document.body;
   const pills = document.querySelectorAll('[data-view-pill]');
   const main = document.querySelector('main.ride');
@@ -121,7 +116,7 @@ export function setupViews(storage) {
     b.setAttribute('aria-label', to === view ? 'No more views this way' : `${Number(b.dataset.viewStep) < 0 ? 'Previous' : 'Next'} view: ${CHARTERS[to]?.pill ?? to}`);
   });
   globalThis.addEventListener?.('ride-group', () => nameSteps(current()));
-  // a ride begins, coached by heart rate or by power (app.js). One that can't fill the view this phone opens on starts on
+  // a ride begins, coached by heart rate or by power (app.ts). One that can't fill the view this phone opens on starts on
   // the first view, and the choice stays for the next ride; it never jumps back by itself mid-ride.
   globalThis.addEventListener?.('ride-lead', () => {
     const want = aside ?? current();

@@ -2,14 +2,14 @@
 /**
  * The copy test: fresh readers see only the pictures of a lift and say how they would do it (test/strength/copy/, ADR 0087).
  *
- *   node tools/strength/copy.mjs                         what still has to be read, or teaches the wrong lift (exit 1 if any)
- *   node tools/strength/copy.mjs prep <dir> [lift[:view+view] ...] [--readers n]
+ *   node tools/strength/copy.mts                         what still has to be read, or teaches the wrong lift (exit 1 if any)
+ *   node tools/strength/copy.mts prep <dir> [lift[:view+view] ...] [--readers n]
  *        a folder a reader: its picture and prompt. No lifts: those that need it: one reader for a drawing that changed,
  *        two more where the first was unsure or wrong. Give each folder to one fresh
  *        reader who is told nothing else (never the lift, the sheet or the key), the prompt pasted into its brief, and save
  *        its reply as answer.json beside the prompt. Pick the smallest agent that can Read a picture: a big one's own
  *        instructions cost ten times the picture.
- *   node tools/strength/copy.mjs take <dir>              reads the answers into test/strength/copy/readings.json and says what they show
+ *   node tools/strength/copy.mts take <dir>              reads the answers into test/strength/copy/readings.json and says what they show
  *
  * prep draws the PNG with @resvg/resvg-js: RESVG=/path/to/node_modules/@resvg/resvg-js/index.js (the repo has no dependencies).
  */

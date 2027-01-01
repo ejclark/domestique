@@ -6,7 +6,7 @@
  *
  * This runs in the page as text, so it can't import anything. Options come in as `opts`:
  *   echo: the microphone also hears the coach (phone speaker, no headset); getDevices: Chrome gives known sensors back;
- *   home: the address of a made-up home online that may be asked (tools/home/stand-in.mjs);
+ *   home: the address of a made-up home online that may be asked (tools/home/stand-in.mts);
  *   killed: the phone closes the page without a word, so nothing it saves on the way out gets saved
  */
 export function world(opts = {}) {
@@ -18,12 +18,13 @@ export function world(opts = {}) {
   let id = 1;
   const due = new Map();
   let frames = [];
-  const add = (fn, ms, every) => {
-    due.set(id, { fn, at: t + Math.max(every ? 1 : 0, Number(ms) || 0), every: every ? Math.max(1, Number(ms) || 0) : 0 });
+  let last = null; // the timer that ran last: a run that never ends names it
+  const add = (fn, ms, every, src = fn) => {
+    due.set(id, { fn, src, at: t + Math.max(every ? 1 : 0, Number(ms) || 0), every: every ? Math.max(1, Number(ms) || 0) : 0 });
     return id++;
   };
-  window.setTimeout = (fn, ms, ...a) => add(() => fn(...a), ms, false);
-  window.setInterval = (fn, ms, ...a) => add(() => fn(...a), ms, true);
+  window.setTimeout = (fn, ms, ...a) => add(() => fn(...a), ms, false, fn);
+  window.setInterval = (fn, ms, ...a) => add(() => fn(...a), ms, true, fn);
   window.clearTimeout = window.clearInterval = (h) => void due.delete(h);
   window.requestAnimationFrame = (fn) => { frames.push(fn); return frames.length; };
   performance.now = () => t - t0;
@@ -42,7 +43,7 @@ export function world(opts = {}) {
     for (const [k, d] of due) if (d.at <= upTo && (!next || d.at < next[1].at)) next = [k, d];
     if (!next) { t = Math.max(t, upTo); return false; }
     const [k, d] = next;
-    t = Math.max(t, d.at);
+    t = Math.max(t, d.at); last = d.src;
     if (d.every) d.at = t + d.every;
     else due.delete(k);
     try { d.fn(); } catch (e) { err(e); }
@@ -57,11 +58,15 @@ export function world(opts = {}) {
   const run = async (ms) => {
     turning = true;
     const end = t + ms;
+    await window.steady?.step();
     while (t < end) {
       const upTo = Math.min(end, t + 125);
-      while (step(upTo));
+      let n = 0;
+      while (step(upTo)) if ((n += 1) > 20000) throw new Error('a timer asks for no time again and again, last ' + String(last).slice(0, 300));
       paint();
+      window.steady?.now();
       await breathe();
+      await window.steady?.step(); // a walk that has to be the same every time (tools/critic/steady.ts)
     }
     turning = false;
     sessionStorage.setItem('rehearsal:clock', String(t));
@@ -80,7 +85,8 @@ export function world(opts = {}) {
 
   /* ---------- the coach's voice ---------- */
   const says = []; // { at, text, cut }
-  class Utterance { constructor(text) { this.text = text; } }
+  class Utterance {
+                     constructor(text) { this.text = text; } }
   let line = null;
   const queue = [];
   const wordsMs = (text) => 250 + text.split(/\s+/).length * 370;
@@ -125,6 +131,7 @@ export function world(opts = {}) {
   let rec = null; // the open session
   const lost = []; // said while the microphone was between sessions
   class Recognition {
+                          
     start() {
       if (opts.mic === 'blocked') return void window.setTimeout(() => { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); }, 50);
       window.setTimeout(() => {
@@ -133,19 +140,27 @@ export function world(opts = {}) {
         this.quiet = window.setTimeout(() => this.finish('no-speech'), 8000); // Chrome closes a silent session
       }, 250);
     }
-    finish(error) {
+    finish(error ) {
       if (rec !== this) return;
       rec = null;
       window.clearTimeout(this.quiet);
       if (error) this.onerror?.({ error });
       this.onend?.();
     }
-    stop() { this.finish(); }
+    stop() {
+      if (!ear.slow || rec !== this) return this.finish();
+      rec = null; // a slow connection: the microphone is closed, and the end comes when all is written (ADR 0133)
+      window.clearTimeout(this.quiet);
+      this.onaudioend?.();
+      window.setTimeout(() => this.onend?.(), ear.slow);
+    }
     abort() { this.finish('aborted'); }
   }
   window.SpeechRecognition = window.webkitSpeechRecognition = Recognition;
   const send = (r, text, isFinal) => r.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: isFinal ? 0.9 : 0 }], { isFinal })] });
   const ear = {
+    level: 0.01, // the raw sound of the room; 0: the microphone is muted, and Chrome says nothing of it
+    slow: 0, // ms a closed session goes on writing; 0: it ends at once
     get open() { return Boolean(rec); },
     lost,
     /** Say something out loud, a word at a time. @returns when it is over, by the clock */
@@ -155,13 +170,13 @@ export function world(opts = {}) {
       let on = null;
       w.forEach((word, i) => window.setTimeout(() => {
         if (!rec) return void lost.push(word);
-        if (on !== rec) { on = rec; got = []; }
+        if (on !== rec) { on = rec; got = []; on.onsoundstart?.(); on.onspeechstart?.(); }
         got.push(word);
         window.clearTimeout(on.quiet);
         send(on, got.join(' '), false);
         if (i === w.length - 1) {
           const r = on;
-          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => r.finish(), 700); } }, 450);
+          window.setTimeout(() => { if (rec === r) { send(r, got.join(' '), true); window.setTimeout(() => (ear.slow ? r.stop() : r.finish()), 700); } }, 450);
         }
       }, i * 330));
       heard.push({ at: t, text });
@@ -174,6 +189,15 @@ export function world(opts = {}) {
     die() { opts.mic = 'blocked'; rec?.finish('not-allowed'); },
   };
   const heard = [];
+  // its level (src/strength/mic-level.ts): a real sound clock doesn't run by the clock wound here. Asked for, since a page that may listen also carries a lift on by itself
+  if (opts.meter) {
+    Object.defineProperty(navigator, 'permissions', { value: { query: async () => ({ state: 'granted' }) }, configurable: true });
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => { const track = { muted: false, readyState: 'live', stop() {} }; return { getAudioTracks: () => [track], getTracks: () => [track] }; } }, configurable: true });
+    {
+      window.AudioContext.prototype.createMediaStreamSource = () => ({ connect() {} });
+      window.AudioContext.prototype.createAnalyser = () => ({ fftSize: 8, getFloatTimeDomainData: (d) => d.fill(ear.level) });
+    }
+  }
 
   /* ---------- Claude and the outside ---------- */
   const claude = { calls: [], reply: () => ({ say: 'Nice and steady.' }) };
@@ -246,5 +270,5 @@ export function world(opts = {}) {
   window.rehearsal = { run, sleep, says, heard, ear, claude, ble, devices, errors: [], outside: [], picked: [], copied: null, held: false, now: () => t, sec: () => Math.round((t - t0) / 1000) };
 }
 
-/** The world as text for Page.addScriptToEvaluateOnNewDocument. @param {object} [opts] */
-export const worldSource = (opts = {}) => `if (location.protocol.startsWith('http')) (${world.toString()})(${JSON.stringify(opts)});`;
+/** The world as text for Page.addScriptToEvaluateOnNewDocument. */
+export const worldSource = (opts        = {}) => `if (location.protocol.startsWith('http')) (${world.toString()})(${JSON.stringify(opts)});`;

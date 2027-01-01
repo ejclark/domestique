@@ -8,6 +8,7 @@
  * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
  */
 import { goPage } from './start-pages.js';
+import { panel } from './kit/open/open.js';
 import { isClaudeKey } from './key-kind.js';
 import { MicWatch } from './mic-watch.js';
 import { EchoGuard, normal } from './talk.js';
@@ -20,7 +21,7 @@ export const AGAIN = "I didn't hear you. Say anything, like, I can hear you.";
 export const READY = "We're good. Start when you're ready.";
 export const SILENT = "I still can't hear you. Check your headset, and end any call, a Claude voice call too. Then tap Coach's voice again.";
 export const NO_VOICE = "The phone's voice didn't play. Turn the media volume up, check the headset, then tap Coach's voice again.";
-/** A line that hasn't started by now isn't going to: retries of a failed one take about 1.5 s (voice.js). */
+/** A line that hasn't started by now isn't going to: retries of a failed one take about 1.5 s (voice.ts). */
 export const VOICE_MS = 5000;
 /** Waiting for an answer, from the end of the question or the last words that came in. */
 export const REPLY_MS = 10000;
@@ -31,20 +32,21 @@ const BACK_WORDS = 12;
 
 const CHECK = `There is no ride yet and no live numbers. This is a voice check before the ride: you asked how the rider's legs are today. React to what they said in one short spoken sentence, under 15 words. Ask nothing. If the words make no sense as an answer, say something short and friendly anyway.`;
 
-/** The one call a check makes. @param {string} said */
-export const checkRequest = (said) => ({ model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, system: `${SYSTEM}\n\n${CHECK}`, messages: [{ role: 'user', content: `Heard: ${said}` }] });
+/** The one call a check makes. */
+export const checkRequest = (said        ) => ({ model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, system: `${SYSTEM}\n\n${CHECK}`, messages: [{ role: 'user', content: `Heard: ${said}` }] });
 
-/** What was heard, said back. @param {string} text */
-export const heardBack = (text) => `I heard: ${text.trim().split(/\s+/).slice(0, BACK_WORDS).join(' ')}.`;
+/** What was heard, said back. */
+export const heardBack = (text        ) => `I heard: ${text.trim().split(/\s+/).slice(0, BACK_WORDS).join(' ')}.`;
 
 export class VoiceCheck {
+                                                                                                                     
+                                                                                                        
+                                                          
   /**
-   * @param {{say: (text: string) => boolean, talking: () => boolean, ask: (said: string) => Promise<{text?: string, error?: string}>,
-   *   show: (text: string) => void, done: (r: {result: 'pass'|'claude'|'silent'|'mic'|'voice', text: string}) => void,
-   *   trace?: (type: string, detail?: object) => void, now?: () => number}} o
+   * @param o
    *   say: false while another line plays; talking: the coach's voice is still playing, or just was
    */
-  constructor({ say, talking, ask, show, done, trace = () => {}, now = () => Date.now() }) {
+  constructor({ say, talking, ask, show, done, trace = () => {}, now = () => Date.now() }                                                                                                                                                                                                                                                                                                                    ) {
     Object.assign(this, { say, talking, ask, show, done, trace, now });
     this.phase = null; // null | 'speak' | 'listen' | 'think'
   }
@@ -63,21 +65,21 @@ export class VoiceCheck {
   /** Say this, then go on to `next`, or finish with `end`. */
   speak(text, next, end = null) { Object.assign(this, { phase: 'speak', line: { text, next, end, at: null, started: false } }); }
 
-  /** The phone's voice, from voice.js: a line really started, or failed for good. @param {'start'|'gave-up'} what */
-  voice(what) {
+  /** The phone's voice, from voice.ts: a line really started, or failed for good. */
+  voice(what                   ) {
     if (this.phase !== 'speak' || this.line.at === null) return;
     if (what === 'start') this.line.started = true;
     else this.finish('voice', NO_VOICE);
   }
 
-  /** What the recogniser says. @param {string} s */
-  mic(s) { if (this.phase) this.watch.state(s, this.now()); }
+  /** What the recogniser says. */
+  mic(s        ) { if (this.phase) this.watch.state(s, this.now()); }
 
   /** Words are coming in, finished or not. */
   words() { if (this.phase === 'listen') this.since = this.now(); }
 
-  /** A finished line. Any words count: this is a check, so nothing is judged. @param {string} text @param {boolean} over the coach was speaking */
-  async heard(text, over) {
+  /** A finished line. Any words count: this is a check, so nothing is judged. @param over the coach was speaking */
+  async heard(text        , over         ) {
     const asked = this.phase === 'listen' || (this.phase === 'speak' && this.line.next === 'listen' && this.line.started);
     const echo = over || this.echo.isCopy(text) || !normal(text);
     this.trace('heard', { by: 'mic', text, overCoach: over, act: asked && !echo ? 'claude' : 'ignore', why: echo ? "the coach's own voice" : undefined });
@@ -133,8 +135,8 @@ export class VoiceCheck {
   }
 }
 
-/** The Preflight line at rest: [word, what a tap does, tone]. @param {{key: boolean, on: boolean, canHear: boolean}} o */
-export function voiceRow({ key, on, canHear }) {
+/** The Preflight line at rest: [word, what a tap does, tone]. */
+export function voiceRow({ key, on, canHear }                                               ) {
   if (!canHear) return ["Can't listen", "This browser can't turn speech into words.", 'idle'];
   if (!key) return ['Optional, add a key', 'Tap to add your Claude key, or one you were given, so the coach can hear you and talk back.', 'idle'];
   if (!on) return ['Mic off', 'Open mic is unticked in Settings, so a ride starts without it. Tap for a voice check.', 'idle'];
@@ -148,14 +150,12 @@ const ENDED = { pass: ['Ready', 'ok'], claude: ['No answer', 'bad'], silent: ["C
  * The voice line in Preflight, beside the strap and pedals. It always shows, because hiding it without a key hid the
  * reason too: Eric rode four times with no key saved and nothing said so (Dec 21). With no key a tap opens the key
  * box right under it, and a pasted key is tested at once (Eric, Dec 22: "so you don't have to dig through the settings");
- * with one, a tap runs the check. tryKey and dropKey are Settings' own (talk-ui.js), so both places keep one key.
- * @param {{Recognition: Function|null, director: object, coachTalking: () => boolean, getKey: () => string|null, tryKey: (raw: string) => Promise<{ok: boolean, kept: boolean, text: string}>, dropKey: () => void,
- *   isOpen: () => boolean, ask: Function, log: object, about: () => object,
- *   onTap: () => void, onStart: () => void, onDone: () => void, warn: () => void, doc?: Document}} o
+ * with one, a tap runs the check. tryKey and dropKey are Settings' own (talk-ui.ts), so both places keep one key.
+ * @param o
  *   onStart: anything else listening stops; warn: chime and buzz, for a voice that won't play
- * @returns {{stop: () => void, voice: (what: 'start'|'gave-up') => void, draw: () => void}} draw: the key or the switch changed
+ * @returns draw: the key or the switch changed
  */
-export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }) {
+export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, tryKey, dropKey, isOpen, ask, log, about, onTap, onStart, onDone, warn, doc = document }                                                                                                                                                                                                                                                                                                                                                                                  )                                                                                 {
   const [btn, word, out] = ['voice-check', 'voice-check-word', 'voice-check-state'].map((id) => doc.getElementById(id));
   const $ = (id) => doc.getElementById(id);
   if (!btn || !word || !out) return { stop() {}, voice() {}, draw() {} };
@@ -165,7 +165,7 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
     word.textContent = state;
     out.textContent = hint;
     btn.dataset.tone = tone;
-    // the mic as the ride shows it (gear.js): crossed out only when this ride would start without it
+    // the mic as the ride shows it (gear.ts): crossed out only when this ride would start without it
     const icon = btn.querySelector?.('.gear');
     if (icon) icon.dataset.state = tone === 'bad' ? 'lost' : tone !== 'idle' || (getKey() && isOpen() && Recognition) ? 'on' : 'off';
   };
@@ -228,11 +228,11 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
   /** The key box under the line: a box to paste into, or, with a key kept, a way to swap or remove it. */
   const box = $('key-box');
   let busy = false; // a key is being tested
+  const keys = panel(btn, box, { press: false, show: (open) => { box.hidden = !open; } });
   const keyBox = (open, paste = !getKey()) => {
-    box.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
     $('key-new').hidden = $('key-go').hidden = $('key-how').hidden = !paste;
     $('key-swap').hidden = $('key-drop').hidden = paste;
+    open ? keys.open() : keys.close();
     if (open && paste && !busy) $('key-paste').select(); // a refused key is replaced by the next paste
   };
   const go = async () => {
@@ -245,6 +245,8 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
     $('key-go').disabled = false;
     if (r.kept) $('key-paste').value = '';
     keyBox(true, !r.kept);
+    const at = doc.activeElement;
+    if (r.kept && (!at || at === doc.body || box.contains?.(at))) btn.focus?.({ preventScroll: true }); // what he pressed is gone and this row comes next; somebody who went on to another box stays there
     if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
     else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
   };

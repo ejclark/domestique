@@ -12,11 +12,11 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** The page gives up at 13 s (mind.js). */
+/** The page gives up at 13 s (mind.ts). */
 export const ANSWER_MS = 12000;
 
-/** @param {{system: string, schema: object, model: string}} o @returns {string[]} nothing said in the gym is ever among these */
-export const claudeArgs = ({ system, schema, model }) => [
+/** @returns nothing said in the gym is ever among these */
+export const claudeArgs = ({ system, schema, model }                                                )           => [
   '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
   '--model', model, '--effort', 'low',
   '--system-prompt', system, '--json-schema', JSON.stringify(schema),
@@ -24,11 +24,11 @@ export const claudeArgs = ({ system, schema, model }) => [
   '--permission-mode', 'dontAsk', '--no-session-persistence',
 ];
 
-/** What Claude Code inherits: everything but what would bill an API key or send it to another provider. @param {NodeJS.ProcessEnv} env */
-export const planEnv = (env) => ({ ...Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k))), CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' }); // or some versions ask Claude for a title beside every answer
+/** What Claude Code inherits: everything but what would bill an API key or send it to another provider. */
+export const planEnv = (env                   ) => ({ ...Object.fromEntries(Object.entries(env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDECODE$|CLAUDE_CODE_SIMPLE$)/.test(k))), CLAUDE_CODE_DISABLE_TERMINAL_TITLE: '1' }); // or some versions ask Claude for a title beside every answer
 
 /**
- * Claude Code's own error words as the few the coach knows (WHY in talk-claude.js, LAPTOP_WHY in mind.js). "Not signed in"
+ * Claude Code's own error words as the few the coach knows (WHY in talk-claude.ts, LAPTOP_WHY in mind.ts). "Not signed in"
  * only for words that say so: a 403 can be a network or a plan, and signing in again wouldn't help.
  */
 export function reason(text = '') {
@@ -44,6 +44,8 @@ export const detail = (text = '') => (text.split('\n').map((l) => l.trim()).filt
 
 /** One running `claude`: starts at once, answers when asked. */
 class Process {
+                                                                                                                              
+                    
   constructor({ bin, args, env, cwd, spawnImpl }) {
     this.buf = '';
     this.err = '';
@@ -87,8 +89,7 @@ class Process {
     }
   }
 
-  /** @param {string} text @returns {Promise<{text?: string, error?: string, detail?: string, claudeMs?: number}>} */
-  ask(text, ms) {
+  ask(text        , ms)                                                                               {
     if (this.over) return Promise.resolve(this.died ?? { error: 'busy' });
     return new Promise((ok) => {
       const timer = setTimeout(() => this.end({ error: 'slow' }), ms);
@@ -110,9 +111,8 @@ class Process {
  *   'none'   started for each answer
  *   'ready'  the next one is started ahead and waits; each still answers one turn, so an answer depends only on its turn, as with the API
  *   'open'   one session for the whole workout; it remembers what the page also sends, and grows
- * @param {{system: string, schema: object, model: string, keep?: 'none'|'ready'|'open', bin?: string, env?: NodeJS.ProcessEnv, spawnImpl?: typeof spawn, now?: () => number, answerMs?: number}} o
- */
-export function createClaude({ system, schema, model, keep = 'ready', bin = 'claude', env = process.env, spawnImpl = spawn, now = () => performance.now(), answerMs = ANSWER_MS }) {
+ * */
+export function createClaude({ system, schema, model, keep = 'ready', bin = 'claude', env = process.env, spawnImpl = spawn, now = () => performance.now(), answerMs = ANSWER_MS }                                                                                                                                                                                      ) {
   const cwd = mkdtempSync(join(tmpdir(), 'domestique-coach-')); // empty: nothing of the owner's is in reach
   const start = () => new Process({ bin, args: claudeArgs({ system, schema, model }), env: planEnv(env), cwd, spawnImpl });
   let next = keep === 'none' ? null : start();
@@ -139,8 +139,8 @@ export function createClaude({ system, schema, model, keep = 'ready', bin = 'cla
     return { ...a, parts: { allMs: Math.round(allMs), claudeMs: claudeMs === undefined ? null : Math.round(claudeMs), waited } };
   };
   return {
-    /** One turn at a time. @param {string} text turnText() in buddy-claude.js */
-    ask: (text) => (busy = busy.then(() => one(text))),
+    /** One turn at a time. @param text turnText() in buddy-claude.ts */
+    ask: (text        ) => (busy = busy.then(() => one(text))),
     close() {
       closed = true;
       next?.stop();

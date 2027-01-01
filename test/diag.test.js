@@ -1,4 +1,4 @@
-// Settings → Copy diagnostics (src/diag.js): the blob gives an agent what it
+// Settings → Copy diagnostics (src/diag.ts): the blob gives an agent what it
 // needs (build, browser, features, settings, intervals.icu calls and field
 // shapes) and never a key, athlete id, name or e-mail.
 import { test } from 'node:test';

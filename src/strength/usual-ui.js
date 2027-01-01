@@ -1,6 +1,6 @@
 /**
  * "What do you usually lift?", asked once: at Start, before a first workout whose weights would only be guesses, and in Plan
- * settings after that. Each answer is that lift's first weight and moves its near ones (program.js startTold). Every line can
+ * settings after that. Each answer is that lift's first weight and moves its near ones (program.ts startTold). Every line can
  * stay empty, how close to failure they go stands under it, and "I don't know" is an answer: the light starts stand.
  */
 import { EFFORTS, EXERCISES, KNOWS_EFFORT, hasKit, weightsFor } from './library.js';
@@ -17,19 +17,19 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 export const USUAL_SUB = 'The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. Everything else starts from these.';
-/** In Plan settings, where some weights have been worked up to (build-up.js toldBy). */
+/** In Plan settings, where some weights have been worked up to (build-up.ts toldBy). */
 export const LATER_SUB = 'The pounds in each hand you can lift 10 times, with 1 or 2 more left in you. A number here replaces the weight that lift is at now.';
 /** How a lift's weight is counted, beside its name. */
 const COUNTED = { each: 'lb in each hand', one: 'lb, one dumbbell' };
 
-/** Is this workout's start only guessed, with nobody asked yet? @param {{items: object[]}} workout @param {object|null} usual store.data.usual */
-export const asksUsual = (workout, usual) => !usual && workout.items.some((it) => it.guess && ['each', 'one', 'ez'].includes(EXERCISES[it.ex].load));
+/** Is this workout's start only guessed, with nobody asked yet? @param usual store.data.usual */
+export const asksUsual = (workout                  , usual            ) => !usual && workout.items.some((it) => it.guess && ['each', 'one', 'ez'].includes(EXERCISES[it.ex].load));
 
 /** "Not sure" is an answer for that morning: until a workout has settled the weights, the coach asks again another day. */
 export const asksAgain = (workout, usual, sessions, now) => Boolean(usual) && !Object.keys(usual.weights ?? {}).length && now - usual.at > 12 * 3600000 && !sessions.some((s) => s.at > usual.at) && asksUsual(workout, null);
 
-/** The lines to fill in, the deadlift by the name the voice page has (ask-ui.js). @param {object} kit @param {Record<string, number>} told */
-export const usualRows = (kit, told = {}) => ASKED.map((ex) => EXERCISES[ex]).filter((ex) => hasKit(ex, kit))
+/** The lines to fill in, the deadlift by the name the voice page has (ask-ui.ts). */
+export const usualRows = (kit       , told                         = {}) => ASKED.map((ex) => EXERCISES[ex]).filter((ex) => hasKit(ex, kit))
   .map((ex) => ({ ex: ex.id, name: ex.id === 'rdl' ? shortName({ ex: 'rdl' }) : ex.name, counted: COUNTED[ex.load], weights: weightsFor(ex, kit), on: told[ex.id] ?? null }));
 
 /** The way in and the ways out, in words. first: asked at Start, so every way out says what becomes of the workout. any: a weight is picked. */
@@ -37,8 +37,8 @@ export const usualWays = (first, any) => (first
   ? { close: 'Not now, go back', go: 'Start with these', light: any ? 'Start light instead' : 'Not sure, start light' }
   : { close: 'Back', go: 'Keep these', light: 'Clear them all' });
 
-/** Its place in the address is #usual: asked at Start, the workout takes that place, so Back from the workout doesn't ask again. @param {{store: import('./store.js').StrengthStore, canOpen: () => boolean, onChange: () => void}} o */
-export function setupUsual({ store, canOpen, onChange }) {
+/** Its place in the address is #usual: asked at Start, the workout takes that place, so Back from the workout doesn't ask again. */
+export function setupUsual({ store, canOpen, onChange }                                                                                           ) {
   let then = null; // a workout waiting for the answer
   let picks = []; // one a lift
   let effort = null; // the last line's choice

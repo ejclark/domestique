@@ -1,5 +1,5 @@
 /**
- * Every lift animation keeps the realism rules (realism.js): gear that keeps
+ * Every lift animation keeps the realism rules (realism.ts): gear that keeps
  * its shape and place, feet that step instead of sliding, elbows that stay
  * put. Eric found the first of these by eye; on the engine he saw (c0d6b34)
  * 31 of 46 lifts broke at least one rule. The controls below plant each
@@ -28,7 +28,7 @@ test('no lift animation does what a real body or real gear cannot: every lift, t
 
 const isGear = (p) => p.k === 'poly' && p.stroke === 'kit';
 /** A lift's way-in clip with every frame from the middle of its last step changed by edit(frame). */
-function planted(id, edit, { clip = 'way in', from = 0.5 } = {}) {
+function planted(id, edit, { clip = 'way in', from = 0.5 }                                   = {}) {
   const list = clips(MOVES[id], engine).filter((c) => c.clip === clip);
   const n = list[0].frames.length;
   list[0].frames = list[0].frames.map((f, i) => (i >= n * from ? edit(f, i - Math.ceil(n * from)) : f));
@@ -74,7 +74,7 @@ test('controls: an elbow that swings out and back on the way is seen (the old cu
   assert.ok(swung.has('detour'));
 });
 
-// ---- how a body gets from one pose to the next (tween.js) -------------------------------
+// ---- how a body gets from one pose to the next (tween.ts) -------------------------------
 
 test('a curl swings the forearm about a still elbow; a bench press keeps the forearm upright', () => {
   const at = (id, t) => card.jointsOf(MOVES[id], t).near;

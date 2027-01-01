@@ -113,7 +113,7 @@ test('the coach counts as speaking until just after its line ends', () => {
 // ---- what gets through ----
 
 test('noise, the coach and the class are dropped on the phone, each with the reason in words', () => {
-  const act = (t, c, o) => judge(t, c, o).act;
+  const act = (t, c, o ) => judge(t, c, o).act;
   for (const [t, c] of [['', 0.9], ['uh', 0.9], ['ha ha ha', 0.9], ['the the the', 0.9], ['what is my power', 0.2]]) assert.equal(act(t, c), 'ignore', t);
   assert.equal(isDialogue('what is my power', 0), true, 'no confidence given is not held against a line');
   assert.equal(act("what's my power", 0.9, { echo: true }), 'ignore');
@@ -146,7 +146,7 @@ test("quiet, or can't hear my instructor, is understood", () => {
 
 // ---- the ride ----
 
-function rig({ reply = { text: 'Nice.', usage: {} }, hot = null, f = () => facts(hot) } = {}) {
+function rig({ reply = { text: 'Nice.', usage: {} }, hot = null, f = () => facts(hot) }                                                       = {}) {
   const c = handClock(); const spoken = []; const calls = []; const shown = [];
   const director = new Director({ speak: (s) => spoken.push(s), chime: () => {}, now: c.now });
   const s = { reply };

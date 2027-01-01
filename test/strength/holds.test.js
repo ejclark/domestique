@@ -46,7 +46,7 @@ test('Q: "It says one thing and shows another." The words, the how-to, the drawi
     if (move.bench || BENCHES[id]) assert.ok(set, id);
     if (!set) continue;
     assert.ok(BACK_NOTCHES.includes(set.back) && SEAT_NOTCHES.includes(set.seat), `${id}: a number the bench has`);
-    if (BENCHES[id]) assert.deepEqual(set, { back: BENCHES[id].back, seat: BENCHES[id].seat }, `${id}: said as its sheet has it, and the drawing is held to the sheet (technique-truth.js)`);
+    if (BENCHES[id]) assert.deepEqual(set, { back: BENCHES[id].back, seat: BENCHES[id].seat }, `${id}: said as its sheet has it, and the drawing is held to the sheet (technique-truth.ts)`);
     const man = solid[id] && onLegPiece(solid[id]);
     if (man?.bench && !known.includes(id)) assert.deepEqual(set, { back: man.bench.incline, seat: man.bench.seat }, `${id}: the 3D bench`);
   }

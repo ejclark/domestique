@@ -3,7 +3,7 @@
  * A lift's teaching as one picture: its two to four stills side by side with
  * the guideline under each, the way someone meets them while setting up.
  *
- *   node tools/strength/stills.mjs <outDir> [lift-id ...] [--bare]
+ *   node tools/strength/stills.mts <outDir> [lift-id ...] [--bare]
  *
  * --bare leaves the guidelines off (for a reader who gets the words apart).
  * No ids: every lift taught. Writes <lift>.png. Needs python3 with PIL.
@@ -20,7 +20,7 @@ import { LIFTS, teachingFor } from '../../src/strength/teaching/index.js';
 const args = process.argv.slice(2);
 const bare = args.includes('--bare');
 const [out, ...ids] = args.filter((a) => !a.startsWith('--'));
-if (!out) throw new Error('usage: stills.mjs <outDir> [lift-id ...] [--bare]');
+if (!out) throw new Error('usage: stills.mts <outDir> [lift-id ...] [--bare]');
 mkdirSync(out, { recursive: true });
 const BAND = 40;
 

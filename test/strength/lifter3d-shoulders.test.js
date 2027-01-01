@@ -15,11 +15,10 @@ const MOVES = {
   ohp: [9, 'the blade turns up under a raised arm'], 'ez-ohp': [9, 'the blade turns up under a raised arm'], 'seated-ohp': [9, 'the blade turns up under a raised arm'],
   row: [8.5, 'the blade slides forward and back'], 'cs-row': [8.5, 'the blade slides forward and back'], 'band-row': [8.5, 'the blade slides forward and back'], 'ez-row': [8.5, 'the blade slides forward and back'],
   'face-pull': [7.5, 'the blades close at the end'], 'band-pull-apart': [7.5, 'the blades close at the end'], 'rear-delt-fly': [6, 'the blades close at the end'], 'push-up': [5.5, 'the blades draw together on the way down and spread at the top'],
-  'dead-bug': [7.5, 'an arm goes overhead'], 'close-press': [2, 'the blades give a little at the top'], 'floor-press': [2, 'the blades give a little at the top'], 'ez-floor-press': [2, 'the blades give a little at the top'],
+  'pull-up': [7.5, 'the blades come down off a long hang'], 'chin-up': [7.5, 'the blades come down off a long hang'], 'dead-bug': [7.5, 'an arm goes overhead'], 'close-press': [2, 'the blades give a little at the top'], 'floor-press': [2, 'the blades give a little at the top'], 'ez-floor-press': [2, 'the blades give a little at the top'],
   'glute-bridge': [2, 'he rolls up onto his shoulders'], 'bodyweight-squat': [2, 'his arms come up in front'],
 };
 /** The one that still does it, and what it waits for. */
-const LATER = { 'incline-curl': 'its forearms must swing a degree wider first, or the plates press into his thighs' };
 /** Everywhere else, centimetres: a breath and a brace, no more. */
 const STILL = 1.4;
 const moments = (show) => Array.from({ length: N }, (_, i) => show.at((i / N) * show.total)), span = (list) => Math.max(...list) - Math.min(...list);
@@ -29,7 +28,6 @@ const onRibs = (s, side) => { const b = s.bones[body.rig.at.spine01]; return tur
 test('Q: "Do his shoulders stay put?" in every lift they move on his ribs only as far as the lift itself moves them', () => {
   const wrong = [];
   for (const id of FILES) {
-    if (LATER[id]) { assert.ok(LIFTS[id].brace?.shrugs, `${id} is put right, take it off LATER`); continue; }
     const all = moments(perform(LIFTS[id], body)), own = moments(perform(LIFTS[id], body, { brace: false })); let far = 0;
     for (const side of SIDES) for (const a of [0, 1, 2]) {
       const went = span(all.map((m) => onRibs(m.solved, side)[a])), his = span(own.map((m) => onRibs(m.solved, side)[a])); far = Math.max(far, went);
@@ -37,7 +35,7 @@ test('Q: "Do his shoulders stay put?" in every lift they move on his ribs only a
     }
     if (far > (MOVES[id]?.[0] ?? STILL)) wrong.push(`${id}: a shoulder goes ${far.toFixed(1)} cm`); if (MOVES[id] && far <= STILL) wrong.push(`${id} stays still now, take it off MOVES`);
   }
-  assert.deepEqual(wrong, []); assert.deepEqual(FILES.filter((id) => LIFTS[id].brace?.shrugs), Object.keys(LATER), 'no other lift starts it again');
+  assert.deepEqual(wrong, []);
 });
 
 test('in a standing curl the shoulders keep their height and the elbows their place, and nothing happens at the turn but the forearms', () => {

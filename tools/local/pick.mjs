@@ -3,9 +3,9 @@
  * Send a picture and a question to the owner's TV through the repo: the slow road, for when nobody can reach the page itself
  * (docs/picks/README.md, "Put something up"). It waits in line there, and the screen stays as it is; --now puts it up.
  *
- *   node tools/local/pick.mjs "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--now] [--dry]
- *   node tools/local/pick.mjs --round cards.json [--dry]      several cards, their pictures named from that file's folder
- *   node tools/local/pick.mjs --map [map.json] [--quiet]      the map fills the screen, redrawn from that file; quiet: only redraw it
+ *   node tools/local/pick.mts "<question>" a.png [b.png …] [--seconds 5] [--open /strength.html] [--now] [--dry]
+ *   node tools/local/pick.mts --round cards.json [--dry]      several cards, their pictures named from that file's folder
+ *   node tools/local/pick.mts --map [map.json] [--quiet]      the map fills the screen, redrawn from that file; quiet: only redraw it
  *
  * It writes one new folder under docs/picks/, and the map's own data, straight onto the branch the laptop follows, and can write nothing else. No
  * checkout is touched, so it is safe beside other work.
@@ -19,8 +19,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const BRANCH = 'claude/local-coach-plug-dyimj4';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** What is wrong with a card, or nothing. @param {object} c @returns {string|null} */
-export function wrong(c) {
+/** What is wrong with a card, or nothing. */
+export function wrong(c       )              {
   const his = ['guess', 'critics', 'words', 'said', 'before'].find((k) => k in (c ?? {}));
   if (his) return `${his} never goes through a public repo: hand it to the page itself (docs/picks/README.md)`;
   if (c?.map === true) return Object.keys(c).some((k) => k !== 'map' && k !== 'now') ? 'the map comes alone' : null;
@@ -34,8 +34,8 @@ export function wrong(c) {
   return null;
 }
 
-/** What is wrong with the map's data, or nothing: a map that can't be drawn would leave the last one up. @returns {string|null} */
-export function wrongMap(m) {
+/** What is wrong with the map's data, or nothing: a map that can't be drawn would leave the last one up. */
+export function wrongMap(m)              {
   const words = (a) => Array.isArray(a) && a.length > 0 && a.every((x) => typeof x === 'string' && x);
   if (![m?.asOf, m?.needsYou].every((x) => typeof x === 'string' && x)) return 'the map needs asOf and needsYou';
   if (m.goals || m.night?.you || m.night?.quiet || JSON.stringify(m).includes('"yours"')) return 'his own lane never goes through a public repo: keep it in his browser, localStorage "map-you" (docs/picks/map/index.html)';
@@ -46,11 +46,11 @@ export function wrongMap(m) {
 }
 const STATES = ['live', 'built', 'building', 'next'];
 
-/** @returns {string[]} the pictures a card names */
-export const pictures = (c) => [c.pair, c.both, c.picture].flat().filter(Boolean);
+/** @returns the pictures a card names */
+export const pictures = (c)           => [c.pair, c.both, c.picture].flat().filter(Boolean);
 
-/** The cards the words on the command line ask for. @param {string[]} argv @returns {object[]} */
-export function cardsFrom(argv, read = (f) => JSON.parse(readFileSync(f, 'utf8'))) {
+/** The cards the words on the command line ask for. */
+export function cardsFrom(argv          , read = (f) => JSON.parse(readFileSync(f, 'utf8')))          {
   const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? undefined : argv.splice(i, 2)[1]; };
   const now = argv.includes('--now');
   argv = argv.filter((a) => !['--dry', '--now', '--quiet'].includes(a)); // waiting in line is the rule now, so --quiet only says it aloud
@@ -88,17 +88,17 @@ const v = document.querySelector('video'), wait = (ms) => new Promise((ok) => se
 })();
 </script></html>`;
 
-/** The folder's files: pictures under names of their own, so two called a.png don't meet. @returns {{cards: object[], files: Map<string, string>}} name in the folder → file here */
-export function pack(cards) {
+/** The folder's files: pictures under names of their own, so two called a.png don't meet. @returns name in the folder → file here */
+export function pack(cards)                                               {
   const files = new Map();
   const put = (path, i, j) => { const name = `${i + 1}${'abcdefghi'[j]}-${basename(path).replace(/[^\w.-]/g, '-').replace(/\.mp4$/, '.html')}`; files.set(name, path); return name; };
   return { files, cards: cards.map((c, i) => ({ ...c, ...(c.pair && { pair: c.pair.map((p, j) => put(p, i, j)) }), ...(c.both && { both: put(c.both, i, 0) }), ...(c.picture && { picture: put(c.picture, i, 0) }) })) };
 }
 
-/** One commit on top of the branch as it is now, made from its tree, the new folder and the map's data. No cards: only the map. @returns {string} the round's number */
-function push({ cards, files, map = null }, dry) {
+/** One commit on top of the branch as it is now, made from its tree, the new folder and the map's data. No cards: only the map. @returns the round's number */
+function push({ cards, files, map = null }, dry)         {
   const tmp = mkdtempSync(join(tmpdir(), 'pick-'));
-  const git = (args, input) => execFileSync('git', ['-C', ROOT, ...args], { input, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: join(tmp, 'index') }, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+  const git = (args, input ) => execFileSync('git', ['-C', ROOT, ...args], { input, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: join(tmp, 'index') }, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
   try {
     for (let i = 0; ; i += 1) {
       git(['fetch', '-q', 'origin', BRANCH]);

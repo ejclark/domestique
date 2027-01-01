@@ -38,7 +38,7 @@ test('Q (live-07): "I\'m in a rest. Am I resting right?" Voice and screen name t
 
 test('Q: by power, does any spoken correction say a gap instead of a target? (rests ridden hot, and over and under an interval)', () => {
   // the eager rider runs over intervals and rests, the ignorer rides rests hot; every persona and the threshold
-  // plan are checked by tools/replay/run.mjs --all (kept out of npm test for speed)
+  // plan are checked by tools/replay/run.mts --all (kept out of npm test for speed)
   for (const r of [eager(), replay({ persona: 'ignorer', plan: 'vo2', mode: 'power', seconds: 1000 })]) {
     const spoken = r.lines.filter((l) => l.spoken);
     assert.deepEqual(spoken.filter((l) => DELTA.test(l.text)).map((l) => l.text), []);

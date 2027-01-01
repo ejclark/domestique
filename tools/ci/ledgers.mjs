@@ -4,7 +4,7 @@
  * merges metrics/*.jsonl with `merge=union`, so a rebase keeps both sides'
  * rows instead of stopping. That hides two clashes a conflict used to show:
  * two builders' rows claiming the same new id (F-n from a round draft), and one round logged twice. This check, run by
- * tools/ci/push.mjs after each rebase and by test/ship/metrics.test.js:
+ * tools/ci/push.mts after each rebase and by test/ship/metrics.test.ts:
  *
  * - every metrics/*.jsonl line parses and each non-empty file ends with a newline;
  * - each finding id has exactly one first row: a row with `where` that is not
@@ -17,8 +17,8 @@
  *
  * A clash is refused with the ids: they are renamed by hand.
  *
- *   node tools/ci/ledgers.mjs           check the checked-out metrics/, exit 1 on a problem
- *   node tools/ci/ledgers.mjs --json    the same, as JSON
+ *   node tools/ci/ledgers.mts           check the checked-out metrics/, exit 1 on a problem
+ *   node tools/ci/ledgers.mts --json    the same, as JSON
  * Dependency-free; every function but main() is pure.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -47,10 +47,9 @@ export const isFirst = (r) => !!r && r.where !== undefined && r.correction !== t
 
 /**
  * Finding ids with more than one first row, minus the grandfathered ones.
- * @param {object[]} rows findings rows in file order
- * @returns {Array<{id: string, count: number}>}
- */
-export function firstRowClashes(rows, grandfathered = GRANDFATHERED) {
+ * @param rows findings rows in file order
+ * */
+export function firstRowClashes(rows         , grandfathered = GRANDFATHERED)                                     {
   const n = new Map();
   for (const r of rows) if (r?.id && isFirst(r)) n.set(r.id, (n.get(r.id) || 0) + 1);
   return [...n].filter(([id, c]) => c > 1 && !grandfathered.includes(id)).map(([id, count]) => ({ id, count }));
@@ -65,10 +64,9 @@ export function duplicateKeys(rows, key) {
 
 /**
  * Every problem in a set of ledger files.
- * @param {Record<string, string>} files name (e.g. findings.jsonl) to text
- * @returns {{problems: string[], clashes: Array<{id: string, count: number}>}}
- */
-export function check(files, grandfathered = GRANDFATHERED) {
+ * @param files name (e.g. findings.jsonl) to text
+ * */
+export function check(files                        , grandfathered = GRANDFATHERED)                                                                    {
   const problems = [];
   let clashes = [];
   for (const [name, text] of Object.entries(files)) {

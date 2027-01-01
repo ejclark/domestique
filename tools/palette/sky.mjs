@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Every app's first page at night, a real ride and a real set, photographed on one version of the site (docs/palette.md, "The household"). Runs on GitHub's machine:
- *   node tools/look/ask.mjs run tools/palette/sky.mjs --out "{out}" --camera --ref <commit> --from <this branch>      once per version, for a before and an after
+ *   node tools/look/ask.mts run tools/palette/sky.mts --out "{out}" --camera --ref <commit> --from <this branch>      once per version, for a before and an after
  *   --at index.html,ride.html   the pages     --size tv,phone     --day   by daylight
  * words.json: every line of words that stands on the bare sky with its colour and contrast there, the lowest first. opens.json: first paint and load on a slow phone.
  */

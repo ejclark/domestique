@@ -1,7 +1,7 @@
 /**
- * Screen-model diffing (tools/ux-eval/changed.mjs, virtual-DOM epic piece 2):
+ * Screen-model diffing (tools/ux-eval/changed.mts, virtual-DOM epic piece 2):
  * render every task at two commits, report which changed. The git test
- * builds its own temp repo with a tiny screens.mjs, so it never depends on
+ * builds its own temp repo with a tiny screens.mts, so it never depends on
  * what real history holds (LESSONS: a test pinned to what history holds).
  */
 import { test } from 'node:test';
@@ -46,7 +46,7 @@ test('median, importsOf and unseen', () => {
   assert.deepEqual(unseen(['src/a.js', 'src/b.js', 'styles.css', 'ride.html', 'docs/x.md'], new Set(['src/a.js'])), ['src/b.js', 'styles.css', 'ride.html']); // ride.html too: the render never draws it (review of 167ad5e)
 });
 
-/** A temp repo with a tiny screens.mjs whose text comes from src/words.js. */
+/** A temp repo with a tiny screens.mts whose text comes from src/words.js. */
 function repo() {
   const dir = mkdtempSync(join(tmpdir(), 'changed-test-'));
   const sh = (...a) => execFileSync('git', a, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
@@ -80,7 +80,7 @@ test('changedTasks on a temp repo: screen text and voice lines changed, an unkno
     assert.equal(r.sh('worktree', 'list').split('\n').length, 1, 'no worktree left behind');
     const cli = execFileSync('node', [TOOL, '--from', r.c1, '--to', r.c2, '--root', r.dir, '--bank', r.bank]).toString();
     assert.match(cli, /changed 2 of 4 \(50%\): fb, fv/);
-    assert.match(cli, /Not in the screen render.*src\/other\.js/);
+    assert.match(cli, /Not in the screen render.*src\/other\.[jt]s/);
     const hist = JSON.parse(execFileSync('node', [TOOL, '--history', '5', '--root', r.dir, '--bank', r.bank, '--json']).toString());
     assert.deepEqual(hist.commits.map((c) => c.sha), [r.c2], 'only commits with a parent that changed src/');
     assert.equal(hist.median_share, 0.5);

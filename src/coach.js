@@ -21,7 +21,7 @@
  * interval it may not reach its range at all early on (Coggan's levels 4 and
  * 5, TrainingPeaks power-training-levels). So by heart rate the coach steers
  * an interval by feel and time (the screen says how hard it should feel,
- * instructions.js) and uses heart rate as a lag-aware guide with a ceiling:
+ * instructions.ts) and uses heart rate as a lag-aware guide with a ceiling:
  * - heart rate still heading for the band is the rider doing their part:
  *   no nudge, however long it takes (settling): climbing to an interval's
  *   band, or falling through a rest when there's no power to judge it by
@@ -40,6 +40,7 @@ import { fixHint } from './fix.js';
 import { hotHeart, freeEffort, STEADY_FROM_SEC } from './heart-guard.js';
 import { DRIFT_ACT } from './zone-style.js';
 import { REBUILD } from './state-words.js';
+import { ran } from './kit/time/clock.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -72,22 +73,26 @@ const DEFAULTS = {
 };
 
 export class Coach {
-  /**
-   * @param {{mode?: 'hr'|'power', low?: number, high?: number, opts?: object}} [settings]
-   */
-  constructor({ mode = 'hr', low, high, opts = {} } = {}) {
+                                                                                                                        
+                                                                                                           
+                                                                                                                     
+                                                                                                                                  
+                                                                                                                         
+                                                                                                            
+                                                              
+  constructor({ mode = 'hr', low, high, opts = {} }                                                                   = {}) {
     this.opts = { ...DEFAULTS, ...opts };
     this.ceilingOnly = false; // a rest step: under the band is fine, only over it gets a word
-    // what kind of effort this is, for a heart rate near max (heart-guard.js effortKind; workout.js sets it per step)
+    // what kind of effort this is, for a heart rate near max (heart-guard.ts effortKind; workout.ts sets it per step)
     this.effort = 'steady';
     // the effort near max is judged by this second: this.effort, or on a free ride (no step) the rider's own
-    // surge (heart-guard.js freeEffort, P-209); every surface reads this one (spotlight.js watchItems effort)
+    // surge (heart-guard.ts freeEffort, P-209); every surface reads this one (spotlight.ts watchItems effort)
     this.effortNow = 'steady';
-    this.step = null; // the workout step on screen (workout.js), so near max reads its band (heart-guard.js)
+    this.step = null; // the workout step on screen (workout.ts), so near max reads its band (heart-guard.ts)
     this.hr = null;
-    this.hot = null; // heart rate near max this second (heart-guard.js hotHeart), whatever is coached
+    this.hot = null; // heart rate near max this second (heart-guard.ts hotHeart), whatever is coached
     // heart-rate drift the screen shows this second (percent, second half against first), set by the page
-    // before update (app.js: the ride state's drift), so a nudge names the cause the screen names (F-38)
+    // before update (app.ts: the ride state's drift), so a nudge names the cause the screen names (F-38)
     this.drift = null;
     this.setBand(mode, low ?? DEFAULT_BAND[mode][0], high ?? DEFAULT_BAND[mode][1]);
     this.reset();
@@ -119,29 +124,24 @@ export class Coach {
     this.totals = { activeMs: 0, stoppedMs: 0, inBandMs: 0, belowMs: 0, aboveMs: 0, stops: 0 };
   }
 
-  /**
-   * @param {'hr'|'power'} mode
-   * @param {number} low
-   * @param {number} high
-   */
-  setBand(mode, low, high) {
+  setBand(mode              , low        , high        ) {
     this.mode = mode;
     this.low = Math.min(low, high);
     this.high = Math.max(low, high);
   }
 
-  /** @returns {string} the band in spoken form, e.g. "150 to 160" or "160 to 180 watts" */
-  bandText() {
+  /** @returns the band in spoken form, e.g. "150 to 160" or "160 to 180 watts" */
+  bandText()         {
     return `${this.low} to ${this.high}${this.mode === 'power' ? ' watts' : ''}`;
   }
 
   /**
    * Shift the band one step.
-   * @param {1|-1} dir 1 = harder, -1 = easier
-   * @param {number} now ms
-   * @returns {string} what to say
+   * @param dir 1 = harder, -1 = easier
+   * @param now ms
+   * @returns what to say
    */
-  nudge(dir, now) {
+  nudge(dir      , now        )         {
     const step = STEP[this.mode] * dir;
     this.retarget(this.low + step, this.high + step, now);
     const label = this.mode === 'hr' ? 'heart rate band' : 'band';
@@ -151,11 +151,9 @@ export class Coach {
   /**
    * Move the band (the effort dial does this) and give the rider time to
    * adjust before any correction.
-   * @param {number} low
-   * @param {number} high
-   * @param {number} now ms
+   * @param now ms
    */
-  retarget(low, high, now) {
+  retarget(low        , high        , now        ) {
     this.setBand(this.mode, low, high);
     this.outSince = this.zone && this.zone !== 'in' ? now : null;
     this.corrected = false;
@@ -170,11 +168,9 @@ export class Coach {
    * already heading toward it is "settling": the rider has done their part,
    * so no screen goes red and no nudge is said. One judgment, read by every
    * output.
-   * @param {number} now ms
-   * @param {string|null} zone
-   * @param {number|null} v
-   */
-  isSettling(now, zone, v) {
+   * @param now ms
+   * */
+  isSettling(now        , zone             , v             ) {
     if (this.mode !== 'hr' || (zone !== 'below' && zone !== 'above') || v === null) return false;
     const was = this.trail[0];
     const toward = was !== undefined && (zone === 'above' ? v < was : v > was); // over the last 5 s
@@ -191,31 +187,28 @@ export class Coach {
 
   /**
    * Where a value sits against the band.
-   * @param {number|null} v
-   * @returns {'below'|'in'|'above'|null}
-   */
-  zoneOf(v) {
+   * */
+  zoneOf(v             )                            {
     if (v === null || v === undefined || Number.isNaN(v)) return null;
     if (v < this.low) return 'below';
     if (v > this.high) return 'above';
     return 'in';
   }
 
-  /** The top of the heart-rate band the rider set for a ride with no plan step, for heart-guard.js; else null. */
+  /** The top of the heart-rate band the rider set for a ride with no plan step, for heart-guard.ts; else null. */
   get asked() {
     return this.mode === 'hr' && !this.step ? this.high : null;
   }
 
   /**
    * Advance one tick.
-   * @param {number} now ms
-   * @param {{hr: number|null, watts: number|null, mph?: number|null, speedSource?: string|null}} live
-   * @returns {{phase: string, zone: string|null, cue: string|null, dir: 'up'|'down'|null}}
+   * @param now ms
+   * @returns
    *   dir is set when the cue is a nudge: up = push harder, down = ease off
    */
-  update(now, live) {
+  update(now        , live                                                                                     )                                                                              {
     this.dir = null;
-    const dt = this.lastNow === null ? 0 : Math.min(now - this.lastNow, 5000);
+    const dt = ran(now, this.lastNow);
     this.lastNow = now;
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;
@@ -232,7 +225,7 @@ export class Coach {
     // near max on a steady effort has let go: no "push" back up to this band until the band changes (the
     // next step, or the rider moves it). Heart rate that reached near max at this band will again, and a
     // push 30 s later put it back near max within the minute, so the coach alternated "ease to 150" and
-    // "push above 190" (P-192). Garmin's zone 5 is "unsustainable for long period of time" (sources.js
+    // "push above 190" (P-192). Garmin's zone 5 is "unsustainable for long period of time" (sources.ts
     // hr-zones). The screen still shows the band, so a rider who feels good can go back up by it.
     const band = `${this.mode}:${this.low}-${this.high}`;
     if (wasEase && !this.hot) this.pushHeld = band;
@@ -244,7 +237,7 @@ export class Coach {
       this.trail = [...this.trail, v].slice(-6); // this reading and ~5 s back
       this.longTrail = [...this.longTrail, v].slice(-16); // and 15 s back
     }
-    // judged on the same readings the screen draws from (app.js asks again after the step), so a
+    // judged on the same readings the screen draws from (app.ts asks again after the step), so a
     // nudge never plays over a screen that says "coming down"
     this.settling = this.isSettling(now, zone, v);
 
@@ -265,11 +258,11 @@ export class Coach {
   /**
    * The rider's own pause: everything holds until resume(), even if a foot
    * knocks the pedals round. The page calls resume() for a tap, or for ten
-   * seconds of clear pedaling (auto-resume.js).
-   * @param {number} now ms
-   * @returns {string|null} what to say, or null if already paused
+   * seconds of clear pedaling (auto-resume.ts).
+   * @param now ms
+   * @returns what to say, or null if already paused
    */
-  pause(now) {
+  pause(now        )              {
     if (this.paused) return null;
     this.paused = true;
     this.phase = 'stopped';
@@ -282,11 +275,11 @@ export class Coach {
 
   /**
    * Back from a pause: ease in, as after a stop.
-   * @param {number} now ms
-   * @param {number|null} [since] the pause ended by itself: when the pedaling began (auto-resume.js)
-   * @returns {string|null} what to say, or null if not paused
+   * @param now ms
+   * @param since the pause ended by itself: when the pedaling began (auto-resume.ts)
+   * @returns what to say, or null if not paused
    */
-  resume(now, since = null) {
+  resume(now        , since              = null)              {
     if (!this.paused) return null;
     this.paused = false;
     this.phase = 'ramping';
@@ -301,16 +294,16 @@ export class Coach {
    * Back after a pause or a stop: where to go, the number the screen asks for. "Ease back in" over a screen saying "Push
    * +195 W" was two orders at once, and "ease" elsewhere means less power (critics, ADR 0094).
    * A heart near its limit, or a band it ran at that limit in, is never one to build back up to: the pause changes nothing about that.
-   * @param {number|null} [watts] ridden now: already there, there is nothing to build
+   * @param watts ridden now: already there, there is nothing to build
    */
-  backOn(watts = this.watts) {
+  backOn(watts              = this.watts) {
     if (this.ceilingOnly || this.hot?.kind === 'ease' || this.pushHeld) return 'Back on. Keep it easy.';
     if (this.mode === 'power' && this.low > 0 && watts >= this.low) return 'Back on.';
     return this.mode === 'power' && this.low > 0 && Number.isFinite(watts) ? `Back on. Build to ${this.low} watts.` : 'Back on. Build up again.';
   }
 
-  /** A held second that turns out to have been ridden (auto-resume.js). @param {{hr?: number|null, watts?: number|null}} s @param {number} dt */
-  giveBack(s, dt) {
+  /** A held second that turns out to have been ridden (auto-resume.ts). */
+  giveBack(s                                         , dt        ) {
     const t = this.totals;
     t.stoppedMs = Math.max(0, t.stoppedMs - dt);
     t.activeMs += dt;
@@ -318,8 +311,8 @@ export class Coach {
     if (key) t[key] += dt;
   }
 
-  /** Stop/roll state machine. @returns {string|undefined} a cue on a change */
-  stepPhase(now, { watts, mph, speedSource }) {
+  /** Stop/roll state machine. @returns a cue on a change */
+  stepPhase(now, { watts, mph, speedSource })                   {
     const o = this.opts;
     if (this.paused) {
       this.phase = 'stopped';
@@ -351,29 +344,26 @@ export class Coach {
 
   /**
    * How far a value sits outside the band, in whole units.
-   * @param {'below'|'above'} zone
-   * @param {number} v
-   */
-  gapOf(zone, v) {
+   * */
+  gapOf(zone                 , v        ) {
     return Math.round(zone === 'below' ? this.low - v : v - this.high);
   }
 
   /**
    * Where the trail (this reading and ~5 s back) sits on average, with a
    * rest's ceiling rule: under a rest's band counts as in.
-   * @returns {'below'|'in'|'above'|null}
-   */
-  trailZone() {
+   * */
+  trailZone()                            {
     if (!this.trail.length) return null;
     const z = this.zoneOf(this.trail.reduce((a, b) => a + b, 0) / this.trail.length);
     return z === 'below' && this.ceilingOnly ? 'in' : z;
   }
 
-  /** A nudge back toward the band, or a "back in" line. @returns {string|null} */
-  correction(now, zone, v) {
+  /** A nudge back toward the band, or a "back in" line. */
+  correction(now, zone, v)              {
     if (zone === 'below' && this.ceilingOnly) zone = 'in'; // never "push" during a rest
     // never "push" (nor "back in your band") with heart rate near max on a steady effort: the spotlight's
-    // ease-off line (spotlight.js) and the status line say what to do (F-21, held-out ho-11)
+    // ease-off line (spotlight.ts) and the status line say what to do (F-21, held-out ho-11)
     if (this.mode === 'power' && this.hot?.kind === 'ease' && zone !== 'above') {
       this.outSince = null;
       return null;
@@ -426,13 +416,13 @@ export class Coach {
 
   /**
    * By heart rate in a rest: is the rider already at recovery power (under
-   * 55% of FTP, Coggan level 1, as zones.js POWER_ZONES)? Then a heart rate over the ceiling is the
+   * 55% of FTP, Coggan level 1, as zones.ts POWER_ZONES)? Then a heart rate over the ceiling is the
    * last effort wearing off, not theirs to fix. False with no power reading
    * or no FTP.
    */
   resting() {
     const ftp = this.anchors?.power;
-    // a share, as zones.js reads levels (level 1 is under 0.55 of FTP), so 110 W on 200 W is level 2
+    // a share, as zones.ts reads levels (level 1 is under 0.55 of FTP), so 110 W on 200 W is level 2
     return this.mode === 'hr' && Number.isFinite(this.watts) && ftp > 0 && this.watts / ftp < this.opts.restShare;
   }
 
@@ -443,9 +433,8 @@ export class Coach {
    * well out for a few seconds; just the side, "Power over your band.", for a
    * near miss or a single stroke. '' in the band, resting, near max or told in
    * the last minute already; the line then keeps its usual order.
-   * @returns {string}
-   */
-  outLine() {
+   * */
+  outLine()         {
     if (this.phase !== 'rolling' || this.settling || this.hot?.kind === 'ease' || this.ceilingOnly) return '';
     if (this.zone !== 'above' && (this.zone !== 'below' || this.pushHeld)) return ''; // pushHeld only bars a push back up
     if (this.corrected && this.lastNow - this.lastCueAt < 60000) return '';
@@ -469,9 +458,9 @@ export class Coach {
   /**
    * The status cue played and led with a fix: count it as the correction it
    * was, so the coach doesn't say the same words again seconds later.
-   * @param {string} text the line that played
+   * @param text the line that played
    */
-  told(text) {
+  told(text        ) {
     const fix = this.outLine();
     const by = this.heldGap();
     if (!fix || by === null || !text.startsWith(fix)) return;
@@ -483,14 +472,13 @@ export class Coach {
 
   /**
    * Short line for the periodic status cue. With the coached sensor lost it
-   * says what to ride by (spotlight.js fallbackTarget), and with heart rate
+   * says what to ride by (spotlight.ts fallbackTarget), and with heart rate
    * near max on a steady effort it says ease off, never "in your band"
    * (held-out ho-08, ho-11).
-   * @param {{say: string}|null} [lost] the fallback while the coached sensor is lost
-   * @param {{where?: boolean}} [o] where: say which side of the band (false when outLine already led with it)
-   * @returns {string}
-   */
-  statusLine(lost = null, { where: sayWhere = true } = {}) {
+   * @param lost the fallback while the coached sensor is lost
+   * @param o where: say which side of the band (false when outLine already led with it)
+   * */
+  statusLine(lost                     = null, { where: sayWhere = true }                    = {})         {
     if (this.phase === 'stopped') return 'On hold.';
     const what = this.mode === 'hr' ? 'Heart rate' : 'Power';
     if (lost?.say) return `No ${what.toLowerCase()} signal. ${lost.say}.`;
@@ -499,7 +487,7 @@ export class Coach {
       return `Heart rate ${this.hot.hr}, still ${this.hot.over ? 'over' : 'near'} your max. ${to[0].toUpperCase()}${to.slice(1)}.`;
     }
     const mins = Math.round(this.totals.inBandMs / 60000);
-    // under the band near max ran at: no push, the words the coached row shows (state-words.js REBUILD, P-210)
+    // under the band near max ran at: no push, the words the coached row shows (state-words.ts REBUILD, P-210)
     if (this.zone === 'below' && this.pushHeld) return [REBUILD.say, mins >= 1 ? `${mins} minute${mins === 1 ? '' : 's'} in band so far.` : ''].filter(Boolean).join(' ');
     // a nudge said in the last minute already covers where you are: don't say it twice
     const nudged = this.corrected && this.lastNow - this.lastCueAt < 60000 && this.zone !== 'in';
@@ -511,16 +499,12 @@ export class Coach {
 }
 
 /**
- * How to close a push, in one act: the cadence to spin at, or the resistance to add (fix.js). A cadence, not a change: "10 rpm
+ * How to close a push, in one act: the cadence to spin at, or the resistance to add (fix.ts). A cadence, not a change: "10 rpm
  * faster" goes stale like a watts gap does. Asked to ease, nothing: easing says how, and "Ease under 240 watts. Spin about 77
  * rpm, or ease resistance" was three numbers and a choice, with a "spin" that sounds like more (critics, ADR 0094).
- * @param {number|null} watts
- * @param {number|null} rpm
- * @param {number} low
- * @param {number} high
- * @returns {string} "Spin about 88 rpm." or "Add resistance."; '' when easing, on target or with no cadence reading
+ * @returns "Spin about 88 rpm." or "Add resistance."; '' when easing, on target or with no cadence reading
  */
-export function cadenceTarget(watts, rpm, low, high) {
+export function cadenceTarget(watts             , rpm             , low        , high        )         {
   if (watts > high) return '';
   const h = fixHint(watts, rpm && Math.round(rpm), low, high); // whole rpm, so the change and the target are whole
   const m = /^(\d+) rpm faster/.exec(h);
@@ -533,17 +517,15 @@ export function cadenceTarget(watts, rpm, low, high) {
  * while the rider closes the gap (task live-08: "Ease 3 beats" against a
  * screen reading "2 bpm less"; task live-07: "Ease 15 watts" against
  * "▼ 5 W less").
- * @param {'hr'|'power'} mode
- * @param {'below'|'above'} zone
- * @param {number} by how far outside the band (kept for callers; the words don't say it)
- * @param {number} edge the band edge crossed (low when below, high when above)
- * @param {boolean} [again] a repeat on the same side: heart rate says what to do, a gear, not the same words
- * @param {number|null} [drift] heart-rate drift the screen shows (percent); over the band with drift of 5% or
+ * @param by how far outside the band (kept for callers; the words don't say it)
+ * @param edge the band edge crossed (low when below, high when above)
+ * @param again a repeat on the same side: heart rate says what to do, a gear, not the same words
+ * @param drift heart-rate drift the screen shows (percent); over the band with drift of 5% or
  *   more, the voice names the screen's cause and fix (drink, and ease a little), never "drop two gears" over
- *   a screen saying drink (F-38; zone-style.js driftLine, DRIFT_ACT)
- * @returns {string} e.g. "Ease under 110 watts." or "Heart rate over 160. Ease off."
+ *   a screen saying drink (F-38; zone-style.ts driftLine, DRIFT_ACT)
+ * @returns e.g. "Ease under 110 watts." or "Heart rate over 160. Ease off."
  */
-export function correctionText(mode, zone, by, edge, again = false, drift = null) {
+export function correctionText(mode              , zone                 , by        , edge        , again          = false, drift              = null)         {
   if (mode === 'hr') {
     if (zone === 'below') return `Heart rate under ${edge}. ${again ? 'Add a gear.' : 'Pick it up.'}`;
     if (Number.isFinite(drift) && drift >= DRIFT_ACT) return `Heart rate over ${edge}, up ${Math.round(drift)} percent at the same power. Drink, and ease off a little.`;

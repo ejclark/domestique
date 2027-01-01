@@ -1,9 +1,9 @@
 /**
  * Extra drawing parts for the arm lifts (curls and lateral raises), kept out
- * of the shared figure.js so other builders' moves can't be disturbed.
+ * of the shared figure.ts so other builders' moves can't be disturbed.
  *
- * - Working-muscle marks figure.js doesn't have: biceps and side delts.
- *   card.js only draws figure.js muscles, so arm moves list no `muscles`
+ * - Working-muscle marks figure.ts doesn't have: biceps and side delts.
+ *   card.ts only draws figure.ts muscles, so arm moves list no `muscles`
  *   and draw these lime marks from each card's `extra` instead.
  * - A front view: lateral raises move out to the side, which a side-on
  *   figure can't show. frontBody() repaints the dim far limbs bright, so a
@@ -14,7 +14,7 @@
  *   foot to the hand, a door frame to lean away from, a preacher pad.
  */
 import { gear, unmarked } from './rig.js';
-import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR, THICK } from './figure.js';
+import { worn, body, arrow, dumbbell, front, ezFront, leg, arm, add, sub, mul, unit, lerp2, FLOOR } from './figure.js';
 
 const KIT_W = 2.6;
 
@@ -44,7 +44,7 @@ export function delt(j, side = 'near', c = 'lime') {
  * The figure seen from the front: the far arm and leg repainted in the near
  * color (both sides are equally close to you), with the same navy edge.
  */
-export function frontBody(j, { arms = true, legs = true, shoulders = true } = {}) {
+export function frontBody(j, { arms = true, legs = true, shoulders = true }                                                          = {}) {
   const f = body(j);
   const bright = (list) => [
     ...list.map((p) => (p.k === 'cap' ? { ...p, w: p.w + 3.5, c: 'bg' } : { ...p, r: p.r + 1.75, c: 'bg' })),
@@ -59,7 +59,7 @@ export function yoke(j) {
 }
 
 /** Amber shrug marks: small arrows up off each shoulder toward the ears (len: their length, shorter where the title bar is close). */
-export function shrug(j, sides = [-1, 1], { len = 20 } = {}) {
+export function shrug(j, sides = [-1, 1], { len = 20 }                   = {}) {
   return sides.flatMap((s) => arrow(add(j.shoulder, [s * 15, -4]), add(j.shoulder, [s * 15, -4 - len]), { c: 'amber', w: 3 }));
 }
 
@@ -68,7 +68,7 @@ export function shrug(j, sides = [-1, 1], { len = 20 } = {}) {
  * (a curl with palms up from the side, a raise from the front). The fist
  * drawn over it holds the handle.
  */
-export function dbEnd(at, { faint = false, size = 1 } = {}) {
+export function dbEnd(at, { faint = false, size = 1 }                                     = {}) {
   const w = 17 * size;
   const h = 19 * size;
   return gear([
@@ -78,7 +78,7 @@ export function dbEnd(at, { faint = false, size = 1 } = {}) {
 }
 
 /** A band from under the foot (at) to the hand: straight when it is stretched (bow 0), a gentle curve when slack. */
-export function bandLine(a, b, { bow = 3, faint = false } = {}) {
+export function bandLine(a, b, { bow = 3, faint = false }                                    = {}) {
   const d = sub(b, a);
   const mid = add(lerp2(a, b, 0.5), mul(unit([-d[1], d[0]]), bow));
   const pts = Array.from({ length: 11 }, (_, i) => {
@@ -108,7 +108,7 @@ export function doorFrame(x, top = 40) {
  * back: its lower corner on the chest side, so it stands in front of the
  * chest instead of cutting into it.
  */
-export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13, back = null } = {}) {
+export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13, back = null }                                                                    = {}) {
   const d = unit(sub(b, a));
   const n = [d[1], -d[0]]; // up side of the pad
   const under = (p) => add(p, mul(n, -thick));
@@ -125,18 +125,17 @@ export function preacherPad(a, b, px, { post = true, cushion = true, thick = 13,
 }
 
 /** Small grey words in the picture (e.g. "front view"). */
-export function note(at, s, { anchor = 'start', c = 'sub' } = {}) {
+export function note(at, s, { anchor = 'start', c = 'sub' }                                  = {}) {
   return [{ k: 'text', at, s, size: 9, c, anchor, weight: 700 }];
 }
 
-export { front, THICK };
 
 /**
  * A standing side-on pose for curls: feet hip-width under the hips, knees
  * soft, the near hand at wrist and the far hand a little behind it (farOff).
  * Arms bend with the elbow down and back (bend 1), the way a curl folds.
  */
-export function standSide(wrist, { hip = [101, 98], lean = 0, head = 0, farOff = [-3, -1], upper } = {}) {
+export function standSide(wrist, { hip = [101, 98], lean = 0, head = 0, farOff = [-3, -1], upper }                                                                         = {}) {
   return {
     hip, lean, head, ...(upper === undefined ? {} : { upper }),
     legs: { near: leg([103, 177], 0, -1), far: leg([99, 177], 0, -1) },
@@ -150,7 +149,7 @@ export function standSide(wrist, { hip = [101, 98], lean = 0, head = 0, farOff =
  * (palms up: you see its end); 0 shows it whole (palms facing in, the
  * hammer grip).
  */
-export function dbInHand(j, side = 'near', { scale = 1, yaw = 0, faint } = {}) {
+export function dbInHand(j, side = 'near', { scale = 1, yaw = 0, faint }                                                = {}) {
   const s = j[side];
   const d = sub(s.wrist, s.elbow);
   const deg = (Math.atan2(d[1], d[0]) * 180) / Math.PI + 90;
@@ -191,7 +190,7 @@ export function gripInset(x, y, grip, label) {
  * screen: 90 = hanging, 0 = level forward, -55 = at the shoulder), the
  * elbow fixed by the ribs: the hand travels on a circle about the elbow.
  */
-export function curlHand(deg, { shoulder = [101, 50], upperDeg = 4 } = {}) {
+export function curlHand(deg, { shoulder = [101, 50], upperDeg = 4 }                                        = {}) {
   const elbow = add(shoulder, [28 * Math.sin((upperDeg * Math.PI) / 180), 28 * Math.cos((upperDeg * Math.PI) / 180)]);
   return add(elbow, [27 * Math.cos((deg * Math.PI) / 180), 27 * Math.sin((deg * Math.PI) / 180)]);
 }
@@ -221,7 +220,7 @@ export function bandInset(x, y, label) {
  * scapular plane, easier on the shoulder), straight-out arms dim behind.
  * The lifter faces down the panel (a nose mark points that way).
  */
-export function planeInset(x, y, deg = 30, { label = 'from above' } = {}) {
+export function planeInset(x, y, deg = 30, { label = 'from above' }                     = {}) {
   const W = 72;
   const H = 74;
   const cx = x + W / 2;
@@ -248,7 +247,7 @@ export function planeInset(x, y, deg = 30, { label = 'from above' } = {}) {
  * EZ bar seen end-on with a light plate (5 or 10 lb, about 8-9 in across):
  * a small ring, so a curl picture doesn't read as a heavy lift.
  */
-export function ezLight(at, { faint = false } = {}) {
+export function ezLight(at, { faint = false }                      = {}) {
   const c = faint ? 'far' : 'kit';
   return gear([
     { k: 'circle', at, r: 10.5, c: 'none', stroke: c, sw: KIT_W + 0.6 },
@@ -347,7 +346,7 @@ export function clipsPanel(x, y) {
  * then the palms. Fix list r2: "which bend" was the question the old panel
  * left open.
  */
-export function ezGripPanel(x, y, palms, { bends = 'outer angles' } = {}) {
+export function ezGripPanel(x, y, palms, { bends = 'outer angles' }                     = {}) {
   const w = 78;
   const cx = x + w / 2;
   const cy = y + 32;

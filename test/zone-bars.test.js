@@ -1,4 +1,4 @@
-/** Lab: Focus as zones in one dimension (zone-bars.js). */
+/** Lab: Focus as zones in one dimension (zone-bars.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { barPos, heading, zoneBarsSvg } from '../src/zone-bars.js';

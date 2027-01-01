@@ -1,5 +1,5 @@
 /**
- * Days a lifting coach must speak up on, and ordinary days it must stay quiet on. Written before the rule (src/strength/limits.js);
+ * Days a lifting coach must speak up on, and ordinary days it must stay quiet on. Written before the rule (src/strength/limits.ts);
  * the five marked "reader" came from someone who was told these cases and not the rule. The lifter is made up.
  *
  * A case is a run of days, `on` counted from a Monday. In a day: `day` the workout, `full` skips the lighter first weeks,

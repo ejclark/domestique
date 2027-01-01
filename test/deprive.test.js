@@ -1,5 +1,5 @@
 /**
- * Deprivation test tool (tools/ux-eval/deprive.mjs): the screen shows only
+ * Deprivation test tool (tools/ux-eval/deprive.mts): the screen shows only
  * the signals asked for, every signal has a value at every moment, and the
  * tally ranks ladders by Borda score with glance share.
  */

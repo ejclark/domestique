@@ -1,7 +1,7 @@
 /**
  * W2 live ride glance: the rider's mid-ride questions about Focus, each with
  * its answer key, written before the change that answers it (LESSONS.md).
- * States follow the cognitive walkthrough in tools/audit/glance.mjs.
+ * States follow the cognitive walkthrough in tools/audit/glance.mts.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

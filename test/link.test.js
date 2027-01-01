@@ -12,6 +12,8 @@ const sdp = (setup, port) => [
 
 /** Just enough of RTCPeerConnection to walk the steps; records what it was given. */
 class FakePeer {
+                                                                                                                                
+                          
   static made = [];
   constructor(cfg) { this.cfg = cfg; this.iceGatheringState = 'complete'; FakePeer.made.push(this); }
   createDataChannel(label, opts) { this.channel = { label, opts, readyState: 'connecting', sent: [], send(t) { this.sent.push(t); }, close() {} }; return this.channel; }

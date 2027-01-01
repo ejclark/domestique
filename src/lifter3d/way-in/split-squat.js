@@ -2,20 +2,20 @@
  * Getting into the split squat from one knee, on its own, before any rep: he steps back, kneels between the dumbbells, takes both, and stands up on feet that are
  * already where the lift wants them. Then once down to the lift's own bottom, so it shows that they were.
  *
- * The lift (../lifts/split-squat.js) owns the feet and both ends of the rep. The kneel is its bottom let straight down until the back knee is on the floor, so
+ * The lift (../lifts/split-squat.ts) owns the feet and both ends of the rep. The kneel is its bottom let straight down until the back knee is on the floor, so
  * whoever kneels like this and stands up is in the lift's own stance. Nothing here changes the lift. No page and no three.js: tests run it as it is.
  *
  *   const way = kneelIn(body, lift)
  *   way.at(sec) -> { solved, bells: { L, R }: { at, axis }, k: how far down the rep (null before it), step: the step he is in, u: 0..1 of it }
- *   way.moment(step, u, { empty, breath }) -> the same for one moment of one step, with empty hands too (lesson.js)
+ *   way.moment(step, u, { empty, breath }) -> the same for one moment of one step, with empty hands too (lesson.ts)
  *   way.steps -> [{ id, from, to }], way.total, way.kneel: him solved on his knee, way.rest: where the dumbbells wait
  */
-import { solve } from '../rig.js';
-import { lerp, slerp, len } from '../maths.js';
+import { solve, sign, SIDES } from '../rig.js';
+import { lerp, slerp, len, add, sub, mul, unit, mix, clamp, smooth } from '../maths.js';
 import { capped } from '../lifts/move.js';
 import { skinOf } from '../lifts/skin.js';
-import { through, hump, glide, trunk, riding, hangs, hipsAt, flat, onBall, add, sub, mul, unit, mix, clamp, smooth, sign, SIDES } from '../lifts/family-squats.js';
-import { legTo, ramp } from '../lifts/kit.js';
+import { through, hump, glide, trunk, riding } from '../lifts/family-squats.js';
+import { hipsAt, flat, onBall, legTo, ramp } from '../lifts/kit.js';
 import { STANCE } from '../lifts/split-squat.js';
 import { SLOTS } from '../dial-stack.js';
 
@@ -30,7 +30,7 @@ const REACH = { x: 0.62, lean: 32.5, round: 7, heel: 68, blades: { back: -10, up
 /** Seconds a step takes. */
 export const TIMES = [['stand', 0.6], ['kneel', 2.7], ['knelt', 1.5], ['reach', 1.2], ['take', 0.35], ['tall', 1.2], ['ready', 0.4], ['up', 1.8], ['top', 0.7], ['down', 2.1], ['low', 1.5]];
 
-/** The middle of a hand on a handle sits this far from the handle's own middle (lifts/where.js whereIs). */
+/** The middle of a hand on a handle sits this far from the handle's own middle (lifts/where.ts whereIs). */
 const OFF = 0.011;
 const FINGERS = /^finger/;
 /** Hips on the way back and down: over the front foot, then between the feet. */
@@ -41,7 +41,7 @@ export function kneelIn(body, lift) {
   const nearHand = (s, k) => { const p = lift.pose(k, { push: 0, breath: 1 }).arms[s]; return p; };
   /** One moment as targets. hip: the hip joint; back: his back foot { x, heel, up }; reach 0..1 each hand on its handle on the floor. */
   const pose = ({ hip, lean, low = 1, high = -1, look = 0.4, turned = -4, back, bend = 1, reach = 0, sit = 0, wrists = null, breath = 1 }) => {
-    const t = trunk(lean, { low, high, look, turn: turned, breath }), arms = {};
+    const t = trunk(lean, { low, high, look, turn: turned, breath }), arms        = {};
     for (const s of SIDES) {
       const h = nearHand(s, 0), w = wrists?.[s];
       arms[s] = !reach || !w ? h : { ...h, wrist: (S, a) => { const hang = h.wrist(S, a), to = sub(lerp(hang, w, reach), S), far = Math.max(len(sub(hang, S)), len(sub(w, S)) * (reach === 1)); return add(S, mul(unit(to), Math.min(len(to), far))); }, pole: (S, a) => lerp(h.pole(S, a), [0.02, 0, sign(s) * 0.05], reach), handle: unit(lerp(unit(h.handle), [1, 0, 0], reach)) };
@@ -93,9 +93,9 @@ export function kneelIn(body, lift) {
   }
   /**
    * One moment of one step. empty: the same move with nothing in his hands and nothing taken. breath: 1 a full chest, 0 let go, for whoever holds him still.
-   * @param {string} id a step, by its name in TIMES, or 'settle' @param {number} u 0..1 of it
+   * @param id a step, by its name in TIMES, or 'settle' @param u 0..1 of it
    */
-  const moment = (id, u, { empty = false, breath = 1 } = {}) => {
+  const moment = (id        , u        , { empty = false, breath = 1 }                                       = {}) => {
     const m = STEPS[id](u), shut = empty ? 0 : m.shut, held = empty ? 0 : +(m.held ?? 0);
     let p; if (m.k === undefined) p = pose({ ...m, breath }); else { p = lift.pose(m.k, { push: m.push ?? 0, breath }); if (m.drop) { const R = pose(knelt).legs.R, r = p.legs.R; p = { ...p, hips: add(p.hips, [0, -drop * m.drop, 0]), legs: { ...p.legs, R: { ...r, ankle: lerp(r.ankle, R.ankle, m.drop), foot: slerp(r.foot, R.foot, m.drop) } } }; } }
     const solved = him(p, shut), bells = Object.fromEntries(SIDES.map((s) => { const g = solved.grip[s], axis = unit(g.axis), hand = { at: add(g.at, mul(axis, OFF)), axis }; return [s, held === 1 ? hand : held ? { at: lerp(rest[s].at, hand.at, held), axis: unit(lerp(rest[s].axis, axis, held)) } : rest[s]]; }));

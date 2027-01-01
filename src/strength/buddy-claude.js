@@ -1,8 +1,8 @@
 /**
  * Claude for the talk between sets (ADR 0038). Reuses the ride coach's call and the key saved on this phone
- * (talk-claude.js, ADR 0036); only the prompt, the picture of the workout and the shape of the answer are here.
+ * (talk-claude.ts, ADR 0036); only the prompt, the picture of the workout and the shape of the answer are here.
  * Claude talks and reads what was said; it never changes the workout itself. It answers with fields, and the
- * session's own rules decide what a field may do (buddy-plan.js).
+ * session's own rules decide what a field may do (buddy-plan.ts).
  */
 import { MODEL, KEEP } from '../talk-claude.js';
 import { nextSetText, targetText, weightText } from './words.js';
@@ -34,7 +34,7 @@ Fill the fields
 - weight: same, lighter or heavier, for the lift they mean, usually the last one.
 - act: none; more (they want more rest); skip (they want to drop the lift that's next); done (the set is on and they have plainly finished it, though they never said done).
 
-When they tell you what should change in this app, or in how you talk or work, say only a few words, like "Got it". Their words are kept with this workout by themselves. Don't argue or explain.`;
+When they tell you what should change in this app, or in how you talk or work, say only a few words, like "Written down". Never say you changed, fixed or got something that your fields below don't do; to set a weight they say it with its number, like "30 pounds". Their words are kept with this workout by themselves. Don't argue or explain.`;
 
 const field = (type, extra = {}) => ({ type, ...extra });
 /** What comes back, enforced by the API (structured outputs). Keys have no underscores: readReply strips them. */
@@ -52,10 +52,10 @@ const setLine = (r, i) => `${i + 1}. ${r.name}, ${r.kind === 'warmup' ? 'warm-up
 
 /**
  * The workout as lines Claude can read.
- * @param {{name: string, view: object, log: object[], kit: object, weight?: string, aside?: string[], notes?: string[]}} s
+ * @param s
  *   weight: what the program allows for the last lift; aside: said mid-set
  */
-export function situation({ name, view, log, kit, weight = '', aside = [], notes = [] }) {
+export function situation({ name, view, log, kit, weight = '', aside = [], notes = [] }                                                                                                            ) {
   const { step, next, phase, restLeftSec, setsDone, setsTotal } = view;
   const upNext = phase === 'ready' ? step : next;
   return [
@@ -71,9 +71,8 @@ export function situation({ name, view, log, kit, weight = '', aside = [], notes
 
 /**
  * The Messages API body. Effort is low and the history is words only, as on the ride.
- * @param {{said: string, situation: string, history: {said: string, reply: string}[]}} o
- */
-export function buddyRequest({ said, situation: now, history }) {
+ * */
+export function buddyRequest({ said, situation: now, history }                                                                             ) {
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `They said: ${h.said}` : '(You spoke first.)' }, { role: 'assistant', content: h.reply || '(said nothing)' }]);
   return {
     model: MODEL,
@@ -86,9 +85,8 @@ export function buddyRequest({ said, situation: now, history }) {
 
 /**
  * The same turn as one message, for an answerer that takes only the lifter's side of a talk (Claude Code, tools/local/).
- * @param {{said: string, situation: string, history: {said: string, reply: string}[]}} o
- */
-export function turnText({ said, situation: now, history }) {
+ * */
+export function turnText({ said, situation: now, history }                                                                             ) {
   const past = history.slice(-KEEP).flatMap((h) => [h.said ? `They said: ${h.said}` : '', `You said: ${h.reply || '(nothing)'}`]).filter(Boolean);
   return `${past.length ? `The talk so far:\n${past.join('\n')}\n\n` : ''}${now}\n\nThey said: ${said}`;
 }
@@ -97,9 +95,8 @@ const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null
 
 /**
  * The answer's fields, checked again here, whatever came back.
- * @param {string} text @returns {{say: string, sets: {n: number, reps: number|null, left: number|null}[], weight: string, act: string}|null}
- */
-export function readBuddy(text) {
+ * */
+export function readBuddy(text        )                                                                                                             {
   let j;
   try {
     j = JSON.parse(text);

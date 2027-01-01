@@ -27,12 +27,12 @@ export const PAGES = {
   why: { title: 'Why Domestique', question: 'What is this, and can I trust it?', line: 'What it is and what it rests on' },
   build: { title: 'Build & test', question: 'What can I try or check while building the app?', line: 'For building the app: samples, parts, logs' },
   ride: { title: 'Your ride', question: 'How did that ride go?' },
-  // each experiment on trial opens on a page of its own (experiments.js)
+  // each experiment on trial opens on a page of its own (experiments.ts)
   ...Object.fromEntries(WAITING.map((e) => [pageFor(e.id), { title: e.name, question: 'What do I get, where does it show, and do I want to try it?', from: ['prefs', 'set-lab'] }])),
 };
 
-/** The page an address asks for, or '' for the start screen. @param {string} hash */
-export const pageOf = (hash) => {
+/** The page an address asks for, or '' for the start screen. */
+export const pageOf = (hash        ) => {
   const key = String(hash ?? '').replace(/^#/, '');
   return Object.hasOwn(PAGES, key) ? key : '';
 };
@@ -46,15 +46,14 @@ let show = null; // set once wired
 
 /**
  * Open a page, or '' for the start screen, as if its link was tapped.
- * @param {keyof typeof PAGES|''} page
- * @param {string} [at] an element's id to open to: its folds open and it scrolls into view; a box takes the cursor
+ * @param at an element's id to open to: its folds open and it scrolls into view; a box takes the cursor
  */
-export function goPage(page, at) {
+export function goPage(page                       , at         ) {
   show?.(page, at);
 }
 
-/** Wire the pages. @param {Window} win */
-export function setupPages(win = globalThis) {
+/** Wire the pages. */
+export function setupPages(win         = globalThis) {
   const doc = win.document;
   const body = doc.body;
   const $ = (id) => doc.getElementById(id);

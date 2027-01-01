@@ -16,14 +16,15 @@ export const STALLS = 4;
 const OUTLIER = 2;
 
 export class FigureClock {
-  /** @param {(ms: number) => void} [onLost] */
-  constructor(onLost = () => {}) {
+                                                                                                               
+                    
+  constructor(onLost                       = () => {}) {
     this.onLost = onLost;
     this.away();
   }
 
-  /** Between pictures (a timer): a stall is taken out before anything else reads the time. @returns {boolean} there was one */
-  check(now) {
+  /** Between pictures (a timer): a stall is taken out before anything else reads the time. @returns there was one */
+  check(now)          {
     const gap = this.last === null ? 0 : now - this.last;
     if (gap <= STALL_MS) return false;
     this.waits += 1;

@@ -19,8 +19,8 @@ const DAY = 86400e3;
 const items = [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }, { ex: 'curl', sets: 3, low: 10, high: 12, reps: 10, weight: 10 }];
 const steps = (its = items) => buildSteps({ items: its }, { kit });
 
-/** A whole workout: each set and each rest this much longer than planned, and one stop. @returns {{minutes: number, spent: object, told: number}} */
-function lift({ slow = 0, late = 0, stop = 0, own = null, its = items } = {}) {
+/** A whole workout: each set and each rest this much longer than planned, and one stop. */
+function lift({ slow = 0, late = 0, stop = 0, own = null, its = items }                                                                        = {})                                                {
   const s = new Session(steps(its));
   s.getIn = (step) => getInSec(step.ex);
   let t = T0;

@@ -1,12 +1,12 @@
 /**
  * The copy test (ADR 0087): someone who was told nothing sees only the pictures and says how he would lift. The readers'
- * answers are kept in copy/readings.json; what they must take from it is copy/keys.js. The reading itself is run by hand
- * (tools/strength/copy.mjs), so here: the rule reads answers right, and the readings we lean on are whole and still true.
+ * answers are kept in copy/readings.json; what they must take from it is copy/keys.ts. The reading itself is run by hand
+ * (tools/strength/copy.mts), so here: the rule reads answers right, and the readings we lean on are whole and still true.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CANT, KEYS, READINGS, lookOf, open, pictures, verdicts } from './copy/copy.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 
 const answers = (id, change = {}, how = {}, unclear = []) => ({
   picks: { ...Object.fromEntries(KEYS[id].points.map((p) => [p.id, p.right])), ...change },

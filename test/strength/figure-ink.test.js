@@ -204,7 +204,7 @@ test('a squat’s stance from the front: feet about shoulder width, each knee ou
   assert.ok(Math.abs(j.near.hip[1] - j.near.knee[1]) < 6, 'hips about level with the knees');
   const h = stanceJoints('rdl');
   assert.ok(Math.abs(h.near.ankle[0] - h.near.hip[0]) < 2, 'a hinge: feet under the hips');
-  const words = (id, opts) => scene(MOVES[id], 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
+  const words = (id, opts ) => scene(MOVES[id], 0, { mode: 'demo', ...opts }).filter((p) => p.k === 'text').map((p) => p.s);
   for (const id of ['bodyweight-squat', 'goblet-squat']) assert.ok(words(id, { grip: true }).includes('Feet about') && !words(id).includes('Feet about'), id);
   assert.ok(words('rdl', { grip: true }).includes('Palms face you'));
 }));

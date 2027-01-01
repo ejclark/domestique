@@ -1,6 +1,6 @@
 /**
  * A made-up lifter's saved workouts, for the finish page's pictures and tests. PRETEND: no one's weights, and no one's body.
- * The weights are not typed in: he lifts what the app's own rule gives him (progression.js), starting at the program's own
+ * The weights are not typed in: he lifts what the app's own rule gives him (progression.ts), starting at the program's own
  * first guesses, so a lift goes up only when the plan would really let it.
  */
 import { DAYS } from '../../src/strength/program.js';
@@ -14,8 +14,8 @@ const ROOM = 1.7, A_WEEK = 0.03;
 /** Two weeks of bad sleep: four reps fewer in him, as real lifters have. */
 const ROUGH = [5, 6];
 
-/** @param {object} it the lift as planned today @param {number} weeks training done @param {number} mood reps more or fewer in him on the day */
-function doSets(it, base, weeks, mood) {
+/** @param it the lift as planned today @param weeks training done @param mood reps more or fewer in him on the day */
+function doSets(it       , base, weeks        , mood        ) {
   const free = EXERCISES[it.ex].load === 'body' || EXERCISES[it.ex].load === 'band';
   return Array.from({ length: it.sets }, (_, s) => {
     const can = free ? it.low + 4 + weeks * 0.9 : 30 * ((base * ROOM * (1 + A_WEEK * weeks)) / it.weight - 1), left = Math.max(1, Math.floor(can - s * 0.7 + mood));
@@ -25,11 +25,11 @@ function doSets(it, base, weeks, mood) {
 }
 
 /**
- * @param {number} days since day one, today included @param {number[]} [away] weeks (from 0) with nothing in them
- * @returns {object[]} rows as lift-rows.js keeps them, oldest first, the last one today's
+ * @param days since day one, today included @param away weeks (from 0) with nothing in them
+ * @returns rows as lift-rows.ts keeps them, oldest first, the last one today's
  */
-export function pretendRows(days, away = []) {
-  const keep = {}, rows = [];
+export function pretendRows(days        , away           = [])          {
+  const keep        = {}, rows = [];
   let trained = 0;
   for (let d = 0; d <= days; d++) {
     const w = Math.floor(d / 7), i = ON.indexOf(d % 7), id = d === 0 ? 'easy' : i < 0 || away.includes(w) ? null : WEEK[i];

@@ -7,14 +7,16 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { liftDetail } from '../src/strength/lift-rows.js';
 import { TRAVELS, asker, forTheRoad, markOf, signedIn, sync, unpack } from '../src/home/sync.js';
 import { rideCame } from '../src/home/arrive.js';
 import { settleLift } from '../src/strength/settle.js';
 import { busyNow, homeLine, homeWay, wayHtml } from '../src/home/follow.js';
-import { leave, pageHtml, roundLine, takeCard, TAP_MS } from '../src/home/page.js';
+import { leave, pageHtml, roundLine, TAP_MS } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
 
@@ -24,7 +26,7 @@ const ride = (id = T, more = {}) => ({ id, sum: { np: 171, moving: '15:00', best
 const lift = (at, more = {}) => ({ id: at, at, dayId: 'f3a', name: 'Day A', coached: true, minutes: 40, setsDone: 20, lifts: [], items: [], weights: { 'db-bench': { lb: 45 } }, log: [{ reps: 10 }], ...more });
 
 /** One pretend device. */
-function device(h, { signal = () => true } = {}) {
+function device(h, { signal = () => true }                                    = {}) {
   const storage = memoryStorage();
   const rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
   const sent = [];
@@ -36,12 +38,12 @@ function device(h, { signal = () => true } = {}) {
   const came = [];
   return {
     storage, rows, sent, came, get,
-    signin: (email = 'rider@example.com', o) => takeCard(h.card(email, o), { home: HOME, storage, get }),
-    go: (busy = () => false) => { const me = signedIn(storage); return sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy, came: (...a) => came.push(a) }); },
+    signin: (email = 'rider@example.com', o ) => takeCard(h.card(email, o), { home: HOME, storage, get }),
+    go: (busy                       = () => false) => { const me = signedIn(storage); return sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy, came: (...a) => came.push(a) }); },
     leave: (how) => leave(how, { home: HOME, storage, get }),
   };
 }
-async function pair(o) {
+async function pair(o ) {
   const h = home();
   const [a, b] = [device(h, o), device(h)];
   assert.deepEqual([await a.signin(), await b.signin()], ['', '']);
@@ -307,7 +309,7 @@ test('someone else’s sign-in on the same device doesn’t mix two people’s r
 
 test('the home turns down what it can’t keep', async () => {
   const { h, a } = await pair();
-  const put = async (path, o) => (await h.fetch(HOME + path, { method: 'PUT', body: 'x', ...o, headers: { authorization: `Bearer ${signedIn(a.storage).token}`, 'x-changed': '5', ...o?.headers } })).status;
+  const put = async (path, o ) => (await h.fetch(HOME + path, { method: 'PUT', body: 'x', ...o, headers: { authorization: `Bearer ${signedIn(a.storage).token}`, 'x-changed': '5', ...o?.headers } })).status;
   assert.equal(await put('/row/ride/1'), 200);
   assert.equal(await put('/row/key/1'), 404);
   assert.equal(await put('/row/ride/1/2'), 404);
@@ -360,7 +362,7 @@ test('"Where do I sign in?" At the top of the front door, in those words, and it
 
 test('"Am I signed in, and is it copied?" The same place says so in words, never with an email', () => {
   const min = 60_000;
-  const at = (ago, did, since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
+  const at = (ago, did , since = 0) => homeWay({ home: HOME }, { token: 't', person: 1, who: 'rider@example.com' }, { at: ago === null ? null : T - ago }, did && { did, at: T - since }, T);
   assert.deepEqual(at(null), { state: 'going', title: 'Signed in', note: 'Syncing…' });
   assert.deepEqual(at(4 * min), { state: 'copied', title: 'Signed in', note: 'Synced 4 min ago' });
   assert.deepEqual(at(10 * min).state, 'copied');
@@ -389,7 +391,7 @@ test('the lines say what happened, when, and that nothing is lost', () => {
 });
 
 const ME = { token: 't', person: 1, who: 'x' };
-const page = (o) => pageHtml({ where: { home: HOME }, me: ME, mark: { at: T }, now: T + 60_000, counts: { ride: 3, lift: 0 }, said: '', at: '', ...o });
+const page = (o ) => pageHtml({ where: { home: HOME }, me: ME, mark: { at: T }, now: T + 60_000, counts: { ride: 3, lift: 0 }, said: '', at: '', ...o });
 
 /** The owner, Dec 23: "Delete the copies online" cleared three test rides, he thought. It deleted his account, and small print was the only warning. */
 test('"What does this button delete?" It says account, asks on a screen of its own, and says what goes and what stays', () => {
@@ -429,6 +431,17 @@ test('"Am I signed in?" First thing on the page; a copy that worked needs no but
   assert.doesNotMatch(page({ round: { did: 'stopped', at: T + 50_000 } }), /data-do="copy"/, 'a ride under way isn’t a failure');
 });
 
+/** Dec 26: Google's button showed the name of someone who wasn't signed in, and the page read as signed in. */
+test('"Am I signed in here?" Signed out, the page says no and that nothing is copied, before Google’s button, which names nobody', () => {
+  const html = page({ me: null });
+  assert.ok(html.indexOf('You’re not signed in') < html.indexOf('Nothing is being copied') && html.indexOf('Nothing is being copied') < html.indexOf('dv-google'));
+  assert.doesNotMatch(html, /You’re signed in/);
+  assert.match(html, /data-in="out"/);
+  assert.match(page(), /data-in="in"/);
+  const src = readFileSync(new URL('../src/home/page.js', import.meta.url), 'utf8');
+  assert.ok(Number(/PLAIN_PX = (\d+)/.exec(src)[1]) < 200 && /renderButton\([^)]*width: PLAIN_PX/.test(src), 'from 200 px up Google writes a name and an address on it');
+});
+
 test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
   assert.match(page(), /role="switch" data-do="auto" checked/);
   const off = page({ off: true });
@@ -438,13 +451,13 @@ test('"Can a ride stay on this phone only?" One switch, said where it shows; sig
   assert.doesNotMatch(page({ me: null }), /role="switch"/);
 });
 
-test('a device that was signed out says that at the door, not "By invite" as to a stranger', () => {
-  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Signed out');
+test('a device that was signed out says what that means at the door, not "By invite" as to a stranger', () => {
+  assert.equal(homeWay({ home: HOME }, null, {}, null, T, { was: true }).note, 'Nothing is copied');
   assert.equal(homeWay({ home: HOME }, null, {}, null, T).note, 'By invite');
 });
 
 test('busy: riding, a ride waiting to be saved, or a lift under way', () => {
-  const doc = (riding, ready, live) => ({ body: { dataset: { riding } }, documentElement: { dataset: { ready } }, getElementById: () => (live === undefined ? null : { hidden: !live }) });
+  const doc = (riding, ready , live ) => ({ body: { dataset: { riding } }, documentElement: { dataset: { ready } }, getElementById: () => (live === undefined ? null : { hidden: !live }) });
   const s = memoryStorage();
   assert.equal(busyNow(doc('false'), s), false);
   assert.equal(busyNow(doc('true'), s), true);
@@ -492,4 +505,18 @@ test('a release with no usable invite list stops at once, saying so, with a fail
     assert.doesNotMatch(stderr + stdout, /sam-pretend/);
   }
   assert.doesNotMatch(readFileSync(new URL('../.github/workflows/home.yml', import.meta.url), 'utf8'), /-z "\$HOME_INVITED"/, 'a missing list is a failed run, not a quiet skip');
+});
+
+// Eric, Dec 29: signed in, "synced just now", and the laptop showed another workout than his phone.
+test('"Is all my data in there?" It says synced where all he sets goes; the laptop\u2019s own page, which copies lifts alone, says what doesn\u2019t', () => {
+  const now = T + 60_000, mark = { at: T, only: 0 }, me = { person: 1, email: 'rider@example.com' };
+  const page = (where) => pageHtml({ where, me, mark, counts: { ride: 1, lift: 1 }, said: '', at: '', now });
+  assert.match(homeWay({ home: HOME }, me, mark, null, now).note, /^Synced/);
+  assert.match(page({ home: HOME }), /Copied too:<\/b> your lifting plan, days, weights and equipment/);
+  assert.match(page({ home: HOME }), /Passed on while it lasts:<\/b> a workout you have open/);
+  assert.doesNotMatch(page({ home: HOME }), /lift still open/, 'since the second screen (ADR 0128) an open workout leaves the phone');
+  assert.match(page({ home: HOME }), /Stays here:.*body or health.*still open.*ride screens, sensors and dinner picks/, 'and what stays is named');
+  const own = { home: HOME, door: 'https://site.test/devices.html#laptop', kinds: ['lift'] };
+  assert.match(homeWay(own, me, mark, null, now).note, /^Past workouts synced/, 'never "synced" alone');
+  assert.match(page(own).replace(/<details[\s\S]*?<\/details>/g, ''), /Not copied yet:<\/b> your lifting plan, weights, equipment and settings/, 'in the open, not in the fold');
 });

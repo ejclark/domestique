@@ -6,20 +6,18 @@
  * - Last ride: the same numbers frozen when the ride stops
  */
 
-import { clock } from './metrics.js';
+import { gone } from './kit/time/clock.js';
+import { NONE, shown } from './kit/read/reading.js';
 import { coachedWords } from './state-words.js';
 
 const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : null);
 
 const $ = (id) => document.getElementById(id);
-const num = (v, digits = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(digits));
 
 /**
  * Drift color, in TrainingPeaks' decoupling bands: under 5% steady, 5 to 10% some, over 10% a lot.
- * @param {number|null} pct
- * @returns {'ok'|'warn'|'bad'|''}
- */
-export function driftTone(pct) {
+ * */
+export function driftTone(pct             )                       {
   if (pct === null || pct === undefined) return '';
   if (pct < 5) return 'ok';
   return pct < 10 ? 'warn' : 'bad';
@@ -27,11 +25,9 @@ export function driftTone(pct) {
 
 /**
  * Ride-average balance as "49 / 51".
- * @param {number|null} leftPct
- * @returns {string}
- */
-export function balancePair(leftPct) {
-  if (leftPct === null || leftPct === undefined) return '--';
+ * */
+export function balancePair(leftPct             )         {
+  if (leftPct === null || leftPct === undefined) return NONE;
   const l = Math.round(leftPct);
   return `${l} / ${100 - l}`;
 }
@@ -46,10 +42,8 @@ function cell(id, text, tone = '') {
 
 /**
  * Shares of active time under, in and over the band, in percent.
- * @param {{belowMs?: number, inBandMs: number, aboveMs?: number}} totals
- * @returns {{below: number, in: number, above: number}|null}
- */
-export function zoneSplit(totals) {
+ * */
+export function zoneSplit(totals                                                        )                                                  {
   const below = totals?.belowMs ?? 0;
   const above = totals?.aboveMs ?? 0;
   const all = below + (totals?.inBandMs ?? 0) + above;
@@ -59,11 +53,10 @@ export function zoneSplit(totals) {
 
 /**
  * Left/right balance: the text under the watts and the split bar's share.
- * @param {HTMLElement} tile the power tile (holds the --left share)
- * @param {string} text from balanceText
- * @param {number|null} leftPct
- */
-export function showBalance(tile, text, leftPct) {
+ * @param tile the power tile (holds the --left share)
+ * @param text from balanceText
+ * */
+export function showBalance(tile             , text        , leftPct             ) {
   $('balance').textContent = text;
   const short = $('lr-short');
   if (short) short.textContent = text ? text.replace(/(\w) \d+ W (\d+)%/g, '$1 $2') : '';
@@ -73,40 +66,35 @@ export function showBalance(tile, text, leftPct) {
 }
 
 /**
- * @param {object} snap RideStats snapshot
- * @param {number|null} inBandPct
- * @param {string} [prefix] id prefix: 'ride' live, 'sum' for the summary
- * @param {object} [totals] coach totals, for the under / in / over bar
+ * @param snap RideStats snapshot
+ * @param prefix id prefix: 'ride' live, 'sum' for the summary
+ * @param totals coach totals, for the under / in / over bar
  */
-export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
-  cell(`${prefix}-time`, clock(snap.movingMs));
-  cell(`${prefix}-avg`, num(snap.avgWatts));
-  cell(`${prefix}-np`, num(snap.np));
-  cell(`${prefix}-kj`, num(snap.kj));
-  cell(`${prefix}-hr`, num(snap.avgHr));
-  cell(`${prefix}-band`, inBandPct === null ? '--' : `${Math.round(inBandPct)}%`);
+export function renderRide(snap       , inBandPct             , prefix         = 'ride', totals        = null) {
+  cell(`${prefix}-time`, gone(snap.movingMs));
+  cell(`${prefix}-avg`, shown(snap.avgWatts));
+  cell(`${prefix}-np`, shown(snap.np));
+  cell(`${prefix}-kj`, shown(snap.kj));
+  cell(`${prefix}-hr`, shown(snap.avgHr));
+  cell(`${prefix}-band`, inBandPct === null ? NONE : `${Math.round(inBandPct)}%`);
   const bar = $(`${prefix}-zonebar`);
   const split = zoneSplit(totals);
   if (bar && split) for (const k of ['below', 'in', 'above']) bar.style.setProperty(`--${k}`, split[k].toFixed(1));
 }
 
 /**
- * @param {object} snap RideStats snapshot
- * @param {string} [prefix]
+ * @param snap RideStats snapshot
  */
-export function renderFatigue(snap, prefix = 'fat') {
+export function renderFatigue(snap       , prefix         = 'fat') {
   cell(`${prefix}-balance`, balancePair(snap.avgLeftPct));
-  cell(`${prefix}-drift`, snap.driftPct === null ? '--' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
-  cell(`${prefix}-ef`, num(snap.ef, 2));
+  cell(`${prefix}-drift`, snap.driftPct === null ? NONE : `${shown(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
+  cell(`${prefix}-ef`, shown(snap.ef, 2));
 }
 
 /**
  * Color the coached tile: in, below, above the band, or on hold.
- * @param {'hr'|'power'} mode
- * @param {string|null} zone
- * @param {string} phase
- */
-export function colorTiles(mode, zone, phase) {
+ * */
+export function colorTiles(mode              , zone             , phase        ) {
   const coached = mode === 'hr' ? 'tile-hr' : 'tile-watts';
   for (const id of ['tile-hr', 'tile-watts']) {
     $(id).dataset.zone = id !== coached ? '' : phase === 'stopped' ? 'hold' : zone ?? '';
@@ -115,20 +103,16 @@ export function colorTiles(mode, zone, phase) {
 
 /**
  * Coach bar text: the band and what the coach sees.
- * @param {{mode: string, bandText: () => string}} coach
- * @param {string|null} zone
- * @param {string} phase
- * @param {boolean} riding
- */
-export function renderCoachBar(coach, zone, phase, riding) {
+ * */
+export function renderCoachBar(coach                                        , zone             , phase        , riding         ) {
   let state = 'Set your effort, then tap Start';
   if (riding) {
     if (phase === 'stopped') state = 'On hold, stopped';
     else if (phase === 'ramping') state = 'Easing back in';
-    // heart rate near max on a steady effort (heart-guard.js): never "In your band" (held-out ho-11)
+    // heart rate near max on a steady effort (heart-guard.ts): never "In your band" (held-out ho-11)
     else if (coach.hot?.kind === 'ease') state = 'Heart rate near max: ease off';
     else if (zone === 'settling') state = 'Heart rate catching up';
-    else state = sentence(coachedWords({ dir: { in: 'ok', below: 'up', above: 'down' }[zone] })?.say) ?? 'Waiting for a reading'; // the zone rows' words (state-words.js)
+    else state = sentence(coachedWords({ dir: { in: 'ok', below: 'up', above: 'down' }[zone] })?.say) ?? 'Waiting for a reading'; // the zone rows' words (state-words.ts)
   }
   $('coach-state').textContent = state;
   $('coach-state').dataset.zone = riding ? (phase === 'stopped' ? 'hold' : zone ?? '') : '';

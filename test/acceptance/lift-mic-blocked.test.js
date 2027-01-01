@@ -10,7 +10,8 @@ globalThis.speechSynthesis = {
   speak(u) { current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
 };
-globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+globalThis.SpeechSynthesisUtterance = class {
+                   constructor(t) { this.text = t; } };
 globalThis.SpeechRecognition = class extends EventTarget {
   start() { setTimeout(() => { this.onerror?.({ error: 'not-allowed' }); this.onend?.(); }, 50); }
   abort() { this.onend?.(); }

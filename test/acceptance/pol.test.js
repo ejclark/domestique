@@ -1,7 +1,7 @@
 /**
  * Polish round (issue #4): small things blind riders flagged. Rider
  * questions and answer keys first; they read the screen text the blind
- * riders get (tools/ux-eval/screens.mjs) or the page's own pure functions.
+ * riders get (tools/ux-eval/screens.mts) or the page's own pure functions.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ test('Q (start-05): is 5 × 3 VO2 harder overall than 3 × 8 threshold? A: each 
     else assert.match(cardLen(plan.steps), /^\d+ min · load \d+$/, key);
   }
   const load = (k) => Number(cardLen(PLANS[k].steps).match(/load (\d+)/)[1]);
-  // worked from plan.js: the mean of each step's band, squared, times its hours, x100 (an hour at FTP is 100)
+  // worked from plan.ts: the mean of each step's band, squared, times its hours, x100 (an hour at FTP is 100)
   assert.equal(load('vo2'), 48);
   assert.equal(load('threshold'), 55);
   assert.ok(load('tempo') < load('sweetspot'), 'easier workouts plan less load');

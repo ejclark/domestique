@@ -2,11 +2,11 @@
  * The plate a calf raise stands on, and two pictures of the foot on it that the
  * side view is too small or too flat to show: the heel sinking below the edge,
  * big, and from the front the ankle straight over the ball of the foot. Both are
- * the same joints as the lift itself (moves/calf-raise.js), seen through solid.js.
+ * the same joints as the lift itself (moves/calf-raise.ts), seen through solid.ts.
  */
 import { FLOOR } from './figure.js';
-import { brush, path } from './ink-brush.js';
-import { camera, hull, ring, joined, solid, tube, between } from './solid.js';
+import { brush, path, solid } from './ink-brush.js';
+import { camera, hull, ring, tube, between } from './solid.js';
 
 /**
  * One 45 lb plate lying flat, seen edge-on: about 1.3 inches high and 17.7 across. The ball of the foot stands well onto

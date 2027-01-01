@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { daysAgo, localDay } from '../../src/day.js';
 import { dayCall, hrvState, readinessView, sleepLastNight, within } from '../../src/readiness.js';
-import { recoveryData } from '../../src/part-adapt.js';
+import { recoveryData } from '../../src/ready-parts.js';
 import { comebackState } from '../../src/comeback.js';
 import { quarters } from '../../src/icu-history.js';
 import { readDay } from '../../src/today/main.js';
@@ -23,7 +23,7 @@ const inZone = (zone, fn) => {
 };
 const back = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
 /** 90 nights up to `day`: 7 h 30 min each and 5 h last night; HRV steady but for the days `odd` names. */
-const nights = (day, { last = 18000, odd = {} } = {}) => Array.from({ length: 90 }, (_, i) => 89 - i).map((n) => ({ day: back(day, n), hrv: odd[n] ?? 48 + (n % 5), rhr: 50, sleepSecs: n ? 27000 : last, sleepScore: null }));
+const nights = (day, { last = 18000, odd = {} }                               = {}) => Array.from({ length: 90 }, (_, i) => 89 - i).map((n) => ({ day: back(day, n), hrv: odd[n] ?? 48 + (n % 5), rhr: 50, sleepSecs: n ? 27000 : last, sleepScore: null }));
 
 /** Days with an evening in which Greenwich is a day ahead, days whose morning it is still behind, and the days the clocks change, on both sides of the world. */
 const DAYS = {

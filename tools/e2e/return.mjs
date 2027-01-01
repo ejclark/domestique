@@ -1,7 +1,7 @@
 /**
  * "I press Sign in here. Where am I once I'm in?" (the owner, Dec 26). On the page it was pressed on, as it was left, and the same spot says Signed in.
  * From each page that has the way to sign in, on whichever device this runs: a real page, the real home and a made-up Google. SHOTS=<folder> keeps pictures.
- * The laptop's own Lifting signs in through a window: lifts-across.mjs.
+ * The laptop's own Lifting signs in through a window: lifts-across.mts.
  */
 import { writeFileSync } from 'node:fs';
 import { serveHome } from '../home/stand-in.mjs';
@@ -12,7 +12,7 @@ const SPOT = `(() => { const a = document.querySelector('[data-home] a'); const 
 const PLACES = [
   { name: 'front-door', at: 'index.html', ready: `document.querySelector('#apps a')`, next: '#apps a' },
   { name: 'lifting', at: 'strength.html', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
-  { name: 'lifting-a-day', at: 'strength.html?day=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
+  { name: 'lifting-a-day', at: 'strength.html?look=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
   { name: 'past-rides', at: 'ride.html#past', ready: `document.body.dataset.page === 'past'` },
   // a workout's end has no address: it is still there only if the browser kept the page
   { name: 'lift-finished', at: 'strength.html?end', ready: `document.documentElement.dataset.ready === 'strength'`, end: true },
@@ -24,7 +24,7 @@ export const returnScenario = {
   async run(p, base, device) {
     const h = await serveHome(new URL(base).origin);
     const shot = async (name) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${name}-${device.id}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
-    const seen = {};
+    const seen        = {};
     try {
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com')) });
       for (const { name, at, ready, next, end } of PLACES) {
@@ -43,8 +43,8 @@ export const returnScenario = {
         await p.tap('#google');
         await p.waitFor(`location.href === ${JSON.stringify(`${base}${at}`)} && ${ready} && (${SPOT})?.says.startsWith('Signed in')`, `${at} again, saying he is signed in`);
         const spot = await p.evaluate(SPOT);
-        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify({ spot, was: y, now: await p.evaluate('scrollY') })}`);
-        if (next) must(await p.evaluate(`Boolean(document.querySelector(${JSON.stringify(next)})?.offsetParent)`), `${at}: its next step is gone`);
+        must(spot.seen, `back on ${at}, and the spot that changed is out of sight: ${JSON.stringify({ spot, was: y, now: await p.evaluate('scrollY') })}${end ? `; ${await p.evaluate(`JSON.stringify({ end: !document.getElementById('summary').hidden, start: !document.getElementById('pick').hidden, by: performance.getEntriesByType('navigation')[0].type, at: navigation.currentEntry.index + ' of ' + navigation.entries().length, spots: [...document.querySelectorAll('[data-home]')].map((e) => [e.id || e.parentElement.id, Math.round(e.getBoundingClientRect().top)]), high: innerHeight })`)}, not kept for: ${[...new Set(p.unkept)].join(', ') || 'no reason given'}` : ''}`);
+        if (next) must(await p.evaluate(`Boolean(document.querySelector(${JSON.stringify(next)})?.checkVisibility())`), `${at}: its next step is gone`);
         if (end) seen.endKept = await p.evaluate(`!document.getElementById('summary').hidden`);
         await shot(`${name}-2-in`);
         must(!(await p.evaluate(`document.getElementById('google')`)), 'still on the sign-in page');

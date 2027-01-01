@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** How light a square of a picture is, in L* (0 black, 100 white), and its hue: node tools/lifter3d/lab.mjs pic.png x y size [x y size ...] */
+/** How light a square of a picture is, in L* (0 black, 100 white), and its hue: node tools/lifter3d/lab.mts pic.png x y size [x y size ...] */
 import { execFileSync } from 'node:child_process';
 const [file, ...at] = process.argv.slice(2);
 for (let i = 0; i < at.length; i += 3) {

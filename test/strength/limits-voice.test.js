@@ -12,7 +12,7 @@ import { memoryStorage } from '../../src/strength/store.js';
 import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 
 /** In the rest after the first working set of the bench, the row next: a weight said now is for the row. */
-async function resting({ left = 0, reps = 8 } = {}) {
+async function resting({ left = 0, reps = 8 }                                   = {}) {
   const g = gym({ key: null, workout: resolveDay('u4a', { kit }), superset: true });
   g.session.steps = g.session.steps.map((s) => ({ ...s, guess: false })); // their own numbers, not our guesses
   await g.say('ready');
@@ -170,7 +170,7 @@ test('no word after a set is what they always do, never proof of more: two silen
 });
 
 test('someone who chose to go all out is not told off for it', () => {
-  const bench = (aim) => [1, 2].map((set) => ({ kind: 'work', ex: 'db-bench', set, rir: 0, ...(aim && { aim }) }));
+  const bench = (aim ) => [1, 2].map((set) => ({ kind: 'work', ex: 'db-bench', set, rir: 0, ...(aim && { aim }) }));
   assert.deepEqual([hardAreas(bench([0, 1])), hardAreas(bench([1, 2])), hardAreas(bench())], [[], ['chest'], ['chest']]);
 });
 

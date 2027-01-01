@@ -1,5 +1,5 @@
 /**
- * The glance view (src/glance.js, src/glance-draw.js): Loop (E1). Dial was one until Dec 22 (dial-riders.test.js
+ * The glance view (src/glance.ts, src/glance-draw.ts): Loop (E1). Dial was one until Dec 22 (dial-riders.test.ts
  * has its keys now), and Bars (E2) until Dec 23 (ADR 0068).
  * Rider questions: live-01/06 "am I where I should be?", live-03 "how long?", live-04 "what's next, when?",
  * live-07 "am I resting right?". Eric, Dec 21: the picture carries the instruction (words off by default),
@@ -23,7 +23,7 @@ function at(kind, rep, inSec) {
   p.tick(inSec * 1000, true);
   return p;
 }
-let clockSec = 9000; // each model is a ride of its own: a clock that went back starts another record (cluster-views.js feed)
+let clockSec = 9000; // each model is a ride of its own: a clock that went back starts another record (cluster-views.ts feed)
 const show = (o) => {
   clockSec -= 60;
   const step = o.plan?.current();

@@ -4,14 +4,14 @@
  * its ~25 deterministic steps by hand (F-67; LESSONS: "if an agent does the
  * same deterministic step twice, script it").
  *
- *   node tools/ux-eval/round.mjs prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
+ *   node tools/ux-eval/round.mts prep --round 11 --out <dir> [--heldout <bank.json>] [--full | --slice]
  *                                     [--bank <tuned bank>] [--panel 3] [--riders 3] [--batch 15] [--force] [--changed-since <sha>]
- *   node tools/ux-eval/round.mjs report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial] [--accept-flags "<reason>"]
+ *   node tools/ux-eval/round.mts report --out <dir> [--commit <sha>] [--log [--date YYYY-MM-DD] [--tokens N | tuned=N,heldout=N,experts=N]] [--partial] [--accept-flags "<reason>"]
  *
  * prep renders three parts into <dir>/tuned, <dir>/experts, <dir>/heldout
- * with render.mjs (tuned: --batch 15 --bank-personas --ask; experts:
+ * with render.mts (tuned: --batch 15 --bank-personas --ask; experts:
  * --mode expert --ask --batch 15, mixed personas; held-out: like tuned, the
- * round's 5-task slice (slice.mjs) on odd rounds, the full set on even
+ * round's 5-task slice (slice.mts) on odd rounds, the full set on even
  * rounds or with --full), then writes <dir>/spawn.json: one entry per rider
  * agent, each marked kind panel|separate (ADR 0029). Tuned and held-out ride
  * as panels: one agent per batch answers it as --panel N riders in turn
@@ -24,9 +24,9 @@
  * average in metrics/round-cost.jsonl).
  *
  * --changed-since <sha>: tuned and held-out riders get only the tasks whose
- * screen text or voice lines changed since that commit (changed.mjs, the
+ * screen text or voice lines changed since that commit (changed.mts, the
  * screen render as a virtual DOM), plus a fixed sample of 3 unchanged tasks
- * per bank (changed.mjs sample(), deterministic by round) so drift elsewhere
+ * per bank (changed.mts sample(), deterministic by round) so drift elsewhere
  * still shows; it replaces the held-out slice. Experts ride as before. A
  * narrowed part counts as a slice (a drift check, never a full run). The
  * counts (changed, sample, skipped) go in spawn.json and the round-cost
@@ -37,7 +37,7 @@
  * panel to every file in `answers`.
  *
  * report joins each part's replies into <dir>/<part>/all.json, grades the
- * blind parts with score.mjs (dry unless --log; each panel rider counts as
+ * blind parts with score.mts (dry unless --log; each panel rider counts as
  * a rider), and writes <dir>/report.md (with an Independence check: the
  * separate rider's pass/fail agreement with its panel's majority against
  * chance, and its gaps to the matched panel rider and the panel mean pooled
@@ -49,7 +49,7 @@
  * blind-rider corroboration, ideas by task) and <dir>/findings-draft.jsonl:
  * candidate F rows under ADR 0015's rule, for the session to review. It
  * never appends findings. --log appends the blind rows to docs/ux-scores.csv,
- * folds rounds (tools/metrics/rounds.mjs) and, with --tokens, writes
+ * folds rounds (tools/metrics/rounds.mts) and, with --tokens, writes
  * round-cost rows; panel riders' rows go in as method blind-panel, the
  * separate rider's as blind (review ab0f8b9). It refuses a partial round
  * (missing or unreadable replies) unless --partial, a round with an open
@@ -91,10 +91,10 @@ const letter = (i) => String.fromCharCode(65 + i);
  * riders in turn, each with its own reading habit, and writes one file per
  * rider. Measured (LESSONS, Dec 20): 172k tokens for three riders against
  * 500k for three agents, with equal scores and more varied answers.
- * @param {string} batch the batch file
- * @param {string[]} answers one answer file per rider, in rider order
+ * @param batch the batch file
+ * @param answers one answer file per rider, in rider order
  */
-export function panelPrompt(batch, answers) {
+export function panelPrompt(batch        , answers          ) {
   const n = answers.length;
   const who = answers.map((_, i) => `rider ${letter(i)} ${PANEL_STYLES[i % PANEL_STYLES.length]}`).join(', ');
   const to = answers.map((f, i) => `rider ${letter(i)} to ${f}`).join(', ');
@@ -102,15 +102,14 @@ export function panelPrompt(batch, answers) {
 }
 
 /**
- * What to render for each part: render.mjs arguments, riders per batch and
+ * What to render for each part: render.mts arguments, riders per batch and
  * panel size. Tuned and held-out ride as one panel agent per batch (panel
  * riders, ADR 0029) unless panel is 0, which means `riders` separate agents;
  * experts are always one separate agent per batch.
  * Held-out runs a slice on odd rounds and the full set on even ones
- * (slice.mjs FULL_EVERY), unless --full or --slice says otherwise.
- * @param {{round: number, tuned: string, heldout?: string|null, batch?: number, riders?: number, panel?: number, full?: boolean, slice?: boolean}} o
- */
-export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, panel = PANEL, full = false, slice = false }) {
+ * (slice.mts FULL_EVERY), unless --full or --slice says otherwise.
+ * */
+export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, riders = RIDERS, panel = PANEL, full = false, slice = false }                                                                                                                                         ) {
   const b = ['--batch', String(batch)];
   const blind = panel > 0 ? { riders: panel, panel } : { riders, panel: 0 };
   const parts = [
@@ -127,12 +126,10 @@ export function plan({ round, tuned, heldout = null, batch = DEFAULT_BATCH, ride
 /**
  * Narrow tuned and held-out parts to changed tasks plus a fixed sample of
  * unchanged ones (--changed-since). Drops the held-out slice; experts stay.
- * @param {ReturnType<typeof plan>} parts
- * @param {{from: string, to: string, banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>}} changes changed.mjs changedTasks()
- * @param {number} round
- * @param {number} [n] unchanged tasks sampled per bank
+ * @param changes changed.mts changedTasks()
+ * @param n unchanged tasks sampled per bank
  */
-export function narrow(parts, changes, round, n = SAMPLE) {
+export function narrow(parts                         , changes                                                                                                                 , round        , n         = SAMPLE) {
   return parts.map((p) => {
     if (p.part === 'experts') return p;
     // a full held-out round (even round or --full) stays full: it is the honest bar (review of 167ad5e)
@@ -151,9 +148,9 @@ export function narrow(parts, changes, round, n = SAMPLE) {
  * spawn.json's agents for one rendered part: with a panel, one agent per
  * batch ({kind: 'panel', answers: [b<i>-p1-r1.json ...]}); without, riders
  * separate agents per batch ({kind: 'separate', answer}).
- * @param {{round: number, part: string, dir: string, batches: string[], riders: number, panel?: number}} o batches: batch file names in order
+ * @param o batches: batch file names in order
  */
-export function agentsFor({ round, part, dir, batches, riders, panel = 0 }) {
+export function agentsFor({ round, part, dir, batches, riders, panel = 0 }                                                                                               ) {
   if (panel > 0) {
     return batches.map((file, i) => {
       const batch = join(dir, file);
@@ -175,9 +172,9 @@ export function agentsFor({ round, part, dir, batches, riders, panel = 0 }) {
  * which turns over each time the batch comes round again, so it is compared
  * with that rider like for like and, pooled over rounds, with the panel
  * mean. `matched` is that rider's answer file. null when the round has no panel.
- * @param {{round: number, panels: object[]}} o panels: panel agents in spawn order
+ * @param o panels: panel agents in spawn order
  */
-export function checkRider({ round, panels }) {
+export function checkRider({ round, panels }                                  ) {
   if (!panels.length) return null;
   const p = panels[round % panels.length];
   const k = Math.floor(round / panels.length) % p.answers.length;
@@ -211,11 +208,11 @@ const fmt = (n) => n.toLocaleString('en-US');
 /**
  * Refuse an --out inside the repo unless git ignores it (review 8104a0e):
  * rendered prompts and held-out keys must never be committable.
- * @param {string} out absolute path
- * @param {string} root repo root
- * @param {(p: string) => boolean} ignored is a repo path gitignored?
+ * @param out absolute path
+ * @param root repo root
+ * @param ignored is a repo path gitignored?
  */
-export function checkOut(out, root = ROOT, ignored = gitIgnored) {
+export function checkOut(out        , root         = ROOT, ignored                         = gitIgnored) {
   const rel = relative(root, out);
   if (rel.startsWith('..') || isAbsolute(rel)) return out;
   if (!rel || !ignored(out)) throw new Error(`--out ${out} is inside the repo and not gitignored, so rendered prompts (and held-out keys) could be committed; use a folder outside the repo (for example under /tmp) or a gitignored one such as tools/ux-eval/out/`);
@@ -284,13 +281,12 @@ export function parseTokens(s) {
 }
 
 /**
- * What this round knows about its banks, for the rounds fold (rounds.mjs
+ * What this round knows about its banks, for the rounds fold (rounds.mts
  * --explicit): each blind part's bank key, recorded size and whether it was
  * a slice, so no reader has to guess (review 8104a0e).
- * @returns {Record<string, {size?: number, slice: boolean, date: string, commit: string}>}
- */
-export function explicitBanks({ date, commit, blind, independence = null }) {
-  const out = {};
+ * */
+export function explicitBanks({ date, commit, blind, independence = null })                                                                                {
+  const out        = {};
   for (const p of blind) {
     const key = bankOf(p.rows[0]?.task);
     out[key] = { ...(p.bank_size ? { size: p.bank_size } : {}), slice: !!p.slice, date, commit, ...(Number.isInteger(p.agents) ? { agents: p.agents } : {}), ...(p.panel ? { panel: p.panel } : {}), ...(independence && independence.part === p.part ? { independence: (({ part, ...rest }) => rest)(independence) } : {}) };
@@ -304,11 +300,9 @@ export function explicitBanks({ date, commit, blind, independence = null }) {
  * Panel riders' rows go in as method blind-panel, every other rider's as
  * blind (methodFor, by rider tag; review ab0f8b9); the fold learns each
  * part's agents and panel size and the round's independence record.
- * @param {{date: string, commit: string, round: any, blind: Array<{part: string, rows: object[], agents?: number, panel?: number}>, cost: Array<{part: string, agents: number, key?: string, slice?: boolean}>, tokens?: number|object|null, independence?: object|null}} o
- * @param {{csv?: string, costFile?: string, fold?: () => string}} [io]
- * @returns {string[]} what it did, one line each
+ * @returns what it did, one line each
  */
-export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }, io = {}) {
+export function logRound({ date, commit, round, blind, cost, tokens = null, independence = null }                                                                                                                                                                                                                                                             , io                                                         = {})           {
   const csv = io.csv ?? join(ROOT, 'docs/ux-scores.csv');
   const costFile = io.costFile ?? join(ROOT, 'metrics/round-cost.jsonl');
   const fold = io.fold ?? ((ex) => execFileSync(process.execPath, [join(ROOT, 'tools/metrics/rounds.mjs'), '--explicit', JSON.stringify(ex)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString() || 'rounds.jsonl folded');
@@ -344,7 +338,7 @@ export function report(o, io = {}) {
     const key = meta.part === 'heldout' ? heldoutKey(meta.tasks) : null;
     cost.push({ part: meta.part, agents: agents.length, ...(meta.panel ? { panel: meta.panel } : {}), ...(key ? { key } : {}), ...(meta.slice ? { slice: true } : {}), ...(meta.selection ? { selection: meta.selection } : {}) });
     if (meta.part === 'experts') { expertAnswers = joined.answers; expertMissing = joined.missing; expertBroken = joined.broken; continue; }
-    // grade only tasks someone answered (as score.mjs does): a missing reply is a gap to rerun, not a rider's miss
+    // grade only tasks someone answered (as score.mts does): a missing reply is a gap to rerun, not a rider's miss
     const answered = new Set(joined.answers.map((a) => a.id));
     const tasks = loadBank(meta.bank).tasks.filter((t) => meta.tasks.includes(t.id) && answered.has(t.id));
     const unanswered = meta.tasks.filter((id) => !answered.has(id));
@@ -408,7 +402,7 @@ const reportHeadline = (p) => {
 
 /** --flag value pairs; a flag with no value is true. */
 export function flags(argv) {
-  const f = {};
+  const f        = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] != null && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   return f;
 }
@@ -424,11 +418,11 @@ function main(argv) {
     const kinds = ['panel', 'separate'].map((k) => `${spawn.agents.filter((a) => a.kind === k).length} ${k}`).join(', ');
     console.log(`${spawn.agents.length} rider agents (${by}; ${kinds}); spawn list: ${join(spawn.out, 'spawn.json')}`);
     console.log(spawn.estimate ? `Estimated cost: ${spawn.agents.length} agents x ~${fmt(spawn.estimate.tokens_per_agent)} tokens each (metrics/round-cost.jsonl average) = ~${fmt(spawn.estimate.tokens)} tokens` : 'Estimated cost: no measured rows in metrics/round-cost.jsonl yet');
-    console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt (a panel entry writes every file in its answers), then node tools/ux-eval/round.mjs report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
+    console.log(`Next: spawn one blind-rider per spawn.json entry with its prompt (a panel entry writes every file in its answers), then node tools/ux-eval/round.mts report --out ${spawn.out} --commit ${spawn.commit ?? '<sha>'}`);
     return;
   }
   if (cmd === 'report') { for (const l of report(f)) console.log(l); return; }
-  console.error('usage: node tools/ux-eval/round.mjs prep --round N --out <dir> [--heldout <bank.json>] [--full|--slice]\n       node tools/ux-eval/round.mjs report --out <dir> [--commit sha] [--log [--tokens N]] [--partial] [--accept-flags "<reason>"]');
+  console.error('usage: node tools/ux-eval/round.mts prep --round N --out <dir> [--heldout <bank.json>] [--full|--slice]\n       node tools/ux-eval/round.mts report --out <dir> [--commit sha] [--log [--tokens N]] [--partial] [--accept-flags "<reason>"]');
   process.exitCode = 2;
 }
 

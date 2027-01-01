@@ -1,7 +1,7 @@
 /**
  * How the bench stands for each lift that uses one: the slope of the back pad and of the seat, in degrees up from
- * level (under 0: the free end hangs lower). Only settings a bench has (gear-draw.js notches). One table, so a lift's
- * words, its drawing and the bench card can be held to the same numbers (technique-truth.js benchMisses).
+ * level (under 0: the free end hangs lower). Only settings a bench has (gear-draw.ts notches). One table, so a lift's
+ * words, its drawing and the bench card can be held to the same numbers (technique-truth.ts benchMisses).
  *
  * With a leg attachment on, the bench is never flat and has no backrest: the attachment holds the far end of the back
  * pad up, the seat drops to match, and back pad and seat make one slope with its high end at the lever (knees: 'high').

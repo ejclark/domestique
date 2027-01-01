@@ -7,8 +7,8 @@
  * back flat, bar close, and lift it. The rep starts at the bottom (arms
  * straight, bar at the thighs), and the Finish card sets it back on the
  * floor the same way. Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { add, arrow, leg, arm } from '../figure.js';
 import { biceps, standSide, curlHand, ezLight, ezGripPanel } from '../figure-arms.js';
@@ -60,7 +60,7 @@ export default {
   id: 'ez-curl',
   short: 'EZ curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright. Elbows by your sides, wrists straight, body still.',

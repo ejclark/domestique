@@ -2,7 +2,7 @@
 import { add, sub, mul, unit, turn } from '../maths.js';
 
 /**
- * The dumbbell you dial, with every plate on, as [radius, from, to] along the handle from the middle of the hand, metres (dial-stack.js of the gym). It keeps its
+ * The dumbbell you dial, with every plate on, as [radius, from, to] along the handle from the middle of the hand, metres (dial-stack.ts of the gym). It keeps its
  * length at every weight and its first plates are the widest, so it takes far more room than a fixed one: a lift must clear his legs with this one.
  */
 export const DIALED = [[0.103, 0.079, 0.094], [0.098, 0.106, 0.123], [0.092, 0.1345, 0.1475], [0.085, 0.159, 0.167], [0.077, 0.179, 0.184], [0.052, 0.19, 0.21]];
@@ -13,6 +13,7 @@ export function whereIs(g, solved, k) {
   const { L, R } = solved.grip;
   if (g.kind === 'band') return { points: [L.at, R.at] };
   if (g.hand === 'both') return { at: mul(add(L.at, R.at), 0.5), axis: unit(sub(L.at, R.at)) };
+  if (g.hand && solved.bells) return solved.bells[g.hand]; // on the way into a lift a weight can still lie on the floor
   if (g.hand) return { at: add(solved.grip[g.hand].at, mul(unit(solved.grip[g.hand].axis), 0.011)), axis: solved.grip[g.hand].axis };
   return { at: g.at };
 }
@@ -36,6 +37,7 @@ function ballUp(solved, s, height) {
 export function edges(g, w) {
   if (g.kind === 'legs') return [...w.points, [1.42, 0, 0.15], [-0.34, 0.3, 0.15], [-0.34, 0, 0.1]];
   if (g.kind === 'bell') { const z = g.size ?? 1, r = (g.r ?? 0.082) * z, a = unit(w.axis), n = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((v) => { const d = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return sub(v, mul(a, d)); }); return [-0.15 * z, 0.15 * z].flatMap((e) => n.flatMap((v) => [-r, r].map((h) => add(add(w.at, mul(a, e)), mul(v, h))))); }
+  if (g.kind === 'pullbar') return [-0.56, 0.56].map((z) => [0, g.y + 0.08, z]);
   if (g.kind === 'bar') return [-0.6, 0.6].map((e) => add(w.at, mul(w.axis, e)));
   if (g.kind === 'band' || g.kind === 'cloth') return w.points;
   if (g.kind === 'lever') return [[...w.pivot, 0.2], [...w.roller, 0.2], [...w.roller, -0.2]];

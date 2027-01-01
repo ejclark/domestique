@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Tries every lift on a few hundred slightly different people and reps and says which ones break. No AI: seeded, so a seed always repeats.
- *   node tools/lifter3d/lifts/chaos.mjs [--seeds 200] [--lift curl] [--show 17] [--json]
+ *   node tools/lifter3d/lifts/chaos.mts [--seeds 200] [--lift curl] [--show 17] [--json]
  * A failure counts only when the lift as written passes that same check. Sizes of the changes: RANGES below, all our own judgment of
  * what differs between people and reps. A rep is never tried deeper than written, since its file says nothing about that;
  * one-knee-on-the-bench lifts are not tried on longer or shorter limbs, since there he would set the whole of himself anew.
@@ -16,7 +16,7 @@ import { perform, settleOn } from '../../../src/lifter3d/lifts/move.js';
 import { liftClock } from '../../../src/lifter3d/lifts/kit.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
-import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
+import { readJoints, overLimit, WRIST } from '../limits.js';
 import { body, solid, tipping, passing } from './measure.mjs';
 
 /** What is varied: how much either way, and in what. */
@@ -33,7 +33,7 @@ const NAMES = Object.keys(RANGES), KS = Array.from({ length: 17 }, (_, i) => i /
 /** Repeatable random numbers 0..1 from a seed. */
 function dice(seed) { let a = (seed * 0x9e3779b1) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** The changes of a seed, each -1..1 of its range; about two in five are left alone. */
-export function draw(seed) { const r = dice(seed + 1), v = {}; for (let i = 0; i < 5; i++) r(); for (const n of NAMES) { const on = r() < 0.6, x = r() * 2 - 1; if (on) v[n] = n === 'depth' ? -Math.abs(x) : n === 'notch' ? Math.round(x) : x; } return v; }
+export function draw(seed) { const r = dice(seed + 1), v        = {}; for (let i = 0; i < 5; i++) r(); for (const n of NAMES) { const on = r() < 0.6, x = r() * 2 - 1; if (on) v[n] = n === 'depth' ? -Math.abs(x) : n === 'notch' ? Math.round(x) : x; } return v; }
 const said = (v) => Object.entries(v).filter(([, x]) => x).map(([n, x]) => `${n} ${x > 0 ? '+' : ''}${(x * RANGES[n][0]).toFixed(RANGES[n][0] < 1 ? 3 : 1)}`).join(', ');
 
 /** Him with longer or shorter arms and legs: every bone and point of skin moves out along its limb, hands and feet keep their size. */
@@ -133,14 +133,14 @@ function near(a, b, c, d) {
 /** How deep his forearms go in his legs and each other, and one leg in the other, metres: limbs as round rods, thickness by eye off the skin. */
 const ROD = { forearm: 0.036, thigh: 0.066, shin: 0.045 };
 function limbsIn(J) {
-  const rods = SIDES.flatMap((s) => [['forearm', s, J[s].elbow, J[s].wrist], ['thigh', s, mix3(J[s].hip, J[s].knee, 0.25), J[s].knee], ['shin', s, J[s].knee, J[s].ankle]]), out = {};
+  const rods = SIDES.flatMap((s) => [['forearm', s, J[s].elbow, J[s].wrist], ['thigh', s, mix3(J[s].hip, J[s].knee, 0.25), J[s].knee], ['shin', s, J[s].knee, J[s].ankle]]), out        = {};
   rods.forEach(([a, s, p, q], i) => rods.slice(i + 1).forEach(([b, z, r, t]) => { if (a !== 'forearm' && b !== 'forearm' && s === z) return; out[`${a} into ${s === z ? 'the' : 'the other'} ${b}`] = Math.max(ROD[a] + ROD[b] - near(p, q, r, t), out[`${a} into ${s === z ? 'the' : 'the other'} ${b}`] ?? -1); }));
   return out;
 }
 const mix3 = (a, b, u) => a.map((x, i) => mix(x, b[i], u));
 
 /** Everything wrong with one variation: Map of name -> { kind, by: how many times over its allowance, reads }. base: the same for the lift as written, so only what is new counts. */
-export function trouble(lift, v, base) {
+export function trouble(lift, v, base ) {
   const out = new Map(), hit = (kind, name, by, reads) => { if (!(out.get(name)?.by >= by)) out.set(name, { kind, by, reads }); };
   const { lift: now, body: one, deep } = varied(lift, v), show = perform(now, one), S = KS.map((k) => solid(show.by(k * deep, 0.5), now)), J = S.map((x) => x.s.joints);
   if (S.some((x) => x.s.bones.some((b) => !Number.isFinite(b.p[0] + b.q[0])))) { hit('path', 'the pose falls apart', 99, 'no number'); return { out }; }
@@ -185,7 +185,7 @@ function shrink(lift, v, name, base) {
 }
 /** One lift over all its seeds. */
 export function tryLift(id, seeds) {
-  const lift = LIFTS[id], base = trouble(lift, {}), kinds = {}, names = {}, bad = [], t0 = performance.now(); base.facts ??= {};
+  const lift = LIFTS[id], base = trouble(lift, {}), kinds        = {}, names        = {}, bad = [], t0 = performance.now(); base.facts ??= {};
   for (let seed = 1; seed <= seeds; seed++) {
     const v = draw(seed), { out } = trouble(lift, v, base); if (!out.size) continue;
     const all = [...out].map(([name, x]) => ({ name, ...x })).sort((a, b) => b.by - a.by); for (const k of new Set(all.map((x) => x.kind))) kinds[k] = (kinds[k] ?? 0) + 1;
@@ -196,13 +196,13 @@ export function tryLift(id, seeds) {
   return { id, seeds, failed: bad.length, kinds, names, already: [...base.out.keys()], least: least && { name: least.name, change: said(least.v), size: Math.round(least.size * 100) / 100 }, strangest: bad.sort((a, b) => b.by - a.by).slice(0, 3).map(({ seed, what, v }) => ({ seed, what, change: said(v) })), ms: Math.round(performance.now() - t0) };
 }
 /** Load what loads; the rest is told, not hidden. */
-async function load(ids) { const cant = {}; for (const id of ids) { try { await loadLifts([id]); } catch (e) { cant[id] = e.message; } } return cant; }
+async function load(ids) { const cant        = {}; for (const id of ids) { try { await loadLifts([id]); } catch (e) { cant[id] = e.message; } } return cant; }
 
 if (!isMainThread && workerData?.chaos) {
   await load(workerData.ids); parentPort.on('message', (id) => { if (!id) return process.exit(0); let r; try { r = tryLift(id, workerData.seeds); } catch (e) { r = { id, broke: e.stack.split('\n').slice(0, 3).join(' ') }; } parentPort.postMessage(r); });
   parentPort.postMessage(null);
 } else if (process.argv[1]?.endsWith('lifts/chaos.mjs')) {
-  const args = process.argv.slice(2), val = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d), json = args.includes('--json'), seeds = +val('--seeds', 200), want = val('--lift') ? val('--lift').split(',') : FILES, cant = await load(want), ids = want.filter((id) => LIFTS[id]), t0 = performance.now();
+  const args = process.argv.slice(2), val = (n, d ) => (args.includes(n) ? args[args.indexOf(n) + 1] : d), json = args.includes('--json'), seeds = +val('--seeds', 200), want = val('--lift') ? val('--lift').split(',') : FILES, cant = await load(want), ids = want.filter((id) => LIFTS[id]), t0 = performance.now();
   if (args.includes('--show')) {
     const seed = +val('--show'), v = draw(seed), rows = ids.map((id) => { const lift = LIFTS[id], base = trouble(lift, {}); return { id, seed, change: said(v), wrong: [...trouble(lift, v, base).out].map(([name, x]) => ({ name, kind: x.kind, reads: x.reads })), already: [...base.out.keys()] }; });
     if (json) console.log(JSON.stringify(rows)); else for (const r of rows) console.log(`${r.id} seed ${seed}: ${r.change}\n  ${r.wrong.map((w) => `${w.kind}: ${w.name} ${w.reads}`).join('\n  ') || 'holds'}`);

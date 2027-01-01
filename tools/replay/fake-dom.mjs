@@ -39,9 +39,9 @@ function inert() {
 
 /**
  * Put a fake document, window bits and navigator on globalThis, once.
- * @returns {() => void} puts back whatever was there before
+ * @returns puts back whatever was there before
  */
-export function installFakeDom() {
+export function installFakeDom()             {
   const before = { document: globalThis.document, navigator: globalThis.navigator, localStorage: globalThis.localStorage };
   const els = new Map();
   globalThis.document = {

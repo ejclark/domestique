@@ -5,7 +5,7 @@
  * the smoke check landed, smoke-passed). Used by the auto-revert in
  * deploy.yml and by tools/rollback.sh.
  *
- *   node tools/rollback/last-green.mjs [--exclude <sha>] [--list n]
+ *   node tools/rollback/last-green.mts [--exclude <sha>] [--list n]
  *
  * Reads the Actions REST API through `gh api` (GH_TOKEN in CI).
  */
@@ -16,11 +16,9 @@ const REPO = process.env.GITHUB_REPOSITORY || 'ejclark/domestique';
 
 /**
  * Green push runs on main, newest first, skipping any sha in `exclude`.
- * @param {{head_sha: string, conclusion: string, event: string, head_branch: string, created_at: string}[]} runs
- * @param {string[]} [exclude] full or short shas to skip
- * @returns {{sha: string, at: string}[]}
- */
-export function greenBuilds(runs, exclude = []) {
+ * @param exclude full or short shas to skip
+ * */
+export function greenBuilds(runs                                                                                                  , exclude           = [])                              {
   const skip = (sha) => exclude.some((x) => x && sha.startsWith(x));
   const seen = new Set();
   return [...runs]

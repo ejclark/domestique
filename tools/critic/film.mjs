@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * A moment of a workout as a clip, at the TV's size, from the page itself: what moves can't be judged from a picture. The clock is
- * turned by hand (tools/rehearse/world.js), so every frame is there however slow the machine is.
+ * turned by hand (tools/rehearse/world.ts), so every frame is there however slow the machine is.
  *
- *   node tools/critic/film.mjs --root <checkout> --out clip.mp4 --moment set|rest|bench [--seconds 16] [--size 1920x1080] [--css "rules to add"]
+ *   node tools/critic/film.mts --root <checkout> --out clip.mp4 --moment set|rest|bench [--seconds 16] [--size 1920x1080] [--css "rules to add"]
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { laptop } from './walk.mjs';
 
 const FPS = 12;
 const a = process.argv.slice(2);
-const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+const opt = (f, d ) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
 const screen = `document.getElementById('live').dataset`;
 
 /** Up to the moment the clip begins. */
@@ -37,7 +37,7 @@ const dir = mkdtempSync(join(tmpdir(), 'film-'));
 try {
   const [width, height] = opt('--size', '1920x1080').split('x').map(Number);
   const device = { ...SIZES.tv, metrics: { ...SIZES.tv.metrics, width, height } };
-  const p = await open(cdp, site.url, { device, now: Date.UTC(2027, 0, 4, 15), path: 'strength.html?day=easy' });
+  const p = await open(cdp, site.url, { device, now: Date.UTC(2027, 0, 4, 15), path: 'strength.html?look=easy' });
   const h = hands(p, true);
   await h.tap('start'); await h.run(3);
   await h.press('#ask-box button:nth-of-type(1)');

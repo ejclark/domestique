@@ -6,7 +6,7 @@
  *   call), one per calendar quarter for the last four quarters;
  * - each readable ride's rolling FTP estimate (`icu_rolling_ftp`), the
  *   intervals.icu eFTP as it stood after that ride.
- * Strava-only rides carry neither, so they are left out (icu.js viaStrava).
+ * Strava-only rides carry neither, so they are left out (icu.ts viaStrava).
  * Pure: given answers and a clock, returns numbers and words.
  */
 import { viaStrava } from './icu.js';
@@ -20,9 +20,8 @@ const lastDay = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
 
 /**
  * The last four calendar quarters, oldest first, the newest cut at today.
- * @param {number} now today is the rider's own day @returns {{id: string, label: string, from: string, to: string}[]}
- */
-export function quarters(now) {
+ * @param now today is the rider's own day */
+export function quarters(now        )                                                          {
   const d = new Date(now);
   let y = d.getFullYear();
   let q = Math.floor(d.getMonth() / 3);
@@ -43,9 +42,8 @@ export const historyPath = (qs) => `/power-curves.json?type=Ride&curves=${qs.map
 
 /**
  * Bests per quarter at the history's lengths, matched by curve id (or order).
- * @returns {{label: string, bests: Record<number, number|null>}[]}
- */
-export function parseHistory(json, qs) {
+ * */
+export function parseHistory(json, qs)                                                        {
   const list = Array.isArray(json?.list) ? json.list : [];
   return qs.map((q, i) => {
     const c = list.find((x) => x?.id === q.id) ?? (list.length === qs.length ? list[i] : null);
@@ -60,9 +58,8 @@ export function parseHistory(json, qs) {
 
 /**
  * The eFTP after each readable ride, oldest first.
- * @returns {{day: string, w: number}[]}
- */
-export function eftpPoints(acts) {
+ * */
+export function eftpPoints(acts)                             {
   return (acts ?? [])
     .filter((a) => a && !viaStrava(a) && Number.isFinite(a.icu_rolling_ftp) && a.icu_rolling_ftp > 0 && a.start_date_local)
     .map((a) => ({ day: a.start_date_local.slice(0, 10), w: Math.round(a.icu_rolling_ftp) }))
@@ -77,9 +74,9 @@ const LEN = { 60: '1 min', 600: '10 min', 1200: '20 min', 3600: '1 hour' };
 
 /**
  * The headline: estimated FTP's peak and where it stands now, and why, in plain words.
- * @param {{day: string, w: number}[]} points @param {number|null} ftpSet the FTP set on intervals.icu
+ * @param ftpSet the FTP set on intervals.icu
  */
-export function eftpWords(points, ftpSet) {
+export function eftpWords(points                            , ftpSet             ) {
   if (!points.length) return { text: 'No estimated FTP yet: intervals.icu estimates it from rides with power that it can share.', peak: null, now: null };
   const peak = points.reduce((a, b) => (b.w > a.w ? b : a));
   const now = points[points.length - 1];

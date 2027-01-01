@@ -2,12 +2,12 @@
  * Write one blind-rider prompt per task: only what the rider sees (and just
  * heard) plus the question, never the answer key.
  *
- *   node tools/ux-eval/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch [15]]
+ *   node tools/ux-eval/render.mts [--bank tasks.json] [--out dir] [--ids live-01,sum-02] [--area live] [--batch [15]]
  *                                 [--slice 5 --round 11] [--personas beginner,pro,...] [--bank-personas] [--mode expert] [--seq legacy]
  *
  * --bank reads another task bank in the same format (default test/ux/tasks.json).
  *
- * Who rides (personas.mjs): --personas renders each task once per listed
+ * Who rides (personas.mts): --personas renders each task once per listed
  * persona that fits it (live-01--pro.md), so one task is ridden by a mix.
  * --batch mixes by default: each task gets one library persona, rotated,
  * so every batch meets several people. --bank-personas rides every task as
@@ -18,8 +18,8 @@
  *
  * --mode expert: the rider also names each friction point with its Nielsen
  * heuristic and severity 0-4 (a short primer comes with the prompt);
- * friction.mjs ranks them across riders, score.mjs ignores them. The primer
- * also carries the standing sweaty-hand criteria S1-S5 (sweaty.mjs).
+ * friction.mts ranks them across riders, score.mts ignores them. The primer
+ * also carries the standing sweaty-hand criteria S1-S5 (sweaty.mts).
  *
  * --seq legacy renders the ease question in our pre-Dec-19 words ("rate how
  * easy it was to find the answer, 1 very hard to 7 very easy") for a
@@ -28,7 +28,7 @@
  * 1 very difficult to 7 very easy), so our ease compares with published
  * benchmarks (average about 5.5). MeasuringU found stem variants equivalent
  * (0.07 points, n.s.), so old and new rounds stay comparable;
- * tools/metrics/rounds.mjs tags each round's `scale`.
+ * tools/metrics/rounds.mts tags each round's `scale`.
  *
  * --batch N also writes batch-1.md, batch-2.md...: N prompts each under one
  * instruction asking for a JSON array, ready to hand to one fresh rider each;
@@ -38,7 +38,7 @@
  *
  * --slice N --round R renders only the round's held-out slice: N tasks
  * spread across areas, rotating with R so every task comes up once every
- * ceil(bank / N) rounds (slice.mjs). Even rounds also run the full set.
+ * ceil(bank / N) rounds (slice.mts). Even rounds also run the full set.
  *
  * Default out is tools/ux-eval/out/ (not committed). See docs/ux-eval.md.
  */
@@ -81,20 +81,20 @@ export const EXPERT_PRIMER = [
   'Severity (Nielsen): 0 not a problem, 1 cosmetic, 2 minor (slows you), 3 major (you could get it wrong or give up), 4 catastrophe (you would ride wrongly or stop).',
   '"where" names the exact element or voice line ("Rest row: 110 W ceiling", "voice: Push above 212 watts"); "note" says what the rider expected and what they got, in one sentence. No friction: an empty list.',
   'Expert mode reply for a task: {"id", "persona" (if named), "answer", "ease", "friction": [{"heuristic": "H1"-"H10", "severity": 0-4, "where", "note"}]}.',
-  // standing sweaty-hand criteria (sweaty.mjs), every expert round from Dec 19
+  // standing sweaty-hand criteria (sweaty.mts), every expert round from Dec 19
   SWEATY_PRIMER,
 ].join('\n');
 
 /**
  * The prompt text for one task.
- * @param {object} task a tasks.json task
- * @param {Record<string, string>} personas the bank's personas block
- * @param {{as?: string|null, mode?: 'expert'|null, seq?: 'standard'|'legacy', page?: boolean}} [o] as: a library persona
- *   to ride as (personas.mjs), else the bank's own; mode expert adds friction;
+ * @param task a tasks.json task
+ * @param personas the bank's personas block
+ * @param o as: a library persona
+ *   to ride as (personas.mts), else the bank's own; mode expert adds friction;
  *   seq legacy uses the pre-Dec-19 ease wording; page draws a live ride as the page does, in
- *   Overview (screens.mjs glance), where the bank's keys still read the old Focus panels
+ *   Overview (screens.mts glance), where the bank's keys still read the old Focus panels
  */
-export function promptFor(task, personas, { as = null, mode = null, seq = 'standard', page = false } = {}) {
+export function promptFor(task       , personas                        , { as = null, mode = null, seq = 'standard', page = false }                                                                                      = {}) {
   const { screen, heard = [] } = SCREENS[task.screen]({ ...(page && task.screen === 'live' ? { glance: true } : {}), ...(task.state ?? {}) });
   return [
     `# Task ${task.id}${as ? ` (rider: ${as})` : ''}`,
@@ -127,9 +127,8 @@ export const ASK = 'Also, staying in this rider\'s shoes: what would make this s
 /**
  * The instruction above a batch, for a mode, whether tasks name a rider and
  * whether to ask the open opportunity question.
- * @param {{mode?: 'expert'|null, riders?: boolean, ask?: boolean, seq?: 'standard'|'legacy'}} [o]
  */
-export function batchHead({ mode = null, riders = false, ask = false, seq = 'standard' } = {}) {
+export function batchHead({ mode = null, riders = false, ask = false, seq = 'standard' }                                                                                     = {}) {
   const base = seq === 'legacy' ? BATCH_HEAD_LEGACY : BATCH_HEAD;
   if (!mode && !riders && !ask) return base;
   const who = riders ? ' Each task names its rider; be that person, including what annoys them.' : '';
@@ -143,12 +142,10 @@ export function batchHead({ mode = null, riders = false, ask = false, seq = 'sta
 
 /**
  * Who rides which task: [task, persona] pairs.
- * @param {object[]} tasks
- * @param {{personas?: string[]|null, mix?: boolean}} o personas: each task once
+ * @param o personas: each task once
  *   per listed persona that fits it; mix: one rotated persona per task
- * @returns {Array<[object, string|null]>}
- */
-export function riderPairs(tasks, { personas = null, mix = false } = {}) {
+ * */
+export function riderPairs(tasks         , { personas = null, mix = false }                                            = {})                              {
   if (personas) return tasks.flatMap((t) => personas.filter((p) => fits(p, t.persona)).map((p) => [t, p]));
   if (mix) return mixFor(tasks).map((p, i) => [tasks[i], p]);
   return tasks.map((t) => [t, null]);

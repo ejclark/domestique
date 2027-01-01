@@ -3,7 +3,7 @@
  * Does a workout notice when the 3D lifter goes? A whole workout by voice, once with the flat figure and once for every way 3D can fail,
  * on the test's own clock; what is saved must be the same to the last number. The graphics card's drawing is left out (it is not what is
  * asked here), so it runs anywhere; everything up to it is real.
- *   node tools/lifter3d/in-app.mjs [mid-set,mid-rest,..] [--json]
+ *   node tools/lifter3d/in-app.mts [mid-set,mid-rest,..] [--json]
  */
 import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
@@ -11,7 +11,7 @@ import { worldSource } from '../rehearse/world.js';
 import { lifter } from '../rehearse/lifter.js';
 
 const NO_DRAWING = `for (const c of [WebGL2RenderingContext]) for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) c.prototype[f] = function () { if (window.breakIt) throw new Error('the graphics driver broke'); };`;
-/** Ways to go wrong. mode: the switch in the address; before: put in the page first; when: the moment to act, act: what happens then; why: what in3d.js must say. */
+/** Ways to go wrong. mode: the switch in the address; before: put in the page first; when: the moment to act, act: what happens then; why: what in3d.ts must say. */
 export const WAYS = {
   flat: { mode: 'flat' },
   'all of it in 3D': { mode: '3d-any', stays: true, man: 'drawn' },
@@ -31,7 +31,7 @@ const SETUP = `localStorage.setItem('ride-coach:claude', 'sk-ant-fake-not-real')
 const bare = (x) => JSON.parse(JSON.stringify(x, (k, v) => (['at', 'id', 'start', 'end', 'startedAt', 'endedAt', 'savedAt', 'from', 'to'].includes(k) ? undefined : v)));
 
 export async function walk(base, way) {
-  const w = WAYS[way], p = await open(`${base}strength.html?day=easy&lifter=${w.mode}`, 900, 560, { before: `${worldSource({})};${NO_DRAWING};${w.before ?? ''};if (!localStorage.getItem('domestique:strength:v2')) { ${SETUP} }`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const w = WAYS[way], p = await open(`${base}strength.html?look=easy&lifter=${w.mode}`, 900, 560, { before: `${worldSource({})};${NO_DRAWING};${w.before ?? ''};if (!localStorage.getItem('domestique:strength:v2')) { ${SETUP} }`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   try {
     const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
     for (let i = 0; i < 240; i++) { const s = await state(); if (s.ready || s.why || w.mode === 'flat' || (w.never && i > 8)) break; await new Promise((ok) => setTimeout(ok, 250)); }
@@ -60,7 +60,7 @@ export function faults(got, flat) {
   return out;
 }
 if (process.argv[1]?.endsWith('in-app.mjs')) {
-  const only = process.argv[2] && !process.argv[2].startsWith('--') ? Object.keys(WAYS).filter((w) => w !== 'flat' && process.argv[2].includes(w)) : Object.keys(WAYS).slice(1), site = await serve(), all = {}, todo = ['flat', ...only];
+  const only = process.argv[2] && !process.argv[2].startsWith('--') ? Object.keys(WAYS).filter((w) => w !== 'flat' && process.argv[2].includes(w)) : Object.keys(WAYS).slice(1), site = await serve(), all        = {}, todo = ['flat', ...only];
   const lane = async () => { for (let way = todo.shift(); way; way = todo.shift()) { const t = Date.now(); all[way] = await walk(site.url, way).catch((e) => ({ way, saved: [], errors: [String(e)], end: {}, seen: {} })); all[way].took = Math.round((Date.now() - t) / 1000); } };
   await Promise.all(Array.from({ length: 4 }, lane));
   let bad = 0; for (const way of ['flat', ...only]) { const f = faults(all[way], all.flat); bad += f.length; console.log(`${f.length ? 'FAULT' : 'ok   '} ${way}: ${all[way].sets} sets, ${all[way].saved[0]?.setsDone ?? 0} saved; 3D on screen ${Math.round((all[way].seen.solid ?? 0) / 10)} s, flat ${Math.round((all[way].seen.flat ?? 0) / 10)} s; ${all[way].end.why || 'no stop'} (${all[way].took} s)${f.map((x) => `\n        ${x}`).join('')}`); }

@@ -4,7 +4,7 @@
  *
  * Which pages: every .html the build ships, read from the source it was built from, so a rollback to a commit without a
  * page doesn't look for it. READY says how each page shows that its script ran; a shipped page with no line here fails
- * test/ship/smoke.test.js, so a new page can't go live unchecked.
+ * test/ship/smoke.test.ts, so a new page can't go live unchecked.
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,25 +18,27 @@ export const READY = {
   'dinner.html': `Boolean(document.querySelector('#app [data-act]'))`,
   'devices.html': `document.getElementById('devices').children.length > 0`,
   'index.html': `document.querySelectorAll('#apps a').length > 1`,
-  'parts.html': `document.getElementById('gallery').children.length > 0`,
   'hear.html': `document.documentElement.dataset.ready === 'hear'`,
+  'two-mics.html': `document.documentElement.dataset.ready === 'two-mics'`,
+  'how-said.html': `document.documentElement.dataset.ready === 'how-said'`,
+  'how-said-talk.html': `document.documentElement.dataset.ready === 'how-said-talk'`,
   'pulse.html': `/\\d/.test(document.getElementById('cadence-real').textContent)`,
 };
 
 /** Pages only an older commit ships: a rollback to one opens them too. */
 const BEFORE = { 'apps.html': READY['index.html'] };
 
-/** The pages built from a source folder that the smoke ride doesn't open (before ADR 0057 the ride page was index.html). @param {string} src @returns {string[]} */
-export const otherPages = (src) => readdirSync(src).filter((f) => f.endsWith('.html') && f !== (existsSync(join(src, 'ride.html')) ? 'ride.html' : 'index.html')).sort();
+/** The pages built from a source folder that the smoke ride doesn't open (before ADR 0057 the ride page was index.html). */
+export const otherPages = (src        )           => readdirSync(src).filter((f) => f.endsWith('.html') && f !== (existsSync(join(src, 'ride.html')) ? 'ride.html' : 'index.html')).sort();
 
 /**
  * Open each page as the owner's Pixel 6, side by side in one Chrome: it must be this build's (its sheets carry `sha7`),
  * draw itself and raise no error. A page that doesn't is opened again until `retryMs` is up, since Pages' edges can serve
  * an old file for a while. No page gets longer than `ms` a time, even one that hangs: a check that never ends would
  * never put the last green build back.
- * @param {string} base site URL, ending in / @param {string[]} pages @returns {Promise<Record<string, string>>} page to 'pass' or 'fail: why'
+ * @param base site URL, ending in / @returns page to 'pass' or 'fail: why'
  */
-export async function openPages(base, pages, { chrome = 'google-chrome', sha7 = '', retryMs = 60000, gap = 3000, ms = 15000 } = {}) {
+export async function openPages(base        , pages          , { chrome = 'google-chrome', sha7 = '', retryMs = 60000, gap = 3000, ms = 15000 }                                                                                  = {})                                  {
   if (!pages.length) return {};
   const until = Date.now() + retryMs;
   const browser = await launch(chrome).catch(() => launch(chrome));

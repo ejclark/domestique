@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Learns which words sound said to a trainer and which to anybody else, from made-up lines of both (test/fixtures/to-whom.json), and writes
- * them to src/strength/to-whom.js (ADR 0100). A plain logistic fit on words and pairs of words; the same file gives the same weights.
+ * them to src/strength/to-whom.ts (ADR 0100). A plain logistic fit on words and pairs of words; the same file gives the same weights.
  *
- *   node tools/rehearse/word-weights.mjs            write the weights
- *   node tools/rehearse/word-weights.mjs --check    each source of lines left out in turn: how many of its lines are known at 2, 5 and 10% of the others'
+ *   node tools/rehearse/word-weights.mts            write the weights
+ *   node tools/rehearse/word-weights.mts --check    each source of lines left out in turn: how many of its lines are known at 2, 5 and 10% of the others'
  *
  * The weights decide whether to ask "Was that for me?", and whether the next set is said aloud (next). With nobody else heard they also decide what is only talk
  * and may be answered. Nothing that changes the workout happens on them.
@@ -28,12 +28,12 @@ function shuffled(list, seed) {
   return out;
 }
 
-/** @param {string[]} to said to the trainer @param {string[]} not said to somebody else @returns {{bias: number, weights: Record<string, number>}} */
-export function fit(to, not, most = MOST) {
+/** @param to said to the trainer @param not said to somebody else */
+export function fit(to          , not          , most = MOST)                                                  {
   const seen = new Map();
   for (const l of [...to, ...not]) for (const p of parts(l)) seen.set(p, (seen.get(p) ?? 0) + 1);
   const rows = [...to.map((l) => [l, 1]), ...not.map((l) => [l, 0])].map(([l, y]) => [parts(l).filter((p) => seen.get(p) > 1), y]);
-  const w = {};
+  const w        = {};
   let bias = 0;
   for (let e = 0; e < PASSES; e += 1) {
     const step = 0.3 / (1 + e * 0.1);
@@ -70,6 +70,6 @@ if (run && process.argv.includes('--check')) {
     for (const [p, v] of Object.entries(m.weights)) { const x = `${JSON.stringify(p)}: ${v}`; if (lines.length && lines.at(-1).length + x.length < 176) lines[lines.length - 1] += `, ${x}`; else lines.push(x); }
     return `  ${kind}: { bias: ${m.bias}, weights: {\n${lines.map((l) => `    ${l},`).join('\n')}\n  } },`;
   });
-  writeFileSync(OUT, `/** Written by tools/rehearse/word-weights.mjs from test/fixtures/to-whom.json: don't edit. Over nothing, the words of somebody saying that to a trainer. */\nexport const TO_WHOM = {\n${body.join('\n')}\n};\n`);
+  writeFileSync(OUT, `/** Written by tools/rehearse/word-weights.mts from test/fixtures/to-whom.json: don't edit. Over nothing, the words of somebody saying that to a trainer. */\nexport const TO_WHOM = {\n${body.join('\n')}\n};\n`);
   console.log('weights written');
 }

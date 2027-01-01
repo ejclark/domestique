@@ -5,7 +5,7 @@
  * shins, hands on the side handles beside the hips. The rep starts with the
  * knees well bent, straightens without snapping into lockout, and lowers under
  * control. The feet hang under the roller on purpose (hangs() lists them for
- * the foot check). The bench and the lever: leg-bench.js. Move file format:
+ * the foot check). The bench and the lever: leg-bench.ts. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues; the pegs, handles
  * and "knees in line with the pivot" are from the maker's pages (leg-attachment).
  */
@@ -40,7 +40,7 @@ const PLATE_IN_HAND = (j) => add(j.near.wrist, [-9, 2]); // held by its rim, clo
 const cards = {
   setup: {
     pose: low,
-    // no way-in loop (getin.js): step 1 loads the pegs standing beside the bench, so the bench would jump
+    // no way-in loop (getin.ts): step 1 loads the pegs standing beside the bench, so the bench would jump
     // and the plate leave the hands half way; the two stills say it better
     loop: false,
     frames: [

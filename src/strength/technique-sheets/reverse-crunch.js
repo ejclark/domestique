@@ -1,4 +1,4 @@
-/** Reverse crunch. How to read a sheet: index.js. */
+/** Reverse crunch. How to read a sheet: index.ts. */
 export default {
   id: 'reverse-crunch',
   job: 'Build the front of the belly: the hips curl up off the floor toward the ribs, without the legs swinging.',

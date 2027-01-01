@@ -1,6 +1,6 @@
 /**
  * The pulling lifts' pictures (moves: row, cs-row, ...; helpers in
- * figure-pulls.js). The shared checks live in technique.test.js; these pin
+ * figure-pulls.ts). The shared checks live in technique.test.ts; these pin
  * what a pull needs on top: the lime it paints itself is a muscle the
  * library says the lift works and shows only on the rep cards, and each
  * lift's key positions (the elbow ends by the ribs, the arm hangs long at
@@ -124,7 +124,7 @@ test('hinges (dumbbell RDL, single-leg RDL, bent-over row): weight over mid-foot
       assert.ok(Math.abs(hand[0] - midFoot) <= 10, // in front of the legs, not in them: the legs' own thickness puts it a little ahead of mid-foot
          `${id} ${c}: weight ${hand[0].toFixed(1)} over mid-foot ${midFoot.toFixed(1)}`);
       const k = kneeDeg(j, j.near);
-      // the RDLs keep a small bend while the hips go straight back, so the shin comes upright (technique-sheets/rdl.js); a knee held in place made it a squat
+      // the RDLs keep a small bend while the hips go straight back, so the shin comes upright (technique-sheets/rdl.ts); a knee held in place made it a squat
       if (id === 'ez-row') assert.ok(k > 135 && k < 176, `${id} ${c}: knee soft (${k.toFixed(1)}°), not locked or squatting`);
       else {
         const shin = (Math.atan2(j.near.knee[0] - j.near.ankle[0], j.near.ankle[1] - j.near.knee[1]) * 180) / Math.PI;

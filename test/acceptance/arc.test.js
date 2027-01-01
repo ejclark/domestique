@@ -1,5 +1,5 @@
 /**
- * The workout's arc, as a rider hears it (src/arc.js, arc evals W-1..W-5):
+ * The workout's arc, as a rider hears it (src/arc.ts, arc evals W-1..W-5):
  * the last interval is called the last, an interval with room left says so as
  * the next one starts, a rest speaks only when heart rate stays up, a fade is
  * called once, and the closing line carries one thing from this ride. Answer keys sit on both

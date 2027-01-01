@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * The lifter from any side in the running workout (../../src/strength/look-round.js): said, dragged and pressed, in a rest and in a set, with a picture after each, and proof that
+ * The lifter from any side in the running workout (../../src/strength/look-round.ts): said, dragged and pressed, in a rest and in a set, with a picture after each, and proof that
  * the set and the clock never heard of it. Made-up lifter, made-up time.
- *   node tools/lifter3d/around-app.mjs --out <dir> [--lifts split-squat,row] [--size 1512x860]
+ *   node tools/lifter3d/around-app.mts --out <dir> [--lifts split-squat,row] [--size 1512x860]
  *   ... --buttons     only the buttons for a view, in a rest and in a set of each lift: do they stand clear of him all through the rep? Laptop and TV.
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -15,7 +15,7 @@ const arg = (name, or) => { const i = process.argv.indexOf(`--${name}`); return 
 const out = arg('out', 'around-app'), ids = arg('lifts', 'split-squat,row').split(','), [W, H] = arg('size', '1512x860').split('x').map(Number);
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 mkdirSync(out, { recursive: true });
-const site = await serve(), p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const site = await serve(), p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
 await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {

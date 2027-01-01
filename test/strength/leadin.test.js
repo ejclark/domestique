@@ -1,7 +1,7 @@
 /**
- * The way in from standing (src/strength/leadin.js), checked the way it is
- * played: every lift that has one, every 1% of every step, by realism.js
- * (could a body and its gear move so?) and lead-rules.js (could someone copy
+ * The way in from standing (src/strength/leadin.ts), checked the way it is
+ * played: every lift that has one, every 1% of every step, by realism.ts
+ * (could a body and its gear move so?) and lead-rules.ts (could someone copy
  * it from where they stand?). The controls plant each fault in a good clip.
  */
 import { test } from 'node:test';
@@ -16,7 +16,7 @@ import { gearIn } from '../../src/strength/rig.js';
 import { judge, clips } from './realism.js';
 import { leadFaults, centre } from './lead-rules.js';
 
-setLook('flat'); // the rules read the plain figure's shapes; every look paints the same joints (realism.test.js)
+setLook('flat'); // the rules read the plain figure's shapes; every look paints the same joints (realism.test.ts)
 const engine = { card, getin };
 const all = Object.keys(LEADS).map((id) => fromStart(MOVES[id]));
 const wayOf = (m) => clips(m, engine).filter((c) => c.clip === 'way in');

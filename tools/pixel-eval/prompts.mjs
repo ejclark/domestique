@@ -2,11 +2,11 @@
 /**
  * Pixel riders, step 2: one blind-rider prompt per task and theme that points
  * at the task's phone screenshot instead of describing the screen in text.
- * Same persona, place and question as the text prompts (render.mjs), same
+ * Same persona, place and question as the text prompts (render.mts), same
  * reply format as .claude/agents/blind-rider.md, never the answer key and
  * never the page's text (the rider has to read the picture).
  *
- *   node tools/pixel-eval/prompts.mjs [--manifest out/manifest.json] [--images dir] [--out dir] [--themes day,night] [--batch 5]
+ *   node tools/pixel-eval/prompts.mts [--manifest out/manifest.json] [--images dir] [--out dir] [--themes day,night] [--batch 5]
  *
  * --images is where the PNGs are as the rider will open them (default: the
  * manifest's folder); paths in the prompts are absolute. --batch N also writes
@@ -24,17 +24,16 @@ export const HEAD = 'You are a blind test rider for a cycling app. Each task bel
 
 /**
  * The prompt text for one task's screenshot.
- * @param {object} task a tasks.json task
- * @param {Record<string, string>} personas
- * @param {{image: string, heard?: Array<{ago: number, text: string}>}} shot image: absolute path
+ * @param task a tasks.json task
+ * @param shot image: absolute path
  */
-export function promptFor(task, personas, shot) {
+export function promptFor(task       , personas                        , shot                                                             ) {
   const heard = shot.heard ?? [];
   return [
     `# Task ${task.id}`,
     '',
     `Who you are: ${personas[task.persona]}`,
-    // `where` is for the scorer and can give the answer away, so the rider gets `context` or its first two parts (as render.mjs)
+    // `where` is for the scorer and can give the answer away, so the rider gets `context` or its first two parts (as render.mts)
     `Where you are: ${task.context ?? task.where.split(',').slice(0, 2).join(',')}. This is a phone app that coaches a bike ride by voice.`,
     '',
     `What the phone screen shows: open this image and look at it: ${shot.image}`,
@@ -48,11 +47,9 @@ export function promptFor(task, personas, shot) {
 
 /**
  * Every prompt for a manifest: [{id, theme, file, text}], shots that failed left out.
- * @param {{tasks: object[]}} m the shoot manifest
- * @param {{tasks: object[], personas: object}} bank
- * @param {{images: string, themes?: string[]}} o
- */
-export function promptsFor(m, bank, { images, themes }) {
+ * @param m the shoot manifest
+ * */
+export function promptsFor(m                  , bank                                   , { images, themes }                                     ) {
   return m.tasks
     .filter((s) => s.ok && (!themes || themes.includes(s.theme)))
     .map((s) => {

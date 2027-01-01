@@ -1,6 +1,6 @@
 /**
  * A ride at a desk: a computer's microphone in the same room as its speakers, so Chrome hears the coach and the rider
- * as one stream (wired.mjs hears only the rider, as a headset does). The recogniser here does what Chrome's does on a
+ * as one stream (wired.mts hears only the rider, as a headset does). The recogniser here does what Chrome's does on a
  * computer: words show as they come, a pause closes the line, and a line holds whoever spoke before that pause. Nobody here
  * knows what Chrome writes when two voices overlap, so there are two guesses: near, the rider drowns the coach out; even, every
  * word of both in the order said, which is worse than a real microphone.
@@ -12,9 +12,9 @@ export const PAUSE_MS = 700;
 /** A person's pace: 170 words a minute. */
 const WORD_MS = 350;
 
-/** @param {object} [o] as wired(); hears: 'near' or 'even' (above), or 'headset': the coach never reaches the microphone;
+/** @param o as wired(); hears: 'near' or 'even' (above), or 'headset': the coach never reaches the microphone;
  * garbled: these of the coach's words, by place in its line, come back as something else */
-export function desk({ hears = 'near', garbled = [], ...o } = {}) {
+export function desk({ hears = 'near', garbled = [], ...o }        = {}) {
   const r = wired(o);
   const rider = []; // { at, w }
   const spans = []; // when the rider was talking
@@ -43,8 +43,8 @@ export function desk({ hears = 'near', garbled = [], ...o } = {}) {
     }
   };
   const wait = async (ms) => { for (const end = r.now() + ms; r.now() < end;) { await r.wait(100); listen(); } };
-  /** The rider says this, starting now. "..." is a pause of a second. @returns {Promise<{from: number, to: number}>} */
-  const talks = async (text) => {
+  /** The rider says this, starting now. "..." is a pause of a second. */
+  const talks = async (text)                                      => {
     const start = r.now();
     let at = start;
     for (const w of text.split(' ')) {

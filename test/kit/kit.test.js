@@ -19,9 +19,9 @@ test('the brief carries every rule an orchestrator used to type', () => {
     setup('p999'),
     'git -c user.name=Claude -c user.email=noreply@anthropic.com commit',
     '`Co-Authored-By` trailer your session gives you',
-    'node tools/ci/push.mjs', 'Rules index at the top of LESSONS.md',
-    'node tools/loop/reviewers.mjs --show',
-    'node tools/kit/close.mjs --sha <sha>`', 'or a GitHub issue, never a list',
+    'node tools/ci/push.mjs', 'node tools/kit/lessons.mts --rules',
+    'node tools/loop/reviewers.mts --show',
+    'node tools/kit/close.mts --sha <sha>`', 'or a GitHub issue, never a list',
     'Edit only tools/x/*', 'never src/',
     'Never open rider answers', 'held-out banks', 'mcp__hearthbot__', 'Final message (under 200 words)',
   ]) assert.ok(b.includes(must), `missing: ${must}`);
@@ -52,7 +52,7 @@ test('close wants a sha, and names the lenses that sha needs; nothing is written
   assert.throws(() => close({ sha: 'not-a-sha' }), /--sha/);
   const dir = mkdtempSync(join(tmpdir(), 'close-cli-'));
   try {
-    // A history of its own: two commits that touch tools/ci/push.mjs, which routes to the systems lens. This repo's newest one
+    // A history of its own: two commits that touch tools/ci/push.mts, which routes to the systems lens. This repo's newest one
     // could be any size (PR 28's merge of main was 472 lines he loads, and close-out rightly held it), and CI has no history at all.
     const repo = join(dir, 'repo');
     mkdirSync(join(repo, 'tools', 'ci'), { recursive: true });
@@ -61,7 +61,7 @@ test('close wants a sha, and names the lenses that sha needs; nothing is written
     git('init', '-q');
     for (const n of [1, 2]) { writeFileSync(join(repo, 'tools', 'ci', 'push.mjs'), `export const n = ${n};\n`); git('add', '.'); git('commit', '-q', '-m', `push ${n}`); }
     const sha = git('rev-parse', '--short=7', 'HEAD');
-    const env = { ...process.env, GIT_DIR: join(repo, '.git') }; // close.mjs reads its commits from there
+    const env = { ...process.env, GIT_DIR: join(repo, '.git') }; // close.mts reads its commits from there
     const said = execFileSync('node', ['tools/kit/close.mjs', '--sha', sha, '--done', join(dir, 'done.jsonl')], { cwd: root, env }).toString();
     assert.match(said, /- systems \(walk it yourself\)/);
     assert.ok(!existsSync(join(dir, 'done.jsonl')), 'nothing he would notice, so nothing to ask');

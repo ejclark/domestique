@@ -14,8 +14,8 @@ export const PEEK_SEC = ONE * PEEK.turns + PEEK.ready;
 
 const ease = (u) => u * u * u * (u * (u * 6 - 15) + 10);
 
-/** @param {number} sec since it was asked for @returns {{k: number, back: boolean, turn: number, over: boolean}} */
-export function peekAt(sec) {
+/** @param sec since it was asked for */
+export function peekAt(sec        )                                                          {
   const t = Math.min(Math.max(sec, 0), PEEK_SEC), turn = Math.min(PEEK.turns - 1, Math.floor(t / ONE)), over = sec >= PEEK_SEC;
   let left = t - turn * ONE - PEEK.ready;
   if (left <= 0) return { k: 0, back: false, turn, over };

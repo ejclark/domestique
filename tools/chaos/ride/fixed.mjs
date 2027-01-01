@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * The small fixed set (ADR 0098): a handful of short rides, each made of the trouble that once broke the page, ridden at every
- * push where there is a Chrome (test/acceptance/chaos-ride.test.js). And the proof that they catch: each of PLANTS puts a bug
+ * push where there is a Chrome (test/acceptance/chaos-ride.test.ts). And the proof that they catch: each of PLANTS puts a bug
  * we already fixed back into a copy, and its ride has to raise the rule it broke.
  *
- *   node tools/chaos/ride/fixed.mjs            the set: silent and 0 when every ride holds
- *   node tools/chaos/ride/fixed.mjs --plants   the proof: 1 when an old bug gets through
+ *   node tools/chaos/ride/fixed.mts            the set: silent and 0 when every ride holds
+ *   node tools/chaos/ride/fixed.mts --plants   the proof: 1 when an old bug gets through
  */
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -54,8 +54,8 @@ export const PLANTS = [
   { bug: 'a ride saved after the page was closed loses its workout (Dec 26)', file: 'src/ride-keep.js', fix: /const ran = workoutOf\(data, ftp\);/, was: 'const ran = null;', ride: 13, rule: 'wrong-record' },
 ];
 
-/** Every fixed ride, twice at most: a real break shows again. @returns {Promise<string[]>} what broke */
-export async function hold({ root = ROOT, jobs = 3 } = {}) {
+/** Every fixed ride, twice at most: a real break shows again. @returns what broke */
+export async function hold({ root = ROOT, jobs = 3 }                                = {})                    {
   const pool = await stable({ root, jobs });
   const bad = [];
   try {
@@ -71,8 +71,8 @@ export async function hold({ root = ROOT, jobs = 3 } = {}) {
   return bad;
 }
 
-/** Put each old bug back in a copy and ride its ride. @returns {Promise<{bug: string, caught: boolean, why: string}[]>} */
-export async function prove({ root = ROOT } = {}) {
+/** Put each old bug back in a copy and ride its ride. */
+export async function prove({ root = ROOT }                 = {})                                                         {
   return Promise.all(PLANTS.map(async (p) => {
     const copy = mkdtempSync(join(tmpdir(), 'chaos-plant-'));
     cpSync(root, copy, { recursive: true, filter: (f) => !/[\\/](\.git|node_modules|test|docs|metrics|\.claude|tools)([\\/]|$)/.test(f.slice(root.length)) });

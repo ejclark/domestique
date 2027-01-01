@@ -9,7 +9,8 @@ import { SYSTEMS } from '../../src/today/systems.js';
 import { dayOf, dayText, fitLine, isItem, leadOf, reasons, timeText, whenText } from '../../src/today/day.js';
 import { cleanWeek, loadWeek, saveWeek, plannedOn, timeOn, WEEK_KEY } from '../../src/today/week.js';
 import { drawDay, drawOne, drawWeek } from '../../src/today/draw.js';
-import { freshWellness, keptWellness, readDay } from '../../src/today/main.js';
+import { freshWellness, readDay } from '../../src/today/main.js';
+import { keptWellness } from '../../src/ride-pick.js';
 import { workoutSvg } from '../../src/strength/body-map.js';
 import { nightsSvg } from '../../src/today/sleep.js';
 import { aimText } from '../../src/today/ride.js';
@@ -23,8 +24,8 @@ const WEEK = { set: true, lift: { days: [1, 3], at: '06:30', weekend: '' }, ride
 const phone = (o = {}) => { const s = memoryStorage(); for (const [k, v] of Object.entries(o)) s.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return s; };
 const NIGHTS = Array.from({ length: 60 }, (_, i) => ({ day: new Date(Date.UTC(2026, 11, 22 - i)).toISOString().slice(0, 10), hrv: 60 + (i % 5), rhr: 50, sleepSecs: i ? 7 * 3600 : 6 * 3600 + 1200, sleepScore: 80 }));
 /** What the page reads on a phone holding `kept`, at a moment. */
-const read = ({ kept = { [WEEK_KEY]: WEEK }, rides = [], wellness = [], now = at(7), ahead } = {}) => readDay({ storage: phone(kept), rides, wellness, nowMs: now, ahead });
-const today = (o) => { const ctx = read(o); return { ctx, day: dayOf(ctx, SYSTEMS), get html() { return drawDay(this.day, { now: ctx.now, date: 'Tue Dec 22', set: ctx.week.set, tomorrow: [] }); } }; };
+const read = ({ kept = { [WEEK_KEY]: WEEK }, rides = [], wellness = [], now = at(7), ahead }                                                                      = {}) => readDay({ storage: phone(kept), rides, wellness, nowMs: now, ahead });
+const today = (o ) => { const ctx = read(o); return { ctx, day: dayOf(ctx, SYSTEMS), get html() { return drawDay(this.day, { now: ctx.now, date: 'Tue Dec 22', set: ctx.week.set, tomorrow: [] }); } }; };
 const names = (day) => day.items.map((x) => x.name);
 
 test('what is next: on a day with both, the morning lift leads, and the day reads in order', () => {
@@ -33,7 +34,7 @@ test('what is next: on a day with both, the morning lift leads, and the day read
   assert.equal(day.lead.id, 'lift');
   assert.equal(whenText(day.lead, { lead: day.lead, now: ctx.now }), 'now', '30 minutes ahead already counts as now');
   assert.match(html, /Lift now/);
-  assert.match(html, /href="strength\.html\?day=/);
+  assert.match(html, /href="strength\.html"/);
   assert.equal(html.match(/<a class="td-go"/g).length, 1, 'one filled button a screen');
   assert.match(dayText(day, ctx.now), /^Slept.*\n> Lift · now · \d+ min · .+\nWork · 9:00 AM · until 5:00 PM\nRide · 6:00 PM · /);
 });
@@ -174,6 +175,18 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(saveWeek({ setItem() { throw new Error('full'); } }, WEEK), false);
   assert.match(drawWeek(WEEK, { failed: true }), /role="alert"/);
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);
+});
+
+test('the usual week asks for lifting days only where the answer is used: a plan with days of its own asks for the hour', () => {
+  const four = { [WEEK_KEY]: WEEK, [KEY]: { days: 4, daysAt: 1, startAt: at(0, 0, 21), planAt: at(0, 0, 21), sessions: [] } }, lifts = (kept, d) => read({ kept, now: at(7, 0, d) });
+  assert.equal(lifts(four, 22).planned, true); assert.equal(read().planned, false, 'three days a week: the usual week is where its days come from');
+  const html = drawWeek(WEEK, { planned: true });
+  assert.deepEqual([html.match(/data-kind="lift"/g), html.match(/data-kind=/g).length, /id="wk-lift-at"[^>]*value="06:30"/.test(html)], [null, 14, true]);
+  assert.match(html, /Your lifting plan has its own days\./);
+  for (const d of [21, 22, 23, 24, 25, 26, 27]) { // whatever was ticked before, Today says the same: that is why it isn't asked
+    const say = (days) => JSON.stringify(dayOf(lifts({ ...four, [WEEK_KEY]: { ...WEEK, lift: { ...WEEK.lift, days } } }, d), SYSTEMS).items.filter((x) => x.id.startsWith('lift')).map((x) => [x.name, x.when]));
+    assert.equal(say([]), say([0, 1, 2, 3, 4, 5, 6]), `Dec ${d}`);
+  }
 });
 
 test('opening the page writes nothing: rides, lifts and settings are only read', () => {

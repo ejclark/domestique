@@ -10,8 +10,8 @@
  * Also keeps the last minute of heart rate, for the recovery readout:
  * "down 14 bpm in 30 s".
  *
- * Pure: the page work is in hero.js (marking the big tile) and
- * dial-target.js (calling this once a second).
+ * Pure: the page work is in hero.ts (marking the big tile) and
+ * dial-target.ts (calling this once a second).
  */
 
 /** How far back the recovery readout looks, and the least drop worth saying. */
@@ -21,21 +21,20 @@ const KEEP_MS = 60000;
 
 /**
  * The metric a phase is about.
- * @param {string|null} kind step kind ('warmup', 'work', 'rest', 'cooldown', ...) or null on a steady ride
- * @param {'hr'|'power'} mode the coached metric
- * @returns {'hr'|'power'}
- */
-export function phaseHero(kind, mode) {
+ * @param kind step kind ('warmup', 'work', 'rest', 'cooldown', ...) or null on a steady ride
+ * @param mode the coached metric
+ * */
+export function phaseHero(kind             , mode              )               {
   return kind === 'rest' ? 'hr' : mode;
 }
 
 /**
  * Heart rate drop over the last RECOVERY_MS, once there's that much history.
- * @param {Array<[number, number]>} samples [ms, bpm], oldest first
- * @param {number} now ms
- * @returns {number|null} bpm dropped (positive), or null if too little data or not falling
+ * @param samples [ms, bpm], oldest first
+ * @param now ms
+ * @returns bpm dropped (positive), or null if too little data or not falling
  */
-export function recoveryDrop(samples, now) {
+export function recoveryDrop(samples                         , now        )              {
   if (!samples.length) return null;
   const from = samples.find(([t]) => t >= now - RECOVERY_MS);
   const last = samples[samples.length - 1];
@@ -44,8 +43,8 @@ export function recoveryDrop(samples, now) {
   return drop >= MIN_DROP ? drop : null;
 }
 
-/** Plain words for a recovery drop. @param {number|null} drop */
-export const recoveryText = (drop) => (drop ? `▼ ${drop} bpm in 30 s` : '');
+/** Plain words for a recovery drop. */
+export const recoveryText = (drop             ) => (drop ? `▼ ${drop} bpm in 30 s` : '');
 
 let pick = null; // { hero, step }
 let current = null; // the step focusHero last saw
@@ -60,18 +59,16 @@ export function resetFocus() {
 
 /**
  * The rider tapped a tile: lead with it for the rest of this step.
- * @param {'hr'|'power'} hero
- */
-export function pickHero(hero) {
+ * */
+export function pickHero(hero              ) {
   pick = { hero, step: current };
 }
 
 /**
  * The lead for this second: the rider's pick while its step lasts, else the phase's.
- * @param {object|null} step current step, or null on a steady ride
- * @param {'hr'|'power'} mode
- */
-export function focusHero(step, mode) {
+ * @param step current step, or null on a steady ride
+ * */
+export function focusHero(step            , mode              ) {
   current = step;
   if (pick && pick.step === step) return pick.hero;
   pick = null;
@@ -80,10 +77,9 @@ export function focusHero(step, mode) {
 
 /**
  * Note a heart rate reading and return the recovery drop.
- * @param {number} now ms
- * @param {number|null} hr
- */
-export function noteHr(now, hr) {
+ * @param now ms
+ * */
+export function noteHr(now        , hr             ) {
   if (hr) hrs.push([now, hr]);
   while (hrs.length && hrs[0][0] < now - KEEP_MS) hrs.shift();
   return recoveryDrop(hrs, now);

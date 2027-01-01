@@ -20,11 +20,10 @@ export const AGREE_PER_HOUR = 10;
 export const MIN_CHECK_MS = 20 * 60000;
 
 /**
- * @param {{tss: number|null, hr: number|null, movingMs: number, hardEfforts: number}} r
+ * @param r
  *   hardEfforts: efforts above FTP, which heart rate can't follow
- * @returns {{hr: number, kind: 'agree'|'lags'|'hr-low'|'hr-high'}|null}
- */
-export function loadCheck({ tss, hr, movingMs, hardEfforts }) {
+ * */
+export function loadCheck({ tss, hr, movingMs, hardEfforts }                                                                            )                                                             {
   if (!Number.isFinite(tss) || !Number.isFinite(hr) || movingMs < MIN_CHECK_MS) return null;
   const gap = (hr - tss) / (movingMs / 3600000);
   if (Math.abs(gap) <= AGREE_PER_HOUR) return { hr, kind: 'agree' };
@@ -32,8 +31,8 @@ export function loadCheck({ tss, hr, movingMs, hardEfforts }) {
   return { hr, kind: 'hr-high' };
 }
 
-/** The sentence that follows the load in the summary. @param {ReturnType<typeof loadCheck>} c */
-export function loadCheckText(c) {
+/** The sentence that follows the load in the summary. */
+export function loadCheckText(c                              ) {
   if (!c) return '';
   if (c.kind === 'agree') return `Heart rate load agrees with power: ${c.hr}.`;
   if (c.kind === 'lags') return `Heart rate load says ${c.hr}: heart rate lags short, hard efforts, so go by the power load.`;

@@ -3,7 +3,7 @@
  * riders found hard (test/ux/tasks.json live-03, live-09, live-10, live-11),
  * each with its answer key, written before the change (LESSONS.md). Only
  * existing words change: no new marks, no layout moves. They read the same
- * screen text the blind riders get (tools/ux-eval/screens.mjs).
+ * screen text the blind riders get (tools/ux-eval/screens.mts).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +25,8 @@ test('Q: How long until this hard part is over? A: 1:20, and the screen says it 
 test('step time left: the same clock as the workout panel, only on a step with a target', () => {
   const mean = (o) => zoneBarsSvg({ live: { watts: 223, hr: 150, rpm: 90 }, ftp: 200, maxHr: 190, lead: 'power', ...o }).svg.match(/class="tr-mean" data-m="power"[^>]*>([^<]*)</)?.[1];
   // the zone line under the status (F-40): the zone you're in, then the target, then the clock
-  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 80999 }), 'now Z5 · target Z5 · 1:20 left'); // floors, as the panel's clock does
+  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 80999 }), 'now Z5 · target Z5 · 1:21 left'); // to the nearest second, as in every view (ADR 0148)
+  assert.equal(mean({ band: { power: [212, 240] }, leftMs: 80400 }), 'now Z5 · target Z5 · 1:20 left');
   assert.equal(mean({ band: { power: [212, 240] }, leftMs: 81000 }), 'now Z5 · target Z5 · 1:21 left');
   assert.equal(mean({ band: { power: [212, 240] } }), 'now Z5 VO2 max · target Z5'); // free ride: no step clock; the zone you're in before a hold length
   assert.equal(mean({ band: { power: [140, 170] }, leftMs: 80000 }), 'target Z2–Z3 · 1:20 left'); // too long with the zone you're in: the clock stays
@@ -56,7 +57,7 @@ test('Q: Which zone am I in, and is it the right one? A: power Z5, the target; t
 test('Q: Stopped at a light: is the ride clock still counting, does the workout go on? A: clock runs, workout waits (live-11)', () => {
   const { screen } = liveScreen({ plan: 'steady', mode: 'power', at: 290, persona: 'stopper', profile: 'new' });
   assert.match(main(screen), /On hold · roll to resume/);
-  // honest: the ride bar's clock is elapsed time and keeps running (metrics.js); the workout and moving time wait
+  // honest: the ride bar's clock is elapsed time and keeps running (metrics.ts); the workout and moving time wait
   assert.match(main(screen), /Stopped: workout waits, ride clock runs/);
   assert.doesNotMatch(main(screen), /This ride: no time/, 'the story line gives way while held');
   // rolling again, the story returns

@@ -1,4 +1,4 @@
-/** The colors have to work for everybody who looks at them (tools/palette/check.mjs). */
+/** The colors have to work for everybody who looks at them (tools/palette/check.mts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LOOKS, measure } from '../../tools/palette/check.mjs';

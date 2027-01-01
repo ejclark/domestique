@@ -1,4 +1,4 @@
-/** Dumbbell bench press, flat bench. How to read a sheet: index.js. */
+/** Dumbbell bench press, flat bench. How to read a sheet: index.ts. */
 export default {
   id: 'db-bench',
   job: 'Load the chest: the upper arms swing from beside the chest to straight up.',

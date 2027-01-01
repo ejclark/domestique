@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Holds a lift's motion to what a body and a weight can do and to its technique sheet, all read off the solved body, never off its settings.
- *   node tools/lifter3d/lifts/measure.mjs curl [rdl ...]        misses and the main readings
- *   node tools/lifter3d/lifts/measure.mjs curl --read           every reading at 0, .25, .5, .75, 1
- *   node tools/lifter3d/lifts/measure.mjs curl --plot out.svg   the weight's path and speed
+ *   node tools/lifter3d/lifts/measure.mts curl [rdl ...]        misses and the main readings
+ *   node tools/lifter3d/lifts/measure.mts curl --read           every reading at 0, .25, .5, .75, 1
+ *   node tools/lifter3d/lifts/measure.mts curl --plot out.svg   the weight's path and speed
  *   --json for a machine
  */
 import { writeFileSync } from 'node:fs';
@@ -15,9 +15,10 @@ import { loadLifts, FILES } from '../../../src/lifter3d/lifts/index.js';
 import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { whereIs } from '../../../src/lifter3d/lifts/where.js';
 import { skinOf } from '../../../src/lifter3d/lifts/skin.js';
-import { readJoints, overLimit, WRIST } from '../../../src/lifter3d/limits.js';
+import { readJoints, overLimit, WRIST } from '../limits.js';
 import { UNIT, SOLE } from '../../../src/lifter3d/lifts/kit.js';
-import { SHEETS } from '../../../src/strength/technique-sheets/index.js';
+import { onLegPiece } from '../../../src/lifter3d/leg-lifts.js';
+import { SHEETS } from '../../strength/sheets.js';
 
 export const body = await readBody();
 const UP = [0, 1, 0], FOOT = body.info.foot, ANK = body.rig.head('foot.L');
@@ -48,7 +49,7 @@ export function solid(world, lift) {
 }
 const DOWN = [0, -1, 0], deg = (r) => (r * 180) / Math.PI;
 const frontOf = (t) => [t[1], -t[0], 0].map((x) => x / len(t)); // square to the trunk, on the belly's side
-const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }; // Winter's table, as in test/strength/technique-measure.js
+const MASS = { trunk: 0.497, head: 0.081, upper: 0.028, fore: 0.022, thigh: 0.1, shank: 0.0465, foot: 0.0145 }; // Winter's table, as in test/strength/technique-measure.ts
 /** The common middle of him and the weight, and the feet he stands on. kg is the weight against a made-up 75 kg lifter. */
 export function middle(S, lift, k = 0) {
   const { s } = S, J = s.joints, at = (a, b, t) => add(a, mul(sub(b, a), t)); let sum = [0, 0, 0], all = 0;
@@ -75,7 +76,7 @@ export const MEASURES = {
   handDownTorso: (S, k, first, lift, t) => { const g = (lift.gear ?? []).find((x) => x.lies), v = g ? sub(whereIs(g, S.s, t).at, S.s.joints.neck) : S[k].hand, way = g ? [v[0] * S.face, v[1], 0] : v; return -dot(way, S.torso) / len(S.torso) ** 2; },
   handFromChest: (S, k) => dot(S[k].hand, frontOf(S.torso)) / (len(S[k].upper) + len(S[k].fore)),
   handAhead: (S, k) => S[k].hand[0] / UNIT,
-  // how far the hand has gone since the rep began, level with the floor, as the sheets mean it (test/strength/technique-measure.js)
+  // how far the hand has gone since the rep began, level with the floor, as the sheets mean it (test/strength/technique-measure.ts)
   travel: (S, k, first) => ((S.s.joints[S.names[k]].wrist[0] - first.s.joints[first.names[k]].wrist[0]) * S.face) / UNIT,
   elbowBehind: (S, k) => -dot(S[k].upper, frontOf(S.torso)) / UNIT,
   torsoLean: (S) => between(S.torso, UP) * (S.torso[0] + Math.abs(S.torso[2]) < 0 ? -1 : 1),
@@ -88,7 +89,7 @@ export const MEASURES = {
   thighOverLevel: (S, k) => -deg(Math.asin(clamp(S[k].thigh[1] / len(S[k].thigh), -1, 1))),
   shinLean: (S, k) => deg(Math.atan2(-S[k].shin[0], -S[k].shin[1])),
   heelUp: (S, k) => (S[k].heel[1] - S[k].toe[1]) / UNIT,
-  // along the foot, 0 heel to 1 toe, heel up or not, as the sheets mean it (test/strength/technique-measure.js)
+  // along the foot, 0 heel to 1 toe, heel up or not, as the sheets mean it (test/strength/technique-measure.ts)
   balance: (S, k, first, lift, t) => { const { mid, floor } = middle(S, lift, t); if (!floor.length) return NaN; const x = SIDES.filter((d) => [S.limbs[d].heel, S.limbs[d].ball, S.limbs[d].toe].some((p) => floor.includes(p))).flatMap((d) => [S.limbs[d].heel[0] * S.face, S.limbs[d].toe[0] * S.face]), lo = Math.min(...x), hi = Math.max(...x); return (mid[0] * S.face - lo) / (hi - lo); },
   handleOffAcross: (S, k) => Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
   handleSideways: (S, k) => 90 - Math.min(between(S[k].axis, [0, 0, 1]), between(S[k].axis, [0, 0, -1])),
@@ -123,14 +124,14 @@ export function report(lift) {
     if ((lift.still ?? []).includes('elbows')) { const m = spread((k) => J(k)[d].elbow); if (m > (lift.elbowMost ?? 0.03)) bad(`${d} elbow wanders`, `${r1(m * 100)} cm`, `under ${r1((lift.elbowMost ?? 0.03) * 100)} cm`); }
     const under = Math.min(...STEPS.map((k) => Math.min(S(k).limbs[d].heel[1], S(k).limbs[d].toe[1], S(k).limbs[d].ball[1]))); if (under < -0.012 && !lift.ground) bad(`${d} shoe goes through the floor`, `${r1(under * 100)} cm`, '0');
   }
-  // every joint inside what a person's does (limits.js), the furthest it goes in the rep
-  const past = {}; for (const k of STEPS) for (const o of overLimit(readJoints(body.rig, S(k).world))) { const n = `${o.side} ${o.joint} ${o.way} too far`.trim(); if (!(past[n]?.by >= o.by)) past[n] = { ...o, k }; }
+  // every joint inside what a person's does (limits.ts), the furthest it goes in the rep
+  const past        = {}; for (const k of STEPS) for (const o of overLimit(readJoints(body.rig, S(k).world))) { const n = `${o.side} ${o.joint} ${o.way} too far`.trim(); if (!(past[n]?.by >= o.by)) past[n] = { ...o, k }; }
   for (const [n, o] of Object.entries(past)) bad(n, `${r1(o.reads)} at k ${o.k}`, `up to ${o.most}`);
   if ((lift.still ?? []).includes('hips')) { const m = spread((k) => J(k).hips); if (m > 0.012) bad('hips move', `${r1(m * 100)} cm`, 'under 1.2 cm'); }
   // ---- balance: he and the weight over his feet, front to back and side to side
   if (lift.stands) { let worst = null; for (const k of STEPS) for (const t of tipping(S(k), lift, k)) if (!worst || t.by > worst.by) worst = { ...t, k }; if (worst) bad(`he would tip over ${worst.n}`, `${r1(worst.by * 100)} cm outside his feet at k ${worst.k}`, 'inside'); }
   // ---- nothing passes through anything: his skin against pads, floor and the weights
-  const deepest = {}, note = (what, d, k, bone) => { if (d > 0.012 && d > (deepest[what]?.d ?? 0)) deepest[what] = { d, k, bone }; };
+  const deepest        = {}, note = (what, d, k, bone) => { if (d > 0.012 && d > (deepest[what]?.d ?? 0)) deepest[what] = { d, k, bone }; };
   for (const k of [0, 0.2, 0.4, 0.6, 0.8, 1]) passing(S(k), lift, k, note);
   for (const [what, { d, k }] of Object.entries(deepest)) bad(what, `${r1(d * 100)} cm at k ${k}`, 'touching at most');
   // ---- the weight's way: slower down than up, no jerk, no kink
@@ -170,7 +171,7 @@ if (process.argv[1]?.endsWith('lifts/measure.mjs')) {
   const args = process.argv.slice(2), opt = (n) => args.includes(n), plot = args.indexOf('--plot'), ids = args.filter((a, i) => !a.startsWith('--') && (plot < 0 || i !== plot + 1));
   const lifts = await loadLifts(ids.length ? ids : undefined); let fails = 0;
   for (const id of ids.length ? ids : FILES) {
-    const r = report(lifts[id]); fails += r.sheet.length + r.body.length;
+    const r = report(onLegPiece(lifts[id])); fails += r.sheet.length + r.body.length;
     if (opt('--json')) { const { track, ...rest } = r; console.log(JSON.stringify(rest)); void track; continue; }
     console.log(`\n${id}: ${r.sheet.length + r.body.length ? `${r.body.length} body, ${r.sheet.length} sheet misses` : 'all checks hold'}   ${JSON.stringify(r.reads)}`);
     for (const m of r.body) console.log(`  BODY  ${m.check}: ${m.reads}, wants ${m.wants}`);

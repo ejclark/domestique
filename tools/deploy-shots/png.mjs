@@ -11,10 +11,9 @@ const SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 /**
  * Decode a PNG to RGBA.
- * @param {Buffer} buf
- * @returns {{width: number, height: number, data: Buffer}} data: 4 bytes a pixel, row by row
+ * @returns data: 4 bytes a pixel, row by row
  */
-export function decodePng(buf) {
+export function decodePng(buf        )                                                {
   if (!buf.subarray(0, 8).equals(SIG)) throw new Error('not a PNG');
   let off = 8;
   let width = 0;
@@ -83,14 +82,13 @@ export const STRONG = 64;
 
 /**
  * How two screenshots differ, over the area both cover.
- * @param {Buffer} a PNG @param {Buffer} b PNG
- * @returns {{same: boolean, changed: number, strong: number, total: number, box: {x0: number, y0: number, x1: number, y1: number}|null,
- *   width: number, height: number, sizeChanged: boolean, dh: number}}
+ * @param a PNG @param b PNG
+ * @returns
  *   changed: pixels that differ at all; strong: pixels whose largest channel change is STRONG or more and
  *   that a sub-pixel shift can't explain (each side outside the other's 3 × 3 neighbourhood range);
  *   box: around the strong pixels (else around any change), in after-image pixels; dh: after height minus before height
  */
-export function comparePng(a, b) {
+export function comparePng(a        , b        )                                                                                                                                                                                                 {
   if (a.equals(b)) {
     const { width, height } = header(b);
     return { same: true, changed: 0, strong: 0, total: width * height, box: null, width, height, sizeChanged: false, dh: 0 };
@@ -155,7 +153,7 @@ function within(img, k, other, x, y) {
   return true;
 }
 
-/** Width and height from the IHDR chunk. @param {Buffer} buf */
-function header(buf) {
+/** Width and height from the IHDR chunk. */
+function header(buf        ) {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
 }

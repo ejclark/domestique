@@ -18,6 +18,7 @@
 
 import { fixHint } from './fix.js';
 import { torqueNm } from './hero.js';
+import { shown, sits } from './kit/read/reading.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -32,17 +33,15 @@ const TRAIL = 20; // seconds of trail
 
 /**
  * Torque that makes a power at a cadence: one point on an equal-power curve.
- * @param {number} watts
- * @param {number} rpm
- */
-export const isoTorque = (watts, rpm) => (K * watts) / rpm;
+ * */
+export const isoTorque = (watts        , rpm        ) => (K * watts) / rpm;
 
 /**
  * Resistance scale for a rider: room for 150% of FTP at 60 rpm, in steps of 10.
- * @param {number} ftp watts
- * @returns {[number, number]} torque at the bottom and top of the map
+ * @param ftp watts
+ * @returns torque at the bottom and top of the map
  */
-export function torqueScale(ftp) {
+export function torqueScale(ftp        )                   {
   return [0, Math.max(30, Math.ceil(isoTorque(ftp * 1.5, 60) / 10) * 10)];
 }
 
@@ -56,10 +55,10 @@ export function xy(rpm, nm, tq, box = BOX) {
 /**
  * The plot box inside an SVG of a given pixel size, leaving a strip on the
  * left for resistance numbers and one at the bottom for cadence numbers.
- * @param {number} w svg width in CSS px
- * @param {number} h svg height in CSS px
+ * @param w svg width in CSS px
+ * @param h svg height in CSS px
  */
-export const frame = (w, h) => ({ x: 22, y: 4, w: Math.max(10, w - 28), h: Math.max(10, h - 18) });
+export const frame = (w        , h        ) => ({ x: 22, y: 4, w: Math.max(10, w - 28), h: Math.max(10, h - 18) });
 
 /** Resistance tick values: at most four, in steps of 10 or 20, above zero. */
 export function torqueTicks(top) {
@@ -75,10 +74,8 @@ export const CAD_TICKS = [60, 80, 100];
 /**
  * Round-watt guide curves to draw and label (100, 200, 300 W...), leaving
  * out any so close to the target stripe that its label would crowd it.
- * @param {number} ftp
- * @param {[number, number]|null} band
- */
-export function guideWatts(ftp, band) {
+ * */
+export function guideWatts(ftp        , band                       ) {
   const mid = band ? (band[0] + band[1]) / 2 : null;
   const out = [];
   for (let w = 100; w <= ftp * 1.6; w += 100) {
@@ -90,12 +87,11 @@ export function guideWatts(ftp, band) {
 
 /**
  * SVG path of an equal-power curve across the map.
- * @param {number} watts
- * @param {[number, number]} tq torque scale
- * @param {boolean} [reverse] right to left, to close a stripe
- * @param {object} [box] plot box
+ * @param tq torque scale
+ * @param reverse right to left, to close a stripe
+ * @param box plot box
  */
-function curve(watts, tq, reverse = false, box = BOX) {
+function curve(watts        , tq                  , reverse          = false, box        = BOX) {
   const pts = [];
   for (let rpm = CAD[0]; rpm <= CAD[1]; rpm += 2.5) pts.push(xy(rpm, isoTorque(watts, rpm), tq, box));
   if (reverse) pts.reverse();
@@ -104,30 +100,24 @@ function curve(watts, tq, reverse = false, box = BOX) {
 
 /**
  * The target stripe between two equal-power curves.
- * @param {number} low watts
- * @param {number} high watts
- * @param {[number, number]} tq torque scale
- * @param {object} [box] plot box
- * @returns {string} SVG path
+ * @param low watts
+ * @param high watts
+ * @param tq torque scale
+ * @param box plot box
+ * @returns SVG path
  */
-export function bandPath(low, high, tq, box = BOX) {
+export function bandPath(low        , high        , tq                  , box        = BOX)         {
   return `M${curve(high, tq, false, box)} L${curve(low, tq, true, box)} Z`;
 }
 
-/** Which control closes the gap, in words (fix.js; shared with the voice). */
-export { fixHint };
+/** Which control closes the gap, in words (fix.ts; shared with the voice). */
 
 /**
  * The same fix as fixHint, as arrows for the map's two pills: cadence when
  * a spin between 70 and 105 rpm does it, otherwise resistance. Empty when
  * on target or with no reading.
- * @param {number|null} watts
- * @param {number|null} rpm
- * @param {number} low
- * @param {number} high
- * @returns {{rpm: ''|'up'|'down', nm: ''|'up'|'down'}}
- */
-export function fixArrows(watts, rpm, low, high) {
+ * */
+export function fixArrows(watts             , rpm             , low        , high        )                                            {
   if (!watts || !rpm || rpm < 30 || (watts >= low && watts <= high)) return { rpm: '', nm: '' };
   const need = Math.round((rpm * (watts < low ? low : high)) / watts);
   if (watts < low) return need <= 105 && need > rpm ? { rpm: 'up', nm: '' } : { rpm: '', nm: 'up' };
@@ -146,7 +136,7 @@ function powerBand(coach, plan, bandOf) {
 let built = null;
 let trail = []; // [rpm, nm] for the last TRAIL seconds
 
-function el(tag, attrs, parent, text) {
+function el(tag, attrs, parent, text ) {
   const n = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
   if (text !== undefined) n.textContent = text;
@@ -248,12 +238,8 @@ function placeDot(b, rpm, nm, fix) {
  * move the dot and fill the equation and the hint (read aloud by screen
  * readers; on screen the pill arrows say it). Does nothing if the page
  * has no map; skips the drawing while the map is hidden.
- * @param {object} coach
- * @param {object|null} plan
- * @param {{watts: number|null, rpm: number|null}} live
- * @param {(step: object, mode: string, anchor: number) => [number, number]} bandOf
- */
-export function renderOutputMap(coach, plan, live, bandOf) {
+ * */
+export function renderOutputMap(coach       , plan            , live                                        , bandOf                                                                 ) {
   const svg = $('om-map');
   if (!svg) return;
   const ftp = coach.anchors.power;
@@ -269,7 +255,7 @@ export function renderOutputMap(coach, plan, live, bandOf) {
     placeDot(built, live.rpm, nm, band ? fixArrows(live.watts, live.rpm, band[0], band[1]) : { rpm: '', nm: '' });
   }
 
-  const fmt = (v) => (v === null || v === undefined || Number.isNaN(v) ? '--' : String(Math.round(v)));
+  const fmt = (v) => shown(v);
   const set = (id, text) => {
     const n = $(id);
     if (n && n.textContent !== text) n.textContent = text;
@@ -277,7 +263,7 @@ export function renderOutputMap(coach, plan, live, bandOf) {
   set('om-rpm', fmt(live.rpm));
   set('om-nm', fmt(nm));
   set('om-w', fmt(live.watts));
-  const where = !band || !live.watts ? '' : live.watts < band[0] ? 'below' : live.watts > band[1] ? 'above' : 'in';
+  const where = !live.watts ? '' : { under: 'below', over: 'above', on: 'in' }[sits(live.watts, band).at] ?? '';
   const tile = $('tile-out');
   if (tile) tile.dataset.zone = where;
   set('om-hint', band ? fixHint(live.watts, live.rpm, band[0], band[1]) : '');

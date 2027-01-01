@@ -1,16 +1,17 @@
 /**
  * "Anything hurting, not just tired?", asked at Start and answered by tap or by voice, in the same words. No is one tap.
- * A part of the body asks whether it hurts to move it, and the day changes to fit (hurt.js).
+ * A part of the body asks whether it hurts to move it, and the day changes to fit (hurt.ts).
  *
- * The answers are kept on this device and nowhere else (body-log.js): never in the workout's row, never in the report of
- * what was said, never on the way to Claude. test/strength/hurt-private.test.js holds all three to it. They can be deleted
+ * The answers are kept on this device and nowhere else (body-log.ts): never in the workout's row, never in the report of
+ * what was said, never on the way to Claude. test/strength/hurt-private.test.ts holds all three to it. They can be deleted
  * right where they show.
  */
 import { AREAS } from './areas.js';
 import { normal } from '../talk.js';
-import { dayAt, longDay } from './week-plan.js';
+import { longDay } from './week-plan.js';
+import { liftDay } from '../day.js';
 import { clearHurt, readBody, saveHurt } from './body-log.js';
-import { areaIn, dayWith, isJustTired, sayGreat, sayHurt } from './hurt.js';
+import { areaIn, dayWith, isJustTired, sayGreat, sayHurt, plainHurt } from './hurt.js';
 import { torn } from './torn.js';
 import { liftName } from './buddy-words.js';
 import { BANDS, EXERCISES } from './library.js';
@@ -27,19 +28,19 @@ const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A lift mid-sentence: "the curl", but "the EZ curl". */
 const inLine = (s) => (/^([A-Z]{2}|Romanian)/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
-/** The two answers the first question gives as examples, the same on the screen and out loud (buddy-name.js puts the coach's name in). */
+/** The two answers the first question gives as examples, the same on the screen and out loud (buddy-name.ts puts the coach's name in). */
 const SAY = ['no', 'my shoulder'];
 const SAY_LINE = `Say ${SAY.map((w) => `“${w}”`).join(' or ')}`;
 
 export const NOTE = 'Your answers stay on this device.';
-/** The same while they can answer out loud: the answer stays, the sound of it goes to Google (talk-listen.js, Chrome's own recognition). */
+/** The same while they can answer out loud: the answer stays, the sound of it goes to Google (talk-listen.ts, Chrome's own recognition). */
 export const HEARD_NOTE = 'What you say goes to Google to become words. Only the answer is saved, on this device.';
-/** The joints that fall under each part, on its button: the ones hurt.js knows by name. */
+/** The joints that fall under each part, on its button: the ones hurt.ts knows by name. */
 export const JOINTS = { back: 'upper, lower', shoulders: 'neck', chest: 'ribs', arms: 'elbow, wrist', core: 'stomach, side', legs: 'hip, knee, ankle' };
-/** The parts as answers. One already told stays where it was: naming it again changes the answer. @type {[string, string][]} */
-const PARTS = Object.keys(AREAS).map((a) => [a, AREAS[a].name]);
+/** The parts as answers. One already told stays where it was: naming it again changes the answer. */
+const PARTS                     = Object.keys(AREAS).map((a) => [a, AREAS[a].name]);
 const YES = /^(yes|yeah|yep|yup|a bit|a little|kind of|kinda|sort of|it does|sure)\b/;
-const NO = /^(no|nope|nah|nothing|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
+const NO = /^(no|nope|nah|nothing|nowhere( else)?|none|all good|im (good|fine|ok|okay)|not really|im not|just (tired|sore)|only (tired|sore)|only (when|under|with))\b/;
 /** When it hurts, as people say it: any time it moves, or not until there is a weight on it. The second goes first: "it doesn't hurt to move" is no all clear. */
 const STILL_MOVES = /^(?!.*\b(even|when (i|im|i am) (dont|not))\b).*\b(not|dont|doesnt|isnt|arent|never)\b.*\bmov(e|es|ing)\b/;
 const MOVES = /\b(any ?time|always|constantly|all the time|mov(e|es|ing)|even)\b/;
@@ -59,12 +60,15 @@ export const soreNow = (storage, now) => Object.keys(freshOf(storage, now)?.wher
 export const fitLift = (storage, item, kit, now) => dayWith({ items: [item] }, freshOf(storage, now)?.where ?? {}, kit).workout.items[0] ?? null;
 
 export class HurtAsk {
+                                                                                                                          
+                                                                                                         
+                                                                                                                  
+                                               
   /**
-   * @param {{storage: Storage, workout: object, kit: object, sessions?: object[], misses?: object[], now?: number,
-   *   onDay?: (workout: object) => void, onClose?: (o: {go: boolean}) => void}} o
+   * @param o
    *   sessions, misses: saved workouts and missed days; onDay: the day changed; onClose: answered; go: they also said they are ready
    */
-  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }) {
+  constructor({ storage, workout, kit, sessions = [], misses = [], now = Date.now(), onDay = () => {}, onClose = () => {} }                                                                                                                                                                              ) {
     Object.assign(this, { storage, day: workout, workout, kit, sessions, now, onDay, onClose });
     this.hurts = {}; // area -> 'move' | 'load' | 'rest'
     this.area = null;
@@ -81,7 +85,7 @@ export class HurtAsk {
       this.step = null;
       this.apply();
       if (!this.workout.items.length) Object.assign(this, { step: 'more', said: this.nothingLeft() });
-    } else if (misses.some((m) => m.why === 'sore' && dayAt(m.at) === dayAt(now))) this.step = 'where'; // they said so on the start screen: not asked twice
+    } else if (misses.some((m) => m.why === 'sore' && liftDay(m.at) === liftDay(now))) this.step = 'where'; // they said so on the start screen: not asked twice
     this.told = this.step === 'where';
   }
 
@@ -94,20 +98,19 @@ export class HurtAsk {
 
   /** Did this part hurt before the last workout too? A day off for it counts, a second try at the same day doesn't. */
   again(a) {
-    return this.before().some((h) => h.where[a] && dayAt(h.at) < dayAt(this.now) && this.now - h.at < ROW_DAYS * 24 * HOUR && this.sessions.filter((s) => s.at >= h.at).length <= 1);
+    return this.before().some((h) => h.where[a] && liftDay(h.at) < liftDay(this.now) && this.now - h.at < ROW_DAYS * 24 * HOUR && this.sessions.filter((s) => s.at >= h.at).length <= 1);
   }
 
   /**
    * What is on the screen now, the same words the voice says. say: answers that work out loud, as examples; back: the way back when
    * the part was misheard; news: what the last answer did to the day.
-   * @returns {{title: string, sub: string, options: [string, string][], wipe: string, say: string[], back?: [string, string], news?: {title: string, lifts: object[]}}|null}
-   */
-  view() {
+   * */
+  view()                                                                                                                                                               {
     const saved = readBody(this.storage).hurt;
     const last = this.before().at(-1);
     const was = last && Object.keys(last.where);
     const wipe = saved.length ? `Delete ${saved.length === 1 ? 'this answer' : `all ${saved.length} answers`}` : '';
-    const sub = was?.length ? `${longDay(last.at)} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
+    const sub = was?.length ? `${longDay(liftDay(last.at))} you said: ${list(was.map(part))}. ${NOTE}` : saved.length ? NOTE : '';
     if (this.step === 'ask') return { title: 'Anything hurting, not just tired?', sub, options: [['no', 'No'], ...PARTS], wipe, say: SAY };
     if (this.step === 'where') return { title: this.told ? 'You said sore or hurt. Where?' : 'Where does it hurt?', sub: NOTE, options: [...PARTS, ['no', this.sore.length ? 'Nowhere else' : 'Just tired']], wipe: '', say: [this.sore.length ? 'no' : 'just tired', 'my shoulder'] };
     if (this.step === 'move') return { title: `When ${many(this.area) ? 'do' : 'does'} your ${part(this.area)} hurt?`, sub: '', options: [['yes', `Any time I move ${many(this.area) ? 'them' : 'it'}`], ['no', 'Only with weight'], ['not', many(this.area) ? "They don't hurt" : "It doesn't hurt"]], wipe: '', back: ['where', `Not my ${part(this.area)}`], say: ['any time', 'only with weight'] };
@@ -140,8 +143,8 @@ export class HurtAsk {
     return v.title;
   }
 
-  /** A button, or the answer a heard line came to. @returns {string} the next line to say, '' once it is over */
-  tap(id) {
+  /** A button, or the answer a heard line came to. @returns the next line to say, '' once it is over */
+  tap(id)         {
     this.asked = 0;
     if (id === 'leave') return this.close(false, true);
     if (id === 'where' || AREAS[id]) this.step = 'where'; // a part can be named on any of these screens, and a wrong one taken back
@@ -188,8 +191,8 @@ export class HurtAsk {
     return r;
   }
 
-  /** The day was laid out again (their own weights came in): what hurts, fitted to that. @returns {object} the workout */
-  fit(day) {
+  /** The day was laid out again (their own weights came in): what hurts, fitted to that. @returns the workout */
+  fit(day)        {
     this.day = day;
     this.workout = dayWith(day, this.hurts, this.kit).workout;
     return this.workout;
@@ -224,11 +227,17 @@ export class HurtAsk {
   /** Delete every answer kept, today's too; what today's changed stays for this workout. */
   wipe() { return clearHurt(this.storage); }
 
+  /** Without the coach's name: only an answer, and its own buttons' words only on their own question. Said by somebody else at another, "it doesn't hurt" is no all clear. */
+  plain(text        ) {
+    const own = { move: /^(any ?time i move (it|them)|(it|they) (doesnt|dont) hurt)$/, where: /^nowhere else$/, more: /^nowhere else$/ }[this.step];
+    return Boolean(own?.test(normal(text))) || plainHurt(text);
+  }
+
   /**
    * A line heard while the question is open. Nothing said here goes on to anyone.
-   * @param {string} text @returns {string} what to say next, '' when it is over
+   * @returns what to say next, '' when it is over
    */
-  hear(text) {
+  hear(text        )         {
     const t = normal(text);
     if (torn(t)) { // a pop, numb, weak all at once, a bruise: no "when does it hurt?", that part rests
       this.torn = true;

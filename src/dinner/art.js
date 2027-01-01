@@ -54,7 +54,7 @@ export const ART = {
       many(30, () => { const [x, y] = spot(r, 27, 92, 0, 0); return el(x, y, f1(8 + r() * 9), f1(7 + r() * 8), r() > .3 ? '#ffe9ad' : '#ffd673'); }) + many(13, () => { const [x, y] = spot(r, 25, 88, 0, 0); return el(x, y, 4, 2.5, '#c67a2c', 'opacity=".7"'); });
     const ring = c => `<ellipse rx="13" ry="11" fill="none" stroke="${c}" stroke-width="5"/>`;
     const shroom = '<path d="M-13 1 Q-13 -13 0 -13 Q13 -13 13 1 Q8 4 4 2 L5 12 Q0 15 -5 12 L-4 2 Q-8 4 -13 1Z" fill="#efe0c8" stroke="#a98c68" stroke-width="2"/>';
-    const tops = (s) => many(4, i => at((i % 2 ? 14 : -14) + r() * 6, -72 + i * 46, r() * 90, 1, ring(i % 2 ? '#4c9a35' : '#d5301f'))) + many(4, i => at((i % 2 ? -14 : 14), -52 + i * 44, r() * 70, 1.05, shroom));
+    const tops = (s ) => many(4, i => at((i % 2 ? 14 : -14) + r() * 6, -72 + i * 46, r() * 90, 1, ring(i % 2 ? '#4c9a35' : '#d5301f'))) + many(4, i => at((i % 2 ? -14 : 14), -52 + i * 44, r() * 70, 1.05, shroom));
     return plate + at(108, 162, -14, .93, loaf + tops()) + at(214, 160, -10, .93, loaf + tops());
   },
   meatballs() {

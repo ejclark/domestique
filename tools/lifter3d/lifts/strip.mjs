@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Pictures for a judge of motion.
- *   node tools/lifter3d/lifts/strip.mjs curl out.png [view] [frames]   one whole rep as frames in even steps of time (reads left to right, top to bottom); view: pair, all, side, three, front, back, or close: feet, hands (hands and head)
- *   node tools/lifter3d/lifts/strip.mjs curl out.mp4 [view]            two reps, 30 frames a second
- * Strips are rough (no shadows) and quick; --full draws them as they will be shown. --plant=drift puts a known fault in (plants.js).
- *   node tools/lifter3d/lifts/strip.mjs --blind old.png new.png dir    copies them as X.png and Y.png in a random order; dir/key.txt says which is which
+ *   node tools/lifter3d/lifts/strip.mts curl out.png [view] [frames]   one whole rep as frames in even steps of time (reads left to right, top to bottom); view: pair, all, side, three, front, back, or close: feet, hands (hands and head)
+ *   node tools/lifter3d/lifts/strip.mts curl out.mp4 [view]            two reps, 30 frames a second
+ * Strips are rough (no shadows) and quick; --full draws them as they will be shown. --plant=drift puts a known fault in (plants.ts).
+ *   node tools/lifter3d/lifts/strip.mts --blind old.png new.png dir    copies them as X.png and Y.png in a random order; dir/key.txt says which is which
  */
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';

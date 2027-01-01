@@ -2,16 +2,16 @@
  * Is the strap's number believable? Dec 21, mid-ride: a strap read far below the watch worn with it. The app
  * took any reading above zero as real, so it kept saying "Pick it up", and a heart rate near max would have read as
  * low. A reading far too low for the work being done is treated like a lost signal: the coach goes by power or feel
- * (spotlight.js lossLine) until the strap reads sense again. The reading itself stays in the ride log.
+ * (spotlight.ts lossLine) until the strap reads sense again. The reading itself stays in the ride log.
  *
- * Wrong means both at once: power at endurance or over (56% of FTP, sources.js power-levels) for as long as heart
+ * Wrong means both at once: power at endurance or over (56% of FTP, sources.ts power-levels) for as long as heart
  * rate needs to answer an effort, and heart rate still under 50% of max, below where Garmin's zone 1 starts
- * (sources.js hr-zones). That is a wide gap on purpose, so a fit rider's low heart rate is left alone. It needs power,
+ * (sources.ts hr-zones). That is a wide gap on purpose, so a fit rider's low heart rate is left alone. It needs power,
  * so a strap-only ride is never doubted. Pure: no DOM.
  */
 export const EASY_POWER = 0.56;
 export const LOW_HR = 0.5;
-/** Heart rate takes 90 to 120 s to answer an effort (TrainerRoad, workout.js LAG_WINDOW). */
+/** Heart rate takes 90 to 120 s to answer an effort (TrainerRoad, workout.ts LAG_WINDOW). */
 export const WORK_MS = 90000;
 /** Every reading this lately is too low, so one dropout is not doubted. */
 export const LOW_MS = 30000;
@@ -19,6 +19,7 @@ export const LOW_MS = 30000;
 export const TRUST_MS = 5000;
 
 export class StrapCheck {
+                                                                                        
   constructor() { this.start(); }
 
   /** A new ride. */
@@ -26,10 +27,10 @@ export class StrapCheck {
 
   /**
    * One second of the ride.
-   * @param {{now: number, watts: number|null, hr: number|null, ftp: number, maxHr: number}} s hr: null when nothing came in
-   * @returns {boolean} doubt the strap now; `reads` is then what it says
+   * @param s hr: null when nothing came in
+   * @returns doubt the strap now; `reads` is then what it says
    */
-  push({ now, watts, hr, ftp, maxHr }) {
+  push({ now, watts, hr, ftp, maxHr }                                                                                )          {
     const reading = hr > 0;
     this.log.push({ t: now, w: Number.isFinite(watts) ? watts : null, hr: reading ? hr : null });
     while (this.log[0].t <= now - WORK_MS) this.log.shift();

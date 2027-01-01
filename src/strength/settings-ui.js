@@ -1,6 +1,6 @@
 /**
  * Plan settings on their own screen (strength.html#settings). On top stands the next workout as the settings make it, so every
- * choice shows what it did the moment it is made. Words: week-view.js and render.js.
+ * choice shows what it did the moment it is made. Words: week-view.ts and render.ts.
  */
 import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
@@ -10,8 +10,9 @@ import { CREDIT, filmed } from '../lifter3d/who.js';
 
 const $ = (id) => document.getElementById(id);
 
-/** A few choices side by side, one of them on: a word, and under it what it means. */
+/** A few choices side by side, one of them on: a word, and under it what it means. Each press draws them anew: whoever presses by key keeps the place, or the next key starts at the top of the page. */
 function choices(host, items, onPick) {
+  const at = [...host.children].indexOf(document.activeElement);
   host.replaceChildren(...items.map((it) => {
     const b = el('button', { type: 'button' }, el('b', { textContent: it.label }), ...it.notes.map((t) => el('span', { textContent: t })));
     b.setAttribute('role', 'radio');
@@ -19,14 +20,14 @@ function choices(host, items, onPick) {
     b.addEventListener('click', () => onPick(it.value));
     return b;
   }));
+  if (at >= 0) host.children[at]?.focus({ preventScroll: true });
 }
 
 /** What the lifter on the screen wears. */
 const TOP = [['tank', 'In a tank', 'dressed for a gym'], ['bare', 'Bare', 'every muscle shows']];
 const GOAL = { build: 'gain muscle', lean: 'lose fat' };
 
-/** @param {{store: import('./store.js').StrengthStore, onChange: () => void}} o @returns {{draw: (vm: object) => void, opened: () => void}} */
-export function wireSettings({ store, onChange }) {
+export function wireSettings({ store, onChange, warm = () => true }                                                                                                 )                                                  {
   const say = (id, name, line) => $(`${id}-line`).replaceChildren(el('b', { textContent: name }), el('span', { textContent: line }));
   for (const [id, [name, line]] of Object.entries(SWITCHES)) say(id, name, line);
   $('top-credit').innerHTML = filmed() ? CREDIT.map(credit).join('<br>') : ''; // whose work he is made with: here, by the choice of him, since he is on every page
@@ -53,6 +54,7 @@ export function wireSettings({ store, onChange }) {
     $('ease-row').hidden = vm.ease === null;
     $('ease').checked = Boolean(vm.ease);
     $('count').checked = store.data.count !== false;
+    $('warm').checked = warm();
     $('usual-row-sub').textContent = s.usual;
     $('kit-line').textContent = s.kit;
   }

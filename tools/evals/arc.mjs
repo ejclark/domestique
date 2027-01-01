@@ -23,8 +23,8 @@ export const ARC_PLANS = ['vo2', 'threshold'];
 export const ARC_MODES = ['power', 'hr'];
 export const ARC_PERSONAS = ['steady', 'fader', 'eager', 'ignorer'];
 
-/** Ride the arc sweep once: structured plans x modes x personas. @param {{seeds?: number[]}} o */
-export function arcSweep({ seeds = [7] } = {}) {
+/** Ride the arc sweep once: structured plans x modes x personas. */
+export function arcSweep({ seeds = [7] }                     = {}) {
   const out = [];
   for (const plan of ARC_PLANS) for (const mode of ARC_MODES) for (const persona of ARC_PERSONAS) for (const seed of seeds) {
     const r = replay({ persona, plan, mode, seed });
@@ -107,7 +107,7 @@ export function arcCases(sweep = arcSweep) {
       then: [
         { it: 'the same line says what to do in the next one (or that none is left)', check: (s) => { const l = s.lines.find((x) => SHORT.test(x.text) && !ACT.test(x.text) && !/cool-down|done/i.test(x.text)); return !l || `${mmss(l.t)} "${l.text}"`; } },
         { it: 'no shortfall sentence is said three times word for word', check: (s) => {
-          const counts = {};
+          const counts        = {};
           for (const l of s.lines) for (const sent of l.text.split(/(?<=\.)\s+/)) if (SHORT.test(sent)) counts[sent] = (counts[sent] ?? 0) + 1;
           const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
           return !top || top[1] < 3 || `${top[1]}x "${top[0]}"`;

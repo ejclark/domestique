@@ -1,7 +1,7 @@
 /**
  * Headwind cost: how much speed and power the wind takes from a rider.
  *
- * A Lab experiment (see lab.js). It compares the speed your power would
+ * A Lab experiment (see lab.ts). It compares the speed your power would
  * buy in still air with the speed you actually ride, using the standard
  * road-cycling power model:
  *
@@ -20,12 +20,12 @@ export const RIDER = { massKg: 85, cda: 0.32, crr: 0.005, rho: 1.225 };
 
 /**
  * Ground speed that a power buys against a given headwind.
- * @param {number} watts rider power
- * @param {number} [windMph] headwind in mph (negative is a tailwind)
- * @param {typeof RIDER} [r] rider and air values
- * @returns {number} speed in mph (0 for no power)
+ * @param watts rider power
+ * @param windMph headwind in mph (negative is a tailwind)
+ * @param r rider and air values
+ * @returns speed in mph (0 for no power)
  */
-export function speedFor(watts, windMph = 0, r = RIDER) {
+export function speedFor(watts        , windMph         = 0, r               = RIDER)         {
   if (!(watts > 0)) return 0;
   const w = windMph * MPH;
   const need = (v) => (0.5 * r.rho * r.cda * (v + w) * Math.abs(v + w) + r.crr * r.massKg * G) * v;
@@ -42,15 +42,15 @@ export const stillAirMph = (watts, r = RIDER) => speedFor(watts, 0, r);
 
 /**
  * What the wind is costing right now.
- * @param {number} watts rider power
- * @param {number} actualMph measured ground speed (from a wheel sensor)
- * @param {typeof RIDER} [r] rider and air values
- * @returns {{deltaMph: number, wattsToWind: number, headwindMph: number} | null}
+ * @param watts rider power
+ * @param actualMph measured ground speed (from a wheel sensor)
+ * @param r rider and air values
+ * @returns
  *   deltaMph: actual minus still-air speed (negative is slower);
  *   wattsToWind: extra watts spent on air because of the wind;
  *   headwindMph: the wind that explains the gap. Null without power or speed.
  */
-export function windCost(watts, actualMph, r = RIDER) {
+export function windCost(watts        , actualMph        , r               = RIDER)                                                                      {
   if (!(watts > 0) || !(actualMph > 0)) return null;
   const v = actualMph * MPH;
   const k = 0.5 * r.rho * r.cda;

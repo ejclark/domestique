@@ -1,4 +1,4 @@
-/** "Is it the same man everywhere?" The start page's cards and the body page show the 3D lifter standing still (src/strength/stills.js), each picture showing what he really does. */
+/** "Is it the same man everywhere?" The start page's cards and the body page show the 3D lifter standing still (src/strength/stills.ts), each picture showing what he really does. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { stale } from '../../tools/lifter3d/stills.mjs';
 
 const DIR = new URL('../../src/lifter3d/stills/', import.meta.url), BARE = new URL('bare/', DIR);
 
-test('every lift has its picture, none left over, and each shows the pose and the side he has in a set today (else: node tools/lifter3d/stills.mjs)', async () => {
+test('every lift has its picture, none left over, and each shows the pose and the side he has in a set today (else: node tools/lifter3d/stills.mts)', async () => {
   assert.deepEqual(await stale(), []); assert.deepEqual(await stale('bare'), [], 'and with nothing on top: --outfit bare');
   assert.deepEqual(readdirSync(BARE).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());
   assert.deepEqual(readdirSync(DIR).filter((f) => f.endsWith('.webp')).sort(), MOVED.map((id) => `${id}-far.webp`).sort());

@@ -1,32 +1,32 @@
 #!/usr/bin/env node
 /**
  * Which tasks' screens changed between two commits (virtual-DOM epic, piece
- * 2). The text render of each task's screen (screens.mjs, what render.mjs
+ * 2). The text render of each task's screen (screens.mts, what render.mts
  * puts in a rider's prompt) is our virtual DOM: render every task at both
  * commits, diff, and a re-test needs riders only where the text moved.
  *
- *   node tools/ux-eval/changed.mjs --from <sha> [--to HEAD] [--bank tasks.json ...] [--json]
- *   node tools/ux-eval/changed.mjs --history 10 [--bank ...] [--json]
+ *   node tools/ux-eval/changed.mts --from <sha> [--to HEAD] [--bank tasks.json ...] [--json]
+ *   node tools/ux-eval/changed.mts --history 10 [--bank ...] [--json]
  *
  * Each side is a detached `git worktree` of that commit (a one-commit-deep
  * fetch from origin first when the commit isn't local), rendered in its own
- * node process with that commit's own screens.mjs, so the app code and the
+ * node process with that commit's own screens.mts, so the app code and the
  * renderer both come from the commit. The bank is read once, from the path
  * given (default the current test/ux/tasks.json), and fed to both sides: a
  * new task or a re-keyed answer isn't a screen change. A task compares by
  * its screen text plus the voice lines heard; a task that throws on one side
  * compares by the error, so a state the old renderer can't draw counts as
- * changed (the safe way round). A side with no screens.mjs marks every task
+ * changed (the safe way round). A side with no screens.mts marks every task
  * changed.
  *
  * It also lists site files the range changed that the render can't show
  * (`unseen`: style sheets, and src/ modules outside screens.mjs's import
- * closure): a re-test can't see those either, so they need screens.mjs
+ * closure): a re-test can't see those either, so they need screens.mts
  * work, not riders.
  *
  * --history N: the last N commits that changed src/ or ride.html, each
  * against its parent, and the median share of tasks changed: the expected
- * rider saving of `round.mjs prep --changed-since`.
+ * rider saving of `round.mts prep --changed-since`.
  *
  * Pure parts (hashText, diffHashes, sample, median) take values; only
  * renderAt(), changedTasks()' default renderer and main() touch git.
@@ -48,12 +48,11 @@ export const hashText = (screen, heard = []) => createHash('sha1').update(`${scr
 
 /**
  * Compare two {id: hash} maps over the ids of one bank.
- * @param {string[]} ids every task id in the bank, in bank order
- * @param {Record<string, string>|null} a from side (null: renderer missing, every task changed)
- * @param {Record<string, string>|null} b to side
- * @returns {{changed: string[], unchanged: string[], total: number}}
- */
-export function diffHashes(ids, a, b) {
+ * @param ids every task id in the bank, in bank order
+ * @param a from side (null: renderer missing, every task changed)
+ * @param b to side
+ * */
+export function diffHashes(ids          , a                             , b                             )                                                          {
   const changed = ids.filter((id) => !a || !b || a[id] == null || b[id] == null || a[id] !== b[id]);
   return { changed, unchanged: ids.filter((id) => !changed.includes(id)), total: ids.length };
 }
@@ -65,13 +64,9 @@ export const SAMPLE = 3;
  * A fixed, independent sample of unchanged tasks: each id ranked by a hash
  * of the round, a salt (the bank) and the id, lowest n kept, so the same
  * round picks the same tasks and the pick doesn't lean on what changed.
- * @param {string[]} unchanged
- * @param {number|string} round
- * @param {number} [n]
- * @param {string} [salt]
- * @returns {string[]} sorted ids
+ * @returns sorted ids
  */
-export function sample(unchanged, round, n = SAMPLE, salt = '') {
+export function sample(unchanged          , round               , n         = SAMPLE, salt         = '')           {
   const rank = (id) => createHash('sha1').update(`${round}|${salt}|${id}`).digest('hex');
   return [...unchanged].sort((x, y) => (rank(x) < rank(y) ? -1 : rank(x) > rank(y) ? 1 : 0)).slice(0, n).sort();
 }
@@ -85,17 +80,17 @@ export function median(xs) {
 }
 
 /**
- * Render every task of each bank with one tree's screens.mjs, in this
+ * Render every task of each bank with one tree's screens.mts, in this
  * process (the --dump child). A task that throws hashes its error.
- * @param {string} tree a checkout's root
- * @param {string[]} banks absolute bank paths
- * @returns {Promise<Record<string, Record<string, string>|null>>} per bank: {id: hash}, or null with no screens.mjs
+ * @param tree a checkout's root
+ * @param banks absolute bank paths
+ * @returns per bank: {id: hash}, or null with no screens.mts
  */
-export async function dumpTree(tree, banks) {
+export async function dumpTree(tree        , banks          )                                                       {
   const file = join(tree, SCREENS_REL);
   if (!existsSync(file)) return Object.fromEntries(banks.map((b) => [b, null]));
   const { SCREENS } = await import(pathToFileURL(file).href);
-  const out = {};
+  const out        = {};
   for (const b of banks) {
     out[b] = {};
     for (const t of loadBank(b).tasks) {
@@ -122,11 +117,9 @@ export function resolveSha(root, ref) {
 /**
  * Hashes for every bank at one commit: a temporary detached worktree,
  * rendered by a child node process, removed afterwards.
- * @param {string} root repo root
- * @param {string} sha
- * @param {string[]} banks
- */
-export function renderAt(root, sha, banks) {
+ * @param root repo root
+ * */
+export function renderAt(root        , sha        , banks          ) {
   const dir = mkdtempSync(join(tmpdir(), 'changed-'));
   const tree = join(dir, 'tree');
   try {
@@ -142,11 +135,9 @@ export function renderAt(root, sha, banks) {
 
 /**
  * Changed tasks per bank between two commits.
- * @param {{from: string, to?: string, banks?: string[], root?: string}} o
- * @param {{render?: (root: string, sha: string, banks: string[]) => Record<string, Record<string, string>|null>, resolve?: (root: string, ref: string) => string, unseen?: (root: string, a: string, b: string) => string[]}} [io] injectable for tests
- * @returns {{from: string, to: string, unseen: string[], banks: Array<{bank: string, changed: string[], unchanged: string[], total: number}>}}
- */
-export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }, io = {}) {
+ * @param io injectable for tests
+ * */
+export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root = ROOT }                                                              , io                                                                                                                                                                                                                     = {})                                                                                                                                    {
   if (!from) throw new Error('--from <sha> is required');
   const rs = io.resolve ?? resolveSha, render = io.render ?? renderAt;
   const paths = banks.map((b) => resolve(b));
@@ -167,10 +158,8 @@ export function changedTasks({ from, to = 'HEAD', banks = [DEFAULT_BANK], root =
 /**
  * Task ids a bank held at a commit, or null when git doesn't track it there
  * (a held-out bank kept outside the repo has no history to compare).
- * @param {string} root @param {string} sha @param {string} bankPath
- * @returns {Set<string>|null}
- */
-export function idsAt(root, sha, bankPath) {
+ * */
+export function idsAt(root        , sha        , bankPath        )                   {
   const rel = relative(root, bankPath);
   if (rel.startsWith('..')) return null;
   try {
@@ -188,15 +177,14 @@ export const importsOf = (src) => [...src.matchAll(/(?:from\s+|import\s*\(\s*|im
  * text render never sees a style). A real change there with 0 tasks changed
  * means the eval renderer is behind the page, not that riders have nothing
  * to re-test (LESSONS: a fix the eval renderer never drew).
- * @param {string[]} files paths the range changed
- * @param {Set<string>} closure repo paths screens.mjs reaches
- * @returns {string[]}
- */
-export function unseen(files, closure) {
-  return files.filter((f) => (/^src\/.*\.m?js$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f) || f === 'ride.html');
+ * @param files paths the range changed
+ * @param closure repo paths screens.mts reaches
+ * */
+export function unseen(files          , closure             )           {
+  return files.filter((f) => (/^src\/.*\.m?[jt]s$/.test(f) && !closure.has(f)) || /^[^/]+\.css$/.test(f) || f === 'ride.html');
 }
 
-/** Repo paths screens.mjs imports, directly or not, at one commit (read with git show). */
+/** Repo paths screens.mts imports, directly or not, at one commit (read with git show). */
 export function closureAt(root, sha, start = SCREENS_REL) {
   const seen = new Set(), todo = [start];
   while (todo.length) {
@@ -250,8 +238,8 @@ async function main(argv) {
     if (f.json) return console.log(JSON.stringify({ commits: rows, median_share: med }, null, 2));
     for (const r of rows) console.log(`${r.sha}: changed ${r.changed} of ${r.total} (${Math.round(r.share * 100)}%)${r.ids.length ? `: ${r.ids.join(', ')}` : ''}${r.unseen.length ? `; not in the screen render: ${r.unseen.join(', ')}` : ''}`);
     const blind = rows.filter((r) => r.unseen.length).length;
-    if (blind) console.log(`${blind} of ${rows.length} commits changed site files the screen render can't show (style sheets, or src/ modules screens.mjs never imports): riders can't see those changes either; draw them in screens.mjs to make them testable.`);
-    console.log(`Median share changed over ${rows.length} site commits: ${med == null ? '-' : `${Math.round(med * 100)}%`} (round.mjs prep --changed-since renders only those, plus a ${SAMPLE}-task drift sample per bank)`);
+    if (blind) console.log(`${blind} of ${rows.length} commits changed site files the screen render can't show (style sheets, or src/ modules screens.mts never imports): riders can't see those changes either; draw them in screens.mts to make them testable.`);
+    console.log(`Median share changed over ${rows.length} site commits: ${med == null ? '-' : `${Math.round(med * 100)}%`} (round.mts prep --changed-since renders only those, plus a ${SAMPLE}-task drift sample per bank)`);
     return;
   }
   const r = changedTasks({ from: f.from, to: typeof f.to === 'string' ? f.to : 'HEAD', banks, root });

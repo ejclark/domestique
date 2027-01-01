@@ -1,8 +1,8 @@
 /**
  * "Where did you feel it most?", once, after the last set of a lift that was taught today. One tap or one word:
  *   the muscle the lift is for   "That's the one."
- *   somewhere else               the cue that moves it, for next time (index.js lessonFor)
- *   a joint or the lower back    the pain question (hurt-ask.js) with the place filled in, and what is left of the day changed to fit
+ *   somewhere else               the cue that moves it, for next time (index.ts lessonFor)
+ *   a joint or the lower back    the pain question (hurt-ask.ts) with the place filled in, and what is left of the day changed to fit
  *   not sure, or nothing         on with the workout
  * It has the pain question's shape, so the page draws it and the coach hears it the same way, and nothing said in it is written
  * down in the report. A line that isn't an answer goes where it would have gone (mine). Never "good form": nobody saw it.
@@ -28,8 +28,8 @@ const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** What may stand around an answer and mean nothing. */
 const FILL = /\b(um|uh|well|so|just|kind of|mostly|mainly|the most|most|maybe|think|i|felt|feel|it|was|is|in|at|on|my|the|a|bit|little|both|definitely|really|right|left|lower|front|back|of|thighs?|legs?|and|yeah|yes)\b/g;
 
-/** The place a line names, the longest match of all: "back of my thighs" is no back. @returns {object|null} a row of LESSONS[ex].felt */
-export function spotIn(ex, text) {
+/** The place a line names, the longest match of all: "back of my thighs" is no back. @returns a row of LESSONS[ex].felt */
+export function spotIn(ex, text)             {
   const t = normal(text);
   if (CRAMP.words.test(t)) return CRAMP;
   const hits = (LESSONS[ex]?.felt ?? []).map((f) => ({ f, by: t.match(f.words)?.[0].length ?? 0 })).filter((x) => x.by);
@@ -38,11 +38,14 @@ export function spotIn(ex, text) {
 const UNSURE_WORDS = /^(no|nope|no thanks|nothing|none|not sure|no idea|dont know|i dont know|nowhere|everywhere|all over|hard to say|im not sure|skip|skip it|pass)$/;
 
 export class FeltAsk {
+                                                                                                                     
+                                                                                                                          
+                                                                                                               
   /**
-   * @param {{ex: string, storage: Storage, at: number, left?: () => object[], kit: object, sessions?: object[], now?: () => number, onPain?: (o: {out: string[], less: object[]}) => string, say?: (line: string) => void}} o
+   * @param o
    *   at: the workout's start; left: the lifts still to come, as a day's items; onPain: lifts to drop and to make lighter, and what to say after; say: the last word
    */
-  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }) {
+  constructor({ ex, storage, at, left = () => [], kit, sessions = [], now = Date.now, onPain = () => {}, say = () => {} }                                                                                                                                                                                                            ) {
     Object.assign(this, { ex, storage, at, left, kit, sessions, now, onPain, say, pain: null, isOpen: true, since: now(), answered: false });
     this.spots = LESSONS[ex].felt;
   }
@@ -60,15 +63,15 @@ export class FeltAsk {
     return { title: `${this.lift().replace('R D L', 'RDL')}: felt where?`, sub: '', options: [...this.spots.map((f) => [f.id, f.name]), [UNSURE, 'Not sure']], wipe: '' };
   }
 
-  /** Out loud, a whole sentence; on the screen, its fewest words: a rest has room for a dozen (tools/e2e/lift-screens.mjs). */
+  /** Out loud, a whole sentence; on the screen, its fewest words: a rest has room for a dozen (tools/e2e/lift-screens.mts). */
   line() { return !this.isOpen ? '' : this.pain ? this.pain.line() : `Where did you feel the ${lowerFirst(this.lift())} most?`; }
   lift() { return liftName({ ex: this.ex }); }
 
   /** Their time starts when it has been said: until then this is called every tick. */
   hearing() { this.since = this.now(); }
 
-  /** Too late to matter: the next lift is coming. @returns {boolean} it closed */
-  tick() {
+  /** Too late to matter: the next lift is coming. @returns it closed */
+  tick()          {
     if (!this.isOpen || this.now() - this.since < (this.pain ? PAIN_WAIT_MS : WAIT_MS)) return false;
     this.close();
     return true;
@@ -84,15 +87,15 @@ export class FeltAsk {
   /** Taken back: the set it was about isn't over. */
   cancel() { this.isOpen = false; }
 
-  /** @returns {string} nothing left to ask: the last word goes out by say, since a closed question has no voice */
-  end(line) {
+  /** @returns nothing left to ask: the last word goes out by say, since a closed question has no voice */
+  end(line)         {
     this.close();
     this.say(line);
     return '';
   }
 
-  /** A button, or the answer a line came to. @returns {string} the next line of the question, '' when it is over */
-  tap(id) {
+  /** A button, or the answer a line came to. @returns the next line of the question, '' when it is over */
+  tap(id)         {
     if (!this.isOpen) return '';
     if (this.pain) return this.painTap(id);
     this.answered = true;
@@ -100,7 +103,7 @@ export class FeltAsk {
     const spot = this.spots.find((f) => f.id === id);
     if (spot?.joint) return this.hurts(spot.joint);
     if (spot) saveFelt(this.storage, { at: this.at, ex: this.ex, where: spot.id });
-    return this.end(!spot ? 'Okay.' : spot.hit ? HIT : this.nextTime(spot.next.right));
+    return this.end(!spot ? 'Okay.' : spot.hit ? HIT : `${spot.normal ? 'Some of that is normal. ' : ''}${this.nextTime(spot.next.right)}`);
   }
 
   /** The lift by name: the coach may be on the next one by now. */
@@ -124,11 +127,12 @@ export class FeltAsk {
   settle() {
     const how = this.pain.hurts[this.area] === this.had ? null : this.pain.hurts[this.area];
     this.pain.step = null;
-    if (!how) return this.end(this.spots.find((f) => f.joint === this.area).again ? this.nextTime(mainLesson(this.ex).right) : 'Okay.'); // no pain there, but the lift went there
+    const { again, easy } = this.spots.find((f) => f.joint === this.area);
+    if (!how) return this.end(again || easy ? this.nextTime(easy ?? mainLesson(this.ex).right) : 'Okay.'); // no pain there, but the lift went there
     const items = this.left();
     const { workout, out } = dayWith({ items }, { [this.area]: how }, this.kit);
     const less = workout.items.filter((it) => it.weight !== items.find((x) => x.ex === it.ex).weight);
-    const after = this.onPain({ out: items.filter((it) => !workout.items.some((x) => x.ex === it.ex)).map((it) => it.ex), less });
+    const after = this.onPain({ out: items.filter((it) => !workout.items.some((x) => x.ex === it.ex)).map((it) => it.ex), less, held: workout.items.filter((it) => it.asIs) });
     return this.end([out.length ? `${upper(list(out))}: out today.` : '', less.length ? `Lighter: ${list(less.map((it) => liftName(it).toLowerCase()))}.` : '', out.length || less.length ? '' : 'Noted.', "If it's still there tomorrow, get it looked at.", after ?? ''].filter(Boolean).join(' '));
   }
 

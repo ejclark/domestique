@@ -11,17 +11,17 @@ export const AHEAD_DAYS = 62;
 /** "Bench press", not "Dumbbell bench press (on the flat bench)". */
 export const plainName = (ex) => EXERCISES[ex].name.replace(/ \(.*\)$/, '').replace(/\bdumbbell /i, '').replace(/^./, (c) => c.toUpperCase());
 
-/** The next workout: its day and the first two things in it. @param {object} s store.data with sessions */
-export function nextWorkout(s, now) {
+/** The next workout: its day and the first two things in it. @param s store.data with sessions */
+export function nextWorkout(s       , now) {
   const up = keepsDays(s.days) ? nextUp({ ...s, planAt: s.planAt ?? s.startAt, now }) : null, id = up?.id ?? nextDay(s.days, s.sessions);
   return { day: up ? whenWord(up.at, now) : 'Next', focus: DAYS[id].focus.split(', ').slice(0, 2).join(', ') };
 }
 
 /**
- * @param {object[]} rows saved workouts (lift-rows.js), this one among them @param {{name: string, plan: object, now: number, body: {then: string, now: string}}} o plan: store.data with sessions
- * @returns {import('./scene.js').Finish|null} null: nothing in them to climb by
+ * @param rows saved workouts (lift-rows.ts), this one among them @param o body: the lifter's picture; plan: store.data with sessions
+ * @returns null: nothing in them to climb by
  */
-export function finishView(rows, { name, plan, now, body }) {
+export function finishView(rows         , { name, plan, now, body }                                                        )                                   {
   const view = climbView(rows);
   if (!view.points.length) return null;
   const last = view.points.at(-1).at, end = Math.max(view.points[0].at + AHEAD_DAYS * DAY, last), left = Math.round(((end - last) / (7 * DAY)) * SPLITS[plan.days].days.length);

@@ -27,8 +27,8 @@ const SPORT = { 2: 'cycling' };
 const SUB_SPORT = { 6: 'indoor cycling', 58: 'virtual ride' };
 const FIT_EPOCH = 631065600; // 1989-12-31 in Unix seconds
 
-/** CRC-16 as the FIT protocol defines it (the CRC-16/ARC family). @param {Uint8Array} bytes @param {number} [crc] */
-export function fitCrc(bytes, crc = 0) {
+/** CRC-16 as the FIT protocol defines it (the CRC-16/ARC family). */
+export function fitCrc(bytes            , crc         = 0) {
   const table = [0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400];
   for (const b of bytes) {
     let tmp = table[crc & 0xf];
@@ -43,12 +43,8 @@ export function fitCrc(bytes, crc = 0) {
 
 /**
  * Read one unsigned field value, or null when it holds FIT's "invalid".
- * @param {DataView} v
- * @param {number} at
- * @param {number} size
- * @param {boolean} little
- */
-function uint(v, at, size, little) {
+ * */
+function uint(v          , at        , size        , little         ) {
   if (size === 1) return v.getUint8(at) === 0xff ? null : v.getUint8(at);
   if (size === 2) return v.getUint16(at, little) === 0xffff ? null : v.getUint16(at, little);
   if (size === 4) return v.getUint32(at, little) === 0xffffffff ? null : v.getUint32(at, little);
@@ -57,12 +53,9 @@ function uint(v, at, size, little) {
 
 /**
  * Parse a FIT file.
- * @param {ArrayBuffer} buf
- * @returns {{records: {t: number, hr: number|null, watts: number|null, rpm: number|null}[], settings: {ftp: number|null, maxHr: number|null},
- *   start: number|null, laps: {watts: number|null, hr: number|null, minutes: number|null}[], sport: string|null, crcOk: boolean|null,
- *   sets: {start: number, sec: number, reps: number|null}[]}} sets: a strength activity's lifting sets, rests left out; start in Unix ms
+ * @returns sets: a strength activity's lifting sets, rests left out; start in Unix ms
  */
-export function parseFit(buf) {
+export function parseFit(buf             )                                                                                                                                                                                                                                                                                                                                   {
   const v = new DataView(buf);
   if (v.byteLength < 12) throw new Error('Not a FIT file');
   const headerSize = v.getUint8(0);
@@ -108,7 +101,7 @@ export function parseFit(buf) {
 
     const def = defs.get(local);
     if (!def) throw new Error('FIT data before its definition');
-    const vals = {};
+    const vals        = {};
     for (const f of def.fields) {
       vals[f.num] = at + f.size <= end ? uint(v, at, f.size, def.little) : null;
       at += f.size;
@@ -145,10 +138,8 @@ export function parseFit(buf) {
 /**
  * The .fit files inside a zip, decompressed. Reads the central directory,
  * so it works whether or not the zip used data descriptors.
- * @param {ArrayBuffer} buf
- * @returns {Promise<ArrayBuffer[]>}
- */
-export async function fitsFromZip(buf) {
+ * */
+export async function fitsFromZip(buf             )                         {
   const v = new DataView(buf);
   let eocd = -1;
   for (let i = v.byteLength - 22; i >= Math.max(0, v.byteLength - 65557); i--) {

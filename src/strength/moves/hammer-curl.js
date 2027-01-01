@@ -1,16 +1,16 @@
 /**
  * Hammer curl, standing, palms facing each other the whole time, seen
  * side-on: the dumbbell shows whole, its handle front to back at the
- * bottom and upright from forearm-level to the top (figure-arms.js
+ * bottom and upright from forearm-level to the top (figure-arms.ts
  * hammerDb), so it never reads as a palms-up curl. Set up is two steps:
  * out of the cradles and onto the floor beside your feet, then squat down,
- * back flat, to pick them up (fix list r7; figure-g4.js) and stand tall;
+ * back flat, to pick them up (fix list r7; figure-g4.ts) and stand tall;
  * the rep starts at the bottom,
  * arms straight, and stops with the weights near the shoulders, the elbows at
  * the sides (r4: the words now say what the top drawing shows); the Finish
  * card sets them down the same way. Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { biceps, hammerDb, standSide, gripInset, hammerInset, curlHand, dbFlat } from '../figure-arms.js';
 import { dbFloorPick, floorDbs, cradlesToFeet } from '../figure-g4.js';
@@ -25,7 +25,7 @@ export default {
   id: 'hammer-curl',
   short: 'Hammer curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl until the weights are near your shoulders, elbows at your sides, palms still facing each other',
   up: 'curl both arms together until the weights are near your shoulders, palms in. Elbows at your sides.',

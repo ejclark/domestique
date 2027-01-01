@@ -1,4 +1,4 @@
-/** The devices browser checks render on (tools/e2e/devices.mjs): the owner's Pixel 6 first. */
+/** The devices browser checks render on (tools/e2e/devices.mts): the owner's Pixel 6 first. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PIXEL_6, MAC_LAPTOP, PRIMARY, DEVICES, pickDevices, emulate } from '../tools/e2e/devices.mjs';

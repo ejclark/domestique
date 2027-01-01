@@ -6,21 +6,21 @@ import { fileURLToPath } from 'node:url';
 import { createKeeper } from '../local/keep.mjs';
 import { createLocal } from '../local/serve.mjs';
 
-/** A lift's file once it is whole: keep.mjs writes it as `.part` first, and a check that took that one read half a lift. */
+/** A lift's file once it is whole: keep.mts writes it as `.part` first, and a check that took that one read half a lift. */
 const LIFT = /^lift .*\.json$/;
 const text = (id) => `document.getElementById('${id}').textContent`;
 const screen = (is) => `!document.getElementById('live').hidden && document.getElementById('live').dataset.screen === '${is}'`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
-/** The app from the laptop's own server, the first set of the easy day on the screen. @param {{keeper: object, practice?: boolean}} o */
-async function begun(p, o) {
+/** The app from the laptop's own server, the first set of the easy day on the screen. */
+async function begun(p, o                                     ) {
   let port, local;
   for (let left = 5; ; left -= 1) { // below the ports Linux hands out by itself, and another if one is taken: 36368 was, once
     port = 20000 + Math.floor(Math.random() * 10000);
     local = createLocal({ port, ask: async () => ({ error: 'busy' }), ...o });
     try { await local.listen(); break; } catch (e) { if (e.code !== 'EADDRINUSE' || !left) throw e; }
   }
-  await p.go(`http://localhost:${port}/strength.html?day=easy`);
+  await p.go(`http://localhost:${port}/strength.html?look=easy`);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
   must(/Gym buddy on/.test(await p.evaluate(text('buddy-title'))) && !/chat/.test(await p.evaluate(text('buddy-title'))), 'the coach says it has nobody to think with');
   await p.tap('#buddy-row'); // by taps from here: there is no microphone
@@ -89,7 +89,7 @@ export const looksScenario = {
     const dir = mkdtempSync(join(tmpdir(), 'e2e-looks-'));
     const root = join(dir, 'app');
     const repo = fileURLToPath(new URL('../../', import.meta.url));
-    for (const f of readdirSync(repo)) if (/\.(html|css|js|json|webmanifest)$/.test(f) || ['src', 'icons'].includes(f)) cpSync(join(repo, f), join(root, f), { recursive: true });
+    for (const f of readdirSync(repo)) if (/\.(html|css|[jt]s|json|webmanifest)$/.test(f) || ['src', 'icons'].includes(f)) cpSync(join(repo, f), join(root, f), { recursive: true });
     const keep = join(dir, 'lifts');
     const css = (words) => appendFileSync(join(root, 'strength.css'), `\n${words}\n`);
     const edge = `getComputedStyle(document.getElementById('clock')).outlineStyle`;

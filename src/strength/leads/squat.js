@@ -1,5 +1,5 @@
 /**
- * Picking a weight up off the floor (leadin.js): stand over it with empty
+ * Picking a weight up off the floor (leadin.ts): stand over it with empty
  * hands, then the lift's own squat down to it.
  */
 import { stand } from './stand.js';

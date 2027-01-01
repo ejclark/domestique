@@ -1,6 +1,6 @@
 /**
  * Everything the apps save on this phone, by name: the one list (ADR 0065). A name isn't spelled anywhere else, and
- * test/saved.test.js fails when one is. The names themselves never change: the phone already holds data under them, and
+ * test/saved.test.ts fails when one is. The names themselves never change: the phone already holds data under them, and
  * an older page, after a rollback, looks for it there.
  *
  * What may happen to each, by kind:
@@ -10,7 +10,7 @@
  *   device   about this phone, or private to it: stays here
  *   key      a key or an invite: goes to its own service and nowhere else
  *   scratch  can be thrown away
- * Rides and lifts are rows, not values: records() in saved.js.
+ * Rides and lifts are rows, not values: records() in saved.ts.
  */
 const LIST = {
   // the ride
@@ -27,6 +27,7 @@ const LIST = {
   // the rider's settings
   coach: ['ride-coach:coach', 'setting', 'power or heart rate, the bands, FTP and max heart rate'],
   plan: ['ride-coach:plan', 'setting', 'the workout picked'],
+  planAt: ['ride-coach:plan-at', 'setting', 'when it was picked: on that day it stands, whatever the night was'],
   level: ['ride-coach:level:', 'setting', 'how hard each workout is set', 'starts'],
   comeback: ['ride-coach:comeback', 'setting', 'eased numbers after a break'],
   autoLap: ['ride-coach:auto-lap', 'setting', 'when a lap ends by itself'],
@@ -55,22 +56,26 @@ const LIST = {
   sendAuto: ['ride-coach:send-as-i-ride', 'device', 'left by older versions: feedback went on the public list as it was said'],
   sendNotes: ['ride-coach:send-notes', 'device', 'left by older versions: feedback that waited to be sent'],
   homeMark: ['domestique:home-mark', 'device', 'which rides and lifts the home online has'],
+  homeSets: ['domestique:home-sets', 'device', 'numbers and lifting setup as last agreed with the home online, and what they were before'],
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
+  talkTrial: ['domestique:talk-trial', 'device', 'talks out loud with Claude: which had the marks, whether it got him, how long and what it cost; never a word of them'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
   icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],
   homeSignIn: ['domestique:home-sign-in', 'key', 'this device’s sign-in to the home online'],
   invite: ['ride-coach:invite', 'key', 'left by older versions: an invite to send feedback'],
   // lifting, dinner. Kit, program, weights and the last lifts share one value, so it stays here as it is; each lift is a row too
-  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts'],
+  strength: ['domestique:strength:v2', 'device', 'kit, program, working weights and the last 60 lifts; what of it goes online is named in home/sets-fit.js'],
   liftOpen: ['domestique:strength:open', 'open', 'the lift under way'],
   liftHere: ['domestique:strength:here', 'scratch', 'the lift under way is on in this tab (this tab)'],
+  liftOwn: ['domestique:strength:own', 'device', 'when the workout this device last showed the others began: never followed here as somebody else’s'],
   liftDone: ['domestique:strength:done', 'scratch', 'the workout just finished, for its summary after a refresh (this tab)'],
   buddyLog: ['domestique:strength:buddy', 'device', 'the gym buddy’s report: what it heard and said'],
   liftSend: ['domestique:strength:send-notes', 'device', '"off" when what is said on a ride or in a workout is not to go to the account'],
   liftBody: ['domestique:strength:body', 'device', 'energy after each workout, tape readings and what hurt before one, on this phone only'],
+  liftWarm: ['domestique:strength:warm-up', 'device', '"off", or when the warm-up before a workout last ended'],
   dinner: ['domestique:dinner', 'record', 'both people’s dinner picks, and tonight’s'],
   dinnerTest: ['domestique:dinner-test', 'scratch', 'a practice round of the dinner game'],
   // can be thrown away
@@ -87,11 +92,11 @@ const LIST = {
 /** The name each is saved under. One that `starts` a name takes the rest after it: K.device + 'hr'. */
 export const K = Object.freeze(Object.fromEntries(Object.entries(LIST).map(([id, [name]]) => [id, name])));
 
-/** The list, for reading. @type {{id: string, name: string, kind: string, what: string, starts: boolean}[]} */
-export const SAVED = Object.entries(LIST).map(([id, [name, kind, what, starts]]) => ({ id, name, kind, what, starts: Boolean(starts) }));
+/** The list, for reading. */
+export const SAVED                                                                            = Object.entries(LIST).map(([id, [name, kind, what, starts]]) => ({ id, name, kind, what, starts: Boolean(starts) }));
 
-/** What a saved name is, or null when it isn't on the list. @param {string} name @returns {string|null} */
-export const kindOf = (name) => SAVED.find((s) => (s.starts ? name.startsWith(s.name) && name !== s.name : name === s.name))?.kind ?? null;
+/** What a saved name is, or null when it isn't on the list. */
+export const kindOf = (name        )              => SAVED.find((s) => (s.starts ? name.startsWith(s.name) && name !== s.name : name === s.name))?.kind ?? null;
 
-/** Whether a value may ever be sent to a server of ours: a yes-list, so a key or a name nobody listed is a no. @param {string} name */
-export const mayTravel = (name) => ['record', 'setting'].includes(kindOf(name));
+/** Whether a value may ever be sent to a server of ours: a yes-list, so a key or a name nobody listed is a no. */
+export const mayTravel = (name        ) => ['record', 'setting'].includes(kindOf(name));

@@ -4,22 +4,20 @@
  * Agents need to know what an API sent (which fields, which types) without
  * ever seeing the values: the repo and its CI logs are public, and a rider's
  * numbers, ids and key are theirs. Used by the Settings "Copy diagnostics"
- * blob (diag.js), the intervals.icu drift check
- * (tools/icu-contract/shape.mjs) and the fixture tests. Pure, no DOM.
+ * blob (diag.ts), the intervals.icu drift check
+ * (tools/icu-contract/shape.mts) and the fixture tests. Pure, no DOM.
  */
 
-/** @param {unknown} v @returns {string} JSON type name: null, array, object, number, string, boolean */
-const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
+/** @returns JSON type name: null, array, object, number, string, boolean */
+const typeOf = (v         )         => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 
 /**
  * Every field path in a JSON value with the set of types seen there. Array
  * items share one path segment `[]`, so `sportSettings[].ftp` covers every
  * item. Values are never kept.
- * @param {unknown} json
- * @param {number} [depth] how deep to go (default 6)
- * @returns {Map<string, Set<string>>}
- */
-export function shapePaths(json, depth = 6) {
+ * @param depth how deep to go (default 6)
+ * */
+export function shapePaths(json         , depth         = 6)                           {
   const out = new Map();
   const add = (path, t) => (out.get(path) ?? out.set(path, new Set()).get(path)).add(t);
   const walk = (v, path, d) => {
@@ -35,23 +33,21 @@ export function shapePaths(json, depth = 6) {
 
 /**
  * Compact "path:type|type" lines for a JSON value, capped, for diagnostics.
- * @param {unknown} json @param {number} [max] @returns {string[]}
- */
-export function shapeLines(json, max = 40) {
+ * */
+export function shapeLines(json         , max         = 40)           {
   const lines = [...shapePaths(json, 3)].map(([p, ts]) => `${p}:${[...ts].sort().join('|')}`);
   return lines.length > max ? [...lines.slice(0, max), `…${lines.length - max} more`] : lines;
 }
 
 /**
  * Has a live response drifted from the fields the app relies on?
- * @param {Map<string, Set<string>>} live shapePaths of the live answer
- * @param {{path: string, type: string, optional?: boolean}[]} fields
- * @returns {{missing: string[], changed: {path: string, want: string, got: string}[]}}
+ * @param live shapePaths of the live answer
+ * @returns
  *   missing: a required field the live answer never sends; changed: a field
  *   whose non-null types no longer include the one the app reads. Null alone
  *   is not drift (a ride can lack a value); an optional field may be absent.
  */
-export function drift(live, fields) {
+export function drift(live                          , fields                                                    )                                                                            {
   const missing = [];
   const changed = [];
   for (const f of fields) {
@@ -69,9 +65,8 @@ export function drift(live, fields) {
 /**
  * The fields worth checking against a live answer: a list item's fields are
  * skipped when that list came back empty (no rides or no curve isn't drift).
- * @param {{path: string}[]} fields @param {Map<string, Set<string>>} live
- */
-export const applicable = (fields, live) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
+ * */
+export const applicable = (fields                  , live                          ) => fields.filter((f) => !f.path.includes('[]') || live.has(f.path.slice(0, f.path.indexOf('[]') + 2)));
 
 /**
  * Patterns that must never leave the phone or land in the repo: API keys
@@ -89,15 +84,13 @@ export const SECRET_PATTERNS = [
 
 /**
  * Names of the secret patterns a text matches (empty when clean).
- * @param {string} text @returns {string[]}
- */
-export const findSecrets = (text) => SECRET_PATTERNS.filter(([, re]) => re.test(String(text))).map(([name]) => name);
+ * */
+export const findSecrets = (text        )           => SECRET_PATTERNS.filter(([, re]) => re.test(String(text))).map(([name]) => name);
 
 /**
  * Replace anything secret-looking in every string of a JSON-able value.
- * @template T @param {T} v @returns {T}
- */
-export function redact(v) {
+ * @template T */
+export function redact(v   )    {
   if (typeof v === 'string') return SECRET_PATTERNS.reduce((s, [, re]) => s.replace(new RegExp(re.source, `${re.flags}g`), '[redacted]'), v);
   if (Array.isArray(v)) return v.map(redact);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redact(x)]));

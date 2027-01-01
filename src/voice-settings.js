@@ -36,11 +36,12 @@ export const BY_VOICE = Object.freeze(['auto-lap']);
 const NO_SPEED = "I can't see your speed yet, so minutes would work better.";
 
 export class VoiceSettings {
+                                                                                                         
   /**
-   * @param {{laps: {rule: () => object, setRule: (r: object) => void, mark: () => object|null, unmark: () => boolean, count: () => number, speed: () => boolean}, note?: Function}} o
-   *   laps: the page's own laps (laps-ui.js). note: the ride's event log, never the words
+   * @param o
+   *   laps: the page's own laps (laps-ui.ts). note: the ride's event log, never the words
    */
-  constructor({ laps, note = () => {} }) {
+  constructor({ laps, note = () => {} }                                                                                                                                                                     ) {
     Object.assign(this, { laps, note });
     this.start();
   }
@@ -51,8 +52,8 @@ export class VoiceSettings {
     this.pending = null; // our question, waiting: { every } when only minutes or miles is missing, {} for all of it
   }
 
-  /** Laps were just spoken of, so "every two miles" is about them. @param {number} now */
-  about(now) {
+  /** Laps were just spoken of, so "every two miles" is about them. */
+  about(now        ) {
     this.aboutAt = now;
   }
 
@@ -62,8 +63,8 @@ export class VoiceSettings {
     this.pending = null;
   }
 
-  /** What was said, with what our question already had: "miles" after "every ten". @param {string} text */
-  filled(text) {
+  /** What was said, with what our question already had: "miles" after "every ten". */
+  filled(text        ) {
     const { every } = this.pending;
     const t = plain(text);
     const unit = /^(the )?(minutes?|miles?)( please)?$/.exec(t)?.[2];
@@ -73,11 +74,11 @@ export class VoiceSettings {
 
   /**
    * Is this line one of ours? Does it, and says what to say back; null when it is somebody else's to answer.
-   * @param {string} text @param {{now: number, confidence?: number, onPurpose?: boolean}} o onPurpose: from the Talk button or a tap;
+   * @param o onPurpose: from the Talk button or a tap;
    *   hold: change no setting now
-   * @returns {{did: string, say: string|null, held?: boolean}|null} say null: done, and the lap itself is spoken; held: nothing done
+   * @returns say null: done, and the lap itself is spoken; held: nothing done
    */
-  take(text, { now, confidence = 0, onPurpose = false, hold = false }) {
+  take(text        , { now, confidence = 0, onPurpose = false, hold = false }                                                                          )                                                       {
     if (confidence > 0 && confidence < MIN_CONFIDENCE) return null;
     const n = normal(text);
     const near = now - this.aboutAt < ABOUT_MS;

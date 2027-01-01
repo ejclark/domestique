@@ -1,9 +1,9 @@
 /**
- * Sweaty-hand criteria (tools/ux-eval/sweaty.mjs): the expert riders apply
+ * Sweaty-hand criteria (tools/ux-eval/sweaty.mts): the expert riders apply
  * them every round, and `npm run audit` measures what a render can show:
- * tap targets on the ride controls (tools/audit/targets.mjs), one
- * instruction at a glance (page.mjs instructionChecks), and line moods kept
- * off the colour jobs (run.mjs moodChecks). Each check is shown to fail on a
+ * tap targets on the ride controls (tools/audit/targets.mts), one
+ * instruction at a glance (page.mts instructionChecks), and line moods kept
+ * off the colour jobs (run.mts moodChecks). Each check is shown to fail on a
  * planted bug before its pass is trusted.
  */
 import test from 'node:test';

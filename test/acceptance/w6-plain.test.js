@@ -4,8 +4,8 @@
  * F-39 past rides and the headline said "Tempo work" / "VO2 max work", so a
  * beginner couldn't tell easy rides from hard; F-42 (with F-27) after a missed
  * interval nothing said whether it counts or what to do next. Rider questions
- * with answer keys worked out from the stated rules (baseline.js, summary.js
- * rideVerdict, missed.js), read from the screens a blind rider sees.
+ * with answer keys worked out from the stated rules (baseline.ts, summary.ts
+ * rideVerdict, missed.ts), read from the screens a blind rider sees.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

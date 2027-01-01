@@ -1,4 +1,4 @@
-/** "I press Sign in on a page. Where am I once I'm in?" On that page, which says so. The walk in a real browser: tools/e2e/return.mjs. */
+/** "I press Sign in on a page. Where am I once I'm in?" On that page, which says so. The walk in a real browser: tools/e2e/return.mts. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cameFrom, goBack, ours, wayTo } from '../src/home/return.js';
@@ -43,7 +43,7 @@ test('back is the browser’s own Back when that is the page before, and else th
 });
 
 test('signed out and signed in are other words, on the same spot', () => {
-  const says = (me, mark, round) => { const w = homeWay({ home: 'h' }, me, mark, round); return `${w.title}: ${w.note}`; };
+  const says = (me, mark, round ) => { const w = homeWay({ home: 'h' }, me, mark, round); return `${w.title}: ${w.note}`; };
   assert.equal(says(null, {}), 'Sign in: By invite');
   assert.equal(says({ token: 't' }, {}), 'Signed in: Syncing…', 'at once, while it copies');
   assert.equal(says({ token: 't' }, {}, { did: 'later', at: Date.now() }), 'Signed in: Will sync later', 'and when copying failed');

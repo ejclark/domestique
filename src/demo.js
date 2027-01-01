@@ -6,7 +6,7 @@
  * a stop at a light, rolling again, slow drift up, a stretch of uneven
  * pedaling and a low-cadence grind) with heart rate that
  * lags power the way a real one does, on a line anchored to the rider's own
- * FTP and threshold heart rate (heart-model.js). LogReplay plays back the samples of
+ * FTP and threshold heart rate (heart-model.ts). LogReplay plays back the samples of
  * a saved ride at real speed. Both produce the same shape of reading the
  * real sensors feed in, once a second.
  */
@@ -17,10 +17,9 @@ const LOOP_SEC = 360;
 
 /**
  * Target watts and cadence at a point in the scripted loop.
- * @param {number} sec seconds into the loop
- * @returns {{watts: number, rpm: number}}
- */
-export function demoScript(sec) {
+ * @param sec seconds into the loop
+ * */
+export function demoScript(sec        )                               {
   const t = sec % LOOP_SEC;
   const lerp = (a, b, f) => a + (b - a) * Math.min(Math.max(f, 0), 1);
   if (t < 60) return { watts: lerp(100, 160, t / 60), rpm: lerp(80, 88, t / 60) };
@@ -44,12 +43,13 @@ function aim(t) {
 }
 
 export class DemoRide {
+                                                                                                                             
   /**
-   * @param {{aim?: (target: object) => number, anchors?: object|null}} [o] aim: watts to ride for a
-   *   workout step; the default tells the couch demo's story (show.js scripts its own); anchors: the
+   * @param o aim: watts to ride for a
+   *   workout step; the default tells the couch demo's story (show.ts scripts its own); anchors: the
    *   coach's max, FTP and threshold heart rate, which the simulated heart rides on (anchor() later)
    */
-  constructor({ aim: aimFor = aim, anchors = null } = {}) {
+  constructor({ aim: aimFor = aim, anchors = null }                                                          = {}) {
     this.aimFor = aimFor;
     this.kind = 'demo';
     this.sec = 0;
@@ -59,22 +59,21 @@ export class DemoRide {
   }
 
   /**
-   * Ride on this rider's numbers (app.js passes the coach's anchors as the
+   * Ride on this rider's numbers (app.ts passes the coach's anchors as the
    * demo starts), so heart rate sits where theirs would: threshold heart
    * rate at FTP, never past max (P-193).
-   * @param {{hr?: number, power?: number, lthr?: number}|null} anchors
-   */
-  anchor(anchors) {
+   * */
+  anchor(anchors                                                   ) {
     this.body = bodyOf(anchors);
   }
 
-  /** Where this rider is, so a page loaded again can go on with them (swap.js). */
+  /** Where this rider is, so a page loaded again can go on with them (swap.ts). */
   place() {
     return { kind: this.kind, sec: this.sec, hr: this.hr };
   }
 
-  /** @param {{sec: number, hr: number}} was from place() */
-  goOn({ sec, hr }) {
+  /** @param was from place() */
+  goOn({ sec, hr }                           ) {
     if (Number.isFinite(sec)) this.sec = sec;
     if (Number.isFinite(hr)) this.hr = hr;
     return this;
@@ -86,14 +85,13 @@ export class DemoRide {
    * second interval), the second rest ridden too hot, then tired legs:
    * a slow recovery and a fade in the last two intervals, so the ride
    * eases back down.
-   * @param {{watts: number, kind: string, rep: number, reps?: number, left?: number, ms?: number, nextWatts?: number|null}|null} target
-   */
-  follow(target) {
+   * */
+  follow(target                                                                                                                     ) {
     this.target = target;
   }
 
-  /** @returns {{hr: number, watts: number, rpm: number, leftPct: number|null}} the next 1 s reading */
-  next() {
+  /** @returns the next 1 s reading */
+  next()                                                                 {
     const t0 = this.target;
     const { watts, rpm } = t0 ? { watts: this.aimFor(t0), rpm: t0.kind === 'work' ? 98 : 86 } : demoScript(this.sec);
     const wobble = Math.sin(this.sec * 1.7) * 6 + Math.sin(this.sec * 0.31) * 4;
@@ -113,14 +111,14 @@ export class DemoRide {
 }
 
 export class LogReplay {
-  /** @param {Array<{hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null}>} samples */
-  constructor(samples) {
+                                          
+  constructor(samples                                                                                          ) {
     this.samples = samples;
     this.i = 0;
   }
 
-  /** @returns {object|null} the next reading, or null at the end */
-  next() {
+  /** @returns the next reading, or null at the end */
+  next()             {
     const s = this.samples[this.i++];
     if (!s) return null;
     return { hr: s.hr ?? null, watts: s.watts ?? null, rpm: s.rpm ?? null, leftPct: s.leftPct ?? null };

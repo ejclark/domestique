@@ -1,4 +1,4 @@
-/** Lying leg curl, bench attachment. How to read a sheet: index.js. */
+/** Lying leg curl, bench attachment. How to read a sheet: index.ts. */
 export default {
   id: 'leg-curl',
   job: 'Build the hamstrings, the back of the thigh: the knees bend against the roller while the hips stay pressed down.',

@@ -19,7 +19,7 @@ const box = () => $('ask-box');
 const buttons = () => box().all().filter((e) => e.tagName === 'BUTTON');
 const tap = (label) => { advance(750); const b = buttons().find((e) => e.textContent.includes(label)); assert.ok(b, `no "${label}" in ${buttons().map((e) => e.textContent)}`); b.click(); };
 /** A set done, with this many left. */
-const set = (left, { heavier = 0 } = {}) => {
+const set = (left, { heavier = 0 }                       = {}) => {
   while ($('done').hidden) { $('skip').click(); advance(750); }
   $('done').click();
   advance(750);

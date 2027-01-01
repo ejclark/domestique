@@ -31,8 +31,8 @@ function plates(x, list, dir) {
   }).join('');
 }
 
-/** @returns {{svg: string, w: number}} drawn 52 high */
-function gear({ load, weight }, kit) {
+/** @returns drawn 52 high */
+function gear({ load, weight }, kit)                           {
   const fixed = Boolean(kit.lightdb) && LIGHT_DB.includes(weight);
   if (load === 'each') return { svg: `<g opacity="0.55">${dumbbell(26, 0, fixed)}</g><g stroke="var(--bg)" stroke-width="7" stroke-linejoin="round">${dumbbell(0, 16, fixed)}</g>${dumbbell(0, 16, fixed)}`, w: 104 };
   if (load === 'one') return { svg: dumbbell(0, 8, fixed), w: 78 };
@@ -47,8 +47,8 @@ function gear({ load, weight }, kit) {
   return { svg: `<g opacity="0.5">${dumbbell(4, 8, false)}</g><path d="M18 50L70 2" stroke="var(--bg)" stroke-width="12"/><path d="M18 50L70 2" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`, w: 86 };
 }
 
-/** The thing alone, where its number stands somewhere else. @param {object} step @param {object} kit */
-export function gearSvg(step, kit = DEFAULT_KIT) {
+/** The thing alone, where its number stands somewhere else. */
+export function gearSvg(step       , kit        = DEFAULT_KIT) {
   const { svg, w } = gear(step, kit);
   return `<svg class="st-load-pic" viewBox="0 0 ${Math.ceil(w)} 52" aria-hidden="true" focusable="false">${svg}</svg>`;
 }
@@ -60,11 +60,10 @@ const changed = (from, next) => Boolean(from) && !['body', 'band'].includes(from
 const wide = (n, size) => [...String(n)].reduce((w, c) => w + (c === '.' ? 0.3 : c === '1' ? 0.46 : 0.62) * size, 0);
 
 /**
- * The weight of a set as one picture; with the set before it, what changes. @param {object} step @param {object} kit
- * @param {object|null} [from] the set just done @param {{each?: boolean}} [o] each: a pair says its number is for each hand, where nothing beside it does
- * @returns {string} an svg, for the eye alone
+ * The weight of a set as one picture; with the set before it, what changes. @param from the set just done @param o each: a pair says its number is for each hand, where nothing beside it does
+ * @returns an svg, for the eye alone
  */
-export function loadSvg(step, kit = DEFAULT_KIT, from = null, { each = false } = {}) {
+export function loadSvg(step       , kit        = DEFAULT_KIT, from             = null, { each = false }                   = {})         {
   const { svg, w } = gear(step, kit);
   let [x, out] = [w + 12, svg];
   if (changed(from, step)) {

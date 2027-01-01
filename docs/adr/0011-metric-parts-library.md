@@ -1,6 +1,6 @@
 # 0011 Metric displays as a parts library: atoms, gauges, clusters, screens
 
-- Status: accepted
+- Status: accepted; the levels above a gauge, the gallery, fidelity and DATA were taken out by 0142
 - Date: 2026-12-19
 
 ## Context
@@ -9,7 +9,7 @@ component library and atomic design: pieces tied to the data of the
 subsystem they show, variants he can compare and crystallise, preferences
 swapped like LEGO, and faster iteration with fewer side effects. Today each
 display is its own module drawing straight into shared files (`index.html`,
-`src/app.js`, `styles.css` are the conflict hotspots, ADR 0006), so a
+`src/app.ts`, `styles.css` are the conflict hotspots, ADR 0006), so a
 change to one display can move another and two builders collide.
 
 ## Decision
@@ -17,24 +17,24 @@ change to one display can move another and two builders collide.
   "can also become a restriction on higher fidelity design"). Every piece:
   declared data, every state drawn, words beside every mark, theme colours.
   Layout and fidelity stay free; a curated screen is never forced into slots.
-- Atomic design's five levels in `src/parts.js`: atom (a mark from
+- Atomic design's five levels in `src/parts.ts`: atom (a mark from
   arguments), molecule (a gauge: one metric, band, state), organism (one
   subsystem, from gauges through slots or drawn whole, like the live trace),
   template (a layout with open spaces taking any molecule or organism),
   page (curated screens, and the rider's own views: a template filled).
-  Catalog: `src/part-catalog.js`; levels in `src/part-atoms.js`,
-  `src/part-gauges.js`, `src/part-clusters.js`, `src/part-templates.js`.
+  Catalog: `src/part-catalog.js`; levels in `src/part-atoms.ts`,
+  `src/part-gauges.ts`, `src/part-clusters.js`, `src/part-templates.js`.
 - Each piece carries a fidelity: draft (from the library, unproven),
   standard (blind-tested), bespoke (hand-designed for a curated screen).
   Pieces start draft and are promoted when they earn a place.
 - Every piece declares the data keys it reads from one vocabulary (`DATA`:
   unit, meaning, producing module, product line). It is rendered through
-  `view()`, which hands it only those keys; `test/parts/contract.test.js`
+  `view()`, which hands it only those keys; `test/parts/contract.test.ts`
   proves each piece reads exactly what it declares.
 - Pieces are pure (data in, HTML string out) and write no colour; colour
   jobs live in `parts.css` on theme tokens.
 - A piece has variants and one crystallised `default`. The rider's picks
-  and views (`src/part-picks.js`, on the phone, copied out as one line)
+  and views (`src/part-picks.ts`, on the phone, copied out as one line)
   choose a variant per piece and fill templates; a pick shows everywhere.
 - `parts.html` is the gallery: every piece, its variants side by side, in
   four mock states (`src/part-mock.js`, invented numbers only, ADR 0003).

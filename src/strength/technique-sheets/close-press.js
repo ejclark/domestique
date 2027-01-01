@@ -1,4 +1,4 @@
-/** Close grip dumbbell press, flat bench. How to read a sheet: index.js. */
+/** Close grip dumbbell press, flat bench. How to read a sheet: index.ts. */
 export default {
   id: 'close-press',
   job: 'Press with the elbows close to the ribs so the backs of the upper arms do more and the chest does less.',

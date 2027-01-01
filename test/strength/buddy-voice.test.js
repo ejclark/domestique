@@ -10,7 +10,8 @@ function engine() {
   const synth = { speaking: false, pending: false, getVoices: () => [], resume() {}, speak(u) { spoke.push(u.text); cur = u; u.onstart?.(); }, cancel() { const u = cur; cur = null; u?.onerror?.({ error: 'interrupted' }); } };
   const setTimer = (fn, ms) => { q.push({ at: t + ms, fn }); return q.length; };
   const wind = (ms) => { t += ms; const due = q.filter((x) => x.at <= t); q = q.filter((x) => x.at > t); due.forEach((x) => x.fn()); };
-  const v = createBuddyVoice({ synth, Utterance: class { constructor(x) { this.text = x; } }, now: () => t, setTimer });
+  const v = createBuddyVoice({ synth, Utterance: class {
+                     constructor(x) { this.text = x; } }, now: () => t, setTimer });
   return { v, spoke, wind, end: () => { const u = cur; cur = null; u?.onend?.(); }, fail: () => { const u = cur; cur = null; u?.onerror?.({ error: 'synthesis-failed' }); } };
 }
 
@@ -31,7 +32,7 @@ test('a line can be cut mid-word, and the next one still plays', () => {
 test('a line cut while it waited to be tried again never comes back', () => {
   const { v, spoke, wind, fail } = engine();
   v.say('Rest 75.');
-  fail(); // the engine failed; voice.js will try again in 0.4 s
+  fail(); // the engine failed; voice.ts will try again in 0.4 s
   v.cut();
   wind(2000);
   v.say('Got it.');

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * The stills of "Practice the position": him at the end of every step, for a page without 3D (src/strength/position-pics.js). As how.mjs, in two halves:
- *   node tools/lifter3d/position-stills.mjs --out <dir>    draws them, on GitHub's machine: node tools/look/ask.mjs run tools/lifter3d/position-stills.mjs --out "{out}"
- *   node tools/lifter3d/position-stills.mjs --from <dir>   here: src/lifter3d/way-in/stills/*.webp, bare/ and index.js
- *   node tools/lifter3d/position-stills.mjs --check        names those that show something he no longer does (a test asks the same)
+ * The stills of "Practice the position": him at the end of every step, for a page without 3D (src/strength/position-pics.ts). As how.mts, in two halves:
+ *   node tools/lifter3d/position-stills.mts --out <dir>    draws them, on GitHub's machine: node tools/look/ask.mts run tools/lifter3d/position-stills.mts --out "{out}"
+ *   node tools/lifter3d/position-stills.mts --from <dir>   here: src/lifter3d/way-in/stills/*.webp, bare/ and index.ts
+ *   node tools/lifter3d/position-stills.mts --check        names those that show something he no longer does (a test asks the same)
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { LIGHT, LIGHTS } from '../../src/lifter3d/light-line.js';
 import { outfit as dress, TOPS } from '../../src/lifter3d/outfits.js';
 
-const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = join(DIR, 'index.js'), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
+const DIR = fileURLToPath(new URL('../../src/lifter3d/way-in/stills/', import.meta.url)), INDEX = fileURLToPath(new URL('way-in-stills.js', import.meta.url)), SIZE = 860, dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit)), OUTFITS = Object.keys(TOPS);
 /** Every picture there has to be: { file: { lift, part, bells } }. */
 const ALL = Object.fromEntries(Object.entries(LESSONS).flatMap(([lift, l]) => l.rounds.flatMap((r, round) => l.steps(r).map(({ part }, step) => [stepFile({ lift, round, step }), { lift, part, bells: r.bells }]))));
 
@@ -44,7 +44,7 @@ async function shoot(out) {
 }
 async function keep(from) {
   for (const o of OUTFITS) { mkdirSync(dirOf(o), { recursive: true }); for (const f of Object.keys(ALL)) execFileSync('python3', ['-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').resize((${SIZE}, ${SIZE}), Image.LANCZOS).save(sys.argv[2], quality=76, method=6)`, join(from, o, `${f}.png`), join(dirOf(o), `${f}.webp`)]); }
-  writeFileSync(INDEX, `/** Written by tools/lifter3d/position-stills.mjs: what each still was made of. */\nexport const SHOWS = ${JSON.stringify(await shows(), null, 1)};\n`);
+  writeFileSync(INDEX, `/** Written by tools/lifter3d/position-stills.mts: what each still was made of. */\nexport const SHOWS = ${JSON.stringify(await shows(), null, 1)};\n`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), of = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);

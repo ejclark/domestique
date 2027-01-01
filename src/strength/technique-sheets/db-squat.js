@@ -1,4 +1,4 @@
-/** Dumbbell squat, one in each hand at the sides. How to read a sheet: index.js. */
+/** Dumbbell squat, one in each hand at the sides. How to read a sheet: index.ts. */
 export default {
   id: 'db-squat',
   job: 'Build the thighs and glutes with the weight split over both hands, so the grip is even and there is room to go heavier than one dumbbell allows.',

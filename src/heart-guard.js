@@ -1,8 +1,8 @@
 /**
  * Heart rate near max: when it overrules the band, whatever is coached.
  *
- * One judgment, read by every surface that coaches (coach.js nudges and
- * status line, spotlight.js watch line and voice, zone-bars.js and trace.js
+ * One judgment, read by every surface that coaches (coach.ts nudges and
+ * status line, spotlight.ts watch line and voice, zone-bars.ts and trace.ts
  * rows), so the screen and the voice never disagree (LESSONS: two readers of
  * one judgment drift apart). Held-out ho-11 and expert F-21: heart rate 186
  * of max 190 on a steady power ride read "All clear", the voice said "in
@@ -16,15 +16,14 @@ import { POWER_ZONES, POWER_RPE } from './zones.js';
 
 /**
  * Heart rate a steady effort shouldn't reach. Garmin's zone 5 starts at 90%
- * of max and is "unsustainable for long period of time" (sources.js
+ * of max and is "unsustainable for long period of time" (sources.ts
  * hr-zones); with a threshold heart rate set, it must also be past Friel's
- * zone 5a (100-102% of threshold, sources.js friel-hr-zones), above the
+ * zone 5a (100-102% of threshold, sources.ts friel-hr-zones), above the
  * effort you can hold for an hour (threshold-hour), so a steady ride at
  * threshold, a beat or two over it, isn't flagged.
- * @param {{hr?: number, lthr?: number}|null} anchors
- * @returns {number|null} bpm, or null with no max set
+ * @returns bpm, or null with no max set
  */
-export function nearMaxBpm(anchors, stepTop = null) {
+export function nearMaxBpm(anchors                                   , stepTop = null)              {
   const max = anchors?.hr;
   if (!(max > 0)) return null;
   // A steady work block's own heart-rate band can top out on the 90% line (the 3 x 8 threshold plan with
@@ -41,7 +40,7 @@ export function nearMaxBpm(anchors, stepTop = null) {
  * push back up to the band, heart rate climbed straight back, and threshold
  * work alternated "ease to 150 W" and "push" about every minute.
  * Why 4 bpm: Friel's zone 5a, the band between threshold and near max, is
- * 100-102% of threshold heart rate (sources.js friel-hr-zones), about
+ * 100-102% of threshold heart rate (sources.ts friel-hr-zones), about
  * 3.5 bpm at 175, so 4 bpm under the line puts heart rate back under
  * threshold, the effort the rider can hold for an hour, before the band
  * comes back; with no threshold set it is about 2% of a 190 max, more than
@@ -55,14 +54,12 @@ export const NEAR_MAX_RELEASE_BPM = 4;
  * - 'steady': no plan, a warm-up, or a work block under Coggan's level 5
  *   (106% of FTP: tempo, sweet spot, threshold). Near max here means ease off.
  * - 'hard': a work block at level 5 or over (VO2 and up), meant to reach
- *   zone 5 for a short spell (sources.js power-levels: level 5 intervals of
+ *   zone 5 for a short spell (sources.ts power-levels: level 5 intervals of
  *   3 to 8 min). Power keeps coaching; near max is expected, not all clear.
  * - 'easing': a rest or cool-down after an effort, heart rate still coming
- *   down (it lags 90-120 s, workout.js LAG_WINDOW).
- * @param {{kind: string}|null|undefined} step
- * @returns {'steady'|'hard'|'easing'}
- */
-export function effortKind(step) {
+ *   down (it lags 90-120 s, workout.ts LAG_WINDOW).
+ * */
+export function effortKind(step                               )                           {
   if (!step) return 'steady';
   if (step.kind === 'rest' || step.kind === 'cooldown') return 'easing';
   if (step.kind === 'work') return targetOf(step, 'power')[0] < 1.06 ? 'steady' : 'hard';
@@ -92,14 +89,13 @@ export const SURGE_EASE_SEC = 120;
  * down to 100% of FTP, so wobble at the line doesn't flip the screen.
  * A ride that sits near max at its steady power still gets "ease off": past
  * about 6 min, a held effort becomes the steady power (no jump left), close
- * to the longest Coggan level-5 effort (3-8 min, sources.js power-levels).
+ * to the longest Coggan level-5 effort (3-8 min, sources.ts power-levels).
  * 'easing' for SURGE_EASE_SEC after a surge ends: heart rate still coming down.
- * @param {{t: number, w: number}[]} log pedaling readings (ms, W), oldest first; stops left out
- * @param {{now: number, ftp?: number|null, was?: 'steady'|'hard'|'easing', surgeAt?: number|null}} s
+ * @param log pedaling readings (ms, W), oldest first; stops left out
+ * @param s
  *   was: the judgment a second ago; surgeAt: the last second judged hard (ms)
- * @returns {'steady'|'hard'|'easing'}
- */
-export function freeEffort(log, { now, ftp = null, was = 'steady', surgeAt = null }) {
+ * */
+export function freeEffort(log                          , { now, ftp = null, was = 'steady', surgeAt = null }                                                                                         )                           {
   if (ftp > 0 && log?.length) {
     const recent = [];
     const before = [];
@@ -122,21 +118,21 @@ export function freeEffort(log, { now, ftp = null, was = 'steady', surgeAt = nul
  * Where to ease to with heart rate near max on a steady effort: a number to
  * ride to, never the interval's band (F-35: "ease off" with no number, over
  * an effort control still showing 190-210 W). With power reading, Coggan's
- * level 2, endurance (sources.js power-levels: 56-75% of FTP, zones.js
+ * level 2, endurance (sources.ts power-levels: 56-75% of FTP, zones.ts
  * POWER_ZONES), said as its top rounded down to 5 W ("about 150 W" on a
  * 200 W FTP), easy enough for heart rate to come down while still riding.
  * With no power (a lost meter, a strap-only ride), level 2's perceived
- * exertion, "easy spin, 2-3 of 10" (zones.js POWER_RPE), so a by-feel effort
+ * exertion, "easy spin, 2-3 of 10" (zones.ts POWER_RPE), so a by-feel effort
  * never stands beside the ease-off line (F-36).
  * Already at or under that number, the words turn to holding it while heart
  * rate catches up (it lags the effort 90-120 s, TrainerRoad), so a rider who
  * did ease isn't told to again, and every surface says the same.
- * @param {{ftp?: number|null, watts?: number|null}} s watts: the live power, null when it isn't reading
- * @returns {{by: 'power'|'feel', band: number[]|null, watts: number|null, eased: boolean, screen: string, short: string, pill: string, effort: string, say: string}}
+ * @param s watts: the live power, null when it isn't reading
+ * @returns
  *   screen: the watch line's action; short: the workout panel's one-line do line; pill: the coached row's
  *   push cue; effort: the effort control's target; say: the spoken action, lower case
  */
-export function easeTarget({ ftp = null, watts = null } = {}) {
+export function easeTarget({ ftp = null, watts = null }                                           = {})                                                                                                                                                          {
   if (ftp > 0 && Number.isFinite(watts)) {
     const [, z2] = POWER_ZONES;
     const hi = Math.floor((z2.hi * ftp) / 5) * 5;
@@ -165,10 +161,8 @@ export function easeTarget({ ftp = null, watts = null } = {}) {
  * `asked`: the top of the heart-rate band the rider set for a ride with no plan step. They asked to be there, so with
  * no threshold set it stands in for one, as a step's own band does: the coach said "ease to 150" at 167 while its band
  * read 165 to 176, every 30 s for as long as the rider held it (rehearsal, Dec 22).
- * @param {{hr: number|null|undefined, anchors: object|null, effort?: 'steady'|'hard'|'easing', watts?: number|null, step?: object|null, was?: object|null, free?: boolean, asked?: number|null}} s
- * @returns {{kind: 'ease'|'spike'|'easing', hr: number, max: number, over: boolean, to?: ReturnType<typeof easeTarget>, free?: boolean}|null}
- */
-export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false, asked = null }) {
+ * */
+export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = null, was = null, free = false, asked = null }                                                                                                                                                                                    )                                                                                                                                   {
   // only with no threshold HR set: a set threshold is the sourced line, and the plan stays on hold past it (F-46)
   const open = effort === 'steady' && anchors?.hr > 0 && !(anchors.lthr > 0);
   const top = !open ? null : step?.kind === 'work' ? bandOf(step, 'hr', anchors.hr)[1] : step ? null : Math.min(asked ?? 0, anchors.hr / 1.02); // never past max itself
@@ -191,12 +185,11 @@ export function hotHeart({ hr, anchors, effort = 'steady', watts = null, step = 
  * colour), and it names where to ease to, on screen and in the voice alike
  * (F-35); the others say why it's fine and what to expect, so a hard
  * interval never reads "All clear".
- * @param {NonNullable<ReturnType<typeof hotHeart>>} h
- * @returns {{text: string, tone: 'warn'|'calm', act?: boolean, urgent?: boolean, say: string, again?: string}}
+ * @returns
  *   urgent: an act-now line the rider hasn't acted on yet (power still over the easy number, or no power
  *   to tell); again: the words for a repeat while the line stands
  */
-export function hotLine(h) {
+export function hotLine(h                                          )                                                                                                    {
   const near = `${h.over ? 'over' : 'near'} your max ${h.max}`;
   const nearSaid = `${h.over ? 'over' : 'near'} your max of ${h.max}`;
   if (h.kind === 'spike') {
@@ -217,8 +210,8 @@ export function hotLine(h) {
   }
   const to = h.to ?? easeTarget();
   const act = `${to.say[0].toUpperCase()}${to.say.slice(1)}.`;
-  // again: the shorter line for a repeat while it stands (spotlight.js spotlightSpeech), the words the
-  // status line uses (coach.js statusLine); urgent: not yet eased, so the voice comes back sooner (F-49)
+  // again: the shorter line for a repeat while it stands (spotlight.ts spotlightSpeech), the words the
+  // status line uses (coach.ts statusLine); urgent: not yet eased, so the voice comes back sooner (F-49)
   return {
     text: `Heart rate ${h.hr}, ${near}: ${to.screen}`,
     tone: 'warn',

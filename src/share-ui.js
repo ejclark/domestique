@@ -1,6 +1,6 @@
 /**
  * The summary's "Share a picture of this ride" button: shows the card
- * (share-card-draw.js) under the button and opens the phone's share sheet
+ * (share-card-draw.ts) under the button and opens the phone's share sheet
  * with it, or downloads it where the browser can't share files. Nothing is
  * sent anywhere unless the rider picks an app in their share sheet.
  */
@@ -21,8 +21,8 @@ export function showShare(ride) {
   }
 }
 
-/** Wire the button once. @param {(type: string, detail?: object) => void} note */
-export function setupShare(note) {
+/** Wire the button once. */
+export function setupShare(note                                        ) {
   const btn = document.getElementById('sum-share');
   if (!btn) return;
   btn.addEventListener('click', async () => {

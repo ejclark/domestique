@@ -1,5 +1,5 @@
 /**
- * Lifts done on the floor or against the bench edge (leadin.js): squat right
+ * Lifts done on the floor or against the bench edge (leadin.ts): squat right
  * down with the fingertips on the floor, sit back, then take the weight that
  * waits within reach of someone sitting there.
  */

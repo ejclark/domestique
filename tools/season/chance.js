@@ -10,8 +10,7 @@ function hash(text) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** @param {number|string} seed @returns {{of: Function, bell: Function, one: Function}} */
-export function chance(seed) {
+export function chance(seed               )                                                {
   /** 0 up to 1. */
   const of = (...what) => hash(`${seed}|${what.join('|')}`) / 4294967296;
   /** Around 0, two thirds of them within 1. */

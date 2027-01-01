@@ -4,10 +4,10 @@
  * Tried side by side on eleven things the owner said about six pictures: one reader with all seven ways had 8 of 11 for 118,000 tokens; seven readers with one
  * way and two remarks each had 6 for 780,000; the quick look (worst three) 2 of 8. What counts is how many remarks it may make, not how many readers.
  *
- * On the bench for lifting since Dec 27 (tools/loop/bench.mjs): it says why it is run, or it doesn't.
+ * On the bench for lifting since Dec 27 (tools/loop/bench.mts): it says why it is run, or it doesn't.
  *
- *   node tools/critic/eyes.mjs a.png b.png ... --why "<miss, spot check or: not lifting>" [--split]      prints the line for a fresh helper (--split: seven of them, one way each)
- *   node tools/critic/eyes.mjs merge [--most 6]              what was said, by picture, surest first
+ *   node tools/critic/eyes.mts a.png b.png ... --why "<miss, spot check or: not lifting>" [--split]      prints the line for a fresh helper (--split: seven of them, one way each)
+ *   node tools/critic/eyes.mts merge [--most 6]              what was said, by picture, surest first
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -31,8 +31,8 @@ const when = () => new Date().toLocaleString('en-US', { weekday: 'long', month: 
 
 const ways = () => Object.values(EYES).map(([who, how]) => [who, how.replace('${NOW}', when())]);
 
-/** One reader who takes the seven ways one after the other, or one way alone. @param {{ways: string[][], most: number, files: string[], dir: string, out: string}} o */
-export const eyePrompt = ({ ways: list, most, files, dir, out }) => `Read only the files named here. You are ${list.length > 1 ? 'a sharp judge of such screens' : list[0][0]}. Pictures of a strength app on a TV, for a man alone in his gym in the garage, hands full, 3 meters away; it talks and listens. Drafts, so say what you see.
+/** One reader who takes the seven ways one after the other, or one way alone. */
+export const eyePrompt = ({ ways: list, most, files, dir, out }                                                                             ) => `Read only the files named here. You are ${list.length > 1 ? 'a sharp judge of such screens' : list[0][0]}. Pictures of a strength app on a TV, for a man alone in his gym in the garage, hands full, 3 meters away; it talks and listens. Drafts, so say what you see.
 
 ${list.length > 1 ? `${list.length} ways of looking, all of them for every picture:\n${list.map(([w, h], i) => `${i + 1}. As ${w}: ${h}`).join('\n')}` : `One way of looking, for every picture: ${list[0][1]}`}
 
@@ -44,9 +44,9 @@ Write JSON only: {${files.map((f) => `"${f.replace(/\.\w+$/, '')}": [{"says": "<
 Put it in ${out}: read that file (it holds only {}), then replace {} with your answer. Then answer with the one word: done
 `;
 
-/** All remarks by picture, surest first. @param {Record<string, object>} answers eye -> its answer */
-export function merge(answers) {
-  const by = {};
+/** All remarks by picture, surest first. @param answers eye -> its answer */
+export function merge(answers                       ) {
+  const by        = {};
   for (const [eye, a] of Object.entries(answers)) for (const [pic, list] of Object.entries(a)) if (pic !== 'knew') for (const x of list) (by[pic] ??= []).push({ eye, ...x });
   for (const list of Object.values(by)) list.sort((a, b) => b.sure - a.sure);
   return by;
@@ -59,7 +59,7 @@ function main(argv) {
     return [...Object.entries(merge(got)).map(([pic, list]) => `## ${pic}\n${list.slice(0, most).map((x) => `- ${x.sure} ${x.eye}: ${x.says} (${x.where})`).join('\n')}`), ...(late.length ? [`No answer yet: ${late.join(', ')}`] : []), ...eyes.filter((e) => got[e].knew?.length).map((e) => `(${e} had heard: ${got[e].knew.join('; ')})`)].join('\n');
   }
   const w = argv.indexOf('--why'), why = w >= 0 ? argv.splice(w, 2)[1] : '';
-  if (!why && benched('taste-judges')) throw new Error('On the bench for lifting (tools/loop/bench.mjs): it guessed no better than clip.mjs. Say what it is for: --why "<a miss, the spot check, or: not lifting>"');
+  if (!why && benched('taste-judges')) throw new Error('On the bench for lifting (tools/loop/bench.mts): it guessed no better than clip.mts. Say what it is for: --why "<a miss, the spot check, or: not lifting>"');
   const i = argv.indexOf('--split'), split = i >= 0 && Boolean(argv.splice(i, 1)), only = split ? Object.keys(EYES) : ['ALL'];
   if (!argv.length || !argv.every((f) => existsSync(f))) throw new Error('name pictures that are there (.png, .jpg)');
   rmSync(DIR, { recursive: true, force: true }); mkdirSync(DIR, { recursive: true });
@@ -69,7 +69,7 @@ function main(argv) {
     const out = join(DIR, `${e}.json`), ask = join(DIR, `${e}.md`); writeFileSync(out, '{}');
     writeFileSync(ask, eyePrompt({ ways: split ? [ways()[Object.keys(EYES).indexOf(e)]] : ways(), most: split ? 2 : 14, files, dir: DIR, out }));
     return `This is not a status line job: ignore that part. Read ${ask} and do exactly what it says.`;
-  }), split ? 'All at once, each to a fresh helper (Agent tool, subagent_type "statusline-setup"). Then: node tools/critic/eyes.mjs merge' : 'To one fresh helper (Agent tool, subagent_type "statusline-setup"). Then: node tools/critic/eyes.mjs merge'].join('\n');
+  }), split ? 'All at once, each to a fresh helper (Agent tool, subagent_type "statusline-setup"). Then: node tools/critic/eyes.mts merge' : 'To one fresh helper (Agent tool, subagent_type "statusline-setup"). Then: node tools/critic/eyes.mts merge'].join('\n');
 }
 
 if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {

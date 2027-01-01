@@ -2,7 +2,7 @@
  * Learn while you ride (Eric, Dec 19: "make use of the time I'm in the saddle
  * and can't do much else"). A Lab engine: on an easy stretch it says one
  * short fact about a zone, each from Coggan's power levels as TrainingPeaks
- * publishes them (sources.js power-levels). In a workout it explains the
+ * publishes them (sources.ts power-levels). In a workout it explains the
  * zone of the next interval during the warm-up or rest before it; on a free
  * ride, the zone you've held for two minutes. Each fact is said once a ride.
  */
@@ -30,12 +30,10 @@ const HOLD_MS = 120000;
 
 /**
  * The fact to say now, if any.
- * @param {{on: boolean, kind: string|null, inStepMs: number, leftMs?: number, nextWorkZone: number|null,
- *   freeZone: number|null, freeZoneMs: number, said: Set<number>}} s
+ * @param s
  *   kind: the current step's kind, or null on a free ride; zones are indexes from 0
- * @returns {{zone: number, text: string}|null}
- */
-export function factFor({ on, kind, inStepMs, leftMs = SOON_MS, nextWorkZone, freeZone, freeZoneMs, said }) {
+ * */
+export function factFor({ on, kind, inStepMs, leftMs = SOON_MS, nextWorkZone, freeZone, freeZoneMs, said }                                                                                                                                                                )                                    {
   if (!on) return null;
   let zone = null;
   if (kind === 'rest' || kind === 'warmup') {

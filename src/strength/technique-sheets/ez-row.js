@@ -1,4 +1,4 @@
-/** EZ-bar bent-over row, standing. How to read a sheet: index.js. */
+/** EZ-bar bent-over row, standing. How to read a sheet: index.ts. */
 export default {
   id: 'ez-row',
   job: 'Load the back with both arms while the hips, legs and lower back hold a still hinge.',

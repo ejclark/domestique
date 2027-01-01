@@ -1,6 +1,9 @@
 /** Bodyweight squat: sits down between the heels to level thighs, arms floating up in front to balance the hips. */
 import { fingers } from './hands.js';
-import { rounding, through, hump, gently, folded, trunk, riding, mix, clamp, smooth, way, swung, limb, openHand, flat, legTo, hipsAt, SIDES } from './family-squats.js';
+import { rounding, through, hump, gently, folded, trunk, riding } from './family-squats.js';
+import { mix, clamp, smooth } from '../maths.js';
+import { way, swung, limb, openHand, flat, legTo, hipsAt } from './kit.js';
+import { SIDES } from '../rig.js';
 
 const OUT = 0.228, TOES = 16;
 /** The hip joint against the ankle: how far behind it, how high. Its height is what k measures. */
@@ -15,7 +18,7 @@ export default {
   work: (s) => clamp((s.off.L.kneeBend - 5) / 100),
   pose(at, { push, breath, wrong = 0 }) {
     const k = gently(at);
-    const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms = {}, legs = {};
+    const f = folded(k), lean = mix(2, 35, f) + 2.5 * push * hump(k), arms        = {}, legs        = {};
     for (const s of SIDES) {
       const uneven = s === 'L' ? 0 : 1.5, ahead = mix(57, 90, smooth(0, 0.7, f)) - uneven - 5 * push * hump(k) - 4 * (1 - breath), // they dip as he drives and sink as he lets his breath go
         soft = 4 + 7 * f, wide = mix(1, 3, f);

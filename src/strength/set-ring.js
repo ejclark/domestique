@@ -1,10 +1,10 @@
 /**
- * The mark of a set's one cue (set-cues.js): the words light where they stand, and on him a ring closes on the spot they name and leaves a short line on the thing to keep.
- * The line and the ring are the rest's own (../wire.js, as rest-wire.js draws them), in the same chalk (--cue), so a new look for them comes to both at once. Left out is the
+ * The mark of a set's one cue (set-cues.ts): the words light where they stand, and on him a ring closes on the spot they name and leaves a short line on the thing to keep.
+ * The line and the ring are the rest's own (../wire.ts, as rest-wire.ts draws them), in the same chalk (--cue), so a new look for them comes to both at once. Left out is the
  * long line from the words to him: tried, and in a set it pulled the eyes across the whole screen, ran over his legs, and was louder than the number. He watches the lifter for the
  * pace, so the mark is where he looks already.
  *
- *   setRing(canvas) -> { draw(now, spot), clear() }   now: set-cues.js cueNow, null puts it out; spot: in3d.js spotNow, its points and its lines, px of the window, or null
+ *   setRing(canvas) -> { draw(now, spot), clear() }   now: set-cues.ts cueNow, null puts it out; spot: in3d.ts spotNow, its points and its lines, px of the window, or null
  */
 import { route, drawWire, drawLanding } from '../wire.js';
 import { rgbOf } from './rest-wire.js';

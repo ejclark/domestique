@@ -4,12 +4,12 @@
  * weight, and two sentences for "tell me more". Data only; no screen.
  *
  * Three layers. A line lives in the highest one where it is true:
- *   every.js   every lift: `lines`, said once a workout at most; `breath`,
+ *   every.ts   every lift: `lines`, said once a workout at most; `breath`,
  *              the one wording for when to breathe out; `more`, for
  *              behind any "tell me more"; `gear`, by piece of kit
  *   families   lifts that move the same way: `cues` a lift takes when it
  *              has none of its own for that role; `also`, words they share;
- *              `breath`, a key of every.js breath; `least`, as for a lift
+ *              `breath`, a key of every.ts breath; `least`, as for a lift
  *   lifts      one lift
  *
  * One lift:
@@ -40,7 +40,6 @@
 import { moveFor } from '../technique.js';
 import { EXERCISES } from '../library.js';
 import { farCard, backCard, isSetup, setupCards } from '../card.js';
-import { SHARED_SOURCES } from './sources.js';
 import { EVERY } from './every.js';
 import * as squats from './squats.js';
 import * as hinges from './hinges.js';
@@ -49,16 +48,10 @@ import * as pulls from './pulls.js';
 import * as arms from './arms.js';
 import * as core from './core.js';
 
-const FILES = [squats, hinges, presses, pulls, arms, core];
-const all = (k) => Object.assign({}, ...FILES.map((f) => f[k]));
-
 /** Lifts that move alike, by key: { cues }. */
-export const FAMILIES = all('families');
+export const FAMILIES = { ...squats.families, ...hinges.families, ...presses.families, ...pulls.families, ...arms.families, ...core.families };
 /** Each lift's own teaching, before its family's cues are filled in. */
-export const LIFTS = all('lifts');
-/** Every source a line may name. */
-export const SOURCES = { ...SHARED_SOURCES, ...all('sources') };
-export { EVERY };
+export const LIFTS = { ...squats.lifts, ...hinges.lifts, ...presses.lifts, ...pulls.lifts, ...arms.lifts, ...core.lifts };
 
 /** The order cues are given in. */
 export const ROLES = ['in', 'feel', 'avoid'];
@@ -73,7 +66,7 @@ function order(move, at) {
   return at === 'start' ? 0 : at === 'far' ? 1 : at === 'back' ? 2 : at;
 }
 
-/** The picture that shows a moment: a card id, or a rep frame 0..1 (card.js scene). */
+/** The picture that shows a moment: a card id, or a rep frame 0..1 (card.ts scene). */
 export function pictureAt(move, at) {
   return at === 'far' ? farCard(move) : at === 'back' ? backCard(move) : at;
 }
@@ -103,9 +96,8 @@ function leastOf(cues, first, least) {
  * cues come in ROLES order, stills in the order of the rep; a still that
  * a cue speaks for carries its role. taught: the three short steps, the
  * breath one of them, in the order of the rep. gear: what to check first.
- * @param {string} id
- */
-export function teachingFor(id) {
+ * */
+export function teachingFor(id        ) {
   const lift = LIFTS[id];
   const move = moveFor(id);
   if (!lift || !move) return null;

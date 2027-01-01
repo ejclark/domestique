@@ -5,8 +5,8 @@
  * bent, back flat, bar close) with the spring clips in a front view; the
  * rep starts at the bottom (arms straight, bar at the thighs), and the
  * Finish card sets it back down the same way. Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { add, ghost, bench } from '../figure.js';
 import { biceps, standSide, curlHand, ezLight, pickupPose, ezGripPanel, clipsPanel, PICK_BENCH } from '../figure-arms.js';
@@ -23,7 +23,7 @@ export default {
   id: 'ez-reverse-curl',
   short: 'Reverse curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl until your forearms are nearly upright, the bar near your upper chest',
   up: 'curl until your forearms are nearly upright, knuckles up, wrists straight. Elbows close to your sides.',

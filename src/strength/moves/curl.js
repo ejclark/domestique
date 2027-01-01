@@ -1,13 +1,13 @@
 /**
  * Dumbbell curl, standing, palms forward, seen side-on. Set up is two
  * steps (fix list r7): out of the cradles and onto the floor beside your
- * feet, then squat down, back flat, to pick them up (figure-g4.js) and
+ * feet, then squat down, back flat, to pick them up (figure-g4.ts) and
  * stand tall; the rep starts at the
  * bottom, arms straight; the elbows stay at the ribs and the forearms do
  * the moving, up until the dumbbells are near the front of the shoulders; the Finish card sets them down the same way. The
  * dumbbell shows end-on (its handle points at you). Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { arrow } from '../figure.js';
 import { biceps, dbInHand, PALMS_UP, standSide, gripInset, curlHand, dbFlat } from '../figure-arms.js';
@@ -23,7 +23,7 @@ export default {
   id: 'curl',
   short: 'Curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   grip: 'One dumbbell in each hand. Palms face forward, both arms together.',
   depth: 'curl until the dumbbells are near the front of your shoulders, elbows at your sides',

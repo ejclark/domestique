@@ -18,7 +18,7 @@ test('Q: Nobody asked whether he can use it. Does the push close? Not from the l
 test('Q: The page is broken and I need the fix out now. Does this stop it? Never the push; one word closes it; one switch turns it off', () => {
   assert.equal(hold({ sha, lines: 900, rows: [row({ log: sha, skip: 'urgent: the ride page did not start' }, now)] }), null);
   assert.equal(hold({ sha, lines: 900, rows: [], on: false }), null);
-  for (const f of ['tools/ci/push.mjs', '.github/workflows']) assert.doesNotMatch(execFileSync('grep', ['-rhoE', 'done\\.mjs|done\\.jsonl|$', f]).toString(), /done\.(mjs|jsonl)/, `${f} must not wait for the question`);
+  for (const f of ['tools/ci/push.mjs', '.github/workflows']) assert.doesNotMatch(execFileSync('grep', ['-rhoE', 'done\\.m[jt]s|done\\.jsonl|$', f]).toString(), /done\.(m[jt]s|jsonl)/, `${f} must not wait for the question`);
 });
 
 test('Q: The reader said not yet. What opens it? Saying how it was settled, or that it is his to settle; never a bare done', () => {
@@ -78,7 +78,7 @@ test('Q: Does it notice when "it works" was only seen on a stand-in? The two tha
 
 test('the reader gets the hand-back and one question, never our lessons, trailers or ledgers', () => {
   const text = handBack({ message: 'Add a door\n\nWhy it matters.\n\nPhase: explore\nRefs #7\nCo-Authored-By: X <x@y>', tests: ['finds it'], files: ['src/a.js (+70)'] });
-  assert.match(text, /Why it matters\./); assert.match(text, /"finds it"/); assert.match(text, /src\/a\.js \(\+70\)/);
+  assert.match(text, /Why it matters\./); assert.match(text, /"finds it"/); assert.match(text, /src\/a\.[jt]s \(\+70\)/);
   assert.doesNotMatch(text, /Phase:|Co-Authored/);
   assert.match(handBack({ message: 'x' }), /none by name/);
   const p = prompt([{ id: 'C1', text }, { id: 'C2', text: 'other' }]);
@@ -101,13 +101,13 @@ test('close refuses before it writes anything, says why in a dry run, and closes
     let said = '';
     try { run('--base', `${big}~1`); } catch (e) { said = e.stderr.toString(); }
     assert.match(said, /Not done yet/); assert.match(said, new RegExp(`--log ${big} --skip "urgent`));
-    assert.match(said, /Then: node tools\/kit\/close\.mjs .*--base/, 'the whole command to close it later');
+    assert.match(said, /Then: node tools\/kit\/close\.m[jt]s .*--base/, 'the whole command to close it later');
     assert.equal(readLedger(done).at(-1).says, 'held');
     assert.match(run('--dry'), /Not done yet/);
     const ask = execFileSync('node', ['tools/kit/done.mjs', '--ask', big]).toString();
     assert.match(ask, /## Case C1\nWhat the builder wrote:\n\S/); assert.match(ask, /Main files: \S+ \(\+\d+\)/);
     execFileSync('node', ['tools/kit/done.mjs', '--log', big, '--says', 'done', '--ledger', done]);
-    assert.match(run(), /next: node tools\/ci\/push\.mjs/);
+    assert.match(run(), /next: node tools\/ci\/push\.m[jt]s/);
     assert.deepEqual(readLedger(done).map((r) => r.says), ['held', 'done', 'closed']);
     writeFileSync(done, `{broken\n`);
     assert.throws(() => run(), /Not done yet/, 'a broken line stops nobody and answers nothing');

@@ -1,5 +1,5 @@
 /**
- * Stamina, a trial view (src/power-view.js). Eric, Dec 21: "knowing our FTP and current power, we know how long we can
+ * Stamina, a trial view (src/power-view.ts). Eric, Dec 21: "knowing our FTP and current power, we know how long we can
  * sustain"; zones as a graphic, time in zones. Rider question: "how long could I hold this, and where am I?"
  */
 import test from 'node:test';

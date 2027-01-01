@@ -20,7 +20,7 @@ export function pendingFrom({ session, workout, sum, before, after }) {
 }
 
 /** Put sets right in a finished workout: the reps, and what they changed for next time. A lift whose numbers changed since is left alone. */
-function redo(d, p, rows, extra) {
+function redo(d, p, rows, extra ) {
   const log = p.log.map((r, i) => {
     const row = rows.find((x) => x.i === i);
     if (!row) return r;
@@ -47,10 +47,9 @@ function redo(d, p, rows, extra) {
 
 /**
  * The reps of one set, said or tapped on the finish page. p is brought up to date, so the next set starts from this one; what waits for the watch too.
- * @param {import('./store.js').StrengthStore} store @param {ReturnType<typeof pendingFrom>} p @param {number} i its place in the log @param {number} reps
- * @returns {{sum: object, lift: object|null}|null} null: it couldn't be saved
+ * @param i its place in the log @returns null: it couldn't be saved
  */
-export function saveSet(store, p, i, reps) {
+export function saveSet(store                                    , p                                , i        , reps        )                                      {
   let done = null;
   const ok = store.edit((d) => {
     done = redo(d, p, [{ i, reps }]);
@@ -64,11 +63,11 @@ export function saveSet(store, p, i, reps) {
 }
 
 /**
- * @param {import('./store.js').StrengthStore} store @param {{i: number, reps: number}[]} rows matchSets rows, as checked
- * @param {number} [at] the workout the reps were matched to
- * @returns {{sum: object, kept: string[], lift: object|null}|null} kept: lifts whose next weight was left alone because it changed since; lift: the whole of it, for its row (lift-rows.js); null: that workout isn't waiting any more
+ * @param rows matchSets rows, as checked
+ * @param at the workout the reps were matched to
+ * @returns kept: lifts whose next weight was left alone because it changed since; lift: the whole of it, for its row (lift-rows.ts); null: that workout isn't waiting any more
  */
-export function saveReps(store, rows, at = store.data.watched?.at) {
+export function saveReps(store                                    , rows                             , at         = store.data.watched?.at)                                                      {
   let kept = [];
   let sum = null;
   let lift = null;

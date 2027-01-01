@@ -3,7 +3,7 @@
  * One picture of three seasons: the dumbbells the plan asks for beside the dumbbells that would fit, for a good, an average and
  * a messy nine weeks. The middle of 60 made-up lifters each. Writes an SVG.
  *
- *   node tools/season/picture.mjs out.svg [--lift db-bench] [--at <ref> | --try twice]
+ *   node tools/season/picture.mts out.svg [--lift db-bench] [--at <ref> | --try twice]
  */
 import { writeFileSync } from 'node:fs';
 import { draw } from './lifter.js';
@@ -34,8 +34,8 @@ export async function lines(R, set, ex, n = 60) {
 const C = { bg: '#040a16', panel: '#0a1428', text: '#c8d3e6', strong: '#dbe4f2', muted: '#8fa0c0', plan: '#1aa8be', fit: '#a8d936', gap: '#e09a1c', edge: '#22304d' };
 const round = (x) => Math.round(x * 10) / 10;
 
-/** @param {Record<string, {asked: number|null, fits: number}[]>} data @param {string} name the lift in words */
-export function draw3(data, name) {
+/** @param name the lift in words */
+export function draw3(data                                                      , name        ) {
   const [W, H, PW, PH, X0, Y0] = [1280, 720, 350, 330, 80, 230];
   const values = Object.values(data).flat().flatMap((p) => [p.asked, p.fits]).filter(Boolean);
   const lo = Math.floor((Math.min(...values) - 2) / 5) * 5;
@@ -79,12 +79,12 @@ ${panels}${key}${text(80, 694, 'Made-up lifters, the middle of 60 each. It shows
 
 const [out] = process.argv.slice(2);
 if (process.argv[1]?.endsWith('picture.mjs')) {
-  if (!out) { console.error('usage: node tools/season/picture.mjs out.svg [--lift db-bench] [--at ref | --try name]'); process.exit(2); }
+  if (!out) { console.error('usage: node tools/season/picture.mts out.svg [--lift db-bench] [--at ref | --try name]'); process.exit(2); }
   const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
   const dir = opt('--at') ? copyAt(opt('--at')) : opt('--try') ? copyWith(opt('--try').split('+').flatMap((t) => TRIES[t].edits)) : REPO;
   const R = await loadRules(dir);
   const ex = opt('--lift') ?? 'db-bench';
-  const data = {};
+  const data        = {};
   for (const [k, s] of Object.entries(SEASONS)) data[k] = await lines(R, s.set, ex);
   writeFileSync(out, draw3(data, R.EXERCISES[ex].name));
   console.log(JSON.stringify(data));

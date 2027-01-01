@@ -88,18 +88,28 @@ export const AT_CEILING = `That was ${MAX_CALLS} questions to Claude this ride, 
 const round = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
 
 export class Talk {
+                                                                                                                               
+                                                                                                                       
+                                                                                                                 
+                                                                                                        
+                                                                                                            
+                                                                                                                       
+                                                                                                          
+                                                                                                               
+                                                                                                                          
+                                                                                                              
+                                                                                                                    
+                          
   /**
-   * @param {{director: object, facts: () => object|null, getKey: () => string|null, ask: (key: string, req: object) => Promise<object>,
-   *   show?: (text: string, state: 'thinking'|'answer'|'error') => void, busy?: () => boolean, playing?: () => boolean,
-   *   note?: (type: string, detail?: object) => void, trace?: (type: string, detail?: object) => void, now?: () => number, setTimer?: Function, clearTimer?: Function}} o
-   *   settings: the few settings open to voice (voice-settings.js), or none; storage: where the ride's questions are kept through a closed page (quiz.js); checks: the new features they may ask about (checks.js)
-   *   onHush: the rider said to hush (true) or to talk again (false); whether they have is `director.hushed` (hush.js)
-   *   onUpdate: the rider said to update; true when a newer version was on offer and is going in (update-note.js)
+   * @param o
+   *   settings: the few settings open to voice (voice-settings.ts), or none; storage: where the ride's questions are kept through a closed page (quiz.ts); checks: the new features they may ask about (checks.ts)
+   *   onHush: the rider said to hush (true) or to talk again (false); whether they have is `director.hushed` (hush.ts)
+   *   onUpdate: the rider said to update; true when a newer version was on offer and is going in (update-note.ts)
    *   busy: is the phone's voice really still playing? playing: the same, to stop it; by the director's estimate when
    *   not given. note: the ride's event log, never the words. trace: the
-   *   rider's own record (talk-log.js), with the words; theirs go to their account from there (words-out.js)
+   *   rider's own record (talk-log.ts), with the words; theirs go to their account from there (words-out.ts)
    */
-  constructor({ director, facts, getKey, ask, settings = null, storage = null, checks = null, onHush = () => {}, onUpdate = () => false, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }) {
+  constructor({ director, facts, getKey, ask, settings = null, storage = null, checks = null, onHush = () => {}, onUpdate = () => false, show = () => {}, busy = () => false, playing, note = () => {}, trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms), clearTimer = (h) => clearTimeout(h) }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ) {
     Object.assign(this, { director, facts, getKey, ask, settings, onHush, onUpdate, show, busy, note, trace, now, setTimer, clearTimer });
     this.playing = playing ?? (() => now() < director.until);
     this.live = false;
@@ -113,8 +123,8 @@ export class Talk {
   /** Too hard an effort for a question back? */
   busyLegs() { return Boolean(this.facts()?.hot) || this.starter.effortOf(this.facts() ?? {}, this.now()) === 'hard'; }
 
-  /** A new ride: nothing carried over from the last one. @param {{quiz?: boolean, back?: object|null}} [o] quiz: ask the ride's few questions (quiz.js); back: it is the ride of a moment ago, with what keep() gave (swap.js) */
-  start({ quiz = false, back = null } = {}) {
+  /** A new ride: nothing carried over from the last one. @param o quiz: ask the ride's few questions (quiz.ts); back: it is the ride of a moment ago, with what keep() gave (swap.ts) */
+  start({ quiz = false, back = null }                                      = {}) {
     this.live = true;
     this.history = [];
     this.asking = false;
@@ -154,11 +164,11 @@ export class Talk {
   }
 
   /**
-   * A setting changed, a lap marked or the last of those undone, all on the phone (voice-settings.js, ADR 0039): Claude
+   * A setting changed, a lap marked or the last of those undone, all on the phone (voice-settings.ts, ADR 0039): Claude
    * never sees these lines. Near max heart rate a setting waits, because the only thing to say then is to ease off.
-   * @param {string} text @param {{confidence?: number, onPurpose?: boolean}} [o] @returns {string|null} what was done, or null: not ours
+   * @returns what was done, or null: not ours
    */
-  setting(text, { confidence, onPurpose = false } = {}) {
+  setting(text        , { confidence, onPurpose = false }                                             = {})              {
     const r = this.settings?.take(text, { now: this.now(), confidence, onPurpose, hold: Boolean(this.facts()?.hot) });
     if (!r) return null;
     this.heeded();
@@ -180,10 +190,10 @@ export class Talk {
    * Words are coming in, finished or not. If they aren't the coach's own, the rider is talking: whatever the coach is
    * saying stops, unless heart rate is near max. A class can do that too, so after two cuts in a row by words that
    * turned out not to be for the coach, it finishes its lines until the rider talks to it again.
-   * On a computer the line has the coach's own words in it too, so only the rider's part counts (two-voices.js).
-   * @param {string} line @param {boolean} [overCoach] the coach was speaking during this line
+   * On a computer the line has the coach's own words in it too, so only the rider's part counts (two-voices.ts).
+   * @param overCoach the coach was speaking during this line
    */
-  words(line, overCoach = true) {
+  words(line        , overCoach          = true) {
     this.offerOver();
     if (!this.live || !normal(line)) return;
     if (this.quiz.open ? this.quizEcho(line, { part: true }) : overCoach ? !this.joinedIn(line) : this.echo.isEcho(line)) return;
@@ -215,10 +225,9 @@ export class Talk {
 
   /**
    * An answer was cut off before the rider got anything out of it. Once he has finished, and nothing newer is on its way, he
-   * hears it after all: words that came late, or were nothing, must not cost him the answer. @param {number} since
-   * @param {(() => string)|null} [line] a cue cut it off: how to work it out again, for after the cue
+   * hears it after all: words that came late, or were nothing, must not cost him the answer. @param line a cue cut it off: how to work it out again, for after the cue
    */
-  repay(since, line = null) {
+  repay(since        , line                      = null) {
     const { owed } = this.reply;
     const look = () => {
       if (!this.live || !owed || this.reply.owed !== owed) return; // a newer answer took its place
@@ -236,16 +245,15 @@ export class Talk {
 
   /**
    * A word or two just as an answer begins: the rider going on after a pause for thought. Not when it could be the coach's own
-   * first words, garbled on their way back (one starts with the same letter); then it takes three, as ever. @param {string} text
-   */
-  wentOn(text) {
+   * first words, garbled on their way back (one starts with the same letter); then it takes three, as ever. */
+  wentOn(text        ) {
     if (this.now() - this.answeredAt > JUST_SAID_MS) return false;
     const first = new Set(normal(this.director.line?.text ?? '').split(' ').slice(0, 5).map((w) => w[0]));
     return !normal(text).split(' ').some((w) => first.has(w[0]));
   }
 
-  /** The rider's own words in a line that may be the coach's: all of it, or enough of its end. @param {string} line */
-  joinedIn(line) {
+  /** The rider's own words in a line that may be the coach's: all of it, or enough of its end. */
+  joinedIn(line        ) {
     const mine = this.echo.rider(line);
     return this.echo.joined(line) || mine === line || STOP_WORDS.test(normal(mine));
   }
@@ -271,9 +279,9 @@ export class Talk {
   /**
    * Is somebody in the middle of a line? Shorter than riderTalking(), which holds back cues nobody asked for: an answer
    * is wanted, and once the line is in there is nothing more to wait for.
-   * @param {number} [unreadMs] words with no line yet: how long to wait for it
+   * @param unreadMs words with no line yet: how long to wait for it
    */
-  midLine(unreadMs = TALK_GAP_MS) {
+  midLine(unreadMs         = TALK_GAP_MS) {
     if (!this.live || this.facts()?.hot) return false;
     const now = this.now();
     if (now - this.tappedAt < TAPPED_MS) return true;
@@ -281,8 +289,8 @@ export class Talk {
     return now - this.riderAt < (this.unread ? unreadMs : this.trailing || this.patient() ? TALK_GAP_MS : ANSWER_GAP_MS);
   }
 
-  /** Wait until the rider has finished, the line still being written down included, so what is said next answers all of it. Other people never finish, so they get a moment. @param {object} turn */
-  heardOut(turn) {
+  /** Wait until the rider has finished, the line still being written down included, so what is said next answers all of it. Other people never finish, so they get a moment. */
+  heardOut(turn       ) {
     const since = this.now();
     return new Promise((done) => {
       const look = () => (this.turn === turn && this.midLine(UNREAD_MS) && !(this.others && this.now() - since >= OTHERS_MS) ? this.setTimer(look, LOOK_MS) : done());
@@ -295,8 +303,8 @@ export class Talk {
     return this.stretch.from === this.talkFrom && this.stretch.calls >= HURRIED;
   }
 
-  /** May words that have stopped growing be taken before the phone has finished the line? Not from a class: every line it is quicker by costs a call. @param {string} text */
-  soon(text) {
+  /** May words that have stopped growing be taken before the phone has finished the line? Not from a class: every line it is quicker by costs a call. */
+  soon(text        ) {
     return NAMED.test(normal(text)) || (this.skips < WRONG_CUTS && this.now() - this.talkFrom < CLASS_MS);
   }
 
@@ -307,15 +315,15 @@ export class Talk {
 
   /**
    * A line that may get an answer: the parts of the wait start here (`lag` in the report, ADR 0036).
-   * @param {{grew: number, final: number|null, passed: number}} [when] as the microphone had it (talk-listen.js); a tap has none
+   * @param when as the microphone had it (talk-listen.ts); a tap has none
    */
-  began(when) {
+  began(when                                                     ) {
     this.lag = when ? { from: when.grew, final: when.final, heard: when.passed, thinkMs: 0 } : null;
     this.others = false;
   }
 
-  /** The phone's voice has started on this line: that ends the wait, and the report gets its parts. @param {string} text */
-  started(text) {
+  /** The phone's voice has started on this line: that ends the wait, and the report gets its parts. */
+  started(text        ) {
     const v = this.voiced;
     if (!v || v.text !== text) return;
     this.voiced = null;
@@ -339,10 +347,9 @@ export class Talk {
   }
 
   /**
-   * A ready-made answer, tapped (talk-canned.js): the same as saying it, with a tick to say it landed.
-   * @param {string} text
-   */
-  tapped(text) {
+   * A ready-made answer, tapped (talk-canned.ts): the same as saying it, with a tick to say it landed.
+   * */
+  tapped(text        ) {
     if (!this.live) return undefined;
     const now = this.now();
     const asked = this.starter.asked?.kind;
@@ -357,8 +364,8 @@ export class Talk {
     return this.said(text, 'tap');
   }
 
-  /** The rider said this, on purpose. @param {string} text @param {'button'|'tap'|'mic'} [by] mic: heard() has it in the report */
-  async said(text, by = 'button', { lone = false } = {}) {
+  /** The rider said this, on purpose. @param by mic: heard() has it in the report */
+  async said(text        , by                       = 'button', { lone = false }                     = {}) {
     const facts = this.live && text?.trim() ? this.facts() : null;
     if (!facts) return;
     if (by === 'tap') {
@@ -398,12 +405,12 @@ export class Talk {
   /**
    * The open mic heard this. Most of it isn't for the coach: judge() decides on the phone, and what it lets
    * through to Claude has its own ceiling and gap, and says nothing when Claude finds it wasn't for the coach.
-   * @param {string} line @param {number} [confidence] @param {boolean} [overCoach] the coach was speaking too, so its own
-   *   words may be in the line; the rest is the rider's (two-voices.js)
-   * @param {{grew: number, final: number|null, passed: number}} [when] when it was said and passed on (talk-listen.js)
-   * @returns {Promise<{act: string, intent?: string}|undefined>} what was done, so the page can close the mic on "stop listening"
+   * @param overCoach the coach was speaking too, so its own
+   *   words may be in the line; the rest is the rider's (two-voices.ts)
+   * @param when when it was said and passed on (talk-listen.ts)
+   * @returns what was done, so the page can close the mic on "stop listening"
    */
-  async heard(line, confidence, overCoach = false, when = undefined) {
+  async heard(line        , confidence         , overCoach          = false, when                                                        = undefined)                                                    {
     const facts = this.live ? this.facts() : null;
     if (!facts) return undefined;
     this.offerOver();
@@ -525,16 +532,15 @@ export class Talk {
 
   /**
    * The rider's part of a line heard over the coach. A word or two left over is more likely the coach's, garbled, unless it
-   * is something they would say then. @param {string} line @param {*} asked a question of the coach's is waiting @returns {string}
-   */
-  mine(line, asked) {
+   * is something they would say then. @param asked a question of the coach's is waiting */
+  mine(line        , asked     )         {
     const text = this.echo.rider(line);
     if (text === line || normal(text).split(' ').length >= 3) return text;
     return asked || understand(text) || STOP_WORDS.test(normal(text)) ? text : '';
   }
 
-  /** Passed over, but kept: it goes along with the next question, so the coach knows what was said. @param {string} text */
-  aside(text) {
+  /** Passed over, but kept: it goes along with the next question, so the coach knows what was said. */
+  aside(text        ) {
     this.asides = [...this.asides, { text, at: this.now() }].slice(-ASIDES);
   }
 
@@ -609,11 +615,11 @@ export class Talk {
   }
 
   /**
-   * Speak first, when it's time (talk-starter.js). The page calls this every couple of seconds while the
+   * Speak first, when it's time (talk-starter.ts). The page calls this every couple of seconds while the
    * microphone is really listening: a question nobody can answer is only noise.
-   * @param {{talking?: boolean}} [o] talking: words are coming in right now
+   * @param o talking: words are coming in right now
    */
-  tick({ talking = false } = {}) {
+  tick({ talking = false }                      = {}) {
     const facts = this.live ? this.facts() : null;
     if (!facts || this.now() < this.readUntil || this.reply.owed || this.quiz.open || this.asking || this.pending || this.busy() || this.now() < this.director.until || this.director.spokeWithin?.(8000)) return;
     const q = this.quiz.next(facts, this.now(), { quietMs: this.now() - this.starter.talkedAt, hushed: Boolean(this.director.hushed) });
@@ -632,7 +638,7 @@ export class Talk {
     return this.claude(key, '', facts, true, 0, true);
   }
 
-  /** Every second of the ride, microphone or not (quiz.js): where it is, and whether a question has waited long enough. */
+  /** Every second of the ride, microphone or not (quiz.ts): where it is, and whether a question has waited long enough. */
   watch() {
     const facts = this.live ? this.facts() : null;
     if (!facts) return;
@@ -648,7 +654,7 @@ export class Talk {
     else if (over) this.show('', 'thinking');
   }
 
-  /** Something new to try, said once; nothing to answer. If the rider does it, the question comes after (checks.js). */
+  /** Something new to try, said once; nothing to answer. If the rider does it, the question comes after (checks.ts). */
   offer(q, facts) {
     const now = this.now();
     if (!this.director.answer(q.text)) return;
@@ -685,14 +691,14 @@ export class Talk {
     this.show(q.text, 'answer', { answers: q.answers.map((a) => a.text), short: q.short, opens: q.id !== 'open' && q.kind !== 'why' });
   }
 
-  /** Has a question of the coach's gone by with no answer? Then silence may be a phone that can't hear (mic-watch.js). */
+  /** Has a question of the coach's gone by with no answer? Then silence may be a phone that can't hear (mic-watch.ts). */
   unanswered() { return this.starter.missed > 0 || this.quiz.results.some((r) => r.result === 'missed'); }
 
   /**
    * Something said or tapped while a question waits, or "no more questions" at any time.
-   * @param {string} text @param {{confidence?: number, tap?: boolean}} [o] @returns {string|null} what it was, or null: not about the questions
+   * @returns what it was, or null: not about the questions
    */
-  quizHeard(text, { confidence, tap = false } = {}) {
+  quizHeard(text        , { confidence, tap = false }                                       = {})              {
     const now = this.now();
     const { open } = this.quiz;
     if (endsQuiz(text)) {
@@ -719,8 +725,8 @@ export class Talk {
     return 'quiz-answer';
   }
 
-  /** An answer is in: a tick, and what was understood, never whether it was right. @param {object} q @param {{tap?: boolean}} [o] */
-  gotIt(q, { tap = false } = {}) {
+  /** An answer is in: a tick, and what was understood, never whether it was right. */
+  gotIt(q       , { tap = false }                  = {}) {
     this.heeded();
     this.starter.talkedAt = this.now();
     if (!tap) this.director.tone?.('tick');
@@ -734,9 +740,9 @@ export class Talk {
 
   /**
    * Is this the question itself, back through the microphone? An answer uses its words too ("ten", "on the trainer"), so once it
-   * has been said only a long copy or its tail counts. @param {string} text @param {{part?: boolean}} [o] part: words still coming in
+   * has been said only a long copy or its tail counts. @param o part: words still coming in
    */
-  quizEcho(text, { part = false } = {}) {
+  quizEcho(text        , { part = false }                   = {}) {
     const { open } = this.quiz;
     const now = this.now();
     const end = open.ended ?? open.until;
@@ -746,11 +752,11 @@ export class Talk {
     return this.echo.isCopy(text) || (now - end < 2500 && n.split(' ').length >= 3 && (part ? asked.includes(n) : asked.endsWith(n)));
   }
 
-  /** What the questions showed, for the finish screen. @returns {string[]} */
-  quizSaid() { return [...quizLines(this.quiz), ...(this.quiz.checks?.said() ?? [])]; }
+  /** What the questions showed, for the finish screen. */
+  quizSaid()           { return [...quizLines(this.quiz), ...(this.quiz.checks?.said() ?? [])]; }
 
-  /** Say something nobody asked for: once, now or not at all. @param {{kind: string, text: string, id?: string}} what */
-  open(what) {
+  /** Say something nobody asked for: once, now or not at all. */
+  open(what                                           ) {
     if (!this.live || this.facts()?.hot || this.busy() || !this.director.answer(what.text)) return;
     this.settings?.leave();
     const now = this.now();
@@ -765,15 +771,15 @@ export class Talk {
   /**
    * Speak when the coach is not speaking; give up on the voice when that takes too long. The line is worked out as
    * it plays, so the numbers are current, and it shows on screen too, in case the voice can't be heard.
-   * @param {() => string} line @param {{urgent?: boolean, state?: 'answer'|'error', setting?: boolean}} [o] urgent: cut in now;
+   * @param o urgent: cut in now;
    *   reply: he asked for it; again: it was cut off before he heard it; once: not worth saying again if a cue cuts it off; by: what he used, to light; setting: about a setting, so the next words may be too; after: called once, true when it has played to its end, false if it was cut short or never played
    */
-  say(line, { urgent = false, state = 'answer', setting = false, after = null, reply = true, again = false, once = false, by } = {}) {
+  say(line              , { urgent = false, state = 'answer', setting = false, after = null, reply = true, again = false, once = false, by }                                                                                                                                            = {}) {
     if (!setting) this.settings?.leave();
     this.unsaid('a newer answer'); // the newest question wins
     this.after = after;
     const since = this.now();
-    const behind = {}; // what it waited for, in ms, for the report
+    const behind        = {}; // what it waited for, in ms, for the report
     const attempt = () => {
       if (!this.live) return;
       const text = line();
@@ -811,30 +817,30 @@ export class Talk {
     attempt();
   }
 
-  /** What the coach is at, for the one light that says so (talk-reply.js signal). */
+  /** What the coach is at, for the one light that says so (talk-reply.ts signal). */
   doing() {
     return { asking: this.asking && !this.turn?.starting, waiting: Boolean(this.pending), speaking: this.busy() };
   }
 
-  /** Was he heard, and is an answer coming? @returns {{sign: 'working'|'answering'|'noted'|null, by: 'voice'|'tap'}} */
-  signal() { return this.live ? this.reply.signal(this.doing()) : { sign: null, by: 'voice' }; }
+  /** Was he heard, and is an answer coming? */
+  signal()                                                                { return this.live ? this.reply.signal(this.doing()) : { sign: null, by: 'voice' }; }
 
-  /** Drop the answer still waiting for its turn, if any. @param {string} why for the report */
-  unsaid(why) {
+  /** Drop the answer still waiting for its turn, if any. @param why for the report */
+  unsaid(why        ) {
     this.clearTimer(this.waiting);
     if (this.pending) this.trace('unspoken', { text: this.pending, why });
     this.pending = null;
     this.told(false);
   }
 
-  /** What he asked is on the screen and not said, so nothing of the coach's own takes its place while he reads. @param {string} text @param {string} [state] */
-  toRead(text, state = 'answer') {
+  /** What he asked is on the screen and not said, so nothing of the coach's own takes its place while he reads. */
+  toRead(text        , state         = 'answer') {
     this.readUntil = this.now() + TO_READ_MS;
     this.show(text, state, { mute: true });
   }
 
-  /** The phone's voice never got this out. An answer he asked for is then on the screen to read, and not owed as well. @param {string} text */
-  voiceless(text) {
+  /** The phone's voice never got this out. An answer he asked for is then on the screen to read, and not owed as well. */
+  voiceless(text        ) {
     const { reply, gave } = this;
     this.turnedDown = text;
     if (!this.live || gave?.text !== text) return;
@@ -845,8 +851,8 @@ export class Talk {
     this.toRead(gave.line()); // as it is now: a time left has moved on
   }
 
-  /** A cue of the coach's own may cut in on an answer. Cut off before he got anything out of it, he hears it after the cue (repay). @param {() => string} line how to work it out */
-  guard(line) {
+  /** A cue of the coach's own may cut in on an answer. Cut off before he got anything out of it, he hears it after the cue (repay). @param line how to work it out */
+  guard(line              ) {
     const { director, reply } = this;
     const { giving } = reply;
     const said = director.line;
@@ -863,8 +869,8 @@ export class Talk {
     this.setTimer(look, LOOK_MS);
   }
 
-  /** Tell whoever gave this line whether it was heard to its end: the voice may run over the estimate, or be cut short. @param {string} text */
-  toTheEnd(text) {
+  /** Tell whoever gave this line whether it was heard to its end: the voice may run over the estimate, or be cut short. */
+  toTheEnd(text        ) {
     const { after, director } = this;
     if (!after) return;
     this.after = null;
@@ -879,8 +885,8 @@ export class Talk {
     this.setTimer(look, Math.max(0, until - this.now()));
   }
 
-  /** Let whoever gave the line know, once. @param {boolean} said */
-  told(said) {
+  /** Let whoever gave the line know, once. */
+  told(said         ) {
     const { after } = this;
     this.after = null;
     after?.(said);

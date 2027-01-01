@@ -1,14 +1,15 @@
 /**
  * Technique pictures on the strength page (picture first, text second):
  *  - liftCard(): a lift in today's list as a tile: the lifter, the name,
- *    sets x reps and the weight. Tap opens the sheet. A lift with no move
+ *    sets x reps and the weight. Tap opens the sheet, unless onTap has a use for it (front.ts). A lift with no move
  *    file yet gets a plain "picture coming" tile, never a broken image.
- *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short cue a rep under it. What else there is to see (the way in, the
- *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.js says what is shown. All of it fits one screen.
+ *  - the how-to page (#tech): the lift goes round the moment it opens, big, with one short tip under it and dots that say there are more (tips.ts). What else there is to see (the way in, the
+ *    mistake) stands beside it as a small picture; a tap makes it the big one. No steps to read: how-show.ts says what is shown. All of it fits one screen.
  *  - showDemo(): the set screen's looping rep above the Done button.
  * Lifts are moves/ (docs/strength-moves.md).
  */
 import { moveFor } from './technique.js';
+import { gentle } from './gentle.js';
 import { repPhase, tempoLine } from './card.js';
 import { benchSays } from './bench-set.js';
 import { showsOf } from './how-show.js';
@@ -17,8 +18,10 @@ import { paint, coming } from './in3d.js';
 import { liftTile } from './lift-tile.js';
 import { frame as emptyFrame, framed } from './stills.js';
 import { standIn, wrongIn } from './how-pics.js';
-import { CREDIT, stillOf as loopStill } from '../lift-loop.js';
+import { stillOf as loopStill } from '../lift-loop.js';
+import { CREDIT } from '../lifter3d/close/index.js';
 import { credit } from './credit.js';
+import { tipsOf } from './tips.js';
 import { go, here, howHash, leave, onPlace, placeOf } from './places.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,12 +38,12 @@ const unraf = (h) => globalThis.cancelAnimationFrame?.(h);
 const FPS_MS = 33;
 const FPS_3D_MS = 12; // the 3D lifter moves with every picture the screen shows, 60 a second at most
 
-/** A lift of today's list (render.js liftLine) as a tile (lift-tile.js): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
-export function liftCard(l, kit, { day, aim = null } = {}) {
-  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, onTap: () => openSheet(l.id) });
+/** A lift of today's list (render.ts liftLine) as a tile (lift-tile.ts): the name, the weight to set, sets x reps. Tap opens its how-to. @param {{day: object[], aim: object|null}} o */
+export function liftCard(l, kit, { day, aim = null, grows = '', onTap = () => false }                                                                         = {}) {
+  return liftTile({ ...l, dose: l.sets, said: `${l.line}${l.note ? `. ${l.note}` : ''}` }, kit, { day, aim, grows, onTap: () => onTap(l.id) || openSheet(l.id) });
 }
 
-/** What the page shows (how-show.js), the big one first. A small one, tapped, changes places with it. */
+/** What the page shows (how-show.ts), the big one first. A small one, tapped, changes places with it. */
 let shows = [];
 /** One of them going round, or its still; one that is small stands still. */
 function picture(id, { film, still: url }, big) {
@@ -48,16 +51,17 @@ function picture(id, { film, still: url }, big) {
   const loop = document.createElement('lift-loop'); for (const [k, v] of [['lift', id], ['view', film], ['lead', '']]) loop.setAttribute(k, v);
   return loop;
 }
-/** The big one: its words under it, one cue a round, changing while he stands still. For less motion they all stand there. */
+/** The big one: its tips under it, one at a time, moved by hand (tips.ts). A tip that belongs to one moment of the rep has him stand there a beat longer. */
+let tips = null;
 function bigOne(id, show) {
-  const pic = picture(id, show, true), said = el('p', { className: 'st-show-say', textContent: still() ? show.say.join('. ') : show.say[0] ?? '' }); let n = 0;
-  if (show.film && !still()) pic.addEventListener('round', () => { said.textContent = show.say[(n += 1) % show.say.length] ?? ''; });
-  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? said : null);
-  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...show.say].join('. '));
+  const pic = picture(id, show, true), calm = still(), seen = (i) => { if (!show.film) return; if (calm) pic.still && show.stills?.[i] && (pic.still.src = show.stills[i]); else pic.waitAt = show.when?.[i] ?? (show.kind === 'pair' ? 0 : null); };
+  tips = tipsOf(show.say, (i) => { seen(i); if (!calm) pic.hurry?.(); });
+  const node = el('figure', { className: 'st-show-big' }, el('div', { className: 'st-show-pic' }, pic), show.say.length ? tips.node : null);
+  node.dataset.kind = show.kind; node.setAttribute('aria-label', [moveFor(id).name, ...(show.hears ?? show.say)].join('. ')); tips.swipe(node); seen(0);
   return node;
 }
 function smallOne(id, show, i) {
-  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'rep' ? 'The lift' : show.say[0] }));
+  const node = el('button', { className: 'st-show-small', type: 'button' }, picture(id, show, false), el('span', { textContent: show.kind === 'pair' && shows.some((s) => s.kind === 'rep') ? 'Right and wrong' : ['rep', 'pair'].includes(show.kind) ? 'The lift' : show.say[0] }));
   node.dataset.kind = show.kind;
   if (show.kind === 'wrong') node.setAttribute('aria-label', `The mistake to avoid: ${show.say[0]}`);
   node.addEventListener('click', () => { [shows[0], shows[i]] = [shows[i], shows[0]]; lay(id); });
@@ -73,8 +77,8 @@ function credits() {
   return el('details', { className: 'st-show-credits', innerHTML: `<summary>Credits</summary><div>${says}</div>` });
 }
 
-/** Open a lift's how-to page. In a workout the rest's own list shows it (part-film.js). @param {string} id */
-export function openSheet(id) {
+/** Open a lift's how-to page. In a workout the rest's own list shows it (part-film.ts). */
+export function openSheet(id        ) {
   const move = moveFor(id);
   if (!move) return;
   $('tech-title').textContent = move.name;
@@ -112,6 +116,7 @@ export function wireTechnique() {
   onPlace(() => { if (placeOf(here()).name !== 'how') sheetOff(); });
   $('tech-close').addEventListener('click', closeSheet);
   $('tech-done').addEventListener('click', closeSheet);
+  document.addEventListener?.('keydown', (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by && openId && !e.altKey && !e.ctrlKey && !e.metaKey) tips?.step(by); });
   framed(document); // a picture that doesn't come (no signal on a first visit) leaves its words
   document.addEventListener?.('error', (e) => { if (e.target?.className === 'st-how') e.target.remove(); }, true);
 }
@@ -123,7 +128,7 @@ let waitedOut = false;
 export const COMING = '<div class="st-coming"><span>Your lifter is on the way</span><i></i></div>';
 
 let demo = null; // { id, raf }
-/** The moving figure's time (figure-clock.js). onLost: what is counted along with it hears how long the machine stood still. */
+/** The moving figure's time (figure-clock.ts). onLost: what is counted along with it hears how long the machine stood still. */
 export const figureClock = new FigureClock();
 globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.away());
 
@@ -132,14 +137,14 @@ globalThis.document?.addEventListener?.('visibilitychange', () => figureClock.aw
  * with reduced motion, or where frames can't run). id null hides it.
  * where(now, by): what the figure does right now, asked at every frame, by ms after the last one: { at: 0..1 through the rep,
  * ring }, and t, how far along it is in seconds; without it the rep loops at its own pace. card: a
- * step to show as his picture instead (part-film.js), if it has one; asks: the same for a device where nothing moves.
- * after(in3d): asked for once the picture is drawn, for what is drawn over it (rest-wire.js).
+ * step to show as his picture instead (part-film.ts), if it has one; asks: the same for a device where nothing moves.
+ * after(in3d): asked for once the picture is drawn, for what is drawn over it (rest-wire.ts).
  * He never takes the pictures' place while they look at it: what a screen began with it keeps, and the next lift or rest begins again.
- * solid: what the 3D lifter needs besides (in3d.js): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, his two pictures stand in (how-pics.js standIn) and nothing else changes. No drawing of a lift can get on a page: this and stills.js are the only doors.
+ * solid: what the 3D lifter needs besides (in3d.ts): { lb, fixed: a pair with no dial, mirrored }; with it off, or gone, his two pictures stand in (how-pics.ts standIn) and nothing else changes. No drawing of a lift can get on a page: this and stills.ts are the only doors.
  */
 export function showDemo(id, where = null, solid = {}) {
   const host = $('demo-fig');
-  const move = id ? moveFor(id.split('|')[0]) : null; // "lift|which film"
+  const move = id ? moveFor(id.split('|')[0]) ?? gentle(id.split('|')[0]) : null; // "lift|which film", or a gentle move
   if (demo) Object.assign(demo, { where, solid });
   if (demo?.id === id) return;
   if (demo) unraf(demo.raf);
@@ -147,7 +152,7 @@ export function showDemo(id, where = null, solid = {}) {
   demo = { id, raf: 0, where, solid };
   host.hidden = !move;
   if (!move) { host.innerHTML = ''; return; }
-  host.setAttribute('aria-label', `${move.name}: ${tempoLine(move).toLowerCase()}`);
+  host.setAttribute('aria-label', move.gentle ? move.name : `${move.name}: ${tempoLine(move).toLowerCase()}`);
   if (standsStill()) { host.innerHTML = (where?.(Date.now(), 0)?.asks === 'mistake' && wrongIn(move)) || standIn(move, 1) || emptyFrame(move); return; }
   const mine = demo;
   let sec = 0;
@@ -164,7 +169,7 @@ export function showDemo(id, where = null, solid = {}) {
       const at = Date.now(), by = figureClock.frame(at);
       sec += by / 1000;
       const w = mine.where?.(Date.now(), by) ?? { at: repPhase(move.tempo, sec, move.starts), ring: [], sec };
-      host.filmed = { id, t: w.t ?? sec, at }; // for the check that watches it move (tools/e2e/lift-motion.mjs)
+      host.filmed = { id, t: w.t ?? sec, at, k: w.solid?.k ?? w.at ?? repPhase(move.tempo, w.solid?.sec ?? w.sec ?? 0, move.starts) }; // for the check that watches it move (tools/e2e/lift-motion.mts)
       const ex = id.split('|')[0], wrong = w.card === 'mistake' ? wrongIn(move) : null;
       from ||= now;
       const in3d = !isFlat && paint(host, wrong ? null : { ex, lb: mine.solid.lb, fixed: mine.solid.fixed, draws: mine.solid.draws, tempo, ...(w.solid ?? (w.sec != null ? { sec: w.sec } : { k: w.at ?? 0, back: false })) }, by, mine.solid);

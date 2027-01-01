@@ -7,9 +7,9 @@ const last = (list) => list.at(-1);
 const top = (sets) => Math.max(...sets.map((s) => s.weight));
 const DAYS_A_WEEK = 4;
 
-/** Every time a lift was done, oldest first. @returns {Record<string, object[]>} */
-function byLift(s) {
-  const out = {};
+/** Every time a lift was done, oldest first. */
+function byLift(s)                          {
+  const out        = {};
   let easy = -99;
   for (const w of s.workouts) {
     if (w.dayId === 'easy') easy = w.day;
@@ -30,8 +30,7 @@ const runs = (list, is, n) => {
   return hits;
 };
 
-/** @type {{id: string, app?: boolean, says: string, find: (s: object, R: object, lifts: Record<string, object[]>) => object[]}[]} */
-export const CHECKS = [
+export const CHECKS                                                                                                                     = [
   { id: 'told-too-light', app: true, says: 'the lifter said 4 or more left on every set, three workouts running, and the weight stayed',
     find: (s, R, lifts) => Object.entries(lifts).filter(([ex]) => loaded(R, ex)).flatMap(([ex, list]) => {
       const easy = (x) => x.sets.every((z) => z.says === 4 && z.reps >= z.asked);

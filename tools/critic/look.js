@@ -1,6 +1,6 @@
 /**
  * What a person could see on this page right now, as words, and what changed since the last look. Runs in the page
- * (walk.mjs hands it over as text), so it imports nothing. Only what is on the screen counts: a line below the fold is
+ * (walk.mts hands it over as text), so it imports nothing. Only what is on the screen counts: a line below the fold is
  * marked, a covered one is left out.
  */
 export function looker() {
@@ -56,16 +56,17 @@ export function looker() {
     for (let i = 0; i < 40; i += 1) for (let j = 0; j < 24; j += 1) { const x = ((i + 0.5) * innerWidth) / 40, y = ((j + 0.5) * innerHeight) / 24; if (!got.some(({ box: b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) free += 1; }
     return { parts: got.sort((a, b) => b.share - a.share).slice(0, 14), empty: Math.round((100 * free) / 960) };
   };
-  /** Seconds since the walk's day began (walk.mjs). */
+  /** Seconds since the walk's day began (walk.mts). */
   const DAY = Date.UTC(2035, 0, 1, 15);
+  const exact = (t) => Math.round((t - DAY) / 10) / 100;
   const at = (t) => Math.round((t - DAY) / 1000);
   let up = new Map(); // line -> since when
   let heardAt = 0;
   let saidAt = 0;
   const news = (rows) => {
     const r = window.rehearsal;
-    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', what: r.says[saidAt].text, now: window.walkNow?.() });
-    for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', what: r.heard[heardAt].text });
+    for (; saidAt < r.says.length; saidAt++) rows.push({ s: at(r.says[saidAt].at), who: 'IT SAYS', t: exact(r.says[saidAt].at), what: r.says[saidAt].text, now: window.walkNow?.() });
+    for (; heardAt < r.heard.length; heardAt++) rows.push({ s: at(r.now()), who: 'I SAY', t: exact(r.now()), what: r.heard[heardAt].text });
     const now = lines();
     const were = new Set([...up.values()].map((v) => mask(v.line)));
     for (const l of now) if (!up.has(still(l)) && /\d/.test(l) && were.has(mask(l))) ticks.set(mask(l), (ticks.get(mask(l)) ?? 0) + 1);
@@ -77,6 +78,7 @@ export function looker() {
     const next = new Map();
     for (const l of now) next.set(still(l), up.get(still(l)) ?? { line: l, at: r.now() });
     up = next;
+    window.seer?.();
     return fresh.length + gone.length;
   };
   /**
@@ -96,7 +98,7 @@ export function looker() {
     lines,
     drawnAs,
     sizes,
-    /** The page's own sections on screen, by id: what the coverage list is checked against (gate.mjs). */
+    /** The page's own sections on screen, by id: what the coverage list is checked against (gate.mts). */
     sections: () => [...document.querySelectorAll('section[id],[role="dialog"][id],.st-goflash')].filter((e) => e.checkVisibility()).map((e) => e.id),
     /** A small code in the corner for the length of one picture. */
     mark(code) {
@@ -106,7 +108,7 @@ export function looker() {
       n.style.cssText = 'position:fixed;left:2px;bottom:2px;z-index:2147483647;font:700 11px/1 monospace;color:#000;background:#fff;padding:1px 3px;border-radius:2px;zoom:1';
       document.documentElement.append(n);
     },
-    /** The planted fault: a grey box over the middle of the screen, in one picture. A glance reader who doesn't report it wasn't looking (critic.mjs). */
+    /** The planted fault: a grey box over the middle of the screen, in one picture. A glance reader who doesn't report it wasn't looking (critic.mts). */
     cover(on) {
       document.getElementById('critic-cover')?.remove();
       if (!on) return;
@@ -119,6 +121,7 @@ export function looker() {
       await document.fonts.ready;
       await Promise.all([...document.images].filter((i) => i.checkVisibility()).map((i) => (i.loading = 'eager', i.decode().catch(() => 0))));
       // a style's own motion runs on the real clock, not on ours: show where it ends, or where an endless one begins
+      window.steady?.rest();
       for (const a of document.getAnimations()) {
         const end = a.effect?.getComputedTiming().endTime;
         if (a.playState !== 'running') continue;
@@ -127,8 +130,7 @@ export function looker() {
       }
       await new Promise((done) => { const c = new MessageChannel(); c.port1.onmessage = done; c.port2.postMessage(0); });
     },
-    /** @returns {Promise<{rows: object[], stopped: boolean}>} */
-    async pass(ms, until) {
+    async pass(ms, until)                                             {
       const rows = [];
       const r = window.rehearsal;
       r.held = true;

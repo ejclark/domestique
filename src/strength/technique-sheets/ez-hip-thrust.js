@@ -1,4 +1,4 @@
-/** EZ-bar hip thrust. How to read a sheet: index.js. */
+/** EZ-bar hip thrust. How to read a sheet: index.ts. */
 export default {
   id: 'ez-hip-thrust',
   job: 'The same thrust as the dumbbell version with more weight on the hips.',

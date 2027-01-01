@@ -2,7 +2,7 @@
  * Your usual week, typed once and kept on this phone: which days you ride, lift and work, and at what time. The first step
  * toward a calendar, with no sign-in. A day is 0 (Monday) to 6. Times are "HH:MM" or empty: an empty time means any time.
  */
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 export const WEEK_KEY = K.week;
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -21,8 +21,7 @@ export function cleanWeek(v) {
     work: { days: days(v.work?.days), from: time(v.work?.from), to: time(v.work?.to), back: /^\d{4}-\d\d-\d\d$/.test(v.work?.back ?? '') ? v.work.back : '' } };
 }
 
-/** @param {Storage} storage */
-export function loadWeek(storage) {
+export function loadWeek(storage         ) {
   try {
     return cleanWeek(JSON.parse(storage.getItem(WEEK_KEY)));
   } catch {
@@ -30,8 +29,8 @@ export function loadWeek(storage) {
   }
 }
 
-/** Keep it; false when the phone won't. @param {Storage} storage */
-export function saveWeek(storage, week) {
+/** Keep it; false when the phone won't. */
+export function saveWeek(storage         , week) {
   try {
     storage.setItem(WEEK_KEY, JSON.stringify({ ...cleanWeek(week), set: true }));
     return true;

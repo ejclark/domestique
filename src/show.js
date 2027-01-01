@@ -5,7 +5,7 @@
  *
  * It runs the real ride: the real coach, workout, voice and after-ride
  * summary, fed by ShowRide, a scripted rider on the quick VO2 workout
- * (plan.js quickSteps, played fast). The script is chosen so two minutes
+ * (plan.ts quickSteps, played fast). The script is chosen so two minutes
  * hold the four moments that explain the app:
  *
  *   0:20  a step change    "Go. 212 to 240 watts."
@@ -16,20 +16,21 @@
  *   ~1:10 a rest           easy spinning, back in the band
  *
  * then it ends after the second interval's verdict, on the real summary.
- * Practice data: nothing is saved to history (app.js demo rides).
+ * Practice data: nothing is saved to history (app.ts demo rides).
  *
  * It coaches by power for the show (heart rate can't move in a 35 s
  * interval, so a heart-rate show stays on "settling") and puts the rider's
  * own mode back afterwards, even if the page was closed mid-show.
  *
  * ShowRide, SHOW_SEC and showNote are pure and tested
- * (test/acceptance/s2.test.js); setupShow wires the page.
+ * (test/acceptance/s2.test.ts); setupShow wires the page.
  */
 
 import { DemoRide } from './demo.js';
 import { goPage } from './start-pages.js';
 import { PLANS, planSec, quickSteps } from './plan.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Seconds the show ride lasts: through the second interval's verdict (0:55 + 65 s) and a breath of rest. */
 export const SHOW_SEC = 130;
@@ -40,10 +41,9 @@ export const SHOW_PLAN = 'vo2';
 /**
  * How many intervals of the quick plan start before the show ends, so the
  * opening line promises only what the show plays (P-236).
- * @param {number} [sec] how long the show lasts
- * @returns {number}
- */
-export function showReps(sec = SHOW_SEC) {
+ * @param sec how long the show lasts
+ * */
+export function showReps(sec         = SHOW_SEC)         {
   let t = 0;
   let n = 0;
   for (const st of quickSteps(PLANS[SHOW_PLAN].steps)) {
@@ -62,10 +62,10 @@ const RESTORE_KEY = K.showRestore;
  * What the show rider aims for: on target, except the first rest, ridden
  * too hard for its first HOT_SEC seconds (the off-target moment), then
  * eased off as asked.
- * @param {{watts: number, kind: string, rep: number, left?: number, ms?: number}} t workout.targetWatts()
- * @returns {number} watts
+ * @param t workout.targetWatts()
+ * @returns watts
  */
-export function showAim(t) {
+export function showAim(t                                                                        )         {
   const into = (t.ms ?? 0) - (t.left ?? 0);
   if (t.kind === 'rest' && t.rep === 1 && into < HOT_SEC * 1000) return t.watts * 1.6;
   return t.watts;
@@ -74,10 +74,11 @@ export function showAim(t) {
 /**
  * The scripted show rider. Same readings as the demo ride (heart rate that
  * lags power, a little wobble), aimed by showAim, and finished after
- * SHOW_SEC: next() then returns null, which stops the ride (app.js
+ * SHOW_SEC: next() then returns null, which stops the ride (app.ts
  * feedDemo) and opens the summary.
  */
 export class ShowRide extends DemoRide {
+                                                 
   constructor() {
     super({ aim: showAim });
     this.kind = 'show';
@@ -88,10 +89,9 @@ export class ShowRide extends DemoRide {
 
   /**
    * The next 1 s reading, or null once the show is over.
-   * @param {object} [target] the step to follow (the replay harness passes it here; app.js calls follow first)
-   * @returns {{hr: number, watts: number, rpm: number, leftPct: number|null}|null}
-   */
-  next(target) {
+   * @param target the step to follow (the replay harness passes it here; app.ts calls follow first)
+   * */
+  next(target        )                                                                      {
     if (target !== undefined) this.follow(target);
     if (this.sec >= SHOW_SEC) {
       this.ended = true;
@@ -106,10 +106,9 @@ export class ShowRide extends DemoRide {
 
 /**
  * The line on screen while the show plays: what it is and that it's sped up.
- * @param {number} [fullSec] the full workout's length
- * @returns {string}
- */
-export function showNote(fullSec = planSec(PLANS[SHOW_PLAN].steps)) {
+ * @param fullSec the full workout's length
+ * */
+export function showNote(fullSec         = planSec(PLANS[SHOW_PLAN].steps))         {
   // name the short version's interval count, so "Interval 1 of 3" under "5 × 3 min" reads as intended (UI audit Dec 20)
   const shown = quickSteps(PLANS[SHOW_PLAN].steps).filter((st) => st.kind === 'work').length;
   return `2-minute preview of a ${Math.round(fullSec / 60)}-minute workout (${PLANS[SHOW_PLAN].name}) as ${shown} short intervals, played fast on made-up data. Not saved.`;
@@ -119,10 +118,10 @@ export function showNote(fullSec = planSec(PLANS[SHOW_PLAN].steps)) {
  * Let speech start from this tap: iPhone Safari and Chrome only speak
  * after a user gesture, and the first coach line comes from a timer.
  * An empty utterance spoken inside the tap unlocks the voice for the ride.
- * @param {object} [g] global object (tests pass a fake)
- * @returns {boolean} true when the voice was primed
+ * @param g global object (tests pass a fake)
+ * @returns true when the voice was primed
  */
-export function primeSpeech(g = globalThis) {
+export function primeSpeech(g        = globalThis)          {
   if (!g.speechSynthesis || !g.SpeechSynthesisUtterance) return false;
   const u = new g.SpeechSynthesisUtterance(' ');
   u.volume = 0;
@@ -133,10 +132,9 @@ export function primeSpeech(g = globalThis) {
 /**
  * Switch the coach to power for the show, remembering the rider's mode so
  * it comes back after (or on the next load, if the page closed mid-show).
- * @param {{value: string, dispatchEvent: Function}|null} select #coach-mode
- * @param {Storage} storage
- */
-export function borrowPower(select, storage) {
+ * @param select #coach-mode
+ * */
+export function borrowPower(select                                               , storage         ) {
   if (!select || select.value === 'power') return;
   storage.setItem(RESTORE_KEY, select.value);
   select.value = 'power';
@@ -145,11 +143,9 @@ export function borrowPower(select, storage) {
 
 /**
  * Put back the mode borrowPower took, if any.
- * @param {{value: string, dispatchEvent: Function}|null} select
- * @param {Storage} storage
- * @returns {boolean} true when a mode was put back
+ * @returns true when a mode was put back
  */
-export function returnMode(select, storage) {
+export function returnMode(select                                               , storage         )          {
   const mode = storage.getItem(RESTORE_KEY);
   if (!mode) return false;
   storage.removeItem(RESTORE_KEY);
@@ -171,7 +167,7 @@ function setupShow() {
   const note = $('show-note');
   if (note) note.textContent = showNote();
   // a show cut off by a closed page left the coach in power: put the rider's mode back once the page is wired
-  // (not when the show itself has just come back from picking up a newer version, swap.js: it is still riding)
+  // (not when the show itself has just come back from picking up a newer version, swap.ts: it is still riding)
   window.addEventListener('domestique:booted', () => body.dataset.riding !== 'true' && returnMode($('coach-mode'), phone), { once: true });
   $('show-ride')?.addEventListener('click', () => {
     if (body.dataset.riding === 'true') return;
@@ -184,7 +180,7 @@ function setupShow() {
   new MutationObserver(() => {
     if (body.dataset.show === 'done' && body.dataset.riding === 'true') delete body.dataset.show; // a later ride is its own
     if (body.dataset.show !== 'true' || body.dataset.riding === 'true') return;
-    body.dataset.show = 'done'; // the summary of a show ride: feedback.js offers the sheet
+    body.dataset.show = 'done'; // the summary of a show ride: feedback.ts offers the sheet
     returnMode($('coach-mode'), phone);
     goPage('ride');
   }).observe(body, { attributes: true, attributeFilter: ['data-riding'] });

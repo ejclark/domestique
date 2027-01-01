@@ -5,7 +5,7 @@
  * walks off, talks to someone else). It judges nothing: it is what a fresh reader is given before a lifting release
  * ("Could you do this from what it shows and says?"), so faults of clarity turn up before the lifter meets them.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/hear.mjs --out dir [--root checkout] [--day easy] [--size 1512x860] [--tidy] [--laptop]
+ *   CHROME=/path/to/chrome node tools/rehearse/hear.mts --out dir [--root checkout] [--day easy] [--size 1512x860] [--tidy] [--laptop]
  *   --tidy: nothing goes wrong; --follow: they lift to the count, to its end; --laptop: through that checkout's own laptop server (ADR 0075), practice, called by name
  *   dir gets walk.txt (time, who, what), walk.jsonl (the same, ADR 0018) and numbered pictures, named in the walk.
  */
@@ -158,7 +158,7 @@ const scenario = {
       await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
       await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({}) });
-      await p.go(`${url}strength.html?day=${day}`);
+      await p.go(`${url}strength.html?look=${day}`);
       await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
       const plan = has('--tidy') ? {} : ROUGH;
       const next = () => p.evaluate(`(${onward})(${JSON.stringify({ plan, follow: has('--follow') })})`);

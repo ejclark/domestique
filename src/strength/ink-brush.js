@@ -1,6 +1,6 @@
 /**
  * The brush the ink look paints with: strokes with pressure, edged shapes, and
- * lines laid along a limb. Everything is a closed outline in figure.js
+ * lines laid along a limb. Everything is a closed outline in figure.ts
  * primitives, so the page and the PNG review frames draw it the same way.
  */
 import { add, sub, unit } from './figure.js';

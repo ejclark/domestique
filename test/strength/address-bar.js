@@ -1,5 +1,5 @@
 /**
- * An address bar with a history for the stand-in page (page-dom.js), and what a person does with it: Back, Forward, a refresh, a typed or a
+ * An address bar with a history for the stand-in page (page-dom.ts), and what a person does with it: Back, Forward, a refresh, a typed or a
  * shared address, another tab. A page that loads again is the page script read afresh over the same saved values; its clocks and listeners are gone.
  */
 import { registerHooks } from 'node:module';
@@ -15,7 +15,7 @@ registerHooks({ resolve(spec, ctx, next) {
 const tabs = new Map();
 let steps = [];
 let at = 0;
-let listeners = {};
+let listeners        = {};
 const url = () => new URL(steps[at].url);
 const fire = (type) => { for (const fn of listeners[type] ?? []) fn({ type }); };
 const enter = (to, state) => { steps = [...steps.slice(0, at + 1), { url: String(new URL(to, steps[at].url)), state: structuredClone(state) }]; at += 1; };
@@ -43,7 +43,9 @@ function step(by) {
 globalThis.addEventListener = (t, fn) => (listeners[t] ??= []).push(fn);
 globalThis.sessionStorage = { getItem: (k) => tabs.get(k) ?? null, setItem: (k, v) => tabs.set(k, v), removeItem: (k) => tabs.delete(k) };
 
-/** The other tabs' line (one-tab.js), and what this page said on it. */
+Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); // Node 24 has them, one for all pages of this process: a refreshed page would find itself still open
+
+/** The other tabs' line (one-tab.ts), and what this page said on it. */
 export const line = { said: [], hear: null };
 globalThis.BroadcastChannel = class { constructor() { line.page = this; } postMessage(m) { line.said.push(m); } hear(data) { this.onmessage({ data }); } };
 
@@ -62,7 +64,7 @@ async function load(mock) {
     Object.assign(byId[m[3]], { children: [], _text: '', listeners: {}, dataset: fresh.dataset, hidden: fresh.hidden, value: '' });
   }
   document.body.dataset = {};
-  await import(`../../src/strength/main.js?load=${loads += 1}`);
+  await import(`../../src/strength/main.ts?load=${loads += 1}`);
   await later(mock);
 }
 /** What was asked of the browser is answered, and another tab has had its time to speak. */

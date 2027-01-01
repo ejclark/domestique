@@ -1,4 +1,4 @@
-/** Which dinners suit both players, what each is made of, and one shopping list. Pure: test/acceptance/dinner.test.js. */
+/** Which dinners suit both players, what each is made of, and one shopping list. Pure: test/acceptance/dinner.test.ts. */
 import { AISLES, CHIPS, CUP, DECK, DISHES, HEAT, KINDS, MEATS, NEVER, QUICK, QUICKSIDE, SHOP, SIDES, SWAP_IS } from './data.js';
 import { spoon } from './words.js';
 
@@ -32,7 +32,7 @@ export const heatOf = d => [...(d.hotcup || []).map(k => CUP[k].toLowerCase()), 
 
 /** One dinner with what they want inside it. Returns the finished dinner with every filling that works for both, or null.
  *  A filling someone never eats isn't offered, and if the chosen one is off the first that works takes over. */
-export function version(d, off, want, quick = false) {
+export function version(d, off, want , quick = false) {
   const all = (KINDS[d.id] || [{}]).filter(x => !x.has || !off.has(x.has)).map(x => { const { k, t, has, drop, ...own } = x, f = fit({ ...d, ...own }, drop ? new Set([...off, drop]) : off); return f && !(quick && (f.d.min > QUICK || f.d.ahead)) && { ...f, k, t }; }).filter(Boolean);
   const f = all.find(x => x.k === want) || all[0];
   return f ? { ...f, kinds: all.map(({ k, t }) => ({ k, t })) } : null;
@@ -41,7 +41,7 @@ export function version(d, off, want, quick = false) {
 /** Rank dinners: both said yum first, then yum and maybe. A single "nope" keeps a dish out of the matches.
  *  mood narrows to one kind of food; quick keeps what cooks in 40 minutes with nothing made ahead.
  *  taste holds, by dinner, the filling they chose and whether they turned up the heat. */
-export function rank(players, mood = 'any', quick = false, { kind = {}, hot = {} } = {}) {
+export function rank(players, mood = 'any', quick = false, { kind = {}, hot = {} }                            = {}) {
   const out = { match: [], split: [], off: [] };
   DISHES.forEach((d, i) => {
     if (mood !== 'any' && !d.moods.includes(mood)) return;
@@ -67,7 +67,7 @@ export function firstPicks(match, players) {
 }
 
 /** Sides that go with a dinner, with never-foods already handled. */
-export const sidesFor = (d, players, quick = false, { hot = {}, dip = {} } = {}) => d.sides.filter(k => !quick || SIDES[k].min <= QUICKSIDE).map(side => {
+export const sidesFor = (d, players, quick = false, { hot = {}, dip = {} }                           = {}) => d.sides.filter(k => !quick || SIDES[k].min <= QUICKSIDE).map(side => {
   const f = version({ ...SIDES[side], id: side }, offLimits(players, hot[d.id]), dip.salsa); if (!f) return null;
   const c = side === 'chips' && (CHIPS.find(c => c.k === dip.chip) || CHIPS[0]);
   return { ...f, salsa: f.k, k: side, food: c ? f.food.map(x => x.key === 'chips' ? { ...x, key: c.key, text: c.text } : x) : f.food };
@@ -75,7 +75,7 @@ export const sidesFor = (d, players, quick = false, { hot = {}, dip = {} } = {})
 
 /** One list for all chosen dinners: amounts added up, rounded up to what a store sells, in store order. */
 export function shopping(rows) {
-  const sum = {}, cup = {};
+  const sum        = {}, cup        = {};
   for (const r of rows) {
     for (const f of r.food) { const s = sum[f.key] ??= { amt: 0, used: [] }; s.amt += f.amt; if (!s.used.includes(r.d.name)) s.used.push(r.d.name); }
     for (const k in r.cup) cup[k] = (cup[k] || 0) + r.cup[k];

@@ -1,5 +1,5 @@
 /**
- * The limits in a workout under way: asks limits.js about every raise, holds the question while it is open, and does what
+ * The limits in a workout under way: asks limits.ts about every raise, holds the question while it is open, and does what
  * the lifter answers, by voice or by tap in the same words. Nothing changes until they answer; no answer keeps the weight.
  * The offer of two easy sets at the end is the only way this app ever adds a set. It comes once, after the weight is
  * settled: tied to every question about a weight, the lifter in a great mood stopped hearing it by the second.
@@ -7,13 +7,14 @@
 import { EXERCISES, nextWeight } from './library.js';
 import { AREAS } from './areas.js';
 import { buildSteps } from './planner.js';
-import { followSet, takeLoad } from './next-load.js';
+import { comingSet, followSet, mostOf, putOn, takeLoad } from './next-load.js';
 import { mayGoUp } from './buddy-plan.js';
 import { numbersIn, parseHeard } from './heard.js';
 import { liftName, loadSay } from './buddy-words.js';
 import { longDay } from './week-plan.js';
 import { normal } from '../talk.js';
 import { NO_HISTORY, THEIR_CALL, areasOf, cameFrom, extraFor, hardAreas, shownBy, tooMuch } from './limits.js';
+import { liftDay } from '../day.js';
 
 const area = (a) => AREAS[a].name.toLowerCase();
 const has = (a) => (/s$/.test(area(a)) ? 'have' : 'has');
@@ -29,20 +30,25 @@ const FACT = {
 };
 /** Two easy sets at the end, offered once a workout: when they keep a weight, or after two hard sets. */
 const MORE = 'Got more in you?';
-const offer = (word, ears) => (ears ? `${MORE} Say ${word} for two sets at the end.` : MORE);
 const lowerFirst = (t) => t[0].toLowerCase() + t.slice(1);
 const upper = (t) => t[0].toUpperCase() + t.slice(1);
 
 /** The weight we suggest: a step up, back from a set that was heavier, or the same again. */
 const wayOf = (o) => (o.back && o.safe <= o.from ? 'back' : o.safe > o.now ? 'up' : 'stay');
 
-/** The whole line, the same on the screen as out loud. @param {object} o the open question @param {boolean} [ears] someone listens; with buttons only, what to say is left out */
-export function limitLine(o, theirCall = THEIR_CALL, ears = true) {
-  const more = o.extra ? offer(o.extra.word, ears) : '';
-  if (o.why === 'more') return more;
-  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more].filter(Boolean).join(' ');
-  const keep = `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}`;
-  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), `${keep}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`].filter(Boolean).join(' ');
+/** The end of the line, which the buttons under it say again: the first thing to go where there is no room (lift-phone-rest.css). */
+export function limitChoice(o, theirCall = THEIR_CALL, ears = true) {
+  if (o.to == null) return o.extra && ears ? `Say ${o.extra.word} for two sets at the end.` : '';
+  return `${{ up: 'Take', back: 'Go back to', stay: 'Stay at' }[wayOf(o)]} ${o.safeSay}${!theirCall ? '.' : ears ? `, or say ${o.toSay} anyway.` : '?'}`;
+}
+
+/** The whole line, the same on the screen as out loud. @param o the open question @param ears someone listens; with buttons only, what to say is left out */
+export function limitLine(o       , theirCall = THEIR_CALL, ears          = true) {
+  const choice = limitChoice(o, theirCall, ears);
+  const more = o.extra ? MORE : '';
+  if (o.why === 'more') return [more, choice].filter(Boolean).join(' ');
+  if (o.to == null) return [FACT.hard(o), 'Now stop with 1 or 2 left.', more, choice].filter(Boolean).join(' ');
+  return [o.lift ? `${o.lift}: ${lowerFirst(FACT[o.why](o))}` : FACT[o.why](o), choice].filter(Boolean).join(' ');
 }
 
 /** The answers as buttons: the first is ours. */
@@ -52,8 +58,8 @@ export function limitButtons(o, theirCall = THEIR_CALL) {
   return [['safe', keep], ...(theirCall ? [['anyway', `${o.toSay} anyway`]] : [])];
 }
 
-/** What a heard line answers, or null when it is about something else. @returns {'safe'|'anyway'|'no'|null} */
-export function limitAnswer(text, o) {
+/** What a heard line answers, or null when it is about something else. */
+export function limitAnswer(text, o)                            {
   const t = normal(text);
   const put = parseHeard(text); // "no, make it fifteen": another weight, so not an answer to this one
   if (put?.fix && ['weight', 'used', 'log'].includes(put.type) && ![o.to, o.safe, o.now].includes(put.weight)) return null;
@@ -75,11 +81,13 @@ export function limitAnswer(text, o) {
 export const plainAnswer = (text, o) => normal(text).split(' ').length <= 3 && !/^(or|say|take|stay|go|for)\b/.test(normal(text)) && ['anyway', 'safe'].includes(limitAnswer(text, o));
 
 export class Limits {
+                                                                                                                              
+                                                                                                                        
   /**
-   * @param {{session: import('./session.js').Session, kit: object, workout: object, history?: object, sore?: string[], onAdd?: (item: object) => void, theirCall?: boolean, ears?: boolean}} o
+   * @param o
    *   workout: the day as planned; sore: areas that hurt today; onAdd: the page's copy of the workout gets the added lift too; ears: is a microphone listening
    */
-  constructor({ session, kit, workout, history = NO_HISTORY, sore = [], onAdd = () => {}, theirCall = THEIR_CALL, ears = true }) {
+  constructor({ session, kit, workout, history = NO_HISTORY, sore = [], onAdd = () => {}, theirCall = THEIR_CALL, ears = true }                                                                                                                                                                             ) {
     Object.assign(this, { session, kit, history, sore, onAdd, theirCall, ears });
     this.open = null; // the question on screen
     this.knew = {}; // the heaviest a lift was done at today, as last put in
@@ -92,8 +100,10 @@ export class Limits {
     this.planned = Object.fromEntries(workout.items.map((it) => [it.ex, it.weight]));
   }
 
-  ahead(ex) {
+  /** The set a question is about: the one under way too, for a voice; a tap is about the ones after it (next). */
+  ahead(ex, next = false) {
     const { session: s } = this;
+    if (next) return comingSet(s, ex);
     return s.steps.slice(s.phase === 'ready' || s.phase === 'set' ? s.i : s.i + 1).find((x) => x.ex === ex && x.kind === 'work') ?? null;
   }
 
@@ -107,25 +117,24 @@ export class Limits {
     return Math.max(this.history.best[ex] ?? 0, this.planned[ex] ?? 0, ...passed);
   }
 
-  /** @returns {ReturnType<typeof tooMuch>} */
-  check(ex, to, row, code = null) {
+  check(ex, to, row, code = null, next = false)                             {
     const { session: s, kit, history } = this;
-    const step = this.ahead(ex);
+    const step = this.ahead(ex, next);
     if (!step || EXERCISES[ex].load === 'body') return null;
     return tooMuch({ ex, to, row, base: this.base(ex, step), back: this.base(ex, step, row) ?? 0, guess: cameFrom(step) === 'guess', up: step.weight > (this.planned[ex] ?? 0), low: step.plan?.low ?? step.low, steps: s.steps, log: s.log, history, kit, code });
   }
 
   /**
-   * Before a raise. @param {{ex: string, to: number, row?: object|null, no?: {code?: string, by?: string}|null, apply: (lb: number) => string|void}} o
+   * Before a raise. @param o
    *   no: the program's own refusal; apply: makes the change, and says it
-   * @returns {string|null} the question, now open; null: nothing to say, go ahead
+   * @returns the question, now open; null: nothing to say, go ahead
    */
-  ask({ ex, to, row = null, no = null, apply }) {
-    const v = this.check(ex, to, row, no?.code ?? null);
+  ask({ ex, to, row = null, no = null, next = false, apply }                                                                                                                                         )              {
+    const v = this.check(ex, to, row, no?.code ?? null, next);
     if (!v) return null;
-    const step = this.ahead(ex);
+    const step = this.ahead(ex, next);
     const one = nextWeight(EXERCISES[ex], this.kit, step.weight);
-    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null) ? one : step.weight;
+    const sound = v.why === 'jump' && one < to && !this.check(ex, one, row, no?.code ?? null, next) ? one : step.weight;
     const back = row?.weight > step.weight;
     const safe = back && !step.guess ? Math.max(sound, this.planned[ex] ?? 0) : sound; // after a set that was too heavy, back to the day's plan and not under it: that reads as a punishment
     const { session: s } = this;
@@ -139,10 +148,12 @@ export class Limits {
 
   put(q) {
     const say = (w) => (w == null ? '' : EXERCISES[q.ex].load === 'band' ? loadSay({ load: 'band', weight: w }, this.kit) : String(w));
-    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(this.history.past[q.area]) : '', extra: q.to == null ? this.extra() : null };
+    const o = { ...q, toSay: say(q.to), fromSay: say(q.from), nowSay: say(q.now), safeSay: say(q.safe), day: q.area && this.history.past[q.area] ? longDay(liftDay(this.history.past[q.area])) : '', extra: q.to == null ? this.extra() : null };
     o.line = limitLine(o, this.theirCall, this.ears);
+    o.choice = limitChoice(o, this.theirCall, this.ears);
     o.buttons = limitButtons(o, this.theirCall);
     o.at = this.session.i;
+    o.on = this.session.phase;
     this.open = o;
     this.note = { why: o.why, ex: o.ex, area: o.area, to: o.to, ...(o.extra && { offer: o.extra.word }), took: null };
     this.session.limits.push(this.note);
@@ -157,8 +168,8 @@ export class Limits {
     return extraFor(s.steps, this.history, this.sore);
   }
 
-  /** The reps left of a set were just answered, by tap or voice: the sets to come follow it (next-load.js), unless its weight was a jump. @returns {string|null} what to say */
-  follow(row) {
+  /** The reps left of a set were just answered, by tap or voice: the sets to come follow it (next-load.ts), unless its weight was a jump. @returns what to say */
+  follow(row)              {
     if (!row || row.kind !== 'work' || row.rir == null) return null;
     const line = this.followed(row);
     this.knew[row.ex] = Math.max(this.knew[row.ex] ?? 0, row.weight);
@@ -167,7 +178,7 @@ export class Limits {
 
   followed(row) {
     const step = this.ahead(row.ex);
-    if (step && row.weight > step.weight && this.session.chosen !== row.ex) {
+    if (step && row.weight > step.weight && !this.session.picked(row.ex)) {
       const line = this.ask({ ex: row.ex, to: row.weight, row, apply: (lb) => {
         this.session.raised.add(row.ex);
         if (lb === row.weight) followSet(this.session, row, this.kit);
@@ -189,20 +200,43 @@ export class Limits {
     return this.put({ why: 'hard', area: a, ex: row.ex, to: null, now: null, safe: null });
   }
 
-  /** One of the weights offered after a set was tapped. @returns {string|null} the question it opens */
-  pick(row, weight) {
-    const take = (lb) => { takeLoad(this.session, row, lb); this.session.chosen = row.ex; };
-    const up = weight > row.weight ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
-    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? up : null, apply: take });
+  /** Another weight is tapped over an open question about one: that is a no to it, or its answers would put on what they have left behind. */
+  drop() {
+    if (this.open?.to == null) return;
+    this.open = null;
+    this.note.took = 'no';
+  }
+
+  /** One of the weights offered after a set was tapped. @returns the question it opens */
+  pick(row, weight)              {
+    const coming = this.ahead(row.ex);
+    if (!coming || weight > mostOf(coming)) return null; // held light for what hurts: no tap gets round it (next-load.ts offers none)
+    this.drop();
+    const take = (lb) => { takeLoad(this.session, row, lb, this.kit); this.session.choose(row.ex, this.session.phase === 'set' ? this.session.i : -1); };
+    const up = weight > Math.max(row.weight, coming.weight) ? mayGoUp(this.session, row, this.kit, this.session.raised, true) : null;
+    const line = up && this.ask({ ex: row.ex, to: weight, row, no: up.to == null ? { ...up, code: up.code ?? 'plan' } : null, apply: take }); // a light day has no code of its own: asked as by voice
     if (!line) take(weight);
     return line || null;
   }
 
+  /** The weight on the screen was tapped, at any moment: of a lift with a set done it goes by that set, else it is put on as by voice (buddy-commands.ts weightTo). @returns the question it opens */
+  pickNext(ex, weight)              {
+    const { session: s } = this, step = this.ahead(ex, true), row = s.log.findLast((r) => r.ex === ex && r.kind === 'work') ?? null;
+    if (!step) return null;
+    if (row && s.phase === 'rest') return this.pick(row, weight);
+    if (weight > mostOf(step)) return null;
+    this.drop();
+    const put = (lb) => putOn(s, ex, lb, this.kit, { tap: true });
+    const no = weight > step.weight && !step.guess ? mayGoUp(s, row, this.kit, s.raised) : null;
+    const line = weight > step.weight ? this.ask({ ex, to: weight, row, no: no && no.to !== weight ? { code: no.code ?? 'plan', by: no.by } : null, next: true, apply: put }) : null;
+    if (!line) put(weight);
+    return line;
+  }
+
   /**
-   * They answered. @param {'safe'|'anyway'|'no'} answer
-   * @returns {string} what to say back, '' with nothing open
+   * They answered. @returns what to say back, '' with nothing open
    */
-  take(answer) {
+  take(answer                      )         {
     const o = this.open;
     if (!o) return '';
     this.open = null;
@@ -229,15 +263,17 @@ export class Limits {
     return `${word[0].toUpperCase()}${word.slice(1)} added: two sets at the end.`;
   }
 
-  /** The lift asked about has begun its next set, or the sets are over: no answer, so the weight stays. */
+  /** The next set has begun, or the one it was asked in is over: no answer, so the weight stays (Dec 30: it stood over the next rests, and held their clocks). */
   tick() {
     const { session: s, open: o } = this;
+    if (o?.to != null && (s.i !== o.at ? s.phase === 'set' : o.on === 'set' && s.phase !== 'set')) this.open = null;
+    else
     if (o && (s.phase === 'checkin' || s.phase === 'done' || (s.phase === 'set' && s.i !== o.at && (o.why === 'more' || (o.to == null ? areasOf(s.step.ex).includes(o.area) : s.step.ex === o.ex))))) this.open = null;
   }
 
   /** For the screen: the open question, not over a set that began after it. */
   view() {
     const { session: s, open: o } = this;
-    return o && (s.phase !== 'set' || s.i === o.at) ? { line: o.line, buttons: o.buttons } : null;
+    return o && (s.phase !== 'set' || s.i === o.at) ? { line: o.line, choice: o.choice, buttons: o.buttons } : null;
   }
 }

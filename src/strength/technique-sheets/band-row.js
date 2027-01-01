@@ -1,4 +1,4 @@
-/** Seated band row. How to read a sheet: index.js. */
+/** Seated band row. How to read a sheet: index.ts. */
 export default {
   id: 'band-row',
   job: 'Load the back sitting tall: the elbows pull a band from the feet to just past the ribs.',

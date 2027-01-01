@@ -1,17 +1,17 @@
 /**
  * Band lateral raise: stand on the middle of the band, an end in each hand,
- * drawn from the front (figure-views.js). The rep starts at the bottom,
+ * drawn from the front (figure-views.ts). The rep starts at the bottom,
  * hands by the thighs; the arms rise a little in front of straight out
  * (about 30 degrees forward). The band pulls hardest at the top, so the
  * way down is slow. Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { leg, arm } from '../figure.js';
 import { planeInset, shrug, bandLine, bandUnderfoot } from '../figure-arms.js';
 
 const legs = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
-// bend 0 (figure-views.js): the arm drawn straight from shoulder to hand, shortened as it points a
+// bend 0 (figure-views.ts): the arm drawn straight from shoulder to hand, shortened as it points a
 // little toward you. Start uses it, so the looping rep (which keeps Start's bend) never folds the
 // elbows mid-way; the still Top and Down cards show the soft bend.
 const stand = (near, far, b = 1) => ({ hip: [100, 100], lean: 0, head: 0, legs, arms: { near: arm(near, -b), far: arm(far, b) } });

@@ -7,10 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RideLog } from '../../src/ride-log.js';
-import { History, GONE_MS, memoryBackend, shouldKeep } from '../../src/history.js';
+import { History, GONE_MS, shouldKeep } from '../../src/history.js';
+import { memoryRows as memoryBackend, idbRows } from '../../src/saved.js';
 import { fileLeftovers, countRide, discardPast, putBack, withTalk } from '../../src/ride-keep.js';
 import { ride as rides } from '../fixtures/quiz-ride.mjs';
-import { idbRows } from '../../src/saved.js';
 import { rowHtml } from '../../src/past-ui.js';
 import { TalkLog } from '../../src/talk-log.js';
 import { finishModel, finishHtml, noteHtml, justNow, GRACE_MS } from '../../src/finish.js';
@@ -22,7 +22,7 @@ const store = () => {
 };
 const T0 = Date.UTC(2026, 11, 23, 15, 0);
 /** A made-up ride's log: `sec` seconds at `watts`, last saved as its last second was written. */
-function logOf(sec, { at = T0, watts = 160, hr = 140, stopped = false, open = true } = {}) {
+function logOf(sec, { at = T0, watts = 160, hr = 140, stopped = false, open = true }                                                                               = {}) {
   const samples = Array.from({ length: sec }, (_, i) => ({ t: at + i * 1000, watts, hr, rpm: 85, mph: 18 }));
   const events = [{ t: at, type: 'ride-start' }, ...(stopped ? [{ t: at + sec * 1000, type: 'ride-stop' }] : [])];
   return { startedAt: new Date(at).toISOString(), version: 'test', open, samples, events, savedAt: at + sec * 1000 };
@@ -171,7 +171,7 @@ test('4. The start screen then says what became of the ride, with the one tap th
 
 /** Made-up kept rides, a day apart: what each set, as rideSummary writes it. */
 const DAY = 86400000;
-const kept = async (h, s, n, bests, steady) => {
+const kept = async (h, s, n, bests, steady ) => {
   const sum = { moving: `${n}:00`, bests, steady };
   await h.save({ startedAt: T0 + n * DAY, sum, samples: [{ t: T0 + n * DAY }, { t: T0 + n * DAY + 60000 }] });
   countRide(s, sum, new Date(T0 + n * DAY).toISOString().slice(0, 10));
@@ -281,7 +281,7 @@ test('5. A ride filed later, because its save failed, has its report too', async
 test('5. The list: Discard beside each ride, then Undo in its place, then Put back under Discarded', () => {
   const r = { id: T0, sum: { moving: '0:41', title: '<b>' } };
   const tz = { timeZone: 'America/Chicago' };
-  assert.match(rowHtml(r, tz), /data-past="open">Wed, Dec 23.*&lt;b&gt;.*data-past="discard" aria-label="Discard: Wed, Dec 23, 0:41">Discard</);
+  assert.match(rowHtml(r, tz), /data-past="open">Wed, Dec 23.*&lt;b&gt;.*data-past="discard" aria-label="Discard: Wed, Dec 23, 0:41"[^>]*>Discard</);
   assert.match(rowHtml({ ...r, discarded: 1 }, { ...tz, here: true }), /0:41 discarded<.*data-past="back"[^>]*>Undo</);
   assert.match(rowHtml({ ...r, discarded: 1 }, tz), /0:41<\/p>.*data-past="back"[^>]*>Put back</);
   assert.match(rowHtml(r, { ...tz, missing: true }), /Not on Garmin yet/);

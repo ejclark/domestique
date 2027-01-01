@@ -12,7 +12,7 @@ const PRESS = { name: 'S', items: [{ ex: 'db-bench', sets: 2, low: 8, high: 12, 
 const CURL = { name: 'S', items: [{ ex: 'curl', sets: 2, low: 8, high: 12, reps: 10, weight: 20 }] };
 
 /** In a set, the count at 5 of 10, and they say done. */
-async function stopsAtFive(workout, { full = true, named = true, quick = false } = {}) {
+async function stopsAtFive(workout, { full = true, named = true, quick = false }                                                       = {}) {
   const g = gym({ workout, named, key: null });
   Object.assign(g.b, { counting: () => !quick, handsUp: () => full });
   await g.wait(16);

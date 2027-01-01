@@ -1,4 +1,4 @@
-/** Lab: sourced zone facts on easy stretches (facts.js). */
+/** Lab: sourced zone facts on easy stretches (facts.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { factFor, FACTS, SOURCE } from '../src/facts.js';

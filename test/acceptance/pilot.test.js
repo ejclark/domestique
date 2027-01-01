@@ -1,6 +1,6 @@
 /**
  * The pilot rehearsal (Dec 22): one whole lift and one whole ride, start to saved, with the phone closing the page
- * midway. The rehearsals themselves run in a browser (tools/e2e/pilot.mjs); these hold the pieces.
+ * midway. The rehearsals themselves run in a browser (tools/e2e/pilot.mts); these hold the pieces.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -81,7 +81,7 @@ test('Q: The first weight is a guess and too light. Can I just say so before I l
 
 /* ---------- the ride ---------- */
 
-/** A stand-in for Workout: what ride-place.js reads and writes, without the page. */
+/** A stand-in for Workout: what ride-place.ts reads and writes, without the page. */
 function workoutAt(idx, inStep) {
   const w = { coach: new Coach({ mode: 'power' }), plan: new Plan(PLANS.threshold.steps), running: 'threshold', level: new Difficulty(1), log: new StepLog(), vo2At: 0, demo: false, enterStep() {
     const s = this.plan.current();

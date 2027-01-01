@@ -4,9 +4,9 @@
  * way the app will? (Eric, Dec 19: "We need a more effective way to enable
  * you to connect and perform e2e tests".)
  *
- *   ICU_ATHLETE_ID=i123 ICU_API_KEY=... node tools/icu-contract/run.mjs
+ *   ICU_ATHLETE_ID=i123 ICU_API_KEY=... node tools/icu-contract/run.mts
  *
- * Runs the app's own readIcu (src/icu.js) against the live API, then checks
+ * Runs the app's own readIcu (src/icu.ts) against the live API, then checks
  * the raw answers' shapes: the field names the parser relies on, rides by
  * source, and which fields carry power or thresholds. The repo is public, so
  * the report holds no personal numbers: never the key, no watts, heart
@@ -53,13 +53,13 @@ const probes = await Promise.all(['r.2026-01-01.2026-03-31', '84d,1y', 'r.2026-0
 // Wellness (sleep, HRV, resting HR from Garmin): days returned and which fields carry values. Names only.
 const well = await get(`/wellness?oldest=${day(now - 365 * 86400000)}&newest=${day(now)}`);
 const wellDays = Array.isArray(well.json) ? well.json : [];
-const wellHits = {};
+const wellHits        = {};
 for (const d of wellDays) for (const [k, v] of Object.entries(d ?? {})) if (v !== null && v !== undefined && v !== 0 && k !== 'id') wellHits[k] = (wellHits[k] ?? 0) + 1;
-const wellMonths = {};
+const wellMonths        = {};
 for (const d of wellDays) if (d?.hrv || d?.sleepSecs) { const m = String(d.id ?? '').slice(0, 7); wellMonths[m] = (wellMonths[m] ?? 0) + 1; }
 const list = Array.isArray(acts.json) ? acts.json : [];
-const bySource = {};
-const byMonth = {};
+const bySource        = {};
+const byMonth        = {};
 const fieldHits = { icu_ftp: 0, lthr: 0, icu_average_watts: 0, average_watts: 0, icu_weighted_avg_watts: 0, device_watts: 0, _note: 0 };
 for (const a of list) {
   const src = viaStrava(a) ? 'STRAVA' : a?.source ?? '(none)';
@@ -95,13 +95,13 @@ console.log(`**Power curve:** window ${app.curve?.window ?? 'none'}; lengths rea
 console.log(`**Rides counted by the app:** recent ${r.recent ?? 0}, via Strava only ${r.strava ?? 0}, with power ${r.power ?? 0}, Garmin+Strava duplicates ${r.dupes ?? 0}`);
 console.log(`**Activities in the last year, by source:** ${JSON.stringify(bySource)}`);
 // Strength sessions (for easing ride targets after leg days): counts by type and which fields they carry, never values.
-const byType = {};
+const byType        = {};
 for (const a of list) byType[a?.type ?? 'none'] = (byType[a?.type ?? 'none'] ?? 0) + 1;
 const strength = list.filter((a) => /weight|strength|^workout$/i.test(a?.type ?? '')); // Garmin strength may arrive as Workout
-const sFields = {};
+const sFields        = {};
 for (const a of strength) for (const [k, v] of Object.entries(a)) if (v !== null && v !== '' && v !== false) sFields[k] = (sFields[k] ?? 0) + 1;
 console.log(`**Activities in the last year, by type:** ${JSON.stringify(byType)}`);
-const sMonths = {}; for (const a of strength) { const m = (a.start_date_local ?? "").slice(0, 7); sMonths[m] = (sMonths[m] ?? 0) + 1; }
+const sMonths        = {}; for (const a of strength) { const m = (a.start_date_local ?? "").slice(0, 7); sMonths[m] = (sMonths[m] ?? 0) + 1; }
 console.log(`**Strength or Workout sessions by month:** ${JSON.stringify(sMonths)}`);
 console.log(`**Strength sessions:** ${strength.length}; fields they carry (count): ${JSON.stringify(sFields)}`);
 // The watch's own files (ADR 0042): do they arrive, can a web page read them, and do any carry counted sets? Yes/no and counts only.

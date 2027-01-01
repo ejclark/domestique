@@ -4,27 +4,26 @@
  * tell whether it counted or whether to redo it).
  *
  * "Counts" is judged by the zone its average sat in, on Coggan's power levels
- * (zones.js POWER_ZONES, sources.js power-levels), against the zone its band
+ * (zones.ts POWER_ZONES, sources.ts power-levels), against the zone its band
  * aims at: an average still inside the target zone trained what the interval
  * was for; one below it trained the zone it reached instead. Either way it is
  * done: the plan goes on to the next step and never repeats it, so the words
- * never ask for a redo. One judgment, read by the spoken line (workout.js),
- * the interval row (story.js) and the summary (purpose.js), so they agree.
+ * never ask for a redo. One judgment, read by the spoken line (workout.ts),
+ * the interval row (story.ts) and the summary (purpose.ts), so they agree.
  */
 import { POWER_ZONES, zoneIndex } from './zones.js';
 
-/** Plain names of what each power level trains (trained.js, Coggan). */
+/** Plain names of what each power level trains (trained.ts, Coggan). */
 const TRAINS = ['recovery', 'endurance', 'tempo', 'threshold', 'VO2 max', 'anaerobic', 'sprint'];
 
 /**
- * @param {number} avg the interval's average watts
- * @param {[number, number]} band its watts band
- * @param {number} ftp
- * @returns {{counts: boolean, target: string, got: string, words: string}|null}
+ * @param avg the interval's average watts
+ * @param band its watts band
+ * @returns
  *   null when the interval wasn't under its band. counts: the average stayed in the target zone.
  *   words: "still counts as threshold work (Z4)" or "still counts, though it averaged tempo power (Z3), not threshold"
  */
-export function missJudge(avg, [lo, hi], ftp) {
+export function missJudge(avg        , [lo, hi]                  , ftp        )                                                                     {
   if (!(avg < lo)) return null; // in or over the band, or no reading
   const want = zoneIndex((lo + hi) / 2, ftp, POWER_ZONES);
   const got = zoneIndex(avg, ftp, POWER_ZONES);
@@ -39,9 +38,8 @@ export function missJudge(avg, [lo, hi], ftp) {
  * Done is done either way (the plan never repeats one); the zone says what it
  * trained by its average, which a VO2 credit for seconds over the line
  * doesn't contradict.
- * @param {{counts: boolean, target: string, got: string, wantZ: number, gotZ: number}} m @param {boolean} [many]
  */
-export function missWords(m, many = false) {
+export function missWords(m                                                                             , many          = false) {
   if (m.counts) return `still count${many ? '' : 's'} as ${m.target} work (Z${m.wantZ})`;
   return `still count${many ? '' : 's'}, though ${many ? 'they' : 'it'} averaged ${m.got} power (Z${m.gotZ}), not ${m.target}`;
 }
@@ -49,10 +47,9 @@ export function missWords(m, many = false) {
 /**
  * What to do next, after the miss: the rest's ceiling, then the next interval
  * by number, or the cool-down when it was the last one.
- * @param {{restHi?: number|null, nextRep?: number|null}} n restHi: the next rest's watts ceiling; nextRep: the next interval's number
- * @param {'screen'|'voice'} [say]
+ * @param n restHi: the next rest's watts ceiling; nextRep: the next interval's number
  */
-export function missNext({ restHi = null, nextRep = null }, say = 'screen') {
+export function missNext({ restHi = null, nextRep = null }                                               , say                   = 'screen') {
   const unit = say === 'voice' ? ' watts' : ' W';
   if (!nextRep) return 'that was the last one, so spin easy';
   const ease = Number.isFinite(restHi) ? `ease under ${restHi}${unit}` : 'recover';
@@ -62,11 +59,10 @@ export function missNext({ restHi = null, nextRep = null }, say = 'screen') {
 /**
  * What follows the step at idx: the next rest's watts ceiling (before the
  * next interval) and the next interval's number, or null for each.
- * @param {{kind: string, rep?: number}[]} steps
- * @param {number} idx the interval just finished
- * @param {(step: object) => [number, number]} bandOf the step's watts band, as the plan has it now
+ * @param idx the interval just finished
+ * @param bandOf the step's watts band, as the plan has it now
  */
-export function missAfter(steps, idx, bandOf) {
+export function missAfter(steps                                , idx        , bandOf                                   ) {
   const rest = steps.slice(idx + 1).find((s, i, a) => s.kind === 'rest' && !a.slice(0, i).some((x) => x.kind === 'work'));
   const work = steps.slice(idx + 1).find((s) => s.kind === 'work');
   return { restHi: rest ? bandOf(rest)[1] : null, nextRep: work?.rep ?? null };
@@ -80,9 +76,8 @@ export function missAfter(steps, idx, bandOf) {
  * line it replaces, so a warning about a rest ridden hot isn't crowded out
  * (w4: the rest's own line just said its ceiling). '' when the interval
  * wasn't under its band.
- * @param {number} avg @param {[number, number]} band @param {number} ftp @param {{nextRep?: number|null}} next
- */
-export function missSpoken(avg, band, ftp, next) {
+ * */
+export function missSpoken(avg        , band                  , ftp        , next                         ) {
   const m = missJudge(avg, band, ftp);
   if (!m) return '';
   const then = next.nextRep ? `Then go for interval ${next.nextRep}.` : 'That was the last one.';

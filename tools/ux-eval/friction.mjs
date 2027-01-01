@@ -1,10 +1,10 @@
 /**
- * Rank the friction expert riders name (render.mjs --mode expert) across
+ * Rank the friction expert riders name (render.mts --mode expert) across
  * every rider of a round: which heuristic, where, how many riders hit it,
  * and the worst severity given. The bar allows no severity 3 or 4 open, so
  * those rows lead and are marked.
  *
- *   node tools/ux-eval/friction.mjs answers.json [more.json ...] [--json] [--top 20]
+ *   node tools/ux-eval/friction.mts answers.json [more.json ...] [--json] [--top 20]
  *
  * Each answer may carry friction: [{heuristic, severity, where, note}].
  * heuristic may be "H4", "4" or the name ("Consistency and standards");
@@ -16,10 +16,9 @@ import { HEURISTICS } from './render.mjs';
 
 /**
  * A heuristic as "H<n> <name>", from whatever form a rider wrote it in.
- * @param {string|number} h
- * @returns {string} "H? unknown" when it can't be read
+ * @returns "H? unknown" when it can't be read
  */
-export function heuristicOf(h) {
+export function heuristicOf(h               )         {
   const s = String(h ?? '').trim().toLowerCase();
   const n = /^h?\s*(\d{1,2})\b/.exec(s)?.[1];
   let i = n ? Number(n) - 1 : HEURISTICS.findIndex((name) => s.includes(name.toLowerCase().split(' ').slice(0, 2).join(' ')));
@@ -32,10 +31,8 @@ const keyOf = (where) => String(where ?? '').toLowerCase().replace(/[^\p{L}\p{N}
 /**
  * Join every rider's friction into ranked rows: worst severity first, then
  * most riders, then mean severity.
- * @param {Array<{id: string, persona?: string, friction?: object[]}>} answers
- * @returns {Array<{heuristic: string, where: string, count: number, maxSeverity: number, meanSeverity: number, tasks: string[], personas: string[], notes: string[]}>}
- */
-export function aggregate(answers) {
+ * */
+export function aggregate(answers                                                           )                                                                                                                                                            {
   const groups = new Map();
   for (const a of answers) {
     for (const f of Array.isArray(a.friction) ? a.friction : []) {
@@ -57,8 +54,8 @@ export function aggregate(answers) {
   })).sort((a, b) => b.maxSeverity - a.maxSeverity || b.count - a.count || b.meanSeverity - a.meanSeverity);
 }
 
-/** Ranked rows as a markdown table. @param {ReturnType<typeof aggregate>} rows */
-export function table(rows) {
+/** Ranked rows as a markdown table. */
+export function table(rows                              ) {
   const cell = (s) => String(s).replace(/\|/g, '/').replace(/\s+/g, ' ');
   return [
     '| # | heuristic | where | count | max sev | tasks | riders |',
@@ -70,7 +67,7 @@ export function table(rows) {
 function main(argv) {
   const files = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--top');
   if (!files.length) {
-    console.error('usage: node tools/ux-eval/friction.mjs answers.json [more.json ...] [--json] [--top 20]');
+    console.error('usage: node tools/ux-eval/friction.mts answers.json [more.json ...] [--json] [--top 20]');
     process.exit(2);
   }
   const answers = files.flatMap((f) => JSON.parse(readFileSync(f, 'utf8')));

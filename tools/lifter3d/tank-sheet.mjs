@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Him in what he may wear, on one sheet, drawn by the app's own lifter (tank-sheet.html). GitHub runs it (docs/look.md):
- *   node tools/look/ask.mjs run tools/lifter3d/tank-sheet.mjs "{out}" ["sheet=designs" "sheet=lifts&ids=curl,row&across=8" ..]
+ *   node tools/look/ask.mts run tools/lifter3d/tank-sheet.mts "{out}" ["sheet=designs" "sheet=lifts&ids=curl,row&across=8" ..]
  * Writes sheet-<n>.png for each, and rate.json with what a picture costs in the tank and bare (this machine has no graphics card: compare, don't quote).
  */
 import { writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 
-const [out, ...asked] = process.argv.slice(2), site = await serve(), rate = {};
+const [out, ...asked] = process.argv.slice(2), site = await serve(), rate        = {};
 try {
   for (const [n, q] of (asked.length ? asked : ['sheet=designs']).entries()) {
     const tab = await open(`${site.url}tools/lifter3d/tank-sheet.html?${q}`, 1280, 800);

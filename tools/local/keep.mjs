@@ -13,10 +13,9 @@ const whole = async (file, text) => {
   await rename(`${file}.part`, file); // whole or not at all
 };
 
-/** @param {string} dir @returns {{save: (o: {lifts?: object[], open?: object|null}) => Promise<{kept: number[], open: boolean}>}} */
-export function createKeeper(dir) {
+export function createKeeper(dir        )                                                                                                {
   let line = Promise.resolve();
-  const save = async ({ lifts = [], open = null } = {}) => {
+  const save = async ({ lifts = [], open = null }                              = {}) => {
     await mkdir(dir, { recursive: true });
     const there = await readdir(dir);
     const kept = [];

@@ -12,16 +12,20 @@
  * Nothing is sent to any server.
  *
  * feedbackRecord and saveFeedback are pure and tested
- * (test/acceptance/s2.test.js); setupFeedback wires the sheet.
+ * (test/acceptance/s2.test.ts); setupFeedback wires the sheet.
  */
 
-import { watchDialog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { tracker } from './close-reasons.js';
+import { box } from './kit/open/open.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
+import { action, actionNode } from './kit/press/button.js';
+import { localDay } from './day.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
 
-/** docs/ux-scores.csv's columns (tools/ux-eval/score.mjs CSV_HEADER; a test keeps them equal). */
+/** docs/ux-scores.csv's columns (tools/ux-eval/score.mts CSV_HEADER; a test keeps them equal). */
 const CSV_HEADER = 'date,commit,task,persona,pass,ease,method';
 
 /** The tasks, each a bank task id with the ask worded for someone who just watched the show. */
@@ -40,13 +44,10 @@ const EASE_ENDS = ['Very hard', 'Very easy'];
 
 /**
  * One feedback session as a record the scored loop takes.
- * @param {{answers: Object<string, {done?: boolean, ease?: number}>, open?: string, trains?: boolean,
- *   date: string, commit: string}} o
+ * @param o
  *   trains: the tester trains with power or heart-rate zones (the bank's owner persona) or not (new)
- * @returns {{format: string, date: string, commit: string, method: string, persona: string, header: string,
- *   rows: string[], tasks: object[], open: string}}
- */
-export function feedbackRecord({ answers, open = '', trains = false, date, commit: build }) {
+ * */
+export function feedbackRecord({ answers, open = '', trains = false, date, commit: build }                                                                                                                             )                                                                                                                                                  {
   const commit = String(build).trim().split(/[\s,]+/)[0] || 'unknown'; // the footer's "11085eb 2026-12-19T14:55Z": the sha alone
   const persona = trains ? 'owner' : 'new';
   const tasks = FEEDBACK_TASKS.filter((t) => typeof answers[t.id]?.done === 'boolean').map((t) => {
@@ -59,11 +60,9 @@ export function feedbackRecord({ answers, open = '', trains = false, date, commi
 
 /**
  * Keep a session on the phone, after any kept before.
- * @param {{getItem: Function, setItem: Function}} storage
- * @param {object} record
- * @returns {object[]} every session kept
+ * @returns every session kept
  */
-export function saveFeedback(storage, record) {
+export function saveFeedback(storage                                        , record       )          {
   let all = [];
   try {
     all = JSON.parse(storage.getItem(FEEDBACK_KEY)) ?? [];
@@ -77,10 +76,7 @@ export function saveFeedback(storage, record) {
 }
 
 /** Today as YYYY-MM-DD on the phone's clock. */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const today = () => localDay(Date.now());
 
 /** The sheet's markup: a row per task, the open question, then save. */
 function sheetHtml() {
@@ -95,19 +91,19 @@ function sheetHtml() {
     ${rows}
     <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
     <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
-    <div class="fb-actions"><button type="submit" value="back" class="fb-quiet">Back to the summary</button><button type="submit" value="save" class="fb-save">Save answers</button></div>
+    <div class="fb-actions">${action('Back to the summary', { does: 'open', type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { does: 'save', type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
     <p class="fb-lead">Send these to the owner: Share or Copy. Nothing was sent anywhere.</p>
     <textarea class="fb-json" rows="6" readonly></textarea>
-    <div class="fb-actions"><button type="button" class="fb-copy">Copy</button><button type="button" class="fb-share">Share</button><button type="button" class="fb-close fb-quiet">Done</button></div>
+    <div class="fb-actions">${action('Copy', { does: 'send', type: 'button', class: 'fb-copy' })}${action('Share', { does: 'send', type: 'button', class: 'fb-share' })}${action('Done', { does: 'open', type: 'button', class: 'fb-close fb-quiet' })}</div>
   </div>`;
 }
 
 /** Read the form into feedbackRecord's answers. */
 function readForm(form) {
-  const answers = {};
+  const answers        = {};
   for (const t of FEEDBACK_TASKS) {
     const done = form.querySelector(`input[name="done-${t.id}"]:checked`)?.value;
     const ease = form.querySelector(`input[name="ease-${t.id}"]:checked`)?.value;
@@ -117,7 +113,7 @@ function readForm(form) {
 }
 
 /**
- * Wire the sheet: after a show ride (show.js sets data-show="done") the
+ * Wire the sheet: after a show ride (show.ts sets data-show="done") the
  * summary offers it; saving keeps the session and shows the JSON to copy
  * or share in one tap.
  */
@@ -127,19 +123,15 @@ function setupFeedback() {
   const dialog = document.createElement('dialog');
   dialog.id = 'feedback';
   dialog.className = 'fb-sheet';
+  dialog.setAttribute('aria-label', 'Quick feedback');
   dialog.innerHTML = sheetHtml();
   body.appendChild(dialog);
   const form = dialog.querySelector('.fb-form');
   const out = dialog.querySelector('.fb-out');
   const json = dialog.querySelector('.fb-json');
-  const watch = watchDialog(dialog, 'feedback'); // why it closed (close-reasons.js); recording only
+  const sheet = box(dialog, { track: tracker('feedback') });
 
-  const offer = document.createElement('button');
-  offer.id = 'feedback-open';
-  offer.type = 'button';
-  offer.className = 'fb-offer';
-  offer.textContent = 'Quick feedback: 4 short tasks, about a minute';
-  offer.hidden = true;
+  const offer = actionNode('Quick feedback: 4 short tasks, about a minute', { does: 'open', id: 'feedback-open', type: 'button', class: 'fb-offer', hidden: true });
   $('summary')?.prepend(offer);
 
   // marks stay while the tester goes back to look at the summary; a saved sheet starts fresh for the next tester
@@ -147,14 +139,13 @@ function setupFeedback() {
     if (form.hidden) form.reset();
     form.hidden = false;
     out.hidden = true;
-    dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '');
-    watch.opened();
+    sheet.open();
   };
   offer.addEventListener('click', open);
   form.addEventListener('submit', (e) => {
     const why = e.submitter?.value;
     if (why !== 'save') {
-      watch.because('close-button'); // "Back to the summary" closes the dialog (method="dialog"), marks kept
+      sheet.because('close-button'); // "Back to the summary" closes the dialog (method="dialog"), marks kept
       return;
     }
     e.preventDefault();
@@ -176,10 +167,7 @@ function setupFeedback() {
   const share = dialog.querySelector('.fb-share');
   if (!navigator.share) share.hidden = true;
   share.addEventListener('click', () => navigator.share?.({ title: 'Domestique feedback', text: json.value }).catch(() => {}));
-  dialog.querySelector('.fb-close').addEventListener('click', () => {
-    watch.because('close-button');
-    return dialog.close?.() ?? dialog.removeAttribute('open');
-  });
+  dialog.querySelector('.fb-close').addEventListener('click', () => sheet.close('close-button'));
 
   // only a show ride's summary offers it; a real ride's summary stays as it was
   new MutationObserver(() => {

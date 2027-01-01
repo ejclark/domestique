@@ -1,4 +1,4 @@
-/** EZ bar reverse curl, standing. How to read a sheet: index.js. */
+/** EZ bar reverse curl, standing. How to read a sheet: index.ts. */
 export default {
   id: 'ez-reverse-curl',
   job: 'Bend the elbows with the palms down: less biceps, more work for the forearm and for the muscles that hold the wrist straight.',

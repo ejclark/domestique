@@ -1,4 +1,4 @@
-/** What went wrong in a rehearsed workout, by arithmetic (first-lift.mjs): what was done against what was kept, and time with nothing to do. */
+/** What went wrong in a rehearsed workout, by arithmetic (first-lift.mts): what was done against what was kept, and time with nothing to do. */
 
 import { shortName } from '../../src/strength/buddy-words.js';
 
@@ -9,8 +9,7 @@ export const RANK = ['lost', 'kept', 'down', 'arm', 'note', 'stuck', 'began', 'h
 /** The screen may show a lift by its short name; what is saved has the full one. */
 const same = (a, b) => Boolean(a && b) && a.toLowerCase().replace(/[^a-z]/g, '').startsWith(b.toLowerCase().replace(/[^a-z]/g, '').slice(0, 14));
 
-/** @param {{sets: object[], saved: object[]|null, stuck: boolean, errors: string[]}} r @param {object[]} log */
-export function faults(r, log) {
+export function faults(r                                                                        , log         ) {
   const out = [];
   const add = (kind, s, what) => out.push({ kind, s, what });
   const startOf = (k) => log.find((l) => l.who === 'LIFTER' && l.what.startsWith(`set ${k} begins`))?.s ?? 0;
@@ -55,8 +54,8 @@ export function waitsIn(log, least = 20) {
   return out;
 }
 
-/** The moments between lifting and resting (hunt.md R10 to R12), read from what was said and shown. @param {object[]} log */
-export function changeovers(log) {
+/** The moments between lifting and resting (hunt.md R10 to R12), read from what was said and shown. */
+export function changeovers(log         ) {
   const out = [];
   const says = (from, sec, re) => log.some((l) => l.who === 'COACH' && l.s >= from - 1 && l.s <= from + sec && re.test(l.what));
   const came = (l, re) => l.who === 'SCREEN' && l.came?.map((x) => re.exec(x)).find(Boolean);

@@ -1,12 +1,13 @@
 /**
  * What the rider said, and what the coach answers from the ride's own numbers (ADR 0036). Questions the ride can
  * answer (power, zone, how long you can hold it, heart rate, time left, what's next) are answered at once, on the
- * phone, and cost nothing; the rest go to Claude (talk-session.js). Pure: no DOM, no network.
+ * phone, and cost nothing; the rest go to Claude (talk-session.ts). Pure: no DOM, no network.
  */
 import { sustain } from './power-view.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 import { bandOf, stepName } from './plan.js';
 import { split, joinedIn } from './two-voices.js';
+import { lengthSaid } from './kit/time/clock.js';
 
 /** Sounds and fillers that aren't words for the coach. */
 const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 'huh', 'ugh', 'er', 'eh', 'phew', 'woo', 'whoo', 'shh']);
@@ -15,13 +16,13 @@ const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 
 export const MIN_CONFIDENCE = 0.45;
 
 
-/** Lower case, no punctuation or apostrophes, fillers dropped. @param {string} text */
-export function normal(text) {
+/** Lower case, no punctuation or apostrophes, fillers dropped. */
+export function normal(text        ) {
   return String(text ?? '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9% ]+/g, ' ').split(/\s+/).filter((w) => w && !FILLER.has(w)).join(' ');
 }
 
-/** Words, or just breathing, wind and scraps? @param {string} text @param {number} [confidence] */
-export function isDialogue(text, confidence) {
+/** Words, or just breathing, wind and scraps? */
+export function isDialogue(text        , confidence         ) {
   if (confidence > 0 && confidence < MIN_CONFIDENCE) return false;
   const words = normal(text).split(' ').filter((w) => w.length > 1);
   return words.length > 0 && !(words.length > 1 && new Set(words).size === 1);
@@ -43,10 +44,9 @@ const BARE = { power: /^(my )?(power|watts?|wattage|power update|power check)$/,
 /**
  * The question a line asks, or null when it isn't one the ride answers. Asks only: an instructor saying "add some
  * power" or "take it to zone four" is not a question, so it sets nothing off.
- * @param {string} text
- * @returns {string|null} power, zone, hold, hr, cadence, average, left, next, target, status, hello, quiet (hush the voice), deaf (the mic off), unwell
+ * @returns power, zone, hold, hr, cadence, average, left, next, target, status, hello, quiet (hush the voice), deaf (the mic off), unwell
  */
-export function understand(text) {
+export function understand(text        )              {
   const n = normal(text);
   const t = strip(n);
   if (!t) return null;
@@ -74,9 +74,8 @@ export function understand(text) {
  * after a run of lines that weren't for the coach (skips), only opening questions and the word "coach". A first-person
  * remark about something else is dropped: Eric's own first check (Dec 21) let through "but I can see that you're
  * capturing my text". Talking with the coach already (engaged): any few words, for a while.
- * @param {string} text @param {{sinceCoachMs?: number, skips?: number, engaged?: boolean}} [o]
  */
-export function forCoach(text, { sinceCoachMs = Infinity, skips = 0, engaged = false } = {}) {
+export function forCoach(text        , { sinceCoachMs = Infinity, skips = 0, engaged = false }                                                             = {}) {
   const n = normal(text);
   const words = n.split(' ').length;
   if (words > 40) return false;
@@ -101,13 +100,12 @@ export const TIRED = 3;
 /**
  * Open mic: what to do with a line the microphone picked up. One judgment, used on the ride and by the listening
  * check in Settings, so the check shows exactly what the ride would do. No trigger word.
- * @param {string} text @param {number} [confidence]
- * @param {{echo?: boolean, sinceCoachMs?: number, skips?: number, engaged?: boolean}} [o] echo: these are the coach's own
+ * @param o echo: these are the coach's own
  *   words coming back. Talking at the same time as the coach is no reason to drop a line: that lost 11 of the 34 lines on
  *   Eric's first ride (Dec 21)
- * @returns {{act: 'answer'|'claude'|'ignore', intent?: string, why: string}} why: plain words for the check
+ * @returns why: plain words for the check
  */
-export function judge(text, confidence, { echo = false, sinceCoachMs, skips, engaged } = {}) {
+export function judge(text        , confidence         , { echo = false, sinceCoachMs, skips, engaged }                                                                             = {})                                                                  {
   if (!isDialogue(text, confidence)) return { act: 'ignore', why: 'ignored: noise or unclear' };
   const intent = understand(text);
   if (intent === 'unwell') return { act: 'answer', intent, why: 'would stop you and point to help' };
@@ -118,8 +116,8 @@ export function judge(text, confidence, { echo = false, sinceCoachMs, skips, eng
   return { act: 'ignore', why: "ignored: didn't sound meant for the coach" };
 }
 
-/** Words of `a` found in `b` in the same order (longest common subsequence). @param {string[]} a @param {string[]} b */
-function inOrder(a, b) {
+/** Words of `a` found in `b` in the same order (longest common subsequence). */
+function inOrder(a          , b          ) {
   let row = new Array(b.length + 1).fill(0);
   for (const w of a) {
     const next = [0];
@@ -133,34 +131,34 @@ const OWN_SHARE = 0.6;
 
 /** Remembers what the coach just said, so its own voice in the microphone isn't taken for the rider. */
 export class EchoGuard {
-  /** @param {{now?: () => number, keepMs?: number}} [o] */
-  constructor({ now = () => Date.now(), keepMs = 15000 } = {}) {
+                                                                 
+  constructor({ now = () => Date.now(), keepMs = 15000 }                                        = {}) {
     this.now = now;
     this.keepMs = keepMs;
     this.lines = [];
   }
 
-  /** @param {string} text a line the coach is saying @param {{cue?: boolean}} [o] cue: coaching, not conversation */
-  said(text, { cue = false } = {}) {
+  /** @param text a line the coach is saying @param o cue: coaching, not conversation */
+  said(text        , { cue = false }                  = {}) {
     const t = this.now();
     this.lines = this.lines.filter((l) => t - l.at < this.keepMs);
     this.lines.push({ at: t, cue, text: normal(text), list: normal(text).split(' ') });
   }
 
-  /** How much of this is the coach's own words, in the coach's order: 0 to 1. @param {string} text */
-  share(text) {
+  /** How much of this is the coach's own words, in the coach's order: 0 to 1. */
+  share(text        ) {
     const t = this.now();
     const words = normal(text).split(' ').filter(Boolean);
     if (!words.length) return 0;
     return Math.max(0, ...this.lines.filter((l) => t - l.at < this.keepMs).map((l) => inOrder(words, l.list) / words.length));
   }
 
-  /** Mostly the coach's own words? Short lines are let through: "power" is a question. @param {string} text */
-  isEcho(text) { return normal(text).split(' ').length >= 3 && this.share(text) >= 0.75; }
+  /** Mostly the coach's own words? Short lines are let through: "power" is a question. */
+  isEcho(text        ) { return normal(text).split(' ').length >= 3 && this.share(text) >= 0.75; }
 
   /** The same while the coach is speaking: the microphone garbles its voice, so less has to match, and a word or two
-   * counts. @param {string} text */
-  isOwn(text) { return this.share(text) >= OWN_SHARE; }
+   * counts. */
+  isOwn(text        ) { return this.share(text) >= OWN_SHARE; }
 
   /** Everything it has said lately, each line once, as one run of words. */
   stream() {
@@ -169,8 +167,8 @@ export class EchoGuard {
     return lines.filter((l, i) => !lines.slice(i + 1).some((x) => x.text === l.text)).flatMap((l) => l.list);
   }
 
-  /** The rider's part of a line heard while the coach was speaking; '' when there is none. @param {string} text */
-  rider(text) {
+  /** The rider's part of a line heard while the coach was speaking; '' when there is none. */
+  rider(text        ) {
     const raw = String(text).split(/\s+/).filter((w) => normal(w));
     const words = raw.map((w) => normal(w).split(' '));
     const { keep, mixed } = split(words.flat(), this.stream());
@@ -180,18 +178,18 @@ export class EchoGuard {
     return rest && !this.isOwn(rest) ? rest : '';
   }
 
-  /** Words still coming in while the coach speaks: has the rider joined in? @param {string} text */
-  joined(text) { return joinedIn(normal(text).split(' '), this.stream()); }
+  /** Words still coming in while the coach speaks: has the rider joined in? */
+  joined(text        ) { return joinedIn(normal(text).split(' '), this.stream()); }
 
-  /** Five or more words in a row out of a line the coach just said. @param {string} text */
-  isCopy(text) {
+  /** Five or more words in a row out of a line the coach just said. */
+  isCopy(text        ) {
     const t = this.now();
     const n = normal(text);
     return n.split(' ').length >= 5 && this.lines.some((l) => t - l.at < this.keepMs && ` ${l.text} `.includes(` ${n} `));
   }
 
-  /** These words are welcome from the rider now: the coach has just told him to say them. @param {string} text its line */
-  forget(text) { this.lines = this.lines.filter((l) => l.text !== normal(text)); }
+  /** These words are welcome from the rider now: the coach has just told him to say them. @param text its line */
+  forget(text        ) { this.lines = this.lines.filter((l) => l.text !== normal(text)); }
 
   /** Milliseconds since the coach last spoke in conversation; its cues don't invite an answer. */
   since() {
@@ -202,9 +200,9 @@ export class EchoGuard {
 
 /**
  * The numbers an answer may use, once, so every answer and the note to Claude read the same ones.
- * @param {{live: object, watts5?: number|null, ftp: number, maxHr: number, reserve: object, snap: object, coach: object, plan: object|null, lost?: string[], paused?: boolean, choice?: boolean}} s choice: the workout is offering one to tap
+ * @param s choice: the workout is offering one to tap
  */
-export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }) {
+export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coach, plan, lost = [], paused = false, choice = false }                                                                                                                                                                                       ) {
   const has = (v) => Number.isFinite(v);
   const watts = lost.includes('power') || !has(live.watts) ? null : Math.round(has(watts5) ? watts5 : live.watts);
   const hr = lost.includes('hr') || !(live.hr > 0) ? null : Math.round(live.hr);
@@ -225,14 +223,6 @@ export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coac
   };
 }
 
-/** "50 seconds", "3 minutes", "1 minute": time as it is said. @param {number} ms */
-export function saidTime(ms) {
-  const sec = Math.max(0, Math.round(ms / 1000));
-  if (sec < 60) return `${sec} second${sec === 1 ? '' : 's'}`;
-  const m = Math.round(sec / 60);
-  return `${m} minute${m === 1 ? '' : 's'}`;
-}
-
 /** Heart rate and power said together: the one the ride is coached by first, so heart rate unless that is power (docs/loop.md). */
 const heartFirst = (f, hr, power) => (f.mode === 'power' ? [power, hr] : [hr, power]).filter(Boolean);
 const unit = (f) => (f.mode === 'hr' ? 'beats' : 'watts');
@@ -246,16 +236,16 @@ export function powerLine(f) {
   return `${f.watts} watts. ${zoneSaid(f)} ${f.pct} percent of FTP.`;
 }
 
-/** How long this power could be held, always as an estimate (power-view.js sustain). */
+/** How long this power could be held, always as an estimate (power-view.ts sustain). */
 function holdLine(f) {
-  if (!f.hold) return NO_POWER;
+  if (!f.hold || f.hold.state === 'none') return NO_POWER;
   if (f.hold.state === 'rest') return 'You are spinning easy, so there is nothing to hold.';
   if (f.hold.state === 'long') return 'An hour or more at this power, by estimate.';
   if (f.hold.state === 'empty') return 'Close to nothing left above FTP, by estimate.';
-  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : saidTime(Number(f.hold.text) * 60000)} at this power, by estimate.`;
+  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : lengthSaid(Number(f.hold.text) * 60000)} at this power, by estimate.`;
 }
 
-/** Ease off first: said ahead of anything else while heart rate is near max (heart-guard.js). */
+/** Ease off first: said ahead of anything else while heart rate is near max (heart-guard.ts). */
 export function hotLine(f) {
   if (!f.hot) return '';
   const to = f.hot.to?.say ?? 'ease off';
@@ -280,8 +270,8 @@ const ANSWERS = {
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
   average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
-  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${saidTime(f.stepLeftMs)} left, and this is the last one.` : `${saidTime(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? saidTime(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
-  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
+  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${lengthSaid(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${lengthSaid(f.stepLeftMs)} left, and this is the last one.` : `${lengthSaid(f.stepLeftMs)} left in this one. ${/minute/.test(lengthSaid(f.stepLeftMs)) ? Math.round(f.planLeftMs / 60000) : lengthSaid(f.planLeftMs)} left in all.`),
+  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${lengthSaid(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",
   deaf: () => 'Okay, my mic is off. Tap the microphone at the top when you want it back.',
@@ -291,14 +281,13 @@ const ANSWERS = {
 /** Which reading each answer needs; without it the question goes to Claude, who has what the rider said aloud. */
 const NEEDS = { power: 'watts', hold: 'watts', zone: 'watts', status: 'watts', average: 'avgWatts', hr: 'hr', cadence: 'rpm', left: 'planLeftMs', next: 'planLeftMs' };
 
-/** Can the ride itself answer this? @param {string} intent @param {ReturnType<typeof talkFacts>} f */
-export const canAnswer = (intent, f) => (intent === 'target' ? f[f.mode === 'hr' ? 'hr' : 'watts'] !== null : !NEEDS[intent] || f[NEEDS[intent]] !== null);
+/** Can the ride itself answer this? */
+export const canAnswer = (intent        , f                              ) => (intent === 'target' ? f[f.mode === 'hr' ? 'hr' : 'watts'] !== null : !NEEDS[intent] || f[NEEDS[intent]] !== null);
 
 /**
  * What the coach says back. Near max heart rate, easing off leads.
- * @param {string} intent from understand() @param {ReturnType<typeof talkFacts>} f @returns {string}
- */
-export function answer(intent, f) {
+ * @param intent from understand() */
+export function answer(intent        , f                              )         {
   const say = ANSWERS[intent]?.(f) ?? '';
   return f.hot && intent !== 'unwell' && intent !== 'deaf' ? `${hotLine(f)} ${say}`.trim() : say;
 }

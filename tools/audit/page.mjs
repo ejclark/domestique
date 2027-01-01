@@ -6,13 +6,13 @@
  * the live page, and the stylesheets the page loads.
  *
  * Each check returns rows {persona, what, value, need, ok, sev}. sev is the
- * heuristic severity (0 to 4) a failure would carry. test/audit.test.js runs
+ * heuristic severity (0 to 4) a failure would carry. test/audit.test.ts runs
  * every check against renders known to be broken (past bugs), so each one is
  * shown to fail before its pass is trusted.
  */
 import { arcmin, fontFor, contrast } from './vision.mjs';
 
-/** CSS px per trace unit on the Pixel 6 (412 px wide, 388 px panel; tools/e2e/devices.mjs). */
+/** CSS px per trace unit on the Pixel 6 (412 px wide, 388 px panel; tools/e2e/devices.mts). */
 export const PX = 388 / 400;
 export const VIEW = { w: W, h: H };
 import { LANES, W, H } from '../../src/trace.js';
@@ -56,9 +56,8 @@ const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
  * capitals with the zone tag's letter spacing about 0.75 em (first measure,
  * 0.67, missed the zone tags colliding at 17 units), lower case about
  * 0.46 em, digits 0.6 em, spaces 0.3 em.
- * @param {string} svg
- */
-export function texts(svg) {
+ * */
+export function texts(svg        ) {
   const out = [];
   for (const m of svg.matchAll(/<text\b([^>]*)>(.*?)<\/text>/gs)) {
     const tag = m[1];
@@ -87,9 +86,8 @@ const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.
 
 /**
  * Size from the saddle: each text's capitals against its role's minimum.
- * @param {string} svg
- */
-export function sizeChecks(svg) {
+ * */
+export function sizeChecks(svg        ) {
   const rows = [];
   const seen = new Set();
   for (const t of texts(svg)) {
@@ -107,10 +105,8 @@ export function sizeChecks(svg) {
  * Layout: everything inside the frame, nothing in the header on top of
  * anything else, the zone scale a thin bar beside the lane (round 9's bug
  * drew it across the labels), and each live number shown once.
- * @param {string} svg
- * @param {{power?: number|null, hr?: number|null, rpm?: number|null}} live
- */
-export function layoutChecks(svg, live = {}) {
+ * */
+export function layoutChecks(svg        , live                                                             = {}) {
   const rows = [];
   const all = texts(svg);
   const out = all.filter((t) => t.x0 < 0 || t.x1 > VIEW.w || t.y0 < 0 || t.y1 > VIEW.h);
@@ -138,9 +134,8 @@ export function layoutChecks(svg, live = {}) {
 /**
  * The zone scale from theme.css: night fills (also the night zone words)
  * and day zone words (--zN-ink in the day block), each as [zone, '#rrggbb'].
- * @param {string} themeCss
- */
-export function zoneTokens(themeCss) {
+ * */
+export function zoneTokens(themeCss        ) {
   const at = themeCss.indexOf(':root[data-theme="day"]');
   const day = themeCss.slice(at, themeCss.indexOf('}', at));
   const grab = (src, suffix) => [...src.matchAll(new RegExp(`--z(\\d)${suffix}:\\s*(#[0-9a-f]{6})`, 'gi'))].map((m) => [m[1], m[2]]);
@@ -151,9 +146,8 @@ export function zoneTokens(themeCss) {
  * Zone words in their zone's colour must read on the panel, night and day
  * (WCAG AA 4.5:1). Colours are read from theme.css's zone tokens; story.css
  * must paint zone words with them (var(--zc), the day ink by day).
- * @param {string} storyCss @param {string} themeCss
- */
-export function zoneContrast(storyCss, themeCss) {
+ * */
+export function zoneContrast(storyCss        , themeCss        ) {
   const rows = [];
   const panel = { night: themeCss.match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1], day: themeCss.slice(themeCss.indexOf('[data-theme="day"]')).match(/--panel-solid:\s*(#[0-9a-f]{6})/i)[1] };
   const z = zoneTokens(themeCss);
@@ -173,9 +167,8 @@ const WAY = { up: 'up', down: 'down', hot: 'down', lost: 'down' };
  * The lines that tell the rider to act (the coached row's direction, the
  * coached state) must agree on one way, so a one-second look gives one
  * thing to do. A countdown to the next step is a "then", not a rival.
- * @param {string} svg
- */
-export function instructionChecks(svg) {
+ * */
+export function instructionChecks(svg        ) {
   const ways = new Set();
   const said = [];
   for (const m of svg.matchAll(/<text\b([^>]*)>(.*?)<\/text>/gs)) {

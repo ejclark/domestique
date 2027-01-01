@@ -2,10 +2,10 @@
  * Bodyweight calf raise, both feet, off the edge of a flat plate: rise onto
  * the balls of the feet, knees straight, lower the heels below the edge under
  * control: the stretched half is the half that builds the most calf. The calves
- * are marked with calf() (figure-legs.js): figure.js's muscle() has no
+ * are marked with calf() (figure-legs.ts): figure.js's muscle() has no
  * calf, so the lime goes on as an extra on the rep cards. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  */
 import { leg, arm, add, sub, rad, joints, SEG } from '../figure.js';
 import { calf, ghostPose } from '../figure-legs.js';

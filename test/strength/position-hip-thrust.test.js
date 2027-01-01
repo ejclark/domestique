@@ -1,11 +1,11 @@
-/** The hip thrust's position, practiced with empty hands (src/strength/position.js, src/lifter3d/way-in/hip-thrust.js): from the bench's edge down until it is under his shoulder blades, hips up, and out again. */
+/** The hip thrust's position, practiced with empty hands (src/strength/position.ts, src/lifter3d/way-in/hip-thrust.ts): from the bench's edge down until it is under his shoulder blades, hips up, and out again. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { skinOf } from '../../src/lifter3d/lifts/skin.js';
 import { EDGE } from '../../src/lifter3d/lifts/family-hinges.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { slideIn } from '../../src/lifter3d/way-in/hip-thrust.js';
 import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
 import { after, begin, LESSONS, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';

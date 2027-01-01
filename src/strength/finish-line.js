@@ -1,7 +1,7 @@
 /**
  * Your progress, worked out from what is saved and nothing else: workouts done against the plan, each main lift against its
  * first saved session, tape readings, energy after workouts, and one line on top: on track, what is still in reach, or too
- * soon to tell. It never says "not on track": it can't know why a workout was missed (ADR 0076). Pure: progress-ui.js draws it, and the tests read the same words.
+ * soon to tell. It never says "not on track": it can't know why a workout was missed (ADR 0076). Pure: progress-ui.ts draws it, and the tests read the same words.
  *
  * Workouts decide the one line; lifts going up make it a full "on track", and lifts that stay the same are said below it. Tape counts once it moves by more than a
  * tape can be wrong by (tape-change); energy and chest are shown and not judged: we hold no source that says how much is a lot.
@@ -9,10 +9,11 @@
 import { EXERCISES } from './library.js';
 import { whole, wholeRows } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
+import { liftDay, localDay, mondayOf } from '../day.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
 export const LINE = { from: '2026-12-28', weeks: 9, perWeek: 4, goal: 30 };
-/** An arm reading has to move this far, inches, to be more than the tape (tape-change in sources.js: 2 x √2 x 0.26 cm). */
+/** An arm reading has to move this far, inches, to be more than the tape (tape-change in sources.ts: 2 x √2 x 0.26 cm). */
 export const ARM_REAL = 0.3;
 /** This many sessions of a lift without going up is said as "same as your first time"; fewer is too soon to say (our own rule). */
 export const STALL = 4;
@@ -31,14 +32,11 @@ const LINE_DAYS = LINE.weeks * 7;
  */
 export function lineFor(sessions, line = LINE) {
   const first = Math.min(...sessions.filter((s) => !s.discarded).map((s) => s.at));
-  if (!Number.isFinite(first) || daysFrom(line.from, dayOf(first)) < LINE_DAYS) return line;
-  const d = new Date(first);
-  return { ...line, from: dayOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7), 12).getTime()) };
+  if (!Number.isFinite(first) || daysFrom(line.from, localDay(liftDay(first))) < LINE_DAYS) return line;
+  return { ...line, from: localDay(mondayOf(liftDay(first))) };
 }
 /** Midnight, on the phone's clock, of a day written 2026-12-28. */
 export const dayStart = (day) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
-/** The day a moment falls on, on the phone's clock, written the same way. */
-export const dayOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const dayWords = (day) => { const [, m, d] = day.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
 /** Whole days between two days, whatever the clocks did in between. */
 const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
@@ -46,16 +44,16 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
 /**
  * Workouts of the program done from the first day of the line: the same one marked twice on a day is one, two different ones are two, and the
  * bonus is extra.
- * @returns {{weeks: number[], first: string|null}} for each week, how many; and the day of the very first one, on the line or before it */
-function byWeek(sessions, line) {
+ * @returns for each week, how many; and the day of the very first one, on the line or before it */
+function byWeek(sessions, line)                                        {
   const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
-  const done = [...new Map(did.map((s) => [`${dayOf(s.at)} ${s.dayId}`, { d: dayOf(s.at), id: s.dayId }])).values()];
+  const done = [...new Map(did.map((s) => [`${localDay(liftDay(s.at))} ${s.dayId}`, { d: localDay(liftDay(s.at)), id: s.dayId }])).values()];
   const first = done.map((w) => w.d).sort()[0] ?? null;
   const weeks = Array(line.weeks).fill(0);
   for (const { d, id } of done) {
     const w = Math.floor(daysFrom(line.from, d) / 7);
     if (w >= 0 && w < line.weeks) weeks[w] += 1;
-    else if (id !== EASY && daysFrom(line.from, d) >= -2 && daysFrom(line.from, d) < 0) weeks[0] += 1; // the first week's, done on the weekend before it (week-plan.js)
+    else if (id !== EASY && daysFrom(line.from, d) >= -2 && daysFrom(line.from, d) < 0) weeks[0] += 1; // the first week's, done on the weekend before it (week-plan.ts)
   }
   return { weeks, first };
 }
@@ -76,22 +74,22 @@ const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '
 
 /**
  * Workouts against the plan. A week is judged once it is over, so a workout moved to another day of its week costs nothing.
- * @param {number} [days] days a week the lifter's own plan has: fewer than the line's, and it says where that ends
- * @returns {{done: number, planned: number, goal: number, weeks: number[], owed: number[], now: number, missed: number, most?: number, spare?: number, state: 'early'|'yes'|'no'|'late', text: string, plan?: string}}
+ * @param days days a week the lifter's own plan has: fewer than the line's, and it says where that ends
+ * @returns
  *   now: the week under way, 0 for the first; -1 before it, line.weeks once it is over; late: nothing missed, but begun too late for the goal;
  *   most: the most it can still end on; spare: how many of those the goal can do without, below 0 when it is out of reach
  */
-export function workoutsView(sessions, now, line = LINE, days = line.perWeek) {
+export function workoutsView(sessions, now, line = LINE, days         = line.perWeek)                                                                                                                                                                                                            {
   const { weeks, first } = byWeek(sessions, line);
   const { began, owed } = owedByWeek(weeks, first, line);
-  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, dayOf(now)) / 7)));
+  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, localDay(liftDay(now))) / 7)));
   const planned = line.weeks * line.perWeek;
   const done = weeks.reduce((a, n) => a + n, 0);
   const missed = Math.max(0, weeks.slice(0, Math.max(0, nowWeek)).reduce((a, n, i) => a + owed[i] - n, 0)); // of the weeks that are over
   const v = { done, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
   if (nowWeek < 0) return { ...v, state: 'early', text: `The count starts ${dayWords(line.from)}.` };
-  const today = dayOf(now);
-  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => dayOf(s.at) === today && s.dayId && s.dayId !== BONUS) ? 1 : 0); // of this week, today too while it is open
+  const today = localDay(liftDay(now));
+  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => localDay(liftDay(s.at)) === today && s.dayId && s.dayId !== BONUS && didDay(s)) ? 1 : 0); // of this week, today too while it is open
   /** The most it can end on at so many a week. */
   const mostAt = (n) => (nowWeek === line.weeks ? done : done + Math.max(0, Math.min(n - (weeks[nowWeek] ?? 0), daysLeft)) + (line.weeks - nowWeek - 1) * n);
   const most = mostAt(line.perWeek);
@@ -144,15 +142,14 @@ function flatWords(flat) {
   return `${l.name}: ${isSame(l) ? 'same as' : 'below'} your first time, ${l.times} workouts in.`;
 }
 
-/** The best lately is just what the first time was. @param {{first: object, best: object}} l */
-export const isSame = (l) => l.first.weight === l.best.weight && l.first.reps === l.best.reps;
+/** The best lately is just what the first time was. */
+export const isSame = (l                             ) => l.first.weight === l.best.weight && l.first.reps === l.best.reps;
 
 /**
  * Each main lift, its first saved session against the better of its last two. Weight first, then reps at the same weight. A lift that moved on
  * to its harder version is up, and is then compared with that version's own first session: the two weights don't compare.
- * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order @param {number} days
- */
-export function liftsView(rows, days) {
+ * @param rows saved workouts with their sets (lift-rows.ts), any order */
+export function liftsView(rows         , days        ) {
   const list = wholeRows(rows).filter((r) => r.log?.length).toSorted((a, b) => a.at - b.at);
   const lifts = mainLifts(days).map((slot) => {
     const inPlace = (it) => (it.slot ?? it.ex) === slot;
@@ -205,7 +202,7 @@ export function tapeView(tape, now = null) {
   const text = !arm && !chest ? 'No reading yet. The first one is your start.'
     : Math.max(arm?.n ?? 0, chest?.n ?? 0) < 2 ? 'The start is in. A second reading shows a change.'
       : !arm || arm.n < 2 ? '' : real ? 'Your arm moved more than a tape can be off.' : `An arm change under ${ARM_REAL} in can be the tape, not you.`;
-  const since = now === null || !tape.length ? null : daysFrom(tape.at(-1).day, dayOf(now));
+  const since = now === null || !tape.length ? null : daysFrom(tape.at(-1).day, localDay(now));
   return { arm, chest, state: real && arm.change > 0 ? 'yes' : 'early', text, again: since >= TAPE_AGAIN ? `Last measured ${since} days ago.` : '' };
 }
 
@@ -220,7 +217,7 @@ export function energyView(energy) {
 }
 
 /** How hard each workout was. Shown and not judged: hard is not better, and neither is easy. */
-export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.length ? `A bar is a workout; 10 is all you had. Two at 9 or 10 in a row take one set off each lift the next time.` : 'Not rated yet. It asks once after each workout.' });
+export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.length ? `A bar is a workout; 10 is all you had.` : 'Not rated yet. It asks once after each workout.' });
 
 /** Working sets of the last seven days for the muscles that lead, a set that works one indirectly as half (indirect-half). */
 export function setsView(rows, now) {
@@ -257,18 +254,18 @@ function verdict(workouts, lifts, over, line, any) {
 
 /**
  * The whole screen.
- * @param {{rows: object[], sessions: object[], days: number, body: {tape: object[], energy: object[]}, now: number, line?: typeof LINE, keeps?: boolean}} o
+ * @param o
  *   rows: saved workouts with their sets; sessions: the same ones as the start screen has them, for a browser that keeps no rows; keeps: false in one
  */
-export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }) {
+export function progressView({ rows, sessions, days, body, now, line = null, keeps = true }                                                                                                                                            ) {
   const out = new Set(rows.filter((r) => r.discarded).map((r) => r.at));
   const all = whole([...new Map([...sessions, ...rows].map((s) => [s.at, s])).values()].filter((s) => !out.has(s.at)));
   line ??= lineFor(all);
   const workouts = workoutsView(all, now, line, days);
   const lifts = liftsView(rows, days);
   if (!keeps) Object.assign(lifts, { lifts: [], up: 0, flat: 0, state: 'early', text: 'This browser doesn’t keep your sets, so lifts can’t be compared here.' });
-  const end = dayOf(dayStart(line.from) + (line.weeks * 7 - 1) * DAY_MS + DAY_MS / 2); // noon, so a clock change can't move it
-  const left = daysFrom(dayOf(now), end);
+  const end = localDay(dayStart(line.from) + (line.weeks * 7 - 1) * DAY_MS + DAY_MS / 2); // noon, so a clock change can't move it
+  const left = daysFrom(localDay(liftDay(now)), end);
   return {
     screen: 'progress',
     from: line.from,

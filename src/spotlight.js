@@ -14,12 +14,12 @@
  */
 
 import { flash } from './fx.js';
+                                          
 import { bandOf } from './plan.js';
 import { feelCue, HR_SHORT_SEC } from './instructions.js';
 import { hotHeart, hotLine, effortKind, easeTarget } from './heart-guard.js';
 import { driftLine, DRIFT_ACT } from './zone-style.js';
 
-export { nearMaxBpm } from './heart-guard.js';
 
 const BALANCE_OFF = 4; // points off 50/50 before balance is worth a look
 const CADENCE = { low: 70, high: 115 };
@@ -36,21 +36,20 @@ const BY = { power: 'power', hr: 'heart rate', feel: 'feel' };
  * strap silent, the screen still said "Hold 145-160 bpm"; ho-09: power
  * silent mid-interval, the heart-rate row still said "follow power").
  * Heart-rate ride: power if it is reading, a workout step's own power
- * target (plan.js), or on a steady ride the power of the minute before the
+ * target (plan.ts), or on a steady ride the power of the minute before the
  * strap went quiet, the power that held heart rate where it was. Power
  * ride: heart rate on a steady effort of 4 minutes or more (the heart rate
  * of the minute before power went quiet), since heart rate settles in 3 to
- * 4 minutes (sources.js hr-at-power) but takes 90-120 s to answer a short
+ * 4 minutes (sources.ts hr-at-power) but takes 90-120 s to answer a short
  * effort (TrainerRoad). Otherwise effort by feel: the step's perceived
- * exertion out of 10 (instructions.js feelCue), a rest "spin easy",
+ * exertion out of 10 (instructions.ts feelCue), a rest "spin easy",
  * a free ride "same effort as before".
- * @param {{mode: 'hr'|'power', kind: string, step?: object|null, ftp: number, powerOk?: boolean, recentW?: number|null,
- *   hrOk?: boolean, recentHr?: number|null, anchors?: object|null}} s kind: the sensor lost; powerOk/hrOk: that sensor is
- *   reading; anchors: max and threshold heart rate, so a heart rate near max is never the one to hold (heart-guard.js)
- * @returns {{by: 'power'|'hr'|'feel', detail: string, screen: string, say: string}|null}
+ * @param s kind: the sensor lost; powerOk/hrOk: that sensor is
+ *   reading; anchors: max and threshold heart rate, so a heart rate near max is never the one to hold (heart-guard.ts)
+ * @returns
  *   null when the lost sensor isn't the coached one; detail is the short target ("about 128 W")
  */
-export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }) {
+export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, recentW = null, hrOk = false, recentHr = null, anchors = null }                                                                                                                                                                              )                                                                              {
   if (kind !== mode || kind === 'speed') return null;
   const verb = mode === 'power' ? 'keep the effort by' : 'ride by';
   const make = (by, detail, said) => ({ by, detail, screen: `${verb} ${BY[by]}, ${detail}`, say: `Go by ${BY[by]}: ${said}` });
@@ -87,12 +86,9 @@ export function fallbackTarget({ mode, kind, step = null, ftp, powerOk = false, 
 /**
  * Average of one reading over the minute up to a moment (the sensor's last
  * reading), from the ride log's 1 Hz samples; null with none in it.
- * @param {{t: number}[]} samples
- * @param {number} until ms
- * @param {number} [ms]
- * @param {'watts'|'hr'} [field]
+ * @param until ms
  */
-export function recentAvg(samples, until, ms = 60000, field = 'watts') {
+export function recentAvg(samples               , until        , ms         = 60000, field               = 'watts') {
   let sum = 0;
   let n = 0;
   for (let i = (samples?.length ?? 0) - 1; i >= 0; i--) {
@@ -113,21 +109,19 @@ export const recentWatts = (samples, until, ms = 60000) => recentAvg(samples, un
 /**
  * What to show and say when a sensor goes quiet or comes back, and what the
  * coach falls back to. Losing the coached sensor stops the band cues (the
- * coach can't judge a band it can't read; coach.js zoneOf(null)), while a
+ * coach can't judge a band it can't read; coach.ts zoneOf(null)), while a
  * workout's steps still change on time, and the rider gets something to ride
  * to (fallbackTarget); losing the other sensor leaves the coaching as it
  * was, and one plain line says so (held-out ho-10). "Signal" is the word
- * the rider already meets for a partner's lost link (riders-draw.js).
- * Speed falls back to the estimate from power (app.js).
- * @param {'power'|'hr'|'speed'} kind
- * @param {'lost'|'back'} change
- * @param {{mode: 'hr'|'power', planned: boolean, fallback?: ReturnType<typeof fallbackTarget>, reads?: number|null, target?: string}} s
- *   target: the interval's own target in words (workout.js target), said again as the coached sensor is back: what he rode by until then was another
- *   reads: the strap still sends this, too low to believe (strap-check.js), so the line names it, not a lost signal
- * @returns {{screen: string, say: string|null, kind: string, tone: 'warn'|'bad', act?: boolean}}
+ * the rider already meets for a partner's lost link (riders-draw.ts).
+ * Speed falls back to the estimate from power (app.ts).
+ * @param s
+ *   target: the interval's own target in words (workout.ts target), said again as the coached sensor is back: what he rode by until then was another
+ *   reads: the strap still sends this, too low to believe (strap-check.ts), so the line names it, not a lost signal
+ * @returns
  *   act: the rider must change what they ride by now (shown even in Focus, output.css)
  */
-export function lossLine(kind, change, { mode, planned, fallback = null, reads = null, target = '' }) {
+export function lossLine(kind                      , change               , { mode, planned, fallback = null, reads = null, target = '' }                                                                                                                            )                                                                                    {
   const n = NAME[kind];
   const coached = kind === mode;
   const wrong = reads === null ? null : { screen: `Heart rate ${reads} looks wrong`, say: `Your strap says ${reads}, too low for this effort.` };
@@ -156,25 +150,24 @@ export function lossLine(kind, change, { mode, planned, fallback = null, reads =
 /**
  * What to watch right now, most important first. A lost sensor comes first:
  * a band the coach can't read must never read "All clear".
- * @param {{live: object, snap: object, mode: 'hr'|'power', zone: string|null, phase: string,
- *   lost?: string[], planned?: boolean, anchors?: object|null, step?: object|null, fallback?: ReturnType<typeof fallbackTarget>}} s
+ * @param s
  *   anchors: max, threshold heart rate and FTP; step: the workout step now (null on a free ride);
- *   held: coach.hot, the coach's near-max judgment (heart-guard.js hotHeart's `was`), so near max lets go
+ *   held: coach.hot, the coach's near-max judgment (heart-guard.ts hotHeart's `was`), so near max lets go
  *   on the same second here as in the coach; effort: coach.effortNow, the effort near max is judged by (the
  *   step's kind, or a free ride's surge), so the watch line and the coach call it the same
  *   asked: coach.asked, the top of the band the rider set themselves
- *   hrReads: what a doubted strap says (strap-check.js), or null
- * @returns {{key: string, target: string, tone: 'calm'|'warn'|'bad', text: string, say?: string, act?: boolean}[]}
+ *   hrReads: what a doubted strap says (strap-check.ts), or null
+ * @returns
  *   act: an act-now line (amber), kept in view even in Focus (output.css)
  */
-export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null, asked = null }) {
+export function watchItems({ live, snap, mode, zone, phase, lost = [], planned = false, anchors = null, step = null, fallback = null, held = null, effort = effortKind(step), hrReads = null, asked = null }                                                                                                                                                                                                                                                                      )                                                                                                        {
   const items = [];
   const active = phase !== 'stopped' && phase !== 'ramping';
-  // heart rate near max, whatever is coached (heart-guard.js): ease off on a steady effort, to a number
+  // heart rate near max, whatever is coached (heart-guard.ts): ease off on a steady effort, to a number
   // (easy power, or easy by feel with no power reading), expected in a hard interval, coming down in a
   // rest; never "All clear"
   // held: the coach's near-max judgment this second (coach.hot), so the watch line lets go when the coach does (P-192)
-  // effort: coach.effortNow, which reads a free ride's own surge as a hard effort (heart-guard.js freeEffort, P-209)
+  // effort: coach.effortNow, which reads a free ride's own surge as a hard effort (heart-guard.ts freeEffort, P-209)
   const hot = active ? hotHeart({ hr: live.hr, anchors, effort, watts: lost.includes('power') ? null : live.watts, step, was: held, free: !step, asked }) : null;
   const byWeight = [...lost].sort((a, b) => (b === mode) - (a === mode));
   for (const kind of byWeight) {
@@ -226,20 +219,16 @@ export function watchItems({ live, snap, mode, zone, phase, lost = [], planned =
 
 /**
  * The words to say for a watch item, or null for the band (the coach's).
- * @param {{key: string, text: string}} item
- * @param {object} live
- * @param {object} snap
- * @returns {string|null}
- */
-export function spokenFor(item, live, snap) {
-  // heart-guard.js hotLine, the action first; a calm one (a hard interval, a rest) stays on screen only: the
+ * */
+export function spokenFor(item                              , live       , snap       )              {
+  // heart-guard.ts hotLine, the action first; a calm one (a hard interval, a rest) stays on screen only: the
   // voice is busy with the steps there, and nothing needs doing
   if (item.key === 'near-max') return item.act ? item.say ?? null : null;
   if (item.key === 'drift') {
     // say it plainly, with the likely cause and the fix: heart rate control drives the rest (Eric, Dec 19)
     const pct = snap?.driftPct;
     const by = Number.isFinite(pct) ? ` ${Math.round(pct)} percent` : '';
-    // against what (metrics.js: second half against first) and the action, as the screen line says
+    // against what (metrics.ts: second half against first) and the action, as the screen line says
     return `Heart rate up${by} at the same power as the first half of the ride. Likely heat or thirst: drink.`;
   }
   if (item.key === 'balance' && live?.leftPct !== null && live?.leftPct !== undefined) {
@@ -274,7 +263,7 @@ const HEARD = 3;
 const HEARD_GAPS_MS = [120000, 300000];
 /** Off the screen this long, near max is a new spell and not the same one wobbling at the line. */
 const NEW_SPELL_MS = 360000;
-/** A line the voice held back is tried again after this: a warning needs 8 s since the last line (director.js). */
+/** A line the voice held back is tried again after this: a warning needs 8 s since the last line (director.ts). */
 const RETRY_MS = 10000;
 
 /**
@@ -285,15 +274,12 @@ const RETRY_MS = 10000;
  * line doesn't hold it back, and counts as said only once it was spoken
  * (LESSONS: commit state only after the side effect succeeds), so a dropped
  * one is tried again 10 s later.
- * @param {ReturnType<typeof watchItems>} items
- * @param {{shown: Set<string>, saidAt: Record<string, number>, triedAt: Record<string, number>, hrAt?: Record<string, number>}} mem updated here
- * @param {number} t ms
- * @param {object|null} live
- * @param {object|null} snap
- * @param {(words: string, kind: 'warn'|'info') => boolean} say true when it was spoken
- * @returns {string[]} the words spoken
+ * @param mem updated here
+ * @param t ms
+ * @param say true when it was spoken
+ * @returns the words spoken
  */
-export function spotlightSpeech(items, mem, t, live, snap, say) {
+export function spotlightSpeech(items                               , mem                                                                                                                      , t        , live            , snap            , say                                                 )           {
   const out = [];
   mem.hrAt ??= {};
   mem.times ??= {};
@@ -329,10 +315,9 @@ export const speechMemory = () => ({ shown: new Set(), saidAt: {}, triedAt: {}, 
  * (heuristic review H26: a bare "+1" told the rider there was more without
  * saying what). Each other item is named by its words before a colon, first
  * letter lowered: "Heart rate over your band · also drink" (the drift line, "Drink: heart rate +6% at the same power").
- * @param {ReturnType<typeof watchItems>} items
- * @param {string} [idle] what the line says when nothing needs watching
+ * @param idle what the line says when nothing needs watching
  */
-export function watchText(items, idle = 'All clear') {
+export function watchText(items                               , idle         = 'All clear') {
   if (!items.length) return idle || 'All clear';
   const name = (i) => {
     const t = i.text.split(':')[0];
@@ -350,13 +335,11 @@ const mem = speechMemory();
 /**
  * Light the targets and fill the watch line. The top item pulses when it
  * first appears or when the coach has just spoken about it.
- * @param {ReturnType<typeof watchItems>} items
- * @param {boolean} [coachSpoke]
- * @param {string} [idle] what the line says when nothing needs watching
- * @param {{say: (text: string, kind?: string) => void}} [voice] speaks an item when it first appears
- * @param {{live: object, snap: object}} [now] the readings, for the spoken words
+ * @param idle what the line says when nothing needs watching
+ * @param voice speaks an item when it first appears
+ * @param now the readings, for the spoken words
  */
-export function showSpotlight(items, coachSpoke = false, idle = 'All clear', voice = null, now = {}) {
+export function showSpotlight(items                               , coachSpoke          = false, idle         = 'All clear', voice                                                = null, now                               = {}) {
   const $ = (id) => document.getElementById(id);
   spotlightSpeech(items, mem, Date.now(), now.live, now.snap, (words, kind) => Boolean(voice?.say(words, kind)));
   for (const id of lit) {

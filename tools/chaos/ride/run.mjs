@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Chaos for the ride: thousands of made-up rides in the real page, each with trouble drawn from a seed, judged by plain rules
- * (rules.mjs) and no AI (ADR 0098). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
+ * (rules.mts) and no AI (ADR 0098). Nothing leaves the machine: Claude, the sensors, the microphone and the voice are all made up.
  *
- *   CHROME=/path/to/chrome node tools/chaos/ride/run.mjs --n 500 [--from 1] [--jobs 4] [--out rides.jsonl]
+ *   CHROME=/path/to/chrome node tools/chaos/ride/run.mts --n 500 [--from 1] [--jobs 4] [--out rides.jsonl]
  *   ... --clean                 rides with no trouble: anything they raise is the harness's own fault
  *   ... --seed 123 [--log]      one ride again, with what was said
  *   ... --only drop,reload      only these kinds of trouble
@@ -37,15 +37,15 @@ const SHORTER = [
   [/sec: 600/g, 'sec: 50'], ['intervals(2, 720, 300)', 'intervals(2, 110, 50)'], ['intervals(3, 480, 240)', 'intervals(3, 90, 45)'], ['intervals(5, 180, 180)', 'intervals(5, 60, 45)'],
 ];
 
-/** The site as it is, copied aside with short workouts. @param {string} [root] @returns {string} a folder */
-export function shortSite(root = ROOT) {
+/** The site as it is, copied aside with short workouts. @returns a folder */
+export function shortSite(root         = ROOT)         {
   const out = mkdtempSync(join(tmpdir(), 'domestique-chaos-'));
   cpSync(root, out, { recursive: true, filter: (f) => !/[\\/](\.git|node_modules|test|docs|metrics|\.claude|tools)([\\/]|$)/.test(f.slice(root.length)) });
   const at = join(out, 'src/plan.js');
   let text = readFileSync(at, 'utf8');
   for (const [a, b] of SHORTER) {
     const next = text.replace(a, b);
-    if (next === text) throw new Error(`src/plan.js no longer has ${a}: update SHORTER in tools/chaos/ride/run.mjs`);
+    if (next === text) throw new Error(`src/plan.ts no longer has ${a}: update SHORTER in tools/chaos/ride/run.mjs`);
     text = next;
   }
   writeFileSync(at, text);
@@ -66,8 +66,8 @@ const INIT = (now, ride) => `if (location.protocol.startsWith('http')) {
   window.addEventListener('domestique:booted', () => { window.started = true; });
 }`;
 
-/** One tab. @param {Cdp} cdp @param {string} ctx browser context */
-async function tab(cdp, ctx, ride, now) {
+/** One tab. @param ctx browser context */
+async function tab(cdp     , ctx        , ride, now ) {
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId: ctx });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (m, p = {}) => cdp.send(m, p, sessionId);
@@ -102,10 +102,9 @@ const LOG = `(() => { try { const d = JSON.parse(localStorage.getItem('ride-coac
 
 /**
  * Ride one made-up ride, start to saved.
- * @param {Cdp} cdp @param {string} base @param {object} ride seed.mjs rideOf @param {{keep?: boolean, shot?: Function}} [o] keep: with the log
- * @returns {Promise<{seed: number, found: object[], sec: number, log?: any[]}>}
- */
-export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {}) {
+ * @param ride seed.mts rideOf @param o keep: with the log
+ * */
+export async function rideOne(cdp     , base        , ride       , { keep = false, shot = null }                                    = {})                                                                    {
   const { browserContextId: ctx } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
   const p = await tab(cdp, ctx, ride);
   const found = [];
@@ -165,8 +164,8 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     await run(1200);
   }
 
-  /** The page is loaded again: the ride has to wait there, whole. @returns {Promise<boolean>} */
-  async function waits(t) {
+  /** The page is loaded again: the ride has to wait there, whole. */
+  async function waits(t)                   {
     const blind = truth.wasFull;
     await reopen(t);
     const saved = await p.evaluate(LOG);
@@ -217,8 +216,8 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
     }
   }
 
-  /** What is saved is what he rode, as far as no other trouble makes that a matter of opinion. @param {object} row */
-  function right(row) {
+  /** What is saved is what he rode, as far as no other trouble makes that a matter of opinion. */
+  function right(row       ) {
     const kinds = ride.trouble.map((t) => t.kind);
     if (truth.wasFull || kinds.some((k) => ['clock', 'tab', 'lock'].includes(k))) return;
     const name = PLANS[truth.plan].steps.length ? PLANS[truth.plan].name : null;
@@ -262,10 +261,8 @@ export async function rideOne(cdp, base, ride, { keep = false, shot = null } = {
 
 /**
  * A few browsers that ride what they are handed.
- * @param {{root?: string, jobs?: number}} [o]
- * @returns {Promise<{play: (ride: object, o?: {keep?: boolean}) => Promise<object>, stop: () => Promise<void>}>}
- */
-export async function stable({ root = ROOT, jobs = 4 } = {}) {
+ * */
+export async function stable({ root = ROOT, jobs = 4 }                                 = {})                                                                                                    {
   const chrome = findChrome();
   if (!chrome) throw new Error('no Chrome: set CHROME=/path/to/chrome');
   const site = shortSite(root);
@@ -278,7 +275,7 @@ export async function stable({ root = ROOT, jobs = 4 } = {}) {
   const take = () => (idle.length ? idle.pop() : new Promise((ok) => waiting.push(ok)));
   const back = (b) => { const next = waiting.shift(); if (next) next(b); else idle.push(b); };
   return {
-    async play(ride, { keep = false } = {}) {
+    async play(ride, { keep = false }                     = {}) {
       const b = await take();
       const t0 = Date.now();
       let r;
@@ -306,8 +303,8 @@ export async function stable({ root = ROOT, jobs = 4 } = {}) {
   };
 }
 
-/** Many rides. @param {object[]} rides @param {{pool: object, until?: number, keep?: boolean, onRide?: (r: object, ride: object) => void}} o @returns {Promise<object[]>} */
-export async function rideAll(rides, { pool, until = Infinity, keep = false, onRide = () => {} }) {
+/** Many rides. */
+export async function rideAll(rides         , { pool, until = Infinity, keep = false, onRide = () => {} }                                                                                         )                   {
   const out = [];
   await Promise.all(rides.map(async (ride) => {
     if (Date.now() > until) return;
@@ -345,7 +342,7 @@ const run = async () => {
       if (!has('quiet') && !night && (r.found.length || r.broke)) console.log(`seed ${r.seed} (${ride.mode} ${ride.plan} ${ride.sec}s; ${said(ride)})${r.broke ? ` BROKE ${r.broke}` : ''}${r.found.map((f) => `\n   ${f.rule} at ${f.sec}s: ${f.why}`).join('')}`);
     }
   }));
-  const count = {};
+  const count        = {};
   for (const r of all) for (const f of r.found) count[f.rule] = (count[f.rule] ?? 0) + 1;
   const sum = { rides: all.length, withTrouble: broken.length, broke: all.filter((r) => r.broke).length, hours: +(all.reduce((a, r) => a + r.sec, 0) / 3600).toFixed(1), seconds: Math.round((Date.now() - t0) / 1000), rules: count };
   if (night || has('causes')) {

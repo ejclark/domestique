@@ -1,4 +1,4 @@
-/** One arm dumbbell kickback, hand and knee on the bench. How to read a sheet: index.js. */
+/** One arm dumbbell kickback, hand and knee on the bench. How to read a sheet: index.ts. */
 export default {
   id: 'kickback',
   job: 'Straighten the elbow behind you with the upper arm held level: a light, easy to learn triceps lift.',

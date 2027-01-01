@@ -25,7 +25,7 @@ const about = { build: 'abc1234', openMic: true };
 const facts = (hot = null) => talkFacts({ live: { watts: 182, hr: 151, rpm: 88 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: 7e5, avgWatts: 170 }, coach: { mode: 'power', low: 155, high: 180, hot }, plan: null });
 
 /** A ride with the log wired as the page wires it. */
-function ride({ reply = { text: 'Hold it there.', usage: { input_tokens: 500, output_tokens: 90 } }, hot = null, key = KEY, answers = () => true } = {}) {
+function ride({ reply = { text: 'Hold it there.', usage: { input_tokens: 500, output_tokens: 90 } }, hot = null, key = KEY, answers = () => true }                                                                        = {}) {
   let t = 1000; let timers = [];
   const storage = store();
   const log = new TalkLog({ storage, now: () => t });

@@ -1,5 +1,7 @@
 /** Band face pull: elbows go out and back at shoulder height, hands toward the face, then the hands turn up beside the ears. */
-import { facing, limb, way, flat, legTo, hipsAt, mix, clamp, SIDES, add, mul, dot, rad } from './kit.js';
+import { limb, way, flat, legTo, hipsAt } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp, add, mul, dot, rad } from '../maths.js';
 import { glide, handled, through, braced } from './family-pulls.js';
 
 const POST = [-1.5, 1.55, 0], KNOT = [POST[0] + 0.058, POST[1], 0], PEL = facing(1); // the band goes round a post at face height
@@ -9,11 +11,12 @@ export default {
   bench: null, kg: 0, muscles: ['rear-delts'],
   gear: [{ kind: 'post', x: POST[0], y: POST[1] }, ...handled('L', [KNOT]), ...handled('R', [KNOT])],
   work: (s, k) => clamp(0.3 + 0.7 * k),
-  pose(k, { push, breath }) {
-    const arms = {}, legs = {}, open = mix(-3, 96, k), high = mix(4, -8, k), lean = 3 + braced(k, { push: -push, breath }, { give: 1.6 });
+  wrong: 'His elbows drop and it turns into a row.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const arms        = {}, legs        = {}, open = mix(-3, 96, k), high = mix(4, -8, k) - 46 * wrong, lean = 3 + braced(k, { push: -push, breath }, { give: 1.6 });
     for (const s of SIDES) {
       const u = way(s, Math.cos(rad(open)) * Math.cos(rad(high)), Math.sin(rad(high)), Math.sin(rad(open)) * Math.cos(rad(high)));
-      const f = through(way(s, 0.985, 0.2, -0.06), way(s, 0.74, 0.42, -0.42), way(s, 0.35, 0.86, -0.33), k, 0.55);
+      const f = through(way(s, 0.985, 0.2, -0.06), way(s, 0.74, 0.42, -0.42), way(s, 0.35 + 0.42 * wrong, 0.86 - 0.3 * wrong, -0.33 + 0.1 * wrong), k, 0.55);
       const out = way(s, 0, 0, 1);
       arms[s] = limb(u, f, { handle: add(out, mul(f, -0.8 * dot(out, f))) });
       legs[s] = legTo(s, flat(s, s === 'L' ? -0.16 : 0.15, 0.12, s === 'L' ? 6 : 16));

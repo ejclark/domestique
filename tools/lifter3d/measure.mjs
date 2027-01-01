@@ -12,7 +12,7 @@ export const body = await readBody();
 const low = undersides(body);
 export const at = (k, how = PRESS) => settle(body.rig, lying(k, how), (s) => low(s) - BENCH.top).solved;
 /** The numbers of a press at k of the way down. */
-export function read(k, how) {
+export function read(k, how ) {
   const s = at(k, how), j = s.joints.L, up = sub(j.elbow, j.shoulder), fore = sub(j.wrist, j.elbow), trunk = sub(s.joints.hips, s.joints.neck);
   return { k, elbowsOpen: between(up, trunk), elbowBelow: -up[1] * 100, foreTiltSide: Math.abs((Math.atan2(fore[0], fore[1]) * 180) / Math.PI), foreTiltFeet: Math.abs((Math.atan2(fore[2], fore[1]) * 180) / Math.PI), bend: s.off.L.elbowBend, wristBend: s.off.L.wristBend, hand: s.grip.L.at.map((v) => v * 100), wrist: j.wrist.map((v) => v * 100), upper: len(up) * 100, forearm: len(fore) * 100, ankle: j.ankle, hip: s.joints.hips, reach: Math.hypot(j.wrist[0] - j.shoulder[0], j.wrist[2] - j.shoulder[2]), miss: Math.max(s.off.L.wrist, s.off.L.ankle, s.off.R.wrist, s.off.R.ankle) };
 }

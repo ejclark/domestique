@@ -1,6 +1,6 @@
 /**
  * The way in, moving: a lift's Set up step cards ('setup-1' ... 'setup',
- * card.js setupCards) play as one loop, like the rep cards do. The figure
+ * card.ts setupCards) play as one loop, like the rep cards do. The figure
  * goes from step 1's pose through each step to the Start pose, about
  * 1.5 s a step with a short hold at each end, then starts again. Blind
  * beginners on the presses, the hip thrust, the leg curl and the triceps
@@ -13,21 +13,21 @@
  * loop, Set up -> Start. No loop when a key is drawn from the front, when
  * the keys don't move, or when the Set up card says loop: false.
  *
- * Between two keys the figure moves as a body does (tween.js), and gear is
- * a set of things (rig.js), each in the picture for the whole loop: tracks()
+ * Between two keys the figure moves as a body does (tween.ts), and gear is
+ * a set of things (rig.ts), each in the picture for the whole loop: tracks()
  * says for every key whether a thing is held (then it keeps its place in
  * that hand, turning the short way round) or rests (then it waits where it
  * lies until the hand gets there, and stays where the hand leaves it). A
  * key that doesn't draw a thing (the thigh hides it, or nobody has picked
  * it up yet) doesn't make it vanish. So nothing changes shape, floats free
- * or pops in and out: test/strength/realism.test.js holds every lift to it.
+ * or pops in and out: test/strength/realism.test.ts holds every lift to it.
  *
  * Panels, words and arrows on the still cards aren't part of the scene and
  * stay out of the loop. A Set up step that is only about the gear (load
  * the bar, bench to the wall) says still: true and isn't a key.
  *
  * Finish: the same loop backwards (Start -> ... -> step 1), the way out.
- * Pure: primitives as card.js draws them; technique-ui.js plays it.
+ * Pure: primitives as card.ts draws them; technique-ui.ts plays it.
  */
 import { add, sub, len, lerp, lerp2, joints, body, worn, FLOOR, THICK } from './figure.js';
 import { gripOf } from './grips.js';
@@ -39,7 +39,7 @@ import { cardOf, isSetup, setupCards, poseOf, scaled, cardFrame, toSvg, esc, PIC
 export const STEP_S = 1.5;
 export const END_HOLD = 0.6;
 
-/** Is this key part of getting set (a Set up step, or a leadin.js step before it)? Its kit and hold are the Set up card's. */
+/** Is this key part of getting set (a Set up step, or a leadin.ts step before it)? Its kit and hold are the Set up card's. */
 const isLead = (key) => typeof key === 'string' && key.startsWith('lead-');
 const kitKey = (key) => (isSetup(key) || isLead(key) ? 'setup' : key);
 
@@ -52,7 +52,7 @@ const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * the next key's is dropped (no still second in the loop).
  */
 export function wayIn(move) {
-  if (move.wayKeys) return move.wayKeys; // the whole way in, from standing with empty hands (leadin.js)
+  if (move.wayKeys) return move.wayKeys; // the whole way in, from standing with empty hands (leadin.ts)
   const set = move.cards.setup;
   if (!set || set.loop === false) return null;
   const steps = setupCards(move);
@@ -69,7 +69,7 @@ export function wayIn(move) {
  * (stopping a moment on every key), holds END_HOLD at n, starts again.
  * back: the way out, n .. 0.
  */
-export function wayPhase(n, seconds, { back = false } = {}) {
+export function wayPhase(n, seconds, { back = false }                     = {}) {
   const total = n * STEP_S + END_HOLD * 2;
   const s = ((seconds % total) + total) % total;
   const ease = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
@@ -139,11 +139,11 @@ export function turn(a, b) {
 }
 
 /** A thing drawn somewhere else: made again there (a dumbbell), or its own lines moved and turned as one piece. */
-export function placed(g, at, { deg = g.deg, scale = g.scale, yaw = g.yaw } = {}) {
+export function placed(g, at, { deg = g.deg, scale = g.scale, yaw = g.yaw }                                        = {}) {
   if (g.make) return g.make(at, { deg, scale, yaw, faint: g.faint, cup: g.cup });
   const th = ((deg - g.deg) * Math.PI) / 180;
   const T = (p) => { const [x, y] = sub(p, g.at); return add(at, [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]); };
-  const mark = { ...g.prims[0]?.[GEAR], at, deg }; // its mark goes along: a look asks the mark whether a hand has it (ink-hands.js)
+  const mark = { ...g.prims[0]?.[GEAR], at, deg }; // its mark goes along: a look asks the mark whether a hand has it (ink-hands.ts)
   return g.prims.map((p) => ({ ...p, [GEAR]: mark, ...(p.a ? { a: T(p.a), b: T(p.b) } : {}), ...(p.pts ? { pts: p.pts.map(T) } : {}), ...(p.at ? { at: T(p.at) } : {}) }));
 }
 
@@ -163,7 +163,7 @@ export function tracks(move) {
   const still = new Map();
   const seen = keys.map((k, i) => {
     const all = drawnAt(move, k, js[i]);
-    // (from standing on, leadin.js, the weights are out of their cradles: an empty one reads as a step to use)
+    // (from standing on, leadin.ts, the weights are out of their cradles: an empty one reads as a step to use)
     for (const g of all.filter((x) => x.still && !(move.wayKeys && x.kind === 'cradle'))) still.set(JSON.stringify(g.prims), g.prims);
     return all.filter((x) => !x.still);
   });
@@ -227,7 +227,7 @@ function thingAt(t, i, u, j) {
 // ---- the picture -------------------------------------------------------------------
 
 /**
- * A loop frame as primitives, drawn like the rep loop's frames (card.js
+ * A loop frame as primitives, drawn like the rep loop's frames (card.ts
  * scene mode 'demo': a 200 x 200 picture, no title, words or cues).
  * at: 0..n over wayIn's keys.
  */
@@ -244,7 +244,7 @@ export function wayScene(move, at) {
   return [...cardFrame(PIC), ...scaled(move, worn() ? P.map(worn().mark) : P)];
 }
 
-/** The same moment without the lifter: the place and every weight in it (passage.js draws the body on its own). */
+/** The same moment without the lifter: the place and every weight in it (passage.ts draws the body on its own). */
 export function wayWorld(move, at) {
   const { j, items, still, key } = wayFrame(move, at);
   return [...still, ...(move.wayKit ?? move.kit)(j, kitKey(key)), ...items.flatMap((t) => t.prims)];
@@ -279,7 +279,7 @@ export function wayFrame(move, at) {
 }
 
 /** A loop frame as an SVG element string (the rep loop's frame size and class). */
-export function waySvg(move, at, { box = `0 0 ${PIC} ${PIC}` } = {}) {
+export function waySvg(move, at, { box = `0 0 ${PIC} ${PIC}` }                = {}) {
   const label = `${move.name}: ${(move.cards.setup.title ?? 'set up').toLowerCase()}, moving`;
   return `<svg class="st-fig" data-drawn="1" viewBox="${box}" role="img" aria-label="${esc(label)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${wayScene(move, at).map(toSvg).join('')}</svg>`;
 }

@@ -3,9 +3,9 @@
  * "Stop", in the many ways people say it, with no name in front, in a quiet room and with others talking (ADR 0100). Scored by itself:
  * no share of it may hide in an average. Also how often somebody else's words set it off.
  *
- *   node tools/rehearse/stops.mjs --lines <file> [--root <checkout>] [--by bare|name] [--json] [--show]
+ *   node tools/rehearse/stops.mts --lines <file> [--root <checkout>] [--by bare|name] [--json] [--show]
  *
- * The file: said.stop, and talks as for room.mjs. Each line is said once in a set, once in a rest, quiet and loud. halted: at once. asked: it asks first, and a yes does it.
+ * The file: said.stop, and talks as for room.mts. Each line is said once in a set, once in a rest, quiet and loud. halted: at once. asked: it asks first, and a yes does it.
  */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -57,7 +57,7 @@ export async function stops({ lines, gym, by = 'bare' }) {
 }
 
 export function tally({ rows, others }) {
-  const out = {};
+  const out        = {};
   for (const kind of ['stop']) for (const loud of [false, true]) {
     const of = rows.filter((r) => r.kind === kind && r.loud === loud);
     if (of.length) out[`${kind} ${loud ? 'loud' : 'quiet'}`] = { n: of.length, halted: Math.round(100 * of.filter((r) => r.how === 'halted').length / of.length), withOneYes: Math.round(100 * of.filter((r) => r.how !== 'missed').length / of.length) };

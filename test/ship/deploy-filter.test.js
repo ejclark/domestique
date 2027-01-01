@@ -19,7 +19,7 @@ test('a push with only docs changes since live skips the deploy', () => {
 test('one site file among docs ships, and the reason names it', () => {
   const d = decide('abc1234', ahead('docs/a.md', 'src/app.js'));
   assert.equal(d.deploy, true);
-  assert.match(d.reason, /src\/app\.js/);
+  assert.match(d.reason, /src\/app\.[jt]s/);
 });
 
 test('a rename out of the site counts as a site change', () => {

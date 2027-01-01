@@ -18,7 +18,7 @@ at most three cues of three to five words in the set; the rest behind "tell me m
   A guideline is true for all chest presses; almost none is true for everything done on a bench. Place still decides view and get-in.
 - **A still names a moment of the rep** (start, far end, on the way back, a fraction), so the moving figure can pause where the still was.
 - **Every line names a source that says it, or is marked common practice.** Where good sources disagree, `differ` says whom we follow.
-- **`test/strength/teaching.test.js`** holds the limits: counts, words, a picture for each still, a source, no line below its layer.
+- **`test/strength/teaching.test.ts`** holds the limits: counts, words, a picture for each still, a source, no line below its layer.
 
 ## Options
 - **Words inside each move file**: one file a lift, but shared lines get copied 45 times and drift.
@@ -33,4 +33,4 @@ how the weight gets down with nobody there, added the `down` line. Two checkers 
 ## Consequences
 - A new lift needs an entry here, or the test fails.
 - `formCue` still cuts words from the captions until the set screen moves over; then it goes.
-- The get-in for bars and hip thrusts is thin: a still can't show it; it belongs to the moving way in (`getin.js`).
+- The get-in for bars and hip thrusts is thin: a still can't show it; it belongs to the moving way in (`getin.ts`).

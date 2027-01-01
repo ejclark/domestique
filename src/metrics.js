@@ -12,14 +12,18 @@
  *   from the first half of the ride to the second; above about 5% the
  *   rider is fading at that effort
  */
+import { ran } from './kit/time/clock.js';
 
 export const MOVING_WATTS = 15;
 const MIN_DRIFT_MS = 10 * 60 * 1000; // drift needs at least 10 moving minutes
 
 export class RideStats {
+                                                                                                                          
+                                                                                                                      
+                                                    
   constructor() {
     this.elapsedMs = 0;
-    this.heldMs = 0; // paused: the clock on the ride bar waits for it (paused.js)
+    this.heldMs = 0; // paused: the clock on the ride bar waits for it (paused.ts)
     this.movingMs = 0;
     this.joules = 0;
     this.watts = { sum: 0, n: 0 };
@@ -35,19 +39,19 @@ export class RideStats {
 
   /**
    * Add one sample.
-   * @param {{t: number, hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null, held?: boolean}} s
+   * @param s
    *   held: the rider paused; the clock runs, nothing else counts
    */
-  add({ t, hr = null, watts = null, rpm = null, leftPct = null, held = false }) {
-    const dt = this.lastT === null ? 1000 : Math.min(Math.max(t - this.lastT, 0), 5000);
+  add({ t, hr = null, watts = null, rpm = null, leftPct = null, held = false }                                                                                                              ) {
+    const dt = this.lastT === null ? 1000 : ran(t, this.lastT);
     this.lastT = t;
     this.elapsedMs += dt;
     if (held) this.heldMs += dt;
     else this.count({ hr, watts, rpm, leftPct }, dt);
   }
 
-  /** A held second that turns out to have been ridden (auto-resume.js): everything but the elapsed time, which ran. @param {object} s @param {number} dt */
-  giveBack({ hr = null, watts = null, rpm = null, leftPct = null }, dt) {
+  /** A held second that turns out to have been ridden (auto-resume.ts): everything but the elapsed time, which ran. */
+  giveBack({ hr = null, watts = null, rpm = null, leftPct = null }       , dt        ) {
     this.heldMs = Math.max(0, this.heldMs - dt);
     this.count({ hr, watts, rpm, leftPct }, dt);
   }
@@ -89,8 +93,8 @@ export class RideStats {
     }
   }
 
-  /** @returns {object} current values; null where there's not enough data yet */
-  snapshot() {
+  /** @returns current values; null where there's not enough data yet */
+  snapshot()        {
     const mean = (x) => (x.n ? x.sum / x.n : null);
     const np = this.np4.n && this.powerSeen ? (this.np4.sum / this.np4.n) ** 0.25 : null;
     const avgHr = mean(this.hr);
@@ -127,25 +131,11 @@ export class RideStats {
 
 /**
  * Metrics for a whole saved ride.
- * @param {Array<{t: number, hr?: number|null, watts?: number|null, rpm?: number|null}>} samples
- * @returns {object} RideStats snapshot
+ * @returns RideStats snapshot
  */
-export function summarize(samples) {
+export function summarize(samples                                                                              )        {
   const stats = new RideStats();
   for (const s of samples) stats.add(s);
   return stats.snapshot();
-}
-
-/**
- * h:mm:ss or m:ss.
- * @param {number} ms
- * @returns {string}
- */
-export function clock(ms) {
-  const total = Math.floor(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = String(total % 60).padStart(2, '0');
-  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 

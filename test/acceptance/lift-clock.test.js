@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DAYS, EASY, resolveDay, nextDay, dayFromQuery, longAway, AWAY_DAYS } from '../../src/strength/program.js';
 import { DEFAULT_KIT as kit, EXERCISES, LIGHT_DB } from '../../src/strength/library.js';
-import { buildSteps, estimates, leftSec, workSets } from '../../src/strength/planner.js';
+import { buildSteps, workSets } from '../../src/strength/planner.js';
+import { leftSec, planMin } from '../../src/strength/pace.js';
 import { Session, LONG_SET, longSetSec } from '../../src/strength/session.js';
 import { liveView, programView, toText } from '../../src/strength/render.js';
 import { repsAt, nextLoads, takeLoad, followSet } from '../../src/strength/next-load.js';
@@ -25,7 +26,7 @@ function under(workout = easy) {
   const s = new Session(buildSteps(workout, { kit, superset: true }));
   let now = T;
   s.start(now);
-  const set = ({ reps = null, rir = 3 } = {}) => {
+  const set = ({ reps = null, rir = 3 }                               = {}) => {
     now += 40 * SEC;
     s.done(now);
     if (reps != null) s.adjust({ reps });
@@ -47,15 +48,15 @@ test('Q: "It has been weeks. What do I do?" The easy day is offered on top, one 
   assert.equal(longAway(lifted(AWAY_DAYS - 0.01), T), true, 'by the calendar: a few minutes earlier in the morning is still two weeks');
   assert.equal(longAway(lifted(AWAY_DAYS), T), true);
   assert.equal(programView(at({ sessions: lifted(1) })).easy.offer, false);
-  assert.equal(dayFromQuery('?day=easy', 3), EASY, 'a link opens it');
+  assert.equal(dayFromQuery('?look=easy', 3), EASY, 'a link opens it');
 });
 
 test('Q: "Short, simple, few lifts." Five lifts, 30 to 60 minutes, one at a time, and the first needs no gear', () => {
   const vm = programView(at({ pick: EASY }));
   assert.equal(easy.items.length, 5);
-  const e = estimates(easy, kit);
-  assert.ok(e.superset === e.straight && e.straight >= 30 && e.straight <= 60, `${e.straight} min`);
-  assert.match(vm.today.header, /^Today, \w+day · Easy day · about \d+ min$/);
+  const [min, paired] = [false, true].map((superset) => planMin(buildSteps(easy, { superset, kit })));
+  assert.ok(min === paired && min >= 30 && min <= 60, `${min} min`);
+  assert.match(vm.today.header, /^Extra, not in the plan · Easy day · about \d+ min$/);
   assert.match(vm.today.meta, /13 sets$/);
   assert.match(vm.today.how, /^5 lifts, one at a time\. Rest 45 to 90 s between sets\.$/);
   assert.equal(easy.items[0].ex, 'bodyweight-squat');
@@ -130,7 +131,7 @@ test('Q: "Am I resting too long, or not enough?" The rest says why it is this lo
 test('Q: "How long till I am done?" Minutes left lead the top bar, start at the promise and only go down', () => {
   const g = under();
   const min = () => leftSec(g.s, g.now()) / 60;
-  assert.ok(Math.abs(min() - estimates(easy, kit).straight) <= 1, 'it starts where the start screen said');
+  assert.ok(Math.abs(min() - planMin(buildSteps(easy, { kit }))) <= 1, 'it starts where the start screen said');
   assert.match(toText(liveView(g.s.view(g.now()))), /^Top bar: \d+ min left · 0 of 13 sets/);
   let last = min();
   for (let n = 0; n < 40 && g.s.phase !== 'done'; n++) {
@@ -143,7 +144,7 @@ test('Q: "How long till I am done?" Minutes left lead the top bar, start at the 
 });
 
 test('Q: "What is the next weight down, and how many reps?" Worked out from the set just done', () => {
-  const row = (o) => ({ kind: 'work', ex: 'db-bench', load: 'each', reps: 10, rir: 2, weight: 20, ...o });
+  const row = (o ) => ({ kind: 'work', ex: 'db-bench', load: 'each', reps: 10, rir: 2, weight: 20, ...o });
   // Brzycki: 12 to failure at 20 lb is 37 - 25 x 17.5 / 20 = 15.1 at 17.5; less the 2 to keep
   assert.equal(repsAt(row(), 17.5), 13);
   assert.equal(repsAt(row(), 20), 10);

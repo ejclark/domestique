@@ -1,4 +1,4 @@
-/** Dumbbell hip thrust. How to read a sheet: index.js. */
+/** Dumbbell hip thrust. How to read a sheet: index.ts. */
 export default {
   id: 'db-hip-thrust',
   job: 'Load the glutes where the hips open: the upper back pivots on the bench and the hips rise to level.',

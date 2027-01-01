@@ -1,11 +1,10 @@
 /**
  * The end of a ride in the page: Pause, hold Finish, Save, each by a finger on the real button, whatever else is going on.
  * Handed over as text.
- * @param {{truth: object, until?: 'paused'|'unsaved'|'saving'|null, back?: boolean}} o until: stop there, for the page to close; back: it has been
+ * @param o until: stop there, for the page to close; back: it has been
  *   closed since, and the ride waits on the finish screen
- * @returns {Promise<{found: object[], said: string|null}>}
- */
-export async function finish({ truth: T, until = null, back = false }) {
+ * */
+export async function finish({ truth: T, until = null, back = false }                                                                          )                                               {
   const w = window.rehearsal;
   const found = [];
   const seen = (e) => Boolean(e?.getClientRects().length);

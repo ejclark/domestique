@@ -1,10 +1,10 @@
 /**
- * Where they said they felt a lift, one short row each, in the body log's own value (../body-log.js): on this phone and nowhere
- * else. A joint is never kept here: that is about pain, and hurt-ask.js keeps it. A question let go by is a row with no place.
+ * Where they said they felt a lift, one short row each, in the body log's own value (../body-log.ts): on this phone and nowhere
+ * else. A joint is never kept here: that is about pain, and hurt-ask.ts keeps it. A question let go by is a row with no place.
  *
  *   felt: [{ at, ex, where: 'glutes' | null }]   oldest first
  */
-import { K } from '../../saved.js';
+import { K } from '../../saved-keys.js';
 import { readBody } from '../body-log.js';
 import { LESSONS } from './lines.js';
 
@@ -12,11 +12,10 @@ import { LESSONS } from './lines.js';
 const KEEP_MS = 60 * 86400000;
 const known = (r) => Number.isFinite(r?.at) && LESSONS[r.ex] && (r.where === null || LESSONS[r.ex].felt.some((f) => f.id === r.where && !f.joint));
 
-/** @param {Storage} storage @returns {{at: number, ex: string, where: string|null}[]} */
-export const readFelt = (storage) => { const { felt } = readBody(storage); return (Array.isArray(felt) ? felt : []).filter(known).sort((a, b) => a.at - b.at); };
+export const readFelt = (storage         )                                                 => { const { felt } = readBody(storage); return (Array.isArray(felt) ? felt : []).filter(known).sort((a, b) => a.at - b.at); };
 
-/** @returns {boolean} whether it is on the phone */
-export function saveFelt(storage, row) {
+/** @returns whether it is on the phone */
+export function saveFelt(storage, row)          {
   if (!known(row)) return false;
   try {
     const felt = [...readFelt(storage).filter((r) => row.at - r.at < KEEP_MS && !(r.at === row.at && r.ex === row.ex)), { at: row.at, ex: row.ex, where: row.where }];

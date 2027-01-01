@@ -9,12 +9,10 @@ import { RULES, known } from './rules.mjs';
 const looksLike = (rule, ride) => `${rule} ${[...new Set(ride.trouble.map((t) => t.kind))].sort().join()}`;
 
 /**
- * @param {{ride: object, found: {rule: string, sec: number, why: string}[]}[]} broken
- * @param {(ride: object) => Promise<{rule: string}[]>} play rides it, says what broke
- * @param {{most?: number, until?: number}} [o] most: how many to look into, the worst first; until: when to stop (Date.now())
- * @returns {Promise<{rule: string, kinds: string[], needs: object[], seed: number, sec: number, why: string, known: object|null, repeats: boolean, times: number, score: number}[]>}
- */
-export async function causes(broken, play, { most = 16, until = Infinity } = {}) {
+ * @param play rides it, says what broke
+ * @param o most: how many to look into, the worst first; until: when to stop (Date.now())
+ * */
+export async function causes(broken                                                                    , play                                            , { most = 16, until = Infinity }                                  = {})                                                                                                                                                                        {
   const seen = new Map();
   for (const { ride, found } of broken) for (const f of found) {
     // only the trouble up to the break can have caused it; the fewest first is the quickest to shrink
@@ -55,8 +53,8 @@ export async function causes(broken, play, { most = 16, until = Infinity } = {})
   return [...out.values()].sort((a, b) => Number(b.repeats) - Number(a.repeats) || b.score - a.score);
 }
 
-/** The night's report: what is new first. @param {object[]} list causes() @param {object} sum the run's own numbers */
-export function report(list, sum) {
+/** The night's report: what is new first. @param list causes() @param sum the run's own numbers */
+export function report(list         , sum       ) {
   const row = (c) => `- **${c.rule}** (${c.score}): ${RULES[c.rule]?.says ?? ''}. ${c.kinds.length ? `Takes ${c.kinds.map((k) => TROUBLE[k].says).join(' + ')}` : 'Takes no trouble at all'}. ${c.times} ride${c.times === 1 ? '' : 's'}; \`--seed ${c.seed}\` at ${c.sec} s: ${c.why}`;
   const [fresh, old, once] = [list.filter((c) => c.repeats && !c.known), list.filter((c) => c.repeats && c.known), list.filter((c) => !c.repeats)];
   return [

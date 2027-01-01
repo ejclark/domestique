@@ -9,7 +9,7 @@
  *
  * Keep COLOR in step with the CSS: it mirrors those rules by hand.
  *
- * CLI: node tools/audit/glance.mjs  prints the walkthrough states (STATES).
+ * CLI: node tools/audit/glance.mts  prints the walkthrough states (STATES).
  */
 import { zoneBarsSvg } from '../../src/zone-bars.js';
 
@@ -64,10 +64,8 @@ function strip(svg, m) {
 
 /**
  * Describe a zone-bars SVG as text rows, top to bottom.
- * @param {string} svg
- * @returns {string}
- */
-export function describe(svg) {
+ * */
+export function describe(svg        )         {
   const items = [];
   for (const m of svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)) {
     const tag = m[1];

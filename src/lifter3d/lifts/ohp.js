@@ -1,6 +1,8 @@
 /** Standing dumbbell shoulder press: from beside the jaw to straight arms overhead, ribs down, hips and knees still. */
-import { SIDES, flat, legTo, hipsAt, hipOver, smooth } from './kit.js';
-import { pressing, braced, levered, reaching, facing, mix } from './family-presses.js';
+import { flat, legTo, hipsAt, hipOver } from './kit.js';
+import { SIDES, facing } from '../rig.js';
+import { smooth, mix } from '../maths.js';
+import { pressing, braced, levered, reaching } from './family-presses.js';
 
 const PRESS = { open: 38, dip: -27, turn: 14, lean: 1, out: 5, apart: 0.025, inward: 5, sweep: 0.35 };
 export default {
@@ -8,12 +10,13 @@ export default {
   beat: { down: 2.2, turn: 0.25, up: 1.4, top: 0.4 },
   bench: null, kg: 11, gear: [{ kind: 'bell', hand: 'L' }, { kind: 'bell', hand: 'R' }], muscles: ['shoulders'],
   work: (s) => levered(s),
-  pose(k, { push, breath }) {
+  wrong: 'He leans back to get the weight up.',
+  pose(k, { push, breath, wrong = 0 }) {
     // with the weights in front of him he stands a degree or two back; under them he is straight. The head waits behind the weights and comes through once they are past the forehead
-    const low = 1 - k, { fill, give } = braced(low, push, breath), pelvis = facing(mix(0.5, -1.5, k) + 0.5 * push), b = reaching(k), past = smooth(0.36, 0.95, k);
+    const low = 1 - k, { fill, give } = braced(low, push, breath), pelvis = facing(mix(0.5, -1.5, k) + 0.5 * push + 9 * wrong), b = reaching(k), past = smooth(0.36, 0.95, k);
     return {
-      hips: hipsAt(hipOver([0, 0.0715], mix(4.8, 6, k) + 0.4 * push, 5.5), pelvis), pelvis,
-      chest: facing(mix(2.6, 0, k) + 0.9 * fill - 0.8 * give + 0.7 * push), head: facing(mix(4.5, -7, past) + 1.5 * push * (1 - past)),
+      hips: hipsAt(hipOver([wrong * -0.035, 0.0715], mix(4.8, 6, k) + 0.4 * push, 5.5), pelvis), pelvis,
+      chest: facing(mix(2.6, 0, k) + 0.9 * fill - 0.8 * give + 0.7 * push + 17 * wrong), head: facing(mix(4.5, -7, past) + 1.5 * push * (1 - past)),
       blades: { back: b.back, up: b.up - 2.2 * give + 0.8 * fill },
       arms: Object.fromEntries(SIDES.map((s) => [s, pressing(s, low, PRESS)])), legs: Object.fromEntries(SIDES.map((s) => [s, legTo(s, flat(s, 0, 0.125, 10))])),
     };

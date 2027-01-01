@@ -1,14 +1,13 @@
 /**
  * Words for writing a lift down as motion for the 3D lifter (../README.md has the rig's own pose shape).
- * A lift is data in its own file beside this one: see index.js for the shape. Nothing here draws.
+ * A lift is data in its own file beside this one: see index.ts for the shape. Nothing here draws.
  *
  * Directions are the lifter's own: f forward (the way he faces), u up, o out to that arm's or leg's own side.
  * Built the way the rig builds a body: he faces -x. A lift that faces the head end is turned as a whole by spin().
  */
-import { add, sub, mul, dot, mix, clamp, smooth, rad, deg, unit, len, turn, qmul, about } from '../maths.js';
-import { SIDES, sign, facing, planted } from '../rig.js';
+import { add, sub, mul, clamp, smooth, rad, unit, len, turn, qmul, about } from '../maths.js';
+import { SIDES, sign, planted } from '../rig.js';
 
-export { add, sub, mul, dot, mix, clamp, smooth, rad, deg, unit, len, turn, qmul, about, SIDES, sign, facing, planted };
 /** Metres in one unit of the technique sheets' drawings (a plate is 45 cm and 41 units wide). */
 export const UNIT = 0.45 / 41;
 /** The ankle joint over a flat sole, metres. */
@@ -23,9 +22,9 @@ export const swung = (s, ahead, wide = 0) => { const [a, w] = [rad(ahead), rad(w
 
 /**
  * An arm by its two bones' directions, so its joint angles are exactly these whatever the trunk does.
- * @param {number[]} upper way the upper arm points, shoulder to elbow @param {number[]} fore elbow to wrist
+ * @param upper way the upper arm points, shoulder to elbow @param fore elbow to wrist
  */
-export const limb = (upper, fore, more = {}) => {
+export const limb = (upper          , fore          , more = {}) => {
   const [u, f] = [unit(upper), unit(fore)];
   const elbow = (S, a) => add(S, mul(u, a.l1)), wrist = (S, a) => add(elbow(S, a), mul(f, a.l2));
   return { wrist, pole: (S, a) => { const v = sub(elbow(S, a), mul(add(S, wrist(S, a)), 0.5)); return len(v) > 1e-5 ? v : [1, 0, 0]; }, curl: 1, level: 1, ...more };
@@ -42,12 +41,12 @@ export const flat = (s, x, out, toes = 12) => ({ ankle: [x, SOLE, sign(s) * out]
  * Under 0 the heel sinks below the ball (off a plate's edge).
  */
 const BALL = [0.0053, -SOLE, 0.135]; // ball of the foot from the ankle joint at rest, +x being the left foot's outside, its sole
-export function onBall(s, x, out, lift, { toes = 8, height = 0 } = {}) {
+export function onBall(s, x, out, lift, { toes = 8, height = 0 }                                     = {}) {
   const foot = planted(s, toes, lift), r = turn(foot, [sign(s) * BALL[0], BALL[1], BALL[2]]);
   return { ankle: sub([x, height, sign(s) * out], r), foot };
 }
 /** A leg from a foot: the knee goes over the toes, `apart` further out. */
-export const legTo = (s, foot, { ahead = 1, up = 0.35, apart = 0.12 } = {}) => ({ pole: [-ahead, up, sign(s) * apart], ...foot });
+export const legTo = (s, foot, { ahead = 1, up = 0.35, apart = 0.12 }                                                  = {}) => ({ pole: [-ahead, up, sign(s) * apart], ...foot });
 /** The hip joint from the middle of the hips at rest (no left-right part). Read off body.json. */
 export const JOINT = [0, -0.0113, 0.0395];
 /** The spot in the pelvis the lifts steer by, 2 cm behind that joint: their numbers were set by it, and his middle stays where they put it. */

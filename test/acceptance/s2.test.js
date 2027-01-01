@@ -27,7 +27,7 @@ test('Q1 "I have no sensors. Is there one obvious tap to see what this does?" A 
   const label = /<button id="show-ride"[^>]*>([\s\S]*?)<\/button>/.exec(html)[1].replace(/<[^>]+>/g, ' ');
   assert.match(label, /about 2 minutes/); // the show plays SHOW_SEC (2:10), not the quick plan's 3:20
   assert.match(label, /no sensors/i);
-  assert.match(html, /<script type="module" src="src\/show\.js/);
+  assert.match(html, /<script type="module" src="src\/show\.[jt]s/);
 });
 
 test('Q2 "What does Show me a ride do? Will it mess up my ride history?" (task start-04) The start screen answers both', () => {
@@ -77,7 +77,8 @@ test('Q5 "How does it end?" The show rider stops after SHOW_SEC, which ends the 
 
 test('Q6 "Will it talk on my iPhone?" Speech is primed from the tap, and the show needs no Bluetooth', () => {
   const said = [];
-  const fake = { speechSynthesis: { speak: (u) => said.push(u) }, SpeechSynthesisUtterance: class { constructor(t) { this.text = t; } } };
+  const fake = { speechSynthesis: { speak: (u) => said.push(u) }, SpeechSynthesisUtterance: class {
+                     constructor(t) { this.text = t; } } };
   assert.equal(primeSpeech(fake), true);
   assert.equal(said.length, 1);
   assert.equal(primeSpeech({}), false, 'no speech engine: no crash');

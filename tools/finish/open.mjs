@@ -1,11 +1,11 @@
-/** The made-up lifter's last workout, brought to its end on a real page: for the pictures (shoot.mjs) and the browser check (tools/e2e/lift-end.mjs). PRETEND. */
-import { K } from '../../src/saved.js';
+/** The made-up lifter's last workout, brought to its end on a real page: for the pictures (shoot.mts) and the browser check (tools/e2e/lift-end.mts). PRETEND. */
+import { K } from '../../src/saved-keys.js';
 
 export const SIZES = { laptop: [1440, 789, 1], mac: [1512, 860, 1], tv: [1920, 1080, 1], phone: [412, 785, 2, true], side: [785, 360, 2, true] };
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-/** Up to the summary on a real page. @param {object} p a page of its own (cdp.page) @param {string} base @param {ReturnType<typeof import('./seed.mjs').seedOf>} seed @param {{size?: string, theme?: string, open?: boolean, left?: boolean}} [o] open: only to the workout left open; left: with sets still to do @returns {Promise<object>} the page */
-export async function finishOn(p, base, seed, { size = 'laptop', theme = 'night', open = false, left = false } = {}) {
+/** Up to the summary on a real page. @param p a page of its own (cdp.page) @param o open: only to the workout left open; left: with sets still to do @returns the page */
+export async function finishOn(p       , base        , seed                                                , { size = 'laptop', theme = 'night', open = false, left = false }                                                                  = {})                 {
   const [width, height, deviceScaleFactor, mobile = false] = SIZES[size];
   await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile, screenWidth: width, screenHeight: height });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const Real = Date, off = ${seed.now} - Real.now(); globalThis.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [Real.now() + off])); } static now() { return Real.now() + off; } }; })();` });
@@ -29,8 +29,8 @@ export async function finishOn(p, base, seed, { size = 'laptop', theme = 'night'
   return p;
 }
 
-/** Where "Don't count this workout" stands. @returns {Promise<{good: boolean, over: string[]}>} good: in view, over no words and no figure, and far from Done */
-export async function quietButton(p) {
+/** Where "Don't count this workout" stands. @returns good: in view, over no words and no figure, and far from Done */
+export async function quietButton(p)                                           {
   const seen = await p.evaluate(`(() => {
     const at = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom }; }, letters = (e) => { const b = at(e), air = e.textContent ? (b.b - b.y) * 0.18 : 0; return { ...b, y: b.y + air, b: b.b - air }; }, hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
     const not = document.getElementById('sum-not'), me = at(not), done = at(document.getElementById('again')), words = document.createRange(); words.selectNodeContents(document.getElementById('sum-title'));

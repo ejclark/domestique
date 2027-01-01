@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * A picture round for ride views: riders look at phone pictures (view-shots.mjs), one agent answering as a panel
+ * A picture round for ride views: riders look at phone pictures (view-shots.mts), one agent answering as a panel
  * of three, and the answers are graded against keys written from the ride's facts before anyone saw a screen.
  *
- *   node tools/ux-eval/view-round.mjs prompt --bank bank.json --shots <dir> --out <dir> [--expert] [--glance]
- *   node tools/ux-eval/view-round.mjs grade  --bank bank.json --out <dir> [--label name] [--json]
+ *   node tools/ux-eval/view-round.mts prompt --bank bank.json --shots <dir> --out <dir> [--expert] [--glance]
+ *   node tools/ux-eval/view-round.mts grade  --bank bank.json --out <dir> [--label name] [--json]
  *
  * prompt writes <out>/prompt.md (no keys, pictures under opaque names) and prints the one line to spawn a rider
  * with; the panel writes <out>/r1.json to r3.json ([{id, answer, ease, ...}]). --glance tells riders they get one
@@ -31,17 +31,16 @@ const HABITS = ['skims: the biggest thing first, then gives up', 'reads carefull
 /** One line of the coach's voice, as heard. */
 const heardLine = (h) => (h?.length ? `Just heard: ${h.map((x) => `"${x.text}" (${x.ago} s ago)`).join(' ')}` : 'Heard nothing in the last 20 seconds.');
 
-/** Grade one answer against its key. @param {{must: string[][], mustNot?: string[]}} task @param {string} answer */
-export function passes(task, answer) {
+/** Grade one answer against its key. */
+export function passes(task                                        , answer        ) {
   const has = (re) => new RegExp(re, 'i').test(answer);
   return task.must.every((g) => g.some(has)) && !(task.mustNot ?? []).some(has);
 }
 
 /**
  * Task success and ease over a panel's replies.
- * @param {object[]} tasks @param {Array<Array<{id: string, answer: string, ease: number}>>} riders
- */
-export function gradeRound(tasks, riders) {
+ * */
+export function gradeRound(tasks         , riders                                                          ) {
   const rows = tasks.map((t) => {
     const got = riders.map((r) => r.find((x) => x.id === t.id)).filter(Boolean);
     return { id: t.id, kind: t.kind, asked: t.question, key: t.key, pass: got.filter((a) => passes(t, a.answer)).length, n: got.length, ease: got.reduce((s, a) => s + a.ease, 0) / Math.max(1, got.length), answers: got.map((a) => ({ ok: passes(t, a.answer), ease: a.ease, answer: a.answer })) };

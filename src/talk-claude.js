@@ -9,9 +9,9 @@
  * no dependencies (ADR 0008).
  */
 import { POWER_ZONES } from './zones.js';
-import { saidTime } from './talk.js';
+import { lengthSaid } from './kit/time/clock.js';
 import { notForClaude } from './key-kind.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const CLAUDE_KEY = K.claude;
 /** The medium model, Eric's pick (Dec 21). Prices per million tokens from the Claude models page, Dec 2026. */
@@ -23,16 +23,14 @@ const TIMEOUT_MS = 12000;
 /** Exchanges sent along: enough to hold a conversation and the numbers read out in it, without growing all ride. */
 export const KEEP = 12;
 
-/** @param {Storage} storage @returns {string|null} */
-export const loadClaude = (storage) => storage.getItem(CLAUDE_KEY) || null;
-/** @param {Storage} storage @param {string} key an empty key keeps nothing */
-export function saveClaude(storage, key) {
+export const loadClaude = (storage         )              => storage.getItem(CLAUDE_KEY) || null;
+/** @param key an empty key keeps nothing */
+export function saveClaude(storage         , key        ) {
   const k = String(key ?? '').trim();
   if (k) storage.setItem(CLAUDE_KEY, k);
   else storage.removeItem(CLAUDE_KEY);
 }
-/** @param {Storage} storage */
-export const forgetClaude = (storage) => storage.removeItem(CLAUDE_KEY);
+export const forgetClaude = (storage         ) => storage.removeItem(CLAUDE_KEY);
 
 export const SYSTEM = `You are Domestique, a calm cycling coach talking out loud with a rider in the middle of an indoor ride. Your words are read by a phone's voice into a headset.
 
@@ -56,18 +54,18 @@ You may have spoken first with a question. Their next words may answer it, even 
 /** In place of what was heard, when the coach is to speak first. */
 export const START_TALK = `The rider has been quiet for a while on an easy stretch. Speak first: one short, easy question, under 20 words, that picks up something they said earlier or helps the ride. Ask nothing they already answered. If nothing fits, reply with exactly SKIP.`;
 
-/** The live numbers as one compact line. @param {ReturnType<import('./talk.js').talkFacts>} f */
-export function factsLine(f) {
+/** The live numbers as one compact line. */
+export function factsLine(f                                                  ) {
   const bits = [
     f.watts === null ? `power: no reading; FTP ${f.ftp} W, power zones 2 to 7 start at ${POWER_ZONES.slice(1).map((z) => Math.round(z.lo * f.ftp)).join(', ')} W` : `power ${f.watts} W${f.zone >= 0 ? `, zone ${f.zone + 1} ${POWER_ZONES[f.zone].name}, ${f.pct}% of FTP ${f.ftp} W` : ''}`,
     f.hold && f.hold.state !== 'rest' ? `hold ${f.hold.text} ${f.hold.unit}` : '',
     f.hr === null ? `heart rate: no reading; max ${f.maxHr}` : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
     f.rpm === null ? '' : `cadence ${f.rpm}`,
     f.avgWatts === null ? '' : `average power ${f.avgWatts} W`,
-    `ridden ${saidTime(f.elapsedMs)}`,
-    f.step ? `now ${f.step.name}, ${saidTime(f.stepLeftMs)} left; workout ${saidTime(f.planLeftMs)} left` : 'no workout set',
+    `ridden ${lengthSaid(f.elapsedMs)}`,
+    f.step ? `now ${f.step.name}, ${lengthSaid(f.stepLeftMs)} left; workout ${lengthSaid(f.planLeftMs)} left` : 'no workout set',
     `target ${f.band.join(' to ')} ${f.mode === 'hr' ? 'bpm' : 'W'}`,
-    f.next ? `next ${f.next.name}, ${saidTime(f.next.ms)}` : '',
+    f.next ? `next ${f.next.name}, ${lengthSaid(f.next.ms)}` : '',
     f.paused ? 'paused' : '',
   ];
   return bits.filter(Boolean).join('; ');
@@ -76,10 +74,10 @@ export function factsLine(f) {
 /**
  * The Messages API body. Thinking can't be turned off on this model, so effort is low and max_tokens leaves room
  * for it; past turns go as plain words, never thinking blocks.
- * @param {{said: string, facts: object, history: {said: string, reply: string}[], open?: boolean, starting?: boolean, aside?: string[]}} o aside: lines heard since
+ * @param o aside: lines heard since
  *   the last reply that nobody answered; open: from the open mic; starting: the coach speaks first; unheard: the last reply was cut off before he heard it
  */
-export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }) {
+export function askRequest({ said, facts, history, open = false, starting = false, aside = [], unheard = null }                                                                                                                                              ) {
   const also = aside.length ? `Heard just before, and not answered (maybe not meant for you): ${aside.join('. ')}.\n` : '';
   const lost = unheard ? 'The rider never heard your last answer: you stopped when they went on talking. If it still matters, give it now with this one.\n' : '';
   const past = history.slice(-KEEP).flatMap((h) => [{ role: 'user', content: h.said ? `Heard: ${h.said}` : '(The rider was quiet, so you spoke first.)' }, { role: 'assistant', content: h.reply }]);
@@ -92,11 +90,11 @@ export function askRequest({ said, facts, history, open = false, starting = fals
   };
 }
 
-/** Words a voice can read: no markdown, no dashes, units spelled out. @param {string} t */
-const spoken = (t) => t.replace(/[*_`#]+/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/(\d)\s?W\b/g, '$1 watts').replace(/\bbpm\b/g, 'beats').replace(/\s+/g, ' ').trim();
+/** Words a voice can read: no markdown, no dashes, units spelled out. */
+export const spoken = (t        ) => t.replace(/[*_`#]+/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/(\d)\s?W\b/g, '$1 watts').replace(/\bbpm\b/g, 'beats').replace(/\s+/g, ' ').trim();
 
-/** A 200 answer as words to say, or why there are none. @param {object} json */
-export function readReply(json) {
+/** A 200 answer as words to say, or why there are none. */
+export function readReply(json       ) {
   const usage = json?.usage;
   const text = spoken((json?.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(' '));
   if (json?.stop_reason === 'refusal') return { error: 'declined', usage };
@@ -108,10 +106,8 @@ const STATUS = { 401: 'key', 403: 'key', 402: 'limit', 429: 'limit', 400: 'reque
 
 /**
  * One call, never retried: a late answer is no use mid-ride.
- * @param {string} key @param {object} body @param {{fetchImpl?: typeof fetch, timeoutMs?: number}} [o]
- * @returns {Promise<{text?: string, error?: string, status?: number, usage?: object}>}
- */
-export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+ * */
+export async function askClaude(key        , body       , { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS }                                                 = {})                                                                           {
   try {
     const res = await fetchImpl(URL_, {
       method: 'POST',
@@ -133,9 +129,8 @@ export async function askClaude(key, body, { fetchImpl = globalThis.fetch, timeo
 
 /**
  * "Test the connection": one tiny question, and the result in words.
- * @param {string} key @param {{fetchImpl?: typeof fetch}} [o] @returns {Promise<{ok: boolean, text: string, usage?: object}>}
- */
-export async function testClaude(key, o) {
+ * */
+export async function testClaude(key        , o                             )                                                      {
   const r = await askClaude(key, { model: MODEL, max_tokens: 1000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Reply with the one word: ready' }] }, o);
   return r.text ? { ok: true, text: 'Connected. Start a ride and just talk: the mic comes on by itself.', usage: r.usage } : { ok: false, error: r.error, text: WHY[r.error] ?? WHY.busy, usage: r.usage };
 }
@@ -143,9 +138,8 @@ export async function testClaude(key, o) {
 /**
  * A pasted key, from Settings or the preflight row: looked at, tested, then kept. One that Claude turns down isn't kept, so the key
  * before it stays; one with no credit left, or no signal to test it, is.
- * @param {Storage} storage @param {string} raw @param {{fetchImpl?: typeof fetch}} [o] @returns {Promise<{ok: boolean, kept: boolean, untested?: boolean, text: string}>}
- */
-export async function tryClaude(storage, raw, o) {
+ * */
+export async function tryClaude(storage         , raw        , o                             )                                                                          {
   const key = String(raw ?? '').trim();
   const why = key ? notForClaude(key) : 'Paste your key first.';
   if (why) return { ok: false, kept: false, text: why };
@@ -155,8 +149,8 @@ export async function tryClaude(storage, raw, o) {
   return { ok: r.ok, kept: true, untested: ['offline', 'slow', 'busy'].includes(r.error), text: r.ok ? `${r.text} That test cost ${costSaid(costUsd(r.usage))}.` : r.text };
 }
 
-/** Money in words: under a cent reads as that, not as $0.00. @param {number} usd */
-export const costSaid = (usd) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
+/** Money in words: under a cent reads as that, not as $0.00. */
+export const costSaid = (usd        ) => (usd < 0.01 ? 'under 1 cent' : `about ${Math.round(usd * 100)} cents`);
 
 /** What went wrong, and what to do, in words. */
 export const WHY = {
@@ -172,5 +166,5 @@ export const WHY = {
   empty: 'Claude sent an empty answer. Try again.',
 };
 
-/** Dollars for one answer, from the tokens the API counted. @param {{input_tokens?: number, output_tokens?: number}} [u] */
-export const costUsd = (u) => ((u?.input_tokens ?? 0) * PRICE.in + (u?.output_tokens ?? 0) * PRICE.out) / 1e6;
+/** Dollars for one answer, from the tokens the API counted. */
+export const costUsd = (u                                                  ) => ((u?.input_tokens ?? 0) * PRICE.in + (u?.output_tokens ?? 0) * PRICE.out) / 1e6;

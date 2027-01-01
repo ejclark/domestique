@@ -4,9 +4,9 @@
  * come from is said first ("lift them out of the cradles and set them
  * beside your feet"), and picking them up off the floor is its own step
  * ("Squat down to pick them up, stand tall"), so riders don't read it as
- * rep 1. The EZ curl's floor squat (moves/ez-curl.js) showed this figure
+ * rep 1. The EZ curl's floor squat (moves/ez-curl.ts) showed this figure
  * reads well squatting with the hips low and the back flat, so the bench
- * end pick-up (figure-arms.js dbPickPose) gives way to the floor here.
+ * end pick-up (figure-arms.ts dbPickPose) gives way to the floor here.
  * Side view; the figure faces right.
  */
 import { gear } from './rig.js';
@@ -25,7 +25,7 @@ export function dbFloorPick(wrist = DB_FLOOR) {
 }
 
 /** Dumbbells lying on the floor at the hands (or at DB_FLOOR): the near one bright, the far one dim. */
-export const floorDbs = (at = DB_FLOOR, { scale = 1 } = {}) => [
+export const floorDbs = (at = DB_FLOOR, { scale = 1 }                     = {}) => [
   ...dumbbell(add(at, [-3, 0]), { faint: true, scale }),
   ...dumbbell(at, { scale }),
 ];

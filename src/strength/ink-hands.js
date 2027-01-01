@@ -1,6 +1,6 @@
 /**
  * Hands in ink, seen from the side the lifter stands: one drawing for each way
- * of holding a weight (grips.js). Every hand is built about the wrist point,
+ * of holding a weight (grips.ts). Every hand is built about the wrist point,
  * where the weight hangs, and turns with the forearm; neither ever moves.
  *
  * near hands are on the lifter's side nearest you, so what you see of one is:
@@ -129,7 +129,7 @@ const REACH = 11.6;
  * round a bench leg or a post), bar, band, load (what is in it: [] for nothing),
  * tone: 'body' | 'far' | 'ghost' }.
  */
-export function hand(j, side, { grip = 'open', half = false, load = [], bar = false, band = false, tone = 'body' } = {}) {
+export function hand(j, side, { grip = 'open', half = false, load = [], bar = false, band = false, tone = 'body' }                                                                                              = {}) {
   const mark = markOf(load);
   const held = band || (bar && tone !== 'body') || (load.length > 0 && !(mark && !mark.onHips && len(sub(mark.at, j[side].wrist)) > REACH));
   if (grip === 'hold') return palmIn(j, side, tone, null);

@@ -18,7 +18,7 @@
  * the page is on screen. A checkbox in Settings turns buzzing off.
  */
 
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.buzz;
 
@@ -37,15 +37,14 @@ export const BUZZ = {
   ui: [8],
   alert: [200],
 };
+                                     
 
 let on = true;
 
 /**
  * The buzz for the start of a step.
- * @param {'work'|'rest'|'warmup'|'cooldown'|string|undefined} kind
- * @returns {keyof BUZZ}
- */
-export function stepBuzz(kind) {
+ * */
+export function stepBuzz(kind                                                    )       {
   if (kind === 'work') return 'work';
   if (kind === 'rest') return 'rest';
   return 'steady';
@@ -53,10 +52,9 @@ export function stepBuzz(kind) {
 
 /**
  * The buzz that goes with a spoken nudge.
- * @param {'up'|'down'|null|undefined} dir up = push harder, down = ease off
- * @returns {keyof BUZZ|null}
- */
-export function nudgeBuzz(dir) {
+ * @param dir up = push harder, down = ease off
+ * */
+export function nudgeBuzz(dir                            )            {
   if (dir === 'up') return 'push';
   if (dir === 'down') return 'ease';
   return null;
@@ -64,10 +62,9 @@ export function nudgeBuzz(dir) {
 
 /**
  * Buzz a named pattern, if buzzing is on and the phone can.
- * @param {keyof BUZZ|null} name
- * @returns {boolean} whether a buzz was asked for
+ * @returns whether a buzz was asked for
  */
-export function buzz(name) {
+export function buzz(name           )          {
   const pattern = name && BUZZ[name];
   const vibrate = globalThis.navigator?.vibrate;
   if (!on || !pattern || typeof vibrate !== 'function') return false;
@@ -83,9 +80,8 @@ export const buzzOn = () => on;
 
 /**
  * Read the saved switch and wire the Settings checkbox (id buzz-on).
- * @param {Storage} storage
- */
-export function setupHaptics(storage) {
+ * */
+export function setupHaptics(storage         ) {
   on = storage.getItem(KEY) !== 'off';
   const box = globalThis.document?.getElementById('buzz-on');
   if (!box) return;

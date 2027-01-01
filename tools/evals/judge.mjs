@@ -3,9 +3,9 @@
  * Model-as-judge eval for the coach's spoken lines: a capability eval for
  * what code can't grade (is this line clear, calm, usable mid-effort?).
  *
- *   node tools/evals/judge.mjs --render --out <dir> [--n 40] [--seed 7]
+ *   node tools/evals/judge.mts --render --out <dir> [--n 40] [--seed 7]
  *       writes <dir>/prompt.md (rubric + lines, for a judge agent) and <dir>/lines.json
- *   node tools/evals/judge.mjs --score <dir>/lines.json a.json [b.json]
+ *   node tools/evals/judge.mts --score <dir>/lines.json a.json [b.json]
  *       per criterion: pass rate with a 95% interval; with two judges, their
  *       agreement (Cohen's kappa), which says how far to trust the rates
  *
@@ -68,8 +68,8 @@ async function render(out, n, seed) {
   console.log(`${pool.length} distinct lines from ${seen.size} -> ${out}/prompt.md`);
 }
 
-/** Score one or two judges' answers. @returns {{criteria: object[], lines: number}} */
-export function score(lines, judges) {
+/** Score one or two judges' answers. */
+export function score(lines, judges)                                     {
   const criteria = RUBRIC.map((c) => {
     const per = judges.map((j) => lines.map((l) => (j.find((a) => a.n === l.n)?.[c.id] ? 1 : 0)));
     const pass = per[0].reduce((s, x) => s + x, 0);

@@ -15,10 +15,11 @@
  */
 
 import { missJudge, missNext } from './missed.js';
-import { bandOf, stepName, hrGuided } from './plan.js';
-import { clock } from './zones.js';
+import { bandOf, stepName, hrGuided, easierOk } from './plan.js';
+import { gone, left } from './kit/time/clock.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, shareIn, ZONES, ENGINE } from './zone-style.js';
+import { NONE, sits, whole } from './kit/read/reading.js';
 
 const LO = 0.4; // share of FTP at the left of every bar
 const HI = 1.4; // and at the right
@@ -42,6 +43,7 @@ const CHIP_STATE = { ok: 'on', under: 'under', over: 'over', hot: 'over' };
 export function stepVerdict(kind, avg, [lo, hi]) {
   if (avg === null || !Number.isFinite(avg)) return null;
   if (kind === 'rest') return avg > hi * 1.05 ? 'hot' : avg > hi ? 'high' : 'ok';
+  if (avg < lo && easierOk(kind)) return 'ok'; // a cool-down: easier is fine
   if (avg < lo * 0.97) return 'under';
   if (avg > hi * 1.03) return 'over';
   if (avg < lo) return 'low';
@@ -55,7 +57,7 @@ export function stepVerdict(kind, avg, [lo, hi]) {
  * average held the first seconds at 190 W, so the row read "too hard so far"
  * beside a live "on target" at 94 W). The first 30 s are the ease-down: the
  * coach's own longest wait before calling a reading out of band
- * (coach.js outAfterMs.hr, 30 s), so this row never judges a rest before the
+ * (coach.ts outAfterMs.hr, 30 s), so this row never judges a rest before the
  * coach would. The last 15 s before an interval are for spinning up, as in
  * workout.js's rest call-out, so they aren't judged either. Both scale with
  * the plan's pace (the quick demo runs at a fifth).
@@ -65,12 +67,12 @@ export const REST_SPIN_MS = 15000;
 
 /**
  * Average watts over the judged part of a rest, or null while there is none yet.
- * @param {[number, number|null, number|null][]} pts [ms into step, watts, bpm]
- * @param {number} ms the rest's length
- * @param {number} [pace] the plan's pace (1, or the quick demo's)
- * @param {boolean} [spinUp] an interval follows, so its last seconds are for spinning up
+ * @param pts [ms into step, watts, bpm]
+ * @param ms the rest's length
+ * @param pace the plan's pace (1, or the quick demo's)
+ * @param spinUp an interval follows, so its last seconds are for spinning up
  */
-export function restAvg(pts, ms, pace = 1, spinUp = true) {
+export function restAvg(pts                                      , ms        , pace         = 1, spinUp          = true) {
   const from = REST_EASE_MS * pace;
   const to = spinUp ? ms - REST_SPIN_MS * pace : Infinity;
   const w = pts.filter((p) => p[0] >= from && p[0] < to && Number.isFinite(p[1])).map((p) => p[1]);
@@ -85,28 +87,26 @@ export const NEAR = { low: 'just under', high: 'just over' };
 
 /** Sums per step, kept by the workout once a second. */
 export class StepLog {
+                                                                                                                                                
   constructor() {
-    /** @type {Map<number, {w: number, wn: number, h: number, hn: number, inn: number, n: number, pts: [number, number|null, number|null][]}>} */
     this.steps = new Map();
   }
 
   /**
    * Add one second of riding to a step.
-   * @param {number} idx step index
-   * @param {{watts?: number|null, hr?: number|null}} live
-   * @param {[number, number]} band the step's power target in watts
-   * @param {string} kind
-   * @param {number} [at] time into the step, ms (for the row's lines)
+   * @param idx step index
+   * @param band the step's power target in watts
+   * @param at time into the step, ms (for the row's lines)
    */
-  add(idx, live, band, kind, at = null) {
+  add(idx        , live                                         , band                  , kind        , at         = null) {
     const s = this.steps.get(idx) ?? { w: 0, wn: 0, h: 0, hn: 0, inn: 0, n: 0, pts: [] };
     s.n += 1;
     if (at !== null) s.pts.push([at, Number.isFinite(live.watts) ? live.watts : null, Number.isFinite(live.hr) ? live.hr : null]);
     if (Number.isFinite(live.watts)) {
       s.w += live.watts;
       s.wn += 1;
-      const ok = kind === 'rest' ? live.watts <= band[1] : live.watts >= band[0] && live.watts <= band[1];
-      if (ok) s.inn += 1;
+      const where = sits(live.watts, band).at;
+      if (where === 'on' || (easierOk(kind) && where === 'under')) s.inn += 1;
     }
     if (Number.isFinite(live.hr)) {
       s.h += live.hr;
@@ -115,13 +115,12 @@ export class StepLog {
     this.steps.set(idx, s);
   }
 
-  /** The step's samples, [ms into step, watts, bpm]. @param {number} idx */
-  points(idx) {
+  /** The step's samples, [ms into step, watts, bpm]. */
+  points(idx        ) {
     return this.steps.get(idx)?.pts ?? [];
   }
 
-  /** @param {number} idx */
-  avg(idx) {
+  avg(idx        ) {
     const s = this.steps.get(idx);
     if (!s) return { watts: null, hr: null, inPct: null };
     return {
@@ -134,13 +133,9 @@ export class StepLog {
 
 /**
  * The rows to draw, from the plan and the log.
- * @param {import('./plan.js').Plan} plan
- * @param {StepLog} log
- * @param {number} ftp
- * @param {number} [maxHr] for each step's heart-rate guide
- * @returns {{name: string, state: 'done'|'now'|'next', kind: string, band: [number, number], hrBand: [number, number]|null, lift: number, ms: number, left: number, watts: number|null, hr: number|null, inPct: number|null, verdict: string|null, hrVerdict: string|null}[]}
- */
-export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
+ * @param maxHr for each step's heart-rate guide
+ * */
+export function storyRows(plan                          , log         , ftp        , maxHr         = 0, live = null)                                                                                                                                                                                                                                                                   {
   let t0 = 0;
   return plan.steps.map((step, i) => {
     const start = t0;
@@ -168,8 +163,8 @@ export function storyRows(plan, log, ftp, maxHr = 0, live = null) {
 /** A finished interval's verdict in the head's words. */
 export const HEAD_WORD = { ok: 'on target', low: 'just under', high: 'just over', under: 'under target', over: 'over target', hot: 'too hard' };
 
-/** "1", "1 and 2", "1, 2 and 3". @param {string[]} a */
-const andList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+/** "1", "1 and 2", "1, 2 and 3". */
+const andList = (a          ) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 /** An interval's number from its name ("Interval 2 of 3"), or its place among the work steps. */
 const repNo = (r, i) => r.name?.match(/^Interval (\d+)/)?.[1] ?? String(i + 1);
 
@@ -181,12 +176,11 @@ const repNo = (r, i) => r.name?.match(/^Interval (\d+)/)?.[1] ?? String(i + 1);
  * "Intervals 1 and 3 on target, interval 2 just over". Past three in one
  * group it counts ("4 intervals on target"): a long list is read, not glanced.
  * Near misses keep their own words, never folded into "on target" (live-12).
- * @param {ReturnType<typeof storyRows>} rows
- */
-export function storyHead(rows) {
+ * */
+export function storyHead(rows                              ) {
   if (rows.length && rows[0].kind === 'free') {
     const last = rows[rows.length - 1];
-    return `${clock(last.t0 + last.ms - last.left)} so far`;
+    return `${gone(last.t0 + last.ms - last.left)} so far`;
   }
   const work = rows.filter((r) => r.kind === 'work');
   const done = work.filter((r) => r.state === 'done');
@@ -209,9 +203,8 @@ const MARK = { ok: '\u2713', low: '\u25BC', high: '\u25B2', under: '!', over: '!
  * key): the interval numbers, then each mark the chart shows, in words.
  * "!" says which side when only one side is shown, else "well off target".
  * '' on a free ride (no intervals, no marks).
- * @param {ReturnType<typeof storyRows>} rows
- */
-export function chartMarks(rows) {
+ * */
+export function chartMarks(rows                              ) {
   const work = rows.filter((r) => r.kind === 'work');
   if (!work.length) return '';
   const nos = work.map((r, i) => repNo(r, i)).join(' ');
@@ -232,11 +225,10 @@ export const BLOCK_MS = 10 * 60 * 1000;
 /**
  * Rows for a ride with no plan (how Eric rides: hard, by feel, for 90 min):
  * one per ten minutes so far, the last one "now".
- * @param {StepLog} log blocks by index, points by ms into the block
- * @param {number} elapsed ms ridden
- * @param {object|null} live
- */
-export function freeRows(log, elapsed, live = null) {
+ * @param log blocks by index, points by ms into the block
+ * @param elapsed ms ridden
+ * */
+export function freeRows(log         , elapsed        , live             = null) {
   const n = Math.max(1, Math.ceil((elapsed + 1) / BLOCK_MS));
   return Array.from({ length: n }, (_, i) => {
     const state = i === n - 1 ? 'now' : 'done';
@@ -253,10 +245,8 @@ export function freeRows(log, elapsed, live = null) {
 
 /**
  * Which heart-rate engine a stretch mostly used, and how much of it: "mostly lactate building (64% in Z4)".
- * @param {number[]} hrs
- * @param {number} maxHr
- */
-export function engineLine(hrs, maxHr) {
+ * */
+export function engineLine(hrs          , maxHr        ) {
   const ok = hrs.filter((h) => Number.isFinite(h));
   if (!ok.length || !maxHr) return '';
   const counts = ZONES.hr.map((_, i) => shareIn(ok, 'hr', maxHr, i) ?? 0);
@@ -264,10 +254,10 @@ export function engineLine(hrs, maxHr) {
   return `heart rate mostly in Z${top + 1} (${Math.round(counts[top] * 100)}%): ${ENGINE[top]}`;
 }
 
-/** Position on the shared power scale, 0 to 100. @param {number} w @param {number} ftp */
-export const barPct = (w, ftp) => Math.max(0, Math.min(100, ((w / ftp - LO) / (HI - LO)) * 100));
+/** Position on the shared power scale, 0 to 100. */
+export const barPct = (w        , ftp        ) => Math.max(0, Math.min(100, ((w / ftp - LO) / (HI - LO)) * 100));
 
-const round = (v) => (v === null || v === undefined ? '--' : String(Math.round(v)));
+const round = (v) => String(whole(v) ?? NONE);
 const CW = 360; // chart width, SVG units
 const P = [6, 92]; // power lane top and bottom
 const HRL = [104, 150]; // heart-rate lane
@@ -277,11 +267,8 @@ const f = (n) => n.toFixed(1);
 
 /**
  * The whole ride as one chart: zone stripes, the workout corridor, your lines.
- * @param {ReturnType<typeof storyRows>} rows
- * @param {number} ftp
- * @param {number} maxHr
- */
-export function rideSvg(rows, ftp, maxHr) {
+ * */
+export function rideSvg(rows                              , ftp        , maxHr        ) {
   const total = rows.reduce((t, r) => t + r.ms, 0) || 1;
   const x = (ms) => (ms / total) * CW;
   const ly = ([top, bottom], [lo, hi], v) => bottom - Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (bottom - top);
@@ -318,13 +305,10 @@ export function rideSvg(rows, ftp, maxHr) {
 
 /**
  * The card's markup: the ride chart, then one compact row per step.
- * @param {ReturnType<typeof storyRows>} rows
- * @param {number} ftp
- * @param {number} [maxHr]
- * @param {'hr'|'power'} [lead] the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
- * @param {boolean} [held] paused: the step under way gets no word on how it is going
+ * @param lead the number the ride is coached by: on a free ride its reading is first in a row (a step's target is in watts, so there power is)
+ * @param held paused: the step under way gets no word on how it is going
  */
-export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr', held = false) {
+export function storyHtml(rows                              , ftp        , maxHr         = 0, lead               = 'hr', held          = false) {
   const zchip = (m, v, anchor) => {
     const z = zoneOf(m, v, anchor);
     return z ? `<span class="sy-z" data-m="${m}" data-z="${z.i + 1}">${z.key}</span>` : '';
@@ -332,7 +316,7 @@ export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr', held = false) {
   const freeRow = (r) => {
     const w = r.state === 'now' && r.now?.watts != null ? r.now.watts : r.watts;
     const h = r.state === 'now' && r.now?.hr != null ? r.now.hr : r.hr;
-    const when = r.state === 'now' ? `now \u00b7 ${clock(r.ms - r.left)} into it` : '';
+    const when = r.state === 'now' ? `now \u00b7 ${gone(r.ms - r.left)} into it` : '';
     const inOrder = (hr, power, by) => (lead === 'power' ? [power, hr] : [hr, power]).join(by);
     const sub = r.state === 'now' ? `avg so far ${inOrder(`${round(r.hr)} bpm`, `${round(r.watts)} W`, ', ')}` : 'average';
     return `<li class="sy-row" data-state="${r.state}" data-kind="free"><span class="sy-name">${r.name}</span><span class="sy-when">${when}</span>`
@@ -348,7 +332,7 @@ export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr', held = false) {
     const zword = tz ? `${tz.key} ${tz.name}` : '';
     const target = r.kind === 'rest' ? `${zword}, under ${r.band[1]} W` : `${zword}, ${r.band[0]}\u2013${r.band[1]} W${by}`;
     const guide = r.hrBand ? (r.kind === 'rest' ? `guide under ${r.hrBand[1]}` : `guide ${r.hrBand[0]}\u2013${r.hrBand[1]}`) : '';
-    const when = r.state === 'now' ? `now \u00b7 ${clock(r.left)} left` : clock(r.ms);
+    const when = r.state === 'now' ? `now \u00b7 ${left(r.left)} left` : gone(r.ms);
     const words = r.state === 'now' ? SO_FAR : VERDICT;
     const chip = r.verdict && !(held && r.state === 'now') ? `<span class="sy-chip pt-state pt-chip" data-v="${r.verdict}" data-state="${CHIP_STATE[r.verdict] ?? 'none'}"${r.verdict === 'ok' ? ' data-weight="quiet"' : ''} data-final="${r.state === 'done'}">${words[r.verdict]}</span>` : ''; // the parts chip (parts.css)
     if (r.state === 'next') {
@@ -366,7 +350,7 @@ export function storyHtml(rows, ftp, maxHr = 0, lead = 'hr', held = false) {
       + `<span class="sy-target">target ${target} \u00b7 ${guide}</span>`
       + (r.state === 'done' && stepDetail(r) ? `<span class="sy-detail">${stepDetail(r)}</span>` : '') + missRow(r) + '</li>';
   };
-  // F-27, F-42: an interval under its band says whether it still counts (missed.js); in the rest right after it, what to do next
+  // F-27, F-42: an interval under its band says whether it still counts (missed.ts); in the rest right after it, what to do next
   const missRow = (r) => {
     const m = r.kind === 'work' && r.state === 'done' && (r.verdict === 'low' || r.verdict === 'under') ? missJudge(r.watts, r.band, ftp) : null;
     if (!m) return '';
@@ -390,9 +374,8 @@ const DIVIDER = Symbol('still to come');
  * provided enhanced detail of the training"): for an interval, its best
  * 5-second power (the usual peak measure, which damps a one-second spike) and heart rate from start to
  * end; for a rest, how far heart rate came down. Facts only.
- * @param {{kind: string, pts: [number, number|null, number|null][]}} r
- */
-export function stepDetail(r) {
+ * */
+export function stepDetail(r                                                           ) {
   const hr = r.pts.map((p) => p[2]).filter(Number.isFinite);
   const ends = hr.length >= 10 ? [avg(hr.slice(0, 5)), avg(hr.slice(-5))].map(Math.round) : null;
   if (r.kind === 'rest') {
@@ -415,9 +398,9 @@ const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
  * The order the rows read in: like a feed, newest on top (Eric, Dec 19:
  * "most recent intervals are at the top of the stack"). The one under way,
  * then the finished ones newest first, then what's still to come, in order.
- * @param {object[]} rows in ride order
+ * @param rows in ride order
  */
-export function feed(rows) {
+export function feed(rows         ) {
   const now = rows.filter((r) => r.state === 'now');
   const done = rows.filter((r) => r.state === 'done').reverse();
   const next = rows.filter((r) => r.state === 'next');

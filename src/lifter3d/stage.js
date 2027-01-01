@@ -1,21 +1,19 @@
 /** The room: the body, the bench, the dumbbells and the light, drawn with three.js (vendor/three.js, loaded only when a lift is shown in 3D). */
 import * as T from './vendor/three.js';
 import { SIDES, sign } from './rig.js';
-import { turn, add, sub, mul, unit, cross, fromAxes, rad } from './maths.js';
+import { turn, add, sub, mul, unit, cross, fromAxes } from './maths.js';
 import { BENCH } from './bench.js';
 import { slab } from './shapes.js';
 import { upright } from './dial-bell.js';
 import { oneWeight } from './weight.js';
-import { makeBench, makeBell, makeMat, makeStep, bellSize } from './gear.js';
+import { makeBell, makeMat, makeStep, bellSize } from './gear.js';
+import { makeBench } from './bench-frame.js';
 import { backdrop, makeFloor, makeLights, onSkin, PLAINLY } from './light.js';
 import { LOOKS, LOOK } from './looks.js';
 import { BASE, COLOR, makeBody, paint } from './lifter.js';
 import { FILM, outfit as dress } from './outfits.js';
 
-export { fit } from './views.js';
 
-export { MUSCLES } from './muscles.js';
-export { COLOR, makeBody } from './lifter.js';
 
 /** The same body as a flat blue shadow of where he was. Its nearest skin only, so it never shows its own insides. */
 function makeGhost(body, pictures) {
@@ -42,22 +40,21 @@ function makeMarks() {
 /** How hard the picture works, by machine: shadow map size, smoothed edges, dots a point of screen. */
 export const QUALITY = { film: { shadow: 2048, smooth: true, dots: 1, bend: 'own' }, laptop: { shadow: 2048, smooth: true, dots: 1.5 }, phone: { shadow: 1024, smooth: true, dots: 1.5, floor: 1024 }, draft: { shadow: 512, smooth: false, dots: 1, bend: 'own' } };
 /**
- * A whole stage in a canvas: draw(solved, camera). look: a name in looks.js or a look itself. quality: a name in QUALITY. pictures: his skin's, if painting.js has them ready.
- * outfit: what he wears from the start, a name in outfits.js (`tank`, `bare`) or data like it; the app passes what they chose (strength/wears.js).
+ * A whole stage in a canvas: draw(solved, camera). look: a name in looks.ts or a look itself. quality: a name in QUALITY. pictures: his skin's, if painting.ts has them ready.
+ * outfit: what he wears from the start, a name in outfits.ts (`tank`, `bare`) or data like it; the app passes what they chose (strength/wears.ts).
  * set({ bench: { incline, seat, at: [x, z], turn } or false, mat, step: [x, z] or true or false, lb, bells: 'round' or 'dial' }) puts the gear out.
  */
-export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, pictures = null, outfit = 'plain', keep = quality === 'film' || quality === 'draft' } = {}) {
+export function makeStage(canvas, body, { width, height, look = LOOK, quality = 'film', ratio = QUALITY[quality].dots, pictures = null, outfit = 'plain', keep = quality === 'film' || quality === 'draft' }                                                                                                                        = {}) {
   const q = QUALITY[quality], L = typeof look === 'string' ? LOOKS[look] : look; Object.assign(COLOR, BASE, L.body);
   const r = new T.WebGLRenderer({ canvas, antialias: q.smooth, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); r.setPixelRatio(ratio); r.setSize(width, height, false);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = L.exposure;
   const scene = new T.Scene(); scene.background = backdrop(L.back);
   const { key, all, reflect, front } = makeLights(r, scene, L, q), floor = makeFloor(L, { fine: q.smooth, dots: q.floor }); scene.add(floor);
-  const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.js onSkin)
+  const own = all.map((l) => [l.color.clone(), l.groundColor?.clone()]), usual = onSkin(L, PLAINLY); // one skin tone from every side (light.ts onSkin)
   const wear = Object.fromEntries(Object.entries(L.gear).map(([k, [color, rough, metal = 0]]) => [k, paint(color, rough, metal, { envMap: reflect, envMapIntensity: L.room.power })]));
   const lifter = makeBody(body, { bend: q.bend, pictures, outfit }), bench = makeBench(wear), mat = makeMat(wear), step = makeStep(wear), weight = oneWeight((lb, kind) => makeBell(lb, wear, kind)), bells = { L: weight.bell(), R: weight.bell() }; scene.add(lifter.group, bench, mat, step, bells.L, bells.R); mat.visible = step.visible = false;
   let man = null, worn = outfit; const wearAsDrawn = lifter.wear; lifter.wear = (want) => { worn = want; wearAsDrawn(man ? { ...dress(want), ...FILM } : want); };
-  const grownAsDrawn = lifter.grown; lifter.grown = (want) => { grownAsDrawn(want); man?.grown(); };
-  /** The film man takes the drawn one's place, on the same bones (film-man.js): files from loadMan(). null: the drawn one again, and so it is where he can't be made. @returns the film man or null */
+  /** The film man takes the drawn one's place, on the same bones (film-man.ts): files from loadMan(). null: the drawn one again, and so it is where he can't be made. @returns the film man or null */
   const be = (files) => { if (man) { man.off(); man = null; } if (files) try { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } catch { lifter.meshes.skin.visible = true; } lifter.wear(worn); return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
@@ -71,15 +68,17 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
     still = bench.visible ? [{ at: out(BENCH.feet.seat[0], 0), half: 0.15, thin: 0.5, way: across, dark: 0.8 }, { at: out(BENCH.feet.back[0], 0), half: 0.36, thin: 0.2, way: across, dark: 0.8 }] : [];
   };
   set({ bench: {} });
+  /** Where a dumbbell is: in his hand, or where it still lies on the way into a lift (way-in/lie-back.ts). */
+  const bellAt = (solved, s) => { const b = solved.bells?.[s]; if (b?.palm) return b; const g = solved.grip[s]; return { at: g.at, axis: g.axis, palm: turn(g.q, body.rig[s].hand.palm) }; };
   /** Dark patches under what stands on the floor now: the shoes, and a dumbbell near the floor. */
   const touching = (solved, held) => [...still, ...SIDES.map((s) => { const b = solved.bones[foot[s]], w = turn(b.q, [0, 0, 1]), lift = Math.max(b.p[1] - 0.085, 0); return { at: [b.p[0] + w[0] * 0.05, b.p[2] + w[2] * 0.05], half: 0.17 + lift, thin: 0.42, way: [w[0], w[2]], dark: 0.85 * Math.max(1 - lift * 5, 0) }; }),
-    ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = solved.grip[s], up = Math.max(g.at[1] - bellSize(weight.lb()).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
+    ...SIDES.filter((s) => held && bells[s].visible).map((s) => { const g = bellAt(solved, s), up = Math.max(g.at[1] - bellSize(weight.lb()).r, 0); return { at: [g.at[0], g.at[2]], half: 0.17, thin: 0.45, way: [g.axis[0], g.axis[2]], dark: 0.8 * Math.max(1 - up * 4, 0) }; })];
   const foot = Object.fromEntries(SIDES.map((s) => [s, body.info.bones.findIndex((b) => b.name === `foot.${s}`)]));
   /**
    * Lesson marks for the next picture. seat: { x, tone, show }, touch: 0..1 the green where head, hips and feet are held,
    * shade: { solved, show } the shadow of where he was, sore: { at, show } the red spot. Nothing given: nothing shown.
    */
-  const mark = ({ seat = null, touch = 0, shade = null, sore = null, fan = null, solved = null } = {}) => {
+  const mark = ({ seat = null, touch = 0, shade = null, sore = null, fan = null, solved = null }                                                                                   = {}) => {
     SIDES.forEach((s, i) => { const m = marks.fans[i]; m.visible = (fan?.show ?? 0) > 0.01; if (!m.visible) return; const j = solved.joints[s], ribs = sub(solved.joints.hips, solved.joints.neck), over = [0, -0.02, 0]; marks.fan(i, add(j.shoulder, over), ribs, sub(j.elbow, j.shoulder), 0.25); m.material.color.set(fan.tone); m.material.opacity = fan.show * 0.5; });
     marks.seat.material.opacity = seat?.show ?? 0; if (seat) { marks.seat.material.color.set(seat.tone); marks.seat.position.set(seat.x, BENCH.top - 0.11, BENCH.wide / 2 + 0.05); }
     for (const m of [marks.under.head, marks.under.hips, ...marks.soles]) m.material.opacity = touch * 0.95;
@@ -94,11 +93,11 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const mirrored = (yes) => { if (turned !== yes) bench.userData.mirrored?.(yes); turned = yes; };
   /** The canvas has another size from now on. */
   const size = (w, h) => { width = w; height = h; r.setSize(w, h, false); };
-  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.js lensOf). */
-  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null } = {}) => {
+  /** One picture. held: true, false, or the one side that holds a dumbbell. load: how hard the muscles work, light: how much of a map's color to show at all, both 0..1. breath: 1 full, 0 let go. view: [left, bottom, width, height] of the canvas. lens: { full, from }, px: the picture is a part of a wider one this many px across, from this one on (live.ts lensOf). */
+  const draw = (solved, { from, to, fov = 30, up = [0, 1, 0] }, { held = true, view = null, load = 0, light = 1, breath = null, lens = null }                                                                                          = {}) => {
     lifter.load.value = load; lifter.light.value = light; lifter.air.value = breath === null ? 0 : breath * 2 - 1;
     lifter.pose(solved); man?.pose();
-    for (const s of SIDES) { const g = solved.grip[s]; bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, turn(g.q, body.rig[s].hand.palm))), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
+    for (const s of SIDES) { const g = bellAt(solved, s); bells[s].visible = held === true || held === s; bells[s].position.set(...g.at); const z = unit(g.axis), y = unit(cross(z, g.palm)), x = cross(y, z); bells[s].quaternion.set(...fromAxes(x, y, z)); }
     floor.userData.touch(touching(solved, held));
     const [vx, vy, vw, vh] = view ?? [0, 0, width, height];
     cam.fov = fov; if (lens) cam.setViewOffset(lens.full, vh, lens.from, 0, vw, vh); else { cam.view = null; cam.aspect = vw / vh; } cam.updateProjectionMatrix(); cam.up.set(...up); cam.position.set(...from); cam.lookAt(...to); front?.position.set(from[0], from[1] + 0.6, from[2]); front?.target.position.set(...to);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Does an icon hold up small, from afar, and beside its family? Needs no browser. Measures every mark of marks.mjs and draws them on the garage's night in chalk.
- *   node tools/palette/icon-look.mjs [names] [--out sheet.png] [--from tries.mjs] [--json]     rows stand in the order you name them
+ * Does an icon hold up small, from afar, and beside its family? Needs no browser. Measures every mark of marks.mts and draws them on the garage's night in chalk.
+ *   node tools/palette/icon-look.mts [names] [--out sheet.png] [--from tries.mjs] [--json]     rows stand in the order you name them
  * ink: how much of its square is chalk; margin: how near the edge it comes (24 grid); clogged: how much of what is open closes up when the gaps under 1.8 are lost, as on a phone or a TV
  * across the room; off: how far its weight lies from the middle. The sheet: 96, 32, 18 and 14 px, then 18 px made large as an eye far away gets it.
  */

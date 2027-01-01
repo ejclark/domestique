@@ -1,4 +1,4 @@
-/** Tests for the persona audit's measuring tools (tools/audit/vision.mjs). */
+/** Tests for the persona audit's measuring tools (tools/audit/vision.mts). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { arcmin, fontFor, contrast, deltaE, simulate } from '../tools/audit/vision.mjs';
@@ -21,7 +21,7 @@ test('red and green collapse for deutan vision but not for normal vision', () =>
   assert.equal(simulate('#808080', 'normal'), '#808080');
 });
 
-// The page audit (tools/audit/page.mjs) checks what the trace really draws.
+// The page audit (tools/audit/page.mts) checks what the trace really draws.
 // Principle (Dec 19): test the measuring stick against known cases before
 // trusting its readings, so each check must fail on a past bug.
 import { readFileSync } from 'node:fs';

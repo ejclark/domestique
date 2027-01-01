@@ -29,10 +29,8 @@ const b64ToHex = (b64) => [...atob(b64)].map((c) => c.charCodeAt(0).toString(16)
 
 /**
  * A session description as a short code.
- * @param {{type: 'offer'|'answer', sdp: string}} desc
- * @returns {string}
- */
-export function compact(desc) {
+ * */
+export function compact(desc                                       )         {
   const line = (k) => desc.sdp.match(new RegExp(`^a=${k}:(.*)$`, 'm'))?.[1]?.trim() ?? '';
   const fp = line('fingerprint').replace(/^sha-256\s+/i, '');
   const cands = [...desc.sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gim)]
@@ -45,10 +43,8 @@ export function compact(desc) {
 /**
  * A code back into a session description, or null when it isn't one of
  * ours (a different QR code, a damaged scan).
- * @param {string} code
- * @returns {{type: 'offer'|'answer', sdp: string}|null}
- */
-export function expand(code) {
+ * */
+export function expand(code        )                                             {
   const parts = String(code ?? '').trim().split('~');
   if (parts.length !== 7 || parts[0] !== PREFIX) return null;
   const [, t, ufrag, pwd, fp64, setup, candList] = parts;

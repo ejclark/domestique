@@ -1,4 +1,4 @@
-/** Whose words are whose, in a line with the coach and the rider in it (src/two-voices.js). */
+/** Whose words are whose, in a line with the coach and the rider in it (src/two-voices.ts). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { follows, riders, split, joinedIn } from '../src/two-voices.js';

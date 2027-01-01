@@ -49,7 +49,7 @@ test('story key: a dropout second is kept as a gap, not averaged in as zero', ()
 });
 
 test('story key: the head counts plurals and what is left', () => {
-  const work = (state, verdict) => ({ kind: 'work', state, verdict });
+  const work = (state, verdict ) => ({ kind: 'work', state, verdict });
   assert.equal(storyHead([work('next')]), '1 interval planned');
   assert.equal(storyHead([work('now'), work('next')]), '2 intervals planned');
   assert.equal(storyHead([work('done', 'ok'), work('done', 'under')]), 'Interval 1 on target, interval 2 under target');
@@ -136,4 +136,10 @@ test('story key: rows know what is left of the step under way, and skip a heart-
   assert.equal(rows[0].hrBand, null);
   assert.equal(rows[0].hrVerdict, null);
   assert.deepEqual(rows.map((r) => r.t0), [0, 60000]);
+});
+
+test('story key: a cool-down ridden easier than asked is fine, as a rest is; over it still is not', () => {
+  assert.equal(stepVerdict('cooldown', 40, [90, 120]), 'ok');
+  assert.equal(stepVerdict('cooldown', 130, [90, 120]), 'over');
+  assert.equal(stepVerdict('warmup', 40, [90, 120]), 'under');
 });

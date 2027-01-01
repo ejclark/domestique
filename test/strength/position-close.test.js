@@ -1,5 +1,5 @@
 /**
- * Out of "Practice the position" (src/strength/position-ui.js), in a browser whose step back comes a moment later, as every browser's does.
+ * Out of "Practice the position" (src/strength/position-ui.ts), in a browser whose step back comes a moment later, as every browser's does.
  * His question: I tapped the last button twice. Where am I? At the how-to I came from, not two places back.
  */
 import { test } from 'node:test';

@@ -3,11 +3,11 @@
  * The browser is killed, with everything it still held, a moment after somebody said something (ADR 0120): is the line on the device when the page opens again, or in
  * their account? The page can't answer this about itself. localStorage has a line the moment it is written, but Chrome puts it on the disk later, in its own time.
  *
- *   node tools/e2e/killed.mjs [--times 3] [--after 0,1,3,8,15,30] [--of lift,ride] [--out <dir>]     (by hand, through tools/look/ask.mjs)
+ *   node tools/e2e/killed.mts [--times 3] [--after 0,1,3,8,15,30] [--of lift,ride] [--out <dir>]     (by hand, through tools/look/ask.mts)
  *
  * Real browser, real server on this computer, made-up rider. It gets the page going fast, lets it run at the usual pace for a while (Chrome's own waiting depends on it), says
  * one line, and kills every process of the browser so many seconds later. Then the same browser opens the same page, with the signal gone, so what is there was on the disk.
- * Dec 29, before a line was put on the disk by itself (words-safe.js): 30 of 30 killed within 15 s were gone, 0 of 6 after 30 s.
+ * Dec 29, before a line was put on the disk by itself (words-safe.ts): 30 of 30 killed within 15 s were gone, 0 of 6 after 30 s.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -94,8 +94,7 @@ export async function killedOnce({ kind, after, base, home, person, pace = PACE_
   }
 }
 
-/** @param {{kinds?: string[], afters?: (number|null)[], times?: number, atOnce?: number}} o */
-export async function killed({ kinds = ['lift', 'ride'], afters = [0, 1, 3, 8, 15, 30], times = 3, atOnce = 4 } = {}) {
+export async function killed({ kinds = ['lift', 'ride'], afters = [0, 1, 3, 8, 15, 30], times = 3, atOnce = 4 }                                                                                = {}) {
   const site = await serve();
   const people = kinds.flatMap((kind) => afters.flatMap((after) => Array.from({ length: times }, (_, n) => ({ kind, after, n }))));
   const home = await serveHome(new URL(site.url).origin, people.map((_, i) => `rider${i}@example.com`).join(', '));
@@ -114,7 +113,7 @@ export async function killed({ kinds = ['lift', 'ride'], afters = [0, 1, 3, 8, 1
   return out;
 }
 
-/** In the release check: one workout and one ride, killed a second after the line. A function, since run.mjs and this file bring in each other. */
+/** In the release check: one workout and one ride, killed a second after the line. A function, since run.mts and this file bring in each other. */
 export function killedScenario() {
   return {
     name: 'the browser killed right after a word: the word is kept',
@@ -134,7 +133,7 @@ export function killedScenario() {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const a = process.argv.slice(2), opt = (f, or) => (a.includes(f) ? a[a.indexOf(f) + 1] : or);
+  const a = process.argv.slice(2), opt = (f, or ) => (a.includes(f) ? a[a.indexOf(f) + 1] : or);
   const all = await killed({ kinds: opt('--of', 'lift,ride').split(','), afters: opt('--after', '0,1,3,8,15,30').split(',').map((s) => (s === 'page' ? null : Number(s))), times: Number(opt('--times', 3)) });
   for (const kind of new Set(all.map((r) => r.kind))) for (const after of new Set(all.map((r) => r.after))) {
     const rows = all.filter((r) => r.kind === kind && r.after === after), ok = rows.filter((r) => !r.failed);

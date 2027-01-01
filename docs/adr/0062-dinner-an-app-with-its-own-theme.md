@@ -18,14 +18,14 @@ address. On a public site they say where someone lives, and for a visitor hours 
 - **For the look: keep its own** (chosen). He liked it, and theming is his boundary for variety. Redrawing it in the shared theme buys nothing for a kitchen.
 
 ## Decision
-- `dinner.html`, code in `src/dinner/`, one entry in `src/apps/list.js`. "All apps", the update note, day and night, and the date
+- `dinner.html`, code in `src/dinner/`, one entry in `src/apps/list.ts`. "All apps", the update note, day and night, and the date
   format are the shared parts. Its colours stand in the first block of `dinner.css`, which also gives those parts the names they read.
-- No place, town or address in the page. `takeout.js` turns the food into a map search; places appear only when someone types
-  them in. `test/acceptance/dinner.test.js` allows links to the recipes, photo pages, licences and that map, nothing else.
-- A real list later joins in one function, `placesFor` in `main.js`.
+- No place, town or address in the page. `takeout.ts` turns the food into a map search; places appear only when someone types
+  them in. `test/acceptance/dinner.test.ts` allows links to the recipes, photo pages, licences and that map, nothing else.
+- A real list later joins in one function, `placesFor` in `main.ts`.
 - Picks stay in the visitor's browser under two names of its own. Nothing is sent, and nothing in it places an order.
 - Photos are from Wikimedia Commons, each licence checked, credited in the app. The front door shows one relit, credited at the foot of that page (Dec 27, 2026; before that a CC0 one).
-- The end-to-end check plays a whole game (`tools/e2e/dinner.mjs`), and each deploy pictures it at four moments.
+- The end-to-end check plays a whole game (`tools/e2e/dinner.mts`), and each deploy pictures it at four moments.
 
 ## Consequences
 - Two people's picks need one phone; there is no account and nothing carries over from the private page.

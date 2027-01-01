@@ -14,8 +14,8 @@
  */
 import { adjustedWald } from '../ux-eval/stats.mjs';
 
-/** Seeded random numbers (mulberry32), so a sweep is the same every run. @param {number} seed */
-export function rng(seed) {
+/** Seeded random numbers (mulberry32), so a sweep is the same every run. */
+export function rng(seed        ) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -28,9 +28,8 @@ export function rng(seed) {
 
 /**
  * Run one case over its samples.
- * @returns {{id: string, area: string, kind: string, given: string, when: string, then: string[], n: number, pass: number, rate: number|null, ci: [number, number]|null, ok: boolean, failures: string[]}}
- */
-export function runCase(c) {
+ * */
+export function runCase(c)                                                                                                                                                                                                {
   const samples = c.samples();
   let pass = 0;
   const failures = [];

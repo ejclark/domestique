@@ -1,6 +1,6 @@
 /**
  * The copy test: can someone who was told nothing lift from the pictures alone? What he sees, how his answers are read, and
- * whether a reading still belongs to the drawing. The run is tools/strength/copy.mjs; the readings are readings.json.
+ * whether a reading still belongs to the drawing. The run is tools/strength/copy.mts; the readings are readings.json.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -54,9 +54,8 @@ export function lookOf(id, views = KEYS[id].views) {
  * A right guess teaches nobody: the first rule counted it, and passed the bench from the feet while all three readers wrote
  * that they could not tell a lower elbow from one nearer the hips. So a point is taught when every reader is right and most
  * of them saw it; hidden when they are right by guessing, or can't tell; and wrong when anyone takes another lift from it.
- * @returns {{id: string, safety: boolean, verdict: 'taught'|'hidden'|'wrong', right: number, saw: number, of: number, picks: string[]}[]}
- */
-export function verdicts(id, readers) {
+ * */
+export function verdicts(id, readers)                                                                                                                               {
   const of = readers.length;
   return KEYS[id].points.map((p) => {
     const picks = readers.map((r) => r.picks[p.id]);
@@ -73,9 +72,8 @@ export const current = (id, readings = READINGS) => readings.findLast((r) => r.l
 /**
  * What stands between a lift and the screen: never read, changed since it was read, or a safety point the pictures don't
  * teach. One reader is enough when he sees every safety point; else two more settle it, so one slip fails nobody.
- * @returns {{lift: string, need: 'read'|'more'|'draw', why: string}[]}
- */
-export function open(id, readings = READINGS) {
+ * */
+export function open(id, readings = READINGS)                                                            {
   const now = current(id, readings);
   if (!now) return [{ lift: id, need: 'read', why: `${id}: ${readings.some((r) => r.lift === id) ? 'the drawing changed since it was read' : 'nobody has read it'}` }];
   const bad = verdicts(id, now.readers).filter((v) => v.safety && v.verdict !== 'taught');

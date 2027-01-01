@@ -5,7 +5,7 @@
  * On Dec 22 the sign-in page passed every other check and could not be found: its only door read
  * "Only on this device. Keep a copy on all of yours".
  *
- *   node tools/loop/doors.mjs          one line per goal: ok or MISS (exit 1 on a MISS); --json for agents
+ *   node tools/loop/doors.mts          one line per goal: ok or MISS (exit 1 on a MISS); --json for agents
  *
  * A new feature or page adds its goal here. Reads source text only: no browser, no tokens. A pass says the
  * word is there, not that anyone sees it; the lens's fresh reader checks that.
@@ -32,10 +32,8 @@ export const uncommented = (text) => text.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\
 
 /**
  * Every goal with whether a front-door file both links to its page and holds one of its words in text a rider reads.
- * @param {Record<string, string>} files name to source @param {typeof GOALS} [goals]
- * @returns {Array<{want: string, page: string, ok: boolean, why: string}>}
- */
-export function doors(files, goals = GOALS) {
+ * @param files name to source */
+export function doors(files                        , goals               = GOALS)                                                                {
   const shown = Object.values(files).map(uncommented).map((t) => ({
     t,
     // quoted strings and text between tags; a quoted string with no space or capital is code (an id, a path), not words

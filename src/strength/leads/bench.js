@@ -1,5 +1,5 @@
 /**
- * Getting onto a bench with the weights (leadin.js): stand in front of it,
+ * Getting onto a bench with the weights (leadin.ts): stand in front of it,
  * sit, take the dumbbells off the floor, then the lift's own Get in steps.
  * The dumbbells wait standing on end beside the feet: the handle is then a
  * hand's height nearer, so a seated reach keeps the back flat.

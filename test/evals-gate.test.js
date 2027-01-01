@@ -1,6 +1,6 @@
 /**
  * Eval gate: a fast slice of the voice evals (tools/evals, docs/evals.md) in
- * `npm test`, so the shared push (tools/ci/push.mjs) and CI both run it and a
+ * `npm test`, so the shared push (tools/ci/push.mts) and CI both run it and a
  * coach slip fails the push instead of reaching the live site; it guards E-1
  * (F-57) in every reader of the near-max judgment (owner's pick,
  * Dec 19: "1").
@@ -10,7 +10,7 @@
  * reach the places the slice can't: a rider with no threshold heart rate set
  * (the coach then has none), on the full first threshold block, where E-1
  * lived. Sensitivity was checked by planting E-1 twice (the band lift off in
- * heart-guard.js, and the step argument dropped from the watch line, as
+ * heart-guard.ts, and the step argument dropped from the watch line, as
  * 6746b9f did): both fail this file. A gate that can't catch its own bug is
  * decoration, so re-plant after changing the riders or the slice.
  */

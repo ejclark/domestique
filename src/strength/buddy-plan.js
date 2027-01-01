@@ -1,5 +1,5 @@
 /**
- * What talk may change in a workout, and what it may not. The program's own rule for a guessed weight (render.js
+ * What talk may change in a workout, and what it may not. The program's own rule for a guessed weight (render.ts
  * ADJUST_RULE) is the limit: after a set, one step heavier only when it hit the top of the range with reps to spare,
  * and never twice in a workout, nor two lifts for the same part of the body in one workout, unless they ask for it themselves (finding a first weight is what the guess is for); lighter whenever the lifter wants it or missed the low end. Nothing here adds a set.
  */
@@ -24,12 +24,12 @@ function wentUp(ex, raised) {
 }
 
 /**
- * May this lift go up a step now? @param {import('./session.js').Session} session @param {object|null} row its last logged set
- * @param {boolean} [theirs] they asked for it themselves: while a weight is still a starting guess, their word goes, every set
- * @returns {{to: number|null, why: string, code?: 'day'|'plan', could?: number, by?: string}} to: the next weight, or null with the reason, worded to the lifter;
- *   code and could: the program would wait, and what they could still take on their own word (limits-live.js); by: the lift that went up instead
+ * May this lift go up a step now? @param row its last logged set
+ * @param theirs they asked for it themselves: while a weight is still a starting guess, their word goes, every set
+ * @returns to: the next weight, or null with the reason, worded to the lifter;
+ *   code and could: the program would wait, and what they could still take on their own word (limits-live.ts); by: the lift that went up instead
  */
-export function mayGoUp(session, row, kit, raised, theirs = false) {
+export function mayGoUp(session                                , row            , kit, raised, theirs          = false)                                                                                   {
   if (!row || row.kind !== 'work' || noLoad(row.ex)) return { to: null, why: "there's nothing to add on this one" };
   const left = steps(session, row.ex);
   const plan = left[0] ?? null;

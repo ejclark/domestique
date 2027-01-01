@@ -34,10 +34,8 @@ const newest = (rows) => [...rows].sort((a, b) => b.at - a.at)[0] ?? null;
 
 /**
  * What the ride was meant to do.
- * @param {{aim?: {mode: 'hr'|'power', low: number, high: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], maxHr: number, ftp: number}} p
- * @returns {'easy'|'steady'|'intervals'|'push'|null}
- */
-export function purposeKind({ aim = null, checks = [], efforts = [], maxHr, ftp }) {
+ * */
+export function purposeKind({ aim = null, checks = [], efforts = [], maxHr, ftp }                                                                                                                                                                                        )                                          {
   if (checks?.length) return 'intervals';
   const easy = aim && Number.isFinite(aim.low) && Number.isFinite(aim.high)
     ? (aim.low + aim.high) / 2 <= (aim.mode === 'hr' ? HR_ZONES[1].hi * maxHr : POWER_ZONES[1].hi * ftp)
@@ -101,11 +99,10 @@ const change = (now, was) => (Math.abs(now - was) < 2 ? null : now > was ? 'more
 /**
  * Today's best at the efforts' length against your own power curve of the
  * last 6 weeks (Eric, Dec 19: how long you can hold each power level is one
- * of the best measures; mean-maximal power, sources.js mean-max-power). The
+ * of the best measures; mean-maximal power, sources.ts mean-max-power). The
  * length is the longest curve point that fits inside the efforts.
- * @param {{rides: {at: number, bests?: {sec: number, w: number}[]}[], today: {sec: number, w: number}[], now: number}|null} curve
- */
-function curveLine(curve, effortSec, timeZone) {
+ * */
+function curveLine(curve                                                                                                                  , effortSec, timeZone) {
   if (!curve) return '';
   const sec = [...BEST_WINDOWS].reverse().find((w) => w <= effortSec);
   const today = curve.today?.find((b) => b.sec === sec)?.w;
@@ -126,11 +123,10 @@ function curveLine(curve, effortSec, timeZone) {
 
 /**
  * The headline, a growth line, and what to save with the ride for the next one.
- * @param {{aim?: {mode: 'hr'|'power', low: number, high: number, inBandMs: number, belowMs: number, aboveMs: number}|null, checks?: {watts: number, band: [number, number]}[], efforts?: {watts: number, sec: number}[], lastRun?: {at: number, avgDiff: number}|null, past?: {at: number, purpose?: object|null}[], maxHr: number, ftp: number, timeZone?: string, planned?: number|null}} p
+ * @param p
  *   planned: how many intervals the workout planned, so a ride stopped early says so (F-4)
- * @returns {{kind: string, headline: string, growth: string, mode?: string, share?: number, effortW?: number, effortSec?: number}|null}
- */
-export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], curve = null, maxHr, ftp, timeZone, planned = null }) {
+ * */
+export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = null, past = [], curve = null, maxHr, ftp, timeZone, planned = null }                                                                                                                                                                                                                                                                                                                                                                                               )                                                                                                                             {
   const kind = purposeKind({ aim, checks, efforts, maxHr, ftp });
   if (!kind) return null;
   const mine = (past ?? []).filter((r) => r?.purpose?.kind === kind);
@@ -161,14 +157,14 @@ export function ridePurpose({ aim = null, checks = [], efforts = [], lastRun = n
       ? `${cut}${n === 1 ? `it was ${ok ? 'on target' : NEAR[vs[0]] ?? 'off target'}` : ok === n ? `${n === 2 ? 'both' : `all ${n}`} on target` : `${ok} of those ${n} on target${close}`}`
       : ok === n ? `All ${n} interval${n === 1 ? '' : 's'} on target` : `${ok} of ${n} intervals on target${close}`;
     // went out too hard (held-out ho-14: 238, 212, 187 W on 212–240): the fix is pacing, so say how,
-    // from the band's own bottom (the plan's Coggan level 5 floor, plan.js)
+    // from the band's own bottom (the plan's Coggan level 5 floor, plan.ts)
     // the first in its band's top quarter or over it, the last under its band
     const top = (c) => c.band[1] - (c.band[1] - c.band[0]) / 4;
     // plain words (F-4): what to do next time, and roughly how much easier
     const pace = n >= 2 && checks[0].watts >= top(checks[0]) && checks[n - 1].watts < checks[n - 1].band[0]
       ? ` Pacing tip: start the first one a little easier, near ${checks[0].band[0]} W, so the last can hold it.` : '';
     const tail = n < 2 ? '' : f ? `; ${f}` : ', and they held steady first to last';
-    // F-27, F-42: each interval under its band says whether it still counts, and that it needs no redo (missed.js)
+    // F-27, F-42: each interval under its band says whether it still counts, and that it needs no redo (missed.ts)
     const misses = checks.map((c, i) => ({ n: i + 1, m: missJudge(c.watts, c.band, ftp) })).filter((x) => x.m);
     const nums = (xs) => (xs.length === 1 ? `Interval ${xs[0].n}` : `Intervals ${xs.slice(0, -1).map((x) => x.n).join(', ')} and ${xs.at(-1).n}`);
     // intervals that came out the same are said together: "Intervals 2 and 3 still count as threshold work (Z4)"

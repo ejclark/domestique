@@ -29,7 +29,7 @@ export default {
   short: 'Face pull',
   starts: 'bottom',
   scale: 0.86, // the hands end up by the ears: room under the title
-  muscles: [], // painted through hold (figure-pulls.js): rear delts
+  muscles: [], // painted through hold (figure-pulls.ts): rear delts
   paint: ['rear-delts'],
   tempo: { down: 2, up: 1 },
   depth: 'hands beside your ears, above your elbows',

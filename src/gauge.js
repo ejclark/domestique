@@ -13,7 +13,8 @@
  */
 
 import { buzz } from './haptics.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Dial scale, in percent of the anchor. */
 export const SCALE = { hr: [50, 100], power: [40, 140] };
@@ -25,23 +26,18 @@ const store = () => phone;
 
 /**
  * Effort percent for a band: its center as a share of the anchor.
- * @param {number} low
- * @param {number} high
- * @param {number} anchor max HR or FTP
- * @returns {number} whole percent
+ * @param anchor max HR or FTP
+ * @returns whole percent
  */
-export function effortPct(low, high, anchor) {
+export function effortPct(low        , high        , anchor        )         {
   return Math.round(((low + high) / 2 / anchor) * 100);
 }
 
 /**
  * Band of the same width centered on an effort percent.
- * @param {number} pct
- * @param {number} width high - low
- * @param {number} anchor
- * @returns {[number, number]}
- */
-export function bandAt(pct, width, anchor) {
+ * @param width high - low
+ * */
+export function bandAt(pct        , width        , anchor        )                   {
   const center = (pct / 100) * anchor;
   const low = Math.round(center - width / 2);
   return [low, low + width];
@@ -49,11 +45,8 @@ export function bandAt(pct, width, anchor) {
 
 /**
  * Angle on the half circle, in radians: PI at the left end, 0 at the right.
- * @param {number} pct
- * @param {[number, number]} scale
- * @returns {number}
- */
-export function angleFor(pct, [min, max]) {
+ * */
+export function angleFor(pct        , [min, max]                  )         {
   const f = Math.min(Math.max((pct - min) / (max - min), 0), 1);
   return Math.PI * (1 - f);
 }
@@ -81,12 +74,14 @@ function el(tag, attrs, parent) {
 }
 
 export class Gauge {
+                                                                                                                          
+                                                                                                                       
+                                                                             
   /**
-   * @param {HTMLElement} host
-   * @param {{onStep: (pct: number) => void, onSettle: (pct: number) => void}} handlers
+   * @param handlers
    *   onStep on every notch, onSettle once the rider stops adjusting
    */
-  constructor(host, { onStep, onSettle }) {
+  constructor(host             , { onStep, onSettle }                                                                  ) {
     this.host = host;
     this.onStep = onStep;
     this.onSettle = onSettle;
@@ -115,8 +110,7 @@ export class Gauge {
     this.wirePointer();
   }
 
-  /** @param {{mode: 'hr'|'power', low: number, high: number, anchor: number, value: number|null, zone?: string|null}} s */
-  update(s) {
+  update(s                                                                                                         ) {
     this.state = { ...this.state, ...s };
     const { mode, low, high, anchor, value } = this.state;
     const scale = SCALE[mode];

@@ -3,7 +3,7 @@
  * What a man at 3 meters can SEE move, in pixels of a 1920 wide TV, and what comes and goes (ADR 0090). Plain code, no helper, a few seconds.
  * Degrees in the rig say what was meant; this says what shows. A lifter whose head, hips and knees hold still to the pixel reads as a robot.
  *
- *   node tools/critic/seen.mjs clip.mp4 [clip.mp4 ...]     exits 1 when something is broken
+ *   node tools/critic/seen.mts clip.mp4 [clip.mp4 ...]     exits 1 when something is broken
  *
  * It looks at the first second, a rep and the loop's seam every time: that is where things vanish and nobody watches.
  */
@@ -15,8 +15,8 @@ const W = 960, H = 540, FPS = 6;
 /** Smaller than this, over a whole rep, nobody notices it from 3 meters (our pick: twice the smallest detail a sharp eye tells apart there on a 55 inch TV, rounded up). */
 export const SHOWS = 4;
 
-/** Every frame, gray. @param {string} file @returns {Uint8Array[]} */
-export function gray(file, fps = FPS) {
+/** Every frame, gray. */
+export function gray(file        , fps = FPS)               {
   const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', file, '-vf', `fps=${fps},scale=${W}:${H}`, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 2 ** 30 });
   return Array.from({ length: Math.floor(raw.length / (W * H)) }, (_, i) => raw.subarray(i * W * H, (i + 1) * W * H));
 }
@@ -50,8 +50,8 @@ function middle(f, y0, y1, dark, w = W) {
   return n ? Math.round(sum / n) : null;
 }
 
-/** @returns {{part: string, px: number}[]} the most each part of him moved in the picture, in pixels of a 1920 wide screen */
-export function moves(frames, w = W, h = H) {
+/** @returns the most each part of him moved in the picture, in pixels of a 1920 wide screen */
+export function moves(frames, w = W, h = H)                               {
   const g = figure(frames[0], w, h);
   if (!g) return [];
   const tall = g.bottom - g.top, size = Math.max(12, Math.round(tall * 0.09)), scale = 1920 / w;
@@ -64,8 +64,8 @@ export function moves(frames, w = W, h = H) {
   });
 }
 
-/** What broke. A lift where the head and knees hold still to the eye, and things that come or go. @param {Uint8Array[]} frames */
-export function seenRules(frames, fps = FPS, w = W, h = H) {
+/** What broke. A lift where the head and knees hold still to the eye, and things that come or go. */
+export function seenRules(frames              , fps = FPS, w = W, h = H) {
   const out = [], diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 25) n++; return (n / a.length) * 100; };
   const step = frames.slice(1).map((f, i) => diff(frames[i], f)), usual = [...step].sort((a, b) => a - b)[Math.floor(step.length * 0.6)] ?? 0, big = Math.max(0.8, 4 * usual);
   step.forEach((d, i) => { if (d > big) out.push({ rule: 'nothing comes or goes', why: `at ${((i + 1) / fps).toFixed(1)} s ${d.toFixed(1)}% of the picture changes at once (${usual.toFixed(1)}% is usual): something vanishes, appears or jumps` }); });

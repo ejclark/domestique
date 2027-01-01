@@ -53,7 +53,7 @@ const strip = (name) => { const us = NOTCHES[name].map((d) => notch(name, d).u);
  * lights up, 0..1. Two pictures a ladder: all of them, and the lit one laid over.
  */
 function etched(g) {
-  const lit = {}, again = []; if (typeof document === 'undefined') return () => {}; const px = 5200; let flipped = false; // points a metre
+  const lit        = {}, again = []; if (typeof document === 'undefined') return () => {}; const px = 5200; let flipped = false; // points a metre
   /** The picture will be shown the other way round: each number is written backwards in its own place, so it reads right. */
   g.userData.mirrored = (yes) => { if (flipped === yes) return; flipped = yes; for (const draw of again) draw(); };
   for (const name of Object.keys(NOTCHES)) {
@@ -61,7 +61,7 @@ function etched(g) {
     for (const side of [1, -1]) { // from his left the plate is read one way along the beam, from his right the other
       const way = Math.sign(v[0]) * side, W = Math.round((b - a) * px), H = Math.round(high * px), at = (u) => (way > 0 ? u - a : b - u) * px;
       const sheet = () => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; x.font = '700 88px system-ui, "Liberation Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; return { x, map }; };
-      const write = (x, i, color) => { const t = String(NOTCHES[name][i]).replace('-', '\u2212'), m = at(us[i]), n = at(us[i] + (name === 'back' ? { 0: 0.004, 15: -0.003 }[NOTCHES.back[i]] ?? 0 : 0)); /* 15 and 0 sit close: apart, or they read as 150 */ for (const [c, d] of color ? [[color, 0]] : [['#000', -3], ['#e6edf8', 0]]) { x.fillStyle = c; x.save(); x.translate(n, H * 0.63 + d); if (flipped) x.scale(-1, 1); x.fillText(t, 0, 0); x.restore(); x.fillRect(m - 4, d + 2, 8, H * 0.2); } };
+      const write = (x, i, color ) => { const t = String(NOTCHES[name][i]).replace('-', '\u2212'), m = at(us[i]), n = at(us[i] + (name === 'back' ? { 0: 0.004, 15: -0.003 }[NOTCHES.back[i]] ?? 0 : 0)); /* 15 and 0 sit close: apart, or they read as 150 */ for (const [c, d] of color ? [[color, 0]] : [['#000', -3], ['#e6edf8', 0]]) { x.fillStyle = c; x.save(); x.translate(n, H * 0.63 + d); if (flipped) x.scale(-1, 1); x.fillText(t, 0, 0); x.restore(); x.fillRect(m - 4, d + 2, 8, H * 0.2); } };
       const lay = (map, opacity, out) => { const m = new T.Mesh(new T.PlaneGeometry(b - a, high), new T.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false })); m.position.set(...onBeam(name, (a + b) / 2, w)); m.position.z = side * (0.0417 + out); m.rotation.order = 'ZYX'; m.rotation.z = Math.atan2(v[1], v[0]) + (v[0] < 0 ? Math.PI : 0); m.rotation.y = side > 0 ? 0 : Math.PI; g.add(m); return m; };
       const all = sheet(), fill = () => { all.x.clearRect(0, 0, W, H); us.forEach((_, i) => write(all.x, i)); all.map.needsUpdate = true; }; fill(); again.push(fill); lay(all.map, 0.85, 0);
       const one = sheet(), m = lay(one.map, 0, 0.0004); m.visible = false; lit[name].sides.push({ m, draw: (i) => { one.x.clearRect(0, 0, W, H); one.x.shadowColor = LIT; one.x.shadowBlur = 26; write(one.x, i, LIT); write(one.x, i, LIT); one.map.needsUpdate = true; } });
@@ -69,7 +69,7 @@ function etched(g) {
   }
   return (name, deg, show = 1) => { const l = lit[name], i = NOTCHES[name].indexOf(deg); if (i < 0) show = 0; else if (l.deg !== deg) { l.deg = deg; l.sides.forEach((s) => s.draw(i)); } for (const { m } of l.sides) { m.visible = show > 0.01; m.material.opacity = show; } };
 }
-/** Where a camera stands to read a ladder of slots (a seat for swing.js): square on, close, from his left. */
+/** Where a camera stands to read a ladder of slots (a seat for swing.ts): square on, close, from his left. */
 export const slotSeat = (name) => { const { us, w } = strip(name), at = onBeam(name, (Math.min(...us) + Math.max(...us)) / 2, w + 0.02); return name === 'back' ? { at, round: 8, up: 8, tall: 0.34, slide: 0 } : { at, round: -14, up: 8, tall: 0.24, slide: 0 }; };
 
 /** The bench as a group with set({ incline, seat }). paint: { pad, board, steel, dark, bright }. */

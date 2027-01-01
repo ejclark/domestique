@@ -2,9 +2,9 @@
  * Where the camera swings to in a rest lesson, a lift: what the main view hides, the moment he stops, the spot, the angle
  * chosen to show that one thing (Eric's rule), and what is said there. At most two spots a lift; one or two lines a spot,
  * one thing a line, each with its own mark on the thing it names. A lift whose main view hides nothing has no spots.
- * A line may also say drift (0 right, 1 too wide: drift.js), bad (its words get a red rim) and secs. Lines that share a mark keep it up between them.
+ * A line may also say drift (0 right, 1 too wide: drift.ts), bad (its words get a red rim) and secs. Lines that share a mark keep it up between them.
  * What each view hides, and why it matters, is the technique sheets' (technique-sheets/<id>.js, `views.second`); `ours` where there is no sheet.
- *   main: the home view, { round, up }. when: 'start' of the rep or its 'far' end. seat: see swing.js.
+ *   main: the home view, { round, up }. when: 'start' of the rep or its 'far' end. seat: see swing.ts.
  *   seat and mark are worked out from the solved body, so they follow any build. No picture cuts through his face.
  *   mark(s, gear) -> { lines, holds (what to keep: thin and dotted), arrows: [[a, b], ..], slices: [[p, ..], ..], dots: [p, ..], label: p or [p, p] (the one
  *   farther right is used), words: [across, down] }: light drawn over the picture, in metres;
@@ -21,7 +21,7 @@ import { BENCH, pads } from './bench.js';
 
 const mid = (...p) => [0, 1, 2].map((i) => p.reduce((a, v) => a + v[i], 0) / p.length);
 const both = (s, name) => mid(s.joints.L[name], s.joints.R[name]);
-/** Which way his chest looks along the floor (ahead), his left, and the angle a camera in front of him stands at (swing.js `round`). */
+/** Which way his chest looks along the floor (ahead), his left, and the angle a camera in front of him stands at (swing.ts `round`). */
 export function facingOf(s) { const v = sub(s.joints.L.shoulder, s.joints.R.shoulder), left = unit([v[0], 0, v[2]]), ahead = [-left[2], 0, left[0]]; return { left, ahead, front: deg(Math.atan2(-ahead[0], ahead[2])) }; }
 /** A seat that holds everything from the floor to the top of his head. */
 const whole = (s, more = 0.12) => ({ at: add([s.joints.hips[0], s.joints.crown[1] / 2, s.joints.hips[2]], mul(facingOf(s).ahead, 0.08)), tall: s.joints.crown[1] + 2 * more, slide: 0.36 });
@@ -56,7 +56,7 @@ export const elbowAngle = (s) => {
  * The range for the elbows: a faint right angle out from the ribs, a bright line halfway, the good range as a soft green wedge. Where the
  * arm goes past it, that part turns red behind a dashed line, and so does a small spot at the front of his shoulder.
  */
-export const elbowRange = (s) => {
+export const elbowRange = (s ) => {
   const fills = [], faint = [], bright = [], ends = [], tips = [], edges = [], signs = [], far = 0.33; let wide = false;
   for (const d of SIDES) {
     const S = s.joints[d].shoulder, ribs = unit(sub(s.joints.hips, s.joints.neck)), arm = unit(sub(s.joints[d].elbow, S)), now = deg(Math.acos(dot(ribs, arm))), out = unit(sub(arm, mul(ribs, dot(arm, ribs))));
@@ -99,16 +99,16 @@ const front = (more = {}) => (s) => ({ ...whole(s), round: facingOf(s).front - 1
 const above = (more = {}) => (s) => ({ at: add(both(s, 'shoulder'), [0.03, -0.02, 0]), ...HEAD_END, tall: 1.24, slide: 0.32, ...more });
 /** From straight above a lifter on his back, all of him from the knees and shoes to the top of the head. */
 const aboveAll = (s) => { const x = SIDES.flatMap((d) => [s.joints[d].knee[0] - 0.08, s.joints[d].ankle[0] - 0.24]), lo = Math.min(...x), hi = s.joints.crown[0] + 0.05; return { at: [(lo + hi) / 2, both(s, 'shoulder')[1], 0], ...HEAD_END, tall: hi - lo + 0.12, slide: 0.52 }; };
-const lunge = (id) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
+const lunge = (id ) => ({ main: { round: 38, up: 5 }, spots: [{ when: 'far', seat: front(), say: [{ line: 'Feet on two tracks', mark: tracks }, { line: 'Front knee over your toes', mark: kneesOverToes }] }], id });
 
 export const SPOTS = {
-  // from high above the foot of the bench, his head at the top: the whole chest, both elbows and both weights (Eric's rule for a set, Dec 25)
-  'db-bench': { main: { round: 90, up: 78 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
+  // from his side and a little from his feet: the bench, the way the weights go and where they end over him. He had lifted a whole workout without once seeing it from here (Dec 30). How far out the elbows go shows from above alone, so the pause and that one step of the rest go up there.
+  'db-bench': { main: { round: 28, up: 12 }, spots: [{ when: 'far', seat: aboveAll, say: RANGE }] },
   'close-press': { main: { round: 62, up: 25 }, spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows close to your ribs', mark: elbowAngle }] }] },
   'floor-press': { main: { round: 55, up: 25 }, ours: 'no sheet yet: the same blind spot as the bench press', spots: [{ when: 'far', seat: aboveAll, say: [{ line: 'Elbows halfway out', mark: elbowAngle }] }] },
   // square on to the tilted pad, so the angle is the true one
   'incline-press': {
-    main: { round: 90, up: 60 }, // square on to his chest, as the flat one is
+    main: { round: 28, up: 10 }, // from his side, as the flat one is
     spots: [
       { when: 'start', seat: () => ({ at: [0.16, 0.86, 0], round: 0, up: 3, tall: 1.95, slide: 0.42 }), say: [{ line: 'Bench 30°', mark: benchTilt({ incline: 30, seat: 10 }) }] },
       { when: 'far', seat: above({ round: 90, up: 60, tall: 1.42, slide: 0.48 }), say: RANGE },
@@ -143,13 +143,13 @@ export const SPOTS = {
 };
 /**
  * Lifts with a main view and no swing. Every main view in this file stands where the working muscle's light covers most of the picture that still
- * shows how the lift goes (Eric's rule for a set): measured by tools/lifter3d/worked.mjs, from every 30 degrees round him.
+ * shows how the lift goes (Eric's rule for a set): measured by tools/lifter3d/worked.mts, from every 30 degrees round him.
  */
 const only = (views) => { for (const [id, [round, up]] of Object.entries(views)) SPOTS[id] = { main: { round, up }, spots: [] }; };
-// both biceps stay in sight all the way up, under the weights (the motion's own camera, lifts/curl.js)
+// both biceps stay in sight all the way up, under the weights (the motion's own camera, lifts/curl.ts)
 only({ curl: [65, 3], 'hammer-curl': [65, 3], 'ez-curl': [62, 8], 'ez-reverse-curl': [62, 8], 'band-curl': [62, 8], 'incline-curl': [60, 12], 'preacher-curl': [50, 14] });
 // from behind: hamstrings and glutes, calves, back and the back of the shoulders
-only({ rdl: [-38, 8], 'ez-rdl': [-38, 8], 'calf-raise-bw': [-20, 8], 'ez-row': [-45, 15], 'band-row': [-45, 12], 'rear-delt-fly': [60, 15] });
+only({ rdl: [-38, 8], 'ez-rdl': [-38, 8], 'calf-raise-bw': [-20, 8], 'ez-row': [-45, 15], 'band-row': [-45, 12], 'rear-delt-fly': [60, 15], 'pull-up': [-58, 4], 'chin-up': [-58, 4] });
 // the front of him, the weight clear of his face
 only({ 'ez-ohp': [60, 8], 'band-lateral-raise': [66, 8], 'lean-lateral-raise': [64, 5], 'push-up': [48, 6], 'ez-floor-press': [20, 25], 'skull-crusher': [38, 14], kickback: [6, 8] });
 // on the leg attachment, and hips across the bench
@@ -165,4 +165,4 @@ export const PLAIN = { main: { round: 14, up: 5 }, spots: [] };
  * the working muscle and the number on the weight show. Left out: a main view that stands there already, the two presses he sees from above (his own rule), and the squat with no weight, whose one cue in a set is read from the main view.
  */
 export const OPENS = Object.fromEntries(['row', 'cs-row', 'ez-row', 'band-row', 'split-squat', 'reverse-lunge', 'goblet-squat', 'db-squat', 'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'leg-extension', 'leg-curl',
-  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull'].map((id) => [id, 'side']));
+  'curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl', 'incline-curl', 'preacher-curl', 'triceps', 'skull-crusher', 'close-press', 'face-pull', 'pull-up', 'chin-up'].map((id) => [id, 'side']));

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
  * Review frames for the drawn lifts: every pose of every move as a PNG,
- * drawn from the same primitives the page's SVG uses (src/strength/card.js
+ * drawn from the same primitives the page's SVG uses (src/strength/card.ts
  * scene()), so the pictures match the page.
  *
- *   node tools/strength/frames.mjs [outDir] [--gear] [--morph] [--getin] [--only <id>] [--move <file.mjs>]
+ *   node tools/strength/frames.mts [outDir] [--gear] [--morph] [--getin] [--only <id>] [--move <file.mjs>]
  *
  * --move draws a move file that isn't registered yet (its default export,
  * or an array of moves), e.g. to try an engine option before a lift uses it.
- * --gear draws the "Your gear" cards instead (src/strength/gear.js): gear-<n>-<id>.png (badge first, so they list in order),
+ * --gear draws the "Your gear" cards instead (src/strength/gear.ts): gear-<n>-<id>.png (badge first, so they list in order),
  * by default into /mnt/project-files/domestique/technique/gear.
  * Writes <lift>-<card>.png,
  * with --morph <lift>-m<t>.png frames of the rep, and with --getin
- * <lift>-in<NNN>.png frames of the way-in loop (getin.js; NNN = the loop
+ * <lift>-in<NNN>.png frames of the way-in loop (getin.ts; NNN = the loop
  * point x 100, every quarter step from step 1 to Start). Needs python3 with PIL
  * (tools/strength/draw.py).
  */

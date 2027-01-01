@@ -1,7 +1,7 @@
 /**
  * A lying press while the camera swings round: from the side to the lifter's feet and back, in one move. The side hides how far
- * the elbows open, the first thing Eric saw (Dec 24), so the film (film.js) shows the way down from here. The same rep, drawn
- * by angled.js, laid over the side view where the two agree: seen square from the side the body is in the same place, so one
+ * the elbows open, the first thing Eric saw (Dec 24), so the film (film.ts) shows the way down from here. The same rep, drawn
+ * by angled.ts, laid over the side view where the two agree: seen square from the side the body is in the same place, so one
  * takes over from the other while the camera already moves.
  *
  *   turned(move) -> null | { over(at, u, opts) -> { inner, o, box(side) } }   u: 0 from the side .. 1 from the feet
@@ -35,8 +35,8 @@ export function turned(move) {
   /** The part of its own picture that is worth the room: the lifter, wide enough for both weights. */
   const OWN = { top: 34, bottom: 196 };
   return {
-    /** @param {number} at the rep @param {number} u how far round @param {{sec: number, phase: Function}} when @returns {{o: number, inner: string, box: (side: number[]) => number[]}} */
-    over(at, u, when) {
+    /** @param at the rep @param u how far round */
+    over(at        , u        , when                                )                                                                {
       const stand = { round: lerp(SIDE.round, FEET.round, u), lift: lerp(SIDE.lift, FEET.lift, u) };
       const prims = angledView(move, at, { ...when, stand, gate: false }).filter((p) => !(p.k === 'rect' && p.rx === 8 && p.w > PIC - 2));
       const o = Math.min(1, u / TAKES);

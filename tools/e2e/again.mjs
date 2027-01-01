@@ -3,14 +3,14 @@
  * One check of the browser run, over and over on one page: for something that went wrong once in many (a rest that stood still
  * once in 17, Dec 26) and has to be seen before it is explained. Never a way to a green: one red ends it red, whatever the rest did.
  *
- *   node tools/look/ask.mjs run tools/e2e/again.mjs --only "a whole lift" --times 12 --camera --ref <commit>
- *   --size phone[,TV]: only at these of the sizes the microphone's check knows (lift-mic.mjs)
+ *   node tools/look/ask.mts run tools/e2e/again.mts --only "a whole lift" --times 12 --camera --ref <commit>
+ *   --size phone[,TV]: only at these of the sizes the microphone's check knows (lift-mic.mts)
  */
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** @param {{name: string}[]} all @param {string} only @param {number} times @returns {object[]} the same check, numbered */
-export function repeated(all, only, times) {
+/** @returns the same check, numbered */
+export function repeated(all                  , only        , times        )          {
   const one = all.find((s) => s.name.includes(only));
   if (!only || !one) throw new Error(`no check is called "${only}"`);
   if (!(times > 0)) throw new Error('--times wants a number');

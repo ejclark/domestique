@@ -1,11 +1,11 @@
 /**
  * What the lifter can wear, as plain data: lifter.wear('red-black') or lifter.wear({ shorts: 0x223344 }). No three.js here.
- * A color is a number, or the name of one of the look's own colors (COLOR in lifter.js), so `plain` follows the look.
+ * A color is a number, or the name of one of the look's own colors (COLOR in lifter.ts), so `plain` follows the look.
  *   shoe:     { shape, and a color for each slot of that shape (SHAPES) }
  *   shorts, waist: colors. stripe: a color down the outside of each leg of the shorts, or null
  *   socks:    { color, high: metres off the floor or null for the body's own, ring: color, rings: up to 2 of [metres under the top, how wide] }
  *   headband: a color, or null for none
- *   top: null, or the tank { cloth, mark: colors, worn, heart, back, chalk: how much of each (tank.js wear) }
+ *   top: null, or the tank { cloth, mark: colors, worn, heart, back, chalk: how much of each (tank.ts wear) }
  * Colors keep clear of the ones that teach: work green, warning red, amber. Red cloth is deep and never at the ankle, where the
  * warning light may show. Shapes, color sets and names are our own: nobody's team, brand or number.
  */
@@ -31,7 +31,7 @@ export const OUTFITS = {
 };
 /** The tank he comes in: dark blue green, washed many times, the bars small over his heart and large in the cloth's own tone on his back, chalk where he wipes his hand. */
 export const TANK = { cloth: 0x0e373f, mark: 0xa9c2c1, worn: 0.8, heart: 0.8, back: 0.6, chalk: 1 };
-/** What the film man (film-man.js) wears under either top: slate blue, light enough that shorts and tank are two things from across a room, and neither is his skin (test: apart()). */
+/** What the film man (film-man.ts) wears under either top: slate blue, light enough that shorts and tank are two things from across a room, and neither is his skin (test: apart()). */
 export const FILM = { shorts: 0x5f7090, waist: 0x39465f };
 /** How far apart two colors look, as [in lightness alone, in all], on the scale where black to white is 100 (CIELAB). Lightness comes first: it is what is left in a dim room and in a small picture. */
 export function apart(a, b) {

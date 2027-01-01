@@ -1,10 +1,10 @@
 /**
  * The 3D lifter as a still picture, where nothing moves: the start page's lift cards and the body page. The same man, from the same side as in a set, at the
- * far end of the rep, drawn beforehand (tools/lifter3d/stills.mjs), so a page of lifts costs a few kilobytes each and no 3D. No words and no arrow: a
- * card says which lift it is, and how it is done stands on the how-to sheet, which has him at every step (how-pics.js).
+ * far end of the rep, drawn beforehand (tools/lifter3d/stills.mts), so a page of lifts costs a few kilobytes each and no 3D. No words and no arrow: a
+ * card says which lift it is, and how it is done stands on the how-to sheet, which has him at every step (how-pics.ts).
  *
  *   stillPic(move)  the picture, or the frame for a lift that isn't in 3D
- *   nearPic(move)  the same picture where it stands large (the finish page): twice the dots for a screen that shows them, and looked at closer (still-focus.js)
+ *   nearPic(move)  the same picture where it stands large (the finish page): twice the dots for a screen that shows them, and looked at closer (still-focus.ts)
  *   frame(move)    an empty frame with the lift's name: what stands there when the picture can't be fetched. framed(document) sees to it on a page. Never a drawing of another man.
  */
 import { MOVED } from './in3d.js';
@@ -15,7 +15,7 @@ import { focusStyle } from './still-focus.js';
 
 const has = new Set(MOVED);
 export const hasStill = (id) => has.has(id);
-/** The pictures of him in what they chose (wears.js): the tank's lie here, the bare ones one folder down. */
+/** The pictures of him in what they chose (wears.ts): the tank's lie here, the bare ones one folder down. */
 const folder = () => `../lifter3d/stills/${wears() === 'bare' ? 'bare/' : ''}`;
 export const stillUrl = (id) => new URL(`${folder()}${id}-far.webp`, import.meta.url).href;
 export const frame = (move) => `<span class="st-still st-still-none" style="display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; padding: 6px; border: 1px solid var(--rule); color: var(--text); font: 600 13px/1.25 var(--font-text); text-align: center"><span>${esc(move.name)}</span></span>`;

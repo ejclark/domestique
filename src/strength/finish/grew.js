@@ -1,6 +1,6 @@
 /**
  * The lifts that grew most since day one, for the finish page: what he lifted the first time and what he lifts now. Pure, reads
- * the saved rows (lift-rows.js) and writes nothing.
+ * the saved rows (lift-rows.ts) and writes nothing.
  *
  * The weight when it went up, the reps when it didn't. "Now" is the heaviest of a lift's last two times out, and only at a weight
  * he does for the lift's whole range (its low), so one try at a heavier dumbbell doesn't count. Lifts kept light on purpose are left
@@ -12,8 +12,8 @@ export const MOST = 3;
 const part = (id) => EXERCISES[id].muscles[0];
 const noWeight = (ex) => ex.load === 'body' || ex.load === 'band';
 
-/** @param {object[]} rows oldest first @returns {{ex: string, tries: {weight: number, reps: number}[]}[]} each lift's top set, every time out */
-function tops(rows) {
+/** @param rows oldest first @returns each lift's top set, every time out */
+function tops(rows         )                                                          {
   const by = new Map();
   for (const r of rows) for (const it of r.items) {
     if (it.light || !EXERCISES[it.ex]) continue;
@@ -25,10 +25,10 @@ function tops(rows) {
 }
 
 /**
- * @param {object[]} rows saved workouts, any order
- * @returns {{ex: string, unit: 'lb'|'reps', from: number, to: number}[]} the most grown first, MOST at most; empty while nothing has
+ * @param rows saved workouts, any order
+ * @returns the most grown first, MOST at most; empty while nothing has
  */
-export function grew(rows) {
+export function grew(rows         )                                                              {
   const done = rows.filter((r) => !r.discarded && r.log?.length && r.items?.length).toSorted((a, b) => a.at - b.at);
   return tops(done).flatMap(({ ex, tries }) => {
     const [was] = tries, now = tries.slice(1).slice(-2).toSorted((a, b) => b.weight - a.weight || b.reps - a.reps)[0];

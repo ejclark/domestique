@@ -1,5 +1,5 @@
 /**
- * "Your gear" cards (src/strength/gear.js, gear-draw.js). Blind beginners
+ * "Your gear" cards (src/strength/gear.ts, gear-draw.ts). Blind beginners
  * stumbled on the kit words the lift cards assume (the dumbbell's dial and
  * cradle, the leg attachment's pegs, roller and pivot, the bench's notches,
  * the EZ bar's bends and clips, the two bands). The checks: every such word
@@ -82,7 +82,7 @@ test('each card is the technique card\'s size, with a numbered title and one or 
 });
 
 test('every word stays inside the card: labels in the picture, clear of the title bar and of each other, leaders end on the picture', () => {
-  const W = 0.6; // bold glyph width per unit of size (card.js EM)
+  const W = 0.6; // bold glyph width per unit of size (card.ts EM)
   for (const g of GEAR) {
     const boxes = g.parts.map((p) => ({ p, b: cueBox(p) }));
     for (const { p, b } of boxes) {

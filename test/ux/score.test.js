@@ -1,5 +1,5 @@
 /**
- * The blind-rider scorer (tools/ux-eval/score.mjs) and the frozen task bank
+ * The blind-rider scorer (tools/ux-eval/score.mts) and the frozen task bank
  * it grades against: a key must accept a right answer, refuse a wrong one,
  * and every task must render a prompt that never shows its key.
  */

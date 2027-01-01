@@ -2,7 +2,7 @@
  * Where each piece of training guidance in the app comes from (Eric, Dec 19:
  * "that type of direction in training is backed by research and/or respected
  * sources"). Every cue a rider sees or hears by default names an entry here,
- * and test/sources.test.js fails when one doesn't. Rules with no source yet
+ * and test/sources.test.ts fails when one doesn't. Rules with no source yet
  * live in Lab (UNSOURCED) until research backs them. Pages were read on
  * Dec 19; the notes are our own summary, see coaching-research.md.
  */

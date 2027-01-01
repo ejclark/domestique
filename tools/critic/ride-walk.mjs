@@ -1,5 +1,5 @@
 /**
- * What the made-up rider does on a walk of the ride page (walk.mjs): one ride from the first look at the page to the ride
+ * What the made-up rider does on a walk of the ride page (walk.mts): one ride from the first look at the page to the ride
  * saved, taken through every state a real ride passes, not only the tidy ones: on target and off it, a question answered
  * and one asked, hushed, an interval beginning (as a moving strip), each sensor lost and back, paused, finished, saved.
  *
@@ -37,8 +37,8 @@ function legs(heartUrl) {
   window.walkNow = () => (document.body.dataset.riding === 'true' ? `riding ${b.watts ?? 'unknown'} W${me.band ? `, asked for ${me.band}` : ''}, heart ${b.hr ?? 'unknown'}` : '');
 }
 
-/** @param {object} w the walk's own tools (walk.mjs) */
-export async function RIDE(w) {
+/** @param w the walk's own tools (walk.mts) */
+export async function RIDE(w       ) {
   const { p, url, pass, take, add, sec, settle } = w;
   const shows = (sel) => p.evaluate(`Boolean(document.querySelector(${JSON.stringify(sel)})?.getClientRects().length)`);
   const tap = async (sel, what) => {
@@ -91,9 +91,9 @@ export async function RIDE(w) {
 
   // the warm-up: every view, a question each way, hushed, a strap that drops out
   await p.evaluate(`(${legs})(new URL('src/heart-model.js', location.href).href)`);
-  if (!await tap('#start', 'Start ride')) throw new Error('the walk found no Start (tools/critic/ride-walk.mjs)');
+  if (!await tap('#start', 'Start ride')) throw new Error('the walk found no Start (tools/critic/ride-walk.mts)');
   const start = await sec();
-  const at = async (s, until) => { const left = start + s - (await sec()); if (left > 0) await pass(left, until ? { until } : {}); };
+  const at = async (s, until ) => { const left = start + s - (await sec()); if (left > 0) await pass(left, until ? { until } : {}); };
   await at(35);
   await take('riding on target, the first view', { spoilt: true });
   if (await pass(20, { until: `document.getElementById('talk-bar')?.dataset.strip === 'asks'` })) { await pass(3); await take('the coach has asked something'); await say('on the trainer'); await pass(6); }

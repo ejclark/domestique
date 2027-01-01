@@ -57,9 +57,8 @@ export const PRIMARY = PIXEL_6;
 /**
  * Devices named on the command line: undefined → the primary, "all" → every
  * device, else a comma list of ids. Throws on an unknown id.
- * @param {string} [arg] @returns {typeof DEVICES}
- */
-export function pickDevices(arg) {
+ * */
+export function pickDevices(arg         )                 {
   if (!arg) return [PRIMARY];
   if (arg === 'all') return DEVICES;
   return arg.split(',').map((id) => {
@@ -71,10 +70,8 @@ export function pickDevices(arg) {
 
 /**
  * The DevTools calls that make a page this device.
- * @param {(method: string, params?: object) => Promise<unknown>} send
- * @param {typeof PIXEL_6} device
- */
-export async function emulate(send, device) {
+ * */
+export async function emulate(send                                                      , device                ) {
   await send('Emulation.setDeviceMetricsOverride', device.metrics);
   await send('Emulation.setTouchEmulationEnabled', device.touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   await send('Emulation.setUserAgentOverride', { userAgent: device.userAgent, platform: device.platform });

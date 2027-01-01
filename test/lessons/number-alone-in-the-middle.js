@@ -5,8 +5,8 @@
  */
 const OPEN = /<text\b/g;
 
-/** Every centred text of a drawing with something joined on after its first words. @param {string} code a file of the app @returns {{line: number, what: string}[]} */
-export function look(code) {
+/** Every centred text of a drawing with something joined on after its first words. @param code a file of the app */
+export function look(code        )                                 {
   const out = [];
   for (const m of code.matchAll(OPEN)) {
     const end = code.indexOf('</text>', m.index);

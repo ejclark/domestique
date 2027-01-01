@@ -1,5 +1,5 @@
 # A real thumb press on Stop, Pause and the coach's strip in Chrome on an Android emulator
-# (tools/touch/run.mjs, docs/adr/0043). Headless Chrome skips Android's own
+# (tools/touch/run.mts, docs/adr/0043). Headless Chrome skips Android's own
 # long-press handling, which is how a Stop that selected its words passed every
 # check. Each run first presses the build that had that bug, which must fail.
 # Apart from the deploy, so it never slows one: it runs when the buttons
@@ -18,10 +18,12 @@ on:
       - 'styles.css'
       - 'paused.css'
       - 'effort-pop.css'
-      - 'src/start-stop.js'
+      - 'src/ride-bar.ts'
+      - 'src/kit/hold/**'
       - 'tools/touch/**'
       - '.github/workflows/thumb-press.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: *buttons
 
 permissions:
@@ -40,11 +42,13 @@ jobs:
   press:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A draft's failure stays red on the pull request and mails nobody; marked ready it runs again, and counts (ADR 0110)
+    continue-on-error: ${{ github.event.pull_request.draft == true }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Let the emulator use the machine's virtualization
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -81,12 +85,12 @@ jobs:
         timeout-minutes: 4
         run: |
           git fetch -q --depth=1 origin "$BUGGY" && git worktree add -q "$RUNNER_TEMP/buggy" "$BUGGY"
-          node tools/touch/run.mjs --root "$RUNNER_TEMP/buggy" --expect-fail --out touch-out/buggy | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/touch/run.mts --root "$RUNNER_TEMP/buggy" --expect-fail --out touch-out/buggy | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       - name: This build must pass
         timeout-minutes: 4
         if: always() && steps.boot.outcome == 'success'
-        run: node tools/touch/run.mjs --out touch-out/this | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node tools/touch/run.mts --out touch-out/this | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()

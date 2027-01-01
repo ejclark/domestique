@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Does a dumbbell ever pass through the other one, the lifter or the bench? Plain numbers over whole reps, with everything the brace adds.
- *   node tools/lifter3d/lifts/clear.mjs [lift …]     exit 1 when something meets
+ *   node tools/lifter3d/lifts/clear.mts [lift …]     exit 1 when something meets
  * Checked at the smallest and the largest a dumbbell gets: the dialed one with no plates and with all of them. It keeps its full length at
  * every weight, and every fixed dumbbell to 60 lb fits inside the largest. A dumbbell held on end in both hands is a fixed one, and is checked at its own size.
  */
@@ -39,8 +39,8 @@ const SKIN = { thigh: /upperleg|pelvis|root/, shin: /lowerleg|foot/, trunk: /spi
  * The closest every pair of things comes in one lift: { 'bells apart': { by, at, size }, 'thigh in a plate': … }, metres; at: the k where.
  * @param {{ wrong?: boolean, sizes?: string[], steps?: number }} o steps: moments looked at over the whole show
  */
-export function closest(lift, { wrong = false, sizes = Object.keys(SIZES), steps = 60 } = {}) {
-  const bells = (lift.gear ?? []).filter((g) => g.kind === 'bell'), show = perform(lift, body, { wrong }), P = lift.bench && !lift.turned ? pads(lift.bench) : null, out = {};
+export function closest(lift, { wrong = false, sizes = Object.keys(SIZES), steps = 60 }                                                   = {}) {
+  const bells = (lift.gear ?? []).filter((g) => g.kind === 'bell'), show = perform(lift, body, { wrong }), P = lift.bench && !lift.turned ? pads(lift.bench) : null, out        = {};
   const keep = (what, by, at, size) => { if (!out[what] || by < out[what].by) out[what] = { by, at, size }; };
   if (bells.length) for (let n = 0; n < steps; n++) {
     const m = show.at((show.total * n) / steps), W = bells.map((g) => { const w = whereIs(g, m.solved, m.k); return { at: w.at, axis: unit(w.axis) }; }), own = bells[0].at && !bells[0].lies ? whole(bells[0]) : null;

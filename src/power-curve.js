@@ -26,12 +26,10 @@ const tick = (sec) => (sec < 60 ? `${sec}s` : `${sec / 60}m`);
  * The best for each length across the rides, with the day it was set (the
  * earlier ride wins a tie). A best saved before rides were kept, and higher
  * than any kept ride, still counts, with no date.
- * @param {{at: number, bests: {sec: number, w: number}[]}[]} rides
- * @param {Record<number, number>} [saved] all-time bests by length
- * @returns {Record<number, {w: number, at: number|null}>}
- */
-export function curveFromRides(rides, saved = {}) {
-  const out = {};
+ * @param saved all-time bests by length
+ * */
+export function curveFromRides(rides                                                   , saved                         = {})                                               {
+  const out        = {};
   for (const r of [...rides].sort((a, b) => a.at - b.at)) {
     for (const { sec, w } of r.bests ?? []) {
       if (Number.isFinite(w) && w > 0 && (!out[sec] || w > out[sec].w)) out[sec] = { w, at: r.at };
@@ -49,9 +47,8 @@ const recentOf = (rides, now) => rides.filter((r) => r.at <= now && now - r.at <
 /**
  * The record your last 6 weeks came closest to without beating, among the
  * sustained lengths, or null. Closest is by share of the record.
- * @returns {{sec: number, record: number, recent: number, short: number}|null}
- */
-export function chaseRecord(curve, rides, now) {
+ * */
+export function chaseRecord(curve, rides, now)                                                                    {
   const recent = recentOf(rides, now);
   let pick = null;
   for (const sec of BEST_WINDOWS.filter((s) => s >= CHASE_MIN_SEC)) {
@@ -64,8 +61,7 @@ export function chaseRecord(curve, rides, now) {
   return pick;
 }
 
-/** @param {{sec: number, record: number, recent: number, short: number}} c */
-export const chaseText = (c) => `Closest record to beat: ${label(c.sec)}. Your best is ${c.record} W; in the last 6 weeks you held ${c.recent} W, ${c.short} W short.`;
+export const chaseText = (c                                                              ) => `Closest record to beat: ${label(c.sec)}. Your best is ${c.record} W; in the last 6 weeks you held ${c.recent} W, ${c.short} W short.`;
 
 /** Records set in the last 6 weeks, counted from the rides that set them; a length's first value isn't one. */
 export function recentRecords(rides, now) {
@@ -100,9 +96,8 @@ function curveSvg(curve, last) {
 
 /**
  * The power curve page, or '' with no bests yet.
- * @param {{curve: Record<number, {w: number, at: number|null}>, last: {sec: number, w: number}[], chase: object|null, records: number, recordSecs?: number[], timeZone?: string}} p
- */
-export function powerCurveHtml({ curve, last, lastAt = null, chase, records, recordSecs = [], timeZone }) {
+ * */
+export function powerCurveHtml({ curve, last, lastAt = null, chase, records, recordSecs = [], timeZone }                                                                                                                                                                                      ) {
   const secs = BEST_WINDOWS.filter((sec) => curve[sec]);
   if (!secs.length) return '';
   const day = (at) => (at == null ? 'date not kept' : dayLabel(at, timeZone));

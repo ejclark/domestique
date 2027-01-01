@@ -21,30 +21,34 @@ export const KINDS = {
   warn: { p: 2, quiet: 8000 },
   nudge: { p: 2, quiet: 15000 },
   info: { p: 1, quiet: 40000 },
-  // a fact a step promised, like heart rate coming down in a rest (arc.js): after a short quiet, never over a
+  // a fact a step promised, like heart rate coming down in a rest (arc.ts): after a short quiet, never over a
   // line, and it starts no quiet gap of its own, so a nudge or warning right after it still plays
   report: { p: 2, quiet: 8000 },
 };
+                                      
 
 /** Lines the coach says that read better as a chime. */
 export const AS_CHIME = [[/^Back in your band\.?$/, 'good']];
 
-/** Rough playing time of a line at the voice's rate. @param {string} text */
-export function speechMs(text) {
+/** Rough playing time of a line at the voice's rate. */
+export function speechMs(text        ) {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return 600 + words * 360;
 }
 
 export class Director {
+                                                                                                                            
+                                                                                                        
+                    
   /**
-   * @param {{speak: (text: string) => void, chime: (kind: string) => void, hush?: () => void, now?: () => number}} out
+   * @param out
    *   hush: stop the line playing
    */
-  constructor({ speak, chime, hush = () => {}, now = () => Date.now() }) {
+  constructor({ speak, chime, hush = () => {}, now = () => Date.now() }                                                                                                       ) {
     this.out = { speak, chime, hush };
-    this.yielding = () => false; // is the rider talking? Set by talk-ui.js; never true near max heart rate
-    this.muted = () => false; // is this line kept off the speaker? (text|null, { urgent }) Set by talk-ui.js (hush.js)
-    this.hushed = false; // the rider wants no voice (talk-ui.js setHush, hush.js)
+    this.yielding = () => false; // is the rider talking? Set by talk-ui.ts; never true near max heart rate
+    this.muted = () => false; // is this line kept off the speaker? (text|null, { urgent }) Set by talk-ui.ts (hush.ts)
+    this.hushed = false; // the rider wants no voice (talk-ui.ts setHush, hush.ts)
     this.held = null; // a step or choice that came while they were: { text, kind, at }
     this.now = now;
     this.until = 0; // estimated end of the line playing
@@ -55,11 +59,10 @@ export class Director {
 
   /**
    * Speak a line if it earns the airtime.
-   * @param {string} text
-   * @param {keyof KINDS} [kind] @param {{urgent?: boolean}} [o] urgent: now, even over the rider
-   * @returns {boolean} whether it was spoken (or chimed), or a step is kept until the rider has finished
+   * @param o urgent: now, even over the rider
+   * @returns whether it was spoken (or chimed), or a step is kept until the rider has finished
    */
-  say(text, kind = 'info', { urgent = false } = {}) {
+  say(text        , kind       = 'info', { urgent = false }                     = {})          {
     if (!text) return false;
     const now = this.now();
     for (const [re, tone] of AS_CHIME) if (re.test(text.trim())) return this.tone(tone);
@@ -87,17 +90,17 @@ export class Director {
   }
 
   /** Aloud, unless the rider has hushed the coach. Its turn and its gaps are the same either way, so nothing piles up. */
-  give(text, o) {
+  give(text, o ) {
     if (!this.muted(text, o)) this.out.speak(text);
   }
 
   /**
-   * An answer to something the rider asked (talk-session.js): it plays only when nothing else is, at the lowest
+   * An answer to something the rider asked (talk-session.ts): it plays only when nothing else is, at the lowest
    * priority, so any cue can cut in on it. It starts no quiet gap, so a correction right after it still comes, and
    * the same answer twice is fine because the rider asked twice.
-   * @param {string} text @returns {boolean} false while another line plays; the caller tries again
+   * @returns false while another line plays; the caller tries again
    */
-  answer(text) {
+  answer(text        )          {
     const now = this.now();
     if (!text || now < this.until) return false;
     this.until = now + speechMs(text);
@@ -109,10 +112,10 @@ export class Director {
 
   /**
    * The rider started talking: stop at once. A step or choice cut short is kept for when they finish.
-   * @param {boolean} [playing] is a line really playing? By estimate when not told
-   * @returns {string|null} the line that was cut, if one was playing
+   * @param playing is a line really playing? By estimate when not told
+   * @returns the line that was cut, if one was playing
    */
-  hush(playing = this.now() < this.until) {
+  hush(playing          = this.now() < this.until)              {
     if (!playing) return null;
     const now = this.now();
     if (this.playing === 3) this.held ??= { ...this.line, at: now };
@@ -124,16 +127,15 @@ export class Director {
 
   /**
    * The phone's voice gave up on a line that never started. Nothing is playing, so nobody waits for its end, and the rider's
-   * words aren't taken for the coach's for as long as it would have lasted. @param {string} text
-   */
-  unheard(text) {
+   * words aren't taken for the coach's for as long as it would have lasted. */
+  unheard(text        ) {
     if (!this.line || this.line.text !== text) return;
     this.line.cut = true;
     this.until = Math.min(this.until, this.now());
   }
 
-  /** The phone's voice has finished this line: its turn is over now, not when the estimate says (it runs a second or two long). @param {string} text */
-  ended(text) {
+  /** The phone's voice has finished this line: its turn is over now, not when the estimate says (it runs a second or two long). */
+  ended(text        ) {
     if (this.line?.text === text) this.until = Math.min(this.until, this.now());
   }
 
@@ -146,9 +148,9 @@ export class Director {
 
   /**
    * Say the line that waited, once the rider has finished. Called every moment or so.
-   * @param {(held: {text: string, kind: string, ageMs: number}) => string|null} [fresh] the line as it should be said by now
+   * @param fresh the line as it should be said by now
    */
-  release(fresh = (h) => h.text) {
+  release(fresh                                                                     = (h) => h.text) {
     const now = this.now();
     if (!this.held || this.yielding() || now < this.until) return;
     const h = this.held;
@@ -159,14 +161,14 @@ export class Director {
     this.say(text, h.kind);
   }
 
-  /** A chime: good, tick, go, warn, heads. @param {string} kind */
-  tone(kind) {
+  /** A chime: good, tick, go, warn, heads. */
+  tone(kind        ) {
     if (!this.muted(null)) this.out.chime(kind);
     return true;
   }
 
-  /** Has anything been said within ms? @param {number} ms */
-  spokeWithin(ms) {
+  /** Has anything been said within ms? */
+  spokeWithin(ms        ) {
     return this.now() - this.lastAt < ms;
   }
 }

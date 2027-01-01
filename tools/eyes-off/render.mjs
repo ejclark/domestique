@@ -5,10 +5,10 @@
  * plain line on what the rider is doing (no numbers from the screen), the
  * voice lines heard in the last ~30 s with rough timing, then the question.
  *
- *   node tools/eyes-off/render.mjs [--bank tasks.json] [--out dir] [--ids live-01,live-02] [--window 30] [--batch 7]
+ *   node tools/eyes-off/render.mts [--bank tasks.json] [--out dir] [--ids live-01,live-02] [--window 30] [--batch 7]
  *
  * The voice lines are the ones the app's own Coach, Workout and Director
- * speak in that task's state, read from tools/ux-eval/screens.mjs (the
+ * speak in that task's state, read from tools/ux-eval/screens.mts (the
  * same ride the screen prompt is built from), never written by hand.
  *
  * --batch N writes batch-1.md, batch-2.md...: N prompts under one
@@ -48,11 +48,9 @@ const BODY = {
 
 /**
  * Voice lines heard in a task's state, newest last, as {ago, text}.
- * @param {object} task a tasks.json live task
- * @param {number} [windowS]
- * @returns {{ago: number, text: string}[]}
- */
-export function heardFor(task, windowS = WINDOW_S) {
+ * @param task a tasks.json live task
+ * */
+export function heardFor(task       , windowS         = WINDOW_S)                                {
   const { heard = [] } = SCREENS[task.screen](task.state ?? {});
   return heard.map((h) => {
     const m = /^"(.*)" \((\d+) s ago\)$/s.exec(h);
@@ -70,9 +68,8 @@ export function roughAgo(s) {
 /**
  * The one plain line on what the rider is doing, built from the task's
  * state (plan, coaching mode, persona), never from its screen or key.
- * @param {object} task
- */
-export function situation(task) {
+ * */
+export function situation(task       ) {
   const s = task.state ?? {};
   const plan = s.plan ?? 'vo2';
   const what = PLAN_WORDS[plan] ?? `the ${String(PLANS[plan]?.name ?? plan).replace(/[\d×x]+/g, '').replace(/\s+/g, ' ').trim()} workout`;
@@ -82,11 +79,8 @@ export function situation(task) {
 
 /**
  * The prompt text for one task: no screen, only what was said.
- * @param {object} task
- * @param {Record<string, string>} personas
- * @param {number} [windowS]
  */
-export function promptFor(task, personas, windowS = WINDOW_S) {
+export function promptFor(task       , personas                        , windowS         = WINDOW_S) {
   const heard = heardFor(task, windowS);
   const silent = windowS === WINDOW_S ? SILENT : `(the coach said nothing in the last ${windowS} s)`;
   return [
@@ -104,7 +98,7 @@ export function promptFor(task, personas, windowS = WINDOW_S) {
   ].join('\n');
 }
 
-/** The coach's own promise about when it talks (src/why.js), which a rider learns before the first ride. */
+/** The coach's own promise about when it talks (src/why.ts), which a rider learns before the first ride. */
 const QUIET = PROMISES.find((p) => /speaks/i.test(p.name));
 
 /** The instruction above a batch. */
@@ -117,10 +111,8 @@ export const BATCH_HEAD = [
 
 /**
  * The live tasks of a bank (or the ids asked for).
- * @param {{tasks: object[]}} bank
- * @param {string[]|null} [ids]
  */
-export function liveTasks(bank, ids = null) {
+export function liveTasks(bank                  , ids                = null) {
   return bank.tasks.filter((t) => t.screen === 'live' && (!ids || ids.includes(t.id)));
 }
 

@@ -1,4 +1,4 @@
-/** curl. How to read a sheet: index.js. */
+/** curl. How to read a sheet: index.ts. */
 export default {
   id: 'curl',
   job: 'Build the front of the upper arm (biceps and the brachialis under it): the elbows bend against the weight while everything else stands still.',
@@ -56,7 +56,7 @@ export default {
   dont: { measure: 'torsoLean', max: -12, side: 'near' },
   views: {
     main: { view: 'side', shows: 'the elbow staying under the shoulder, the body staying upright, and the full half circle from straight arm to shoulder' },
-    second: null, // the close-up of the grip already shows palms forward (ink-closeups.js)
+    second: null, // the close-up of the grip already shows palms forward (ink-closeups.ts)
   },
   differ: 'How high: ACE stops near the front of the shoulders; NFPT stops earlier, at about 45 degrees, and says an upright forearm means the elbow has come too far forward. We stop near the shoulders with the elbow still at the side. Bottom: ACE goes to fully straight, NASM stops just short to keep the muscle working; the growth studies favor training the bottom but none compared straight with almost straight. Elbows: ACE\'s main steps, the NSCA list and NASM keep them still, while ACE also gives a version that lets them come forward at the top, and one activity study found the biceps worked harder that way. Swing: coaches forbid it for the back; the one growth trial found it changed nothing for the arm.',
   honest: 'Nobody has shown that a strict curl prevents injuries: the back and wrist rules are coaching and clinic advice. No page we read measured the load on the lower back in a swung curl. No growth trial we found compared palms up with palms in, one arm with two, or elbows still with elbows drifting. The two studies that split the curl into halves used a preacher pad and untrained people for 5 and 8 weeks, so carrying them over to a standing curl is a reasonable guess, not a finding.',

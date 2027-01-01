@@ -8,8 +8,9 @@ import { saidRows } from './saved.js';
 const DAY_MS = 86400_000;
 
 export class Safe {
-  /** @param {{kind: 'lift'|'ride', rows?: object|null, now?: () => number}} o rows: memoryRows() in tests */
-  constructor({ kind, rows = saidRows(), now = () => Date.now() }) {
+                                                         
+  /** @param o rows: memoryRows() in tests */
+  constructor({ kind, rows = saidRows(), now = () => Date.now() }                                                              ) {
     Object.assign(this, { kind, rows, now });
   }
 
@@ -18,16 +19,16 @@ export class Safe {
   /** Nothing here may stop a workout: a browser that can't is as it was before. */
   async quietly(what) { try { return await what(this.rows); } catch { return null; } }
 
-  /** @param {object} w the ride or workout it was said in @param {[number, string, object]} line */
-  keep({ lines, sets, dropped, ...about }, line) {
+  /** @param w the ride or workout it was said in */
+  keep({ lines, sets, dropped, ...about }       , line                         ) {
     return this.rows && this.quietly((rows) => rows.put({ id: this.id(about.at, line[0]), by: this.kind, about, line }));
   }
 
-  /** They have gone, or stay for good. @param {number} at @param {any[]} lines */
-  drop(at, lines) { return this.rows && this.quietly((rows) => Promise.all(lines.map((l) => rows.remove(this.id(at, l[0]))))); }
+  /** They have gone, or stay for good. */
+  drop(at        , lines       ) { return this.rows && this.quietly((rows) => Promise.all(lines.map((l) => rows.remove(this.id(at, l[0]))))); }
 
-  /** The record of one ride or workout was taken out by hand, or all of them. @param {number} [at] */
-  async wipe(at) {
+  /** The record of one ride or workout was taken out by hand, or all of them. */
+  async wipe(at         ) {
     for (const r of await this.all()) if (at === undefined || r.about.at === at) await this.quietly((rows) => rows.remove(r.id));
   }
 

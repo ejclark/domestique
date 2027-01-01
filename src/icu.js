@@ -20,18 +20,18 @@
 import { quarters, historyPath, parseHistory, eftpPoints } from './icu-history.js';
 import { parseWellness } from './readiness.js';
 import { isoDayLabel } from './format.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
+import { greenwichDay } from './day.js';
 
 export const ICU_KEY = K.icu;
-/** The last read, never the key (icu-ui.js writes it; the Today page reads it). */
+/** The last read, never the key (icu-ui.ts writes it; the Today page reads it). */
 export const ICU_LAST = K.icuLast;
 const BASE = 'https://intervals.icu/api/v1/athlete/';
 const DAY = 86400000;
-/** The app's curve lengths (summary.js BEST_WINDOWS), kept here to avoid an import cycle. */
+/** The app's curve lengths (summary.ts BEST_WINDOWS), kept here to avoid an import cycle. */
 const LENGTHS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
 
-/** @param {Storage} storage @returns {{athlete: string, key: string}|null} */
-export function loadIcu(storage) {
+export function loadIcu(storage         )                                      {
   try {
     const v = JSON.parse(storage.getItem(ICU_KEY));
     return v?.key ? { athlete: v.athlete || '0', key: v.key } : null;
@@ -47,8 +47,7 @@ export function saveIcu(storage, { athlete, key }) {
   storage.setItem(ICU_KEY, JSON.stringify({ athlete: String(athlete ?? '').trim() || '0', key: k }));
 }
 
-/** @param {Storage} storage */
-export function forgetIcu(storage) {
+export function forgetIcu(storage         ) {
   storage.removeItem(ICU_KEY);
 }
 
@@ -81,10 +80,9 @@ export function parseCurve(json) {
 /**
  * The day FTP took effect: the first ride of the newest unbroken run of rides
  * that carry it (each intervals.icu ride keeps the FTP used for it).
- * @param {{start_date_local: string, icu_ftp?: number}[]} acts
- * @returns {string|null} YYYY-MM-DD
+ * @returns YYYY-MM-DD
  */
-export function ftpSince(acts, ftp) {
+export function ftpSince(acts                                                , ftp)              {
   return sinceRun(acts, 'icu_ftp', ftp);
 }
 
@@ -106,10 +104,9 @@ const hasPower = (a) => [a?.icu_average_watts, a?.average_watts, a?.icu_weighted
 /**
  * Why a power curve might be empty: the rides intervals.icu shared for the
  * last `days`, how many came through Strava, and how many carry power.
- * @returns {{recent: number, strava: number, power: number}}
- */
-export function rideCounts(acts, now, days = 42) {
-  const from = new Date(now - days * DAY).toISOString().slice(0, 10);
+ * */
+export function rideCounts(acts, now, days = 42)                                                  {
+  const from = greenwichDay(now - days * DAY);
   const all = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)) && String(a.start_date_local ?? '9').slice(0, 10) >= from);
   const readable = all.filter((a) => !viaStrava(a));
   // The same ride can arrive twice (Eric's Peloton rides reach both Garmin and Strava): a Strava ride
@@ -131,9 +128,9 @@ function failure(status) {
 
 /** How far back rideSpans lists rides. */
 export const SPAN_DAYS = 30;
-/** Start and end of each ride listed lately, so a ride kept here can be found there (ride-home.js); null when one can't be read, so nothing is called missing.
- * @returns {[number, number][]|null} */
-export function rideSpans(acts, now) {
+/** Start and end of each ride listed lately, so a ride kept here can be found there (ride-home.ts); null when one can't be read, so nothing is called missing.
+ * */
+export function rideSpans(acts, now)                          {
   // a ride that came through Strava can lack its type, its length and the world's time: then the phone's own clock, and up to 3 h
   const spans = (acts ?? []).filter((a) => a && (!a.type || /Ride/.test(a.type)))
     .map((a) => [Date.parse(a.start_date ?? String(a.start_date_local ?? '').slice(0, 19)), a.elapsed_time ?? a.icu_recording_time ?? a.moving_time ?? 3 * 3600]);
@@ -143,10 +140,8 @@ export function rideSpans(acts, now) {
 
 /**
  * Read FTP, threshold heart rate, when FTP took effect, and the 6-week power curve.
- * @param {{athlete: string, key: string}} creds
- * @param {{fetchFn?: typeof fetch, now?: number}} [opts]
  */
-export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, now = Date.now() } = {}) {
+export async function readIcu({ athlete, key }                                , { fetchFn = globalThis.fetch, now = Date.now() }                                         = {}) {
   const get = async (path) => {
     const res = await fetchFn(`${BASE}${encodeURIComponent(athlete || '0')}${path}`, { headers: { Authorization: authHeader(key), Accept: 'application/json' } });
     if (!res.ok) throw Object.assign(new Error('http'), { status: res.status });
@@ -161,18 +156,18 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
       const year = await get('/power-curves.json?type=Ride&curves=1y').then(parseCurve, () => ({ bests: [] }));
       curve = { ...year, window: '1y' };
     }
-    const oldest = new Date(now - 365 * DAY).toISOString().slice(0, 10);
-    const newest = new Date(now).toISOString().slice(0, 10);
+    const oldest = greenwichDay(now - 365 * DAY);
+    const newest = greenwichDay(now);
     const acts = await get(`/activities?oldest=${oldest}&newest=${newest}`);
     const since = ftp ? ftpSince(acts, ftp) : null;
     const rides = (acts ?? []).filter((a) => Number.isFinite(a?.icu_ftp));
     const atLeast = !!since && rides.length > 0 && rides.every((a) => a.icu_ftp === ftp); // the run reaches back past the rides read
     const lthrSince = lthr ? sinceRun(acts, 'lthr', lthr) : null;
-    // bests per quarter and the eFTP trend (icu-history.js); a refused history leaves it empty
+    // bests per quarter and the eFTP trend (icu-history.ts); a refused history leaves it empty
     const qs = quarters(now);
     const history = await get(historyPath(qs)).then((j) => parseHistory(j, qs), () => null);
-    // Garmin sleep, HRV and resting heart rate for readiness (readiness.js); a refused read leaves it empty
-    const wellness = await get(`/wellness?oldest=${new Date(now - 90 * DAY).toISOString().slice(0, 10)}&newest=${newest}`).then(parseWellness, () => []);
+    // Garmin sleep, HRV and resting heart rate for readiness (readiness.ts); a refused read leaves it empty
+    const wellness = await get(`/wellness?oldest=${greenwichDay(now - 90 * DAY)}&newest=${newest}`).then(parseWellness, () => []);
     return { ok: true, at: now, ftp, lthr, ftpSince: since, ftpAtLeast: atLeast, lthrSince, curve, rides: rideCounts(acts, now, curve.window === '1y' ? 365 : 42), history, eftp: eftpPoints(acts), wellness, rideSpans: rideSpans(acts, now), ridesWithPower90: rideCounts(acts, now, 90).power };
   } catch (err) {
     return { ok: false, at: now, error: err?.status ? failure(err.status) : "Couldn't reach intervals.icu from this page: no connection, or it didn't let this page read the answer." };
@@ -182,8 +177,8 @@ export async function readIcu({ athlete, key }, { fetchFn = globalThis.fetch, no
 const day = (iso) => isoDayLabel(iso);
 const len = (sec) => (sec === 3600 ? 'hour' : '20 min');
 
-/** One line for Settings. @param {Awaited<ReturnType<typeof readIcu>>} r @param {number} mine the FTP set here */
-export function icuText(r, mine) {
+/** One line for Settings. @param mine the FTP set here */
+export function icuText(r                                     , mine        ) {
   if (!r?.ok) return r?.error ?? '';
   const parts = [];
   if (r.ftp) parts.push(`FTP ${r.ftp} W${r.ftpSince ? ` since ${r.ftpAtLeast ? 'at least ' : ''}${day(r.ftpSince)}` : ''}${mine && mine !== r.ftp ? ` (yours here is ${mine} W)` : ''}`);

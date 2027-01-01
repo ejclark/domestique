@@ -10,8 +10,8 @@
  * - scroll: the page taller than the window (focus views are one screen).
  * Boxes are the browser's own text boxes, so a font change is measured, not guessed. Scripted: costs no tokens.
  *
- *   node tools/layout/check.mjs                   # the clusters prototype (every view, four moments) and the app's views
- *   node tools/layout/check.mjs --json
+ *   node tools/layout/check.mts                   # the clusters prototype (every view, four moments) and the app's views
+ *   node tools/layout/check.mts --json
  */
 import { pathToFileURL } from 'node:url';
 import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
@@ -67,7 +67,7 @@ export const PROBE = `(() => {
 })()`;
 
 /** Check each page; returns {pass, results: [{page, problems}]}. */
-export async function layout({ chrome = findChrome(), pages } = {}) {
+export async function layout({ chrome = findChrome(), pages }                                = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const local = await serve();
   const browser = await launch(chrome);

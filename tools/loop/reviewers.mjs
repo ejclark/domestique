@@ -4,11 +4,11 @@
  * and the lines it adds, so the gate costs no tokens to decide. Lenses and
  * their triggers: .claude/skills/review/lenses.json; checklists: lenses.md.
  *
- *   node tools/loop/reviewers.mjs                  lenses for this branch vs origin/main, plus uncommitted work
- *   node tools/loop/reviewers.mjs --base HEAD~1    against another base
- *   node tools/loop/reviewers.mjs --files a,b [--created b]  for named files (no diff content); --created marks new ones
- *   node tools/loop/reviewers.mjs --show           also print the needed checklists
- *   node tools/loop/reviewers.mjs --json           the routing as JSON
+ *   node tools/loop/reviewers.mts                  lenses for this branch vs origin/main, plus uncommitted work
+ *   node tools/loop/reviewers.mts --base HEAD~1    against another base
+ *   node tools/loop/reviewers.mts --files a,b [--created b]  for named files (no diff content); --created marks new ones
+ *   node tools/loop/reviewers.mts --show           also print the needed checklists
+ *   node tools/loop/reviewers.mts --json           the routing as JSON
  *
  * What a lens said goes in the pull request's own text; no log is kept (ADR 0117).
  */
@@ -30,14 +30,13 @@ const areaOf = (f) => (f.includes('/') ? f.split('/')[0] : f.endsWith('.md') ? '
 
 /**
  * Route a change to lenses.
- * @param {string[]} files changed paths, repo-relative
- * @param {string[]} added added lines (diff content), may be empty
- * @param {{lenses: object[], areaIgnore?: string[]}} registry
- * @param {string[]} [created] the subset of files the change adds (pathsAdded, independentAdded)
- * @returns {Array<{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}>}
+ * @param files changed paths, repo-relative
+ * @param added added lines (diff content), may be empty
+ * @param created the subset of files the change adds (pathsAdded, independentAdded)
+ * @returns
  *   independent: the files that need a fresh reviewer (empty: the pusher walks it)
  */
-export function route(files, added, registry, created = []) {
+export function route(files          , added          , registry                                          , created           = [])                                                                                                            {
   // Tests, docs and ledgers ride along with most changes; they don't make a change cross-cutting.
   const areas = new Set(files.map(areaOf).filter((a) => !(registry.areaIgnore || []).includes(a)));
   const out = [];
@@ -62,7 +61,7 @@ export function section(md, id) {
 export function text(routed) {
   if (!routed.length) return 'Reviewers: none needed by rule for this change.';
   const sat = routed.filter((r) => r.bench), need = routed.filter((r) => !r.bench);
-  const bench = sat.length ? [`On the bench for lifting, so skip your own walk: ${sat.map((r) => r.id).join(', ')} (tools/loop/bench.mjs).`] : [];
+  const bench = sat.length ? [`On the bench for lifting, so skip your own walk: ${sat.map((r) => r.id).join(', ')} (tools/loop/bench.mts).`] : [];
   if (!need.length) return ['Reviewers: nobody has to look at this change.', ...bench].join('\n');
   return ['Reviewers this change needs (checklists: --show):',
     ...need.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`), ...bench].join('\n');
@@ -89,7 +88,7 @@ export function diffOf(base = 'origin/main') {
 }
 
 function main(argv) {
-  const f = {};
+  const f        = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const registry = loadLenses();
   const base = typeof f.base === 'string' ? f.base : 'origin/main';

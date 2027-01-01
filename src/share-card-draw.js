@@ -1,5 +1,5 @@
 /**
- * Draws the share card (share-card.js) on a 1080 x 1350 canvas, the 4:5
+ * Draws the share card (share-card.ts) on a 1080 x 1350 canvas, the 4:5
  * portrait size social feeds show whole, and hands the picture to the phone's
  * share sheet, or to a download where the browser can't share files.
  * Colors are fixed to the night brand, so the picture looks the same however
@@ -47,8 +47,8 @@ function wrap(ctx, text, width) {
   return lines;
 }
 
-/** Paint the card. @param {CanvasRenderingContext2D} ctx @param {ReturnType<typeof import('./share-card.js').shareModel>} m */
-export function drawCard(ctx, m) {
+/** Paint the card. */
+export function drawCard(ctx                          , m                                                         ) {
   const pad = 80;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
@@ -125,8 +125,8 @@ export function drawCard(ctx, m) {
   ctx.fillText('Rides beside you. Speaks when it counts.', pad, H - 60);
 }
 
-/** A PNG of the card. @returns {Promise<Blob>} */
-export async function cardBlob(m) {
+/** A PNG of the card. */
+export async function cardBlob(m)                {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = W;

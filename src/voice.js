@@ -28,6 +28,7 @@ export const TONES = {
   warn: [[523, 0, 0.12], [392, 0.15, 0.2]], // falling: ease off
   heads: [[740, 0, 0.08], [740, 0.14, 0.08]], // something's coming
 };
+                                       
 
 /**
  * How loud a chime peaks, 0 to 1. Loudness decides whether it is heard over a fan and a class (Dec 22 research: at 0.3 it was
@@ -36,8 +37,8 @@ export const TONES = {
 export const LOUD = 0.6;
 const ATTACK_S = 0.02;
 
-/** Play a chime. A page loaded again mid-ride has sound asleep until it is asked for once more after a tap. @param {keyof TONES} kind */
-export function chime(kind) {
+/** Play a chime. A page loaded again mid-ride has sound asleep until it is asked for once more after a tap. */
+export function chime(kind       ) {
   if (!audio || !TONES[kind]) return;
   if (audio.state !== 'running') audio.resume?.();
   const t0 = audio.currentTime + 0.01;
@@ -55,7 +56,7 @@ export function chime(kind) {
   }
 }
 
-/** Priorities, as the director's kinds (director.js KINDS): step and choice 3, warn, nudge and report 2, info 1. */
+/** Priorities, as the director's kinds (director.ts KINDS): step and choice 3, warn, nudge and report 2, info 1. */
 export const PRIORITY = { step: 3, choice: 3, warn: 2, nudge: 2, report: 2, info: 1 };
 
 /**
@@ -84,8 +85,8 @@ export const RETRY_MS = [400, 800];
 /** A line that broke after this much was partly heard, so saying it again would only repeat it. */
 const HALF_SAID_MS = 1500;
 
-/** Another English voice on the phone than the one it would pick itself; none, null. @param {object} synth */
-export function otherVoice(synth) {
+/** Another English voice on the phone than the one it would pick itself; none, null. */
+export function otherVoice(synth       ) {
   const all = synth.getVoices?.() ?? [];
   return all.find((v) => /^en\b/i.test(v.lang) && v.localService && !v.default) ?? null;
 }
@@ -105,12 +106,8 @@ const OWN_CUT = new Set(['interrupted', 'canceled']);
  * dropped. Voice health (H6) goes to onHealth: 'ok' when a line starts,
  * 'failed' on a real speech error or a line that never starts, 'unsupported'
  * where there is no speech at all.
- * @param {{synth?: object|null, Utterance?: Function, report?: (type: string, detail?: object) => void,
- *   onHealth?: (h: 'ok'|'failed'|'unsupported') => void, now?: () => number,
- *   setTimer?: Function, clearTimer?: Function,
- *   onGone?: (what: string, reason: string, askedAt: number, at: number) => void,
- *   onError?: (e: {error: string, tries: number, last: boolean, text: string, started: boolean}) => void}} [o] onError: each engine error; last: no more tries
- * Every line said leaves exactly once through onGone, with why (close-reasons.js
+ * @param o onError: each engine error; last: no more tries
+ * Every line said leaves exactly once through onGone, with why (close-reasons.ts
  * REASONS: finished, replaced, stale, skipped, timeout, error, cleared) and the
  * time it was asked for; `what` is 'voice.p' + its priority, never its text.
  * Recording only: onGone can't change what is spoken or when.
@@ -125,7 +122,7 @@ export function createSpeaker({
   clearTimer = (h) => clearTimeout(h),
   onGone = record,
   onError = () => {},
-} = {}) {
+}                                                                                                                                                                                                                                                                                                                                                                                                               = {}) {
   /** A line left the voice: note why, once, and never let the note break the voice. */
   const gone = (line, reason) => {
     if (!line || line.gone) return;
@@ -141,7 +138,7 @@ export function createSpeaker({
   let stall = null;
   let health = null;
   let cutAt = -Infinity;
-  const setHealth = (h, detail) => {
+  const setHealth = (h, detail ) => {
     if (h === health) return;
     health = h;
     if (h !== 'ok') report(`voice-${h}`, detail);
@@ -225,10 +222,8 @@ export function createSpeaker({
   return {
     /**
      * Speak a line at a priority (PRIORITY).
-     * @param {string} text
-     * @param {number} [p]
      */
-    say(text, p = PRIORITY.info) {
+    say(text        , p         = PRIORITY.info) {
       if (!text) return;
       if (!synth || !Utterance) {
         report('speech-unsupported');
@@ -289,9 +284,8 @@ export function createSpeaker({
     /**
      * From a tap: clear a stuck voice and speak a short check line at once,
      * inside the tap, so a browser that needs a gesture lets it play.
-     * @param {string} text
-     */
-    retry(text) {
+     * */
+    retry(text        ) {
       if (!synth || !Utterance) return setHealth('unsupported');
       for (const w of waiting) gone(w, 'cleared');
       gone(current, 'cleared');

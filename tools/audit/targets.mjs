@@ -29,10 +29,8 @@ const node = (tag, a) => ({ tag, id: a.id ?? null, classes: (a.class ?? '').spli
 /**
  * Every <button> in a page, each with its ancestor chain (outermost first,
  * the button last). `body` carries `bodyAttrs` (e.g. data-riding="true").
- * @param {string} html @param {Record<string, string>} [bodyAttrs]
- * @returns {Array<{chain: object[], label: string}>}
- */
-export function buttons(html, bodyAttrs = {}) {
+ * */
+export function buttons(html        , bodyAttrs                         = {})                                         {
   const src = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
   const stack = [];
   const out = [];
@@ -83,9 +81,8 @@ function matchOne(n, p) {
  * Specificity [ids, classes+attrs+pseudo, tags] of a selector, or null when
  * it doesn't match the chain's last element. Descendant and child combinators
  * are both read as descendant (a safe over-match for a floor check).
- * @param {string} sel @param {object[]} chain
- */
-export function matches(sel, chain) {
+ * */
+export function matches(sel        , chain         ) {
   const steps = sel.trim().replace(/\s*>\s*/g, ' ').split(/\s+/).map(compound);
   if (steps.some((s) => !s)) return null;
   let i = chain.length - 1;
@@ -103,11 +100,9 @@ const later = (a, b) => { const k = a.findIndex((v, i) => v !== b[i]); return k 
 
 /**
  * The winning value of one property for an element, by cascade.
- * @param {string[]} sheets CSS sources in load order
- * @param {object[]} chain @param {string} prop
- * @returns {{value: string, sel: string}|null}
- */
-export function cascade(sheets, chain, prop) {
+ * @param sheets CSS sources in load order
+ * */
+export function cascade(sheets          , chain         , prop        )                                    {
   let best = null;
   let order = 0;
   for (const css of sheets) {
@@ -133,9 +128,9 @@ const inScope = (chain, scope) => chain.some((n) => (scope[0] === '#' ? n.id ===
 /**
  * Tap-target rows for the audit: each mid-ride control's guaranteed height
  * while riding against 48 px, and the smallest other button against 24 px.
- * @param {string} html ride.html @param {string[]} sheets its stylesheets in load order
+ * @param html ride.html @param sheets its stylesheets in load order
  */
-export function targetChecks(html, sheets) {
+export function targetChecks(html        , sheets          ) {
   const rows = [];
   const ride = buttons(html, { 'data-riding': 'true' });
   const isRide = (b) => RIDE_SCOPES.some((s) => inScope(b.chain, s)) && !b.chain.some((n) => n.classes.includes('setup-only'));

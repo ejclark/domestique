@@ -1,4 +1,4 @@
-/** Incline dumbbell curl, pad at 60 degrees. How to read a sheet: index.js. */
+/** Incline dumbbell curl, pad at 60 degrees. How to read a sheet: index.ts. */
 export default {
   id: 'incline-curl',
   job: 'Curl with the upper arms hanging behind the body, so the biceps starts long and the back cannot swing.',

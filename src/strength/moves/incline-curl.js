@@ -4,8 +4,8 @@
  * bottom is the point of the lift, so the elbows stay back. The rep starts
  * at the bottom, arms hanging; the Finish card sits back up with the
  * dumbbells on the thighs before standing (fix list r3: get out). Move file
- * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * format: docs/strength-moves.md; arm parts: figure-arms.ts. Cues are
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { bench, leg, arm, add } from '../figure.js';
@@ -30,7 +30,7 @@ export default {
   id: 'incline-curl',
   short: 'Incline curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl until the dumbbells reach your shoulders',
   up: 'curl both arms together to your shoulders. The elbows keep pointing at the floor.',

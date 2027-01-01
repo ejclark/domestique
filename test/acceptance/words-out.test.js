@@ -1,7 +1,7 @@
 /**
  * What a rider or lifter says to the coach is kept with that ride or workout, in their private account, with no word to say first (ADR 0120). The questions: "is it captured,
  * whatever happens to the page or the signal?", "did I have to do anything?", "is it there once, and all of it?" and "who can read it?". Made-up people and remarks; the
- * real coach, records, way out and server (tools/rehearse/words.mjs).
+ * real coach, records, way out and server (tools/rehearse/words.mts).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,8 @@ import { BuddyLog, KEEP_WORKOUTS } from '../../src/strength/buddy-log.js';
 import { KEEP_LINES, TalkLog } from '../../src/talk-log.js';
 import { memoryStorage } from '../../src/strength/store.js';
 import { pageHtml } from '../../src/home/page.js';
-import { K, mayTravel, memoryRows } from '../../src/saved.js';
+import { memoryRows } from '../../src/saved.js';
+import { K, mayTravel } from '../../src/saved-keys.js';
 import { Safe } from '../../src/words-safe.js';
 import { home } from '../../tools/home/stand-in.mjs';
 
@@ -58,7 +59,7 @@ const KINDS = {
   lift: { Log: BuddyLog, begin: (log, i = 0) => log.begin({ name: `Day ${i}`, build: 'x' }) },
   ride: { Log: TalkLog, begin: (log) => log.begin('ride', { build: 'x', openMic: true }) },
 };
-async function phone({ kind = 'lift', signedIn = true, h = home({ invited: 'lifter@example.com, other@example.com' }), who = 'lifter@example.com', door } = {}) {
+async function phone({ kind = 'lift', signedIn = true, h = home({ invited: 'lifter@example.com, other@example.com' }), who = 'lifter@example.com', door }                                                                           = {}) {
   let t = 1_000_000_000;
   const storage = memoryStorage(), disk = memoryRows(), net = { up: true, asked: 0 };
   const card = await (await h.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: h.card(who) }) })).json();
@@ -67,9 +68,9 @@ async function phone({ kind = 'lift', signedIn = true, h = home({ invited: 'lift
   const now = () => t;
   const fetchImpl = async (url, o) => { net.asked += 1; if (!net.up) throw new TypeError('offline'); return h.fetch(url, o); };
   /** Another page, or the same one loaded again. */
-  const page = () => { const l = new KINDS[kind].Log({ storage, now }); return Object.assign(new WordsOut({ log: l, kind, storage, now, at: { home: HOME, door }, fetchImpl, safe: new Safe({ kind, rows: disk, now }), setTimer: () => {} }), { say: (text, more) => l.add('heard', { text, act: 'talk', by: 'mic', ...more }) }); };
+  const page = () => { const l = new KINDS[kind].Log({ storage, now }); return Object.assign(new WordsOut({ log: l, kind, storage, now, at: { home: HOME, door }, fetchImpl, safe: new Safe({ kind, rows: disk, now }), setTimer: () => {} }), { say: (text, more ) => l.add('heard', { text, act: 'talk', by: 'mic', ...more }) }); };
   const words = page(), { log, say } = words;
-  const begin = (i) => { log.end({}); KINDS[kind].begin(log, i); };
+  const begin = (i ) => { log.end({}); KINDS[kind].begin(log, i); };
   begin();
   const rows = () => h.db.prepare('SELECT * FROM notes WHERE body IS NOT NULL ORDER BY at, id').all().map((r) => ({ ...r, ...JSON.parse(r.body) }));
   const said = () => rows().flatMap((r) => r.text.split('\n').map((l) => l.replace(/^.*?\d:\d\d[^:]*: /, '')));
@@ -475,6 +476,6 @@ test('the account page says that what they say is stored, who reads it and how t
 
 test('nothing the site serves knows a public way for words any more: no issue list, no relay, no invite', () => {
   const root = new URL('../../', import.meta.url);
-  const live = [...readdirSync(root).filter((f) => /\.(html|css|js)$/.test(f)), ...['src/', 'src/home/', 'src/strength/', 'home/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => d + f))];
+  const live = [...readdirSync(root).filter((f) => /\.(html|css|[jt]s)$/.test(f)), ...['src/', 'src/home/', 'src/strength/', 'home/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.endsWith('.js')).map((f) => d + f))];
   for (const f of live) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /api\.github\.com|issues\/new|script\.google\.com|GITHUB_KEY/, f);
 });

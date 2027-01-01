@@ -2,16 +2,15 @@
  * What every standing hinge shares: the hips travel back over the heels on nearly still knees, the trunk tips as one
  * piece, and the arms hang from the shoulders like ropes with the weight kept just off the front of the legs.
  */
-import { solve, reach } from '../rig.js';
-import { slerp, swing, NONE, between, qinv } from '../maths.js';
+import { solve, reach, sign, facing } from '../rig.js';
+import { slerp, swing, NONE, between, qinv, qmul, about, add, sub, mul, dot, len, turn, mix, clamp, smooth, rad, unit } from '../maths.js';
 import { BENCH } from '../bench.js';
 import { skinOf } from './skin.js';
-import { add, sub, mul, dot, len, turn, openHand, onBall, mix, clamp, smooth, rad, unit, SIDES, sign, facing, reachTo, legTo, flat, hipsAt, hipOver, BODY, SOLE } from './kit.js';
+import { openHand, reachTo, BODY } from './kit.js';
 
-export { SIDES, sign, facing, mix, clamp, smooth, rad, add, sub, mul, unit, legTo, flat, onBall, hipsAt, hipOver, BODY, SOLE };
 
 /** Joint angles of a hinge k of the way down, degrees. The knees unlock and the hips go back first, the trunk tips after; on the way up that same order has the chest leading and the hips coming through last. */
-export function fold(k, { top = {}, low = {}, late = 1.12 } = {}) {
+export function fold(k, { top = {}, low = {}, late = 1.12 }                                          = {}) {
   const a = { shin: 5, knee: 14, lean: 2, ...top }, b = { shin: -6, knee: 25, lean: 80, ...low }, h = clamp(k), hips = h + 0.07 * Math.sin(Math.PI * h), knees = mix(h, Math.sin((Math.PI / 2) * h), 0.8);
   const shin = mix(a.shin, b.shin, hips), knee = mix(a.knee, b.knee, knees), lean = mix(a.lean, b.lean, h ** late);
   return { shin, knee, thigh: knee - shin, lean };
@@ -26,7 +25,7 @@ export function hinged(lean, k, { push = 0, breath = 1, ...more } = {}) {
   return { pelvis: facing(-(lean + 1.5 * k - 0.6 * give), more), chest: facing(-chest, more), head: facing(-head), curve: [0.1, 0.4, 0.68, 0.9, 1], blades: { back: mix(17, 17, k) - 1.5 * (1 - breath), up: mix(-7, -9, k) - 1.2 * (1 - breath) - 0.8 * push } };
 }
 /** The front of a leg seen from the side: x (he faces -x) of the thigh's or shin's middle line at a height, less how thick the leg is there. */
-export function shinsFront(y, hip, ankle, shin, { thick = [0.074, 0.062, 0.05] } = {}) {
+export function shinsFront(y, hip, ankle, shin, { thick = [0.074, 0.062, 0.05] }                  = {}) {
   const knee = [ankle[0] - Math.sin(rad(shin)) * BODY.shin, ankle[1] + Math.cos(rad(shin)) * BODY.shin];
   const u = (y - knee[1]) / (hip[1] - knee[1]), d = (y - ankle[1]) / (knee[1] - ankle[1]);
   const high = mix(knee[0], hip[0], clamp(u, 0, 1.2)) - mix(thick[1], thick[0], smooth(0, 0.7, u)), low = mix(ankle[0], knee[0], clamp(d, 0, 1)) - mix(thick[2], thick[1], smooth(0.55, 1, d));
@@ -36,7 +35,7 @@ export function shinsFront(y, hip, ankle, shin, { thick = [0.074, 0.062, 0.05] }
  * An arm hanging from its shoulder with the weight against the leg: `front(y)` is where the leg's front is, `clear` how far the
  * handle stays off it, `out` how far the hand is from the middle, `slack` how much the arm gives off dead straight.
  */
-export function rope(s, front, { clear = 0.08, out = 0.17, slack = 0.0009, pole = [0.75, 0, 0.6], handle = [0.3, 0, 1] } = {}) {
+export function rope(s, front, { clear = 0.08, out = 0.17, slack = 0.0009, pole = [0.75, 0, 0.6], handle = [0.3, 0, 1] }                                                                             = {}) {
   const o = sign(s), HAND = 0.093, PALM = 0.031;
   const wrist = (S, a) => {
     const long = a.l1 + a.l2 - slack; let y = S[1] - long, x = S[0];
@@ -51,10 +50,10 @@ export function rope(s, front, { clear = 0.08, out = 0.17, slack = 0.0009, pole 
   return reachTo(wrist, [pole[0], pole[1], o * pole[2]], { handle: [handle[0], handle[1], o * handle[2]] });
 }
 
-/** How much room a dialed dumbbell takes, metres: how round its widest plates are, and half its length (DIALED, where.js). */
+/** How much room a dialed dumbbell takes, metres: how round its widest plates are, and half its length (DIALED, where.ts). */
 export const HEAD = { r: 0.103, half: 0.21 };
 /** How far a point is from a dumbbell and the hand on it: under 0 it is inside. */
-export function offBell(p, { at, axis }, { r = HEAD.r, half = HEAD.half } = {}) {
+export function offBell(p, { at, axis }, { r = HEAD.r, half = HEAD.half }                          = {}) {
   const v = sub(p, at), n = unit(axis), a = Math.abs(dot(v, n)), h = len(sub(v, mul(n, dot(v, n))));
   const drum = (from, to, R) => { const x = h - R, y = Math.max(from - a, a - to); return x > 0 || y > 0 ? Math.hypot(Math.max(x, 0), Math.max(y, 0)) : Math.max(x, y); };
   return Math.min(drum(0.07, half, r), drum(0, 0.05, 0.036)); // the middle is the fist round the handle
@@ -70,7 +69,7 @@ const found = new WeakMap();
  * How far in front of the leg's middle line the weight has to hang to slide `gap` metres off this body's own skin, for every
  * moment of the rep. Worked out once a body: pose(k, clear) is the lift with that much room, far(point, solved, k, clear) how far skin is from the weight.
  */
-export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 10, from = -0.02, to = 0.2 } = {}) {
+export function hug(body, id, pose, far, { gap = 0.008, bones = /leg/, steps = 10, from = -0.02, to = 0.2 }                                                                         = {}) {
   if (!found.has(body)) found.set(body, {});
   const mine = found.get(body);
   if (!mine[id]) {
@@ -92,7 +91,7 @@ const ON_EDGE = 1.2;
  * Put a pose's trunk on the bench: the same bit of his back stays over the pad's edge all rep, so it turns there and never slides,
  * and he is let down until his skin rests on the pad. Answers the middle of the hips and where the shoulders are.
  */
-export function backOnEdge(body, { pelvis, chest, curve, blades }, { at = ON_EDGE, sunk = 0.012 } = {}) {
+export function backOnEdge(body, { pelvis, chest, curve, blades }, { at = ON_EDGE, sunk = 0.012 }                              = {}) {
   if (!backs.has(body)) backs.set(body, { back: skinOf(body, /spine|shoulder01|clavicle|root/, { every: 2, keep: (x, y, z) => z < -0.01 }), line: skinOf(body, /spine/, { every: 1, keep: (x, y, z) => z < -0.05 && Math.abs(y - at) < 0.02 && Math.abs(x) < 0.09 }) });
   const { back, line } = backs.get(body), up = [0, 1, 0], arm = { wrist: (S) => add(S, [-0.4, 0, 0]), pole: [0, -1, 0] }, leg = { ankle: [-1, 0, 0], pole: up, foot: [0, 0, 0, 1] };
   const s = solve(body.rig, { hips: [0, 0, 0], pelvis, chest, curve, blades, arms: { L: arm, R: arm }, legs: { L: leg, R: leg } });
@@ -104,7 +103,7 @@ export function backOnEdge(body, { pelvis, chest, curve, blades }, { at = ON_EDG
  * A hand laid on something: `on` is where the root of its fingers goes (or a function of which way the palm ends up facing, for a round thing), fingers along `point`, palm facing `palm`. The wrist gives
  * only so far (`most` degrees), so where the forearm comes in too steep the fingers follow the forearm. S is the shoulder.
  */
-export function layHand(rig, s, S, on, point, palm, pole, { curl = 0.3, skin = 0.0165, most = 28 } = {}) {
+export function layHand(rig, s, S, on, point, palm, pole, { curl = 0.3, skin = 0.0165, most = 28 }                                                  = {}) {
   const { arm, hand } = rig[s], span = dot(hand.hold, hand.point); let p = unit(point), wrist, n;
   for (let i = 0; i < 6; i++) {
     n = unit(sub(palm, mul(p, dot(palm, p)))); wrist = sub(typeof on === 'function' ? on(n) : on, add(mul(p, span), mul(n, skin)));
@@ -132,9 +131,9 @@ export const nest = (fold, clear, nudge = 0) => [0, clear * Math.sin(rad(fold / 
 /**
  * The cloth between a round weight and him, lying on this body's own skin: rays go out from the weight's middle, each point of the cloth lies
  * where its ray meets him. pose(k) the lift, spot(k) the weight's middle in the pelvis's own terms, r how round the weight is.
- * Answers (solved, k) => the line of the cloth for gear.js. Worked out once a body.
+ * Answers (solved, k) => the line of the cloth for gear.ts. Worked out once a body.
  */
-export function drape(body, id, pose, spot, { r, thick = 0.02, long = 0.36, reach = [48, 56], count = 13, steps = 8, half = [0.05, 0.17] } = {}) {
+export function drape(body, id, pose, spot, { r, thick = 0.02, long = 0.36, reach = [48, 56], count = 13, steps = 8, half = [0.05, 0.17] }                                                                                                      = {}) {
   if (!found.has(body)) found.set(body, {});
   const mine = found.get(body), key = `${id} cloth`, ways = Array.from({ length: count }, (_, i) => mix(-reach[0], reach[1], i / (count - 1)));
   mine[key] ??= (() => {
@@ -151,3 +150,5 @@ export function drape(body, id, pose, spot, { r, thick = 0.02, long = 0.36, reac
     return { points: ways.map((w, j) => { const t = rad(w) + aim, h = mix(a.d[j], b.d[j], u); return onPelvis(solved, [0, c[1] - Math.sin(t) * h, c[2] - Math.cos(t) * h]); }), axis: turn(solved.bones[0].q, [1, 0, 0]), long, thick };
   };
 }
+/** The mistake of a hinge, u of the way into it: he rounds his back to reach down: the hips stop tipping and the chest hangs over. */
+export const rounded = ({ pelvis, chest, head }, u) => { const tip = (q, by) => qmul(about([0, 0, 1], by * u), q); return { pelvis: tip(pelvis, -36), chest: tip(chest, 28), head: tip(head, 34) }; };

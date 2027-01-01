@@ -12,18 +12,18 @@ import { coachVoice, TAIL_MS } from '../../src/talk-ui.js';
 import { Director } from '../../src/director.js';
 import { Reserve } from '../../src/zones.js';
 
-const f = ({ watts = null, hr = null, hot = null, paused = false, high = 400, mode = 'power', elapsedMs = 6e4 } = {}) => talkFacts({ live: { watts, hr, rpm: null }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs, avgWatts: null }, coach: { mode, low: 100, high, hot }, plan: null, paused });
+const f = ({ watts = null, hr = null, hot = null, paused = false, high = 400, mode = 'power', elapsedMs = 6e4 }                                                                                                           = {}) => talkFacts({ live: { watts, hr, rpm: null }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs, avgWatts: null }, coach: { mode, low: 100, high, hot }, plan: null, paused });
 const EASY = f({ watts: 110 }); const HARD = f({ watts: 230 }); const BLIND = f();
 
 /** The page's loop: a look every 2 s, a session with a real director, and Claude played by the test. */
-function rig({ facts = BLIND, reply = 'Nice.' } = {}) {
+function rig({ facts = BLIND, reply = 'Nice.' }                                  = {}) {
   let t = 1e6; let timers = [];
   const now = () => t; const spoken = []; const calls = []; const trace = [];
   const s = { facts, reply, t0: t };
   const director = new Director({ speak: (x) => spoken.push(x), chime: () => {}, now });
   const talk = new Talk({ director, facts: () => s.facts, getKey: () => 'k', now, ask: async (k, r) => { calls.push(r); return typeof s.reply === 'string' ? { text: s.reply, usage: {} } : s.reply; }, trace: (type, d) => trace.push([type, d]), setTimer: (fn, ms) => timers.push([t + ms, fn]), clearTimer: () => { timers = []; } });
   talk.start();
-  const run = async (ms, o) => { for (const end = t + ms; t < end;) { t += 2000; const due = timers.filter(([at]) => at <= t); timers = timers.filter(([at]) => at > t); due.forEach(([, fn]) => fn()); await talk.tick(o); } };
+  const run = async (ms, o ) => { for (const end = t + ms; t < end;) { t += 2000; const due = timers.filter(([at]) => at <= t); timers = timers.filter(([at]) => at > t); due.forEach(([, fn]) => fn()); await talk.tick(o); } };
   return { talk, spoken, calls, trace, run, s, director, now };
 }
 

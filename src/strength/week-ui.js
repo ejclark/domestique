@@ -1,7 +1,7 @@
 /**
  * The week on its own screen (strength.html#week) and as the strip on the start screen: a card a day with the lift it opens
  * with, a day off kept narrow, a missed one struck through beside the day it moved to. A tap puts that workout behind Start;
- * it starts nothing. Words: week-view.js. Also the way a screen of this kind opens and closes, which Plan settings shares.
+ * it starts nothing. Words: week-view.ts. Also the way a screen of this kind opens and closes, which Plan settings shares.
  */
 import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
@@ -16,16 +16,14 @@ export const el = (tag, props = {}, ...kids) => {
 };
 
 /**
- * A screen with its own place in the address (places.js), so the browser's Back closes it, a refresh keeps it and it can be bookmarked.
- * @param {{id: string, hash: string, from?: string[], close?: string[], canOpen: () => boolean, onShow?: () => void, onHide?: () => void, onChange?: () => void}} o
+ * A screen with its own place in the address (places.ts), so the browser's Back closes it, a refresh keeps it and it can be bookmarked.
+ * @param o
  *   from: the buttons that open it; close: those that close it
  */
-export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-panel', '')}-close`], canOpen, onShow = () => {}, onHide = () => {}, onChange = () => {} }) {
-  let top = 0; // where the start screen was
+export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-panel', '')}-close`], canOpen, onShow = () => {}, onHide = () => {}, onChange = () => {} }                                                                                                                                                        ) {
   const sheet = $(id);
   function show() {
     if (!canOpen() || !sheet.hidden) return;
-    top = globalThis.scrollY ?? 0;
     for (const x of ['pick', 'tech', 'summary']) $(x).hidden = true; // the other screens like this one hide themselves
     sheet.hidden = false;
     onShow();
@@ -39,19 +37,13 @@ export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-p
     if (here()) return; // on to another screen, which shows itself
     $('pick').hidden = false;
     onChange();
-    globalThis.scrollTo?.(0, top);
-    if (globalThis.history) history.scrollRestoration = 'auto';
+    globalThis.scrollTo?.(0, 0); // and from there to where it was left (places.ts)
   }
   const look = () => (here() === hash ? show() : hide());
-  function open() {
-    if (globalThis.history) history.scrollRestoration = 'manual'; // where the start screen comes back to is ours to say (hide)
-    go(hash);
-  }
-  /** @param {{up?: boolean}} [o] up: to the top of the start screen, where Start is */
-  function close({ up = false } = {}) {
-    if (sheet.hidden) return;
-    if (up) top = 0;
-    leave();
+  const open = () => go(hash);
+  /** @param o up: to the top of the start screen, where Start is */
+  function close({ up = false }                 = {}) {
+    if (!sheet.hidden) leave({ up });
   }
   for (const b of from) $(b).addEventListener('click', open);
   for (const b of out) $(b).addEventListener('click', () => close());
@@ -82,8 +74,8 @@ function column(c, onPick, pictures) {
   return n;
 }
 
-/** The week's screen. The drawings wait until somebody looks. @param {object} w render.js programView().weekScreen @param {(id: string) => void} onPick */
-export function drawWeek(w, onPick) {
+/** The week's screen. The drawings wait until somebody looks. @param w render.ts programView().weekScreen */
+export function drawWeek(w       , onPick                      ) {
   const pictures = !$('week-panel').hidden;
   $('week-title').textContent = w.title;
   $('week-line').textContent = w.sub;
@@ -93,7 +85,7 @@ export function drawWeek(w, onPick) {
   $('week-change').textContent = w.change;
 }
 
-/** Seven days from today on the start screen, today outlined (week-plan.js nextSeven); a missed day has its own note. A press opens the week. */
+/** Seven days from today on the start screen, today outlined (week-plan.ts nextSeven); a missed day has its own note. A press opens the week. */
 export function drawStrip(strip) {
   $('strip').hidden = !strip.length;
   $('strip').replaceChildren(...strip.map((c) => {

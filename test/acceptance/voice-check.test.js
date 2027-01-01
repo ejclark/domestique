@@ -11,14 +11,14 @@ import { Listener } from '../../src/talk-listen.js';
 import { WHY } from '../../src/talk-claude.js';
 
 /** A phone whose lines take 2 s, or never start. */
-function rig({ reply = { text: 'Good, we can start gently.' }, voice = true } = {}) {
+function rig({ reply = { text: 'Good, we can start gently.' }, voice = true }                                   = {}) {
   let t = 0; let until = 0; const said = []; const asked = []; let end = null; const shown = [];
   const c = new VoiceCheck({
     now: () => t, talking: () => t < until, show: (x) => shown.push(x), done: (r) => { end = r; },
     say: (x) => { if (t < until) return false; said.push(x); if (voice) { until = t + 2000; queueMicrotask(() => c.voice('start')); } return true; },
     ask: async (w) => { asked.push(w); return reply; },
   });
-  const run = async (ms, at = () => {}) => { for (const stop = t + ms; t < stop;) { t += 250; at(t); c.tick(); await null; await null; await null; } };
+  const run = async (ms, at                       = () => {}) => { for (const stop = t + ms; t < stop;) { t += 250; at(t); c.tick(); await null; await null; await null; } };
   return { c, said, asked, shown, run, get end() { return end; } };
 }
 

@@ -1,4 +1,4 @@
-/** Glute bridge. How to read a sheet: index.js. */
+/** Glute bridge. How to read a sheet: index.ts. */
 export default {
   id: 'glute-bridge',
   job: 'Teach the glutes to open the hips with the whole back supported: hips rise from the floor to a straight line.',

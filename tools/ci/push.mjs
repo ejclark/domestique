@@ -5,22 +5,22 @@
  * In order: refuse untracked code files, bring main in with a merge (a branch
  * already pushed is never rewritten, and the shas our logs cite stay real),
  * refuse merge-conflict markers in changed files, unparseable metrics rows and
- * a judged page no critic has looked at (tools/critic, ADR 0083), run the full
- * tests on a clean checkout of the commit (so a file that was never committed
- * fails here, not in the gate), then push the branch.
+ * a judged page no critic has looked at (tools/critic, ADR 0083), run the tests
+ * of what changed on a clean checkout of the commit (so a file that was never
+ * committed fails here, not in the gate), then push the branch. GitHub runs them all.
  * Two near-misses on Dec 19 (an import renamed in parallel; an imported
  * file never staged) passed the builder's own `npm test` and broke main.
  * A merge that conflicts is aborted (P-294): the branch is left as it was,
  * the conflicting files are printed with the next step, and the push stops.
  * Ledgers are union-merged here (.gitattributes, ADR 0024). GitHub's own merge
  * ignores that, so a pull request it calls conflicted often only needs this run
- * again. After each merge tools/ci/ledgers.mjs checks them: every row parses,
+ * again. After each merge tools/ci/ledgers.mts checks them: every row parses,
  * each file ends with a newline, one first row per finding id, unique round
  * keys; a clash refuses.
  *
- *   node tools/ci/push.mjs          merge main in, clean-test, push this branch
- *   node tools/ci/push.mjs --dry    everything but the push
- *   node tools/ci/push.mjs --draft  a held draft whose page no critic has read yet: it goes up so that GitHub can walk it (tools/look, ADR 0103).
+ *   node tools/ci/push.mts          merge main in, clean-test, push this branch
+ *   node tools/ci/push.mts --dry    everything but the push
+ *   node tools/ci/push.mts --draft  a held draft whose page no critic has read yet: it goes up so that GitHub can walk it (tools/look, ADR 0103).
  *                                   Only that one point waits: GitHub runs everything else and calls it held, and it can't merge until the reading is recorded (ADR 0110).
  */
 import { execFileSync, execSync } from 'node:child_process';
@@ -29,10 +29,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { check, readLedgers } from './ledgers.mjs';
-import { check as unjudged } from '../critic/gate.mjs';
+import { check as unjudged, filesOf } from '../critic/gate.mjs';
 
 /** Paths that can be imported or served; untracked ones mean a commit is missing something. */
-const CODE = /\.(m?js|cjs|css|html|json|webmanifest)$/;
+const CODE = /\.(m?[jt]s|cjs|css|html|json|webmanifest)$/;
 /** Untracked paths that are never code (append-only data, notes). */
 const NOT_CODE = /^(docs|metrics)\//;
 
@@ -77,10 +77,10 @@ export function branchProblem(branch) {
 
 /**
  * Merge origin/main into this branch, without leaving a half-done merge behind.
- * @returns {{ok: true} | {ok: false, conflicts: string[], error: string}}
+ * @returns
  *   conflicts: the files that clashed (the merge was aborted); empty when it failed another way
  */
-export function mergeMain(root) {
+export function mergeMain(root)                                                               {
   try {
     sh('git fetch -q origin main', { cwd: root });
     sh('git merge -q --no-edit FETCH_HEAD', { cwd: root });
@@ -100,45 +100,49 @@ export function mergeMain(root) {
 const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, ...opts });
 
 /**
- * Run npm test on a clean copy of HEAD, one commit deep like CI's checkout,
- * so a test that leans on git history fails here and not in the gate
- * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
- * Returns the tail of the output or throws.
+ * The tests of what this branch changed (tools/ci/quick.mts), on a clean copy of HEAD, one commit deep like CI's checkout: a file that was never committed, or
+ * a test that leans on git history, fails here. The whole suite runs once, on GitHub (ADR 0155). Returns a line to say, or throws.
  */
-function cleanTest(root, unread) {
-  const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
-  const head = sh('git rev-parse HEAD', { cwd: root }).trim();
+const MOST_MS = 60000;
+function cleanTest(root        )         {
+  const quick = 'tools/ci/quick.mjs', dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean'), head = sh('git rev-parse HEAD', { cwd: root }).trim();
+  const changed = sh('git diff --name-only origin/main...HEAD', { cwd: root }).split('\n').filter(Boolean);
+  if (!existsSync(join(root, quick)) || !changed.length) return 'nothing to test here';
   sh(`git init -q "${dir}" && git -C "${dir}" fetch -q --depth 1 "file://${root}" ${head} && git -C "${dir}" checkout -q FETCH_HEAD`, { cwd: root });
   try {
-    const out = sh('npm test 2>&1', { cwd: dir, timeout: 300000, env: { ...process.env, CRITIC_GATE: unread ? '' : '1', CRITIC_OWED: '', ...(unread && { CI: '' }) } });
-    const ran = Number((/^# tests (\d+)/m.exec(out) || [])[1] || 0);
-    const floor = JSON.parse(readFileSync(join(dir, 'test/floor.json'), 'utf8')).tests;
-    // the deploy gate fails under the floor too (P-319); say so here, before the queue
-    if (ran < floor) throw new Error(`only ${ran} tests ran; the floor is ${floor} (test/floor.json). A test file stopped early or was dropped; if a removal is intended, lower the floor in the same commit.`);
-    return out.split('\n').filter((l) => /^# (tests|pass|fail)/.test(l)).join(', ');
+    return execFileSync(process.execPath, [quick, '--changed', ...changed], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6, env: { ...process.env, QUICK_MS: String(MOST_MS), CI: '', CRITIC_OWED: '' } }).trim();
   } finally {
     rmSync(dirname(dir), { recursive: true, force: true });
   }
-}
-/** Each failing test with what it says of why: its name alone left a test that fails now and then without a cause (Dec 26). @param {string} out what npm test printed */
-export function whyRed(out) {
-  const blocks = out.split(/\n(?=\s*(?:not )?ok \d+ )/).filter((b) => /^\s*not ok \d+ /.test(b) && !/^.*# TODO/.test(b.split('\n')[0]));
-  return blocks.slice(0, 6).map((b) => b.split('\n').slice(0, 24).join('\n')).join('\n') || out.split('\n').slice(-20).join('\n');
 }
 const dirname = (p) => p.replace(/\/[^/]+$/, '');
 
 /**
  * May this branch go up before the critics have read it? Only while nothing can release it: no pull request yet, or a draft.
- * @param {{draft: boolean, number: number}[]|null} open its open pull requests; null when GitHub didn't say
+ * @param open its open pull requests; null when GitHub didn't say
  */
-export function unreadProblem(open) {
+export function unreadProblem(open                                         ) {
   if (!open) return "GitHub didn't say whether this branch's pull request is a draft, so nothing goes up unread.";
   const ready = open.filter((p) => !p.draft);
   return ready.length ? `pull request ${ready.map((p) => p.number).join(', ')} is ready, not a draft: only a held draft goes up unread.` : null;
 }
 
-/** Of what the critics' gate holds against a page: only that nobody has read this version, not a stop without an answer or a screen nobody judges. @param {{unread?: boolean}} r */
-export const unreadOnly = (r) => r.unread === true;
+/** Of what the critics' gate holds against a page: only that nobody has read this version, not a stop without an answer or a screen nobody judges. */
+export const unreadOnly = (r                    ) => r.unread === true;
+
+/**
+ * Did only main change this page since the branch was last on GitHub? Then a ready pull request may take the joined page up: GitHub walks it, and it passes only
+ * if it shows what a read one did (ADR 0129). @param o files the page is made of; files that differ from the branch's last push; files main brought
+ */
+export const joinedOnly = ({ page, since, main }                                                   ) => since.filter((f) => page.includes(f)).every((f) => main.includes(f));
+function mainAlone(root, branch, page) {
+  try {
+    const names = (range) => sh(`git diff --name-only ${range}`, { cwd: root }).split('\n').filter(Boolean);
+    const last = `origin/${branch}`, { also } = JSON.parse(readFileSync(join(root, 'tools/critic/screens.json'), 'utf8')).pages[page];
+    sh(`git fetch -q origin "${branch}"`, { cwd: root });
+    return joinedOnly({ page: filesOf(root, page, also), since: names(`${last} HEAD`), main: names(`${last}...origin/main`) });
+  } catch { return false; }
+}
 
 /** This branch's open pull requests, or null. */
 function pullsOf(branch, root) {
@@ -158,8 +162,16 @@ function hygiene(root) {
   return [...out, ...ledgerGuard(root)];
 }
 
-/** What is wrong with the ledgers after main came in by union merge (ledgers.mjs, ADR 0024). */
+/** What is wrong with the ledgers after main came in by union merge (ledgers.mts, ADR 0024). */
 const ledgerGuard = (root) => check(readLedgers(root)).problems;
+
+/** What a change may not make worse: its types (ADR 0153) and how it is built (ADR 0154). Each says so in seconds, before the minutes of the tests. */
+function reviewed(root) {
+  for (const [tool, wrong] of [['tools/types/check.mjs', 'brings type mistakes (npm run types)'], ['tools/coach/ratchet.mts --no-layers', 'makes the code harder to follow (npm run review)']]) {
+    if (!existsSync(join(root, tool.split(' ')[0]))) continue;
+    try { console.log(sh(`node ${tool}`, { cwd: root, timeout: 180000 }).trim().split('\n').at(-1)); } catch (e) { throw new Error(`your change ${wrong}:\n${String(e.stdout || e.stderr || e.message).slice(0, 3000)}`); }
+  }
+}
 
 function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();
@@ -185,8 +197,9 @@ function main({ dry, draft }) {
     return 1;
   }
   const unread = unjudged(root); // no critic looked at this version: said here in a second, and the clean test holds it too (ADR 0083)
-  const waits = draft ? unread.filter(unreadOnly) : []; // the one point a held draft may leave open
-  const no = waits.length ? unreadProblem(pullsOf(branch, root)) : null;
+  const joined = draft ? [] : unread.filter((r) => unreadOnly(r) && mainAlone(root, branch, r.page));
+  const waits = draft ? unread.filter(unreadOnly) : joined; // the one point a held draft may leave open, or a page that only main's part changed
+  const no = draft && waits.length ? unreadProblem(pullsOf(branch, root)) : null;
   if (no) { console.error(`Refusing: ${no}`); return 1; }
   const dirty = [...hygiene(root), ...unread.filter((r) => !waits.includes(r)).map((r) => r.why)];
   if (dirty.length) {
@@ -195,14 +208,15 @@ function main({ dry, draft }) {
   }
   const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
   try {
-    console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
+    reviewed(root);
+    console.log(`clean checkout of ${head}: ${cleanTest(root)}`);
   } catch (e) {
     const all = String(e.stdout || e.message);
-    console.error(`Tests fail on a clean checkout of ${head}: tests are red, or the commit needs a file that isn't committed.\n${whyRed(all)}`);
+    console.error(`Not pushed. On a clean checkout of ${head} something fails, or the commit needs a file that isn't committed.\n${all.slice(0, 6000)}`);
     return 1;
   }
   try { // Reminder, never a block: the expert lenses this push needs (ADR 0017).
-    const lenses = sh('node tools/loop/reviewers.mjs --base origin/main', { cwd: root }).trim();
+    const lenses = sh('node tools/loop/reviewers.mts --base origin/main', { cwd: root }).trim();
     if (lenses) console.log(lenses);
   } catch { /* router missing or failed: push anyway */ }
   if (dry) { console.log(`dry run: would push ${head} to ${branch}`); return 0; }
@@ -215,7 +229,8 @@ function main({ dry, draft }) {
     console.error(/non-fast-forward|fetch first|rejected/.test(err) ? `Refusing: ${branch} has commits on GitHub that you lack. Next: git fetch origin ${branch} && git merge --no-edit FETCH_HEAD, then run this again.` : err);
     return 1;
   }
-  if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub calls it held, and it can't merge, until the critics have read it. Next: node tools/look/ask.mjs critic`);
+  if (joined.length) console.log(`pushed ${head} to ${branch}. Main's part changed ${joined.map((r) => r.page).join(', ')}: GitHub walks the joined page, and passes it if it shows what a read one did. If not: node tools/look/ask.mts critic`);
+  else if (waits.length) console.log(`pushed ${head} to ${branch}, unread: keep its pull request a draft. GitHub walks the page: like one that was read, it passes; else it is held, and can't merge, until the critics have read it. Next: node tools/look/ask.mts critic`);
   else console.log(`pushed ${head} to ${branch}. Next: its pull request (docs/ship-safety.md, "From draft to live").`);
   return 0;
 }

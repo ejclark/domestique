@@ -1,4 +1,4 @@
-/** Band face pull. How to read a sheet: index.js. */
+/** Band face pull. How to read a sheet: index.ts. */
 export default {
   id: 'face-pull',
   job: 'Load the back of the shoulders and the small muscles that turn the arm out: high elbows go back, then the hands turn up beside the ears.',

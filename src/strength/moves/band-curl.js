@@ -3,8 +3,8 @@
  * hand, palms forward, seen side-on. The rep starts at the bottom, arms
  * straight. The band pulls hardest at the top, so the lowering is where
  * control matters. Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { add } from '../figure.js';
 import { biceps, standSide, curlHand, bandLine, bandUnderfoot, bandInset } from '../figure-arms.js';
@@ -13,13 +13,13 @@ const UNDER = [115, 179]; // the band's middle, under the middle of the feet
 const bottom = standSide(curlHand(84));
 const top = standSide(curlHand(-55, { upperDeg: 10 }));
 const lime = (j) => biceps(j);
-const grip = (w, faint) => [{ k: 'cap', a: add(w, [-1, -6]), b: add(w, [1, 6]), w: 4, c: faint ? 'far' : 'kit' }];
+const grip = (w, faint ) => [{ k: 'cap', a: add(w, [-1, -6]), b: add(w, [1, 6]), w: 4, c: faint ? 'far' : 'kit' }];
 
 export default {
   id: 'band-curl',
   short: 'Band curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl until your hands reach your shoulders',
   up: 'curl both arms together to your shoulders. Elbows stay close to your ribs.',

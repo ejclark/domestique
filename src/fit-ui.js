@@ -7,14 +7,15 @@
 
 import { parseFit, fitsFromZip } from './fit.js';
 import { baselines, baselineText } from './baselines.js';
+import { loadLast } from './icu-ui.js';
+import { phone } from './saved.js';
 
 const $ = (id) => document.getElementById(id);
 
 /**
  * Read every picked file into parsed rides; files that aren't rides are skipped.
- * @param {FileList|File[]} files
- */
-async function readRides(files) {
+ * */
+async function readRides(files                 ) {
   const rides = [];
   for (const file of files) {
     const buf = await file.arrayBuffer();
@@ -46,7 +47,7 @@ export function setupFitImport() {
       out.textContent = 'No Garmin rides found in those files. Pick .fit files, or the .zip from Export Original.';
       return;
     }
-    const b = baselines(rides);
+    const b = baselines(rides, loadLast(phone).good?.ftp ?? null);
     out.textContent = baselineText(b);
     pick = b.suggest;
     const what = [pick.ftp && `FTP ${pick.ftp}`, pick.maxHr && `max heart rate ${pick.maxHr}`].filter(Boolean);

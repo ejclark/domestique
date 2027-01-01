@@ -2,7 +2,7 @@
  * Seated dumbbell shoulder press: back pad at 85°, the most upright notch
  * (one default), back against it, feet flat; press the dumbbells from the shoulders to straight
  * arms overhead. Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  *
  * The way in is three full-size steps (fix list r7): sit with both on the
@@ -13,10 +13,10 @@
  * The rep starts at the bottom (starts: 'bottom'): once the dumbbells are
  * kicked up to the shoulders, that is where every rep begins and ends.
  * The top stacks the hands over the shoulder joints with a soft lockout
- * (figure-presses.js overShoulder); a Finish card shows the way down.
+ * (figure-presses.ts overShoulder); a Finish card shows the way down.
  *
- * muscles is empty on purpose: figure.js has no shoulder muscle, so the
- * deltoid is drawn in lime by figure-presses.js delts() on the cards.
+ * muscles is empty on purpose: figure.ts has no shoulder muscle, so the
+ * deltoid is drawn in lime by figure-presses.ts delts() on the cards.
  */
 import { dumbbell, leg, arm, blend, add, ghost } from '../figure.js';
 import { delts, lime, overShoulder, benchSeat, inFront, feetUp } from '../figure-presses.js';
@@ -38,7 +38,7 @@ const low = seated([80, 82]);
 const kickOne = seated([69, 84], [71, 116], { legs: { near: leg([62, 142], 80, 1), far: FEET.far }, arms: { near: arm([69, 84], -1), far: arm([71, 116], 1) } });
 // then the left: the right one already at its shoulder, the left (far) knee kicks its dumbbell up the same way
 const kickTwo = seated([80, 82], [64, 94], { legs: { near: FEET.near, far: leg([58, 150], 80, 1) }, arms: { near: arm([80, 82], -1), far: arm([64, 94], -1) } });
-const thighs = (more) => seated([66, 120], [71, 116], { arms: { near: arm([66, 120], 1), far: arm([71, 116], 1) }, ...more });
+const thighs = (more ) => seated([66, 120], [71, 116], { arms: { near: arm([66, 120], 1), far: arm([71, 116], 1) }, ...more });
 
 export default {
   id: 'seated-ohp',

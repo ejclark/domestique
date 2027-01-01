@@ -1,7 +1,7 @@
 /**
  * Once a second, the small readouts that sit outside the trace: the watts
- * equation (output-map.js), the Lab's readouts (lab.js) and the live icons
- * (icons.js).
+ * equation (output-map.ts), the Lab's readouts (lab.ts) and the live icons
+ * (icons.ts).
  *
  * This module used to put the workout on the big dial (step tag, gap pill,
  * time ring). The dial was retired on Dec 18 and its markup removed in the
@@ -13,12 +13,7 @@ import { renderOutputMap } from './output-map.js';
 import { renderLab } from './lab.js';
 import { renderIcons } from './icons.js';
 
-/**
- * @param {{mode: 'hr'|'power', low: number, high: number, anchors: {hr: number, power: number}}} coach
- * @param {import('./plan.js').Plan|null} plan
- * @param {{hr: number|null, watts: number|null, rpm?: number|null}} live
- */
-export function renderDialTarget(coach, plan, live) {
+export function renderDialTarget(coach                                                                                       , plan                               , live                                                          ) {
   renderOutputMap(coach, plan, live, bandOf);
   renderLab(live, coach);
   renderIcons(live);

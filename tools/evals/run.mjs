@@ -3,10 +3,10 @@
  * Run the evals: behavior cases (Given / When / Then) over many samples,
  * each scored as a pass rate with a 95% interval (docs/evals.md, ADR 0020).
  *
- *   node tools/evals/run.mjs                 every suite (the voice sweep, 84 rides, takes ~4 min)
- *   node tools/evals/run.mjs --suite voice   one suite: voice | readiness | difficulty | plants | closes | arc
- *   node tools/evals/run.mjs --gherkin       print the cases as Given / When / Then, run nothing
- *   node tools/evals/run.mjs --json          one JSON object for agents
+ *   node tools/evals/run.mts                 every suite (the voice sweep, 84 rides, takes ~4 min)
+ *   node tools/evals/run.mts --suite voice   one suite: voice | readiness | difficulty | plants | closes | arc
+ *   node tools/evals/run.mts --gherkin       print the cases as Given / When / Then, run nothing
+ *   node tools/evals/run.mts --json          one JSON object for agents
  *
  * Exit code 1 when a regression case falls under 100%: regression evals
  * guard what works; capability evals measure what we are growing.
@@ -41,9 +41,8 @@ export const SUITES = {
 /**
  * Summary numbers: per area the mean pass rate of its
  * capability cases, and the share of regression cases at 100%.
- * @param {ReturnType<typeof runCase>[]} results
- */
-export function summary(results) {
+ * */
+export function summary(results                              ) {
   const mean = (xs) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 1000) / 1000 : null);
   const reg = results.filter((r) => r.kind === 'regression' && r.n);
   const cap = (areas) => mean(results.filter((r) => r.kind === 'capability' && r.n && areas.includes(r.area)).map((r) => r.rate));

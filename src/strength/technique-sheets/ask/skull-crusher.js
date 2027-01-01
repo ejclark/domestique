@@ -1,4 +1,4 @@
-/** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.js. */
+/** "What if I do it differently?" on this lift, and what it works. How to read it: ../index.ts. */
 export default {
   from: 'triceps', // its answers hold here too
   ask: [

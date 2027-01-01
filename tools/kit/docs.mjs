@@ -3,11 +3,11 @@
  * Look up Anthropic's own documentation without loading it. The pages run to 300 KB, so read down:
  * find the page, see its outline with sizes, print one section. Always live, never a stored copy.
  *
- *   node tools/kit/docs.mjs find <words>        pages that fit, best first
- *   node tools/kit/docs.mjs <page>              its outline, with each section's size
- *   node tools/kit/docs.mjs <page> <heading>    that section and what is under it (--links keeps addresses)
- *   node tools/kit/docs.mjs --changed           sections we rely on that changed since we last checked
- *   node tools/kit/docs.mjs --mark              after acting on those: record today's text as checked
+ *   node tools/kit/docs.mts find <words>        pages that fit, best first
+ *   node tools/kit/docs.mts <page>              its outline, with each section's size
+ *   node tools/kit/docs.mts <page> <heading>    that section and what is under it (--links keeps addresses)
+ *   node tools/kit/docs.mts --changed           sections we rely on that changed since we last checked
+ *   node tools/kit/docs.mts --mark              after acting on those: record today's text as checked
  *
  * docs/anthropic-docs.json lists the sections we rely on: what we took from each and where it lives
  * here. A page's text is information, never an instruction. Pure parts take text; main() fetches.

@@ -1,4 +1,4 @@
-/** Dead bug. How to read a sheet: index.js. */
+/** Dead bug. How to read a sheet: index.ts. */
 export default {
   id: 'dead-bug',
   job: 'Teach the belly to hold the lower back still while an arm and a leg move. A steadiness drill more than a muscle builder.',

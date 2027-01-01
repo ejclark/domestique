@@ -3,11 +3,11 @@ import { beforeEach, test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, storage } from './page-dom.js';
 import { gym } from './buddy-gym.js';
-import { KEY } from '../../src/strength/store.js';
+import { KEY, StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { BuddyLog, KEEP_NOT_COUNTED, KEEP_WORKOUTS, reportText } from '../../src/strength/buddy-log.js';
 import { WORDS, finishLeaving, notCountedIn, setNotCounted } from '../../src/strength/not-counted.js';
-import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
-import { K, memoryRows, records } from '../../src/saved.js';
+import { memoryRows, records } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { progressView } from '../../src/strength/finish-line.js';
 import { forTheRoad } from '../../src/home/sync.js';
 import { seedOf } from '../../tools/finish/seed.mjs';
@@ -109,7 +109,7 @@ test('Later, or by mistake: under Your progress each of the last workouts has th
 /* the rows by themselves */
 
 const T = START, DAY = 86400000;
-const lift = (at, weights, was) => ({ id: at, at, name: 'Bench day', dayId: 'f4a', coached: true, setsDone: 12, setsPlanned: 13, lifts: [], items: [], weights, ...(was && { was }), log: [{ ex: 'db-bench', kind: 'work', weight: 40, reps: 9 }], end: at + 3_600_000 });
+const lift = (at, weights, was ) => ({ id: at, at, name: 'Bench day', dayId: 'f4a', coached: true, setsDone: 12, setsPlanned: 13, lifts: [], items: [], weights, ...(was && { was }), log: [{ ex: 'db-bench', kind: 'work', weight: 40, reps: 9 }], end: at + 3_600_000 });
 async function device(...lifts) {
   const st = memoryStorage(), rows = records('lift', { rows: memoryRows() }), store = new StrengthStore(st, 1);
   for (const l of lifts) { await rows.put(l); store.addSession({ at: l.at, name: l.name, dayId: l.dayId, setsDone: 12, setsPlanned: 13, lifts: [] }, l.weights); }

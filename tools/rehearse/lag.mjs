@@ -1,9 +1,9 @@
 /**
  * How long from the rider's last word to the coach's first, and was the coach ever over them? The real talk code over a
- * pretend phone and a pretend Claude (test/fixtures/wired.mjs), swept over delays, so a change to the timing has a before
+ * pretend phone and a pretend Claude (test/fixtures/wired.mts), swept over delays, so a change to the timing has a before
  * and an after. No call leaves the machine.
  *
- *   node tools/rehearse/lag.mjs [--json]
+ *   node tools/rehearse/lag.mts [--json]
  *
  * Pretend: how late the phone marks a line finished (Chrome doesn't say), and how long a reply takes. A ride's own report
  * has the real ones, on its lines of type `lag`.
@@ -18,8 +18,8 @@ const WORD = 350;
 const CLASS = ['everybody up out of the saddle', 'and hold it right there for me', 'three more breaths and recover'];
 const REPLY_TEXT = 'You are doing well so hold it there.';
 
-/** @param {'phone'|'claude'} by @param {{pause?: number, class?: boolean, twice?: boolean}} [o] @returns {Promise<object>} one try */
-async function once({ ask, pause = 0, then = '', others = false, twice = false }, final, ms) {
+/** @param {{pause?: number, class?: boolean, twice?: boolean}} [o] @returns one try */
+async function once({ ask, pause = 0, then = '', others = false, twice = false }                  , final, ms)                 {
   const r = wired({ ms, reply: (q) => (/ease off/.test(q.messages.at(-1).content.split('\nHeard: ').at(-1)) ? REPLY_TEXT : 'SKIP') }); // the class isn't for the coach
   const say = async (text) => {
     const w = text.split(' ');
@@ -66,11 +66,10 @@ export const CASES = {
   'for Claude, a class talking on': { ask: 'should I ease off a little now', others: true },
 };
 
-/** @param {number[]} a */
-const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const mid = (a          ) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
-/** Every case over every delay. @returns {Promise<object[]>} */
-export async function sweep() {
+/** Every case over every delay. */
+export async function sweep()                   {
   return Promise.all(Object.entries(CASES).map(async ([name, c]) => {
     const runs = [];
     for (const f of FINAL) for (const ms of REPLY) runs.push(await once(c, f, ms));
@@ -80,8 +79,8 @@ export async function sweep() {
   }));
 }
 
-/** The rider always goes on, after 0.4 to 2.4 s: how much of the coach is over them, on average? @param {string} ask @returns {Promise<number>} ms */
-export async function overPauses(ask) {
+/** The rider always goes on, after 0.4 to 2.4 s: how much of the coach is over them, on average? @returns ms */
+export async function overPauses(ask        )                  {
   const runs = [];
   for (const f of [0, ...FINAL]) for (const ms of REPLY) for (let pause = 400; pause <= 2400; pause += 200) runs.push(once({ ask, pause, then: 'before the next hill comes up' }, f, ms));
   const all = await Promise.all(runs);

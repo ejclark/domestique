@@ -7,10 +7,10 @@
  * least every 2 rounds through the full set on even rounds. Each blind rider costs ~155k tokens of fixed overhead (Dec 20
  * process audit), so a slice every round and the full held-out set every
  * other round keeps the honest number fresh at a third of the riders.
- * A slice score is never the full set's: tools/metrics/rounds.mjs marks
+ * A slice score is never the full set's: tools/metrics/rounds.mts marks
  * slice rounds `slice: true` so nobody reads them as the bar.
  *
- *   node tools/ux-eval/render.mjs --bank <held-out tasks.json> --slice 5 --round 11 --batch
+ *   node tools/ux-eval/render.mts --bank <held-out tasks.json> --slice 5 --round 11 --batch
  */
 
 export const SLICE_SIZE = 5;
@@ -24,22 +24,21 @@ export const areaOf = (t) => t.area || (String(t.id).match(/^[a-z]+\d*-([a-z]+)-
  * Tasks in rotation order: grouped by area (areas sorted), ids sorted within
  * each. Slices then take every `of`-th task from this list (systematic
  * sampling), so each slice draws from every area in proportion to its size.
- * @param {object[]} tasks
- */
-export function rotation(tasks) {
+ * */
+export function rotation(tasks         ) {
   const key = (t) => `${areaOf(t)}\u0000${t.id}`;
   return [...tasks].sort((a, b) => key(a).localeCompare(key(b)));
 }
 
 /**
  * The slice for a round.
- * @param {object[]} tasks the bank's tasks
- * @param {{size?: number, round: number}} o size: tasks per slice (a bank
+ * @param tasks the bank's tasks
+ * @param o size: tasks per slice (a bank
  *   that doesn't divide evenly gives some slices one fewer)
- * @returns {{tasks: object[], index: number, of: number, full: boolean}} index: which slice (0-based) of `of`;
+ * @returns index: which slice (0-based) of `of`;
  *   full: this round should also run the whole set (every FULL_EVERY rounds)
  */
-export function sliceFor(tasks, { size = SLICE_SIZE, round }) {
+export function sliceFor(tasks         , { size = SLICE_SIZE, round }                                )                                                             {
   if (!Number.isInteger(round)) throw new Error('--slice needs --round <integer>: the round number');
   if (!(size > 0)) throw new Error('--slice needs a size above 0');
   const order = rotation(tasks);

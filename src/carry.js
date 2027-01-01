@@ -6,11 +6,12 @@
  * rider taps "As planned"; from then on it asks like any other.
  */
 import { Difficulty } from './difficulty.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { ridePick } from './ride-pick.js';
+import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
 
-/** @param {Storage} storage @returns {{always: boolean, use: Record<string, boolean>}} */
-export function loadCarry(storage) {
+export function loadCarry(storage         )                                                  {
   let kept = null;
   try { kept = JSON.parse(storage?.getItem?.(K.carry) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   if (!kept || typeof kept !== 'object') return { always: savedPicks(storage).carry === true, use: {} };
@@ -22,46 +23,46 @@ const save = (storage, c) => {
   try { storage.setItem(K.carry, JSON.stringify(c)); } catch { /* full or blocked: asked again next time */ }
 };
 
-/** The question for a level, or null when the workout is as written. @param {number} level 1 = as written */
-export function carryAsk(level) {
+/** The question for a level, or null when the workout is as written. @param level 1 = as written */
+export function carryAsk(level        ) {
   const off = Math.round(level * 100) - 100;
   if (!off) return null;
   const by = `${Math.abs(off)}% ${off < 0 ? 'easier' : 'harder'}`;
   return { text: `Last time, this workout ended ${by}. Start there?`, take: by };
 }
 
-/** Whether the next ride of it starts where the last one ended. @param {Storage} storage @param {string} plan */
-export function takes(storage, plan) {
+/** Whether the next ride of it starts where the last one ended. */
+export function takes(storage         , plan        ) {
   const c = loadCarry(storage);
   return c.use[plan] ?? c.always;
 }
 
-/** The level the next ride of a workout starts at. @param {Storage} storage @param {string} plan */
-export function startLevel(storage, plan) {
+/** The level the next ride of a workout starts at. */
+export function startLevel(storage         , plan        ) {
   const level = Difficulty.load(storage, plan);
   return carryAsk(level) && takes(storage, plan) ? level : 1;
 }
 
-/** The rider's answer. @param {Storage} storage @param {string} plan @param {boolean} yes */
-export function answerCarry(storage, plan, yes) {
+/** The rider's answer. */
+export function answerCarry(storage         , plan        , yes         ) {
   const c = loadCarry(storage);
   save(storage, { always: c.always && yes, use: { ...c.use, [plan]: yes } });
 }
 
-/** A ride of it has started: the next one is asked about again. @param {Storage} storage @param {string} plan */
-export function useCarry(storage, plan) {
+/** A ride of it has started: the next one is asked about again. */
+export function useCarry(storage         , plan        ) {
   const c = loadCarry(storage);
   delete c.use[plan];
   save(storage, c);
 }
 
-/** Draw the question under the picked workout. @param {Document} [doc] @param {Storage} [storage] */
-export function setupCarry(doc = globalThis.document, storage = phone) {
+/** Draw the question under the picked workout. */
+export function setupCarry(doc           = globalThis.document, storage          = phone) {
   const box = doc.getElementById('carry-q');
   const cards = doc.getElementById('wk-cards');
   if (!box || !cards) return;
   save(storage, loadCarry(storage)); // carried over from the Lab before its picks are written again
-  const plan = () => storage.getItem(K.plan) ?? '';
+  const plan = () => ridePick(storage).key;
   const draw = () => {
     const ask = plan() ? carryAsk(Difficulty.load(storage, plan())) : null;
     box.hidden = !ask;
@@ -79,6 +80,7 @@ export function setupCarry(doc = globalThis.document, storage = phone) {
     globalThis.dispatchEvent?.(new Event('ride-carry')); // the target line under it names the watts it now starts at
   });
   cards.addEventListener('click', () => setTimeout(draw, 0)); // another workout picked
+  globalThis.addEventListener?.('ride-pick', draw); // or the ride that last night's sleep offers
   new MutationObserver(draw).observe(doc.body, { attributes: true, attributeFilter: ['data-riding'] }); // a ride just ended moves the level
   draw();
 }

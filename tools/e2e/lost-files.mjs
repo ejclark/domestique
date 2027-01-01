@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Every file of the lifting page lost once, in parts: node tools/look/ask.mjs run tools/e2e/lost-files.mjs --part 1/4 (what it does: lost-file.mjs). */
+/** Every file of the lifting page lost once, in parts: node tools/look/ask.mts run tools/e2e/lost-files.mts --part 1/4 (what it does: lost-file.mts). */
 import { SCENARIOS, launch, Cdp, findChrome, serve } from './run.mjs';
 import { pickDevices } from './devices.mjs';
 

@@ -13,8 +13,8 @@ import { installFakeDom, memoryStorage } from '../../tools/replay/fake-dom.mjs';
 installFakeDom();
 const ANCHORS = { power: 200, hr: 185 };
 
-/** A whole workout with the coached sensor gone or not. @returns {{said: string[], screens: string[], workout: Workout}} */
-function ridden({ mode, plan = 'threshold', gone = () => true, powerOk = false, sec = 3000, watts = () => (powerOk ? 150 : null) }) {
+/** A whole workout with the coached sensor gone or not. */
+function ridden({ mode, plan = 'threshold', gone = () => true, powerOk = false, sec = 3000, watts = () => (powerOk ? 150 : null) }                                                                                                                          )                                                        {
   const said = [];
   const coach = new Coach({ mode, low: 100, high: 140 });
   coach.anchors = ANCHORS;

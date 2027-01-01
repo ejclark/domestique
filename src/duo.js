@@ -22,6 +22,7 @@
  */
 
 import { POWER_ZONES, zoneIndex } from './zones.js';
+import { NONE } from './kit/read/reading.js';
 
 /** Packet format version: a phone ignores packets from another version. */
 export const VERSION = 1;
@@ -37,13 +38,12 @@ const round2 = (v) => (v === null ? null : Math.round(v * 100) / 100);
 
 /**
  * Your numbers this second, as a packet to send.
- * @param {string} id this phone's rider id
- * @param {string} name what other riders see
- * @param {{watts: number|null, hr: number|null, rpm: number|null}} live
- * @param {{power: number, hr: number}} anchors your FTP and max heart rate
- * @param {number} [now] ms
+ * @param id this phone's rider id
+ * @param name what other riders see
+ * @param anchors your FTP and max heart rate
+ * @param now ms
  */
-export function makePacket(id, name, live, anchors, now = Date.now()) {
+export function makePacket(id        , name        , live                                                         , anchors                             , now         = Date.now()) {
   const pct = live.watts && anchors.power ? live.watts / anchors.power : null;
   const hrPct = live.hr && anchors.hr ? live.hr / anchors.hr : null;
   return {
@@ -59,9 +59,8 @@ export function makePacket(id, name, live, anchors, now = Date.now()) {
  * isn't a packet of this version, so a bad or hostile packet changes
  * nothing. Numbers are clamped to what a rider can do; the name keeps
  * letters, digits, spaces and a little punctuation, at most 12 characters.
- * @param {string|object} raw
- */
-export function readPacket(raw) {
+ * */
+export function readPacket(raw              ) {
   let o = raw;
   if (typeof raw === 'string') {
     if (raw.length > 400) return null;
@@ -80,11 +79,9 @@ export function readPacket(raw) {
 
 /**
  * The riders this phone has heard from.
- * @param {string} selfId
- */
-export function createRoom(selfId) {
-  /** @type {Map<string, {pkt: ReturnType<typeof readPacket>, heard: number}>} */
-  const riders = new Map();
+ * */
+export function createRoom(selfId        ) {
+  const riders                                                                   = new Map();
   return {
     selfId,
     riders,
@@ -104,13 +101,10 @@ export function createRoom(selfId) {
 
 /**
  * The room as display rows, you first, then others in the order they joined.
- * @param {ReturnType<typeof createRoom>} room
- * @param {number} [now] ms
- * @returns {{id: string, name: string, you: boolean, stale: boolean,
- *   pct: string, watts: string, hr: string, bpm: string, rpm: string, zone: number,
- *   zoneFrac: number}[]} zoneFrac: how far through the zone, 0 to 1; the top zone runs to 160% of FTP, as on the gauges
+ * @param now ms
+ * @returns zoneFrac: how far through the zone, 0 to 1; the top zone runs to 160% of FTP, as on the gauges
  */
-export function rows(room, now = Date.now()) {
+export function rows(room                               , now         = Date.now())                                                                                                                                                                   {
   const out = [];
   for (const [id, { pkt, heard }] of room.riders) {
     const you = id === room.selfId;
@@ -121,11 +115,11 @@ export function rows(room, now = Date.now()) {
       id, you, stale, zone,
       zoneFrac: z ? Math.min(1, Math.max(0, (pkt.p - z.lo) / (Math.min(z.hi, 1.6) - z.lo))) : 0,
       name: you ? 'You' : pkt.n,
-      pct: pkt.p ? `${Math.round(pkt.p * 100)}%` : '--',
+      pct: pkt.p ? `${Math.round(pkt.p * 100)}%` : NONE,
       watts: pkt.w ? `${pkt.w} W` : '',
-      hr: pkt.h ? `${Math.round(pkt.h * 100)}%` : '--',
+      hr: pkt.h ? `${Math.round(pkt.h * 100)}%` : NONE,
       bpm: pkt.b ? `${pkt.b} bpm` : '',
-      rpm: pkt.c ? String(pkt.c) : '--',
+      rpm: pkt.c ? String(pkt.c) : NONE,
     });
   }
   return out.sort((a, b) => b.you - a.you);
@@ -134,9 +128,8 @@ export function rows(room, now = Date.now()) {
 /**
  * One line on how the riders sit against you: together when everyone is in
  * your power zone, otherwise who is how many zones away.
- * @param {ReturnType<typeof rows>} list
- */
-export function together(list) {
+ * */
+export function together(list                         ) {
   const me = list.find((r) => r.you);
   const others = list.filter((r) => !r.you && !r.stale && r.zone >= 0);
   if (!me || me.zone < 0 || !others.length) return { text: '', all: false };

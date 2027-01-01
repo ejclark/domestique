@@ -2,7 +2,7 @@
 /**
  * A set in the running app, filmed on a phone's screen: the page as it is, its clock turned by hand, a picture every 15th of a second. The way to look at a lifter in the app
  * before he goes live. The workout runs through without a picture until the lift comes, so it takes a few minutes.
- *   node tools/look/ask.mjs run tools/lifter3d/film-man/in-app-clip.mjs --out "{out}" [--lift db-bench,curl] [--man film|drawn] [--day easy] [--sec 9]
+ *   node tools/look/ask.mts run tools/lifter3d/film-man/in-app-clip.mts --out "{out}" [--lift db-bench,curl] [--man film|drawn] [--day easy] [--sec 9]
  * Writes <lift>-<man>/0000.jpg and on, a still, and <lift>-<man>.mp4 where there is ffmpeg (GitHub's machine has none: join them at home). Says which man stood there.
  */
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f)
 const out = resolve(opt('--out', 'clip')), lifts = opt('--lift', 'db-bench,curl').split(','), man = opt('--man', 'film'), day = opt('--day', 'easy'), sec = +opt('--sec', 9), FPS = 15;
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...x) { if (!window.noDrawing) real.apply(this, x); }; }`;
 mkdirSync(out, { recursive: true });
-const { width, height } = PIXEL_6.metrics, site = await serve(), p = await open(`${site.url}strength.html?lifter=3d-any&man=${man}${day && `&day=${day}`}`, width, height, {
+const { width, height } = PIXEL_6.metrics, site = await serve(), p = await open(`${site.url}strength.html?lifter=3d-any&man=${man}${day && `&look=${day}`}`, width, height, {
   before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal`,
   first: async (send) => { await send('Emulation.setDeviceMetricsOverride', { ...PIXEL_6.metrics, deviceScaleFactor: 2, mobile: true }); await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); },
 });

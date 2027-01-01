@@ -1,6 +1,6 @@
 /**
  * Which look the lifting figure wears, everywhere at once. This one line is
- * the switch: 'flat' (the plain figure) or 'ink' (figure-ink.js).
+ * the switch: 'flat' (the plain figure) or 'ink' (figure-ink.ts).
  */
 export const LOOK = 'ink';
 

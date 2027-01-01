@@ -1,7 +1,9 @@
 /** The limits on what the coach teaches: few words, a still for each cue, a source for each line. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFTS, FAMILIES, SOURCES, EVERY, ROLES, teachingFor, pictureAt } from '../../src/strength/teaching/index.js';
+import { SOURCES } from '../../tools/strength/teaching-sources.js';
+import { LIFTS, FAMILIES, ROLES, teachingFor, pictureAt } from '../../src/strength/teaching/index.js';
+import { EVERY } from '../../src/strength/teaching/every.js';
 import { MOVES, moveFor } from '../../src/strength/technique.js';
 import { cardsOf, scene } from '../../src/strength/card.js';
 
@@ -97,7 +99,7 @@ test('a line sits in the highest layer where it is true', () => {
   for (const [key, fam] of Object.entries(FAMILIES)) {
     const members = inFamily(key);
     assert.ok(members.length, `${key} has no lifts`);
-    const count = {};
+    const count        = {};
     for (const l of members) for (const c of own(l)) count[c.say] = (count[c.say] ?? 0) + 1;
     for (const [say, n] of Object.entries(count)) {
       assert.ok(n < 2 || n * 2 <= members.length, `"${say}" is on ${n} of ${members.length} ${key} lifts: move it to the family`);

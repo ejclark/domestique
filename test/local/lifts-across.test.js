@@ -6,15 +6,16 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { K, memoryRows, records } from '../../src/saved.js';
+import { memoryRows, records } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { memoryStorage, StrengthStore } from '../../src/strength/store.js';
 import { asker, signedIn, sync } from '../../src/home/sync.js';
 import { homeWay } from '../../src/home/follow.js';
-import { pageHtml, takeCard } from '../../src/home/page.js';
+import { pageHtml } from '../../src/home/page.js';
+import { takeCard, cardEmail } from '../../src/home/signin.js';
 import { handOver, signInByWindow } from '../../src/home/laptop.js';
 import { WHERE, whereFor } from '../../src/home/where.js';
 import { tagged, useAnother } from '../../src/home/another.js';
-import { cardEmail } from '../../src/home/signin.js';
 import { leaveOut, putBack } from '../../src/strength/leave-out.js';
 import { settleLift, settleLifts } from '../../src/strength/settle.js';
 import { home } from '../../tools/home/stand-in.mjs';
@@ -44,7 +45,7 @@ async function laptop(h, o = {}) {
   }
   const base = `http://localhost:${port}`;
   /** As Chrome sends it from the page itself, over the real port. */
-  const get = (url, { method = 'GET', headers = {}, body } = {}) => new Promise((ok, no) => {
+  const get = (url, { method = 'GET', headers = {}, body }                                                 = {}) => new Promise((ok, no) => {
     const u = new URL(url);
     const req = request({ host: '127.0.0.1', port, method, path: u.pathname, headers: { host: u.host, 'sec-fetch-site': 'same-origin', ...headers } }, (res) => {
       const got = [];

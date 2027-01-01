@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * The whole first workout, start to finish, as each made-up lifter (gym-lifters.js) sees and hears it: page served by the owner's own laptop
+ * The whole first workout, start to finish, as each made-up lifter (gym-lifters.ts) sees and hears it: page served by the owner's own laptop
  * server, a TV-sized window, no hand on anything after Start. Every lifter has a browser, a server and a folder of saved lifts of their own.
  *
- *   node tools/rehearse/first-lift.mjs --out <dir>                     every lifter, four at a time; about two minutes
+ *   node tools/rehearse/first-lift.mts --out <dir>                     every lifter, four at a time; about two minutes
  *   ... --as floor,early   some of them     --root <checkout>   another version     --day easy     --size 1920x1080      --echo   the speakers are heard by the microphone   --looks   new style sheets all the time
  *   ... --any 12 --from 1   made up on the spot, the same for the same seed: other bodies, other habits (--as seed7 plays one again)
  *   ... --days 4         the week he has set up
@@ -29,7 +29,7 @@ import { LIFTERS, anyone, live } from './gym-lifters.js';
 import { faults, faultsText, minutes } from './first-lift-faults.mjs';
 import { weekendSaved } from '../critic/states.mjs';
 
-/** A lift's file once it is whole: keep.mjs writes it as `.part` first, and a check that took that one read half a lift. */
+/** A lift's file once it is whole: keep.mts writes it as `.part` first, and a check that took that one read half a lift. */
 const LIFT = /^lift .*\.json$/;
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -48,8 +48,7 @@ const room = () => {
   };
 };
 
-/** @param {{name: string, root?: string, out: string, day?: string, monday?: 'open'|'done'|null, size?: string, echo?: boolean, chrome?: string|null}} o */
-export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, looks = false, pictures = true, settle = 60, days = 4, monday = null, chrome = findChrome() }) {
+export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1920x1080', echo = false, looks = false, pictures = true, settle = 60, days = 4, monday = null, chrome = findChrome() }                                                                                                                                                                                                                  ) {
   if (!chrome) throw new Error('no Chrome found (set CHROME=/path/to/chrome)');
   const lifter = LIFTERS[name] ?? (/^seed\d+$/.test(name) ? anyone(Number(name.slice(4))) : null);
   if (!lifter) throw new Error(`no lifter called ${name}: ${Object.keys(LIFTERS).join(', ')}`);
@@ -77,7 +76,7 @@ export async function rehearse({ name, root = ROOT, out, day = 'easy', size = '1
     const p = await cdp.page({ ...MAC_LAPTOP, metrics: { ...MAC_LAPTOP.metrics, width, height, deviceScaleFactor: 1 } });
     await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${monday ? `if (location.protocol.startsWith('http')) sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${seven}');` : ''}${worldSource({ echo })};localStorage.getItem('domestique:strength:v2') ?? localStorage.setItem('domestique:strength:v2', ${JSON.stringify(JSON.stringify(saved))});if (location.protocol.startsWith('http')) (${room})();` });
-    const url = `http://localhost:${port}/strength.html${monday ? '' : `?day=${day}`}`;
+    const url = `http://localhost:${port}/strength.html${monday ? '' : `?look=${day}`}`;
     const open = async () => { await p.go(url); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page'); await p.evaluate('rehearsal.held = true'); };
     const shoot = async (at, why) => {
       if (!pictures) { // the smallest picture there is: with no frame ever drawn, what fades in never comes up, and nobody can answer it

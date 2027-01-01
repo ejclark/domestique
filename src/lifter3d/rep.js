@@ -32,6 +32,6 @@ export function repClock(beat = BEAT) {
  * How hard the muscle works, 0..1: how far the weight hangs out sideways from the joint it turns about,
  * against the farthest it gets, with a little extra while pushing. So it builds on the way down, is highest
  * just off the bottom, and eases as the arms straighten.
- * @param {number} arm metres now @param {number} most metres at the bottom @param {number} push 0..1
+ * @param arm metres now @param most metres at the bottom @param push 0..1
  */
-export const workAt = (arm, most, push = 0) => clamp(0.08 + (0.74 + 0.18 * push) * clamp(arm / most) ** 1.1);
+export const workAt = (arm        , most        , push         = 0) => clamp(0.08 + (0.74 + 0.18 * push) * clamp(arm / most) ** 1.1);

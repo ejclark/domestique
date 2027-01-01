@@ -1,17 +1,17 @@
 /**
  * A lift drawn flat, from its move file (moves/<id>.js): its poses by name ("cards") and every moment of the rep between them.
  *   setup, start, bottom, up, mistake; with starts: 'bottom' (rows, curls, raises: the rep begins low) setup, start, top, down, mistake
- * A card with view: 'front' is drawn from the front (figure-views.js); a move's scale (0.8) shrinks the figure, its kit and marks
+ * A card with view: 'front' is drawn from the front (figure-views.ts); a move's scale (0.8) shrinks the figure, its kit and marks
  * toward the floor's middle so a standing overhead press fits. A Set up may be steps (cards.setup.frames: [{ pose, say }, ...]):
  * the earlier ones are 'setup-1', 'setup-2', ..., the last keeps the id 'setup'. A move may add a finish card, the way out after
- * the last rep. A lift's words are its cues (teaching/); the page that shows them is how-show.js. Here a picture is a list of
- * primitives (figure.js) in a 200 x 200 square, turned into SVG here and into PNG by tools/strength/frames.mjs.
+ * the last rep. A lift's words are its cues (teaching/); the page that shows them is how-show.ts. Here a picture is a list of
+ * primitives (figure.ts) in a 200 x 200 square, turned into SVG here and into PNG by tools/strength/frames.mts.
  *
  * Modes: 'demo' (the moving figure: of what a card draws over the body only its lime marks stay) and 'thumb' (all of it). A number
  * 0..1 instead of a card id is a frame of the rep, start (0) to the far end (1). ring: body parts to circle.
  */
 import { GEAR } from './rig.js';
-import { FLOOR, PALETTE, PARTS, joints, body, muscle, fault, depthLine, partPoint, ghost, worn } from './figure.js';
+import { FLOOR, PALETTE, joints, body, muscle, fault, depthLine, partPoint, ghost, worn } from './figure.js';
 import { gripOf } from './grips.js';
 import './look.js'; // which look the figure wears
 import { tween, tweenFront } from './tween.js';
@@ -80,7 +80,7 @@ export const PIC = 200;
 export const CAP_LINES = 5;
 const LINE = 13;
 const CAP_SIZE = 11;
-/** Height of a gear card (gear.js): the picture plus a caption band of CAP_LINES lines. */
+/** Height of a gear card (gear.ts): the picture plus a caption band of CAP_LINES lines. */
 export const FULL_H = PIC + CAP_LINES * LINE + 10;
 
 /** The load rule, the same words on the cards, the sheet and once on the page. */
@@ -144,7 +144,7 @@ export function scaled(move, prims) {
 }
 
 /** Primitives moved by T (a point map) that shrinks by k (text keeps its size unless sizeToo). */
-function xform(prims, T, k, { sizeToo = false } = {}) {
+function xform(prims, T, k, { sizeToo = false }                        = {}) {
   return prims.map((p) => {
     const q = { ...p };
     if (p.a) { q.a = T(p.a); q.b = T(p.b); }
@@ -180,12 +180,12 @@ export function cardFrame(H, mist = false) {
 /**
  * A card as primitives. id: a card name or a rep frame 0..1.
  * mode: 'thumb' | 'demo' (above). sec: seconds
- * into the loop, so a look (look.js) can show which way things are moving.
+ * into the loop, so a look (look.ts) can show which way things are moving.
  * phase: where in the rep (0..1) it is at a second of the loop, when something else than the tempo leads it (the count).
  * clean: just the lift: no mark of how far to go. ringO: how much of the ring shows, 0 to 1, for one that comes and goes softly.
  * grip: before the set, a look's close-up of the hand and the stance from the front (none in the plain look).
  */
-export function scene(move, id, { mode = 'thumb', sec = null, grip = false, ring = [], ringO = null, more = null, phase = null, clean = false } = {}) {
+export function scene(move, id, { mode = 'thumb', sec = null, grip = false, ring = [], ringO = null, more = null, phase = null, clean = false }                                                                                                                  = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t !== null ? (t < 0.5 ? 'start' : farCard(move)) : id;
   const card = cardOf(move, key);
@@ -242,9 +242,9 @@ export function reach(p) {
 const crops = new Map();
 /**
  * The part of the picture a lift uses, as a viewBox: everything in all these pictures, and the floor under it. The same for
- * each of them, so nothing jumps between two. @param {object} move @param {string} key what to remember it by @param {[number|string, object][]} shots id and scene options
+ * each of them, so nothing jumps between two. @param key what to remember it by @param shots id and scene options
  */
-export function cropBox(move, key, shots) {
+export function cropBox(move       , key        , shots                          ) {
   const k = `${move.id}|${key}`;
   if (!crops.has(k)) {
     const all = shots.flatMap(([id, o]) => scene(move, id, o).slice(2)).filter((p) => p.k !== 'text').map(reach); // less the frame and the floor line
@@ -288,7 +288,7 @@ export function toSvg(p) {
 
 /** The frames of the lift now on the set screen, already drawn: a set is one rep over and over, and drawing it is the page's heaviest work. */
 const reel = { of: null, look: null, frames: new Map() };
-/** How far back a look's stroke and headband follow the movement, in seconds (ink-cloth.js). */
+/** How far back a look's stroke and headband follow the movement, in seconds (ink-cloth.ts). */
 const TRAILS = [0.13, 0.26, 0.5];
 
 /** A moving frame, kept for the rest of the set: the same place in the rep, reached the same way, is the same picture. */
@@ -330,4 +330,3 @@ export function repPhase(tempo, seconds, starts = 'top', hold = 0.5) {
   return 0;
 }
 
-export { PARTS };

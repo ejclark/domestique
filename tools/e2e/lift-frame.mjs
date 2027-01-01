@@ -4,7 +4,7 @@
  */
 import { worldSource } from '../rehearse/world.js';
 import { fresh } from './lift-mic.mjs';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 /** px of the window two places may differ by: a hair of rounding in a zoomed page, and its letters twice that. */
 const SAME = 1.5;
@@ -29,7 +29,7 @@ export const liftFrameScenario = {
       await fresh(p, base);
       await p.evaluate(`document.getElementById('start').click()`);
       await run(12000);
-      let first = null, box = {}, end = null; // his box goes by the lift: one for the short names, one for the rest
+      let first = null, box        = {}, end = null; // his box goes by the lift: one for the short names, one for the rest
       for (let i = 0; i < 500 && !end; i += 1) {
         const v = await p.evaluate(PLACES);
         if (v.screen === 'end') { end = v; break; }
@@ -51,10 +51,10 @@ export const liftFrameScenario = {
         } else if (v.screen === 'ready' || i % 2) { await say('ready'); await run(2500); } else await run(5000);
       }
       must(end, `${width}: the workout never ended`);
-      must(end.menu && end.menu.x >= end.wide * 0.38 && end.menu.r <= end.wide && end.menu.b <= end.high, `${width}: the day's pictures don't stand whole on his side of the frame: ${JSON.stringify(end.menu)}`); // three fifths of the screen (finish/recap.js)
+      must(end.menu && end.menu.x >= end.wide * 0.38 && end.menu.r <= end.wide && end.menu.b <= end.high, `${width}: the day's pictures don't stand whole on his side of the frame: ${JSON.stringify(end.menu)}`); // three fifths of the screen (finish/recap.ts)
       must(Math.abs(end.number.x - first.number.x) <= SAME * 3, `${width}: the end begins ${end.number.x} px in, the sets ${first.number.x}`);
       must(end.line && end.page <= 1, `${width}: ${end.line ? 'the page round the end scrolls' : 'no line of result'}`);
-      if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.js)
+      if (width === 1512) { // the page loads again: the same end, its pictures and its line in it (done-again.ts)
         await p.evaluate(`(() => { const d = JSON.parse(sessionStorage.getItem('${K.liftDone}')); d.log.filter((r) => r.kind === 'work').forEach((r, i) => { r.reps = 13 - i % 4; r.unsure = true; }); sessionStorage.setItem('${K.liftDone}', JSON.stringify(d)); })()`); // no two sets alike, as real ones are, and nobody said how many: "13?, 12?, 11?"
         await p.send('Page.reload'); await new Promise((ok) => setTimeout(ok, 500));
         await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the page again'); await run(1500);

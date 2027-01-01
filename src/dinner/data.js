@@ -1,4 +1,4 @@
-/** The dinners, their sides and what to buy, as data. Rows are explained where they start; the rules that read them are in logic.js. */
+/** The dinners, their sides and what to buy, as data. Rows are explained where they start; the rules that read them are in logic.ts. */
 import { frac } from './words.js';
 
 // Groceries: key -> [name to type into the store, aisle, how much one buy holds, what to write for n buys]. Amounts in recipes use the same base unit.

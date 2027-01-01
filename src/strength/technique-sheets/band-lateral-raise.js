@@ -1,4 +1,4 @@
-/** Band lateral raise. How to read a sheet: index.js. */
+/** Band lateral raise. How to read a sheet: index.ts. */
 export default {
   id: 'band-lateral-raise',
   job: 'Load the side of the shoulder with a band: easy by the thighs, hardest at shoulder height.',

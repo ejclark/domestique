@@ -2,35 +2,33 @@
 /**
  * Colour jobs for agents: every theme.css token with its kind, job, night and
  * day value, and each declared pair's contrast (ratio, need, pass or known
- * failure). The same registry (src/tokens.js) the gallery's "Colour jobs"
- * section shows people, so the two can't drift.
+ * failure), from theme-tokens.ts.
  *
  *   npm run parts:tokens                   JSON (default)
  *   npm run parts:tokens -- --text         one fact per line
  *   npm run parts:tokens -- --kind status  one kind
  *
- * Exits 0 always; `npm test` is the gate (test/parts/tokens.test.js).
+ * Exits 0 always; `npm test` is the gate (test/parts/tokens.test.ts).
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { tokenTable, KINDS } from '../../src/tokens.js';
+import { tokenTable, KINDS } from './theme-tokens.js';
 
 const THEME = new URL('../../theme.css', import.meta.url);
 
 /**
  * The token records, optionally of one kind.
- * @param {{kind?: string, css?: string}} [o] css defaults to this checkout's theme.css
+ * @param o css defaults to this checkout's theme.css
  */
-export function tokensJson({ kind, css = readFileSync(THEME, 'utf8') } = {}) {
+export function tokensJson({ kind, css = readFileSync(THEME, 'utf8') }                                = {}) {
   return tokenTable(css).filter((t) => !kind || t.kind === kind);
 }
 
 /**
  * One fact per line, grep-able: `--name kind: job`, then `--name night|day
  * value`, then `--name on --surface theme ratio/need pass|FAIL|known`.
- * @param {ReturnType<typeof tokensJson>} rows
- */
-export function tokensText(rows) {
+ * */
+export function tokensText(rows                               ) {
   return rows.flatMap((t) => [
     `--${t.name} ${t.kind}: ${t.job}`,
     `--${t.name} night ${t.night}`,

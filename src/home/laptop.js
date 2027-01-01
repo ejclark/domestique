@@ -1,6 +1,6 @@
 /**
  * Signing in Lifting on the owner's own laptop (ADR 0104). Google signs people in at the public address only, and that page runs
- * at http://localhost:8765 (tools/local/serve.mjs). So it opens a small window of the public page You, which swaps Google's card
+ * at http://localhost:8765 (tools/local/serve.mts). So it opens a small window of the public page You, which swaps Google's card
  * for a sign-in, hands it to that one address and keeps nothing. From then on the laptop copies like any other device.
  */
 import { cardEmail, giveBack, keepSignIn, swapCard } from './signin.js';
@@ -14,9 +14,9 @@ const ANSWER_MS = 5000;
  * In the small window: Google's card for a sign-in, to the laptop's page and nobody else. The browser delivers it only if the page that opened
  * this window is at that address. Without an answer from there the sign-in is given back.
  * @param {{home: string, laptop: string, opener: Window, get?: typeof fetch, win?: Window, waitMs?: number}} o
- * @returns {Promise<string>} '' when the laptop has it, else what to say
+ * @returns '' when the laptop has it, else what to say
  */
-export async function handOver(credential, { home, laptop, opener, get, win = globalThis, waitMs = ANSWER_MS }) {
+export async function handOver(credential, { home, laptop, opener, get, win = globalThis, waitMs = ANSWER_MS })                  {
   const got = await swapCard(credential, { home, get });
   if (got.said) return got.said;
   const said = await new Promise((ok) => {
@@ -44,10 +44,9 @@ const isSignIn = (d) => d?.domestique === SIGN_IN && /^\w{20,200}$/.test(typeof 
 
 /**
  * On the laptop's page: open that window and keep what it hands over. Call it in the tap itself, or the browser blocks the window.
- * @param {{where: {home: string, door: string}, storage: Storage, win?: Window, get?: typeof fetch, every?: number}} o
- * @returns {Promise<string|null>} '' when signed in, null when the window was closed first, else what to say
+ * @returns '' when signed in, null when the window was closed first, else what to say
  */
-export function signInByWindow({ where, storage, win = globalThis, get, every = 500 }) {
+export function signInByWindow({ where, storage, win = globalThis, get, every = 500 }                                                                                                           )                       {
   const from = new URL(where.door).origin;
   const small = win.open(where.door, 'domestique-sign-in', 'popup,width=500,height=720');
   if (!small) return Promise.resolve('Chrome blocked the window. Allow pop-ups for this page, at the right of the address, and press it again.');

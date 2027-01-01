@@ -3,8 +3,8 @@
  * Does he carry the weight, or do only his arms move? (ADR 0090.) One question about movement, because no still can answer it: a rep in even steps
  * of time, a picture of what moved at all, and the speed as plain code measured it. One clip, or two versions side by side without saying which is newer.
  *
- *   node tools/critic/effort.mjs curl.mp4 [curl-new.mp4] [--lift curl] [--from 0] [--rep 4[,4.8]]     prints the one line for a fresh helper
- *   node tools/critic/effort.mjs record                                                         what it saw, and which one carries the weight better
+ *   node tools/critic/effort.mts curl.mp4 [curl-new.mp4] [--lift curl] [--from 0] [--rep 4[,4.8]]     prints the one line for a fresh helper
+ *   node tools/critic/effort.mts record                                                         what it saw, and which one carries the weight better
  */
 import { execFileSync } from 'node:child_process';
 import { randomInt } from 'node:crypto';
@@ -15,13 +15,13 @@ import { fileURLToPath } from 'node:url';
 const DIR = join(process.env.CLIP_WORK ?? '/tmp/domestique-clips', 'effort');
 const FACTS = process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real';
 const [W, H] = [640, 360];
-const ff = (args, input) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 1 << 30, ...(input && { input }) });
+const ff = (args, input ) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 1 << 30, ...(input && { input }) });
 
 /** What is known about effort, each with its source. */
 export const EFFORT = `Near his limit a lifter's back squat rises at 0.34 m/s just after the bottom, falls to 0.11 between knee bends of 115 and 85 degrees, then speeds up to 0.82 (25 lifters, last of three heavy reps, PMC8217455). With lighter weights the slow part is shorter, but it stays the same part of the way. People who watch a lift judge its weight mostly by the start: the longer it takes to get going, the heavier it looks (Hamilton and others 2005). When the arms tire in a curl, the shoulders begin to work and move (Digital Health Week, Sydney, article 20580). Our own coaching, not measured: he breathes in and braces before the weight moves, breathes out past the hard part, his weight shifts over the feet as the load moves out in front of him, and the way down is slower than the way up. Swinging the trunk to throw the weight up is a fault, not effort.`;
 
-/** How fast the picture changes along one rep, as twenty bars, and where it is slowest between start and end of each half. @param {number[]} step */
-export function pace(step, bars = 20) {
+/** How fast the picture changes along one rep, as twenty bars, and where it is slowest between start and end of each half. */
+export function pace(step          , bars = 20) {
   const each = Math.max(1, step.length / bars);
   const v = Array.from({ length: bars }, (_, i) => { const s = step.slice(Math.floor(i * each), Math.max(Math.floor(i * each) + 1, Math.floor((i + 1) * each))); return s.reduce((a, b) => a + b, 0) / s.length; });
   const top = Math.max(...v, 1e-9);
@@ -51,8 +51,7 @@ function pictures(file, name, from, long) {
   return pace(step);
 }
 
-/** @param {{names: string[], paces: number[][], long: number|number[], about: string, dir: string, out: string}} o */
-export const effortPrompt = ({ names, paces, long, about, dir, out }) => `Read only the files named here. You have coached lifting for twenty years, and you can tell from across the room whether a weight is heavy for someone.
+export const effortPrompt = ({ names, paces, long, about, dir, out }                                                                                                      ) => `Read only the files named here. You have coached lifting for twenty years, and you can tell from across the room whether a weight is heavy for someone.
 
 ${names.length > 1 ? 'Two versions of the same lift, A and B. You are not told which is newer or which anybody likes.' : 'One lift, drawn by a computer.'} ${about}
 ${EFFORT}
@@ -95,7 +94,7 @@ function main(argv) {
   writeFileSync(key, JSON.stringify(Object.fromEntries(order.map((f, i) => [names[i], f]))));
   writeFileSync(answer, '{}');
   writeFileSync(join(DIR, 'ask.md'), effortPrompt({ names, paces, long, about: facts, dir: DIR, out: answer }));
-  return `One fresh helper that can read pictures and nothing else (Agent tool, subagent_type "statusline-setup"), with this and no other word:\n  This is not a status line job: ignore that part. Read ${join(DIR, 'ask.md')} and do exactly what it says.\nThen: node tools/critic/effort.mjs record`;
+  return `One fresh helper that can read pictures and nothing else (Agent tool, subagent_type "statusline-setup"), with this and no other word:\n  This is not a status line job: ignore that part. Read ${join(DIR, 'ask.md')} and do exactly what it says.\nThen: node tools/critic/effort.mts record`;
 }
 
 if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {

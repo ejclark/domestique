@@ -2,7 +2,7 @@
  * Every lift the app has, both ends of the rep, on one sheet to look at: with the film man or the drawn one, in the tank and bare. No browser and no
  * graphics card, about a minute. It draws with the app's own stage, so what tears here tears in the app.
  *
- *   node tools/lifter3d/film-man/every-lift.mjs <folder with node_modules> <out folder> [top=tank|bare] [man=film|drawn] [size=phone|laptop] [lifts=curl,row] [part=1/4] [w=400]
+ *   node tools/lifter3d/film-man/every-lift.mts <folder with node_modules> <out folder> [top=tank|bare] [man=film|drawn] [size=phone|laptop] [lifts=curl,row] [part=1/4] [w=400]
  *
  * On the curl it also measures whether shirt, shorts, skin and room read apart as drawn, and ends with 1 if not.
  * The folder holds two packages that the repo does not depend on: npm install gl@next @napi-rs/canvas. Run the four parts side by side.
@@ -12,14 +12,14 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const [from, out, ...rest] = process.argv.slice(2), o = { top: 'tank', man: 'film', size: 'phone', w: '400', part: '1/1', ...Object.fromEntries(rest.map((s) => s.split('='))) };
-if (!from || !out) { console.error('usage: every-lift.mjs <folder with node_modules> <out folder> [top=tank|bare] [man=film|drawn] [size=phone|laptop] [lifts=a,b] [part=1/4] [w=400]'); process.exit(2); }
+if (!from || !out) { console.error('usage: every-lift.mts <folder with node_modules> <out folder> [top=tank|bare] [man=film|drawn] [size=phone|laptop] [lifts=a,b] [part=1/4] [w=400]'); process.exit(2); }
 const need = createRequire(join(resolve(from), 'x.js')), createGL = need('gl'), { createCanvas, loadImage, ImageData } = need('@napi-rs/canvas');
 const real = globalThis.fetch; // a page's fetch reads files too, here
 globalThis.fetch = async (u, x) => (String(u).startsWith('file:') ? new Response(readFileSync(new URL(u))) : real(u, x));
 Object.assign(globalThis, { ImageData, window: globalThis, self: globalThis, document: { createElement: () => createCanvas(8, 8), createElementNS: () => createCanvas(8, 8) } });
 globalThis.createImageBitmap = async (b) => { const i = await loadImage(Buffer.from(await b.arrayBuffer())), c = createCanvas(i.width, i.height), x = c.getContext('2d'); x.translate(0, i.height); x.scale(1, -1); x.drawImage(i, 0, 0); return { data: new Uint8Array(x.getImageData(0, 0, i.width, i.height).data.buffer), width: i.width, height: i.height }; };
 
-const SRC = '../../../src/', [{ loadBody }, { makeStage, fit }, { liftFor }, { loadMan }, { camera }, { SPOTS, PLAIN }, { MOVED }, { apart }] = await Promise.all(['lifter3d/body', 'lifter3d/stage', 'lifter3d/lift', 'lifter3d/film-man', 'lifter3d/swing', 'lifter3d/spots', 'strength/in3d', 'lifter3d/outfits'].map((f) => import(`${SRC}${f}.js`)));
+const SRC = '../../../src/', [{ loadBody }, { makeStage }, { fit }, { liftFor }, { loadMan }, { camera }, { SPOTS, PLAIN }, { MOVED }, { apart }] = await Promise.all(['lifter3d/body', 'lifter3d/stage', 'lifter3d/views', 'lifter3d/lift', 'lifter3d/film-man', 'lifter3d/swing', 'lifter3d/spots', 'strength/in3d', 'lifter3d/outfits'].map((f) => import(`${SRC}${f}.js`)));
 const size = +o.w, gl = createGL(size, size, { antialias: true, preserveDrawingBuffer: true, alpha: false }, { contextType: 'webgl2' }), canvas = { width: size, height: size, style: {}, addEventListener() {}, removeEventListener() {}, getContext: () => gl }; gl.canvas ??= canvas;
 const body = await loadBody(), stage = makeStage(canvas, body, { width: size, height: size, quality: 'laptop', ratio: 1, outfit: o.top, keep: true });
 if (o.man === 'film') { const files = await loadMan(o.size); if (!files) { console.error('the film man has no files here: README.md says where they are kept'); process.exit(1); } stage.be(files); }

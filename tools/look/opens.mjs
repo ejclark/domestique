@@ -3,7 +3,7 @@
  * Does a part make a page open slower, jump or flash? Opens the page with and without the part, turn about, on one machine, and times both.
  * "Without" hands back every file with the part's word in its name empty; a lost one would make the page load itself again. Runs on GitHub's machine:
  *
- *   node tools/look/ask.mjs run tools/look/opens.mjs --out "{out}" --at ride.html --part night-ride --size phone,laptop --seed tools/look/night.json
+ *   node tools/look/ask.mts run tools/look/opens.mts --out "{out}" --at ride.html --part night-ride --size phone,laptop --seed tools/look/night.json
  *
  * opens.json: per size and side the middle of --runs loads (ms; shift is layout shift, a score, and moved says what moved). film-<size>-<side>/ holds the first seconds as drawn, named by ms.
  * The line and the processor are made slower (10 Mbit/s, 60 ms, a phone's processor 4 times), so a time here compares two sides and isn't his phone's.
@@ -17,11 +17,11 @@ import { deviceOf } from './shots.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LINE = { offline: false, latency: 60, downloadThroughput: 10e6 / 8, uploadThroughput: 5e6 / 8 };
 
-/** The middle value; of an even number, the lower of the two in the middle. @param {number[]} xs */
-export const middle = (xs) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)];
+/** The middle value; of an even number, the lower of the two in the middle. */
+export const middle = (xs          ) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 2)];
 
-/** One row per size and side: the middle of each number over its loads. @param {{size: string, side: string}[]} loads */
-export function table(loads) {
+/** One row per size and side: the middle of each number over its loads. */
+export function table(loads                                ) {
   const rows = new Map();
   for (const { size, side, moved, ...n } of loads) rows.set(`${size} ${side}`, [...(rows.get(`${size} ${side}`) ?? []), n]);
   return Object.fromEntries([...rows].map(([k, all]) => [k, Object.fromEntries(Object.keys(all[0]).map((f) => [f, middle(all.map((x) => x[f]))]))]));
@@ -59,7 +59,7 @@ async function open(cdp, url, { size, part, seed, film }) {
 }
 
 export async function opens({ out, at, part, sizes, seed = {}, runs = 5, root = ROOT, chrome = findChrome() }) {
-  if (!chrome) throw new Error('no Chrome found: this runs on GitHub (tools/look/ask.mjs)');
+  if (!chrome) throw new Error('no Chrome found: this runs on GitHub (tools/look/ask.mts)');
   mkdirSync(out, { recursive: true });
   const site = await serve(root), browser = await launch(chrome), cdp = await Cdp.open(browser.ws), loads = [];
   const sides = [['with', null], ['without', part]];
@@ -80,7 +80,7 @@ export async function opens({ out, at, part, sizes, seed = {}, runs = 5, root = 
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const a = process.argv.slice(2);
-  const opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+  const opt = (f, d ) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
   if (!opt('--part')) { console.error('say which part: --part night-ride'); process.exit(2); }
   opens({ out: resolve(opt('--out', 'out')), at: opt('--at', 'ride.html'), part: opt('--part'), sizes: opt('--size', 'phone,laptop').split(','), runs: Number(opt('--runs', 5)), root: resolve(opt('--root', ROOT)), seed: opt('--seed') ? JSON.parse(readFileSync(opt('--seed'), 'utf8')) : {} })
     .then((m) => { console.table(m); }, (e) => { console.error(e.message); process.exitCode = 1; });

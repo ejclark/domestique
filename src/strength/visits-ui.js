@@ -1,6 +1,6 @@
 /**
- * What is left of a workout, on the start screen and at the end of a go (visits.js says what that is). The list is the recap's own: every lift
- * of the day in a picture, done bright, left faded (finish/recap.js), so stopping and coming back show the same thing. Words first, pure.
+ * What is left of a workout, on the start screen and at the end of a go (visits.ts says what that is). The list is the recap's own: every lift
+ * of the day in a picture, done bright, left faded (finish/recap.ts), so stopping and coming back show the same thing. Words first, pure.
  */
 import { drawRecap } from './finish/recap.js';
 import { plainName } from './finish/view.js';
@@ -9,7 +9,8 @@ import { dayMenu } from './render.js';
 import { way } from './still-ui.js';
 import { tileName } from './lift-tile.js';
 import { EXERCISES } from './library.js';
-import { dayAt, longDay } from './week-plan.js';
+import { longDay } from './week-plan.js';
+import { liftDay, dayAt } from '../day.js';
 import { lastDay } from './visits.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +23,7 @@ const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -
 const called = (ids) => cap(list(ids.map((id) => tileName({ id, name: EXERCISES[id].name }).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))));
 const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 /** "3 moved to Monday": the lifts that come with the plan's next workout, '' for none. They are nobody's leftover, so they stand outside the day's pictures. */
-export const movedWord = (open, now) => (!open?.back.length ? '' : `${open.back.length} moved to ${dayAt(open.nextAt) === dayAt(now) ? 'today’s own workout' : longDay(open.nextAt)}`);
+export const movedWord = (open, now) => (!open?.back.length ? '' : `${open.back.length} moved to ${dayAt(open.nextAt) === liftDay(now) ? 'today’s own workout' : longDay(open.nextAt)}`);
 /** The day over all its goes: what was done of each lift. @param {NonNullable<ReturnType<typeof import('./visits.js').stillOpen>>} open */
 export function daySoFar(goes, kit) {
   const items = [...goes[0].items, ...goes.slice(1).flatMap((g) => g.items.filter((it) => !goes[0].items.some((x) => x.ex === it.ex) && g.log.some((l) => l.kind === 'work' && l.ex === it.ex)))];
@@ -32,9 +33,9 @@ export function daySoFar(goes, kit) {
 /**
  * The end's own summary, over every go so far: the last one alone read "7 sets in 18 minutes" beside eight ticked lifts (Dec 27). What to do
  * next time stays as the last go saved it; time over the plan is known only within one go, so it isn't told.
- * @param {object[]} goes in their order, the last just ended @param {ReturnType<typeof summarize>} last its own summary
+ * @param goes in their order, the last just ended @param last its own summary
  */
-export function wholeDay(goes, last, kit) {
+export function wholeDay(goes         , last                              , kit) {
   const day = daySoFar(goes, kit), before = goes.slice(0, -1), add = (k) => before.reduce((n, g) => n + (g[k] ?? 0), 0);
   const lifts = day.lifts.map((l) => {
     const own = last.lifts.find((x) => x.ex === l.ex && x.done);
@@ -59,7 +60,7 @@ export function leftWords(open, { now, minutes }) {
   return {
     title: moved ? `${n} for now` : `${n} left`,
     sub: moved || open.name,
-    moved: moved && `${dayAt(open.nextAt) === dayAt(now) ? 'Later today' : longDay(open.nextAt)}: ${called(open.back)}`,
+    moved: moved && `${dayAt(open.nextAt) === liftDay(now) ? 'Later today' : longDay(open.nextAt)}: ${called(open.back)}`,
     go: ['Carry on', `About ${minutes} min`],
     later: ['Later', till],
     end: ['End this workout', ''],
@@ -73,14 +74,14 @@ export function restWords(open, now) {
   const n = open.left.length, moved = movedWord(open, now), till = openWord(open.until, now);
   if (!n) return { still: `${moved}.`, next: '', say: '' };
   return { title: 'Done for now', still: `${many(n)} left, open ${till}.${moved && ` ${moved}.`}`, next: list(open.left.slice(0, 2).map((x) => plainName(x.item.ex))),
-    say: `Good work. The other ${NUMBERS[n] ?? n} ${n === 1 ? 'stays' : 'stay'} open ${till}.${moved && ` ${cap(NUMBERS[open.back.length] ?? String(open.back.length))} moved to ${dayAt(open.nextAt) === dayAt(now) ? 'today’s own workout' : longDay(open.nextAt)}.`}` };
+    say: `Good work. The other ${NUMBERS[n] ?? n} ${n === 1 ? 'stays' : 'stay'} open ${till}.${moved && ` ${cap(NUMBERS[open.back.length] ?? String(open.back.length))} moved to ${dayAt(open.nextAt) === liftDay(now) ? 'today’s own workout' : longDay(open.nextAt)}.`}` };
 }
 
 /** Before what is left is closed for good. */
 export const closeWords = () => ({ title: 'End this workout?', sub: 'What you did is saved. The rest is no longer kept open.', go: ['End it', ''], stay: ['Keep it open', ''] });
 
-/** The screen for it, first whenever the page opens, until they say later: then it is a row. @param {object|null} open @param {boolean} up is it what the page shows? */
-export function drawLeft(open, up, words, kit) {
+/** The screen for it, first whenever the page opens, until they say later: then it is a row. @param up is it what the page shows? */
+export function drawLeft(open            , up         , words, kit) {
   $('left-over').hidden = !open || !up;
   $('left-row').hidden = !open || up;
   if (!open) return;

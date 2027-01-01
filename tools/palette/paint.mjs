@@ -1,10 +1,10 @@
 /**
- * A pass of a loaded brush as a mask: cut on the slant where it begins (hand.js HELD), worn by the wall, its bristles letting go one by one where the paint runs out.
+ * A pass of a loaded brush as a mask: cut on the slant where it begins (hand.ts HELD), worn by the wall, its bristles letting go one by one where the paint runs out.
  * It is the one mark for "finished" (docs/palette.md). Numbers in, a PNG with only an alpha out; no color.
  *   passOf({ long, wide, rise, bow, dry, seed }) -> { w, h, a: Float32Array 0..1 }      png(pass) -> Buffer
  */
 import { deflateSync } from 'node:zlib';
-import { HELD, dice } from '../../src/hand.js';
+import { HELD, dice } from './hand.js';
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 /** Soft noise on a grid of its own. */

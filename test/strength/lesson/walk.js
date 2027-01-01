@@ -17,8 +17,7 @@ export const heard = { recs: [] };
 let current = null;
 const at = () => Math.round((Date.now() - FRI) / 100) / 10;
 
-/** @param {{voice: boolean, sessions?: object[], more?: object}} o */
-export async function open({ voice, sessions = [], more = {} }) {
+export async function open({ voice, sessions = [], more = {} }                                                    ) {
   globalThis.requestAnimationFrame = (fn) => setTimeout(() => fn(Date.now()), 120);
   globalThis.cancelAnimationFrame = (h) => clearTimeout(h);
   globalThis.speechSynthesis = {
@@ -26,7 +25,8 @@ export async function open({ voice, sessions = [], more = {} }) {
     speak(u) { said.push({ at: at(), text: u.text }); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
     cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
   };
-  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  globalThis.SpeechSynthesisUtterance = class {
+                     constructor(t) { this.text = t; } };
   globalThis.fetch = async () => ({ ok: false });
   if (voice) globalThis.SpeechRecognition = class extends EventTarget {
     constructor() { super(); heard.recs.push(this); }

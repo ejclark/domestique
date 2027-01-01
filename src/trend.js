@@ -4,7 +4,7 @@
  * fitness over time).
  *
  * Two signs, in this order:
- * 1. Heart rate at the same steady power (hr-at-power.js, saved with each
+ * 1. Heart rate at the same steady power (hr-at-power.ts, saved with each
  *    ride as `hrAt`). Buchheit 2014: a lower heart rate at the same work is
  *    linked to better fitness; day to day it varies by about 3%, so a change
  *    under that is called "about the same"; a higher one "doesn't necessarily
@@ -32,17 +32,15 @@ const spanOk = (list) => list.length >= MIN_RIDES && list[list.length - 1].at - 
 
 /**
  * The fitness sign from past rides.
- * @param {{id: number, sum: {hrAt?: Record<string, number>, plan?: string|null, intervals?: number[]}}[]} rides any order
- * @param {number} now
- * @returns {null | {kind: 'none'} | {kind: 'hr', watts: number, first: {at: number, hr: number}, last: {at: number, hr: number}, rides: number, pct: number}
- *   | {kind: 'workout', plan: string, first: {at: number, w: number}, last: {at: number, w: number}, rides: number, diff: number}}
+ * @param rides any order
+ * @returns
  *   null with no rides at all
  */
-export function fitnessTrend(rides, now) {
+export function fitnessTrend(rides                                                                                                , now        )                                                                                                                                                                                                                                                                                   {
   if (!rides?.length) return null;
   const recent = rides.filter((r) => r.id <= now && now - r.id <= WINDOW_DAYS * DAY).sort((a, b) => a.id - b.id);
   // 1. heart rate at the same steady power: the power held on the most rides wins, then the higher power
-  const byWatts = {};
+  const byWatts        = {};
   for (const r of recent) for (const [k, hr] of Object.entries(r.sum?.hrAt ?? {})) if (Number.isFinite(hr) && hr > 0) (byWatts[k] ??= []).push({ at: r.id, hr });
   let hr = null;
   for (const [k, list] of Object.entries(byWatts)) {
@@ -55,7 +53,7 @@ export function fitnessTrend(rides, now) {
   }
   if (hr) return hr;
   // 2. the same workout, first run against latest
-  const byPlan = {};
+  const byPlan        = {};
   for (const r of recent) if (r.sum?.plan && r.sum.intervals?.length) (byPlan[r.sum.plan] ??= []).push({ at: r.id, w: Math.round(mean(r.sum.intervals)) });
   let wk = null;
   for (const [plan, list] of Object.entries(byPlan)) {
@@ -75,14 +73,13 @@ const LONG_GAP_DAYS = 14;
 /**
  * How long since the last ride, said first, so a rider coming back doesn't
  * have to count (round 12: 4 of 4 asked for it). From two weeks it adds what
- * a break does, in the review's own scope (sources.js detraining: highly
+ * a break does, in the review's own scope (sources.ts detraining: highly
  * trained athletes, within 4 weeks of too little training), and that this
  * list can't measure it; the easy first ride is our suggestion. "Here",
  * since rides kept elsewhere aren't in this list.
- * @param {{id: number}[]} rides any order @param {number} now @param {string} [timeZone]
- * @returns {string} '' with no rides or a break under a week
+ * @param rides any order @returns '' with no rides or a break under a week
  */
-export function gapText(rides, now, timeZone) {
+export function gapText(rides                , now        , timeZone         )         {
   const last = Math.max(...(rides ?? []).map((r) => r.id).filter((id) => id <= now));
   const days = Math.floor((now - last) / DAY);
   if (!Number.isFinite(last) || days < GAP_DAYS) return '';
@@ -93,10 +90,9 @@ export function gapText(rides, now, timeZone) {
 
 /**
  * The line, plain words first.
- * @param {ReturnType<typeof fitnessTrend>} t  @param {string} [timeZone]
- * @returns {string} '' with no rides
+ * @returns '' with no rides
  */
-export function trendText(t, timeZone) {
+export function trendText(t                                 , timeZone         )         {
   if (!t) return '';
   if (t.kind === 'none') return NOT_ENOUGH;
   const day = (at) => dayLabel(at, timeZone);

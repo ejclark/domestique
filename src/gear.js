@@ -6,12 +6,12 @@
  * on, crossed out it is off, amber with a mark it is on and can't hear. A tap changes it; so do the words, and the icon
  * follows either way. A healthy sensor shows nothing, since its number says so. One that has read this ride and fell silent
  * takes the place of the view's name: filled amber, its own icon and the word "lost", so it never hangs on color alone.
- * The number itself says it too (cluster-draw.js), and the coach says it aloud.
+ * The number itself says it too (cluster-draw.ts), and the coach says it aloud.
  *
  * The icon answers the rider as well: on a real ride silence read as a dead microphone (ADR 0036). A ring while his
  * words come in; lit with three dots once the coach has them and an answer is coming; lit with the microphone while it
  * answers; lit with a tick when it has got something and has nothing to say; a question mark when he called the coach and it
- * couldn't make out the rest. A tap on Coach lights that button the same way (talk-ui.js), so voice and tap read as one.
+ * couldn't make out the rest. A tap on Coach lights that button the same way (talk-ui.ts), so voice and tap read as one.
  */
 import { setupIcons } from './icons.js';
 
@@ -31,8 +31,8 @@ export const SENSORS = [
 /** How long a sign stays: his words coming in, and "say that again?". */
 export const SIGN_MS = { you: 1200, missed: 4000 };
 
-/** The sensors to show: each one that read this ride and went silent (SensorWatch in sensors.js). @param {string[]} lost */
-export const lostSensors = (lost = []) => SENSORS.filter((s) => lost.includes(s.kind));
+/** The sensors to show: each one that read this ride and went silent (SensorWatch in sensors.ts). */
+export const lostSensors = (lost           = []) => SENSORS.filter((s) => lost.includes(s.kind));
 
 /** The lost ones in words, for a screen reader: "Heart rate strap lost, no signal". */
 export const lostSaid = (list) => (list.length ? `${list.map((s) => s.name).join(' and ')} lost, no signal` : '');
@@ -47,11 +47,11 @@ export const gearRow = () => `<span class="gear-lost" role="status" hidden></spa
 
 /**
  * Fill the corner on the page.
- * @param {HTMLElement} box @param {Record<string, () => void>} [taps] what a tap on each switch does
- * @returns {{paint: (s: {mic: string, voice: string, lost: string[]}) => void, sign: (sign: 'you'|'missed') => void, hold: (sign: 'working'|'answering'|'noted'|null) => void}}
+ * @param taps what a tap on each switch does
+ * @returns
  *   paint touches only what changed; sign: the mic's icon answers him, for a moment; hold: until told otherwise
  */
-export function setupGear(box, taps = {}) {
+export function setupGear(box             , taps                             = {})                                                                                                                                                                     {
   if (!box) return { paint() {}, sign() {}, hold() {} };
   setupIcons();
   box.innerHTML = gearRow();

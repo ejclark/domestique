@@ -1,5 +1,5 @@
 /**
- * Where on him a set's one cue is (../strength/set-cues.js), in the set's own view: the camera holds still in a set, so every spot is one that shows from there.
+ * Where on him a set's one cue is (../strength/set-cues.ts), in the set's own view: the camera holds still in a set, so every spot is one that shows from there.
  * at(s): the point the light comes to, or a list of them; line(s): what it draws there, a short line of points on the thing the words name, or a list of lines. s: him as he is in the picture now. Metres.
  */
 import { add, mul, rad, sub, unit } from './maths.js';
@@ -7,7 +7,7 @@ import { sign } from './rig.js';
 import { facingOf } from './spots.js';
 
 const j = (s, d, name) => s.joints[d][name];
-/** How far his toes are turned out in the squats, degrees (lifts/bodyweight-squat.js TOES). */
+/** How far his toes are turned out in the squats, degrees (lifts/bodyweight-squat.ts TOES). */
 const OUT = 16;
 /** On the floor by a shoe, this far along it from under the ankle and this far to its outside; 0: under the middle of it. */
 const sole = (s, d, along, aside = 0, turned = OUT) => {
@@ -15,7 +15,7 @@ const sole = (s, d, along, aside = 0, turned = OUT) => {
   const p = add(j(s, d, 'ankle'), add(mul(add(mul(ahead, c), mul(out, n)), along), mul(add(mul(ahead, -n), mul(out, c)), aside)));
   return [p[0], 0.004, p[2]];
 };
-/** The set's view goes round him this far from his front (spots.js). A mark that lies level in the picture runs across it on the floor, a little nearer than the shoe, so it is under it and not on it. */
+/** The set's view goes round him this far from his front (spots.ts). A mark that lies level in the picture runs across it on the floor, a little nearer than the shoe, so it is under it and not on it. */
 const VIEW = 38;
 const under = (s, p, [from, to], nearer) => {
   const { ahead, left } = facingOf(s), [c, n] = [Math.cos(rad(VIEW)), Math.sin(rad(VIEW))], across = add(mul(ahead, -c), mul(left, n)), front = add(mul(ahead, n), mul(left, c));
@@ -50,7 +50,7 @@ export const SET_SPOTS = {
   },
   /* Seen from high over his feet, his head at the top (the rule for a press). */
   'db-bench': PRESS, 'incline-press': PRESS,
-  /* From behind his working side. The pull's way and how high the elbow goes are in light already (light-line.js), so neither is drawn here. */
+  /* From behind his working side. The pull's way and how high the elbow goes are in light already (light-line.ts), so neither is drawn here. */
   row: {
     back: { at: (s) => add(mid(s.joints.hips, s.joints.neck, 0.5), [0, 0.13, 0]), line: (s) => [add(s.joints.hips, [0, 0.13, 0]), add(s.joints.neck, [0, 0.09, 0])] },
     shoulders: { at: (s) => mid(j(s, 'L', 'shoulder'), j(s, 'R', 'shoulder'), 0.5), line: (s) => ['R', 'L'].map((d) => add(j(s, d, 'shoulder'), [0, 0.06, 0])) },

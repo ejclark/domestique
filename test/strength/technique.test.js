@@ -1,5 +1,5 @@
 /**
- * Lift technique pictures (src/strength/figure.js, card.js, moves/). A
+ * Lift technique pictures (src/strength/figure.ts, card.ts, moves/). A
  * beginner reads these from the floor, so the checks are about whether the
  * picture can be trusted and says what every beginner in the judging round
  * was missing: set-up, how deep, the way up with its tempo, only the cues
@@ -36,7 +36,7 @@ test('the registry: one file per lift, keyed by real library ids, the three aske
     assert.ok(EXERCISES[id], `${id} is a lift in library.js`);
     assert.equal(MOVES[id].name, EXERCISES[id].name, `${id} is titled the way the workout list names it`);
   }
-  const files = readdirSync(new URL('../../src/strength/moves/', import.meta.url)).filter((f) => f !== 'index.js').map((f) => f.replace(/\.js$/, '')).sort();
+  const files = readdirSync(new URL('../../src/strength/moves/', import.meta.url)).filter((f) => f !== 'index.js').map((f) => f.replace(/\.[jt]s$/, '')).sort();
   assert.deepEqual(files, ids, 'every move file is registered, and every registered id has its own file');
   assert.equal(moveFor('no-such-lift'), null, 'a lift with no file yet has no move (the page shows a placeholder)');
 });
@@ -128,15 +128,15 @@ test('limbs keep their length in every card and rep frame, and hands and feet la
         // from the front a bent knee comes toward you, so the leg foreshortens: it never stretches past full length
         if (j.view === 'front') assert.ok(dist(s.hip, s.ankle) <= SEG.thigh + SEG.shin && dist(s.hip, s.knee) <= SEG.thigh + 0.05, `${at} leg length`);
         else assert.ok(Math.abs(dist(s.hip ?? j.hip, s.knee) - SEG.thigh) < 0.05 && Math.abs(dist(s.knee, s.ankle) - SEG.shin) < 0.05, `${at} leg length`);
-        // from the front an arm pointing partly at you foreshortens (figure-views.js), so only the side view pins arm length
-        // a press opens its elbows toward you: the same lengths, counted in depth (figure.js openArm)
+        // from the front an arm pointing partly at you foreshortens (figure-views.ts), so only the side view pins arm length
+        // a press opens its elbows toward you: the same lengths, counted in depth (figure.ts openArm)
         const [dx, dy] = pose.arms[side].press?.nudge ?? [0, 0];
         if (s.z) assert.ok(Math.abs(Math.hypot(s.elbow[0] - dx - j.shoulder[0], s.elbow[1] - dy - j.shoulder[1], s.z.elbow) - SEG.upper) < 0.05 && Math.abs(Math.hypot(dist(s.elbow, s.wrist), s.z.wrist - s.z.elbow) - SEG.fore) < 0.05, `${at} arm length, in depth`);
         else if (j.view !== 'front' && pose.arms[side].elbow) assert.ok(dist(j.shoulder, s.elbow) <= SEG.upper + 0.05 && dist(s.elbow, s.wrist) <= SEG.fore + 0.05, `${at} arm length, swinging toward you`);
         else if (j.view !== 'front') assert.ok(Math.abs(dist(j.shoulder, s.elbow) - SEG.upper) < 0.05 && Math.abs(dist(s.elbow, s.wrist) - SEG.fore) < 0.05, `${at} arm length`);
         assert.ok(dist(s.ankle, pose.legs[side].ankle) < 0.3, `${at}: the foot reaches its spot (no stretched leg)`);
         // cards: the hand is where the pose says; mid-rep
-        // the arm swings from its joints (tween.js; lengths still hold, checked above)
+        // the arm swings from its joints (tween.ts; lengths still hold, checked above)
         if (typeof c === 'string') assert.ok(dist(s.wrist, pose.arms[side].wrist) < 0.6, `${at}: the hand reaches its spot (no stretched arm)`);
       }
     }
@@ -155,9 +155,10 @@ test('feet stand on the floor or on the bench, never in it or floating', () => {
         const onFloor = low <= FLOOR + 0.5 && low >= FLOOR - 4;
         // flat on it, or the ball of the foot on its edge with the heel hanging off (a calf raise on a plate)
         const onBench = (m.supports ?? []).some((b) => [x, s.toe[0]].some((q) => q >= b.x0 && q <= b.x1) && low <= b.y + 1 && low >= b.y - 4);
-        // a rep that changes a foot's place steps it (realism.test.js: it never slides), so mid-rep that foot is in the air
+        // a rep that changes a foot's place steps it (realism.test.ts: it never slides), so mid-rep that foot is in the air
         const steps = typeof c === 'number' && c > 0 && c < 1 && Math.abs(m.cards.start.pose.legs[side].ankle[0] - m.cards[farCard(m)].pose.legs[side].ankle[0]) > 4 && low <= FLOOR && low > FLOOR - 20;
-        assert.ok(onFloor || onBench || steps, `${id} ${c} ${side}: foot bottom at ${low.toFixed(1)}`);
+        const hung = m.hangs && low <= FLOOR - 5; // his hands on a bar hold him up: clear of the floor, not scraping it
+        assert.ok(onFloor || onBench || steps || hung, `${id} ${c} ${side}: foot bottom at ${low.toFixed(1)}`);
       }
     }
   }
@@ -173,7 +174,7 @@ test('split squat: the back foot is on the bench, the back knee ends just above 
   assert.ok(shins > 0.8, 'back foot is up on the bench end');
   const s = joints(m.cards.setup.pose);
   const stride = (s.near.heel[0] - m.supports[0].x1) / SEG.shin;
-  assert.ok(stride > 1.2 && stride < 1.8, `front heel ${stride.toFixed(2)} shin lengths from the bench`); // set by the back knee landing under the hip (technique-sheets/rfe-split-squat.js)
+  assert.ok(stride > 1.2 && stride < 1.8, `front heel ${stride.toFixed(2)} shin lengths from the bench`); // set by the back knee landing under the hip (technique-sheets/rfe-split-squat.ts)
 });
 
 test('bench: dumbbells over the shoulders at the top, forearm upright at the bottom, feet flat and knees near 90°', () => {
@@ -194,7 +195,7 @@ test('bench: dumbbells over the shoulders at the top, forearm upright at the bot
 
 test('RDL: the bar stays over mid-foot, the knees keep a slight bend, the grip shows from the front', () => {
   const m = MOVES['ez-rdl'];
-  const knee = {};
+  const knee        = {};
   for (const c of ['setup', 'start', 'bottom', 'up']) {
     const j = joints(m.cards[c].pose);
     const midFoot = (j.near.heel[0] + j.near.toe[0]) / 2;

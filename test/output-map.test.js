@@ -1,7 +1,8 @@
 /** Tests for the output map: power as cadence times resistance, and which control closes the gap. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isoTorque, torqueScale, xy, bandPath, fixHint, fixArrows, CAD, frame, torqueTicks, guideWatts } from '../src/output-map.js';
+import { isoTorque, torqueScale, xy, bandPath, fixArrows, CAD, frame, torqueTicks, guideWatts } from '../src/output-map.js';
+import { fixHint } from '../src/fix.js';
 
 test('equal power: twice the cadence needs half the resistance', () => {
   assert.ok(Math.abs(isoTorque(230, 97) - 22.64) < 0.05);

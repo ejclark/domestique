@@ -78,7 +78,7 @@ test('edges: a band centred exactly on the top of Z2 is still easy; just above i
 });
 
 test('easy and steady: every way the shares can fall, and growth up, down or the same', () => {
-  const p = (a, past) => ridePurpose({ aim: a, maxHr: 190, ftp: 200, past, timeZone: 'UTC' });
+  const p = (a, past ) => ridePurpose({ aim: a, maxHr: 190, ftp: 200, past, timeZone: 'UTC' });
   assert.equal(p(aim('hr', 120, 140, 10, 30, 0)).headline, 'Easier than your band: heart rate under your 120–140 bpm band for 75% of the ride, in it 25%.');
   assert.equal(p(aim('hr', 120, 140, 30, 30, 0)).headline, 'Easy ride: heart rate in your 120–140 bpm band for 50% of the ride, under it 50%.');
   assert.equal(p(aim('power', 110, 150, 60, 0, 0)).headline, 'Easy ride: power in your 110–150 W band for 100% of the ride.');

@@ -13,32 +13,32 @@
  *   real seconds, timers in due order, a frame every 100 ms.
  * - Web Bluetooth: a heart rate strap and power pedals the page already has
  *   permission for (getDevices), so the app's own reconnect-on-boot links
- *   them and every reading takes the real sensor path (ble-parse.js, the 3 s
+ *   them and every reading takes the real sensor path (ble-parse.ts, the 3 s
  *   power average, crank cadence).
  * - speech: lines the voice coach speaks are kept (and heard by the rider)
  *   instead of played.
  * - localStorage seeds: profile, coaching mode, workout, theme, view and the
  *   two remembered sensors, set before the app reads them.
  *
- * The readings come from the replay harness's riders (tools/replay/riders.mjs),
- * the same personas and seeds the text screens use (tools/ux-eval/screens.mjs),
- * aiming at the plan's own targets (src/plan.js). Both are imported from the
+ * The readings come from the replay harness's riders (tools/replay/riders.mts),
+ * the same personas and seeds the text screens use (tools/ux-eval/screens.mts),
+ * aiming at the plan's own targets (src/plan.ts). Both are imported from the
  * local server when the ride starts, so this works only against a checkout
- * served locally (tools/pixel-eval/shoot.mjs), not the live site.
+ * served locally (tools/pixel-eval/shoot.mts), not the live site.
  *
- * `install` must stay self-contained: shoot.mjs sends its source text.
+ * `install` must stay self-contained: shoot.mts sends its source text.
  */
 
 /**
  * Install the stand-ins on a window.
- * @param {any} win the page's global (window), or a fake one in tests
- * @param {{epoch: number, storage?: Record<string, string>, base?: string, pump?: boolean}} opts
+ * @param win the page's global (window), or a fake one in tests
+ * @param opts
  *   epoch: virtual ms at load; storage: localStorage seeds (http/https pages only);
  *   base: where tools/ and src/ are served (default the page's base URL);
  *   pump: follow real time until a ride starts (default true)
- * @returns {object} the controller, also at win.__px
+ * @returns the controller, also at win.__px
  */
-export function install(win, opts) {
+export function install(win     , opts                                                                                  )        {
   const RealDate = win.Date;
   const realSetTimeout = win.setTimeout.bind(win);
   const realSetInterval = win.setInterval.bind(win);
@@ -156,9 +156,9 @@ export function install(win, opts) {
    * a slow boot) and every pending timer is set again from there, as if set
    * then. From here on time moves only by advance(). Idempotent; with
    * pump: false the clock never followed real time and only stops.
-   * @returns {number} virtual ms since load
+   * @returns virtual ms since load
    */
-  function hold() {
+  function hold()         {
     if (held) return now - epoch;
     held = true;
     driving = true;
@@ -191,16 +191,17 @@ export function install(win, opts) {
   Object.defineProperty(win, 'speechSynthesis', { value: synth, configurable: true });
 
   // Web Bluetooth: two sensors this page may already use
-  const chars = {};
+  const chars        = {};
   class FakeChar extends win.EventTarget {
+                       
     constructor() {
       super();
       this.value = null;
     }
     async startNotifications() { return this; }
     async stopNotifications() { return this; }
-    /** Send one notification. @param {Uint8Array} bytes */
-    emit(bytes) {
+    /** Send one notification. */
+    emit(bytes            ) {
       this.value = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       this.dispatchEvent(new win.Event('characteristicvaluechanged'));
     }
@@ -278,10 +279,9 @@ export function install(win, opts) {
     /**
      * Before a ride: the sensors in `live` send a reading each second for `secs` seconds on the held
      * clock, the rest stay paired but silent, so the start screen's preflight reaches "live" or "quiet"
-     * (preflight.js QUIET_MS). Then the page scrolls to the top and settles.
-     * @param {{live?: Array<'hr'|'power'>, secs?: number}} o
-     */
-    async sensors({ live = [], secs = 9 } = {}) {
+     * (preflight.ts QUIET_MS). Then the page scrolls to the top and settles.
+     * */
+    async sensors({ live = [], secs = 9 }                                              = {}) {
       hold();
       for (let i = 0; i < secs; i++) {
         if (live.includes('hr')) chars['px-hr'].emit(hrPacket(96 + i));
@@ -295,18 +295,16 @@ export function install(win, opts) {
     /**
      * Ride from Start to `at` seconds as a replay rider, then settle a few
      * frames (inside the same second) so the screen is drawn.
-     * @param {{at: number, persona?: string, seed?: number, plan?: string, mode?: 'hr'|'power',
-     *   ftp: number, maxHr: number, lthr?: number, heart?: {hrShift?: number, from?: number, driftPct?: number}, band: [number, number], settleMs?: number}} spec
+     * @param spec
      *   band: the coached band (bpm or W) a free ride aims at, as the text screens do; quiet: sensors that stay silent; rpm: this cadence whatever the persona's (0: pedals that give none); mph: a wheel sensor at this speed
-     * @returns {Promise<{clock: string|null, heard: Array<{ago: number, text: string}>, readings: number}>}
-     */
-    async ride(spec) {
+     * */
+    async ride(spec                                                                                                                                                                                                                                         )                                                                                             {
       const { at, persona = 'steady', seed = 7, plan = 'steady', mode = 'power', ftp, maxHr, lthr = null, heart = {}, band, settleMs = 400, quiet = [], rpm = null, mph = null } = spec;
-      const base = opts.base ?? win.document.baseURI;
+      const base = opts.base ?? win.document.baseURI, script = (f) => new URL(String(base).startsWith('file:') ? f : f.replace(/ts$/, 'js'), base).href; // in the page a script has its browser's name
       hold(); // before the imports: their real-time load must not move the clock
       const [{ Rider }, P] = await Promise.all([
-        import(new URL('tools/replay/riders.mjs', base).href),
-        import(new URL('src/plan.js', base).href),
+        import(script('tools/replay/riders.mjs')),
+        import(script('src/plan.js')),
       ]);
       const rider = new Rider(persona, { seed, ftp, maxHr, lthr, ...heart }); // the same body and heart as the text screens
       hearers.push((text) => rider.hear(text));
@@ -366,9 +364,9 @@ export function install(win, opts) {
 
 /**
  * The script text to inject: install() called on the page's window.
- * @param {object} opts install's options
+ * @param opts install's options
  */
-export const harnessSource = (opts) => `(${install.toString()})(window, ${JSON.stringify(opts)});`;
+export const harnessSource = (opts       ) => `(${install.toString()})(window, ${JSON.stringify(opts)});`;
 
 /** A phone keeps its screen on when asked; headless Chrome refuses, and the app then says so in red. */
 export const AWAKE = `Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => Object.assign(new EventTarget(), { released: false, release: async () => {} }) } })`;

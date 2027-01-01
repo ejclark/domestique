@@ -1,4 +1,4 @@
-/** EZ bar curl, standing. How to read a sheet: index.js. */
+/** EZ bar curl, standing. How to read a sheet: index.ts. */
 export default {
   id: 'ez-curl',
   job: 'Build the front of the upper arm with both hands on one bar whose bends turn the palms a little inward.',

@@ -149,7 +149,7 @@ test('muscles: the arm the owner objected to is caught by plain code, the body a
   assert.match(far(old).join(), /biceps: \d+% of its color lies on the wrong side/);
   assert.ok(far(misplaced(body, chart, { fromOutside: false })).length, 'without the picture from his side the thighs smear round too');
   const shader = readFileSync(new URL('../src/lifter3d/lifter.js', import.meta.url), 'utf8');
-  assert.ok(throwHolds(shader), 'the skin throws its color on in another way: bring lit() and THROW in tools/critic/muscles.mjs up to it');
+  assert.ok(throwHolds(shader), 'the skin throws its color on in another way: bring lit() and THROW in tools/critic/muscles.mts up to it');
   for (const [was, is] of [['0.55 * max', '0.6 * max'], ['return vec3(much, (vRest.z +', 'return vec3(much, (-vRest.z +'], ['vec2(0.25 + 0.75 * s.b, 1.0) * k.x', 'vec2(0.25 + 0.75 * s.b, 1.0) * k.y'], ['c.w) * c.z), o.x); }', 'c.w) * c.z), 0.0); }']]) {
     assert.ok(shader.includes(was), was);
     assert.equal(throwHolds(shader.replace(was, is)), false, `${is}: noticed`);
@@ -200,7 +200,7 @@ test('is the lifter alive to the eye, and does anything vanish: a still head is 
   const { seenRules } = await import('../tools/critic/seen.mjs');
   const { eyePrompt, EYES } = await import('../tools/critic/eyes.mjs');
   const w = 160, h = 90;
-  const man = (head, arm, gone) => { const f = new Uint8Array(w * h).fill(10); const box = (x, y, a, b) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) f[j * w + i] = 120 + ((i - x) * 7 + (j - y) * 11) % 90; }; box(70 + head, 5, 12, 12); box(66, 18, 20, 66); if (!gone) box(90, 60 - arm, 34, 16); return f; };
+  const man = (head, arm, gone ) => { const f = new Uint8Array(w * h).fill(10); const box = (x, y, a, b) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) f[j * w + i] = 120 + ((i - x) * 7 + (j - y) * 11) % 90; }; box(70 + head, 5, 12, 12); box(66, 18, 20, 66); if (!gone) box(90, 60 - arm, 34, 16); return f; };
   const names = (l) => seenRules(l, 6, w, h).broken.map((b) => b.rule);
   assert.ok(names([0, 2, 4, 6, 4, 2, 0].map((a) => man(0, a))).includes('the whole man lifts'));
   assert.ok(!names([0, 2, 4, 6, 4, 2, 0].map((a) => man(a >> 1, a))).includes('nothing comes or goes'));

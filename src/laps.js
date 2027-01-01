@@ -7,10 +7,11 @@
  * Eric, Dec 21: a tap that laps at once with no way back "feels wrong", and
  * laps feel like a setting, "the distance per lap (default is 5 miles on
  * Garmin)". So a lap marked by hand can be undone (unmark), and laps close by
- * themselves every so many miles or minutes (lap-rule.js; 5 miles by default),
+ * themselves every so many miles or minutes (lap-rule.ts; 5 miles by default),
  * as Garmin's Auto Lap does. A mark still laps at once: nothing is delayed.
  */
-import { clock } from './zones.js';
+import { gone } from './kit/time/clock.js';
+import { NONE } from './kit/read/reading.js';
 import { DEFAULT_RULE } from './lap-rule.js';
 
 const blank = () => ({ ms: 0, w: 0, wn: 0, h: 0, hn: 0, maxW: 0, mi: 0 });
@@ -19,8 +20,9 @@ const blank = () => ({ ms: 0, w: 0, wn: 0, h: 0, hn: 0, maxW: 0, mi: 0 });
 export const UNDO_SEC = 8;
 
 export class Laps {
-  /** @param {{every: number, unit: string}} [rule] when a lap closes by itself (lap-rule.js) */
-  constructor(rule = DEFAULT_RULE) {
+                                                                                                     
+  /** @param rule when a lap closes by itself (lap-rule.ts) */
+  constructor(rule                                  = DEFAULT_RULE) {
     this.done = [];
     this.cur = blank();
     this.raw = []; // each closed lap's sums, so an undo can join it back
@@ -30,20 +32,19 @@ export class Laps {
   /**
    * Close laps by this rule from here on. A lap already longer than that isn't cut short on the spot: it
    * ends one full length from now, so asking for ten minutes at minute twelve is never answered with a lap at once.
-   * @param {{every: number, unit: string}} rule
-   */
-  follow(rule) {
+   * */
+  follow(rule                               ) {
     this.rule = rule;
     this.from = this.size() >= rule.every ? this.size() : 0;
   }
 
-  /** What a page coming back needs to go on with the same laps (ride-log.js keeps it as JSON). */
+  /** What a page coming back needs to go on with the same laps (ride-log.ts keeps it as JSON). */
   keep() {
     return { done: this.done, raw: this.raw, cur: this.cur, from: this.from };
   }
 
-  /** @param {ReturnType<Laps['keep']>|null} [was] kept by keep(), maybe by another version of this app: one that doesn't fit is left */
-  back(was) {
+  /** @param was kept by keep(), maybe by another version of this app: one that doesn't fit is left */
+  back(was                                ) {
     if (![was?.done, was?.raw].every(Array.isArray) || was.done.length !== was.raw.length || !Number.isFinite(was.cur?.ms)) return;
     Object.assign(this, { done: was.done, raw: was.raw, cur: { ...blank(), ...was.cur }, from: was.from || 0 });
   }
@@ -55,10 +56,8 @@ export class Laps {
 
   /**
    * One moving second (or dt ms) of riding; returns the lap it closed by itself, if any.
-   * @param {{watts?: number|null, hr?: number|null, mph?: number|null}} live @param {number} [dt]
-   * @returns {ReturnType<typeof summarize>|null}
-   */
-  add(live, dt = 1000) {
+   * */
+  add(live                                                            , dt         = 1000)                                    {
     const c = this.cur;
     c.ms += dt;
     if (Number.isFinite(live.mph) && live.mph > 0 && live.mph < 80) c.mi += (live.mph * dt) / 3600000;
@@ -80,8 +79,8 @@ export class Laps {
     return summarize(this.cur, this.done.length + 1);
   }
 
-  /** Close the lap being ridden; returns it, or null when nothing was ridden yet. @param {boolean} [auto] closed by the rule */
-  mark(auto = false) {
+  /** Close the lap being ridden; returns it, or null when nothing was ridden yet. @param auto closed by the rule */
+  mark(auto          = false) {
     if (this.cur.ms < 1000) return null;
     const lap = summarize(this.cur, this.done.length + 1);
     if (auto) lap.auto = this.rule.unit; // closed by itself, by minutes or miles (absent on one marked by hand)
@@ -127,15 +126,15 @@ function summarize(c, n) {
 export function lapLine(lap) {
   const w = lap.watts === null ? '' : ` at ${lap.watts} watts`;
   const h = lap.hr === null ? '' : `, heart rate ${lap.hr}`;
-  return `Lap ${lap.n}: ${clock(lap.ms)}${w}${h}.`;
+  return `Lap ${lap.n}: ${gone(lap.ms)}${w}${h}.`;
 }
 
-/** The after-ride lap table, only when the rider marked a lap. @param {ReturnType<Laps['all']>} laps */
-export function lapsHtml(laps) {
+/** The after-ride lap table, only when the rider marked a lap. */
+export function lapsHtml(laps                         ) {
   if (laps.length < 2) return '';
   const best = Math.max(...laps.map((l) => l.watts ?? 0));
   const rows = laps
-    .map((l) => `<tr${l.watts === best && best > 0 ? ' data-best="true"' : ''}><td>${l.n}</td><td>${clock(l.ms)}</td><td>${l.watts ?? '--'} W</td><td>${l.hr ?? '--'} bpm</td><td>${l.maxW ?? '--'} W</td></tr>`)
+    .map((l) => `<tr${l.watts === best && best > 0 ? ' data-best="true"' : ''}><td>${l.n}</td><td>${gone(l.ms)}</td><td>${l.watts ?? NONE} W</td><td>${l.hr ?? NONE} bpm</td><td>${l.maxW ?? NONE} W</td></tr>`)
     .join('');
   return `<div class="sm-laps"><span class="sm-k">Laps · highest average lit</span><table><thead><tr><th>Lap</th><th>Time</th><th>Avg</th><th>Heart</th><th>Max</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }

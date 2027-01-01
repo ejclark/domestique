@@ -9,9 +9,8 @@
 
 /**
  * Same element tree (tags, in order, at every depth)?
- * @param {Element} a @param {Element} b
- */
-export function sameShape(a, b) {
+ * */
+export function sameShape(a         , b         ) {
   if (a.tagName !== b.tagName || a.children.length !== b.children.length || a.childNodes.length !== b.childNodes.length) return false;
   for (let i = 0; i < a.children.length; i++) if (!sameShape(a.children[i], b.children[i])) return false;
   return true;
@@ -32,9 +31,9 @@ function copy(a, b) {
 
 /**
  * Put markup into a container, morphing what's there when the shape matches.
- * @param {Element} el the container @param {string} html one root element
+ * @param el the container @param html one root element
  */
-export function morph(el, html) {
+export function morph(el         , html        ) {
   const tpl = el.ownerDocument.createElement('template');
   tpl.innerHTML = html;
   const next = tpl.content.firstElementChild;

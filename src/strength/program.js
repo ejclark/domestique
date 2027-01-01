@@ -1,6 +1,6 @@
 /**
  * The program: which lifts on which day, sets x rep range, starting weights,
- * for the home kit in library.js. It replaces the old generic templates as
+ * for the home kit in library.ts. It replaces the old generic templates as
  * the page's default.
  *
  * Shape (brief strength-home.md section 3): about 10 hard sets per muscle a
@@ -16,8 +16,10 @@
  * out keeps the same lifts and volume (lean-phase); only the line changes.
  * Short on time: drop the last pairs, keep the main lifts (short-day).
  */
-import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
-import { estimates } from './planner.js';
+import { DEFAULT_KIT, EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
+import { buildSteps } from './planner.js';
+import { planMin } from './pace.js';
+import { liftDay, mondayOf } from '../day.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
@@ -62,7 +64,7 @@ export const DAYS = {
     S('hammer-curl', 3, 10, 12, 12.5), S('face-pull', 3, 15, 20, 1),
   ] },
   // Four short days (30 to 60 minutes each, the owner's range; made-up lifters hear 23 to 45): chest and arms first. Each is named for what is lifted most; its first word is all the week strip has room for.
-  // brisk: a small lift done alone rests a minute between its sets (planner.js). Curls and rows are palms facing or palms up. A pair
+  // brisk: a small lift done alone rests a minute between its sets (planner.ts). Curls and rows are palms facing or palms up. A pair
   // never moves the bench: flat all of the bench day and the hips day, two notches along the way on the incline day, the leg attachment on the thigh day only.
   u4a: { id: 'u4a', name: 'Bench and rows', focus: 'Chest, back, arms', brisk: true, items: [
     S('db-bench', 4, 8, 12, 20), S('row', 4, 8, 12, 20),
@@ -87,6 +89,22 @@ export const DAYS = {
 };
 
 /**
+ * Lifts a piece of gear brings into a day once it is there: `put` goes in first, while they are fresh, in place of `instead` where it names a
+ * lift. Without that piece the day is as written above. One line a day and piece, so the next piece of gear joins here too.
+ * Pull-ups: four short sets well under the most they can (pull-up-start), palms away at shoulder width (teaching/pulls.ts pull-up-grip); the row
+ * stays on the bench day, since rows work the middle of the back harder (rows-and-pull-ups). A rep a set more each time all land (rep-climb).
+ */
+const PULL_UPS = S('pull-up', 4, 3, 10, 0, { reps: 3, keep: true });
+export const JOINS = [
+  { kit: 'pullbar', day: 'u4a', put: PULL_UPS, less: { 'hammer-curl': 2 } }, // the pull-ups work the same arms: the day keeps its length, the arms their week (tools/season)
+  { kit: 'pullbar', day: 'u4b', put: PULL_UPS, instead: 'cs-row' },
+  { kit: 'pullbar', day: 'f3b', put: PULL_UPS, instead: 'cs-row' },
+  { kit: 'pullbar', day: 'f2b', put: PULL_UPS, instead: 'cs-row' },
+];
+/** A day's lifts with what their gear brings in. */
+export const joined = (day                              , kit       ) => JOINS.filter((j) => j.day === day.id && kit[j.kit]).reduce((items, j) => [j.put, ...items.filter((it) => it.ex !== j.instead).map((it) => (j.less?.[it.ex] ? { ...it, sets: it.sets - j.less[it.ex] } : it))], day.items);
+
+/**
  * A day outside the week, for a first lift or the first one back: few lifts, one at a time. It opens with the one that
  * needs no gear, so Start is the only thing between the lifter and the first rep; then the order moves the bench and the
  * dials least (flat, then the incline; one dial change; warm-up and curls with the fixed dumbbells). Nothing needs the bar
@@ -97,7 +115,7 @@ DAYS.easy = { id: 'easy', name: 'Easy day', focus: 'Full body, mostly chest and 
   S('row', 2, 8, 12, 15, { light: true }), S('incline-press', 3, 8, 12, 15),
   S('curl', 2, 10, 15, 8, { light: true }),
 ] };
-/** Its place in the address: strength.html?day=easy. */
+/** Its place in the address: strength.html?look=easy. */
 export const EASY = 'easy';
 
 /**
@@ -118,9 +136,8 @@ export const AWAY_DAYS = 14;
 export const didDay = (s) => !(s.setsPlanned && s.setsDone < s.setsPlanned / 2);
 /** A saved workout's name as the day is called now: the four days were Upper 1 to Lower 2 before. Any other name stays as it was saved. */
 export const nameNow = (s) => (/^(Upper|Lower) [12]$/.test(s.name ?? '') ? DAYS[s.dayId]?.name ?? s.name : s.name);
-const midnight = (t) => new Date(t).setHours(0, 0, 0, 0);
-/** Days from one moment to another by the calendar, so a morning five minutes earlier is not a day less. */
-const daysBetween = (a, b) => Math.round((midnight(b) - midnight(a)) / 86400000);
+/** Days of lifting from one moment to another, so a morning five minutes earlier is not a day less. */
+const daysBetween = (a, b) => Math.round((liftDay(b) - liftDay(a)) / 86400000);
 /** Long enough between two workouts to start easy again. */
 export const isAway = (a, b) => daysBetween(a, b) >= AWAY_DAYS;
 /** One lift's worth of sets: fewer is a workout opened and barely touched. */
@@ -130,8 +147,8 @@ export const longAway = (sessions, now) => !sessions.some((s) => (didDay(s) || s
 
 /**
  * Days per week: which days, in order, and a suggested week that keeps a day between hard leg work. A split with `on` keeps
- * to a calendar (week-plan.js): the weekday each day is planned for (0 = Monday), and in `by` the last weekday it may slide
- * to, so the next week's first upper day never comes the day after this week's last one. `ease`: it starts lighter (build-up.js).
+ * to a calendar (week-plan.ts): the weekday each day is planned for (0 = Monday), and in `by` the last weekday it may slide
+ * to, so the next week's first upper day never comes the day after this week's last one. `ease`: it starts lighter (build-up.ts).
  */
 export const SPLITS = {
   3: { days: ['f3a', 'f3b', 'f3c'], week: ['Mon', 'Wed', 'Fri'], label: '3 days, full body' },
@@ -143,7 +160,7 @@ export const DEFAULT_DAYS = 3;
 
 /** Weeks per block before the accessories swap (variation: keep lifts 4 to 8 weeks, then swap one per muscle). */
 export const BLOCK_WEEKS = 5;
-/** The most sets of one lift in a day (progression.js CEILING). */
+/** The most sets of one lift in a day (progression.ts CEILING). */
 const MOST_SETS = 5;
 
 /** Block 2 accessory swaps: one per muscle; main lifts stay. [lift, starting weight guess]. */
@@ -174,8 +191,8 @@ export function weekInfo(startAt, now) {
   return { week, block, inBlock, swapWeek: block * BLOCK_WEEKS + 1 };
 }
 
-/** The day the blocks are counted from: a split that keeps to a calendar counts from its own first day, not from the day the app was first opened. */
-export const blockStart = (s) => (SPLITS[s.days].on ? s.planAt ?? s.startAt : s.startAt);
+/** The day the blocks are counted from: a split that keeps to a calendar counts from the Monday of its own first week, so lifts change between two weeks and never inside one. */
+export const blockStart = (s) => (SPLITS[s.days].on ? mondayOf(s.planAt ?? s.startAt) : s.startAt);
 
 /** The lift that fills a slot this block. */
 export function rotate(ex, block, kit) {
@@ -197,7 +214,7 @@ const LIKE = { 'close-press': 'db-bench', 'incline-press': 'db-bench', 'db-bench
  * and it starts at the lightest dumbbell, from where its first set finds the weight the same day.
  */
 const NEAR = { 'seated-ohp': 'db-bench', triceps: 'db-bench', 'lateral-raise': 'db-bench', 'sl-rdl': 'rdl', 'db-hip-thrust': 'rdl', 'goblet-squat': 'split-squat', 'db-squat': 'split-squat', 'ez-curl': 'curl' };
-/** The lifts worth asking about before the first workout (usual-ui.js): each says something about others. */
+/** The lifts worth asking about before the first workout (usual-ui.ts): each says something about others. */
 export const ASKED = ['db-bench', 'incline-press', 'row', 'curl', 'split-squat', 'rdl'];
 /** The program's own start for each lift. */
 export const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.outside).flatMap((d) => d.items.map((it) => [it.ex, it.weight])));
@@ -205,11 +222,11 @@ export const START = Object.fromEntries(Object.values(DAYS).filter((d) => !d.out
 export const MOST = 1.5;
 
 /**
- * A first weight from what they say they usually lift (store.js, usual): that lift at just that, its near ones as far from the
+ * A first weight from what they say they usually lift (store.ts, usual): that lift at just that, its near ones as far from the
  * program's start as it is. A lift that is light on purpose (an easy day) moves only by its own kind, and stays as much lighter.
- * @param {{ex: string, weight: number, light?: boolean}} it @param {Record<string, number>} told lb, by lift
+ * @param told lb, by lift
  */
-function startTold(it, told, kit) {
+function startTold(it                                               , told                        , kit) {
   const { ex } = it;
   if (!START[ex] || !['each', 'one', 'ez'].includes(EXERCISES[ex].load)) return null;
   const at = (weight, more) => ({ weight: atOrBelow(EXERCISES[ex], kit, weight), ...more });
@@ -231,30 +248,36 @@ function startLike(ex, weight, lifts, kit) {
 /**
  * One day as a workout to do: the slot's lift for this block, any lift that
  * moved to a harder variant (lifts[ex].to), the lifter's own numbers for it
- * (lifts[ex]) or, before it has any, a start from its nearest lift, then swaps for missing kit.
- * @param {string} dayId
- * @param {{kit: object, block?: number, lifts?: Record<string, object>, told?: Record<string, number>, fresh?: Record<string, number>}} o
+ * (lifts[ex]) or, before it has any, a start from its nearest lift. A lift the kit can't do is swapped; the one that stands in
+ * keeps numbers of its own like any other, and only until it has some is its weight worked out from the lift it stands in for.
+ * @param o
  *   told: what they say they usually lift; fresh: the ones of those not lifted since they said so, which win over an older saved weight
  */
-export function resolveDay(dayId, { kit, block = 1, lifts = {}, told = {}, fresh = told }) {
+export function resolveDay(dayId        , { kit, block = 1, lifts = {}, told = {}, fresh = told }                                                                                                                            ) {
   const day = DAYS[dayId];
   if (day.outside) block = 1; // chosen for its gear, so nothing swaps
-  const items = day.items.map((slot) => {
+  const items = joined(day, kit).map((slot) => {
     let ex = slot.keep ? slot.ex : rotate(slot.ex, block, kit);
     const start = slot.keep ? null : rotationStart(slot.ex, block, kit);
     for (let hops = 0; SAFE_ALONE[lifts[ex]?.to] && hops < 3; hops++) ex = lifts[ex].to; // one saved before a step was found unsafe is not followed
     const base = { ...slot, ex, slot: slot.ex };
     if (start != null && ex !== slot.ex) base.weight = start;
-    return withNumbers(base, day, { kit, lifts, told, fresh });
+    return withKit(base, day, { kit, lifts, told, fresh });
   });
-  return fitKit({ id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items }, kit);
+  return { id: day.id, name: day.name, focus: day.focus, ...(day.straight && { straight: true }), ...(day.brisk && { brisk: true }), items };
+}
+
+/** The lift itself, or the one that stands in where the kit can't do it: that one goes by its own numbers once it has some, as every lift does. */
+function withKit(base                               , day                                 , numbers                                                                                                                                           ) {
+  const it = fitKit(withNumbers(base, day, numbers), numbers.kit), own = it.swappedFrom && numbers.lifts[it.ex];
+  return own && !own.guess ? withNumbers({ ...base, ex: it.ex, weight: it.weight, swappedFrom: it.swappedFrom }, day, numbers) : it;
 }
 
 /** A lift of the day with the lifter's own numbers for it, or its best first guess. */
 export function withNumbers(base, day, { kit, lifts, told, fresh }) {
   const { ex } = base;
   const mine = lifts[ex];
-  const said = !mine || mine.wasLight || mine.guess || fresh[ex] ? startTold(base, told, kit) : null;
+  const said = !mine || (!mine.own && (mine.wasLight || mine.guess || fresh[ex])) ? startTold(base, told, kit) : null; // set by hand on the day's list: that number, on a light day too
   if (said && (!mine || fresh[ex] || said.weight > mine.weight)) return { ...base, ...said };
   if (!mine) return { ...base, ...(day.outside ? null : startLike(ex, base.weight, lifts, kit)) };
   const high = Math.max(base.high, mine.high ?? 0);
@@ -264,12 +287,13 @@ export function withNumbers(base, day, { kit, lifts, told, fresh }) {
 }
 
 /**
- * A day named in the page's address (?day=a, ?day=B, ?day=f3a) as a day id of
- * the current split, or null. Lets a link open straight to a day (Dec 20: the
- * owner opened the page to try Day A and saw Day B).
+ * A workout named in the page's address (?look=a, ?look=B, ?look=f3a) as a day id of
+ * the current split, or null: a link that opens on a look at it (Dec 20: the
+ * owner opened the page to try Day A and saw Day B). The old ?day= is no longer heard: the Today page wrote it
+ * into every way in, and an old one, kept in the browser, opened on a workout already done (Dec 31).
  */
 export function dayFromQuery(search, days) {
-  const v = new URLSearchParams(search ?? '').get('day')?.trim().toLowerCase();
+  const v = new URLSearchParams(search ?? '').get('look')?.trim().toLowerCase();
   if (!v) return null;
   if (OUTSIDE.includes(v)) return v;
   const order = SPLITS[days]?.days ?? [];
@@ -291,7 +315,7 @@ export function nextDay(days, sessions = []) {
  * the lift trains directly and half for each it trains indirectly (indirect-half).
  */
 export function weeklySets(workouts) {
-  const out = {};
+  const out        = {};
   for (const w of workouts) {
     for (const it of w.items) {
       const ex = EXERCISES[it.ex];
@@ -305,21 +329,19 @@ export function weeklySets(workouts) {
 /** The muscles the weekly-sets line reports, in body order. */
 export const MUSCLES = ['quads', 'hamstrings', 'glutes', 'chest', 'back', 'shoulders', 'rear-delts', 'biceps', 'triceps'];
 
-/** A short day, minutes. */
-export const SHORT_MIN = 25;
+/** A short day, minutes: our own, about half an hour by the one sum for how long (pace.ts), and a minute over is still that. */
+export const SHORT_MIN = 30;
+const OVER_MIN = 1;
 
 /**
  * A shorter version of a day for a short window (short-day): drop the last
  * superset pairs until it fits (a fourth set goes before a lift does), then take main lifts to 2 sets if it still
  * doesn't. Main lifts always stay. Returns what was dropped, for the screen.
- * @param {{items: object[]}} workout
- * @param {number} minutes
- * @param {object} kit
- */
-export function fitMinutes(workout, minutes, kit) {
+ * */
+export function fitMinutes(workout                  , minutes        , kit       ) {
   let items = workout.items.slice();
   const dropped = [];
-  const fits = (its) => estimates({ brisk: workout.brisk, items: its }, kit).superset <= minutes;
+  const fits = (its) => planMin(buildSteps({ brisk: workout.brisk, items: its }, { superset: true, kit })) <= minutes + OVER_MIN;
   const three = (its) => its.map((it) => ({ ...it, sets: Math.min(it.sets, 3) }));
   while (items.length > 2 && !fits(items)) {
     if (fits(three(items))) { items = three(items); break; } // four sets of a lift: a set less of each before a lift goes

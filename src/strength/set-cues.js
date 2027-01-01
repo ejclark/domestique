@@ -8,17 +8,17 @@
  *   cueNow(...)     how lit it is right now, null for not at all
  *
  * The number changes as a rep ends, half a second before the next begins. The cue comes up after that and is gone before the next change, so there is only ever one
- * thing that changes on the screen. Between its moments it stands where it always does, quiet. Pure: set-ring.js draws it, ../lifter3d/set-spots.js knows where on him it is.
+ * thing that changes on the screen. Between its moments it stands where it always does, quiet. Pure: set-ring.ts draws it, ../lifter3d/set-spots.ts knows where on him it is.
  */
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 
 /**
  * say: two to four words, taken from the lift's checked cues, never written here (a test holds them to it): `from` is the whole line, as the rest's list has it;
- * spot: where on him (set-spots.js). Bodyweight squat, the last set: people cut the depth short when they are worn out. Our own judgement: a study of six people
+ * spot: where on him (set-spots.ts). Bodyweight squat, the last set: people cut the depth short when they are worn out. Our own judgement: a study of six people
  * going to exhaustion says so, one of 21 trained men saw no loss of range (docs/strength.md). Curl: twelve people curling until they were
  * tired moved more at the shoulder (arXiv 2402.11421), so "Only your forearms move" is one of its three. The other last ones are our own judgement.
- * Never one that nobody has shown them: the first is a step of the rest before the lift, and the rest before a later set shows that set's own (../lifter3d/rounds.js).
- * No spot: the light beside him shows that one already (../lifter3d/light-line.js), in the first two reps, so the words light there with it and no second mark is drawn.
+ * Never one that nobody has shown them: the first is a step of the rest before the lift, and the rest before a later set shows that set's own (../lifter3d/rounds.ts).
+ * No spot: the light beside him shows that one already (../lifter3d/light-line.ts), in the first two reps, so the words light there with it and no second mark is drawn.
  */
 export const SET_CUES = {
   'bodyweight-squat': [
@@ -49,18 +49,17 @@ export const SET_CUES = {
   ],
 };
 
-/** @param {{ex: string, kind: string, set: number, of: number}} step */
-export function setCueOf({ ex, kind, set, of }) {
+export function setCueOf({ ex, kind, set, of }                                                     ) {
   const all = SET_CUES[ex];
   if (!all || kind !== 'work') return null;
   return set === of && of > 1 ? all.at(-1) : all[(set - 1) % (all.length - 1)];
 }
 
 /**
- * The reps the cue lights in, counted from 1: never the first, which is for finding the pace, and never the very last. @param {number} level teach.js: 1 new, 2 learning, 3 known
- * begin: the first rep it may have: 4 on a lift the camera watches from the side for two reps and then goes round (spots.js OPENS), when the picture stands still again.
+ * The reps the cue lights in, counted from 1: never the first, which is for finding the pace, and never the very last. @param level teach.ts: 1 new, 2 learning, 3 known
+ * begin: the first rep it may have: 4 on a lift the camera watches from the side for two reps and then goes round (spots.ts OPENS), when the picture stands still again.
  */
-export function repsWith({ reps, set, of }, level = 1, begin = 2) {
+export function repsWith({ reps, set, of }        , level         = 1, begin = 2) {
   const last = set === of && of > 1, first = Math.min(begin, reps - 2);
   const want = level >= 3 ? [] : level === 2 ? [last ? reps - 2 : first] : last ? [first, Math.max(first, reps - 4), reps - 2] : [first, first + 1, Math.max(first, reps - 3)];
   return [...new Set(want)].filter((r) => r >= 2 && r < reps).sort((a, b) => a - b);
@@ -68,14 +67,13 @@ export function repsWith({ reps, set, of }, level = 1, begin = 2) {
 
 /** Seconds: from the start of the rep until the words come up; how long before the far end the ring begins to close, and takes to; how long after he turns back it stays, and takes to go. */
 export const TIMES = { words: 0.35, before: 0.6, close: 0.45, stay: 0.1, leave: 0.5 };
-/** The stop at each end of a rep, seconds (count.js). */
+/** The stop at each end of a rep, seconds (count.ts). */
 const HOLD = 0.5;
 
 /**
- * @param {object} step @param {{state: string, reps?: number, at: number}|null} v count.js view() @param {{down: number, up: number}} tempo @param {{level?: number, starts?: string, begin?: number}} [o]
- * @returns {{cue: object, land: number, power: number}|null} land: how far the ring has closed on the spot, 0..1; power: 1 lit .. 0 gone
+ * @param v count.ts view() @returns land: how far the ring has closed on the spot, 0..1; power: 1 lit .. 0 gone
  */
-export function cueNow(step, v, tempo, { level = 1, starts = 'top', begin = 2 } = {}) {
+export function cueNow(step       , v                                                 , tempo                            , { level = 1, starts = 'top', begin = 2 }                                                    = {})                                                 {
   const cue = setCueOf(step);
   if (!cue || v?.state !== 'follow') return null;
   // a lift that starts with the pull is at its far end after one second: there the words come up in the stop before the rep, once the number has been read
@@ -89,6 +87,6 @@ export function cueNow(step, v, tempo, { level = 1, starts = 'top', begin = 2 } 
 /**
  * What is drawn on him of a cue: a ring that closes on the spot, then the line in its place, whole at once. It never grows: on its way down the knee's line hung beside his ankle and
  * said something else than the words. And it goes before the words do, as he leaves the far end, since what it shows is true only there.
- * @param {{land: number, power: number}} now @returns {{ring: number, line: number}} how strong each is, 0..1
+ * @returns how strong each is, 0..1
  */
-export const markOf = ({ land, power }) => { const line = Math.max(0, (land - 0.7) / 0.3); return { ring: Math.min(1, land * 3) * (1 - line) * power, line: line * Math.max(0, power * 3 - 2) }; };
+export const markOf = ({ land, power }                               )                               => { const line = Math.max(0, (land - 0.7) / 0.3); return { ring: Math.min(1, land * 3) * (1 - line) * power, line: line * Math.max(0, power * 3 - 2) }; };

@@ -44,11 +44,11 @@ explanation UI. [A3] gave the riders' ask and a staff reply, not a shipped fix.
 The forum threads gave the failure modes, not the mechanism.
 
 ## 3. Map to Domestique
-- **Have:** `readiness.js` (HRV against your own 60-day normal, AIS method)
-  already shows on the start screen; `comeback.js` offers new zones after a
-  break with a plain reason and Undo; `difficulty.js` carries a level per
-  workout with `reasonText`; `relative-load.js` sizes a ride against 42 days;
-  `history.js` and `icu-history.js` hold your rides; `trained.js` names what a
+- **Have:** `readiness.ts` (HRV against your own 60-day normal, AIS method)
+  already shows on the start screen; `comeback.ts` offers new zones after a
+  break with a plain reason and Undo; `difficulty.ts` carries a level per
+  workout with `reasonText`; `relative-load.ts` sizes a ride against 42 days;
+  `history.ts` and `icu-history.ts` hold your rides; `trained.ts` names what a
   ride trained. Every input for J1-J3 exists; there is no single "today" pick.
 - **Can't support honestly:** a multi-week calendar (no plan store, one rider,
   free-form riding by habit), an optimizer over hundreds of workouts (we have
@@ -57,8 +57,8 @@ The forum threads gave the failure modes, not the mechanism.
   must accept "free ride" and "lift today" as answers, and be spoken.
 - **Smallest slice:** a rule table over facts we already read, one pick and
   one reason on the start screen and in the opening voice line.
-- Owners: start screen W3 (#3, `start-steps.js`); opening line W4 (#4,
-  `bookends.js`, `director.js`); rule module new, unowned (assign W3).
+- Owners: start screen W3 (#3, `start-steps.ts`); opening line W4 (#4,
+  `bookends.ts`, `director.ts`); rule module new, unowned (assign W3).
 
 ## 4. Domestique-native design: "Today's ride, and why"
 - **Transparent rule table, shown on tap**, first matching row wins:
@@ -66,11 +66,11 @@ The forum threads gave the failure modes, not the mechanism.
      below your normal this week."
   2. Yesterday's load 1.5x or more your usual day -> easy or Steady:
      "Yesterday was a big day."
-  3. No ride in 7+ days -> Steady 30 min, zones checked by `comeback.js`:
+  3. No ride in 7+ days -> Steady 30 min, zones checked by `comeback.ts`:
      "First ride in 9 days: ease back in."
   4. Otherwise -> the workout O-1 marks as next step, or the zone you've
      ridden least recently.
-  Thresholds come from sources already in `sources.js` (AIS, Kiviniemi,
+  Thresholds come from sources already in `sources.ts` (AIS, Kiviniemi,
   Friel) or are labelled "our own".
 - **One sentence, said and shown the same.** The reason names the fact,
   never a score. Lime marks the pick (on target), cyan stays the plan.

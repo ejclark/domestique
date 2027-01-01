@@ -1,7 +1,7 @@
 /**
  * "Am I on the newest version?" (ADR 0051). Dec 22: Eric's phone showed the old Dial nine minutes after the new one went
  * live, and the button that should have said so never came up. The page watches for a newer version without ever
- * interrupting a ride or a lift; tools/e2e/update.mjs walks the same thing in a browser.
+ * interrupting a ride or a lift; tools/e2e/update.mts walks the same thing in a browser.
  */
 import { goesOn } from '../../src/form.js';
 import { test } from 'node:test';
@@ -12,12 +12,12 @@ import { setupUpdateNote, updateStep, buildLine, pageBuild, RETRY_MS, BACK_MS, N
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 
 /** A page built from `aaaaaaa` and the site it asks, both in the test's hands. */
-async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false, pause = false } = {}) {
+async function phone({ live = 'aaaaaaa', stamp = 'aaaaaaa', active = false, held = false, down = false, pause = false }                                                                                                       = {}) {
   const s = { live, active, held, down, paused: false, whole: true, offers: 0, ready: false, canLeave: true, taken: [], can: true, carries: 1, now: 0, reloads: 0, asked: 0, timers: [], kept: {} };
-  const on = {};
+  const on        = {};
   const el = (extra) => ({ hidden: true, addEventListener: (k, f) => { on[`btn-${k}`] = f; }, ...extra });
   const btn = el({ textContent: 'plain', replaceChildren(...w) { btn.textContent = w.map((x) => x.textContent ?? x).join(''); } });
-  const line = {};
+  const line        = {};
   const link = { getAttribute: () => `theme.css?v=${stamp}` };
   const doc = {
     hidden: false,

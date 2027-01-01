@@ -91,7 +91,7 @@ test('zone bars key: the target bracket and your pointer sit at their zone posit
 });
 
 test('zone bars key: the heading arrow shows only for a 2 bpm change that moves the pointer', () => {
-  // on the coached heart-rate bar (the only bar heart rate has since r5-b; trace.js shows it only then)
+  // on the coached heart-rate bar (the only bar heart rate has since r5-b; trace.ts shows it only then)
   assert.match(svg({ lead: 'hr', live: { hr: 150 }, hrHeading: 160 }), /zb-heading/);
   assert.doesNotMatch(svg({ lead: 'hr', live: { hr: 150 }, hrHeading: 151.9 }), /zb-heading/);
   assert.doesNotMatch(svg({ lead: 'hr', live: { hr: 80 }, hrHeading: 90 }), /zb-heading/); // both below the bar: no move

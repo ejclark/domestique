@@ -8,10 +8,8 @@ import { perSecond, bestAverage, baselines, baselineText } from '../src/baseline
 /**
  * Build a small FIT file: a zones message (FTP, max HR), then records.
  * Every 5th record uses a compressed timestamp header to cover that path.
- * @param {{t: number, hr: number|null, watts: number|null}[]} recs
- * @param {{ftp?: number, maxHr?: number}} zones
- */
-function makeFit(recs, zones = {}) {
+ * */
+function makeFit(recs                                                    , zones                                 = {}) {
   const bytes = [];
   const u8 = (n) => bytes.push(n & 0xff);
   const u16 = (n) => (u8(n), u8(n >> 8));
@@ -52,8 +50,8 @@ function ride(mins, hard, easy = 150, t0 = 1000000000) {
   return recs;
 }
 
-/** Wrap files in a zip with deflate. @param {[string, ArrayBuffer][]} files */
-function makeZip(files) {
+/** Wrap files in a zip with deflate. */
+function makeZip(files                         ) {
   const parts = [];
   const central = [];
   let offset = 0;

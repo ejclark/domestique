@@ -34,7 +34,7 @@ try {
     if (Date.now() > until) throw new Error('the server did not start');
     await new Promise((r) => setTimeout(r, 250));
   }
-  const signin = (email, o) => fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: google.card(email, o) }) });
+  const signin = (email, o ) => fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: google.card(email, o) }) });
   assert.equal((await signin('stranger@example.com')).status, 403);
   assert.equal((await signin('rider@example.com', { aud: 'x' })).status, 401);
   const { token } = await (await signin('rider@example.com')).json();
@@ -45,11 +45,18 @@ try {
   assert.deepEqual(await (await ask('/since/0')).json(), [{ kind: 'ride', id: '5', changed: 9, seq: 1, gone: null }]);
   assert.deepEqual(await unpack(new Uint8Array(await (await ask('/row/ride/5')).arrayBuffer())), ride);
   assert.equal((await fetch(`${HOME}/since/0`)).status, 401);
+  const kit = async (was, changed) => (await ask(`/row/set/kit?was=${was}`, { method: 'PUT', headers: { 'x-changed': String(changed) }, body: await pack({ id: 'kit', set: { changed } }) })).json();
+  assert.deepEqual([await kit(0, 5), await kit(0, 9), await kit(5, 7), await kit(5, 9)], [{ kept: true }, { kept: false }, { kept: true }, { kept: false }], 'kept only by a device that saw what is there');
+  assert.equal((await unpack(new Uint8Array(await (await ask('/row/set/kit')).arrayBuffer()))).set.changed, 7);
   const note = async (m) => (await ask('/note', { method: 'POST', body: JSON.stringify(m) })).json();
   assert.deepEqual(await note({ op: 'add', id: 'x', line: 'Bigger text' }), { ok: false, why: 'bad' });
   assert.deepEqual(await note({ op: 'back', id: 'note-id-1' }), { ok: false, why: 'bad' });
   // a private one is kept here (ADR 0116): the whole of it takes the place of its first half, and the other way round it doesn't
   for (const [text, last] of [['the clock', 1], ['the clock is hard to read', 3], ['the clock is', 2]]) assert.deepEqual(await note({ op: 'keep', id: 'lift-1-1', text, last }), { ok: true });
+  // the report of a whole workout (ADR 0134): longer than a remark may be, and made again it takes the place of the one before
+  const long = 'the clock is hard to read\n'.repeat(8000), report = { op: 'report', id: 'report-lift-900', by: 'lift', text: long, last: 5, workout: 900 };
+  assert.deepEqual([await note(report), await note({ ...report, text: `${long}more`, last: 6 }), await note({ ...report, text: 'x'.repeat(700_000), last: 7 })], [{ ok: true }, { ok: true }, { ok: false, why: 'big' }]);
+  assert.deepEqual(await note({ op: 'keep', id: 'lift-1-2', text: long, last: 1 }), { ok: false, why: 'bad' });
   await ask('/me', { method: 'DELETE' });
   await assert.rejects(ask('/since/0'), /signed out/);
   console.log('ok: the server holds in Cloudflare’s own runtime');

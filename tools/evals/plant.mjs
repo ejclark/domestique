@@ -4,9 +4,9 @@
  * finding still fail when that finding's bug comes back? (E-1 came back 20
  * minutes after its fix while every test passed, docs/evals.md.)
  *
- *   node tools/evals/plant.mjs              run every plant in tools/evals/plants.json
- *   node tools/evals/plant.mjs F-57a F-14   just these
- *   node tools/evals/plant.mjs --json
+ *   node tools/evals/plant.mts              run every plant in tools/evals/plants.json
+ *   node tools/evals/plant.mts F-57a F-14   just these
+ *   node tools/evals/plant.mts --json
  *
  * Each plant runs in its own scratch copy of the working tree (never the repo
  * itself: a killed run can't leave a bug behind, LESSONS "A killed mutation
@@ -29,7 +29,7 @@ export function testsNaming(id, root = ROOT) {
     for (const n of readdirSync(join(root, dir))) {
       const rel = join(dir, n);
       if (statSync(join(root, rel)).isDirectory()) walk(rel);
-      else if (/\.test\.m?js$/.test(n) && new RegExp(`\\b${id}\\b`).test(readFileSync(join(root, rel), 'utf8'))) out.push(rel);
+      else if (/\.test\.m?[jt]s$/.test(n) && new RegExp(`\\b${id}\\b`).test(readFileSync(join(root, rel), 'utf8'))) out.push(rel);
     }
   };
   walk('test');
@@ -43,8 +43,8 @@ export function applyPlant(text, { find, replace }) {
   return text.slice(0, at) + replace + text.slice(at + find.length);
 }
 
-/** Run one plant in a scratch copy. @returns {{id, finding, tests: string[], result: 'caught'|'escaped'|'stale'|'no-test', failed: string[]}} */
-export function runPlant(p) {
+/** Run one plant in a scratch copy. */
+export function runPlant(p)                                                                                                 {
   const tests = testsNaming(p.finding);
   const base = { id: p.id, finding: p.finding, why: p.why, tests };
   if (!tests.length) return { ...base, result: 'no-test', failed: [] };

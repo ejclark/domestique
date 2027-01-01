@@ -88,7 +88,7 @@ function page() {
   return { ride, bar, btn, body, timers, pop };
 }
 /** A tapped element inside a drawing. */
-const tapped = ({ box = true, taken = false, marks = false, inMark = false } = {}) => ({ closest: (s) => (s === '[data-effort]' ? (inMark ? {} : null) : s.startsWith('#glance') ? (box ? { querySelector: () => (marks ? {} : null) } : null) : taken ? {} : null) });
+const tapped = ({ box = true, taken = false, marks = false, inMark = false }                                                                        = {}) => ({ closest: (s) => (s === '[data-effort]' ? (inMark ? {} : null) : s.startsWith('#glance') ? (box ? { querySelector: () => (marks ? {} : null) } : null) : taken ? {} : null) });
 
 test('Q: Too hard mid-interval: how do I change it? Tap your number, and −2 and +2 are there until you leave them alone', () => {
   const p = page();

@@ -1,6 +1,6 @@
 /**
  * "I said the clock is too small, it was fixed while I rode. Can I have it now, without losing this ride?" (ADR 0061)
- * The rider's questions over a pause, piece by piece; tools/e2e/swap.mjs rides the whole thing in a browser.
+ * The rider's questions over a pause, piece by piece; tools/e2e/swap.mts rides the whole thing in a browser.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,8 +38,8 @@ test('A phone with no room keeps the page as it is', () => {
   assert.equal(leave(full, was), false);
 });
 
-/** A site of a few files. @param {Record<string, string>} files */
-const site = (files, asked = []) => async (url) => {
+/** A site of a few files. */
+const site = (files                        , asked = []) => async (url) => {
   const { pathname, search } = new URL(url);
   asked.push(pathname + search);
   const text = files[pathname];

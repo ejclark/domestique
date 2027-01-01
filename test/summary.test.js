@@ -102,7 +102,7 @@ test('distance, average speed and total time join the summary, marked when estim
   assert.match(html, /<b>19\.2<\/b> mph<span class="sm-k">avg speed, est\./);
 });
 
-const mem = () => { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
+const mem = () => { const m        = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };
 const min = (n) => n * 60000;
 
 test('a steady free ride is found; an interval ride or a short one is not', () => {

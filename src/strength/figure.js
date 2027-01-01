@@ -3,8 +3,8 @@
  * the home kit (bench, dumbbell, EZ bar, band), and marks (arrows, measures,
  * depth lines). Everything returns plain primitives ({k: 'cap' | 'line' |
  * 'poly' | 'circle' | 'rect' | 'text', ...}) in a 200-wide view box, so one
- * list feeds the page's SVG (card.js) and the PNG review frames
- * (tools/strength/frames.mjs). One lift's poses and words live in its own
+ * list feeds the page's SVG (card.ts) and the PNG review frames
+ * (tools/strength/frames.mts). One lift's poses and words live in its own
  * file under moves/ (docs/strength-moves.md); nothing lift-specific is here.
  *
  * The figure: a pose gives the hip, the torso lean and where the hands and
@@ -26,7 +26,7 @@ export const FLOOR = 182;
 /**
  * How far each hinge may bend, in degrees of flexion seen from the side (+ = the
  * way the joint folds; a small minus is a straightened, locked joint). Elbows and
- * knees are solved inside these (joints); test/strength/joints.test.js and the
+ * knees are solved inside these (joints); test/strength/joints.test.ts and the
  * figure tests check every card, rep frame and way-in frame against them.
  */
 export const JOINT_LIMITS = { knee: [-5, 160], elbow: [-8, 155] };
@@ -98,9 +98,8 @@ export function ik(a, target, l1, l2, bend, maxFlex = 180) {
  *   k     how far down the rep is, 0..1; the hand goes straight from over the shoulder to the bottom
  *   top   [up, out]: how high over the shoulder joint, and how far out, the hand starts
  * The forearm stays upright from the side the whole way, so the elbow is right under the hand.
- * @returns {{ elbow: number[], wrist: number[], z: { elbow: number, wrist: number } }}
- */
-function openArm(shoulder, torso, face, { open, dip = 0, k = 1, top = [54.7, 2], nudge = [0, 0] }) {
+ * */
+function openArm(shoulder, torso, face, { open, dip = 0, k = 1, top = [54.7, 2], nudge = [0, 0] })                                                                            {
   const [t, o, d] = [unit(torso), rad(open), rad(dip)];
   const belly = mul([-t[1], t[0]], face);
   const flat = Math.cos(o); // the angle to the torso is the whole angle, the drop included
@@ -161,7 +160,7 @@ export function joints(pose) {
     const [knee, ankle] = ik(hip, L.ankle, SEG.thigh, SEG.shin, L.free ? L.bend : -face, JOINT_LIMITS.knee[1]);
     const foot = footAngle(L.foot, knee, ankle, face);
     const fd = [Math.cos(rad(foot)), Math.sin(rad(foot))];
-    // elbow: set by tween.js while an arm swings out of the side view (it looks shorter, its elbow coming at you)
+    // elbow: set by tween.ts while an arm swings out of the side view (it looks shorter, its elbow coming at you)
     const opened = A.press && !A.elbow ? openArm(shoulder, sub(shoulder, mid), face, A.press) : null;
     const [elbow, wrist] = opened ? [opened.elbow, opened.wrist] : A.elbow ? [A.elbow, A.wrist] : ik(shoulder, A.wrist, SEG.upper, SEG.fore, A.free ? A.bend : face, JOINT_LIMITS.elbow[1]);
     return { knee, ankle, toe: add(ankle, mul(fd, SEG.foot)), heel: add(ankle, mul(fd, -4)), foot, elbow, wrist, ...(opened ? { z: opened.z, open: A.press.open } : {}) };
@@ -221,7 +220,7 @@ export function blend(a, b, t) {
 /** Two presses, part way: numbers go across, the rest is the first's. */
 const between = (a, b, t) => ({ ...a, open: lerp(a.open, b.open, t), dip: lerp(a.dip ?? 0, b.dip ?? 0, t), k: lerp(a.k ?? 1, b.k ?? 1, t), nudge: lerp2(a.nudge ?? [0, 0], b.nudge ?? [0, 0], t) });
 
-/** The look the figure wears (look.js): { side, front, mark } or null for the plain one drawn here. */
+/** The look the figure wears (look.ts): { side, front, mark } or null for the plain one drawn here. */
 let skin = null;
 /** Put a look on, or take it off (null). It paints the same joints; it can't move them. */
 export const wear = (look) => { skin = look; };
@@ -230,7 +229,7 @@ export const worn = () => skin;
 /**
  * A figure's body as primitive groups, drawn far side first. tone 'ghost'
  * draws the whole body in the ghost color (a faded earlier position).
- * told: what a look may want to know (figure-ink.js): grip, load, motion.
+ * told: what a look may want to know (figure-ink.ts): grip, load, motion.
  */
 export function body(j, { tone = 'body', ...told } = {}) {
   if (skin) return skin.side(j, { tone, ...told });
@@ -344,7 +343,7 @@ export function bench({ x0, x1, y, incline = 0, hinge, attach = null }) {
  * at 90 you see one end; the height of a head never changes.
  * inset: a small panel's picture of one, drawn as asked whatever the look.
  */
-export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw: turn = 0, cup = false, inset = false } = {}) {
+export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw: turn = 0, cup = false, inset = false }                                                                                                  = {}) {
   const [deg, scale, yaw] = skin?.level && !cup && !inset ? skin.level(way, size, turn) : [way, size, turn];
   const d = [Math.cos(rad(deg)), Math.sin(rad(deg))];
   const n = [-d[1], d[0]];
@@ -352,7 +351,7 @@ export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw
   const [side, face] = [Math.cos(rad(yaw)), 7.5 * Math.sin(rad(yaw))];
   const thick = Math.max(2.6, 4 * scale) * side;
   const half = 10 * scale * side;
-  const disc = Math.abs(yaw) >= 60; // seen on its end: round plates, not a block (card.js toSvg)
+  const disc = Math.abs(yaw) >= 60; // seen on its end: round plates, not a block (card.ts toSvg)
   const head = (o, w) => {
     const ctr = add(at, mul(d, o));
     const pts = [[-w, -8.5], [w, -8.5], [w, 8.5], [-w, 8.5]].map(([a, b]) => add(ctr, add(mul(d, a), mul(n, b))));
@@ -370,7 +369,7 @@ export function dumbbell(at, { deg: way = 0, scale: size = 1, faint = false, yaw
  * EZ bar seen end-on: the near plate as a ring (open, so the hand and
  * forearm show through it), the bar end, and a fist wrapped around the bar.
  */
-export function ezEnd(at, { faint = false } = {}) {
+export function ezEnd(at, { faint = false }                      = {}) {
   const c = faint ? 'far' : 'kit';
   return gear([
     { k: 'circle', at, r: 17, c: 'none', stroke: c, sw: KIT_W + 0.8 },
@@ -380,7 +379,7 @@ export function ezEnd(at, { faint = false } = {}) {
 }
 
 /** EZ bar seen from the front (the zig-zag), with plates and hand marks. */
-export function ezFront(cx, cy, w, { hands = true } = {}) {
+export function ezFront(cx, cy, w, { hands = true }                      = {}) {
   const h = w / 2;
   const z = w * 0.07;
   const bar = [[cx - h, cy], [cx - h * 0.42, cy], [cx - h * 0.3, cy - z], [cx - h * 0.18, cy + z], [cx - h * 0.06, cy],
@@ -412,7 +411,7 @@ export function curve(a, b, bow = 0, steps = 12) {
 }
 
 /** Arrow from a to b (straight, or bowed): thick shaft and a triangle head. */
-export function arrow(a, b, { c = 'cyan', w = 6, bow = 0, dash } = {}) {
+export function arrow(a, b, { c = 'cyan', w = 6, bow = 0, dash }                                                       = {}) {
   const pts = bow ? curve(a, b, bow) : [a, b];
   const tail = pts[pts.length - 2];
   const d = unit(sub(b, tail));

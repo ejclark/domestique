@@ -36,10 +36,10 @@ export const HR_COLORS = ['#7c8db5', '#3b82f6', '#3ddc84', '#fde12d', '#ff4d6d']
 
 /**
  * Ring angle for a value on a scale, clamped to the ring.
- * @param {number} f value as a fraction of the anchor
- * @param {[number, number]} scale fractions at the ring's two ends
+ * @param f value as a fraction of the anchor
+ * @param scale fractions at the ring's two ends
  */
-export function ringAngle(f, [min, max]) {
+export function ringAngle(f        , [min, max]                  ) {
   const t = Math.min(1, Math.max(0, (f - min) / (max - min)));
   return -SPAN / 2 + SPAN * t;
 }
@@ -73,12 +73,10 @@ function spoke(deg, r0, r1) {
 
 /**
  * Draw the bezel, sweep, target window and needle into an empty svg.
- * @param {SVGElement} svg
- * @param {{lo: number, hi: number}[]} zones fractions of the anchor
- * @param {[number, number]} scale fractions at the ring's ends
- * @param {string[]} colors
- */
-export function buildRing(svg, zones, scale, colors) {
+ * @param zones fractions of the anchor
+ * @param scale fractions at the ring's ends
+ * */
+export function buildRing(svg            , zones                            , scale                  , colors          ) {
   svg.setAttribute('viewBox', VIEW);
   el('path', { class: 'zr-track', d: ringArc(-SPAN / 2, SPAN / 2) }, svg);
   const segs = zones.map((z, i) => {
@@ -107,11 +105,11 @@ export function buildRing(svg, zones, scale, colors) {
  * Round figures for the scale: a step of 10, 20, 25, 50 or 100 that puts
  * four to six figures on the ring, skipping the two ends, where the
  * figures would crowd the labels under the ring.
- * @param {number} anchor max heart rate or FTP
- * @param {[number, number]} scale fractions of the anchor at the ring's ends
- * @returns {{v: number, f: number}[]} value and its fraction of the anchor
+ * @param anchor max heart rate or FTP
+ * @param scale fractions of the anchor at the ring's ends
+ * @returns value and its fraction of the anchor
  */
-export function scaleTicks(anchor, scale) {
+export function scaleTicks(anchor        , scale                  )                           {
   if (!(anchor > 0)) return [];
   const lo = scale[0] * anchor;
   const hi = scale[1] * anchor;
@@ -124,10 +122,8 @@ export function scaleTicks(anchor, scale) {
 
 /**
  * Write the scale figures around the ring for this anchor (once per change).
- * @param {SVGElement} svg
- * @param {number} anchor
- */
-export function setRingScale(svg, anchor) {
+ * */
+export function setRingScale(svg            , anchor        ) {
   const ring = svg?.ring;
   if (!ring?.nums || ring.numSig === String(anchor)) return;
   ring.numSig = String(anchor);
@@ -140,12 +136,11 @@ export function setRingScale(svg, anchor) {
 
 /**
  * Move the ring to a live value.
- * @param {SVGElement} svg
- * @param {number|null} f value as a fraction of the anchor, null when none
- * @param {number} zone live zone index, -1 for none
- * @param {[number, number]|null} band target band as fractions, or null
+ * @param f value as a fraction of the anchor, null when none
+ * @param zone live zone index, -1 for none
+ * @param band target band as fractions, or null
  */
-export function updateRing(svg, f, zone, band) {
+export function updateRing(svg            , f             , zone        , band                       ) {
   const ring = svg?.ring;
   if (!ring) return;
   ring.segs.forEach((s, i) => s?.setAttribute('data-on', i === zone ? 'true' : 'false'));
@@ -170,11 +165,10 @@ export function updateRing(svg, f, zone, band) {
  * The next step's band, ghosted inside the ring in the seconds before it
  * starts. (The countdown itself is spoken, and written under the number and
  * on the workout strip, so the ring keeps to zones.)
- * @param {SVGElement} svg
- * @param {number|null} _frac unused; kept so callers need not change
- * @param {[number, number]|null} next next band as fractions, or null
+ * @param _frac unused; kept so callers need not change
+ * @param next next band as fractions, or null
  */
-export function updateRingTime(svg, _frac, next) {
+export function updateRingTime(svg            , _frac             , next                       ) {
   const ring = svg?.ring;
   if (!ring) return;
   ring.next.setAttribute('d', next ? ringArc(ringAngle(next[0], ring.scale), ringAngle(next[1], ring.scale), R - 10) : '');

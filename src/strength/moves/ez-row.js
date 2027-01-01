@@ -25,7 +25,7 @@ export default {
   id: 'ez-row',
   short: 'Bent-over row',
   starts: 'bottom',
-  muscles: [], // painted through hold (figure-pulls.js): back
+  muscles: [], // painted through hold (figure-pulls.ts): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   depth: 'bar to your belly button, elbows past your sides, chest still at 45°',

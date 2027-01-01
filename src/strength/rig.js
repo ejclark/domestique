@@ -2,7 +2,7 @@
  * Gear as things, not lines. A drawing helper that draws a piece of gear
  * (a dumbbell, a bar's end, a pad, a cradle) wraps its primitives in
  * gear(), which marks each one with what it is and where: the moving loops
- * (getin.js) then carry the thing itself, so it keeps its size and shape,
+ * (getin.ts) then carry the thing itself, so it keeps its size and shape,
  * instead of guessing from loose lines. The mark is a symbol key, so it
  * travels with { ...copies } and never reaches the page or a JSON file.
  *

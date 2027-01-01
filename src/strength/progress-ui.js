@@ -1,9 +1,10 @@
 /**
- * Your progress: the screen (finish-line.js works it out). A row on the start screen, a button after a workout, and an
+ * Your progress: the screen (finish-line.ts works it out). A row on the start screen, a button after a workout, and an
  * address of its own, strength.html#progress, so it can be bookmarked and the phone's Back closes it. Adding a tape reading
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
-import { progressView, progressRow, isSame, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { progressView, progressRow, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { localDay } from '../day.js';
 import { anyNotCounted, drawLast } from './not-counted-ui.js';
 import { readBody, saveTape, tapeFault } from './body-log.js';
 import { sourceFor } from './sources.js';
@@ -11,6 +12,7 @@ import { weightText } from './words.js';
 import { EASE_WEEKS, buildWeek, isEased } from './build-up.js';
 import { tapeSvg } from './body-map.js';
 import { go, here, leave, onPlace, stateHere } from './places.js';
+import { actionNode } from '../kit/press/button.js';
 
 export const HASH = '#progress';
 /** Measuring, over the progress screen: an address of its own too, so the phone's Back goes back to progress. */
@@ -48,8 +50,8 @@ function rise(line) {
   return el('span', { className: 'st-pg-rise', innerHTML: `<svg viewBox="0 0 ${LINE_W} ${LINE_H}" aria-hidden="true"><path d="M${pts.join('L')}"/><circle cx="${x(line.length - 1).toFixed(1)}" cy="${y(line.at(-1)).toFixed(1)}" r="3.2"/></svg>` });
 }
 
-/** What moved, first to now: the weight, or the reps while the weight is the same. The second part is the one to read. @returns {[string, string]} */
-function moved(l) {
+/** What moved, first to now: the weight, or the reps while the weight is the same. The second part is the one to read. */
+function moved(l)                   {
   const at = (s) => (['band', 'body'].includes(l.load) ? weightText({ load: l.load, weight: s.weight }) : `${s.weight} lb`);
   if (l.state === 'light') return ['light so far, ', at(l.best)];
   if (l.state === 'flat' && isSame(l)) return ['still ', at(l.best)];
@@ -93,8 +95,8 @@ const HOW = (from) => [
   `Hard sets: working sets, and half a set where a lift works the muscle indirectly. ${sourceFor('weekly-sets').note}`,
 ];
 
-/** @param {{store: import('./store.js').StrengthStore, rows: object|null, storage: Storage, canOpen: () => boolean, notCounted: (id: number, on: boolean) => Promise<boolean>}} o notCounted: a lift isn't to count, or is after all */
-export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
+/** @param o notCounted: a lift isn't to count, or is after all */
+export function wireProgress({ store, rows, storage, canOpen, notCounted }                                                                                                                                                                    ) {
   let turn = 0;
 
   /** The row on the start screen: there once a workout is saved. */
@@ -120,6 +122,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-why').replaceChildren(...HOW(v.from).map((t) => el('li', { textContent: t })));
     for (const part of ['arm', 'chest']) $(`tape-${part}-last`).textContent = v.tape[part] ? `Last: ${v.tape[part].last} in, ${dayWords(v.tape[part].to)}` : 'Your first one';
     drawSave();
+    delete $('progress-sheet').dataset.reading;
   }
 
   /** Is it working, in one line. */
@@ -132,8 +135,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   function drawWork(v) {
     const w = v.workouts;
     const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
-    const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => go('#settings'));
+    const change = w.plan && actionNode('Change the plan', { does: 'open', type: 'button' }, () => go('#settings'));
     const during = w.now >= 0 && w.now < w.weeks.length;
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
@@ -166,7 +168,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   function save() {
     const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
     const reading = { day: $('tape-day').value, arm: typed('tape-arm'), chest: typed('tape-chest') };
-    const fault = tapeFault(reading, dayOf(Date.now()));
+    const fault = tapeFault(reading, localDay(Date.now()));
     const kept = !fault && saveTape(storage, reading);
     const said = fault ?? (kept ? `Saved for ${dayWords(reading.day)}, on this device only.` : 'Not saved: this device has no room for it.');
     $('tape-said').textContent = said;
@@ -187,7 +189,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
-      $('tape-day').value = dayOf(Date.now());
+      $('tape-day').value = localDay(Date.now());
       $('tape-said').textContent = 'Stays on this device.';
       $('tape-said').dataset.fault = 'false';
       $('tape-kept').textContent = '';
@@ -200,7 +202,8 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     if (!canOpen() || !$('progress-sheet').hidden) return;
     for (const id of ['pick', 'body', 'tech', 'gear', 'summary']) $(id).hidden = true;
     $('progress-sheet').hidden = false;
-    $('tape-day').value = $('tape-day').max = dayOf(Date.now());
+    $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
+    $('tape-day').value = $('tape-day').max = localDay(Date.now());
     $('tape-kept').textContent = '';
     for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
     globalThis.scrollTo?.(0, 0);
@@ -215,11 +218,11 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     draw();
   }
 
-  /** What the address says, shown. @returns {Promise<void>|undefined} */
-  function look() {
+  /** What the address says, shown. */
+  function look()                          {
     const measure = here() === MEASURE;
     if (!measure && here() !== HASH) return hide();
-    const drawn = $('progress-sheet').hidden ? show() : drawSheet(); // up already: the saved rows may only now be in (main.js)
+    const drawn = $('progress-sheet').hidden ? show() : drawSheet(); // up already: the saved rows may only now be in (main.ts)
     if (!$('progress-sheet').hidden) face(measure); // hidden still: a workout is on
     return drawn;
   }

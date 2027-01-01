@@ -1,7 +1,7 @@
-/** Shared words for the calf raises, the two lever lifts and the two floor lifts. Shape of a lift: index.js; words for a pose: kit.js. */
-import { add, sub, mul, mix, rad, unit, turn, qmul, about, SIDES, sign, way, reachTo, openHand, onBall, legTo, BODY, JOINT } from './kit.js';
-import { align } from '../maths.js';
-import { solve } from '../rig.js';
+/** Shared words for the calf raises, the two lever lifts and the two floor lifts. Shape of a lift: index.ts; words for a pose: kit.ts. */
+import { way, reachTo, openHand, onBall, legTo, BODY, JOINT } from './kit.js';
+import { add, sub, mul, mix, rad, unit, turn, qmul, about, align } from '../maths.js';
+import { sign, solve } from '../rig.js';
 import { skinOf, gap } from './skin.js';
 import { fingers } from './hands.js';
 import { settleOn } from './move.js';
@@ -74,4 +74,4 @@ export const leverOn = ({ down = 0.8, off = 0.09, side = 1, faces = 1, ...more }
 /** Where the hips go so the base of the neck stays at `neck` while the back rounds: the shoulders keep their place, the hips are what moves. */
 export function hipsUnder(body, neck, pose) { return sub(neck, solve(body.rig, { ...pose, hips: [0, 0, 0] }).joints.neck); }
 /** An arm resting on the floor beside him, palm down. */
-export const armDown = (s, x, out, { y = 0.036, turnIn = 0.15 } = {}) => reachTo([x, y, sign(s) * out], way(s, -0.2, 0.05, 1), openHand(way(s, 1, 0.13, -turnIn), way(s, 0.13, -1, -0.25), 0.06));
+export const armDown = (s, x, out, { y = 0.036, turnIn = 0.15 }                                  = {}) => reachTo([x, y, sign(s) * out], way(s, -0.2, 0.05, 1), openHand(way(s, 1, 0.13, -turnIn), way(s, 0.13, -1, -0.25), 0.06));

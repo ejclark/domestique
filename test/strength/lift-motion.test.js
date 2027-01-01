@@ -1,4 +1,4 @@
-// The check that watches every moving figure (tools/e2e/lift-motion.mjs): what it calls a jump, and how slow it holds the page.
+// The check that watches every moving figure (tools/e2e/lift-motion.mts): what it calls a jump, and how slow it holds the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FigureClock } from '../../src/strength/figure-clock.js';
@@ -31,7 +31,7 @@ test('a film that was slow before the watching began keeps the pace, and what we
 /** 60 pictures of about `each` ms, moved on by `clock` and seen up to `late` ms after it read the time. */
 function watched(random, each, late, clock) {
   const seen = [];
-  let timer = 250 * random(); // the page's own, four a second (main.js, loop)
+  let timer = 250 * random(); // the page's own, four a second (main.ts, loop)
   for (let k = 0, at = 0, t = 0; k < 60; k += 1) {
     const gap = each + (random() - 0.5) * 50;
     for (; timer < at + gap; timer += 250) if (timer > at) clock.check(timer);

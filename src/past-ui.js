@@ -1,30 +1,31 @@
 /**
  * The list of past rides (ADR 0046): a tap opens one, Discard beside it takes it out. Same word, same Undo as the finish
- * screen (finish.js). The row stays where it was, saying so, with Undo in Discard's place, so nothing jumps under the
+ * screen (finish.ts). The row stays where it was, saying so, with Undo in Discard's place, so nothing jumps under the
  * finger while several are cleared; by the next visit it is in "Discarded" under the list, where it can be put back for
- * a week (history.js GONE_MS).
+ * a week (history.ts GONE_MS).
  *
  * rowHtml is pure; setupPast puts the list on the page and tells the app what was asked.
  */
 import { listLine } from './history.js';
 import { dayLabel } from './format.js';
 import { GRACE_MS } from './finish.js';
+import { action } from './kit/press/button.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** @param {{id: number, sum: object, discarded?: number}} r @param {{here?: boolean, missing?: boolean, timeZone?: string}} [o] here: discarded on this visit; missing: not on Garmin yet */
-export function rowHtml(r, { here = false, missing = false, timeZone } = {}) {
+/** @param o here: discarded on this visit; missing: not on Garmin yet */
+export function rowHtml(r                                              , { here = false, missing = false, timeZone }                                                         = {}) {
   const what = `${dayLabel(r.id, timeZone, { weekday: true })}, ${r.sum.moving}`;
-  const act = (a, word) => `<button type="button" class="history-do" data-past="${a}" aria-label="${word}: ${esc(what)}">${word}</button>`;
+  const act = (a, word) => action(word, { does: a === 'back' ? 'undo' : 'discard', type: 'button', class: 'history-do', 'data-past': a, about: `: ${esc(what)}` });
   if (r.discarded) return `<li data-ride="${r.id}" data-gone="true"><p class="history-ride">${esc(what)}${here ? ' discarded' : ''}</p>${act('back', here ? 'Undo' : 'Put back')}</li>`;
   return `<li data-ride="${r.id}"><button type="button" class="history-ride" data-past="open">${esc(listLine(r, timeZone))}${missing ? '<small>Not on Garmin yet</small>' : ''}</button>${act('discard', 'Discard')}</li>`;
 }
 
 /**
- * @param {{onOpen: (id: number) => void, onDiscard: (id: number) => Promise<void>, onBack: (id: number) => Promise<void>, now?: () => number}} o
+ * @param o
  *   onDiscard and onBack do it and then draw() again with what is so
  */
-export function setupPast({ onOpen, onDiscard, onBack, now = () => Date.now() }) {
+export function setupPast({ onOpen, onDiscard, onBack, now = () => Date.now() }                                                                                                                                     ) {
   const [list, gone] = [document.getElementById('history'), document.getElementById('history-gone')];
   const here = new Set(); // discarded on this visit: they keep their place in the list
   let rows = { kept: [], gone: [], missing: () => false };
@@ -64,13 +65,12 @@ export function setupPast({ onOpen, onDiscard, onBack, now = () => Date.now() })
     });
   }
   return {
-    /** @param {{kept: object[], gone: object[], missing: (id: number) => boolean}} next */
-    draw(next) {
+    draw(next                                                                  ) {
       rows = next;
       draw();
     },
-    /** Discard from the ride's own summary: the list then shows it, with Undo in reach. @param {number} id */
-    discard(id) {
+    /** Discard from the ride's own summary: the list then shows it, with Undo in reach. */
+    discard(id        ) {
       const done = move(id, false);
       list.querySelector(`[data-ride="${id}"] .history-do`)?.focus();
       return done;

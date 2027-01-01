@@ -1,4 +1,4 @@
-/** Can a rider find it from the front door: tools/loop/doors.mjs, and the lens that asks (ADR 0017). */
+/** Can a rider find it from the front door: tools/loop/doors.mts, and the lens that asks (ADR 0017). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

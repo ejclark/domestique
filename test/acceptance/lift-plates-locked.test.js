@@ -12,7 +12,7 @@ import { setupLines } from '../../src/strength/live-ui.js';
 const each = (weight) => ({ load: 'each', weight });
 const one = (weight) => ({ load: 'one', weight });
 const kit = { lightdb: true };
-const lift = (ex, weight, more) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, weight, ...more });
+const lift = (ex, weight, more ) => ({ ex, sets: 2, low: 8, high: 12, reps: 10, weight, ...more });
 const locks = (g) => g.spoken.filter((s) => s.text.includes(LOCK_LINE)).map((s) => s.text);
 
 test('Q: Did I turn the dials for this set? Read from what I lifted, not from the line before it', () => {

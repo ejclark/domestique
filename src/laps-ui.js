@@ -1,7 +1,7 @@
 /**
  * Laps on the page: the ride's laps, the Auto lap boxes in Settings, and marking one by hand. Laps are ride
  * configuration, not a button to manage mid-ride (Eric, Dec 21), so nothing stands on the ride screen: they close by
- * themselves (lap-rule.js), the coach marks or changes them by voice (voice-settings.js), and without a mic the
+ * themselves (lap-rule.ts), the coach marks or changes them by voice (voice-settings.ts), and without a mic the
  * button is in the Adjust sheet, with its Undo beside it.
  */
 import { Laps, lapLine, UNDO_SEC } from './laps.js';
@@ -10,10 +10,7 @@ import { loadRule, saveRule, lapRule, amount, LIMITS } from './lap-rule.js';
 
 const $ = (id) => document.getElementById(id);
 
-/**
- * @param {{storage: Storage, note: Function, say: (line: string) => void, buzz: () => void, riding: () => boolean}} o
- */
-export function setupLaps({ storage, note, say, buzz, riding }) {
+export function setupLaps({ storage, note, say, buzz, riding }                                                                                                          ) {
   let laps = new Laps(loadRule(storage));
   let timer = null;
   let speed = false; // the last second had a speed, so miles add up
@@ -32,8 +29,8 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
     label();
     hideUndo(); // of the lap before
   };
-  /** Closes the lap being ridden, at once. @returns {object|null} it, or null with nothing ridden */
-  const mark = () => {
+  /** Closes the lap being ridden, at once. @returns it, or null with nothing ridden */
+  const mark = ()             => {
     const lap = riding() ? laps.mark() : null;
     if (lap) closed(lap);
     return lap;
@@ -90,8 +87,8 @@ export function setupLaps({ storage, note, say, buzz, riding }) {
       hideUndo();
       label();
     },
-    /** One moving second. @param {object} live @returns {boolean} a lap closed by itself */
-    add(live) {
+    /** One moving second. @returns a lap closed by itself */
+    add(live       )          {
       speed = Number.isFinite(live.mph);
       const lap = laps.add(live);
       if (lap) closed(lap);

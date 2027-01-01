@@ -1,5 +1,5 @@
 /**
- * "How your bests changed" in Your power curve: the words for icu-history.js.
+ * "How your bests changed" in Your power curve: the words for icu-history.ts.
  * Chosen by a blind round (Dec 19, 3 variants x 2 riders): one sentence per
  * length (10/10 right, ease 6.0) beat a quarter-by-quarter table (10/10, 5.8)
  * and an FTP line chart (8/10, 5.2: riders couldn't read the 1-minute
@@ -26,11 +26,9 @@ function lengthLine(history, sec) {
 }
 
 /**
- * @param {{ok: boolean, history?: {label: string, bests: Record<number, number|null>}[]|null, eftp?: {day: string, w: number}[], ftp?: number|null}|null} read
- * @param {number} now
- * @returns {{head: string, lines: string[], action: string}|null} null when there is nothing to show
+ * @returns null when there is nothing to show
  */
-export function historyView(read, now) {
+export function historyView(read                                                                                                                                                , now        )                                                       {
   if (!read?.ok) return null;
   const history = read.history ?? [];
   const eftp = read.eftp ?? [];

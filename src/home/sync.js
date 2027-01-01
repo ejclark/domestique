@@ -3,7 +3,8 @@
  * sends what the home doesn't have yet, then fetches what the other devices added. Whatever goes wrong, the device keeps what
  * it had and the next time tries again. It never runs beside a ride or a lift.
  */
-import { K, changedAt, changeTime } from '../saved.js';
+import { changedAt, changeTime } from '../saved.js';
+import { K } from '../saved-keys.js';
 
 /** What of a row may leave the device, field by field: a new field stays home until it is added here. What was said to the coach (`talk`) isn't on it. */
 export const TRAVELS = {
@@ -13,13 +14,13 @@ export const TRAVELS = {
 /** Of a discarded row only the word that it is gone goes, so nothing it held stays online; each device has its own, to put back. */
 const GONE = ['id', 'form', 'changed', 'discarded'];
 /**
- * What would tell that something hurt, or that they felt unwell, stays on the device, as the lifting page promises (hurt-ask.js): a set cut short for it, a lift
+ * What would tell that something hurt, or that they felt unwell, stays on the device, as the lifting page promises (hurt-ask.ts): a set cut short for it, a lift
  * held light because of it, the question itself on a ride. Of what the voice said, that it spoke and when, not the words: they can answer what was told.
  */
-/** The k-th set of a lift in the words a workout is kept in ("3 × 10, 9?, 8 at 20 lb", summary.js setsText), without its question mark. */
+/** The k-th set of a lift in the words a workout is kept in ("3 × 10, 9?, 8 at 20 lb", summary.ts setsText), without its question mark. */
 const answered = (text, at) => { const [, head, reps, rest] = /^(\d+ × )([\d?, ]+)( .*)$/s.exec(text ?? '') ?? []; return reps ? head + reps.split(', ').map((r, k) => (at.has(k) ? r.replace('?', '') : r)).join(', ') + rest : text; };
-/** Which sets of each lift were cut short, counted within the lift, warm-ups aside. @returns {Map<string, Set<number>>} */
-const cutsOf = (log) => { const n = {}, at = new Map(); for (const { ex, kind, cut } of log) { if (kind === 'warmup') continue; const k = n[ex] = (n[ex] ?? -1) + 1; if (cut) at.set(ex, (at.get(ex) ?? new Set()).add(k)); } return at; };
+/** Which sets of each lift were cut short, counted within the lift, warm-ups aside. */
+const cutsOf = (log)                           => { const n        = {}, at = new Map(); for (const { ex, kind, cut } of log) { if (kind === 'warmup') continue; const k = n[ex] = (n[ex] ?? -1) + 1; if (cut) at.set(ex, (at.get(ex) ?? new Set()).add(k)); } return at; };
 const HUSH = {
   lift: (row) => {
     const cuts = cutsOf(row.log ?? []);
@@ -46,8 +47,8 @@ const through = async (bytes, stream) => new Uint8Array(await new Response(new B
 export const pack = async (row) => through(new TextEncoder().encode(JSON.stringify(row)), new CompressionStream('gzip'));
 export const unpack = async (bytes) => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
-/** This device's sign-in, or null. @param {Storage} storage @returns {{token: string, person: number, who: string}|null} */
-export function signedIn(storage) {
+/** This device's sign-in, or null. */
+export function signedIn(storage         )                                                    {
   try {
     const s = JSON.parse(storage.getItem(K.homeSignIn) ?? 'null');
     return s?.token ? s : null;
@@ -79,9 +80,9 @@ let unsaid = 0;
  * Write the note down, with its spare room where that fits; on a full phone it grows into that room, so it stays as long as it was and
  * nothing else gets the rest. Where even the bare note doesn't fit, the one there says less than happened, so its
  * time is made 0: then no page shows a tick from it. That makes it shorter, so it fits where nothing else does.
- * @returns {boolean} whether it is down
+ * @returns whether it is down
  */
-export function writeMark(storage, mark) {
+export function writeMark(storage, mark)          {
   const bare = JSON.stringify({ ...mark, spare: '' }).length;
   for (const room of [SPARE, (storage.getItem(K.homeMark) ?? '').length - bare, null]) {
     try {
@@ -96,15 +97,15 @@ export function writeMark(storage, mark) {
   return false;
 }
 
-/** Is this row, as it is now, known to be online? @param {{sent?: object}} mark @param {string} kind @param {{id: number, changed?: number}} row */
-const isOnline = (mark, kind, row) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
+/** Is this row, as it is now, known to be online? */
+const isOnline = (mark                , kind        , row                                ) => (mark.sent?.[`${kind}:${row.id}`] ?? 0) >= changedAt(row);
 
 /**
  * The workouts that are on this device and, as far as anyone looked, nowhere else: newest first. One thrown away isn't one.
- * @param {Record<string, object[]>} here each kind's rows @param {object} mark markOf()
- * @returns {{kind: string, id: number, name?: string, moving?: string, why?: number}[]} why: what the home answered when it turned it down
+ * @param here each kind's rows @param mark markOf()
+ * @returns why: what the home answered when it turned it down
  */
-export function onlyHere(here, mark) {
+export function onlyHere(here                         , mark       )                                                                             {
   return Object.entries(here).flatMap(([kind, rows]) => rows.filter((r) => !r.discarded && !isOnline(mark, kind, r)).map((r) => {
     const no = mark.refused?.[`${kind}:${r.id}`];
     return { kind, id: r.id, name: r.name, moving: r.sum?.moving, ...(no?.changed === changedAt(r) && { why: no.status }) };
@@ -114,9 +115,8 @@ export function onlyHere(here, mark) {
 /**
  * May what was thrown away a week ago leave this device? Not before the last look found all settled: with the row gone and its copy still
  * online, or no note of it, the workout would come back, or stay online with nobody left to say so. Signed out, nobody can look: it waits
- * for the next sign-in, if there ever was one here. @param {Storage} storage
- */
-export function mayForget(storage) {
+ * for the next sign-in, if there ever was one here. */
+export function mayForget(storage         ) {
   const me = signedIn(storage);
   if (!me) return !storage.getItem(K.homeWas) && !storage.getItem(K.homeMark);
   const { at, unsure } = markOf(storage, me.person);
@@ -126,8 +126,8 @@ export function mayForget(storage) {
 /** The home turned this device away: signed out elsewhere, deleted, or off the list. */
 export class SignedOut extends Error {}
 
-/** Ask the home one thing. @param {string} home @param {string} token @param {typeof fetch} [get] */
-export const asker = (home, token, get = globalThis.fetch.bind(globalThis)) => async (path, { headers, ...o } = {}) => {
+/** Ask the home one thing. */
+export const asker = (home        , token        , get               = globalThis.fetch.bind(globalThis)) => async (path, { headers, ...o } = {}) => {
   const res = await get(home + path, { ...o, headers: { authorization: `Bearer ${token}`, ...headers }, signal: AbortSignal.timeout(20_000), credentials: 'omit' });
   if (res.status === 401) throw new SignedOut('signed out');
   if (!res.ok) throw Object.assign(new Error(`the home said ${res.status}`), { status: res.status });
@@ -136,13 +136,13 @@ export const asker = (home, token, get = globalThis.fetch.bind(globalThis)) => a
 
 /** A row the home turned down is offered again this much later, or as soon as it changes. */
 const AGAIN = 24 * 3600_000;
-/** The home's own words for a row it can't keep or hasn't got (home/server.js). Any other no is trouble on the way, and passes. */
+/** The home's own words for a row it can't keep or hasn't got (home/server.ts). Any other no is trouble on the way, and passes. */
 const aboutTheRow = (status) => [400, 404, 413].includes(status);
 /** So many rows in a row the home fails at is the home, not the rows. The next round starts with the others, in case it was the rows. */
 const ENOUGH = 3;
 
-/** Everything the home holds for this person, by name, without what is in it. @returns {Promise<Map<string, {kind: string, id: string, changed: number, seq: number, gone: number|null}>>} */
-export async function look(ask) {
+/** Everything the home holds for this person, by name, without what is in it. */
+export async function look(ask)                                                                                                    {
   const holds = new Map();
   for (let after = 0; ;) {
     const page = await (await ask(`/since/${after}`)).json();
@@ -159,15 +159,10 @@ export async function look(ask) {
  * seen to hold, never what this device remembers sending: a home that was emptied, or put back to an older day, gets it all
  * again. The look itself only ever adds: the home refuses an older copy over a newer one, and where a newer one comes in from
  * another device, what was here stays beside it (`before`, one back, on this device only).
- * @param {object} o
- * @param {ReturnType<typeof asker>} o.ask @param {Storage} o.storage @param {number} o.person
- * @param {Record<'ride'|'lift', ReturnType<typeof import('../saved.js').records>>} o.rows null where the browser keeps none
- * @param {() => boolean} o.busy a ride or a lift is on: asked before each row
- * @param {(kind: string, row: object, had: object|null) => void} [o.came] a row from another device was just saved here
- * @returns {Promise<{did: 'all'|'part'|'stopped'|'later'|'signed-out', sent: number, got: number, why?: string}>} part: all but what the home turned down, can't hand over,
+ * @returns part: all but what the home turned down, can't hand over,
  *   or was sent and then not seen there; sent: without those
  */
-export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }) {
+export async function sync({ ask, storage, person, rows, busy, came = () => {}, now = Date.now }                                                                                                                                                                                                                                                             )                                                                                                       {
   const mark = markOf(storage, person);
   mark.had ??= {};
   const met = (name, changed) => { mark.had[name] = Math.max(changed, mark.had[name] ?? 0); };
@@ -190,8 +185,8 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
   };
   const n = { sent: 0, got: 0 };
   const kinds = Object.keys(TRAVELS).filter((k) => rows[k]);
-  /** What is here: enough of each row to compare, not its readings. @type {Map<string, {kind: string, id: number, discarded?: number, changed: number}>} */
-  const here = new Map();
+  /** What is here: enough of each row to compare, not its readings. */
+  const here                                                                               = new Map();
   const partly = []; // kinds with a row or more this device can't read just now
   const unread = []; // kinds this device can't read at all: nothing is known of them
   const count = () => { if (!unread.length) mark.only = [...here.values()].filter((r) => !r.discarded && !isOnline(mark, r.kind, r)).length; };
@@ -207,7 +202,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
     mark.after = Math.min(mark.after, last()); // a home put back counts from lower again
   };
   const last = () => Math.max(0, ...[...holds.values()].map((r) => r.seq));
-  const end = (did, why) => {
+  const end = (did, why ) => {
     if (did === 'all') delete mark.failed;
     keep(did === 'all' || did === 'part');
     if (full && (did === 'all' || did === 'part')) return { did: 'later', ...n, why: 'no room for the note' };
@@ -329,7 +324,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
       missed = true;
       return null;
     };
-    for (const [name, { kind, id, changed, gone }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
+    for (const [name, { kind, id, changed, gone, seq }] of inTurn([...holds].sort(([, a], [, b]) => a.seq - b.seq))) {
       // a version this device sent, or already took in, isn't news: one since taken off the phone must not come back
       if (!rows[kind] || unread.includes(kind) || mark.had[name] >= changed) continue;
       if (gone && partly.includes(kind) && here.has(name)) { // what it set is worked out again from the others, and one of them can't be read: later
@@ -349,7 +344,7 @@ export async function sync({ ask, storage, person, rows, busy, came = () => {}, 
           if (row) { // a discard of something this device never had needs nothing
             await rows[kind].put(row, { changed, came: true });
             here.set(name, { kind, id: Number(id), changed, ...(row.discarded && { discarded: row.discarded }) });
-            try { came(kind, row, mine); } catch { /* no room for what it sets beside it: the workout itself is here */ }
+            try { came(kind, row, mine, seq); } catch { /* no room for what it sets beside it: the workout itself is here */ }
             n.got += 1;
           }
         }

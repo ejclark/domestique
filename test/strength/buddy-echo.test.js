@@ -1,4 +1,4 @@
-// The buddy's own voice in the microphone, taken out word by word (buddy-echo.js). Two ways to be wrong: losing the
+// The buddy's own voice in the microphone, taken out word by word (buddy-echo.ts). Two ways to be wrong: losing the
 // lifter's words (the first voice ride) and answering our own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

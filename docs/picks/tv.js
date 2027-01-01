@@ -1,6 +1,6 @@
 /**
  * What the big screen does, with no screen in it (docs/picks/README.md): what is up, what waits, and what gets written down
- * when he says something. screen.js draws it; test/local/tv.test.js runs it in Node.
+ * when he says something. screen.js draws it; test/local/tv.test.ts runs it in Node.
  *
  * The one promise: nothing that arrives by itself ever takes the screen while something is on it. It waits in line. Only a
  * hand does that: a key, a click, or show().

@@ -1,5 +1,5 @@
 /**
- * The made-up people who go through the whole first workout (first-lift.mjs), and the one engine that lives it for them in the page.
+ * The made-up people who go through the whole first workout (first-lift.mts), and the one engine that lives it for them in the page.
  *
  * Each does ordinary things to an ordinary body: they pick the weight up, lie down, do so many reps, put it down, get their breath.
  * What they really did is written down beside what the app kept, so a rep or a weight that comes out wrong is found by arithmetic
@@ -44,15 +44,15 @@ export const LIFTERS = {
     '8:rest': [[13, 'got twelve'], [19, 'I mean ten', { reps: 10 }]], '10:rest': [[15, 'I used twenty five'], [23, 'no, I used twenty', { used: 20 }]] } },
 };
 
-/** One of endless ordinary people, the same for the same seed: a body, a pace, and a few things that happen. @param {number} seed */
-export function anyone(seed) {
+/** One of endless ordinary people, the same for the same seed: a body, a pace, and a few things that happen. */
+export function anyone(seed        ) {
   let a = seed * 2654435761 >>> 0;
   const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const from = (lo, hi, by = 1) => lo + Math.round((rnd() * (hi - lo)) / by) * by;
   const one = (list) => list[Math.floor(rnd() * list.length)];
-  const says = {};
-  const breaks = {};
-  const away = {};
+  const says        = {};
+  const breaks        = {};
+  const away        = {};
   const add = (at, line) => { (says[at] ??= []).push(line); says[at].sort((x, y) => x[0] - y[0]); };
   const talk = ['what is next', 'how long is left', 'two left', 'that was heavy', 'more time', '!not now I am busy', '!yes ten minutes', 'say that again', 'the seven looked small', 'I would like it darker', 'three was too loud'];
   for (let n = from(3, 9); n; n -= 1) add(`${from(1, 14)}:${rnd() < 0.7 ? 'rest' : 'set'}`, [from(1, 60), one(talk)]);
@@ -72,8 +72,8 @@ export async function live(o) {
   const g = (window.gym ??= { ...o.carry, saysAt: r.says.length, did: {}, key: '' });
   const p = o.lifter;
   const now = () => Math.round((r.now() - g.from) / 100) / 10;
-  const note = (who, what, more) => g.log.push({ s: now(), who, what, ...more });
-  const say = (words, { again = false } = {}) => {
+  const note = (who, what, more ) => g.log.push({ s: now(), who, what, ...more });
+  const say = (words, { again = false }                      = {}) => {
     const line = words.startsWith('!') ? words.slice(1) : words;
     note(words.startsWith('!') ? 'SAYS TO SOMEONE ELSE' : 'SAYS', line, again ? { again } : {});
     if (p.deaf) return;
@@ -155,7 +155,7 @@ export async function live(o) {
 
     const s = (r.now() - (g.since ?? r.now())) / 1000;
     const talking = speechSynthesis.speaking;
-    const once = (id, at, fn) => { if (s < at || g.did[id]) return false; g.did[id] = r.now(); fn?.(); return true; };
+    const once = (id, at, fn ) => { if (s < at || g.did[id]) return false; g.did[id] = r.now(); fn?.(); return true; };
     /** A line the coach should act on: said again if nothing came of it, and in the end by hand, which costs a walk to the laptop. */
     const tell = (id, at, words2, tap) => {
       if (!(id in g.did)) { if (s >= at && (p.over || !talking)) { g.did[id] = r.now(); g.did[`${id}n`] = 1; say(words2); } return; }

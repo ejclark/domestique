@@ -5,8 +5,8 @@
  */
 const FAINT = /border-bottom:[^;}]*\b(?:dotted|dashed)\s+var\(--(?:rule|edge|track|muted)\)|text-decoration(?:-color)?:[^;}]*\b(?:dotted|dashed)\b[^;}]*var\(--(?:rule|edge|track|muted)\)/g;
 
-/** Every dotted or dashed line under something, in a color made for what is not read. @param {string} code a file of the app @returns {{line: number, what: string}[]} */
-export function look(code) {
+/** Every dotted or dashed line under something, in a color made for what is not read. @param code a file of the app */
+export function look(code        )                                 {
   return [...code.matchAll(FAINT)].map((m) => ({ line: code.slice(0, m.index).split('\n').length, what: `${code.slice(code.lastIndexOf('}', m.index) + 1, m.index).split('{')[0].trim().slice(-60)}: ${m[0]}` }));
 }
 

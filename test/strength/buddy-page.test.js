@@ -1,6 +1,6 @@
 /**
  * The gym buddy on the page: a real workout driven by a stand-in recogniser and voice, against the page's own wiring
- * (page-dom.js). The clock is Node's, so a whole session takes milliseconds. The key and the replies are made up.
+ * (page-dom.ts). The clock is Node's, so a whole session takes milliseconds. The key and the replies are made up.
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,12 +18,14 @@ globalThis.speechSynthesis = {
   speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
 };
-globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+globalThis.SpeechSynthesisUtterance = class {
+                   constructor(t) { this.text = t; } };
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
+                                                 
   constructor() { super(); recs.push(this); }
-  start() { this.onstart?.(); }
-  abort() { this.aborted = true; this.onend?.(); }
+  start() { this.onstart?.(); this.room = setInterval(() => this.onsoundstart?.(), 5000); } // a room is never still: a session that hears nothing at all is replaced (talk-listen.ts DEAD_MS)
+  abort() { this.aborted = true; clearInterval(this.room); this.onend?.(); }
 };
 const asked = [];
 globalThis.fetch = async (url, o) => {
@@ -152,7 +154,7 @@ test('Show me never opens the microphone', async () => {
   assert.equal(recs.length, 1);
 });
 
-test('a set done early, and End workout pressed before "did you get them all?" is answered: the number it writes down is said', async () => {
+test('a set done early, and End workout pressed before "did you get them all?" is answered: it puts no number down by itself, and the last screen asks', async () => {
   $('again').click();
   $('listen').checked = true;
   $('listen').change();
@@ -168,7 +170,8 @@ test('a set done early, and End workout pressed before "did you get them all?" i
   $('finish').click();
   await advance(30000);
   assert.equal($('summary').hidden, false);
-  assert.match(said.slice(from).join(' '), /I'll (keep|put) \d+ reps for that set\./, said.slice(from - 3).join(' | '));
+  assert.doesNotMatch(said.slice(from).join(' '), /I'll (keep|put) \d+ reps/);
+  assert.equal($('sum-open').hidden, false, 'it asks how many that was');
 });
 
 test('Q: I take two minutes to get ready for a new lift. Is how deep to go still there to read?', async () => {

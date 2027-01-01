@@ -28,7 +28,7 @@ for try in 1 2 3 4 5; do
   fi
   if [ "$mode" = deploy ]; then
     rm -rf "deploy/$sha"; mkdir -p "deploy/$sha"; cp -a "$src"/. "deploy/$sha/"
-    for old in $(node "$here/run.mjs" index deploy/index.json "$sha" "${GITHUB_RUN_ID:-}"); do
+    for old in $(node "$here/run.mts" index deploy/index.json "$sha" "${GITHUB_RUN_ID:-}"); do
       valid "$old" && rm -rf "deploy/$old"
     done
   elif [ "$mode" = control ]; then

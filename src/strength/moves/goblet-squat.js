@@ -7,7 +7,7 @@
  * squatting down over the middle of the foot. The dumbbell stays at one
  * spot on the chest the whole way (chest() below). Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { dumbbell, leg, arm, add, rad } from '../figure.js';
 import { tween } from '../tween.js';
@@ -18,13 +18,13 @@ const pose = (hip, lean, wrist, more = {}) => ({ hip, lean, head: 0, ...more, le
 
 /** The hands' one spot on the chest: 15 in front of the shoulder joint and 7 below it, measured along the trunk, so the weight never climbs or slides. */
 const chest = (hip, lean) => { const [s, c] = [Math.sin(rad(lean)), Math.cos(rad(lean))]; return add(hip, [48 * s + 15 * c - 7 * s, -48 * c + 15 * s + 7 * c]); };
-const held = (hip, lean, more) => pose(hip, lean, chest(hip, lean), more);
+const held = (hip, lean, more ) => pose(hip, lean, chest(hip, lean), more);
 const start = held([102, 97.3], 2);
 // elbows by the insides of the knees, weight over the middle of the foot
 const bottom = held([87, 142], 28, { head: -14 });
 // held upright, palms half under the top plate (dial fully clicked in so the
 // plates are locked): the hands sit just under the bell's top head
-const bell = (w, faint) => dumbbell(add(w, [2, 11]), { deg: 90, faint, cup: true });
+const bell = (w, faint ) => dumbbell(add(w, [2, 11]), { deg: 90, faint, cup: true });
 // picking it up and setting it down: knees bent, back flat, the bell standing on its end on the floor
 const floorPick = pose([78, 140], 42, [130, 153], { head: -6 });
 

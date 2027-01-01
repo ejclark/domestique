@@ -1,5 +1,5 @@
 /**
- * Paused, on every ride view (src/paused.js, paused.css): the sign stands on the bar and the time on the bar waits; nothing on the
+ * Paused, on every ride view (src/paused.ts, paused.css): the sign stands on the bar and the time on the bar waits; nothing on the
  * screen asks for watts from somebody standing still; and nothing is lost: whatever a finger could reach while riding it still
  * reaches, in the same place and no smaller, and the \u00b1 still changes the target. Eric, Dec 23, disliked losing "access to do this
  * thing". Then pedaling ends the pause, and its seconds are on the clock. The legs keep turning at first, on target, because that
@@ -56,7 +56,7 @@ export const pausedScenario = {
     /** Real time, for what the page animates by itself. */
     const settled = () => p.waitFor(`document.querySelector('main.ride').getAnimations({ subtree: true }).every((a) => !['rise', 'effort-up'].includes(a.animationName) || a.playState !== 'running')`, 'the view to settle');
     const each = async (look) => {
-      const out = {};
+      const out        = {};
       while (await p.evaluate(`!document.querySelector('[data-view-step="-1"]').disabled`)) { await p.tap('[data-view-step="-1"]'); await run(200); }
       for (;;) {
         await run(1200);

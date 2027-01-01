@@ -1,14 +1,14 @@
 /**
  * Dumbbell hip thrust: the beginner's first hip thrust (the EZ-bar one is
  * the harder step after it). The same thrust as the EZ-bar one (poses,
- * bench against the wall and rep cards shared from ez-hip-thrust.js), one
+ * bench against the wall and rep cards shared from ez-hip-thrust.ts), one
  * dumbbell lying across the hip crease on a folded towel, a hand on each
  * end. Getting in and out is drawn: from the floor beside you onto the
  * thighs while sitting, rolled up to the hips, then the shoulder blades go
  * onto the bench edge; at the end it rolls back down onto the thighs.
  * The hands hold it by its ends (the plates), so the dial is shake-tested
  * first. Move file format: docs/strength-moves.md. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { add, dumbbell } from '../figure.js';
 import { ghostPose, towel, cloth, kitNote } from '../figure-legs.js';

@@ -17,6 +17,7 @@ const BAND = [0.15, 0.9]; // Hz: 9 to 54 breaths a minute
 const CLEAR = 3; // peak must stand this far above the band's average
 
 export class BreathRate {
+                                              
   constructor() {
     this.beats = []; // [time ms, rr ms]
     this.smoothed = null;
@@ -24,10 +25,8 @@ export class BreathRate {
 
   /**
    * Add RR intervals that arrived at `now`, spaced back from it.
-   * @param {number[]} rrMs
-   * @param {number} now
-   */
-  push(rrMs, now) {
+   * */
+  push(rrMs          , now        ) {
     let t = now;
     const stamped = [];
     for (let i = rrMs.length - 1; i >= 0; i--) {
@@ -42,10 +41,8 @@ export class BreathRate {
 
   /**
    * Breaths a minute, smoothed, or null when there isn't a clear rhythm.
-   * @param {number} now
-   * @returns {number|null}
-   */
-  rate(now) {
+   * */
+  rate(now        )              {
     const start = now - WINDOW_S * 1000;
     const pts = this.beats.filter(([t]) => t >= start - 2000);
     if (pts.length < WINDOW_S * 1.2 || pts[0][0] > start) return (this.smoothed = null);
@@ -87,12 +84,11 @@ export class BreathRate {
 /**
  * RR intervals for one simulated second: a heart rate with a breathing
  * rhythm in it, for the demo ride.
- * @param {number} hr bpm
- * @param {number} breaths breaths a minute
- * @param {number} sec seconds into the ride
- * @returns {number[]}
- */
-export function demoRr(hr, breaths, sec) {
+ * @param hr bpm
+ * @param breaths breaths a minute
+ * @param sec seconds into the ride
+ * */
+export function demoRr(hr        , breaths        , sec        )           {
   const out = [];
   const base = 60000 / hr;
   let t = sec * 1000;

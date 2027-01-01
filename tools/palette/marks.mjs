@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * The family (docs/palette.md): every icon of the garage, drawn with the one brush of src/hand.js, and the two passes of paint. Shapes only: a page gives each its color
+ * The family (docs/palette.md): every icon of the garage, drawn with the one brush of hand.ts, and the two passes of paint. Shapes only: a page gives each its color
  * by its job. Change a stroke here, run it, and every place follows.
- *   node tools/palette/marks.mjs           writes marks.css and icons/marks/*.png
- *   node tools/palette/marks.mjs --check   exit 1 when they no longer are what this file draws (a test asks the same)
+ *   node tools/palette/marks.mts           writes marks.css and icons/marks/*.png
+ *   node tools/palette/marks.mts --check   exit 1 when they no longer are what this file draws (a test asks the same)
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { hull, nibOf, path, sweep } from '../../src/hand.js';
+import { hull, nibOf, path, sweep } from './hand.js';
 import { passOf, png } from './paint.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -38,12 +38,12 @@ export const svgOf = ({ polys, cut, over, hole }, id = 'c') => (hole ? `<svg xml
 export const PAINT = { pass: { long: 300, wide: 92, rise: 0.2, bow: 0.04, dry: 0.55, seed: 12 }, stroke: { long: 860, wide: 38, rise: 0.012, bow: 0.006, dry: 0.4, seed: 3 } };
 
 export function files() {
-  const css = `/* Written by tools/palette/marks.mjs: don't edit it here. Shapes only, each used as a mask in the color of its job (docs/palette.md).\n${Object.entries(ICONS).map(([k, v]) => `   --mark-${k}: ${v.job}`).join('\n')}\n   --paint-pass, --paint-stroke: finished; the short pass on one lift, the long one under what is finished whole */\n:root {\n${Object.entries(ICONS).map(([k, v]) => `  --mark-${k}: ${url(svgOf(v))};`).join('\n')}\n${Object.keys(PAINT).map((k) => `  --paint-${k}: url("icons/marks/${k}.png");`).join('\n')}\n}\n`;
+  const css = `/* Written by tools/palette/marks.mts: don't edit it here. Shapes only, each used as a mask in the color of its job (docs/palette.md).\n${Object.entries(ICONS).map(([k, v]) => `   --mark-${k}: ${v.job}`).join('\n')}\n   --paint-pass, --paint-stroke: finished; the short pass on one lift, the long one under what is finished whole */\n:root {\n${Object.entries(ICONS).map(([k, v]) => `  --mark-${k}: ${url(svgOf(v))};`).join('\n')}\n${Object.keys(PAINT).map((k) => `  --paint-${k}: url("icons/marks/${k}.png");`).join('\n')}\n}\n`;
   return { 'marks.css': Buffer.from(css), ...Object.fromEntries(Object.entries(PAINT).map(([k, o]) => [`icons/marks/${k}.png`, png(passOf(o))])) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const all = Object.entries(files()); let off = 0; mkdirSync(join(ROOT, 'icons/marks'), { recursive: true });
-  for (const [f, now] of all) { if (process.argv.includes('--check')) { let was = null; try { was = readFileSync(join(ROOT, f)); } catch { /* missing */ } if (!was?.equals(now)) { off += 1; console.log(`${f} is not what tools/palette/marks.mjs draws`); } } else { writeFileSync(join(ROOT, f), now); console.log(f, now.length); } }
+  for (const [f, now] of all) { if (process.argv.includes('--check')) { let was = null; try { was = readFileSync(join(ROOT, f)); } catch { /* missing */ } if (!was?.equals(now)) { off += 1; console.log(`${f} is not what tools/palette/marks.mts draws`); } } else { writeFileSync(join(ROOT, f), now); console.log(f, now.length); } }
   process.exitCode = off ? 1 : 0;
 }

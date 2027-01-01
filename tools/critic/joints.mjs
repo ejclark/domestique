@@ -4,8 +4,8 @@
  * ten questions about the picture had not. Most of that needs no eyes: the 3D lifter knows where its joints are, so plain code holds them to measured people.
  * What needs eyes gets the centers of the joints and the line of the spine drawn over the picture.
  *
- *   node tools/critic/joints.mjs goblet-squat --root <checkout with src/lifter3d> [--look]     what code finds; --look also draws, and prints the line for a fresh helper
- *   node tools/critic/joints.mjs record                                                        what the helper saw
+ *   node tools/critic/joints.mts goblet-squat --root <checkout with src/lifter3d> [--look]     what code finds; --look also draws, and prints the line for a fresh helper
+ *   node tools/critic/joints.mts record                                                        what the helper saw
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,9 +28,8 @@ const lean = (up) => (Math.atan2(-up[0], up[1]) * 180) / Math.PI;
 /**
  * What the joints say against people. leans: the lean of S2, L2 and T11 in degrees at even steps of the way. hips: the middles of both hip joints, front: how far the skin over
  * the front of the hip bone lies ahead of the joint, both in meters, the body standing at rest. fold: how far hips and knees both fold at the deepest frame.
- * @param {{leans: number[][], hips: number[][], front: number, fold: number, stands: boolean}} o
- */
-export function against({ leans, hips, front, fold, stands }) {
+ * */
+export function against({ leans, hips, front, fold, stands }                                                                                     ) {
   const out = [], bend = (a, b) => { const v = leans.map((l) => l[a] - l[b]); return Math.max(...v) - Math.min(...v); }, few = (v, p) => v < p.mean - 2 * p.sd;
   if (stands && fold > DEEP) {
     const low = bend(0, 1), mid = bend(1, 2);
@@ -107,7 +106,7 @@ async function main(argv) {
   const lines = [];
   for (const id of ids) {
     const r = await read(root, id), found = against(r); lines.push(`${id}: ${found.length ? '' : 'joints and back hold'}`, ...found.map((f) => `  ${f}`));
-    if (look) { rmSync(DIR, { recursive: true, force: true }); draw(root, id, r.k); writeFileSync(answer, '{}'); writeFileSync(join(DIR, 'ask.md'), jointsPrompt({ id, dir: DIR, out: answer })); lines.push(`One fresh helper that can read pictures and nothing else (Agent tool, subagent_type "statusline-setup"), with this and no other word:\n  This is not a status line job: ignore that part. Read ${join(DIR, 'ask.md')} and do exactly what it says.\nThen: node tools/critic/joints.mjs record`); }
+    if (look) { rmSync(DIR, { recursive: true, force: true }); draw(root, id, r.k); writeFileSync(answer, '{}'); writeFileSync(join(DIR, 'ask.md'), jointsPrompt({ id, dir: DIR, out: answer })); lines.push(`One fresh helper that can read pictures and nothing else (Agent tool, subagent_type "statusline-setup"), with this and no other word:\n  This is not a status line job: ignore that part. Read ${join(DIR, 'ask.md')} and do exactly what it says.\nThen: node tools/critic/joints.mts record`); }
   }
   return lines.join('\n');
 }

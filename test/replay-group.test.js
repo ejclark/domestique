@@ -1,7 +1,7 @@
 /**
- * Group ride replay (tools/replay/group.mjs): several personas ride one
+ * Group ride replay (tools/replay/group.mts): several personas ride one
  * workout together, each scored on its own ride and on whether the group
- * panel (duo.js) told it clearly where its partners were.
+ * panel (duo.ts) told it clearly where its partners were.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -10,12 +10,12 @@
  * - order:   heart rate comes first unless the target is in watts (his rule, Dec 22).
  * Parts are found by role, tag, words and place, never by one id, so an old commit's screen can be judged too. A finding
  * says how sure it is: "high" is a fault, "low" is worth a look. Clipped, overlapping
- * and off-centre text stay with check.mjs. Cut after an exam on old screens: uneven rows, and text running into a drawing.
+ * and off-centre text stay with check.mts. Cut after an exam on old screens: uneven rows, and text running into a drawing.
  *
- *   node tools/layout/screen-checks.mjs            # today's screens, three at a time
- *   node tools/layout/screen-checks.mjs --json     # {pass, seconds, results: [{id, findings}]}
- *   node tools/layout/screen-checks.mjs --shots <folder>    # and a picture of each
- *   node tools/layout/screen-checks.mjs --planted  # Pause on Overview as it is, then with each fault of PLANTED: only those may fail
+ *   node tools/layout/screen-checks.mts            # today's screens, three at a time
+ *   node tools/layout/screen-checks.mts --json     # {pass, seconds, results: [{id, findings}]}
+ *   node tools/layout/screen-checks.mts --shots <folder>    # and a picture of each
+ *   node tools/layout/screen-checks.mts --planted  # Pause on Overview as it is, then with each fault of PLANTED: only those may fail
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +24,7 @@ import { findChrome, serve, launch, Cdp } from '../e2e/run.mjs';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { rideSpec, EPOCH } from '../pixel-eval/shoot.mjs';
 import { storageFor, RIDE, AT } from '../deploy-shots/shots.mjs';
+import { notebook } from '../pieces/note.mjs';
 import { ROOM } from './check.mjs';
 
 /** Every threshold, with its reason. Lengths in CSS px on a 412 px wide phone unless they are shares. */
@@ -40,6 +41,8 @@ export const LIMITS = {
   answer: 300,
   /** What the Paused sign takes from the foot of the drawing: 72 and the 8 over it (paused.css), the picture Eric said yes to on Dec 25. */
   sign: 80,
+  /** The 8 of it that the coach's strip had already taken, when that one stands between the drawing and the bar. */
+  signAir: 8,
 };
 
 /** In-page: window.__screen() returns the snapshot; it also remembers the control last tapped. */
@@ -63,7 +66,7 @@ export const PROBE = `(() => {
       for (const o of document.elementsFromPoint(b.l + (b.r - b.l) * fx, b.t + (b.b - b.t) * fy)) {
         if (o === e || o.contains(e) || e.contains(o)) break;
         if (o instanceof SVGElement) continue;
-        const s = getComputedStyle(o);
+        const s = getComputedStyle(o); if (s.opacity === '0') continue; /* a phone's own list, clear, over the number it changes */
         if (alpha(s.backgroundColor) > 0.6 || /gradient|url/.test(s.backgroundImage)) { hits++; by.set(o, (by.get(o) ?? 0) + 1); break; }
       } }
     if (!hits) return null;
@@ -76,7 +79,7 @@ export const PROBE = `(() => {
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const own = new Map();
     while (walk.nextNode()) { const t = walk.currentNode; const e = t.parentElement; if (t.data.trim() && !/^(SCRIPT|STYLE|TITLE|DESC|OPTION|NOSCRIPT|TEMPLATE)$/i.test(e.tagName)) own.set(e, [...(own.get(e) ?? []), t]); }
     for (const [e, nodes] of own) {
-      if (!seen(e)) continue;
+      if (!seen(e) || getComputedStyle(e).clipPath === 'inset(50%)') continue; /* words for a screen reader cover nothing and are covered by nothing */
       const range = document.createRange(); range.setStart(nodes[0], 0); range.setEnd(nodes.at(-1), nodes.at(-1).data.length);
       const r = range.getBoundingClientRect(); if (r.width < 1) continue; const shown = cut(e, r); const b = shown ?? { l: r.left, t: r.top, r: r.right, b: r.bottom }; /* scrolled out of its box: kept, as off screen */
       const s = getComputedStyle(e); const svg = e instanceof SVGElement; const m = svg ? e.getScreenCTM() : null;
@@ -186,18 +189,19 @@ const shift = (a, b, dy) => { const xs = [b.l - a.l, b.r - a.r, (b.l + b.r - a.l
 /**
  * The one move that Pause is meant to make: Overview's last group of numbers (the heart, or the watts on a ride coached by heart
  * rate) goes up by the sign's own height, all of it together. The group is every word from the lower of the two labels down to the
- * bar. One of them left behind, gone, or at any other distance, and none of it is excused; its number goes along, whatever it reads. @returns {Set<number>} the parts it excuses
+ * bar. One of them left behind, gone, or at any other distance, and none of it is excused; its number goes along, whatever it reads. @returns the parts it excuses
  */
-export function raisedBySign(a, b) {
+export function raisedBySign(a, b)              {
   const sign = (s) => s.texts.some((t) => t.on && !t.svg && t.say === 'Paused');
   const label = a.texts.filter((t) => t.on && t.svg && /^(heart|power)\b/i.test(t.say)).sort((p, q) => q.t - p.t)[0];
   const bar = a.controls.find((c) => c.on && /^pause\b/i.test(c.name));
   if (sign(a) || !sign(b) || !label || !bar || a.y !== b.y) return new Set();
   const last = a.texts.filter((t) => t.on && t.svg && steady(t) && t.t >= label.t - 1 && t.b <= bar.t);
   const now = new Map(pairs(a.texts.filter((t) => t.on), b.texts.filter((t) => t.on), (t) => plain(t.say)).map(([p, q]) => [p.uid, q])); // by its words where the drawing was made anew
-  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + LIMITS.sign), Math.abs(q.b - p.b + LIMITS.sign), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
+  const by = LIMITS.sign - (a.texts.some((t) => t.on && !t.svg && t.t > label.t && t.b <= bar.t) ? LIMITS.signAir : 0);
+  const rose = (p) => { const q = now.get(p.uid); return q?.say === p.say && Math.max(Math.abs(q.t - p.t + by), Math.abs(q.b - p.b + by), Math.abs(q.l - p.l), Math.abs(q.r - p.r)) <= 1; };
   const big = footNumber(a); const up = big && now.get(big.uid);
-  return new Set(last.every(rose) && (!big || (up && Math.abs(up.t - big.t + LIMITS.sign) <= 1)) ? [...last, ...(big ? [big] : [])].map((p) => p.uid) : []);
+  return new Set(last.every(rose) && (!big || (up && Math.abs(up.t - big.t + by) <= 1)) ? [...last, ...(big ? [big] : [])].map((p) => p.uid) : []);
 }
 /** The big number at the foot of Overview: judged with the words, so that its label can't be left without it. */
 const footNumber = (s) => s.texts.filter((t) => t.on && t.svg && !t.ctl && NUMBER.test(t.say) && t.size >= 40).sort((p, q) => q.t - p.t)[0];
@@ -300,7 +304,7 @@ export function judgeOrder(s) {
 /** Every check on one screen. */
 export const judgeStill = (s) => [judgeNear, judgeCovered, judgeDialogs, judgeFirst, judgeOrder].flatMap((f) => f(s));
 /** Every check on a change; `acted` when a rider tapped or spoke. */
-export const judgeChange = (a, b, { drift = a, soon = b, acted = Boolean(b.tapped) } = {}) => [...judgeMoves(a, b, drift), ...judgeWayBack(a, b), ...(acted ? judgeAnswers(a, b, soon) : [])];
+export const judgeChange = (a, b, { drift = a, soon = b, acted = Boolean(b.tapped) }                                           = {}) => [...judgeMoves(a, b, drift), ...judgeWayBack(a, b), ...(acted ? judgeAnswers(a, b, soon) : [])];
 
 /** A snapshot of an open page (moving parts brought to rest first), as plain data for the judges. */
 export async function snap(p) {
@@ -358,7 +362,11 @@ export const PLANTED = {
 /** Pause on Overview, coached by power and by heart rate, as it is and with each planted fault. */
 export const PLANTED_WALKS = ['power', 'hr'].flatMap((ride) => [['as it is', ''], ...Object.entries(PLANTED)].map(([what, css]) => ({ ride, stops: [
   { id: `${ride}, start: ${what}`, go: `${view('overview')}; const s = document.createElement('style'); s.textContent = ${JSON.stringify(css)}; document.head.append(s)` },
-  { id: `${ride}: ${what}`, go: '#pause', change: true }] })));
+  { id: `${ride}: ${what}`, go: '#pause', change: true }] })))
+  // the coach's strip is up, a few px from where one more step fits: the sign was measured 8 px too high, and the steps shrank a second after Pause (seen live, Dec 29)
+  .concat(['power', 'hr'].map((ride) => ({ ride, coach: true, height: 850, stops: [{ id: `${ride}, start: the coach is on`, go: view('overview') }, { id: `${ride}, start: hushed`, go: `window.hear('quiet')`, wait: 3000 },
+    { id: `${ride}, start: the coach answers in words`, go: `window.hear('how am I doing')` },
+    { id: `${ride}, while the coach speaks: as it is`, go: '#pause', change: true }] })));
 /** What went wrong in them: a fault nobody saw, or a finding with nothing planted. */
 export const plantedMisses = (results) => results.filter((r) => !/, start: /.test(r.id) && (fresh(r).some((f) => f.check === 'moves') === / as it is$/.test(r.id))).map((r) => r.id);
 
@@ -367,9 +375,9 @@ export const fresh = (r, known = KNOWN) => r.findings.filter((f) => f.sure === '
 
 /** A button may take this long to come, seconds of the page's own clock: the way into a set counts down. */
 const UNTIL_THERE = 60;
-/** One walk: open its page, then each stop. @returns {Promise<Array<{id: string, findings: object[]}>>} */
-async function walk(cdp, base, w, stills, shots) {
-  const p = await cdp.page({ metrics: ROOM, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
+/** One walk: open its page, then each stop. */
+async function walk(cdp, base, w, stills, shots, pieces)                                                  {
+  const p = await cdp.page({ metrics: { ...ROOM, height: w.height ?? ROOM.height }, touch: true, userAgent: 'screen-checks', platform: 'Linux' });
   try {
     const storage = { ...(w.seed === 'none' ? {} : storageFor(w.ride === 'hr' ? 'hr' : 'ride', 'night')), ...(w.coach ? { 'ride-coach:claude': 'sk-ant-made-up' } : {}), ...w.storage };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: harnessSource({ epoch: EPOCH, storage }) });
@@ -392,6 +400,7 @@ async function walk(cdp, base, w, stills, shots) {
       await p.evaluate(`window.__px.advance(${wait - LIMITS.answer}, 50).then(() => true)`);
       const now = await snap(p);
       findings.push(...judgeStill(now));
+      await pieces.look(p, s.id);
       if (s.change) findings.push(...judgeChange(last, now, { drift, soon, acted: Boolean(s.spoke) || Boolean(s.go) && !/[('"]/.test(s.go) }));
       if (shots) writeFileSync(join(shots, `${s.id.replace(/\W+/g, '-')}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
       last = now; stills.set(s.id, now); out.push({ id: s.id, findings: findings.filter((f, i) => findings.findIndex((x) => x.check === f.check && x.what === f.what) === i) });
@@ -400,19 +409,19 @@ async function walk(cdp, base, w, stills, shots) {
   } finally { await p.close(); }
 }
 
-/** Every walk, three at a time. @returns {Promise<{pass: boolean, seconds: number, results: Array<{id: string, findings: object[]}>} | {skipped: string}>} */
-export async function screens({ chrome = findChrome(), walks = WALKS, base, shots } = {}) {
+/** Every walk, three at a time. */
+export async function screens({ chrome = findChrome(), walks = WALKS, base, shots }                                                         = {})                                                                                                                                {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const t0 = Date.now(); const local = base ? null : await serve(); const browser = await launch(chrome); const cdp = await Cdp.open(browser.ws);
-  const stills = new Map(); const done = [];
+  const stills = new Map(); const done = []; const pieces = notebook();
   try {
     let next = 0;
-    await Promise.all(Array.from({ length: 3 }, async () => { while (next < walks.length) { const i = next++; done[i] = await walk(cdp, base ?? local.url, walks[i], stills, shots); } }));
+    await Promise.all(Array.from({ length: 3 }, async () => { while (next < walks.length) { const i = next++; done[i] = await walk(cdp, base ?? local.url, walks[i], stills, shots, pieces); } }));
   } finally { cdp.ws.close(); await browser.stop(); local?.close(); }
   const results = done.flat();
   // two pages, so no element is the same one: match by words
   for (const s of walks.flatMap((w) => w.stops)) if (s.against && stills.has(s.against)) results.find((r) => r.id === s.id).findings.push(...judgeMoves(stills.get(s.against), elsewhere(stills.get(s.id))).map((f) => ({ ...f, what: `${f.what} (against ${s.against})` })));
-  return { pass: results.every((r) => fresh(r).length === 0), seconds: Math.round((Date.now() - t0) / 1000), results };
+  return { pass: results.every((r) => fresh(r).length === 0), seconds: Math.round((Date.now() - t0) / 1000), results, pieces };
 }
 /** The same snapshot with element numbers no other page has. */
 export const elsewhere = (s) => ({ ...s, texts: s.texts.map((t) => ({ ...t, uid: -t.uid, ctl: -t.ctl })), controls: s.controls.map((c) => ({ ...c, uid: -c.uid })) });

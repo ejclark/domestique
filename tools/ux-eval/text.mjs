@@ -8,8 +8,8 @@
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', ndash: '–', mdash: '—', times: '×', minus: '−', hellip: '…', rarr: '→', larr: '←', uarr: '↑', darr: '↓', deg: '°' };
 
-/** Decode the HTML entities the app writes. @param {string} s */
-export function decode(s) {
+/** Decode the HTML entities the app writes. */
+export function decode(s        ) {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1)));
     return ENT[e.toLowerCase()] ?? m;
@@ -19,10 +19,8 @@ export function decode(s) {
 /**
  * SVG to lines of text: every <text> (with its <title> in brackets), grouped
  * into rows by y (within 6 units) and read left to right.
- * @param {string} svg
- * @returns {string}
- */
-export function svgToText(svg) {
+ * */
+export function svgToText(svg        )         {
   const items = [];
   const re = /<text\b([^>]*)>([\s\S]*?)<\/text>/g;
   let m;
@@ -50,10 +48,9 @@ export function svgToText(svg) {
  * rider's prompt reads as the page does (P-343): each closed <details> keeps
  * only its label in place, and its body comes back apart, for the prompt to
  * list last as "not showing until tapped". An open one stays where it is.
- * @param {string} html
- * @returns {{shown: string, folds: {label: string, text: string}[]}} text: the fold's body as htmlToText reads it
+ * @returns text: the fold's body as htmlToText reads it
  */
-export function splitFolds(html) {
+export function splitFolds(html        )                                                          {
   const folds = [];
   const shown = html.replace(/<details\b([^>]*)>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, (m, attrs, label, body) => {
     if (/\bopen\b/.test(attrs)) return m;
@@ -64,16 +61,14 @@ export function splitFolds(html) {
   return { shown, folds };
 }
 
-/** The folds' bodies as the prompt's last lines, '' with none. @param {{label: string, text: string}[]} folds */
-export const foldsText = (folds) => (folds.length ? `\n\n[Not on the screen until tapped open]\n${folds.map((f) => `\u25B8 ${f.label}\n${f.text}`).join('\n')}` : '');
+/** The folds' bodies as the prompt's last lines, '' with none. */
+export const foldsText = (folds                                 ) => (folds.length ? `\n\n[Not on the screen until tapped open]\n${folds.map((f) => `\u25B8 ${f.label}\n${f.text}`).join('\n')}` : '');
 
 /**
  * HTML to plain text: block tags break lines, inline SVG is read with
  * svgToText, inputs show their label value, hidden elements drop out.
- * @param {string} html
- * @returns {string}
- */
-export function htmlToText(html) {
+ * */
+export function htmlToText(html        )         {
   let s = html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')

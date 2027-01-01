@@ -1,6 +1,6 @@
 /**
- * Drawing for the clusters (clusters.js), each an SVG 412 wide that keeps
- * one shape from second to second, so an in-place update (svg-morph.js)
+ * Drawing for the clusters (clusters.ts), each an SVG 412 wide that keeps
+ * one shape from second to second, so an in-place update (svg-morph.ts)
  * lets the needle, bars and rings glide. Folded, a cluster is one row: its
  * lead number and the one fact that goes with it. Open, it shows its
  * detail. All colour comes from classes (cluster.css), so a style pick
@@ -8,6 +8,8 @@
  */
 import { POWER_ZONES, HR_ZONES } from './zones.js';
 import { ICONS, ICON_OF } from './icons.js';
+import { gone, left, length } from './kit/time/clock.js';
+import { NONE, SILENT } from './kit/read/reading.js';
 
 export const W = 412;
 export const f1 = (n) => (Math.round(n * 10) / 10).toString();
@@ -60,10 +62,10 @@ function zoneBar(ms, x, y, w, label) { // y: the label's baseline; the bar ends 
  */
 function folded(kind, label, m, unit, facts, zones, lead) {
   const p = [head(kind, label, m)];
-  p.push(`<text class="cl-fv" x="20" y="68">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
+  p.push(`<text class="cl-fv" x="20" y="68">${m.value ?? NONE}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
   facts.forEach(([k, v, u], i) => {
     const x = 188 + i * 74;
-    p.push(`<text class="cl-k" x="${x}" y="42">${k}</text><text class="cl-v" x="${x}" y="68">${v ?? '--'}${u ? `<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan>` : ''}</text>`);
+    p.push(`<text class="cl-k" x="${x}" y="42">${k}</text><text class="cl-v" x="${x}" y="68">${v ?? NONE}${u ? `<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan>` : ''}</text>`);
   });
   p.push(zoneStrip(20, 86, W - 40, zones, m));
   return `<svg class="cl cl-${kind}" data-open="false" viewBox="0 0 ${W} 102" role="img" aria-label="${kind === 'hr' ? 'Heart rate' : 'Power'}: ${esc(lead)}">${p.join('')}</svg>`;
@@ -71,10 +73,6 @@ function folded(kind, label, m, unit, facts, zones, lead) {
 
 /** How close to the change the next step's target shows. */
 const SOON_MS = 20000;
-export const clockText = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600); return `${h ? `${h}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-
-/** A length said plainly, so it is never read as a clock: "3 min", "30 s", "1:30". */
-export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60000 ? clockText(ms) : `${ms / 60000} min`);
 
 /**
  * The step row on top of all three views: time left, a bar that fills to the step's end, and what comes next with its
@@ -82,13 +80,12 @@ export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60
  * and the ride clock was read as time left).
  * Both steps give their target: a view that never said the watts to hold, now or next, sent its rider to another view to find
  * them (critics, ADR 0094). In the last seconds the next line lights, so the change finds you ready.
- * @param {{leftMs: number, ms: number, name: string, target?: string, next: {name: string, ms: number, kind?: string, target?: string}|null}} s
- */
-export function stepSvg(s) {
-  const t = clockText(s.leftMs);
+ * */
+export function stepSvg(s                                                                                                                                    ) {
+  const t = left(s.leftMs);
   const size = t.length > 5 ? 34 : t.length > 4 ? 44 : 52;
   const to = s.next?.kind !== 'rest' && s.next?.target; // a rest is a rest; an effort is its number
-  const next = s.next ? `Next: ${to || s.next.name}${to || /\d$/.test(s.next.name) ? ',' : ''} ${span(s.next.ms)}` : 'Next: finish';
+  const next = s.next ? `Next: ${to || s.next.name}${to || /\d$/.test(s.next.name) ? ',' : ''} ${length(s.next.ms)}` : 'Next: finish';
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
   const soon = Boolean(s.next?.target) && s.leftMs <= SOON_MS;
   return `<svg class="cl cl-step" viewBox="0 0 ${W} 70" role="img" aria-label="${esc(`${t} left, ${s.name}${s.target ? `, ${s.target}` : ''}. ${next}`)}">`
@@ -103,7 +100,7 @@ export const CARD_H = 72;
 
 /** The clock on top: what is counted, the time left as the biggest thing on screen, a bar that fills to the step's end. The digits stand alone (test/lessons). */
 export function clockBlock(s) {
-  const t = clockText(s.leftMs);
+  const t = left(s.leftMs);
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
   return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)} \u00b7 time left</text>`
     + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}</text>`
@@ -114,9 +111,9 @@ export function clockBlock(s) {
 export function nextCard(s, y) {
   const n = s.next;
   return `<rect class="dl-next" x="20" y="${f1(y)}" width="${W - 40}" height="${CARD_H}" rx="12"/>`
-    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${clockText(s.leftMs)}</text>`
+    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${left(s.leftMs)}</text>`
     + `<text class="dl-next-n" x="34" y="${f1(y + 44)}">${esc(n ? cap(n.name) : 'Finish')}</text>`
-    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${span(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
+    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${length(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
 }
 
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
@@ -143,16 +140,16 @@ const FANS = {
   hr: { zones: HR_ZONES, anchor: (m) => m.maxHr, at: (frac) => Math.min(1, Math.max(0, (frac - 0.5) / 0.5)) }, // half of max to max
 };
 
-/** Where a reading sits on its number's fan, 0 at the left end to 1 at the right. @param {object} m a cluster @param {number} v watts or bpm */
-export const fanShare = (m, v) => FANS[m.kind].at(v / FANS[m.kind].anchor(m));
+/** Where a reading sits on its number's fan, 0 at the left end to 1 at the right. @param m a cluster @param v watts or bpm */
+export const fanShare = (m       , v        ) => FANS[m.kind].at(v / FANS[m.kind].anchor(m));
 
 /**
  * The one gauge every ride view uses (Power, Heart rate, Dial; ADR 0050): the number's zones as a fan of quiet segments, yours lit, with a long tapered needle
  * at your number and, on a thin rail outside it, a rider dot over the cyan stretch asked for. The number at its heart is
  * the caller's to draw. Power runs to 160% of FTP in seven zones, heart rate from half of max to max in five.
- * @param {object} m powerCluster or hrCluster
+ * @param m powerCluster or hrCluster
  */
-export function gaugeFan(m) {
+export function gaugeFan(m       ) {
   const { zones, at } = FANS[m.kind];
   const p = [];
   const tv = m.value ? fanShare(m, m.value) : 0;
@@ -180,7 +177,7 @@ export function gaugeFan(m) {
 function factRow(cells, x0, gap, y, first = gap) {
   return cells.map(([k, v, u], i) => {
     const x = x0 + (i ? first + (i - 1) * gap : 0);
-    return `<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`;
+    return `<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? NONE}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`;
   }).join('');
 }
 
@@ -188,15 +185,14 @@ function factRow(cells, x0, gap, y, first = gap) {
  * Power. Folded: "226 W · Z5 VO2 max · holds 8 min". Open: a fan of the seven zones with a needle at your power, the
  * watts asked for lit on the rail outside it, the watts and the ride's average at its heart, then one row of power
  * numbers: how long you could hold this, % of FTP, best efforts.
- * @param {object} m powerCluster @param {boolean} [open]
- * @param {{extra?: Array, zones?: boolean, act?: object|null}} [o] extra: folded, the facts beside the number; zones: open, add time in zones;
+ * @param m powerCluster @param o extra: folded, the facts beside the number; zones: open, add time in zones;
  *   act: the other number's ask, when the coach is coaching that one, so the act is always beside the biggest number
  */
-export function powerClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
+export function powerClusterSvg(m       , open          = true, { extra, zones = true, act = null }                                                     = {}) {
   const hold = m.hold.state === 'rest' ? ['easy', ''] : [m.hold.text, m.hold.unit];
-  const lead = `${m.value ?? '--'} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
+  const lead = `${m.value ?? NONE} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${!m.hold.unit ? SILENT.power : m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
   if (!open) return folded('power', 'POWER', m, 'W', extra ?? [['avg W', m.avg, ''], ['of FTP', m.pct, '%'], ['can hold', hold[0], hold[1]]], POWER_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? NONE} W`), cornerStatus(m, act)];
   // one row of one kind of number (Eric, Dec 21: % of FTP belongs here); "holds 10 min" under the watts was read as time left
   p.push(factRow([['can hold', ...hold], ['of FTP', m.pct, '%'], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w, 'W'])], 20, 75, 210, 86));
   // the reserve above FTP, a thin bar under how long you could hold: full when fresh, empty when spent
@@ -210,14 +206,14 @@ export function powerClusterSvg(m, open = true, { extra, zones = true, act = nul
  * alone in their text: a unit after them pushed the number aside, more for "bpm" than for "W" (Eric, Dec 22: the big number
  * "is off centered because it gets pushed by the label"). What it is, is a small heart or bolt in one fixed spot above;
  * the unit stays in the drawing's spoken label, in the line under the number and in the folded row.
- * @param {object} m its cluster @param {{cls?: string, y?: number}} [o] a size of its own, and the baseline that goes with it
+ * @param m its cluster @param o a size of its own, and the baseline that goes with it
  */
-export function gaugeNumber(m, { cls = '', y = CY - 16 } = {}) {
+export function gaugeNumber(m       , { cls = '', y = CY - 16 }                             = {}) {
   const name = ICON_OF[m.kind];
   const ico = ICONS[name].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
   return `<g class="cl-ico" data-icon="${name}" transform="translate(${CX - 15.6} ${CY - 98}) scale(1.3)">${ico}</g>`
     // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
-    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
+    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? NONE}</text>`;
 }
 
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
@@ -240,15 +236,14 @@ function cornerStatus(m, act) {
  * (Eric, Dec 22: gauges have "the same exact shape, and the mechanics should be identical"; only the numbers and zones
  * differ), then one row of heart numbers: % of max, beats left to max, and the peak, or in a rest how far your heart has
  * come down since the hard part. A strap that went quiet says so in that row, with the last reading and what to check.
- * @param {object} m hrCluster @param {boolean} [open]
- * @param {{extra?: Array, zones?: boolean, act?: object|null}} [o] as powerClusterSvg
+ * @param m hrCluster @param o as powerClusterSvg
  */
-export function hrClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
-  const lead = `${m.value ?? '--'} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
+export function hrClusterSvg(m       , open          = true, { extra, zones = true, act = null }                                                     = {}) {
+  const lead = `${m.value ?? NONE} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
   if (!open) return folded('hr', 'HEART RATE', m, 'bpm', extra ?? [['avg bpm', m.avg, ''], ['of max', m.pctMax, '%'], ['peak bpm', m.peak, '']], HR_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? NONE} bpm`), cornerStatus(m, act)];
   if (m.zone >= 0) p.push(factRow([['of max', m.pctMax, '%'], ['beats to max', m.toMax, ''], m.dropped === null || m.dropped === undefined ? ['peak', m.peak, 'bpm'] : ['down', m.dropped, 'bpm']], 20, 140, 210));
-  else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${clockText(m.lost.sec * 1000)} ago: check the strap` : 'no heart signal: check the strap'}</text>`);
+  else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${gone(m.lost.sec * 1000)} ago: check the strap` : `${SILENT.hr}: check the strap`}</text>`);
   if (zones) p.push(zoneBar(m.zonesMs, 20, 272, W - 40, 'time in zones'));
   return `<svg class="cl cl-hr" data-open="true" data-near="${m.nearMax}" viewBox="0 0 ${W} ${zones ? 304 : 254}" role="img" aria-label="Heart rate: ${esc(lead)}">${p.join('')}</svg>`;
 }
@@ -282,10 +277,9 @@ export function zoneStrip(x, y, w, n, m, sh = 8, named = false) {
 /**
  * One number in its own box: its label (and unit) right above it, as big as the box allows, and under power and heart
  * rate a zone strip with the act in words. The unit sits by the label, so the number can take the whole width.
- * @param {object} c a coreStrip cell @param {{x: number, y: number, w: number, h: number}} box
- * @param {object|null} [m] its cluster, for the strip @param {number} [n] how many zones
+ * @param c a coreStrip cell @param m its cluster, for the strip @param n how many zones
  */
-export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
+export function numberCell(c       , { x, y, w, h }                                              , m             = null, n         = 0) {
   const PAD = 20;
   const chars = c.key === 'mph' ? 4 : 3;
   const size = Math.min(104, Math.floor((w - 2 * PAD) / (chars * 0.6)), Math.floor((h - (m ? 116 : c.missing ? 70 : 42)) / 0.74));
@@ -305,7 +299,7 @@ export function numberCell(c, { x, y, w, h }, m = null, n = 0) {
 }
 
 /** What the words beside a number say: a lost sensor, the act (none while paused), the beats left near max, or its zone's name when wanted. */
-function actWords(m, { missing = '', held = false, names = false } = {}) {
+function actWords(m, { missing = '', held = false, names = false }                                                        = {}) {
   if (missing) return missing;
   if (held) return '';
   return m.ask ? cap(m.ask.words) : m.nearMax && m.warn ? `${m.toMax} to max` : names ? esc(m.zoneName) : '';
@@ -315,10 +309,10 @@ function actWords(m, { missing = '', held = false, names = false } = {}) {
  * One number over its zone strip in a box of any width, for a view with a picture of its own around it (Loop: inside the
  * track): the number with its unit, the act or zone in words at the right end, the strip, and under the stretch asked for
  * its own edges. The parts are always drawn, so an in-place update glides the marker.
- * @param {object} m its cluster @param {{x: number, y: number, w: number}} box y: the number's baseline; it ends 52 under it
- * @param {{unit: string, missing?: string, held?: boolean}} o missing: what a sensor that went quiet says
+ * @param m its cluster @param box y: the number's baseline; it ends 52 under it
+ * @param o missing: what a sensor that went quiet says
  */
-export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) {
+export function stripCell(m       , { x, y, w }                                   , { unit, missing = '', held = false }                                                  ) {
   const n = FANS[m.kind].zones.length;
   const act = actWords(m, { missing, held }).replace(new RegExp(` ${unit}$`), ''); // its unit stands beside the number; "Ease to 150 W" beside a heart keeps its own
   const place = m.zone < 0 ? '' : `Z${m.zone + 1}`;
@@ -326,7 +320,7 @@ export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) 
   const half = edges.length * 4.1; // half its width at 14 px, so the words stay over the strip
   const mid = m.tab ? x + ((m.tab[0] + m.tab[1]) / 2) * (w / n) : x + w / 2;
   const said = (t) => t || '\u00a0'; // an empty text has no node, and the morph would rebuild the drawing
-  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? '--'}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
+  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? NONE}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
     + `<text class="ov-wz" x="${x + w}" y="${y - 21}" text-anchor="end">${said(act ? place : '')}</text>`
     + `<text class="ov-w sc-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || missing)}" data-long="${act.length > 11}" x="${x + w}" y="${y}" text-anchor="end">${said(act || place)}</text>`
     + zoneStrip(x, y + 18, w, n, m, 18, true)
@@ -336,14 +330,14 @@ export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) 
 /**
  * One number across the whole width, the same shape for power and heart rate: the number, its act or zone in words beside
  * it, and under both one strip of all its zones, as wide as the screen. The cadence stands beside the watts, smaller. A
- * speed worth a look (speed-moment.js) stands in the free corner over the words, and only then.
- * @param {object} c its coreStrip cell @param {object} m its cluster @param {number} n zones
- * @param {{y: number, h: number, size?: number}} box size: the most the number may grow to
- * @param {{pair?: object|null, fast?: ReturnType<import('./speed-moment.js').SpeedMoment['add']>, nudge?: boolean, held?: boolean}} [o]
+ * speed worth a look (speed-moment.ts) stands in the free corner over the words, and only then.
+ * @param c its coreStrip cell @param m its cluster @param n zones
+ * @param box size: the most the number may grow to
+ * @param o
  *   pair: the cadence's cell; nudge: the \u00b1 that says a tap here changes the target; held: paused, so nothing is asked; names: false
  *   on a workout, where "Recovery" beside the heart read as an order while the step said push (simulated riders, Dec 22)
  */
-export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast = null, nudge = false, held = false, names = true } = {}) {
+export function wideCell(c       , m       , n        , { y, h, size: most = 68 }                                       , { pair = null, fast = null, nudge = false, held = false, names = true }                                                                                                                                            = {}) {
   const size = Math.min(most, Math.floor((h - 74) / 0.74));
   const top = y + (h - (26 + size * 0.73 + 42)) / 2;
   const base = top + 26 + size * 0.73;
@@ -364,12 +358,12 @@ export function wideCell(c, m, n, { y, h, size: most = 68 }, { pair = null, fast
 
 /**
  * Overview with no step to show (a free ride): power and cadence side by side, because the two together tell the gear
- * (Eric, Dec 22), and heart rate on its own: over them, or under them when the ride is coached by power. On a workout the steps join in (overview-steps.js).
+ * (Eric, Dec 22), and heart rate on its own: over them, or under them when the ride is coached by power. On a workout the steps join in (overview-steps.ts).
  * A glance is about 2 s (NHTSA's guideline for a look away), and a simple straight-bar comparison reads in under
  * 300 ms (Blascheck et al., Microsoft Research), so each number gets one strip and nothing else.
- * @param {{power: object, hr: object, cells: object[], h: number, fast?: object|null, lead?: 'hr'|'power'}} o a cell left out drops out, and the rest closes up
+ * @param o a cell left out drops out, and the rest closes up
  */
-export function overviewSvg({ power, hr, cells, h = 520, fast = null, lead = 'hr' }) {
+export function overviewSvg({ power, hr, cells, h = 520, fast = null, lead = 'hr' }                                                                                               ) {
   const heartFirst = lead === 'hr';
   const upper = Math.round(h * (heartFirst ? 0.46 : 0.54));
   const pair = heartFirst ? { y: upper, h: h - upper } : { y: 0, h: upper };

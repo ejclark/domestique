@@ -6,7 +6,7 @@ import { gym } from '../strength/buddy-gym.js';
 const BENCH = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
 const ASKED = 'End the workout here?';
 /** In a set, or counted in to one. The microphone opens again, and then `heard` is all that comes in. */
-async function cutShort(heard, { after = 0, room = true, into = 1 } = {}) {
+async function cutShort(heard, { after = 0, room = true, into = 1 }                                                    = {}) {
   const g = gym({ workout: BENCH, room, key: null });
   await g.wait(22);
   await g.say('ready');

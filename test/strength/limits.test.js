@@ -1,4 +1,4 @@
-/** The edges of the rule (limits.js), number by number. The days it is for are in limits-cases.js. Made-up lifter. */
+/** The edges of the rule (limits.ts), number by number. The days it is for are in limits-cases.ts. Made-up lifter. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NO_HISTORY, cameFrom, earned, extraFor, hardAreas, historyOf, reach, shownBy, tooMuch, typedLimit, wentPast } from '../../src/strength/limits.js';

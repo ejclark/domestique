@@ -27,7 +27,7 @@ export const LOOKS = [
   ['BEST', "Picture the best trainer you can beside this person, and the best game you know on the same screen. Moment by moment, what would they show, say or do that this app doesn't, that the person would clearly miss? Findings: those gaps."],
 ];
 
-/** Which ways each page is judged: the ride has its own since Dec 25 (ride-looks.mjs). */
+/** Which ways each page is judged: the ride has its own since Dec 25 (ride-looks.mts). */
 export const LOOKS_OF = { lift: LOOKS, ride: RIDE_LOOKS };
 
 /** What one glance has to answer. */
@@ -44,8 +44,7 @@ const answer = (out, extra) => `Write a JSON object and nothing else:
 Worst first, each finding one thing, and only what you are sure of: finding little is a good result.
 Put it in the file ${out}: read that file (it holds only {}), then replace {} with your answer. Then answer with the one word: done`;
 
-/** @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string}} o */
-export const looksPrompt = ({ as, dir, pictures, out, looks = LOOKS_OF[as], ship = false }) => `${BLIND}
+export const looksPrompt = ({ as, dir, pictures, out, looks = LOOKS_OF[as], ship = false }                                                                                                 ) => `${BLIND}
 
 ${aboutOf(as, ship)}
 
@@ -61,8 +60,8 @@ Up to 10 findings for each way, and a finding may stand only once. Put the way's
 ${answer(out, "<WAY, then when, or which picture>")}
 `;
 
-/** @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string}} o pictures: shuffled and renamed, so nothing gives the order away */
-export const glancePrompt = ({ as, dir, pictures, out }) => `${BLIND.replace('files named', 'pictures named').replace('these files show', 'these pictures show')}
+/** @param o pictures: shuffled and renamed, so nothing gives the order away */
+export const glancePrompt = ({ as, dir, pictures, out }                                                                   ) => `${BLIND.replace('files named', 'pictures named').replace('these files show', 'these pictures show')}
 
 These are pictures of ${GLANCE[as].place}, in no order. You are there, about to do or in the middle of doing something, and you look up at the screen for two seconds. You have never seen it before and nobody told you anything. You take words at their plainest. ${CODE}
 
@@ -75,8 +74,8 @@ Up to 25 findings; one that holds for several pictures stands once, with all the
 ${answer(out, '<which pictures, by name>')}
 `;
 
-/** The points an earlier reader would have stopped at, each to be settled by who reads the same material again. @param {object[]} before */
-const askBefore = (before) => (before.length ? `An earlier reader of the version before said a person would stop at these points:
+/** The points an earlier reader would have stopped at, each to be settled by who reads the same material again. */
+const askBefore = (before         ) => (before.length ? `An earlier reader of the version before said a person would stop at these points:
 ${before.map((s) => `${s.n}. ${s.moment}: ${s.what}`).join('\n')}
 For each, say in "before" whether it is "gone" or "still" there in what you just read, and don't list it under "findings" again.
 ` : '');
@@ -85,20 +84,20 @@ const beforeKey = (before) => (before.length ? `"before": {"${before[0].n}": "go
 /**
  * After a change: what did it take away, is what stopped a person gone, and did anything new come? The first try left out the
  * comparison: the reader saw that the reps and the weight had gone from the screen, and called it "slows" among 32 others (Dec 24).
- * @param {{as: 'lift'|'ride', dir: string, pictures: string[], out: string, before: {n: number, moment: string, what: string}[]}} o
- */
-export const recheckPrompt = ({ before, ...o }) => {
+ * */
+export const recheckPrompt = ({ before, alike = 0, redrawn = [], ...o }                                                                                                                        ) => {
   const asked = askBefore(before);
-  return looksPrompt(o)
-    .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands there, or among an earlier reader's points, doesn't stand in "findings" again.
+  const text = looksPrompt(o);
+  return (alike ? text.replace('Whenever it names a picture, open it', `The walk names ${alike} more pictures that show exactly what they showed in the version before: leave those closed, unless a point you are settling can't be settled without one. Whenever it names one of these, open it`) : text)
+    .replace('Then judge it', `This is a changed version. Read ${o.dir}/changed.txt: what a person met in the version before and no longer meets, and what is new. Go through it line by line, open the pictures it bears on, and settle for each whether the person is now worse off: something they need is gone, or smaller, later, harder to hear or see, or said two ways. Every one that is worse goes in "worse", even if they could manage. Only what the change did, and an empty list is a good result: a line that merely moved, or was said another way as well, is not worse. What stands there, or among an earlier reader's points, doesn't stand in "findings" again.${redrawn.length ? ` The change also drew ${redrawn.join(', ')} differently, and no line may say how: a color, a size, a place. You can't see how they were. So go over each part of these, and what is wrong there goes in "worse", not in "findings", unless the walk shows the same thing in a picture that didn't change.` : ''}
 ${asked}
 Then judge it`)
     .replace('"findings": [{', `${beforeKey(before)}"worse": [{"moment": "...", "what": "...", "costs": "...", "seen": "<the line in changed.txt, or the picture>"}], "findings": [{`);
 };
 
-/** The coach's words by themselves, over several rides (ride-looks.mjs). @param {{dir: string, out: string}} o */
-export const talkPrompt = ({ dir, out, ship = false, before = [] }) => talk({ dir, out, blind: BLIND, about: aboutOf('ride', ship), weigh })
+/** The coach's words by themselves, over several rides (ride-looks.mts). */
+export const talkPrompt = ({ dir, out, ship = false, before = [] }                                                           ) => talk({ dir, out, blind: BLIND, about: aboutOf('ride', ship), weigh })
   .replace('Write a JSON object', () => `${askBefore(before)}Write a JSON object`).replace('"findings": [{', `${beforeKey(before)}"findings": [{`);
 
-/** What stands where and when, and nothing else (ride-looks.mjs). @param {{dir: string, pictures: string[], out: string}} o */
-export const bonesPrompt = (o) => bones({ ...o, blind: BLIND, about: aboutOf('ride', o.ship), code: CODE, weigh });
+/** What stands where and when, and nothing else (ride-looks.mts). */
+export const bonesPrompt = (o                                                ) => bones({ ...o, blind: BLIND, about: aboutOf('ride', o.ship), code: CODE, weigh });

@@ -1,6 +1,6 @@
 /**
  * His face and hair. The features are painted once, as strokes, into one small picture wrapped round his head: brows hair by hair,
- * lashes, lids, lips, stubble, the fade of his haircut. The skin shader lays it on (lifter.js calls in here), so it costs one look-up,
+ * lashes, lids, lips, stubble, the fade of his haircut. The skin shader lays it on (lifter.ts calls in here), so it costs one look-up,
  * only on his head, and softens by itself when he is far away. Where his features are comes from the bake (body.json, wear.face).
  * An original face: nobody's likeness.
  */
@@ -94,7 +94,7 @@ export function paintFace({ hair, face }, make = (w, h) => Object.assign(documen
 let kept; // the lifter and his shadow of before share one picture
 function pictureOf(wear) { if (kept?.wear !== wear) { const t = new T.CanvasTexture(paintFace(wear)); t.anisotropy = 4; kept = { wear, t }; } return kept.t; }
 
-/** What the skin's shader needs: { uniforms, declare, color, shine, glow }, GLSL to go where lifter.js puts it. It uses noise(), at, diffuse, hairColor, worn and tall from there. */
+/** What the skin's shader needs: { uniforms, declare, color, shine, glow }, GLSL to go where lifter.ts puts it. It uses noise(), at, diffuse, hairColor, worn and tall from there. */
 export function makeFace(wear) {
   const { from } = wear.hair, f = (x) => x.toFixed(5), neck = wear.face.chin[1] - 0.04;
   const eye = wear.eye, uniforms = { faceMap: { value: typeof document === 'undefined' ? null : pictureOf(wear) } };

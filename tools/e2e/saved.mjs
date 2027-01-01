@@ -64,7 +64,7 @@ export const savedScenario = {
       await p.waitFor(ready, `${page} on a full phone`);
     }
     check((await value()) === now, 'a full phone changed the old copy of the lifts');
-    const stray = await p.evaluate(`import('./src/saved.js').then(({ kindOf }) => Object.keys(localStorage).filter((k) => !k.startsWith('filler') && !kindOf(k)))`);
+    const stray = await p.evaluate(`import('./src/saved-keys.js').then(({ kindOf }) => Object.keys(localStorage).filter((k) => !k.startsWith('filler') && !kindOf(k)))`);
     check(!stray.length, `saved under a name that is not on the list: ${stray}`);
     return { lifts: rows.length, readings: ride.n };
   },

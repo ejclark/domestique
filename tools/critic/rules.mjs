@@ -26,8 +26,8 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 const light = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-/** A picture's own rules. @param {Uint8Array} frame small raw color @param {(f: Uint8Array) => object} colors */
-export function pictureRules(frame, colors) {
+/** A picture's own rules. @param frame small raw color */
+export function pictureRules(frame            , colors                          ) {
   const l = [];
   for (let i = 0; i < frame.length; i += 3) l.push(light(frame[i], frame[i + 1], frame[i + 2]));
   const mid = [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
@@ -40,7 +40,7 @@ export function pictureRules(frame, colors) {
   ].filter(Boolean);
 }
 
-/** A clip's own rules, from frames.mjs measure(). */
+/** A clip's own rules, from frames.mts measure(). */
 export function motionRules(m, role) {
   const out = [];
   if (m.cuts.length) out.push({ rule: 'no jumps', why: `it cuts or pops at ${m.cuts.join(', ')} s: one movement leads into the next` });
@@ -65,9 +65,8 @@ export function motionRules(m, role) {
 /**
  * Does a color switch instead of following? It does most of its whole change within a third of a second, more than once, while the thing
  * that wears it stays as big (so a mark that slides in or fades out doesn't count).
- * @param {{part: number, bright: number}[]} row one for each frame @returns {{times: number, lo: number, hi: number, first: number}|null}
- */
-export function switches(row, fps = 30, most = LIMITS.switchShare) {
+ * @param row one for each frame */
+export function switches(row                                  , fps = 30, most = LIMITS.switchShare)                                                              {
   const on = row.filter((x) => x.part > 0.003);
   if (on.length < fps) return null;
   const v = on.map((x) => x.bright).sort((a, b) => a - b);
@@ -120,8 +119,8 @@ export function facts() {
   return { back, mic, over: over.slice(0, 5), scrolls: scrolls.slice(0, 3), steps, loud, week, says: document.body.innerText.replace(/\s+/g, ' ').trim(), today: new Date().getDay(), buttons, drawings, beside: Math.round(beside * 1000) / 1000, words: words.length, small: small.sort((a, b) => a[0] - b[0]).slice(0, 5), cut: [...new Set(cut)].slice(0, 5) };
 }
 
-/** A screen's rules. @param {ReturnType<typeof facts>} f @param {string} role */
-export function screenRules(f, role) {
+/** A screen's rules. */
+export function screenRules(f                          , role        ) {
   const out = [];
   const most = LIMITS.buttons[role];
   if (f.buttons.length > most) out.push({ rule: 'few buttons', why: `${f.buttons.length} buttons on a ${role} screen, ${most} at most: ${f.buttons.map((b) => b.text).join(', ')}` });
@@ -154,15 +153,15 @@ export function screenRules(f, role) {
   return out;
 }
 
-/** Does a row of days start today and go on in order? @param {string[]} week as on the screen @param {number} today 0 is Sunday */
-export function weekRule(week, today) {
+/** Does a row of days start today and go on in order? @param week as on the screen @param today 0 is Sunday */
+export function weekRule(week          , today        ) {
   const got = week.map((d) => (d === 'today' ? today : DAYS.indexOf(d.slice(0, 3))));
   if (got.every((d, i) => d === (got[0] + i) % 7)) return got[0] === today || week[0] === 'today' ? null : `it starts on ${week[0]}, not today`;
   return `the days are out of order: ${week.join(', ')}`;
 }
 
-/** What may follow what on his TV. @param {{sha: string, topic: string, at: string}[]} shown oldest first @param {{sha: string, topic: string}} next */
-export function lineRules(shown, next) {
+/** What may follow what on his TV. @param shown oldest first */
+export function lineRules(shown                                            , next                              ) {
   const out = [];
   if (shown.some((s) => s.sha === next.sha)) out.push({ rule: 'one look each', why: 'he has seen exactly this before' });
   if (shown.at(-1)?.topic === next.topic) out.push({ rule: 'never the same topic twice running', why: `the last thing he saw was "${next.topic}" too` });

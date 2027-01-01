@@ -11,7 +11,7 @@ commit without one.
 
 ## When
 In the push that makes the call. Structural, as kit-check reads it: touches
-`.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
+`.github/workflows/`, `src/*state*.ts` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer. Also any call
 a later builder would otherwise undo by accident (a data source, a test
 method, who owns what). Routine edits to those paths: `Structural: no`.
@@ -21,7 +21,7 @@ method, who owns what). Routine edits to those paths: `Structural: no`.
    `ADR: NNNN` to the commit if nothing changed). If the call reverses one,
    write a new record and set the old status to `superseded by NNNN`.
 2. Otherwise copy the template in `docs/adr/README.md` to the next number,
-   `NNNN-kebab-title.md`, and add a row to its index.
+   `NNNN-kebab-title.md`, with no row in its index: `npm run info` reads the file.
 3. Facts, not hopes: cite the files, workflows, measures or quotes that
    forced the choice. One line per option weighed. Consequences name what
    gets harder.

@@ -1,6 +1,6 @@
 /**
  * One whole lift and one whole ride, start to saved, as a rider would do them: the coach talking, the rider answering
- * by voice, and the phone closing the page midway. The world around the page is made up (tools/rehearse/world.js: a clock turned
+ * by voice, and the phone closing the page midway. The world around the page is made up (tools/rehearse/world.ts: a clock turned
  * by hand, a voice, a microphone, a strap and pedals, a stand-in for Claude), so 40 minutes takes about 15 s. Each of
  * these used to lose something real: the lift its sets, the ride its workout and both sensors (rehearsal, Dec 22).
  */
@@ -39,7 +39,7 @@ export const liftScenario = {
     await p.tap('#start');
     const plan = { '0:rest': ['make it 20 pounds'] }; // the first guess was too light: said before the first set
     const one = await p.evaluate(`(${lifter})(${JSON.stringify({ stopAt: 6, plan, maxMin: 30 })})`);
-    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]').length`); // the marks along the top, one a set
+    const left = await p.evaluate(`document.querySelectorAll('#track [data-at="done"]:not([data-warm])').length`); // the marks along the top, one a set; a warm-up's own don't count
     check(one.sets === 6 && (left === 5 || left === 6), `the lifter got ${left} of ${one.sets} sets done, the microphone missed: ${(await p.evaluate("rehearsal.ear.lost.join(' ')")) || 'nothing'} (${await p.evaluate(STOOD)}${one.over ? ', the workout left the screen' : one.timedOut ? ', half an hour on' : ''}): ${one.log.slice(-14).map((l) => l.join(" ")).join(" / ")}`);
     check(one.log.some(([, , said]) => /, 20 pounds/.test(said)), `a first weight could not be raised by voice: ${one.log.map((l) => l[2]).slice(0, 12).join(' / ')}`);
 
@@ -159,7 +159,7 @@ export const rideScenario = {
   },
 };
 
-/** Hush (src/hush.js): a real ride quieted by tap and by voice, with the one line that still gets through; and a practice ride, quiet from its first line. */
+/** Hush (src/hush.ts): a real ride quieted by tap and by voice, with the one line that still gets through; and a practice ride, quiet from its first line. */
 export const hushScenario = {
   name: 'hush the coach (mock)',
   long: true,

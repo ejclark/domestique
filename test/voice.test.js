@@ -1,4 +1,4 @@
-/** The voice queue's edges (voice.js createSpeaker): priorities, waits, the lost end event, retry. */
+/** The voice queue's edges (voice.ts createSpeaker): priorities, waits, the lost end event, retry. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSpeaker, PRIORITY, WAIT_MS, AFTER_CANCEL_MS, STALL_MS } from '../src/voice.js';

@@ -5,8 +5,8 @@
  * outer angles, palms up.
  * The pad pins the elbows, so only the forearms move. The rep starts at
  * the bottom, a soft bend left in the arms; light plates (small rings). Move file format:
- * docs/strength-moves.md; arm parts: figure-arms.js. Cues are standard
- * coaching cues, not trial results (no source in sources.js covers form).
+ * docs/strength-moves.md; arm parts: figure-arms.ts. Cues are standard
+ * coaching cues, not trial results (no source in sources.ts covers form).
  */
 import { bench, leg, arm, add } from '../figure.js';
 import { biceps, preacherPad, ezLight } from '../figure-arms.js';
@@ -31,7 +31,7 @@ export default {
   id: 'preacher-curl',
   short: 'Preacher curl',
   starts: 'bottom',
-  muscles: [], // biceps: drawn lime by figure-arms.js biceps()
+  muscles: [], // biceps: drawn lime by figure-arms.ts biceps()
   tempo: { down: 2, up: 1 },
   depth: 'curl the bar up toward your chin',
   up: 'curl the bar toward your chin. Upper arms stay flat on the pad.',

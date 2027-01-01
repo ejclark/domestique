@@ -6,15 +6,15 @@
 export const TURNS = 2;
 
 /** May the picture move? Not for someone who asked for less motion, saves data or has a slow line; a browser that doesn't say is taken at its best. */
-export const mayMove = ({ reduce = false, saveData = false, line = '4g' } = {}) => !reduce && !saveData && line === '4g';
+export const mayMove = ({ reduce = false, saveData = false, line = '4g' }                                                          = {}) => !reduce && !saveData && line === '4g';
 
 export const FILM = 'icons/night-ride/wide.mp4';
 
-/** What happens when a turn ends: go round again, or rest. @param {number} done turns finished so far */
-export const afterTurn = (done) => (done < TURNS ? 'again' : 'rest');
+/** What happens when a turn ends: go round again, or rest. @param done turns finished so far */
+export const afterTurn = (done        ) => (done < TURNS ? 'again' : 'rest');
 
-/** The scene's element, once the page has loaded. @param {Window} win */
-export function move(win = globalThis.window) {
+/** The scene's element, once the page has loaded. */
+export function move(win         = globalThis.window) {
   const doc = win.document, scene = doc.querySelector('.night-ride'), net = win.navigator.connection;
   const asks = (q) => Boolean(win.matchMedia?.(q).matches);
   if (!scene || win.getComputedStyle(scene).display === 'none') return null;

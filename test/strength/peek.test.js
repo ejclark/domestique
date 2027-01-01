@@ -1,4 +1,4 @@
-/** Q: I'm in the middle of a set and want to see the technique again. Can I, without losing my place in it? (src/strength/peek.js, peek-ui.js) */
+/** Q: I'm in the middle of a set and want to see the technique again. Can I, without losing my place in it? (src/strength/peek.ts, peek-ui.ts) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ test('the words for it are heard, and the button says the same ones', () => {
 
 /** The page, as little of it as the small picture needs. */
 function page() {
-  const el = (tag) => { const on = {}; return { tag, on, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, getBoundingClientRect: () => ({ width: 200, height: 168 }) }; };
+  const el = (tag) => { const on        = {}; return { tag, on, dataset: {}, kids: [], append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, getBoundingClientRect: () => ({ width: 200, height: 168 }) }; };
   const was = globalThis.document; globalThis.document = { createElement: el };
   const live = el('section'), turned = []; let shown = null;
   const peek = wirePeek({ live, show: (o) => { shown = o; }, turn: (n) => { turned.push(n); return true; } }); globalThis.document = was;
@@ -51,7 +51,7 @@ test('a camera word turns the small picture while it is there, and "back" puts i
 });
 test('a bare "back" while it is there sends it away and asks nothing: the set stays as it is', () => {
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8');
-  assert.match(main, /turned: \(\) => peek\.up\(\) \|\| Boolean\(viewNow\(\)\)/, 'the coach reads "back" as the picture\'s, before the set\'s (room.js)');
+  assert.match(main, /turned: \(\) => peek\.up\(\) \|\| Boolean\(viewNow\(\)\)/, 'the coach reads "back" as the picture\'s, before the set\'s (room.ts)');
   assert.match(main, /function lookFrom\(name\) \{\n  if \(peek\.look\(name\)\) return true;/);
 });
 test('the set is over: so is the small picture', () => {

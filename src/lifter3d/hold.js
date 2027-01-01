@@ -6,10 +6,10 @@
 import { add, sub, mul, unit, mix, rad } from './maths.js';
 
 const mid = (a, b) => mul(add(a, b), 0.5);
-/** A straight up-and-down line through where the weight goes, a little past both ends. words: see spots.js. */
+/** A straight up-and-down line through where the weight goes, a little past both ends. words: see spots.ts. */
 export const plumb = (high, low, words) => { const x = (high[0] + low[0]) / 2, z = (high[2] + low[2]) / 2; return { holds: [[[x, high[1] + 0.02, z], [x, low[1] - 0.16, z]]], label: [x, mix(low[1], high[1], 0.35), z], words }; };
 /** A line through a point that is level in the room and drawn level too: it lies across the picture, so seeing it from a little above can't tilt it. */
-export const levelAt = (middle, round, half, words) => { const r = rad(round), v = [Math.cos(r) * half, 0, Math.sin(r) * half], ends = [sub(middle, v), add(middle, v)]; return { holds: [ends], label: ends[words ? 0 : 1], words }; };
+export const levelAt = (middle, round, half, words ) => { const r = rad(round), v = [Math.cos(r) * half, 0, Math.sin(r) * half], ends = [sub(middle, v), add(middle, v)]; return { holds: [ends], label: ends[words ? 0 : 1], words }; };
 /** An angle at a joint: two dotted arms and a faint slice between them. */
 export const angle = (at, one, other, r = 0.23) => {
   const a = unit(one), b = unit(other), arc = Array.from({ length: 13 }, (_, i) => add(at, mul(unit(add(mul(a, 1 - i / 12), mul(b, i / 12))), r)));
@@ -19,14 +19,14 @@ export const angle = (at, one, other, r = 0.23) => {
 /** Where the dumbbell or the bar is held, middle of both hands when there are two. */
 const weight = (s, gear) => gear.bell?.at ?? mid(s.grip.L.at, s.grip.R.at);
 const BOTTOM = { rep: 'last', part: 'bottom' }, DOWN = { rep: 'first', part: 'down' };
-/** What is drawn in the main view while he moves: goes = the whole rep at both ends, { start, far, gear: { start, far } }; round: the main view's (swing.js). */
+/** What is drawn in the main view while he moves: goes = the whole rep at both ends, { start, far, gear: { start, far } }; round: the main view's (swing.ts). */
 const straightDown = { ...DOWN, line: 'Weight straight down', mark: (goes) => plumb(...[weight(goes.start, goes.gear.start), weight(goes.far, goes.gear.far)].sort((a, b) => b[1] - a[1]), [-0.72, -0.05]) };
-const thighsLevel = { ...BOTTOM, line: 'Thighs level', mark: ({ far }, round) => { const { hip, knee } = far.joints.L; return levelAt(mid(hip, knee), round, 0.36, [-0.4, -0.05]); } };
+const thighsLevel = { ...BOTTOM, line: 'Thighs level', mark: ({ far }, round ) => { const { hip, knee } = far.joints.L; return levelAt(mid(hip, knee), round, 0.36, [-0.4, -0.05]); } };
 
 /**
  * What to hold, a lift. keep: the line or the angle, in words. measure and at: the check on its technique sheet that says so
  * (the number is read from there, never typed here; `ours` or no sheet: no number). show: drawn in the lesson's main view.
- * A lift whose angle can't be seen in the main view has it at its camera pause instead (spots.js).
+ * A lift whose angle can't be seen in the main view has it at its camera pause instead (spots.ts).
  */
 export const HOLD = {
   'db-bench': { keep: 'the angle between ribs and upper arm; both weights on one line beside the chest', measure: 'armToTorso' },
@@ -75,6 +75,8 @@ export const HOLD = {
   'lean-lateral-raise': { keep: 'the lean, and the arm level with the shoulder at the top' },
   'ez-floor-press': { keep: 'the angle between ribs and upper arm' },
   'ez-ohp': { keep: 'forearms upright, hands over elbows' },
+  'pull-up': { keep: 'the body still under the bar, no swing', measure: 'torsoSway' },
+  'chin-up': { keep: 'the body still under the bar, no swing', measure: 'torsoSway' },
   'push-up': { keep: 'one straight line from heels to head' },
   'glute-bridge': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },
   'ez-hip-thrust': { keep: 'one straight line from shoulders to knees at the top', measure: 'hipBend' },

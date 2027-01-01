@@ -1,17 +1,18 @@
 /**
  * What somebody says on a ride or in a workout, on its way to their private account while they go on (ADR 0120). Nothing to say first, nothing to tap: the record the
- * coach keeps on the device (strength/buddy-log.js, talk-log.js) has every line the moment it is heard, and that record is what waits. A line is marked (`sent`: whose account) only once
+ * coach keeps on the device (strength/buddy-log.ts, talk-log.ts) has every line the moment it is heard, and that record is what waits. A line is marked (`sent`: whose account) only once
  * that account says it has it, so no signal, a page that closes or an answer that gets lost costs a second try, and the account keeps one of each.
  *
- * On wherever they are signed in, until they switch it off. What stays here: words about their body or health (stays.js), and codes, cards and addresses (private.js).
+ * On wherever they are signed in, until they switch it off. What stays here: words about their body or health (stays.ts), and codes, cards and addresses (private.ts).
  */
 import { redact } from './shape.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 import { signedIn } from './home/sync.js';
 import { WHERE } from './home/where.js';
 import { aboutThem } from './stays.js';
 import { isPrivate } from './private.js';
 import { Safe } from './words-safe.js';
+import { gone } from './kit/time/clock.js';
 
 /** What has been said goes together, once the first of it is this old: one row for a stretch of talk, not one a line. Our own number. */
 export const SETTLES_MS = 20_000;
@@ -28,15 +29,14 @@ export const STAYS = 'Words about your body stay on this device.';
 
 /** Heard, and nobody's words but the coach's own, or no words at all. */
 const NOT_THEIRS = new Set(['echo', 'noise', 'asked']);
-/** The words of one line of a record, as they go: '' where there are none to send. @param {[number, string, object]} line */
-export const wordsOf = ([, type, d]) => (type !== 'heard' || NOT_THEIRS.has(d.act) || d.junk || d.by === 'tap' ? '' : String(d.mine ?? d.text ?? '').trim());
+/** The words of one line of a record, as they go: '' where there are none to send. */
+export const wordsOf = ([, type, d]                         ) => (type !== 'heard' || NOT_THEIRS.has(d.act) || d.junk || d.by === 'tap' ? '' : String(d.mine ?? d.text ?? '').trim());
 
-/** Still to go, of one ride or workout. One from before the record went anywhere was said when all of it stayed here. @param {{goes?: boolean, lines: any[]}} w */
-export const unsent = (w) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
+/** Still to go, of one ride or workout. One from before the record went anywhere was said when all of it stayed here. */
+export const unsent = (w                                ) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
 
-const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-/** One line as it is read later: when, at what, and whether the coach took it for theirs. @param {[number, string, object]} line */
-const written = (line) => `${clock(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
+/** One line as it is read later: when, at what, and whether the coach took it for theirs. */
+const written = (line                         ) => `${gone(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
 
 /** Lines in rows no longer than ROW. Two lines of the same moment stay together: a row goes by its first line's time. */
 function rowsOf(lines) {
@@ -52,9 +52,9 @@ function rowsOf(lines) {
 }
 
 /**
- * Two tabs on one ride or workout: what the other one wrote comes into this one's copy, a line it heard and the mark of one it handed on. @param {object} own @param {object} other the same one, as stored
+ * Two tabs on one ride or workout: what the other one wrote comes into this one's copy, a line it heard and the mark of one it handed on. @param other the same one, as stored
  */
-export function join(own, other) {
+export function join(own       , other       ) {
   const line = (l) => `${l[0]} ${wordsOf(l)}`;
   const has = new Map(own.lines.filter(wordsOf).map((l) => [line(l), l]));
   for (const l of unsent(other)) if (!has.has(line(l))) own.lines.push(l);
@@ -65,11 +65,13 @@ export function join(own, other) {
 }
 
 export class WordsOut {
+                                                                                                                    
+                                                                                                               
+                          
   /**
-   * @param {{log: {all: () => object[], open: object|null, change: (what: () => void) => void, refresh?: () => void}, kind: 'lift'|'ride', storage: Storage, at?: {home: string|null, door?: string},
-   *   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function}} o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
+   * @param o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
    */
-  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }) {
+  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }                                                                                                                                                                                                                                                                                                 ) {
     Object.assign(this, { log, kind, storage, safe, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
     this.going = new Set();
     log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };
@@ -77,8 +79,8 @@ export class WordsOut {
     log.holds = (w) => this.on() && Boolean(this.door() || this.wasIn()) && unsent(w).length > 0; // signed out for a week: none of it is pushed out. Never signed in: nothing waits
   }
 
-  /** What the record lost when the browser was killed comes back into it, and then all of it may go. Once, as the page opens. @returns {Promise<number>} as tick() */
-  async back() {
+  /** What the record lost when the browser was killed comes back into it, and then all of it may go. Once, as the page opens. @returns as tick() */
+  async back()                  {
     const lost = [];
     for (const { about, line } of await this.safe.all()) {
       const w = this.log.all().find((x) => x.at === about.at), has = w?.lines.find((l) => l[0] === line[0] && wordsOf(l) === wordsOf(line));
@@ -97,8 +99,8 @@ export class WordsOut {
     return this.tick({ all: true });
   }
 
-  /** Mark lines of one ride or workout, and let their copy go. @param {{w: object, l: any[]}[]} which @param {string|number} as */
-  mark(which, as) {
+  /** Mark lines of one ride or workout, and let their copy go. */
+  mark(which                        , as               ) {
     if (!which.length) return;
     this.log.change(() => { for (const { l } of which) l[2].sent = as; });
     for (const { w, l } of which) this.safe.drop(w.at, [l]);
@@ -109,24 +111,23 @@ export class WordsOut {
 
   on() { return this.storage.getItem(K.liftSend) !== 'off' && !this.stopped(); }
 
-  /** @param {boolean} on */
-  set(on) {
+  set(on         ) {
     if (on) this.keepHere(); // said while it was off
     if (on) this.storage.removeItem(K.liftSend);
     else this.storage.setItem(K.liftSend, 'off');
   }
 
-  /** All that hasn't gone stays on this device for good: said when it was not to go. @param {(w: object) => boolean} [which] */
-  keepHere(which = () => true) {
+  /** All that hasn't gone stays on this device for good: said when it was not to go. */
+  keepHere(which                        = () => true) {
     this.log.refresh?.();
     this.mark(this.log.all().filter(which).flatMap((w) => unsent(w).map((l) => ({ w, l }))), 'off');
   }
 
-  /** Whose words these are: who is signed in here, or was last. @returns {string|null} */
-  whose() { return this.door()?.who ?? this.storage.getItem(K.homeWas); }
+  /** Whose words these are: who is signed in here, or was last. */
+  whose()              { return this.door()?.who ?? this.storage.getItem(K.homeWas); }
 
-  /** Is there somewhere for them to go from here: a sign-in that the home still takes? @returns {object|null} */
-  door() {
+  /** Is there somewhere for them to go from here: a sign-in that the home still takes? */
+  door()             {
     const me = this.at.home ? signedIn(this.storage) : null;
     return me && me.token !== this.turnedAway ? me : null;
   }
@@ -138,9 +139,9 @@ export class WordsOut {
 
   /**
    * Hand on what can go. Called every little while, so it does nothing in most calls. All at once and not one by one: a page that is closing has no time for the second.
-   * @param {{all?: boolean}} [o] all: the page is going or new, or it is over: don't wait, also not after a failed try @returns {Promise<number>} how many rows the account has now
+   * @param o all: the page is going or new, or it is over: don't wait, also not after a failed try @returns how many rows the account has now
    */
-  async tick({ all = false } = {}) {
+  async tick({ all = false }                  = {})                  {
     if (this.at.home && !(this.on() && (this.door() || this.wasIn() || this.at.door))) this.keepHere(); // off is off, also for what was said while it was; and nobody who never signed in here was told that it goes
     const me = this.at.home ? this.whose() : null;
     if (me) {
@@ -166,8 +167,8 @@ export class WordsOut {
     return did.filter(Boolean).length;
   }
 
-  /** @param {{w: object, lines: any[]}} row @returns {Promise<boolean>} does the account have it? */
-  async send({ w, lines }) {
+  /** @returns does the account have it? */
+  async send({ w, lines }                          )                   {
     const { token, person } = this.door(), first = lines[0][0], last = w.at + lines.at(-1)[0];
     const row = { op: 'keep', id: `${this.kind}-${w.at}-${first}`, by: this.kind, text: lines.map(written).join('\n'), said: w.at + first, last, workout: w.at, build: String(this.build()) };
     const keys = new Set(lines.map(([ms]) => `${w.at}:${ms}`));

@@ -4,6 +4,7 @@
  * of its own: Discard takes the ride and its report together (Eric, Dec 22). Nothing is
  * sent by the app: a tap puts it on the clipboard or opens the share sheet, and the rider picks where it goes.
  */
+import { actionNode } from './kit/press/button.js';
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
@@ -20,18 +21,18 @@ const SURE = 'Tap again to delete';
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
- * @param {HTMLElement|null} host @param {{log: import('./talk-log.js').TalkLog|{sessions: object[], past?: boolean}, env: () => object, sent?: () => string, onChange?: () => void, wipes?: boolean}} o sent: what went to their account by itself (words-out.js); wipes: offer to delete the report; log.past: it is one past ride's own
- * @returns {(() => void) & {copy?: () => Promise<boolean>}} redraw after the log changes; copy: what the Copy button does (the finish screen's too)
+ * @param o sent: what went to their account by itself (words-out.ts); wipes: offer to delete the report; log.past: it is one past ride's own
+ * @returns redraw after the log changes; copy: what the Copy button does (the finish screen's too)
  */
-export function mountReport(host, { log, env, sent = () => '', onChange = () => {}, wipes = true }) {
+export function mountReport(host                  , { log, env, sent = () => '', onChange = () => {}, wipes = true }                                                                                                                                                           )                                                 {
   if (!host) return () => {};
   const text = () => reportText(log.sessions, { ...env(), now: Date.now() });
   const about = make('p', { className: 'hint' });
   const said = make('p', { className: 'hint' });
   said.setAttribute('role', 'status');
-  const copy = make('button', { type: 'button', className: 'talk-copy', textContent: 'Copy report' });
-  const share = make('button', { type: 'button', textContent: 'Share report', hidden: !navigator.share });
-  const wipe = make('button', { type: 'button', textContent: WIPE });
+  const copy = actionNode('Copy report', { does: 'send', type: 'button', class: 'talk-copy' });
+  const share = actionNode('Share report', { does: 'send', type: 'button', hidden: !navigator.share });
+  const wipe = actionNode(WIPE, { does: 'delete', type: 'button' });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'talk-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);
@@ -43,8 +44,8 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
     box.focus();
     box.select();
   };
-  /** @returns {Promise<boolean>} false when the phone wouldn't, and the words are selected to copy by hand */
-  const copyIt = async () => {
+  /** @returns false when the phone wouldn't, and the words are selected to copy by hand */
+  const copyIt = async ()                   => {
     try {
       await navigator.clipboard.writeText(text());
       said.textContent = 'Copied. Now paste it where you want to send it.';

@@ -15,16 +15,16 @@ const EMPTY = 'filled-in-at-deploy';
 /** By its full path: the work happens in a folder of its own, where npx would not find it. */
 export const WRANGLER_HERE = fileURLToPath(new URL('../../node_modules/.bin/wrangler', import.meta.url));
 
-/** The settings with the database's id in place. @param {string} toml @param {string} id */
-export function withDatabase(toml, id) {
+/** The settings with the database's id in place. */
+export function withDatabase(toml        , id        ) {
   if (!toml.includes(EMPTY) || !/^[0-9a-f-]{36}$/.test(id)) throw new Error('no place for the database id, or no id');
   return toml.replace(EMPTY, id);
 }
 /**
  * How many may sign in, or a stop that says what is wrong with the list and never what it holds: this log is public.
- * Read the way the server reads it (home/server.js). @param {string} [list]
+ * Read the way the server reads it (home/server.ts).
  */
-export function invitedCount(list) {
+export function invitedCount(list         ) {
   const all = (list ?? '').split(/[\s,]+/).filter(Boolean);
   const fix = 'Set the HOME_INVITED secret again: only the email you sign in to Google with, commas between more.';
   if (!all.length) throw new Error(`HOME_INVITED is missing or empty, so nobody could sign in. Nothing was changed. ${fix}`);
@@ -32,11 +32,11 @@ export function invitedCount(list) {
   if (bad >= 0) throw new Error(`HOME_INVITED: entry ${bad + 1} of ${all.length} is not an email address. Nothing was changed. ${fix}`);
   return all.length;
 }
-/** The address in what wrangler says after a deploy, or null. @param {string} said */
-export const addressIn = (said) => /https:\/\/[\w-]+\.[\w-]+\.workers\.dev/.exec(said)?.[0] ?? null;
+/** The address in what wrangler says after a deploy, or null. */
+export const addressIn = (said        ) => /https:\/\/[\w-]+\.[\w-]+\.workers\.dev/.exec(said)?.[0] ?? null;
 
-/** Does it answer as ours? New addresses take a while. @param {string} address */
-async function answers(address, tries = 20) {
+/** Does it answer as ours? New addresses take a while. */
+async function answers(address        , tries = 20) {
   for (let i = 0; i < tries; i++) {
     const r = await fetch(address, { signal: AbortSignal.timeout(5000) }).then((x) => x.json()).catch(() => null);
     if (r?.home === 'domestique') return true;
@@ -70,7 +70,7 @@ async function main() {
       throw new Error(`${address} did not answer${was ? '; the server of before is back' : ''}`);
     }
     console.log(`live: ${address}\nmay sign in: ${invited} ${invited === 1 ? 'person' : 'people'}`);
-    if (WHERE.home && WHERE.home !== address) throw new Error(`the site asks ${WHERE.home}, not this address (src/home/where.js)`);
+    if (WHERE.home && WHERE.home !== address) throw new Error(`the site asks ${WHERE.home}, not this address (src/home/where.ts)`);
   } finally {
     rmSync(dir, { recursive: true, force: true }); // it held the invite list
   }

@@ -1,26 +1,26 @@
 /**
- * One way to save (ADR 0065): every app goes through src/saved.js, every name is on the list in src/saved-keys.js, and a
+ * One way to save (ADR 0065): every app goes through src/saved.ts, every name is on the list in src/saved-keys.ts, and a
  * key can never be sent anywhere by accident. Made-up data only.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { K, SAVED, kindOf, mayTravel } from '../src/saved-keys.js';
 import { changedAt, changeTime, idbRows, memoryRows, phone, records, tab } from '../src/saved.js';
 import { memoryStorage } from '../src/strength/store.js';
+import { files } from '../tools/ci/files.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, ROOT), 'utf8');
-const pages = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
-const code = readdirSync(new URL('src/', ROOT), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => `src/${f}`);
+const pages = files(/^[^/]+\.html$/), code = files(/^src\/.*\.m?ts$/);
 /** The code without its comments, which may say what they like. */
 const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/ .*$/gm, '');
 
 const STORAGE = /\b(localStorage|sessionStorage|indexedDB|openDatabase|cookieStore)\b|document\.cookie|\bcaches\s*\.|\.getDirectory\(/;
 /** Not saved names: what the page's parts call out to each other. */
-/** Pages with a guard of their own that runs before any module, and so before saved.js. */
+/** Pages with a guard of their own that runs before any module, and so before saved.ts. */
 const GUARDED = ['ride.html', 'strength.html'];
-const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round']);
+const EVENTS = new Set(['domestique:booted', 'domestique:read', 'domestique:show', 'domestique:numbers', 'domestique:kept', 'domestique:came', 'domestique:round', 'domestique:set']);
 /** What a file does around the door, in words; none is what we want. */
 function around(src) {
   const s = bare(src);
@@ -28,12 +28,12 @@ function around(src) {
   return [...(STORAGE.exec(s)?.slice(0, 1) ?? []), ...names];
 }
 
-test('no file saves or reads around src/saved.js, or spells a saved name itself', () => {
+test('no file saves or reads around src/saved.ts, or spells a saved name itself', () => {
   for (const f of [...code, ...pages]) {
     if (f === 'src/saved.js' || f === 'src/saved-keys.js') continue;
     const s = GUARDED.includes(f) ? read(f).replace(/<script id="boot-guard">[\s\S]*?<\/script>/, '') : read(f); // it runs before any module
-    assert.deepEqual(around(s), [], `${f}: use phone, tab or records() from src/saved.js, and a name from its list`);
-    if (!f.includes('/vendor/') && /\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved\.js'/, `${f}: a merge left its import of K behind`);
+    assert.deepEqual(around(s), [], `${f}: use phone, tab or records() from src/saved.ts, and a name from its list`);
+    if (!f.includes('/vendor/') && /\bK\.\w/.test(bare(s))) assert.match(s, /import \{[^}]*\bK\b[^}]*\} from '[./]+saved(-keys)?\.[jt]s'/, `${f}: a merge left its import of K behind`);
   }
 });
 

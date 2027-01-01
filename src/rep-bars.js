@@ -6,7 +6,7 @@
  * average watts, the target as a cyan band across them, lime inside it and
  * amber outside, with the verdict written under each, so colour never works
  * alone. A thin mark shows last time's watts when there was one.
- * The same verdicts as the headline under it (story.js stepVerdict).
+ * The same verdicts as the headline under it (story.ts stepVerdict).
  *
  * Pure: values in, SVG out. Classes are styled in reps.css.
  */
@@ -24,11 +24,11 @@ export const MAX_BARS = 6;
 const f1 = (n) => String(Math.round(n * 10) / 10);
 
 /**
- * @param {{watts: number, band: [number, number]}[]|null|undefined} reps finished intervals, in order
- * @param {number[]|null} [before] last time's watts for the same intervals (last-time.js), when they are the same count
- * @returns {string} '' for one interval, more than MAX_BARS, or none: a sentence says those better
+ * @param reps finished intervals, in order
+ * @param before last time's watts for the same intervals (last-time.ts), when they are the same count
+ * @returns '' for one interval, more than MAX_BARS, or none: a sentence says those better
  */
-export function repBarsHtml(reps, before = null) {
+export function repBarsHtml(reps                                                          , before                = null)         {
   if (!reps || reps.length < 2 || reps.length > MAX_BARS) return '';
   const last = before?.length === reps.length ? before : null;
   const all = [...reps.flatMap((r) => [r.watts, ...r.band]), ...(last ?? [])];

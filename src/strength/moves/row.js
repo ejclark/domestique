@@ -9,7 +9,7 @@
  * docs/strength-moves.md. Sides (fix list r5): the figure faces right, so
  * the near side is the lifter's right: dumbbell in the right hand, left
  * knee and hand on the bench. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { bench, dumbbell, leg, arm, add, arrow, ghost } from '../figure.js';
 import { paint } from '../figure-pulls.js';
@@ -48,7 +48,7 @@ export default {
   id: 'row',
   short: 'One-arm row',
   starts: 'bottom',
-  muscles: [], // painted through hold (figure-pulls.js): back
+  muscles: [], // painted through hold (figure-pulls.ts): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   grip: 'One dumbbell, palm facing in. Other hand and knee on the bench.',

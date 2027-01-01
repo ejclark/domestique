@@ -2,7 +2,7 @@
  * Glute bridge, bodyweight: on your back on the floor, knees bent, feet
  * flat, hips drive up until knees, hips and shoulders line up. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  */
 import { leg, arm, blend, add, sub, mul } from '../figure.js';
 import { ghostPose } from '../figure-legs.js';

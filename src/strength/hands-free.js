@@ -10,16 +10,18 @@ export const NEAR_MS = 6000;
 export const READ_MS = 20000;
 export const LIST_MS = 9000;
 
-/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded; asks: the coach asks whether this set is over, and the button is the answer by tap @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
-export function handsFree({ phase, hears, touchedAt, now, open = false, asks = false }) {
+/** @param o open: are the options unfolded; asks: the coach asks whether this set is over, or twice for "ready" with not a sound back, and the button is the answer by tap @returns free: the picture may use their room; buttons: are they drawn */
+export function handsFree({ phase, hears, touchedAt, now, open = false, asks = false }                                                                                                       )                                    {
   const free = hears && (phase === 'set' || phase === 'rest');
-  return { free, buttons: !free || (asks && phase === 'set') || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
+  return { free, buttons: !free || (asks && free) || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
 }
 
-/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {(string|[string, string])[]} a pair: the word, and what it does */
-export function canSay({ phase, counting = false, canFix = false }) {
-  const always = [['ready', { ready: 'start', rest: 'go now' }[phase] ?? 'count me in again'], ['wait', phase === 'rest' ? '30 s more' : 'more time'], ['back', 'undo the last thing']]; // the ones that always work, and what each does
-  if (phase === 'ready') return [...always, 'swap', 'skip this lift', 'go easy'];
-  if (phase === 'rest') return [...always, 'side view', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
+/** What can be said now, a few words each; every one of them is a button's name or does what that button does. @returns a pair: the word, and what it does */
+export function canSay({ phase, counting = false, canFix = false, weight = 0, move = false }                                                                                         )                              {
+  const always = [['ready', { ready: 'start', rest: 'go now' }[phase] ?? 'count me in again'], ['wait', 'stop the clock'], ['back', 'undo the last thing']]; // the ones that always work, and what each does
+  const other = weight > 5 ? [[`make it ${weight - 5}`, 'another weight']] : []; // with a number in it: that is how it is said
+  if (move) return [['skip', 'this move'], ...always, 'no more stretching', 'end workout'];
+  if (phase === 'ready') return [...always, ...other, 'swap', 'skip this lift', 'go easy'];
+  if (phase === 'rest') return [...always, 'more time', ...other, 'side view', 'what should I avoid', 'skip this lift', ...(canFix ? ['fix last set'] : []), 'stop', 'end workout'];
   return [['done', 'set over'], ...always, 'stop', 'show me again', 'side view', ...(counting ? ['start over', 'stop counting'] : ['count']), 'skip this lift', 'end workout'];
 }

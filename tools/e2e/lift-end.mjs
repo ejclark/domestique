@@ -17,7 +17,7 @@ const SWEEP = `(async () => {
   let drawn = 0;
   for (const [shape, g] of Object.entries(SHAPES)) for (let day = 1; day <= 62; day += 4) for (const more of [0.08, 0.18, 1.08]) {
     const view = { first: false, more, points: [{ at: T0, more: 0, away: false }, { at: T0 + day * DAY, more, away: false }] };
-    host.innerHTML = climbSvg({ view, end, name: 'x', grown, ahead: [], next: null, body: { then: '', now: '' } }, shape); drawn += 1;
+    host.innerHTML = climbSvg({ view, end, name: 'x', grown, ahead: [], next: null, body: '' }, shape); drawn += 1;
     const { now, y } = layout(view, end, g), head = y(more) - g.man, half = g.man * 0.2, all = [...host.querySelectorAll('text')].map((t) => ({ said: t.textContent, b: t.getBBox() }));
     for (const { said, b } of all) {
       if (b.x < 0 || b.x + b.width > g.w) bad.push(shape + ' day ' + day + ', ' + more + ': "' + said + '" runs from ' + Math.round(b.x) + ' to ' + Math.round(b.x + b.width) + ' of ' + g.w);
@@ -50,7 +50,7 @@ const NAMES = `(async () => {
 })()`;
 
 export const liftEndScenario = {
-  name: 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing',
+  name: 'the finish: every word whole, and "Don\'t count this workout" in view, over nothing', here: true, // it draws tiles from scripts as written, which only a local run has
   long: true,
   async run(p, base) {
     const bad = [], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));

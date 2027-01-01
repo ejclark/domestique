@@ -14,41 +14,42 @@
  *
  * Since ADR 0055 both kinds of return read the same, top to bottom:
  * preflight, workout, go. Practice rides live on the Demo page
- * (start-pages.js), where body[data-sim] says the sensors are played for you.
+ * (start-pages.ts), where body[data-sim] says the sensors are played for you.
  *
- * Runs before app.js (module scripts run in page order), so the workout
+ * Runs before app.ts (module scripts run in page order), so the workout
  * cards exist when the workout picker wires every [data-plan] button.
  * profileBars, entryOf, cardLen, cardFeel, cardMeasure, demoLine, targetLine and wordsKey are pure and
  * tested; the rest wires the page.
  */
 
 import { startLevel } from './carry.js';
-import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
+import { panel } from './kit/open/open.js';
+import { PLANS, TARGETS, planSec, quickSteps, bandOf, stepZone, topZone } from './plan.js';
 import { hrPlanNote, unitOf } from './instructions.js';
 import { goPage } from './start-pages.js';
 import { plannedLoad, ENGINE } from './zone-style.js';
-import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
+import { POWER_ZONES, POWER_RPE } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 import { isEased, loadComeback } from './comeback.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { ridePick, otherRide, takePick, holdPick, newPick, takeNew } from './ride-pick.js';
+import { action } from './kit/press/button.js';
+import { K } from './saved-keys.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-export const PLAN_KEY = K.plan;
 /** The answer a rider gave to the first question, kept so it's asked once. */
 export const ENTRY_KEY = K.entry;
-const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => K.device + k); // sensor-ui.js deviceKey
+const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => K.device + k); // sensor-ui.ts deviceKey
 const $ = (id) => document.getElementById(id);
 
 /**
  * A workout as bars for its card: one per step, as wide as its time and as
  * tall as its power target. Steady, which has no steps, is one open bar.
- * @param {{kind: string, sec: number, target?: number[]}[]} steps
- * @param {number} [w] width to fill
- * @param {number} [h] tallest bar
- * @returns {{x: number, w: number, h: number, kind: string}[]}
- */
-export function profileBars(steps, w = 100, h = 24) {
+ * @param w width to fill
+ * @param h tallest bar
+ * */
+export function profileBars(steps                                                  , w         = 100, h         = 24)                                                    {
   if (!steps.length) return [{ x: 0, w, h: h * (0.7 / 1.2), kind: 'steady' }];
   const total = planSec(steps);
   let x = 0;
@@ -62,13 +63,12 @@ export function profileBars(steps, w = 100, h = 24) {
 
 /**
  * Which start screen to show.
- * @param {{choice: string|null, known: boolean, own: boolean}} o
+ * @param o
  *   choice: the stored answer to the first question ('setup' once Set up my
  *   bike or Simulate was tapped); known: a strap or pedals were paired on
  *   this phone before; own: the rider set FTP or max heart rate themselves
- * @returns {'choose'|'setup'|'ride'}
- */
-export function entryOf({ choice, known, own }) {
+ * */
+export function entryOf({ choice, known, own }                                                     )                          {
   if (known) return 'ride';
   return choice === 'setup' || own ? 'setup' : 'choose';
 }
@@ -78,9 +78,8 @@ export function entryOf({ choice, known, own }) {
  * stress the ride plans, so a rider can compare workouts by load (Eric, Dec 19;
  * blind task start-05). No load words: their cut points had no source
  * (coaching-research.md).
- * @param {{kind: string, sec: number, target?: number[]}[]} steps
- */
-export const cardLen = (steps) => {
+ * */
+export const cardLen = (steps                                                  ) => {
   if (!steps.length) return 'Any length';
   const load = plannedLoad(steps, TARGETS);
   return `${Math.round(planSec(steps) / 60)} min \u00b7 load ${load}`;
@@ -88,7 +87,7 @@ export const cardLen = (steps) => {
 
 /**
  * How hard Coggan's levels feel, as words: his effort scale per level
- * (zones.js POWER_RPE, sources.js 'power-levels') read on the Borg CR10
+ * (zones.ts POWER_RPE, sources.ts 'power-levels') read on the Borg CR10
  * scale's own anchors (3 moderate, 5 hard, 7 very hard). Load alone ranks
  * 3 × 8 above 5 × 3 VO2 (55 vs 48), so a rider asking "which is hardest"
  * needs the feel too (F-33, task start-05).
@@ -97,22 +96,12 @@ const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all
 
 /**
  * A card's difficulty word: how the hardest step feels (its power zone).
- * @param {{steps: {kind: string, target?: number[]}[]}} plan
- * @returns {string}
- */
-export function cardFeel(plan) {
+ * */
+export function cardFeel(plan                                              )         {
   if (!plan.steps.length) return 'one steady effort';
-  const top = Math.max(...plan.steps.map((s) => {
-    const [lo, hi] = s.target ?? TARGETS[s.kind].power;
-    return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES); // whole percent, as the zones are stated
-  }));
+  const top = topZone(plan.steps);
   return FEEL[top] ?? FEEL[FEEL.length - 1];
 }
-/** A step's power zone index, from the middle of its target (whole percent, as the zones are stated). */
-const stepZone = (s) => {
-  const [lo, hi] = s.target ?? TARGETS[s.kind].power;
-  return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES);
-};
 /** Zone index of Z5 (VO2 max), from which a card counts its minutes. */
 const Z5 = 4;
 
@@ -122,12 +111,10 @@ const Z5 = 4;
  * the top zone with its feel word, and from Z5 up the minutes spent there.
  * Length and load are on the card's other line (cardLen). "top Z5, very hard
  * · 15 min at Z5+"; Steady keeps "one steady effort".
- * @param {{steps: {kind: string, sec: number, target?: number[]}[]}} plan
- * @returns {string}
- */
-export function cardMeasure(plan) {
+ * */
+export function cardMeasure(plan                                                           )         {
   if (!plan.steps.length) return cardFeel(plan);
-  const top = Math.max(...plan.steps.map(stepZone));
+  const top = topZone(plan.steps);
   const head = `top Z${top + 1}, ${cardFeel(plan)}`;
   if (top < Z5) return head;
   const sec = plan.steps.filter((s) => stepZone(s) >= Z5).reduce((n, s) => n + s.sec, 0);
@@ -176,12 +163,10 @@ function renderCards() {
 }
 
 /**
- * The Demo page's line over "Watch it ride": what will play. A workout plays a cut-down version (plan.js quickSteps),
+ * The Demo page's line over "Watch it ride": what will play. A workout plays a cut-down version (plan.ts quickSteps),
  * so it says so: "5 × 3 min VO2" followed by three 35 s intervals read as a bug.
- * @param {{plan: {name: string, steps: object[]}}} o
- * @returns {string}
- */
-export function demoLine({ plan }) {
+ * */
+export function demoLine({ plan }                                        )         {
   if (!plan.steps.length) return `${plan.name}: a made-up ride with no plan. Hold Stop when you've seen enough.`;
   const quick = quickSteps(plan.steps);
   const reps = quick.filter((s) => s.kind === 'work').length;
@@ -193,13 +178,11 @@ export function demoLine({ plan }) {
  * The one line under the picked workout: what it will ask for, and what that number rests on (Eric, Dec 22: the
  * targets are "relevant to my workout", a paragraph above the cards read as "another notification"). A tap opens
  * what the second half names: the power curve and FTP, the rider's numbers, or the band a steady ride holds.
- * @param {{plan: {steps: object[]}, mode: 'hr'|'power', ftp: number, maxHr: number, own: {power: boolean, hr: boolean},
- *   lthr?: number|null, band?: {low: number|string, high: number|string}|null, eased?: number, level?: number}} o
- *   eased: the FTP before it was eased for a comeback (comeback.js), or 0
- *   level: where the rider chose to start it (carry.js), 1 as written
- * @returns {{main: string, from: string, page: 'curve'|'prefs', at: string}}
- */
-export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0, level = 1 }) {
+ * @param o
+ *   eased: the FTP before it was eased for a comeback (comeback.ts), or 0
+ *   level: where the rider chose to start it (carry.ts), 1 as written
+ * */
+export function targetLine({ plan, mode, ftp, maxHr, own, lthr = null, band = null, eased = 0, level = 1 }                                                                                                                                                                                                                           )                                                                  {
   const unit = unitOf(mode);
   const power = mode === 'power';
   if (!plan.steps.length) return { main: `Hold ${band?.low}\u2013${band?.high} ${unit}`, from: 'Tap to change what you hold', page: 'prefs', at: 'band-low' };
@@ -217,12 +200,12 @@ const pctOf = (z) => `${Math.round(z.lo * 100)} to ${Math.round(z.hi * 100) - 1}
 /**
  * The words on the workout cards, in plain language, folded under them so it
  * costs a rider who knows them nothing. Same wording as the after-ride key
- * (summary.js) for FTP and load; the zone ranges come from zones.js and the
- * feel words from zone-style.js ENGINE, so they can't drift from the ride.
+ * (summary.ts) for FTP and load; the zone ranges come from zones.ts and the
+ * feel words from zone-style.ts ENGINE, so they can't drift from the ride.
  * Sources: power-levels (Coggan), training-load (an hour at FTP is 100).
- * @returns {string} html
+ * @returns html
  */
-export function wordsKey() {
+export function wordsKey()         {
   const [z1, z2, z3, z4, z5, z6] = POWER_ZONES;
   return '<details class="wk-key"><summary>What FTP, load and the zones mean</summary>'
     + '<p><b>FTP:</b> the power you can hold for about an hour. Each workout\'s targets are a share of it.</p>'
@@ -232,7 +215,7 @@ export function wordsKey() {
     + `<b>Z4 threshold</b> (${pctOf(z4)}): about your hour effort, ${ENGINE[3]}. `
     + `<b>Z5 VO2 max</b> (${pctOf(z5)}): ${ENGINE[4]}, in efforts of 3 to 8 minutes; VO2 max is the most oxygen your body can use. `
     + `<b>Z6 anaerobic</b> (${pctOf(z6)}): harder than VO2 max, in efforts of 30 seconds to 3 minutes.</p>`
-    // the rider's numbers and how to get a real FTP (preflight.js numbersLine paints it)
+    // the rider's numbers and how to get a real FTP (preflight.ts numbersLine paints it)
     + '<p id="pf-base" class="wk-base"></p></details>';
 }
 
@@ -241,8 +224,10 @@ function picked() {
   const num = (id) => Number($(id)?.value);
   const ftp = num('ftp');
   const cb = loadComeback(phone);
+  const { key, picked: last, why } = ridePick(phone), fresh = newPick(phone);
   return {
-    plan: PLANS[phone.getItem(PLAN_KEY)] ?? PLANS.steady,
+    plan: PLANS[key],
+    other: fresh ? { ...otherRide(fresh.key), key: fresh.key, says: `Just in: ${fresh.why}`, fresh: true } : why && { ...otherRide(last), key: last, says: `Picked for today: ${why}` },
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
     ftp,
     maxHr: num('max-hr'),
@@ -250,7 +235,7 @@ function picked() {
     own: ownNumbers(phone),
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
     eased: isEased(cb, ftp) ? cb.from : 0,
-    level: startLevel(phone, phone.getItem(PLAN_KEY) ?? ''),
+    level: startLevel(phone, key),
   };
 }
 
@@ -260,10 +245,13 @@ const guessedBox = () => {
   return mode === 'power' && !own.power ? 'ftp' : !own.hr ? 'max-hr' : 'ftp';
 };
 
-/** Is a strap or pedal remembered on this phone (sensor-ui.js stores the device)? */
+/** Is a strap or pedal remembered on this phone (sensor-ui.ts stores the device)? */
 const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
 
 function setupStart() {
+  const at = new URL(location.href);
+  if (at.searchParams.has('pick')) history.replaceState(history.state, '', at.pathname + takePick(phone, at.search) + at.hash); // from Today: used once, so a reload leaves a later pick alone
+  holdPick(phone); // last night's sleep may come in while he looks: the ride on the screen stays, and the new one is offered
   renderCards();
   const key = $('wk-key');
   if (key) key.innerHTML = wordsKey();
@@ -281,6 +269,9 @@ function setupStart() {
     $('wk-target-from').textContent = t.from;
     Object.assign($('wk-target').dataset, { at: t.at });
     $('wk-target').setAttribute('href', `#${t.page}`);
+    const other = $('wk-other');
+    other.hidden = !now.other;
+    other.innerHTML = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...(now.other.fresh && { 'data-new': '' }) })}` : '';
   };
   // The first question's second answer: keep it, and open the setup at the sensors
   const setUp = () => {
@@ -291,35 +282,37 @@ function setupStart() {
     setUp();
     $('preflight')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   });
-  // Someone here for the coach needs a key before a sensor: the setup, open at the voice line (voice-check.js), which leads to the key box
+  // Someone here for the coach needs a key before a sensor: the setup, open at the voice line (voice-check.ts), which leads to the key box
   $('talk-first')?.addEventListener('click', () => {
     setUp();
     $('voice-check')?.click();
   });
-  // The picked card says so (F-33): workout.js marks data-on, this mirrors it for screen readers
+  // The picked card says so (F-33): workout.ts marks data-on, this mirrors it for screen readers
   const cards = $('wk-cards');
   const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
   if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
+  $('wk-other').addEventListener('click', (e) => {
+    const { other: key, new: fresh } = e.target.closest?.('[data-other]')?.dataset ?? {};
+    if (fresh !== undefined) {
+      takeNew(phone);
+      globalThis.dispatchEvent(new Event('ride-pick')); // workout.ts marks its card, carry.ts asks about it
+      line();
+    } else if (key) cards.querySelector(`[data-plan="${key}"]`).click(); // the same press as on its own card (workout.ts)
+  });
   globalThis.addEventListener?.('ride-carry', line);
+  globalThis.addEventListener?.('domestique:read', line); // another ride by last night's sleep: offered, never switched
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && line()); // left open overnight: a new day asks again
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');
-  const fold = (open) => {
+  const list = more && panel(more, cards, { words: { open: ['Done', ', keep this workout'], shut: ['Change', ' workout'] }, show(open) {
     body.dataset.wk = open ? 'open' : 'closed';
-    more.setAttribute('aria-expanded', String(open));
-    more.setAttribute('aria-label', open ? 'Keep this workout' : 'Change workout');
-    more.textContent = open ? 'Done' : 'Change';
-  };
-  more?.addEventListener('click', () => {
-    fold(body.dataset.wk !== 'open');
     // choosing takes the screen: with the sensors above it only two workouts fit, and the picked one was out of sight (critics, ADR 0094)
-    if (body.dataset.wk === 'open') (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
-  });
-  cards?.addEventListener('click', (e) => {
-    if (e.target.closest?.('.wk-card') && body.dataset.wk === 'open') fold(false);
-  });
+    if (open) (cards?.querySelector('.wk-card[data-on="true"]') ?? cards)?.scrollIntoView?.({ block: 'center' });
+  } });
+  cards?.addEventListener('click', (e) => { if (e.target.closest?.('.wk-card')) list?.close(); });
   ['coach-mode', 'ftp', 'max-hr', 'lthr', 'band-low', 'band-high'].forEach((id) => $(id)?.addEventListener('change', line));
-  // domestique:numbers: they changed with no box typed in (icu-ui.js: a read, the easing after a break)
+  // domestique:numbers: they changed with no box typed in (icu-ui.ts: a read, the easing after a break)
   window.addEventListener('domestique:numbers', line);
   new MutationObserver(line).observe(body, { attributes: true, attributeFilter: ['data-ready', 'data-riding', 'data-sim'] });
   line();

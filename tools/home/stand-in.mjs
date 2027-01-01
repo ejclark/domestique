@@ -1,5 +1,5 @@
 /**
- * A home online on this computer, for tests: the real server (home/server.js) over Node's own SQLite in place of
+ * A home online on this computer, for tests: the real server (home/server.ts) over Node's own SQLite in place of
  * Cloudflare's, and sign-in cards signed by a made-up Google. No account, no network, invented people only.
  */
 import { createServer } from 'node:http';
@@ -16,7 +16,7 @@ export function d1() {
   const db = new DatabaseSync(':memory:');
   for (const f of readdirSync(MIGRATIONS).sort()) db.exec(readFileSync(new URL(f, MIGRATIONS), 'utf8'));
   const prepare = (sql) => {
-    let args = {};
+    let args        = {};
     const st = db.prepare(sql);
     const used = new Set([...sql.matchAll(/\?(\d+)/g)].map((m) => m[1]));
     const me = {
@@ -41,8 +41,8 @@ export function madeUpGoogle() {
   return { keys: { keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' }] }, card };
 }
 
-/** The server called straight, with no port. @returns {{fetch: typeof fetch, card: Function, env: object, db: DatabaseSync}} */
-export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test' } = {}) {
+/** The server called straight, with no port. */
+export function home({ invited = 'rider@example.com, partner@example.com', site = 'http://site.test' }                                      = {})                                                                      {
   const google = madeUpGoogle();
   const { db, ...DB } = d1();
   const env = { DB, SITE: site, INVITED: invited, GOOGLE_CLIENT: CLIENT, KEYS_URL: `data:application/json,${encodeURIComponent(JSON.stringify(google.keys))}` };
@@ -50,7 +50,7 @@ export function home({ invited = 'rider@example.com, partner@example.com', site 
 }
 
 /** The same on a port, for a real browser. */
-export async function serveHome(site, invited) {
+export async function serveHome(site, invited ) {
   const h = home({ site, ...(invited && { invited }) });
   const s = createServer(async (req, res) => {
     const body = [];

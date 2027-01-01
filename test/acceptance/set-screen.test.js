@@ -15,7 +15,7 @@ import { EXERCISES } from '../../src/strength/library.js';
 const STEP = { kind: 'work', ex: 'db-bench', name: 'Dumbbell bench press', set: 1, of: 3, reps: 10 };
 const ROW = { ...STEP, ex: 'row', name: 'One-arm dumbbell row', side: true };
 const at = (step, sec) => new RepCount(step, { now: 0 }).view(sec * 1000);
-const say = (step, sec, o) => captionFor(at(step, sec), step, { done: 'coach, done', setsDone: 5, ...o });
+const say = (step, sec, o ) => captionFor(at(step, sec), step, { done: 'coach, done', setsDone: 5, ...o });
 const IN = getInSec('db-bench');
 const REP = repSec('db-bench');
 

@@ -1,7 +1,7 @@
 /**
  * Mock mode: open the app with ?mock=icu and every intervals.icu call is
  * answered from the sanitized fixtures in test/fixtures/icu/ instead of the
- * network. Lets any agent, the e2e run (tools/e2e/run.mjs) or a curious
+ * network. Lets any agent, the e2e run (tools/e2e/run.mts) or a curious
  * rider exercise Settings → intervals.icu end to end with no account, no key
  * and no owner in the loop (Eric, Dec 19: "We need a more effective way to
  * enable you to connect and perform e2e tests").
@@ -12,10 +12,12 @@
  * is saved. Fixture ride dates are moved forward so the newest ride is as
  * recent today as on the day the fixtures were made.
  *
- * Without the flag this module does nothing (loaded like smoke.js; the
+ * Without the flag this module does nothing (loaded like smoke.ts; the
  * fixtures themselves are fetched only in mock mode). It must load before
- * app.js, so the shim is in place before Settings reads on page open.
+ * app.ts, so the shim is in place before Settings reads on page open.
  */
+
+import { greenwichDay } from './day.js';
 
 export const ICU_API = 'https://intervals.icu/api/v1/athlete/';
 export const FIXTURE_DIR = 'test/fixtures/icu/';
@@ -24,17 +26,16 @@ export const FIXTURE_NOW = Date.parse('2026-12-15T12:00:00Z');
 export const SCENARIOS = ['icu', 'icu-empty', 'icu-401'];
 const DAY = 86400000;
 
-/** The mock scenario named in a query string, or null. @param {string} search */
-export function scenarioOf(search) {
+/** The mock scenario named in a query string, or null. */
+export function scenarioOf(search        ) {
   const s = new URLSearchParams(search).get('mock');
   return SCENARIOS.includes(s) ? s : null;
 }
 
 /**
  * Which fixture answers an intervals.icu address, or null for any other address.
- * @param {string} url @returns {'athlete'|'power-curve-42d'|'power-curve-1y'|'activities'|'unknown'|null}
- */
-export function route(url) {
+ * */
+export function route(url        )                                                                           {
   if (!String(url).startsWith(ICU_API)) return null;
   const rest = new URL(url).pathname.slice(new URL(ICU_API).pathname.length).split('/').slice(1).join('/');
   if (rest === '') return 'athlete';
@@ -45,11 +46,10 @@ export function route(url) {
 
 /**
  * Move every YYYY-MM-DD date at the start of a `*_date_local` string by whole days.
- * @template T @param {T} json @param {number} days @returns {T}
- */
-export function shiftDates(json, days) {
+ * @template T */
+export function shiftDates(json   , days        )    {
   if (!days) return json;
-  const move = (s) => new Date(Date.parse(`${s.slice(0, 10)}T12:00:00Z`) + days * DAY).toISOString().slice(0, 10) + s.slice(10);
+  const move = (s) => greenwichDay(Date.parse(`${s.slice(0, 10)}T12:00:00Z`) + days * DAY) + s.slice(10);
   const walk = (v) => {
     if (Array.isArray(v)) return v.map(walk);
     if (!v || typeof v !== 'object') return v;
@@ -62,10 +62,8 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 
 /**
  * A fetch that answers intervals.icu from fixtures and passes anything else on.
- * @param {{scenario: string, load: (name: string) => Promise<unknown>, realFetch: typeof fetch, now?: number}} p
- * @returns {typeof fetch}
- */
-export function mockFetch({ scenario, load, realFetch, now = Date.now() }) {
+ * */
+export function mockFetch({ scenario, load, realFetch, now = Date.now() }                                                                                                     )               {
   const days = Math.round((now - FIXTURE_NOW) / DAY);
   return async (input, init) => {
     const url = typeof input === 'string' ? input : input?.url ?? String(input);

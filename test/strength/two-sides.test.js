@@ -1,4 +1,4 @@
-/** Q: is my form right from the front too? In the lesson he holds the position, then shows one rep from each side, round and round (src/lifter3d/way-in/two-sides.js). */
+/** Q: is my form right from the front too? In the lesson he holds the position, then shows one rep from each side, round and round (src/lifter3d/way-in/two-sides.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

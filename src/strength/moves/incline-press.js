@@ -4,14 +4,14 @@
  * dumbbells up over the shoulders to straight arms (not straight up to the
  * ceiling: on an incline that drifts toward the face). Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  *
  * The way in and out each get a full-size card, like the flat bench: Get
  * in (the Set up card: big, lying back on the pad with both knees up
  * pushing the dumbbells to the chest; panel 1, sitting with them on end on
  * the thighs) and Finish safely (big: dumbbells on the chest, knees up;
  * panel 2, sat up). The seat sits at its 10° notch so the hips don't
- * slide (figure-presses.js benchSeat).
+ * slide (figure-presses.ts benchSeat).
  * The Don't card is the common movement fault, elbows flared out to a T,
  * which only shows from above.
  */
@@ -65,7 +65,7 @@ export default {
   sources: [],
   kit: () => benchSeat(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
-  angled: { ...PRESS, pad: BENCH, stand: { lift: 24, aim: [112, 104, 0], mid: [100, 122] } }, // seen from the feet as well, square to the pad (angled.js)
+  angled: { ...PRESS, pad: BENCH, stand: { lift: 24, aim: [112, 104, 0], mid: [100, 122] } }, // seen from the feet as well, square to the pad (angled.ts)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r5, r7): three full-size steps. Round 10's

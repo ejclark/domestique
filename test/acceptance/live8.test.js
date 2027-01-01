@@ -1,7 +1,7 @@
 /**
  * Live ride and voice, round 7 expert and held-out findings (F-35, F-36, F-40,
  * F-38, F-6, F-22): each rider question with its answer key, rendered through
- * the blind-rider screen builder (tools/ux-eval/screens.mjs) so the prompt a
+ * the blind-rider screen builder (tools/ux-eval/screens.mts) so the prompt a
  * rider reads is what's checked, and the app's own surfaces where the prompt
  * can't show it (font size, the effort control's words).
  */
@@ -15,7 +15,8 @@ import { Plan, PLANS } from '../../src/plan.js';
 import { hotHeart, easeTarget } from '../../src/heart-guard.js';
 import { correctionText } from '../../src/coach.js';
 import { effortBandText } from '../../src/coach-ui.js';
-import { HOLD_MS, holdWords, stopLabel, stopNote } from '../../src/start-stop.js';
+import { stopNote } from '../../src/ride-bar.js';
+import { HOLD_MS, holdLabel, holdWords } from '../../src/kit/hold/end.js';
 
 const main = (screen) => screen.slice(screen.indexOf('[Main panel]'), screen.indexOf('[Effort control]'));
 const line = (screen, k) => screen.split('\n').find((l) => l.startsWith(k)) ?? '';
@@ -101,7 +102,7 @@ test('F-38: over the band while drifting, the voice and the screen give the same
   assert.match(main(screen), /Drink: heart rate \+6% at the same power/);
   assert.ok(heard.some((h) => /"Heart rate over 151, up 6 percent at the same power\. Drink, and ease off a little\."/.test(h)), heard.join(' | '));
   assert.doesNotMatch(heard.join(' '), /two gears/);
-  // the rule itself, on both sides of the 5% mark (zone-style.js DRIFT_ACT)
+  // the rule itself, on both sides of the 5% mark (zone-style.ts DRIFT_ACT)
   assert.equal(correctionText('hr', 'above', 2, 160, true, 7.2), 'Heart rate over 160, up 7 percent at the same power. Drink, and ease off a little.');
   assert.equal(correctionText('hr', 'above', 2, 160, true, 4.9), 'Heart rate over 160. Drop a gear.');
   assert.equal(correctionText('hr', 'above', 2, 160, false, 5), 'Heart rate over 160, up 5 percent at the same power. Drink, and ease off a little.');
@@ -117,7 +118,7 @@ test('F-6: next to Hold to stop, how long to hold and that you then save or disc
   assert.equal(stopNote(false), 'Then save it or discard it');
   assert.equal(HOLD_MS, 900);
   assert.equal(holdWords, '1 second');
-  assert.equal(stopLabel(true), 'Hold 1 second to finish');
+  assert.equal(holdLabel('finish'), 'Hold 1 second to finish');
   assert.equal(stopNote(true), 'Practice ride: not saved'); // a practice ride never promises saving
 });
 
@@ -151,7 +152,7 @@ test('parity: replay and screens draw near max as the app does, with no contradi
   assert.ok(ease.length > 0, 'the replay voice says the easy number');
   for (const l of ease) assert.equal(l.screen.easeTo, 150, l.text);
   assert.deepEqual(r.score.contradicting, []);
-  // the effort control line in the prompt is the app's own words (coach-ui.js effortBandText)
+  // the effort control line in the prompt is the app's own words (coach-ui.ts effortBandText)
   const { screen } = liveScreen({ plan: 'threshold', at: 1050, persona: 'fader', heart: { hrShift: 30, from: 980 } });
   assert.ok(line(screen, '[Effort control]').includes(effortBandText({ mode: 'power', low: 190, high: 210, hot: hotHeart({ hr: 189, anchors, watts: 174 }) })));
 });

@@ -1,4 +1,4 @@
-/** A pop, a snap, tingling, going numb, sudden weakness, a bruise (src/strength/torn.js): heard in everyday words, answered with "today", and never set off by a cue, a song or a tired muscle. Made-up lines. */
+/** A pop, a snap, tingling, going numb, sudden weakness, a bruise (src/strength/torn.ts): heard in everyday words, answered with "today", and never set off by a cue, a song or a tired muscle. Made-up lines. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { torn } from '../../src/strength/torn.js';

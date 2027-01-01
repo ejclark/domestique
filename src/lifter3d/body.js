@@ -10,7 +10,7 @@ export const theBody = () => (own ??= loadBody());
 /** Read the baked body. */
 export async function loadBody(base = new URL('./body/', import.meta.url)) {
   const bytes = async (name) => { const r = await fetch(new URL(name, base)); return r.ok === false ? null : r.arrayBuffer(); };
-  // body.txt is the same file under a name that a laptop's server started before today lets through (tools/local/serve.mjs, TYPES)
+  // body.txt is the same file under a name that a laptop's server started before today lets through (tools/local/serve.mts, TYPES)
   const [info, bin, tank] = await Promise.all([fetch(new URL('body.json', base)).then((r) => r.json()), bytes('body.bin').then((b) => b ?? bytes('body.txt')), bytes('tank.bin').catch(() => null)]);
   if (!bin) throw new Error('the body file is not here');
   return { ...unpack(info, await opened(bin)), tank: tank && readTank(await opened(tank), info.points) }; // without it he is bare, and everything else works
@@ -20,6 +20,8 @@ export async function opened(bin) {
   const b = new Uint8Array(bin, 0, 2);
   return b[0] !== 0x1f || b[1] !== 0x8b ? bin : new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
+/** Let the page do what waits: a tap, the count, a word. Not a timer: those wait a second in a page that isn't looked at. */
+export const turn = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
 const longest = (info) => Math.max(...info.hi.map((h, a) => h - info.lo[a]));
 /** What unpack() undoes. Each value is kept as its step from the one before, low bytes apart from high ones: steps are small and squeeze to half. */
 export function pack(info, { pos, index, who, how, tone }) {

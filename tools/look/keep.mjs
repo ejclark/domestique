@@ -3,7 +3,7 @@
  * Keeps what a look made (.github/workflows/browser.yml) as one commit without a past under refs/looks/<key>, and drops the looks older
  * than a week: nothing on a branch grows. It reads files and never runs one. A file of another kind, or past the size, is left out by name.
  *
- *   KEY=<key> node tools/look/keep.mjs <dir>
+ *   KEY=<key> node tools/look/keep.mts <dir>
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -14,8 +14,8 @@ import { MOST_BYTES, keyProblem, mayKeep, refOf, stale } from './look.mjs';
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : e.isFile() ? [join(dir, e.name)] : []));
 
-/** What goes in, smallest first, and what is left out. @param {string} dir @returns {{keep: string[], left: string[]}} */
-export function pick(dir, most = MOST_BYTES) {
+/** What goes in, smallest first, and what is left out. */
+export function pick(dir        , most = MOST_BYTES)                                   {
   const all = (existsSync(dir) ? files(dir) : []).map((f) => ({ f: relative(dir, f), n: statSync(f).size })).sort((a, b) => a.n - b.n);
   let sum = 0;
   const keep = [], left = [];
@@ -23,8 +23,8 @@ export function pick(dir, most = MOST_BYTES) {
   return { keep, left };
 }
 
-/** @param {{dir: string, key: string, repo: string, now?: number}} o repo: a checkout that may push */
-export function keepLook({ dir, key, repo, now = Date.now() }) {
+/** @param o repo: a checkout that may push */
+export function keepLook({ dir, key, repo, now = Date.now() }                                                        ) {
   const wrong = keyProblem(key);
   if (wrong) throw new Error(wrong);
   const git = (args, env = {}) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();

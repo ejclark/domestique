@@ -1,6 +1,6 @@
 /**
  * The climb on the finish page: after each saved workout, how much more he lifts than on his first one. Pure, reads the saved
- * rows (lift-rows.js) and writes nothing.
+ * rows (lift-rows.ts) and writes nothing.
  *
  * One scale for pounds and reps: a set is worth weight x (1 + reps / 30), Epley's estimate. Each lift's best set is held against
  * that lift's own first best set, and the number is the average over his lifts. It is what he lifts, not how strong he is: the
@@ -32,11 +32,11 @@ function bests(row) {
 }
 
 /**
- * @param {object[]} rows saved workouts, any order
- * @returns {{first: boolean, more: number, points: {at: number, more: number, away: boolean}[]}} more: 0.14 is 14% more than day one;
+ * @param rows saved workouts, any order
+ * @returns more: 0.14 is 14% more than day one;
  *   away: a long gap came before this one
  */
-export function climbView(rows) {
+export function climbView(rows         )                                                                                      {
   const lifts = new Map(), points = [];
   const level = (l) => (l.from * Math.max(...l.runs.slice(-2))) / l.runs[0];
   for (const row of usable(rows)) {

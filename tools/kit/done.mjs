@@ -7,21 +7,21 @@
  * owner had to come back about, naming his exact trouble in 7, and none of the
  * 12 that were fine; nobody had asked it at the time.
  *
- *   node tools/kit/done.mjs --ask <sha>[,<sha>]          the reader's prompt: give it to one fresh helper for the whole job
- *   node tools/kit/done.mjs --log <sha>[,<sha>] --says done
- *   node tools/kit/done.mjs --log <sha> --says "not yet: he taps X and sees Y"
- *   node tools/kit/done.mjs --log <sha> --says done --settled "a real long press on the emulator" [--fix <sha>]
- *   node tools/kit/done.mjs --log <sha> --skip "urgent: the ride page did not start"
- *   node tools/kit/done.mjs --back <sha> --why "what he said"      he had to come back about it: does the question hold too little back?
- *   node tools/kit/done.mjs --trend [--json]             week by week: asked, held, led to a fix, and what he still came back about
+ *   node tools/kit/done.mts --ask <sha>[,<sha>]          the reader's prompt: give it to one fresh helper for the whole job
+ *   node tools/kit/done.mts --log <sha>[,<sha>] --says done
+ *   node tools/kit/done.mts --log <sha> --says "not yet: he taps X and sees Y"
+ *   node tools/kit/done.mts --log <sha> --says done --settled "a real long press on the emulator" [--fix <sha>]
+ *   node tools/kit/done.mts --log <sha> --skip "urgent: the ride page did not start"
+ *   node tools/kit/done.mts --back <sha> --why "what he said"      he had to come back about it: does the question hold too little back?
+ *   node tools/kit/done.mts --trend [--json]             week by week: asked, held, led to a fix, and what he still came back about
  *
- * close.mjs refuses to close a push that adds or removes SHOWN_LINES or more
+ * close.mts refuses to close a push that adds or removes SHOWN_LINES or more
  * in what he loads until its latest answer says done or skip. It never stops a
- * push: that is live before close.mjs runs, so a rollback or an urgent fix
+ * push: that is live before close.mts runs, so a rollback or an urgent fix
  * goes out first and closes at once with --skip. Off switch: ON below.
  *
  * Each asking leaves a line in the private folder (loop/done.jsonl), written
- * by code: close.mjs adds held and closed, `--back` adds one when he had to
+ * by code: close.mts adds held and closed, `--back` adds one when he had to
  * come back about that push. No folder, no refusal. A reader costs about 90k
  * tokens, nearly all start-up, so ask once a job, not once a push.
  */
@@ -31,7 +31,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-/** The one switch: false, and nothing asks, refuses or mentions it (close.mjs and brief.mjs read it here). */
+/** The one switch: false, and nothing asks, refuses or mentions it (close.mts and brief.mts read it here). */
 export const ON = true;
 export const LEDGER = `${process.env.LOOP_PRIVATE_DIR || '/mnt/project-files/domestique/loop'}/done.jsonl`;
 /** Lines added, or removed, in the pages, styles and src/ from which a push gets a reader: 20 of the 22 past misses, 2 of the 12 fine ones. */
@@ -111,16 +111,16 @@ export const latest = (rows, sha) => about(rows, sha).filter((r) => ANSWERS.incl
 
 /**
  * Why a push can't be called done yet, or null.
- * @param {{sha: string, lines: number, rows: object[], again?: string, on?: boolean}} p `again` is the command that closes it afterwards
+ * @param p `again` is the command that closes it afterwards
  */
-export function hold({ sha, lines, rows, again = '', on = ON }) {
+export function hold({ sha, lines, rows, again = '', on = ON }                                                                           ) {
   if (!on) return null;
   const r = latest(rows, sha);
   if (r ? r.says !== 'not yet' : lines < SHOWN_LINES) return null;
-  const log = `node tools/kit/done.mjs --log ${sha}`;
+  const log = `node tools/kit/done.mts --log ${sha}`;
   const out = `Urgent fix or rollback? It is live already; close it with: ${log} --skip "urgent: <why>"${again ? `\nThen: ${again}` : ''}`;
   if (r) return `Not done yet: the reader said "${r.why}". Settle it as near to his phone, room and timing as we can, then ${log} --says done --settled "<how you know>" [--fix <sha>]; if only he can settle it, --skip "his to settle: <the one thing he should look at>" and say so to him.\n${out}`;
-  return `Not done yet: ${lines} lines changed in what he loads, and nobody has asked whether he can now do the thing. Give one fresh helper the text of node tools/kit/done.mjs --ask ${sha} (all this job's pushes in one go, comma-separated) and log its answer with ${log} --says .... No helper to start? Hand back this whole message: nothing is written until it closes.\n${out}`;
+  return `Not done yet: ${lines} lines changed in what he loads, and nobody has asked whether he can now do the thing. Give one fresh helper the text of node tools/kit/done.mts --ask ${sha} (all this job's pushes in one go, comma-separated) and log its answer with ${log} --says .... No helper to start? Hand back this whole message: nothing is written until it closes.\n${out}`;
 }
 
 /** The ledger's rows; a broken line is skipped, so it can't stop anyone. */
@@ -172,7 +172,7 @@ export function baseOf(sha, cwd = ROOT) {
     const i = log.findIndex((h) => h.startsWith(sha) || sha.startsWith(h));
     if (i >= 0 && log[i + 1] && log[i + 1] !== log[i]) { git(['merge-base', '--is-ancestor', log[i + 1], sha], cwd); return log[i + 1]; }
   } catch { /* no record here */ }
-  try { // a branch for a pull request (ADR 0048): from where it left main, so what push.mjs merged in isn't counted as its work
+  try { // a branch for a pull request (ADR 0048): from where it left main, so what push.mts merged in isn't counted as its work
     const left = git(['merge-base', 'origin/main', sha], cwd).trim();
     if (left && left !== git(['rev-parse', `${sha}^{commit}`], cwd).trim()) return left;
   } catch { /* unknown here */ }
@@ -188,7 +188,7 @@ export function pushed(sha, base = baseOf(sha), cwd = ROOT) {
 
 /** Every commit of a push that touched something he loads, oldest first; all of them when none did. */
 function commitsOf(sha, base) {
-  const list = (paths) => git(['log', '--reverse', '--format=%h', `${base}..${sha}`, ...(paths ? ['--', ...paths] : [])]).split('\n').filter(Boolean);
+  const list = (paths ) => git(['log', '--reverse', '--format=%h', `${base}..${sha}`, ...(paths ? ['--', ...paths] : [])]).split('\n').filter(Boolean);
   const some = list(SHOWN);
   return some.length ? some : list();
 }
@@ -199,13 +199,13 @@ function caseOf(sha, i) {
 }
 
 function main(argv) {
-  const f = {};
+  const f        = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const file = typeof f.ledger === 'string' ? f.ledger : LEDGER;
   if (f.trend) { const t = trend(readLedger(file)); return console.log(f.json ? JSON.stringify(t) : trendText(t)); }
   if (typeof f.back === 'string') return console.log(cameBack(f.back, 'mixed', String(f.why ?? ''), file) ? `${f.back}: he came back` : `${f.back}: no lines kept on it`);
   if (typeof f.ask === 'string') {
-    if (!ON) return console.log('Switched off (ON in tools/kit/done.mjs): nothing to ask.');
+    if (!ON) return console.log('Switched off (ON in tools/kit/done.mts): nothing to ask.');
     const shas = f.ask.split(',').map((s) => s.trim()).filter(Boolean).flatMap((s) => commitsOf(s, typeof f.base === 'string' ? f.base : baseOf(s)));
     return console.log(prompt([...new Set(shas)].map(caseOf)));
   }

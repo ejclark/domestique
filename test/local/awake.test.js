@@ -1,8 +1,8 @@
-/** The laptop stays awake through a workout nobody touches it in (tools/local/awake.mjs), with the real server and a made-up caffeinate that does what the Mac's own does. */
+/** The laptop stays awake through a workout nobody touches it in (tools/local/awake.mts), with the real server and a made-up caffeinate that does what the Mac's own does. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ const until = async (is, ms = 8000) => { for (const from = Date.now(); Date.now(
 /** A Mac, as far as the server can tell. calls: each caffeinate that was started, as [its own process, what it was told]. */
 function mac() {
   const at = mkdtempSync(join(tmpdir(), 'awake-'));
+  process.once('exit', () => rmSync(at, { recursive: true, force: true })); // half a GB each: 58 of them filled a machine on Dec 31
   mkdirSync(join(at, 'bin'));
   writeFileSync(join(at, 'bin/caffeinate'), `#!/bin/sh\necho "$$ $*" >> "${at}/calls"\nwhile kill -0 "$3" 2>/dev/null; do sleep 0.1; done\n`);
   chmodSync(join(at, 'bin/caffeinate'), 0o755);
@@ -56,7 +57,7 @@ test('Q: An update makes it start over by itself. Is there one that keeps it awa
   const [one, two, origin] = ['one', 'two', 'origin.git'].map((d) => join(m.at, d));
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...a], { stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(one);
-  for (const d of ['src', 'tools/local', 'strength.html', 'package.json']) cpSync(join(REPO, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
+  for (const d of ['src', 'tools/local', 'tools/ts', 'strength.html', 'package.json']) cpSync(join(REPO, d), join(one, d), { recursive: true, filter: (f) => !/lifter3d.(stills|body|vendor)/.test(f) });
   git(one, 'init', '-q', '-b', 'gym');
   git(one, 'add', '-A');
   git(one, 'commit', '-qm', 'the old one');

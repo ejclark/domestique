@@ -2,7 +2,7 @@
  * Close-grip dumbbell press on a flat bench: dumbbells close together,
  * palms facing each other, elbows close to the ribs; it shifts the work
  * to the triceps. Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { bench, dumbbell, leg, arm, blend } from '../figure.js';
@@ -39,7 +39,7 @@ export default {
   supports: [BENCH, ...feetUp(drive)], // the knee-drive step lifts one foot
   sources: [],
   kit: () => bench(BENCH),
-  angled: { ...PRESS, turn: 90, pad: BENCH }, // seen from the feet as well (angled.js): how close the elbows stay
+  angled: { ...PRESS, turn: 90, pad: BENCH }, // seen from the feet as well (angled.ts): how close the elbows stay
   hold: (j, card) => (card === 'setup'
     ? { near: dumbbell(j.near.wrist, { deg: 90 }), far: dumbbell(j.far.wrist, { deg: 90, faint: true }) }
     : pair(j)),

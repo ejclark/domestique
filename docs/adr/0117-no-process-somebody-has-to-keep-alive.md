@@ -26,7 +26,7 @@ same mistake"; fold it, "quality over quantity".
 - A red night that holds the next release: GitHub has no switch for it, and a slow night on the live site would stop a good one.
 
 ## What it costs
-- **New made-up rides every night.** They had found three real faults. `tools/chaos/ride/run.mjs --night` still makes them, by hand.
+- **New made-up rides every night.** They had found three real faults. `tools/chaos/ride/run.mts --night` still makes them, by hand.
 - The browser run at laptop size and on the live site: by hand (`npm run e2e -- --device mac`, `--url`). The smoke check after a release stays.
 - The thumb press on a real Android screen runs when a button's files change, no longer every night.
 - Nothing notices a release that never started: whoever releases follows it until it is live (`docs/ship-safety.md`).

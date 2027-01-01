@@ -10,8 +10,8 @@ const DAY_MS = 86400000;
 const WEEKDAY = [0, 1, 3, 4]; // Mon, Tue, Thu, Fri
 const STEP = { each: 2.5, one: 5, ez: 5, plates: 2.5, band: 0, body: 0 };
 
-/** One saved workout, as its row is kept (lift-rows.js). @param {(item: object) => {weight: number, reps: number}} did what each lift was done at */
-export function madeUpRow(dayId, at, did) {
+/** One saved workout, as its row is kept (lift-rows.ts). @param did what each lift was done at */
+export function madeUpRow(dayId, at, did                                                 ) {
   const items = DAYS[dayId].items.map((it) => ({ ...it, slot: it.ex }));
   const log = items.flatMap((it) => Array.from({ length: it.sets }, (_, k) => ({ kind: 'work', ex: it.ex, set: k + 1, rir: 2, ...did(it) })));
   return { id: at, at, dayId, name: DAYS[dayId].name, coached: true, minutes: 36, setsDone: log.length, setsPlanned: log.length, reps: 0, lifts: [], items, log, end: at + 36 * 60000 };
@@ -19,9 +19,9 @@ export function madeUpRow(dayId, at, did) {
 
 /**
  * All of it up to a moment.
- * @param {number} now @param {{miss?: number[], stall?: string[]}} [o] miss: which workouts of the plan were skipped, 0 for the first; stall: lifts that never go up
+ * @param o miss: which workouts of the plan were skipped, 0 for the first; stall: lifts that never go up
  */
-export function madeUpLifter(now, { miss = [], stall = [], tape = true, before = true } = {}) {
+export function madeUpLifter(now        , { miss = [], stall = [], tape = true, before = true }                                                                         = {}) {
   const t0 = dayStart(LINE.from);
   const rows = [];
   const energy = [];

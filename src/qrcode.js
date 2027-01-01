@@ -1,6 +1,6 @@
 // Vendored from qrcode-generator 2.0.4 (npm), dist/qrcode.mjs, unchanged
 // below this line. Draws the QR codes two phones scan to link for a group
-// ride (link-ui.js). MIT license, header kept as published.
+// ride (link-ui.ts). MIT license, header kept as published.
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -39,7 +39,7 @@ export const qrcode = function(typeNumber, errorCorrectionLevel) {
   let _dataCache = null;
   const _dataList = [];
 
-  const _this = {};
+  const _this        = {};
 
   const makeImpl = function(test, maskPattern) {
 
@@ -384,7 +384,7 @@ export const qrcode = function(typeNumber, errorCorrectionLevel) {
     return createBytes(buffer, rsBlocks);
   };
 
-  _this.addData = function(data, mode) {
+  _this.addData = function(data, mode ) {
 
     mode = mode || 'Byte';
 
@@ -493,9 +493,9 @@ export const qrcode = function(typeNumber, errorCorrectionLevel) {
     return qrHtml;
   };
 
-  _this.createSvgTag = function(cellSize, margin, alt, title) {
+  _this.createSvgTag = function(cellSize, margin , alt , title ) {
 
-    let opts = {};
+    let opts        = {};
     if (typeof arguments[0] == 'object') {
       // Called by options.
       opts = arguments[0];
@@ -767,7 +767,7 @@ qrcode.createStringToBytes = function(unicodeData, numChars) {
     };
 
     let count = 0;
-    const unicodeMap = {};
+    const unicodeMap        = {};
     while (true) {
       const b0 = bin.read();
       if (b0 == -1) break;
@@ -903,7 +903,7 @@ const QRUtil = function() {
   const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
   const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
 
-  const _this = {};
+  const _this        = {};
 
   const getBCHDigit = function(data) {
     let digit = 0;
@@ -1145,7 +1145,7 @@ const QRMath = function() {
     LOG_TABLE[EXP_TABLE[i] ] = i;
   }
 
-  const _this = {};
+  const _this        = {};
 
   _this.glog = function(n) {
 
@@ -1194,7 +1194,7 @@ const qrPolynomial = function(num, shift) {
     return _num;
   }();
 
-  const _this = {};
+  const _this        = {};
 
   _this.getAt = function(index) {
     return _num[index];
@@ -1496,13 +1496,13 @@ const QRRSBlock = function() {
   ];
 
   const qrRSBlock = function(totalCount, dataCount) {
-    const _this = {};
+    const _this        = {};
     _this.totalCount = totalCount;
     _this.dataCount = dataCount;
     return _this;
   };
 
-  const _this = {};
+  const _this        = {};
 
   const getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
 
@@ -1559,7 +1559,7 @@ const qrBitBuffer = function() {
   const _buffer = [];
   let _length = 0;
 
-  const _this = {};
+  const _this        = {};
 
   _this.getBuffer = function() {
     return _buffer;
@@ -1606,7 +1606,7 @@ const qrNumber = function(data) {
   const _mode = QRMode.MODE_NUMBER;
   const _data = data;
 
-  const _this = {};
+  const _this        = {};
 
   _this.getMode = function() {
     return _mode;
@@ -1663,7 +1663,7 @@ const qrAlphaNum = function(data) {
   const _mode = QRMode.MODE_ALPHA_NUM;
   const _data = data;
 
-  const _this = {};
+  const _this        = {};
 
   _this.getMode = function() {
     return _mode;
@@ -1727,7 +1727,7 @@ const qr8BitByte = function(data) {
   const _data = data;
   const _bytes = qrcode.stringToBytes(data);
 
-  const _this = {};
+  const _this        = {};
 
   _this.getMode = function() {
     return _mode;
@@ -1766,7 +1766,7 @@ const qrKanji = function(data) {
 
   const _bytes = stringToBytes(data);
 
-  const _this = {};
+  const _this        = {};
 
   _this.getMode = function() {
     return _mode;
@@ -1821,7 +1821,7 @@ const byteArrayOutputStream = function() {
 
   const _bytes = [];
 
-  const _this = {};
+  const _this        = {};
 
   _this.writeByte = function(b) {
     _bytes.push(b & 0xff);
@@ -1877,7 +1877,7 @@ const base64EncodeOutputStream = function() {
   let _length = 0;
   let _base64 = '';
 
-  const _this = {};
+  const _this        = {};
 
   const writeEncoded = function(b) {
     _base64 += String.fromCharCode(encode(b & 0x3f) );
@@ -1948,7 +1948,7 @@ const base64DecodeInputStream = function(str) {
   let _buffer = 0;
   let _buflen = 0;
 
-  const _this = {};
+  const _this        = {};
 
   _this.read = function() {
 
@@ -2010,7 +2010,7 @@ const gifImage = function(width, height) {
   const _height = height;
   const _data = new Array(width * height);
 
-  const _this = {};
+  const _this        = {};
 
   _this.setPixel = function(x, y, pixel) {
     _data[y * _width + x] = pixel;
@@ -2090,7 +2090,7 @@ const gifImage = function(width, height) {
     let _bitLength = 0;
     let _bitBuffer = 0;
 
-    const _this = {};
+    const _this        = {};
 
     _this.write = function(data, length) {
 
@@ -2183,10 +2183,10 @@ const gifImage = function(width, height) {
 
   const lzwTable = function() {
 
-    const _map = {};
+    const _map        = {};
     let _size = 0;
 
-    const _this = {};
+    const _this        = {};
 
     _this.add = function(key) {
       if (_this.contains(key) ) {

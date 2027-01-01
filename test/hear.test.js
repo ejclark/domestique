@@ -46,7 +46,8 @@ test('the verdict: one line for each thing that decides it, and yes only when al
     assert.equal(v.ok, false);
     assert.equal(v.rows.filter((r) => !r.ok).length, 1);
   }
-  assert.match(verdict({ ...good, music: null, song: null }).rows[2].text, /not tried/, 'a song that stopped proves nothing');
+  assert.match(verdict({ ...good, music: null, song: 0 }).rows[0].text, /sounded worse/, 'worse isn’t stopped');
+  assert.equal(verdict({ ...good, music: null, song: 0 }).rows[2].ok, true, 'and the song alone still counts');
   assert.match(verdict({ ...good, song: 0, songLoud: -75 }).rows[2].text, /didn’t reach the microphone/, 'nor does one the phone never heard');
   assert.match(verdict({ ...good, song: 0 }).rows[2].text, /reached the microphone, and was never/);
   assert.match(verdict({ ...good, music: 'headset' }).rows[0].text, /headset’s microphone/);
@@ -67,6 +68,6 @@ test('only a real deploy fetches the files, and nothing of the test is kept on t
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   assert.match(read('.github/workflows/deploy.yml'), /HEAR_FILES=1 \.github\/workflows\/build-site\.sh "\$SRC" _site /);
   assert.match(read('.github/workflows/build-site.sh'), /if \[ -n "\$\{HEAR_FILES:-\}" \]/);
-  assert.match(read('sw.js'), /includes\('\/voice\/'\)\) return;/);
+  assert.match(read('sw.js'), /includes\('\/voice\/'\)[^\n]*\) return;/);
   assert.doesNotMatch(read('src/hear-page.js'), /localStorage|indexedDB|caches\.|sendBeacon|method: 'POST'/);
 });

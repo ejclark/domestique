@@ -1,5 +1,5 @@
 /**
- * Does the rep read as this lift, done by a person? realism.js asks whether a
+ * Does the rep read as this lift, done by a person? realism.ts asks whether a
  * body and its gear could move that way at all; these rules ask what four
  * blind readers of all 46 reps asked on top of that (Dec 24): is the weight
  * in the hand, does it hang from a long arm, does it pass through a leg.
@@ -19,7 +19,7 @@
  *   path     a weight pressed overhead goes up, not out in front
  *   target   the dashed "how far" line is where something gets to at the far end
  *
- * liftFaults(move, clips) -> [{ rule, clip, at, what }]. Controls: lift-rules.test.js.
+ * liftFaults(move, clips) -> [{ rule, clip, at, what }]. Controls: lift-rules.test.ts.
  */
 import { EXERCISES } from '../../src/strength/library.js';
 import { GEAR } from '../../src/strength/rig.js';
@@ -72,7 +72,7 @@ export function liftFaults(m, list) {
   const front = rep[0].j.view === 'front';
   const root = (j, s) => j[s].shoulder ?? j.shoulder;
   const hands = EXERCISES[id].load === 'one' && !/triceps/.test(id) ? 1 : 2;
-  const first = {};
+  const first        = {};
   const ends = [rep[0], rep.at(-1)];
   for (const f of rep) {
     const j = f.j;

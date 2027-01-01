@@ -2,7 +2,7 @@
  * Plain words for the screen parts blind riders keep stumbling on (round 9
  * expert friction, heuristic review H26 and H28, held-out F-48 reopened):
  * each rider question with its answer key, checked on the blind-rider prompt
- * (tools/ux-eval/screens.mjs), which draws with the app's own code, plus the
+ * (tools/ux-eval/screens.mts), which draws with the app's own code, plus the
  * pure functions' edges.
  */
 import { test } from 'node:test';

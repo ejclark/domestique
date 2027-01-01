@@ -12,7 +12,7 @@ export const feet = (x, out, toes = 8, y = 0.0715) => Object.fromEntries(SIDES.m
  * The bench press: the numbers of the lift-technique sheet, at this body's own arm lengths.
  *   open  degrees between the upper arm and the trunk at the bottom (0 along the ribs, 90 a T)
  *   dip   degrees the elbow drops behind the back there
- *   turn  degrees the palms are turned in
+ *   turn  degrees the palms are turned in, toward each other: the thumb's end of each dumbbell goes toward his head, the little finger's toward his feet
  *   apart metres each hand is outside its shoulder at the top: at 6 the biggest dialed dumbbells stay 9 cm apart, at 2 they touched
  */
 export const PRESS = { open: 60, dip: 18, turn: 10, apart: 0.062 };
@@ -28,7 +28,7 @@ export function pressArm(S, { l1, l2 }, k, { open, dip, apart }, axes) {
   const flat = Math.cos(o), out = Math.sqrt(Math.max(1 - flat * flat - Math.sin(d) ** 2, 0));
   const low = { a: -flat * l1, u: -Math.sin(d) * l1 + l2, s: out * l1 };
   const top = { a: 0, u: Math.sqrt((l1 + l2 - 0.0022) ** 2 - apart ** 2), s: apart };
-  const slide = 0.45 * k + 0.55 * k * k;
+  const slide = 0.65 * k + 0.35 * k * k;
   const hand = { a: mix(top.a, low.a, slide), u: mix(top.u, low.u, k), s: mix(top.s, low.s, Math.sin((Math.PI / 2) * clamp(k)) * 0.35 + k * 0.65) };
   const r = Math.sqrt(Math.max(l1 * l1 - hand.a ** 2, 0)); // the upper arm's length seen from the feet
   const D = Math.min(Math.hypot(hand.u, hand.s), r + l2 - 1e-5), eu = hand.u / Math.hypot(hand.u, hand.s), es = hand.s / Math.hypot(hand.u, hand.s);
@@ -41,14 +41,14 @@ export function pressArm(S, { l1, l2 }, k, { open, dip, apart }, axes) {
  * Lying on the bench with a pair of dumbbells, k of the way down. x: where along the bench the hips are.
  * breath 0..1: the ribs lift a little on the way down.
  */
-export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades = { back: 14, up: -4 } } = {}) {
-  const l = rad(lean), along = [Math.sin(l), Math.cos(l), 0], up = [-Math.cos(l), Math.sin(l), 0], arms = {};
+export function lying(k, how = PRESS, { x = 0.1, lean = 90, breath = 0, blades = { back: 14, up: -4 } }                                                               = {}) {
+  const l = rad(lean), along = [Math.sin(l), Math.cos(l), 0], up = [-Math.cos(l), Math.sin(l), 0], arms        = {};
   for (const s of SIDES) {
     const o = sign(s), axes = { along, up, side: [0, 0, o] };
     arms[s] = {
       wrist: (S, arm) => pressArm(S, arm, k, how, axes).wrist,
       pole: (S, arm) => { const p = pressArm(S, arm, k, how, axes); return sub(p.elbow, mul(add(S, p.wrist), 0.5)); },
-      handle: [Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
+      handle: [-Math.sin(rad(how.turn)), 0, o * Math.cos(rad(how.turn))], level: 0.93, curl: 1,
     };
   }
   return { hips: [x, BENCH.top + UP, 0], pelvis: facing(lean - 8), chest: facing(lean + 1 - breath * 1.2), head: facing(lean + 9), blades: { ...blades, up: blades.up + 1.5 * (1 - k) }, arms, legs: feet(x - 0.415, 0.19) };
@@ -61,7 +61,7 @@ export function undersides({ pos, who, how, info }) {
   const pick = [], names = info.bones.map((b) => b.name), trunk = new Set(names.map((n, i) => (/root|pelvis|spine|upperleg01/.test(n) ? i : -1)));
   for (let i = 0; i < info.points; i += 3) if (pos[i * 3 + 2] < 0.02 && Math.abs(pos[i * 3]) < 0.13 && trunk.has(who[i * 4])) pick.push(i);
   const heads = info.bones.map((b) => b.head);
-  return (solved, test = () => 0) => {
+  return (solved, test                       = () => 0) => {
     let low = Infinity;
     for (const i of pick) {
       const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; let x = 0, y = 0;
@@ -89,9 +89,9 @@ export function rolling(u) {
  * On the bench with empty hands: u 0 sitting, 1 lying. x: where the hips are; past the seat the legs must go one
  * on each side of the pad. stride: { L, R } 0..1 how far each foot is into a step from `was` (its hips' x) to x.
  */
-export function onBench(u, x = SEAT.x, { step = null, off = 0 } = {}) {
+export function onBench(u, x = SEAT.x, { step = null, off = 0 }                               = {}) {
   const r = rolling(u), foot = (s, hipX) => { const wide = smooth(0.12, 0.34, hipX); return { x: hipX - mix(0.415, 0.33, wide), out: mix(0.19, 0.36, wide), toes: mix(8, 30, wide) }; };
-  const legs = {}, arms = {};
+  const legs        = {}, arms        = {};
   for (const s of SIDES) {
     const o = sign(s), a = foot(s, step ? step.from : x), b = foot(s, step ? step.to : x), k = step ? step[s] : 0, e = smooth(0, 1, k), lift = Math.sin(Math.PI * k);
     const at = { x: mix(a.x, b.x, e), out: mix(a.out, b.out, e), toes: mix(a.toes, b.toes, e) };

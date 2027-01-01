@@ -3,21 +3,21 @@ import { creaseCode, creaseOf } from './knee.js';
 import * as T from './vendor/three.js';
 import { SIDES } from './rig.js';
 import { makeFace } from './face.js';
-import { FOLD, THIGH, effort, seated, shortness } from './effort.js';
+import { FOLD, THIGH, drapes, effort, seated, shortness } from './effort.js';
 import { smooth } from './maths.js';
-import { grower } from './growth.js';
 import { FLANK, MOST, NAMES, PAINT, SHEET, makeNow, parts } from './muscles.js';
 import { makeShoe } from './shoes.js';
 import { outfit as dress } from './outfits.js';
 import { makeTank } from './tank.js';
 import { layers, shares } from './tank-file.js';
+import { GLOW, GLOWS, SHINES, makeGlow } from './glow.js';
 
 export const BASE = { night: 0x02050b, skin: 0xac9082, cloth: 0x2f4371, band: 0x7189b8, hair: 0x1d1712, shoe: 0xe9eef7, pad: 0x1d2740, steel: 0x7f8dab, plate: 0x8894ad, grip: 0xdfe6f2, work: 0x1fd655, red: 0xff2a2a };
-/** The colors in use: a look (looks.js) may change some before the body is made. */
+/** The colors in use: a look (looks.ts) may change some before the body is made. */
 export const COLOR = { ...BASE };
 
 /**
- * Colors for a muscle map (body-map.js), on skin and through the shorts. On the lifter himself a muscle at work gets no color and no light, and
+ * Colors for a muscle map (body-map.ts), on skin and through the shorts. On the lifter himself a muscle at work gets no color and no light, and
  * nothing else of him goes darker: he has one skin, whatever he lifts (Eric, Dec 27; ADR 0096). None of them is the green or red that judge form.
  */
 export const TINTS = { violet: [0x5f4598, 0x7f68b4], green: [0x1f7d46, 0x1f7d46], blue: [0x2449a8, 0x4a6cc4] };
@@ -63,21 +63,21 @@ function bender({ info, pos, who, how }) {
   return { mesh, layer, pose };
 }
 const WEAR = { skin: () => paint(COLOR.skin, 0.64), band: () => paint(COLOR.band, 0.8, 0, { side: T.DoubleSide }) };
-/** The body as one skinned mesh a part, posed by solve()'s answer. outfit: a name in outfits.js or data like it; wear() changes it later. pictures: painting.js has them ready; without, they are painted here. */
-export function makeBody(body, { bend = 'card', band = false, outfit = 'plain', pictures = null } = {}) {
-  const { info, index, who, how } = body, pos = body.pos.slice(), group = new T.Group(); // his own copy: he can grow (growth.js) while the body stays as it was baked
+/** The body as one skinned mesh a part, posed by solve()'s answer. outfit: a name in outfits.ts or data like it; wear() changes it later. pictures: painting.ts has them ready; without, they are painted here. */
+export function makeBody(body, { bend = 'card', band = false, outfit = 'plain', pictures = null }                                                                     = {}) {
+  const { info, index, pos, who, how } = body, group = new T.Group();
   const bones = info.bones.map(() => { const b = new T.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
   const skeleton = new T.Skeleton(bones, info.bones.map((b) => new T.Matrix4().makeTranslation(-b.head[0], -b.head[1], -b.head[2])));
   const geo = (from, count) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(who, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(how, 4, true)); g.setIndex(new T.BufferAttribute(index.slice(from, from + count), 1)); g.computeVertexNormals(); return g; };
-  const firm = new T.BufferAttribute(new Float32Array(info.points).fill(1), 1), tone = new T.BufferAttribute(body.tone, 1, true); // how hollow each point is
-  const own = bend === 'own' ? bender({ ...body, pos }) : null, meshes = {}; let from = 0;
+  const tone = new T.BufferAttribute(body.tone, 1, true); // how hollow each point is
+  const own = bend === 'own' ? bender(body) : null, meshes        = {}; let from = 0;
   for (const [name, count] of Object.entries(info.parts)) {
     const m = own ? own.mesh(geo(from, count), WEAR[name]()) : new T.SkinnedMesh(geo(from, count), WEAR[name]());
     from += count; if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; meshes[name] = m; group.add(m);
   }
-  // the muscles: every part has its place on pictures (muscles.js) laid on the body as it stands at rest, so it moves with the
-  // skin, and four numbers for how it is just now (effort.js): its tint, its tension, how far its belly stands out, how gathered.
-  const load = { value: 0 }, light = { value: 1 }, mapped = { value: 0 }, tint = { value: new T.Color(TINTS.violet[0]) }, tintWorn = { value: new T.Color(TINTS.violet[1]) }, levelsNow = new Float32Array(NAMES.length * 8), now = { value: null }, relief = { value: null }, soft = { value: null }, ends = { value: null }, side = { value: null }, sideRise = { value: null }, grain = { value: null }, sideGrain = { value: null }, bunch = { value: new T.Vector2() }, bent = { value: new T.Vector2() }, sits = { value: new T.Vector2() }, kneels = { value: new T.Vector2() }, creaseAt = { value: SIDES.map(() => new T.Vector3()) }, creaseBack = { value: SIDES.map(() => new T.Vector3(0, 0, -1)) }, creaseOn = { value: new T.Vector2() }, crease = creaseCode(info.bones.find((b) => b.name === 'knee.L').head), air = { value: 0 };
+  // the muscles: every part has its place on pictures (muscles.ts) laid on the body as it stands at rest, so it moves with the
+  // skin, and four numbers for how it is just now (effort.ts): its tint, its tension, how far its belly stands out, how gathered.
+  const load = { value: 0 }, light = { value: 1 }, mapped = { value: 0 }, tint = { value: new T.Color(TINTS.violet[0]) }, tintWorn = { value: new T.Color(TINTS.violet[1]) }, levelsNow = new Float32Array(NAMES.length * 8), now = { value: null }, relief = { value: null }, soft = { value: null }, ends = { value: null }, side = { value: null }, sideRise = { value: null }, grain = { value: null }, sideGrain = { value: null }, bunch = { value: new T.Vector2() }, bent = { value: new T.Vector2() }, sits = { value: new T.Vector2() }, drape = { value: new T.Vector2() }, kneels = { value: new T.Vector2() }, creaseAt = { value: SIDES.map(() => new T.Vector3()) }, creaseBack = { value: SIDES.map(() => new T.Vector3(0, 0, -1)) }, creaseOn = { value: new T.Vector2() }, crease = creaseCode(info.bones.find((b) => b.name === 'knee.L').head), air = { value: 0 };
   const page = typeof document !== 'undefined';
   const drawn = (name) => pictures?.[name] ?? PAINT[name](), moment = page ? makeNow(drawn('plan')) : null;
   if (page) { now.value = picture(moment.data, moment.w, moment.h); const p = drawn('parts'), r = drawn('relief'); soft.value = picture(p.soft, p.w, p.h, true); ends.value = picture(p.ends, p.w, p.h, true); relief.value = picture(r.data, r.w, r.h, true); side.value = picture(p.side, p.w, p.h, true); sideRise.value = picture(r.side, r.w, r.h, true); const g = drawn('grain'); grain.value = picture(g.data, g.w, g.h); sideGrain.value = picture(g.side, g.w, g.h); }
@@ -106,22 +106,22 @@ vec4 level(vec2 at, float view) { vec4 m = texture2D(now, vec2((view * 2.0 + (vR
   const swellsAlong = (out) => `{ vec2 at = onSheet(); vec4 s = texture2D(soft, at), a = level(at, 0.0), b = level(at, 1.0); vec3 o = outside(normalize(vRestN)); vec4 q = texture2D(side, o.yz), c = level(o.yz, 2.0);
 transformed += ${out} * (crook(normalize(vRestN)) * ${FOLD.toFixed(3)} + even(normalize(vRestN)) + breathes(normalize(vRestN)) + mix(mix(pow(s.a, b.w) * b.z, pow(s.b, a.w) * a.z, smoothstep(-0.6, 0.6, normalize(vRestN).z)), pow(q.g, c.w) * c.z, o.x)); }`; const swells = swellsAlong(own ? 'objectNormal' : 'normalize(vRestN)');
   // the joint at risk (lesson only): a small red ball of light, side -1 or 1 or 0 for both
-  const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) };
+  const sore = { value: new T.Vector3(0, -9, 0) }, hurt = { value: 0 }, red = { value: new T.Color(COLOR.red) }, glow = makeGlow();
   const { wear } = info, f3 = (v) => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`, cloth = { value: new T.Color(COLOR.cloth) }, hairColor = { value: new T.Color(COLOR.hair) }, trim = { value: new T.Color(COLOR.band) }, head = makeFace(wear);
   const worn = { sockColor: { value: new T.Color() }, sockTop: { value: wear.sock }, ringColor: { value: new T.Color() }, ringAt: { value: new T.Vector2() }, ringWide: { value: new T.Vector2() }, stripe: { value: new T.Color() }, striped: { value: 0 } };
-  { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.geometry.setAttribute('firm', firm); m.material.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { light, mapped, tint, tintWorn, now, soft, ends, side, sideRise, grain, sideGrain, bunch, bent, sits, kneels, creaseAt, creaseBack, creaseOn, air, relief, cloth, hairColor, trim, sore, hurt, red, ...worn, ...head.uniforms });
+  { const m = meshes.skin; m.geometry.setAttribute('tone', tone); m.material.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { light, mapped, tint, tintWorn, now, soft, ends, side, sideRise, grain, sideGrain, bunch, bent, sits, kneels, creaseAt, creaseBack, creaseOn, air, relief, cloth, hairColor, trim, sore, hurt, red, ...glow.uniforms, ...worn, ...head.uniforms });
     const own2 = own ? ['rest', 'restN'] : ['position', 'normal'];
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float tone; attribute float firm; varying float vFirm; ${own ? 'attribute vec3 rest; attribute vec3 restN; ' : ''}varying vec3 vRest; varying vec3 vRestN; varying float vTone; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${crease.declare}${onBody}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float tone; ${own ? 'attribute vec3 rest; attribute vec3 restN; ' : ''}varying vec3 vRest; varying vec3 vRestN; varying float vTone; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${crease.declare}${onBody}`)
       // a tensed belly stands out along the skin's own direction: as it is at rest where the card bends the skin after this (objectNormal has turned with the bones by then, and would turn twice)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own2[0]}; vRestN = ${own2[1]}; vTone = tone * 2.0 - 1.0; vFirm = firm;
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = ${own2[0]}; vRestN = ${own2[1]}; vTone = tone * 2.0 - 1.0;
 ${swells}`).replace('#include <skinning_vertex>', `#include <skinning_vertex>${crease.bent}`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRest; varying vec3 vRestN; varying float vTone; varying float vFirm; float worn = 0.0; uniform float light; uniform float mapped; uniform vec3 tint; uniform vec3 tintWorn; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D ends; uniform sampler2D side; uniform sampler2D sideRise; uniform sampler2D grain; uniform sampler2D sideGrain; uniform sampler2D relief; float tall = 0.0; float swell = 0.0; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
+varying vec3 vRest; varying vec3 vRestN; varying float vTone; float worn = 0.0; uniform float light; uniform float mapped; uniform vec3 tint; uniform vec3 tintWorn; uniform sampler2D now; uniform sampler2D soft; uniform sampler2D ends; uniform sampler2D side; uniform sampler2D sideRise; uniform sampler2D grain; uniform sampler2D sideGrain; uniform sampler2D relief; float tall = 0.0; float swell = 0.0; uniform vec3 cloth; uniform vec3 hairColor; uniform vec3 trim; uniform vec3 sore; uniform float hurt; uniform vec3 red;
 uniform vec3 sockColor; uniform float sockTop; uniform vec3 ringColor; uniform vec2 ringAt; uniform vec2 ringWide; uniform vec3 stripe; uniform float striped;
 float dots(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(dots(i), dots(i + vec3(1, 0, 0)), f.x), mix(dots(i + vec3(0, 1, 0)), dots(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(dots(i + vec3(0, 0, 1)), dots(i + vec3(1, 0, 1)), f.x), mix(dots(i + vec3(0, 1, 1)), dots(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-${head.declare}
+${head.declare}${GLOW}
 float spot(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float strand(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(spot(i), spot(i + vec2(1, 0)), f.x), mix(spot(i + vec2(0, 1)), spot(i + vec2(1, 1)), f.x), f.y) - 0.5; }
 // a muscle's fibres at a place across and along it, metres: faint bundles, threads in them, grain in those; each only while a dot on screen is small enough to hold it
@@ -140,7 +140,6 @@ return mix(vec3(got, mix(pow(max(s.a, 0.001), b.w) * b.z, pow(max(s.b, 0.001), f
 vec3 at = vec3(abs(vRest.x), vRest.yz); float low = ${wear.waist.toFixed(4)} - ${wear.slope.toFixed(3)} * (at.z - 0.02) - at.y, over = dot(at - ${f3(wear.hem.at)}, ${f3(wear.hem.up)}), near = at.x < 0.26 ? 1.0 : 0.0;
 float shorts = smoothstep(-0.0012, 0.0012, low) * smoothstep(-0.0012, 0.0012, over) * near, edge = (1.0 - smoothstep(0.0, 0.0045, min(abs(over), abs(low)))) * near, belt = shorts * (1.0 - smoothstep(0.029, 0.031, low)), sock = 1.0 - smoothstep(sockTop - 0.001, sockTop + 0.001, at.y); worn = max(shorts, sock);
 vec3 rn = normalize(vRestN), doing = works(rn); vec4 rise = texture2D(relief, vec2(abs(vRest.x) / ${SHEET.wide.toFixed(3)}, 1.0 - vRest.y / ${SHEET.high.toFixed(3)})); float face = smoothstep(-0.35, 0.35, rn.z + 0.4 * max(vRest.x > 0.0 ? rn.x : -rn.x, 0.0)); vec3 lat = outside(rn); vec4 flank = texture2D(side, lat.yz), flankRise = texture2D(sideRise, vec2(lat.y, lat.z - 0.741 * slide(rn) / ${SHEET.high.toFixed(3)})); float stands = mix(mix(rise.g, rise.r, face), flankRise.r, lat.x); stands = mix(stands, 0.45, smoothstep(0.375, 0.41, at.x) * smoothstep(0.75, 0.1, abs(rn.z))); // the forearm's edge has no picture of its own: one seen from the front would smear into grooves
-stands = mix(mix(stands, 0.5, 0.9), stands, vFirm); // an untrained man's muscles hardly show their edges
 float fold = max(crook(rn), hollow(rn)); stands = mix(stands, mix(stands, 0.6, 0.65), (vRest.x > 0.0 ? bent.x : bent.y) * smoothstep(0.225, 0.26, at.x) * smoothstep(1.17, 1.21, at.y)); stands = mix(stands, max(stands, 0.6), fold); // the creases of a straight elbow open as it bends
  vec4 run = texture2D(grain, onSheet()); float fibre = mix(face > 0.5 ? fibres(run.xy) : fibres(run.zw), fibres(texture2D(sideGrain, lat.yz).xy), step(0.5, lat.x)) * abs(2.0 * smoothstep(0.35, 0.65, lat.x) - 1.0); tall = stands; swell = doing.z * (1.0 + 0.3 * doing.y);
 // effort draws him sharper: deeper grooves and the threads of the fibres
@@ -164,52 +163,45 @@ float depth = clamp(w * mix(1.0, 0.8, worn) * (1.0 - 0.4 * threads) * (1.0 - 0.8
 vec3 lit = mix(diffuseColor.rgb, tintWorn, min(depth * mix(1.45, 1.0, core), 0.65)); // under cloth nothing filters through: the muscle lights the cloth, over its whole shape
 diffuseColor.rgb = exp(mix(log(max(diffuseColor.rgb, 0.002)), log(under), depth)); diffuseColor.rgb = mix(diffuseColor.rgb, lit, worn); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.36, 0.27) * cave, 0.4 * pale * taut * min(w * 4.0, 1.0)) * (1.0 - 0.4 * edge * max(shorts, 0.5) * (1.0 - w));
 ${head.color.replaceAll('RISE_M', RISE.toFixed(4))}
-float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s);`)
+float s = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(abs(vRest.x), vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, s); ${GLOWS}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.74, taut * full * mapped), 0.88, worn);' + head.shine)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float up = tall * ${RISE.toFixed(4)} + swell, det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(up) * a + dFdy(up) * b) * smoothstep(0.12, 0.5, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(det) * normal - g); }`)
       // the lamps' sheen is as bright on a deep color as on pale skin and would gray it, so a tinted muscle keeps only some of it
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= (1.0 - 0.4 * taut * full * mapped) * (1.0 - 0.9 * pit); material.specularF90 *= (1.0 - 0.4 * taut * full * mapped) * (1.0 - 0.9 * pit);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.066, 0.058), vec3(0.04), worn) + red * s * 0.9;' + head.glow);
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.066, 0.058), vec3(0.04), worn) + red * s * 0.9;' + SHINES + head.glow);
   }; }
-  // the tank (tank.js): cloth on the skin's own points; while he wears it, the skin well under it isn't drawn
+  // the tank (tank.ts): cloth on the skin's own points; while he wears it, the skin well under it isn't drawn
   let shirt = null; const all = meshes.skin.geometry.index;
   if (body.tank) {
     const cut = layers(all.array, body.tank.edge, body.pos), cloth4 = shares(body, cut.cloth), g0 = meshes.skin.geometry, rest = own ? g0.attributes.restN : g0.attributes.normal;
     const skinned = (g, material) => { const m = own ? own.layer(g, material, cloth4) : new T.SkinnedMesh(g, material); if (!own) m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; return m; };
-    shirt = makeTank({ pos, who: new T.BufferAttribute(cloth4.who, 4), how: new T.BufferAttribute(cloth4.how, 4, true), index: cut.cloth, skinNormal: rest, tank: body.tank, skinned, own: Boolean(own), uniforms: { now, soft, side, bunch, bent, sits, kneels, air, sore, hurt, red }, vertex: { declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side; ${onBody}`, moved: swells } });
+    shirt = makeTank({ pos, who: new T.BufferAttribute(cloth4.who, 4), how: new T.BufferAttribute(cloth4.how, 4, true), index: cut.cloth, skinNormal: rest, tank: body.tank, skinned, own: Boolean(own), uniforms: { now, soft, side, bunch, bent, sits, kneels, air, sore, hurt, red, ...glow.uniforms }, vertex: { declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side; ${onBody}`, moved: swells } });
     shirt.left = new T.BufferAttribute(cut.skin, 1); shirt.mesh.visible = false; meshes.tank = shirt.mesh; group.add(shirt.mesh);
   }
-  let share = {}, only = null, levels = {}, done = {};
-  /** Which muscles work: 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 }, groups or parts (muscles.js). Under 0.4 a part only braces: it tightens less. side: 'L' or 'R' when only that side works. */
+  let share        = {}, only = null, levels        = {}, done        = {};
+  /** Which muscles work: 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 }, groups or parts (muscles.ts). Under 0.4 a part only braces: it tightens less. side: 'L' or 'R' when only that side works. */
   const work = (want = [], side = null) => { share = parts(want); only = side; levels = {}; };
   /** How tense parts are just now, 0..1, over what `load` says: { 'biceps-long': 0.8, core: 0.3, grip: { L: 1, R: 0 } }. {} goes back to `load`. */
   const tense = (want = {}) => { levels = {}; for (const [name, v] of Object.entries(want)) for (const p of Object.keys(parts(name))) levels[p] = v; };
   /** How much each has done this workout, 0..1 (say, sets done of sets planned): { biceps: 0.5, chest: 1 }. On a map a faint tint that stays between sets; {} clears it. */
   const worked = (want = {}) => { done = Object.keys(want).length ? parts(want) : {}; };
-  let shape = null;
-  /** How far each muscle group has grown, 0..1: 0 day one, 1 about three months of training: { chest: 0.4, quads: 0.3 }, the rest day one. No argument: the body as it was made. */
-  const grown = (want) => {
-    if (!want && !shape) return; shape ??= grower(body); const now2 = shape(want); pos.set(now2.pos); firm.array.set(now2.firm); firm.needsUpdate = true; let at = 0;
-    for (const [name, count] of Object.entries(info.parts)) { const g = meshes[name].geometry, fresh = geo(at, count); at += count; const to = g.attributes[own ? 'restN' : 'normal']; to.array.set(fresh.attributes.normal.array); to.needsUpdate = true; const p2 = g.attributes[own ? 'rest' : 'position']; p2.needsUpdate = true; fresh.dispose(); }
-    shirt?.fit();
-  };
   /** Makes him a map: his working muscles in this hue, a name in TINTS, any color, or two (on skin, through the shorts). */
   const hueOf = (want) => { const [skin, worn2 = skin] = [TINTS[want] ?? want].flat(); tint.value.set(skin); tintWorn.value.set(worn2); mapped.value = 1; };
 
-  // what he wears (outfits.js): colors on the skin, a headband, and shoes
+  // what he wears (outfits.ts): colors on the skin, a headband, and shoes
   const hue = (c) => (typeof c === 'string' ? COLOR[c] : c), shod = (o) => Object.fromEntries(Object.entries(o.shoe).map(([k, c]) => [k, k === 'shape' ? c : hue(c)])), first = dress(outfit), shoe = { L: makeShoe(info, 1, shod(first)), R: makeShoe(info, -1, shod(first)) };
   const dressed = (want) => { const o = dress(want), { socks } = o; for (const s of SIDES) shoe[s].wear(shod(o)); cloth.value.set(hue(o.shorts)); trim.value.set(hue(o.waist)); worn.striped.value = o.stripe === null ? 0 : 1; worn.stripe.value.set(hue(o.stripe ?? 0)); worn.sockColor.value.set(hue(socks.color)); worn.sockTop.value = socks.high ?? wear.sock; worn.ringColor.value.set(hue(socks.ring ?? socks.color)); [worn.ringAt, worn.ringWide].forEach((v, k) => v.value.set(...[0, 1].map((n) => (socks.rings[n] ?? [9, 0])[k]))); meshes.band.visible = band || o.headband !== null; meshes.band.material.color.set(hue(o.headband ?? 'band')); if (shirt) { shirt.mesh.visible = Boolean(o.top); meshes.skin.geometry.setIndex(o.top ? shirt.left : all); if (o.top) shirt.wear({ ...o.top, cloth: hue(o.top.cloth), mark: hue(o.top.mark) }); } return o; };
   dressed(outfit);
   const shoes = { L: shoe.L.group, R: shoe.R.group }, idx = Object.fromEntries(info.bones.map((b, i) => [b.name, i])); group.add(shoes.L, shoes.R);
   const v = new T.Vector3(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
   const pose = (solved) => {
-    solved.bones.forEach((b, i) => bones[i].matrixWorld.compose(v.set(...b.p), q.set(...b.q), one)); own?.pose(solved); SIDES.forEach((s2, k) => { const c = creaseOf(solved, s2); creaseAt.value[k].set(...c.at); creaseBack.value[k].set(...c.back); creaseOn.value.setComponent(k, c.on); }); sits.value.set(...SIDES.map((s2) => seated(solved, s2))); kneels.value.set(...SIDES.map((s2) => smooth(25, 95, solved.off?.[s2]?.kneeBend ?? 0))); bent.value.set(...SIDES.map((s2) => smooth(50, 140, solved.off?.[s2]?.elbowBend ?? 0))); bunch.value.set(...SIDES.map((s2) => 0.005 + 0.02 * shortness(body.rig, solved, s2).biceps)); effort(body.rig, solved, { share, side: only, load: load.value, levels, worked: done }, levelsNow); if (moment) { moment.paint(levelsNow); now.value.needsUpdate = true; }
+    solved.bones.forEach((b, i) => bones[i].matrixWorld.compose(v.set(...b.p), q.set(...b.q), one)); own?.pose(solved); SIDES.forEach((s2, k) => { const c = creaseOf(solved, s2); creaseAt.value[k].set(...c.at); creaseBack.value[k].set(...c.back); creaseOn.value.setComponent(k, c.on); }); sits.value.set(...SIDES.map((s2) => seated(solved, s2))); drape.value.set(...SIDES.map((s2) => drapes(solved, s2))); kneels.value.set(...SIDES.map((s2) => smooth(25, 95, solved.off?.[s2]?.kneeBend ?? 0))); bent.value.set(...SIDES.map((s2) => smooth(50, 140, solved.off?.[s2]?.elbowBend ?? 0))); bunch.value.set(...SIDES.map((s2) => 0.005 + 0.02 * shortness(body.rig, solved, s2).biceps)); effort(body.rig, solved, { share, side: only, load: load.value, levels, worked: done }, levelsNow); if (moment) { moment.paint(levelsNow); now.value.needsUpdate = true; }
     for (const s of SIDES) { const b = solved.bones[idx[`foot.${s}`]]; shoes[s].position.set(...b.p); shoes[s].quaternion.set(...b.q); shoe[s].bend(b.q, solved.bones[idx[`lowerleg02.${s}`]].q); }
   };
   /** What a shader on the body calls the skin's place at rest, and what it must declare first (the skin's own shader already has). */
   const atRest = own ? { name: 'rest', declare: (part) => (part === 'skin' ? '' : 'attribute vec3 rest;') } : { name: 'position', declare: () => '' };
-  /** What another skin on these bones needs to move as this one does (film-man.js): the muscles that swell, the breath, the creases, and the colors he wears. */
-  const flesh = { skeleton, pos, tank: body.tank, wearsTank: () => Boolean(shirt?.mesh.visible), uniforms: { now, soft, side, bunch, bent, sits, kneels, creaseAt, creaseBack, creaseOn, air, cloth, trim, sore, hurt, red, ...worn }, declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${crease.declare}${onBody}`, moved: swellsAlong('normalize(vRestN)'), bent: crease.bent, wear };
-  return { flesh, group, meshes, pose, wear: dressed, air, load, light, work, tense, worked, grown, tint: hueOf, atRest, sore, hurt, material: meshes.skin.material };
+  /** What another skin on these bones needs to move as this one does (film-man.ts): the muscles that swell, the breath, the creases, and the colors he wears. */
+  const flesh = { skeleton, tank: body.tank, wearsTank: () => Boolean(shirt?.mesh.visible), uniforms: { now, soft, side, bunch, bent, sits, drape, kneels, creaseAt, creaseBack, creaseOn, air, cloth, trim, sore, hurt, red, ...glow.uniforms, ...worn }, declare: `uniform sampler2D now; uniform sampler2D soft; uniform sampler2D side;${crease.declare}${onBody}`, moved: swellsAlong('normalize(vRestN)'), bent: crease.bent, wear };
+  return { flesh, group, meshes, pose, wear: dressed, air, load, light, work, tense, worked, tint: hueOf, atRest, sore, hurt, glow: glow.set, material: meshes.skin.material };
 }

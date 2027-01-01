@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * A rep from two sides in the lesson (../../src/lifter3d/way-in/two-sides.js), in a browser on GitHub, at a phone's and a laptop's size. The how-to page has how-look.mjs.
- *   node tools/look/ask.mjs run tools/lifter3d/sides-look.mjs --out "{out}" [--calm] [--bare]   (--calm: a device that asks for less motion; --bare: he was chosen bare)
+ * A rep from two sides in the lesson (../../src/lifter3d/way-in/two-sides.ts), in a browser on GitHub, at a phone's and a laptop's size. The how-to page has how-look.mts.
+ *   node tools/look/ask.mts run tools/lifter3d/sides-look.mts --out "{out}" [--calm] [--bare]   (--calm: a device that asks for less motion; --bare: he was chosen bare)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

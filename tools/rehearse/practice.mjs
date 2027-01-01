@@ -4,7 +4,7 @@
  * microphone misses, writes down wrong or writes twice, and music it takes for words. Between the sets the made-up lifter changes a
  * weight, a rep and their mind. What was saved in the quiet room is what must be saved in each of the others. PRETEND: the odds are made up.
  *
- *   node tools/look/ask.mjs run tools/rehearse/practice.mjs --out "{out}"     (needs a browser)
+ *   node tools/look/ask.mts run tools/rehearse/practice.mts --out "{out}"     (needs a browser)
  *   ... --at "strength.html?lifter=3d-any&man=film": with that man beside the words (what the graphics card would draw is left out; the poses are real)
  *   ... --as quiet,mic,music,both    --seeds 1,2,3    --days 28: how long the lifter has been at it    --root <checkout> | --url <the live site>
  *
@@ -40,8 +40,8 @@ const ROOMS = {
   both: { lose: 0.12, twist: 0.2, twice: 0.1, music: 0.3 },
 };
 
-/** Page code: the made-up phone's ear in such a room. @param {{lose?: number, twist?: number, twice?: number, music?: number, seed: number}} o */
-function room(o) {
+/** Page code: the made-up phone's ear in such a room. */
+function room(o                                                                               ) {
   const TWIST = { ready: ['reddy', 'red e', "I'm ready"], done: ['dun', 'done done', "I'm done"], 'two left': ['to left', 'too left'], 'take a rep off': ['take a wrap off', 'take a rap off'], 'five pounds lighter': ['5 lb lighter', 'five pound lighter'], 'I got eight': ['I got 8'] };
   const SUNG = ['yeah yeah', 'come on now', "let's go", 'one more time', 'here we go again', 'all night', 'stop', 'ready or not', 'take it back', 'oh no no no', 'turn it up', "I'm not done with you"]; // made up, not from any song
   let n = o.seed * 7919;
@@ -78,14 +78,14 @@ async function him(p) {
   return 'none: a minute gone';
 }
 
-const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
+const a = process.argv.slice(2), opt = (f, d ) => (a.includes(f) ? a[a.indexOf(f) + 1] : d);
 const out = resolve(opt('--out', 'practice')), seeds = opt('--seeds', '1,2,3').split(',').map(Number);
 mkdirSync(out, { recursive: true });
 const SETS = `(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href); return (await records('lift').all()).map((r) => ({ id: r.id, name: r.name, log: (r.log ?? r.sets ?? []).filter((x) => x.kind === 'work').map((x) => [x.ex, x.reps, x.weight].join(' ')) })); })()`;
 
 const at = opt('--at', 'strength.html'), solid = /lifter=3d-any/.test(at);
 const site = await serve(a.includes('--root') ? resolve(opt('--root')) : undefined), browser = await launch(findChrome(), { solid }), cdp = await Cdp.open(browser.ws);
-const base = opt('--url', site.url), t0 = Date.now(), all = {};
+const base = opt('--url', site.url), t0 = Date.now(), all        = {};
 let quiet = null;
 try {
   for (const who of opt('--as', 'quiet,mic,music,both').split(',')) for (const seed of who === 'quiet' ? [0] : seeds) {
@@ -94,7 +94,7 @@ try {
     await finishOn(p, base, seedOf({ days: Number(opt('--days', 28)) }), { size: 'phone', open: true });
     await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})};${solid ? NO_DRAWING : ''}` });
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
     await p.go(`${base}${at}`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page');
     await p.evaluate('rehearsal.run(1500)');
@@ -117,7 +117,7 @@ try {
     writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64'));
     console.log(`${name}${solid ? ` (${man}, at the end ${all[name].stayed})` : ''}: ${all[name].over ? 'ended by itself' : `NOT ENDED ${lived.error ?? ''}`}, ${all[name].minutes} min, ${sets.length} sets saved, ${other.length} unlike the quiet one  (${Math.round((Date.now() - t0) / 1000)} s)${other.length ? `\n   ${other.join('\n   ')}` : ''}`);
     writeFileSync(join(out, 'result.json'), `${JSON.stringify(all, null, 1)}\n`);
-    await p.go('about:blank');
+    await p.go(`${base}apps.html`);
   }
 } finally {
   await browser.stop();

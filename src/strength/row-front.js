@@ -2,12 +2,12 @@
  * The one-arm row from the front, held at the top: what its side view hides.
  * The shoulders stay level (no twist), and the elbow goes back close to the
  * ribs, not out wide. The same joints as the side view's Top card, given their
- * place across the body, seen from in front of the lifter's head (solid.js).
+ * place across the body, seen from in front of the lifter's head (solid.ts).
  */
-import { brush, press, path } from './ink-brush.js';
+import { brush, path, solid } from './ink-brush.js';
 import { smooth } from './anatomy.js';
 import { rad } from './figure.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 
 const HALF = 18; // middle of the body to a shoulder
 const BENCH = { mid: -15, half: 14, top: 140, x0: 6, x1: 172 };
@@ -17,7 +17,7 @@ const BENCH = { mid: -15, half: 14, top: 140, x0: 6, x1: 172 };
  * joints, or any other moment's (near = the working arm). lift: how high it is seen from; more: extra marks, over the back; twist: degrees the chest turns open about the supporting shoulder,
  * which is the mistake; line: the color of the line across the shoulders, null for none.
  */
-export function rowFront(j, { twist = 0, line = 'cyan', lift = 14, more = null } = {}) {
+export function rowFront(j, { twist = 0, line = 'cyan', lift = 14, more = null }                                                               = {}) {
   const cam = camera({ lift, round: 180, aim: [110, 112, 0], far: 210, zoom: 1.12, mid: [100, 92] });
   const at = (p, z) => [p[0], p[1], z];
   const long = Math.hypot(j.shoulder[0] - j.hip[0], j.shoulder[1] - j.hip[1]);

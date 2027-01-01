@@ -4,7 +4,7 @@
  * sets near the end, the offer taken, and a day changed because something hurts. Upright, on its side and in a laptop's
  * window; every question is checked for a button off the screen or under something. Not in the gate.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/limits.mjs [--shots dir] [--only words]
+ *   CHROME=/path/to/chrome node tools/rehearse/limits.mts [--shots dir] [--only words]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,8 +26,8 @@ const SIZES = {
 const READY = `document.documentElement.dataset.ready === 'strength'`;
 const store = (more = {}) => ({ days: 4, planAt: MON, startAt: MON - 20 * 86400000, buddy: false, watch: false, gearSeen: true, usual: { at: MON, weights: {} }, superset: true, lifts: { 'db-bench': { weight: 20, reps: 10, guess: false }, row: { weight: 20, reps: 10, guess: false } }, sessions: [], ...more });
 
-/** In the page: is every button of the question in reach? @returns {string[]} what is wrong */
-function reach() {
+/** In the page: is every button of the question in reach? @returns what is wrong */
+function reach()           {
   const bad = [];
   const box = document.getElementById('ask-box');
   if (!box.checkVisibility()) return ['the question is not on the screen'];
@@ -98,7 +98,7 @@ const scenario = (size) => ({ name: `a great day, ${size}`, long: true, async ru
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: worldSource({ killed: true }) });
   try {
-    const said = {};
+    const said        = {};
     await open(MON + 7 * 3600000, store());
     await p.tap('#start');
     await run(1000);

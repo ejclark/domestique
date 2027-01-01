@@ -1,7 +1,7 @@
 /**
  * Which numbers to put the bench on (Eric, Dec 25: "tell me which number to put it on"). Any adjustable bench: the back pad in
  * degrees from flat, the seat in degrees up from flat (under 0: down). The settings are the technique sheets' own table
- * (technique-sheets/benches.js), which every drawing and the 3D lifter are held to; a lift that is not here needs no bench. Said and shown before a lift, and only when it is not how the bench stands.
+ * (technique-sheets/benches.ts), which every drawing and the 3D lifter are held to; a lift that is not here needs no bench. Said and shown before a lift, and only when it is not how the bench stands.
  *
  *   benchChange(steps, i) -> { back, seat, say, was } | null   for the set steps[i]: was null when nothing has used the bench yet
  */
@@ -11,8 +11,7 @@ import { BENCHES } from './technique-sheets/benches.js';
 const FLAT = { back: 0, seat: 0 };
 const SETTINGS = { ...BENCHES, 'db-hip-thrust': FLAT, 'ez-hip-thrust': FLAT }; // the bench stands behind them: no sheet measures it
 
-/** @param {string} ex @returns {{back: number, seat: number}|null} */
-export const benchFor = (ex) => (SETTINGS[ex] ? { back: SETTINGS[ex].back, seat: SETTINGS[ex].seat } : null);
+export const benchFor = (ex        )                                    => (SETTINGS[ex] ? { back: SETTINGS[ex].back, seat: SETTINGS[ex].seat } : null);
 
 /** What moves, and the number on the bench it goes to: "Back to 30. Seat to 10.", so nobody counts notches. */
 function words(to, was) {
@@ -22,11 +21,11 @@ function words(to, was) {
   return `${[back, seat].filter(Boolean).join('. ')}.`;
 }
 
-/** The same for a page that shows the lift alone: '' when it is flat, or no bench is used: that a picture shows. @param {string} ex */
-export function benchSays(ex) { const to = benchFor(ex); return to && (to.back || to.seat) ? words(to, null) : ''; }
+/** The same for a page that shows the lift alone: '' when it is flat, or no bench is used: that a picture shows. */
+export function benchSays(ex        ) { const to = benchFor(ex); return to && (to.back || to.seat) ? words(to, null) : ''; }
 
-/** @param {{ex: string}[]} steps the workout's sets @param {number} i */
-export function benchChange(steps, i) {
+/** @param steps the workout's sets */
+export function benchChange(steps                , i        ) {
   const to = steps[i] && benchFor(steps[i].ex);
   if (!to) return null;
   const last = steps.slice(0, i).findLast((s) => benchFor(s.ex));

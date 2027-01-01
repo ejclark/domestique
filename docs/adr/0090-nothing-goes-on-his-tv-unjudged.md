@@ -10,13 +10,13 @@ Clips, pictures and maps went to the owner's TV for a quick word. In one evening
 minute of his evening that a machine could have spent.
 
 ## Decision
-- **One command** for a clip, a picture or a page: `tools/critic/clip.mjs`. Settled rules run first as plain code and cost nothing (dark ground, words readable from the sofa, the
+- **One command** for a clip, a picture or a page: `tools/critic/clip.mts`. Settled rules run first as plain code and cost nothing (dark ground, words readable from the sofa, the
   lifter biggest, few buttons, no jumps, no color that switches, not the same topic twice). Only then does one fresh helper look, at moving frames, with sourced numbers beside it.
-- **The door is code.** `clip.mjs show`, called by the tools that hand a file to the TV, refuses a file without a receipt, or with a "stops" nobody answered. `--unseen "<why>"`
+- **The door is code.** `clip.mts show`, called by the tools that hand a file to the TV, refuses a file without a receipt, or with a "stops" nobody answered. `--unseen "<why>"`
   lets it in and writes the reason down: he must be able to ask for a thing this minute.
 - **Same file, same questions: never judged twice.** The questions carry a version. When it rises, `again` lists what passed the old ones, and we count how many now fail.
 - **A change to the questions stays only if it finds more of the owner's own catches** that were set aside, without more false alarms.
-- **What the judge can't see gets a check of its own, not a longer list** (Dec 26): whether a lit muscle sits on its own side of the bone is plain code (`muscles.mjs`, in `npm test`), and a second
+- **What the judge can't see gets a check of its own, not a longer list** (Dec 26): whether a lit muscle sits on its own side of the bone is plain code (`muscles.mts`, in `npm test`), and a second
   reader asks about the muscle alone. That reader is on trial: its findings are kept in the receipt and never refuse a file. After ten remarks of his it has not seen it is promoted or retired (`docs/critics.md`).
 
 ## Options weighed
@@ -28,5 +28,5 @@ minute of his evening that a machine could have spent.
 - About 145,000 tokens for two clips, before he sees either. A file he turns down costs him more than that.
 - The receipts live in the shared folder, not in this public repo. A session without that folder can't put anything up.
 - A page drawn straight into the open tab can't be stopped by a file check; its maker runs the command first.
-- The muscle check repeats a few lines of the skin's shader. Change those lines in `lifter.js` and `npm test` stays red until `muscles.mjs` is brought up to them, by hand. The reader on trial adds about 90,000 tokens
+- The muscle check repeats a few lines of the skin's shader. Change those lines in `lifter.ts` and `npm test` stays red until `muscles.mts` is brought up to them, by hand. The reader on trial adds about 90,000 tokens
   for each new look of the body.

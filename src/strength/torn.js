@@ -1,6 +1,6 @@
 /**
  * The signs that aren't an ache: a pop, a snap or a tear, tingling or going numb, weak all at once, a bruise. They get another answer
- * than soreness does to "Anything hurting?" before the first lift (hurt-ask.js): that part rests, and somebody looks at it today. It names no injury.
+ * than soreness does to "Anything hurting?" before the first lift (hurt-ask.ts): that part rests, and somebody looks at it today. It names no injury.
  *
  * Read in two steps: is one of the signs there, and is it in the lifter's own body? Then what makes it harmless is taken out: a cue,
  * a song, gear, a "no", somebody else, long ago, a hard set. It leans to hearing too much.
@@ -46,7 +46,7 @@ const TORE = any(
 );
 /**
  * Not surely one of these, and more than an ache: a limb that gives way under a weight, a muscle that grabs, a pain with its place told.
- * That is asked, as pain is (hurt.js). Both arms at once are only tired, and a cramp is a cramp.
+ * That is asked, as pain is (hurt.ts). Both arms at once are only tired, and a cramp is a cramp.
  */
 export const ASKED = any(
   'my ((left|right|front|back) )?(arm|leg|elbow|knee|shoulder|wrist|ankle|hip) ((just|really|kind of) )*(gave (out|way)|buckled|went out)',
@@ -83,10 +83,9 @@ const KNOCKED = /\b(bump(ed|ing)?|hit|banged|knocked|walked into|fell|dropped|(f
 
 /**
  * Does this line tell of one of those signs, in the lifter's own body, now?
- * @param {string} text
- * @returns {'pop'|'numb'|'now'|null} pop: a pop, a tear, a bruise; numb: tingling, numb or weak all at once; now: numb beside a sign of the heart or a stroke
+ * @returns pop: a pop, a tear, a bruise; numb: tingling, numb or weak all at once; now: numb beside a sign of the heart or a stroke
  */
-export function torn(text) {
+export function torn(text        )                          {
   const t = normal(text).replace(NOT, ' ').replace(/\s+/g, ' ').trim();
   if (LONG_AGO.test(t) || (OTHER.test(t) && !OWN.test(t))) return null;
   const part = new RegExp(`\\b${PART}s?\\b`).test(t); // "my foot's" has lost its apostrophe

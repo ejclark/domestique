@@ -2,12 +2,12 @@
  * Dumbbell Romanian deadlift: a dumbbell in each hand in front of the
  * thighs, knees bent a little and kept that way, hips go back, the
  * dumbbells slide down the legs over mid-foot. The beginner plan's first
- * hinge (fix list r6, "easier first"); the EZ-bar RDL (ez-rdl.js) is the
+ * hinge (fix list r6, "easier first"); the EZ-bar RDL (ez-rdl.ts) is the
  * harder step. Getting in (fix list r7): three numbered Set up steps, (1)
  * out of the cradles to beside the feet, (2) knees bent, back flat, pick
  * them up (not rep 1), (3) stand tall, the true start; the Finish card sets
  * them down the same way. Knees: a small bend that stays. The hips travel
- * straight back, so the shins come upright (technique-sheets/rdl.js). Holding the
+ * straight back, so the shins come upright (technique-sheets/rdl.ts). Holding the
  * knee POINT still instead, as this was drawn before, turns the hips' way back
  * into knee bend: a squat under words that said hinge.
  * Bottom: the hard stop leads the caption; plain words and a phone on a
@@ -21,10 +21,10 @@ import { dbEnd, onLegs, HINGE_FEET, floorPick, phoneStand, planWords, PHONE_WORD
 import { tween } from '../tween.js';
 
 const FEET = HINGE_FEET;
-const stand = (hip, lean, wrist, more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the weights against the legs
+const stand = (hip, lean, wrist , more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the weights against the legs
 
 /**
- * The two ends of every standing hinge, shared with ez-rdl.js and sl-rdl.js: tall, and hips back.
+ * The two ends of every standing hinge, shared with ez-rdl.ts and sl-rdl.ts: tall, and hips back.
  * The knee bend stays small (19 to 30 degrees, in filmed lifters it grows a little too) and the shin comes upright.
  */
 export const HINGE = { tall: { hip: [96.9, 98.1], lean: 2 }, back: { hip: [83.6, 101.8], lean: 72, head: -2 } };

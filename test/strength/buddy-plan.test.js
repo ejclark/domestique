@@ -7,7 +7,7 @@ import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { mayGoUp, lighterTo, missedLow, weightLine } from '../../src/strength/buddy-plan.js';
 
 /** One lift, its first set done with these numbers. */
-function after({ ex = 'goblet-squat', reps = 10, rir = null, weight = 25, sets = 3, guess = true, superset = false, more = [] } = {}) {
+function after({ ex = 'goblet-squat', reps = 10, rir = null, weight = 25, sets = 3, guess = true, superset = false, more = [] }                                                                                                                             = {}) {
   const s = new Session(buildSteps({ items: [{ ex, sets, low: 8, high: 12, reps: 10, weight, guess }, ...more] }, { kit, warmup: false, superset }));
   s.start(0);
   s.done(1000);

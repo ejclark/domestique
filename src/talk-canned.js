@@ -23,7 +23,7 @@ const FITS = [
   [(t) => /from one to ten\?$/.test(t), ['Easy, about 3', 'Steady, about 6', 'Hard, about 8']],
   [(t) => t === own('aim').text(), ['Easy spin', 'Some work', NOT_NOW]],
   [(t) => t === own('much').text(), ['Too much', 'Too little', 'About right']],
-  [(t) => /^\S+ minutes? or \S+ miles?\?$/.test(t), (t) => [...t.slice(0, -1).split(' or '), LEAVE]], // voice-settings.js
+  [(t) => /^\S+ minutes? or \S+ miles?\?$/.test(t), (t) => [...t.slice(0, -1).split(' or '), LEAVE]], // voice-settings.ts
   [(t) => t === ASK.amount(), ['10 minutes', '5 miles', LEAVE]],
   [(t) => t === own('numbers').text() || t === own('wish').text(), [NOT_NOW]], // nothing written can answer these
 ];
@@ -32,17 +32,16 @@ const YES_NO = /^(is|are|was|were|do|does|did|can|could|will|would|should|shall|
 
 /**
  * The question itself, for the screen: the voice says the rest, and two short lines fit where the talk buttons are.
- * @param {string} text
- */
-export function askShown(text) {
+ * */
+export function askShown(text        ) {
   const parts = String(text ?? '').trim().split(/(?<=[.!?])\s+/);
   return parts.filter((p) => p.endsWith('?')).at(-1) ?? parts.join(' ');
 }
 
 /**
- * What to offer under this line of the coach's. @param {string} text @returns {string[]} none when it isn't a question
+ * What to offer under this line of the coach's. @returns none when it isn't a question
  */
-export function cannedFor(text) {
+export function cannedFor(text        )           {
   const t = String(text ?? '').trim();
   const fit = FITS.find(([is]) => is(t));
   if (fit) return typeof fit[1] === 'function' ? fit[1](t) : fit[1];

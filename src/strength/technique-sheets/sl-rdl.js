@@ -1,4 +1,4 @@
-/** Kickstand (single-leg) Romanian deadlift. How to read a sheet: index.js. */
+/** Kickstand (single-leg) Romanian deadlift. How to read a sheet: index.ts. */
 export default {
   id: 'sl-rdl',
   job: 'The same hinge with one leg doing nearly all the work: back of the thigh and glute of the standing side.',

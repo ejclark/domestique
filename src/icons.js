@@ -41,19 +41,17 @@ export function iconUrl(name) {
  * Seconds per beat and per pedal turn, or null with no reading. Readings
  * are rounded to 2 so the animation isn't restarted every second by a
  * one-beat wobble.
- * @param {number|null} hr bpm
- * @param {number|null} rpm
- */
-export function tempo(hr, rpm) {
+ * @param hr bpm
+ * */
+export function tempo(hr             , rpm             ) {
   const per = (v, lo, hi) => (v >= lo && v <= hi ? (60 / (Math.round(v / 2) * 2)).toFixed(3) : null);
   return { beat: per(hr, 30, 230), spin: per(rpm, 20, 200) };
 }
 
 /**
  * Draw an icon into an SVG, centred on (x, y), size units across.
- * @returns {SVGGElement|null}
- */
-export function svgIcon(parent, name, x, y, size, cls) {
+ * */
+export function svgIcon(parent, name, x, y, size, cls)                   {
   const doc = globalThis.document;
   if (!doc?.createElementNS || !parent) return null;
   const g = doc.createElementNS(NS, 'g');
@@ -93,9 +91,8 @@ let last = null;
 /**
  * Once a second: the heart beats at your heart rate, the crank turns at
  * your cadence, or each stops when its sensor has no reading.
- * @param {{hr: number|null, rpm?: number|null}} live
- */
-export function renderIcons(live) {
+ * */
+export function renderIcons(live                                      ) {
   const body = globalThis.document?.body;
   if (!body?.style?.setProperty) return;
   if (last === null) setupIcons();

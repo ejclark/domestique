@@ -1,13 +1,13 @@
 /**
  * The coach on a phone as bad as a real one (ADR 0036, "What a real ride showed"): words reach the page late, a line stays open while a class or music
  * plays on, the rider goes on just as the answer starts, a cue is in the way. The real talk code over a pretend phone and a
- * pretend Claude (test/fixtures/wired.mjs); every word is made up. No call leaves the machine.
+ * pretend Claude (test/fixtures/wired.mts); every word is made up. No call leaves the machine.
  *
- *   node tools/rehearse/rough.mjs [--json]
+ *   node tools/rehearse/rough.mts [--json]
  *
  * It times what a rider feels, not what the code did: from the last word leaving his mouth to an answer he can really hear,
  * one that plays to its end or for HEARD_MS. An answer cut off as it starts is no answer. NEVER: none within half a minute.
- * The first try at this (lag.mjs) timed the first sound from a tidy phone, said 2 seconds, and a real ride felt like 10 to 30.
+ * The first try at this (lag.mts) timed the first sound from a tidy phone, said 2 seconds, and a real ride felt like 10 to 30.
  */
 import { wired } from '../../test/fixtures/wired.mjs';
 import { HEARD_MS } from '../../src/talk-reply.js';
@@ -30,8 +30,8 @@ const reply = (q) => {
   return /strange/.test(heard) ? 'NOTED' : 'SKIP';
 };
 
-/** @param {number} late ms from the mouth to the page */
-function phone(late) {
+/** @param late ms from the mouth to the page */
+function phone(late        ) {
   const r = wired({ ms: 1100, reply });
   let due = [];
   const wait = async (ms) => {
@@ -43,7 +43,7 @@ function phone(late) {
   };
   const hears = (text, final, inMs = 0) => due.push({ at: r.now() + late + inMs, text, final });
   /** He says this; resolves as the last word is out. @param {{final?: number|null, before?: string}} [o] final: the phone finishes the line this much later, null: never; before: words of the same line, already said */
-  const says = async (text, { final = FINAL, before = '' } = {}) => {
+  const says = async (text, { final = FINAL, before = '' }                                   = {}) => {
     const w = text.split(' ');
     for (let i = 1; i <= w.length; i++) { hears([before, ...w.slice(0, i)].join(' ').trim(), false); await wait(WORD); }
     if (final !== null) hears(`${before} ${text}`.trim(), true, final - WORD);
@@ -66,7 +66,7 @@ export const CASES = {
   'is anybody there': async (p) => { await chat(p); await p.says('phew'); await p.wait(3000); return p.says('hello'); },
 };
 
-/** How long until his icon says the coach has it (gear.js); on already, no time at all. */
+/** How long until his icon says the coach has it (gear.ts); on already, no time at all. */
 const signOf = (signs, from) => {
   const on = signs.findLast((s) => s.at <= from)?.sign ? 0 : (signs.find((s) => s.at >= from && s.sign)?.at ?? Infinity) - from;
   return Math.min(NEVER, on);
@@ -83,8 +83,8 @@ export async function once(run, late) {
   return { felt: hit ? Math.min(NEVER, hit.from - from) : NEVER, first: mine.length ? mine[0].from - from : NEVER, cut: p.r.spoken.filter((s) => s.cut && s.to - s.from < HEARD_MS).length, sign: signOf(p.r.signs, from), report: p.r.log.sessions.at(-1) };
 }
 
-/** Every case on every phone; the worst of them counts. @returns {Promise<{name: string, felt: number, first: number, cut: number}[]>} */
-export async function rough() {
+/** Every case on every phone; the worst of them counts. */
+export async function rough()                                                                      {
   const rows = [];
   for (const [name, run] of Object.entries(CASES)) {
     const all = await Promise.all(LATE.map((late) => once(run, late)));

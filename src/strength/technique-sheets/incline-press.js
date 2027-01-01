@@ -1,4 +1,4 @@
-/** incline-press. How to read a sheet: index.js. */
+/** incline-press. How to read a sheet: index.ts. */
 export default {
   id: 'incline-press',
   job: 'Load the upper chest: on a low slanted pad the upper arms swing from beside the chest to straight above the shoulders.',

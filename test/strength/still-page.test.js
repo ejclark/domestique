@@ -1,4 +1,4 @@
-/** The Paused screen on the page: what its buttons promise is what gets written down. Voice, recogniser and clock are stand-ins, as in buddy-page.test.js. */
+/** The Paused screen on the page: what its buttons promise is what gets written down. Voice, recogniser and clock are stand-ins, as in buddy-page.test.ts. */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { byId, startWell, storage } from './page-dom.js';
@@ -13,9 +13,11 @@ globalThis.speechSynthesis = {
   speak(u) { said.push(u.text); current = u; u.onstart?.(); setTimeout(() => { if (current === u) { current = null; u.onend?.(); } }, 400 + u.text.length * 60); },
   cancel() { const u = current; current = null; u?.onerror?.({ error: 'interrupted' }); },
 };
-globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+globalThis.SpeechSynthesisUtterance = class {
+                   constructor(t) { this.text = t; } };
 const recs = [];
 globalThis.SpeechRecognition = class extends EventTarget {
+                           
   constructor() { super(); recs.push(this); }
   start() { this.onstart?.(); }
   abort() { this.aborted = true; this.onend?.(); }

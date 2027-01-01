@@ -3,17 +3,17 @@
  * Group ride replay: 2 to 6 simulated riders (2-4 is the useful test bed)
  * ride the same workout together, each a different person with their own
  * FTP, max heart rate and habit, and each phone shows the group panel the
- * app draws today (duo.js: share of own FTP, zone, "Together in Z4" or
+ * app draws today (duo.ts: share of own FTP, zone, "Together in Z4" or
  * "Sam 1 zone harder").
  *
- *   node tools/replay/group.mjs --riders beginner,pro,tech-averse [--plan vo2] [--mode power|hr] [--quick] [--loss 0.1] [--seed 7] [--json]
+ *   node tools/replay/group.mts --riders beginner,pro,tech-averse [--plan vo2] [--mode power|hr] [--quick] [--loss 0.1] [--seed 7] [--json]
  *
- * A rider is a library persona (tools/ux-eval/personas.mjs: beginner,
+ * A rider is a library persona (tools/ux-eval/personas.mts: beginner,
  * returning, owner, pro, tech-averse, older, ux-expert) or a replay habit
- * (riders.mjs: steady, eager, fader...). Each rides its own replay: the
- * app's Coach, Director and Workout, scored the same way as run.mjs. Then
+ * (riders.mts: steady, eager, fader...). Each rides its own replay: the
+ * app's Coach, Director and Workout, scored the same way as run.mts. Then
  * every second each phone sends its packet through the same check a real
- * phone's gets (duo.js readPacket), with --loss of them dropped, and every
+ * phone's gets (duo.ts readPacket), with --loss of them dropped, and every
  * phone's room builds its rows and its together line.
  *
  * Per rider: in band, cues heard, nudges that worked, contradictions with
@@ -39,10 +39,9 @@ export const GLANCE_S = 5;
 
 /**
  * Who rides: a library persona or a replay habit, as replay settings.
- * @param {string} who
- * @param {number} i place in the group (seeds and ids differ per rider)
+ * @param i place in the group (seeds and ids differ per rider)
  */
-export function riderSpec(who, i) {
+export function riderSpec(who        , i        ) {
   const p = PEOPLE[who];
   if (p) return { id: `r${i}`, name: p.label.slice(0, 12), who, habit: p.replay.habit, ftp: p.replay.ftp, maxHr: p.replay.maxHr };
   if (HABITS[who]) return { id: `r${i}`, name: who.slice(0, 12), who, habit: who, ftp: 200, maxHr: 190 };
@@ -51,10 +50,8 @@ export function riderSpec(who, i) {
 
 /**
  * Ride a group and score every rider.
- * @param {{riders: string[], plan?: string, mode?: 'power'|'hr', quick?: boolean, loss?: number, seed?: number, seconds?: number}} o
- * @returns {{riders: object[], togetherPct: number}}
- */
-export function groupRide({ riders, plan = 'vo2', mode = 'power', quick = false, loss = 0, seed = 7, seconds } = {}) {
+ * */
+export function groupRide({ riders, plan = 'vo2', mode = 'power', quick = false, loss = 0, seed = 7, seconds }                                                                                                                           = {})                                         {
   if (!riders || riders.length < 2 || riders.length > MAX_RIDERS) throw new Error(`a group ride needs 2 to ${MAX_RIDERS} riders`);
   const specs = riders.map(riderSpec);
   const runs = specs.map((s, i) => replay({ persona: s.habit, plan, mode, quick, ftp: s.ftp, maxHr: s.maxHr, seed: seed + i * 101, seconds }));

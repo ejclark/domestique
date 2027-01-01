@@ -1,4 +1,4 @@
-/** bodyweight-squat. How to read a sheet: index.js. */
+/** bodyweight-squat. How to read a sheet: index.ts. */
 export default {
   id: 'bodyweight-squat',
   job: 'Build the thighs and glutes by sitting down to level thighs and standing up again, balanced over the middle of the feet.',

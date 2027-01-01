@@ -16,8 +16,7 @@ export const newCode = () => Array.from({ length: 4 }, () => LETTERS[randomInt(L
 /** What is kept of a code, so that nobody can read it off the receipt. */
 export const codeHash = (name, code) => createHash('sha256').update(`${name.replace(/\.png$/, '')} ${String(code).trim().toUpperCase()}`).digest('hex').slice(0, 12);
 
-/** @param {string} file @returns {{w: number, h: number, seconds: number, fps: number}} */
-export function probe(file) {
+export function probe(file        )                                                       {
   const s = JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,avg_frame_rate:format=duration', '-of', 'json', file]));
   const [a, b] = (s.streams[0].avg_frame_rate ?? '0/1').split('/').map(Number);
   return { w: s.streams[0].width, h: s.streams[0].height, seconds: Number(s.format.duration) || 0, fps: b ? a / b : 0 };
@@ -53,8 +52,8 @@ export function colors(frame) {
   return Object.fromEntries(Object.entries(got).map(([k, x]) => [k, { part: x.n / (W * H), bright: x.n ? x.v / x.n / 255 : 0 }]));
 }
 
-/** What plain code sees in the frames. @param {Uint8Array[]} list @param {number} fps */
-export function measure(list, fps) {
+/** What plain code sees in the frames. */
+export function measure(list              , fps        ) {
   const at = (i) => Math.round((i / fps) * 100) / 100;
   const step = list.slice(1).map((f, i) => apart(list[i], f));
   const moving = step.filter((d) => d > 0.05).sort((a, b) => a - b);
@@ -93,8 +92,8 @@ export function empty(frame, x, y) {
   return v.filter((q) => Math.abs(q - mean) > 60).length / v.length < 0.06;
 }
 
-/** Frames as unlike each other as can be, first one early on. @param {Uint8Array[]} list @returns {number[]} indexes in time order */
-export function unlike(list, n) {
+/** Frames as unlike each other as can be, first one early on. @returns indexes in time order */
+export function unlike(list              , n)           {
   const got = [Math.min(list.length - 1, Math.round(list.length * 0.04))];
   while (got.length < Math.min(n, list.length)) {
     let best = 0, far = -1;
@@ -126,10 +125,9 @@ export function traced(file, out, from, seconds, moments = 7) {
 }
 
 /**
- * Write the pictures. @param {string} file a clip or a still @param {string} out folder
- * @returns {{pictures: {name: string, what: string, code: string}[], control: string|null, measured: object, seconds: number, numbers: string}}
- */
-export function prepare(file, out, { sheets = 4, bigs = 3, closeups = 1, slow = 0, path = 1, spoil = true } = {}) {
+ * Write the pictures. @param file a clip or a still @param out folder
+ * */
+export function prepare(file        , out        , { sheets = 4, bigs = 3, closeups = 1, slow = 0, path = 1, spoil = true }                                                                                                       = {})                                                                                                                                    {
   mkdirSync(out, { recursive: true });
   const p = probe(file);
   const still = !p.seconds || p.seconds < 0.3;

@@ -15,7 +15,7 @@ export const TAIL_LAG = 0.26;
  * was a moment ago, plus the way cloth hangs, so its length never changes and it
  * needs no memory between frames.
  */
-export function headband(jointsAt, sec, { tuck = false, c = 'mood' } = {}) {
+export function headband(jointsAt, sec, { tuck = false, c = 'mood' }                                 = {}) {
   const H = headParts(jointsAt(sec));
   // lying back, the knot is under the head: the ends are tucked in, not drawn through the pad
   const loose = tuck ? 0 : Math.min(Math.max(1 - (-H.n[1] - 0.12) / 0.3, 0), 1);
@@ -59,7 +59,7 @@ const WEIGHT = 8;
  * weight, splitting into dry bristles behind. wristAt(s): the weight s seconds in.
  * Empty when it hasn't moved (a hold). span: seconds it lasts; reach: weight's edge from its middle; wide: at the weight.
  */
-export function wake(wristAt, sec, c = 'body', { span = STROKE, reach = WEIGHT, wide = 15 } = {}) {
+export function wake(wristAt, sec, c = 'body', { span = STROKE, reach = WEIGHT, wide = 15 }                                             = {}) {
   const N = 14;
   const pts = Array.from({ length: N + 1 }, (_, i) => wristAt(sec - (span * i) / N));
   const run = pts.slice(1).reduce((s, p, i) => s + len(sub(p, pts[i])), 0);

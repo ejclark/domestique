@@ -12,14 +12,13 @@
  * know no more than it assumes (a pro would make it look easy), an "owner"
  * task by people who know the words, handed the numbers it assumes.
  * replay: the simulated-rider habit and anchors the same person gets in a
- * group replay (tools/replay/group.mjs), so one panel serves both loops.
+ * group replay (tools/replay/group.mts), so one panel serves both loops.
  */
 
 /** Bank personas that are a moment, not a person: added as "Right now: ...". */
 export const STATES = new Set(['fader']);
 
-/** @type {Record<string, {label: string, profile: string, fits: string[], replay: {habit: string, ftp: number, maxHr: number}}>} */
-export const PERSONAS = {
+export const PERSONAS                                                                                                                        = {
   beginner: {
     label: 'Beginner',
     profile: 'You started riding a month ago. You have no power meter on your own bike and you don\'t know what zones or FTP are; "watts" just means "how hard". You read every word, worry about doing it wrong, and get lost in jargon or abbreviations.',
@@ -72,11 +71,11 @@ export const MIX = ['beginner', 'tech-averse', 'owner', 'pro', 'older', 'returni
  * task assumes (any sentence of the bank persona with a digit, like the
  * owner's FTP) come along, so the key still holds; a state like fading
  * comes as "Right now".
- * @param {string} bankKey the task's bank persona
- * @param {string|null} libId a library persona, or null for the bank text alone
- * @param {Record<string, string>} bankPersonas the bank's personas block
+ * @param bankKey the task's bank persona
+ * @param libId a library persona, or null for the bank text alone
+ * @param bankPersonas the bank's personas block
  */
-export function personaText(bankKey, libId, bankPersonas) {
+export function personaText(bankKey        , libId             , bankPersonas                        ) {
   const bank = bankPersonas[bankKey] ?? '';
   if (!libId) return bank;
   const lib = PERSONAS[libId];
@@ -94,11 +93,10 @@ export function fits(libId, bankKey) {
 /**
  * The default mixed panel: one persona per task, rotating through MIX
  * among those that fit, so neighbouring tasks get different people.
- * @param {{persona: string}[]} tasks
- * @returns {string[]} a library persona id per task
+ * @returns a library persona id per task
  */
-export function mixFor(tasks) {
-  const turn = {};
+export function mixFor(tasks                     )           {
+  const turn        = {};
   return tasks.map((t) => {
     const ok = MIX.filter((id) => fits(id, t.persona));
     const i = turn[t.persona] = (turn[t.persona] ?? -1) + 1;

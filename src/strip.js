@@ -15,19 +15,17 @@ import { ZONE_COLORS } from './ring.js';
 
 const TOP = 1.4; // share of FTP at the top of the strip
 
-/** Zone color for a step, from the middle of its power target. @param {object} step */
-export function stepColor(step) {
+/** Zone color for a step, from the middle of its power target. */
+export function stepColor(step       ) {
   const [lo, hi] = targetOf(step, 'power');
   return ZONE_COLORS[zoneIndex((lo + hi) / 2, 1, POWER_ZONES)];
 }
 
 /**
  * Color of the trace at one point.
- * @param {object} step
- * @param {number} f effort as a share of FTP
- * @returns {string}
- */
-export function traceColor(step, f) {
+ * @param f effort as a share of FTP
+ * */
+export function traceColor(step       , f        )         {
   const [lo, hi] = targetOf(step, 'power');
   if (step.kind === 'rest' && f > hi * 1.15) return '#ff4d6d';
   if (step.kind === 'work' && f < lo * 0.9) return '#ffb020';
@@ -35,16 +33,15 @@ export function traceColor(step, f) {
 }
 
 export class PlanStrip {
-  /** @param {HTMLCanvasElement} canvas */
-  constructor(canvas) {
+                      
+  constructor(canvas                   ) {
     this.canvas = canvas;
   }
 
   /**
-   * @param {import('./plan.js').Plan} plan
-   * @param {{t: number, f: number, step: number}[]} trace effort by plan time
+   * @param trace effort by plan time
    */
-  draw(plan, trace) {
+  draw(plan                          , trace                                        ) {
     const c = this.canvas;
     const dpr = globalThis.devicePixelRatio || 1;
     const w = c.clientWidth;

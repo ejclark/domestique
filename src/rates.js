@@ -9,12 +9,14 @@
 
 /** Tracks one revolution counter and reports revolutions per minute. */
 export class RevRate {
+                                                                                                                           
+                                                   
   /**
-   * @param {{revBits?: number, timeBits?: number, ticksPerSec?: number, staleMs?: number}} [opts]
+   * @param opts
    *   revBits/timeBits: counter widths; ticksPerSec: event-time resolution;
    *   staleMs: how long without a new event before the rate reads 0.
    */
-  constructor({ revBits = 16, timeBits = 16, ticksPerSec = 1024, staleMs = 3000 } = {}) {
+  constructor({ revBits = 16, timeBits = 16, ticksPerSec = 1024, staleMs = 3000 }                                                                                = {}) {
     this.revMod = 2 ** revBits;
     this.timeMod = 2 ** timeBits;
     this.ticksPerSec = ticksPerSec;
@@ -26,12 +28,12 @@ export class RevRate {
 
   /**
    * Feed a new reading.
-   * @param {number} revs cumulative revolutions
-   * @param {number} time last event time in ticks
-   * @param {number} nowMs wall clock in ms
-   * @returns {number} current revolutions per minute
+   * @param revs cumulative revolutions
+   * @param time last event time in ticks
+   * @param nowMs wall clock in ms
+   * @returns current revolutions per minute
    */
-  update(revs, time, nowMs) {
+  update(revs        , time        , nowMs        )         {
     if (this.prev) {
       const dRevs = (revs - this.prev.revs + this.revMod) % this.revMod;
       const dTicks = (time - this.prev.time + this.timeMod) % this.timeMod;
@@ -48,10 +50,8 @@ export class RevRate {
 
   /**
    * Rate as of now, dropping to 0 once events go stale.
-   * @param {number} nowMs
-   * @returns {number}
-   */
-  current(nowMs) {
+   * */
+  current(nowMs        )         {
     if (this.lastEventAt === null || nowMs - this.lastEventAt > this.staleMs) return 0;
     return this.rpm;
   }
@@ -59,41 +59,34 @@ export class RevRate {
 
 /**
  * Convert wheel revolutions per minute to km/h.
- * @param {number} rpm wheel revolutions per minute
- * @param {number} circumferenceMm wheel circumference in millimetres
- * @returns {number}
- */
-export function wheelRpmToKph(rpm, circumferenceMm) {
+ * @param rpm wheel revolutions per minute
+ * @param circumferenceMm wheel circumference in millimetres
+ * */
+export function wheelRpmToKph(rpm        , circumferenceMm        )         {
   return (rpm * circumferenceMm * 60) / 1e6;
 }
 
 /** Rolling average over the last N seconds, e.g. 3 s power. */
 export class RollingAvg {
-  /** @param {number} windowMs */
-  constructor(windowMs) {
+                                                   
+  constructor(windowMs        ) {
     this.windowMs = windowMs;
     this.samples = [];
   }
 
-  /**
-   * @param {number} value
-   * @param {number} nowMs
-   */
-  push(value, nowMs) {
+  push(value        , nowMs        ) {
     this.samples.push({ value, at: nowMs });
     this.trim(nowMs);
   }
 
-  /** @param {number} nowMs */
-  trim(nowMs) {
+  trim(nowMs        ) {
     while (this.samples.length && nowMs - this.samples[0].at > this.windowMs) this.samples.shift();
   }
 
   /**
-   * @param {number} nowMs
-   * @returns {number|null} average, or null with no samples in the window
+   * @returns average, or null with no samples in the window
    */
-  value(nowMs) {
+  value(nowMs        )              {
     this.trim(nowMs);
     if (!this.samples.length) return null;
     return this.samples.reduce((s, x) => s + x.value, 0) / this.samples.length;
@@ -107,11 +100,8 @@ export class RollingAvg {
  * cube root of power: mph = factor * watts^(1/3). The default factor
  * (about 21 mph at 200 W) can be calibrated against the Peloton's own
  * speed reading with calibrateSpeedFactor().
- * @param {number|null} watts
- * @param {number} [factor]
- * @returns {number|null}
- */
-export function virtualMph(watts, factor = DEFAULT_SPEED_FACTOR) {
+ * */
+export function virtualMph(watts             , factor         = DEFAULT_SPEED_FACTOR)              {
   if (watts === null || watts === undefined) return null;
   if (watts <= 0) return 0;
   return factor * Math.cbrt(watts);
@@ -122,11 +112,11 @@ export const DEFAULT_SPEED_FACTOR = 3.6;
 
 /**
  * Factor that makes virtualMph match one Peloton reading.
- * @param {number} mph speed the Peloton showed
- * @param {number} watts output the Peloton showed at the same moment
- * @returns {number|null} factor, or null if the reading isn't usable
+ * @param mph speed the Peloton showed
+ * @param watts output the Peloton showed at the same moment
+ * @returns factor, or null if the reading isn't usable
  */
-export function calibrateSpeedFactor(mph, watts) {
+export function calibrateSpeedFactor(mph        , watts        )              {
   if (!(mph > 0) || !(watts > 0)) return null;
   return mph / Math.cbrt(watts);
 }

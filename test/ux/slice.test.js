@@ -1,4 +1,4 @@
-/** Held-out slices (tools/ux-eval/slice.mjs) and the default batch size (render.mjs). */
+/** Held-out slices (tools/ux-eval/slice.mts) and the default batch size (render.mts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sliceFor, areaOf, SLICE_SIZE } from '../../tools/ux-eval/slice.mjs';

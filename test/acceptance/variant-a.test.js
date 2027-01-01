@@ -2,7 +2,7 @@
  * Variant A, smallest honest fix: two rider questions from the blind-task
  * review (test/ux/tasks.json live-10, live-11), each with its answer key,
  * written before the change (LESSONS.md). They read the same screen text the
- * blind riders get (tools/ux-eval/screens.mjs), so they test the outcome.
+ * blind riders get (tools/ux-eval/screens.mts), so they test the outcome.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -71,3 +71,45 @@ test('the new column changes nothing that was saved before it', () => {
   assert.deepEqual(all(), before);
   assert.equal(db.prepare('SELECT body FROM notes').get().body, null);
 });
+
+// ---- the report of a whole workout (ADR 0134) ----
+const report = (text, last, more = {}) => ({ op: 'report', id: 'report-lift-900', by: 'lift', text, last, workout: 900, ...more });
+
+test('a report is one row a workout: made again it takes the place of the last, and an older, shorter copy doesn’t', async () => {
+  const h = home(), p = await person(h, 'rider@example.com');
+  for (const [text, last] of [['half of it', 4], ['all of it', 9], ['all of it, made again', 9], ['half of it', 4]]) assert.deepEqual(await p.post(report(text, last)), { ok: true });
+  assert.deepEqual(rows(h).map((r) => [r.text, r.by, r.workout]), [['all of it, made again', 'report', 900]]);
+});
+
+test('a report has room that a remark has not, and neither can take the other’s place', async () => {
+  const h = home(), p = await person(h, 'rider@example.com'), long = 'x'.repeat(300_000);
+  assert.deepEqual(await p.post(report(long, 1)), { ok: true });
+  assert.deepEqual(await p.post(keep(long, 1)), { ok: false, why: 'bad' });
+  assert.deepEqual(await p.post(keep('x', Date.now(), { id: 'report-lift-901' })), { ok: false, why: 'bad' });
+  for (const id of ['lift-1-1', 'report-lift-', 'report-other-1', '1:report-lift-900']) assert.deepEqual(await p.post(report('x', 1, { id })), { ok: false, why: 'bad' });
+  assert.equal(rows(h)[0].text.length, long.length);
+});
+
+test('too long is said as that, in bytes and not in letters, so the page stops asking', async () => {
+  const h = home(), p = await person(h, 'rider@example.com');
+  for (const text of ['x'.repeat(600_001), '語'.repeat(200_001), 'x'.repeat(2_000_000)]) assert.deepEqual(await p.post(report(text, 1)), { ok: false, why: 'big' });
+  assert.equal(rows(h).length, 0);
+});
+
+test('a page gone wrong can’t fill the database with reports, and they take no room from what is said', async () => {
+  const h = home(), p = await person(h, 'rider@example.com');
+  for (let i = 0; i < 12; i += 1) assert.equal((await p.post(report('a', 1, { id: `report-lift-${i}` }))).ok, true);
+  assert.deepEqual(await p.post(report('a', 1, { id: 'report-lift-99' })), { ok: false, why: 'full' });
+  assert.equal((await p.post(report('longer', 2, { id: 'report-lift-3' }))).ok, true);
+  assert.equal((await p.post(keep('a', 1))).ok, true);
+});
+
+test('nobody reads another’s report or writes over it; signed out it is turned away; it goes with the account', async () => {
+  const h = home(), a = await person(h, 'rider@example.com'), b = await person(h, 'partner@example.com');
+  await a.post(report('mine', 1)); await b.post(report('theirs', 99));
+  assert.deepEqual(rows(h).map((r) => [r.person, r.text]), [[a.person, 'mine'], [b.person, 'theirs']]);
+  for (const path of ['/note', '/note/report-lift-900', '/row/lift/report-lift-900', '/since/0']) assert.doesNotMatch(await (await b.ask(path)).text(), /mine/);
+  assert.equal((await h.fetch(`${HOME}/note`, { method: 'POST', body: JSON.stringify(report('x', 100)) })).status, 401);
+  await a.ask('/me', { method: 'DELETE' });
+  assert.deepEqual(rows(h).map((r) => r.text), ['theirs']);
+});

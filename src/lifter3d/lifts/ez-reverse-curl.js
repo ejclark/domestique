@@ -1,14 +1,16 @@
 /** EZ-bar reverse curl, standing: palms down on the outer bends, thumbs in, wrists straight; only the forearms turn round the elbows. */
-import { barCurl, ezBar, standing, reachAhead, curlWork, mix } from './family-arms.js';
+import { barCurl, ezBar, standing, reachAhead, curlWork } from './family-arms.js';
+import { mix } from '../maths.js';
 
 export default {
   id: 'ez-reverse-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.045,
   beat: { down: 2.3, turn: 0.2, up: 1.3, top: 0.3 },
   bench: null, kg: 9, gear: [ezBar()], muscles: { biceps: 0.7, forearms: 1 },
   work: curlWork,
-  pose(k, { push, body }) {
+  wrong: 'His elbows swing forward as the bar comes up.',
+  pose(k, { push, body, wrong = 0 }) {
     const bend = mix(6, 131, k);
-    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(17, 10, k), bend, wide: 4, over: true, cock: 4 });
+    return barCurl(body.rig, standing({ ahead: 0.9 * reachAhead(bend), push, knee: 10 }), { ahead: mix(17, 10, k) + 40 * wrong * k, bend, wide: 4, over: true, cock: 4 });
   },
   camera: { three: [-0.58, 0.2, 0.8] },
   sourced: [

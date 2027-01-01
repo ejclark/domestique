@@ -1,6 +1,6 @@
 /**
  * Can the coach hear? Chrome says "listening" for a moment on every try, even when a call holds the microphone, so
- * only a stretch of listening with no trouble counts as hearing. The voice check (voice-check.js) and the ride
+ * only a stretch of listening with no trouble counts as hearing. The voice check (voice-check.ts) and the ride
  * (RideMic) say the reason aloud, because a rider with their hands on the bars doesn't read it. Eric rode three times
  * with nobody listening and only the screen knew (Dec 21). Pure: no DOM, no voice.
  */
@@ -15,17 +15,18 @@ export const DEAF_SAID = {
 };
 
 export class MicWatch {
-  /** @param {{deafMs: number}} o trouble has to last this long: most of it is over in a second or two */
-  constructor({ deafMs }) {
+                                                                                          
+  /** @param o trouble has to last this long: most of it is over in a second or two */
+  constructor({ deafMs }                  ) {
     this.deafMs = deafMs;
     this.start(0);
   }
 
-  /** The microphone was turned on. @param {number} now */
-  start(now) { Object.assign(this, { why: 'no-mic', badSince: now, goodSince: null }); }
+  /** The microphone was turned on. */
+  start(now        ) { Object.assign(this, { why: 'no-mic', badSince: now, goodSince: null }); }
 
-  /** What the recogniser says. @param {string} s @param {number} now */
-  state(s, now) {
+  /** What the recogniser says. */
+  state(s        , now        ) {
     if (s === 'listening') this.goodSince ??= now;
     else if (DEAF_SAID[s]) {
       Object.assign(this, { why: s, goodSince: null });
@@ -33,8 +34,8 @@ export class MicWatch {
     }
   }
 
-  /** Why it can't hear, in words to say; null when it can, or it is too soon to tell. @param {number} now @returns {string|null} */
-  deaf(now) {
+  /** Why it can't hear, in words to say; null when it can, or it is too soon to tell. */
+  deaf(now        )              {
     if (this.goodSince !== null && now - this.goodSince >= WELL_MS) this.badSince = null;
     return this.badSince !== null && now - this.badSince >= this.deafMs ? DEAF_SAID[this.why] : null;
   }
@@ -58,10 +59,12 @@ export const NOTHING_SAID = 'I heard no answer. A call may have the microphone.'
 
 /** What the ride says about its own microphone, each line at most once or twice. */
 export class RideMic {
+                                                                                                                                        
+                     
   constructor() { this.start(0, {}); }
 
-  /** @param {number} now @param {{off?: boolean, practice?: boolean}} o off: the mic isn't coming on by itself */
-  start(now, { off = false, practice = false }) {
+  /** @param o off: the mic isn't coming on by itself */
+  start(now        , { off = false, practice = false }                                     ) {
     this.offLine = practice ? PRACTICE_SAID : off ? OFF_SAID : null;
     Object.assign(this, { began: now, onAt: now, said: 0, told: false, nothing: false, watch: new MicWatch({ deafMs: DEAF_MS }) });
   }
@@ -72,15 +75,14 @@ export class RideMic {
     this.watch.start(now);
   }
 
-  /** @param {string} s @param {number} now */
-  state(s, now) { this.watch.state(s, now); }
+  state(s        , now        ) { this.watch.state(s, now); }
 
   /**
    * A line to say now, or null. Called every couple of seconds.
-   * @param {number} now @param {{on: boolean, wordsAt: number, asked: boolean}} o on: the mic is meant to be on;
+   * @param o on: the mic is meant to be on;
    *   wordsAt: when any words last came in; asked: a question of the coach's got no answer
    */
-  next(now, { on, wordsAt, asked }) {
+  next(now        , { on, wordsAt, asked }                                                ) {
     if (!on) return this.offLine && now - this.began >= OFF_MS ? this.offLine : null;
     const deaf = this.watch.deaf(now);
     if (deaf) return this.told || this.said >= MOST ? null : `${deaf} I'll keep trying.`;
@@ -89,8 +91,8 @@ export class RideMic {
     return none && asked && !this.nothing ? NOTHING_SAID : null;
   }
 
-  /** That line was spoken. @param {string} text */
-  spoke(text) {
+  /** That line was spoken. */
+  spoke(text        ) {
     if (text === this.offLine) this.offLine = null;
     else if (text === NOTHING_SAID) this.nothing = true;
     else if (text === HEAR_AGAIN) this.told = false;
@@ -106,11 +108,12 @@ export const SPELL_MS = 20000;
  * quiet rider from a deaf microphone (Dec 23). The phone's own "I hear a sound" and "I hear a voice" may tell, where it gives them.
  */
 export class Spell {
-  /** @param {number} now @param {{sound: number, speech: number}} ears counts so far (talk-listen.js) @param {number} starts */
-  begin(now, ears, starts) { this.was = { now, sound: ears.sound, speech: ears.speech, starts }; }
+                   
+  /** @param ears counts so far (talk-listen.ts) */
+  begin(now        , ears                                 , starts        ) { this.was = { now, sound: ears.sound, speech: ears.speech, starts }; }
 
-  /** Words have come, or the ride is over. @returns {object|null} for the report */
-  end(now, ears, starts) {
+  /** Words have come, or the ride is over. @returns for the report */
+  end(now, ears, starts)             {
     const { was } = this;
     this.begin(now, ears, starts);
     if (!was || now - was.now < SPELL_MS) return null;

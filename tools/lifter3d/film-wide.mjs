@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * film.mjs in slices side by side, joined at the end: the same clip in less than half the time.
- *   node tools/lifter3d/film-wide.mjs out.mp4 <page> "<call with T>" from to [w] [h] [slices]
+ * film.mts in slices side by side, joined at the end: the same clip in less than half the time.
+ *   node tools/lifter3d/film-wide.mts out.mp4 <page> "<call with T>" from to [w] [h] [slices]
  */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

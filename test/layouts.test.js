@@ -1,4 +1,4 @@
-/** Tests for the plain layout candidates and their checks (layouts.js). */
+/** Tests for the plain layout candidates and their checks (layouts.ts). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAYOUTS, mappingChecks, encloses, graphicGap, textBox, sampleRide, questions, scoreMeaning } from '../src/layouts.js';

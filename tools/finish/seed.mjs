@@ -4,7 +4,7 @@ import { pretendRows } from './pretend.mjs';
 const HOUR = 3600000;
 
 /** The page's value and rows as they stand before the last workout is closed. */
-export function seedOf({ days = 60, away = [], hard = [] } = {}) {
+export function seedOf({ days = 60, away = [], hard = [] }                                            = {}) {
   const rows = pretendRows(days, away), last = rows.at(-1), before = rows.slice(0, -1);
   const sum = (r) => ({ at: r.at, dayId: r.dayId, name: r.name, coached: true, minutes: 48, setsDone: r.log.length, setsPlanned: r.log.length, reps: r.log.reduce((a, l) => a + l.reps, 0), upCount: 1, lifts: r.items.map((it) => ({ ex: it.ex, name: it.ex, done: it.sets, sets: '', nextText: '' })) });
   const steps = last.items.flatMap((it, k) => Array.from({ length: it.sets }, (_, s) => ({ kind: 'work', ex: it.ex, name: it.ex, item: k, set: s + 1, sets: it.sets, reps: it.reps, weight: it.weight, load: 'each', restSec: 90, low: it.low, high: it.high })));

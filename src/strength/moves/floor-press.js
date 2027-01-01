@@ -2,7 +2,7 @@
  * Dumbbell floor press: lying on the floor, knees bent and feet flat; the
  * floor stops the elbows, so the upper arms rest on it at the bottom. Move
  * file format: docs/strength-moves.md. Cues are standard coaching cues,
- * not trial results (no source in sources.js covers form).
+ * not trial results (no source in sources.ts covers form).
  *
  * Set up in two steps: sit with the dumbbells on the thighs, then lie
  * back with them on the chest.

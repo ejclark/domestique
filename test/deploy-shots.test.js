@@ -4,6 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { classify, themesFor, visible, MIN_STRONG, keepPairs, whereChanged, pairFiles, voiceDiff, numbersDiff, noteText, pickBefore, updateIndex, SCREENS } from '../tools/deploy-shots/plan.mjs';
 import { decodePng, comparePng } from '../tools/deploy-shots/png.mjs';
 import { RIDES } from '../tools/deploy-shots/voice.mjs';
@@ -27,7 +32,7 @@ const chunk = (type, body) => {
   return Buffer.concat([len, tb, c]);
 };
 /** A PNG from RGBA pixels (fn(x, y) -> [r, g, b, a]), each row with filter y % 5 so every filter is decoded. */
-function png(w, h, fn, { rgb = false } = {}) {
+function png(w, h, fn, { rgb = false }                    = {}) {
   const bpp = rgb ? 3 : 4;
   const rows = [];
   let prev = Buffer.alloc(w * bpp);
@@ -151,6 +156,14 @@ test('pairs: keep only screens whose pixels differ; a screen on one side only is
   assert.deepEqual(pairFiles({ screen: 'focus', theme: 'night' }), { before: 'before-focus-night.png', after: 'after-focus-night.png' });
   assert.deepEqual(SCREENS, ['start', 'start-strap', 'focus', 'rest', 'stopped', 'summary', 'settings', 'strength', 'demo-warmup', 'demo-effort', 'demo-end', 'workout', 'lab', 'lab-list', 'lab-choice', 'group', 'focus-hr', 'free', 'reopened', 'track', 'dial',
     'lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-remark', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest', 'apps', 'dinner-start', 'dinner-play', 'dinner-match', 'dinner-out']);
+});
+
+test('the coach’s words for a release are read off a checkout, by the files as they are on the disk', () => {
+  const root = mkdtempSync(join(tmpdir(), 'voice-')), repo = fileURLToPath(new URL('..', import.meta.url));
+  symlinkSync(join(repo, 'src'), join(root, 'src')); cpSync(join(repo, 'package.json'), join(root, 'package.json'));
+  const r = spawnSync(process.execPath, [join(repo, 'tools/deploy-shots/voice.mjs'), '--root', root, '--rides', 'vo2/power/steady'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr); const { harness, rides } = JSON.parse(r.stdout);
+  assert.equal(harness, 'current'); assert.ok(rides[0].lines.length > 10);
 });
 
 test('voice diff: only differing spoken lines, same second side by side, with ride time', () => {

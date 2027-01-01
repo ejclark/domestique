@@ -1,4 +1,4 @@
-/** Hammer curl, standing, two dumbbells. How to read a sheet: index.js. */
+/** Hammer curl, standing, two dumbbells. How to read a sheet: index.ts. */
 export default {
   id: 'hammer-curl',
   job: 'Bend the elbows against the weight with the thumbs up: the biceps, the muscle under it and the forearm, with the wrists in their easiest position.',

@@ -4,9 +4,9 @@
  * Start card) and held there; the elbows bend so the bar comes down toward
  * the top of the head, never over the face. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  *
- * Light plates with spring clips on (figure-presses.js ezEndClipped): the
+ * Light plates with spring clips on (figure-presses.ts ezEndClipped): the
  * bar travels toward the face, so the picture shows a learning load and a
  * plate that can't slide off. The common fault, elbows
  * flaring out, only shows from above, so the Don't card adds that view;

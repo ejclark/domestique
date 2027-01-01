@@ -7,12 +7,12 @@
  * screen (what earns the glance, what goes a tap away). Method:
  * docs/deprivation-test.md.
  *
- *   node tools/ux-eval/deprive.mjs catalog [--workout vo2|endurance] [--anchor power|hr|cadence|time]
- *   node tools/ux-eval/deprive.mjs show <moment> [id,id,...] [--workout ..] [--anchor ..]   # the screen as text
+ *   node tools/ux-eval/deprive.mts catalog [--workout vo2|endurance] [--anchor power|hr|cadence|time]
+ *   node tools/ux-eval/deprive.mts show <moment> [id,id,...] [--workout ..] [--anchor ..]   # the screen as text
  *
  * Eric, Dec 21: start from other metrics too, and let the workout type vary
  * ("zone 2 rides care mostly about heart rate, not as much about power").
- *   node tools/ux-eval/deprive.mjs tally <answers.json ...>      # ranked hierarchy (--json)
+ *   node tools/ux-eval/deprive.mts tally <answers.json ...>      # ranked hierarchy (--json)
  *
  * Moment keys may be "<workout>/<anchor>/<moment>" (with "fit": 1-7 for the anchor) to compare anchors.
  * Answers file: {"riders":[...]} of, or one, {"rider":"..","moments":{"<moment>":{"free":["..."],
@@ -101,13 +101,13 @@ export const ANCHORS = { power: 'power', hr: 'hr', cadence: 'cadence', time: 'ti
 export const BASE = BASE_VO2;
 
 /** The signal menu, labels only (values would bias the pick). */
-export function catalog({ workout = 'vo2', anchor = 'power' } = {}) {
+export function catalog({ workout = 'vo2', anchor = 'power' }                                        = {}) {
   const sc = SCENARIOS[workout];
   return Object.entries(sc.signals).filter(([id]) => id !== ANCHORS[anchor]).map(([id, s]) => `${id}: ${s.label}`).join('\n');
 }
 
 /** The screen at a moment with the given signals added to power. */
-export function show(moment, ids = [], { workout = 'vo2', anchor = 'power' } = {}) {
+export function show(moment, ids = [], { workout = 'vo2', anchor = 'power' }                                        = {}) {
   const sc = SCENARIOS[workout];
   if (!sc) throw new Error(`unknown workout ${workout}; one of ${Object.keys(SCENARIOS).join(', ')}`);
   const m = sc.moments[moment];
@@ -130,14 +130,14 @@ export function show(moment, ids = [], { workout = 'vo2', anchor = 'power' } = {
  * Wishes are kept apart so missing features surface.
  */
 export function tally(answers) {
-  const per = {};
-  const all = {};
+  const per        = {};
+  const all        = {};
   const add = (bag, id, score, inGlance) => {
     const e = (bag[id] ??= { id, score: 0, asked: 0, glance: 0 });
     e.score += score; e.asked += 1; if (inGlance) e.glance += 1;
   };
   let ladders = 0;
-  const anchors = {};
+  const anchors        = {};
   const flat = answers.flatMap((a) => (Array.isArray(a.riders) ? a.riders : [a]));
   for (const a of flat) {
     for (const [moment, r] of Object.entries(a.moments ?? {})) {
@@ -186,7 +186,7 @@ function main(argv) {
     if (an.length) console.log(`\nAnchors (add-backs to a glance, fit 1-7):\n${an.map(([k, e]) => `${k}: ${e.toGlance} to glance, fit ${e.fit ?? '-'} (${e.ladders})`).join('\n')}`);
     return;
   }
-  console.log('usage: deprive.mjs catalog | show <moment> [ids] | tally <files> [--json]');
+  console.log('usage: deprive.mts catalog | show <moment> [ids] | tally <files> [--json]');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main(process.argv.slice(2));

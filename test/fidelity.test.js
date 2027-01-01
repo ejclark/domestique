@@ -1,4 +1,4 @@
-// Fidelity gate (tools/fidelity/run.mjs): each live view drawn at its sketch's moment must match the sketch
+// Fidelity gate (tools/fidelity/run.mts): each live view drawn at its sketch's moment must match the sketch
 // (Eric, Dec 21: "end results must be high fidelity"). Runs in npm test whenever Chrome is on the machine (CI has
 // it), so a drift from the sketch fails the deploy; without Chrome it skips with a reason.
 import test from 'node:test';

@@ -1,5 +1,5 @@
 /**
- * A trainer ride for the tests of the coach's questions (quiz.js, checks.js): the real workout, the real director, and a
+ * A trainer ride for the tests of the coach's questions (quiz.ts, checks.ts): the real workout, the real director, and a
  * rider who answers, over a clock the test winds.
  */
 import { PLACE, ASKS } from '../../src/quiz.js';
@@ -16,10 +16,10 @@ export const MIN = 60000;
 
 /**
  * A made-up ride: the real workout, a heart that follows it, the page's loop, and a rider who answers.
- * features: the list of new features to ask about (ride-checks.js); r.event(type, detail) is an event of the ride's log.
+ * features: the list of new features to ask about (ride-checks.ts); r.event(type, detail) is an event of the ride's log.
  * reply(text, r) is called as each question ends; what it returns is said, or tapped with { tap }.
  */
-export function ride({ plan = 'threshold', reply = () => null, watts = null, storage = store(), quiz = true, cue = null, hot = () => null, features = null } = {}) {
+export function ride({ plan = 'threshold', reply = () => null, watts = null, storage = store(), quiz = true, cue = null, hot = () => null, features = null }                                                                                                                                                     = {}) {
   let t = 1e9; const t0 = t; let timers = []; let hr = 95;
   const p = PLANS[plan].steps.length ? new Plan(PLANS[plan].steps) : null;
   const spoken = []; const calls = []; const trace = []; const shows = []; const said = [];
@@ -30,7 +30,7 @@ export function ride({ plan = 'threshold', reply = () => null, watts = null, sto
     const step = p && !p.done ? p.current() : null;
     return talkFacts({ live: { watts: r.watts, hr: Math.round(hr), rpm: 88 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: r.elapsed, avgWatts: null }, coach: { mode: 'power', low: 100, high: 400, hot: hot(r) }, plan: p && !p.done ? p : null, paused: r.paused, step });
   };
-  const checks = features && new Checks({ storage, list: features, trace: (type, d) => { trace.push([type, d]); log.add(type, d); } }); // wired as talk-ui.js does
+  const checks = features && new Checks({ storage, list: features, trace: (type, d) => { trace.push([type, d]); log.add(type, d); } }); // wired as talk-ui.ts does
   const talk = new Talk({ checks, director, facts, storage, getKey: () => 'k', now: () => t, ask: async (k, q) => { calls.push(q); return { text: 'SKIP', usage: {} }; }, trace: (type, d = {}) => { trace.push([type, d]); log.add(type, d); checks?.seen(`talk:${type}`, d, t); }, show: (...a) => shows.push(a), setTimer: (fn, ms) => timers.push([t + ms, fn]), clearTimer: () => {} });
   Object.assign(r, { talk, director, checks, now: () => t, event: (type, d = {}) => checks.seen(type, d, t) });
   talk.start({ quiz });

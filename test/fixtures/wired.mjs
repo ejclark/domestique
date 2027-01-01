@@ -19,7 +19,7 @@ export const facts = (hot = null) => talkFacts({ live: { watts: 96, hr: 124, rpm
  * The page's own wiring over a clock: a microphone that hears words as they are said, the phone's voice with real line
  * lengths, the coach's cues, the ride's log, and Claude played by the test.
  */
-export function wired({ reply = () => 'Nice.', ms = 1000 } = {}) {
+export function wired({ reply = () => 'Nice.', ms = 1000 }                                                = {}) {
   let t = 0; let id = 0; let q = []; let rec = null;
   const now = () => t;
   const setTimer = (fn, d) => { q.push({ id: ++id, at: t + d, fn }); return id; };
@@ -32,7 +32,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000 } = {}) {
     speak: (text) => { if (speaking()) spoken.at(-1).to = t; line = { text, from: t, to: t + speechMs(text) * 0.8 }; spoken.push({ text, from: t, to: line.to, end: line.to }); talk.echo.said(text, { cue: true }); const said = line; setTimer(() => talk.started(text), 100); setTimer(() => { if (line === said) director.ended(text); }, line.to - t); },
   });
   const log = new TalkLog({ storage: store(), now });
-  const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.js wires them
+  const hush = new Hush(); const shown = []; // what the strip shows, and the rider's hush, as talk-ui.ts wires them
   const setHush = (on, by = 'voice') => { director.hushed = hush.on = on; talk.unsaid('hush'); director.drop(); log.add('hush', { act: on ? 'hushed' : 'back', by }); if (!on) talk.say(() => BACK); };
   director.muted = (text, o) => hush.holds(text, { ...o, hot: Boolean(s.hot) });
   const talk = new Talk({
@@ -55,7 +55,7 @@ export function wired({ reply = () => 'Nice.', ms = 1000 } = {}) {
   const hears = (text, isFinal) => rec.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text, confidence: 0.95 }], { isFinal })] });
   const wait = async (d) => { for (const end = t + d; t < end;) await step(); };
   /** Someone says this, a word every 350 ms; the phone marks it finished at the end. */
-  const talks = async (text, { finish = true } = {}) => {
+  const talks = async (text, { finish = true }                       = {}) => {
     const words = text.split(' ');
     for (let i = 1; i <= words.length; i++) { hears(words.slice(0, i).join(' '), false); await wait(350); }
     if (finish) hears(text, true);

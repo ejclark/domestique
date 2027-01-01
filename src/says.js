@@ -6,7 +6,8 @@
  * writes that one number (0 is off), so the three always agree. Off until it is asked for: on target the coach is quiet, and a rider in
  * the band heard their numbers read out twenty times in twenty minutes (critics, ADR 0094).
  */
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
 
 export const SAYS = [
@@ -17,33 +18,31 @@ export const SAYS = [
   { id: 'facts', name: 'Zone facts', line: 'What your effort level means, on an easy stretch', on: true },
 ];
 
-/** The switches kept on this phone. New bests was an experiment: a phone that had it on keeps it. @param {Storage} [storage] @returns {Record<string, boolean>} */
-export function loadSays(storage = phone) {
+/** The switches kept on this phone. New bests was an experiment: a phone that had it on keeps it. */
+export function loadSays(storage          = phone)                          {
   let kept = null;
   try { kept = JSON.parse(storage?.getItem?.(K.says) ?? 'null'); } catch { /* unreadable: as on a new phone */ }
   const was = kept && typeof kept === 'object' ? kept : { records: savedPicks(storage).records === true };
   return Object.fromEntries(SAYS.filter((s) => s.id !== 'minute').map((s) => [s.id, typeof was[s.id] === 'boolean' ? was[s.id] : Boolean(s.on)]));
 }
 
-/** @param {string} id @param {Storage} [storage] */
-export const says = (id, storage = phone) => loadSays(storage)[id] === true;
+export const says = (id        , storage          = phone) => loadSays(storage)[id] === true;
 
-/** "Every minute", "Every 2 minutes", "Every 90 seconds": the status cue's own time in its line. @param {number} sec */
-export const every = (sec) => (sec === 60 ? 'Every minute' : sec % 60 === 0 ? `Every ${sec / 60} minutes` : `Every ${sec} seconds`);
+/** "Every minute", "Every 2 minutes", "Every 90 seconds": the status cue's own time in its line. */
+export const every = (sec        ) => (sec === 60 ? 'Every minute' : sec % 60 === 0 ? `Every ${sec / 60} minutes` : `Every ${sec} seconds`);
 
-/** One switch as a row. @param {{id: string, name: string, line: string}} s @param {boolean} on */
-const row = (s, on) => `<label class="lb-row"><span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span><input type="checkbox" role="switch" data-says="${s.id}"${on ? ' checked' : ''}></label>`;
+/** One switch as a row. */
+const row = (s                                          , on         ) => `<label class="lb-row"><span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span><input type="checkbox" role="switch" data-says="${s.id}"${on ? ' checked' : ''}></label>`;
 
-/** @param {Record<string, boolean>} on @returns {string} */
-export const saysHtml = (on) => SAYS.map((s) => row(s, on[s.id] === true)).join('');
+export const saysHtml = (on                         )         => SAYS.map((s) => row(s, on[s.id] === true)).join('');
 
 /** With no room left on the phone the switches still work the page, and are as they were next time. */
 const keep = (storage, on) => {
   try { storage.setItem(K.says, JSON.stringify(on)); } catch { /* full or blocked */ }
 };
 
-/** Draw the switches and keep what they say. @param {Document} [doc] @param {Storage} [storage] */
-export function setupSays(doc = globalThis.document, storage = phone) {
+/** Draw the switches and keep what they say. */
+export function setupSays(doc           = globalThis.document, storage          = phone) {
   const list = doc.getElementById('says-list');
   const cue = doc.getElementById('cue-sec');
   if (!list || !cue) return;

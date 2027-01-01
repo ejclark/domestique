@@ -12,8 +12,8 @@ const FILE_ID = [[0, 1, ENUM], [1, 2, U16], [2, 2, U16], [4, 4, U32]];
 // timestamp, duration (ms), repetitions, weight (kg x 16), set type, start, category (three guesses), message index
 const SET = [[254, 4, U32], [0, 4, U32], [3, 2, U16], [4, 2, U16], [5, 1, ENUM], [6, 4, U32], [7, 6, U16], [10, 2, U16]];
 
-/** @param {{start: number, sec: number, reps: number|null, rest?: boolean}[]} sets start in Unix ms @returns {Uint8Array} */
-export function strengthFit(sets) {
+/** @param sets start in Unix ms */
+export function strengthFit(sets                                                                   )             {
   const out = [];
   const put = (n, size) => { for (let i = 0; i < size; i++) out.push(Math.floor(n / 256 ** i) & 0xff); };
   const define = (local, global, fields) => { out.push(0x40 | local, 0, 0); put(global, 2); out.push(fields.length, ...fields.flat()); };

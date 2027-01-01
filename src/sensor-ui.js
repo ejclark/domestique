@@ -6,21 +6,21 @@
 
 import { SensorLink, SensorWatch, impossible, isReading } from './sensors.js';
 import { zeroLine } from './zero.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const $ = (id) => document.getElementById(id);
 const deviceKey = (kind) => K.device + kind;
 
 /**
- * @param {{note: (type: string, detail?: object) => void, onWheel: (on: boolean) => void,
- *   onStatus?: (kind: string, status: string, detail: object) => void, isLive?: (kind: string) => boolean}} hooks
+ * @param hooks
  *   onStatus feeds the preflight list. A tap on a live sensor does nothing, so a brush
  *   against the screen can't drop it; a tap on a stuck or silent one opens the picker again
- * @returns {{setup: (kind: string, onData: Function) => void, reconnectKnown: () => Promise<void>, watch: SensorWatch}}
+ * @returns
  *   watch knows when each sensor last sent a reading, so a quiet one is told, not hidden
  */
-export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => false }) {
-  const links = {};
+export function sensorUi({ note, onWheel, onStatus = () => {}, isLive = () => false }                                                                                                                                                                                        )                                                                                                             {
+  const links        = {};
   const watch = new SensorWatch();
 
   /** The speed sensor is optional (speed is estimated without one), so its row sits in Settings until one is paired; then it is hardware to check. */

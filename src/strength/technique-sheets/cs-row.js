@@ -1,4 +1,4 @@
-/** Chest-supported dumbbell row. How to read a sheet: index.js. */
+/** Chest-supported dumbbell row. How to read a sheet: index.ts. */
 export default {
   id: 'cs-row',
   job: 'Load the back with nothing to hold up: the chest rests on a sloped pad and both upper arms swing from hanging to just past the ribs.',

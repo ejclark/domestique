@@ -5,7 +5,7 @@
  * and what it missed is never made up.
  *
  * It runs by itself (`alone`), but GitHub's machines differ by half in speed: slowed four times on top of that, a page there drew four
- * pictures a second, where the figure keeps the pace by rule (figure-clock.js), and this failed with nothing wrong (Dec 25).
+ * pictures a second, where the figure keeps the pace by rule (figure-clock.ts), and this failed with nothing wrong (Dec 25).
  * So it is the page that is held slow, not the processor: the slowing is let go while pictures hardly come, and put back after.
  */
 import { STALL_MS, STALLS } from '../../src/strength/figure-clock.js';
@@ -28,8 +28,8 @@ export const NOTE = `(() => {
   const all = window.films = []; let kept;
   Object.defineProperty(document.getElementById('demo-fig'), 'filmed', { get: () => kept, set(v) { kept = v; all.push([performance.now(), v.id, v.t]); } });
 })()`;
-/** Page code: watch for this long. The page's own work, plus a stall every two seconds. @returns {{seen: number[][], from: number}} the pictures drawn: [ms, figure, its seconds], and where the watching began */
-const WATCH = (ms) => `new Promise((ok) => {
+/** Page code: watch for this long. The page's own work, plus a stall every two seconds. @returns the pictures drawn: [ms, figure, its seconds], and where the watching began */
+const WATCH = (ms)                                   => `new Promise((ok) => {
   const from = window.films.length; const t0 = performance.now(); let next = 2000;
   const look = () => {
     const now = performance.now() - t0;
@@ -51,9 +51,9 @@ export function slowing(rate, drawn) {
  * The figure's clock and this one read the time a few ms apart. Where pictures take about STALL_MS, one saw five slow ones in a row and the
  * other started over at the third, so a right step was called a jump (Dec 26). A picture nearly that slow goes on with the row, then, but
  * only among pictures that were slow for certain: after quick ones a long step stays a jump.
- * @param {[number, string, number][]} seen from the film's beginning on @param {number} [from] the first one that is judged: those before it only say how slow it was
+ * @param seen from the film's beginning on @param from the first one that is judged: those before it only say how slow it was
  */
-export function jumps(seen, from = 0) {
+export function jumps(seen                            , from         = 0) {
   const bad = [];
   let most = 0;
   let row = 0; // slow pictures one after another, each about as long as the last
@@ -67,7 +67,7 @@ export function jumps(seen, from = 0) {
     if (near) slow = gap;
     const sure = waits.slice(-STALLS).some((w) => w > STALL_MS); // of the pictures before this one
     waits.push(gap);
-    if (id !== was) { row = 0; slow = Infinity; waits.length = 0; continue; } // another film: its clock starts over (figure-clock.js, away)
+    if (id !== was) { row = 0; slow = Infinity; waits.length = 0; continue; } // another film: its clock starts over (figure-clock.ts, away)
     if (k <= from) continue;
     const by = Math.round((b - a) * 1000);
     most = Math.max(most, by);
@@ -79,11 +79,11 @@ export function jumps(seen, from = 0) {
 
 export const liftMotionScenario = {
   name: 'every moving figure: never back, never a jump, on a slow computer',
-  alone: true, // it watches time: nothing runs beside it (run.mjs turns)
+  alone: true, // it watches time: nothing runs beside it (run.mts turns)
   long: true,
   async run(p, base) {
     await p.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-    await p.go(`${base}strength.html?day=easy`);
+    await p.go(`${base}strength.html?look=easy`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.evaluate(NOTE);
     const wait = (ms) => p.evaluate(`new Promise((ok) => setTimeout(ok, ${ms}))`);
@@ -96,7 +96,7 @@ export const liftMotionScenario = {
     await p.waitFor(screen('set'), 'the first set');
     let rate = SLOWER;
     await p.send('Emulation.setCPUThrottlingRate', { rate });
-    const out = {};
+    const out        = {};
     const hold = async (going) => {
       const drawn = [await p.evaluate('window.films.length')];
       while (going.on) {

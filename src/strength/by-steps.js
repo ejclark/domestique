@@ -1,6 +1,6 @@
 /**
  * What the plus and the minus on the screen do, said: "five pounds lighter", "take a rep off". Only a whole line counts, and a line that
- * could be pounds or reps ("five less") is neither: heard.js leaves it to be talk. "One more" stays what was left in the tank. Nor is one
+ * could be pounds or reps ("five less") is neither: heard.ts leaves it to be talk. "One more" stays what was left in the tank. Nor is one
  * that counts sets ("one down"), or lost its "to" ("go up 30" is 30, never 30 more), or plans the next set's reps ("one less next time").
  */
 
@@ -30,8 +30,8 @@ const POUNDS = [
   [1, line(`(?:(?:go|make it|make that|do) )?${LB} up`), true],
 ];
 
-/** @param {string} t in lower case, no marks, numbers as digits (heard.js digits) @returns {number|null} pounds, up or down */
-export function poundsBy(t) {
+/** @param t in lower case, no marks, numbers as digits (heard.ts digits) @returns pounds, up or down */
+export function poundsBy(t        )              {
   if (/\bi (want|need) to (drop|cut|take|lose)\b/.test(t)) return null; // likelier off themselves
   for (const [way, r, needs, to] of POUNDS) {
     const m = t.match(r);
@@ -60,8 +60,8 @@ const MORE = [
   repLine(`${N} reps? more`),
   repLine(`(?:i|i actually|i think i) did ${N} (?:more|extra)(?: one| reps?)?(?: than (?:that|it says))?`),
 ];
-/** @param {string} t in lower case, no marks @returns {number|null} reps more or fewer than the set is kept as */
-export function repsBy(t) {
+/** @param t in lower case, no marks @returns reps more or fewer than the set is kept as */
+export function repsBy(t        )              {
   if (/\b(next|lets|want|need|can|could)\b/.test(t)) return null; // a plan, and the set is done
   for (const [way, all] of [[-1, FEWER], [1, MORE]]) for (const r of all) {
     const n = t.match(r)?.[1];

@@ -1,6 +1,6 @@
 /**
  * The rules every ride has to keep, whatever goes wrong (ADR 0098), in plain words, and the breaks we know of and live with
- * for now. The checks themselves are in drive.js (each second), finish.js (stopping) and run.mjs (is the ride kept).
+ * for now. The checks themselves are in drive.ts (each second), finish.ts (stopping) and run.mts (is the ride kept).
  */
 
 /** Each rule: what must hold, and how bad a break is. 5: a ride or his safety; 3: he is told something wrong, or nothing; 1: ugly. */
@@ -39,5 +39,5 @@ export const KNOWN = [
   ...['wrong-number', 'no-sign', 'old-number', 'silent-coach', 'unheard', 'unheard-claude', 'clock-wrong', 'step-wrong', 'not-back'].map((rule) => ({ rule, needs: ['clock'], why: 'the phone sets its clock back: averages, lost signs and cues wait for the old time to come round again' })),
 ];
 
-/** @param {string} rule @param {string[]} kinds the trouble left after shrinking @returns {object|null} the known break it is */
-export const known = (rule, kinds) => KNOWN.find((k) => k.rule === rule && k.needs.every((n) => kinds.includes(n))) ?? null;
+/** @param kinds the trouble left after shrinking @returns the known break it is */
+export const known = (rule        , kinds          )             => KNOWN.find((k) => k.rule === rule && k.needs.every((n) => kinds.includes(n))) ?? null;

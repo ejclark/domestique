@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * A lesson as someone at the bench meets it, for readers who have never seen it: the film's own frames in order, with the words
- * that are up at that moment, and what is said (src/strength/lesson/film.js). Two pictures a way of teaching:
+ * that are up at that moment, and what is said (src/strength/lesson/film.ts). Two pictures a way of teaching:
  *   glance.png  four moments of each lift, no voice: someone busy with the weights who looks up now and then
  *   full.png    every moment, with the voice's lines
  *
- *   RESVG=/path/to/@resvg/resvg-js/index.js node tools/lesson/strips.mjs <outDir> [--way mend|right|contrast|now] [--ids a,b] [--bare]
+ *   RESVG=/path/to/@resvg/resvg-js/index.js node tools/lesson/strips.mts <outDir> [--way mend|right|contrast|now] [--ids a,b] [--bare]
  *
- * now: what the lift gets without a lesson (film.js, teach.js). --bare: no words at all, for "which of these is wrong?"
+ * now: what the lift gets without a lesson (film.ts, teach.ts). --bare: no words at all, for "which of these is wrong?"
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,13 +23,13 @@ const opt = (k, or) => (rest.includes(k) ? rest[rest.indexOf(k) + 1] : or);
 const way = opt('--way', 'mend');
 const ids = opt('--ids', ON.slice(0, 5).join()).split(',');
 const bare = rest.includes('--bare');
-if (!out) throw new Error('usage: strips.mjs <outDir> [--way ...] [--ids ...]');
+if (!out) throw new Error('usage: strips.mts <outDir> [--way ...] [--ids ...]');
 const { Resvg } = await import(pathToFileURL(resolve(process.env.RESVG ?? 'node_modules/@resvg/resvg-js/index.js')).href);
 
 const S = 200;
 const CAP = 52;
 const TAG = { wrong: 'NOT THIS', right: 'LIKE THIS', why: '' };
-const text = (x, y, s, { size = 12, weight = 400, fill = '#fff' } = {}) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" font-family="DejaVu Sans, sans-serif" fill="${fill}">${esc(s)}</text>`;
+const text = (x, y, s, { size = 12, weight = 400, fill = '#fff' }                                                    = {}) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" font-family="DejaVu Sans, sans-serif" fill="${fill}">${esc(s)}</text>`;
 /** A line broken in two where it is too long for its picture. */
 const broken = (s, max = 25) => { if (s.length <= max) return [s]; const k = s.lastIndexOf(' ', Math.max(max, Math.ceil(s.length / 2) + 2)); return [s.slice(0, k), s.slice(k + 1)]; };
 

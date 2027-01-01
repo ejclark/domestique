@@ -14,10 +14,11 @@
  *
  * The core (makeLog) is pure: it takes a storage and a clock. The page's own
  * log (closes()) keeps the last MAX in memory and in localStorage under KEY,
- * and Settings → Copy diagnostics carries its summary (diag.js).
+ * and Settings → Copy diagnostics carries its summary (diag.ts).
  */
 
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** The vocabulary. Each reason means one thing; record() refuses any other word. */
 export const REASONS = Object.freeze({
@@ -43,14 +44,13 @@ export const MAX = 200;
 /** Where the page's log lives on the phone. */
 export const KEY = K.closes;
 
-/** True for a word in the vocabulary. @param {string} reason */
-export const isReason = (reason) => Object.hasOwn(REASONS, reason);
+/** True for a word in the vocabulary. */
+export const isReason = (reason        ) => Object.hasOwn(REASONS, reason);
 
 /**
  * A close log over a storage (or none) and a clock. Pure apart from what it is handed.
- * @param {{storage?: Storage|null, key?: string, max?: number, now?: () => number}} [o]
  */
-export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date.now() } = {}) {
+export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date.now() }                                                                           = {}) {
   let list = [];
   try {
     const saved = JSON.parse(storage?.getItem(key) ?? '[]');
@@ -68,13 +68,12 @@ export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date
   return {
     /**
      * Note that something went away, and why.
-     * @param {string} what surface id, e.g. 'adjust', 'link-sheet', 'voice.p3'
-     * @param {string} reason a key of REASONS; any other word throws a RangeError
-     * @param {number} [openedAt] when it opened (epoch ms); ms open is 0 without it
-     * @param {number} [at] when it went (epoch ms); the log's clock by default
-     * @returns {{what: string, reason: string, at: number, ms: number}}
-     */
-    record(what, reason, openedAt, at = now()) {
+     * @param what surface id, e.g. 'adjust', 'link-sheet', 'voice.p3'
+     * @param reason a key of REASONS; any other word throws a RangeError
+     * @param openedAt when it opened (epoch ms); ms open is 0 without it
+     * @param at when it went (epoch ms); the log's clock by default
+     * */
+    record(what        , reason        , openedAt         , at         = now())                                                         {
       if (!isReason(reason)) throw new RangeError(`unknown close reason "${reason}" (close-reasons.js REASONS)`);
       if (typeof what !== 'string' || !what) throw new TypeError('close record needs a surface id');
       const ms = Number.isFinite(openedAt) ? Math.max(0, Math.round(at - openedAt)) : 0;
@@ -96,9 +95,9 @@ export function makeLog({ storage = null, key = KEY, max = MAX, now = () => Date
   };
 }
 
-/** Counts by what x reason. @param {{what: string, reason: string}[]} list */
-export function summarize(list) {
-  const out = {};
+/** Counts by what x reason. */
+export function summarize(list                                  ) {
+  const out        = {};
   for (const { what, reason } of list) {
     out[what] ??= {};
     out[what][reason] = (out[what][reason] ?? 0) + 1;
@@ -134,10 +133,8 @@ export const summary = () => closes().summary();
  * surface that never opened records nothing. Never throws into the caller's
  * close path (the rider's screen must close whatever happens here); an
  * unknown reason is caught by the tests, which read the log.
- * @param {string} what
- * @param {{log?: ReturnType<typeof makeLog>, now?: () => number}} [o]
  */
-export function tracker(what, { log, now = () => Date.now() } = {}) {
+export function tracker(what        , { log, now = () => Date.now() }                                                         = {}) {
   let openedAt = null;
   return {
     get isOpen() {
@@ -155,40 +152,6 @@ export function tracker(what, { log, now = () => Date.now() } = {}) {
       } catch {
         return null;
       }
-    },
-  };
-}
-
-/**
- * Track a native <dialog>: a 'cancel' event (Escape, or the back gesture)
- * marks the reason escape; code that closes it says why first with
- * because(reason); the 'close' event records the reason, or programmatic
- * when nobody said. Call opened() right after showModal().
- * @param {{addEventListener: Function}|null|undefined} dialog
- * @param {string} what
- * @param {{log?: ReturnType<typeof makeLog>, now?: () => number}} [o]
- */
-export function watchDialog(dialog, what, o = {}) {
-  const t = tracker(what, o);
-  let why = null;
-  dialog?.addEventListener?.('cancel', () => {
-    why = 'escape';
-  });
-  dialog?.addEventListener?.('close', () => {
-    t.close(why ?? 'programmatic');
-    why = null;
-  });
-  return {
-    opened() {
-      why = null;
-      t.open();
-    },
-    /** Say why before closing it from code. @param {string} reason */
-    because(reason) {
-      why = reason;
-    },
-    get isOpen() {
-      return t.isOpen;
     },
   };
 }

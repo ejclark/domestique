@@ -43,13 +43,14 @@ test('I asked for less motion, save data or ride far from a mast: I get the stil
 });
 
 /** A page just big enough for move(): what the scene shows, and what became of the film. */
-function page({ shown = true, reduce = false, wide = true, connection } = {}) {
-  const heard = {}, did = [], watch = [], scene = { display: shown ? 'block' : 'none', kids: [], append: (k) => scene.kids.push(k) };
+function page({ shown = true, reduce = false, wide = true, connection }                                                                          = {}) {
+  const heard        = {}, did = [], watch = [], scene = { display: shown ? 'block' : 'none', kids: [], append: (k) => scene.kids.push(k) };
   const film = { dataset: {}, addEventListener: (n, f) => { heard[n] = f; }, play: () => (did.push('play'), Promise.resolve()), pause: () => did.push('pause'), removeAttribute: (a) => did.push(`no ${a}`), load: () => did.push('load'), remove: () => did.push('gone') };
   const win = {
     document: { body: {}, querySelector: () => scene, createElement: () => film }, navigator: { connection },
     getComputedStyle: () => ({ display: scene.display }), matchMedia: (q) => ({ matches: q.includes('reduced') ? reduce : wide }),
-    MutationObserver: class { constructor(f) { this.f = f; watch.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } },
+    MutationObserver: class {
+                                       constructor(f) { this.f = f; watch.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } },
   };
   return { win, scene, film, heard, did, change: () => watch.forEach((w) => w.on && w.f()) };
 }

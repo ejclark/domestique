@@ -11,26 +11,19 @@ const COLORS = { hr: '#ff4d6d', power: '#a78bfa', band: 'rgba(61, 220, 132, 0.14
 
 /**
  * Value to canvas y, top = max.
- * @param {number} v
- * @param {number} min
- * @param {number} max
- * @param {number} h canvas height
- * @param {number} [pad] top/bottom padding
- * @returns {number}
- */
-export function yFor(v, min, max, h, pad = 6) {
+ * @param h canvas height
+ * @param pad top/bottom padding
+ * */
+export function yFor(v        , min        , max        , h        , pad         = 6)         {
   const f = (Math.min(Math.max(v, min), max) - min) / (max - min);
   return pad + (1 - f) * (h - 2 * pad);
 }
 
 /**
  * Axis range for a series that keeps the band and every point on screen.
- * @param {number[]} values
- * @param {[number, number]} floorCeil smallest range to show
- * @param {[number, number]|null} band
- * @returns {[number, number]}
- */
-export function rangeFor(values, [lo, hi], band = null) {
+ * @param floorCeil smallest range to show
+ * */
+export function rangeFor(values          , [lo, hi]                  , band                        = null)                   {
   const all = values.concat(band ?? []).filter((v) => v !== null && v !== undefined);
   const min = Math.min(lo, ...all);
   const max = Math.max(hi, ...all);
@@ -44,11 +37,10 @@ export function rangeFor(values, [lo, hi], band = null) {
  * over the first half of the window, then predicts the whole window.
  * Where real heart rate runs above the prediction, the heart is working
  * harder for the same power: drift.
- * @param {Array<{hr: number|null, watts: number|null}>} points
- * @param {number} [lag] seconds heart rate trails power
- * @returns {Array<number|null>|null} null until there is enough steady riding
+ * @param lag seconds heart rate trails power
+ * @returns null until there is enough steady riding
  */
-export function expectedHr(points, lag = 25) {
+export function expectedHr(points                                              , lag         = 25)                          {
   const w30 = [];
   const q = [];
   let sum = 0;
@@ -80,19 +72,15 @@ export function expectedHr(points, lag = 25) {
 }
 
 export class LiveChart {
-  /**
-   * @param {HTMLCanvasElement} canvas
-   * @param {{windowSec?: number}} [opts]
-   */
-  constructor(canvas, { windowSec = 600 } = {}) {
+                                                                                                                  
+  constructor(canvas                   , { windowSec = 600 }                       = {}) {
     this.canvas = canvas;
     this.windowSec = windowSec;
     this.points = []; // {hr, watts}, one per second
     this.band = null; // {mode, low, high}
   }
 
-  /** @param {{hr: number|null, watts: number|null}} p */
-  push(p) {
+  push(p                                       ) {
     this.points.push({ hr: p.hr ?? null, watts: p.watts ?? null });
     if (this.points.length > this.windowSec) this.points.shift();
   }
@@ -102,10 +90,9 @@ export class LiveChart {
   }
 
   /**
-   * @param {'hr'|'power'} mode @param {number} low @param {number} high
-   * @param {number} [maxHr] draws heart rate zone stripes behind the lines
+   * @param maxHr draws heart rate zone stripes behind the lines
    */
-  setBand(mode, low, high, maxHr) {
+  setBand(mode              , low        , high        , maxHr         ) {
     this.band = { mode, low, high };
     if (maxHr) this.maxHr = maxHr;
   }

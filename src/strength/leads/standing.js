@@ -3,7 +3,7 @@
  * empty hands, take it with a flat back, stand up with it, then get to where
  * the rep begins. The weight waits where the lift's own words leave it: a bar
  * across the end of the bench pad, dumbbells on the floor by your feet, the
- * one-arm lifts' dumbbell on the floor beside the bench. Data for leadin.js.
+ * one-arm lifts' dumbbell on the floor beside the bench. Data for leadin.ts.
  */
 import { arm, add, dumbbell, ezEnd, joints, FLOOR } from '../figure.js';
 import { dbEnd, ezEndSmall, ezPick, padEnd, PAD, floorPick } from '../figure-pulls.js';
@@ -59,7 +59,7 @@ const pairUp = (scale, tall) => {
 // ---- one arm, the other hand and knee on the bench -----------------------------------
 
 /** One dumbbell on the floor beside the bench, on your right. Left knee and hand go up first; then the standing knee bends to it. */
-const besideBench = (draw, { left } = {}) => (move) => {
+const besideBench = (draw, { left }                 = {}) => (move) => {
   const start = move.cards.start.pose;
   const reach = move.cards.setup.pose;
   const at = reach.arms.near.wrist;

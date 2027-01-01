@@ -2,7 +2,7 @@
 /**
  * A lift's how-to page as someone sees it, in a browser on GitHub: pictures of it at a phone's, a laptop's and a television's size, and what can be measured:
  * one film goes round by itself, the whole page is on the screen, every picture came, and each small picture can become the big one.
- *   node tools/look/ask.mjs run tools/lifter3d/how-look.mjs db-bench,rdl --out "{out}" [--on phone,laptop,tv] [--bare] [--calm] [--film] [--whole]
+ *   node tools/look/ask.mts run tools/lifter3d/how-look.mts db-bench,rdl --out "{out}" [--on phone,laptop,tv] [--bare] [--calm] [--film] [--whole]
  * No ids: every lift. --calm: a device that asks for less motion; --film: only the first lift's page as it moves, each of its pictures in turn, 12 pictures a second (film/*.jpg); --whole: only a picture of the page from top to bottom (an older one, with --camera --ref).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const argv = process.argv.slice(2), opt = (f, or) => (argv.includes(f) ? argv[ar
 const SIZES = { phone: [412, 780], small: [360, 640], side: [780, 360], laptop: [1512, 860], tv: [1920, 1080] }, on = opt('--on', 'phone,laptop').split(','), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const LESS = `{ const real = window.matchMedia.bind(window); window.matchMedia = (q) => (/prefers-reduced-motion: reduce/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : real(q)); }`;
 const before = `${has('--calm') ? LESS : ''}${has('--bare') ? `;localStorage.setItem('domestique:strength:v2', '{"top":"bare"}');` : ''}`;
-const SEEN = `(() => { const t = document.getElementById('tech'), all = [...t.querySelectorAll('h1, p, span, button, figure, img, video, lift-loop')].filter((e) => e.getClientRects().length), box = (e) => e.getBoundingClientRect(), pic = document.querySelector('.st-show-pic > *');
+const SEEN = `(() => { const t = document.getElementById('tech'), all = [...t.querySelectorAll('h1, p, span, button, figure, img, video, lift-loop')].filter((e) => e.getClientRects().length && e.getAttribute('aria-hidden') !== 'true'), box = (e) => e.getBoundingClientRect(), pic = document.querySelector('.st-show-pic > *');
   return { over: all.filter((e) => { const b = box(e); return b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1 || b.top < -1; }).map((e) => e.className || e.textContent.slice(0, 30)), scrolls: document.documentElement.scrollHeight > innerHeight + 1, broken: [...t.querySelectorAll('img')].filter((i) => !(i.complete && i.naturalWidth)).map((i) => i.src),
     clipped: all.filter((e) => e.matches('p, span') && e.scrollHeight > e.clientHeight + 3 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent), playing: [...document.querySelectorAll('video')].filter((v) => !v.paused).length, big: pic && [box(pic).width, box(pic).height].map(Math.round), words: t.innerText.split(/\\s+/).length }; })()`;
 mkdirSync(out, { recursive: true });

@@ -1,6 +1,6 @@
 /**
  * Screen states the eval renderer can build beyond a plain ride
- * (tools/ux-eval/screens.mjs): a sensor going silent, a linked partner,
+ * (tools/ux-eval/screens.mts): a sensor going silent, a linked partner,
  * a workout ridden another way, and past rides of any count and age.
  */
 import { test } from 'node:test';

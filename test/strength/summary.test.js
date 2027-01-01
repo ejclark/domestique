@@ -61,7 +61,7 @@ test('Q: I stopped after a few sets. Does it say I finished, and are the lifts I
   assert.deepEqual(early.facts, ['4 of 6 sets', '43 reps', '1 min']);
   assert.deepEqual(early.lifts.map((l) => l.name), ['Goblet squat', 'Push-up']);
   assert.equal(early.left, 'Not today: Dumbbell curl.', 'lifts picked on the body: no plan to go back to');
-  const vm = (rows, n, o) => summaryView(summarize(w, rows, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }), { dayId: 'u4b', ...o });
+  const vm = (rows, n, o ) => summaryView(summarize(w, rows, DEFAULT_KIT, { startedAt: 0, endedAt: 60000, setsPlanned: n }), { dayId: 'u4b', ...o });
   const planned = (rows, n) => vm(rows, n).left;
   assert.equal(planned(log, 6), 'Not today: Dumbbell curl. It comes back with the next Test.');
   assert.equal(planned(log, 20), 'Not today: Dumbbell curl.');

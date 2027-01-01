@@ -9,10 +9,9 @@
 
 /**
  * Parse a Heart Rate Measurement notification.
- * @param {DataView} dv
- * @returns {{bpm: number, rrMs: number[]}} beats per minute and any RR intervals in ms
+ * @returns beats per minute and any RR intervals in ms
  */
-export function parseHeartRate(dv) {
+export function parseHeartRate(dv          )                                {
   const flags = dv.getUint8(0);
   let o = 1;
   let bpm;
@@ -38,18 +37,16 @@ export function parseHeartRate(dv) {
  * Parse a Cycling Power Measurement notification.
  * Crank data, when present, carries cumulative crank revolutions and the
  * last crank event time in 1/1024 s, which is where cadence comes from.
- * @param {DataView} dv
+ * @param dv
  * Balance, when present, is the share of power from the reference pedal;
  * the spec marks the reference as left when flag bit 1 is set, so leftPct
  * is filled only when the side is known.
  * Some meters also send stroke angles (where force peaks and dips, and
  * the top and bottom dead spots); those land in stroke, in crank degrees.
- * @returns {{watts: number, balance: number|null, leftPct: number|null,
- *   crank: {revs: number, time: number}|null, fields: string[],
- *   stroke: {maxAngle?: number, minAngle?: number, topDead?: number, bottomDead?: number}|null}}
+ * @returns
  *   fields names every optional field the notification carried
  */
-export function parseCyclingPower(dv) {
+export function parseCyclingPower(dv          )                                                                                                                                                                                                                          {
   const flags = dv.getUint16(0, true);
   const watts = dv.getInt16(2, true);
   const fields = CP_FIELDS.filter(([bit]) => flags & bit).map(([, name]) => name);
@@ -70,7 +67,7 @@ export function parseCyclingPower(dv) {
   }
   if (flags & 0x0040) o += 4; // extreme force magnitudes
   if (flags & 0x0080) o += 4; // extreme torque magnitudes
-  const stroke = {};
+  const stroke        = {};
   if (flags & 0x0100 && o + 3 <= dv.byteLength) {
     const b0 = dv.getUint8(o), b1 = dv.getUint8(o + 1), b2 = dv.getUint8(o + 2);
     stroke.maxAngle = b0 | ((b1 & 0x0f) << 8); // two packed 12-bit angles
@@ -100,10 +97,8 @@ const CP_FIELDS = [
 /**
  * Parse a CSC Measurement notification (speed and/or cadence sensor).
  * Wheel event time and crank event time are both in 1/1024 s.
- * @param {DataView} dv
- * @returns {{wheel: {revs: number, time: number}|null, crank: {revs: number, time: number}|null}}
- */
-export function parseCsc(dv) {
+ * */
+export function parseCsc(dv          )                                                                                       {
   const flags = dv.getUint8(0);
   let o = 1;
   let wheel = null;

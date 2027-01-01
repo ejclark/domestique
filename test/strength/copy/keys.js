@@ -1,9 +1,9 @@
 /**
  * What a stranger has to take from the pictures alone, a lift at a time: the few points of its technique sheet that decide
- * whether he does the lift or another one. The measuring test (technique-truth.js) asks "is it drawn right"; this asks "would
+ * whether he does the lift or another one. The measuring test (technique-truth.ts) asks "is it drawn right"; this asks "would
  * he do it right". A drawing can pass the first and fail the second: the bench seen from the feet did (Dec 24, ADR 0087).
  *
- * views   what he sees on the screen for this lift: 'side' (the moving figure), 'feet' (angled.js), 'panel' (ink-stance.js).
+ * views   what he sees on the screen for this lift: 'side' (the moving figure), 'feet' (angled.ts), 'panel' (ink-stance.ts).
  *         Change it when the screen does: another view is another drawing to read.
  * points  { id, ask, right, wrong: [...], harm: [...], sheet, safety }. Every option is a plain answer a reader could give;
  *         harm are the wrong ones that load a joint or put a weight over the face. sheet: the check it rests on.

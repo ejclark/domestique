@@ -1,4 +1,4 @@
-/** row. How to read a sheet: index.js. */
+/** row. How to read a sheet: index.ts. */
 export default {
   id: 'row',
   job: 'Load the back one side at a time: the upper arm swings from hanging under the shoulder to lying along the ribs, while the body stays still like a table.',

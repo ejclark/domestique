@@ -3,7 +3,7 @@
  * out before any styling goes back on. Eric's bar (Dec 18): a rider new to
  * the app, looking for a few seconds, can work out what each number is and
  * which scale it belongs to. (Reading a value you already know mid-ride is
- * the Lab's glance test, glance.js.)
+ * the Lab's glance test, glance.ts.)
  *
  *   dial    today's dial, plain: power's thick arc outside, heart rate's thin
  *           arc inside it, power's number in the middle, heart rate's under
@@ -41,9 +41,8 @@ const C = { text: '#dbe4f2', muted: '#8a9abb', track: '#1f2b45', fill: '#c8d3e6'
 
 /**
  * A point on a circle, angle in degrees clockwise from the top.
- * @returns {[number, number]}
- */
-export function polar(cx, cy, r, deg) {
+ * */
+export function polar(cx, cy, r, deg)                   {
   const a = (deg * Math.PI) / 180;
   return [cx + r * Math.sin(a), cy - r * Math.cos(a)];
 }
@@ -75,12 +74,12 @@ function sheet() {
   const spec = { values: [], labels: [], graphics: [] };
   return {
     parts, spec,
-    text(role, m, x, y, size, text, { anchor = 'start', weight = 600, color = C.text } = {}) {
+    text(role, m, x, y, size, text, { anchor = 'start', weight = 600, color = C.text }                                                    = {}) {
       const box = textBox(x, y, size, text, anchor);
       (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(text), color, ...box });
       parts.push(`<text data-m="${m}" data-role="${role}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${text}</text>`);
     },
-    arc(m, cx, cy, r, a0, a1, sw, f, band) {
+    arc(m, cx, cy, r, a0, a1, sw, f, band ) {
       spec.graphics.push({ m, kind: 'arc', cx, cy, r, a0, a1, sw });
       parts.push(`<path data-m="${m}" data-role="graphic" d="${arcPath(cx, cy, r, a0, a1)}" stroke="${C.track}" stroke-width="${sw}" fill="none"/>`);
       if (band) parts.push(`<path d="${arcPath(cx, cy, r, a0 + (a1 - a0) * band[0], a0 + (a1 - a0) * band[1])}" stroke="${C.ok}" stroke-opacity="0.45" stroke-width="${sw}" fill="none"/>`);
@@ -194,7 +193,7 @@ function bars(d) {
   return done(s);
 }
 
-/** Trends' two line colours: heart rate red, power amber (chart.js). */
+/** Trends' two line colours: heart rate red, power amber (chart.ts). */
 const LINE = { power: '#a78bfa', hr: '#ff4d6d' };
 
 /**
@@ -313,11 +312,8 @@ export function encloses(g, [x, y]) {
  *           colour with its own line and no other; a number with no
  *           scale of its own stands CLEAR of the others'
  *   size    the number is big enough to read at 75 cm
- * @param {{values: object[], labels: object[], graphics: object[]}} spec
- * @param {number} [pxPerUnit]
- * @returns {{m: string, named: boolean, owned: boolean, size: boolean, why: string}[]}
- */
-export function mappingChecks(spec, pxPerUnit = PX_PER_UNIT) {
+ * */
+export function mappingChecks(spec                                                       , pxPerUnit         = PX_PER_UNIT)                                                                            {
   return spec.values.map((v) => {
     const why = [];
     const labels = spec.labels.filter((l) => l.m === v.m);
@@ -351,9 +347,8 @@ export function mappingChecks(spec, pxPerUnit = PX_PER_UNIT) {
 /**
  * Values for one look: power, heart rate and cadence far enough apart that
  * picking one for another is a mix-up, not a near miss.
- * @param {() => number} [rand]
  */
-export function sampleRide(rand = Math.random, ftp = 200, maxHr = 190) {
+export function sampleRide(rand               = Math.random, ftp = 200, maxHr = 190) {
   const pick = (lo, hi) => Math.round(lo + rand() * (hi - lo));
   let power;
   let hr;
@@ -372,10 +367,8 @@ export function sampleRide(rand = Math.random, ftp = 200, maxHr = 190) {
  * The meaning test's questions for one layout: tap each number, then the
  * scale for heart rate and for power. Cadence has a scale only where the
  * layout draws one.
- * @param {{graphics: object[]}} spec
- * @returns {{ask: string, m: string, role: 'value'|'graphic'}[]}
- */
-export function questions(spec) {
+ * */
+export function questions(spec                     )                                                      {
   const out = [
     { ask: 'Tap the power number', m: 'power', role: 'value' },
     { ask: 'Tap the heart rate number', m: 'hr', role: 'value' },
@@ -388,11 +381,9 @@ export function questions(spec) {
 
 /**
  * Scores per layout from the meaning test's answers.
- * @param {{layout: string, m: string, role: string, tapM: string|null, tapRole: string|null, ms: number}[]} answers
- * @returns {Record<string, {asked: number, right: number, mixups: number, medianS: number}>}
- */
-export function scoreMeaning(answers) {
-  const out = {};
+ * */
+export function scoreMeaning(answers                                                                                                  )                                                                                  {
+  const out        = {};
   for (const a of answers) {
     const s = (out[a.layout] ??= { asked: 0, right: 0, mixups: 0, times: [] });
     s.asked++;

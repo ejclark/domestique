@@ -13,14 +13,14 @@ const PAST_END_MS = 3000;
 const RUN = 4;
 
 export class Echo {
-  /** @param {{now?: () => number}} [o] */
-  constructor({ now = () => Date.now() } = {}) {
+                                         
+  constructor({ now = () => Date.now() }                       = {}) {
     this.now = now;
     this.lines = [];
   }
 
-  /** @param {string} text a line the buddy starts to say */
-  said(text) {
+  /** @param text a line the buddy starts to say */
+  said(text        ) {
     const t = this.now();
     this.lines = [...this.lines.filter((l) => t < l.until), { at: t, until: t + Math.max(KEEP_MS, speechMs(text) + PAST_END_MS), words: normal(text).split(' ') }];
   }
@@ -28,25 +28,30 @@ export class Echo {
   /**
    * Does this sound like the line being spoken now, misheard? Only decides whether to stop talking yet; the words
    * themselves still go through strip(). On a phone speaker a half-heard echo would otherwise cut every line short.
-   * @param {string} text
-   */
-  likely(text) {
+   * */
+  likely(text        ) {
     const l = this.lines.at(-1);
     const w = normal(text).split(' ').filter(Boolean);
     return Boolean(l) && w.length > 0 && w.filter((x) => l.words.includes(x)).length / w.length >= 0.6;
   }
 
-  /** Did it say these very words, in a row, in the last few seconds? @param {string} text */
-  lately(text) {
+  /** Did it say these very words, in a row, in the last few seconds? */
+  lately(text        ) {
     const w = normal(text);
     return this.lines.some((l) => this.now() < l.until && ` ${l.words.join(' ')} `.includes(` ${w} `));
   }
 
+  /** Seconds from the end of its own line to its words coming back: how far behind the microphone's words are, measured with a voice whose time is known. Null: not its line, or still being said. */
+  since(text        ) {
+    const w = normal(text), l = this.lines.findLast((x) => x.words.join(' ').endsWith(w));
+    const s = l ? (this.now() - l.at - speechMs(l.words.join(' '))) / 1000 : -1;
+    return s > 0 ? Math.round(s * 10) / 10 : null;
+  }
+
   /**
    * How far into the line being spoken now these words first come, 0 to 1; null: it doesn't say them. Heard well before
-   * that moment, they can't be its echo. @param {string} text
-   */
-  firstAt(text) {
+   * that moment, they can't be its echo. */
+  firstAt(text        ) {
     const l = this.lines.at(-1)?.words ?? [];
     const w = normal(text).split(' ').filter(Boolean);
     const i = w.length ? l.findIndex((_, k) => w.every((x, n) => l[k + n] === x)) : -1;
@@ -55,10 +60,10 @@ export class Echo {
 
   /**
    * What is left of a heard line once the buddy's own words are taken out.
-   * @param {string} text @param {{over?: boolean}} [o] over: the buddy was speaking during it, so a short line made only of its words is an echo too
-   * @returns {string} the lifter's words, as heard; '' when it was all echo
+   * @param o over: the buddy was speaking during it, so a short line made only of its words is an echo too
+   * @returns the lifter's words, as heard; '' when it was all echo
    */
-  strip(text, { over = false } = {}) {
+  strip(text        , { over = false }                   = {})         {
     const t = this.now();
     const lines = this.lines.filter((l) => t < l.until);
     const raw = String(text ?? '').trim().split(/\s+/).filter(Boolean);

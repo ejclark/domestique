@@ -5,8 +5,8 @@
  * on the hip crease, the bar's straight middle on the hips, feet flat. The rep starts with the
  * hips down and drives up until the body is flat from knees to shoulders.
  * Move file format: docs/strength-moves.md. Cues are standard coaching
- * cues, not trial results (no source in sources.js covers form). The
- * poses are shared with the dumbbell hip thrust (db-hip-thrust.js).
+ * cues, not trial results (no source in sources.ts covers form). The
+ * poses are shared with the dumbbell hip thrust (db-hip-thrust.ts).
  */
 import { bench, leg, arm, add, front, mul, joints, rad } from '../figure.js';
 import { tween } from '../tween.js';

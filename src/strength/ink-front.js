@@ -1,6 +1,6 @@
 /**
- * The ink figure seen from the front: the same body as figure-ink.js, turned to
- * face you, on the joints figure-views.js frontJoints() solved. Both sides are
+ * The ink figure seen from the front: the same body as figure-ink.ts, turned to
+ * face you, on the joints figure-views.ts frontJoints() solved. Both sides are
  * equally near, so both are bright. It returns frontBody()'s groups in its order
  * (legs, then the trunk over them, then the arms), and only paints.
  *
@@ -176,7 +176,7 @@ export function frontInk(j, { tone = 'body', ...told } = {}) {
   const loaded = ['near', 'far', 'over'].some((s) => told.load?.[s]?.length);
   const strokes = told.motion && loaded ? sides.flatMap((s) => wake((t) => told.motion.at(t)[s].wrist, told.motion.sec)) : [];
   const s = (list, w, peak) => ink(list.map((q) => T.at(...q)), w, peak);
-  const both = (list, w, peak) => [1, -1].map((o) => s(list.map(([v, x, u]) => [v, x * o, u]), w, peak));
+  const both = (list, w, peak ) => [1, -1].map((o) => s(list.map(([v, x, u]) => [v, x * o, u]), w, peak));
   return {
     farArm: [], farLeg: legs,
     trunk: [

@@ -3,9 +3,9 @@
  * Lifts saved by the versions that really saved them, opened by this one. Each past release is served from git, a made-up
  * lifter does a whole workout in it by its own buttons and leaves a second one half done, and then the same browser, at the
  * same address, gets this version. Every saved lift must read word for word as it did, and the half-done one must go on to
- * its end. The hand-written shapes in tools/e2e/saved.mjs stay in the gate; this one is for a release that joins much work.
+ * its end. The hand-written shapes in tools/e2e/saved.mts stay in the gate; this one is for a release that joins much work.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mjs [--from <sha>] [--only <words>] [--plant]     # --from: also from this one, such as the version now on the laptop; --plant drops a saved lift: must come out red
+ *   CHROME=/path/to/chrome node tools/rehearse/old-saves.mts [--past <sha>] [--only <words>] [--plant]     # --past: also from this one, such as the version live now (not --from: tools/look/ask.mts has its own); --plant drops a saved lift: must come out red
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { e2e, serve } from '../e2e/run.mjs';
 import { VIEWPORT } from '../pixel-eval/shoot.mjs';
 import { PAGE_HEIGHT } from '../e2e/devices.mjs';
 import { worldSource } from './world.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
 const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
@@ -39,7 +39,7 @@ const PAST = [
   ['1c5d355c9f26c7b79defa2e631d51975d52faa18', 'the laptop version with the fixed frame (Dec 27)'],
   ['a8bd928e1e07c1b0bff4bc9ac1e92ff9cd837bb2', 'the public version (Dec 27)'],
 ];
-if (opt('--from')) PAST.push([opt('--from'), `the one asked for (${opt('--from')})`]);
+if (opt('--past')) PAST.push([opt('--past'), `the one asked for (${opt('--past')})`]);
 const folder = () => { const d = mkdtempSync(join(tmpdir(), 'domestique-past-')); temp.push(d); return d; };
 function versionOf(sha) {
   const dir = folder();
@@ -167,7 +167,7 @@ async function twoLifts({ p, srv, show, old, open, begin, walk, day, HOUR, name 
  * and on its first screen a night later, has what is left; he carries on to the end, and the two goes are one day with every set of it.
  */
 async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
-  const at = new Date().setHours(19, 0, 0, 0), evening = at > Date.now() ? at : at + 24 * HOUR; // 7 PM keeps it open through the next day (visits.js closesAt); the next one, as the page's clock never goes back before the real one
+  const at = new Date().setHours(19, 0, 0, 0), evening = at > Date.now() ? at : at + 24 * HOUR; // 7 PM keeps it open through the next day (visits.ts closesAt); the next one, as the page's clock never goes back before the real one
   await open(evening);
   await begin();
   const some = await walk(8);

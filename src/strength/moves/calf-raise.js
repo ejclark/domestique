@@ -2,9 +2,9 @@
  * Single-leg calf raise: one dumbbell in the hand on the working side, the
  * other hand on a wall for balance, the free foot tucked behind the
  * working ankle (it hangs on purpose; hangs() lists it for the foot
- * check). Calves marked with calf() as in calf-raise-bw.js. Move file
+ * check). Calves marked with calf() as in calf-raise-bw.ts. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  */
 import { dumbbell, leg, arm, add, joints } from '../figure.js';
 import { calf, ghostPose, hangs } from '../figure-legs.js';

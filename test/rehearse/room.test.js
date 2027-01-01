@@ -1,4 +1,4 @@
-/** The room rehearsal: pretend workouts with a call, people, a TV and the coach's own voice around, on made-up lines (ADR 0100). The bigger one: node tools/rehearse/room.mjs --runs 160 */
+/** The room rehearsal: pretend workouts with a call, people, a TV and the coach's own voice around, on made-up lines (ADR 0100). The bigger one: node tools/rehearse/room.mts --runs 160 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

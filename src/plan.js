@@ -5,9 +5,9 @@
  * The plan clock runs on moving time only, so a stoplight pauses the
  * interval instead of eating it. Steps can be stretched (+1 min) or ended
  * early (rest now, start the next interval now): the pivot points.
- * Work steps can also be lifted or lowered as a whole (see difficulty.js).
+ * Work steps can also be lifted or lowered as a whole (see difficulty.ts).
  */
-import { hrShare, hrGuideCap } from './zones.js';
+import { hrShare, hrGuideCap, zoneIndex, POWER_ZONES } from './zones.js';
 
 /** Target ranges per step kind: power as a share of FTP, heart rate as a share of max. */
 export const TARGETS = {
@@ -17,12 +17,12 @@ export const TARGETS = {
   cooldown: { power: [0.45, 0.6], hr: [0.55, 0.68], name: 'Cool-down' },
 };
 
-/**
- * @typedef {{kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number}} Step
- */
+                                                                                        
 
-/** @param {number} reps @param {number} workSec @param {number} restSec @returns {Step[]} */
-function intervals(reps, workSec, restSec) {
+/** A step where easier than asked is right, so nobody is ever told to push: a rest, and a cool-down. Every view and the coach ask here (ADR 0148). */
+export const easierOk = (kind                       ) => kind === 'rest' || kind === 'cooldown';
+
+function intervals(reps        , workSec        , restSec        )         {
   const steps = [{ kind: 'warmup', sec: 600 }];
   for (let r = 1; r <= reps; r++) {
     steps.push({ kind: 'work', sec: workSec, rep: r });
@@ -32,12 +32,12 @@ function intervals(reps, workSec, restSec) {
   return steps;
 }
 
-/** Set every work step's power and heart rate targets. @param {Step[]} steps */
-const aim = (steps, target, hrTarget) => steps.map((s) => (s.kind === 'work' ? { ...s, target, hrTarget } : s));
+/** Set every work step's power and heart rate targets. */
+const aim = (steps        , target, hrTarget) => steps.map((s) => (s.kind === 'work' ? { ...s, target, hrTarget } : s));
 
 /**
  * The common workout types, one per training level (Coggan's power levels,
- * src/sources.js 'power-levels'; Eric, Dec 20 1:01 AM: "what are the common
+ * src/sources.ts 'power-levels'; Eric, Dec 20 1:01 AM: "what are the common
  * workout types? We should provide these workout types, which become
  * training options, and also populated for demo too. This enables dashboards
  * and widgets to be further customized between the different workouts").
@@ -73,16 +73,24 @@ export const PLANS = {
   anaerobic: { name: '10 × 30 s anaerobic', short: '10 × 30 s', type: 'anaerobic', blurb: 'Ten 30-second efforts in Z6, with 30 seconds easy between.', steps: aim(intervals(10, 30, 30), [1.21, 1.4], [0.82, 0.95]) },
 };
 
-/** A workout's whole length in seconds. @param {Step[]} steps */
-export const planSec = (steps) => steps.reduce((t, s) => t + s.sec, 0);
+/** A step's power zone index (0 is Z1), from the middle of its target, in whole percent as the zones are stated. */
+export const stepZone = (s) => {
+  const [lo, hi] = s.target ?? TARGETS[s.kind].power;
+  return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES);
+};
+/** The hardest zone a workout asks for, or -1 for one with no steps: its effort is the rider's. */
+export const topZone = (steps        ) => Math.max(-1, ...steps.map(stepZone));
+
+/** A workout's whole length in seconds. */
+export const planSec = (steps        ) => steps.reduce((t, s) => t + s.sec, 0);
 
 export class Plan {
+                                                                                                               
   /**
-   * @param {Step[]} steps
-   * @param {number} [pace] 1 for a real workout; under 1 for the quick demo,
+   * @param pace 1 for a real workout; under 1 for the quick demo,
    *   which shortens stretches and the coach's timing by the same share
    */
-  constructor(steps, pace = 1) {
+  constructor(steps        , pace         = 1) {
     this.steps = steps.map((s) => ({ ...s, ms: s.sec * 1000 }));
     this.pace = pace;
     this.idx = 0;
@@ -90,13 +98,11 @@ export class Plan {
     this.done = steps.length === 0;
   }
 
-  /** @returns {Step & {ms: number}|null} */
-  current() {
+  current()                           {
     return this.done ? null : this.steps[this.idx];
   }
 
-  /** @returns {Step & {ms: number}|null} */
-  next() {
+  next()                           {
     return this.steps[this.idx + 1] ?? null;
   }
 
@@ -122,10 +128,9 @@ export class Plan {
   }
 
   /**
-   * Run the clock. @param {number} dtMs @param {boolean} moving
-   * @returns {boolean} true when the step changed
+   * Run the clock. @returns true when the step changed
    */
-  tick(dtMs, moving) {
+  tick(dtMs        , moving         )          {
     if (this.done || !moving || dtMs <= 0) return false;
     this.inStep += dtMs;
     if (this.inStep < this.steps[this.idx].ms) return false;
@@ -134,14 +139,13 @@ export class Plan {
     return true;
   }
 
-  /** Stretch this step. @param {number} sec seconds at full pace (shortened in the quick demo) */
-  extend(sec) {
+  /** Stretch this step. @param sec seconds at full pace (shortened in the quick demo) */
+  extend(sec        ) {
     const s = this.current();
     if (s) s.ms += this.stretchMs(sec);
   }
 
-  /** @param {number} sec @returns {number} */
-  stretchMs(sec) {
+  stretchMs(sec        )         {
     return Math.round(sec * 1000 * this.pace);
   }
 
@@ -157,10 +161,10 @@ export class Plan {
   /**
    * Lift or lower every work step still to come (the one under way keeps
    * the range it was started with, unless withCurrent).
-   * @param {number} level 1 = as written
-   * @param {boolean} [withCurrent] also the step on screen (it is just starting)
+   * @param level 1 = as written
+   * @param withCurrent also the step on screen (it is just starting)
    */
-  setLevel(level, withCurrent = false) {
+  setLevel(level        , withCurrent          = false) {
     this.steps.forEach((s, i) => {
       if (s.kind === 'work' && (i > this.idx || (withCurrent && i === this.idx))) s.lift = level;
     });
@@ -178,11 +182,8 @@ export class Plan {
 
 /**
  * Target range for a step, as shares of the anchor.
- * @param {Step} step
- * @param {'hr'|'power'} mode
- * @returns {[number, number]}
- */
-export function targetOf(step, mode) {
+ * */
+export function targetOf(step      , mode              )                   {
   const lift = step.lift ?? 1;
   // heart rate moves about half as much as power for the same lift
   const [lo, hi] = mode === 'power' ? step.target ?? TARGETS[step.kind].power : step.hrTarget ?? TARGETS[step.kind].hr;
@@ -202,26 +203,23 @@ export const HR_GUIDE_MIN_MS = 180000;
  * (levels 6 and 7, "N/A"): heart rate is still climbing, or falling, when
  * the step ends, so a guide only says "below" or "above" and invites a chase
  * the rider shouldn't make. When heart rate is what's coached, it stays.
- * @param {{ms?: number}} step @param {'hr'|'power'} [mode] the coached metric
+ * @param mode the coached metric
  */
-export function hrGuided(step, mode = 'power') {
+export function hrGuided(step               , mode               = 'power') {
   return mode === 'hr' || !(step?.ms < HR_GUIDE_MIN_MS);
 }
 
 /**
  * The band to coach for a step, in bpm or watts.
- * @param {Step} step
- * @param {'hr'|'power'} mode
- * @param {number} anchor max heart rate or FTP
- * @returns {[number, number]}
- */
-export function bandOf(step, mode, anchor) {
+ * @param anchor max heart rate or FTP
+ * */
+export function bandOf(step      , mode              , anchor        )                   {
   const [lo, hi] = targetOf(step, mode);
   return [Math.round(lo * anchor), Math.round(hi * anchor)];
 }
 
-/** "Interval 2 of 5", "Rest", "Warm-up". @param {Step} step @param {number} reps */
-export function stepName(step, reps) {
+/** "Interval 2 of 5", "Rest", "Warm-up". */
+export function stepName(step      , reps        ) {
   if (step.label) return step.label;
   if (step.kind === 'work' && reps === 1) return 'Interval'; // "Interval 1 of 1" counts nothing
   return step.kind === 'work' ? `Interval ${step.rep} of ${reps}` : TARGETS[step.kind].name;
@@ -234,10 +232,8 @@ export const QUICK_PACE = 0.2;
  * A plan cut down to about four minutes for showing someone: a short
  * warm-up, the first three intervals and their rests, a short cool-down.
  * Targets are kept, so the ranges and the coach read as in a real ride.
- * @param {Step[]} steps
- * @returns {Step[]}
- */
-export function quickSteps(steps) {
+ * */
+export function quickSteps(steps        )         {
   const out = [{ kind: 'warmup', sec: 20 }];
   for (const s of steps) {
     if (s.kind === 'work' && s.rep <= 3) out.push({ ...s, sec: 35 });

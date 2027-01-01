@@ -2,9 +2,9 @@
  * guard (findings F-1, F-2, F-3, F-21, F-29): when a sensor goes quiet or
  * heart rate sits near max, the screen and the voice say plainly what to do
  * now, and never "All clear", "follow power" or a target nobody can ride to.
- * Rider questions with answer keys from the stated rules (heart-guard.js,
- * spotlight.js fallbackTarget). Screens come from the eval renderer, which
- * draws them with the app's own code (tools/ux-eval/screens.mjs).
+ * Rider questions with answer keys from the stated rules (heart-guard.ts,
+ * spotlight.ts fallbackTarget). Screens come from the eval renderer, which
+ * draws them with the app's own code (tools/ux-eval/screens.mts).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

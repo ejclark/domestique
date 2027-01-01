@@ -1,10 +1,10 @@
 /**
  * Rear-foot-elevated split squat with 1½ reps: all the way down, halfway
  * up, back to the bottom, then all the way up is one rep. The stance, kit
- * and poses come from the plain version (rfe-split-squat.js) so the two
+ * and poses come from the plain version (rfe-split-squat.ts) so the two
  * always match; only the way up and the Don't card differ. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  */
 import { blend } from '../figure.js';
 import { ghostPose } from '../figure-legs.js';
@@ -17,7 +17,7 @@ const half = blend(start, bottom, 0.5);
 export default {
   ...base,
   id: 'rfe-1half',
-  short: 'Split squat 1½',
+  short: 'Bulgarian squat 1½',
   up: 'rise halfway, sink back to the bottom, then stand all the way. That is one rep.',
   mistake: { fault: 'Second dip too shallow', fix: 'back knee near the floor twice', parts: [] },
   cards: {

@@ -1,5 +1,5 @@
 /**
- * Hush (src/hush.js, ADR 0056). The owner, Dec 22, was looking at a ride view to give feedback and the coach kept
+ * Hush (src/hush.ts, ADR 0056). The owner, Dec 22, was looking at a ride view to give feedback and the coach kept
  * reading out numbers over it. The rider's questions: "how do
  * I shut it up right now, will it stay shut, what did it say meanwhile, and how do I get it back?"
  */
@@ -66,7 +66,7 @@ test('two things still get through: help when he feels faint, and one "ease off"
 });
 
 test('every near-max line the coach has is one hush lets through', () => {
-  for (const f of ['src/heart-guard.js', 'src/coach.js', 'src/talk.js']) assert.match(src(f), /'over' : 'near'\} your max/, `${f} words it another way: src/hush.js must know it`);
+  for (const f of ['src/heart-guard.js', 'src/coach.js', 'src/talk.js']) assert.match(src(f), /'over' : 'near'\} your max/, `${f} words it another way: src/hush.ts must know it`);
 });
 
 test('not hushed, nothing changes: lines are said', () => {

@@ -16,20 +16,21 @@ const MAX_SANE_W = 2500;
 
 const label = (sec) => (sec < 3600 ? `${sec / 60}-minute` : '1-hour');
 
-/** The line the coach says. @param {{sec: number, w: number, was: number}} r */
-export const recordLine = ({ sec, w, was }) => `New ${label(sec)} best: ${w} watts, up from ${was}.`;
+/** The line the coach says. */
+export const recordLine = ({ sec, w, was }                                       ) => `New ${label(sec)} best: ${w} watts, up from ${was}.`;
 
 export class RecordWatch {
-  /** @param {Record<number, number>} saved all-time bests by length in seconds */
-  constructor(saved = {}) {
+                                                                                                           
+  /** @param saved all-time bests by length in seconds */
+  constructor(saved                         = {}) {
     this.saved = saved;
     this.w = [];
     this.said = new Set();
     this.lastSay = -Infinity;
   }
 
-  /** One second of power. @param {number|null} watts */
-  push(watts) {
+  /** One second of power. */
+  push(watts             ) {
     this.w.push(Number.isFinite(watts) && watts > 0 && watts < MAX_SANE_W ? watts : 0);
   }
 
@@ -37,9 +38,9 @@ export class RecordWatch {
    * A record set just now, or null: the last N seconds beat the saved best
    * for N. It stays a candidate until commit(), so a line the voice had no
    * room for is offered again next second instead of lost.
-   * @param {number} now ms
+   * @param now ms
    */
-  check(now) {
+  check(now        ) {
     if (now - this.lastSay < GAP_MS) return null;
     for (const sec of LIVE_WINDOWS) {
       const was = this.saved[sec];
@@ -52,8 +53,8 @@ export class RecordWatch {
     return null;
   }
 
-  /** The record was said: each length once a ride, then a gap. @param {{sec: number}} r @param {number} now */
-  commit(r, now) {
+  /** The record was said: each length once a ride, then a gap. */
+  commit(r               , now        ) {
     this.said.add(r.sec);
     this.lastSay = now;
   }

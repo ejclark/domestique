@@ -1,5 +1,5 @@
 /**
- * Legs group technique pictures (moves/<id>.js, figure-legs.js): checks
+ * Legs group technique pictures (moves/<id>.js, figure-legs.ts): checks
  * the shared technique test can't make for these lifts. Feet that hang on
  * purpose (under the leg attachment's pad, a tucked foot) are listed in a
  * move's supports with hang: true; only the lifts below may do that, and
@@ -88,7 +88,7 @@ test('reverse lunge: a long step back, back knee just above the floor, front kne
   const b = joints(m.cards.bottom.pose);
   assert.ok(b.far.knee[1] + THICK.shin / 2 < FLOOR && b.far.knee[1] > FLOOR - 18, `back knee at ${b.far.knee[1].toFixed(1)}`);
   const shin = (Math.atan2(b.near.knee[0] - b.near.ankle[0], b.near.ankle[1] - b.near.knee[1]) * 180) / Math.PI;
-  assert.ok(shin > 5 && shin < 25, `front shin ${shin.toFixed(0)}° forward`); // technique-sheets/reverse-lunge.js: up to 28 is normal, 14 is typical
+  assert.ok(shin > 5 && shin < 25, `front shin ${shin.toFixed(0)}° forward`); // technique-sheets/reverse-lunge.ts: up to 28 is normal, 14 is typical
   assert.equal(m.cards.bottom.pose.legs.near.foot, 0, 'front foot flat');
   assert.ok(m.cards.mistake.pose.legs.near.foot > 20, 'the Don\'t card lifts the front heel');
 });

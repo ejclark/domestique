@@ -1,6 +1,6 @@
 /**
  * Eating out instead of cooking: what kind of food to look for, and a map of it around the visitor. No place, town or address
- * is kept here: someone two hours away, or away from home, would get the wrong ones (test/acceptance/dinner.test.js holds
+ * is kept here: someone two hours away, or away from home, would get the wrong ones (test/acceptance/dinner.test.ts holds
  * that). The map finds where they are by itself, so nothing about it reaches this page.
  */
 
@@ -18,9 +18,8 @@ const FOOD = {
 /**
  * What they'd order: the mood they picked, else the kind of dinner they were looking at. A dinner that is both lighter and
  * from one kitchen goes by the kitchen, which a map can find.
- * @param {string} mood a key of MOODS @param {{moods: string[]}} [d] @returns {{name: string, say: string, find: string}}
- */
-export const craving = (mood, d) => FOOD[mood === 'any' ? d?.moods.find((k) => k !== 'lig') ?? d?.moods[0] ?? 'any' : mood] ?? FOOD.any;
+ * @param mood a key of MOODS */
+export const craving = (mood        , d                    )                                            => FOOD[mood === 'any' ? d?.moods.find((k) => k !== 'lig') ?? d?.moods[0] ?? 'any' : mood] ?? FOOD.any;
 
 /** A map search around wherever the visitor is. No key: https://developers.google.com/maps/documentation/urls/get-started (read Dec 22, 2026). */
 export const nearMe = (food) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${food.find} near me` }).toString().replace('&', '&amp;')}`;

@@ -8,18 +8,20 @@
  */
 import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
+import { drawOnly } from './home/follow.js';
+import { action,           } from './kit/press/button.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
-/** Was that a moment ago? A phone that has set its clock back since can't say, and must not swallow every tap until the old time comes round. @param {number} at @param {number} [now] */
-export const justNow = (at, now = Date.now()) => now >= at && now - at < GRACE_MS;
+/** Was that a moment ago? A phone that has set its clock back since can't say, and must not swallow every tap until the old time comes round. */
+export const justNow = (at        , now         = Date.now()) => now >= at && now - at < GRACE_MS;
 
 /**
- * @param {{sum: object, samples: object[], ftp: number, maxHr: number, waited?: boolean, talked?: boolean, copied?: boolean, asked?: string[], lead?: 'hr'|'power', timeZone?: string}} o
+ * @param o
  *   waited: the page closed on it, so the app opens with it; talked: the coach's report has something in it;
- *   asked: what the coach's questions showed (quiz-lines.js)
+ *   asked: what the coach's questions showed (quiz-lines.ts)
  */
-export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, asked = [], lead = 'hr', timeZone }) {
+export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked = false, copied = false, asked = [], lead = 'hr', timeZone }                                                                                                                                                                            ) {
   const hrs = samples.filter((s) => !s.held && s.hr > 0).map((s) => s.hr);
   const read = hrs.length > 0 || samples.some((s) => s.watts > 0);
   const load = sum.tss ?? sum.hrLoad?.value ?? null;
@@ -45,6 +47,8 @@ export function finishModel({ sum, samples, ftp, maxHr, waited = false, talked =
 
 /** What each button does, in its own word, so no line has to explain them. With no reading there is nothing to save or discard: Done only leaves. */
 const WORDS = { done: 'Save ride', copy: 'Copy report', resume: 'Resume', discard: 'Discard', story: 'How it went' };
+/** What each does (src/kit/press/button.ts). Done with nothing to save only shuts the screen. */
+const DOES = { done: 'save', copy: 'send', resume: 'run', discard: 'discard', story: 'open' };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The ride's shape: one bar a slice, power (or heart rate) over its own top. */
@@ -55,9 +59,8 @@ function shapeSvg({ bars, by }) {
   return `<svg class="fin-shape" data-by="${by}" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Your ${by === 'power' ? 'power' : 'heart rate'}, start to end">${rects}</svg>`;
 }
 
-/** @param {ReturnType<typeof finishModel>} m */
-export function finishHtml(m) {
-  const act = (a, cls = 'fin-act') => `<button type="button" class="${cls}" data-finish-act="${a}">${a === 'done' && !m.read ? 'Done' : WORDS[a]}</button>`;
+export function finishHtml(m                                ) {
+  const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { does: a === 'done' && !m.read ? 'open' : DOES[a], type: 'button', class: cls, 'data-finish-act': a });
   const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
   return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
     <h2 class="fin-title">${esc(m.title)}</h2>
@@ -65,30 +68,31 @@ export function finishHtml(m) {
     ${shapeSvg(m)}
     <ul class="fin-facts">${m.facts.map(([v, k]) => `<li><b>${v}</b><span>${k}</span></li>`).join('')}</ul>
     ${m.asked.length ? `<p class="fin-asked">${esc(m.asked.join(' '))}</p>` : ''}
+    ${m.read ? '<p class="fin-only" data-only hidden>Rides are kept on this device only. <a href="devices.html">Sign in to keep a copy</a></p>' : ''}
     <div class="fin-acts">${act(m.main, 'fin-main')}
     <div class="fin-more" data-n="${more.length}">${more.map((a) => act(a)).join('')}</div></div>`;
 }
 
 /**
  * The line on the start screen after the choice, with the one tap that may be wanted next.
- * @param {'saved'|'failed'|'unkept'|'discarded'} what unkept: part of it is only in this page @param {string} time the ride's time
+ * @param what unkept: part of it is only in this page @param time the ride's time
  */
-export function noteHtml(what, time) {
-  const [text, act, word] = {
-    saved: [`${time} ride saved.`, 'see', 'See it'],
-    failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file'],
-    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file'],
-    discarded: [`${time} ride discarded.`, 'undo', 'Undo'],
-  }[what];
-  return `<p data-what="${what}">${text}</p><button type="button" data-note-act="${act}">${word}</button>`;
+export function noteHtml(what                                       , time        ) {
+  const [text, act, word, does] = ({
+    saved: [`${time} ride saved.`, 'see', 'See it', 'open'],
+    failed: [`${time} ride not saved yet. It's still on this phone and will be tried again.`, 'file', 'Save the file', 'send'],
+    unkept: [`${time} ride is not saved: this phone is out of room. Save the file before you close this page.`, 'file', 'Save the file', 'send'],
+    discarded: [`${time} ride discarded.`, 'undo', 'Undo', 'undo'],
+  }                                                              )[what];
+  return `<p data-what="${what}">${text}</p>${action(word, { does, type: 'button', 'data-note-act': act })}`;
 }
 
 /**
  * The screen and the line on the page. body[data-finish] is "card" (the screen alone) or "story" (the whole summary under it).
- * @param {{onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
+ * @param o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }) {
+export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }                                                                                                                                                              ) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
@@ -97,6 +101,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   const draw = () => {
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
+    drawOnly(); // whether anybody copies it
     if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {
@@ -156,8 +161,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     ({ undo: onUndo, see: onSee, file: onFile })[act]();
   });
   return {
-    /** @param {Parameters<typeof finishModel>[0]} o */
-    open(o) {
+    open(o                                   ) {
       shown = o;
       openedAt = Date.now();
       note.hidden = true;
@@ -165,8 +169,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
       view('card');
       scrollTo({ top: 0, behavior: 'instant' });
     },
-    /** @param {Parameters<typeof noteHtml>[0]} what @param {string} time */
-    say(what, time) {
+    say(what                                , time        ) {
       note.innerHTML = noteHtml(what, time);
       note.hidden = false;
     },

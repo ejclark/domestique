@@ -1,5 +1,5 @@
 /**
- * Could someone copy the way in from where they really stand? realism.js
+ * Could someone copy the way in from where they really stand? realism.ts
  * asks whether a body and its gear could move that way; these rules ask what
  * getting set adds. Each runs on every frame of fromStart(move)'s loop:
  *

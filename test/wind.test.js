@@ -1,4 +1,4 @@
-/** Tests for the headwind cost model (src/wind.js). */
+/** Tests for the headwind cost model (src/wind.ts). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { speedFor, stillAirMph, windCost } from '../src/wind.js';
@@ -44,7 +44,7 @@ test('Lab wind readout: Simulate pretends a headwind; indoors without a wheel it
 });
 
 test('Lab switches load off by default and ignore junk; graduated read on, retired off', async () => {
-  const { loadLab } = await import('../src/lab.js');
+  const { loadLab } = await import('../src/lab-state.js');
   const mem = (v) => ({ getItem: (k) => (k === 'ride-coach:lab' ? v : null) });
   const base = { wind: false, partner: false, stroke: false, ghost: true, drift: false, lanes: false, facts: true, records: false, pivots: false, carry: false, link: false, trial: false };
   assert.deepEqual(loadLab(mem(null)), base);

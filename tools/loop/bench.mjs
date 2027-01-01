@@ -3,10 +3,10 @@
  * The bench (ADR 0113): checks that weren't earning their keep on lifting sit here whole, off by default, until something shows they
  * are needed. One list, metrics/bench.jsonl; nothing runs and nothing costs a token while a check sits.
  *
- *   node tools/loop/bench.mjs                    the list: state, reason, last sign of life, and what to ask the owner
- *   node tools/loop/bench.mjs try "<miss>" --sha <version that had the fault> --caught none|<id,id> --how "<what was run, what it said>"
- *   node tools/loop/bench.mjs due                is this branch the one lifting change in ten that gets the benched checks as well?
- *   node tools/loop/bench.mjs back <id> --why "<why>"        off the bench by hand
+ *   node tools/loop/bench.mts                    the list: state, reason, last sign of life, and what to ask the owner
+ *   node tools/loop/bench.mts try "<miss>" --sha <version that had the fault> --caught none|<id,id> --how "<what was run, what it said>"
+ *   node tools/loop/bench.mts due                is this branch the one lifting change in ten that gets the benched checks as well?
+ *   node tools/loop/bench.mts back <id> --why "<why>"        off the bench by hand
  *
  * How a check comes back: every new lifting miss asks "would anything on the bench have caught this?", tried on the version that had
  * the fault. A yes puts it back in use by itself. ASK_AFTER misses without one: the owner is asked whether to retire it. Never by itself.
@@ -30,22 +30,22 @@ const LIFTING = /^(src\/(strength|lifter3d)\/|strength[^/]*\.(html|css)$|lift[^/
 
 /** What a check on the bench must never leave unguarded. The lens is the checklist the fresh reader takes. */
 export const GUARDS = [
-  { lens: 'data', what: 'saved data', file: /^(src\/strength\/(store|settle|lift-rows|leave-out|open-lift|watch-save|watch-match|body-log|buddy-log)\.js|src\/strength\/finish\/.*(save|store|keep)|tools\/local\/(keep|serve|page)\.m?js)/, line: /localStorage|indexedDB|sessionStorage|\.(setItem|getItem|removeItem)\(|\brows\.(put|delete|clear)\(|\bsettleLift\(|\bstore\.(save|set|put|add|remove|delete|clear)\w*\(|\bsaved?[A-Z]\w*\(/ },
-  { lens: 'security-privacy', what: 'sign-in and private details', file: /(^|\/)(sign|account|auth|private|claude|buddy|buddy-report|ask-lift|watch-icu)\.m?js$|\/[^/]*(sign-|account|private|claude)[^/]*\.m?js$/i, line: /fetch\(|https?:\/\/|authHeader|(api[_-]?key|secret|token|password|bearer)/i },
-  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits|felt)[^/]*|put-down|plates[^/]*|next-load|progression|build-up|buddy-plan|getin|kick-up)\.js$/, line: /\b(pain(?!t)|hurt|injur|dizz|sharp\b|numb\b|faint(ed|ing)?\b|911\b|doctor\b|stop at once)/i },
+  { lens: 'data', what: 'saved data', file: /^(src\/strength\/(store|settle|lift-rows|leave-out|open-lift|watch-save|watch-match|body-log|buddy-log)\.[jt]s|src\/strength\/finish\/.*(save|store|keep)|tools\/local\/(keep|serve|page)\.m?[jt]s)/, line: /localStorage|indexedDB|sessionStorage|\.(setItem|getItem|removeItem)\(|\brows\.(put|delete|clear)\(|\bsettleLift\(|\bstore\.(save|set|put|add|remove|delete|clear)\w*\(|\bsaved?[A-Z]\w*\(/ },
+  { lens: 'security-privacy', what: 'sign-in and private details', file: /(^|\/)(sign|account|auth|private|claude|buddy|buddy-report|ask-lift|watch-icu)\.m?[jt]s$|\/[^/]*(sign-|account|private|claude)[^/]*\.m?[jt]s$/i, line: /fetch\(|https?:\/\/|authHeader|(api[_-]?key|secret|token|password|bearer)/i },
+  { lens: 'product', what: 'pain and safety', file: /^src\/strength\/(.*(hurt|torn|safety|limits|felt)[^/]*|put-down|plates[^/]*|next-load|progression|build-up|buddy-plan|getin|kick-up)\.[jt]s$/, line: /\b(pain(?!t)|hurt|injur|dizz|sharp\b|numb\b|faint(ed|ing)?\b|911\b|doctor\b|stop at once)/i },
 ];
 
-/** Is this change about lifting and nothing else? One ride or shared file and it isn't: those keep every check. @param {string[]} files */
-export function isLifting(files) {
+/** Is this change about lifting and nothing else? One ride or shared file and it isn't: those keep every check. */
+export function isLifting(files          ) {
   const own = files.filter((f) => !ALONG.test(f));
   return own.length > 0 && own.every((f) => LIFTING.test(f));
 }
 
-/** One in EVERY, by code. @param {string|null} key the change's first commit; none yet: not picked */
-export const picked = (key) => Boolean(key) && parseInt(createHash('sha256').update(String(key)).digest('hex').slice(0, 8), 16) % EVERY === 0;
+/** One in EVERY, by code. @param key the change's first commit; none yet: not picked */
+export const picked = (key             ) => Boolean(key) && parseInt(createHash('sha256').update(String(key)).digest('hex').slice(0, 8), 16) % EVERY === 0;
 
-/** The list: rows with a state open or move an item, rows with a miss are tried on every item benched at that time. @param {string} text */
-export function fold(text) {
+/** The list: rows with a state open or move an item, rows with a miss are tried on every item benched at that time. */
+export function fold(text        ) {
   const items = new Map();
   for (const l of text.split('\n').filter((x) => x.trim())) {
     const r = JSON.parse(l);
@@ -66,10 +66,8 @@ export const benched = (id, items = load()) => items.some((x) => x.id === id && 
 /**
  * What the bench changes in the lenses a lifting change needs. The builder's own walk is off, unless this is the one in ten or the change
  * touches pain or safety; saved data, sign-in and private details go to a fresh reader, whom nothing here switches off.
- * @param {{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}[]} routed
- * @param {{files: string[], lines?: string[], key?: string|null, items?: object[], lenses?: {id: string, name: string}[]}} o
- */
-export function sit(routed, { files, lines = [], key = null, items = load(), lenses = [] }) {
+ * */
+export function sit(routed                                                                                                      , { files, lines = [], key = null, items = load(), lenses = [] }                                                                                                                ) {
   if (!files.some((f) => LIFTING.test(f))) return routed;
   const out = routed.map((r) => ({ ...r }));
   let pain = false;
@@ -88,14 +86,14 @@ export function sit(routed, { files, lines = [], key = null, items = load(), len
   return out.map((r) => (r.independent.length ? r : { ...r, bench: true }));
 }
 
-/** What the one change in ten runs on top, every benched check by name; empty for any other change. @param {string[]} files @param {string|null} key */
-export const spotCheck = (files, key, items = load()) => (isLifting(files) && picked(key) ? items.filter((x) => x.state === 'benched') : [])
+/** What the one change in ten runs on top, every benched check by name; empty for any other change. */
+export const spotCheck = (files          , key             , items = load()) => (isLifting(files) && picked(key) ? items.filter((x) => x.state === 'benched') : [])
   .map((x, i) => `${i ? '' : 'This is the one lifting change in ten that gets what is on the bench as well. Does it find something? Log it either way.\n'}- ${x.id}: ${x.run}`);
 
 /** The question every new miss gets, or nothing when the bench is empty. */
 export function question(items = load()) {
   const b = items.filter((x) => x.state === 'benched');
-  return b.length ? `If it is about lifting: would anything on the bench have caught it (${b.map((x) => x.id).join(', ')})? Try it on the version that had the fault, then: node tools/loop/bench.mjs try "<miss, generic words>" --sha <that version> --caught none|<id> --how "<what it said>"` : '';
+  return b.length ? `If it is about lifting: would anything on the bench have caught it (${b.map((x) => x.id).join(', ')})? Try it on the version that had the fault, then: node tools/loop/bench.mts try "<miss, generic words>" --sha <that version> --caught none|<id> --how "<what it said>"` : '';
 }
 
 /** Plain text, one check a block. */
@@ -115,15 +113,14 @@ export function tryRow({ miss, sha, caught, how }, items, now = new Date()) {
 }
 
 const git = (args, cwd) => { try { return execFileSync('git', args, { cwd, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256e6 }).toString().trim(); } catch { return ''; } };
-/** A change's first commit: it stays the same however often main is merged in. @param {string} base @param {string} [head] @param {string} [cwd] */
-export const firstOf = (base, head = 'HEAD', cwd = ROOT) => git(['rev-list', '--first-parent', '--reverse', `${base}..${head}`], cwd).split('\n')[0] || null;
+/** A change's first commit: it stays the same however often main is merged in. */
+export const firstOf = (base        , head         = 'HEAD', cwd         = ROOT) => git(['rev-list', '--first-parent', '--reverse', `${base}..${head}`], cwd).split('\n')[0] || null;
 
 /**
  * The lines a change puts in or takes out of the app's own code: no tests, words or ledgers, no comments. A guard taken out counts as much
  * as one put in. Without a head: the working tree, new files whole.
- * @param {string[]} files @param {string} base @param {string} [head] @param {string} [cwd]
  */
-export function ownLines(files, base, head = '', cwd = ROOT) {
+export function ownLines(files          , base        , head         = '', cwd         = ROOT) {
   const own = files.filter((f) => !ALONG.test(f));
   if (!own.length) return [];
   const from = git(['merge-base', base, head || 'HEAD'], cwd) || base;

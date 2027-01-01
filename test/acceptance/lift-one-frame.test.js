@@ -1,7 +1,7 @@
 /**
  * One frame for a whole workout on a laptop or a TV (lift-frame.css). Eric, Dec 26, at the TV: a screen that swaps its parts "forces me to
  * focus on the screen", and of the joined run, "motion looks pretty good overall". So the number, the bar, the name and the lifter keep
- * their places from the rest to the set to the end. Where they really stand is measured in a browser: tools/e2e/lift-frame.mjs.
+ * their places from the rest to the set to the end. Where they really stand is measured in a browser: tools/e2e/lift-frame.mts.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,12 +99,12 @@ test('Q: I want to stop now and send my notes. Is the way out in sight while I l
   assert.equal(endWords({ setsDone: 3, setsTotal: 13 }).go[1], 'Your 3 sets are kept'); // no coach, no report
   const hides = readFileSync(new URL('../../strength.css', import.meta.url), 'utf8').split('\n').filter((l) => /data-buttons="false"/.test(l) && /visibility: hidden/.test(l)).join('\n');
   assert.match(hides, /#rest-ctl/);
-  assert.doesNotMatch(hides, /#finish/); // seen in a browser by tools/e2e/lift-screens.mjs
+  assert.doesNotMatch(hides, /#finish/); // seen in a browser by tools/e2e/lift-screens.mts
 });
 
 test('Q: "Do I lie down already?" Before a lift that goes over him the screen says it too, over "Say ready": the figure is lying there by then', async () => {
   const { heldOver, heldWord } = await import('../../src/strength/buddy-ui.js'), v = { waiting: true, gate: true };
-  assert.equal(heldWord(v), 'Say “ready”'); assert.equal(heldOver(v, 'db-bench'), 'Stay standing'); assert.equal(heldOver(v, 'curl'), '');
+  assert.equal(heldWord(v), 'Say “ready”'); assert.equal(heldOver(v, 'db-bench'), 'In place?'); assert.equal(heldOver({ ...v, byTap: true }, 'db-bench'), 'Stay standing'); assert.equal(heldOver(v, 'curl'), '');
   assert.equal(heldOver({ ...v, gate: false }, 'db-bench'), '');
 });
 

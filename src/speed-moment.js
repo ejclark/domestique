@@ -7,7 +7,7 @@
  * best. "Held" is the slowest of the last five seconds, so one bad reading can't make a record. The first ride with a
  * wheel sensor sets the mark and shows nothing. The margins are design choices, not sourced ones.
  */
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.bestMph;
 const HELD_SEC = 5;
@@ -17,8 +17,9 @@ const NEAR = 0.93;
 const STAY_MS = 6000;
 
 export class SpeedMoment {
-  /** @param {{getItem: Function, setItem: Function}|null} storage null for a demo: nothing read or kept */
-  constructor(storage) {
+                                                                                                                          
+  /** @param storage null for a demo: nothing read or kept */
+  constructor(storage                                             ) {
     this.storage = storage;
     this.best = Number(storage?.getItem(KEY)) || null; // before this ride
     this.top = 0; // held on this ride
@@ -28,10 +29,10 @@ export class SpeedMoment {
   }
 
   /**
-   * One second. @param {{mph: number|null, wheel: boolean, at: number}} s wheel: measured, not worked out from watts
-   * @returns {{mph: number, best: number, state: 'near'|'best'}|null} what to show, if anything
+   * One second. @param s wheel: measured, not worked out from watts
+   * @returns what to show, if anything
    */
-  add({ mph, wheel, at }) {
+  add({ mph, wheel, at }                                                )                                                         {
     // a swipe between views draws the same second again: it is shown again, never counted again
     if (at === this.at) return this.now && { mph: this.now.mph, best: this.now.best, state: this.now.state };
     this.at = at;

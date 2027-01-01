@@ -44,7 +44,7 @@ test('what sounds like something for a trainer: my body, this lift; "set it down
 });
 
 test('the numbers in it: how many were done, how many were left, how heavy; each at its edges', () => {
-  const D = (reps, plain, loose) => ({ type: 'done', ...(reps && { reps }), plain, ...(loose && { loose }) });
+  const D = (reps, plain, loose ) => ({ type: 'done', ...(reps && { reps }), plain, ...(loose && { loose }) });
   const left = (rir, plain = true) => ({ type: 'log', rir, plain });
   const table = [
     ['set', 'one rep and done', D(1, true)], ['set', 'I did one and I am finished', D(1, false)], ['set', 'fifty reps and done', D(50, true, true)], ['set', 'fifty one reps and done', D(null, true, true)],

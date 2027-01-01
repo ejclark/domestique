@@ -7,21 +7,23 @@
 
 import { sensorUi } from './sensor-ui.js';
 import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, DEFAULT_SPEED_FACTOR } from './rates.js';
-import { statusCue, minuteCue, balanceText } from './cue.js';
+import { statusCue, minuteCue } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
-import { Director } from './director.js';
+import { Director,           } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { mayForget } from './home/sync.js';
-import { loadCoach, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
-import { RideStats, clock } from './metrics.js';
+import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
+import { RideStats } from './metrics.js';
+import { gone } from './kit/time/clock.js';
+import { beats } from './kit/read/reading.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
-import { renderRide, renderFatigue, colorTiles, renderCoachBar, showBalance } from './panels.js';
+import { renderRide, renderFatigue, colorTiles, renderCoachBar } from './panels.js';
 import { barClock, pausedFor, pausedSince, resumeHint } from './paused.js';
-import { startStopButton, pauseButton, stopLabel, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './start-stop.js';
+import { startStopButton, pauseButton, stopNote, STOP_AGAIN, PAUSE_HINT, READY_HINT } from './ride-bar.js';
 import { setupEffortPop } from './effort-pop.js';
 import { setupGear } from './gear.js';
 import { SpeedMoment } from './speed-moment.js';
@@ -33,7 +35,8 @@ import { watchItems, showSpotlight, lossLine, fallbackTarget, recentAvg } from '
 import { setupViews } from './views.js';
 import { holdWakeLock, releaseWakeLock } from './wake.js';
 import { BreathRate, demoRr } from './breath.js';
-import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, noteStroke, demoStroke, rideMiles } from './hero.js';
+import { setupHero, renderHero, giveBackMiles, resetHero, heroOn, rideMiles } from './hero.js';
+import { noteStroke, demoStroke } from './stroke.js';
 import { Workout } from './workout.js';
 import { setupFitImport } from './fit-ui.js';
 import { setupIcu, loadLast } from './icu-ui.js';
@@ -84,7 +87,8 @@ import { missingSensors, placeOf, placeSaid, sensorsSaid } from './ride-place.js
 import { fitnessTrend, trendText, gapText } from './trend.js';
 import { closingTomorrow, rideSummary, summaryParts, rideHeading, loadBests, loadSteady, gridSnap } from './summary.js';
 import { dayLabel, clockLabel } from './format.js';
-import { K, phone, records as rowsOf, tab } from './saved.js';
+import { phone, records as rowsOf, tab } from './saved.js';
+import { K } from './saved-keys.js';
 
 const $ = (id) => document.getElementById(id);
 const KPH_TO_MPH = 0.621371;
@@ -92,7 +96,7 @@ const KPH_TO_MPH = 0.621371;
 const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
-// a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
+// a failed voice or screen-awake shows a note with what to do (platform-note.ts); lines queue by priority (voice.ts)
 const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
@@ -182,7 +186,7 @@ function render() {
     live.speedSource = live.mph === null ? null : 'power';
   }
   $('mph-unit').textContent = live.speedSource === 'power' ? 'mph est.' : 'mph';
-  // the live numbers themselves are drawn by the trace (trace.js); the retired dial's copies are gone
+  // the live numbers themselves are drawn by the trace (trace.ts); the retired dial's copies are gone
   live.leftPct = left10s.value(now);
   roll($('mph'), live.mph, 1);
   requestAnimationFrame(render);
@@ -195,14 +199,14 @@ const inBandPct = () =>
 /** Lab experiments the ride state reads each second. */
 const LAB_IDS = ['drift', 'ghost', 'lanes'];
 
-/** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param {object} s the ride state */
-const shown = (s) => {
+/** What every one-screen ride view draws from: the readings, the step, and what the coach asks for this second. @param s the ride state */
+const shown = (s       ) => {
   const easing = coach.hot?.kind === 'ease';
   return { live: s.live, snap: s.snap, plan: s.plan, mode: s.mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: s.lost, fallback: lostFallback };
 };
 
 /**
- * Surfaces drawn from the one ride state (ride-state.js), in order. A new
+ * Surfaces drawn from the one ride state (ride-state.ts), in order. A new
  * feature that shows something adds itself here and reads only the state.
  */
 const surfaces = new Surfaces()
@@ -225,14 +229,14 @@ const surfaces = new Surfaces()
   .add('clock', (s) => {
     $('clock').textContent = barClock(s.snap);
     $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
-    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${clock(s.plan.total())}` : 'ride time';
+    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${gone(s.plan.total())}` : 'ride time';
   })
   .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
   .add('data feed', (s) => renderFeed(feedGroups({ live: s.live, snap: s.snap, ftp: coach.anchors.power, maxHr: coach.anchors.hr, mode: s.mode, totals: coach.totals, zones: zoneMs(), lost: s.lost, step: stepFacts(s.plan, s.mode, coach.anchors[s.mode], shown(s)) })));
 
-/** What to ride a step by while the sensor `kind` is gone (spotlight.js). @param {string} kind @param {object|null} step */
-const rideBy = (kind, step, now = Date.now()) => fallbackTarget({ mode: coach.mode, kind, step, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
+/** What to ride a step by while the sensor `kind` is gone (spotlight.ts). */
+const rideBy = (kind        , step            , now = Date.now()) => fallbackTarget({ mode: coach.mode, kind, step, ftp: coach.anchors.power, powerOk: !sensors.watch.lost('power', now) && Number.isFinite(live.watts), recentW: lostW, anchors: coach.anchors, hrOk: !sensors.watch.lost('hr', now) && live.hr > 0, recentHr: lostHr });
 
 /**
  * One second of the ride: sources are logged, the engines (coach, workout)
@@ -247,7 +251,7 @@ function tick() {
   if (sensors.watch.lost('hr', now)) live.hr = null; // a quiet strap reads as missing, not its last number
   if (coach.paused && !demoSource) watchPause(now); // the made-up rider never stops pedaling, so a practice ride waits for the tap
   const planned = Boolean(workout.plan && !workout.plan.done);
-  // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.js fallbackTarget)
+  // what to ride to while the coached sensor is gone: power if it reads, else feel (spotlight.ts fallbackTarget)
   const fallbackOf = (kind) => rideBy(kind, planned ? workout.plan.current() : null, now);
   for (const { kind, change } of sensors.watch.check(now)) {
     if (kind === coach.mode && change === 'lost') [lostW, lostHr] = ['watts', 'hr'].map((f) => recentAvg(log.data.samples, sensors.watch.lastAt[kind], 60000, f));
@@ -289,7 +293,7 @@ function tick() {
   drawSurfaces(state);
 }
 
-/** One sourced zone fact on an easy stretch (facts.js). It reads only the ride state. */
+/** One sourced zone fact on an easy stretch (facts.ts). It reads only the ride state. */
 const facts = { said: new Set(), zone: null, since: 0 };
 function factsEngine(s) {
   if (!says('facts')) return;
@@ -322,15 +326,15 @@ function showStory(sum) {
   $('sum-more').open = false;
 }
 
-/** Past rides on this phone (history.js); null where the browser has no IndexedDB. */
+/** Past rides on this phone (history.ts); null where the browser has no IndexedDB. */
 const rideRows = rowsOf('ride');
 const pastRides = rideRows && new History(rideRows);
 
 /** List the past rides, newest first, each a button that reopens its summary. */
-/** Past rides' dates and loads, for today's load against the rider's own average (relative-load.js). */
+/** Past rides' dates and loads, for today's load against the rider's own average (relative-load.ts). */
 let recentRides = [];
-globalThis.addEventListener?.('domestique:came', () => { if (!riding) renderHistory(); }); // a ride from another device (home/follow.js)
-/** What the phone knows of where rides went (ride-home.js). */
+globalThis.addEventListener?.('domestique:came', () => { if (riding) return; renderHistory(); coachCame?.(); }); // a ride, or the numbers, from another device (home/follow.ts)
+/** What the phone knows of where rides went (ride-home.ts). */
 const homeKnown = () => ({ home: loadHome(phone), read: loadLast(phone).good });
 async function renderHistory() {
   if (!pastRides) return renderCurve([], loadBests(phone));
@@ -346,7 +350,7 @@ async function renderHistory() {
     $('history-empty').hidden = rows.length + unread > 0;
     $('history-unread').textContent = unreadLine(unread);
     $('history-unread').hidden = !unread;
-    // F-45: am I getting fitter, in one plain line above the list (trend.js)
+    // F-45: am I getting fitter, in one plain line above the list (trend.ts)
     const trend = trendText(fitnessTrend(rows, Date.now()));
     const gap = gapText(rows, Date.now());
     $('history-gap').textContent = gap;
@@ -358,7 +362,7 @@ async function renderHistory() {
   }
 }
 
-/** Take a kept ride out, or put it back, then draw again what counts: the list, the curve, the averages (past-ui.js). */
+/** Take a kept ride out, or put it back, then draw again what counts: the list, the curve, the averages (past-ui.ts). */
 const moveRide = (does) => async (id) => {
   try {
     await does({ history: pastRides, storage: phone, id, now: Date.now(), report: talk?.report });
@@ -388,8 +392,8 @@ function discardShown() {
   return pastList.discard(summaryOf);
 }
 
-/** Reopen a past ride's summary where the last ride's shows. @param {number} id */
-async function openPast(id) {
+/** Reopen a past ride's summary where the last ride's shows. */
+async function openPast(id        ) {
   const r = await pastRides.get(id);
   if (!r) return;
   $('sum-title').textContent = `${rideHeading(r.sum, 'Ride')} · ${dayLabel(id, undefined, { weekday: true })}`;
@@ -407,11 +411,11 @@ async function openPast(id) {
   goPage('ride');
 }
 
-/** This ride's laps (laps-ui.js): they close by themselves, by voice, or from the Adjust sheet. */
+/** This ride's laps (laps-ui.ts): they close by themselves, by voice, or from the Adjust sheet. */
 let laps;
 
 /**
- * A made-up whole ride's summary (sample-rides.js), so the long-ride lines can be
+ * A made-up whole ride's summary (sample-rides.ts), so the long-ride lines can be
  * checked without riding. Nothing is saved: no history, no records.
  * @param {'free'|'strap'} kind
  */
@@ -477,7 +481,7 @@ function showWorkoutSample() {
   note('sample-summary', { kind: 'workout' });
 }
 
-/** Pause and Resume: the rider's own hold (coach.js); the workout, moving time and averages wait. */
+/** Pause and Resume: the rider's own hold (coach.ts); the workout, moving time and averages wait. */
 function togglePause() {
   if (!riding) return;
   const now = Date.now();
@@ -490,7 +494,7 @@ function togglePause() {
   showPause();
 }
 
-/** One paused second: clear pedaling ends the pause by itself, and what was ridden since it began counts (auto-resume.js). */
+/** One paused second: clear pedaling ends the pause by itself, and what was ridden since it began counts (auto-resume.ts). */
 const autoResume = new AutoResume();
 function watchPause(now) {
   const fresh = !sensors.watch.lost('power', now); // pedals gone quiet leave their last number behind
@@ -520,7 +524,7 @@ function showSign() {
   if ($('pause').querySelector('small')?.textContent !== hint) barWords($('pause'), 'Resume', hint);
 }
 let newsTimer = null;
-let newer = false; // a newer version waits for a pause (update-note.js)
+let newer = false; // a newer version waits for a pause (update-note.ts)
 function showPause(news = null) {
   const btn = $('pause');
   if (!coach.paused) barWords(btn, 'Pause', news ?? (newer ? READY_HINT : PAUSE_HINT));
@@ -535,7 +539,7 @@ function showPause(news = null) {
   updates?.look(); // over a pause a newer version is offered, and gone again on Resume
 }
 
-/** A new best said as it happens (records.js; a switch in Settings, says.js), against saved bests (Simulate: pretend ones). */
+/** A new best said as it happens (records.ts; a switch in Settings, says.ts), against saved bests (Simulate: pretend ones). */
 let records = new RecordWatch();
 function recordsEngine(s) {
   records.push(s.live.watts);
@@ -555,7 +559,7 @@ const drawSurfaces = (state) => surfaces.draw(state, (name, err) => {
 });
 globalThis.addEventListener?.('ride-view', () => riding && lastState && drawSurfaces(lastState));
 
-/** Talk (talk-ui.js): the ride's numbers for an answer, power over the last 5 s so one pedal stroke doesn't lead. */
+/** Talk (talk-ui.ts): the ride's numbers for an answer, power over the last 5 s so one pedal stroke doesn't lead. */
 let talk = null;
 const rideFacts = () => (riding && lastState ? talkFacts({ live, watts5: live.watts > 0 ? recentAvg(log.data.samples, Date.now(), 5000, 'watts') : null, ftp: coach.anchors.power, maxHr: coach.anchors.hr, reserve: reserveNow(), snap: lastState.snap, coach, plan: workout.plan, lost: lastState.lost, paused: coach.paused, choice: Boolean(workout.offer) }) : null);
 
@@ -567,21 +571,23 @@ function statusTick() {
   if (voice.say(line, 'info')) coach.told(line);
 }
 
+/** Finish, once it is wired: what it says is Hold's (ride-bar.ts). */
+let ending = null;
 /** Stop's words: how long to hold, then what stopping keeps (F-6, ho-13). Asking: said again to a rider who can't hold it. */
 function showStop(demo, asking = false) {
-  barWords($('start'), asking ? 'Press again to finish' : stopLabel(demo), stopNote(demo));
+  ending.say(stopNote(demo), asking);
   if (asking) voice.say(STOP_AGAIN, 'step');
 }
-/** The mic, the coach's voice and any lost sensor, top right (gear.js): repainted once a second, and as soon as one changes. */
+/** The mic, the coach's voice and any lost sensor, top right (gear.ts): repainted once a second, and as soon as one changes. */
 let gear = setupGear(null);
-let speedMoment = new SpeedMoment(null); // a speed near this rider's best (speed-moment.js)
+let speedMoment = new SpeedMoment(null); // a speed near this rider's best (speed-moment.ts)
 function showGear() {
   gear.paint({ mic: talk?.gear?.() ?? 'off', voice: talk?.speaks?.() ?? 'on', lost: sensors.watch.lostKinds() });
 }
-/** The step's target and its two buttons, a tap on the number away (effort-pop.js). */
+/** The step's target and its two buttons, a tap on the number away (effort-pop.ts). */
 let effortPop = null;
-/** The ride so far, written to the phone with its place in the workout, its laps and its totals, so Resume can go back to it (ride-place.js). @returns {boolean} written */
-function saveLog() {
+/** The ride so far, written to the phone with its place in the workout, its laps and its totals, so Resume can go back to it (ride-place.ts). @returns written */
+function saveLog()          {
   // once it is stopped (workout.stop) the place it stood in stays: a page closed as he saves files the ride from here
   Object.assign(log.data, { place: workout.coach ? placeOf(workout) : log.data.place ?? null, laps: laps.keep(), totals: { ...coach.totals }, speedEst: live.speedSource === 'power', aim: { mode: coach.mode, low: coach.low, high: coach.high } });
   const written = log.save();
@@ -590,8 +596,8 @@ function saveLog() {
 }
 let missed = 0; // saves in a row the phone had no room for
 let warned = false; // he has been told so aloud
-/** Told on the screen for as long as it lasts, and aloud once: a ride that isn't written down is gone if the page closes. @param {boolean} written */
-function roomFor(written) {
+/** Told on the screen for as long as it lasts, and aloud once: a ride that isn't written down is gone if the page closes. */
+function roomFor(written         ) {
   const was = missed;
   missed = written ? 0 : missed + 1;
   if (missed >= 2 && !warned) warned = voice.say("Your phone is out of room, so I can't write this ride down. Keep the page open, and save it at the end.", 'warn');
@@ -605,7 +611,7 @@ function awaitSensors(kinds) {
   awaited = still;
 }
 
-/** The sensors this ride has had: a view none of them can fill stays out of the swipe line (views.js). */
+/** The sensors this ride has had: a view none of them can fill stays out of the swipe line (views.ts). */
 const sensed = new Sensed();
 const connected = () => Sensed.kindsOf({ linked: (k) => $(`connect-${k}`).dataset.status === 'connected', lastAt: sensors.watch.lastAt, lost: (k) => sensors.watch.lost(k, Date.now()) });
 function showSensed() {
@@ -640,11 +646,11 @@ function ticking(demo, was = null) {
   holdWakeLock(() => riding, note, wakeOpts);
 }
 
-/** The finish screen (finish.js), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.js). */
+/** The finish screen (finish.ts), and the ride it shows: stopped or left open, and not yet kept or thrown away (ride-keep.ts). */
 let finish;
-let updates = null; // looks for a newer version (update-note.js)
-let leaving = null; // the page is being loaded again on purpose, with the ride put away: how the coach was (talk-ui.js leave)
-let returned = null; // this page came back to a ride it left (swap.js): { changed, free }, free: its workout is not in this version
+let updates = null; // looks for a newer version (update-note.ts)
+let leaving = null; // the page is being loaded again on purpose, with the ride put away: how the coach was (talk-ui.ts leave)
+let returned = null; // this page came back to a ride it left (swap.ts): { changed, free }, free: its workout is not in this version
 let open = null;
 
 /** Resume: the same ride goes on. One stopped in this page keeps its workout, laps and totals; one the page closed on is rebuilt from its log. */
@@ -667,9 +673,9 @@ async function resumeRide() {
   ticking(false);
 }
 
-/** The offer over a pause, taken: the ride is written down whole, then the page loads again and comes back to it (swap.js). @param {'tap'|'voice'} by @returns {boolean} false: it couldn't be, so nothing changes */
-function takeUpdate(by) {
-  note('update-taken', { by }); // first, so what the phone remembers of this ride's features has it (checks.js)
+/** The offer over a pause, taken: the ride is written down whole, then the page loads again and comes back to it (swap.ts). @returns false: it couldn't be, so nothing changes */
+function takeUpdate(by               )          {
+  note('update-taken', { by }); // first, so what the phone remembers of this ride's features has it (checks.ts)
   const as = talk?.leave?.() ?? { hushed: false, mic: false };
   const kept = saveLog() || Boolean(demoSource);
   const practice = demoSource && { data: log.data, source: demoSource.place(), show: document.body.dataset.show === 'true' };
@@ -694,8 +700,8 @@ function stay() {
   if (riding) talk?.start({ demo: Boolean(demoSource), was, since: rideSince() });
 }
 
-/** This page was loaded for a newer version in the middle of a ride: the same ride, in the same second, still paused. @returns {boolean} false: nothing to come back to */
-function comeBack() {
+/** This page was loaded for a newer version in the middle of a ride: the same ride, in the same second, still paused. @returns false: nothing to come back to */
+function comeBack()          {
   const was = arrive(tab, Date.now());
   const data = was && (was.practice?.data ?? RideLog.underWay(phone));
   if (!data) return false;
@@ -729,7 +735,7 @@ async function keepRide() {
   open = null;
   if (!shouldKeep({ demo: false, movingMs: ride.extra.snap.movingMs })) return void RideLog.mark(phone, { open: false }, ride.startedAt);
   if (Date.parse(log.data.startedAt) === ride.startedAt && ahead(phone, log.data)) saveLog(); // the last seconds, if there is room again
-  const how = await fileRide({ storage: phone, history: pastRides, ride, today: todayIso(), note, report: talk?.report });
+  const how = await fileRide({ storage: phone, history: pastRides, ride, note, report: talk?.report });
   unkept = how === 'unkept' ? ride : null;
   if (!riding) finish.say(how, ride.sum.moving);
   kept = ride.startedAt;
@@ -785,7 +791,6 @@ function showOpen(o) {
 
 /** What a ride is measured against: the rider's settings, and the rides kept so far. */
 const riderNow = () => ({ ftp: coach.anchors.power, maxHr: coach.anchors.hr, lthr: coach.anchors.lthr ?? null, kg: loadWeight(phone)?.kg ?? null });
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** As the app opens: a ride still open is the first thing on the screen, however long it waited; kept rides whose save failed are filed. */
 async function pickUp() {
@@ -810,11 +815,11 @@ async function pickUp() {
 /**
  * Start the ride (or carry on one a reload cut off): coach, metrics,
  * cue timer, 1 Hz samples saved every 5 s, wake lock.
- * @param {object|null} [resumeData] saved log to continue
- * @param {{demo?: boolean, plan?: string, played?: number, was?: ReturnType<typeof arrive>}} [opts] demo rides aren't saved over the real log; plan picks the workout to demo; played: intervals a demo plays before it stops;
- *   was: the ride of a moment ago, paused, left for a newer version (swap.js)
+ * @param resumeData saved log to continue
+ * @param opts demo rides aren't saved over the real log; plan picks the workout to demo; played: intervals a demo plays before it stops;
+ *   was: the ride of a moment ago, paused, left for a newer version (swap.ts)
  */
-function startRide(resumeData = null, { demo = false, plan, played, was = null } = {}) {
+function startRide(resumeData             = null, { demo = false, plan, played, was = null }                                                                                    = {}) {
   unlockAudio();
   facts.said.clear(); // each zone's fact once a ride
   records = new RecordWatch(demo ? SIM_BESTS : loadBests(phone));
@@ -835,7 +840,7 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
   stats = new RideStats();
   resetHero();
   heroOn(coach.mode === 'hr' ? 'hr' : 'power'); // the coached metric's dial carries the workout
-  document.body.dataset.lead = coach.mode; // and its view comes first, for the whole ride (views.js)
+  document.body.dataset.lead = coach.mode; // and its view comes first, for the whole ride (views.ts)
   sensed.start({ practice: demo, now: connected(), samples: resumeData?.samples });
   showSensed();
   window.dispatchEvent(new Event('ride-lead'));
@@ -860,7 +865,7 @@ function startRide(resumeData = null, { demo = false, plan, played, was = null }
     awaitSensors(missing);
     if (was) {
       coach.pause(Date.now());
-      if (log.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type !== 'pause') note('pause', since ? { since } : {}); // the file for Garmin stays stopped (fit-write.js)
+      if (log.data.events.findLast((e) => e.type === 'pause' || e.type === 'resume')?.type !== 'pause') note('pause', since ? { since } : {}); // the file for Garmin stays stopped (fit-write.ts)
       showPause();
       // once Chrome has had its chance to give the sensors back by itself, so only the ones that need a tap are named
       sensors.reconnectKnown().then(() => coach.paused && voice.say(backSaid({ changed: returned.changed, place: returned.free ? CHANGED_SAID : placeSaid(workout), sensors: sensorsSaid(demo ? [] : missingSensors(resumeData.samples, sensors.watch.lastAt)) }), 'step'));
@@ -881,11 +886,12 @@ function restartCues() {
   if (riding && sec > 0) cueTimer = setInterval(statusTick, sec * 1000);
 }
 
-/** Stop the ride and open the finish screen (finish.js), where the rider says what becomes of it; a demo keeps nothing and shows its summary. */
+/** Stop the ride and open the finish screen (finish.ts), where the rider says what becomes of it; a demo keeps nothing and shows its summary. */
 function stopRide() {
   riding = false;
   stay();
   document.body.dataset.riding = 'false';
+  ending.hush();
   $('start').textContent = 'Start ride'; // the preflight repaints it within half a second
   $('start').dataset.riding = false;
   clearInterval(cueTimer);
@@ -915,10 +921,10 @@ function stopRide() {
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   const stops = coach.totals.stops;
-  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
+  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${gone(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;
   if (!demoRide) showOpen({ ride, data: log.data, here: true });
-  else if (document.body.dataset.show !== 'true') goPage('ride'); // show.js brings its own up
+  else if (document.body.dataset.show !== 'true') goPage('ride'); // show.ts brings its own up
   workout.stop();
   saveCoach(phone, coach); // the rider's own band, back from the workout
   colorTiles(coach.mode, null, 'rolling');
@@ -948,15 +954,14 @@ function feedDemo() {
 
 /**
  * Start simulated sensors and a demo ride.
- * @param {DemoRide|LogReplay} source
- * @param {string} [plan] workout to demo (the quick demo button runs VO2)
+ * @param plan workout to demo (the quick demo button runs VO2)
  */
-function startDemo(source, plan) {
+function startDemo(source                    , plan         ) {
   runDemo(source);
   startRide(null, { demo: true, plan, played: source.played }); // the show stops early: its opening line says how many it plays (P-236)
 }
-/** The simulated readings, once a second. @param {DemoRide|LogReplay} source */
-function runDemo(source) {
+/** The simulated readings, once a second. */
+function runDemo(source                    ) {
   demoLast = null;
   demoSource = source;
   source.anchor?.(coach.anchors); // the simulated heart rides on this rider's FTP, threshold and max (P-193)
@@ -979,6 +984,8 @@ function showEffort(zone = null, gone = false) {
   renderEffort(gauge, coach, riding ? (coach.mode === 'hr' ? live.hr : live.watts) : null, zone, gone);
 }
 
+/** Numbers set on another device are in the phone: this page takes them on. */
+let coachCame = null;
 /** Coach controls: the effort dial speaks the new target once it rests; every change is saved. */
 function setupCoach() {
   coach = loadCoach(phone);
@@ -999,6 +1006,12 @@ function setupCoach() {
   });
   setupIcu({ coach, storage: phone, onChange: changed });
   changed();
+  coachCame = () => {
+    const [box, typed] = [document.activeElement, document.activeElement?.value];
+    readNumbers(phone, coach);
+    changed();
+    if (typed !== undefined && box.closest('.settings')) box.value = typed; // a number being typed stays under his fingers
+  };
 }
 
 /** Which build this is, for the foot of the page, the ride's log and the reports. */
@@ -1027,7 +1040,7 @@ async function main() {
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
     strapBpm = bpm;
-    live.hr = strap.doubted ? null : bpm; // too low to believe: no surface or cue reads it (strap-check.js)
+    live.hr = strap.doubted ? null : beats(bpm); // too low to believe: no surface or cue reads it (strap-check.ts)
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });
@@ -1058,7 +1071,7 @@ async function main() {
   $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
   workout = new Workout({
-    say: (text, kind = 'step') => voice.say(text, kind),
+    say: (text, kind       = 'step') => voice.say(text, kind),
     tone: (kind) => voice.tone(kind),
     lost: (step) => (sensors.watch.lostKinds().includes(coach.mode) ? rideBy(coach.mode, step) : null), // the line for a step asks for what the screen asks for
     onBand: () => chart.setBand(coach.mode, coach.low, coach.high, coach.anchors.hr),
@@ -1087,13 +1100,13 @@ async function main() {
     wordsBox.addEventListener('change', () => phone.setItem(WORDS_KEY, wordsBox.checked ? 'on' : 'off'));
   }
   pauseButton($('pause'), { isRiding: () => riding, onToggle: togglePause });
-  startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
+  ending = startStopButton($('start'), { isRiding: () => riding, onStart: () => startRide(), onStop: stopRide, onAsk: (asking) => showStop(Boolean(demoSource), asking) });
   $('demo').addEventListener('click', () => startDemo(new DemoRide()));
   $('sample-free').addEventListener('click', () => showSample('free'));
   $('sample-strap').addEventListener('click', () => showSample('strap'));
   $('sample-workout').addEventListener('click', () => showSample('workout'));
   $('demo-workout').addEventListener('click', () => startDemo(new DemoRide(), 'vo2'));
-  window.addEventListener('domestique:show', (e) => !riding && startDemo(e.detail.source, e.detail.plan)); // Show me (show.js)
+  window.addEventListener('domestique:show', (e) => !riding && startDemo(e.detail.source, e.detail.plan)); // Show me (show.ts)
   $('replay').addEventListener('click', () => {
     const saved = RideLog.loadSaved();
     if (!saved?.samples?.length) return note('no-log-yet');
@@ -1147,6 +1160,6 @@ async function main() {
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down
 }
 
-// After every script on the page has run (show.js, smoke.js and others listen for "booted"), and before the page counts as loaded
+// After every script on the page has run (show.ts, smoke.ts and others listen for "booted"), and before the page counts as loaded
 if (document.readyState === 'complete') main();
 else document.addEventListener('DOMContentLoaded', main, { once: true });

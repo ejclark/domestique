@@ -4,7 +4,7 @@
  * set of rules covers every lift, the rep loop and the way-in loop (which
  * played backwards is the way out). Eric's words, Dec 24: "the shapes are
  * changing drastically, things are teleporting", elbows "bending in both
- * directions". Knees and elbows are joints.test.js; the rest is here:
+ * directions". Knees and elbows are joints.test.ts; the rest is here:
  *
  *   appears   nothing pops in or out, jumps, or changes color between two
  *             neighboring frames (1% of a rep or of a step apart)
@@ -23,7 +23,7 @@
  *
  * faults(move, engine) -> [{ rule, clip, at, what }], [] when all hold.
  * Pure over the engine modules passed in, so the same rules can be run on an
- * older checkout (that is how they were shown to fail: realism.test.js).
+ * older checkout (that is how they were shown to fail: realism.test.ts).
  */
 const FLOOR = 182;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -129,7 +129,7 @@ export const JUMP = 4;
 /** Every rule on every clip of a lift; one fault a rule, thing and clip (the first frame it shows). */
 export const faults = (m, engine) => judge(m, clips(m, engine), engine);
 
-/** The rules on given clips (the controls in realism.test.js plant a fault in one). */
+/** The rules on given clips (the controls in realism.test.ts plant a fault in one). */
 export function judge(m, list, engine) {
   const bands = /band|face-pull/.test(m.id); // a band stretches: its line may change length
   const k = m.scale ?? 1;
@@ -138,7 +138,7 @@ export function judge(m, list, engine) {
   const add = (rule, clip, at, what) => { const id = `${rule}|${clip}|${what}`; if (!seen.has(id)) { seen.add(id); out.push({ rule, clip, at: Number(at.toFixed(2)), what }); } };
   for (const { clip, frames } of list) {
     let first = frames[0].prims.map((p) => p); // each thing as it first looked, carried along by its matches
-    const planted = {};
+    const planted        = {};
     if (clip === 'rep' && frames[0].j.view !== 'front') {
       const [a, b] = [frames[0].j, frames.at(-1).j];
       const free = (side) => [m.cards.start, m.cards[engine.card.farCard(m)]].some((c) => c.pose.arms[side].free); // raised toward you: judged by eye

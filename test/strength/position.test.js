@@ -1,12 +1,12 @@
 /**
- * Practice the position (src/strength/position.js, position-ui.js): he learns to get in and out of the split squat before any reps.
+ * Practice the position (src/strength/position.ts, position-ui.ts): he learns to get in and out of the split squat before any reps.
  * His questions: what do I do first? how do I go on with my hands on the floor? does any of it count?
  */
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBody } from '../../tools/lifter3d/body.mjs';
 import { loadLifts } from '../../src/lifter3d/lifts/index.js';
-import { readJoints, overLimit } from '../../src/lifter3d/limits.js';
+import { readJoints, overLimit } from '../../tools/lifter3d/limits.js';
 import { kneelIn } from '../../src/lifter3d/way-in/split-squat.js';
 import { lessonOf, partsOf } from '../../src/lifter3d/way-in/lesson.js';
 import { LESSONS, after, asksFor, begin, flows, mirrored, nextWords, partOf, roundWords, stepsOf } from '../../src/strength/position.js';
@@ -29,7 +29,7 @@ test('Next goes through one foot with empty hands, then with the dumbbells, then
 test('the foot in the words is the one the lifter has in front, on both sides', () => {
   for (const [round, r] of ROUNDS.entries()) {
     const at = { lift: ID, round, step: 0 };
-    assert.equal(mirrored(at), r.front === 'right'); // the 3D lifter has his left one there (which-side.test.js)
+    assert.equal(mirrored(at), r.front === 'right'); // the 3D lifter has his left one there (which-side.test.ts)
     assert.match(roundWords(at).toLowerCase(), new RegExp(`^${r.front} foot in front`)); assert.match(stepsOf(at)[0].more.toLowerCase(), new RegExp(`^${r.front} foot flat in front, ${r.back} knee`));
   }
 });

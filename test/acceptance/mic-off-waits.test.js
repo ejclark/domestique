@@ -71,7 +71,7 @@ test('Q: The microphone breaks by itself while it waits. As before: the clock go
   g.b.mic('blocked');
   await g.wait(1);
   assert.equal(g.b.view().gate, false);
-  assert.equal(heldWord(g.b.view()), '', 'the clock is back in its place, and Ready and Wait 30 s are under it');
+  assert.equal(heldWord(g.b.view()), '', 'the clock is back in its place, and Ready and Wait are under it');
   assert.ok(g.b.view().byTap);
   await g.wait(20);
   assert.equal(g.session.phase, 'set');

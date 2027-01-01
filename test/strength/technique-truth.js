@@ -1,6 +1,6 @@
 /**
  * Holds a lift's drawings to its technique sheet: rep frames, the still cards of the same moments, the set-up cards a
- * sheet names, the Don't card, the small view from above and the grip. Pure; the ruler is technique-measure.js.
+ * sheet names, the Don't card, the small view from above and the grip. Pure; the ruler is technique-measure.ts.
  *
  * misses(move, sheet) -> [{ lift, check, guards, part, fault, reads, wants, at }], worst reading of each check, [] when all hold.
  */
@@ -29,7 +29,7 @@ const range = ({ min, max }) => (min === undefined ? `up to ${max}` : max === un
 /** True of every lift: an arm solved in depth is still an arm's length (the far one is nudged off its shoulder on purpose, for depth). */
 const EVERY = [{ at: [0, 1], measure: 'limbOff', max: 0.6, side: 'near', guards: 'joint', part: 'arm', fault: 'an arm longer or shorter than an arm' }];
 
-export function misses(move, sheet, { loads = 0 } = {}) {
+export function misses(move, sheet, { loads = 0 }                     = {}) {
   const out = [];
   const add = (check, more) => out.push({ lift: move.id, check, ...more });
   for (const c of [...sheet.checks, ...EVERY]) {
@@ -53,7 +53,7 @@ export function misses(move, sheet, { loads = 0 } = {}) {
   const g = gripOf(move.id);
   const want = sheet.hold ?? {};
   if (g.grip !== want.grip || (want.press ?? g.press) !== g.press) add('grip', { guards: 'joint', part: 'wrist', fault: 'the hand holds it another way than the words say', reads: `${g.grip} ${g.press ?? ''}`.trim(), wants: `${want.grip} ${want.press ?? ''}`.trim(), at: 'every picture' });
-  // the second view a sheet asks for is drawn: how far the elbows open on the same joints, from above or from the feet (angled.js), from the front on the panel (ink-stance.js)
+  // the second view a sheet asks for is drawn: how far the elbows open on the same joints, from above or from the feet (angled.ts), from the front on the panel (ink-stance.ts)
   const two = sheet.views.second;
   if (two && !(two.view === 'above' ? (move.angled && jointsOf(move, 1).near.z) || move.ahead : STANCES[move.id])) add(`second view: ${two.view}`, { guards: 'both', part: 'the picture', fault: `it hides ${two.shows}`, reads: 'not drawn', wants: `a view from ${two.view === 'above' ? 'above' : 'the front'}`, at: two.at });
   // the Don't card shows its fault
@@ -67,7 +67,7 @@ export function misses(move, sheet, { loads = 0 } = {}) {
 }
 
 const slopeOf = ([a, b]) => Math.atan2(a[1] - b[1], b[0] - a[0]) * (180 / Math.PI);
-/** The bench pads a card draws, each left end first: [[x, y], [x, y]] along its top or middle (figure.js bench, benchSeat, uprightBench). */
+/** The bench pads a card draws, each left end first: [[x, y], [x, y]] along its top or middle (figure.ts bench, benchSeat, uprightBench). */
 export function padsOf(move, id) {
   const drawn = move.kit?.(jointsOf(move, id), id) ?? [];
   const ends = drawn.flatMap((p) => {
@@ -80,8 +80,8 @@ export function padsOf(move, id) {
 }
 /** Off by more than this and the drawing shows another notch (the pads hang on a drawn hinge, so a couple of degrees come and go). */
 const NOTCH = 4;
-/** The bench a lift is drawn on and the words that set it, against benches.js: the pads' slopes, and which end the knees are at. */
-export function benchMisses(move, { bench } = {}) {
+/** The bench a lift is drawn on and the words that set it, against benches.ts: the pads' slopes, and which end the knees are at. */
+export function benchMisses(move, { bench }                  = {}) {
   if (!bench) return [];
   const out = [];
   const add = (what, reads, wants) => out.push({ lift: move.id, check: `bench ${what}`, guards: 'both', part: 'the set-up', fault: 'the bench is set another way than it really stands', reads, wants, at: 'every picture' });

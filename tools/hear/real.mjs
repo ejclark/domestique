@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * The hearing test (walk.mjs) with the real reader, in a browser with a microphone that hums: it has to come to its verdict and hear no words.
- *   node tools/hear/real.mjs --out <folder>                this version, built as a deploy builds it
- *   node tools/hear/real.mjs --url <site> --out <folder>   the live page
+ * The hearing test (walk.mts) with the real reader, in a browser with a microphone that hums: it has to come to its verdict and hear no words.
+ *   node tools/hear/real.mts --out <folder>                this version, built as a deploy builds it
+ *   node tools/hear/real.mts --url <site> --out <folder>   the live page
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';

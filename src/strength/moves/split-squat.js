@@ -7,7 +7,7 @@
  * left foot takes a long step forward; at the end the front foot steps back beside it
  * and the dumbbells go down the way they came up. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { dumbbell, leg, arm, add, joints, SEG, THICK } from '../figure.js';
 import { ghostPose, kneeInset, tracksInset, cradleTo } from '../figure-legs.js';

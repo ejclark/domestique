@@ -1,5 +1,5 @@
 /**
- * How hard the workout was, asked at its end and only kept: nothing about the next one follows from it. Pure; body-log.js keeps
+ * How hard the workout was, asked at its end and only kept: nothing about the next one follows from it. Pure; body-log.ts keeps
  * the answers, on this phone only.
  */
 import { numberIn, plain } from '../../lap-rule.js';

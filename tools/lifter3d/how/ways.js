@@ -1,6 +1,6 @@
 /**
- * The way into and out of each lift, step by step, out of the shared parts (parts.js): { lift: { card: how } }. how: a function (body, lift) -> a moment, or the name of
- * the card whose picture it shows again. The last step of a way in shows the start of the rep by itself (scenes.js), so only what differs is written down.
+ * The way into and out of each lift, step by step, out of the shared parts (parts.ts): { lift: { card: how } }. how: a function (body, lift) -> a moment, or the name of
+ * the card whose picture it shows again. The last step of a way in shows the start of the rep by itself (scenes.ts), so only what differs is written down.
  */
 import { kneelIn } from '../../../src/lifter3d/way-in/split-squat.js';
 import { slideIn } from '../../../src/lifter3d/way-in/hip-thrust.js';
@@ -10,7 +10,7 @@ import { swung } from '../../../src/lifter3d/lifts/kit.js';
 import goblet from '../../../src/lifter3d/lifts/goblet-squat.js';
 import { takeBoth, takeOne, takeGoblet, takeBar, takeBeside, onAllFours, onThighs, lyingBack, leaning, lyingOn, limb, way, SIDES, LIES } from './parts.js';
 
-const START = 'start', both = (o) => (body) => takeBoth(body, o), floor = both({ on: 'floor' }), light = both({ on: 'floor', small: 10 });
+const START = 'start', both = (o ) => (body) => takeBoth(body, o), floor = both({ on: 'floor' }), light = both({ on: 'floor', small: 10 });
 /** Standing lifts with a dumbbell in each hand. */
 const PAIR = { 'setup-1': START, 'setup-2': both(), finish: floor };
 const SIDE = { round: 38, up: 14 }, RIGHT = { round: 138, up: 14 }, FLAT = { incline: 0, seat: 0 };
@@ -25,7 +25,7 @@ const barLift = (body) => takeBar(body, (pose) => barCurl(body.rig, pose, { ahea
 /** The dumbbell of the overhead extension at his chest, both hands under its top head: the hold of the goblet squat, sitting. */
 const atChest = (body, lift) => { const sat = lift.pose(0, { push: 0, breath: 1, body }), g = goblet.pose(0, { push: 0, breath: 1 }); return { pose: { ...sat, blades: g.blades, arms: g.arms }, rest: leaning(UP, 0.002), bench: UP, gear: [{ ...goblet.gear[0], size: 0.65 }], hands: goblet.hands }; };
 const bare = { empty: true };
-const beside = (o) => (body) => takeBeside(body, o);
+const beside = (o ) => (body) => takeBeside(body, o);
 /** The band let hang between long arms in front of him. */
 const armsDown = (body, lift) => {
   const stood = lift.pose(0, { push: 0, breath: 1 }), arms = Object.fromEntries(SIDES.map((s) => [s, limb(swung(s, 10, 3), swung(s, 16, -8), { handle: way(s, 0.1, 0, 1) })]));

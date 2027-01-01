@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * The last look at a piece of work, as one command (P-290): it refuses while a push he will notice has not been asked "can he now
- * do the thing?" (tools/kit/done.mjs, ADR 0071), then names the reviewers that sha needs. What was looked at and what is left goes in
+ * do the thing?" (tools/kit/done.mts, ADR 0071), then names the reviewers that sha needs. What was looked at and what is left goes in
  * the pull request's own text: no log is kept (ADR 0117).
  *
- *   node tools/kit/close.mjs --sha 1a2b3c4 [--base <rev>] [--dry]
+ *   node tools/kit/close.mts --sha 1a2b3c4 [--base <rev>] [--dry]
  *
  * --base defaults to where main stood before the push, else where the branch left main, else <sha>~1 (the lens list and the question cover every commit of it).
  * Path for tests: --done.
@@ -36,9 +36,9 @@ function lensesFor(sha, base) {
 
 /**
  * Run the close-out. Returns the lines it printed (for tests).
- * @param {Record<string, string|boolean>} f flags
+ * @param f flags
  */
-export function close(f, now = new Date()) {
+export function close(f                                , now = new Date()) {
   const out = [];
   const sha = String(f.sha || '');
   if (!/^[0-9a-f]{7,40}$/.test(sha)) throw new Error('--sha <pushed sha> (7-40 hex) is required');
@@ -48,14 +48,14 @@ export function close(f, now = new Date()) {
   const askedIn = String(f.done ?? ASKED);
   const work = ON && canLog(askedIn) ? pushed(sha, base) : null;
   const asked = work ? readLedger(askedIn) : [];
-  const again = `node tools/kit/close.mjs ${Object.entries({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
+  const again = `node tools/kit/close.mts ${Object.entries({ ...f, base: work?.base }).filter(([, v]) => v !== undefined).map(([k, v]) => (v === true ? `--${k}` : `--${k} ${JSON.stringify(String(v))}`)).join(' ')}`;
   const stop = work && hold({ sha, lines: work.lines, rows: asked, again });
   if (stop && !f.dry) {
     keep(askedIn, asked, sha, 'held', latest(asked, sha)?.why ?? `${work.lines} lines he loads, nobody asked`, now);
     throw new Error(stop);
   }
   const routed = lensesFor(sha, base);
-  if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mjs --base ${base}`);
+  if (!routed) out.push(`lenses: git can't read ${sha} here; run node tools/loop/reviewers.mts --base ${base}`);
   else {
     out.push(text(routed));
     out.push(...routed.spot);
@@ -66,12 +66,12 @@ export function close(f, now = new Date()) {
   else if (!f.dry && latest(asked, sha)) keep(askedIn, asked, sha, 'closed', latest(asked, sha).says, now);
   const pretend = work ? standIns(work.message) : [];
   if (pretend.length && !latest(asked, sha)?.settled) out.push(`tell him what it was tried on: the hand-back says ${pretend.join(', ')}, so "it works" is not known for his phone yet`);
-  out.push('next: node tools/ci/push.mjs (its turn to go out? mark the pull request ready first: docs/ship-safety.md)');
+  out.push('next: node tools/ci/push.mts (its turn to go out? mark the pull request ready first: docs/ship-safety.md)');
   return out;
 }
 
 function main(argv) {
-  const f = {};
+  const f        = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   for (const l of close(f)) console.log(l);
 }

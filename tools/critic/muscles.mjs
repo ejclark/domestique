@@ -5,9 +5,9 @@
  * Plain code, free, about a second: the chart of the muscles can be right and the skin still wrong, since the color is thrown on from the front, the back and his outside. So
  * this repeats that throw for each triangle of the resting body and asks on which side of the bone the color lands.
  *
- *   node tools/critic/muscles.mjs [--root <checkout with src/lifter3d>]        exit 1 when more than FAR of a muscle's color lies on the wrong side
+ *   node tools/critic/muscles.mts [--root <checkout with src/lifter3d>]        exit 1 when more than FAR of a muscle's color lies on the wrong side
  *
- * Eyes, one helper: musclesPrompt() asks about place, outline and fibers and nothing else. clip.mjs --lift writes it beside its own ask, with the lift's muscles filled in.
+ * Eyes, one helper: musclesPrompt() asks about place, outline and fibers and nothing else. clip.mts --lift writes it beside its own ask, with the lift's muscles filled in.
  * How far to trust it: docs/critics.md, "The muscle's place". What it finds is told, it never closes the door.
  */
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -62,11 +62,9 @@ function lit({ PARTS, FLANK }, part, [x, y, z], n, fromOutside) {
 
 /**
  * For each limb muscle, how much of its color lies on the wrong side of the bone, in percent of its lit skin.
- * @param {{pos: Float32Array, index: ArrayLike<number>, rig: {head: (bone: string) => number[]}}} body at rest @param {{PARTS: object, FLANK: object}} chart
- * @param {{fromOutside?: boolean}} [o] false leaves out the picture from his side, as before it was drawn: the fault this check is for
- * @returns {{muscle: string, wrong: number}[]}
- */
-export function misplaced({ pos, index, rig }, chart, { fromOutside = true } = {}) {
+ * @param body at rest @param o false leaves out the picture from his side, as before it was drawn: the fault this check is for
+ * */
+export function misplaced({ pos, index, rig }                                                                                        , chart                              , { fromOutside = true }                          = {})                                    {
   const at = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], normals = new Float32Array(pos.length), faces = [];
   for (let t = 0; t < index.length; t += 3) {
     const v = [index[t], index[t + 1], index[t + 2]], p = v.map(at), n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
@@ -95,9 +93,9 @@ export const far = (rows) => rows.filter((r) => r.wrong > FAR).map((r) => `${r.m
 
 /**
  * The question for eyes. The same questions with two anatomy drawings beside them found the same faults, so it goes without.
- * @param {{dir: string, pictures: {name: string, what: string}[], lit: string, out: string}} o lit: the muscles that are colored, in words
+ * @param o lit: the muscles that are colored, in words
  */
-export const musclesPrompt = ({ dir, pictures, lit: colored, out }) => `Read only the files named here, nothing else on this machine.
+export const musclesPrompt = ({ dir, pictures, lit: colored, out }                                                                                   ) => `Read only the files named here, nothing else on this machine.
 
 From what you know of anatomy, recall where these real muscles lie: ${colored}, and their neighbours: where each starts and ends on the bone, where it is widest, what its outline does, which way its fibers run.
 
@@ -122,9 +120,8 @@ export const MUSCLES_VERSION = 1;
 
 /**
  * Its answer in lines, null when nobody was asked. It never throws: a reader on trial must not cost the other judge its receipt.
- * @param {string} raw @returns {{version: number, said: string[], knew: string[], broken?: true}|null}
- */
-export function readMuscles(raw) {
+ * */
+export function readMuscles(raw        )                                                                        {
   let a;
   try { a = JSON.parse(raw); } catch { a = { broken: true }; }
   if (a && !Array.isArray(a) && !a.broken && !Object.keys(a).length) return null;
@@ -132,8 +129,8 @@ export function readMuscles(raw) {
   return { version: MUSCLES_VERSION, said: a.muscles.map((m) => `${m?.says ?? m}${m?.where ? ` (${m.where})` : ''}`), knew: Array.isArray(a.knew) ? a.knew : [] };
 }
 
-/** The muscles these lifts light, in words; '' when none of them is a lift of the 3D lifter. @param {string[]} ids */
-export async function litBy(ids) {
+/** The muscles these lifts light, in words; '' when none of them is a lift of the 3D lifter. */
+export async function litBy(ids          ) {
   const { FILES, loadLifts } = await import('../../src/lifter3d/lifts/index.js');
   const known = ids.filter((id) => FILES.includes(id)), lifts = await loadLifts(known);
   return [...new Set(known.flatMap((id) => lifts[id].muscles))].map((m) => m.replaceAll('-', ' ')).join(', ');
@@ -145,7 +142,7 @@ async function main(argv) {
   const from = (p) => import(pathToFileURL(join(root, p)).href), [{ readBody }, chart] = await Promise.all(['tools/lifter3d/body.mjs', 'src/lifter3d/muscles.js'].map(from));
   const fromOutside = Boolean(chart.FLANK), rows = misplaced(await readBody(), chart, { fromOutside }), bad = far(rows);
   if (bad.length) process.exitCode = 1;
-  if (fromOutside && !throwHolds(readFileSync(join(root, 'src/lifter3d/lifter.js'), 'utf8'))) { process.exitCode = 1; bad.push('lifter.js throws the color on in another way now: bring lit() and THROW in tools/critic/muscles.mjs up to it, these numbers are of the old way'); }
+  if (fromOutside && !throwHolds(readFileSync(join(root, 'src/lifter3d/lifter.js'), 'utf8'))) { process.exitCode = 1; bad.push('lifter.js throws the color on in another way now: bring lit() and THROW in tools/critic/muscles.mts up to it, these numbers are of the old way'); }
   return [...rows.map((r) => `${r.muscle}: ${r.wrong.toFixed(1)}% on the wrong side`), '(upper arm and thigh only: forearm, calf, shoulder and trunk are not measured)', ...bad.map((b) => `✗ ${b}`)].join('\n');
 }
 

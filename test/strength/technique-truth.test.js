@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import '../../src/strength/look.js';
 import { MOVES } from '../../src/strength/technique.js';
-import { SHEETS, SOURCES, WAITING } from '../../src/strength/technique-sheets/index.js';
-import { LISTS } from '../../src/strength/technique-sheets/sources/index.js';
+import { SHEETS, WAITING } from '../../tools/strength/sheets.js';
+import { SOURCES, LISTS } from '../../tools/strength/sheet-sources/index.js';
 import { arm, dumbbell } from '../../src/strength/figure.js';
 import { EXERCISES } from '../../src/strength/library.js';
 import { misses, gaps, moments, benchMisses, padsOf } from './technique-truth.js';
@@ -41,7 +41,7 @@ test('no lift is drawn against its sheet', () => {
 
 test('the list of drawings to put right only shrinks', () => {
   const still = new Set(found.map(key));
-  assert.deepEqual(DEBT.map(key).filter((k) => !still.has(k)), [], 'drawn right now: node tools/strength/technique.mjs --prune');
+  assert.deepEqual(DEBT.map(key).filter((k) => !still.has(k)), [], 'drawn right now: node tools/strength/technique.mts --prune');
 });
 
 test('a sheet names its phases, its views, what each check protects and what backs it', () => {
@@ -126,10 +126,10 @@ test('with the leg attachment on, both lifts share one slope, high end at the le
 // ---- the ruler reads true ------------------------------------------------------------------
 
 /** The bench press with other arms: points in the picture for the wrist and the elbow at the bottom. */
-function bench({ wrist, elbow, start, hold } = {}) {
+function bench({ wrist, elbow, start, hold }                                                        = {}) {
   const m = MOVES['db-bench'];
   const cards = structuredClone({ start: m.cards.start.pose, bottom: m.cards.bottom.pose, up: m.cards.up.pose });
-  const put = (p, w, e) => { for (const s of ['near', 'far']) p.arms[s] = { ...arm(w, -1), free: Boolean(e), ...(e && { elbow: e }) }; };
+  const put = (p, w, e ) => { for (const s of ['near', 'far']) p.arms[s] = { ...arm(w, -1), free: Boolean(e), ...(e && { elbow: e }) }; };
   if (wrist) for (const k of ['bottom', 'up']) put(cards[k], wrist, elbow);
   if (start) put(cards.start, start);
   const { inset, ...bottom } = m.cards.bottom;

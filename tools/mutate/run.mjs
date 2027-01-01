@@ -5,22 +5,23 @@
  * tests that cover it. A planted bug the tests don't catch is a gap: the
  * tests run that code but don't pin what it does. Coverage can't see that.
  *
- *   node tools/mutate/run.mjs src/summary.js test/summary.test.js test/acceptance.test.js
+ *   node tools/mutate/run.mts src/summary.ts test/summary.test.ts test/acceptance.test.ts
  *
  * Prints each survivor with its line, then the score (caught / planted).
  * Deterministic: the same file gives the same mutants, so a fix shows up as
  * a survivor going away. The file is always restored, even on Ctrl-C.
  * Text inside quotes and template strings is skipped (wording isn't logic).
  * It doesn't flip arithmetic or ternaries, so a high score is a floor on the
- * gaps, not proof there are none. test/mutate-tool.test.js checks the tool itself.
+ * gaps, not proof there are none. test/mutate-tool.test.ts checks the tool itself.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { trouble } from '../ts/js.mjs';
 
 const [file, ...tests] = process.argv.slice(2);
 const limit = Number(process.env.MUTANTS ?? 400);
 if (!file || !tests.length) {
-  console.error('usage: run.mjs <src file> <test files...>');
+  console.error('usage: run.mts <src file> <test files...>');
   process.exit(2);
 }
 
@@ -88,7 +89,7 @@ try {
     copy[m.i] = m.next;
     writeFileSync(file, copy.join('\n'));
     // a mutant that breaks the syntax is caught by the parser, not the tests: don't count it
-    if (spawnSync(process.execPath, ['--check', file]).status !== 0) continue;
+    if (trouble(file)) continue;
     if (run()) survivors.push(m);
     else caught += 1;
   }

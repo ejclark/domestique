@@ -4,15 +4,17 @@
  * climbSvg() is the drawing alone, wide or tall, and the app puts its own question and way on under it. Pure: values in, an SVG
  * out. The lifter himself is handed in as { then, now }: a picture's address, 440 x 900 with a clear background, or an SVG.
  */
+import { dayWords } from '../finish-line.js';
+import { liftDay, localDay } from '../../day.js';
+
 const col = (name, hex) => `var(--fin-${name}, ${hex})`; // the page's day and night (strength-finish.css); on its own, night
 const INK = col('ink', '#dbe4f2'), MUTE = col('mute', '#8fa0c0'), PINK = col('now', '#e0559a'), HILL = col('hill', '#7d3c62'), LINE = col('line', '#a0527f'), SLATE = col('slate', '#55638a'), RULE = col('rule', '#22304f'), PLATE = col('plate', '#7f8fb8'), BAR = col('bar', '#aeb9d6'), CYAN = '#22d3ee';
 const DAY = 86400000;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b), ease = (x) => 0.5 - Math.cos(Math.PI * clamp(x, 0, 1)) / 2;
-const text = (x, y, s, size, { fill = INK, anchor = 'start', head = false, o = 1 } = {}) => `<text x="${+x.toFixed(1)}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-family="${head ? 'Space Grotesk' : 'Manrope'}, sans-serif" font-weight="${head ? 700 : 600}" opacity="${o}">${s}</text>`;
+const text = (x, y, s, size, { fill = INK, anchor = 'start', head = false, o = 1 }                                                              = {}) => `<text x="${+x.toFixed(1)}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-family="${head ? 'Space Grotesk' : 'Manrope'}, sans-serif" font-weight="${head ? 700 : 600}" opacity="${o}">${s}</text>`;
 /** The top of the scale, in percent. One scale from the first day to the last, so a week in January and one in February are drawn alike; only someone past it gets a longer one. */
 export const topOf = (more) => [40, 60, 80, 120, 160, 240, 320].find((n) => n >= more * 100) ?? 480;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], date = (t) => { const d = new Date(t); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
 
 /**
  * The two shapes. x0, x1: where day one and the last day stand; left, right: the drawing's edges; base: the ground; rise: how high
@@ -47,8 +49,8 @@ export function steps(view, end, g = SHAPES.wide) {
 }
 
 /**
- * The climb, built of his workouts, and the two of him. Day one's is only his shape, where he started: twelve weeks add millimetres
- * to a body, so two bodies side by side would show no change and hide the change there is (lifter-3d/growth.md). t: seconds since the page came up.
+ * The climb, built of the workouts, and one lifter on its last step, the start screen's own. He marks where today is and never how far anybody's body has
+ * come: a second one over day one read as a before and after (ADR 0096, 0099). t: seconds since the page came up.
  */
 function climb({ view, end, body, ahead = [] }, t, g) {
   const { top, x, y, now: nx, t1, home } = layout(view, end, g), pts = view.points, last = pts.at(-1), all = steps(view, end, g), n = pts.length, { x0, x1, base, slab, small } = g, label = base + small * 1.35, wide = (g.man * 440) / 900;
@@ -68,9 +70,9 @@ function climb({ view, end, body, ahead = [] }, t, g) {
   // under the climb, how many workouts made it; under the empty places, what they are
   const span = nx - x0, em = small / 34, count = span > 560 * em ? `${n} workouts, a step each` : span > 340 * em ? `${n} workouts` : '', later = x1 - nx > 520 * em && to.length ? text((nx + x1) / 2, label, 'still to come', small, { fill: MUTE, anchor: 'middle' }) : '';
   return `${scale}<path d="M${g.left} ${base} H${g.right}" stroke="${SLATE}" stroke-width="4"/>${open}${hill}${flag}
-  ${view.first ? '' : `<filter id="was-${g.w}"><feFlood flood-color="${SLATE}"/><feComposite in2="SourceAlpha" operator="in"/></filter><g filter="url(#was-${g.w})">${him(body.then, x0, all[0].top, span < wide * 0.95 ? 0.4 : 0.75)}</g>`}${him(body.now, view.first ? x0 : go, view.first ? all[0].top : gy, 1)}
-  ${text(x0, label, 'day one', small, { fill: MUTE, anchor: 'middle' })}${span > 150 * em ? text(Math.min(nx, g.right - 60 * em), label, date(last.at), small, { anchor: 'middle' }) : ''}
-  ${count && text((all[0].foot + nx) / 2, label, count, small, { anchor: 'middle' })}${later}${x1 - nx > 160 * em ? text(g.right, label, date(t1), small, { fill: MUTE, anchor: 'end' }) : ''}`;
+  ${him(body, view.first ? x0 : go, view.first ? all[0].top : gy, 1)}
+  ${text(x0, label, 'day one', small, { fill: MUTE, anchor: 'middle' })}${span > 150 * em ? text(Math.min(nx, g.right - 60 * em), label, dayWords(localDay(liftDay(last.at))), small, { anchor: 'middle' }) : ''}
+  ${count && text((all[0].foot + nx) / 2, label, count, small, { anchor: 'middle' })}${later}${x1 - nx > 160 * em ? text(g.right, label, dayWords(localDay(t1)), small, { fill: MUTE, anchor: 'end' }) : ''}`;
 }
 
 /** The one number and the line under it. Under 2% is inside the noise of one more rep on one lift: no number for that. */
@@ -117,10 +119,11 @@ function lifts(list, t, g) {
     return `${l.unit === 'lb' ? dumbbell(g.left + (30 + to * per) * k, cy, l.from, to, show(l, i), per, k) : strokes(g.left, cy, l.from, to, show(l, i), k)}${text(at, cy + 11, esc(short(l.name)), fit(short(l.name), g.right - long(l, 46) - 16 - at, 31, WORD_EM))}${num(l, g.right, cy + 15, 46, 'end')}`; }).join('');
 }
 
-/** @typedef {{view: object, end: number, name: string, grown: {name: string, unit: string, from: number, to: number|null}[], ahead?: number[], next: {day: string, focus: string}|null, body: {then: string, now: string}}} Finish */
+/** @typedef {{view: object, end: number, name: string, grown: {name: string, unit: string, from: number, to: number|null}[], ahead?: number[], next: {day: string, focus: string}|null, body: string}} Finish body: the lifter's picture */
+                                                                                                                                                                                                             
 
-/** The drawing alone, for the app. @param {Finish} d @param {'wide'|'tall'} shape @param {number} [t] seconds since the page came up; left out: everything in place */
-export function climbSvg(d, shape, t = 99) {
+/** The drawing alone, for the app. @param t seconds since the page came up; left out: everything in place */
+export function climbSvg(d        , shape               , t         = 99) {
   const g = SHAPES[shape], tall = shape === 'tall' && d.grown.length < 3 ? g.h - (3 - d.grown.length) * 82 - (d.grown.length ? 0 : 60) : g.h;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.w} ${tall}" class="finish-scene" data-shape="${shape}" role="img" aria-label="${esc(sayAll(d))}">${climb(d, t, g)}${number(d, t, g)}${lifts(d.grown, t, g)}</svg>`;
 }
@@ -132,8 +135,8 @@ export function sayAll(d) {
 
 const mic = (t) => `<g transform="translate(95 1008)"><circle r="${(46 + 5 * Math.sin(t * 3)).toFixed(1)}" fill="${CYAN}" opacity="0.2"/><g role="img" aria-label="microphone" stroke="#040a16" stroke-width="5" fill="none" stroke-linecap="round"><circle r="38" fill="${CYAN}" stroke="none"/><rect x="-8" y="-21" width="16" height="27" rx="8" fill="#040a16" stroke="none"/><path d="M-15 0 C-15 18 15 18 15 0 M0 14 L0 22"/></g></g>`;
 
-/** The whole wide page as one picture, for the TV. @param {Finish} d @param {number} [t] */
-export function finishScene(d, t = 99) {
+/** The whole wide page as one picture, for the TV. */
+export function finishScene(d        , t         = 99) {
   const g = SHAPES.wide;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" class="finish-scene"><rect width="1920" height="1080" fill="#040a16"/>
   <path d="M57 74 l9 9 l17 -20" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${text(99, 86, esc(d.name), 38)}

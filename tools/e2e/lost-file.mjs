@@ -3,7 +3,7 @@
  * one line, a button that loads again, never round and round. Found on Dec 27: a script refused by the host left "Start" on the screen, and it did nothing.
  * The page opens with some 280 files, and losing each takes a machine four minutes. The gate loses a dozen, of every kind: a sheet, each script the page
  * names, and modules from near and far down. All of them, after a change to the guard or to how the page loads (a quarter is a good minute):
- *   node tools/look/ask.mjs run tools/e2e/lost-files.mjs --part 1/4        and 2/4, 3/4, 4/4 beside it
+ *   node tools/look/ask.mts run tools/e2e/lost-files.mts --part 1/4        and 2/4, 3/4, 4/4 beside it
  */
 import { launch, Cdp, findChrome } from './run.mjs';
 import { pickDevices } from './devices.mjs';
@@ -15,15 +15,15 @@ const START = `(() => { const s = document.getElementById('start'), l = document
 const LEFT = `document.getElementById('pick').hidden || document.getElementById('start').getClientRects().length === 0`;
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 
-/** Which files are lost: the gate's dozen, or a part of all. @param {string[]} files in the order the page asked for them @param {string} html @param {{n: number, of: number}|null} part */
-export function pick(files, html, part = null) {
+/** Which files are lost: the gate's dozen, or a part of all. @param files in the order the page asked for them */
+export function pick(files          , html        , part                               = null) {
   if (part) return files.filter((_, i) => i % part.of === part.n - 1);
-  const name = (u) => new URL(u).pathname.slice(1), named = files.filter((u) => u.endsWith('.js') && html.includes(`src="${name(u)}"`)), sheets = files.filter((u) => /\.css/.test(u)), rest = files.filter((u) => /\.js/.test(u) && !named.includes(u));
+  const name = (u) => new URL(u).pathname.slice(1), named = files.filter((u) => u.endsWith('.js') && html.includes(`src="${name(u)}"`)), sheets = files.filter((u) => /\.css/.test(u)), rest = files.filter((u) => /\.[jt]s/.test(u) && !named.includes(u));
   return [sheets[0], sheets.at(-1), ...named, ...Array.from({ length: 7 }, (_, i) => rest[Math.round((i * (rest.length - 1)) / 6)])];
 }
 
-/** Has the page asked for the file yet? A lift's answers load behind the ready page, a moment after it, so the look waits a little: it still has to be asked for. @param {() => number} hits */
-export async function asked(hits, ms = 5000) {
+/** Has the page asked for the file yet? A lift's answers load behind the ready page, a moment after it, so the look waits a little: it still has to be asked for. */
+export async function asked(hits              , ms = 5000) {
   for (const end = Date.now() + ms; !hits() && Date.now() < end;) await new Promise((ok) => { setTimeout(ok, 50); });
   return hits() > 0;
 }
@@ -53,7 +53,7 @@ export const lostFileScenario = {
     await first.send('Network.setBypassServiceWorker', { bypass: true });
     await first.go(page);
     await first.waitFor(READY, 'the lifting page');
-    const files = [...new Set(first.requests.filter((u) => u.startsWith(base) && /\.(js|css)(\?|$)/.test(u)))];
+    const files = [...new Set(first.requests.filter((u) => u.startsWith(base) && /\.([jt]s|css)(\?|$)/.test(u)))];
     must(files.length > 60, `only ${files.length} files seen: the list is wrong`);
     const browser = await launch(findChrome()), cdp = await Cdp.open(browser.ws), bad = [], mine = pick(files, await first.evaluate(`fetch('strength.html').then((r) => r.text())`), part), left = [...mine];
     let again = 0;
@@ -77,8 +77,9 @@ export const lostFileScenario = {
       }));
       must(!bad.length, `${bad.length} of ${mine.length}, lost once, leave the page broken: ${bad.slice(0, 4).join('; ')}`);
       // one that stays lost, then comes back
-      for (const name of ['src/strength/main.js', 'src/strength/session.js']) {
-        const url = files.find((u) => short(u).split('?')[0] === name);
+      const own = ['src/strength/main.js', 'src/strength/session.js'], html = await first.evaluate(`fetch('strength.html').then((r) => r.text())`), [main] = [...html.matchAll(/<script type="module" src="([^"?]+)/g)].map((m) => m[1]);
+      for (const name of main === own[0] ? own : [main, html.match(/<link rel="modulepreload" href="([^"]+)"/)[1]]) { // bundled, they have other names: the page's own first script, and one it can't start without
+        const url = files.find((u) => short(u).split('?')[0] === name); must(url, `no ${name} among the files`);
         let times = Infinity;
         const p = await losing(cdp, device, url, () => times);
         await p.go(page);

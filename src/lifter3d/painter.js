@@ -1,4 +1,4 @@
-/** The other thread of painting.js: paints the picture it is asked for and hands it over without a copy. */
+/** The other thread of painting.ts: paints the picture it is asked for and hands it over without a copy. */
 import { PAINT } from './muscles.js';
 
 globalThis.onmessage = ({ data: name }) => {

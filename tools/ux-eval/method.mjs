@@ -23,10 +23,9 @@ export const methodFor = (rider) => (/-p\d+-r\d+$/.test(String(rider ?? '')) ? P
 
 /**
  * The effective sample of a round's rows.
- * @param {Array<{task: string, pass: any, method?: string}>} rows
- * @returns {{n: number, x: number, rows: number, panel: number}} n observations, x their summed pass share, panel the most panel rows on one task (0: none)
+ * @returns n observations, x their summed pass share, panel the most panel rows on one task (0: none)
  */
-export function effectiveSample(rows) {
+export function effectiveSample(rows                                                   )                                                      {
   const panels = new Map();
   let n = 0, x = 0;
   for (const r of rows) {

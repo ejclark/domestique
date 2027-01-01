@@ -3,7 +3,7 @@
  * on day paper), with a cloth headband whose tails follow the head.
  *
  * Three rules keep it calm:
- *   - It only paints. Every outline comes from anatomy.js, built on the joints
+ *   - It only paints. Every outline comes from anatomy.ts, built on the joints
  *     the move already solved; a look can't bend a limb or shift a weight.
  *   - One brushstroke means something: the stroke behind the weight is where
  *     it just was, so it says which way and how fast. No weight in the hand,
@@ -12,9 +12,9 @@
  *     identity, never a state. Its tails are the head's own last quarter
  *     second, so they stream when the body travels and hang when it is still.
  *
- * It is worn, not called: look.js puts inkSkin on, and every place that draws a
- * figure (cards, the rep loop, the way in, small panels) gets it from figure.js
- * body() and figure-views.js frontBody(). Pure: joints in, shapes out. The ink's
+ * It is worn, not called: look.ts puts inkSkin on, and every place that draws a
+ * figure (cards, the rep loop, the way in, small panels) gets it from figure.ts
+ * body() and figure-views.ts frontBody(). Pure: joints in, shapes out. The ink's
  * grain is fixed to the body, so nothing boils while it moves.
  */
 import { add, sub, mul, len, dumbbell } from './figure.js';
@@ -77,7 +77,7 @@ function torso(j) {
   ];
 }
 
-/** The figure from the side, in figure.js body()'s groups. told: grip, bar, band, load ({ near, far }), motion ({ sec, at(sec) }). */
+/** The figure from the side, in figure.ts body()'s groups. told: grip, bar, band, load ({ near, far }), motion ({ sec, at(sec) }). */
 function side(j, { tone = 'body', ...told } = {}) {
   if (told.facing) return frontInk(facing(j), { tone, ...told });
   if (tone === 'ghost') {
@@ -138,7 +138,7 @@ function before(id, told, prims) {
   return [...hands, ...placeStance(id, [...prims, ...hands])];
 }
 
-/** The look, for figure.js wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.js); before: what to see before the set. */
+/** The look, for figure.ts wear(). hand: the closed hand alone, for a weight drawn over the arm (getin.ts); before: what to see before the set. */
 export const inkSkin = { side, front: frontInk, mark, muscle, level, gear, goal, before, hand: (j, s, load) => hand(j, s, { grip: 'down', load, tone: s === 'far' ? 'far' : 'body' }) };
 
 /** The floor: one long stroke. */

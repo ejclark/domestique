@@ -1,4 +1,4 @@
-/** Fills the "Why Domestique" page from sources.js. The tagline and the menu open it (start-pages.js). */
+/** Fills the "Why Domestique" page from sources.ts. The tagline and the menu open it (start-pages.ts). */
 import { whyHtml } from './why.js';
 import { SOURCES } from './sources.js';
 

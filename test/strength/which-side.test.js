@@ -26,8 +26,8 @@ const CLAIMS = [
   ['front', /\b(?:standing|stand|start) on your (left|right) foot/gi],
   ['hand', /\bdumbbell in (?:the|your) (left|right) hand|\btake it in your (left|right) hand|\btake the dumbbell in your (left|right) hand|\bwith the (left|right) arm/gi],
 ];
-/** What a line claims, with whether it speaks of the second side. @param {string} text */
-export function claims(text) {
+/** What a line claims, with whether it speaks of the second side. */
+export function claims(text        ) {
   const turn = text.search(/\bswitch\b|\bpass it to\b/i);
   return CLAIMS.flatMap(([what, re]) => [...text.matchAll(re)].map((m) => ({ what, side: m.slice(1).find(Boolean).toLowerCase(), second: turn >= 0 && m.index > turn, words: m[0] })));
 }

@@ -6,15 +6,15 @@ export const STEP = { off: 0.00025, edge: 0.0005 };
 export const UNDER = 0.007, SLIDES = 0.024;
 export const under = (pos, i) => (Math.abs(pos[i * 3]) > 0.04 && pos[i * 3 + 1] > 1.18 ? SLIDES : UNDER);
 
-/** The file's bytes as numbers, or null when there is no tank for this body. @param {ArrayBuffer|null} bin @param {number} points */
-export function readTank(bin, points) {
+/** The file's bytes as numbers, or null when there is no tank for this body. */
+export function readTank(bin                  , points        ) {
   if (!bin || bin.byteLength !== points * 4) return null;
   const b = new Int8Array(bin), off = new Float32Array(points * 3), edge = new Float32Array(points);
   for (let i = 0; i < points; i++) { for (let k = 0; k < 3; k++) off[i * 3 + k] = b[k * points + i] * STEP.off; edge[i] = b[3 * points + i] * STEP.edge; }
   return { off, edge };
 }
-/** The triangles of the cloth, and those of the skin that are left to draw while he wears it. @param {Uint16Array} index the skin's triangles @param {Float32Array} edge @param {Float32Array} pos the body at rest */
-export function layers(index, edge, pos) {
+/** The triangles of the cloth, and those of the skin that are left to draw while he wears it. @param index the skin's triangles @param pos the body at rest */
+export function layers(index             , edge              , pos              ) {
   const cloth = [], skin = [];
   for (let i = 0; i < index.length; i += 3) {
     const t = [index[i], index[i + 1], index[i + 2]], e = t.map((p) => edge[p]);
@@ -30,10 +30,10 @@ const ARM = /^(cap|shoulder01|upperarm01|upperarm02|delt|trap|elbow)\.([LR])$/;
 const FROM = 1.15;
 /**
  * Which bones carry each point of the cloth, and how much: the skin's own shares with the arm's given to the collarbone, then evened out along the cloth, so a strap stays one smooth band from chest to back.
- * @param {{ pos: Float32Array, who: Uint8Array, how: Uint8Array, info: { bones: { name: string }[] } }} body @param {Uint16Array} cloth its triangles @param {number} [rounds] how far it is evened out
- * @returns {{ who: Uint8Array, how: Uint8Array }} four bones a point, as the skin has them; points that are not cloth keep the skin's
+ * @param cloth its triangles @param rounds how far it is evened out
+ * @returns four bones a point, as the skin has them; points that are not cloth keep the skin's
  */
-export function shares({ pos, who, how, info: { bones } }, cloth, rounds = 14) {
+export function shares({ pos, who, how, info: { bones } }                                                                                              , cloth             , rounds         = 14)                                       {
   const name = bones.map((b) => b.name), to = name.map((n, i) => { const m = n.match(ARM); return m ? name.indexOf(`clavicle.${m[2]}`) : n.startsWith('neck') ? name.indexOf('spine01') : i; }), mine = [...new Set(cloth)].filter((i) => pos[i * 3 + 1] > FROM), at = new Map(mine.map((i, k) => [i, k])), used = [...new Set(mine.flatMap((i) => [0, 1, 2, 3].map((k) => to[who[i * 4 + k]])))], slot = new Map(used.map((b, k) => [b, k])), wide = used.length;
   let W = new Float32Array(mine.length * wide), next = W.slice(); const beside = mine.map(() => new Set());
   mine.forEach((i, m) => { for (let k = 0; k < 4; k++) W[m * wide + slot.get(to[who[i * 4 + k]])] += how[i * 4 + k] / 255; });

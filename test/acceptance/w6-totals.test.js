@@ -2,8 +2,8 @@
  * W6, held-out v2 findings (metrics/findings.jsonl): F-44 the summary showed
  * no distance and no calories; F-45 past rides showed no sign of getting
  * fitter. Answer keys worked out from the stated rules: calories = kJ of work
- * (TrainingPeaks, ride-totals.js), miles from the app's speed estimate
- * (rates.js virtualMph), the fitness line from trend.js (3 rides, 14 days,
+ * (TrainingPeaks, ride-totals.ts), miles from the app's speed estimate
+ * (rates.ts virtualMph), the fitness line from trend.ts (3 rides, 14 days,
  * Buchheit's 3%). Read from the screens a blind rider sees where possible.
  */
 import { test } from 'node:test';

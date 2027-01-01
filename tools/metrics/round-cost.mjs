@@ -6,8 +6,8 @@
  * first task (Dec 20 process audit), so the agent count is the lever and
  * this ledger shows whether bigger batches and held-out slices pull it down.
  *
- *   node tools/metrics/round-cost.mjs --round "2026-12-19|9641149|blind" --agents 9 --tokens 1503213 [--part tuned] [--note "..."]
- *   node tools/metrics/round-cost.mjs --show [--json] totals per round date and commit
+ *   node tools/metrics/round-cost.mts --round "2026-12-19|9641149|blind" --agents 9 --tokens 1503213 [--part tuned] [--note "..."]
+ *   node tools/metrics/round-cost.mts --show [--json] totals per round date and commit
  *
  * --round is the rounds.jsonl key the agents scored (date|commit|method,
  * plus |heldout-vN), or that key plus |experts for an expert pass. --part
@@ -26,9 +26,9 @@ export const partOf = (round) => (/\|experts?$/.test(round) ? 'experts' : /\|hel
 
 /**
  * One ledger row, or throw with what's wrong.
- * @param {Record<string, string|boolean>} f flags: round, agents, tokens, part, slice, note
+ * @param f flags: round, agents, tokens, part, slice, note
  */
-export function costRow(f, now = new Date()) {
+export function costRow(f                                , now = new Date()) {
   const round = typeof f.round === 'string' ? f.round.trim() : '';
   if (!/^\d{4}-\d\d-\d\d\|/.test(round)) throw new Error('--round "<date|commit|method[|bank]>" (a rounds.jsonl key, or one plus |experts)');
   const agents = Number(f.agents), tokens = Number(f.tokens);
@@ -54,7 +54,7 @@ export function totals(rows) {
 }
 
 function main(argv) {
-  const f = {};
+  const f        = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
   const rows = existsSync(FILE) ? readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
   if (f.show && f.json) return console.log(JSON.stringify({ rounds: totals(rows), projected: rows.filter((r) => r.projected) }, null, 2));

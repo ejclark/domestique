@@ -1,6 +1,6 @@
 /**
- * Finds the goblet hold for the dialed dumbbell (src/lifter3d/dial-cup.js): node tools/lifter3d/cup.mjs [seed 1-3], 45 seconds. FROM='[..]' starts from numbers it printed before.
- * The thumbs come after, in cup-thumb.mjs.
+ * Finds the goblet hold for the dialed dumbbell (src/lifter3d/dial-cup.ts): node tools/lifter3d/cup.mts [seed 1-3], 45 seconds. FROM='[..]' starts from numbers it printed before.
+ * The thumbs come after, in cup-thumb.mts.
  * Tries hands, fingers, elbows and dumbbell at random, keeps what is better. Better: nothing in the metal, palms near the underside of the
  * top plate, fingertips hooked over its edge, the plate on his breastbone, wrists bent under 58 degrees, elbows beside him, the top under his chin.
  * Prints the numbers for CUP, in order: bell ahead and up, lean, turn, side, along, under, three bends, thumb, elbow (3), tilt, flat.

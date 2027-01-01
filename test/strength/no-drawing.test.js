@@ -1,4 +1,4 @@
-/** "Why is the old drawing still there?" The flat figure is only a thing to measure a lift by (card.js, film.js, getin.js, passage.js): no page can show it, and the 3D lifter stands wherever one is. */
+/** "Why is the old drawing still there?" The flat figure is only a thing to measure a lift by (card.ts, film.ts, getin.ts, passage.ts): no page can show it, and the 3D lifter stands wherever one is. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -29,7 +29,7 @@ test('what a page asks for a lift is a picture of the 3D lifter, or his name: ne
   for (const id of Object.keys(MOVES)) { const m = moveFor(id); for (const html of [stillPic(m), nearPic(m), frame(m), standIn(m, 0.2), standIn(m, 0.9), wrongIn(m)].filter(Boolean)) assert.doesNotMatch(html, /data-drawn|<(path|line|polyline|polygon|circle|ellipse)/, id); assert.equal(partFilm(id, AVOID_AT, { ask: { rounds: () => null, lesson: () => null } }).svg, undefined, id); }
   const ways = gearSvg(GEAR.find((g) => g.id === 'leg-positions')); assert.match(ways, /<image href="[^"]*leg-extension-start\.webp"[\s\S]*<image href="[^"]*leg-curl-[\w-]+\.webp"/, 'the two ways to use the leg attachment, with him on it');
 });
-test('the drawing carries a mark, so a browser finds it wherever it is, and says so (tools/e2e/lift-screens.mjs)', () => {
+test('the drawing carries a mark, so a browser finds it wherever it is, and says so (tools/e2e/lift-screens.mts)', () => {
   const m = moveFor('row'), press = moveFor('db-bench');
   for (const svg of [cardSvg(m, 1, {}), waySvg(moveFor('split-squat'), 0), filmOf('row').svg(1), angledSvg(press, 0.5)]) assert.match(svg, /<svg class="st-fig[^>]* data-drawn="1"/);
   const look = { asked: [], words: [], buttons: [], screen: 'rest', steps: [], avoid: [], onto: [], under: [], twice: [], cut: [], say: '', foot: '', left: 0, right: 0 };

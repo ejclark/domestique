@@ -1,6 +1,8 @@
 /** Bent-over row with an EZ bar: hips back, flat still back, the bar goes from the laces to the belly with the elbows close. */
-import { facing, swung, way, flat, legTo, hipsAt, hipOver, mix, clamp, SIDES, sign, unit, len, sub, add, mul } from './kit.js';
-import { glide, early, braced } from './family-pulls.js';
+import { swung, way, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, unit, len, sub, add, mul } from '../maths.js';
+import { glide, braced } from './family-pulls.js';
 
 const LEAN = -57, GRIP = 0.245, WIDE = 0.13; // GRIP: each hand on the bar, metres from its middle; it never slides
 /** One arm on a bar: the upper arm swings and opens, the forearm hangs from it and goes in to where the hand holds. */
@@ -14,10 +16,11 @@ export default {
   beat: { down: 2.2, turn: 0.2, up: 1.25, top: 0.3 },
   bench: null, kg: 20, gear: [{ kind: 'bar', hand: 'both', lies: true }], muscles: ['back'],
   work: (s) => { const j = s.joints.L; return clamp(0.4 + 0.6 * Math.abs(j.elbow[0] - j.shoulder[0]) / 0.25); },
-  pose(k, { push, breath }) {
-    const arms = {}, legs = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 });
-    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5, u), mix(4, 27, k), mix(1, 10.5, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
-    const pelvis = facing(LEAN - 3);
+  wrong: 'His chest swings up to help the bar.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const arms        = {}, legs        = {}, u = k ** 1.15, lean = LEAN + braced(k, { push, breath }, { give: 1.6 }) + 12 * wrong;
+    for (const s of SIDES) { arms[s] = onBar(s, mix(5, 96.5 - 20 * wrong, u), mix(4, 27, k), mix(1, 10.5 + 9 * wrong, k) + 6 * Math.sin(Math.PI * k)); legs[s] = legTo(s, flat(s, 0, WIDE, 12)); }
+    const pelvis = facing(LEAN - 3 + 7 * wrong);
     return { hips: hipsAt(hipOver([0, 0.0715], 0, 19), pelvis), pelvis, chest: facing(lean), head: facing(lean + 2), blades: glide(k, { from: -13, to: 19 }), arms, legs };
   },
   camera: {},

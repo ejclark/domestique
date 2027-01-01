@@ -8,7 +8,7 @@
  * Set up steps (out of the cradle to beside the feet, knees bent to pick it
  * up, stand on one foot); switching sides is "both feet down, then pass it
  * to the other hand"; the body is the dumbbell RDL's (HINGE in
- * rdl.js), its small knee bend on the standing leg; the
+ * rdl.ts), its small knee bend on the standing leg; the
  * Bottom card's back check is plain words and a phone on a stand (the old
  * phone-with-a-lens icon read as "film"). The Bottom card still shows the
  * hips level from above. Move file format: docs/strength-moves.md. Cues are
@@ -22,12 +22,12 @@ import { HINGE } from './rdl.js';
 // the kickstand (fix list r7): the back foot's toes touch the floor just behind the standing heel
 // (heel up, toes at x 91, the standing heel at 97) and stay there while the hips hinge, never a
 // lunge-length stride. The first side is the 3D lifter's: standing on the left foot, the
-// dumbbell in the right hand (test/strength/which-side.test.js); this flat figure can't show which is which.
+// dumbbell in the right hand (test/strength/which-side.test.ts); this flat figure can't show which is which.
 const KICK = [81.4, 167];
 const legs = () => ({ near: leg([101, 177], 0, -1), far: leg(KICK, 50, -1) });
 // the far arm hangs long with the dumbbell against the leg; the free near hand rests on the standing thigh,
 // so it can't look like it holds something
-const pose = (hip, lean, wrist, more = {}) => { const j = joints({ hip, lean, legs: legs(), arms: { near: arm(hip, 1), far: arm(hip, 1) } });
+const pose = (hip, lean, wrist , more = {}) => { const j = joints({ hip, lean, legs: legs(), arms: { near: arm(hip, 1), far: arm(hip, 1) } });
   return { hip, lean, head: more.head ?? 0, ...more, legs: legs(), arms: { near: arm(lerp2(hip, j.near.knee, 0.14 + 0.3 * (lean / 72)), 1), far: arm(wrist ?? onLegs({ hip, lean, legs: legs() }), 1) } }; };
 
 const start = pose(HINGE.tall.hip, HINGE.tall.lean);

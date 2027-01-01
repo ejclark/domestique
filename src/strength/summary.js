@@ -10,9 +10,8 @@ import { wentPast } from './limits.js';
 const OVER_MIN = 5;
 /**
  * Where the extra time went, in minutes that add up to it: their pace in sets, rests and changes, and what was neither. '' when near the plan.
- * @param {{minutes: number, spent?: ReturnType<import('./pace.js').Pace['spent']>}} sum
- */
-export function spentLine({ minutes, spent }) {
+ * */
+export function spentLine({ minutes, spent }                                                                          ) {
   const over = spent?.planned ? minutes - spent.planned : 0;
   if (over < OVER_MIN) return '';
   const stops = Math.min(over, Math.round(spent.stops / 60));
@@ -32,11 +31,13 @@ function setsText(rows, ex) {
 /**
  * What next time brings, as a mark and a word or two: read from across the room, where nextText is the whole sentence.
  * to: 'up' heavier or harder, 'more' the same weight and more reps, 'same', 'down' lighter.
- * @param {object} n progression.js nextTime() @param {object} ex @param {object[]} rows today's sets of it @param {number} [planned] how many sets it was to have @returns {{to: string, word: string}|null} null: not done today
+ * @param n progression.ts nextTime() @param rows today's sets of it @param planned how many sets it was to have @returns null: not done today
  */
-export function nextMark(n, ex, rows, planned = rows.length) {
+export function nextMark(n       , ex       , rows         , planned         = rows.length)                                  {
   if (!rows.length) return null;
   const load = (w) => (ex.load === 'band' ? BANDS[w] ?? 'band' : `${w} lb`);
+  if (n.by === 'reps') return { to: 'up', word: `${n.reps} reps a set` };
+  if (ex.climbs && n.action === 'hold') return { to: 'same', word: `${n.reps} reps a set` };
   if (n.action === 'up') return { to: 'up', word: load(n.weight) };
   if (n.action === 'max') return { reps: { to: 'more', word: `up to ${n.high} reps` }, tempo: { to: 'up', word: 'slower down' }, harder: { to: 'up', word: 'harder lift' }, set: { to: 'up', word: '1 more set' } }[n.stage] ?? { to: 'same', word: 'same' };
   if (n.why === 'missed') return { to: 'down', word: load(n.weight) };
@@ -48,20 +49,17 @@ export function nextMark(n, ex, rows, planned = rows.length) {
 
 /**
  * The muscles the lifts done trained, by the library's own lists: 'main', or 'helped' for one that no lift was for. A muscle no lift
- * lists isn't there: by areas, a squat lit the calves. @param {{ex: string, done: number}[]} lifts @returns {Record<string, 'main'|'helped'>}
- */
-function workedMuscles(lifts) {
+ * lists isn't there: by areas, a squat lit the calves. */
+function workedMuscles(lifts                              )                                  {
   const did = lifts.filter((l) => l.done).map((l) => EXERCISES[l.ex]);
   return { ...Object.fromEntries(did.flatMap((ex) => ex.also.map((m) => [m, 'helped']))), ...Object.fromEntries(did.flatMap((ex) => ex.muscles.map((m) => [m, 'main']))) };
 }
 
 /**
- * @param {{name?: string, items: object[]}} workout
- * @param {object[]} log Session.log
- * @param {object} kit
- * @param {{startedAt: number, endedAt: number, setsPlanned: number, awayMs?: number}} t awayMs: time the page was closed, not lifted
+ * @param log Session.log
+ * @param t awayMs: time the page was closed, not lifted
  */
-export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, awayMs = 0 }) {
+export function summarize(workout                                 , log         , kit       , { startedAt, endedAt, setsPlanned, awayMs = 0 }                                                                            ) {
   const work = log.filter((l) => l.kind === 'work');
   const next = nextForWorkout(workout, log, kit);
   const lifts = workout.items.map((it, k) => {
@@ -92,7 +90,7 @@ export function summarize(workout, log, kit, { startedAt, endedAt, setsPlanned, 
   };
 }
 
-/** A finished workout's lifts as they are kept: what was lifted and how many sets, beside the words the page shows. top and past: the heaviest, and whether it went past the plan (limits.js reads them). */
+/** A finished workout's lifts as they are kept: what was lifted and how many sets, beside the words the page shows. top and past: the heaviest, and whether it went past the plan (limits.ts reads them). */
 export const sessionLifts = (sum) => sum.lifts.map(({ ex, name, done, sets, nextText, top, past }) => ({ ex, name, done, sets, nextText, ...(top != null && { top }), ...(past && { past }) }));
 /** The same for a day marked done without the coach: its sets as planned, and labelled so. */
 export const plannedLifts = (workout) => workout.items.map((it) => ({ ex: it.ex, name: EXERCISES[it.ex].name, done: it.sets, sets: `${it.sets} planned` }));

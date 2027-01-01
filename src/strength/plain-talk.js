@@ -1,10 +1,10 @@
 /**
- * What people say to a trainer, where heard.js knows only the short commands: "racked it at nine", "bench is set, let's go", "no more
+ * What people say to a trainer, where heard.ts knows only the short commands: "racked it at nine", "bench is set, let's go", "no more
  * of these". An intent is a word that carries it and the few other words that may stand around it. Any word from outside, and
  * the line is about something else: "I'm done" is a set, "I'm done with the dishes" isn't. So nothing here is found inside a sentence.
  *
  * Every answer says how sure the words alone are. loose: a telling phrase in a line that has more in it. plain: they name the workout ("that's the set"), or can hardly be about
- * anything else. Without it ("done", "go ahead") they could be for anyone in the room, and room.js decides.
+ * anything else. Without it ("done", "go ahead") they could be for anyone in the room, and room.ts decides.
  */
 import { normal } from '../talk.js';
 import { parseHeard, numbersIn, HOW_MANY_BELLS } from './heard.js';
@@ -51,8 +51,8 @@ const PHRASES = [
   ['ready', ['ready', 'rest', 'paused'], /^((ok|okay|alright) )?(start|begin)$|^ready when (you|ya) are$|\bstart (it|me)( up| off)?$|\b((im|i am|yes|yep|yup|okay|all|now|and|feel|got|am|so am i|we are|were|up)( \w+)? ready|^ready|ready (to|for|when) (go|start|lift|roll|rumble|rip|rock|begin|the next|another|next|set|round|number|you)|(start|begin|do|hit|kick) (me|it|the|this|that|my|next|another)( \w+)? ?(set|off|one|up|round|go|countdown|now)|(im|i am|we can|you can|lets|going to|please|and) (starting|start|begin|beginning|going in|going now|go now)|(starting|beginning|going) (now|the set)|lets (go|lift|get (after|started|going|to)|do (this|it)|knock|roll|rock|hit|begin|start|move)|time to (lift|go|work)|lift time|(next|set|round) (set|one|two|three|four|number \w+) (lets go|go|im ready|ready|here)|here (goes|we go|i go)|fire it up|rock and roll|lfg|hit me|(on|under) the (bench|bar)$|in (my|both) hands$|picking (them|it) up|(bench|incline|weights?|equipment|dumb ?bells?|feet|everything|grip)s? (is |s |are )?(set|loaded|planted|in place|ready|good)|dialed in|locked in|strapped in|good to (go|start)|(caught|got) my (breath|wind|grip)|all (set|good|here)|standing by)\b/, /\b(not|arent|almost|nearly|back to|whats|what|how|heavy|light|more (rest|time)|need|home|out the door)\b/],
 ];
 
-/** What a phrase says, whatever else is in the line, or null. @param {string} t @param {string} at */
-function phrase(t, at) {
+/** What a phrase says, whatever else is in the line, or null. */
+function phrase(t        , at        ) {
   if (wordsOf(t).length > 13 || STORY.test(t.replace(TO_COACH, ' ')) || numbersIn(t).length > 2) return null;
   return PHRASES.find(([, when, has, not]) => (!when || when.includes(at)) && has.test(t) && !not?.test(t))?.[0] ?? null;
 }
@@ -118,10 +118,8 @@ const SWAP_AROUND = set('swap swapping switch switching trade out for with this 
 
 /**
  * What a line says to a trainer at this moment, or null.
- * @param {string} text @param {'ready'|'set'|'rest'|'checkin'|'paused'} at
- * @returns {{type: string, reps?: number, rir?: number, n?: number, weight?: number, plain: boolean}|null}
- */
-export function plainTalk(text, at) {
+ * */
+export function plainTalk(text        , at                                         )                                                                                                {
   const t = normal(text);
   const n = wordsOf(t).length;
   if (STOP.test(t)) return { type: 'pause', plain: true };
@@ -133,7 +131,7 @@ export function plainTalk(text, at) {
     if (NOT.test(i.allow ? t.replace(i.allow, ' ') : t) && !['undo', 'more', 'skiplift', 'finish', 'repeat', 'done', 'ready', 'skip'].includes(i.type)) continue;
     if (outside(t, i.around).length) continue;
     const count = numbersIn(t.replace(WHICH, ' ').replace(/\b(that|this|last|next|the|first|other|another|with) one\b/g, ' '));
-    if (count.length && !i.n && !['more', 'again', 'pause'].includes(i.type)) continue; // a number in it: heard.js reads those
+    if (count.length && !i.n && !['more', 'again', 'pause'].includes(i.type)) continue; // a number in it: heard.ts reads those
     if (count.length > 1) continue;
     const reps = i.n && count.length && count[0] >= 1 && count[0] <= 50 && Number.isInteger(count[0]) ? count[0] : null;
     if (i.n && LEFT.test(t) && reps !== null) continue; // "two left": what was left, not what was done
@@ -165,8 +163,8 @@ export function plainTalk(text, at) {
 /** A line that is about the number of pounds. */
 const POUNDS = /\b(pounds?|lbs?|pounders?|\d+s|weight)\b/;
 const WEIGHT_AROUND = set('grabbing bump drop take rather should switched swap pair write down up move pounds pound lbs lb set make use using want grabbed grab ones pounders from on instead go put switch change weight weights dumbbells dumbbell each hand side next sets stay stick start starting here out rest of the way');
-/** "I grabbed the 25 pound ones, I'll use those from now on": @returns {number|null} */
-export function plainWeight(text) {
+/** "I grabbed the 25 pound ones, I'll use those from now on": */
+export function plainWeight(text)              {
   const t = normal(text);
   const c = only(t);
   if (c !== null && c <= 15 && /\b(bump|add|up|down|more|less|drop|knock|take)\b/.test(t) && !/\bto\b/.test(t)) return null; // five more, not five
@@ -178,8 +176,8 @@ export const namesLifting = (text) => GYM.test(normal(text).replace(/\bset (it|t
 /** Somebody else's business, or said to somebody. */
 export const elsewhere = (text) => STORY.test(normal(text).replace(TO_COACH, ' '));
 
-/** Yes and no, as people say them: the whole line, so "yes good boy" and "no it shouldn't" are neither. @returns {'yes'|'no'|null} */
-export function yesNo(text) {
+/** Yes and no, as people say them: the whole line, so "yes good boy" and "no it shouldn't" are neither. */
+export function yesNo(text)                  {
   const t = normal(text);
   if (!t || wordsOf(t).length > 9 || wordsOf(t).some((w) => !ANSWER.has(w))) return null;
   if (/\bdidnt miss\b/.test(t)) return 'yes';
@@ -189,7 +187,7 @@ export function yesNo(text) {
 const ANSWER = set(`lot full whole thing there came up couldnt them afraid had stop early failed before end unfortunately way close even make lost nailed affirmative hundred percent hit one yes yeah yep yup sure no nope nah not quite really almost i did didnt do hit hits got get have had made make them em it that was is for to you your coach sir maam all of every each one last two few couple the a rep reps single missed miss
   short by finish finished correct right uh huh bet course definitely absolutely mhm negative but thanks thank ok okay oh well so this time my yours meant`);
 
-/** Everything a line can be told to do here: the short commands first (heard.js), as long as nothing else is in the line, then plain talk. */
+/** Everything a line can be told to do here: the short commands first (heard.ts), as long as nothing else is in the line, then plain talk. */
 export function meantFor(said0, at) {
   const text = said0.replace(/\bwraps\b/gi, 'reps').replace(/\b(the|that|this|my) sat\b/gi, '$1 set'); // as recognisers write them
   const t = normal(text);
@@ -211,8 +209,8 @@ export function meantFor(said0, at) {
   return { ...cmd, plain };
 }
 
-/** Is somebody else talking about lifting: a class on the TV, a friend asking about reps? @param {string} text */
-export const gymTalk = (text) => GYM.test(normal(text));
+/** Is somebody else talking about lifting: a class on the TV, a friend asking about reps? */
+export const gymTalk = (text        ) => GYM.test(normal(text));
 
 /** Hardly said about anything but lifting. */
 const SURELY = /\b(sets|reps?|this set|dumb ?bells?|bar ?bells?|lifting|exercises?|workouts?|warm ?ups?|curls?|squats?|deadlifts?|lunges?|tempo|range of motion|biceps?|triceps?|pecs?|lats?|delts?|glutes?|quads?|hamstrings?|calves|abs|forearms?|to failure|soreness|bench press(es)?|creatine|cardio|heavier|lighter|muscles?)\b/;
@@ -227,18 +225,18 @@ const TO_YOU = /^((ok|okay|so|hey|and|um|well|alright|oh|now|yeah|also|but) )*(w
 const MINE = /\b(i|im|ive|ill|id|my|me|this|these|that|it)\b/;
 const OTHERS = /\b(he|she|they|hes|shes|theyre|his|her|their|him|we|our|mom|dad|honey|babe|guys|everybody|everyone|kids?)\b/;
 
-/** Does it sound like something said to a trainer: about my body, this lift or the training? @param {string} text */
-export function aboutLifting(text) {
+/** Does it sound like something said to a trainer: about my body, this lift or the training? */
+export function aboutLifting(text        ) {
   const t = normal(text);
   const n = wordsOf(t).length;
   return n >= 3 && n <= 40 && LIFTING.test(t) && (TO_YOU.test(t) || MINE.test(t)) && !OTHERS.test(t);
 }
 
-/** Likelier about the rest of life than about this workout. @param {string} text */
-export const aboutLife = (text) => LIFE.test(normal(text));
+/** Likelier about the rest of life than about this workout. */
+export const aboutLife = (text        ) => LIFE.test(normal(text));
 
-/** So clearly about lifting that nobody has to be asked: "my back is on the lease" has the words too. @param {string} text */
-export function surelyLifting(text) {
+/** So clearly about lifting that nobody has to be asked: "my back is on the lease" has the words too. */
+export function surelyLifting(text        ) {
   const t = normal(text);
   return aboutLifting(text) && !LIFE.test(t) && (SURELY.test(t) || FEELS.test(t) || TO_YOU.test(t));
 }

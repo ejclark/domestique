@@ -4,11 +4,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage } from '../src/strength/store.js';
 import { asker, markOf, mayForget, onlyHere, signedIn, sync } from '../src/home/sync.js';
 import { doubt, homeWay } from '../src/home/follow.js';
-import { leave, pageHtml, roundLine, takeCard } from '../src/home/page.js';
+import { leave, pageHtml, roundLine } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';
@@ -19,7 +21,7 @@ const no = (status) => new Response('{}', { status });
 const dead = () => { throw new TypeError('Failed to fetch'); };
 
 /** A pretend device with rides 0 to n-1; answer(method, which) may stand in for the home's answer, which: the ride's number. Taking a row off fails the test. */
-async function device(h, n = 0, answer = () => null) {
+async function device(h, n = 0, answer                       = () => null) {
   const storage = memoryStorage();
   const store = { ride: memoryRows(), lift: memoryRows() };
   const purge = store.ride.remove;
@@ -41,7 +43,7 @@ async function device(h, n = 0, answer = () => null) {
   d.only = async () => onlyHere(await d.list(), d.mark()).map((r) => (r.id - T) / 1e7).sort();
   /** The door's button and the page, as opened after that round, or later without one. */
   /** The browser gives this site no more room: a note may be written over, but never longer than it was then. bare: also none was kept free before. */
-  d.full = ({ bare = false } = {}) => { if (bare) { const { spare, ...m } = d.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; };
+  d.full = ({ bare = false }                     = {}) => { if (bare) { const { spare, ...m } = d.mark(); storage.setItem(K.homeMark, JSON.stringify(m)); } const set = storage.setItem.bind(storage); const most = (storage.getItem(K.homeMark) ?? '').length; storage.setItem = (k, v) => { if (v.length > Math.max(most, (storage.getItem(k) ?? '').length)) throw new DOMException('no room', 'QuotaExceededError'); set(k, v); }; };
   d.door = (round = null) => homeWay({ home: HOME }, me, d.mark(), round, (d.mark().at ?? 0) + 1000);
   d.page = async (o) => { const l = await d.list(); return pageHtml({ where: { home: HOME }, me, mark: d.mark(), counts: { ride: l.ride.length, lift: l.lift.length }, said: '', at: '', only: onlyHere(l, d.mark()), ...o }); };
   for (let i = 0; i < n; i++) await rows.ride.put(ride(i));

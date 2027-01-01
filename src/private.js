@@ -18,8 +18,8 @@ const WORDS = /\b(cards?|accounts?|codes?|passcodes?|zipcodes?|pass ?words?|addr
 const PLACE = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty) ((?!(the|a|an|my|this|that|on|of|then|leg|more|reps?|sets?|seconds?|minutes?|pounds)\b)\w+ ){1,3}(street|road|avenue|lane|boulevard|drive|court)\b/;
 const MAIL = /\S@\S|\b(at|dot) \w+ dot (com|net|org|edu|gov|io|co|uk|de)\b|\bat \w+(mail|look|cloud)\b/;
 
-/** The runs of numbers in a line, as they would be written: "four four one twenty five" is ['4', '4', '1', '25']. @param {string} text @returns {string[][]} */
-export function runs(text) {
+/** The runs of numbers in a line, as they would be written: "four four one twenty five" is ['4', '4', '1', '25']. */
+export function runs(text        )             {
   const out = [[]];
   let open = null; // a number still being said: "twenty" may go on as "twenty five", "one" as "one hundred"
   let times = 1;
@@ -51,8 +51,7 @@ function long(run) {
   return run.length > 3 || run.join('').length > 6;
 }
 
-/** @param {string} text @returns {boolean} */
-export function isPrivate(text) {
+export function isPrivate(text        )          {
   const t = text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9@.]+/g, ' ').replace(/\.(?!\w)/g, ' ').replace(/ +/g, ' ').trim();
   return WORDS.test(t) || PLACE.test(t) || MAIL.test(t) || runs(text).some(long);
 }

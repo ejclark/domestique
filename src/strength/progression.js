@@ -5,7 +5,7 @@
  * next weight the kit can actually set (2.5 lb dumbbell steps to 25, then
  * 5; the EZ bar by plate pairs) and drop to the bottom of the range.
  * Otherwise keep the weight and aim for one more rep, up to the top.
- * The last set of a lift is open (build-up.js): as many as they can, leaving their usual one or two. Two over the top there takes
+ * The last set of a lift is open (build-up.ts): as many as they can, leaving their usual one or two. Two over the top there takes
  * the next step, whatever the first sets were asked for (the owner, Dec 24: "the natural organic point to get that feedback").
  * Every set under the bottom of the range starts one step lighter next time: with silence as the normal answer, nothing else would.
  * But a new weight that comes within two reps of it gets a second go, judged by the sets done at it: a lighter set after a short one
@@ -30,7 +30,7 @@
  *   2. tempo: lower over 3 seconds, back to the bottom of the range;
  *   3. harder: move to the lift's harder variant (a single-leg or 1½-rep
  *      version, or the EZ bar, which loads to about 195 lb), restoring load
- *      (harder-variant); only to one that is safe alone (library.js
+ *      (harder-variant); only to one that is safe alone (library.ts
  *      SAFE_ALONE), so presses and rows have none;
  *   4. set: with no harder variant, add a set, up to 5 (add-set).
  * Bands climb medium band → heavy → both before the ladder.
@@ -66,21 +66,39 @@ function steppedDown(item, sets, ex, kit) {
   const after = sets.slice(own.length);
   if (!own.length || !after.length || sets[own.length - 1].weight !== item.weight) return false;
   const one = prevWeight(ex, kit, item.weight);
-  const step = item.weight - one < 1 ? prevWeight(ex, kit, one) : one; // as the workout steps (buddy-plan.js lighterTo)
+  const step = item.weight - one < 1 ? prevWeight(ex, kit, one) : one; // as the workout steps (buddy-plan.ts lighterTo)
   return own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR && after.every((s) => s.weight === step && s.reps >= item.low);
+}
+
+/** Reps left on every set but the last before a bodyweight lift gets a rep more; the last one may end with one fewer. */
+const ROOM = 2;
+/**
+ * Next time for a lift that climbs by reps (library.ts climbs): all its sets got the number with room to spare, and each gets one more; one rep short
+ * somewhere, the same number again; further off, one above the fewest. Nothing said about reps left counts as room, as everywhere. At the top of
+ * the range the usual ladder goes on without its first rung: slower lowering, then a fifth set. Slow lowerings (`lower`) are no reps of it.
+ */
+function climbReps(item, sets, ex) {
+  const own = sets.filter((s) => !s.lower), aim = item.reps ?? item.low, asked = item.asked ?? item.sets ?? sets.length;
+  const hold = (reps, why) => ({ action: 'hold', weight: 0, reps: Math.max(item.low, Math.min(item.high, reps)), from: 0, why });
+  if (own.length * 2 < asked) return hold(aim, 'short');
+  if (own.some((s) => s.unsure || s.cut)) return hold(aim, sets.some((s) => s.unsure) ? 'unsure' : 'short');
+  const fewest = Math.min(...own.map((s) => s.reps));
+  if (own.length < sets.length || own.length < asked || fewest < aim) return hold(Math.min(aim, fewest + 1), 'short');
+  if (own.some((s, k) => s.rir != null && s.rir < (k === own.length - 1 ? ROOM - 1 : ROOM))) return hold(aim, 'too-close');
+  if (aim < item.high) return { action: 'up', weight: 0, reps: aim + 1, from: 0, by: 'reps' };
+  return { action: 'max', weight: 0, from: 0, reps: item.low, stage: ceilingStage({ tempo: false, ...item, high: CEILING.high, sets: asked }, ex) };
 }
 
 /**
  * What to do next time with one lift.
- * @param {{ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}} item the plan for the lift
- * @param {{reps: number, weight: number, rir: number|null, unsure?: boolean}[]} sets this session's working sets of it
- * @param {object} kit
- * @returns {{action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, held?: boolean, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number}}
- */
-export function nextTime(item, sets, kit) {
+ * @param item the plan for the lift
+ * @param sets this session's working sets of it
+ * */
+export function nextTime(item                                                                                         , sets                                                                      , kit       )                                                                                                                                                                                                                                                                {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
+  if (ex.climbs === 'reps') return climbReps(item, sets, ex);
   const rirLow = item.assume ? item.rir[0] : RIR_FLOOR[ex.kind][0]; // under what they go for, by their own word
   const topAll = sets.every((s) => s.reps >= item.high);
   // the last set goes as far as it can with 1 or 2 left, so 1 there is the plan working, however many they keep on the others
@@ -93,7 +111,7 @@ export function nextTime(item, sets, kit) {
   const hold = { action: 'hold', weight: from, reps: Math.min(item.high, Math.max(item.low, fewest + 1)), from, why: tooClose ? 'too-close' : 'short' };
   const up = ex.load === 'body' ? null : nextWeight(ex, kit, from);
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
-  const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.js)
+  const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.ts)
   if (half && steppedDown(item, sets, ex, kit)) return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
@@ -127,10 +145,8 @@ export function nextTime(item, sets, kit) {
 /**
  * Next time for every lift in a workout, from a session log. After a day an area was pushed to the end twice, its lifts
  * keep their weight next time; a lift made lighter today because something hurt keeps the numbers it had.
- * @param {{items: object[]}} workout
- * @param {{kind: string, ex: string, reps: number, weight: number, rir: number|null}[]} log
- */
-export function nextForWorkout(workout, log, kit) {
+ * */
+export function nextForWorkout(workout                  , log                                                                              , kit) {
   const hard = hardAreas(log);
   return workout.items.map((it) => {
     const sets = log.filter((l) => l.kind === 'work' && l.ex === it.ex);
@@ -148,10 +164,9 @@ export function nextForWorkout(workout, log, kit) {
  * guesses, and any ceiling rung taken (a widened top, tempo, added sets).
  * A move to a harder variant leaves a pointer (to) on the old lift and
  * starts the new one at a guess, the day's own range, normal tempo.
- * @returns {Record<string, object>}
- */
-export function liftUpdates(workout, next) {
-  const out = {};
+ * */
+export function liftUpdates(workout, next)                        {
+  const out        = {};
   workout.items.forEach((it, k) => {
     const n = next[k];
     if (!n || n.action === 'none') return;

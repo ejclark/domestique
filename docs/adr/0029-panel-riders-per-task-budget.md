@@ -19,7 +19,7 @@ over budget with no rider reading any heavier text per task: the unit
 measured batch size, not prompt weight.
 
 ## Decision
-- `round.mjs prep --panel N` (default 3): each tuned and held-out batch gets
+- `round.mts prep --panel N` (default 3): each tuned and held-out batch gets
   one panel agent whose prompt (`panelPrompt`, one exported function with a
   test) answers the batch as N riders in turn, each with a reading habit
   (A skims, B reads every word, C is impatient), varying wording and ease and
@@ -62,7 +62,7 @@ measured batch size, not prompt weight.
 ## Amendment (Dec 20, independent review ab0f8b9)
 The architect and ux-research lenses found the panel counted as if each
 rider were independent, and the check unable to see shared judgment.
-- Panel riders' rows are method `blind-panel` (`tools/ux-eval/method.mjs`);
+- Panel riders' rows are method `blind-panel` (`tools/ux-eval/method.mts`);
   the separate rider stays `blind`. Every reader keys both as blind (one
   round, `date|commit|blind`), but intervals use the effective sample: per
   task, a panel's riders are one observation. `rounds.jsonl` records

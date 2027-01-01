@@ -21,7 +21,7 @@ test('Q: my hands are empty. Does the picture say so too? A picture of its own f
     assert.equal(/data-turned="true"/.test(stepPic(at)), r.front === 'right', 'the other foot in front: he is the other way round');
   });
 });
-test('Q: he learned another way to kneel. Are the pictures still him? (node tools/lifter3d/position-stills.mjs --check)', async () => assert.deepEqual(await stale(), []));
+test('Q: he learned another way to kneel. Are the pictures still him? (node tools/lifter3d/position-stills.mts --check)', async () => assert.deepEqual(await stale(), []));
 test('Q: no 3D on this machine. Does the picture go along with me, and do the words fit it?', async () => {
   storage.clear(); await open(mock, '#position-split-squat');
   const pic = () => /([\w-]+)\.webp/.exec($('position-fig').innerHTML)?.[1];

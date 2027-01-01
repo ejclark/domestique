@@ -20,22 +20,22 @@ export const REBUILD = {
   short: 'by feel', // where a row has room for one word: the trace's pill, a countdown's
 };
 
-/** The pill under a status: which way and how far. @param {'up'|'down'} dir @param {number} gap @param {string} unit */
-export const pillWords = (dir, gap, unit) => (dir === 'up' ? `\u25B2 ${gap} ${unit} more` : `\u25BC ${gap} ${unit} less`);
+/** The pill under a status: which way and how far. */
+export const pillWords = (dir             , gap        , unit        ) => (dir === 'up' ? `\u25B2 ${gap} ${unit} more` : `\u25BC ${gap} ${unit} less`);
 
 /**
  * The coached row's words for where you are against the target: one plain
  * direction first, the zone second (F-40: "Z3 Tempo" over "target Z5" read
  * as an error to a beginner, not as "go harder").
- * @param {{dir: 'up'|'down'|'ok'|null, gap: number, unit: string, hot?: object|null, ceiling?: boolean, capped?: boolean}} s
- *   hot: heart-guard.js hotHeart; ceiling: a rest or cool-down, where easier is fine; capped: heart rate
+ * @param s
+ *   hot: heart-guard.ts hotHeart; ceiling: a rest or cool-down, where easier is fine; capped: heart rate
  *   came down from near max at this band (coach.pushHeld), so the voice asks for no push (P-192) and the
  *   row doesn't either (P-210: "▲ 40 W more" under a silent coach)
- * @returns {{say: string, sayDir: string, pill: string|null, pillDir: string, act: boolean, short?: string}|null}
+ * @returns
  *   say: the status line; pill: the push cue under it (null when the status says it all); short: a
  *   one-word state where a row shows no status line (a countdown)
  */
-export function coachedWords({ dir, gap, unit, hot = null, ceiling = false, capped = false }) {
+export function coachedWords({ dir, gap, unit, hot = null, ceiling = false, capped = false }                                                                                                                  )                                                                                                       {
   const hrRow = unit === 'bpm'; // the heart-rate row is already named, so "near max" alone
   if (hot?.kind === 'ease') {
     const to = hot.to;

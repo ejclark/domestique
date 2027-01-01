@@ -7,7 +7,7 @@
  * end (the handle hangs down between them), elbows pointing up, the
  * dumbbell lowered behind the head until the forearms are about level.
  * Move file format: docs/strength-moves.md. Cues are standard coaching
- * cues, not trial results (no source in sources.js covers form).
+ * cues, not trial results (no source in sources.ts covers form).
  *
  * Fixed dumbbells only (coach r4: an adjustable one held on end overhead
  * needs its lock checked every set). The way in and out never swing the
@@ -76,7 +76,7 @@ export default {
   kit: () => benchSeat(BENCH),
   // behind the head it shows dim, the way far-side things do, so it stays in sight
   // (the loop keeps one color all the way: a dumbbell that dims halfway reads as a flash)
-  hold: (j, card, { loop = false } = {}) => ({ near: cupped(j.near.wrist, { tilt: tiltOf(j), faint: !loop && (card === 'bottom' || card === 'mistake') }), far: [] }),
+  hold: (j, card, { loop = false }                     = {}) => ({ near: cupped(j.near.wrist, { tilt: tiltOf(j), faint: !loop && (card === 'bottom' || card === 'mistake') }), far: [] }),
   cards: {
     setup: {
       // three full-size steps (fix list r7): riders couldn't see how the dumbbell got to the chest. Each step is

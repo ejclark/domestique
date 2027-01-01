@@ -3,7 +3,7 @@
  * Fold docs/ux-scores.csv into metrics/rounds.jsonl: one row per UX round
  * (date, commit, method), appended once; rows already there are kept.
  *
- *   node tools/metrics/rounds.mjs [--dry] [--explicit '{"heldout-v4":{"size":15,"slice":true}}']
+ *   node tools/metrics/rounds.mts [--dry] [--explicit '{"heldout-v4":{"size":15,"slice":true}}']
  *
  * Fields: see metrics/README.md. Dependency-free.
  */
@@ -21,10 +21,9 @@ const FILE = new URL('../../metrics/rounds.jsonl', import.meta.url);
 /**
  * The held-out bank a task id belongs to: `heldout-vN` for `hvN-*`,
  * `heldout` for `ho-*`, '' for a tuned task. One function so every reader of
- * the ledger folds ids the same way (round.mjs report uses it too).
- * @param {string} id
- */
-export function heldoutOf(id) {
+ * the ledger folds ids the same way (round.mts report uses it too).
+ * */
+export function heldoutOf(id        ) {
   const s = String(id || '');
   const v = /^hv(\d+)-/.exec(s);
   return v ? `heldout-v${v[1]}` : s.startsWith('ho-') ? 'heldout' : '';
@@ -32,7 +31,7 @@ export function heldoutOf(id) {
 
 /**
  * Rounds from score rows: pass rate overall and per persona, its 95%
- * adjusted Wald interval (`pass_ci95`, tools/ux-eval/stats.mjs), mean ease
+ * adjusted Wald interval (`pass_ci95`, tools/ux-eval/stats.mts), mean ease
  * (SEQ), and which ease wording the riders saw (`scale`: `seq` for the
  * standard Single Ease Question, `legacy` for our older "how easy was it to
  * find" wording) when `scaleOf` can tell.
@@ -40,21 +39,19 @@ export function heldoutOf(id) {
  * (`slice: true`, `slice_of`: the bank's size), so its score is never read
  * as the full set's. Panel rows (method blind-panel, ADR 0029) fold into
  * their blind round; the round records `panel` (riders per agent), `n_eff`
- * (observations: a task's panel riders count once) and, from round.mjs
+ * (observations: a task's panel riders count once) and, from round.mts
  * report --log, `agents` and the `independence` check, and `pass_ci95` is
  * drawn on the effective sample (review ab0f8b9). Bank size is recorded, not guessed (review 8104a0e):
- * `explicit[bank]` ({size, slice, date, commit}: what round.mjs report --log
+ * `explicit[bank]` ({size, slice, date, commit}: what round.mts report --log
  * knows; slice applies to that date and commit's round only), else
- * `bankSize(bank)` (tools/ux-eval/bank-size.mjs: tasks.json for the tuned
+ * `bankSize(bank)` (tools/ux-eval/bank-size.mts: tasks.json for the tuned
  * bank, recorded `bank_size` rows for held-out banks); a round sized that
  * way carries `bank_size` and an explicit `slice` true or false. Only a bank
  * with no recorded size falls back to the most distinct tasks any round of
  * it scored (legacy banks, each ran in full before slices existed).
- * @param {string} csv text of docs/ux-scores.csv
- * @param {{scaleOf?: (commit: string) => 'seq'|'legacy'|null, bankSize?: (bank: string) => number|null, explicit?: Record<string, {size?: number, slice?: boolean, agents?: number, panel?: number, independence?: object}>}} [o]
- * @returns {object[]}
- */
-export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null, explicit = {} } = {}) {
+ * @param csv text of docs/ux-scores.csv
+ * */
+export function roundsFromCsv(csv        , { scaleOf = () => null, bankSize = () => null, explicit = {} }                                                                                                                                                                                                                    = {})          {
   const [head, ...lines] = csv.trim().split('\n');
   const cols = head.split(',');
   const groups = new Map();
@@ -83,7 +80,7 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
     const size = recorded ?? seen.get(bank);
     const isSlice = mine && typeof ex.slice === 'boolean' ? ex.slice : distinct(rs) < size;
     const slice = recorded ? { bank_size: recorded, slice: isSlice, ...(isSlice ? { slice_of: recorded } : {}) } : isSlice ? { slice: true, slice_of: size } : {};
-    const by_persona = {};
+    const by_persona        = {};
     for (const r of rs) {
       const p = (by_persona[r.persona] ??= { n: 0, pass: 0 });
       p.n++;
@@ -103,9 +100,9 @@ export function roundsFromCsv(csv, { scaleOf = () => null, bankSize = () => null
 
 /**
  * Which ease wording a round scored at `commit` saw: `seq` when the commit
- * descends from the first one whose seq.mjs carried the standard SEQ stem
+ * descends from the first one whose seq.mts carried the standard SEQ stem
  * (found with git's pickaxe, so a rebase can't stale it), else `legacy`;
- * null where git can't say. A round rendered with `render.mjs --seq legacy`
+ * null where git can't say. A round rendered with `render.mts --seq legacy`
  * after the switch is mislabelled `seq`: say so in its note.
  */
 export function gitScaleOf(cwd = new URL('../../', import.meta.url).pathname) {
@@ -121,7 +118,7 @@ export function gitScaleOf(cwd = new URL('../../', import.meta.url).pathname) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const have = new Set(existsSync(FILE) ? readFileSync(FILE, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).round) : []);
   const { sizes: known } = loadSizes();
-  const i = process.argv.indexOf('--explicit'); // round.mjs report --log: {bank: {size, slice}} for the round it logs
+  const i = process.argv.indexOf('--explicit'); // round.mts report --log: {bank: {size, slice}} for the round it logs
   const explicit = i > 0 ? JSON.parse(process.argv[i + 1]) : {};
   const fresh = roundsFromCsv(readFileSync(CSV, 'utf8'), { scaleOf: gitScaleOf(), bankSize: (b) => sizeOf(b, known), explicit }).filter((r) => !have.has(r.round));
   if (process.argv.includes('--dry')) fresh.forEach((r) => console.log(JSON.stringify(r)));

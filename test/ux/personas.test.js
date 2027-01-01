@@ -1,5 +1,5 @@
 /**
- * The blind-rider panel: the persona library (tools/ux-eval/personas.mjs),
+ * The blind-rider panel: the persona library (tools/ux-eval/personas.mts),
  * rendering one task for several personas, and the default mixed batches.
  * A persona may never change what a task assumes the rider knows, and no
  * prompt may carry its key.

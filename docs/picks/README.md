@@ -14,7 +14,7 @@ Three roads, quickest first. Times are from a copy of the laptop's server and a 
 |---|---|---|
 | `tv.show(...)` run in that tab | anything already there, or a drawing or mock-up of a few KB | 0.03 to 0.5 s |
 | a file put in the page's box, "Hand files to the big screen" | clips and whole pages, up to 3.8 MB a call | 0.2 s for a 2 MB clip |
-| `pick.mjs`, by a push | when nobody can reach the tab | as soon as the laptop has the push (it looks every 5 s) |
+| `pick.mts`, by a push | when nobody can reach the tab | as soon as the laptop has the push (it looks every 5 s) |
 
 ### By a call in the tab
 ```js
@@ -31,16 +31,16 @@ The last thing asked for wins. What can't be shown changes nothing. One tab at a
 
 ### By a file
 ```sh
-node tools/local/tv.mjs pack "Could you copy this?" clip.mp4 --now --id bench --out <folder>    # one file, bench.tv.json; without --now it waits in line
+node tools/local/tv.mts pack "Could you copy this?" clip.mp4 --now --id bench --out <folder>    # one file, bench.tv.json; without --now it waits in line
 ```
 Put it in the file box with the browser tool's file upload. Ready ahead of time without `--now`, it then goes up with `tv.show('bench')`. Any picture, clip or
 page works by itself too: it waits in line under its own file name.
 
 ### By a push
 ```sh
-node tools/local/pick.mjs "Resting: more or less?" a.png b.png [--now]  # A or B; three to nine pictures are numbered
-node tools/local/pick.mjs "Start an easy day" --open "/strength.html?day=easy"   # a real screen and a job to do there
-node tools/local/pick.mjs --round cards.json                           # several at once: a list of cards
+node tools/local/pick.mts "Resting: more or less?" a.png b.png [--now]  # A or B; three to nine pictures are numbered
+node tools/local/pick.mts "Start an easy day" --open "/strength.html?look=easy"   # a real screen and a job to do there
+node tools/local/pick.mts --round cards.json                           # several at once: a list of cards
 ```
 It adds one folder, `docs/picks/<next number>/`, and pushes that and nothing else to the branch the laptop follows. `--dry`
 says what it would do. **The repo is public:** nothing personal in a picture, tag made-up readings, and it refuses a guess or a critic's word.
@@ -71,9 +71,9 @@ A line holds when, what was on (with its exact version, and where a mock-up stoo
 so is anything not known. A press on A or B is a line too. They stay in his browser over a reload; a `warning` means they don't. Write them to disk:
 
 ```sh
-node tools/local/tv.mjs keep lines.jsonl        # into the private log; then run the tv.kept([...]) it prints
-node tools/local/tv.mjs catch <id> "<his words>" --critics first --proof "<their words>"    # or --critics missed; none looked: leave it out
-node tools/local/tv.mjs trend                   # of what he catches, the share our critics caught first
+node tools/local/tv.mts keep lines.jsonl        # into the private log; then run the tv.kept([...]) it prints
+node tools/local/tv.mts catch <id> "<his words>" --critics first --proof "<their words>"    # or --critics missed; none looked: leave it out
+node tools/local/tv.mts trend                   # of what he catches, the share our critics caught first
 ```
 A catch is something he would change or couldn't read, in his own words. "First" needs the critics' own words from before he first
 spoke of that screen; kept in a file of their own, name it with `--from` and `--at`. Never in this repo: the tool refuses.
@@ -81,9 +81,9 @@ spoke of that screen; kept in a file of their own, name it with `--from` and `--
 ## Show the map
 
 ```sh
-node tools/local/pick.mjs --map                       # the map fills the screen
-node tools/local/pick.mjs --map map.json              # the same, redrawn from this file (its shape: map/map.json)
-node tools/local/pick.mjs --map map.json --quiet      # redrawn, but what is on the screen stays
+node tools/local/pick.mts --map                       # the map fills the screen
+node tools/local/pick.mts --map map.json              # the same, redrawn from this file (its shape: map/map.json)
+node tools/local/pick.mts --map map.json --quiet      # redrawn, but what is on the screen stays
 ```
 
 In the tab, `tv.map()` shows it. M, or `#map`, shows it from anywhere, and M again goes back. The tool refuses data the map can't draw, and

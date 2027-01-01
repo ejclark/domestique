@@ -4,9 +4,9 @@
  * Monday Dec 28 to the end of February, and every fault is counted. It can show that a rule breaks. It can't show that
  * anyone gains muscle, and it says nothing about injuries.
  *
- *   node tools/season/run.mjs                      # 1,000 mixed lifters and 100 of each named one, on this copy of the app
+ *   node tools/season/run.mts                      # 1,000 mixed lifters and 100 of each named one, on this copy of the app
  *   ... --at <commit or branch>                    # the rules as another commit has them
- *   ... --try twice                                # a change of rules from tries.js, beside the rules as they are
+ *   ... --try twice                                # a change of rules from tries.ts, beside the rules as they are
  *   ... --shake                                    # each number of the made-up body at its low and high end: what flips?
  *   ... --one 17 [--as grinder]                    # one lifter's season, set by set
  *   ... --lifters 4000 --json out.json             # more of them; everything, for another tool
@@ -25,9 +25,9 @@ import { TRIES } from './tries.js';
 
 /**
  * A list of lifters through one copy of the rules.
- * @param {{seed: string|number, set?: object, change?: object, asked?: string}[]} list asked: what those who do the reps on screen do, when the screen asks for something else
+ * @param list asked: what those who do the reps on screen do, when the screen asks for something else
  */
-export async function through(list, dir = REPO) {
+export async function through(list                                                                      , dir = REPO) {
   const R = await loadRules(dir);
   const out = [];
   for (const { seed, set, change, tag, asked } of list) {
@@ -51,8 +51,8 @@ export async function everyone(list, dir = REPO, workers = availableParallelism(
   return done.flat();
 }
 
-const mixed = (n, change) => Array.from({ length: n }, (_, k) => ({ seed: k + 1, change, tag: 'mixed' }));
-const named = (n, change) => Object.entries(PEOPLE).flatMap(([tag, { says, ...set }]) => Array.from({ length: n }, (_, k) => ({ seed: `${tag}-${k + 1}`, set, change, tag })));
+const mixed = (n, change ) => Array.from({ length: n }, (_, k) => ({ seed: k + 1, change, tag: 'mixed' }));
+const named = (n, change ) => Object.entries(PEOPLE).flatMap(([tag, { says, ...set }]) => Array.from({ length: n }, (_, k) => ({ seed: `${tag}-${k + 1}`, set, change, tag })));
 const mid = (list) => list.toSorted((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 const pct = (x) => `${Math.round(x * 100)}%`;
 

@@ -12,6 +12,7 @@ import { POWER_ZONES, zoneIndex } from './zones.js';
 
 /** Hard means threshold and up: Coggan level 4 starts at 91% of FTP. */
 import { mainZone } from './titles.js';
+import { gone } from './kit/time/clock.js';
 
 export const HARD_SHARE = 0.91;
 /** Shorter than this is a spike or a surge, not an effort. */
@@ -24,11 +25,9 @@ const STOP_W = 15;
 export const RECOVERY_S = 60;
 
 /**
- * @param {{watts?: number|null, hr?: number|null}[]} samples one a second, paused seconds left out
- * @param {number} ftp
- * @returns {{start: number, sec: number, watts: number, zone: number, hr: number|null, peakHr: number|null, hrDrop: number|null}[]}
- */
-export function findEfforts(samples, ftp) {
+ * @param samples one a second, paused seconds left out
+ * */
+export function findEfforts(samples                                           , ftp        )                                                                                                                         {
   if (!(ftp > 0)) return [];
   const hard = (s) => Number.isFinite(s.watts) && s.watts >= ftp * HARD_SHARE;
   const stop = (s) => Number.isFinite(s.watts) && s.watts < STOP_W;
@@ -63,8 +62,8 @@ export function findEfforts(samples, ftp) {
 
 const span = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
-/** The set's story in a few sentences, or '' with no efforts. @param {ReturnType<typeof findEfforts>} efforts */
-export function effortsStory(efforts) {
+/** The set's story in a few sentences, or '' with no efforts. */
+export function effortsStory(efforts                                ) {
   const n = efforts.length;
   if (!n) return '';
   const secs = efforts.map((e) => e.sec);
@@ -86,7 +85,7 @@ export function effortsStory(efforts) {
 /** The block: the story, then one row per effort (up to 10), each row saying only what changes from row to row. */
 export function effortsHtml(efforts) {
   if (!efforts?.length) return '';
-  const clockS = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const clockS = (sec) => gone(sec * 1000);
   const shown = efforts.slice(0, 10);
   const same = (f) => shown.length > 1 && shown.every((e) => f(e) === f(shown[0]));
   const sameLength = same((e) => clockS(e.sec));

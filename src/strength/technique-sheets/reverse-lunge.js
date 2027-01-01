@@ -1,4 +1,4 @@
-/** Reverse lunge. How to read a sheet: index.js. */
+/** Reverse lunge. How to read a sheet: index.ts. */
 export default {
   id: 'reverse-lunge',
   job: 'Build the thigh and glute of the leg that stays put, by stepping the other foot back, dropping down and standing up again.',

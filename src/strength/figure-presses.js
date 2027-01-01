@@ -1,11 +1,11 @@
 /**
  * Extra marks for the press group's technique pictures (incline and floor
- * presses, shoulder presses, triceps lifts). figure.js is shared by every
+ * presses, shoulder presses, triceps lifts). figure.ts is shared by every
  * builder, so what it lacks for this group lives here:
  *
- * - delts(): the shoulder muscle in lime (figure.js muscle() has no
+ * - delts(): the shoulder muscle in lime (figure.ts muscle() has no
  *   shoulders), drawn on top of the near arm.
- * - triceps(): the triceps in lime on top of the near arm. figure.js draws
+ * - triceps(): the triceps in lime on top of the near arm. figure.ts draws
  *   its triceps under the near arm, where the arm hides it.
  * - lime(): wraps a card's extra marks so the working muscle shows on the
  *   Start, Bottom and Up cards (never Set up or the Don't card).
@@ -30,7 +30,7 @@
  * - cupped(): a short dumbbell hanging from both palms cupped under its
  *   top end (overhead triceps); cupGrip(): that grip from the front.
  *
- * Every mark is a figure.js primitive in a theme color.
+ * Every mark is a figure.ts primitive in a theme color.
  */
 import { add, mul, sub, unit, lerp2, rad, leg, arm, joints, body, dumbbell, bench, worn, FLOOR, THICK } from './figure.js';
 import { fromAbove } from './figure-views.js';
@@ -63,7 +63,7 @@ export function triceps(j, c = 'lime') {
  * extra on the cards (not the looping demo), after the near arm, so a lime
  * mark on the arm stays visible.
  */
-export const lime = (mark, more = () => []) => (j) => [...mark(j), ...more(j)];
+export const lime = (mark, more                       = () => []) => (j) => [...mark(j), ...more(j)];
 
 /**
  * Lying on the floor, head toward +x, knees bent and feet flat. Back on the
@@ -80,12 +80,12 @@ export function lyingFloor(near, far, more = {}) {
 }
 
 /**
- * The flared-elbow fault seen from above, for a Don't card: figure-views.js
+ * The flared-elbow fault seen from above, for a Don't card: figure-views.ts
  * fromAbove() with the elbows out in a T (amber rings) over the right
  * angle, about 45° toward the hips (dim). Top-left corner at (x, y).
  * lying: the lifter is flat on their back (the panel says so).
  */
-export function flareFromAbove(x, y, { lying = false, right = 45 } = {}) {
+export function flareFromAbove(x, y, { lying = false, right = 45 }                                      = {}) {
   return fromAbove(x, y, 90, { wrong: right, fault: true, lying });
 }
 
@@ -101,11 +101,10 @@ export function overShoulder(pose, reach = 54.7) {
 
 /**
  * A lying pose with both arms in a press, k of the way down (0 the arms
- * straight up over the shoulders, 1 the bottom), solved in depth (figure.js
+ * straight up over the shoulders, 1 the bottom), solved in depth (figure.ts
  * openArm) from the lift's numbers. depth: how far off the far side is drawn.
- * @param {object} pose @param {number} k @param {{ open: number, dip: number }} how
- */
-export function pressed(pose, k, how, depth = [4, -2]) {
+ * */
+export function pressed(pose       , k        , how                               , depth = [4, -2]) {
   const arms = (nudge) => ({ wrist: [0, 0], bend: pose.arms.near.bend, press: { ...how, k, nudge } });
   const p = { ...pose, arms: { near: arms([0, 0]), far: arms(depth) } };
   const j = joints(p);
@@ -113,10 +112,10 @@ export function pressed(pose, k, how, depth = [4, -2]) {
   return p;
 }
 /** A dumbbell held across the lifter (palms to the feet): from the side you look at one end of it. turn: how far the palms are turned in, degrees. */
-export const across = (at, { faint = false, turn = 0 } = {}) => dumbbell(at, { yaw: 90 - turn, faint });
+export const across = (at, { faint = false, turn = 0 }                                     = {}) => dumbbell(at, { yaw: 90 - turn, faint });
 
 /** EZ bar end-on with small plates (a light curl or skull-crusher load). */
-export function ezEndLight(at, { faint = false } = {}) {
+export function ezEndLight(at, { faint = false }                      = {}) {
   const c = faint ? 'far' : 'kit';
   return [
     { k: 'circle', at, r: 10.5, c: 'none', stroke: c, sw: 3 },
@@ -131,7 +130,7 @@ export function ezEndLight(at, { faint = false } = {}) {
  * shoulder-width (bright). wide: the flared fault drawn too, in tone
  * (amber on the Don't card), the right arms dim behind it.
  */
-export function elbowsFromFeet(x, y, { wide = false, tone = 'amber', label = 'from your feet' } = {}) {
+export function elbowsFromFeet(x, y, { wide = false, tone = 'amber', label = 'from your feet' }                                                    = {}) {
   const W = 72;
   const cx = x + W / 2;
   const sy = y + 56;
@@ -156,7 +155,7 @@ export function elbowsFromFeet(x, y, { wide = false, tone = 'amber', label = 'fr
  * up under the weight (one knee at a time drives it up) and the hands just
  * above it; the far foot stays flat. ankle/foot place the raised shin.
  */
-export function kneeDrive(base, wrist, { ankle = [52, 112], foot = 150, far = [5, -2] } = {}) {
+export function kneeDrive(base, wrist, { ankle = [52, 112], foot = 150, far = [5, -2] }                                            = {}) {
   return {
     ...base,
     legs: { near: leg(ankle, foot, 1), far: base.legs.far },
@@ -171,7 +170,7 @@ export function kneeDrive(base, wrist, { ankle = [52, 112], foot = 150, far = [5
  * elbows about shoulder-width (bright). wide: the flared fault drawn too
  * (amber rings), the right elbows dim behind it.
  */
-export function elbowsUpFromAbove(x, y, { wide = false } = {}) {
+export function elbowsUpFromAbove(x, y, { wide = false }                     = {}) {
   const W = 72;
   const cx = x + W / 2;
   const sy = y + 34; // shoulder line
@@ -201,7 +200,7 @@ export function elbowsUpFromAbove(x, y, { wide = false } = {}) {
  * floor, shins level), the hands at wrist with the dumbbells on end: the
  * moment the knees push them up to the chest. ankle places the near shin.
  */
-export function kneesUp(base, wrist, { ankle = [50, 100], foot = 180, far = [5, -2], bend = -1 } = {}) {
+export function kneesUp(base, wrist, { ankle = [50, 100], foot = 180, far = [5, -2], bend = -1 }                                                        = {}) {
   return {
     ...base,
     legs: { near: leg(ankle, foot, 1), far: leg(add(ankle, [5, -2]), foot, 1) },
@@ -228,7 +227,7 @@ function moved(prims, T, k) {
  * pose with its kit and hold, scaled by k so pose point `from` lands on
  * box point `to`. kit/hold are functions of the joints.
  */
-export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () => ({ near: [], far: [] }), n = '2', say = '' }) {
+export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () => ({ near: [], far: [] }), n = '2', say = '' }                                                                                                                                 ) {
   const j = joints(pose);
   const b = body(j);
   const h = hold(j);
@@ -248,7 +247,7 @@ export function mini(pose, { box, k = 0.42, from, to, kit = () => [], hold = () 
  * long), an arc at radius r from it to the arm, and a short label (cyan,
  * the plan). Drawn on top, so the line shows beside the arm.
  */
-export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = null, anchor = 'start' } = {}) {
+export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = null, anchor = 'start' }                                                                         = {}) {
   const s = j.shoulder;
   const e = j.near.elbow;
   const a1 = -Math.PI / 2;
@@ -274,7 +273,7 @@ export function tiltMark(j, { r = 44, up = 64, label = 'set this tilt', at = nul
  * near hand at j.near.wrist; faint draws it dim (behind the head). tilt:
  * degrees its lower end swings out toward +x (away from the head).
  */
-export function cupped(at, { scale = 0.6, faint = false, tilt = 0 } = {}) {
+export function cupped(at, { scale = 0.6, faint = false, tilt = 0 }                                                     = {}) {
   const half = 10 * scale + Math.max(2.6, 4 * scale) + 2;
   return dumbbell(add(at, [half * Math.sin(rad(tilt)), half * Math.cos(rad(tilt))]), { deg: 90 - tilt, scale, faint, cup: true });
 }
@@ -284,7 +283,7 @@ export function cupped(at, { scale = 0.6, faint = false, tilt = 0 } = {}) {
  * end of the dumbbell resting on both flat palms, thumbs and fingers
  * making a diamond around the handle, which hangs down between them.
  */
-export function cupGrip(x, y, { label = 'cup the top' } = {}) {
+export function cupGrip(x, y, { label = 'cup the top' }                     = {}) {
   const cx = x + 38;
   const P = [{ k: 'rect', x, y, w: 76, h: 66, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   // the top plate (a wide block), the handle down from it, the lower plate
@@ -303,7 +302,7 @@ export function cupGrip(x, y, { label = 'cup the top' } = {}) {
 /**
  * The REP bench with its seat tilted up at the front by seat degrees (the
  * Nighthawk's seat notches are -15/0/10/20°; 10° keeps the hips from
- * sliding on an incline or upright back pad). figure.js bench() draws the
+ * sliding on an incline or upright back pad). figure.ts bench() draws the
  * seat flat, so this swaps its seat block for a tilted one, pivoting at
  * the hinge. seat 0 is exactly bench().
  */
@@ -320,7 +319,7 @@ export function benchSeat(opts) {
 
 /**
  * Feet off the floor on purpose, listed as supports for the shared
- * floating-foot check (like figure-legs.js hangs): the way in and out of a
+ * floating-foot check (like figure-legs.ts hangs): the way in and out of a
  * bench press lifts both knees so they push the dumbbells up or rock you
  * up to sit. One spot under each foot of each given pose; every other
  * card's feet still have to stand on the floor or the bench.
@@ -330,7 +329,7 @@ export function feetUp(...poses) {
     const s = joints(pose)[side];
     const low = Math.max(s.heel[1], s.toe[1]) + THICK.foot / 2;
     const x = (s.heel[0] + s.toe[0]) / 2;
-    return { x0: x - 0.5, x1: x + 0.5, y: low }; // no hang flag: moves-legs.test.js keeps that for the leg attachment
+    return { x0: x - 0.5, x1: x + 0.5, y: low }; // no hang flag: moves-legs.test.ts keeps that for the leg attachment
   }));
 }
 
@@ -339,7 +338,7 @@ export function feetUp(...poses) {
  * handles off the sleeve, outside the plate): "Clips on" drawn, not only
  * said.
  */
-export function ezEndClipped(at, { faint = false } = {}) {
+export function ezEndClipped(at, { faint = false }                      = {}) {
   const c = faint ? 'far' : 'kit';
   return [...ezEndLight(at, { faint }),
     { k: 'line', pts: [add(at, [-2, -3]), add(at, [-7, -14])], w: 2.2, c },
@@ -359,7 +358,7 @@ export function ezFrontClips(cx, cy, w) {
  * otherwise hide behind the thigh or the forearm (fix list r5). Use it in a
  * card's extra with the hold's near dumbbell left out.
  */
-export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' } = {}) {
+export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' }                                                               = {}) {
   const w = j[side].wrist;
   const at = add(w, nudge);
   const db = gear(dumbbell(at, { deg, scale }), { kind: 'db', at, deg, scale, side, make: dumbbell });
@@ -379,7 +378,7 @@ export function inFront(j, { deg = 90, scale = 1, nudge = [2, 2], side = 'near' 
  * than any plate. (A stub poking out on one side read as a hook floating
  * beside an empty hand.)
  */
-export function ezEndEmpty(at, { faint = false } = {}) {
+export function ezEndEmpty(at, { faint = false }                      = {}) {
   const c = faint ? 'far' : 'kit';
   return gear([
     { k: 'circle', at, r: 8.8, c: 'none', stroke: c, sw: 2.6 },

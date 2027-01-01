@@ -2,7 +2,7 @@
  * Who a line is for, when nobody has to be called by name (ADR 0100). The laptop's microphone hears the lifter, whoever is with
  * them, their calls, a TV and the coach's own voice. A trainer in that room goes by three things, and so does this:
  *
- *   the words    a whole line that means something now ("racked it", "two left"), never a word found inside a sentence (plain-talk.js)
+ *   the words    a whole line that means something now ("racked it", "two left"), never a word found inside a sentence (plain-talk.ts)
  *   the moment   "done" in a set that has run its time, "ready" when a lift waits for it, a number when one was asked for
  *   the room     has there been other talk in the last three quarters of a minute? In a quiet room a plain word is taken as it comes. With talk around,
  *                the same word is asked about first, in four words: "Was that for me?" Yes, or the same thing again, and it counts.
@@ -78,11 +78,11 @@ export const HALF = 0.5;
 const GOT = /\b(only|just|got|did|could|managed|made|stopped)\b/;
 /** Says it is over, in so many words. */
 const SAYS_DONE = /\b(done|finished|through|complete)\b/;
-/** "Ready", and nothing else, to "anything hurting?": it is for the coach, and no answer (hurt-ask.js eager). */
+/** "Ready", and nothing else, to "anything hurting?": it is for the coach, and no answer (hurt-ask.ts eager). */
 const SAYS_GO = /^(im |i am |ok |okay )*(ready|lets go|start)$/;
 /** "Put the weights down": a class says that too. */
 const BIDS = /^((good|great|okay|ok|and|now|alright) )*(put|set|drop|bring|rack)\b/;
-/** A line scoring this much sounds like that, said to a trainer (to-whom.js), and is asked about. Each question nobody takes up adds to it: this room's talk sounds like that. */
+/** A line scoring this much sounds like that, said to a trainer (to-whom.ts), and is asked about. Each question nobody takes up adds to it: this room's talk sounds like that. */
 const SOUNDS_LIKE = { talk: 1.3, done: -0.5, ready: 0, stop: 0.6 };
 const NOBODYS = 0.7;
 /** Asking what comes next, whoever else is talking: about 1 in 200 of others' lines scores this, and all it does is say the next set. */
@@ -98,9 +98,8 @@ const asDigits = (text) => normal(text).replace(/\byoure\b/g, 'you are').split('
 
 /**
  * Where in the coach's line these words begin, or -1: in its order, a word here and there left out, and of three or more one in four misheard.
- * @param {string[]} line @param {string[]} said
- */
-function startsIn(line, said) {
+ * */
+function startsIn(line          , said          ) {
   let best = { n: 0, at: -1 };
   for (let i = 0; i < line.length; i += 1) {
     let n = 0;
@@ -119,8 +118,8 @@ export const room = {
     this.others = [...(this.others ?? []).filter((o) => t - o.t < ROOM_MS), { t, asked, n: Math.min(most, normal(text).split(' ').filter((w) => !/^\d+$/.test(w)).length) }];
   },
 
-  /** Is somebody else being talked to, or a TV on? Two lines of it, or a long one. @param {boolean} [sure] without the lines it asked about */
-  busy(t, sure = false) {
+  /** Is somebody else being talked to, or a TV on? Two lines of it, or a long one. @param sure without the lines it asked about */
+  busy(t, sure          = false) {
     const near = (this.others ?? []).filter((o) => t - o.t < ROOM_MS && !(sure && o.asked));
     const words = near.reduce((n, o) => n + o.n, 0);
     return words >= ROOM_WORDS * (near.length > 1 ? 1 : 2);
@@ -161,9 +160,9 @@ export const room = {
 
   /**
    * The coach's own words, back from the speakers? Every run of them counts, unless it was heard before the coach had got that far, or
-   * clearly after it had finished. @param {number} from when the line began to come in
+   * clearly after it had finished. @param from when the line began to come in
    */
-  ownVoice(text, over, t, from = t, seen = false) {
+  ownVoice(text, over, t, from         = t, seen = false) {
     const said = asDigits(text);
     if (!said.length) return false;
     return this.echo.lines.some((l) => {
@@ -181,10 +180,10 @@ export const room = {
   },
 
   /**
-   * Who is it for? @param {string} text without the coach's own words
-   * @returns {{to: 'coach'|'ask'|'other', cmd?: object|null}} cmd: what it says, when it is a command
+   * Who is it for? @param text without the coach's own words
+   * @returns cmd: what it says, when it is a command
    */
-  whoFor(text, t) {
+  whoFor(text        , t)                                                {
     const busy = this.busy(t);
     const at = this.moment();
     const coach = (cmd = null) => ({ to: 'coach', cmd });
@@ -240,8 +239,8 @@ export const room = {
     return aboutLifting(text) || (question && n.split(' ').length >= 3);
   },
 
-  /** An answer to a line that may have been for anyone would change the workout: that waits for a yes. @returns {boolean} it waits */
-  hold(said, answer, notes) {
+  /** An answer to a line that may have been for anyone would change the workout: that waits for a yes. @returns it waits */
+  hold(said, answer, notes)          {
     const { reply } = answer;
     if (!answer.unsure || !reply || !(reply.sets.length || reply.weight !== 'same' || reply.act !== 'none')) return false;
     const now = this.now();
@@ -254,8 +253,8 @@ export const room = {
     return !this.soundsAlike(t) && !aboutLife(text) && normal(text).split(' ').length > 1 && scoreOf(text, TO_WHOM.next) > ASKS_NEXT;
   },
 
-  /** By its words alone, does it sound like somebody saying that to a trainer? @param {'talk'|'done'|'ready'|'stop'} kind */
-  soundsLike(kind, text) {
+  /** By its words alone, does it sound like somebody saying that to a trainer? */
+  soundsLike(kind                              , text) {
     return normal(text).split(' ').length > 1 && scoreOf(text, TO_WHOM[kind]) > SOUNDS_LIKE[kind] + NOBODYS * (this.nobodys ?? 0);
   },
 
@@ -263,7 +262,7 @@ export const room = {
   soundsMine(text, t) {
     const { phase } = this.session;
     const at = this.moment();
-    const ask = (type, more) => ({ to: 'ask', cmd: { type, plain: false, ...more } });
+    const ask = (type, more ) => ({ to: 'ask', cmd: { type, plain: false, ...more } });
     const said = asDigits(text);
     if (said.length > 2 && this.mine?.some((l) => startsIn(l, said) >= 0)) return null; // its own words, late
     if (at === 'set') {
@@ -280,9 +279,8 @@ export const room = {
 
   /**
    * Words nobody taught it, in a quiet room, at the moment one thing is due: a trainer would ask just that. Once a set.
-   * @returns {{to: 'ask', cmd: object, line: string}|null}
-   */
-  dueNow(text, t) {
+   * */
+  dueNow(text, t)                                             {
     const { phase, i } = this.session;
     const n = normal(text).split(' ').filter(Boolean).length;
     if (n < 2 || n > 9 || this.moment() === 'paused' || ASKS.test(normal(text)) || elsewhere(text)) return null;
@@ -357,8 +355,8 @@ export const room = {
     return this.wonder;
   },
 
-  /** Asked whether it was for the coach, and is this the answer? @returns {{cmd: object|null, text: string}|'no'|null} */
-  settledBy(text) {
+  /** Asked whether it was for the coach, and is this the answer? */
+  settledBy(text)                                            {
     if (this.ending && ['yes', 'no'].includes(parseHeard(text)?.type)) return null; // "End the workout here?" was asked since
     const w = this.wondering();
     if (!w) return null;
@@ -378,9 +376,8 @@ export const room = {
 
   /**
    * "Done, got three." "Set done, 3?" "Done, got three." He was asked, and says it again: that is the yes, however late, or he can say it all evening.
-   * Only where nobody else is about: a class counts out loud too. @returns {{text: string, cmd: object}|null}
-   */
-  saidAgain(text, t) {
+   * Only where nobody else is about: a class counts out loud too. */
+  saidAgain(text, t)                                  {
     const w = this.askedLast;
     if (!w?.cmd || !w.said || t - w.t > SAME_AGAIN_MS || w.when !== `${this.session.phase}${this.session.i}`) return null;
     if (t - (this.otherAt ?? -Infinity) < COMPANY_MS || this.busy(t, true) || normal(text) === normal(w.line)) return null; // its own question, late from the speakers, is no answer to it
@@ -398,8 +395,8 @@ export const room = {
     return QUIET_LINES[cmd?.type];
   },
 
-  /** Not sure it was theirs: asked, once. @returns {boolean} false: it was asked not long ago, and nobody took it up */
-  askIfMine(cmd, text, t, line = (!this.busy(t) && this.quietLine(cmd)) || ASK_LINE) {
+  /** Not sure it was theirs: asked, once. @returns false: it was asked not long ago, and nobody took it up */
+  askIfMine(cmd, text, t, line = (!this.busy(t) && this.quietLine(cmd)) || ASK_LINE)          {
     const type = cmd?.type ?? 'talk';
     const same = this.wonderedAt && t - this.wonderedAt.t < ASK_AGAIN_MS && this.wonderedAt.type === type;
     const twice = same && !this.wonder && !this.wonderedAt.again && ['done', 'ready'].includes(type); // said again once the question had lapsed: they are waiting
@@ -411,10 +408,10 @@ export const room = {
   },
 
   /**
-   * One finished line, with others about. @returns {{text: string, cmd: object|null}|{act: string}|null} what they said to the coach;
+   * One finished line, with others about. @returns what they said to the coach;
    * act: heard, and nothing more to do with it; null: it wasn't for the coach
    */
-  forCoach(text, t) {
+  forCoach(text, t)                                                     {
     const called = afterName(text);
     if (called !== null || t - this.calledAt < NAME_MS) {
       this.calledAt = called === '' ? t : -Infinity;
@@ -470,9 +467,8 @@ export const room = {
 
 /**
  * The coach's own lines, where its voice comes back through the microphone: the word it waits for is said once, and after that asked
- * for in words that are no command themselves. The word stays on the screen. @param {string} line @param {Set<string>} told
- */
-export function roomLine(line, told) {
+ * for in words that are no command themselves. The word stays on the screen. */
+export function roomLine(line        , told             ) {
   const out = line.replace(/\bcoach\b[, ]*/gi, '').replace(/\bSay ready\.(?=\s*$)/, () => {
     if (told.has('ready')) return "Tell me when you're set.";
     told.add('ready');

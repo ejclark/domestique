@@ -3,12 +3,12 @@
  * coach, the real way out and the real server's code in one process. Nothing leaves this computer. The clock is wound by hand, so
  * "s" is how long he would wait, not how long this takes.
  *
- *   node tools/rehearse/words.mjs [--json]
+ *   node tools/rehearse/words.mts [--json]
  */
 import { gym } from '../../test/strength/buddy-gym.js';
 import { BuddyLog } from '../../src/strength/buddy-log.js';
 import { WordsOut } from '../../src/words-out.js';
-import { K } from '../../src/saved.js';
+import { K } from '../../src/saved-keys.js';
 import { home } from '../home/stand-in.mjs';
 
 const HOME = 'http://home.test';
@@ -29,8 +29,7 @@ export const CASES = [
   { id: 'six in one workout', say: ['the rest is too long', 'the clock is too small', 'the voice is too quiet', 'the colors are hard to tell apart', 'the plan is too long today', 'the music stops when you talk'], gap: 20, at: 'rest', kept: true },
 ];
 
-/** @param {typeof CASES[number]} c */
-export async function walk(c) {
+export async function walk(c                      ) {
   const elsewhere = [], server = home({ invited: 'lifter@example.com' });
   const g = gym({ key: '' }), { storage } = g;
   const card = await (await server.fetch(`${HOME}/signin`, { method: 'POST', body: JSON.stringify({ credential: server.card('lifter@example.com') }) })).json();
@@ -72,7 +71,7 @@ export async function walk(c) {
   if (c.at === 'rest') { await g.say('done'); await run(20); }
   const before = g.spoken.length;
   for (const [i, line] of c.say.entries()) { if (i && c.gap) await run(c.gap); await g.say(line); }
-  const spoken = g.now() - 750; // the line lands this long after its last word (buddy-gym.js say)
+  const spoken = g.now() - 750; // the line lands this long after its last word (buddy-gym.ts say)
   if (c.trouble === 'reload') await again();
   await run(c.trouble === 'no signal' ? 600 : 60);
   net.up = true;

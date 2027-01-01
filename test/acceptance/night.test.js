@@ -5,14 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { contrast, pairChecks, parseTheme } from '../../src/tokens.js';
+import { contrast, pairChecks, parseTheme } from '../../tools/parts/theme-tokens.js';
 
 const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const theme = read('theme.css'), sheet = read('night.css');
 const HOUSE = ':root[data-app][data-theme="night"]:not([data-room]):not(:has(> body[data-riding="true"]))';
 /** The tones a page at night gets on top of theme.css. */
 const own = Object.fromEntries([...sheet.slice(sheet.indexOf(`${HOUSE} {`)).split('}')[0].matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
-/** The brightest patch of the sky a word can stand on, measured on the page (16 px square, tv and phone, node tools/palette/sky.mjs). */
+/** The brightest patch of the sky a word can stand on, measured on the page (16 px square, tv and phone, node tools/palette/sky.mts). */
 const BRIGHTEST = '#40405d';
 
 test('Q1 "Is it the same sky in every app?" Yes: one sheet, and no page has a copy', () => {

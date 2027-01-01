@@ -1,6 +1,6 @@
 /**
  * The plate and what lies on it: the photos, who took each one and under which licence, and the covered lid. Apart from the
- * drawings (art.js), because the front door shows one plate too (src/apps/list.js).
+ * drawings (art.ts), because the front door shows one plate too (src/apps/list.ts).
  */
 export const el = (x, y, rx, ry, fill, extra = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
 export const plate = el(166, 172, 150, 148, '#000', 'opacity=".2"') + '<circle cx="160" cy="160" r="150" fill="#fffdf8"/><circle cx="160" cy="160" r="145" fill="none" stroke="var(--rim)" stroke-width="9"/><circle cx="160" cy="160" r="112" fill="#f1ece2"/><circle cx="162" cy="163" r="109" fill="#fbf8f1"/>';
@@ -8,7 +8,7 @@ export const plate = el(166, 172, 150, 148, '#000', 'opacity=".2"') + '<circle c
 /**
  * Real photos, by dinner. All from Wikimedia Commons, each cropped to a square (lit: also brightened) and checked against its
  * page there on Dec 22, 2026: every licence allows reuse with credit. The ShareAlike ones ask that a crop keeps the same
- * licence, and the credits say it does. near: what the photo shows differently. A dinner without a photo shows its drawing (art.js), or a
+ * licence, and the credits say it does. near: what the photo shows differently. A dinner without a photo shows its drawing (art.ts), or a
  * covered plate.
  */
 export const PHOTO = {
@@ -32,8 +32,8 @@ export const PHOTO = {
   potatoes: { lit: 1, src: 'src/dinner/photos/potatoes.jpg', by: "Guido Arnold", license: "CC BY-SA 4.0", licurl: "https://creativecommons.org/licenses/by-sa/4.0/", url: "https://commons.wikimedia.org/wiki/File:Potato-gratin.jpg" },
 };
 let clip = 0;
-/** The inside of a 320x320 SVG: a photo on the enamel plate. @param {{src: string}} p one of PHOTO */
-export const photoPlate = p => { const n = ++clip; return `${plate}<clipPath id="ph${n}"><circle cx="160" cy="160" r="137"/></clipPath><image href="${p.src}" x="23" y="23" width="274" height="274" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph${n})"/>`; };
+/** The inside of a 320x320 SVG: a photo on the enamel plate. @param p one of PHOTO */
+export const photoPlate = (p               ) => { const n = ++clip; return `${plate}<clipPath id="ph${n}"><circle cx="160" cy="160" r="137"/></clipPath><image href="${p.src}" x="23" y="23" width="274" height="274" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph${n})"/>`; };
 /** The covered plate of the hand-over screen; on the results it lifts off the match. */
 export const LID = '<g class="lid"><ellipse cx="166" cy="226" rx="142" ry="20" fill="#000" opacity=".18"/><path d="M26 214 C26 126 84 66 160 66 S294 126 294 214Z" fill="#c9d3dd"/><path d="M26 214 C26 126 84 66 160 66 C112 92 82 146 82 214Z" fill="#e6ecf1"/><path d="M232 214 C236 150 214 100 182 70 C246 82 294 136 294 214Z" fill="#a9b6c3"/><path d="M58 186 C64 142 88 110 118 94" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><rect x="14" y="208" width="292" height="18" rx="9" fill="#93a1af"/><rect x="14" y="208" width="292" height="7" rx="3.5" fill="#dde4ea"/><circle cx="160" cy="52" r="17" fill="#a9b6c3"/><circle cx="155" cy="47" r="7" fill="#eef2f5"/></g>';
 const near = id => PHOTO[id]?.near ? ' ' + PHOTO[id].near : '';

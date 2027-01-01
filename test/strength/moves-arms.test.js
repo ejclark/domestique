@@ -1,9 +1,9 @@
 /**
  * Arm lifts (curls and lateral raises): checks the shared technique test
  * can't make, because these moves draw their working muscle themselves
- * (figure-arms.js) and some are drawn from the front. Every arm lift's rep
+ * (figure-arms.ts) and some are drawn from the front. Every arm lift's rep
  * starts at the bottom (fix list round 1: Start is the real start), so the
- * cards are Set up, Start (low), Top, Down (card.js cardsOf / farCard).
+ * cards are Set up, Start (low), Top, Down (card.ts cardsOf / farCard).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

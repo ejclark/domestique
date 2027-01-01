@@ -30,7 +30,7 @@ const ride = (c, t0, t1, live) => {
 };
 
 /** A heart-rate coach that has just entered a step with this band. */
-const hrStep = (low, high, { rest = false, ftp = 200 } = {}) => {
+const hrStep = (low, high, { rest = false, ftp = 200 }                                   = {}) => {
   const c = new Coach({ mode: 'hr', low: 114, high: 133 });
   c.anchors = { hr: 190, power: ftp };
   ride(c, 0, 10000, { hr: 130, watts: 120 });
@@ -123,7 +123,7 @@ test('H3 key: recovery power is up to 55% of FTP, both sides of the edge (Coggan
   c.anchors = { hr: 190, power: 200 };
   c.watts = 109;
   assert.equal(c.resting(), true);
-  c.watts = 110; // 0.55 of FTP is level 2's first watt (zones.js)
+  c.watts = 110; // 0.55 of FTP is level 2's first watt (zones.ts)
   assert.equal(c.resting(), false);
   c.watts = null;
   assert.equal(c.resting(), false); // no power: nothing to judge the rest by
@@ -137,7 +137,7 @@ test('H3 key: recovery power is up to 55% of FTP, both sides of the edge (Coggan
 });
 
 test('H3 key: heart rate on its way is a 5 s trend and 2 bpm or more over 15 s, long after the band moved', () => {
-  const at = (zone, trail, { rest = false, watts = 150 } = {}) => {
+  const at = (zone, trail, { rest = false, watts = 150 }                                     = {}) => {
     const c = new Coach({ mode: 'hr', low: 150, high: 160 });
     c.ceilingOnly = rest;
     c.watts = watts;

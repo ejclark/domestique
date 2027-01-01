@@ -1,7 +1,7 @@
 /**
  * "Don't count this workout": a look at the app, or a day that says nothing. One tap or one sentence at the end keeps a lift out of the
  * list, the weights, the week and the progress, and keeps its sets and everything said, marked not counted, on this device. Why isn't asked, and
- * nothing may read a reason into it. It is the leaving out we have (leave-out.js) with a mark on the row. Untouched, every workout counts.
+ * nothing may read a reason into it. It is the leaving out we have (leave-out.ts) with a mark on the row. Untouched, every workout counts.
  * The words are here and nowhere else.
  */
 import { leaveOut, putBack } from './leave-out.js';
@@ -24,16 +24,15 @@ const whole = (words) => new RegExp(`^${AROUND[0]}${words}${AROUND[1]}$`);
 const THIS = '(?:this|that|it)(?: (?:one|workout|session))?', NAMED = '(?:this|that|the) (?:workout|session)';
 const NOT = whole(`(?:(?:dont|do not) (?:count|save|keep) ${THIS}|(?:discard|throw away|throw out) ${NAMED}|throw ${NAMED} (?:away|out)|${NAMED} (?:doesnt|does not|shouldnt) count|${NAMED} was (?:just |only )?a test)`); // "that was a test" may be about one set
 const COUNT = whole('count (?:this|that|it)(?: (?:one|workout|session))?(?: as a workout)?');
-/** The same, out loud, as the whole of what was said: a longer line is a comment, and kept as one. @returns {boolean|null} true: not counted; false: counted after all; null: neither */
-export const notCountedIn = (text) => (NOT.test(said(text)) ? true : COUNT.test(said(text)) ? false : null);
+/** The same, out loud, as the whole of what was said: a longer line is a comment, and kept as one. @returns true: not counted; false: counted after all; null: neither */
+export const notCountedIn = (text)               => (NOT.test(said(text)) ? true : COUNT.test(said(text)) ? false : null);
 
 /**
- * A finished lift, one way or the other. What was said in it gets the same mark in the report (buddy-log.js), and a lift that waits for its
+ * A finished lift, one way or the other. What was said in it gets the same mark in the report (buddy-log.ts), and a lift that waits for its
  * reps from the watch stops waiting, or waits again.
- * @param {{storage: Storage, rows: ReturnType<typeof import('../saved.js').records>, store: import('./store.js').StrengthStore, log?: import('./buddy-log.js').BuddyLog}} o
- * @param {number} id @param {boolean} on @returns {Promise<boolean>} whether it is on the device
+ * @returns whether it is on the device
  */
-export async function setNotCounted({ storage, rows, store, log }, id, on, now = Date.now()) {
+export async function setNotCounted({ storage, rows, store, log }                                                                                                                                                                , id        , on         , now = Date.now())                   {
   try {
     const row = await rows.get(id);
     if (!row) return false;
@@ -55,8 +54,8 @@ export async function setNotCounted({ storage, rows, store, log }, id, on, now =
   }
 }
 
-/** The page closed between a lift's mark and the list: the list follows as the page opens. @returns {Promise<boolean>} whether anything changed */
-export async function finishLeaving(storage, rows, store) {
+/** The page closed between a lift's mark and the list: the list follows as the page opens. @returns whether anything changed */
+export async function finishLeaving(storage, rows, store)                   {
   try {
     const all = (await rows.readable()).rows, late = all.filter((r) => r.discarded && store.data.sessions.some((s) => s.at === r.id));
     for (const r of late) settleLift(storage, r, all);

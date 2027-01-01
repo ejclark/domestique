@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Does the lifting page always open? Many visits, each in a Chrome that has seen nothing before, and what stood still in one that didn't get ready.
- *   node tools/lifter3d/opens.mjs [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30] [--line slow] [--page made-up]
+ *   node tools/lifter3d/opens.mts [slow|fast|free] [visits] [--at https://…/] [--cpu 4] [--together 1] [--past 30] [--line slow] [--page made-up]
  * --at: the site itself; without it this checkout, served as Pages does. --past: seconds until a page counts as stuck; it then gets a minute more, and a reload.
  * --line: our own server is slow, and Chrome is left alone (say `free`): Chrome's own brake on the network can hang by itself.
  * --page made-up: a page that isn't ours at all, of 290 small files: does it hang there too?
@@ -23,8 +23,8 @@ function madeUp() {
 }
 const rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
-/** One visit. @returns {{ms: number|null, stuck?: object}} */
-export async function visit(url, { net = 'slow', cpu = 4, past = 30 } = {}) {
+/** One visit. */
+export async function visit(url, { net = 'slow', cpu = 4, past = 30 }                                                = {})                                            {
   const t = traffic(), from = Date.now(), n = NETS[net];
   const p = await open(url, 412, 915, {
     ready: 'true', heard: t.heard, flags: ['--ignore-certificate-errors', '--autoplay-policy=no-user-gesture-required'],
@@ -47,7 +47,7 @@ export async function visit(url, { net = 'slow', cpu = 4, past = 30 } = {}) {
 }
 
 if (process.argv[1]?.endsWith('opens.mjs')) {
-  const words = [], o = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
+  const words = [], o        = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) o[a.slice(2)] = process.argv[++i]; else words.push(a); }
   const net = words[0] ?? 'slow', many = Number(words[1] ?? 10), site = o.at ? { url: o.at, close() {} } : await host(o.page === 'made-up' ? madeUp() : undefined, NETS[o.line] ?? null), out = [];
   let next = 0;
   await Promise.all(Array.from({ length: Number(o.together ?? 1) }, async () => { while (next < many) { next += 1; out.push(await visit(`${site.url}strength.html`, { net, ...(o.cpu && { cpu: +o.cpu }), ...(o.past && { past: +o.past }) }).catch((e) => ({ ms: null, stuck: { error: String(e.message) } }))); } }));

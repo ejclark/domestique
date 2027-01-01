@@ -1,4 +1,4 @@
-/** Lean-away lateral raise. How to read a sheet: index.js. */
+/** Lean-away lateral raise. How to read a sheet: index.ts. */
 export default {
   id: 'lean-lateral-raise',
   job: 'Load the side of one shoulder: the body leans away from a door frame, the free arm swings out to square with the body.',

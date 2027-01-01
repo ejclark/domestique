@@ -62,14 +62,14 @@ test('the rule keeps within limits, both edges, and what was saved before still 
   assert.deepEqual(LIMITS, { mi: [0.25, 100], min: [1, 180] });
 });
 
-/** The settings over real laps, as laps-ui.js hands them in. */
-function settings({ speed = true } = {}) {
+/** The settings over real laps, as laps-ui.ts hands them in. */
+function settings({ speed = true }                      = {}) {
   const laps = new Laps(DEFAULT_RULE); const notes = [];
   const api = { rule: () => laps.rule, setRule: (r) => laps.follow(r), mark: () => laps.mark(), unmark: () => Boolean(laps.unmark()), count: () => laps.done.length, speed: () => speed };
   const ride = (sec) => { for (let i = 0; i < sec; i++) laps.add({ watts: 200 }); };
   const s = new VoiceSettings({ laps: api, note: (type, d) => notes.push([type, d]) });
   let t = 0;
-  return { laps, notes, ride, s, wait: (ms) => { t += ms; }, take: (text, o) => s.take(text, { now: t, ...o }), about: () => s.about(t) };
+  return { laps, notes, ride, s, wait: (ms) => { t += ms; }, take: (text, o ) => s.take(text, { now: t, ...o }), about: () => s.about(t) };
 }
 
 test('"Did it get it right? Can I take it back?" a change is said back, and "undo that" puts back what was there', () => {
@@ -149,7 +149,7 @@ test('words the phone is unsure of change nothing, and only laps can be changed 
 });
 
 /** A ride's conversation with laps in it, no phone and no Claude. */
-function talking({ hot = null } = {}) {
+function talking({ hot = null }                = {}) {
   let t = 0; const spoken = []; const asked = []; const traced = []; const s = { hot };
   const x = settings();
   const facts = () => talkFacts({ live: { watts: 150, hr: 130, rpm: 80 }, ftp: 200, maxHr: 190, reserve: new Reserve(200), snap: { elapsedMs: 6e5 }, coach: { mode: 'power', low: 90, high: 130, hot: s.hot }, plan: null });
@@ -241,7 +241,7 @@ test('the file for Garmin says how each lap closed: by hand, by time, by distanc
   const samples = Array.from({ length: 40 }, (_, i) => ({ t: T + i * 1000, watts: 200, hr: 140 }));
   const lap = (sec, auto) => ({ t: T + sec * 1000, type: 'lap', ms: 10000, ...(auto && { auto }) });
   const bytes = (events) => Buffer.from(rideToFit({ samples, events }));
-  const one = (auto) => bytes([lap(10, auto)]);
+  const one = (auto ) => bytes([lap(10, auto)]);
   const differs = (a, b) => [...a].map((v, i) => [i, v, b[i]]).filter(([i, v, w]) => v !== w && i < a.length - 2); // the last two bytes are the checksum
   for (const [auto, n] of [['min', 1], ['mi', 2]]) assert.deepEqual(differs(one(), one(auto)).map(([, v, w]) => [v, w]), [[0, n]]);
 });

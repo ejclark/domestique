@@ -1,21 +1,21 @@
 /**
- * What the ride's few questions showed (quiz.js), for the rider: one or two plain lines on the finish screen. The raw
+ * What the ride's few questions showed (quiz.ts), for the rider: one or two plain lines on the finish screen. The raw
  * numbers are in the coach's report. One ride is a hint, so the lines say what happened and never what it proves. Pure.
  */
 
 const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
 const secs = (v) => `${(Math.round(Math.max(0, v) * 10) / 10).toFixed(1)} s`;
 
-/** Heart rate at a time in a rest, from the readings around it. @param {[number, number][]} hr @param {number} at seconds */
-const hrAt = (hr, at) => hr.filter(([t]) => Math.abs(t - at) <= 6).sort((a, b) => Math.abs(a[0] - at) - Math.abs(b[0] - at))[0]?.[1] ?? null;
+/** Heart rate at a time in a rest, from the readings around it. @param at seconds */
+const hrAt = (hr                    , at        ) => hr.filter(([t]) => Math.abs(t - at) <= 6).sort((a, b) => Math.abs(a[0] - at) - Math.abs(b[0] - at))[0]?.[1] ?? null;
 /** The drop is compared over this long after the question, at the same time into the quiet rests. */
 export const FALL_SEC = 45;
 
 /**
  * How far heart rate came down after the question, and over the same seconds of the rests with none.
- * @param {object[]} rests @returns {{asked: number, quiet: number}|null} beats, or null without one of each
+ * @returns beats, or null without one of each
  */
-export function restFall(rests) {
+export function restFall(rests         )                                      {
   const fall = (r, at) => {
     const [a, b] = [hrAt(r.hr, at), hrAt(r.hr, at + FALL_SEC)];
     return a === null || b === null ? null : a - b;
@@ -28,9 +28,9 @@ export function restFall(rests) {
 }
 
 /**
- * @param {{results: object[], rests: object[]}} o @returns {string[]} none when nothing was asked
+ * @returns none when nothing was asked
  */
-export function quizLines({ results, rests }) {
+export function quizLines({ results, rests }                                    )           {
   const real = results.filter((r) => r.id !== 'place' && r.result !== 'cut');
   if (!real.length) return [];
   const got = real.filter((r) => r.result === 'answered');

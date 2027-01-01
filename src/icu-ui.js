@@ -1,6 +1,6 @@
 /**
- * Settings: connect intervals.icu (icu.js) and show where it stands
- * (icu-status.js). The athlete ID and key are typed here, kept only on this
+ * Settings: connect intervals.icu (icu.ts) and show where it stands
+ * (icu-status.ts). The athlete ID and key are typed here, kept only on this
  * phone, and sent only to intervals.icu. The key box never shows the key
  * again: a line under it says a key is saved and its last four characters.
  * The last read (never the key) is kept on this phone too, so the block
@@ -15,10 +15,10 @@ import { readinessView } from './readiness.js';
 import { comebackOffer, comebackState, easeNow, isEased, loadComeback, COMEBACK } from './comeback.js';
 
 import { stampAnchor } from './baseline.js';
-import { mountReady, storedPicks } from './part-adapt.js';
+import { mountReady } from './ready-parts.js';
+import { savedPicks } from './part-picks.js';
 import { phone } from './saved.js';
 
-export { ICU_LAST };
 const $ = (id) => document.getElementById(id);
 
 /** The last read of intervals.icu, and the last one that worked. */
@@ -30,7 +30,7 @@ export function loadLast(storage) {
   }
 }
 
-const cell = (tag, text, sub) => {
+const cell = (tag, text, sub ) => {
   const el = document.createElement(tag);
   el.textContent = text;
   if (sub) {
@@ -50,7 +50,7 @@ const put = (el, text) => {
   el.hidden = !text;
 };
 
-/** "How your bests changed" (icu-history-view.js) in Your power curve. */
+/** "How your bests changed" (icu-history-view.ts) in Your power curve. */
 function renderHistory(v, eased) {
   const box = $('curve-history');
   if (!box) return;
@@ -61,7 +61,7 @@ function renderHistory(v, eased) {
   put($('curve-history-action'), eased ? '' : v.action); // eased already: "set FTP to that" is done
 }
 
-/** "Today's readiness" (readiness.js): Garmin HRV, sleep and resting heart rate against your own normal. */
+/** "Today's readiness" (readiness.ts): Garmin HRV, sleep and resting heart rate against your own normal. */
 function renderReadiness(read, now) {
   const box = $('icu-ready');
   if (!box) return;
@@ -84,13 +84,10 @@ function renderReadyToday(read, now) {
   $('ready-today-sum').textContent = call;
   $('ready-today-more').textContent = `${more.join(' \u00b7 ')}, from Garmin`;
   $('ready-today-lines').replaceChildren(...g.lines.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
-  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, storedPicks(phone)); // parts library, blind round 3
+  if ($('ready-today-parts')) mountReady($('ready-today-parts'), $('ready-today-lines'), read.wellness, now, savedPicks(phone)); // parts library, blind round 3
 }
 
-/**
- * @param {{coach: import('./coach.js').Coach & {anchors: object, anchorsAt?: object}, storage: Storage, onChange: () => void}} p
- */
-export function setupIcu({ coach, storage, onChange }) {
+export function setupIcu({ coach, storage, onChange }                                                                                                                   ) {
   const el = Object.fromEntries(['athlete', 'key', 'key-state', 'connect', 'forget', 'head', 'table', 'rows', 'compare', 'in-use', 'use', 'undo', 'curve', 'next'].map((k) => [k, $(`icu-${k}`)]));
   if (Object.values(el).some((e) => !e)) return;
   let last = loadLast(storage);
@@ -145,7 +142,7 @@ export function setupIcu({ coach, storage, onChange }) {
     el.connect.disabled = true;
     const read = await readIcu(kept);
     el.connect.disabled = false;
-    last = { read, good: read.ok ? read : last.good };
+    last = read.ok ? { read, good: read } : { ...last, read }; // nights that Today read since (ride-pick.ts keepNights) go with a good read only
     storage.setItem(ICU_LAST, JSON.stringify(last));
     undo = null;
     render();
@@ -222,7 +219,7 @@ export function setupIcu({ coach, storage, onChange }) {
     render();
   }
 
-  /** Coming back after a break (comeback.js): eased by itself once, or offered on the power page after the rider took it back. */
+  /** Coming back after a break (comeback.ts): eased by itself once, or offered on the power page after the rider took it back. */
   const cbBox = $('comeback');
   const ease = (o) => {
     storage.setItem(COMEBACK, JSON.stringify({ from: o.from, to: o.estimate, at: Date.now(), day: o.lastDay, prevAt: coach.anchorsAt?.power ?? null }));
@@ -268,6 +265,7 @@ export function setupIcu({ coach, storage, onChange }) {
     });
   }
 
+  globalThis.addEventListener?.('domestique:came', render); // the numbers may have come from another device (home/follow.ts)
   render();
   // kept before this box turned Claude keys down: drop it unsent, whatever it was going to read
   if (isClaudeKey(loadIcu(storage)?.key)) {

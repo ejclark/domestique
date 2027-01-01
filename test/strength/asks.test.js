@@ -13,7 +13,7 @@ import { commands } from '../../src/strength/buddy-commands.js';
 import { memoryStorage } from '../../src/strength/store.js';
 
 /** A first workout, asked what they usually lift; what the screen asks, from what the coach shows. */
-function first({ room = true, key = null, reply } = {}) {
+function first({ room = true, key = null, reply }                                             = {}) {
   const seen = [];
   const g = gym({ key, room, reply, workout: resolveDay('u4a', { kit }), check: () => ({ asks: true, onUsual: (w) => seen.push({ ...w }), onEasy: () => {}, onEffort: () => null }) });
   return Object.assign(g, { seen, q: (o = {}) => questionOf({ session: g.session, kit, ...o }, { view: g.b.view(), hears: true }) });

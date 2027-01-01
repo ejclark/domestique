@@ -1,6 +1,6 @@
 /**
  * How soon the coach answers (ADR 0036). The rider's question: "I asked, so why is it still quiet?" The times are over a
- * pretend phone and a pretend Claude (tools/rehearse/lag.mjs); the words are made up.
+ * pretend phone and a pretend Claude (tools/rehearse/lag.mts); the words are made up.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,10 +1,10 @@
 /**
  * One season: a made-up lifter opens the app every day from before the first Monday to the last day of the line, does what
  * its start screen says (or doesn't), and every set, answer and saved weight goes through the app's own rules on a made-up
- * clock. What comes back is what the app did beside what was true of the lifter, for checks.js to compare.
+ * clock. What comes back is what the app did beside what was true of the lifter, for checks.ts to compare.
  *
- * The page's own wiring (main.js begin, answer, end, markDone) can't be imported, so it is followed here call for call;
- * test/season/season.test.js runs the same week through the real page and fails when the two leave different things saved.
+ * The page's own wiring (main.ts begin, answer, end, markDone) can't be imported, so it is followed here call for call;
+ * test/season/season.test.ts runs the same week through the real page and fails when the two leave different things saved.
  */
 import { chance } from './chance.js';
 import { Body, doSet } from './lifter.js';
@@ -12,14 +12,14 @@ import { NUMBERS } from './numbers.js';
 
 const DAY = 86400000;
 
-/** A place to keep rows, as records('lift') does (saved.js). */
+/** A place to keep rows, as records('lift') does (saved.ts). */
 function shelf() {
   const m = new Map();
-  return { all: async () => [...m.values()], get: async (id) => m.get(id) ?? null, put: async (row, { changed } = {}) => void m.set(row.id, { ...row, changed }), list: () => [...m.values()] };
+  return { all: async () => [...m.values()], get: async (id) => m.get(id) ?? null, put: async (row, { changed }                    = {}) => void m.set(row.id, { ...row, changed }), list: () => [...m.values()] };
 }
 
 /**
- * The page's answer to "reps left?" (main.js answer). Where the version holds back big raises, a question it asks gets the
+ * The page's answer to "reps left?" (main.ts answer). Where the version holds back big raises, a question it asks gets the
  * answer it suggests, and no extra sets.
  */
 function answer(R, session, n, now, kit, limits) {
@@ -36,13 +36,13 @@ function settle(limits) {
   if (limits.open) limits.take('no');
 }
 
-/** One of the weights offered after a set, tapped (main.js pickLoad). */
+/** One of the weights offered after a set, tapped (main.ts pickLoad). */
 function tap(R, session, row, weight, limits) {
   if (!limits) R.takeLoad(session, row, weight);
   else if (limits.pick(row, weight)) settle(limits);
 }
 
-/** Everything up to the summary (main.js end). */
+/** Everything up to the summary (main.ts end). */
 async function finish(R, store, rows, { session, workout, kit, dayId }) {
   const sum = R.summarize(workout, session.log, kit, { startedAt: session.startedAt, endedAt: session.endedAt, setsPlanned: session.view(0).setsTotal, awayMs: session.awayMs });
   if (sum.setsDone <= 0) return sum;
@@ -55,10 +55,10 @@ async function finish(R, store, rows, { session, workout, kit, dayId }) {
 }
 
 /**
- * One workout by the buttons, set by set. @returns {Promise<object>} what was asked and what was true
+ * One workout by the buttons, set by set. @returns what was asked and what was true
  * @param {(step: object, t: number, id: string) => {reps: number, spare: number, says: number|null}} set what they do with a set
  */
-export async function workOut(R, store, rows, vm, who, now, { set, body, c, day }) {
+export async function workOut(R, store, rows, vm, who, now, { set, body, c, day })                 {
   const { workout } = vm;
   const { kit } = store;
   const dayId = vm.today.id;
@@ -70,7 +70,7 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
   const wait = (s) => { t += Math.round(s * 1000); };
   const did = [];
   let lastEx = null;
-  const held = {}; // what each lift's weight was the last time it was in their hands
+  const held        = {}; // what each lift's weight was the last time it was in their hands
   session.start(t);
   for (let k = 0; session.phase !== 'done' && k < 200; k++) {
     const step = session.step;
@@ -104,7 +104,7 @@ export async function workOut(R, store, rows, vm, who, now, { set, body, c, day 
   return { dayId, at: now, day, light: Boolean(vm.buildUp), says: vm.today.minutes, minutes: sum.minutes, asked: workout.items.map(({ ex, slot, sets, reps, weight, guess, last, like, high, low }) => ({ ex, slot: slot ?? ex, sets, reps, weight, guess: Boolean(guess), last, like, high, low })), sets: did, setsPlanned: sum.setsPlanned };
 }
 
-/** "I did it without the coach" for a day (main.js markDone). */
+/** "I did it without the coach" for a day (main.ts markDone). */
 function markDone(R, store, vm, at) {
   const lift = { dayId: vm.today.id, name: vm.workout.name, at, coached: false, setsDone: 0, minutes: 0, lifts: R.plannedLifts(vm.workout) };
   store.addSession(lift, {}, R.liftDetail(vm.workout, store.lifts));
@@ -113,10 +113,9 @@ function markDone(R, store, vm, at) {
 const parts = (day) => day.split('-').map(Number);
 
 /**
- * @param {object} R the app's rules (rules.js) @param {ReturnType<typeof import('./lifter.js').draw>} who
- * @param {{line?: {from: string, weeks: number}, set?: Function}} [o] set: a lifter who does something else than doSet with a set
+ * @param R the app's rules (rules.ts) @param o set: a lifter who does something else than doSet with a set
  */
-export async function season(R, who, { line = R.LINE, set = null } = {}) {
+export async function season(R       , who                                               , { line = R.LINE, set = null }                                                         = {}) {
   const c = chance(who.seed);
   const [y, m, d] = parts(line.from);
   /** A moment, days from the first Monday, by the phone's calendar. */
@@ -136,7 +135,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
   const rows = shelf();
   const body = new Body(who, R);
   if (store.setUsual) store.setUsual(who.told ? Object.fromEntries(Object.entries(body.usual(R.ASKED)).map(([ex, w]) => [ex, R.atOrBelow(R.EXERCISES[ex], store.kit, w)])) : {}, at(-1)); // asked once, before the first workout; "I don't know" is an answer
-  const view = (now) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now });
+  const view = (now, pick = null) => R.programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now, pick });
   const out = { who, workouts: [], calendar: [], progress: [], truth: [] };
   let last = null;
   for (let day = -2; day < days; day++) {
@@ -149,7 +148,7 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
     if (!gone) {
       let vm = view(now);
       const today = R.keepsDays(store.data.days) ? (vm.strip.find((x) => x.today) ?? null) : null;
-      const easyFirst = today?.state === 'plan' && vm.today.id === R.EASY && !store.data.pick; // a free day before the first lift opens on the easy one: an offer, not the plan
+      const easyFirst = today?.state === 'plan' && vm.today.id === R.EASY; // a free day before the first lift opens on the easy one: an offer, not the plan
       const planned = today?.state === 'plan' && !easyFirst;
       if (vm.note?.kind === 'plan') store.keepPlan();
       if (vm.note?.kind === 'miss' && c.of('says why', day) < 0.8) store.addMiss(vm.note.day, c.one([['tired', 0.3], ['time', 0.4], ['sore', 0.1], ['start', 0.2]], 'why', day), now);
@@ -158,9 +157,9 @@ export async function season(R, who, { line = R.LINE, set = null } = {}) {
       const skips = day % 7 === missDay || (who.misses !== 'none' && c.of('skip', day) < 0.04) || (weekend && !who.weekend);
       const cell = { day, state: today?.state ?? 'none', name: today?.name ?? '', note: vm.note?.kind ?? '', offers: vm.easy.offer, start: vm.today.id, did: null, header: vm.today.header, buildUp: vm.buildUp, strip: vm.strip.map((x) => x.state), block: vm.weekLine, now };
       const early = who.early && !planned && weekend && (easyFirst || (today?.state === 'open' && vm.today.id === 'u4a')) && c.of('early', day) < 0.4;
-      if (early && easyFirst && !who.easy) { store.setPrefs({ pick: 'u4a' }, now); vm = view(now); }
+      if (early && easyFirst && !who.easy) vm = view(now, 'u4a');
       if (early || (planned && !skips)) {
-        if (vm.easy.offer && who.easy) { store.setPrefs({ pick: R.EASY }, now); vm = view(now); }
+        if (vm.easy.offer && who.easy) vm = view(now, R.EASY);
         const w = await workOut(R, store, rows, vm, who, now, { body, c, day, set: set ? (step, t, id) => set(body, step, t, id) : (step, t, id) => doSet(body, step, t, id) });
         body.rest();
         last = day;

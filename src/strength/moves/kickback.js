@@ -6,12 +6,12 @@
  * back until the arm is straight, pauses, then swings down until it hangs.
  * The rep starts with the forearm hanging (starts: 'bottom').
  *
- * Same base as the one-arm row (row.js): the figure faces right, so the
+ * Same base as the one-arm row (row.ts): the figure faces right, so the
  * near side is the lifter's right; the dumbbell waits on the floor beside
  * the bench a little ahead of the shoulder (arm long), and the standing knee bends (back flat) to
  * pick it up and to set it down. Palm in: the handle points at you, so the
  * dumbbell shows end-on. Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { bench, leg, arm, add, rad, arrow, ghost } from '../figure.js';

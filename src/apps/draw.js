@@ -28,11 +28,10 @@ function tile(a) {
 
 const example = (a) => (a.open && a.pair ? `<a class="ap-demo ap-example" href="${esc(a.go.href)}"><u>${esc(a.go.label)}</u></a>` : '');
 
-/** @param {object[]} apps */
-export const drawApps = (apps) => `<div class="ap-list">${apps.filter(isApp).map(tile).join('')}</div>${apps.filter(isApp).map(example).join('')}`;
+export const drawApps = (apps         ) => `<div class="ap-list">${apps.filter(isApp).map(tile).join('')}</div>${apps.filter(isApp).map(example).join('')}`;
 
-/** What was left open, above the list. @param {{label: string, href: string}[]} open */
-export const drawOpen = (open) => open.map((o) => `<a class="ap-back" href="${esc(o.href)}">${esc(o.label)}${icon('next', 20)}</a>`).join('');
+/** What was left open, above the list. */
+export const drawOpen = (open                                 ) => open.map((o) => `<a class="ap-back" href="${esc(o.href)}">${esc(o.label)}${icon('next', 20)}</a>`).join('');
 
 /** The same list as text, for readers who can't see it (ADR 0018). */
 export const appsText = (apps) => apps.filter(isApp).map((a) => `${a.name} · ${a.open ? `${a.line} · ${[a.own, a.go].filter(door).map((d) => d.href).join(', ')}` : 'not open yet'}`).join('\n');

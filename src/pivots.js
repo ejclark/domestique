@@ -21,31 +21,29 @@
  */
 
 import { targetOf } from './plan.js';
+import { lengthSaid } from './kit/time/clock.js';
 
 /**
  * A power rule for one answer: true when the watts say so; held for sec
  * seconds, or (atEnd) checked as the step ends.
  * @typedef {{test: (watts: number) => boolean, sec: number, atEnd?: boolean}} Leg
- * An answer, and which way it moves the rest of the ride (difficulty.js).
- * @typedef {{key: string, label: string, effort?: 'harder'|'easier'}} Choice
- * @typedef {{id: string, title: string, say: string,
- *   options: [Choice, Choice],
- *   legs: [Leg, Leg]}} Offer
+ * An answer, and which way it moves the rest of the ride (difficulty.ts).
  */
+                                                                                   
+                                                                              
+                                                                                                              
 
 /**
- * @param {{plan: import('./plan.js').Plan, live: {hr: number|null, watts: number|null},
- *   anchors: {hr: number, power: number}, reservePct: number, hotMs: number, offered: Set<string>}} s
+ * @param s
  *   offered holds the ids already offered in this step
- * @returns {Offer|null}
- */
-export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
+ * */
+export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }                                                                                                                                                                                )             {
   const step = plan.current();
   if (!step) return null;
   const left = plan.left();
   // timings shrink with the quick demo's pace, but never below what a spoken offer needs
   const scaled = (sec, floor) => Math.max(sec * 1000 * plan.pace, floor * 1000);
-  const more = plan.pace === 1 ? '1 minute' : `${Math.round(plan.stretchMs(60) / 1000)} seconds`;
+  const more = lengthSaid(plan.stretchMs(60));
   const once = (offer) => (offered.has(offer.id) ? null : offer);
   const ftp = anchors.power;
   const work = [step, plan.next()].find((s) => s?.kind === 'work');
@@ -98,11 +96,8 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
 /**
  * Is a rest being ridden too hard? Power over the rest range by 15%, or,
  * with no power, heart rate over it.
- * @param {import('./plan.js').Step|null} step
- * @param {{hr: number|null, watts: number|null}} live
- * @param {{hr: number, power: number}} anchors
- */
-export function hotInRest(step, live, anchors) {
+ * */
+export function hotInRest(step                               , live                                       , anchors                             ) {
   if (!step || step.kind !== 'rest') return false;
   if (live.watts !== null && live.watts !== undefined) return live.watts > targetOf(step, 'power')[1] * anchors.power * 1.15;
   return Boolean(live.hr && live.hr > targetOf(step, 'hr')[1] * anchors.hr);
@@ -110,13 +105,11 @@ export function hotInRest(step, live, anchors) {
 
 /**
  * Read an answer from the legs.
- * @param {Offer} offer
- * @param {number[]} held seconds each leg's rule has held so far (updated in place)
- * @param {number|null} watts
- * @param {boolean} stepEnding the step ends this second
- * @returns {0|1|null} the answer, or null while undecided
+ * @param held seconds each leg's rule has held so far (updated in place)
+ * @param stepEnding the step ends this second
+ * @returns the answer, or null while undecided
  */
-export function legsAnswer(offer, held, watts, stepEnding) {
+export function legsAnswer(offer       , held          , watts             , stepEnding         )           {
   if (watts === null || watts === undefined || !offer.legs) return null;
   for (const i of [0, 1]) {
     const leg = offer.legs[i];

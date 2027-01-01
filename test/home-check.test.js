@@ -5,11 +5,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { K, memoryRows, records } from '../src/saved.js';
+import { memoryRows, records } from '../src/saved.js';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage } from '../src/strength/store.js';
 import { asker, markOf, onlyHere, signedIn, sync, unpack } from '../src/home/sync.js';
 import { doubt, homeWay, protect } from '../src/home/follow.js';
-import { onlyHtml, pageHtml, takeCard } from '../src/home/page.js';
+import { onlyHtml, pageHtml } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { home } from '../tools/home/stand-in.mjs';
 
 const HOME = 'http://home.test';
@@ -18,7 +20,7 @@ const ride = (id = T, more = {}) => ({ id, sum: { moving: '15:00' }, events: [],
 const lift = (at, more = {}) => ({ id: at, at, name: 'Day A', setsDone: 20, log: [{ reps: 10 }], ...more });
 
 /** One pretend device. What it asks of the home is written down, and answer(method, path) may stand in for the home's answer. Taking a row off the device fails the test: the copying never may. */
-async function device(h, { answer = () => null } = {}) {
+async function device(h, { answer = () => null }                                    = {}) {
   const storage = memoryStorage();
   const store = { ride: memoryRows(), lift: memoryRows() };
   const off = { ride: store.ride.remove, lift: store.lift.remove };
@@ -38,7 +40,7 @@ async function device(h, { answer = () => null } = {}) {
   const me = signedIn(storage);
   d = {
     storage, store, rows, asked, clock: Date.now(),
-    go: (busy = () => false) => sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy, now: () => d.clock }),
+    go: (busy                       = () => false) => sync({ ask: asker(HOME, me.token, get), storage, person: me.person, rows, busy, now: () => d.clock }),
     closeAfter: (n) => { left = n; }, open: () => { left = Infinity; },
     /** What the page does a week after a discard, by itself. */
     purge: (id, kind = 'ride') => off[kind](Number(id)), purged: new Set(),
@@ -213,7 +215,7 @@ test('"I threw that ride away weeks ago." It doesn’t come back: not after a wi
     if (how === 'wiped') { await a.go(); h.db.exec('DELETE FROM rows'); }
     shut = how === 'closed';
     await a.go();
-    a.purge(T); // a week later it leaves the phone (history.js purge)
+    a.purge(T); // a week later it leaves the phone (history.ts purge)
     shut = false;
     await b.go(); await a.go(); await a.go();
     assert.equal(await a.rows.ride.get(T), null, how);
@@ -433,7 +435,7 @@ test('made-up weeks of two devices: bad signal, pages closing, a home wiped, put
 });
 
 test('"Which ones are only on my phone?" The door gives the number, the page the days, and a lift its name', () => {
-  const at = (mark, round) => homeWay({ home: HOME }, { token: 't' }, { at: T, ...mark }, round, T + 1000);
+  const at = (mark, round ) => homeWay({ home: HOME }, { token: 't' }, { at: T, ...mark }, round, T + 1000);
   assert.deepEqual(at({ only: 2 }), { state: 'waits', title: 'Signed in', note: '2 only on this phone' });
   assert.equal(at({ only: 1 }, { did: 'later', at: T + 500 }).note, '1 only on this phone');
   assert.equal(at({ only: 0 }).state, 'copied');
@@ -447,14 +449,14 @@ test('"Which ones are only on my phone?" The door gives the number, the page the
   assert.match(html, /<li>Ride · Sun, Dec 20, 9:00 AM · 45:00<\/li>/);
   assert.match(onlyHtml(Array.from({ length: 7 }, () => only[1])), /and 2 more/);
   assert.equal(onlyHtml([]), '');
-  const page = (o) => pageHtml({ where: { home: HOME }, me: { token: 't' }, mark: { at: T, only: only.length }, now: T + 60_000, counts: { ride: 1, lift: 1 }, said: '', at: '', only, ...o });
+  const page = (o ) => pageHtml({ where: { home: HOME }, me: { token: 't' }, mark: { at: T, only: only.length }, now: T + 60_000, counts: { ride: 1, lift: 1 }, said: '', at: '', only, ...o });
   assert.match(page(), /data-state="waits">2 workouts are only on this device</);
   assert.match(page(), /Legs/);
   assert.doesNotMatch(page(), /Copied online/);
   assert.match(page({ only: [], mark: { at: T, only: 0 } }), /data-state="copied">Copied online, checked 1 min ago/);
   // signed out: said before Google's button, unless someone was signed in here and some may be online
-  const out = (o) => page({ me: null, only: [], ...o });
-  assert.match(out(), /<b>1 ride and 1 lift are only on this device\.<\/b>/);
+  const out = (o ) => page({ me: null, only: [], ...o });
+  assert.match(out(), /1 ride and 1 lift are only on this device/);
   assert.doesNotMatch(out({ was: true }), /only on this device/);
   assert.doesNotMatch(out({ counts: { ride: 0, lift: 0 } }), /only on this device/);
 });

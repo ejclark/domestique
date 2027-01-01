@@ -3,27 +3,28 @@
  * setting meaning one screen). Every second it turns the ride state into
  * what a glance needs, in the order the power-only deprivation test ranked:
  * time left, the number against its target, what's next, and cadence small. Loop (sketch E1) draws it
- * (glance-draw.js). Bars (sketch E2) did too until Dec 23 (ADR 0068), and Dial until Dec 22; Dial now
- * shares the Power view's gauge (dial-draw.js). Words on screen are an
+ * (glance-draw.ts). Bars (sketch E2) did too until Dec 23 (ADR 0068), and Dial until Dec 22; Dial now
+ * shares the Power view's gauge (dial-draw.ts). Words on screen are an
  * option, off by default: the needle or dot says "raise power" and the
  * voice says the words (Eric, Dec 21: text "take[s] away from the visual").
  */
-import { bandOf, stepName } from './plan.js';
+import { bandOf, stepName, easierOk } from './plan.js';
 import { nextLine } from './instructions.js';
 import { loopSvg } from './glance-draw.js';
 import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
+import { beats, shown, sits, whole } from './kit/read/reading.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
 /**
  * The fixed vertical scale for a whole plan in the coached unit, so bars, dials and
  * bands don't jump between steps.
- * @param {{steps: object[]}} plan @param {'hr'|'power'} mode @param {number} anchor
- * @returns {[number, number]} bottom and top of the scale
+ * @returns bottom and top of the scale
  */
-export function glanceScale(plan, mode, anchor) {
+export function glanceScale(plan                  , mode              , anchor        )                   {
   const bands = plan.steps.map((s) => bandOf(s, mode, anchor));
   const top = Math.max(...bands.map((b) => b[1])) * 1.12;
   const lows = bands.map((b) => b[0]).filter((v) => v > 0);
@@ -36,10 +37,8 @@ export function glanceScale(plan, mode, anchor) {
  * target so an 8 W gap is a visible gap (sketch E2 drew about 2.4 px per watt;
  * the whole ride's 0-270 W gave 1), with room below the band to show "short"
  * and above it to show "over". A rest's ceiling gets the bottom 60%.
- * @param {[number, number]} band @param {boolean} ceiling
- * @returns {[number, number]}
- */
-export function stepScale([lo, hi], ceiling) {
+ * */
+export function stepScale([lo, hi]                  , ceiling         )                   {
   if (ceiling) return [lo, Math.round(lo + (hi - lo) / 0.6)];
   const w = Math.max(10, hi - lo);
   return [Math.max(0, Math.round(lo - 2.4 * w)), Math.round(hi + 1.4 * w)];
@@ -49,11 +48,10 @@ export function stepScale([lo, hi], ceiling) {
  * Everything a glance view shows this second, or null when it shouldn't draw
  * (no plan, plan done, or the coached sensor is lost: the old Focus and its
  * fallback line take over).
- * @param {{plan: object|null, live: object, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],
- *   asked?: [number, number]|null, strips?: object[], held?: boolean}} s asked: the coach's own band, so a target the rider moved shows here
- *   too; strips: the numbers Loop sets inside its track (cluster-views.js stripsNow); held: paused, so nothing is asked
+ * @param s asked: the coach's own band, so a target the rider moved shows here
+ *   too; strips: the numbers Loop sets inside its track (cluster-views.ts stripsNow); held: paused, so nothing is asked
  */
-export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }) {
+export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }                                                                                                                                                                                ) {
   if (!plan || plan.done || lost.includes(mode)) return null;
   const step = plan.current();
   if (!step) return null;
@@ -62,12 +60,15 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const [lo, hi] = asked ?? bandOf(step, mode, anchor);
   const rideScale = glanceScale(plan, mode, anchor);
   const raw = mode === 'hr' ? live.hr : live.watts;
-  const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
+  const value = whole(mode === 'hr' ? beats(raw) : raw);
   const rest = step.kind === 'rest';
-  // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
-  const band = rest ? [rideScale[0], hi] : [lo, hi];
-  const scale = stepScale(band, rest);
-  const state = held ? 'held' : value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
+  // a rest and a cool-down have a ceiling, not a band (easier is fine), as the coach says
+  const ceiling = easierOk(step.kind);
+  const band = ceiling ? [rideScale[0], hi] : [lo, hi];
+  const scale = stepScale(band, ceiling);
+  const at = sits(value, band).at;
+  const still = mode === 'power' && value === 0; // legs still: a reading, and no view sends him anywhere for it
+  const state = held ? 'held' : still ? 'missing' : at === 'under' && ceiling ? 'on' : at; // under the scale's own foot too: a slow heart in a rest is right
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -80,15 +81,15 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
     zone: zoneOf(mode, value, anchor), // of the number shown, so the two always agree (F-75)
     band, bandText: rest ? `under ${hi} ${unit}` : `${lo}–${hi} ${unit}`,
     leftMs, stepMs: step.ms, frac: step.ms ? Math.min(1, Math.max(0, 1 - leftMs / step.ms)) : 0,
-    say: instruction(state, step.kind, mode, band, unit),
+    say: still && !held ? 'Legs still' : instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
-    rpm: Number.isFinite(live.rpm) ? `${Math.round(live.rpm)} rpm` : '-- rpm',
+    rpm: `${shown(live.rpm)} rpm`,
   };
 }
 
 /**
- * What to do, in the band-edge words the voice uses (coach.js correctionText:
+ * What to do, in the band-edge words the voice uses (coach.ts correctionText:
  * "Push above 212 watts"), so screen and voice name the same number.
  */
 export function instruction(state, kind, mode, band, unit) {
@@ -100,22 +101,22 @@ export function instruction(state, kind, mode, band, unit) {
 }
 
 
-/** The glance drawing for each lens of the one-screen layout that has one (views.js); the others draw themselves (cluster-views.js). */
+/** The glance drawing for each lens of the one-screen layout that has one (views.ts); the others draw themselves (cluster-views.ts). */
 export const GLANCE_DRAW = { lap: loopSvg };
 
 export const WORDS_KEY = K.glanceWords;
 
-/** Whether the instruction shows as words on the glance views (default off). @param {Storage} [storage] */
-export function wordsOn(storage = phone) {
+/** Whether the instruction shows as words on the glance views (default off). */
+export function wordsOn(storage          = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 
 /**
- * Draw the glance view that shows, updating it in place (svg-morph.js) so
+ * Draw the glance view that shows, updating it in place (svg-morph.ts) so
  * its dot and strips glide.
- * @param {object|null} m from glanceModel
+ * @param m from glanceModel
  */
-export function renderGlance(m) {
+export function renderGlance(m            ) {
   const body = document.body;
   body.dataset.glance = m ? 'on' : '';
   const el = document.getElementById('glance');

@@ -1,4 +1,4 @@
-/** One-leg calf raise with a dumbbell. How to read a sheet: index.js. */
+/** One-leg calf raise with a dumbbell. How to read a sheet: index.ts. */
 export default {
   id: 'calf-raise',
   job: 'Build the calf: the heel sinks below the toes, then rises as high as it goes, with the knee straight.',

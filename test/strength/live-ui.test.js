@@ -1,5 +1,5 @@
 /**
- * The live screen's marks and numbers (src/strength/live-ui.js, words.js targetParts): what each one says, and that
+ * The live screen's marks and numbers (src/strength/live-ui.ts, words.ts targetParts): what each one says, and that
  * splitting the target into big and small pieces never changes its words.
  */
 import { test } from 'node:test';
@@ -40,20 +40,21 @@ test('Q: "What do I put on the bar?" the plates are said when the number alone d
   assert.equal(loadHow({ load: 'each', weight: 20 }), '');
 });
 
-test('Q: "How far along am I?" a mark a working set, grouped by superset pair, one lit', () => {
+test('Q: "How far along am I?" a mark a set, warm-ups lower, grouped by superset pair, one lit', () => {
   const steps = daySteps(3, 'f3a');
   const first = steps.findIndex((s) => s.kind === 'work');
-  assert.deepEqual(setMarks(steps, 0, 'set').map((g) => g.length), [6, 6, 6, 4], 'warm-ups have no mark');
-  assert.deepEqual(setMarks(steps, 0, 'set')[0], ['next', 'todo', 'todo', 'todo', 'todo', 'todo'], 'warming up for the first');
-  assert.deepEqual(setMarks(steps, first, 'set')[0].slice(0, 2), ['now', 'todo']);
-  assert.deepEqual(setMarks(steps, first, 'rest')[0].slice(0, 3), ['done', 'next', 'todo'], 'resting: that set is behind you');
-  assert.deepEqual(setMarks(steps, first + 5, 'rest').slice(0, 2).map((g) => g.join(' ')), ['done done done done done done', 'next todo todo todo todo todo'], 'and the next pair starts a group');
-  assert.ok(setMarks(steps, steps.length - 1, 'checkin').flat().every((m) => m === 'done'));
-  assert.deepEqual(setMarks(daySteps(3, 'f3a', false), 0, 'set').map((g) => g.length), [3, 3, 3, 3, 3, 3, 2, 2], 'one lift at a time: a group a lift');
+  const work = (groups) => groups.map((g) => g.filter((m) => !m.startsWith('warm')));
+  assert.deepEqual(work(setMarks(steps, 0, 'set')).map((g) => g.length), [6, 6, 6, 4], 'the sets that count');
+  assert.deepEqual(setMarks(steps, 0, 'set')[0], ['warm now', ...Array(first - 1).fill('warm todo'), ...Array(6).fill('todo')], 'a warm-up has its own mark, so the weight that climbs is no surprise');
+  assert.deepEqual(work(setMarks(steps, first, 'set'))[0].slice(0, 2), ['now', 'todo']);
+  assert.deepEqual(work(setMarks(steps, first, 'rest'))[0].slice(0, 3), ['done', 'next', 'todo'], 'resting: that set is behind you');
+  assert.deepEqual(work(setMarks(steps, first + 5, 'rest')).slice(0, 2).map((g) => g.join(' ')), ['done done done done done done', 'next todo todo todo todo todo'], 'and the next pair starts a group');
+  assert.ok(setMarks(steps, steps.length - 1, 'checkin').flat().every((m) => m.endsWith('done')));
+  assert.deepEqual(work(setMarks(daySteps(3, 'f3a', false), 0, 'set')).map((g) => g.length), [3, 3, 3, 3, 3, 3, 2, 2], 'one lift at a time: a group a lift');
 });
 
 test('a superset partner that was dropped leaves no gap, and a lift alone after a pair starts its own group', () => {
-  const s = (ex, pair) => ({ kind: 'work', ex, pair });
+  const s = (ex, pair ) => ({ kind: 'work', ex, pair });
   assert.deepEqual(setMarks([s('a', 'A'), s('b', 'B'), s('a', 'A'), s('b', 'B'), s('b', 'B'), s('c')], 0, 'set').map((g) => g.length), [5, 1]);
   assert.deepEqual(setMarks([s('a', 'A'), s('c', 'A'), s('d', 'B')], 0, 'set').map((g) => g.length), [1, 2]);
 });
@@ -128,26 +129,32 @@ test('Q: "Which set does it mean, and do I have to answer?" the question names t
   assert.equal(ask({ setup: ['Bench flat.'], ms: 15000 }).say, 'Bench flat.', 'then what they have to do');
   assert.equal(ask({ voice: false }).say, '', 'by hand it stands with its buttons');
   const asked = (o) => restFoot({ ms: 80000, voice: true, asked: 'Did you get them all?', askedMs: 0, reps: 13, setup: ['Bench flat.'], ...o });
-  assert.deepEqual(asked({}), { say: 'Last set: did you get all 13?', hint: '“Yes” or “I got 8”', asks: true });
+  assert.deepEqual(asked({}), { say: 'Last set: all 13?', hint: '“Yes” or “I got 8”', asks: true });
   assert.equal(asked({ askedMs: 13000 }).say, 'Bench flat.');
   assert.equal(asked({ reps: 6 }).hint, '“Yes” or “I got 4”', 'never a number above what the set had');
   assert.equal(asked({ soon: true, setup: [] }).say, '', 'no question beside the last seconds');
   assert.deepEqual(asked({ step: 'x' }).asks, true, 'it is asked alone: the guideline waits');
 });
 
-test('Q: "Which one is chosen?" only the other weights are offered, each with why; the chosen one stands in what comes next', () => {
-  const host = new El('div');
-  let took = null;
-  drawLoads(host, 'One-arm row', [{ weight: 12.5, reps: 14, on: false, way: 'down' }, { weight: 15, reps: 10, on: true, way: 'same' }], (w) => { took = w; });
-  assert.equal(host.textContent, 'Too heavy?12.5 lbabout 14 reps');
-  host.children[0].children[0].click();
-  assert.equal(took, 12.5);
-  drawLoads(host, 'One-arm row', [{ weight: 15, reps: 10, on: true, way: 'same' }], () => {});
+test('Q: "Too light. What now?" A step each way says what it is for, the weight that comes next stands between them with its reps, and any other is on its list', () => {
+  const host = new El('div'), took = [];
+  const aim = { id: 'row', weight: 15, reps: 10, unit: 'lb', weights: [12.5, 15, 17.5, 40], set: (w) => took.push(w), up: () => took.push(17.5), down: () => took.push(12.5) };
+  drawLoads(host, 'One-arm row', aim);
+  const [less, mid, more] = host.children[0].children;
+  assert.deepEqual([less.textContent, more.textContent], ['−Too heavy?', '+Too easy?']);
+  assert.match(mid.textContent, /^15lbabout 10 reps/);
+  less.click(); more.click();
+  const pick = mid.children.find((e) => e.tagName === 'SELECT'); pick.value = '40'; pick.change();
+  assert.deepEqual(took, [12.5, 17.5, 40]);
+  drawLoads(host, 'One-arm row', { ...aim, up: null });
+  const [, , none] = host.children[0].children;
+  assert.deepEqual([none.tagName, none.textContent, host.children[0].children.length], ['I', '', 3], 'no further: nothing gray to press, and the others keep their places');
+  drawLoads(host, '', null);
   assert.equal(host.hidden, true);
 });
 
 test('the microphone works: a touch brings the buttons back for a moment, unfolded options stay long enough to be read', () => {
-  const at = (ms, open) => handsFree({ phase: 'rest', hears: true, touchedAt: 0, now: ms, open }).buttons;
+  const at = (ms, open ) => handsFree({ phase: 'rest', hears: true, touchedAt: 0, now: ms, open }).buttons;
   assert.deepEqual([at(NEAR_MS - 1), at(NEAR_MS), at(NEAR_MS, true), at(READ_MS, true)], [true, false, true, false]);
 });
 

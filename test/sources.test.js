@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOURCES, CUES, UNSOURCED } from '../src/sources.js';
 import { SOURCED } from '../src/zone-style.js';
-import { EXPERIMENTS } from '../src/lab.js';
+import { EXPERIMENTS } from '../src/lab-state.js';
 
 test('every cue points at a real source with a page and a note', () => {
   for (const [cue, id] of Object.entries({ ...CUES, ...Object.fromEntries(Object.entries(SOURCED).map(([k, v]) => [`zone-style ${k}`, v])) })) {

@@ -1,5 +1,5 @@
 /**
- * Where a ride stands in its workout, kept with its log (ride-log.js) so Resume after a closed page goes on with the
+ * Where a ride stands in its workout, kept with its log (ride-log.ts) so Resume after a closed page goes on with the
  * same interval (ADR 0052). The log held only the readings: a rider whose phone closed Chrome in interval 2 of 3 came
  * back to "Steady ride", with no targets and no sensors, and nothing on the ride screen to tap (rehearsal, Dec 22).
  */
@@ -10,10 +10,9 @@ import { vo2Ms } from './zone-panel.js';
 
 /**
  * The workout's place, small enough to save every few seconds.
- * @param {import('./workout.js').Workout} w
- * @returns {{plan: string, quick?: boolean, idx: number, inStep: number, ms: number[], lift: number[], done: boolean, level: number, start: number, strong: number, vo2: number}|null} null on a free ride
+ * @returns null on a free ride
  */
-export function placeOf(w) {
+export function placeOf(w                                )                                                                                                                                                                            {
   if (!w.plan || !w.coach) return null;
   const { idx, inStep, steps, done } = w.plan;
   const { level, start, strong } = w.level;
@@ -28,10 +27,10 @@ export function knownPlace(place) {
   return Boolean(n && n === place.ms?.length && place.idx < n);
 }
 
-/** The intervals ridden so far, rebuilt from the readings: each one carries the step it was ridden in (app.js tick). */
+/** The intervals ridden so far, rebuilt from the readings: each one carries the step it was ridden in (app.ts tick). */
 function stepLog(steps, samples, ftp) {
   const log = new StepLog();
-  const at = {};
+  const at        = {};
   for (const s of samples) {
     if (!steps[s.step]) continue;
     at[s.step] = (at[s.step] ?? 0) + 1000; // one reading a second
@@ -42,19 +41,17 @@ function stepLog(steps, samples, ftp) {
 
 /**
  * The work intervals finished so far, with their average watts.
- * @param {{steps: object[], idx: number, done: boolean}} plan @param {StepLog} log @returns {{step: object, watts: number}[]}
- */
-export const finishedWork = ({ steps, idx, done }, log) => steps
+ * */
+export const finishedWork = ({ steps, idx, done }                                              , log         )                                 => steps
   .flatMap((step, i) => (step.kind === 'work' && (done || i < idx) ? [{ step, watts: log.avg(i).watts }] : []))
   .filter(({ watts }) => Number.isFinite(watts)).map(({ step, watts }) => ({ step, watts: Math.round(watts) }));
 
 /**
  * The workout a ride followed, from its log alone: a ride saved after the page was closed keeps its name and its intervals.
  * Until then it was saved as a free ride, and the next run of that workout had no last time to race (made-up rides, Dec 26).
- * @param {{place?: ReturnType<typeof placeOf>, samples: object[]}} data @param {number} ftp
- * @returns {{planName: string, intervals: number[], checks: {watts: number, band: [number, number]}[]}|null} null on a free ride, or a workout this app no longer knows
+ * @returns null on a free ride, or a workout this app no longer knows
  */
-export function workoutOf({ place, samples }, ftp) {
+export function workoutOf({ place, samples }                                                        , ftp        )                                                                                                  {
   if (!knownPlace(place)) return null;
   const { name, steps: as } = PLANS[place.plan];
   const steps = (place.quick ? quickSteps(as) : as).map((s, i) => ({ ...s, ms: place.ms[i], ...(place.lift?.[i] ? { lift: place.lift[i] } : {}) }));
@@ -64,9 +61,8 @@ export function workoutOf({ place, samples }, ftp) {
 
 /**
  * Put a workout just started (Workout.start, said aloud to nobody) back where the page closed on it.
- * @param {import('./workout.js').Workout} w @param {number} now @param {ReturnType<typeof placeOf>} place @param {object[]} samples
- */
-export function putBack(w, now, place, samples) {
+ * */
+export function putBack(w                                , now        , place                            , samples         ) {
   const { plan, coach } = w;
   plan.steps.forEach((s, i) => {
     s.ms = place.ms[i];
@@ -95,8 +91,8 @@ export function putBack(w, now, place, samples) {
 /** "3 minutes", "75 seconds": what is left of a step, as a rider would say it. */
 const leftSaid = (ms) => (ms < 120000 ? `${Math.max(1, Math.round(ms / 1000))} seconds` : `${Math.round(ms / 60000)} minutes`);
 
-/** What Resume says of the workout: "Interval 2 of 3, 3 minutes left, 190 to 210 watts." Empty on a free ride. @param {import('./workout.js').Workout} w */
-export function placeSaid(w) {
+/** What Resume says of the workout: "Interval 2 of 3, 3 minutes left, 190 to 210 watts." Empty on a free ride. */
+export function placeSaid(w                                ) {
   if (!w.plan) return '';
   if (w.plan.done) return 'The workout is done. Ride easy as long as you like.';
   const step = w.plan.current();
@@ -107,16 +103,15 @@ export function placeSaid(w) {
 
 /**
  * Sensors this ride had readings from and this page has heard nothing of. Chrome only lets a page pick a sensor inside
- * a tap, so each becomes a button on the ride screen (platform-note.js).
- * @param {object[]} samples @param {Record<string, number>} lastAt SensorWatch.lastAt @returns {('power'|'hr')[]}
- */
-export function missingSensors(samples, lastAt) {
+ * a tap, so each becomes a button on the ride screen (platform-note.ts).
+ * @param lastAt SensorWatch.lastAt */
+export function missingSensors(samples         , lastAt                        )                   {
   const had = { power: samples.some((s) => s.watts > 0), hr: samples.some((s) => s.hr > 0 || s.hrDoubted > 0) };
   return ['power', 'hr'].filter((k) => had[k] && !lastAt[k]);
 }
 
-/** Said once on Resume, when a sensor needs a tap. @param {('power'|'hr')[]} missing */
-export function sensorsSaid(missing) {
+/** Said once on Resume, when a sensor needs a tap. */
+export function sensorsSaid(missing                  ) {
   if (!missing.length) return '';
   const names = missing.map((k) => ({ power: 'power pedals', hr: 'heart rate strap' }[k]));
   return `Tap ${names.join(' and ')} at the top of the screen to connect.`;

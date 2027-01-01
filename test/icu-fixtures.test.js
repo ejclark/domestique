@@ -1,5 +1,5 @@
 // Sanitized intervals.icu fixtures (test/fixtures/icu/) and mock mode
-// (src/mock.js): the shapes the app's reader relies on are pinned to the
+// (src/mock.ts): the shapes the app's reader relies on are pinned to the
 // fixtures, the fixtures hold nothing secret or personal, and readIcu run
 // through the mock shim reads the account end to end with no network.
 import { test } from 'node:test';

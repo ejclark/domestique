@@ -17,7 +17,7 @@ const DAY = 86400000;
 const S = (more = {}) => ({ days: 4, planAt: NOW, startAt: NOW, kit, lifts: {}, sessions: [], now: NOW, usual: null, ...more });
 const said = (weights, at = NOW) => ({ at, weights });
 const plan = (id, more) => Object.fromEntries(dayPlan(id, S(more)).items.map((it) => [it.ex, it]));
-const steps = (id, more) => buildSteps(dayPlan(id, S(more)), { kit, superset: true }).filter((s) => s.ex === 'db-bench').map((s) => [s.kind, s.reps, s.weight]);
+const steps = (id, more ) => buildSteps(dayPlan(id, S(more)), { kit, superset: true }).filter((s) => s.ex === 'db-bench').map((s) => [s.kind, s.reps, s.weight]);
 
 test('Q: "I press way more than that." Does the first bench start where I said, warm-ups too?', () => {
   assert.equal(plan('u4a', { usual: said({ 'db-bench': 35 }) })['db-bench'].weight, 35);

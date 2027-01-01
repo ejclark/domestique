@@ -12,7 +12,9 @@
 
 import { buzz } from './haptics.js';
 import { setupIcons } from './icons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { ridePick } from './ride-pick.js';
+import { K } from './saved-keys.js';
 
 /** A reading older than this no longer counts as live. */
 export const STALE_MS = 5000;
@@ -28,12 +30,11 @@ export const CHECKS = {
 
 /**
  * Where one sensor stands.
- * @param {{status?: string, lastAt?: number|null, connectedAt?: number|null, now: number, bluetooth?: boolean}} s
- * @returns {'nobt'|'off'|'connecting'|'looking'|'waiting'|'quiet'|'live'}
- *   looking: known here but not answering yet, so it connects by itself once it's awake (sensors.js look)
+ * @returns
+ *   looking: known here but not answering yet, so it connects by itself once it's awake (sensors.ts look)
  *   waiting: connected, numbers not here yet; quiet: connected but silent too long
  */
-export function checkState({ status, lastAt = null, connectedAt = null, now, bluetooth = true }) {
+export function checkState({ status, lastAt = null, connectedAt = null, now, bluetooth = true }                                                                                                      )                                                               {
   if (!bluetooth) return 'nobt';
   if (status === 'retrying') return 'looking';
   if (status === 'connecting' || status === 'dropped') return 'connecting';
@@ -66,12 +67,9 @@ const WORDS = {
 
 /**
  * Text and tone for one row.
- * @param {'hr'|'power'|'speed'} kind
- * @param {ReturnType<typeof checkState>} state
- * @param {{value?: string|null, device?: string|null}} [extra] the live reading, the device's name
- * @returns {{value: string, hint: string, tone: 'ok'|'warn'|'idle'|'bad'}}
- */
-export function rowView(kind, state, { value = null, device = null } = {}) {
+ * @param extra the live reading, the device's name
+ * */
+export function rowView(kind                      , state                               , { value = null, device = null }                                              = {})                                                                {
   const need = CHECKS[kind].need;
   if (state === 'nobt') return { value: 'Unavailable', hint: 'Needs Chrome on Android. The demo works on any phone', tone: 'idle' };
   if (state === 'live') return { value: value ?? 'Live', hint: device ?? 'Reading', tone: 'ok' };
@@ -95,20 +93,20 @@ const FIX = {
 
 /**
  * Is the rider good to go? Required sensors must be live.
- * @param {Record<string, string>} states checkState per kind
- * @param {{known?: boolean}} [o] known: a sensor was paired on this phone before, so a demo is no answer to a quiet start
- * @returns {{ready: boolean, missing: string[], start: string, summary: string, idle?: boolean}}
+ * @param states checkState per kind
+ * @param o known: a sensor was paired on this phone before, so a demo is no answer to a quiet start
+ * @returns
  *   idle: no sensor is on or on its way, so the summary offers the demo
  *   start: the button's label, then after " · " what that ride gives, if it needs saying
  */
-export function readiness(states, { known = false } = {}) {
+export function readiness(states                        , { known = false }                    = {})                                                                                      {
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
   const missing = need.filter((k) => states[k] !== 'live');
   const live = need.length - missing.length;
   if (!missing.length) return { ready: true, missing, start: 'Start ride', summary: 'All set. Ride.' };
   // With nothing to read, the ride is a clock and the workout's voice cues,
   // and with no readings it never counts as moving, so history keeps none
-  // (history.js shouldKeep). Said on the button, after " · ", so a new rider
+  // (history.ts shouldKeep). Said on the button, after " · ", so a new rider
   // knows what the tap gives (task start-01).
   // One missing: the button says why and the fix, on its second line (F-41:
   // "Start without power" alone left a new rider guessing). Once the readings
@@ -138,9 +136,8 @@ export function readiness(states, { known = false } = {}) {
  * What a ride will coach by, for the Start button: "Coaches by heart rate:
  * 145–160 bpm" on a steady ride (the band it holds), "Coaches by heart rate"
  * on a workout, whose steps carry their own bands. '' without a mode.
- * @param {{mode?: 'hr'|'power', low?: number|string, high?: number|string, planned?: boolean}} o
- */
-export function coachByLine({ mode, low, high, planned = false } = {}) {
+ * */
+export function coachByLine({ mode, low, high, planned = false }                                                                                      = {}) {
   if (mode !== 'hr' && mode !== 'power') return '';
   const what = mode === 'hr' ? 'heart rate' : 'power';
   const lo = Number(low);
@@ -160,10 +157,9 @@ const GEAR = { hr: { mine: 'strap is', other: 'pedals', lost: 'no watts show' },
  * by (the band on a steady ride, coachByLine), and what the missing one
  * would add. '' in every other case: all set needs no line, and a missing
  * coached sensor has its own fix on the row and the button.
- * @param {Record<string, string>} states checkState per kind
- * @param {{mode?: 'hr'|'power', low?: number|string, high?: number|string, planned?: boolean}} o
- */
-export function coachNote(states, o = {}) {
+ * @param states checkState per kind
+ * */
+export function coachNote(states                        , o                                                                                      = {}) {
   const g = GEAR[o.mode];
   const by = coachByLine(o);
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
@@ -177,30 +173,26 @@ export function coachNote(states, o = {}) {
  * needed doesn't (a strap-only rider coached by heart rate): coachNote says
  * so by the sensors, and the Ride path then puts Start right under them,
  * before the workout list (F-61: Start sat below the cards and definitions).
- * @param {Record<string, string>} states checkState per kind
- * @param {'hr'|'power'} mode what the ride coaches by
+ * @param states checkState per kind
+ * @param mode what the ride coaches by
  */
-export function enoughToRide(states, mode) {
+export function enoughToRide(states                        , mode              ) {
   const need = Object.keys(CHECKS).filter((k) => CHECKS[k].need);
   return states[mode] === 'live' && CHECKS[mode]?.need === true && need.some((k) => states[k] !== 'live');
 }
 
-/** Where start-steps.js keeps the picked workout (its PLAN_KEY); 'steady' or none is a ride with no plan. */
-export const PICKED_PLAN_KEY = K.plan;
 
-/** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
+/** Where coach-ui.ts keeps the rider's settings, and its starting guesses. */
 const COACH_KEY = K.coach;
-const GUESS = { power: 200, hr: 190 }; // coach-ui.js DEFAULT_ANCHORS
+const GUESS = { power: 200, hr: 190 }; // coach-ui.ts DEFAULT_ANCHORS
 
 /**
  * Has the rider set FTP and max heart rate themselves, or are they still the
- * app's starting guesses? Set means stamped when changed (baseline.js), or
+ * app's starting guesses? Set means stamped when changed (baseline.ts), or
  * saved at a value other than the guess (riders from before the stamp).
- * @param {{getItem: (k: string) => string|null}} storage
- * @returns {{power: boolean, hr: boolean}}
- */
-export function ownNumbers(storage) {
-  let saved = {};
+ * */
+export function ownNumbers(storage                                       )                                {
+  let saved        = {};
   try {
     saved = JSON.parse(storage.getItem(COACH_KEY)) ?? {};
   } catch {
@@ -214,12 +206,10 @@ export function ownNumbers(storage) {
  * The numbers the coaching rests on, in the fold under the workout cards
  * (guessNote is the short line beside Start). A new rider
  * meets FTP here first, so it says what FTP is, whether 200 W is theirs or
- * our guess, and how to get a real one (sources.js 'ftp-estimate'). The load
- * scale is said once here, not on every card (sources.js 'training-load').
- * @param {{ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}} n
- * @returns {string}
- */
-export function numbersLine({ ftp, maxHr, own }) {
+ * our guess, and how to get a real one (sources.ts 'ftp-estimate'). The load
+ * scale is said once here, not on every card (sources.ts 'training-load').
+ * */
+export function numbersLine({ ftp, maxHr, own }                                                                                )         {
   const load = 'Load 100 is an hour at FTP.';
   if (own.power && own.hr) return `Your numbers: FTP ${ftp} W, max heart rate ${maxHr}. ${load}`;
   const tag = (mine) => (mine ? '' : ' (a starting guess)');
@@ -235,36 +225,33 @@ export function numbersLine({ ftp, maxHr, own }) {
  * The preflight's one line about the rider's numbers: only which of them are still our starting guesses, and '' once
  * they are the rider's own (Eric, Dec 22: a number is "just config ... versus the pre-flight hardware checks"). The
  * how-to (what FTP is, how to get one) is numbersLine's job, under the workout list; the button beside it opens Settings.
- * @param {{ftp: number|string, maxHr: number|string, own: {power: boolean, hr: boolean}}} n
- * @param {{hrOnly?: boolean}} [o] hrOnly: what's in hand is enough and the ride coaches by heart rate, so it never
+ * @param o hrOnly: what's in hand is enough and the ride coaches by heart rate, so it never
  *   uses FTP (P-347: picture riders read FTP there as power talk that wasn't for them)
- * @returns {string}
- */
-export function guessNote({ ftp, maxHr, own }, { hrOnly = false } = {}) {
+ * */
+export function guessNote({ ftp, maxHr, own }                                                                                , { hrOnly = false }                     = {})         {
   const guessed = [!own.power && !hrOnly && `FTP ${ftp} W`, !own.hr && `max heart rate ${maxHr}`].filter(Boolean);
   if (!guessed.length) return '';
   const said = guessed.join(' and ');
   return `${said[0].toUpperCase()}${said.slice(1)} ${guessed.length > 1 ? 'are guesses' : 'is a guess'}`;
 }
 
-/** A sensor's state as the hardware icon shows it (gear.js, the same row a ride shows): on, off, or lost. @param {string} state checkState */
-export const gearOf = (state) => (state === 'live' ? 'on' : state === 'quiet' ? 'lost' : 'off');
+/** A sensor's state as the hardware icon shows it (gear.ts, the same row a ride shows): on, off, or lost. @param state checkState */
+export const gearOf = (state        ) => (state === 'live' ? 'on' : state === 'quiet' ? 'lost' : 'off');
 
 const $ = (id) => document.getElementById(id);
 
 /**
  * Wire the preflight list to the page. Rows repaint twice a second while
  * not riding.
- * @param {{isRiding: () => boolean, onReady?: () => void}} hooks
+ * @param hooks
  *   onReady fires once each time every required sensor turns live
- * @returns {{status: Function, seen: Function, missing: () => string[]}}
- */
-export function setupPreflight({ isRiding, onReady = () => {} }) {
+ * */
+export function setupPreflight({ isRiding, onReady = () => {} }                                                 )                                                              {
   const s = Object.fromEntries(Object.keys(CHECKS).map((k) => [k, { status: 'off', lastAt: null, connectedAt: null, value: null, device: null }]));
   const bluetooth = Boolean(globalThis.navigator?.bluetooth);
   setupIcons(); // the hardware icons are drawn as masks (gear.css)
   let wasReady = false;
-  let last = {};
+  let last        = {};
 
   const states = (now) =>
     Object.fromEntries(Object.entries(s).map(([k, v]) => [k, checkState({ ...v, now, bluetooth })]));
@@ -285,10 +272,10 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     }
     last = st;
     const mode = $('coach-mode')?.value === 'power' ? 'power' : 'hr';
-    const pick = phone.getItem(PICKED_PLAN_KEY);
+    const pick = ridePick(phone).key;
     const r = readiness(st, { known: Object.keys(CHECKS).some((k) => phone.getItem(K.device + k)) });
     // what the ride coaches by, on its own line by the sensors (F-48)
-    const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: Boolean(pick) && pick !== 'steady' });
+    const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: pick !== 'steady' });
     const pfCoach = $('pf-coach');
     if (pfCoach) {
       pfCoach.textContent = document.body.dataset.sim === 'true' ? '' : note;
@@ -343,10 +330,9 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     },
     /**
      * A real reading arrived. Zero heart rate means the strap isn't on skin.
-     * @param {'hr'|'power'|'speed'} kind
-     * @param {string|null} value text to show, or null to ignore this reading
+     * @param value text to show, or null to ignore this reading
      */
-    seen(kind, value) {
+    seen(kind                      , value             ) {
       if (value === null) return;
       s[kind].lastAt = Date.now();
       s[kind].value = value;

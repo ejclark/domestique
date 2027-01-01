@@ -3,7 +3,7 @@
  * sides, back foot laces-down on the bench. Getting in: dumbbells first,
  * then reach one foot back onto the pad (never squat to the floor in a
  * split stance). Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { bench, dumbbell, leg, arm, add, SEG, THICK } from '../figure.js';
@@ -16,7 +16,7 @@ const BACK = [64, 135]; // back ankle, laces on the bench
 const FRONT = [128, 177]; // front ankle, foot flat: near enough that the back knee drops about under the hip
 const legs = (front = leg(FRONT, 0, -1)) => ({ near: front, far: leg(BACK, 182, -1) });
 
-const stance = (hip, lean, head, front) => { const p = { hip, lean, head, legs: legs(front) }; return { ...p, arms: hanging(p) }; };
+const stance = (hip, lean, head, front ) => { const p = { hip, lean, head, legs: legs(front) }; return { ...p, arms: hanging(p) }; };
 
 // the top of each rep (the true start): tall, front leg nearly straight, back foot on the pad
 const start = stance([107, 100.4], 5, -4);
@@ -36,7 +36,7 @@ const tall = (() => { const p = { hip: [FRONT[0] - 2, 98], lean: 1, head: 0, leg
 
 export default {
   id: 'rfe-split-squat',
-  short: 'Split squat',
+  short: 'Bulgarian squat',
   muscles: ['quads', 'glutes'],
   tempo: { down: 2, up: 1 },
   depth: 'back knee just above the floor. Check: front knee over the middle of your foot is fine, front heel flat',

@@ -1,4 +1,4 @@
-/** The room's light, floor and backdrop, from a look (looks.js). Everything here is plain enough for a phone to draw live. */
+/** The room's light, floor and backdrop, from a look (looks.ts). Everything here is plain enough for a phone to draw live. */
 import * as T from './vendor/three.js';
 
 /** A small random number maker, the same every time, so a picture never flickers between two films. */
@@ -37,7 +37,7 @@ function flooring({ color, mat, fleck, tile, near, far }, n = 2048) {
 }
 const FLOOR = 9, SPOTS = 6;
 /** The floor: its picture, the lamp's shadow on it, and a soft dark patch under whatever stands there. */
-export function makeFloor({ floor, under, shade = 0.62 }, { fine = true, dots } = {}) {
+export function makeFloor({ floor, under, shade = 0.62 }, { fine = true, dots }                                 = {}) {
   const g = new T.Group(), flat = (w, h, mat, y, order) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = order; return m; };
   const map = flooring(floor, dots); if (!fine) map.anisotropy = 1;
   const ground = flat(FLOOR, FLOOR, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), 0, -3); ground.position.x = 0.2;
@@ -53,7 +53,7 @@ export function makeFloor({ floor, under, shade = 0.62 }, { fine = true, dots } 
 const linear = (c) => [16, 8, 0].map((k) => { const v = ((c >> k) & 255) / 255; return v > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92; });
 /**
  * How much red, green and blue light falls on skin that faces the camera, for a camera in direction d (a line from him to it). The lamp hangs
- * over him and the lights behind him are blue, so from above he was a much paler man than from the side, and from behind a grayer one. stage.js
+ * over him and the lights behind him are blue, so from above he was a much paler man than from the side, and from behind a grayer one. stage.ts
  * evens the lamps out by this, as a camera sets its white, and his skin keeps one tone.
  */
 export function onSkin(look, d) {
@@ -76,7 +76,7 @@ export const PLAINLY = [-0.905, 0.052, 0.422];
 const FRONT = 0xfff3e6;
 
 /** The lamps, and what the steel reflects. Answers { key, all, reflect, front }. */
-export function makeLights(renderer, scene, look, { shadow = 2048 } = {}) {
+export function makeLights(renderer, scene, look, { shadow = 2048 }                      = {}) {
   const lamp = ({ color, power, at }) => { const l = new T.DirectionalLight(color, power); l.position.set(...at); scene.add(l); return l; };
   const key = lamp(look.key); key.target.position.set(0.1, 0.4, 0); scene.add(key.target); key.castShadow = shadow > 0; key.shadow.mapSize.set(shadow || 1, shadow || 1); key.shadow.bias = -0.0015; key.shadow.normalBias = 0.03; key.shadow.radius = 5; key.shadow.intensity = 0.62; // a shadow on him is a shade, never a hole
   Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, near: 0.5, far: 8 });

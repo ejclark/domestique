@@ -1,7 +1,7 @@
 /**
  * A paused ride (Eric, Dec 23: "we should be able to clearly tell"). The rider's questions, standing at a light with the
  * phone at arm's length: "Is it paused? For how long? Is my time running? What do I press? What did I lose?"
- * What the page itself does with it, on every view, is tools/e2e/paused.mjs.
+ * What the page itself does with it, on every view, is tools/e2e/paused.mts.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,7 +53,7 @@ test('Q: How long have I been standing here? Counted from the tap, through a new
   log.event(693 * S, 'pause');
   log.event(700 * S, 'coach-cue');
   assert.equal(pausedFor(log.data.events, 735 * S), '0:42');
-  // the page loads again (app.js startRide): the log ends that pause and begins it once more
+  // the page loads again (app.ts startRide): the log ends that pause and begins it once more
   const since = pausedSince(log.data.events);
   log.resume(log.data, 740 * S);
   assert.equal(pausedSince(log.data.events), null);

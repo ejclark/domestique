@@ -1,6 +1,6 @@
 /**
  * The coach on the ride screen, and its Settings (ADR 0036, 0060). Everything here stays quiet until the rider saves
- * their own Claude API key. The microphone and the coach's voice are the two switches in the ride's top corner (gear.js),
+ * their own Claude API key. The microphone and the coach's voice are the two switches in the ride's top corner (gear.ts),
  * a tap or a word each; "Coach me" is a small button beside the workout. What the coach says is not written: "it uses more
  * real estate than we have to offer" (Eric, Dec 22). A strip comes up over the Pause button only when something has to be
  * read or tapped, and goes again by itself (stripFor). The key box works like the
@@ -8,10 +8,11 @@
  *
  * Open mic: with a key saved, the microphone comes on by itself when a real ride starts (Eric, Dec 21: "just have the
  * mic hot out of the gate"). Only the tick in Settings keeps it off, and a ride with its mic off says so aloud
- * (mic-watch.js RideMic). No trigger word (talk-listen.js); talk.js judge() drops what isn't for the coach. A practice
+ * (mic-watch.ts RideMic). No trigger word (talk-listen.ts); talk.ts judge() drops what isn't for the coach. A practice
  * ride starts with it off, because that is where the app is shown to other people. The listening check shows those
  * judgments for a minute with no call to Claude, so the rider can try their headset and a class first.
  */
+import { actionNode } from './kit/press/button.js';
 import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
@@ -21,13 +22,14 @@ import { TalkLog } from './talk-log.js';
 import { WordsOut } from './words-out.js';
 import { mountReport } from './talk-report-ui.js';
 import { mountVoiceCheck } from './voice-check.js';
-import { RideMic, Spell, OFF_SAID, PRACTICE_SAID } from './mic-watch.js';
+import { RideMic, Spell } from './mic-watch.js';
 import { VoiceSettings } from './voice-settings.js';
 import { Checks } from './checks.js';
 import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
+import { sits } from './kit/read/reading.js';
 
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
@@ -53,11 +55,11 @@ const BEAT_MS = 250;
 /** What to do in that minute, so one check answers all four: a free question, one for Claude, breathing, the class. */
 export const CHECK_SCRIPT = 'Listening for a minute, and staying silent: the coach never talks back here. Say “how\'s my power”, then “should I ease off”. Breathe hard for ten seconds, then let the class talk.';
 
-/** After a silent check: how to hear the coach for real. @param {{key: boolean, open: boolean}} o */
-export const hearLine = ({ key, open }) => `To hear the coach, ${key ? '' : 'save your Claude key, '}${key && !open ? 'tick Open mic, ' : ''}start a ride (no sensors needed) and ask “can you hear me”.`;
+/** After a silent check: how to hear the coach for real. */
+export const hearLine = ({ key, open }                               ) => `To hear the coach, ${key ? '' : 'save your Claude key, '}${key && !open ? 'tick Open mic, ' : ''}start a ride (no sensors needed) and ask “can you hear me”.`;
 
-/** Is the microphone to come on with a ride? Never without a key. @param {{key: string|null, kept: string|null}} o */
-export const micWanted = ({ key, kept }) => Boolean(key) && kept !== 'off';
+/** Is the microphone to come on with a ride? Never without a key. */
+export const micWanted = ({ key, kept }                                       ) => Boolean(key) && kept !== 'off';
 
 /** The button, tapped with no key saved. */
 export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice in Preflight and add your Claude key.';
@@ -65,14 +67,13 @@ export const NO_KEY = 'I can\'t hear you yet. After the ride, tap Coach\'s voice
 /**
  * What the strip over the Pause button shows: nothing, unless there is something to read or to tap. While the coach has its
  * voice, what it says is said and not written; hushed, the answer to what the rider asked is written; trouble always is.
- * @param {{text: string, state: string, asking?: boolean, hushed?: boolean, mute?: boolean}} o state: thinking, answer or
+ * @param o state: thinking, answer or
  *   error; asking: a question with answers to tap; mute: nobody will say it, so it has to be read
- * @returns {'quiet'|'says'|'asks'}
- */
-export const stripFor = ({ text, state, asking = false, hushed = false, mute = false }) => (asking ? 'asks' : text && (state === 'error' || mute || (hushed && state === 'answer')) ? 'says' : 'quiet');
+ * */
+export const stripFor = ({ text, state, asking = false, hushed = false, mute = false }                                                                                   )                        => (asking ? 'asks' : text && (state === 'error' || mute || (hushed && state === 'answer')) ? 'says' : 'quiet');
 
-/** Pass a state on only when it changes: each restart says "listening" again. @param {(s: string) => void} on */
-const changes = (on) => {
+/** Pass a state on only when it changes: each restart says "listening" again. */
+const changes = (on                     ) => {
   let last = null;
   return (s) => {
     if (s !== last) on(s);
@@ -84,9 +85,8 @@ const changes = (on) => {
  * Was the coach speaking just now? The phone's own "speaking" flag, plus a tail. Until that flag has been seen to
  * work, the director's estimate counts too; after that it doesn't, because it runs long and would swallow a quick
  * answer to the coach's question. Asked often while the microphone is on, so the end of a line is caught.
- * @param {{director: {until: number}, speaking: () => boolean, now?: () => number}} o @returns {() => boolean}
- */
-export function coachVoice({ director, speaking, now = () => Date.now() }) {
+ * */
+export function coachVoice({ director, speaking, now = () => Date.now() }                                                                          )                {
   let last = -Infinity;
   let works = false;
   return () => {
@@ -102,8 +102,8 @@ export function coachVoice({ director, speaking, now = () => Date.now() }) {
 }
 
 /** A step line that waited for the rider to finish: as it was for a few seconds, then where the ride is now, because
- * "in 10 seconds" goes stale. A choice waits as it is. @param {{text: string, kind: string, ageMs: number}} h @param {object|null} f talkFacts */
-export const freshLine = (h, f) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
+ * "in 10 seconds" goes stale. A choice waits as it is. @param f talkFacts */
+export const freshLine = (h                                             , f            ) => (h.ageMs < 5000 || h.kind === 'choice' ? h.text : f?.step ? answer('target', f) : h.ageMs < 30000 ? h.text : null);
 
 /** What the open mic's trouble means, in words. */
 const MIC = {
@@ -116,11 +116,11 @@ const MIC = {
 const $ = (id) => document.getElementById(id);
 
 /**
- * @param {{storage: Storage, director: object, facts: () => object|null, note: Function, laps?: object, version?: () => string, onTap?: () => void, warn?: () => void, onGear?: () => void}} o
- *   laps: the ride's laps (laps-ui.js), so the coach can set and mark them
- *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.js)
+ * @param o
+ *   laps: the ride's laps (laps-ui.ts), so the coach can set and mark them
+ *   version: the build, for the report; onTap: unlock sound, from inside the tap; warn: chime and buzz; onGear: the mic or the voice changed, so its icon has to; sign, hold: what the mic's icon says to him (gear.ts)
  */
-export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }) {
+export function setupTalk({ storage, director, facts, note, laps = null, version = () => 'dev', onUpdate = () => false, onTap = () => {}, warn = () => {}, onGear = () => {}, sign = () => {}, hold = () => {} }                                                                                                                                                                                                                                                                            ) {
   const bar = $('talk-bar');
   const out = $('talk-said');
   const el = { key: $('talk-key'), save: $('talk-save'), test: $('talk-test'), forget: $('talk-forget'), state: $('talk-state') };
@@ -128,7 +128,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   let hide = null;
 
   const canned = $('talk-canned');
-  // Hush (hush.js, ADR 0056): a tap or "quiet" and the coach says nothing; the same icon, or "talk to me", brings it back
+  // Hush (hush.ts, ADR 0056): a tap or "quiet" and the coach says nothing; the same icon, or "talk to me", brings it back
   const hush = new Hush();
   let changed = { at: -Infinity, by: '' }; // the last hush or return
   /** One short pulse of an icon, so the eye knows something landed (talk.css; none when the phone asks for less motion). */
@@ -155,10 +155,10 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     clearTimeout(hide);
     hide = setTimeout(() => show('', 'thinking'), ms);
   };
-  const show = (text, state, { answers: own = null, short = null, opens = false, brief = false, mute = false } = {}) => {
+  const show = (text, state, { answers: own = null, short = null, opens = false, brief = false, mute = false }                                                                                   = {}) => {
     clearTimeout(hide);
     const answers = canned && state === 'answer' && talk.live ? own ?? cannedFor(text) : [];
-    asking = answers.length ? { text, answers, opens, short: short ?? askShown(text) } : null; // opens: the answers come up by themselves once it has been said (quiz.js)
+    asking = answers.length ? { text, answers, opens, short: short ?? askShown(text) } : null; // opens: the answers come up by themselves once it has been said (quiz.ts)
     out.textContent = asking ? askShown(text) : text;
     out.dataset.state = state;
     out.dataset.long = String(out.textContent.length > LONG);
@@ -170,9 +170,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   /**
    * The one switch behind both ways in, the tap and the word. Each asks for hushed or for the voice, never for "the other
    * one", so the second to arrive finds it done, and one that comes too late to be about what is there now is dropped.
-   * @param {boolean} on @param {'tap'|'voice'} by
-   */
-  const setHush = (on, by) => {
+   * */
+  const setHush = (on         , by               ) => {
     const now = Date.now();
     if (on === hush.on || now - changed.at < (by === changed.by ? DOUBLE_MS : CROSS_MS)) return;
     changed = { at: now, by };
@@ -190,7 +189,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     if (practice) rideMic.offLine = null; // they want the coach, not word that the mic is off
     const f = facts();
     const reads = f?.[f.mode === 'hr' ? 'hr' : 'watts'] ?? null;
-    const off = f && !f.paused && reads !== null && (reads < f.band[0] || reads > f.band[1]); // on target there is nothing to add
+    const off = f && !f.paused && sits(reads, f.band).by > 0; // on target there is nothing to add
     const line = off && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
     if (director.answer(line)) talk.echo.said(line); // said and not written
   };
@@ -205,16 +204,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     of.className = 'talk-of';
     of.textContent = asking.short;
     canned.replaceChildren(of, ...asking.answers.map((a) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = a;
-      b.addEventListener('click', () => {
+      return actionNode(a, { does: 'run', type: 'button' }, () => {
         if (Math.abs(Date.now() - at) < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
         onTap();
         show('', 'thinking');
         talk.tapped(a);
       });
-      return b;
     }));
     strip('answers');
     later(ASKED_MS);
@@ -242,7 +237,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     log.add(type, detail);
     used(`talk:${type}`, detail);
   };
-  /** The ride screen showing, by the name its pill goes by (views.js). */
+  /** The ride screen showing, by the name its pill goes by (views.ts). */
   const screen = () => document.body.dataset.lens || document.body.dataset.view;
   globalThis.addEventListener?.('ride-view', () => talk.live && used('view', { to: screen() }));
   const settings = laps && new VoiceSettings({ laps, note });
@@ -316,8 +311,8 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     label();
   };
 
-  /** Say aloud what is wrong with the mic, when there is something. @returns {boolean} said now */
-  const tellMic = () => {
+  /** Say aloud what is wrong with the mic, when there is something. @returns said now */
+  const tellMic = ()          => {
     if (deaf || hush.on || !loadClaude(storage)) return false;
     const line = rideMic.next(Date.now(), { on: wanted, wordsAt: mic.wordsAt, asked: talk.unanswered() });
     if (!line || !director.say(line, 'warn')) return false;
@@ -365,7 +360,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   });
 
   let voiceCheck = null;
-  const render = (said) => {
+  const render = (said ) => {
     const kept = loadClaude(storage);
     label();
     voiceCheck?.draw();
@@ -433,7 +428,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   words.back().then((n) => n && redraw()); // said before the page closed, or with no signal then
 
   return {
-    /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.js). */
+    /** Is there something in this ride's report, and the tap that copies it (the finish screen, finish.ts). */
     talked: () => talked,
     /** One or two lines on what the ride's questions showed. */
     asked: () => talk.quizSaid(),
@@ -444,14 +439,14 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
       onTap();
       setHush(!hush.on, 'tap');
     },
-    /** The mic's icon (gear.js): on, off (or no key), or on but not hearing; and the tap on it. */
+    /** The mic's icon (gear.ts): on, off (or no key), or on but not hearing; and the tap on it. */
     flipMic,
     gear: () => (!loadClaude(storage) || !mic.on ? 'off' : state === 'listening' || state === 'opening' ? 'on' : 'lost'),
-    /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.js). */
+    /** A discarded ride's part of the report goes with it, and comes back with it (ride-keep.ts). */
     report: {
       of: (from, to) => log.of(from, to),
-      /** The summary shows a past ride, or one the page was loaded again on: its own report is there to copy, or none. @param {object[]|null} sessions null: this ride again, just stopped */
-      show(sessions) {
+      /** The summary shows a past ride, or one the page was loaded again on: its own report is there to copy, or none. @param sessions null: this ride again, just stopped */
+      show(sessions              ) {
         past = sessions;
         redraw();
       },
@@ -465,9 +460,9 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
         redraw();
       },
     },
-    /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.js). */
+    /** An event of the ride's log: some of them mean that a new feature was used (ride-checks.ts). */
     seen: used,
-    /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.js). */
+    /** Hushed, the microphone on or off, and what was said, as they are now: for a page about to be loaded again (swap.ts). */
     leave() {
       keepHalf();
       return { hushed: hush.on, mic: wanted && !deaf, talk: talk.keep() };
@@ -496,15 +491,15 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
       if (e.last && director.line) director.line.cut = true; // not heard, or not to its end
       trace('voice', { error: e.error, tries: e.tries, gaveUp: e.last, hidden: document.hidden });
     },
-    /** Before the first line of a ride. @param {{quiet?: boolean, practice?: boolean}} o quiet: it starts hushed. Hush lasts until
+    /** Before the first line of a ride. @param o quiet: it starts hushed. Hush lasts until
      * the next ride or voice check, so a hushed ride's closing line isn't said either */
-    ready(o) {
+    ready(o                                       ) {
       hush.begin(o);
       director.hushed = hush.on;
       show('', 'thinking');
     },
-    /** @param {{demo?: boolean, was?: {mic: boolean, talk?: object}|null}} [o] was: this ride a moment ago, before the page was loaded again (leave) */
-    start({ demo = false, was = null, since = 0 } = {}) {
+    /** @param o was: this ride a moment ago, before the page was loaded again (leave) */
+    start({ demo = false, was = null, since = 0 }                                                                             = {}) {
       check.stop();
       voiceCheck.stop();
       log.goOn(demo ? 'demo' : 'ride', about(), since, was ? 'update' : 'resumed');
@@ -565,10 +560,9 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
 
 /**
  * The listening check: a minute of open mic with every line shown and what the coach would do with it. No ride, no
- * key and no call to Claude needed. What was heard goes in the report (talk-log.js), kept on this phone.
- * @param {{Recognition: Function|null, coachTalking: () => boolean, onTap: () => void, log: TalkLog, about: () => object, onDone: () => void, toHear: () => string}} o
- */
-function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onDone, toHear }) {
+ * key and no call to Claude needed. What was heard goes in the report (talk-log.ts), kept on this phone.
+ * */
+function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onDone, toHear }                                                                                                                                                                          ) {
   const el = { btn: $('talk-check'), state: $('talk-check-state'), list: $('talk-check-list') };
   if (Object.values(el).some((e) => !e)) return { stop() {} };
   const echo = new EchoGuard();

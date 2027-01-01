@@ -10,6 +10,7 @@
  */
 import { paceOf, switchSec } from './count.js';
 import { getInRest, spaced } from './session.js';
+import { buildSteps } from './planner.js';
 
 /** Our own estimates, seconds: put the weight down and say so; turn the dials and move the bench for a new lift, on top of its rest. */
 export const RACK = 5;
@@ -36,8 +37,8 @@ export const setSec = (s) => { const { rep, getIn } = paceOf(s); return getIn + 
 const restOf = (from, next) => from.restSec - getInRest(from, next, (s) => paceOf(s).getIn);
 const isChange = (from, next) => Boolean(from && next && from.ex !== next.ex && next.set === 1 && next.pair !== 'B');
 
-/** Seconds for a list of steps from its first set, by kind. @param {object[]} steps @param {object|null} [before] the step before the first */
-function parts(steps, before = null) {
+/** Seconds for a list of steps from its first set, by kind. @param before the step before the first */
+function parts(steps         , before             = null) {
   const out = { set: 0, rest: 0, change: 0, sets: 0, rests: 0, changes: 0 };
   steps.forEach((s, k) => {
     out.set += setSec(s);
@@ -59,15 +60,33 @@ export const planSec = (steps, own = null) => {
   return p.set + p.rest + p.change + (own ? p.sets * own.set + (p.rests - p.changes) * own.rest + p.changes * own.change : 0);
 };
 
+/** The same in minutes, as every screen says it (ADR 0150). */
+export const planMin = (steps, own = null) => Math.round(planSec(steps, own) / 60);
+
+/** What supersets save on a workout, in minutes of the plan. */
+export const supersetSaves = (workout, kit) => planMin(buildSteps(workout, { kit })) - planMin(buildSteps(workout, { kit, superset: true }));
+
+/**
+ * About how long a workout under way still takes, seconds: the rest on the clock, then every set, rest and change to come, at the
+ * plan's pace. For the made-up workout, which learns nobody's pace; a real one has Pace.
+ */
+export function leftSec(session, now) {
+  if (session.phase === 'done') return 0;
+  const over = session.phase === 'rest' || session.phase === 'checkin';
+  const to = session.steps.slice(session.i + (over ? 1 : 0));
+  const p = parts(to, over ? session.step : null);
+  const clock = session.phase === 'rest' && to[0] ? Math.max(0, (session.restEnd - now) / 1000 - getInRest(session.step, to[0], (s) => paceOf(s).getIn)) : 0; // the last of a rest is the next set's getting in, and counted there
+  return clock + p.set + p.rest + p.change;
+}
+
 /** Their own pace counts once two workouts have one, and comes from the last three. Our own numbers. */
 const OWN_FROM = 2;
 const OWN_OF = 3;
 /**
  * What a set, a rest and a change of lift take this lifter on top of the plan, seconds, from their last workouts; null while
  * there is too little to go on. Long stops are not in it: they are told after the workout, not planned for (Pace.spent).
- * @param {object[]} sessions newest first, as saved @returns {{set: number, rest: number, change: number}|null}
- */
-export function ownPace(sessions) {
+ * @param sessions newest first, as saved */
+export function ownPace(sessions         )                                                   {
   const last = sessions.filter((s) => s.spent?.set?.n && !(s.setsPlanned && s.setsDone < s.setsPlanned / 2)).slice(0, OWN_OF); // one stopped early says little
   if (last.length < OWN_FROM) return null;
   const of = (kind) => {
@@ -81,8 +100,9 @@ const minutes = (ms) => Math.round(ms / 60000);
 const toMinute = (ms) => Math.ceil(ms / 60000 - 0.25) * 60000;
 
 export class Pace {
-  /** @param {ReturnType<typeof ownPace>} [own] */
-  constructor(steps, now, own = null) {
+                                                                                                                                  
+                                                                                                   
+  constructor(steps, now, own                             = null) {
     this.own = own;
     this.planned = planSec(steps, own); // seconds, as told at Start
     this.all = { set: [], rest: [], change: [] }; // each stretch, seconds past the plain plan
@@ -166,8 +186,8 @@ export class Pace {
     return now + (Math.max(inIt, clock) + this.after(session, steps)) * 1000;
   }
 
-  /** @returns {{doneAt: number, behindMin: number}} behindMin below 0: early */
-  view(session, now) {
+  /** @returns behindMin below 0: early */
+  view(session, now)                                      {
     return { doneAt: this.shown, behindMin: minutes(this.shown - toMinute(this.promise)) };
   }
 
@@ -180,7 +200,7 @@ export class Pace {
     if (save(shorter) >= WORTH_SEC * 1000) out.push({ id: 'rests', doneAt: toMinute(base - save(shorter)) });
     const last = withoutLast(session);
     if (last && save(last.steps) >= WORTH_SEC * 1000) out.push({ id: 'last', doneAt: toMinute(base - save(last.steps)), lift: last.lift });
-    return out.length ? [...out, { id: 'keep', doneAt: toMinute(base) }] : [];
+    return out.length ? [...out, { id: 'keep', doneAt: toMinute(base) }].map((c) => ({ ...c, late: Math.max(0, minutes(c.doneAt - toMinute(this.promise))) })) : [];
   }
 
   /**
@@ -199,8 +219,8 @@ export class Pace {
     return this.up;
   }
 
-  /** They chose. @param {'rests'|'last'|'keep'} id */
-  choose(session, id, now) {
+  /** They chose. */
+  choose(session, id                       , now) {
     if (id === 'rests') session.steps = shortRests(session);
     if (id === 'last') session.steps = withoutLast(session)?.steps ?? session.steps;
     this.up = null;
@@ -208,7 +228,7 @@ export class Pace {
     this.told = Math.max(this.told, 1, this.view(session, now).behindMin);
   }
 
-  /** What an open workout keeps (open-lift.js), as plain data. */
+  /** What an open workout keeps (open-lift.ts), as plain data. */
   keep() {
     const { promise, seen, told, planned, all, stops, own } = this;
     return { promise, seen, told, planned, all, stops, own };

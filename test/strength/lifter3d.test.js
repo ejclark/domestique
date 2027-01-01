@@ -11,15 +11,15 @@ import { onBench, settle, undersides, SEAT, lying, rolling } from '../../src/lif
 import { BENCH, notched, pads, BACK_NOTCHES, SEAT_NOTCHES } from '../../src/lifter3d/bench.js';
 import { LIMITS } from '../../src/lifter3d/rig.js';
 import { sub, len, turn } from '../../src/lifter3d/maths.js';
-import * as lessons from '../../src/lifter3d/lessons.js';
-import { makeBody } from '../../src/lifter3d/stage.js';
+import * as lessons from '../../tools/lifter3d/lessons.js';
+import { makeBody } from '../../src/lifter3d/lifter.js';
 import { statSync } from 'node:fs';
 import { GROUPS, HIDDEN, NAMES, PARTS, SHEET, paintParts, parts } from '../../src/lifter3d/muscles.js';
 import { STROKES } from '../../tools/lifter3d/muscle.mjs';
 import { AREAS } from '../../src/strength/areas.js';
 
 const STEPS = Array.from({ length: 21 }, (_, i) => i / 20), low = undersides(body);
-const bench = (u, x, more) => settle(body.rig, onBench(u, x, more), (s) => low(s) - BENCH.top).solved;
+const bench = (u, x, more ) => settle(body.rig, onBench(u, x, more), (s) => low(s) - BENCH.top).solved;
 
 test('bottom of the press: elbows about 60 degrees from the ribs, weight beside the mid-chest, elbow a little under the shoulder', () => {
   const b = read(1);

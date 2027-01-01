@@ -128,7 +128,7 @@ test('Q (H6): A phone with no screen-awake support. Am I told the setting to cha
 
 test('Q (H6): The lock is dropped while I\'m looking (battery saver). Am I told; and not when I end the ride?', async () => {
   const seen = [];
-  const listeners = {};
+  const listeners        = {};
   const lock = { addEventListener: (k, fn) => (listeners[k] = fn), release() { listeners.release?.(); } };
   const nav = { wakeLock: { request: async () => lock } };
   const doc = { visibilityState: 'visible' };

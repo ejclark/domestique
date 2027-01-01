@@ -1,4 +1,4 @@
-/** Laps (laps.js): tap to close one, spoken, listed after the ride. */
+/** Laps (laps.ts): tap to close one, spoken, listed after the ride. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Laps, lapLine, lapsHtml } from '../src/laps.js';

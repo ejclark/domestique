@@ -4,7 +4,7 @@
  * light, or for ten minutes to eat or enjoy the view, and his averages must not count that).
  *
  * While paused every second is still recorded, marked held. The trigger is pedaling, never motion: 10 seconds of it, at
- * the watts that already mean "rolling again" (coach.js ROLL_WATTS), or by cadence when no power reads. A pedal knocked
+ * the watts that already mean "rolling again" (coach.ts ROLL_WATTS), or by cadence when no power reads. A pedal knocked
  * round once, a bike rolled or walked along with nobody pedaling, and a heart rate on its own never end a pause. Paused
  * while still pedaling (rolling up to a light), the legs have to stop first; a pause they never stopped for was
  * most likely a brush of the hand, and ends after 30 seconds. Pedals stuck on their last number read just like that, so there
@@ -16,6 +16,7 @@
  */
 
 import { ROLL_WATTS } from './coach.js';
+import { ran } from './kit/time/clock.js';
 
 /** Pedaling this long is riding again, not a nudge. */
 export const SURE_MS = 10000;
@@ -30,15 +31,16 @@ const PEDAL_RPM = 40;
 /** The share of those seconds that must read as pedaling. */
 const MOSTLY = 0.8;
 
-/** Is this second pedaling? @param {{watts?: number|null, rpm?: number|null}} s @param {number} rollWatts */
-export function pedaling({ watts = null, rpm = null }, rollWatts) {
+/** Is this second pedaling? */
+export function pedaling({ watts = null, rpm = null }                                          , rollWatts        ) {
   return Number.isFinite(watts) ? watts >= rollWatts : Number.isFinite(rpm) && rpm >= PEDAL_RPM;
 }
 
 /** Watches one pause, second by second. */
 export class AutoResume {
-  /** @param {number} [rollWatts] */
-  constructor(rollWatts = ROLL_WATTS) {
+                                                                                                                      
+                    
+  constructor(rollWatts         = ROLL_WATTS) {
     this.rollWatts = rollWatts;
     this.begin();
   }
@@ -54,10 +56,10 @@ export class AutoResume {
 
   /**
    * One paused second.
-   * @param {{t: number, watts?: number|null, rpm?: number|null}} s only fresh readings: a sensor gone quiet reads null
-   * @returns {number|null} when the pedaling began, once the pause should end; else null
+   * @param s only fresh readings: a sensor gone quiet reads null
+   * @returns when the pedaling began, once the pause should end; else null
    */
-  read(s) {
+  read(s                                                     )              {
     if (!pedaling(s, this.rollWatts)) {
       this.quietAt ??= s.t;
       if (s.t - this.quietAt >= QUIET_MS - 1000) {
@@ -79,21 +81,20 @@ export class AutoResume {
 
 /**
  * Count the held seconds from `since` on as ridden, in every record the ride keeps.
- * @param {number} since
- * @param {{samples: object[], stats: import('./metrics.js').RideStats, coach: import('./coach.js').Coach, laps: {add: (live: object, dt?: number) => void}, workout: import('./workout.js').Workout, ridden?: (s: object, movedMs: number) => void}} ride
+ * @param ride
  *   samples: the ride log's own, unmarked in place, so the summary and the saved file agree with the screen
  *   ridden: each second given back, with the moving time it added (the zone clocks)
- * @returns {object[]} the seconds given back
+ * @returns the seconds given back
  */
-export function giveBack(since, { samples, stats, coach, laps, workout, ridden = () => {} }) {
+export function giveBack(since        , { samples, stats, coach, laps, workout, ridden = () => {} }                                                                                                                                                                                                                                        )          {
   const back = samples.filter((s) => s.held && s.t >= since);
   let last = since - 1000;
   workout.lastAt = last; // the interval's clock waited since the pause; it picks up where the legs did
   for (const s of back) {
-    const dt = Math.min(Math.max(s.t - last, 0), 5000);
+    const dt = ran(s.t, last);
     last = s.t;
     delete s.held;
-    if (workout.plan && !workout.plan.done) s.step = workout.plan.idx; // as app.js tick marks a ridden second (ride-place.js)
+    if (workout.plan && !workout.plan.done) s.step = workout.plan.idx; // as app.ts tick marks a ridden second (ride-place.ts)
     const moved = stats.movingMs;
     stats.giveBack(s, dt);
     ridden(s, stats.movingMs - moved);

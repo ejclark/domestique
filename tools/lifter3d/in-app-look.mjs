@@ -3,7 +3,7 @@
  * Does the running workout show the very lift that was looked at on the TV? For each moment: a picture of the app as it runs, the scene
  * (swing.html) at the same second of the rep, the same size and weight, and how far apart the two are, dot by dot, where nothing of the app
  * lies over him. Any lift will do: lifts that aren't in the easy day are put into a day of their own. Writes <out>/<lift>-<moment>-app.png, -scene.png and -both.png (side by side, for a judge) and prints one line each.
- *   node tools/lifter3d/in-app-look.mjs <out dir> bodyweight-squat[,curl,..] [1512x860] [--json]
+ *   node tools/lifter3d/in-app-look.mts <out dir> bodyweight-squat[,curl,..] [1512x860] [--json]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -21,12 +21,12 @@ const [out, list, size = '1512x860'] = process.argv.slice(2).filter((a) => !a.st
 mkdirSync(out, { recursive: true });
 const site = await serve();
 /** A workout of only these lifts comes from the day's own; the walk goes on until each has been seen in a set and in a rest. */
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const state = async () => JSON.parse(await p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(m.state()))`));
-const png = async (tab, clip) => Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).result.data, 'base64');
+const png = async (tab, clip ) => Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).result.data, 'base64');
 const loaded = async (what) => { for (let i = 0; i < 480; i++) { const s = await state(); if (s.why) throw new Error(s.why); if (s.ready && (await p.run(`import('/src/strength/in3d.js').then((m) => ${JSON.stringify(what)}.every(m.has))`))) return; await new Promise((ok) => setTimeout(ok, 250)); } throw new Error('the 3D lifter never got ready'); };
 await loaded([]);
-/** The scene knows only the main view, with nothing drawn beside him: the side he is learned from and the light (around-app.mjs looks at those) stay out of this. */
+/** The scene knows only the main view, with nothing drawn beside him: the side he is learned from and the light (around-app.mts looks at those) stay out of this. */
 await p.run(`Promise.all(['spots', 'light-line'].map((f) => import('/src/lifter3d/' + f + '.js'))).then(([a, b]) => { for (const o of [a.OPENS, b.LIGHTS]) for (const k of Object.keys(o)) delete o[k]; })`);
 /** Lifts that are not in the easy day: the day becomes a squat to come from, and one set of each. */
 if (!(await p.run(`import('/src/strength/program.js').then((m) => ${JSON.stringify(ids)}.every((id) => m.DAYS.easy.items.some((x) => x.ex === id)))`))) {

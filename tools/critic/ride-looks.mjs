@@ -1,5 +1,5 @@
 /**
- * What the ride's critics are asked (ADR 0094), beside looks.mjs: the same way of asking, with a rider's questions. Structure
+ * What the ride's critics are asked (ADR 0094), beside looks.mts: the same way of asking, with a rider's questions. Structure
  * comes first and the small things last, on purpose: a long list of small things hides the big one.
  *
  *   looks   one reader lives the whole ride in time order and judges it one way after the other
@@ -26,9 +26,9 @@ export const SETTLED = `Decided already, so no findings against it, and a breach
 const TALK_RULE = 'The bar for a coach on a bike: a line is either a fact the rider needs in this second, or something to do now. Short, plain, and then quiet. A rider who is doing it right hears nothing: silence says "good". A rider who asked something gets the answer, first word first. Nothing is said to sound friendly, to explain the theory, or to fill a silence.';
 
 /**
- * @param {{dir: string, out: string, blind: string, about: string, weigh: string}} o blind, about, weigh: the parts every critic's prompt shares (looks.mjs)
+ * @param o blind, about, weigh: the parts every critic's prompt shares (looks.mts)
  */
-export const talkPrompt = ({ dir, out, blind, about, weigh }) => `${blind}
+export const talkPrompt = ({ dir, out, blind, about, weigh }                                                                         ) => `${blind}
 
 ${about}
 
@@ -50,9 +50,8 @@ const WHEN = ['once ever', 'now and then', 'before every ride', 'every glance wh
 /**
  * The structure critic: a stocktaking of every part, before any opinion. Kept apart from the reader who lives the ride: asked
  * among six other things, structure came out as a few small remarks (docs/critics.md, the ride).
- * @param {{dir: string, pictures: string[], out: string, blind: string, about: string, code: string, weigh: string}} o
- */
-export const bonesPrompt = ({ dir, pictures, out, blind, about, code, weigh }) => `${blind}
+ * */
+export const bonesPrompt = ({ dir, pictures, out, blind, about, code, weigh }                                                                                                           ) => `${blind}
 
 ${about}
 

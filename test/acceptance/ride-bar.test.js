@@ -5,15 +5,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pauseButton, startStopButton, HOLD_MS, PAUSE_HELD_MS, SLIP_PX, ASK_MS } from '../../src/start-stop.js';
+import { pauseButton, startStopButton, PAUSE_HELD_MS } from '../../src/ride-bar.js';
+import { ASK_MS, HOLD_MS } from '../../src/kit/hold/end.js';
+import { SLIP_PX } from '../../src/kit/hold/press.js';
 
-/** Time goes by a little at a time, as it does: one big jump is a page that was busy (stop-hold.test.js). */
+/** Time goes by a little at a time, as it does: one big jump is a page that was busy (stop-hold.test.ts). */
 const wait = (t, ms) => { for (let left = ms; left > 0; left -= 50) t.mock.timers.tick(Math.min(left, 50)); };
 const BOX = { left: 100, right: 290, top: 700, bottom: 776 };
 
 /** A button that takes events like the page's own: at the middle of its box, from a finger, unless said otherwise. */
 const fakeBtn = () => {
-  const on = {};
+  const on        = {};
   return { dataset: {}, addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
     fire(ev, e = {}) {
       const event = { pointerId: 1, pointerType: 'touch', clientX: 195, clientY: 738, prevented: false, preventDefault() { this.prevented = true; }, ...e };
@@ -182,6 +184,5 @@ test('Q12 one bar for every view: no other sheet styles Pause or Stop mid-ride',
     const css = readFileSync(new URL(`../../${sheet}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     assert.doesNotMatch(css, /\[data-riding=["']true["']\]\s[^{,]*\.controls[^{,]*(\.lap|\.pause|\.start|#pause|#start)|\.start\[data-(riding|holding)=/, sheet);
   }
-  const fill = readFileSync(new URL('../../ride-bar.css', import.meta.url), 'utf8').match(/transition: transform ([\d.]+)s linear/);
-  assert.equal(Number(fill[1]) * 1000, HOLD_MS, 'the fill takes as long as the hold');
+  assert.match(readFileSync(new URL('../../ride-bar.css', import.meta.url), 'utf8'), /\.start\[data-holding="true"\]::after \{[^}]*transition: transform var\(--hold\) linear/, 'the fill takes as long as the hold');
 });

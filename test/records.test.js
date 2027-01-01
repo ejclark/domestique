@@ -1,4 +1,4 @@
-/** Lab: live record callouts (records.js). */
+/** Lab: live record callouts (records.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RecordWatch, recordLine } from '../src/records.js';
@@ -55,6 +55,6 @@ test('Simulate heart rate stays under a 190 max through the long free ride', asy
   const d = new DemoRide();
   let top = 0;
   for (let t = 0; t < 1800; t++) top = Math.max(top, d.next().hr);
-  // the 60 s push to 145% of FTP is the only place it nears max (heart-model.js: never past it)
+  // the 60 s push to 145% of FTP is the only place it nears max (heart-model.ts: never past it)
   assert.ok(top < 190, `top ${top}`);
 });

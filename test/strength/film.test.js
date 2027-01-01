@@ -1,4 +1,4 @@
-/** The next lift as one figure (film.js) and its time (figure-clock.js): nothing jumps, nothing races, nothing goes back (Eric, Dec 25). */
+/** The next lift as one figure (film.ts) and its time (figure-clock.ts): nothing jumps, nothing races, nothing goes back (Eric, Dec 25). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { filmFor, filmOf, countdown, repShown, REPS_AFTER_SEC, LOOK_SEC } from '../../src/strength/film.js';

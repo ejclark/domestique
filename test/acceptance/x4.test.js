@@ -1,7 +1,7 @@
 /**
  * Stream x4 (Refs #2): two live-screen honesty fixes, each written as the
  * rider's question and its answer key before the change (LESSONS.md). They
- * read the same screen text the blind riders get (tools/ux-eval/screens.mjs).
+ * read the same screen text the blind riders get (tools/ux-eval/screens.mts).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

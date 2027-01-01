@@ -1,7 +1,7 @@
 /**
- * UX research layer: small-sample stats (tools/ux-eval/stats.mjs), the
+ * UX research layer: small-sample stats (tools/ux-eval/stats.mts), the
  * standard SEQ wording in rider prompts, and the expert-lens router
- * (tools/loop/reviewers.mjs). ADR 0017, docs/ux-research-audit.md.
+ * (tools/loop/reviewers.mts). ADR 0017, docs/ux-research-audit.md.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -10,7 +10,8 @@
  * the browser's theme color. pickTheme is pure and tested.
  */
 
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.theme;
 export const PICKS = ['auto', 'day', 'night'];
@@ -18,20 +19,18 @@ const BAR = { day: '#f3f6fb', night: '#040a16' };
 
 /**
  * The theme to show.
- * @param {'auto'|'day'|'night'} pick
- * @param {'dark'|'light'|null} system the phone's preference, or null for none
- * @param {number} hour 0 to 23, local
- * @returns {'day'|'night'}
- */
-export function pickTheme(pick, system, hour) {
+ * @param system the phone's preference, or null for none
+ * @param hour 0 to 23, local
+ * */
+export function pickTheme(pick                      , system                     , hour        )                {
   if (pick === 'day' || pick === 'night') return pick;
   if (system === 'dark') return 'night';
   if (system === 'light') return 'day';
   return hour >= 19 || hour < 7 ? 'night' : 'day';
 }
 
-/** The pick after this one, for the tap on the clock. @param {string} pick */
-export const nextPick = (pick) => PICKS[(PICKS.indexOf(pick) + 1) % PICKS.length];
+/** The pick after this one, for the tap on the clock. */
+export const nextPick = (pick        ) => PICKS[(PICKS.indexOf(pick) + 1) % PICKS.length];
 
 function system() {
   if (!globalThis.matchMedia) return null;

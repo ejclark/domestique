@@ -2,12 +2,12 @@
  * What is new on the ride, and the one small question that tells whether it works (ADR 0058). Eric, Dec 22: "it's hard
  * for me to remember all the different things to test", so each feature brings its own check and the ride remembers.
  *
- * SHIPPING A RIDE FEATURE? Add an entry here, in the same push. That is all: checks.js finds the moment, the coach asks,
+ * SHIPPING A RIDE FEATURE? Add an entry here, in the same push. That is all: checks.ts finds the moment, the coach asks,
  * and the report ends with what worked, what didn't and what is untried. Newest first: that is the order they are offered.
  * - id, v: what the phone remembers it by; raise v when the feature changed enough to ask again (after a fix, too)
  * - name: in the report. it: what the rider did, to finish "How did ... go?"; or `ask` and `answers` when that doesn't fit
- * - used(type, d): did this event use it? 'tap', 'voice', true, or a falsy no. Events: the ride's log (app.js note), the
- *   coach's report with "talk:" before the type (talk-log.js), 'ride-on' as it starts and 'view' for another screen
+ * - used(type, d): did this event use it? 'tap', 'voice', true, or a falsy no. Events: the ride's log (app.ts note), the
+ *   coach's report with "talk:" before the type (talk-log.ts), 'ride-on' as it starts and 'view' for another screen
  * - slip(type, d, sinceMs): taken back at once, a sign of a mis-tap or a mishearing the app can see by itself
  * - least: asked only after this many uses
  * - anyway: it happens on any ride without being chosen, so it waits until nothing else is left to try

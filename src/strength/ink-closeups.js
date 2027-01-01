@@ -18,8 +18,8 @@ import { path, brush, press } from './ink-brush.js';
 import { wrap } from './card.js';
 import { palmWords } from './ink-words.js';
 
-/** Is there a hold to show? Empty hands, and hands flat or round a post, have none (grips.js). */
-export const shows = ({ grip } = {}) => ['up', 'down', 'in', 'cup'].includes(grip);
+/** Is there a hold to show? Empty hands, and hands flat or round a post, have none (grips.ts). */
+export const shows = ({ grip }                 = {}) => ['up', 'down', 'in', 'cup'].includes(grip);
 
 /** The drawing space: at(a, b) places a point, k scales a width. */
 const space = ([x, y], r) => { const k = r / 27; return { k, at: (a, b) => [x + a * k, y + b * k] }; };
@@ -133,10 +133,10 @@ function shelf(p, half) {
 }
 
 /**
- * The close-up for a grip (grips.js gripOf): a circle at [x, y], radius r, or
+ * The close-up for a grip (grips.ts gripOf): a circle at [x, y], radius r, or
  * [] when there is nothing to hold.
  */
-export function closeup({ grip, bar = false, band = false, press = null, one = false, half = false } = {}, [x, y], r = 27) {
+export function closeup({ grip, bar = false, band = false, press = null, one = false, half = false }                                                                                            = {}, [x, y], r = 27) {
   if (!shows({ grip })) return [];
   const { at: up, k } = space([x, y], r);
   const at = press ? (a, b) => up(-a, -b) : up; // a press: the arm comes from below, and from in front you see the palm

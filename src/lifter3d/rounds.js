@@ -1,15 +1,15 @@
 /**
  * The rest before a lift, its last part: he does the lift's three short steps slowly, one after the other, the way the list beside him has them (Eric,
  * Dec 26). A step on the list is a step he does; it is lit only while his body is where that step can be seen, and there he waits. A line of light runs
- * from the clock's bar under the lit words to the very joint they name (../strength/rest-wire.js), so the camera brings that joint to the line's side.
+ * from the clock's bar under the lit words to the very joint they name (../strength/rest-wire.ts), so the camera brings that joint to the line's side.
  * Two slow rounds, then one plain rep at the lift's own speed in the set's own view, without a word. Then he stands ready until they go.
  *
  * A step tapped or asked for (Eric, Dec 26: "see and target the individual steps ... or what to avoid"): the camera goes to it, it plays, and the walk goes on
  * from there. After the steps stands AVOID, the lift's one mistake: he does it right, then lets it go wrong, then right again. It is never part of the walk by itself.
  *
- * Data only here, and a clock: nothing draws, nothing loads three.js. live.js poses him and says where the joints are in the picture.
+ * Data only here, and a clock: nothing draws, nothing loads three.js. live.ts poses him and says where the joints are in the picture.
  *
- * A step: { say: the words, as the list has them (a test holds them to it), view: { round, up } (swing.js), at: where in the rep he waits, move: seconds to
+ * A step: { say: the words, as the list has them (a test holds them to it), view: { round, up } (swing.ts), at: where in the rep he waits, move: seconds to
  *   get there, hold: seconds he waits, home: seconds to go back to the start after it, still lit (0: he stays), near(good, all): the points that fill the picture, when it isn't all of him,
  *   blades: he draws his shoulder blades back in it, spot(s): the joint or place it names, mark(o): what the light draws there: { guide, line, fan, label }, each a list of lines of points
  *   in the room; guide is there as soon as the light lands, line comes with grow. o: { s: him now, good: him where he waits, loose: him before his blades are set, path: him all the way through the rep },
@@ -59,11 +59,11 @@ const hangs = ({ good }) => { const [s, w] = ['shoulder', 'wrist'].map((n) => j(
 const gap = ({ s }) => ({ guide: [], line: [[j(s, 'R', 'shoulder'), j(s, 'R', 'wrist')]] });
 
 const HEAD_UP = (up) => ({ round: 90, up });
-/** A press on his back: from high over his feet for the shoulders and elbows, then round to his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. */
+/** A press on his back, from his other side, his head on the left, so the light comes to his near shoulder and crosses nothing. Only the elbows are looked at from high over his feet: how far out they go can't be seen from anywhere else. */
 const press = (up) => [
-  { say: 'Shoulders back and down', view: HEAD_UP(up), near: fromKnees, at: 0, move: 1.7, hold: 2.6, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
-  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3.4, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
-  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 3, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
+  { say: 'Shoulders back and down', view: { round: 180, up: 6 }, near: fromKnees, at: 0, move: 1.7, hold: 2, blades: true, spot: (s) => j(s, 'R', 'shoulder'), mark: blades, grow: 'move' },
+  { say: 'Elbows halfway out', view: HEAD_UP(up), near: fromKnees, at: 1, move: 2.5, hold: 3, spot: (s) => j(s, 'R', 'elbow'), mark: elbows, grow: 'move' },
+  { say: 'Finish over your shoulders', view: { round: 180, up: 4 }, at: 0, move: 2, hold: 2.6, spot: (s) => j(s, 'R', 'shoulder'), mark: over, grow: 'hold' },
 ];
 /** From behind his right arm: he looks to the right, so the light comes to his elbow from the back and crosses nothing. */
 const CURL = { round: 140, up: 5 }, ROW = { round: -66, up: 9 }, RIGHT = { round: 176, up: 2 };
@@ -105,7 +105,7 @@ const upright = ({ s, good }) => ({ guide: [[good.joints.hips, good.joints.neck]
 /** Under both shoes, heel to toes, on the floor. */
 const soles = ({ good }) => { const { ahead } = facingOf(good); return { guide: [], line: SIDES.map((d) => [-0.09, 0.2].map((u) => { const p = add(j(good, d, 'ankle'), mul(ahead, u)); return [p[0], 0.004, p[2]]; })) }; };
 /**
- * Steps that are not on the list of three: each is the one cue of a later set (../strength/set-cues.js), and the rest right before that set shows it, alone. So no set ever
+ * Steps that are not on the list of three: each is the one cue of a later set (../strength/set-cues.ts), and the rest right before that set shows it, alone. So no set ever
  * reminds him of a thing nobody has shown him. They stand after the mistake, so the places of the three and of AVOID stay what they are.
  */
 export const LATER = {
@@ -116,7 +116,7 @@ export const LATER = {
     { say: 'Body still', view: CURL, at: 1, move: 2.6, hold: 2.8, spot: (s) => mid(s.joints.hips, s.joints.neck), mark: upright, grow: 'hold' },
   ],
 };
-/** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.js). Its words are the ones the camera's lesson has (tour.js wrong), whole. */
+/** The lift's one mistake, as he can show it: a step like the others, and he drifts into it (live.ts). Its words are the ones the camera's lesson has (tour.ts wrong), whole. */
 export const AVOID = {
   'db-bench': wide(68),
   'incline-press': wide(50),
@@ -130,7 +130,7 @@ export const partsOf = (ex) => [...ROUNDS[ex], AVOID[ex], ...(LATER[ex] ?? [])];
 export const DRIFT = { right: 0.9, way: 0.8, wrong: 2.4 };
 const driftAt = (s) => Math.min(ease((s - DRIFT.right) / DRIFT.way), 1 - ease((s - DRIFT.right - DRIFT.way - DRIFT.wrong) / DRIFT.way));
 
-/** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.js). */
+/** The step that matters most, for a rest between two sets of the same lift: the one the camera's lesson shows wrong and right (tour.ts). */
 const MOST = { 'db-bench': 1, 'incline-press': 1, 'bodyweight-squat': 1, row: 1, curl: 1 };
 
 const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
@@ -162,19 +162,19 @@ function beatsOf(ex, list, only, at = 0) {
 /** Seconds he stands by the bench, already in the picture, before he sits down. */
 export const WAITS = 0.6;
 /**
- * The same rounds with his way onto the bench before them (way-in/lie-back.js): the camera stands still for all of it, and then goes to the first step's place.
- * at(t).on: seconds into the way, or left out once he lies there; landed: he is as good as there. Before the clock begins he stands by the bench, so he never lies there first and then gets up. @param {object} rounds roundsOf @param {number} way seconds it takes
+ * The same rounds with his way onto the bench before them (way-in/lie-back.ts): the camera stands still for all of it, and then goes to the first step's place.
+ * at(t).on: seconds into the way, or left out once he lies there; landed: he is as good as there. Before the clock begins he stands by the bench, so he never lies there first and then gets up. @param rounds roundsOf @param way seconds it takes
  */
-export function withWay(rounds, way) {
+export function withWay(rounds       , way        ) {
   const gets = WAITS + way, begins = gets + PACE.swing;
   return { ...rounds, gets, sec: rounds.sec + begins, at(t) { const m = rounds.at(t - begins); return t < gets ? { ...m, on: clamp(t - WAITS, 0, way), cam: ['on', 'on'], go: 1, landed: t > gets - 0.3 } : t < begins ? { ...m, cam: ['on', m.cam[1]] } : m; } };
 }
 
 /**
- * Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param {string} ex @param {{room?: number, one?: boolean, say?: string, way?: number}} o one: only that step; say: the step it is, when not the one that matters most;
+ * Rounds that fit in the room there is: two, one, the one step that matters most, or none. @param o one: only that step; say: the step it is, when not the one that matters most;
  *   way: seconds he takes to get into the lift, to be shown first: one round after it comes before two without it, and it is left out where the rest is too short
  */
-export function roundsOf(ex, { room = Infinity, one = false, say = '', way = 0 } = {}) {
+export function roundsOf(ex        , { room = Infinity, one = false, say = '', way = 0 }                                                             = {}) {
   if (!ROUNDS[ex]) return null;
   if (way && !one) { const after = roundsOf(ex, { room: room - WAITS - way - PACE.swing, say }); if (after) return withWay(after, way); }
   const named = partsOf(ex).findIndex((s) => s.say === say), which = named < 0 ? MOST[ex] : named;
@@ -184,9 +184,9 @@ export function roundsOf(ex, { room = Infinity, one = false, say = '', way = 0 }
 
 /**
  * From wherever he is to part n, and on from there: the steps that follow it, round and round, for as long as the room lasts, and n itself whatever there is.
- * @param {string} ex @param {number} n which of partsOf @param {{room?: number, from?: object}} o room: seconds, the way there not counted; from: the moment he is in now (at(t)), or none: the set's own view
+ * @param n which of partsOf @param o room: seconds, the way there not counted; from: the moment he is in now (at(t)), or none: the set's own view
  */
-export function jumpTo(ex, n, { room = Infinity, from = null } = {}) {
+export function jumpTo(ex        , n        , { room = Infinity, from = null }                                = {}) {
   if (!ROUNDS[ex]?.[n] && n !== ROUNDS[ex]?.length) return null;
   const count = ROUNDS[ex].length, list = [n], begin = beginsAt(ex, n);
   let b = beatsOf(ex, list, false, begin);
@@ -196,11 +196,11 @@ export function jumpTo(ex, n, { room = Infinity, from = null } = {}) {
 
 /**
  * at(t): t seconds since the first step was lit; before 0 he waits in the set's own view, and just before it the camera goes to the first step's place; after sec he is in the set's own view and does a plain rep.
- * @returns {{k: number, back: boolean, sec?: number, blades: number, cam: [number|'set', number|'set'], go: number, step: number, u: number, whole: number, share: number, there: number}}
+ * @returns
  *   sec: seconds into a plain rep; blades: 0 loose .. 1 set; go: the camera's way; step: the one that is lit, -1 none; u: seconds it has been, whole: of how many; done: how many steps of this round are behind him;
  *   share: how far he has moved in it, there: seconds he has been where he waits
  */
-function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 }) {
+function clockOf(ex, { beats, sec, first }, { rounds, only, from = null, begin = 0 })                                                                                                                                                                                {
   const all = partsOf(ex), starts = beats.filter((b) => b.step >= 0 && all[b.step].blades && !b.u0).map((b) => b.from);
   const bladesAt = (t) => { if (!starts.length) return 1; const s = starts.filter((x) => x - PACE.swing <= t).at(-1); if (s === undefined) return 1; const u = t - s; return u < 0.5 ? 1 - ease((u + (s ? PACE.swing : 0)) / (s ? PACE.swing : 0.5)) : ease((u - 0.8) / 1.1); };
   const still = { k: 0, back: false, go: 1, step: -1, u: 0, whole: 0, share: 0, there: 0, done: 0, drift: 0 };

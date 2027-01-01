@@ -20,12 +20,14 @@ export const SENSORS = {
 
 /** One sensor connection with auto-reconnect. */
 export class SensorLink {
+                                                                                                                                 
+                                                                                                                       
+                                                                                                                           
   /**
-   * @param {'hr'|'power'|'speed'} kind
-   * @param {{onData: Function, onStatus: Function}} handlers
+   * @param handlers
    *   onData(parsed) per notification; onStatus(status, detail) on state changes
    */
-  constructor(kind, { onData, onStatus }) {
+  constructor(kind                      , { onData, onStatus }                                        ) {
     this.kind = kind;
     this.spec = SENSORS[kind];
     this.onData = onData;
@@ -67,9 +69,8 @@ export class SensorLink {
 
   /**
    * Connect to a device this page already has permission for.
-   * @param {BluetoothDevice} device
-   */
-  async use(device) {
+   * */
+  async use(device                 ) {
     this.hold(device);
     try {
       await this.connect();
@@ -96,10 +97,9 @@ export class SensorLink {
    * false where getDevices() isn't available or the device isn't found, and
    * otherwise after the first try: a strap still in the drawer is looked for
    * from there on, so it connects when it goes on, with no tap.
-   * @param {string|null} id the device id saved from an earlier connect
-   * @returns {Promise<boolean>}
-   */
-  async reconnectKnown(id) {
+   * @param id the device id saved from an earlier connect
+   * */
+  async reconnectKnown(id             )                   {
     if (!id || !navigator.bluetooth?.getDevices) return false;
     const device = (await navigator.bluetooth.getDevices()).find((d) => d.id === id);
     if (!device) return false;
@@ -144,10 +144,10 @@ export class SensorLink {
   }
 
   /**
-   * Power pedals only: zero them (Start Offset Compensation, zero.js).
-   * @returns {Promise<object|string>} the pedals' answer, 'timeout', 'no-control-point' or 'not-connected'
+   * Power pedals only: zero them (Start Offset Compensation, zero.ts).
+   * @returns the pedals' answer, 'timeout', 'no-control-point' or 'not-connected'
    */
-  async zero() {
+  async zero()                        {
     if (this.kind !== 'power' || !this.device?.gatt.connected || !this.service) return 'not-connected';
     let cp;
     try {
@@ -206,15 +206,12 @@ export const SILENT_MS = 5000;
  * bpm or 4000 W is left out, or it would count in his averages and bests. A sensor that sends nothing else reads as lost.
  */
 const MOST = { hr: 240, power: 2500 };
-/** @param {'hr'|'power'|'speed'} kind @param {object} parsed */
-export const impossible = (kind, parsed) => (kind === 'hr' ? parsed?.bpm > MOST.hr : kind === 'power' && parsed?.watts > MOST.power);
+export const impossible = (kind                      , parsed       ) => (kind === 'hr' ? parsed?.bpm > MOST.hr : kind === 'power' && parsed?.watts > MOST.power);
 
 /**
  * Does this notification carry a real reading? A strap off the skin sends 0 bpm.
- * @param {'hr'|'power'|'speed'} kind
- * @param {object} parsed
- */
-export function isReading(kind, parsed) {
+ * */
+export function isReading(kind                      , parsed       ) {
   if (kind === 'hr') return parsed?.bpm > 0;
   if (kind === 'power') return Number.isFinite(parsed?.watts);
   return Boolean(parsed?.wheel);
@@ -227,35 +224,34 @@ export function isReading(kind, parsed) {
  * a reading this session can be lost.
  */
 export class SensorWatch {
+                                                                         
   constructor() {
     this.lastAt = {};
     this.gone = new Set();
     this.doubted = new Set();
   }
 
-  /** A reading arrived. @param {string} kind @param {number} now */
-  seen(kind, now) {
+  /** A reading arrived. */
+  seen(kind        , now        ) {
     this.lastAt[kind] = now;
   }
 
-  /** Its readings can't be right (strap-check.js), so treat it as lost. @param {string} kind @param {boolean} on */
-  doubt(kind, on) {
+  /** Its readings can't be right (strap-check.ts), so treat it as lost. */
+  doubt(kind        , on         ) {
     if (on) this.doubted.add(kind);
     else this.doubted.delete(kind);
   }
 
-  /** Has this sensor been silent SILENT_MS or more, or is it doubted? @param {string} kind @param {number} now */
-  lost(kind, now) {
+  /** Has this sensor been silent SILENT_MS or more, or is it doubted? */
+  lost(kind        , now        ) {
     const at = this.lastAt[kind];
     return at !== undefined && (now - at >= SILENT_MS || this.doubted.has(kind));
   }
 
   /**
    * What changed since the last check: a sensor lost or back, once each.
-   * @param {number} now
-   * @returns {{kind: string, change: 'lost'|'back'}[]}
-   */
-  check(now) {
+   * */
+  check(now        )                                          {
     const out = [];
     for (const kind of Object.keys(this.lastAt)) {
       const lost = this.lost(kind, now);

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { RideMic, OFF_SAID, PRACTICE_SAID, DEAF_SAID, HEAR_AGAIN, NOTHING_SAID } from '../../src/mic-watch.js';
 
 /** Ride seconds, asked every 2 s; what was said and when. */
-function ride(m, secs, { states = () => [], on = () => true, wordsAt = () => -Infinity, asked = (s) => s >= 16 } = {}) {
+function ride(m, secs, { states = () => [], on = () => true, wordsAt = () => -Infinity, asked = (s) => s >= 16 }                                                                                                            = {}) {
   const said = [];
   for (let s = 0; s < secs; s++) {
     for (const st of states(s)) m.state(st, s * 1000);

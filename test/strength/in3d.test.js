@@ -18,13 +18,14 @@ import { readBody } from '../../tools/lifter3d/body.mjs';
 
 test('3D is on for the lifts that have moved, and one page can ask for it or against it', () => {
   assert.equal(IN_3D, true);
-  assert.deepEqual(['', '?lifter=3d', '?day=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s, false)), ['off', 'on', 'any', 'off', 'off']);
+  assert.deepEqual(['', '?lifter=3d', '?look=easy&lifter=3d-any', '?lifter=flat', '?lifter=else'].map((s) => asked(s, false)), ['off', 'on', 'any', 'off', 'off']);
   assert.deepEqual(['', '?lifter=flat'].map((s) => asked(s, true)), ['on', 'off']);
 });
 test('with no graphics card at hand it draws nothing: the flat figure is asked for every time', async () => {
   await prepare(MOVED); assert.equal(paint({}, { ex: MOVED[0], k: 0 }, 16), false); assert.equal(state().ready, false); assert.equal(has(MOVED[0]), false);
-  const page = ['main', 'technique-ui', 'in3d'].map((f) => readFileSync(new URL(`../../src/strength/${f}.js`, import.meta.url), 'utf8')).join('\n');
-  assert.doesNotMatch(page, /^import .*lifter3d/m, 'three.js would come along for everybody');
+  const seen = new Set(), go = (u) => { if (seen.has(u)) return; seen.add(u); for (const m of readFileSync(new URL(u), 'utf8').matchAll(/^\s*import\s*(?:[^'";]*?from\s*)?['"](\.[^'"]+\.[jt]s)['"]/gm)) go(new URL(m[1], u).href); };
+  go(new URL('../../src/strength/main.js', import.meta.url).href); assert.ok(seen.size > 100, `${seen.size}`);
+  assert.deepEqual([...seen].filter((u) => /vendor\/|lifter3d\/(lift|lifter|stage)\.[jt]s/.test(u)), [], 'three.ts would come along for everybody');
 });
 test('slow for a second and a half is slow; one long wait is not, nor is 40 a second', () => {
   const run = (ms) => { const s = slowness(); return ms.some((x) => s.add(x)); }, many = (n, ms) => Array(n).fill(ms);

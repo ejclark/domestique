@@ -1,4 +1,4 @@
-/** Written by tools/rehearse/word-weights.mjs from test/fixtures/to-whom.json: don't edit. Over nothing, the words of somebody saying that to a trainer. */
+/** Written by tools/rehearse/word-weights.mts from test/fixtures/to-whom.json: don't edit. Over nothing, the words of somebody saying that to a trainer. */
 export const TO_WHOM = {
   next: { bias: -5, weights: {
     "#": -1, "^ are": 3.2, "^ did": 1, "^ do": 2.8, "^ how": 3.5, "^ i": -1.1, "^ im": -1, "^ is": 3.3, "^ lets": -1, "^ next": 1, "^ no": -0.9, "^ remind": 2, "^ same": 1.2,

@@ -1,6 +1,6 @@
 /**
  * Muscle for the baked body: the pack's mesh is too coarse to hold a chest edge or the line between biceps and triceps,
- * so bake.mjs first makes it finer here (Catmull-Clark, only where asked) and then draws the muscles on it as strokes.
+ * so bake.mts first makes it finer here (Catmull-Clark, only where asked) and then draws the muscles on it as strokes.
  * Everything is in the rest pose, metres, on the lifter's left; the right is its mirror.
  */
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
@@ -14,7 +14,7 @@ const step = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1
  */
 export function refine(V, W, faces, fine) {
   const split = faces.map((f) => f.every(fine)), key = (a, b) => (a < b ? a * 1e6 + b : b * 1e6 + a), edges = new Map(), round = new Map(), P = V.map((v) => [...v]);
-  const blend = (ids) => { const w = {}; for (const i of ids) for (const [b, k] of Object.entries(W[i])) w[b] = (w[b] ?? 0) + k / ids.length; return w; }, mean = (ps) => mul(ps.reduce(add, [0, 0, 0]), 1 / ps.length);
+  const blend = (ids) => { const w        = {}; for (const i of ids) for (const [b, k] of Object.entries(W[i])) w[b] = (w[b] ?? 0) + k / ids.length; return w; }, mean = (ps) => mul(ps.reduce(add, [0, 0, 0]), 1 / ps.length);
   const put = (p, ids) => { V.push(p); W.push(blend(ids)); return V.length - 1; };
   const mids = faces.map((f, n) => (split[n] ? put(mean(f.map((i) => P[i])), f) : -1));
   faces.forEach((f, n) => f.forEach((a, k) => { const b = f[(k + 1) % f.length], id = key(a, b); if (!edges.has(id)) edges.set(id, { a, b, on: [] }); edges.get(id).on.push(n); for (const i of [a]) { if (!round.has(i)) round.set(i, { faces: [], edges: new Set() }); round.get(i).faces.push(n); } }));

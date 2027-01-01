@@ -1,4 +1,4 @@
-/** Band pull-apart. How to read a sheet: index.js. */
+/** Band pull-apart. How to read a sheet: index.ts. */
 export default {
   id: 'band-pull-apart',
   job: 'Load the back of the shoulders and the muscles between the shoulder blades: long arms open from straight in front to a T.',

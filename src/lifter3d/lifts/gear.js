@@ -8,9 +8,10 @@
  *   band    { hand: 'both' } or at -> { points: [a, b, ..] }     thinner the longer it is pulled
  *   plate   { at: [x, y, z] }                                    lying flat, its top y at 0.034
  *   lever   at -> { pivot: [x, y], roller: [x, y], plates?, gap? }  the leg attachment, across the bench at z 0; gap: how far each plate is off the middle
- *   legs    { side } at -> { swing, ext, curl }                  the real kind of leg attachment, at the head end (../leg-piece.js); side: pounds on each horn
+ *   legs    { side } at -> { swing, ext, curl }                  the real kind of leg attachment, at the head end (../leg-piece.ts); side: pounds on each horn
  *   post    { x, y, z? }                                         a pole with a band's loop round it at height y
  *   slope   { from: [x, y], to: [x, y], wide, post: x }          a preacher pad: its top face from the armpits down, on a post
+ *   pullbar { y }                                               a bar to hang from, y high
  *   frame   { x, z }                                            the edge of a doorway, to hold on to: x its front, z its near face
  *   wall    { x, z? }     towel { at -> { at, axis } }
  *   cloth   at -> { points: [[x, y, z], ..], axis, long, thick }   a folded towel or mat lying along a line of points, `long` across it
@@ -21,8 +22,9 @@ import { parts } from '../muscles.js';
 import { TINTED } from '../effort.js';
 import * as T from '../vendor/three.js';
 import { makeLegPiece } from '../leg-piece.js';
-import { COLOR } from '../stage.js';
+import { COLOR } from '../lifter.js';
 import { add, sub, mul, unit, cross, len, turn, fromAxes, mix } from '../maths.js';
+import { bendShoes } from '../shoe-bend.js';
 import { BENCH } from '../bench.js';
 
 const paint = (color, rough, metal = 0, more = {}) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...more });
@@ -76,14 +78,13 @@ const MAKE = {
     const g = new T.Group(), jamb = solid(new T.BoxGeometry(0.1, 2.05, 0.05), paint(0x55688f, 0.8)), wall = solid(new T.BoxGeometry(0.7, 2.05, 0.036), paint(0x2a3a60, 0.95, 0, { transparent: true, opacity: 0.45 }));
     wall.castShadow = false; jamb.position.set(x + 0.05, 1.025, z - 0.025); wall.position.set(x + 0.45, 1.025, z - 0.025); g.add(jamb, wall); return { g };
   },
-  toes: ({ height = 0 }, stage) => {
-    const shoes = stage.lifter.group.children.filter((c) => c.isGroup), at = 0.15, soft = 0.03; // the ball of the foot, along the foot at rest
-    const parts = shoes.map((h) => { const l = []; h.traverse((m) => { if (m.isMesh) l.push({ m, was: m.geometry.attributes.position.array.slice() }); }); return l; }), last = [0, 0];
-    return { g: new T.Group(), put: ({ lift }) => ['L', 'R'].forEach((s, i) => {
-      const d = lift(s, height); if (Math.abs(d - last[i]) < 0.05) return; last[i] = d;
-      for (const { m, was } of parts[i]) { const p = m.geometry.attributes.position; for (let n = 0; n < p.count; n++) { const y = was[n * 3 + 1], z = was[n * 3 + 2], u = Math.min(Math.max((z - at + soft) / (2 * soft), 0), 1), a = (-d * Math.PI * u) / 180, r = z - at; p.array[n * 3 + 1] = u ? y * Math.cos(a) - r * Math.sin(a) : y; p.array[n * 3 + 2] = u ? at + y * Math.sin(a) + r * Math.cos(a) : z; } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
-    }) };
+  pullbar: ({ y }) => { // the bar he hangs from: straight, with a grip in the middle, held from above by two short arms that end out of the way of him
+    const g = new T.Group(), steel = paint(COLOR.steel, 0.35, 0.75), arm = paint(0x55688f, 0.7), bar = rod(steel, 24), sleeve = rod(paint(0x2a3350, 0.85), 24);
+    bar.userData.set([0, y, -0.56], [0, y, 0.56], 0.014); sleeve.userData.set([0, y, -0.36], [0, y, 0.36], 0.0148); g.add(bar, sleeve);
+    for (const o of [-1, 1]) { const up = rod(arm, 16), cap = solid(new T.CylinderGeometry(0.03, 0.03, 0.03, 24), arm); up.userData.set([0, y, o * 0.5], [0.16, y + 0.24, o * 0.5], 0.013); cap.rotation.x = Math.PI / 2; cap.position.set(0, y, o * 0.5); g.add(up, cap); }
+    return { g };
   },
+  toes: ({ height = 0 }, stage) => ({ g: new T.Group(), put: ({ lift }) => bendShoes(stage, { L: lift('L', height), R: lift('R', height) }) }),
   post: ({ x, y, z = 0 }) => {
     const g = new T.Group(), pole = rod(paint(COLOR.steel, 0.4, 0.7), 24), foot = rod(paint(COLOR.steel, 0.4, 0.7), 32), loop = solid(new T.TorusGeometry(0.052, 0.0085, 10, 32), paint(0x4f9bd8, 0.45));
     pole.userData.set([x, 0, z], [x, y + 0.35, z], 0.045); foot.userData.set([x, 0, z], [x, 0.012, z], 0.1); loop.rotation.x = Math.PI / 2; loop.position.set(x, y, z); g.add(pole, foot, loop); return { g };
@@ -111,7 +112,7 @@ export function swells({ fill, core }) {
   const u = fill - 0.4, ribs = [SWELL.sides * u, SWELL.chest * u], belly = [0.01 * u, SWELL.belly * u - SWELL.tight * core];
   return { spine01: ribs, spine02: ribs, spine03: belly, spine04: belly };
 }
-/** Which parts tighten without doing the lift, from the brace: names of muscles.js. A part that does the work keeps to the lift's own load. */
+/** Which parts tighten without doing the lift, from the brace: names of muscles.ts. A part that does the work keeps to the lift's own load. */
 const HELD = { 'abs-upper': 'core', 'abs-lower': 'core', obliques: 'core', erectors: 'back', grip: 'forearms', 'traps-upper': 'neck', 'delt-front': 'shoulders', 'delt-rear': 'shoulders', 'glute-upper': 'glutes', 'glute-lower': 'glutes', 'quad-front': 'quads', 'quad-outer': 'quads', 'quad-inner': 'quads', 'ham-outer-long': 'hamstrings', 'ham-inner-round': 'hamstrings', 'calf-outer': 'calves', 'calf-inner': 'calves' };
 export const holding = (brace, does) => Object.fromEntries(Object.entries(HELD).filter(([p]) => !((does[p] ?? 0) >= TINTED)).map(([p, from]) => [p, brace[from]]));
 /** Lets a stage's lifter show swells(): answers a setter. Needs the body bent by the graphics card (its bones' matrices); elsewhere it does nothing. */
@@ -126,12 +127,11 @@ function fleshy(stage, body) {
 /** The gear of a lift on a stage: put(solved, k, moment) moves it; moment: what perform().at() answered, so his trunk breathes and the rest of him tightens (optional). */
 export function makeGear(stage, lift, body = null) {
   const does = SHADES[lift.id] ?? lift.muscles ?? [], share = parts(does), flesh = fleshy(stage, body);
-  const works = () => stage.lifter.work(does, lift.lights); works(); // the whole muscles, on the skin and through the shorts (../muscles.js)
+  const works = () => stage.lifter.work(does, lift.lights); works(); // the whole muscles, on the skin and through the shorts (../muscles.ts)
   const list = (lift.gear ?? []).map((g) => { const m = MAKE[g.kind](g, stage); stage.scene.add(m.g); return { g, m }; });
   return {
     put(solved, k, moment = null) { const b = moment?.brace; flesh(b ? swells(b) : null); stage.lifter.tense(b ? holding(b, share) : {}); for (const { g, m } of list) m.put?.(whereIs(g, solved, k)); },
     list, works,
   };
 }
-export { whereIs } from './where.js';
 import { whereIs } from './where.js';

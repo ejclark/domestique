@@ -1,6 +1,6 @@
 /**
  * Reps from the watch (ADR 0042): the questions a lifter asks when a Garmin counts and the gym buddy names the lifts.
- * Every activity here is made up (test/strength/watch-fit.js); no test calls intervals.icu.
+ * Every activity here is made up (test/strength/watch-fit.ts); no test calls intervals.icu.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ const MIN = 60000;
 /** Four working sets, three minutes apart, each ending on the minute. */
 const log = (reps = [12, 12, 12, 12]) => reps.map((r, i) => ({ kind: 'work', ex: i < 2 ? 'goblet-squat' : 'db-bench', name: i < 2 ? 'Goblet squat' : 'Dumbbell bench press', load: i < 2 ? 'one' : 'each', set: (i % 2) + 1, of: 2, reps: r, weight: 25, rir: null, t: START + (3 * i + 1) * MIN }));
 /** What the watch saw of set i. */
-const seen = (i, reps, { late = 0, sec = 40 } = {}) => ({ start: START + (3 * i + 1) * MIN - sec * 1000 + late * 1000, sec, reps });
+const seen = (i, reps, { late = 0, sec = 40 }                                  = {}) => ({ start: START + (3 * i + 1) * MIN - sec * 1000 + late * 1000, sec, reps });
 const looks = (m) => m.rows.map((r) => r.look);
 
 test('Q: Does it remind me to start the watch, first thing and in one line? Only when I use one', async () => {
@@ -92,7 +92,7 @@ test('Q: Warm-ups count on the watch too. Are they kept out of my working sets?'
   assert.deepEqual([m.rows.length, m.rows[0].i, m.extra], [3, 1, 0]);
 });
 
-const act = (more) => ({ id: 'i1', type: 'Workout', source: 'GARMIN_CONNECT', start_date: '2026-12-21T13:28:00Z', elapsed_time: 1800, ...more });
+const act = (more ) => ({ id: 'i1', type: 'Workout', source: 'GARMIN_CONNECT', start_date: '2026-12-21T13:28:00Z', elapsed_time: 1800, ...more });
 const workout = { at: START, end: START + 20 * MIN };
 
 test('Q: Which activity is my lift? The one recorded while I lifted, not the ride after it or a Strava copy', () => {

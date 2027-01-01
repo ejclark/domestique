@@ -9,13 +9,13 @@
  * question is written down and not asked again, and silence or "skip" ends the questions for that stretch. Nothing is
  * asked until he has said he is on the trainer. No call to Claude: asking, reading and grading all happen on the phone.
  *
- * On the easy stretches these leave free, a question about a new feature may come (checks.js, ADR 0058). It is no part of the
+ * On the easy stretches these leave free, a question about a new feature may come (checks.ts, ADR 0058). It is no part of the
  * measurement: it never takes the place of one of these, and none comes in a hard part or a rest being compared.
  *
- * This decides what to ask and when, and keeps what came back; talk-session.js speaks and listens. Pure: no DOM, no voice.
+ * This decides what to ask and when, and keeps what came back; talk-session.ts speaks and listens. Pure: no DOM, no voice.
  */
 import { gradeTime, timeSaid, effortSaid, placeSaid, timeChoices, verdictSaid } from './quiz-words.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Asked first, in place of the opening question. Once: a second time was nagging in the warm-up (critics, ADR 0094). */
 export const PLACE = 'Are you on the trainer, or out on the road?';
@@ -63,7 +63,7 @@ const LONG_MS = 480000;
 const CLEAR_MS = 150000;
 /** And this long after any question, its own follow-up aside. */
 const AFTER_MS = 90000;
-/** A planned step up to this share of FTP, or of max heart rate, is easy enough to talk in: endurance and below (plan.js). */
+/** A planned step up to this share of FTP, or of max heart rate, is easy enough to talk in: endurance and below (plan.ts). */
 const EASY_SHARE = 0.73;
 /** After "skip" or silence, no question about a feature for this long. */
 const LEFT_ALONE_MS = 900000;
@@ -83,14 +83,19 @@ const sec = (ms) => Math.round(ms / 100) / 10;
 const near = (list, ms) => list.reduce((a, b) => (Math.abs(b.ms - ms) < Math.abs(a.ms - ms) ? b : a));
 
 export class Quiz {
-  /** @param {{storage?: Storage|null, trace?: (type: string, detail: object) => void, checks?: import('./checks.js').Checks|null}} [o] trace: the ride's own report (talk-log.js); checks: the features to ask about */
-  constructor({ storage = null, trace = () => {}, checks = null } = {}) {
+                                                                                                                              
+                                                                                                                 
+                                                                                                                      
+                                                                                                            
+                                                                                                    
+  /** @param o trace: the ride's own report (talk-log.ts); checks: the features to ask about */
+  constructor({ storage = null, trace = () => {}, checks = null }                                                                                                                      = {}) {
     Object.assign(this, { storage, trace, checks });
     this.start(0, { off: true });
   }
 
-  /** @param {number} now @param {{off?: boolean, back?: boolean}} [o] off: a practice ride; back: the ride goes on from just now, however short it is (swap.js) */
-  start(now, { off = false, back = false } = {}) {
+  /** @param o off: a practice ride; back: the ride goes on from just now, however short it is (swap.ts) */
+  start(now        , { off = false, back = false }                                  = {}) {
     this.checks?.start(now, { off });
     Object.assign(this, {
       back,
@@ -106,14 +111,14 @@ export class Quiz {
     });
   }
 
-  /** Should the coach's other opening lines give way? While a hard part still has a question to come, and in a rest being written down. @param {number} now */
-  holds(now) {
+  /** Should the coach's other opening lines give way? While a hard part still has a question to come, and in a rest being written down. */
+  holds(now        ) {
     if (this.open || (this.state === 'ask' && this.places < PLACES)) return true;
     return this.state === 'on' && ((this.stretch?.phase === 'work' && this.queue.work.length > 0) || Boolean(this.rest && now - this.rest.at <= REST_KEEP_MS));
   }
 
-  /** What part of the ride this is. @param {object} f talkFacts @param {'hard'|'easy'|'unknown'} effort @returns {{phase: string|null, kind: string}} */
-  part(f, effort) {
+  /** What part of the ride this is. @param f talkFacts */
+  part(f       , effort                         )                                     {
     if (f.step) return { phase: { warmup: 'fresh', work: 'work', rest: 'rest' }[f.step.kind] ?? null, kind: `${f.step.kind}${f.step.rep ?? ''}` };
     if (this.planned) return { phase: null, kind: 'after' };
     const s = this.stretch;
@@ -126,9 +131,9 @@ export class Quiz {
 
   /**
    * Once a second, microphone or not: where the ride is, and heart rate through each rest.
-   * @param {object} f talkFacts @param {'hard'|'easy'|'unknown'} effort @param {number} now @param {boolean} [talking] the rider is
+   * @param f talkFacts @param talking the rider is
    */
-  watch(f, effort, now, talking = false) {
+  watch(f       , effort                         , now        , talking          = false) {
     if (this.first) {
       this.first = false;
       this.pickUp(f, now);
@@ -164,8 +169,8 @@ export class Quiz {
     }
   }
 
-  /** Every other rest is asked in, starting with the other one next ride. @param {number} i */
-  asksIn(i) { return (i + this.turn) % 2 === 0; }
+  /** Every other rest is asked in, starting with the other one next ride. */
+  asksIn(i        ) { return (i + this.turn) % 2 === 0; }
 
   endRest(now) {
     const r = this.rest;
@@ -177,19 +182,18 @@ export class Quiz {
     this.keep(now);
   }
 
-  /** No line of the coach's is due while the question and its answer take their time. @param {object} f */
-  room(f) {
+  /** No line of the coach's is due while the question and its answer take their time. */
+  room(f       ) {
     if (!f.step) return true;
     const left = f.stepLeftMs;
     return left >= ROOM_MS && [f.step.ms / 2, 60000, 10000].every((at) => left <= at || left - at >= CUE_MS);
   }
 
   /**
-   * The question to ask now, if any. @param {object} f talkFacts @param {number} now
-   * @param {{quietMs?: number, hushed?: boolean}} [o] for a question about a feature (checks.js next)
-   * @returns {{id: string, text: string, answers: {text: string, ms?: number}[]}|null} id 'try': something to say, with no answer to wait for
+   * The question to ask now, if any. @param f talkFacts @param o for a question about a feature (checks.ts next)
+   * @returns id 'try': something to say, with no answer to wait for
    */
-  next(f, now, o = {}) {
+  next(f       , now        , o                                       = {})                                                                          {
     if (this.state === 'off' || this.open || f.paused || f.hot || f.choice) return null;
     if (this.state === 'ask') {
       if (this.places >= PLACES) return null;
@@ -257,8 +261,8 @@ export class Quiz {
   /** The time a question asks about, now. */
   clock(id, f) { return id === 'ridden' ? f.elapsedMs : f.stepLeftMs; }
 
-  /** It is being said. @param {object} q from next() @param {object} f @param {number} now @param {number} until when the voice should be done, by estimate @param {boolean} [mute] only shown */
-  asked(q, f, now, until, mute = false) {
+  /** It is being said. @param q from next() @param until when the voice should be done, by estimate @param mute only shown */
+  asked(q       , f       , now        , until        , mute          = false) {
     const s = this.stretch;
     this.n += 1;
     this.askedAt = now;
@@ -271,11 +275,11 @@ export class Quiz {
     };
   }
 
-  /** The voice has stopped. @param {number} now */
-  voiceEnded(now) { if (this.open) this.open.ended ??= now; }
+  /** The voice has stopped. */
+  voiceEnded(now        ) { if (this.open) this.open.ended ??= now; }
 
-  /** Words are coming in, finished or not: how soon they came, and the longest hole between them. @param {number} now */
-  words(now) {
+  /** Words are coming in, finished or not: how soon they came, and the longest hole between them. */
+  words(now        ) {
     const o = this.open;
     if (!o) return;
     if (o.ended === null && now < o.until) o.early = true; // it still says the rest: a question cut in half can't be answered
@@ -285,18 +289,18 @@ export class Quiz {
     o.bits += 1;
   }
 
-  /** Another of the coach's lines played. @param {boolean} over while the question itself was being said */
-  cueCame(over, now) {
+  /** Another of the coach's lines played. @param over while the question itself was being said */
+  cueCame(over         , now) {
     if (!this.open) return;
     if (!over) this.open.cue = true;
     else this.close('cut', now);
   }
 
   /**
-   * A line heard while a question waits. @param {string} text @param {{confidence?: number, f: object, now: number, sure?: boolean}} o sure: tapped
-   * @returns {'taken'|'heard'|null} heard: kept, but no answer to this question; null: nothing is waiting
+   * A line heard while a question waits. @param o sure: tapped
+   * @returns heard: kept, but no answer to this question; null: nothing is waiting
    */
-  heard(text, { confidence, f, now, tap = false }) {
+  heard(text        , { confidence, f, now, tap = false }                                                                              )                       {
     const o = this.open;
     if (!o) return null;
     o.lines.push([text, confidence > 0 ? Math.round(confidence * 100) / 100 : null]);
@@ -306,14 +310,14 @@ export class Quiz {
     return 'taken';
   }
 
-  /** Can this be read as an answer to the question waiting? @param {string} text @param {object} f */
-  readable(text, f) {
+  /** Can this be read as an answer to the question waiting? */
+  readable(text        , f       ) {
     if (this.open?.id === 'check') return this.open.kind === 'why' || verdictSaid(text) !== null;
     return Boolean(this.open && this.open.id !== 'place' && this.read(this.open, text, f));
   }
 
-  /** @returns {object|null} the answer as the report keeps it */
-  read(o, text, f, tap) {
+  /** @returns the answer as the report keeps it */
+  read(o, text, f, tap )             {
     if (o.id === 'place') {
       const place = placeSaid(text);
       if (place) Object.assign(this, { state: place === 'trainer' ? 'on' : 'off', silenced: place === 'road' });
@@ -339,8 +343,8 @@ export class Quiz {
     return { said: Math.round(time.ms[0] / 1000), right: g.right, offSec: Math.round(g.offMs / 1000) };
   }
 
-  /** Has it waited long enough? @param {number} now @param {object} f @returns {'answered'|'gave-up'|null} */
-  tick(now, f) {
+  /** Has it waited long enough? */
+  tick(now        , f       )                            {
     const o = this.open;
     if (!o) return null;
     const from = o.ended ?? o.until;
@@ -354,8 +358,8 @@ export class Quiz {
     return done ? 'answered' : 'gave-up';
   }
 
-  /** "Skip", "not now", or no more at all. @param {number} now @param {{all?: boolean}} [o] */
-  skip(now, { all = false } = {}) {
+  /** "Skip", "not now", or no more at all. */
+  skip(now        , { all = false }                  = {}) {
     const place = this.open?.id === 'place';
     const follow = this.open?.kind === 'why';
     const about = this.open?.id === 'check'; // the effort questions still come
@@ -368,8 +372,8 @@ export class Quiz {
     this.keep(now);
   }
 
-  /** The question is over: write it down. @param {'answered'|'unclear'|'missed'|'skipped'|'cut'|'other'} result @param {number} now @param {object} [got] */
-  close(result, now, got = {}) {
+  /** The question is over: write it down. */
+  close(result                                                       , now        , got        = {}) {
     const o = this.open;
     if (!o) return;
     this.open = null;
@@ -404,8 +408,8 @@ export class Quiz {
     this.keep(now);
   }
 
-  /** The ride is over. @param {number} now */
-  stop(now) {
+  /** The ride is over. */
+  stop(now        ) {
     this.close('cut', now);
     this.endRest(now);
     this.keep(now);

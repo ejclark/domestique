@@ -1,13 +1,13 @@
 /**
  * Key lock: does each answer key in the task bank still agree with the
- * screen it is graded against? Run at push time (test/key-lock.test.js), so
+ * screen it is graded against? Run at push time (test/key-lock.test.ts), so
  * a screen change that makes a key stale fails the builder's own `npm test`,
  * not a judge's review after blind riders have answered.
  *
- *   node tools/key-lock/check.mjs [--bank tasks.json] [--render path/to/render.mjs] [--all]
+ *   node tools/key-lock/check.mts [--bank tasks.json] [--render path/to/render.mjs] [--all]
  *
  * Two checks per task, against the rendered screen plus the voice lines
- * (render.mjs promptFor, the same text riders read):
+ * (render.mts promptFor, the same text riders read):
  * - numbers: every number the key's prose states, and every literal number a
  *   `must` alternative pins (189, "4 ?w", "87 ?%"), is on screen, unit-aware
  *   (188 W is not 188 bpm) with durations compared in seconds (0:30 = 30 s).
@@ -46,11 +46,9 @@ const unitOf = (u) => (u ? UNITS.find(([re]) => re.test(u))?.[1] ?? null : null)
 
 /**
  * The numbers a text states, each with its unit when it says one.
- * @param {string} text
- * @param {{infer?: boolean}} [opt] infer a bare number's unit from a label just before it (screens)
- * @returns {{raw: string, value: number, unit: string|null, sec: number|null, zone?: boolean}[]}
- */
-export function numbers(text, { infer = false } = {}) {
+ * @param opt infer a bare number's unit from a label just before it (screens)
+ * */
+export function numbers(text        , { infer = false }                    = {})                                                                                      {
   const out = [];
   for (const line of String(text).split('\n')) {
     const toks = [];
@@ -107,9 +105,8 @@ export function onScreen(tok, screenNums) {
  * A plain sample of what a must alternative pins, for its numbers: the
  * first branch of each choice, optional parts dropped. "4 ?w" -> "4 w";
  * "(1|one) min\w*,? (and )?(20|twenty)" -> "1 min 20".
- * @param {string} re
- */
-export function sample(re) {
+ * */
+export function sample(re        ) {
   let s = re.replace(/\\[bB]|\^|\$/g, '').replace(/\\s[*+?]?| \?/g, ' ').replace(/\.\{\d+,?\d*\}|\\[dw][*+?]?/g, ' ')
     // a bounded gap like [\s\S]{0,80} is a span, not a pinned number (start-05 re-key, P-345)
     .replace(/\[[^\]]*\]\{\d+,?\d*\}|\{\d+,?\d*\}/g, ' ');
@@ -136,11 +133,10 @@ export function screenText(prompt) {
 
 /**
  * Check one task against its rendered prompt.
- * @param {object} task a tasks.json task
- * @param {string} prompt render.mjs promptFor(task)
- * @returns {{id: string, task: string, kind: 'self'|'key-number'|'must-number'|'unanchored', detail: string}[]}
- */
-export function checkTask(task, prompt) {
+ * @param task a tasks.json task
+ * @param prompt render.mts promptFor(task)
+ * */
+export function checkTask(task       , prompt        )                                                                                                     {
   const screen = screenText(prompt);
   const nums = numbers(screen, { infer: true });
   const keyNums = numbers(task.key ?? '');
@@ -174,11 +170,9 @@ export function checkTask(task, prompt) {
 
 /**
  * Check a whole bank.
- * @param {{tasks: object[], personas: object}} bank
- * @param {(task: object, personas: object) => string} promptFor
- * @param {Record<string, string>} [known] finding id -> reason it is accepted
+ * @param known finding id -> reason it is accepted
  */
-export function check(bank, promptFor, known = {}) {
+export function check(bank                                   , promptFor                                          , known                         = {}) {
   const rows = bank.tasks.map((t) => {
     const findings = checkTask(t, promptFor(t, bank.personas));
     return { id: t.id, findings, stale: findings.filter((f) => !(f.id in known)), allowed: findings.filter((f) => f.id in known) };

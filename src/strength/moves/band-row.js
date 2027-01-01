@@ -19,7 +19,7 @@ export default {
   id: 'band-row',
   short: 'Band row',
   starts: 'bottom',
-  muscles: [], // painted through hold (figure-pulls.js): back
+  muscles: [], // painted through hold (figure-pulls.ts): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   depth: 'elbows back past your sides, hands by your ribs, sitting tall',

@@ -6,8 +6,8 @@
  * fixed and verified ones, looks for a test that names it (its id, e.g.
  * "F-35", in test/**). An unnamed fix is unguarded as far as anyone can tell.
  *
- *   node tools/evals/museum.mjs            coverage and the unguarded list, worst first
- *   node tools/evals/museum.mjs --json     the same for agents
+ *   node tools/evals/museum.mts            coverage and the unguarded list, worst first
+ *   node tools/evals/museum.mts --json     the same for agents
  *
  * A finding with nothing code can check says so with a later row
  * `{"id": "F-n", "guard": "none: why"}`; it is listed apart, not counted.
@@ -20,24 +20,22 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 
-/** Each finding's merged latest state (later rows override earlier ones). @param {object[]} rows */
-export function latest(rows) {
+/** Each finding's merged latest state (later rows override earlier ones). */
+export function latest(rows         ) {
   const out = new Map();
   for (const r of rows) if (/^F-\d+$/.test(r.id)) out.set(r.id, { ...(out.get(r.id) ?? {}), ...r });
   return out;
 }
 
-/** Every finding id a body of test text names. @param {string} text */
-export function named(text) {
+/** Every finding id a body of test text names. */
+export function named(text        ) {
   return new Set(text.match(/\bF-\d+\b/g) ?? []);
 }
 
 /**
  * Coverage of fixed findings by tests that name them.
- * @param {Map<string, object>} findings @param {Set<string>} guarded
- * @returns {{fixed: number, guarded: number, coverage: number|null, unguarded: object[], exempt: object[]}}
- */
-export function museum(findings, guarded) {
+ * */
+export function museum(findings                    , guarded             )                                                                                               {
   // a finding whose latest rows say `guard: "none: why"` has nothing code can check (a process miss); it is
   // listed apart, so the rate counts only what a test could guard
   const all = [...findings.values()].filter((f) => f.status === 'fixed' || f.status === 'verified');
@@ -55,7 +53,7 @@ function testText(dir = join(ROOT, 'test')) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) out += testText(p);
-    else if (/\.(m?js)$/.test(name)) out += readFileSync(p, 'utf8') + '\n';
+    else if (/\.(m?[jt]s)$/.test(name)) out += readFileSync(p, 'utf8') + '\n';
   }
   return out;
 }

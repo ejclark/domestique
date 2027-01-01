@@ -2,7 +2,7 @@
  * "The mic still seems to cut off when I start to talk" (Eric, Dec 22, after a practice ride at his desk). The rider's questions:
  * "when I start talking over it, does it stop and hear me?", "can I stop for breath?" and "does it answer all of what I said?"
  * The rider-first tests passed all along because their microphone never heard the coach; this one sits beside the
- * speakers (desk.mjs). The words are made up, because the repo is public.
+ * speakers (desk.mts). The words are made up, because the repo is public.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

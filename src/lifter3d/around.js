@@ -2,7 +2,7 @@
  * Looking at him from any side (Eric, Dec 27: "be able to inspect from different angles"): a word ("side", "front", "closer") or a hand on the picture turns the camera round
  * him, in a set and in a rest, and nothing else hears of it: not the count, not the clock, not the lesson. The place he picked stays for that lift until he says "back".
  *
- * Numbers only: nothing draws here, and nothing loads three.js. live.js asks for the camera each picture; ../strength/in3d.js passes on words and drags.
+ * Numbers only: nothing draws here, and nothing loads three.js. live.ts asks for the camera each picture; ../strength/in3d.ts passes on words and drags.
  *
  *   const around = makeAround()
  *   around.turn(ex, name, home, front)   one of NAMES; home: where the camera would be now { round, up }, front: the angle a camera in front of him stands at. Answers what it is now
@@ -29,17 +29,16 @@ const ease = (u) => { const x = clamp(u); return x * x * x * (x * (x * 6 - 15) +
 
 /**
  * Where a word stands. high: how far up a camera in front of him stands: level where a mark is read off from there. Square to him, so that a straight back is straight and level thighs are level; his side is the one that is nearest to what the lift shows by itself.
- * @param {string} name @param {{round: number, up: number}} home the lift's own view @param {number} front
- */
-export function placeOf(name, home, front, high = 8) {
+ * @param home the lift's own view */
+export function placeOf(name        , home                             , front        , high = 8) {
   const [a, b] = [front - 90, front + 90], near = Math.abs(short(home.round, a)) <= Math.abs(short(home.round, b)) + 1e-6 ? a : b;
   return { side: { round: near, up: 3 }, other: { round: near + 180, up: 3 }, front: { round: front, up: high }, behind: { round: front + 180, up: 8 }, above: { round: home.round, up: 78 } }[name] ?? null;
 }
 
 /** Degrees the picture takes in: as everywhere, and from square beside him. He reads that view as a ruler (Eric, Dec 27), and through the usual lens a weight that is nearer the camera than his other hand looks level with fingers it is 5 cm short of; from far away through a long lens it doesn't. */
 export const LENS = { usual: 28, side: 7 };
-/** The lens for a direction: the long one only near square on to his side, or all the way round him for a lift whose marks are read from the front too (round_). @param {number} round @param {number} up @param {number} front */
-export const lensAt = (round, up, front, round_ = false) => { const off = (round_ ? 0 : Math.min(Math.abs(short(round, front - 90)), Math.abs(short(round, front + 90)))) + Math.max(0, up - 6), u = clamp((off - 3) / 22), k = 1 - u * u * (3 - 2 * u); return 2 * Math.atan(Math.exp(mix(Math.log(Math.tan((LENS.usual * Math.PI) / 360)), Math.log(Math.tan((LENS.side * Math.PI) / 360)), k))) * (180 / Math.PI); };
+/** The lens for a direction: the long one only near square on to his side, or all the way round him for a lift whose marks are read from the front too (round_). */
+export const lensAt = (round        , up        , front        , round_ = false) => { const off = (round_ ? 0 : Math.min(Math.abs(short(round, front - 90)), Math.abs(short(round, front + 90)))) + Math.max(0, up - 6), u = clamp((off - 3) / 22), k = 1 - u * u * (3 - 2 * u); return 2 * Math.atan(Math.exp(mix(Math.log(Math.tan((LENS.usual * Math.PI) / 360)), Math.log(Math.tan((LENS.side * Math.PI) / 360)), k))) * (180 / Math.PI); };
 
 export function makeAround() {
   const all = new Map();
@@ -47,7 +46,7 @@ export function makeAround() {
   const of = (ex, home) => { if (!all.has(ex)) { const at = { round: home.round, up: home.up, near: 0 }; all.set(ex, { from: at, to: at, u: 1, now: at, go: 0, on: false, name: null, side: null }); } return all.get(ex); };
   const glide = (s, to, name) => { const starts = !s.on && s.go < 0.01; Object.assign(s, { from: starts ? { ...to } : { ...s.now }, to, u: starts ? 1 : 0, on: true, name, hand: false }); if (starts) s.now = { ...to }; };
   return {
-    turn(ex, name, home, front, high) {
+    turn(ex, name, home, front, high ) {
       const s = of(ex, home), was = s.on ? s.to : { round: home.round, up: home.up, near: 0 };
       if (name === 'home') { s.on = false; s.name = null; return null; }
       if (name === 'closer' || name === 'away') { const near = clamp(Math.round(was.near + (name === 'closer' ? 1 : -1)), 0, NEAREST); if (!near && !s.side && s.name !== 'hand') return this.turn(ex, 'home', home, front); glide(s, { ...was, near }, s.name ?? 'closer'); return s.name; }
@@ -77,9 +76,9 @@ const LEGS = new Set(['split-squat', 'rfe-split-squat', 'rfe-1half', 'reverse-lu
 const HIPS = new Set(['rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug']);
 /**
  * What fills the picture when they ask for "closer": the part the lift is about, wherever it goes in a rep. Legs from the hips at the bottom down, the hips, or the arms and what they hold.
- * @param {string} ex @param {object[]} poses him solved at both ends and halfway @param {string|null} one the one arm that works
+ * @param poses him solved at both ends and halfway @param one the one arm that works
  */
-export function closeTo(ex, poses, one = null) {
+export function closeTo(ex        , poses         , one              = null) {
   const sides = one ? [one] : ['L', 'R'], round = (p, r) => [[p[0] - r, p[1], p[2]], [p[0] + r, p[1], p[2]], [p[0], p[1] - r, p[2]], [p[0], p[1] + r, p[2]]].map((q) => [q[0], Math.max(0, q[1]), q[2]]);
   return poses.flatMap(({ joints: j, grip }) => (LEGS.has(ex) ? ['L', 'R'].flatMap((d) => [...round(j[d].knee, 0.09), ...round(j[d].ankle, 0.14)]) : HIPS.has(ex) ? [...round(j.hips, 0.2), ...['L', 'R'].flatMap((d) => round(j[d].knee, 0.08))]
     : sides.flatMap((d) => [...round(j[d].shoulder, 0.1), ...round(j[d].elbow, 0.08), ...round(grip[d].at, 0.12)])));

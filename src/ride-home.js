@@ -9,7 +9,7 @@
  */
 import { dayLabel } from './format.js';
 import { SPAN_DAYS } from './icu.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Start times of rides whose file was made here, or that the rider said are there already. */
 export const HOME_KEY = K.rideHome;
@@ -20,8 +20,7 @@ export const SYNC_WAIT = 6 * HOUR;
 /** A phone and a watch are rarely started on the same second. Our own margin. */
 const EARLY = 20 * 60000;
 
-/** @param {{getItem: (k: string) => string|null}} storage @returns {number[]} */
-export function loadHome(storage) {
+export function loadHome(storage                                       )           {
   try {
     const kept = JSON.parse(storage.getItem(HOME_KEY));
     return Array.isArray(kept) ? kept : [];
@@ -30,18 +29,18 @@ export function loadHome(storage) {
   }
 }
 
-/** Note a ride as gone home. @param {Storage} storage @param {number} id its start, as history.js keeps it */
-export function markHome(storage, id) {
+/** Note a ride as gone home. @param id its start, as history.ts keeps it */
+export function markHome(storage         , id        ) {
   storage.setItem(HOME_KEY, JSON.stringify([...new Set([...loadHome(storage), id])].slice(-50)));
 }
 
 /**
  * Where one kept ride stands.
- * @param {number} id its start
- * @param {{home: number[], read: {at: number, rideSpans?: [number, number][]|null}|null}} o read: the last good intervals.icu read
- * @returns {'home'|'waiting'|'missing'|'unknown'} missing: intervals.icu was read well after it and doesn't list it
+ * @param id its start
+ * @param o read: the last good intervals.icu read
+ * @returns missing: intervals.icu was read well after it and doesn't list it
  */
-export function whereIs(id, { home, read }) {
+export function whereIs(id        , { home, read }                                                                                )                                       {
   if (home.includes(id)) return 'home';
   if (!read?.rideSpans) return 'unknown';
   if (read.rideSpans.some(([from, to]) => id >= from - EARLY && id <= to)) return 'home';
@@ -51,11 +50,9 @@ export function whereIs(id, { home, read }) {
 
 /**
  * The start screen's line, or null when every recent ride is home or may still be on its way.
- * @param {{id: number, sum: {moving?: string}}[]} rides newest first
- * @param {{home: number[], read: object|null, now: number, timeZone?: string}} o
- * @returns {{text: string, ids: number[]}|null}
- */
-export function homeLine(rides, { home, read, now, timeZone }) {
+ * @param rides newest first
+ * */
+export function homeLine(rides                                        , { home, read, now, timeZone }                                                                    )                                     {
   const out = rides.filter((r) => now - r.id < LOOK_BACK).map((r) => ({ ...r, at: whereIs(r.id, { home, read }) })).filter((r) => r.at === 'missing' || r.at === 'unknown');
   if (!out.length) return null;
   const known = out.every((r) => r.at === 'missing');

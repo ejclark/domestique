@@ -5,8 +5,8 @@
  */
 import { inflateSync, deflateSync } from 'node:zlib';
 
-/** @param {Buffer} buf @returns {{width: number, height: number, data: Uint8Array}} RGBA */
-export function decodePng(buf) {
+/** @returns RGBA */
+export function decodePng(buf        )                                                    {
   let p = 8;
   let width = 0;
   let height = 0;
@@ -69,8 +69,8 @@ const chunk = (name, body) => {
   return Buffer.concat([len, nb, c]);
 };
 
-/** @param {{width: number, height: number, data: Uint8Array}} img RGBA @returns {Buffer} */
-export function encodePng({ width, height, data }) {
+/** @param img RGBA */
+export function encodePng({ width, height, data }                                                   )         {
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);

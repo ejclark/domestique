@@ -2,7 +2,7 @@
 /**
  * Films the set screen as it runs, 3D lifter and all: a made-up lifter does the easy day, and the reps that are asked for are photographed picture by picture, with the
  * clock turned by hand, so a slow machine makes the same film. Pictures only: ffmpeg joins them where there is one. Runs on GitHub's machine (docs/look.md):
- *   node tools/look/ask.mjs run tools/lifter3d/reps.mjs "{out}" 1:0-14 [--size 1920x1080] [--fps 24] [--lift bodyweight-squat] [--sets 3]
+ *   node tools/look/ask.mts run tools/lifter3d/reps.mts "{out}" 1:0-14 [--size 1920x1080] [--fps 24] [--lift bodyweight-squat] [--sets 3]
  * 1:0-14   set 1 of the lift, from 0 reps done to 14; 2:1-3,3:8-12 for parts of other sets. --at 2.2 only this second of each rep, for a look before a film.
  * --rests 2,3: also the rest before those sets of it, a picture a second for its lesson and a few after, r<set>-<picture>.jpg; --reps 4 for shorter sets on the way there.
  * Leaves s<set>-<picture>.jpg and film.json: for every picture the number on the screen, the second of the rep, and how lit the cue is. --where 1: also where each of the
@@ -14,12 +14,12 @@ import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 import { worldSource } from '../rehearse/world.js';
 
-const a = process.argv.slice(2), opt = (f, d) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), [out, parts] = a, [W, H] = opt('--size', '1920x1080').split('x').map(Number), ms = 1000 / Number(opt('--fps', 24)), lift = opt('--lift', 'bodyweight-squat'), only = opt('--at') ? Number(opt('--at')) : null, reps = Number(opt('--reps', 10)), rests = opt('--rests', '').split(',').filter(Boolean).map(Number);
+const a = process.argv.slice(2), opt = (f, d ) => (a.includes(f) ? a[a.indexOf(f) + 1] : d), [out, parts] = a, [W, H] = opt('--size', '1920x1080').split('x').map(Number), ms = 1000 / Number(opt('--fps', 24)), lift = opt('--lift', 'bodyweight-squat'), only = opt('--at') ? Number(opt('--at')) : null, reps = Number(opt('--reps', 10)), rests = opt('--rests', '').split(',').filter(Boolean).map(Number);
 const want = Object.fromEntries(parts.split(',').map((p) => { const [set, reps] = p.split(':'), [from, to] = reps.split('-').map(Number); return [set, { from, to }]; }));
 mkdirSync(out, { recursive: true });
 const SKIP = `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced']) { const real = WebGL2RenderingContext.prototype[f]; WebGL2RenderingContext.prototype[f] = function (...a) { if (!window.noDrawing) real.apply(this, a); }; }`;
 const site = await serve();
-const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${Date.UTC(2027, 0, 4, 17, 5)}');${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `sessionStorage.getItem('rehearsal:clock') ?? sessionStorage.setItem('rehearsal:clock', '${Date.UTC(2027, 0, 4, 17, 5)}');${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
 const in3d = (what) => p.run(`import('/src/strength/in3d.js').then((m) => ${what})`);
 for (let i = 0; i < 480 && !(await in3d('m.state().ready')); i += 1) { const why = await in3d('m.state().why'); if (why) throw new Error(why); await new Promise((ok) => setTimeout(ok, 250)); }
 if (lift !== 'bodyweight-squat') { // one short set of squats, then this lift: the way there is minutes shorter, and no weight has to be asked

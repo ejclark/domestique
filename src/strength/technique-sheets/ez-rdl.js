@@ -1,4 +1,4 @@
-/** EZ-bar Romanian deadlift. How to read a sheet: index.js. */
+/** EZ-bar Romanian deadlift. How to read a sheet: index.ts. */
 export default {
   id: 'ez-rdl',
   job: 'The same hinge as the dumbbell version with more weight: hips back and forward, everything else still.',

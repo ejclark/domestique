@@ -1,5 +1,5 @@
 /**
- * "The first seconds of a rest I can't take anything in." The coach says nothing then but what to do with what is in the hands (land.js).
+ * "The first seconds of a rest I can't take anything in." The coach says nothing then but what to do with what is in the hands (land.ts).
  * Answers, and what hurts, never wait. Made-up numbers only.
  */
 import test from 'node:test';
@@ -10,8 +10,8 @@ import { DEFAULT_KIT as kit } from '../../src/strength/library.js';
 import { resolveDay } from '../../src/strength/program.js';
 
 const day = resolveDay('u4a', { kit, told: { 'db-bench': 35, row: 40 } });
-/** On to the rest after a set, by its number in the day. @returns {Promise<{g: object, at: number}>} */
-async function restAfter(n, o = {}) {
+/** On to the rest after a set, by its number in the day. */
+async function restAfter(n, o = {})                                  {
   const g = gym({ workout: day, superset: true, warmup: true, key: null, ...o });
   await g.wait(14);
   for (let k = 0; k < 90 && !(g.session.phase === 'rest' && g.session.i === n); k += 1) {
@@ -56,7 +56,7 @@ test('Q: My next set starts seconds after this one. Do I still know which lift i
     await g.wait(getIn);
     const said = between(g, at, g.now()).join(' ');
     assert.match(said, /Now one-arm row[.,]/, `${getIn} s to get in`);
-    assert.equal(between(g, at, at + 6000).join(' '), 'Got it.', 'heard, and not a word more as the weights go down');
+    assert.equal(between(g, at, at + 6000).join(' '), 'Logged.', 'heard, and not a word more as the weights go down');
   }
 });
 

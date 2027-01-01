@@ -14,8 +14,8 @@ const AGAIN_SEC = 30;
 
 const FIELDS = ['phase', 'i', 'steps', 'pending', 'dropped', 'chosen', 'restSec', 'restEnd', 'restAt', 'times', 'startedAt', 'quick', 'got'];
 
-/** How the workout stands. @param {import('./session.js').Session} s */
-const asItStands = (s) => ({ ...Object.fromEntries(FIELDS.map((k) => [k, s[k]])), times: { ...s.times }, log: s.log.map((r) => ({ ...r })), page: s.page?.keep?.() });
+/** How the workout stands. */
+const asItStands = (s                                ) => ({ ...Object.fromEntries(FIELDS.map((k) => [k, s[k]])), times: { ...s.times }, log: s.log.map((r) => ({ ...r })), page: s.page?.keep?.() });
 
 const sameRows = (a, b) => a.length === b.length && a.every((r, k) => ['reps', 'weight', 'rir'].every((f) => r[f] === b[k][f]));
 /** Did that do anything there is a way back from? */
@@ -23,9 +23,8 @@ const moved = (was, s) => was.phase !== s.phase || was.i !== s.i || was.steps !=
 
 /**
  * Something they did, by tap or by word, with a way back from it. What it sets off (a set ended by its number, a lift left out by an answer) is one step with it.
- * @template T @param {import('./session.js').Session} s @param {() => T} act @returns {T}
- */
-export function tried(s, act) {
+ * @template T */
+export function tried(s                                , act         )    {
   if (s.trying) return act();
   const was = asItStands(s);
   s.trying = true;
@@ -39,9 +38,8 @@ export function tried(s, act) {
 
 /**
  * What "back" would do now, for the button's title and a screen reader; '' when there is nothing to undo.
- * @param {import('./session.js').Session} s
- */
-export function backTo(s) {
+ * */
+export function backTo(s                                ) {
   const was = s.trail.at(-1);
   if (!was) return s.phase === 'rest' && s.log.length ? 'Back to the set' : '';
   if (was.phase === 'ready') return 'Back to before the first set';
@@ -50,8 +48,8 @@ export function backTo(s) {
   return was.steps.length > s.steps.length ? 'Bring the lift back' : 'Undo that';
 }
 
-/** One step back. @param {import('./session.js').Session} s @param {number} now @returns {object[]} what happened, for the voice and the page; none: there is nothing to undo */
-export function back(s, now) {
+/** One step back. @returns what happened, for the voice and the page; none: there is nothing to undo */
+export function back(s                                , now        )          {
   const was = s.trail.pop();
   if (!was) return s.phase === 'rest' || s.phase === 'checkin' ? s.undo(now) : []; // a workout picked up again has no steps kept, but its last set
   s.alive(now);

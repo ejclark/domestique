@@ -1,11 +1,11 @@
 /**
- * The drawings of the "Your gear" cards (gear.js): one picture a kit
+ * The drawings of the "Your gear" cards (gear.ts): one picture a kit
  * piece, in the technique cards' style and 200-unit view box, built only
- * from the shared primitives (figure.js) and the legs group's lever and
+ * from the shared primitives (figure.ts) and the legs group's lever and
  * bench helpers. No drawn figure: the leg attachment's
  * two ways are pictures of the 3D lifter on it. Each function returns the
  * picture's primitives; labels (named parts with leaders) are added by
- * gear.js, so their boxes sit on top.
+ * gear.ts, so their boxes sit on top.
  *
  * Every drawing is our own, generic shape for the kind of kit (an
  * adjustable dumbbell in its cradle, a bench, a plate-loaded leg lever, an
@@ -17,7 +17,7 @@ import { legBench, legLever, leverAt, onSlope } from './leg-bench.js';
 import { howUrl } from './how-pics.js';
 
 const KIT_W = 2.6;
-const txt = (at, s, { size = 10, c = 'sub', anchor = 'middle', weight = 800 } = {}) => ({ k: 'text', at, s, size, c, anchor, weight });
+const txt = (at, s, { size = 10, c = 'sub', anchor = 'middle', weight = 800 }                                                                  = {}) => ({ k: 'text', at, s, size, c, anchor, weight });
 
 /** Primitives scaled by k so point `from` lands on `to` (text keeps its size). */
 export function zoom(prims, k, from, to) {
@@ -58,7 +58,7 @@ function turnArrow(o, r, a0, a1, c = 'cyan') {
 
 // ---- 1 the adjustable dumbbell in its cradle ---------------------------------
 
-/** Where the dumbbell card's named parts are (gear.js points its labels here). */
+/** Where the dumbbell card's named parts are (gear.ts points its labels here). */
 export const DB = { dialL: [41, 112], dialR: [159, 112], plates: [63, 104], cradle: [150, 166], handle: [100, 121] };
 
 export function dumbbellCard() {
@@ -186,7 +186,7 @@ export function legCard() {
 
 // ---- 4 the leg attachment: extension (sit) vs curl (face down) ---------------
 
-/** The two ways, each with him on it: the first picture of the lift's own how-to page (how-pics.js), beside where the roller goes. */
+/** The two ways, each with him on it: the first picture of the lift's own how-to page (how-pics.ts), beside where the roller goes. */
 export function positionsCard() {
   const words = (x, y, lines) => lines.map((s, i) => txt([x, y + i * 12], s, { size: 10, c: 'text', anchor: 'start' }));
   const way = (ex, n, say, y, h, x, told) => [

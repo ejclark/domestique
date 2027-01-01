@@ -1,9 +1,9 @@
 /**
- * The small picture beside the lifter in a set: "show me again" (peek.js). It comes by the word or by the one button, plays the lift slowly twice from the moment the
+ * The small picture beside the lifter in a set: "show me again" (peek.ts). It comes by the word or by the one button, plays the lift slowly twice from the moment the
  * weights are up, and goes by itself. A tap on it, or "back", sends it away sooner. "Side", "front" and "closer" turn this picture while it is there, and the big one stays.
  * It changes nothing else: no count, no clock and no saving is within its reach.
  *
- *   const peek = wirePeek({ live, show, turn })   live: the workout's screen; show: in3d.js showBeside; turn: in3d.js turnBeside
+ *   const peek = wirePeek({ live, show, turn })   live: the workout's screen; show: in3d.ts showBeside; turn: in3d.ts turnBeside
  *   peek.open(ex, moment)     show it, or once more from its first moment. moment: which set this is; keep(another one) takes it away
  *   peek.look(name)           a camera word: true while it is there. 'back' puts its camera back, or sends it away when it had not been turned
  *   peek.up()                 is it there now

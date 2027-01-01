@@ -1,18 +1,18 @@
 /**
  * Drawing helpers for the pulling lifts (rows, rear-delt work, bands) that
- * figure.js doesn't have. figure.js's muscle() knows the leg and push
- * muscles only, and card.js paints move.muscles with it, so a pulling move
+ * figure.ts doesn't have. figure.js's muscle() knows the leg and push
+ * muscles only, and card.ts paints move.muscles with it, so a pulling move
  * leaves muscles empty and paints its own lime here, through its hold():
  * hold's near list is drawn after the torso and before the near arm, on
- * the rep cards only (never Set up or Don't), the same rule card.js keeps.
+ * the rep cards only (never Set up or Don't), the same rule card.ts keeps.
  * Also: a band anchor (door anchor or a post), and a small top-down view of
  * the shoulders and arms for moves whose arms travel out to the sides,
- * which a side view can't show. Same primitives and colors as figure.js.
+ * which a side view can't show. Same primitives and colors as figure.ts.
  */
 import { gear, unmarked } from './rig.js';
-import { worn, THICK, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
+import { worn, add, sub, mul, unit, lerp2, front, rad, joints, legGap, body, bench, leg, arm } from './figure.js';
 
-/** Muscles a pulling move may paint (all named in library.js muscles/also). */
+/** Muscles a pulling move may paint (all named in library.ts muscles/also). */
 export const PULL_MUSCLES = ['back', 'rear-delts', 'biceps'];
 
 /** Lime on a pulling muscle of a posed figure. */
@@ -46,7 +46,7 @@ export function paint(j, card, names) {
  * points at you, so you see the near head end-on (a hexagon) with the far
  * head peeking out behind it. The fist is drawn over its middle.
  */
-export function dbEnd(at, { r = 10, faint = false } = {}) {
+export function dbEnd(at, { r = 10, faint = false }                                  = {}) {
   const hex = (o, c, sw) => ({ k: 'poly', pts: Array.from({ length: 6 }, (_, i) => add(add(at, o), [r * Math.cos(rad(30 + 60 * i)), r * Math.sin(rad(30 + 60 * i))])), c: 'panel', stroke: c, sw });
   return gear([hex([4, -3], 'far', 2), hex([0, 0], faint ? 'far' : 'kit', 2.6)], { kind: 'db', at, faint });
 }
@@ -70,7 +70,7 @@ export function taut(a, b, faint = false) {
  * straight ahead (0 = both forward, 90 = a T). band: draw a band between
  * the hands. The lifter faces up the panel.
  */
-export function topView(x, y, w, h, spread, { label = 'from above', band = false, ghostSpread = null, c = 'body' } = {}) {
+export function topView(x, y, w, h, spread, { label = 'from above', band = false, ghostSpread = null, c = 'body' }                                                                    = {}) {
   const cx = x + w / 2;
   const sy = y + h * 0.72;
   const half = 12;
@@ -91,7 +91,6 @@ export function topView(x, y, w, h, spread, { label = 'from above', band = false
   return P;
 }
 
-export { THICK };
 
 /**
  * A small side view of a whole pose in a panel (top-left x, y; w x h), for
@@ -101,7 +100,7 @@ export { THICK };
  * with y1 the floor. more(j): kit drawn with the figure (a bar, dumbbells),
  * in view-box units. Never lime: the loop doesn't draw insets.
  */
-export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30, 40, 170, 182], more = () => [] } = {}) {
+export function miniSide(pose, x, y, w, h, { label = 'from the side', src = [30, 40, 170, 182], more = () => [] }                                                             = {}) {
   const j = joints(pose);
   const g = body(j);
   const [x0, y0, x1, y1] = src;
@@ -147,7 +146,7 @@ export function benchEnd(x, y) {
  * 0.6 of a 45's width): the starting load, so the picture matches the start
  * line ("bar + 10 a side") instead of drawing a big 45 (fix list r3).
  */
-export function ezEndSmall(at, { faint = false, r = 10.5 } = {}) {
+export function ezEndSmall(at, { faint = false, r = 10.5 }                                  = {}) {
   const c = faint ? 'far' : 'kit';
   return gear([
     { k: 'circle', at, r, c: 'none', stroke: c, sw: 3.2 },
@@ -188,7 +187,7 @@ export function stepBadge(x, y, n) {
 }
 
 /** The EZ bar's grip from the front in a small panel: hands on the outer angles (top-left x, y). */
-export function gripPanel(x, y, { w = 78, h = 62, label = 'outer angles' } = {}) {
+export function gripPanel(x, y, { w = 78, h = 62, label = 'outer angles' }                                             = {}) {
   return [
     { k: 'rect', x, y, w, h, rx: 6, c: 'panel', stroke: 'rule', sw: 1 },
     { k: 'text', at: [x + w / 2, y + 14], s: 'front view', size: 9, c: 'sub', anchor: 'middle', weight: 700 },
@@ -199,7 +198,7 @@ export function gripPanel(x, y, { w = 78, h = 62, label = 'outer angles' } = {})
 
 /**
  * The EZ bar from the front with the hands on the OUTER angles (about
- * shoulder-width): figure.js ezFront puts them on the inner ones. Small plates.
+ * shoulder-width): figure.ts ezFront puts them on the inner ones. Small plates.
  */
 export function outerGrip(cx, cy, w) {
   const h = w / 2;
@@ -233,7 +232,7 @@ export function postAnchor(x, y) {
  * 30° above level, hands beside the feet at handle height. A pose for the
  * standing dumbbell lifts' set-up panel and their Finish card.
  */
-export function floorPick({ wrist = [117, 172], hip = [70, 142], lean = 62, head = -14, feet = [101, 97] } = {}) {
+export function floorPick({ wrist = [117, 172], hip = [70, 142], lean = 62, head = -14, feet = [101, 97] }                                                                    = {}) {
   return {
     hip, lean, head,
     legs: { near: { ankle: [feet[0], 177], foot: 0, bend: -1 }, far: { ankle: [feet[1], 177], foot: 0, bend: -1 } },
@@ -295,7 +294,7 @@ export function ezClipsPanel(x, y, lines = ['clips on', 'the ends', '', 'hands o
  * its middle at hip height (x, y: the phone's centre), plain words beside
  * or above it saying what to do. No lens, no sight line.
  */
-export function phoneStand(x, y, { floor = 182 } = {}) {
+export function phoneStand(x, y, { floor = 182 }                     = {}) {
   const foot = y + 13;
   return [
     // the tripod: a post under the phone and three legs to the floor
@@ -310,7 +309,7 @@ export function phoneStand(x, y, { floor = 182 } = {}) {
 }
 
 /** Plain words in the picture, one text primitive a line (cyan: the plan). at: the first line's start. */
-export function planWords(at, lines, { size = 9, gap = 10, anchor = 'start' } = {}) {
+export function planWords(at, lines, { size = 9, gap = 10, anchor = 'start' }                                                   = {}) {
   return lines.map((s, i) => ({ k: 'text', at: [at[0], at[1] + i * gap], s, size, c: 'cyan', anchor, weight: 800 }));
 }
 
@@ -322,7 +321,7 @@ export const PHONE_WORDS = ['Back flat? Film one set from the', 'side, phone at 
  * floor (dim: the stand, not the load), a dashed cyan arrow to the
  * dumbbells set down beside the feet. at: where the dumbbells sit.
  */
-export function fromCradle(at, { x0 = 150, w = 44, n = 2, label = 'cradles' } = {}) {
+export function fromCradle(at, { x0 = 150, w = 44, n = 2, label = 'cradles' }                                                          = {}) {
   const P = [
     ...gear([{ k: 'rect', x: x0, y: 166, w, h: 15, rx: 3, c: 'panel', stroke: 'rule', sw: 2 }], { kind: 'cradle', still: true }),
     { k: 'text', at: [x0 + w / 2, 162], s: label, size: 9, c: 'sub', anchor: 'middle', weight: 700 },
@@ -342,7 +341,7 @@ const arrowLine = (a, b) => {
 };
 
 /** A straight edge laid on the back, hip to head: what "back one straight line" looks like (cyan: the plan). */
-export function flatEdge(j, { off = 14.5 } = {}) {
+export function flatEdge(j, { off = 14.5 }                   = {}) {
   const d = sub(j.head, j.hip);
   const u = unit(d);
   const n = [u[1], -u[0]]; // the back side (up, for a torso leaning toward +x)
@@ -355,7 +354,7 @@ export function flatEdge(j, { off = 14.5 } = {}) {
  * and the open hip it must not turn into (dim, rotated). For the
  * single-leg RDL, where a side view can't show the hip opening (fix list r4).
  */
-export function hipsFromAbove(x, y, { w = 56, h = 50, label = 'hips level' } = {}) {
+export function hipsFromAbove(x, y, { w = 56, h = 50, label = 'hips level' }                                             = {}) {
   const cx = x + w / 2;
   const cy = y + 20;
   const half = 15;
@@ -383,7 +382,7 @@ export function hipsFromAbove(x, y, { w = 56, h = 50, label = 'hips level' } = {
  * does, so the figure reads as lying on the bench, not standing. cx: the
  * bench's centre line; top: the pad end's top edge.
  */
-export function padFront(cx, top, { half = 17, low = 156 } = {}) {
+export function padFront(cx, top, { half = 17, low = 156 }                                  = {}) {
   return [
     // the frame under the pad and the wide front foot
     { k: 'line', pts: [[cx, low - 4], [cx, 178]], w: 7, c: 'kit' },

@@ -5,7 +5,7 @@
  * and the rider hasn't touched it yet. Any other time a newer version shows as a button, "New version ready",
  * so a page never changes under a finger. During a ride or a lift, practice ones too, nothing shows and nothing
  * reloads; the page looks again the moment it ends. The one exception is a ride its rider has paused: a newer version is
- * offered there once every file of it has been fetched, and the ride comes back to the same second (swap.js, ADR 0061).
+ * offered there once every file of it has been fetched, and the ride comes back to the same second (swap.ts, ADR 0061).
  * While he rides, Pause, which is where it is taken, says that one waits. No sound: nothing is wanted of him now, and a
  * sound for that is one he learns to ignore (Eric, Dec 22: "listen to the research on that one"). The coach says it once he pauses.
  *
@@ -13,7 +13,8 @@
  * a look that failed (a phone waking has no signal for a second) waited three minutes for the next; and the version
  * said to be running was read from the site, not from the page, so an old page could take itself for the new one.
  */
-import { K, tab } from './saved.js';
+import { tab } from './saved.js';
+import { K } from './saved-keys.js';
 
 export const LOOK_MS = 180000;
 /** A look that failed is tried again this soon. */
@@ -28,30 +29,29 @@ export const RIDING_LOOK_MS = 30000;
 export const NEWS_MS = 8000;
 const TRIED = K.updatedTo;
 
-/** The commit this very page was built from: the build stamps it on its style sheets (build-site.sh); 'dev' from source. @param {Document} doc */
-export function pageBuild(doc) {
+/** The commit this very page was built from: the build stamps it on its style sheets (build-site.sh); 'dev' from source. */
+export function pageBuild(doc          ) {
   const href = doc.querySelector?.('link[rel="stylesheet"][href*="?v="]')?.getAttribute('href') ?? '';
   return /\?v=([0-9a-f]+)/.exec(href)?.[1] ?? 'dev';
 }
 
-/** "b763aa4 2026-12-22T16:22Z" -> its commit. @param {string|null} version version.json's text */
-const commitOf = (version) => (version ?? '').split(' ')[0];
+/** "b763aa4 2026-12-22T16:22Z" -> its commit. @param version version.json's text */
+const commitOf = (version             ) => (version ?? '').split(' ')[0];
 
 /**
  * What to do about the version now live.
- * @param {{running: string, live: string|null, active: boolean, paused?: boolean, whole?: boolean, back: boolean, held: boolean, tried: string|null}} s
+ * @param s
  *   running, live: commits; active: a ride or lift is on; paused: the rider has paused it; whole: every file of the live version is there; back: the app was just opened or came back, untouched;
  *   held: something here would be lost (a stopped ride, connected sensors, a form); tried: the version last reloaded for
- * @returns {'nothing'|'offer'|'reload'}
- */
-export function updateStep({ running, live, active, paused = false, whole = false, back, held, tried }) {
+ * */
+export function updateStep({ running, live, active, paused = false, whole = false, back, held, tried }                                                                                                                                            )                             {
   if (!live || running === 'dev' || live === running) return 'nothing';
   if (active) return paused && whole ? 'offer' : 'nothing';
   return back && !held && tried !== live ? 'reload' : 'offer'; // reloaded for it once already: the site still hands out the old page, so don't go round
 }
 
 /** The build in words a person can read out: "Build b763aa4 · Dec 22, 10:22 AM". The time shows only for the version live now. */
-export function buildLine(running, version, { locale, timeZone } = {}) {
+export function buildLine(running, version, { locale, timeZone }                                   = {}) {
   const at = commitOf(version) === running ? Date.parse((version ?? '').split(' ')[1] ?? '') : NaN;
   const when = Number.isFinite(at) ? ` \u00b7 ${new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone }).format(at)}` : '';
   return `Build ${running}${when}`;
@@ -62,14 +62,15 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
 
 /**
  * @typedef {{isPaused: () => boolean, canLeave?: () => boolean, onReady?: (on: boolean) => void, whole: (sha: string) => Promise<boolean>, goesOn?: (told: object) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
- *   for a ride that can be left and come back to (swap.js). canLeave: is this one such a ride; onReady: a newer version waits for the next pause, or no longer does; whole: is every file of this version there; goesOn: can it carry this ride (form.js), or does it wait for the end; words: for the button;
+ *   for a ride that can be left and come back to (swap.ts). canLeave: is this one such a ride; onReady: a newer version waits for the next pause, or no longer does; whole: is every file of this version there; goesOn: can it carry this ride (form.ts), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
- * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
+ * @param o
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
- * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
+ * @returns look: call it when a ride
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
+                                                                                                                                                                                                                                                                                       
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now }                                                                                                                                                                                                                               = {})                                                                                                                                                      {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
@@ -85,8 +86,8 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   let marked = false; // the ride's screen says that one waits for a pause
   const paused = () => Boolean(pause && isActive() && pause.isPaused());
   const riding = () => Boolean(pause && isActive() && !pause.isPaused() && (pause.canLeave?.() ?? true));
-  /** Over a pause: a bold line with a smaller one under it. @param {[string, string]} w */
-  const put = ([bold, line]) => {
+  /** Over a pause: a bold line with a smaller one under it. */
+  const put = ([bold, line]                  ) => {
     const small = doc.createElement('small');
     small.textContent = line;
     btn.replaceChildren(bold, ' ', small); // the space keeps a screen reader from running them together
@@ -113,8 +114,8 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     storage?.setItem(TRIED, live);
     reload();
   };
-  /** Riding: nothing to answer and nothing in the way, only a mark. @param {string|null} live */
-  const tellRider = (live) => {
+  /** Riding: nothing to answer and nothing in the way, only a mark. */
+  const tellRider = (live             ) => {
     const ready = Boolean(pause && isActive() && live && live !== running && running !== 'dev' && whole === live);
     if (ready !== marked) pause?.onReady?.(marked = ready);
   };

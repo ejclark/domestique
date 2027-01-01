@@ -5,7 +5,7 @@
  * one line is up at a time, whole and uncovered, that no set begins over a lesson, that a set shows no teaching, and that a lift
  * done twice before gets none. Not in the gate.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/lesson.mjs [--shots dir [--all]] [--only words]
+ *   CHROME=/path/to/chrome node tools/rehearse/lesson.mts [--shots dir [--all]] [--only words]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,8 +29,8 @@ const SIZES = {
 const past = (dayId, ago, lifts = []) => ({ dayId, name: dayId, at: FRI - ago * DAY, coached: true, setsDone: 15, minutes: 40, lifts: lifts.map((ex) => ({ ex, name: ex, done: 3, sets: '3 × 10', nextText: '' })) });
 const store = (voice, twice = []) => ({ days: 4, planAt: FRI - 4 * DAY, startAt: FRI - 30 * DAY, buddy: voice, watch: false, gearSeen: true, usual: { at: 1, weights: {} }, superset: true, ease: false, lifts: {}, sessions: [past('u4b', 1), past('l4a', 3), past('u4a', 4), past('l4b', 7, twice), past('l4b', 14, twice)] });
 
-/** In the page: is this whole, on the screen and under nothing? @returns {string[]} what is wrong */
-function whole(ids) {
+/** In the page: is this whole, on the screen and under nothing? @returns what is wrong */
+function whole(ids)           {
   const bad = [];
   // the figure has the whole middle of the screen and what is written lies in its air: what counts is what is drawn, the card and the floor aside
   const drawn = (e) => [...e.querySelectorAll('polygon, circle, path, polyline')].map((x) => x.getBoundingClientRect()).filter((x) => x.height > 2 && x.width < e.getBoundingClientRect().width * 0.7);
@@ -94,7 +94,7 @@ const scenario = (size, voice) => ({ name: `new lifts, ${size}, ${voice ? 'by vo
   try {
     await open(store(voice));
     const lines = Object.fromEntries(Object.entries(LESSONS).filter(([ex]) => ex !== 'ez-hip-thrust').map(([ex, l]) => [l.wrong, ex]));
-    const seen = {}; // lift -> the tones in the order they came
+    const seen        = {}; // lift -> the tones in the order they came
     let [ex, asked, again, was] = [null, 0, 0, ''];
     let [lessonAt, last] = [0, 0];
     for (let sec = 0; sec < 45 * 60; ) {

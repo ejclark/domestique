@@ -1,4 +1,4 @@
-/** Dumbbell Romanian deadlift. How to read a sheet: index.js. */
+/** Dumbbell Romanian deadlift. How to read a sheet: index.ts. */
 export default {
   id: 'rdl',
   job: 'Load the backs of the thighs and the glutes while they get long: the hips travel back and forward, and nothing else moves.',

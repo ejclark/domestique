@@ -1,4 +1,4 @@
-/** The lifting page when one of its own files gets lost on the way: what its boot guard does. In a real browser, file by file: tools/e2e/lost-file.mjs. */
+/** The lifting page when one of its own files gets lost on the way: what its boot guard does. In a real browser, file by file: tools/e2e/lost-file.mts. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,8 +13,8 @@ const script = (src = `${HOME}src/strength/main.js`) => ({ tagName: 'SCRIPT', sr
 const sheet = (href = `${HOME}week.css`, rel = 'stylesheet') => ({ tagName: 'LINK', rel, href });
 
 /** The guard on a page of its own. tried: times it was loaded again already; storage: false where the browser keeps nothing. */
-function open({ tried = 0, storage = true } = {}) {
-  const kept = new Map(tried ? [['domestique:boot-retry', String(tried)]] : []), on = {}, timers = [];
+function open({ tried = 0, storage = true }                                        = {}) {
+  const kept = new Map(tried ? [['domestique:boot-retry', String(tried)]] : []), on        = {}, timers = [];
   const no = () => { throw new Error('not here'); };
   const start = { textContent: 'Getting ready', disabled: true, onclick: null }, line = { hidden: true };
   const env = {
@@ -22,7 +22,8 @@ function open({ tried = 0, storage = true } = {}) {
     sessionStorage: storage ? { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) } : { getItem: no, setItem: no, removeItem: no },
     setTimeout: (fn, ms) => timers.push({ fn, ms }), clearTimeout: (id) => { timers[id - 1].fn = () => {}; },
     addEventListener: (type, fn) => { (on[type] ??= []).push(fn); },
-    MutationObserver: class { constructor(fn) { this.fn = fn; } observe() { env.marked = () => this.fn([], this); } disconnect() { env.marked = () => {}; } },
+    MutationObserver: class {
+                     constructor(fn) { this.fn = fn; } observe() { env.marked = () => this.fn([], this); } disconnect() { env.marked = () => {}; } },
     location: { origin: 'https://home.test', reload: () => { env.reloads += 1; } },
   };
   env.document = { documentElement: { dataset: env.dataset }, getElementById: (id) => ({ start, 'boot-failed': line })[id], addEventListener: env.addEventListener };
@@ -51,7 +52,7 @@ test('Q: On a weak signal I get the new page with the kept, older scripts. Can I
   p.marked();
   assert.equal(p.start.disabled, true, 'not before the scripts say they are ready');
   p.start.textContent = 'Start';
-  p.dataset.ready = 'strength'; // an older main.js says only this, and never lets Start go
+  p.dataset.ready = 'strength'; // an older main.ts says only this, and never lets Start go
   p.marked();
   assert.deepEqual([p.start.textContent, p.start.disabled, p.line.hidden], ['Start', false, true]);
 });
@@ -99,7 +100,7 @@ test('what is not ours, or not needed, never loads the page again', () => {
 
 test('the guard is first, Start waits for main.js, and the line is one plain line', () => {
   assert.ok(page.indexOf('id="boot-guard"') < page.indexOf('rel="stylesheet"') && page.indexOf('id="boot-guard"') < page.indexOf('type="module"'));
-  assert.match(page, /<button id="start"[^>]* disabled>Getting ready<\/button>/);
+  assert.match(page, /<button id="start"[^>]* disabled[^>]*>Getting ready<\/button>/);
   assert.match(page, /<p id="boot-failed"[^>]* role="alert" hidden>[^<]{20,110}<\/p>\s*<button id="start"/);
   const main = readFileSync(new URL('../../src/strength/main.js', import.meta.url), 'utf8').trim().split('\n').slice(-3).join('\n');
   assert.match(main, /\$\('start'\)\.disabled = false[\s\S]*dataset\.ready = 'strength';[\s\S]*domestique:booted/, 'the last thing it does');

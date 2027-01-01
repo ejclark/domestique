@@ -14,7 +14,7 @@ function rounded(w, h, r) {
   s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return s;
 }
 /** A box tube with softened corners from a to b: `wide` across, `deep` the other way. */
-export function tube(a, b, wide, deep, across) {
+export function tube(a, b, wide, deep, across ) {
   const l = Math.hypot(...sub(b, a)), soft = Math.min(wide, deep) * 0.22, g = new T.ExtrudeGeometry(rounded(wide, deep, soft), { depth: l, bevelEnabled: false, curveSegments: 3 });
   g.translate(0, 0, -l / 2); g.rotateY(Math.PI / 2); // its length along x, its width along z
   return g.applyMatrix4(along(a, b, across));
@@ -32,7 +32,7 @@ function smoothed(geometry, crease = 50) {
   g.setAttribute('normal', new T.BufferAttribute(n, 3)); return g;
 }
 /** A slab with round corners and soft edges, its top middle at the origin. narrow: how wide its -x end is, when it tapers. */
-export function slab(long, wide, thick, { r = 0.04, soft = 0.016, narrow = wide, steps = 5 } = {}) {
+export function slab(long, wide, thick, { r = 0.04, soft = 0.016, narrow = wide, steps = 5 }                                                              = {}) {
   const [a, b] = [long / 2 - soft, wide / 2 - soft], n = narrow / 2 - soft, s = new T.Shape(), q = Math.min(r, long / 3, n);
   s.moveTo(-a + q, -n); s.lineTo(a - q, -b); s.quadraticCurveTo(a, -b, a, -b + q); s.lineTo(a, b - q); s.quadraticCurveTo(a, b, a - q, b); s.lineTo(-a + q, n); s.quadraticCurveTo(-a, n, -a, n - q); s.lineTo(-a, -n + q); s.quadraticCurveTo(-a, -n, -a + q, -n);
   const g = new T.ExtrudeGeometry(s, { depth: thick - soft * 2, bevelEnabled: true, bevelSize: soft, bevelThickness: soft, bevelSegments: steps, curveSegments: 8 });

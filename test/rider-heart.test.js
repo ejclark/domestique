@@ -1,10 +1,10 @@
 /**
- * The simulated rider's heart (tools/replay/riders.mjs, P-33, P-126): heart rate
+ * The simulated rider's heart (tools/replay/riders.mts, P-33, P-126): heart rate
  * on a line anchored to the rider's own FTP and threshold heart rate, with a few
  * percent an hour of drift, and a rider who rides to "ease to about N watts".
  * Keys from the cited sources: Coggan's levels (heart rate as % of threshold per
- * power level, sources.js power-levels) and TrainingPeaks' decoupling bands
- * (under 5% over a steady effort is strong endurance, sources.js decoupling).
+ * power level, sources.ts power-levels) and TrainingPeaks' decoupling bands
+ * (under 5% over a steady effort is strong endurance, sources.ts decoupling).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

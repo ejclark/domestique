@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RideLog } from '../../src/ride-log.js';
 import { ahead, keepRide, rideFromLog, takeBack, throwAway } from '../../src/ride-keep.js';
-import { History, memoryBackend } from '../../src/history.js';
+import { History } from '../../src/history.js';
+import { memoryRows as memoryBackend } from '../../src/saved.js';
 import { noteHtml } from '../../src/finish.js';
 
 /** A store with so many characters of room, and no more. */
@@ -32,7 +33,7 @@ function ridden(s, n, until = n) {
   log.data.samples = secs(n);
   return { log, ride: rideFromLog(log.data, RIDER) };
 }
-const keep = (s, history, ride) => keepRide({ storage: s, history, ride, today: '2030-01-05' });
+const keep = (s, history, ride) => keepRide({ storage: s, history, ride });
 
 test('no room for the small values: the ride is still saved, whole, and not offered again as unfinished', async () => {
   const s = store(); const { ride } = ridden(s, 300, 100); s.room = s.used;

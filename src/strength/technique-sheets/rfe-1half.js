@@ -1,4 +1,4 @@
-/** Split squat, one and a half reps. How to read a sheet: index.js. */
+/** Split squat, one and a half reps. How to read a sheet: index.ts. */
 export default {
   id: 'rfe-1half',
   job: 'Make the raised split squat harder without more weight, by doing the bottom half twice in every rep.',

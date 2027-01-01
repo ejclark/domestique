@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Fidelity gate: is the live view the sketch? (Eric, Dec 21: "end results
- * must be high fidelity".) Each sketch in test/fixtures/sketches/moments.js is
+ * must be high fidelity".) Each sketch in test/fixtures/sketches/moments.ts is
  * drawn beside the live view at the sketch's own moment, in headless Chrome
  * with the app's CSS (tools/fidelity/frame.html), both cropped to the band
  * between the view bar and the controls. Then, with no dependencies:
@@ -13,14 +13,14 @@
  * mid-ride, with the sketch's moment drawn into the view, comparing the band
  * y 80 to 705 of the phone screen with the sketch's: placement and scale
  * count, not just the drawing. Passes at GATE.screen. Scripted so it
- * costs no tokens; test/fidelity.test.js runs it in npm test whenever Chrome
+ * costs no tokens; test/fidelity.test.ts runs it in npm test whenever Chrome
  * is on the machine (CI has it), so a drift from the sketch fails the deploy.
- * With no sketch listed in moments.js it says so and runs nothing: since Bars
+ * With no sketch listed in moments.ts it says so and runs nothing: since Bars
  * left (Dec 23, ADR 0068) no view is held to a sketch.
  *
- *   node tools/fidelity/run.mjs            # one line per sketch, then JSON
- *   node tools/fidelity/run.mjs --out dir  # also sketch, live and diff-map PNGs
- *   node tools/fidelity/run.mjs --json     # JSON only
+ *   node tools/fidelity/run.mts            # one line per sketch, then JSON
+ *   node tools/fidelity/run.mts --out dir  # also sketch, live and diff-map PNGs
+ *   node tools/fidelity/run.mts --json     # JSON only
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,10 +42,10 @@ const grey = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 
 /**
  * Compare two same-sized RGBA pictures.
- * @returns {{ssim: number, diff: number, rows: {y: number, share: number}[], map: Uint8Array}}
+ * @returns
  *   rows: the CSS-px bands (25 px, in sketch y) that differ most, worst first
  */
-export function compare(a, b, scale = 1) {
+export function compare(a, b, scale = 1)                                                                                    {
   const { width, height } = a;
   if (b.width !== width || b.height !== height) throw new Error('pictures differ in size');
   const C1 = (0.01 * 255) ** 2;
@@ -103,8 +103,8 @@ export function lastInk({ width, height, data }) {
   return -1;
 }
 
-/** The top rows of a picture. @param {number} rows */
-export const topOf = ({ width, data }, rows) => ({ width, height: rows, data: data.subarray(0, rows * width * 4) });
+/** The top rows of a picture. */
+export const topOf = ({ width, data }        , rows        ) => ({ width, height: rows, data: data.subarray(0, rows * width * 4) });
 
 /**
  * The sketch's band of the real phone screen against the sketch's: the app mid-ride on a Pixel 6 in the
@@ -150,11 +150,11 @@ async function screen(cdp, base, s, out) {
   return { pass: clear && r.ssim >= GATE.screen, ssim: r.ssim, diff: r.diff, worstRows: r.rows, place };
 }
 
-/** Run the gate on every sketch. @returns {Promise<object>} */
-export async function fidelity({ chrome = findChrome(), out, only } = {}) {
+/** Run the gate on every sketch. */
+export async function fidelity({ chrome = findChrome(), out, only }                                          = {})                 {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was run' };
   const sketches = Object.keys(MOMENTS).filter((k) => !only || k.includes(only));
-  if (!sketches.length) return { skipped: 'no live view is held to a sketch now (test/fixtures/sketches/moments.js); nothing was run' };
+  if (!sketches.length) return { skipped: 'no live view is held to a sketch now (test/fixtures/sketches/moments.ts); nothing was run' };
   const local = await serve();
   const browser = await launch(chrome);
   const cdp = await Cdp.open(browser.ws);

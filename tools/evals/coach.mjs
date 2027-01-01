@@ -1,14 +1,14 @@
 /**
  * Coach evals: the judgment calls the coach makes, run over many samples.
  *
- * - Voice: every replay rider (tools/replay/riders.mjs) on every plan, in
+ * - Voice: every replay rider (tools/replay/riders.mts) on every plan, in
  *   both coaching modes, at several noise seeds. Code graders read each
- *   spoken line against the screen it was heard with (replay.mjs
+ *   spoken line against the screen it was heard with (replay.mts
  *   contradiction), plus airtime and silence measures.
- * - Readiness (src/readiness.js): seeded 60-day wellness histories, checked
+ * - Readiness (src/readiness.ts): seeded 60-day wellness histories, checked
  *   with properties and metamorphic relations (make the inputs worse, the
  *   call must never get harder), not with keys written from the same rule.
- * - Difficulty (src/difficulty.js): random answer and interval sequences
+ * - Difficulty (src/difficulty.ts): random answer and interval sequences
  *   against the caps the module cites (ACSM 2009, Coggan levels).
  * Synthetic data only (ADR 0003): nothing from the owner's account.
  */
@@ -28,8 +28,8 @@ export const MODES = ['power', 'hr'];
  */
 export const PROFILES = { owner: {}, 'no-lthr': { lthr: null } };
 
-/** The voice sweep, ridden once and shared by the voice cases. @param {{seeds?: number[]}} o */
-export function voiceSweep({ seeds = [7, 23] } = {}) {
+/** The voice sweep, ridden once and shared by the voice cases. */
+export function voiceSweep({ seeds = [7, 23] }                     = {}) {
   const out = [];
   for (const plan of PLANS) for (const mode of MODES) for (const persona of Object.keys(PERSONAS)) for (const [profile, p] of Object.entries(PROFILES)) for (const seed of seeds) {
     const r = replay({ persona, plan, mode, seed, ...p });
@@ -94,7 +94,7 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
  * A seeded 60-day wellness history ending today, roughly like a recreational
  * rider's Garmin export (synthetic): HRV, resting HR, sleep, some days missing.
  */
-export function history(seed, { days = 60, missing = 0.1 } = {}) {
+export function history(seed, { days = 60, missing = 0.1 }                                      = {}) {
   const r = rng(seed);
   const now = Date.parse('2026-12-19T18:00:00Z');
   const base = 45 + r() * 40; // ms, the rider's usual

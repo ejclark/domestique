@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBody, rateEnergy, saveTape, tapeFault } from '../../src/strength/body-log.js';
-import { SAVED } from '../../src/saved-keys.js';
-import { K, mayTravel, memoryRows, records } from '../../src/saved.js';
+import { SAVED, K, mayTravel } from '../../src/saved-keys.js';
+import { memoryRows, records } from '../../src/saved.js';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.js';
 import { keepLift } from '../../src/strength/lift-rows.js';
 import { sync, unpack } from '../../src/home/sync.js';

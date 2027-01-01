@@ -9,21 +9,17 @@
 /** Rides shorter than this get no title. */
 export const MIN_TITLE_MS = 5 * 60000;
 
-/** The zone most efforts sat in, the harder one on a tie. @param {{zone: number}[]} efforts */
-export function mainZone(efforts) {
+/** The zone most efforts sat in, the harder one on a tie. */
+export function mainZone(efforts                  ) {
   const count = new Map();
   for (const e of efforts) count.set(e.zone, (count.get(e.zone) ?? 0) + 1);
   return [...count].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
 }
 
-/** The index of the zone with the most seconds, the harder one on a tie, or -1. @param {number[]} secs */
-const mostIn = (secs) => secs.reduce((best, s, i) => (s > 0 && s >= (secs[best] ?? 0) ? i : best), -1);
+/** The index of the zone with the most seconds, the harder one on a tie, or -1. */
+const mostIn = (secs          ) => secs.reduce((best, s, i) => (s > 0 && s >= (secs[best] ?? 0) ? i : best), -1);
 
-/**
- * @param {{movingMs: number, planName?: string|null, free?: boolean, efforts: {zone: number}[], steady: {zone: number, minutes: number}|null, power: number[], heart: number[]}} r
- * @returns {string|null}
- */
-export function rideTitle({ movingMs, planName = null, free = true, efforts, steady, power, heart }) {
+export function rideTitle({ movingMs, planName = null, free = true, efforts, steady, power, heart }                                                                                                                                                                       )              {
   if (movingMs < MIN_TITLE_MS) return null;
   if (planName) return planName;
   if (free && efforts.length >= 2) return `${efforts.length} hard efforts, mostly Z${mainZone(efforts)}`;
@@ -41,6 +37,5 @@ export function rideTitle({ movingMs, planName = null, free = true, efforts, ste
  * so "Easy ride" beside "heart rate Z4" read as a contradiction (blind round,
  * hist-02: "Z4 sounds hard"). The row answers which rides were easy or hard;
  * the effort word and load do that, so the zone stays on the summary.
- * Works on saved titles too. @param {string|null|undefined} title
- */
-export const listTitle = (title) => title?.replace(/^(\d+ steady minutes), heart rate Z\d$/, '$1') ?? null;
+ * Works on saved titles too. */
+export const listTitle = (title                       ) => title?.replace(/^(\d+ steady minutes), heart rate Z\d$/, '$1') ?? null;

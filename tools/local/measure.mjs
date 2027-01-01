@@ -22,8 +22,8 @@ export const OURS = { settle: SETTLE_MS, thought: TURN_MS, look: 125 };
 /** From handing the voice a line to its first sound: Chrome's own, not timed here. */
 const median = (xs) => { const s = xs.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
-/** @param {(turn: object) => Promise<object>} ask @param {number} gap between two questions, as a set would be */
-export async function timeAnswers(ask, { said = SAID, gap = 0, now = () => performance.now() } = {}) {
+/** @param gap between two questions, as a set would be */
+export async function timeAnswers(ask                                 , { said = SAID, gap = 0, now = () => performance.now() }         = {}) {
   const rows = [];
   const history = [];
   for (const words of said) {
@@ -37,8 +37,7 @@ export async function timeAnswers(ask, { said = SAID, gap = 0, now = () => perfo
   return rows;
 }
 
-/** @param {{name: string, rows: object[]}} w */
-export function summary({ name, rows }) {
+export function summary({ name, rows }                               ) {
   const good = rows.filter((r) => r.ok);
   if (!good.length) return { name, answered: `0 of ${rows.length}`, error: rows[0]?.error };
   const ms = median(good.map((r) => r.ms));

@@ -10,7 +10,7 @@ import { html, byId, extra, startWell, storage } from './page-dom.js';
 
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: 1_000_000 });
 const SKEY = 'domestique:strength:v2';
-storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.ts)
 await import('../../src/strength/main.js');
 const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;
@@ -32,7 +32,7 @@ test('the first screen is today: what it is and Start, every lift, then the rows
 
 test('the program screen: Day A today, Start, all eight lifts, rules and weekly sets; settings one tap away', () => {
   assert.equal(globalThis.document.documentElement.dataset.ready, 'strength');
-  assert.match(text('today-title'), /^Today, \w+day · Day A · about 49 min$/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Day A · about 49 min$/);
   assert.equal(text('today-meta'), 'Split squat, bench, row · 22 sets');
   assert.match(text('done-by'), /^About 49 min\. Start now, done by \d+:\d\d\.$/);
   assert.match(text('plan-how'), /^8 lifts, in pairs: do A, then B, then rest 75 s\. The weights are guesses/);
@@ -52,7 +52,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
   assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
   assert.equal($('strip').hidden, true, 'no calendar on three days');
-  assert.equal($('week-note').hidden, true);
+  assert.equal(text('note-title'), 'Starter weights, not yours yet', 'signed out, and every weight is a guess: it says so, with the way to his own');
   assert.equal($('superset').checked, true);
   assert.equal($('rules').childElementCount, 4);
   assert.match(text('weekly'), /quads 14/);
@@ -67,13 +67,17 @@ test('This week and Plan settings open alone on the page; Close comes back, and 
   $('week-row').click();
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [false, true]);
   assert.match(text('week-line'), /^0 of 3 done\. Next: Day A\.$/);
-  assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*Do it today ›/);
+  assert.match(cards()[1].textContent, /Day B.*Hip thrust.*min.*See it ›/);
   assert.ok(cards().every((c) => c.all().some((e) => /<img class="st-still"/.test(e.innerHTML ?? ''))), 'each with a picture');
   cards()[1].click();
   assert.deepEqual(['week-panel', 'pick'].map((id) => $(id).hidden), [true, false], 'back where Start is');
-  assert.equal(text('start'), 'Start Day B');
-  cards()[0].click();
-  assert.equal(text('start'), 'Start Day A');
+  assert.match(text('today-title'), /^Not today's workout · Day B/);
+  assert.deepEqual([$('look-back').hidden, text('look-back'), text('start')], [false, "Back to today's Day A", 'Do it today instead'], 'it can be done, and the big way on is today\'s');
+  assert.match(text('settings-next'), /^Day A, today, about \d+ min, 22 sets$/);
+  $('look-back').click();
+  assert.deepEqual([$('look-back').hidden, text('start')], [true, 'Start Day A']);
+  cards()[1].click(); $('day-more').click(); $('day-more').click();
+  assert.equal(text('start'), 'Start Day A', '"Back to today" is today');
 });
 
 test('"What does this change?" The next workout on top of Plan settings follows every choice', () => {
@@ -104,14 +108,22 @@ test('the short-day switch and the plan show the same minutes', () => {
   $('short').change();
 });
 
-test('tapping a lift opens its how-to: the lift going round, the mistake beside it; Close comes back and nothing goes on moving', () => {
-  $('plan').all().find((e) => e.dataset.lift === 'split-squat').click();
+test('tapping a lift, on the pictures or on the laptop\'s list: he has the screen, no other page, and one step back is the first screen (what he teaches there: test/acceptance/lift-front.test.ts)', async () => {
+  const { leave } = await import('../../src/strength/places.js');
+  $('plan').all().find((e) => e.dataset.lift === 'split-squat').click(); assert.deepEqual([$('tech').hidden, $('pick').hidden, $('pick').dataset.one], [true, false, 'split-squat']);
+  leave(); assert.equal($('pick').dataset.one, '');
+  const rows = $('day-lifts').all().filter((e) => e.className === 'st-day-go'); assert.equal(rows.length, $('day-lifts').children.length, 'every lift of the list opens');
+  assert.match(rows[0].attrs['aria-label'], /: see how it is done$/); rows[0].click(); assert.equal($('pick').dataset.one, 'split-squat'); leave();
+});
+
+test('a link to a lift\'s how-to: right beside wrong going round, and the mistake is said; Close comes back and nothing goes on moving', async () => {
+  const { go } = await import('../../src/strength/places.js'); go('#how-split-squat');
   assert.equal($('tech').hidden, false);
   assert.equal($('pick').hidden, true);
   assert.equal(text('tech-title'), 'Split squat');
   const loops = () => $('tech-cards').all().filter((c) => c.tagName === 'LIFT-LOOP');
-  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'angles', true]]);
-  assert.match(text('tech-cards'), /Chest folding forward/);
+  assert.deepEqual(loops().map((l) => [l.attrs.lift, l.attrs.view, 'lead' in l.attrs]), [['split-squat', 'pair', true]]);
+  assert.match($('tech-cards').children[0].attrs['aria-label'], /The mistake: Chest folding over/);
   $('tech-close').click();
   assert.equal(loops().length, 0, 'the loop goes with the page: nothing goes round under a workout');
   assert.equal($('tech').hidden, true);
@@ -144,10 +156,10 @@ test('Your gear: a compact row near the top until opened once, a sheet of pictur
   assert.equal($('pick').hidden, false);
 });
 
-test('with less motion nothing plays by itself: his picture, and all the cues at once', async () => {
+test('with less motion the tips move by hand as they do for everyone, and nothing is asked of the clip', async () => {
   const { openSheet, closeSheet } = await import('../../src/strength/technique-ui.js');
   globalThis.matchMedia = (q) => ({ matches: q.includes('reduce') });
-  try { openSheet('db-squat'); assert.match(text('tech-cards'), /Thighs level with the floor\. Keep your chest up/); } finally { delete globalThis.matchMedia; }
+  try { openSheet('db-squat'); const all = () => $('tech-cards').all(); all().find((e) => e.tagName === 'BUTTON' && e.dataset.kind === 'rep').click(); assert.equal(all().filter((e) => e.dataset.on).length, 2); assert.equal(all().find((e) => e.dataset.side === 'here').textContent, 'Thighs level with the floor'); assert.equal(all().find((e) => e.tagName === 'LIFT-LOOP').waitAt, undefined); } finally { delete globalThis.matchMedia; }
   closeSheet();
 });
 
@@ -156,7 +168,7 @@ test('4 days a week: the week becomes Bench and rows, Thighs and calves, Incline
   assert.equal(cards().length, 6, 'the four, then the easy day and the bonus');
   assert.equal($('strip').childElementCount, 7, 'the week at a glance');
   assert.match(text('week'), /Bench and rows.*Thighs and calves.*Incline and curls.*Hips and core.*Any day.*Easy day.*Spare day.*Bonus/);
-  assert.match(text('today-title'), /^Today, \w+ · Easy day/, 'nothing lifted yet and the plan starts Monday');
+  assert.match(text('today-title'), /^(Today, \w+|Tonight) · Easy day/, 'nothing lifted yet and the plan starts Monday');
   find($('week'), 'Bench and rows').click();
   assert.match(text('today-title') + text('today-next'), /Bench and rows/);
   find($('days'), '3 days').click();
@@ -246,7 +258,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   $('finish').click();
   assert.equal($('summary').hidden, true, 'one tap only asks');
   assert.equal($('sure').hidden, false);
-  assert.match(`${text('sure-title')} ${text('sure-sub')}`, /^End here\? 1 of 22 sets done\. The rest stays open (today|through tomorrow)\.$/); // by when it began (visits.js)
+  assert.match(`${text('sure-title')} ${text('sure-sub')}`, /^End here\? 1 of 22 sets done\. The rest stays open (today|through tomorrow)\.$/); // by when it began (visits.ts)
   assert.match(text('sure-go'), /^End workout\s*Your set is kept$/, 'the button says what becomes of the set');
   $('sure-stay').click();
   assert.deepEqual([$('sure').hidden, $('live').hidden], [true, false], 'Keep going: nothing happened');
@@ -259,7 +271,7 @@ test('Finish saves the session by day and moves the logged lift on; after 1 set 
   assert.deepEqual(saved.lifts['split-squat'], { weight: 8, reps: 12, tempo: false, guess: false, last: 'hold' });
   assert.match(text('sum-saved'), /Saved on this device/);
   $('again').click();
-  assert.match(text('today-title'), /^Today, \w+day · Day A/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Day A/);
   assert.match(text('today-did'), /^Done today: \d+ sets? of Day A, ended early\.$/, 'what was lifted is said, though the day is still due');
   assert.doesNotMatch(text('week'), /\bdone/);
   assert.equal($('easy-row').hidden, false, 'and the easy day is still offered');
@@ -273,12 +285,13 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.equal(saved.sessions[0].dayId, 'f3a');
   assert.equal(saved.sessions[0].coached, false);
   assert.equal(JSON.stringify(saved.lifts), before);
-  assert.match(text('today-title'), /^Today, \w+day · Done$/);
+  assert.match(text('today-title'), /^(Today, \w+day|Tonight) · Done$/);
   assert.equal(text('today-did'), 'Day A, marked done.');
   assert.match(text('today-next'), /^Next: Day B after a day off, about \d+ min\.$/);
   assert.equal(text('done-by'), '');
   assert.equal($('show-row').hidden, true);
-  assert.match(text('week'), /Thu ?done/);
+  const day = new Date(Date.now() - 3 * 3600000).toLocaleDateString('en-US', { weekday: 'short' }); // run at 1 AM, it is still yesterday's workout
+  assert.match(text('week'), new RegExp(`${day} ?done`));
   assert.equal($('easy-row').hidden, true, 'a lift done: no longer away');
 });
 

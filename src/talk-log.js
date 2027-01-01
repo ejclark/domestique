@@ -1,6 +1,6 @@
 /**
  * What the coach heard and did, each line on the phone the moment it is heard (ADR 0036). The event log and diagnostics never hold words; this one does, so it is
- * separate. The rider's own lines go to their private account by themselves (words-out.js, ADR 0120); the report leaves only by their tap (talk-report-ui.js). The last
+ * separate. The rider's own lines go to their private account by themselves (words-out.ts, ADR 0120); the report leaves only by their tap (talk-report-ui.ts). The last
  * few listening checks and rides are kept, older ones fall off, but never a line that still has to go. The Claude key never goes in, and every string is passed through
  * redact() on the way out as a last guard.
  *
@@ -8,7 +8,7 @@
  * "## " line for each session and one line for each event, as seconds, type and JSON.
  */
 import { redact } from './shape.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 import { join, unsent, wordsOf } from './words-out.js';
 
 export const LOG_KEY = K.talkLog;
@@ -17,20 +17,21 @@ export const KEEP_SESSIONS = 3;
 const MOST_SESSIONS = 8;
 export const KEEP_LINES = 400;
 
-/** Never dropped to make room: what the ride's questions showed (quiz.js, checks.js). */
+/** Never dropped to make room: what the ride's questions showed (quiz.ts, checks.ts). */
 const KEPT = new Set(['question', 'rest', 'check', 'screens']);
 const hasNote = (s) => s.lines.some(([, type]) => type === 'question' || type === 'check');
-/** The newest few, and older ones that hold a question. @param {object[]} all */
-const keepers = (all) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
+/** The newest few, and older ones that hold a question. */
+const keepers = (all         ) => all.filter((s, i) => i >= all.length - KEEP_SESSIONS || hasNote(s)).slice(-MOST_SESSIONS);
 
 export class TalkLog {
-  /** @param {{storage: Storage, now?: () => number}} o */
-  constructor({ storage, now = () => Date.now() }) {
+                                                                                                                       
+                                                                                         
+  constructor({ storage, now = () => Date.now() }                                        ) {
     Object.assign(this, { storage, now });
     this.next = null; // a session starts with its first line, so rides with no talk leave nothing
     this.open = null;
-    this.holds = () => false; // a ride with something in it still to go out (words-out.js)
-    this.wrote = () => {}; // each line heard on a ride, as it is; and a ride's record taken out by hand, or all of them (words-safe.js)
+    this.holds = () => false; // a ride with something in it still to go out (words-out.ts)
+    this.wrote = () => {}; // each line heard on a ride, as it is; and a ride's record taken out by hand, or all of them (words-safe.ts)
     this.wiped = () => {};
     this.begun = new Set(); // begun on this page, by their time: of those this page knows best
     this.sessions = [];
@@ -54,25 +55,24 @@ export class TalkLog {
 
   all() { return this.sessions.filter((s) => s.kind === 'ride'); }
 
-  /** One that this storage lost. @param {object} s */
-  put(s) { this.sessions = [...this.sessions, s].sort((a, b) => a.at - b.at); }
+  /** One that this storage lost. */
+  put(s       ) { this.sessions = [...this.sessions, s].sort((a, b) => a.at - b.at); }
 
-  /** Change something in a session, whichever page began it. @param {() => void} what */
-  change(what) {
+  /** Change something in a session, whichever page began it. */
+  change(what            ) {
     this.refresh();
     what();
     this.sessions = this.sessions.filter((s) => !s.thrown || this.holds(s)); // of a ride thrown away, only until its words are gone
     this.save();
   }
 
-  /** Which stay when another begins: one that falls off but has something still to go keeps that alone. @param {object[]} all */
-  room(all) {
+  /** Which stay when another begins: one that falls off but has something still to go keeps that alone. */
+  room(all         ) {
     const keep = keepers(all);
     return all.filter((s) => keep.includes(s) || this.holds(s)).map((s) => (keep.includes(s) ? s : Object.assign(s, { lines: unsent(s) })));
   }
 
-  /** @param {'check'|'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about */
-  begin(kind, about) {
+  begin(kind                       , about                                     ) {
     this.open = null;
     this.next = { kind, at: this.now(), goes: true, ...about }; // goes: said when its words go to the account
   }
@@ -80,10 +80,9 @@ export class TalkLog {
   /**
    * A ride starts, or goes on after an update, a closed page or a stop: then in its own session, so a ride is one report. It
    * becomes the newest session, so a mic check in between can't push it out.
-   * @param {'ride'|'demo'} kind @param {{build: string, openMic: boolean}} about
-   * @param {number} [since] when this ride began: an older session is another ride's @param {'update'|'resumed'} [why] the line that says so
+   * @param since when this ride began: an older session is another ride's @param why the line that says so
    */
-  goOn(kind, about, since = 0, why = 'update') {
+  goOn(kind               , about                                    , since         = 0, why                     = 'update') {
     this.refresh();
     const own = this.sessions.findLast((s) => s.kind === kind && s.at >= since && !s.thrown);
     if (!own) return this.begin(kind, about);
@@ -98,8 +97,8 @@ export class TalkLog {
     return this.add(why, { build: about.build });
   }
 
-  /** @param {string} type @param {object} [detail] JSON-able; empty values are left out */
-  add(type, detail = {}) {
+  /** @param detail JSON-able; empty values are left out */
+  add(type        , detail        = {}) {
     if (this.next) {
       this.open = { ...this.next, dropped: 0, lines: [] };
       this.next = null;
@@ -122,18 +121,18 @@ export class TalkLog {
   }
 
   /** The session is over; lines after this belong to none. A session with no lines leaves nothing. */
-  end(detail) {
+  end(detail ) {
     if (this.open) this.add('end', detail);
     this.open = this.next = null;
   }
 
-  /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.js), however many come after. @returns {object[]} */
-  of(from, to) {
+  /** A ride's own sessions: begun between its first second and its last. Past rides keeps them with the ride (ride-keep.ts), however many come after. */
+  of(from, to)          {
     return this.sessions.filter((s) => s.kind === 'ride' && s !== this.open && !s.thrown && s.at >= from && s.at <= to);
   }
 
-  /** Take them out: the ride is being discarded. What they said in it still goes to their account. @returns {object[]} for give() */
-  take(from, to) {
+  /** Take them out: the ride is being discarded. What they said in it still goes to their account. @returns for give() */
+  take(from, to)          {
     this.refresh();
     const out = this.of(from, to);
     const left = out.filter((s) => this.holds(s)).map((s) => ({ kind: s.kind, at: s.at, goes: true, thrown: true, dropped: 0, lines: unsent(s) }));
@@ -142,8 +141,8 @@ export class TalkLog {
     return out;
   }
 
-  /** Put them back, in their place. @param {object[]} sessions */
-  give(sessions) {
+  /** Put them back, in their place. */
+  give(sessions         ) {
     this.refresh();
     const back = new Set(sessions.map((s) => s.at));
     if (sessions.length) this.#keep([...this.sessions.filter((s) => !back.has(s.at)), ...sessions].sort((a, b) => a.at - b.at));
@@ -174,8 +173,8 @@ export class TalkLog {
   }
 }
 
-/** How many lines of each kind, for the "## " line and the screen. @param {{lines: any[]}} s */
-export function tally(s) {
+/** How many lines of each kind, for the "## " line and the screen. */
+export function tally(s                ) {
   const heard = s.lines.filter(([, type]) => type === 'heard');
   return {
     heard: heard.length,
@@ -189,10 +188,9 @@ export function tally(s) {
 
 /**
  * How long he waited, from his last word to an answer he could really hear: the middle one, where the time went, how many were
- * cut off, and what got no answer at all (`answered` lines, talk-reply.js; the parts are the `lag` lines, talk-session.js). A
- * report from before Dec 23 has only the parts, which left out every answer cut off or never given. @param {{lines: any[]}} s @returns {string}
- */
-export function waits(s) {
+ * cut off, and what got no answer at all (`answered` lines, talk-reply.ts; the parts are the `lag` lines, talk-session.ts). A
+ * report from before Dec 23 has only the parts, which left out every answer cut off or never given. */
+export function waits(s                )         {
   const of = (kind) => s.lines.filter(([, type]) => type === kind).map(([, , d]) => d);
   const lag = of('lag');
   const felt = of('answered');
@@ -211,10 +209,10 @@ export function waits(s) {
 
 /**
  * The report as text. Pure.
- * @param {object[]} sessions @param {{build: string, now: number, userAgent?: string, speechIn?: boolean, openMic?: boolean, key?: string|null}} env
- *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.js report)
+ * @param env
+ *   key: the saved key, only so that it can be taken out if it ever got in; tail: where the new features stand (checks.ts report)
  */
-export function reportText(sessions, { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }) {
+export function reportText(sessions         , { build, now, userAgent = '', speechIn = false, openMic = false, key = null, tail = [] }                                                                                                                         ) {
   const head = [
     'domestique-talk-report v1',
     `build: ${build}`,

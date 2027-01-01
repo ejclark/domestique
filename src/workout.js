@@ -4,9 +4,9 @@
  * rest ridden too hard, and puts pivot choices on screen (in place of the
  * watch line) with big tap buttons. If nobody taps, the plan carries on.
  *
- * Choices are answered by the legs too (pivots.js), and every answer and
+ * Choices are answered by the legs too (pivots.ts), and every answer and
  * finished interval nudges the difficulty of the rest of the ride
- * (difficulty.js). An interval's own verdict is said as the rest starts,
+ * (difficulty.ts). An interval's own verdict is said as the rest starts,
  * with its numbers ("Strong one: it averaged 249 watts, 9 over the band,
  * so targets go up 1 percent."); a choice's shift is said as the next
  * interval starts.
@@ -14,19 +14,19 @@
  * Like car navigation, each change gets a heads-up 10 s before ("Interval
  * 2 in 10 seconds, 212 to 240 watts"), a countdown tick into an interval,
  * and a short line with a chime as it starts ("Go. 212 to 240 watts.").
- * Each of those also buzzes (haptics.js), so a step change can be felt.
+ * Each of those also buzzes (haptics.ts), so a step change can be felt.
  *
  * The rider's own steady band is kept aside while a plan runs and put
  * back when the ride ends.
  */
 
 import { effortKind } from './heart-guard.js';
-import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.js';
+import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE, easierOk } from './plan.js';
 import { workoutStartLead } from './bookends.js';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.js';
 import { PlanStrip } from './strip.js';
 import { reservePct, vo2Ms } from './zone-panel.js';
-import { clock } from './zones.js';
+import { gone, lengthSaid, secondsLeft, ran } from './kit/time/clock.js';
 import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.js';
 import { startLevel, useCarry } from './carry.js';
 import { says } from './says.js';
@@ -34,50 +34,40 @@ import { buzz, stepBuzz } from './haptics.js';
 import { speechMs } from './director.js';
 import { StepLog, storyRows, storyHtml, freeRows, BLOCK_MS, stepVerdict } from './story.js';
 import { missAfter, missSpoken } from './missed.js';
-import { effortWords, hrPlanNote } from './instructions.js';
+import { effortWords } from './instructions.js';
 import { fading, FADE_LEFT_MS, FADING_SAID, headsUpName, roomLeft, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
 import { finishedWork, knownPlace, putBack } from './ride-place.js';
-import { K } from './saved.js';
+import { ridePick, pickRide } from './ride-pick.js';
 
-export { hrPlanNote }; // where the rider picks a plan, by heart rate
 
 const $ = (id) => document.getElementById(id);
-const KEY = K.plan;
 const OFFER_MS = 20000; // a choice stays up this long, then the plan carries on
 const HOT_CUE_AFTER = 8000; // a rest ridden hard this long gets called out
 const HOT_CUE_GAP = 45000;
 
-/** "3 minutes", "90 seconds" (short odd lengths stay in seconds). */
-export const mins = (ms) => {
-  const sec = Math.round(ms / 1000);
-  if (sec < 120 && sec % 60) return `${sec} seconds`;
-  const m = Math.round(sec / 60);
-  return `${m} minute${m === 1 ? '' : 's'}`;
-};
-
 /**
  * Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart
- * Rate; coach.js), so by heart rate a work step is said as how it should
- * feel (Coggan's perceived exertion, instructions.js effortWords) with the
+ * Rate; coach.ts), so by heart rate a work step is said as how it should
+ * feel (Coggan's perceived exertion, instructions.ts effortWords) with the
  * band's top as the ceiling, and a rest is "spin easy" with no ceiling it can't
  * meet yet (H3: "Ease under 137 beats" was said 30 s after 171).
  */
 const feelSaid = (step) => effortWords(step).replace('\u2013', ' to ');
 
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
-/** "by feel: 4 to 5 out of 10", what to ride by while the coached sensor is lost, inside a longer line. @param {{say: string}} lost */
-const bySaid = (lost) => lost.say.replace(/^Go by/, 'by');
+/** "by feel: 4 to 5 out of 10", what to ride by while the coached sensor is lost, inside a longer line. */
+const bySaid = (lost               ) => lost.say.replace(/^Go by/, 'by');
 
-/** A rest's own line. @param {'hr'|'power'} mode @param {number} hi the rest's ceiling */
-export const restLine = (mode, hi) => (mode === 'hr' ? 'Rest. Spin easy.' : `Rest. Ease under ${hi} watts.`);
+/** A rest's own line. @param hi the rest's ceiling */
+export const restLine = (mode              , hi        ) => (mode === 'hr' ? 'Rest. Spin easy.' : `Rest. Ease under ${hi} watts.`);
 
 /**
  * The "Go." line as an interval starts (after a heads-up), or a rest's line.
- * @param {object} step @param {'hr'|'power'} mode @param {number} lo @param {number} hi @param {boolean} [room] by heart rate, the last one stayed well under its ceiling (arc.js roomLeft)
- * @param {ReturnType<typeof import('./spotlight.js').fallbackTarget>} [lost] what to ride by with the coached sensor gone: the screen shows that, so it is said too
+ * @param room by heart rate, the last one stayed well under its ceiling (arc.ts roomLeft)
+ * @param lost what to ride by with the coached sensor gone: the screen shows that, so it is said too
  */
-export function goLine(step, mode, lo, hi, room = false, lost = null) {
+export function goLine(step       , mode              , lo        , hi        , room          = false, lost                                                             = null) {
   if (lost) return step.kind === 'rest' && lost.by === 'feel' ? 'Rest. Spin easy.' : `${step.kind === 'rest' ? 'Rest' : 'Go'}. ${cap(bySaid(lost))}.`;
   if (step.kind === 'rest') return restLine(mode, hi);
   const feel = mode === 'hr' ? feelSaid(step) : '';
@@ -98,10 +88,10 @@ const BLIND_REP = 0.25;
  */
 export function headsUpRange(next, mode, lo, hi, lost = null) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
-  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
+  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${lengthSaid(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
   // how long, because the rider paces by it: neither line of a 20-minute effort said it was one (critics, ADR 0094)
-  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${mins(next.ms)}` : '';
+  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${lengthSaid(next.ms)}` : '';
   if (lost) return `Then ${bySaid(lost)}${long}.`;
   if (feel) return `Then ${feel.replace(' of ', ' out of ')}${long}.`;
   return `Then ${lo} to ${hi} ${unit}${long}.`;
@@ -110,12 +100,11 @@ export function headsUpRange(next, mode, lo, hi, lost = null) {
 /**
  * The workout's last line reports what was done, never praises (H3: "Nice
  * work" at 31% in band). By power, how many finished intervals hit their
- * band (story.js stepVerdict); by heart rate, how many were ridden, since
+ * band (story.ts stepVerdict); by heart rate, how many were ridden, since
  * heart rate lags too much to grade an interval.
- * learned (arc.js learnedSaid) adds one thing from this ride's own numbers.
- * @param {{mode: 'hr'|'power', checks: {watts: number, band: [number, number]}[], ridden?: number, reps: number, learned?: string}} s
- */
-export function doneLine({ mode, checks, ridden = checks.length, reps, learned = '' }) {
+ * learned (arc.ts learnedSaid) adds one thing from this ride's own numbers.
+ * */
+export function doneLine({ mode, checks, ridden = checks.length, reps, learned = '' }                                                                                                                          ) {
   const close = `${learned} Ride easy as long as you like.`;
   const of = (n) => (n < reps ? `, of ${reps} planned` : '');
   if (mode === 'power' && checks.length) {
@@ -128,21 +117,32 @@ export function doneLine({ mode, checks, ridden = checks.length, reps, learned =
 }
 
 export class Workout {
+                                                                                                                         
+                                                                                                         
+                                                                                                         
+                                                                                                                            
+                                                                                                                 
+                                                                                                                
+                                                                                                                        
+                                                                                                                 
+                                                                                                                       
+                                                                                           
   /**
-   * @param {{say: (text: string, kind?: string) => boolean, tone?: (kind: string) => void, onBand: () => void, storage: Storage,
-   *   lost?: (step: object) => ReturnType<typeof import('./spotlight.js').fallbackTarget>|null}} hooks lost: what a step is ridden by while the coached sensor is gone, else null
+   * @param hooks lost: what a step is ridden by while the coached sensor is gone, else null
    */
-  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }) {
+  constructor({ say, tone = () => {}, onBand, storage, lost = () => null }                                                                                                                                                                                                                 ) {
     this.lost = lost;
     this.say = say;
     this.tone = tone;
     this.onBand = onBand;
     this.storage = storage;
-    this.key = PLANS[storage.getItem(KEY)] ? storage.getItem(KEY) : 'steady';
+    this.key = ridePick(storage).key;
     this.plan = null;
     this.strip = $('plan-strip') ? new PlanStrip($('plan-strip')) : null;
     this.wire();
     this.showPicker();
+    // he took the ride that last night's sleep offers (start-steps.ts); a ride under way keeps its workout
+    globalThis.addEventListener?.('ride-pick', () => { if (!this.coach) { this.key = ridePick(storage).key; this.showPicker(); } });
     globalThis.addEventListener?.('ride-view', () => this.renderStory(false, this.lastLive));
   }
 
@@ -151,7 +151,7 @@ export class Workout {
     document.querySelectorAll('[data-plan]').forEach((b) =>
       b.addEventListener('click', () => {
         this.key = b.dataset.plan;
-        this.storage.setItem(KEY, this.key);
+        pickRide(this.storage, this.key);
         this.showPicker();
         if (this.coach) this.start(this.coach, Date.now(), this.demo);
       }),
@@ -166,20 +166,18 @@ export class Workout {
 
   /**
    * Start the chosen plan (Steady runs none).
-   * @param {import('./coach.js').Coach} coach
-   * @param {number} now
-   * @param {boolean} demo demo rides run the quick version of the plan
-   * @param {string} [key] plan to run; the picked one by default
-   * @param {number} [played] a demo that stops early: how many intervals it plays
-   * @returns {boolean} true when a plan is running
+   * @param demo demo rides run the quick version of the plan
+   * @param key plan to run; the picked one by default
+   * @param played a demo that stops early: how many intervals it plays
+   * @returns true when a plan is running
    */
-  start(coach, now, demo = false, key = this.key, played) {
+  start(coach                            , now        , demo          = false, key         = this.key, played         )          {
     const again = this.saved && this.plan && this.running === key ? this.level.start : null; // the same workout begun over mid-ride starts where it did
     this.stopped = null;
     this.coach = coach;
     this.demo = demo;
     this.running = key;
-    if (globalThis.document?.body) document.body.dataset.wtype = PLANS[key]?.type ?? 'free'; // views can tune per workout type (plan.js WORKOUT_TYPES)
+    if (globalThis.document?.body) document.body.dataset.wtype = PLANS[key]?.type ?? 'free'; // views can tune per workout type (plan.ts WORKOUT_TYPES)
     this.saved ??= { low: coach.low, high: coach.high };
     this.clearOffer();
     const full = PLANS[key].steps;
@@ -193,7 +191,7 @@ export class Workout {
     this.lastHotCue = -Infinity;
     this.offered = new Set();
     this.gained = '';
-    this.recovery = new RecoveryWatch(); // heart rate coming down in each rest, said by beats (arc.js)
+    this.recovery = new RecoveryWatch(); // heart rate coming down in each rest, said by beats (arc.ts)
     this.repHrMax = 0;
     this.hrPeak = 0;
     this.roomy = false;
@@ -202,7 +200,7 @@ export class Workout {
     const last = $('m-vo2-last');
     if (last) last.textContent = '';
     // demo rides start as written and leave no level behind
-    // where the last ride of it ended is used only when the rider said so on its card (carry.js)
+    // where the last ride of it ended is used only when the rider said so on its card (carry.ts)
     this.level = new Difficulty(demo ? 1 : again ?? startLevel(this.storage, key));
     if (!demo) useCarry(this.storage, key);
     this.shift = 0;
@@ -227,18 +225,16 @@ export class Workout {
     return this.plan && this.running ? PLANS[this.running]?.name ?? null : null;
   }
 
-  /** Average watts of each finished work interval, in order (to race next time; last-time.js). */
+  /** Average watts of each finished work interval, in order (to race next time; last-time.ts). */
   intervalAverages() {
     return this.plan && this.log ? finishedWork(this.plan, this.log).map((d) => d.watts) : [];
   }
 
   /**
    * Each finished work interval's average watts and its power target, in
-   * order: the "productive" headline counts how many hit it (purpose.js).
-   * @param {number} ftp
-   * @returns {{watts: number, band: [number, number]}[]}
-   */
-  intervalChecks(ftp) {
+   * order: the "productive" headline counts how many hit it (purpose.ts).
+   * */
+  intervalChecks(ftp        )                                            {
     return this.plan && this.log ? finishedWork(this.plan, this.log).map(({ step, watts }) => ({ watts, band: bandOf(step, 'power', ftp) })) : [];
   }
 
@@ -281,8 +277,8 @@ export class Workout {
     renderRest(null);
   }
 
-  /** Stop was an accident: the same step, band and intervals go on from here. @param {number} now @returns {boolean} false with nothing to carry on */
-  carryOn(now) {
+  /** Stop was an accident: the same step, band and intervals go on from here. @returns false with nothing to carry on */
+  carryOn(now        )          {
     const was = this.stopped;
     if (!was) return false;
     this.stopped = null;
@@ -298,11 +294,10 @@ export class Workout {
   /**
    * Resume after the page closed: the workout goes on in the step, and with the intervals, it stood in. Nothing is
    * said here; the caller says where the ride stands. A free ride, or a place this app no longer knows, starts free.
-   * @param {import('./coach.js').Coach} coach @param {number} now
-   * @param {ReturnType<typeof import('./ride-place.js').placeOf>} place @param {object[]} samples the ride so far
-   * @returns {boolean} true with a workout running again
+   * @param samples the ride so far
+   * @returns true with a workout running again
    */
-  pickUp(coach, now, place, samples) {
+  pickUp(coach                            , now        , place                                                      , samples         )          {
     const { say } = this;
     const known = knownPlace(place);
     this.say = () => false;
@@ -329,7 +324,7 @@ export class Workout {
   restoreBand(now) {
     if (this.coach) {
       this.coach.ceilingOnly = false;
-      this.coach.effort = 'steady'; // back to a steady ride (heart-guard.js effortKind)
+      this.coach.effort = 'steady'; // back to a steady ride (heart-guard.ts effortKind)
       this.coach.step = null;
     }
     if (!this.saved || !this.coach) return;
@@ -341,18 +336,18 @@ export class Workout {
   enterStep(now, lead = '') {
     const step = this.plan.current();
     if (!step) return;
-    // the rest view's facts about the interval just ridden, kept before its counters reset (rest-view.js)
+    // the rest view's facts about the interval just ridden, kept before its counters reset (rest-view.ts)
     const before = this.plan.steps[this.plan.idx - 1];
     this.restFrom = step.kind === 'rest' && before?.kind === 'work'
       ? { rep: before.rep, watts: this.log?.avg(this.plan.idx - 1)?.watts ?? null, band: bandOf(before, 'power', this.coach.anchors.power), peak: this.repHrMax || null, hrEnd: this.liveHr ?? null }
       : null;
     this.repSum = 0;
     this.repN = 0;
-    this.repW = []; // this interval's power, one a second (arc.js fading)
+    this.repW = []; // this interval's power, one a second (arc.ts fading)
     this.repHrMax = 0;
     this.repDeaf = 0; // its seconds with no heart rate read
     this.repBlind = 0; // and with no power read
-    this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.js midDue)
+    this.mid = { half: false, last: false }; // the in-interval lines said this step (arc.ts midDue)
     this.vo2At = vo2Ms();
     const gained = this.gained ?? '';
     this.gained = '';
@@ -363,8 +358,8 @@ export class Workout {
     }
     const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
-    this.coach.ceilingOnly = step.kind === 'rest';
-    this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.js)
+    this.coach.ceilingOnly = easierOk(step.kind);
+    this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.ts)
     this.coach.step = step;
     this.coach.retarget(lo, hi, now);
     this.onBand();
@@ -387,13 +382,13 @@ export class Workout {
       return;
     }
     const name = stepName(step, this.plan.reps());
-    if (lost) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, ${bySaid(lost)}.${gained}`);
+    if (lost) return this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)}, ${bySaid(lost)}.${gained}`);
     // by heart rate an interval is said by feel with its ceiling, a rest with heart rate's window to come down (H3)
     const feel = mode === 'hr' && step.kind === 'work' ? feelSaid(step) : '';
-    if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
-    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${mins(step.ms)}. Spin easy.${gained}`);
+    if (feel) return this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
+    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${lengthSaid(step.ms)}. Spin easy.${gained}`);
     const what = mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
-    this.sayStep(now, `${lead}${name}. ${mins(step.ms)} at ${what}.${gained}`);
+    this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)} at ${what}.${gained}`);
   }
 
   /**
@@ -408,9 +403,8 @@ export class Workout {
   /**
    * The ghost (Lab): the previous interval's power, by ms into the step, and how
    * far into this interval you are. Null outside an interval or on the first.
-   * @returns {{pts: [number, number|null, number|null][], at: number}|null}
-   */
-  ghost() {
+   * */
+  ghost()                                                               {
     const step = this.plan?.current();
     if (!step || step.kind !== 'work' || !this.log) return null;
     let prev = -1;
@@ -441,12 +435,11 @@ export class Workout {
 
   /**
    * Once a second while riding.
-   * @param {{now: number, live: object, phase: string}} s
-   */
-  tick({ now, live, phase }) {
+   * */
+  tick({ now, live, phase }                                           ) {
     if (!this.plan && this.coach && this.free) {
       // a free ride: no plan, but the same story in ten-minute blocks (how Eric rides)
-      const dt = Math.min(now - (this.lastAt ?? now), 5000);
+      const dt = ran(now, this.lastAt);
       this.lastAt = now;
       if (phase !== 'stopped') {
         this.freeMs += dt;
@@ -458,7 +451,7 @@ export class Workout {
       return;
     }
     if (!this.plan || !this.coach) return;
-    const dt = Math.min(now - this.lastAt, 5000);
+    const dt = ran(now, this.lastAt);
     this.lastAt = now;
     const moving = phase !== 'stopped';
     const wasDone = this.plan.done;
@@ -545,9 +538,9 @@ export class Workout {
       const range = headsUpRange(lift, this.coach.mode, lo, hi, this.lost(lift));
       this.tone('heads');
       buzz('heads');
-      this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds. ${range}`.trim());
+      this.say(`${headsUpName(next, this.plan.reps())} in ${secondsLeft(left)} seconds. ${range}`.trim());
     }
-    const sec = Math.ceil(left / 1000);
+    const sec = secondsLeft(left);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
       this.lastTick = sec;
       this.tone('tick');
@@ -570,10 +563,10 @@ export class Workout {
     const band = bandOf(step, 'power', this.coach.anchors.power);
     const avg = this.repSum / this.repN;
     const kind = repVerdict(avg, band);
-    // an interval's verdict moves the plan within the caps; two strong ones earn a kept raise (difficulty.js)
+    // an interval's verdict moves the plan within the caps; two strong ones earn a kept raise (difficulty.ts)
     const delta = this.bump(kind, null, reasonText(kind, avg, band), true);
     const ftp = this.coach.anchors.power;
-    // F-27, F-42: under its band, say whether it still counts and what to do next (missed.js), so a rough one isn't left hanging
+    // F-27, F-42: under its band, say whether it still counts and what to do next (missed.ts), so a rough one isn't left hanging
     const miss = missSpoken(avg, band, ftp, missAfter(this.plan.steps, this.plan.idx, (st) => bandOf(st, 'power', ftp)));
     // the VO2 credit's "stayed under, so it added little" says what the miss line just said
     const credit = miss && /stayed under/.test(this.gained ?? '') ? '' : (this.gained ?? '').replace(' That one', ' It');
@@ -599,7 +592,7 @@ export class Workout {
     const sec = Math.round((vo2Ms() - this.vo2At) / 1000);
     const el = $('m-vo2-last');
     if (el) {
-      el.textContent = `+${clock(sec * 1000)}`;
+      el.textContent = `+${gone(sec * 1000)}`;
       el.dataset.new = 'false';
       void el.offsetWidth; // restart the flash
       el.dataset.new = 'true';
@@ -621,10 +614,10 @@ export class Workout {
    * Move the level and the intervals still to come. A choice's shift is said
    * when the next interval starts; an interval's verdict (reason given) is
    * said by finishStep with its numbers, so it isn't said again.
-   * @param {boolean} [rep] an interval's verdict (counted for a kept raise), not a choice
-   * @returns {number} the change applied
+   * @param rep an interval's verdict (counted for a kept raise), not a choice
+   * @returns the change applied
    */
-  bump(kind, label, reason = '', rep = false) {
+  bump(kind, label, reason = '', rep          = false)         {
     const delta = rep ? this.level.interval(kind) : this.level.nudge(kind);
     if (!delta) return 0;
     this.why = kind; // the plan note says why the plan moved
@@ -694,11 +687,11 @@ export class Workout {
   }
 
   /**
-   * Act on a choice. @param {0|1} i 0 = the change, 1 = keep the plan
-   * @param {boolean} [timedOut] nobody answered: carry on quietly
-   * @param {boolean} [byLegs] the power answered, so say which way it went
+   * Act on a choice. @param i 0 = the change, 1 = keep the plan
+   * @param timedOut nobody answered: carry on quietly
+   * @param byLegs the power answered, so say which way it went
    */
-  choose(i, timedOut = false, byLegs = false) {
+  choose(i     , timedOut          = false, byLegs          = false) {
     const offer = this.offer;
     if (!offer || !this.plan) return;
     const { key, effort } = offer.options[i];
@@ -708,7 +701,7 @@ export class Workout {
     buzz('tap');
     if (key === 'extend') {
       this.plan.extend(60);
-      const more = this.plan.pace === 1 ? 'one more minute' : `${Math.round(this.plan.stretchMs(60) / 1000)} seconds more`;
+      const more = this.plan.pace === 1 ? 'one more minute' : `${lengthSaid(this.plan.stretchMs(60))} more`;
       this.say(byLegs ? `${step === 'rest' ? 'Resting' : 'Going'} ${more}.` : `${more[0].toUpperCase()}${more.slice(1)}.`);
     } else if (key === 'end') {
       const prev = this.plan.current();
@@ -734,7 +727,7 @@ export class Workout {
     document.body.dataset.pivot = 'off';
   }
 
-  /** The ride level (in the session control and the Adjust panel) and the strip. Words: instructions.js. */
+  /** The ride level (in the session control and the Adjust panel) and the strip. Words: instructions.ts. */
   render(step, live) {
     if (!step) return;
     const dir = this.level.level > 1 ? 'up' : this.level.level < 1 ? 'down' : 'flat';
@@ -772,16 +765,16 @@ const WHY = { strong: 'after a strong interval', weak: 'after a missed interval'
  * The plan note: what the coach did last and why, then the running total, so a
  * rest that eased the plan never reads as "raised after you took more rest":
  * "Coach eased the plan 3% after you took more rest · now +1% overall".
- * @param {'up'|'down'|'flat'} dir the running total's direction
- * @param {number} delta the running total, whole percent from the plan as written
- * @param {string|null|undefined} why the last nudge's kind
- * @param {string|null} [label] what the rider did, from choiceWords
- * @param {number} [last] the last nudge as a share (0.02 = 2%); the total alone when missing
- * @param {string|null} [reason] an interval's numbers (reasonText), so the note says what made it
+ * @param dir the running total's direction
+ * @param delta the running total, whole percent from the plan as written
+ * @param why the last nudge's kind
+ * @param label what the rider did, from choiceWords
+ * @param last the last nudge as a share (0.02 = 2%); the total alone when missing
+ * @param reason an interval's numbers (reasonText), so the note says what made it
  *   strong or missed and what moved: "Strong interval: averaged 249 W, 9 W over its 212–240 W band,
  *   so targets go up 1%" (task live-14)
  */
-export function planNote(dir, delta, why, label = null, last = undefined, reason = null) {
+export function planNote(dir                    , delta        , why                       , label              = null, last         = undefined, reason              = null) {
   if (dir === 'flat' || !delta) return '';
   // a level kept from the last ride (Lab): say where it came from and how to drop it (H4)
   if (why === 'carried') return `Started ${delta}% ${dir}, carried from your last ride \u00b7 tap the level to ride it as written`;
@@ -802,10 +795,10 @@ export function planNote(dir, delta, why, label = null, last = undefined, reason
 /**
  * A choice said as what the rider did, so the plan note can be placed
  * ("after you cut a rest short"), not a button label out of context.
- * @param {string} key the option's key: extend, end or keep
- * @param {string|undefined} kind the step it was offered in
+ * @param key the option's key: extend, end or keep
+ * @param kind the step it was offered in
  */
-export function choiceWords(key, kind) {
+export function choiceWords(key        , kind                  ) {
   const work = kind !== 'rest';
   if (key === 'extend') return work ? 'after you added time to an interval' : 'after you took more rest';
   if (key === 'end') return work ? 'after you ended an interval early' : 'after you cut a rest short';
@@ -816,10 +809,9 @@ export function choiceWords(key, kind) {
 /**
  * The quick demo's first words: the whole plan, or the part a show plays
  * when it stops early, so it never promises an interval it won't reach (P-236).
- * @param {number} reps intervals in the quick plan
- * @param {number} [played] intervals the show plays
- * @returns {string}
- */
-export function demoLead(reps, played) {
+ * @param reps intervals in the quick plan
+ * @param played intervals the show plays
+ * */
+export function demoLead(reps        , played         )         {
   return played && played < reps ? `Quick demo, the first ${played} of ${reps} short intervals. ` : `Quick demo, ${reps} short intervals. `;
 }

@@ -3,7 +3,7 @@
  * How long one frame of the moving lifter takes, plain and in ink, with the
  * processor slowed to a phone's pace.
  *
- *   node tools/strength/draw-speed.mjs [--slow 4]
+ *   node tools/strength/draw-speed.mts [--slow 4]
  *
  * Needs Chrome (CHROME=/path/to/chrome). It runs in the end-to-end harness's
  * Pixel 6 page: each frame builds the picture, hands it to the page and has it
@@ -41,13 +41,13 @@ const measure = (look, frames) => `(async () => {
   return { median: +at(work, 0.5).toFixed(1), p95: +at(work, 0.95).toFixed(1), gap: +at(gaps, 0.5).toFixed(1), late: +(gaps.filter((g) => g > 50).length / gaps.length).toFixed(3), kb: Math.round(at(size, 0.5) / 1000) };
 })()`;
 
-/** @param {number} rate how many times slower than this computer */
-export const drawSpeed = (rate = 4, frames = 60) => ({
+/** @param rate how many times slower than this computer */
+export const drawSpeed = (rate         = 4, frames = 60) => ({
   name: 'how fast the lifter draws',
   async run(p, base) {
     await p.go(`${base}strength.html`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
-    const out = {};
+    const out        = {};
     for (const slow of [1, rate]) {
       await p.send('Emulation.setCPUThrottlingRate', { rate: slow });
       for (const look of ['flat', 'ink']) {

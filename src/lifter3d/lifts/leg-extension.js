@@ -1,5 +1,7 @@
 /** Leg extension on the bench's leg lever: he sits back against the pad, the thighs lie still, only the shins swing up. */
-import { facing, mix, clamp, rad, way, reachTo, openHand, SIDES, sign } from './kit.js';
+import { way, reachTo, openHand } from './kit.js';
+import { facing, SIDES, sign } from '../rig.js';
+import { mix, clamp, rad } from '../maths.js';
 import { fingers } from './hands.js';
 import { legBy, leverOn, settledAt } from './family-core.js';
 import { pads, BENCH } from '../bench.js';
@@ -11,7 +13,7 @@ const HOLD = 0.07; // the hands take the edges of the seat, just in front of the
 /** Fingers down the side of the seat and in under it. */
 const ROUND = { bend: [81, 8, 4], near: 0.9, thumb: 0.2 };
 function sitting(k, push, hips, fill = 1) {
-  const pelvis = facing(LEAN - 2), legs = {}, arms = {};
+  const pelvis = facing(LEAN - 2), legs        = {}, arms        = {};
   for (const s of SIDES) {
     const o = sign(s) * 0.03, dir = 180 - RISE + mix(95, 8, k), shin = [Math.cos(rad(dir)), Math.sin(rad(dir)), 0]; // turned down from the thigh's own line by the bend of the knee
     legs[s] = legBy(s, hips, pelvis, [-Math.cos(rad(RISE)), Math.sin(rad(RISE)), o], [shin[0], shin[1], o * 0.3], [shin[1], -shin[0], sign(s) * 0.1], mix(5, -5, k));

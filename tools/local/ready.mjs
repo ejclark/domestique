@@ -13,10 +13,9 @@ export const TODO = {
 /**
  * Waits for a sign-in, however long it takes, or for `skip` (Return: lift without the coach's thinking). Any other trouble is
  * said once and lets the workout start: the sets run without it.
- * @param {{status: () => Promise<{loggedIn?: boolean, missing?: boolean}>, ask: (turn: object) => Promise<{text?: string, error?: string, detail?: string, parts?: {allMs: number}}>, trouble: Record<string, string>, say: (s: string) => void, skip?: Promise<void>|null, pause?: () => Promise<void>}} o skip: null when nobody is at the keys, so nothing is waited for
- * @returns {Promise<'ready'|'without'>}
- */
-export async function coachReady({ status, ask, trouble, say, skip = null, pause = () => new Promise((ok) => setTimeout(ok, 2000)) }) {
+ * @param o skip: null when nobody is at the keys, so nothing is waited for
+ * */
+export async function coachReady({ status, ask, trouble, say, skip = null, pause = () => new Promise((ok) => setTimeout(ok, 2000)) }                                                                                                                                                                                                                                                                                               )                             {
   let skipped = false;
   skip?.then(() => { skipped = true; });
   let told = '';

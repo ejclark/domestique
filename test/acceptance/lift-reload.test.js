@@ -1,4 +1,4 @@
-/** The page loads again in the middle of a lift, and the lifter is across the room (open-lift.js; the browser's part: tools/e2e/lift-screens.mjs). */
+/** The page loads again in the middle of a lift, and the lifter is across the room (open-lift.ts; the browser's part: tools/e2e/lift-screens.mts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wasHere, isHere, openLines } from '../../src/strength/open-lift.js';

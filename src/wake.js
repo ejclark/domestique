@@ -10,11 +10,10 @@
 let lock = null;
 
 /**
- * @param {() => boolean} wanted whether a ride is on
- * @param {(type: string, detail?: object) => void} note event log
- * @param {{nav?: object, doc?: object, onHealth?: (h: 'ok'|'failed'|'unsupported') => void}} [o]
+ * @param wanted whether a ride is on
+ * @param note event log
  */
-export async function holdWakeLock(wanted, note, { nav = globalThis.navigator, doc = globalThis.document, onHealth = () => {} } = {}) {
+export async function holdWakeLock(wanted               , note                                        , { nav = globalThis.navigator, doc = globalThis.document, onHealth = () => {} }                                                                                  = {}) {
   if (!wanted()) return;
   if (!nav || !('wakeLock' in nav)) {
     note('wake-lock-unsupported');
@@ -28,7 +27,7 @@ export async function holdWakeLock(wanted, note, { nav = globalThis.navigator, d
     onHealth('ok');
     got.addEventListener('release', () => {
       note('wake-lock-released');
-      // hidden pages lose the lock and get it back on return (app.js); a drop in view is a real failure
+      // hidden pages lose the lock and get it back on return (app.ts); a drop in view is a real failure
       if (lock === got && wanted() && doc?.visibilityState === 'visible') onHealth('failed');
     });
   } catch (err) {

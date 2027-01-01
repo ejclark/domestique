@@ -11,10 +11,10 @@ const f = (n) => n.toFixed(1);
 
 /**
  * Group segments that touch into runs.
- * @param {{x0: number, x1: number, top: number, bottom: number}[]} segs in pixels, sorted by x0
- * @param {number} [gap] pixels apart that still count as touching
+ * @param segs in pixels, sorted by x0
+ * @param gap pixels apart that still count as touching
  */
-export function runs(segs, gap = 2) {
+export function runs(segs                                                         , gap         = 2) {
   const out = [];
   for (const s of segs) {
     if (s.x1 - s.x0 < 0.5) continue;
@@ -28,11 +28,9 @@ export function runs(segs, gap = 2) {
 /**
  * One closed path per run: the upper edge left to right, the lower edge back,
  * each change between steps eased over `ease` pixels either side.
- * @param {{x0: number, x1: number, top: number, bottom: number}[]} segs
- * @param {number} [ease]
- * @returns {string} SVG path data
+ * @returns SVG path data
  */
-export function corridorPath(segs, ease = 6) {
+export function corridorPath(segs                                                         , ease         = 6)         {
   return runs(segs).map((run) => {
     const e = (i) => Math.min(ease, (run[i].x1 - run[i].x0) / 2, (run[i + 1].x1 - run[i + 1].x0) / 2);
     let d = `M${f(run[0].x0)},${f(run[0].top)}`;

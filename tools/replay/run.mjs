@@ -3,10 +3,10 @@
  * Command line for the replay harness: ride a simulated rider (or a saved
  * ride log) through the coach and print what it said and how it scored.
  *
- *   node tools/replay/run.mjs --persona fader --plan vo2
- *   node tools/replay/run.mjs --all --plan vo2 --quick
- *   node tools/replay/run.mjs --all --opts '{"cueGapMs":30000}'   # A/B against defaults
- *   node tools/replay/run.mjs --log ride.json --mode hr
+ *   node tools/replay/run.mts --persona fader --plan vo2
+ *   node tools/replay/run.mts --all --plan vo2 --quick
+ *   node tools/replay/run.mts --all --opts '{"cueGapMs":30000}'   # A/B against defaults
+ *   node tools/replay/run.mts --log ride.json --mode hr
  *
  * Flags: --persona, --all, --plan (steady|vo2|threshold), --mode (power|hr),
  * --quick, --opts JSON, --log file, --seconds, --seed, --json, --md (with
@@ -18,7 +18,7 @@ import { PERSONAS } from './riders.mjs';
 
 /** Parse "--key value" and bare "--flag" pairs. */
 function args(argv) {
-  const out = {};
+  const out        = {};
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     const v = argv[i + 1];

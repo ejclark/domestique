@@ -4,9 +4,10 @@
  * turned in its socket. The forearm's own turn (palm up, in, down) is a second, separate thing, as it is in a person.
  */
 import { handle, meets } from './where.js';
-import { add, sub, mul, dot, mix, rad, clamp, smooth, unit, SIDES, SOLE, BODY, facing, swung, way, limb, flat, legTo, hipsAt, hipOver, sign } from './kit.js';
+import { SOLE, BODY, swung, way, limb, flat, legTo, hipsAt, hipOver } from './kit.js';
+import { add, sub, mul, dot, rad, clamp, smooth, unit } from '../maths.js';
+import { SIDES, facing, sign, solve } from '../rig.js';
 import { pads, BENCH } from '../bench.js';
-import { solve } from '../rig.js';
 
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const square = (a, n) => sub(a, mul(n, dot(a, n)));
@@ -15,12 +16,12 @@ export const PALM = { up: 0, in: 90, down: 180 };
 
 /**
  * An arm whose elbow is a hinge.
- * @param {string} s side
- * @param {{ ahead: number, wide: number, out?: number }} upper degrees the upper arm hangs forward of plumb and out to the side; out: turned in its socket so the forearm swings that much to the outside
- * @param {number} bend the elbow, degrees off straight
- * @param {number} palm see PALM @param {object} more passed to the rig (cock, level, curl, blade); even: 0..1 how far the wrist tips to keep the handle level
+ * @param s side
+ * @param upper degrees the upper arm hangs forward of plumb and out to the side; out: turned in its socket so the forearm swings that much to the outside
+ * @param bend the elbow, degrees off straight
+ * @param palm see PALM @param more passed to the rig (cock, level, curl, blade); even: 0..1 how far the wrist tips to keep the handle level
  */
-export function hinged(s, { ahead = 0, wide = 0, out = 0 }, bend, palm = 0, { even = 0.6, ...more } = {}) {
+export function hinged(s        , { ahead = 0, wide = 0, out = 0 }                                                 , bend        , palm         = 0, { even = 0.6, ...more }        = {}) {
   const u = unit(swung(s, ahead, wide)), a = rad(out), b = rad(bend), p = rad(palm);
   const toward = unit(square(way(s, Math.cos(a), Math.sin(rad(ahead)) * 0.5, Math.sin(a)), u)); // where the forearm goes as the elbow shuts
   const fore = add(mul(u, Math.cos(b)), mul(toward, Math.sin(b))), flex = add(mul(toward, Math.cos(b)), mul(u, -Math.sin(b)));
@@ -32,10 +33,10 @@ export function hinged(s, { ahead = 0, wide = 0, out = 0 }, bend, palm = 0, { ev
 /**
  * Standing on both feet and answering a weight held `ahead` metres in front of the shoulders: the whole body tips back from the
  * ankles by a hair and the ribs a little more, so the middle of him and the weight stays over his feet. The eyes stay level.
- * @param {{ ahead?: number, push?: number, feet?: number, toes?: number, knee?: number, lean?: number }} o ahead: 0 none .. 1 a forearm held level
+ * @param o ahead: 0 none .. 1 a forearm held level
  */
-export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 13, lean = 1.2, pelvis = -2 } = {}) {
-  const back = 0.55 * ahead, shin = knee * 0.42 - back, legs = {};
+export function standing({ ahead = 0, push = 0, feet = 0.115, toes = 11, knee = 13, lean = 1.2, pelvis = -2 }                                                                                                              = {}) {
+  const back = 0.55 * ahead, shin = knee * 0.42 - back, legs        = {};
   for (const s of SIDES) legs[s] = legTo(s, flat(s, 0, feet, toes), { apart: 0.16 });
   const hip = hipOver([0, SOLE], shin, knee - shin, (BODY.hipOut - feet) / BODY.shin), pel = facing(pelvis + back);
   // the ribs lift a touch as he braces, and go back with the weight; the shoulders are set once and stay set, as the weight on them never changes
@@ -50,15 +51,14 @@ export const forearmOut = (s) => { const j = s.joints.L; return clamp(Math.hypot
  * short, no less than three quarters: a muscle bunched up all the way is at its weakest, so it stays hard at it (our judgment, no number for it).
  */
 export const curlWork = (s) => Math.max(forearmOut(s), 0.78 * smooth(70, 120, s.off.L.elbowBend));
-export { mix, clamp, smooth, rad, SIDES, sign, facing, way, swung, legTo, flat };
 /**
  * An arm raised out to the side on nearly one line, the way every lateral raise goes.
- * @param {string} s side
- * @param {{ up: number, ahead?: number, bend?: number, droop?: number, thumb?: number }} o up: degrees off hanging, ahead: how far in front of
+ * @param s side
+ * @param o up: degrees off hanging, ahead: how far in front of
  *   straight sideways its plane is, bend: the soft elbow, droop: how far the socket turns the forearm below the elbow, thumb: degrees the thumb side is up
- * @param {object} more passed to the rig (cock, curl, blade); even: as in hinged()
+ * @param more passed to the rig (cock, curl, blade); even: as in hinged()
  */
-export function raised(s, { up, ahead = 20, bend = 14, droop = 20, thumb = 6 }, { even = 0, ...more } = {}) {
+export function raised(s        , { up, ahead = 20, bend = 14, droop = 20, thumb = 6 }                                                                               , { even = 0, ...more }        = {}) {
   const e = rad(up), a = rad(ahead), b = rad(bend), d = rad(droop), t = rad(thumb);
   const line = way(s, Math.sin(a), 0, Math.cos(a)), front = way(s, Math.cos(a), 0, -Math.sin(a)); // the plane's own outward and forward
   const u = add(mul(line, Math.sin(e)), [0, -Math.cos(e), 0]), low = add(mul(line, -Math.cos(e)), [0, -Math.sin(e), 0]);
@@ -81,16 +81,16 @@ export function reclined(set, sunk = 0.012) {
 /** Both feet flat in front of a sitter, knees over the toes. */
 export const seated = (x, out = 0.2, toes = 14, apart = 0.25) => Object.fromEntries(SIDES.map((s) => [s, legTo(s, flat(s, x, out, toes), { up: 0.5, apart })]));
 
-/** The two pairs of bends on the EZ bar (gear.js `bar`): z how far each is from its middle, tilt its slope in degrees, rise how far it stands off the bar's own line, metres. */
+/** The two pairs of bends on the EZ bar (gear.ts `bar`): z how far each is from its middle, tilt its slope in degrees, rise how far it stands off the bar's own line, metres. */
 export const GRIPS = { outer: { z: 0.205, tilt: -21.8, rise: 0.014 }, inner: { z: 0.1275, tilt: 19.4, rise: 0.013 } };
 /**
  * Both hands on one EZ bar. The upper arms go where they are told; each forearm bends in its own upright plane and leans across just
  * enough that the fist sits on its bend of the bar, so the bar stays one straight line and no hand ever slides along it.
- * @param {object} rig @param {object} pose the rest of him, without arms
- * @param {{ upper: (s: string) => number[], fore: number[], flex: number[], over?: boolean, grip?: object }} o upper: the way each upper arm
+ * @param pose the rest of him, without arms
+ * @param o upper: the way each upper arm
  *   points; fore: the way both forearms point seen from the side; flex: the way the fists go as the elbows shut; over: palms down (thumbs in)
  */
-export function onBar(rig, pose, { upper, fore, flex, over = false, grip = GRIPS.outer, ...more }) {
+export function onBar(rig       , pose       , { upper, fore, flex, over = false, grip = GRIPS.outer, ...more }                                                                                                  ) {
   const [f, x] = [unit([fore[0], fore[1], 0]), unit([flex[0], flex[1], 0])], tip = rad(Math.abs(grip.tilt)), off = { L: 0, R: 0 }; let all;
   const arm = (s) => {
     const o = sign(s), u = unit(upper(s)), aim = o * grip.z + off[s];
@@ -116,7 +116,7 @@ export function barCurl(rig, pose, { ahead, bend, wide = 5, over = false, ...mor
   return onBar(rig, pose, { upper: (s) => swung(s, ahead, wide), fore: swung('L', a, 0), flex: swung('L', a + 90, 0), over, ...more });
 }
 /** A band stood on with both feet: from each handle to the outside of its shoe, under both soles. As gear lines. x: where it crosses under the feet, out: how far apart the ankles are from the middle. */
-export function underfoot({ x = -0.075, out = 0.115 } = {}) {
+export function underfoot({ x = -0.075, out = 0.115 }                            = {}) {
   const shoe = (s) => [out + 0.062, out - 0.045].map((z) => [x, 0.007, sign(s) * z]);
   return [
     ...SIDES.flatMap((s) => handle(s, shoe(s)[0])),

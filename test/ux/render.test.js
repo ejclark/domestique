@@ -1,5 +1,5 @@
 /**
- * Blind-rider prompts (tools/ux-eval/render.mjs): every task renders from
+ * Blind-rider prompts (tools/ux-eval/render.mts): every task renders from
  * the app's own code, and no prompt carries its answer key or the scorer's
  * situation notes.
  */

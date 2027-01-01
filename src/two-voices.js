@@ -5,8 +5,8 @@
  * said it: the coach's words are known, in order, so what doesn't follow them is the rider. Pure: words in, words out.
  */
 
-/** Where each word of `heard` stands in the coach's, in its order (longest common subsequence); -1: not the coach's. @param {string[]} heard @param {string[]} coach @returns {number[]} */
-export function follows(heard, coach) {
+/** Where each word of `heard` stands in the coach's, in its order (longest common subsequence); -1: not the coach's. */
+export function follows(heard          , coach          )           {
   const n = coach.length;
   const best = Array.from({ length: heard.length + 1 }, () => new Uint16Array(n + 1));
   for (let i = heard.length - 1; i >= 0; i--) {
@@ -29,8 +29,8 @@ const TURN = 1.5;
 /** A word the coach is saying too counts this much against it being the rider's. */
 const SHARED = 0.25;
 
-/** Whose is each word? The likeliest split, given that voices change seldom. @param {boolean[]} mark it is one of the coach's @returns {boolean[]} true: the rider's */
-export function riders(mark) {
+/** Whose is each word? The likeliest split, given that voices change seldom. @param mark it is one of the coach's @returns true: the rider's */
+export function riders(mark           )            {
   let coach = 0;
   let rider = 0;
   const back = mark.map((own) => {
@@ -58,10 +58,10 @@ const WOVEN = 3;
 
 /**
  * The rider's words in a line that has the coach in it too.
- * @param {string[]} heard @param {string[]} coach what it has been saying, plain words both
- * @returns {{keep: boolean[], mixed: boolean}} keep: the rider's; mixed: the coach is really in there, three words of it or more
+ * @param coach what it has been saying, plain words both
+ * @returns keep: the rider's; mixed: the coach is really in there, three words of it or more
  */
-export function split(heard, coach) {
+export function split(heard          , coach          )                                    {
   const at = follows(heard, coach);
   const mark = at.map((j) => j >= 0);
   const keep = riders(mark);
@@ -92,9 +92,8 @@ export function split(heard, coach) {
 /**
  * Is somebody else talking right now? The last three words aren't the coach's, or half of the last ten aren't, when both speak
  * at once. A microphone that gets one of its words in ten wrong does this in about one long line of forty (simulated).
- * @param {string[]} heard @param {string[]} coach
- */
-export function joinedIn(heard, coach) {
+ * */
+export function joinedIn(heard          , coach          ) {
   const theirs = follows(heard, coach).map((j) => j < 0);
   return theirs.length >= RUN && (theirs.slice(-RUN).every(Boolean) || theirs.slice(-10).filter(Boolean).length >= 5);
 }

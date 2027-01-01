@@ -5,10 +5,11 @@
  * then one line for the rest of the ride. The target column lines up, so what changes from step to step is read down it.
  *
  * stackModel says what is true, stackSvg draws it in a box of any height, so any view can take it. Your own number is not
- * here: it stands with its zones (wideCell in cluster-draw.js).
+ * here: it stands with its zones (wideCell in cluster-draw.ts).
  */
 import { bandOf, stepName } from './plan.js';
-import { clockText, cap, esc, f1, span } from './cluster-draw.js';
+import { cap, esc, f1 } from './cluster-draw.js';
+import { left, length } from './kit/time/clock.js';
 
 /** This close to the change, the next step comes forward. */
 export const SOON_MS = 10000;
@@ -28,19 +29,19 @@ const NAME_MAX = 15;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-/** One step of the stack. @param {import('./plan.js').Step} s @param {[number, number]} band */
-function item(s, band) {
+/** One step of the stack. */
+function item(s                          , band                  ) {
   const word = s.label ?? (s.kind === 'work' ? 'interval' : stepName(s, 0));
   return { kind: s.kind, word: word.toLowerCase(), rep: s.rep ?? 0, named: Boolean(s.label), ms: s.ms, lo: s.kind === 'rest' ? 0 : band[0], hi: band[1], open: s.kind === 'rest' };
 }
 
 /**
- * @param {{plan: import('./plan.js').Plan|null, mode: 'power'|'hr', anchor: number, band?: [number, number]|null}} o
+ * @param o
  *   band: the coach's own band this second, as the voice says it (a −2 tap moves it); without it, the step's;
  *   fallback: what to ride by while the coached sensor is lost
- * @returns {object|null} null with no step to draw (a free ride, or after the last one)
+ * @returns null with no step to draw (a free ride, or after the last one)
  */
-export function stackModel({ plan, mode, anchor, band = null, fallback = null }) {
+export function stackModel({ plan, mode, anchor, band = null, fallback = null }                                                                                                                          )             {
   const step = plan && !plan.done ? plan.current() : null;
   if (!step) return null;
   const leftMs = plan.left();
@@ -58,10 +59,10 @@ export const targetText = (b, unit) => b.standIn ?? (b.open ? `under ${b.hi} ${u
 
 /**
  * With the coached sensor gone the step's own target can't be followed, so what to ride by instead stands in its place, as the
- * voice said it once (spotlight.js fallbackTarget; critics, ADR 0094).
- * @param {{by: string, detail: string}|null} [f] @returns {string|undefined} "Feel 6–7 of 10", "about 165 bpm"
+ * voice said it once (spotlight.ts fallbackTarget; critics, ADR 0094).
+ * @returns "Feel 6–7 of 10", "about 165 bpm"
  */
-export const standIn = (f) => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);
+export const standIn = (f                                    )                   => (f ? (f.by === 'feel' ? cap(`${/^\d/.test(f.detail) ? 'feel ' : ''}${f.detail.replace(/ \(.*\)$/, '')}`) : f.detail) : undefined);
 
 /** A step's name, with its number when the ride has several: "Interval 3", "Rest", "Easy spin". */
 const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.kind === 'work' && !b.named && reps > 1 ? `${n} ${b.rep}` : n.length > most ? `${n.slice(0, most - 1)}\u2026` : n; };
@@ -70,17 +71,21 @@ const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.k
 export function stackSaid(m) {
   const count = m.now.kind === 'work' && m.reps > 1 ? ` ${m.now.rep} of ${m.reps}` : '';
   const [next] = m.later;
-  return `${m.now.word}${count}, ${clockText(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${span(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
+  return `${m.now.word}${count}, ${left(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${length(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
 }
 
 /** Narrower than this a row of ticks reads as a number, 10000 (four critics, ADR 0094), so the number itself is said. */
 const TICK_MIN = 9;
 
-/** Interval ticks from x on, in the room there is: ridden filled, this one lit, still to come hollow. Said as a number when too many. */
+/** The count said as a number, "10 of 12", with air after it. */
+const COUNT_W = 40;
+
+/** Interval ticks from x on, in the room there is: ridden filled, this one lit, still to come hollow. Said as a number when too many, and not at all where even that has no room. */
 export function repTicks(m, x, y, room = 100) {
   if (m.reps < 2) return '';
   const gap = m.reps > 6 ? 3 : 4;
   const w = Math.min(13, Math.floor((room + gap) / m.reps - gap));
+  if (room < COUNT_W) return ''; // "Easy spin, 2–3 of 10" takes the whole line: the count was drawn into it, and the name says which one it is
   if (m.reps > MAX_TICKS || w < TICK_MIN) return `<text class="ss-word" x="${f1(x)}" y="${y + 12}">${Math.min(m.reps, m.repsDone + (m.now.kind === 'work' ? 1 : 0))} of ${m.reps}</text>`;
   const x0 = x;
   return Array.from({ length: m.reps }, (_, i) => {
@@ -99,9 +104,9 @@ const wide = (t, size) => t.length * size * 0.56;
 /**
  * How a box of this height is shared: the step you are in, then whole rows, then the line for the rest when not all fit.
  * Paused, the sign takes the foot of the drawing: what stays keeps its place and its size, and the last rows give way.
- * @param {number} h @param {number} later how many steps are still to come @param {number} [riding] the height it has while the ride goes on
+ * @param later how many steps are still to come @param riding the height it has while the ride goes on
  */
-export function stackFit(h, later, riding = h) {
+export function stackFit(h        , later        , riding         = h) {
   if (riding > h) {
     const was = stackFit(riding, later);
     const nowH = Math.min(was.nowH, h - REST_H);
@@ -118,13 +123,12 @@ export function stackFit(h, later, riding = h) {
 }
 
 /**
- * @param {ReturnType<typeof stackModel>} m
- * @param {{x?: number, y?: number, w?: number, h: number, riding?: number}} o where it goes; riding: as in stackFit
+ * @param o where it goes; riding: as in stackFit
  */
-export function stackSvg(m, { x = 20, y = 0, w = 372, h, riding = h }) {
+export function stackSvg(m                               , { x = 20, y = 0, w = 372, h, riding = h }                                                                  ) {
   const { rows, all, nowH, rowH } = stackFit(h, m.later.length, riding);
   const [l, r] = [x + 14, x + w - 14];
-  const t = clockText(m.leftMs);
+  const t = left(m.leftMs);
   const base = y + nowH - 27;
   const free = w - 28 - COACH.w - 8 - LEFT_W; // beside the coach's button
   const size = Math.min(t.length > 5 ? 50 : 100, Math.floor((nowH - 27 - 36) / 0.73), Math.floor(free / ((t.length - 1) * 0.62 + 0.3))); // figures stand 0.73 of their size
@@ -145,12 +149,12 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, riding = h }) {
     const top = y + nowH + GAP + i * (rowH + GAP);
     const ty = f1(top + rowH / 2 + 6.5);
     p.push(`<g class="ss-row" data-kind="${b?.kind ?? 'finish'}" data-soon="${m.soon && i === 0}"><rect x="${x + 1}" y="${f1(top)}" width="${w - 2}" height="${f1(rowH)}" rx="11"/>`
-      + `<text class="ss-rn" x="${l}" y="${ty}">${i ? '' : '<tspan class="ss-next">Next: </tspan>'}<tspan>${b ? esc(nameOf(b, m.reps, i ? NAME_MAX : 10)) : 'Finish'}</tspan></text><text class="ss-rl" x="${x + 217}" y="${ty}" text-anchor="end">${b ? span(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
+      + `<text class="ss-rn" x="${l}" y="${ty}">${i ? '' : '<tspan class="ss-next">Next: </tspan>'}<tspan>${b ? esc(nameOf(b, m.reps, i ? NAME_MAX : 10)) : 'Finish'}</tspan></text><text class="ss-rl" x="${x + 217}" y="${ty}" text-anchor="end">${b ? length(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
   }
   if (!all) {
     const rest = m.later.slice(rows);
     const min = Math.max(1, Math.round(rest.reduce((a, b) => a + b.ms, 0) / 60000));
-    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${!rest.length ? 'then the finish' : rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${span(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
+    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${!rest.length ? 'then the finish' : rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${length(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
   }
   return `<g class="ss">${p.join('')}</g>`;
 }

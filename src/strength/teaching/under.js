@@ -1,5 +1,5 @@
 /**
- * A few more words under each line of a lift's list, while that line is being shown because they asked for it (part-film.js): what the lift's sheet says and its
+ * A few more words under each line of a lift's list, while that line is being shown because they asked for it (part-film.ts): what the lift's sheet says and its
  * three steps don't. In this order, whatever the steps are called: how to get into it, how far or what to feel, how to stop or get out of it, and for the
  * mistake how to put it right or when it is too heavy. One line, 44 letters at most. Every one is the sheet's own (moves/, teaching/), said shorter; nothing new
  * is claimed here. '' where the sheet has no more to say.
@@ -12,6 +12,7 @@ export const UNDER = {
   'bodyweight-squat': ['Feet shoulder width, arms out for balance', 'Toes turned out a little', 'Heels lift? That is as deep as you go', 'Go shallower, weight on mid-foot'],
   'calf-raise': ['Ball of your foot on one flat plate', 'Hand on the wall, squeeze at the top', 'Lower your heel below the edge, slowly', 'Knee bends? Go lighter'],
   'calf-raise-bw': ['Balls of both feet on one flat plate', 'Fingertips on a wall, squeeze at the top', 'Too easy? Do it on one leg', 'Knees straight, rise slowly'],
+  'chin-up': ['Off a chair if the bar is high', 'Chin over the bar, chest close to it', 'Out of reps? Up on a chair, 5 seconds down', 'Knees bent, shins back, no kick'],
   'close-press': ['Lie back, kick one up with each knee', 'Weights by your lower chest, wrists straight', 'Stuck? Down to your chest, knees up, rock up', 'Stop 2 to 3 reps before your form goes'],
   'cs-row': ['Chin clear of the top of the pad', 'Squeeze your shoulder blades together', 'Set them down one at a time, then stand', 'Lifts to swing them? 2.5 lb lighter'],
   curl: ['Pick them up with bent knees, back flat', 'Feel it in the front of your upper arms', 'Set them down with bent knees, never drop', 'Too heavy? 2.5 lb lighter'],
@@ -40,6 +41,7 @@ export const UNDER = {
   'leg-extension': ['Sit on the high end, hold the handles', 'Down until your knees make a right angle', 'Squeeze at the top, no snap', 'Too heavy? 2.5 lb on each side'],
   ohp: ['Feet hip width, curl them to your shoulders', 'Upper arms beside your ears', 'Stuck? Down to your shoulders, then thighs', 'Ribs down, squeeze your glutes'],
   'preacher-curl': ['Armpits snug on the pad', 'It is hardest near the bottom: go slowly', 'Lighter than your standing curl', 'Slide your armpits down, or go lighter'],
+  'pull-up': ['Off a chair if the bar is high', 'Chin over the bar, chest close to it', 'Out of reps? Up on a chair, 5 seconds down', 'Knees bent, shins back, no kick'],
   'push-up': ['Hands a bit wider than your shoulders', 'Squeeze your glutes and thighs', 'Too hard? Knees down, or hands on the bench', 'Glutes tight. Still sagging? Knees down'],
   rdl: ['Feet hip width, palms facing you', 'A strong stretch behind your thighs', 'Stuck? Bend your knees, set them down', 'Hips back. Too heavy? 2.5 lb lighter'],
   'rear-delt-fly': ['Chest down on the pad, head clear', 'Feel it behind your shoulders, not your neck', 'Elbows bend more? Go lighter', 'Lifting? One arm at a time'],
@@ -54,5 +56,5 @@ export const UNDER = {
   'split-squat': ['Front foot a long step ahead', 'Back heel up all the time', 'Falling? Back knee down, and stop', 'Hips straight down, or 2.5 lb lighter'],
   triceps: ['Use a fixed one: its ends can\'t slide', 'Behind your head, clear of your neck', 'Down in front of you, to your chest', 'Shoulder width. Too heavy? Do the kickback'],
 };
-/** @param {string} ex @param {number} n which line: 0..2 a step, 3 the mistake */
-export const underOf = (ex, n) => UNDER[ex]?.[n] ?? '';
+/** @param n which line: 0..2 a step, 3 the mistake */
+export const underOf = (ex        , n        ) => UNDER[ex]?.[n] ?? '';

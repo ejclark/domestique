@@ -5,8 +5,8 @@
  */
 import { spawn } from 'node:child_process';
 
-/** @param {{platform?: string, pid?: number, run?: typeof spawn}} [o] @returns {import('node:child_process').ChildProcess|null} null where there is no such program */
-export function keepAwake({ platform = process.platform, pid = process.pid, run = spawn } = {}) {
+/** @returns null where there is no such program */
+export function keepAwake({ platform = process.platform, pid = process.pid, run = spawn }                                                        = {})                                                 {
   if (platform !== 'darwin') return null;
   try {
     const p = run('caffeinate', ['-di', '-w', String(pid)], { stdio: 'ignore' });

@@ -1,8 +1,8 @@
 /**
  * From the lift just done to the next one, as one lifter who never leaves the screen (Eric, Dec 25: a man lying on a bench,
  * then a man standing, "I'm not sure what that signified"): a moment where they finished, then up, over to the next place, and
- * there the way in begins (film.js). Nothing is drawn per pair of lifts. Getting up is a lift's own way in played backwards
- * (leadin.js), which is also the safe way to put its weights down; a lift without one gets up in the way its place asks for,
+ * there the way in begins (film.ts). Nothing is drawn per pair of lifts. Getting up is a lift's own way in played backwards
+ * (leadin.ts), which is also the safe way to put its weights down; a lift without one gets up in the way its place asks for,
  * from its back, its front or a seat (UP). Between the two they walk, and the old place goes by.
  *
  *   passage(from, to) -> { sec, over, lead, svg(t), joints(t), box(t) } | null
@@ -52,8 +52,8 @@ const stand = (x, face) => ({
   arms: { near: { wrist: [x - face, 104.4], bend: face }, far: { wrist: [x - 4 * face, 104], bend: face } },
 });
 
-/** Getting up where nobody drew a way in: from the rep's start to standing, by how the body lies. @returns {object[]} poses, standing first */
-function UP(pose) {
+/** Getting up where nobody drew a way in: from the rep's start to standing, by how the body lies. @returns poses, standing first */
+function UP(pose)          {
   const face = pose.face ?? 1;
   const at = (x, y) => [pose.hip[0] + x * face, y];
   const feet = (x, y = 177, foot = face > 0 ? 0 : 180) => ({ ankle: at(x, y), foot, bend: -face });
@@ -75,9 +75,8 @@ function UP(pose) {
 const places = new WeakMap();
 /**
  * A lift's place: how to get from standing in it (0) to its first rep (n).
- * @returns {{n: number, lead: object|null, face: number, k: number, pose: (at: number) => object, world: (at: number) => object[]}|null}
- */
-function placeOf(move) {
+ * */
+function placeOf(move)                                                                                                                           {
   if (!places.has(move)) places.set(move, viewOf(move, 'start') === 'front' ? null : make(move));
   return places.get(move);
 }
@@ -160,7 +159,7 @@ function boxOf(move, place) {
   }
   return boxes.get(move.id);
 }
-/** The same box a lift's own way in is seen through (film.js). */
+/** The same box a lift's own way in is seen through (film.ts). */
 export const wayBox = (move) => { const place = placeOf(move); return place && boxOf(move, place); };
 
 const mixed = (p, q, u) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Array.isArray(v) && typeof v[0] === 'number' ? v.map((x, i) => lerp(x, q[k][i], u)) : v && typeof v === 'object' && !Array.isArray(v) ? mixed(v, q[k], u) : v]));
@@ -172,9 +171,9 @@ const points = (j) => Object.values(j).flatMap((v) => (Array.isArray(v) && typeo
 /**
  * The picture as it was aimed, with room for the lifter at every moment: a foot that swings out on the way up is never cut off.
  * What each side lacks is the most of the moments around it, evened out over the same time, so the picture widens before the foot
- * gets there and nobody sees it move. @param {(t: number) => number[]} aim @param {(t: number) => object} lifter the joints
+ * gets there and nobody sees it move. @param lifter the joints
  */
-function roomFor(sec, aim, lifter) {
+function roomFor(sec, aim                         , lifter                      ) {
   const FPS = 20, near = Math.round(ROOM_SEC * FPS), n = Math.ceil(sec * FPS) + 1;
   const lacks = Array.from({ length: n }, (_, i) => {
     const t = Math.min(i / FPS, sec);
@@ -194,8 +193,8 @@ function roomFor(sec, aim, lifter) {
   };
 }
 
-/** @param {number} [down] steps of getting up already done when it begins: sitting up after a press (put-down.js) */
-export function passage(from, to, down = 0) {
+/** @param down steps of getting up already done when it begins: sitting up after a press (put-down.ts) */
+export function passage(from, to, down         = 0) {
   const [a, b] = [moveFor(from), moveFor(to)];
   const [A, B] = [a && placeOf(a), b && placeOf(b)];
   if (!A || !B || from === to) return null;
@@ -218,8 +217,8 @@ export function passage(from, to, down = 0) {
   const aim = (t) => (t < t2 ? shifted(mix(rep, boxA, ease((t - t1 * 0.5) / (t2 - t1 * 0.5)))) : t < t3 ? mix(shifted(boxA), boxB, ease((t - t2) / WALK_SEC)) : mix(boxB, repB, ease((t - t4) / (inSec || 1))));
   const upAt = (t) => left * (1 - glide(clamp((t - t1) / up), left));
   const inAt = (t) => glide(clamp((t - t4) / (inSec || 1)), B.n) * B.n;
-  /** Everyone's place in the next picture. @returns {{move: object, pose: object, dx: number, k: number, wide: number, c: number}} */
-  const who = (t) => {
+  /** Everyone's place in the next picture. */
+  const who = (t)                                                                             => {
     if (t < tu) return { move: a, pose: A.pose(upAt(t)), dx: off, wide: 1 };
     if (t < t2) return { move: a, pose: tween(from0, moved(stand(0, A.face), from0.legs.near.ankle[0]), (t - tu) / off0), dx: off, wide: 1 };
     if (t < t3) { const u = clamp((t - t2) / WALK_SEC); const x = lerp(u, ease(u), 0.35); return { pose: walk(x, A.face), dx: xa + off + A.face * FAR * x, k: lerp(A.k, B.k, x), wide: 1 }; }
@@ -241,7 +240,7 @@ export function passage(from, to, down = 0) {
   };
   let room = null;
   const box = (t) => { room ??= roomFor(sec, aim, lifter); return room(t); };
-  const g = (prims, { dx = 0, o = 1, more = '', by = false } = {}) => (o <= 0 ? '' : `<g${by ? ' class="st-goes-by"' : ''}${dx || more ? ` transform="translate(${dx.toFixed(2)})${more}"` : ''}${o < 1 ? ` opacity="${o.toFixed(2)}"` : ''}>${prims.map(toSvg).join('')}</g>`);
+  const g = (prims, { dx = 0, o = 1, more = '', by = false }                                                           = {}) => (o <= 0 ? '' : `<g${by ? ' class="st-goes-by"' : ''}${dx || more ? ` transform="translate(${dx.toFixed(2)})${more}"` : ''}${o < 1 ? ` opacity="${o.toFixed(2)}"` : ''}>${prims.map(toSvg).join('')}</g>`);
   const floor = { k: 'line', pts: [[Math.min(6, off + 6), FLOOR], [Math.max(PIC - 6, off + PIC - 6), FLOOR]], w: 1.5, c: 'rule' };
   const small = (k) => ({ id: '', scale: k });
   return {

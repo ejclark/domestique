@@ -1,4 +1,4 @@
-/** Rear foot elevated split squat. How to read a sheet: index.js. */
+/** Rear foot elevated split squat. How to read a sheet: index.ts. */
 export default {
   id: 'rfe-split-squat',
   job: 'Build the thigh and glute of the front leg with the back foot up on the bench, so the front leg carries nearly all of it.',

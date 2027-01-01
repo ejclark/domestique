@@ -2,8 +2,8 @@
  * W6, round 6 findings F-15 to F-20 and F-4 (metrics/findings.jsonl): the
  * summary's trust and FTP checks, the heart-rate load's basis, the past-rides
  * label, and a VO2 workout stopped early. Rider questions with answer keys
- * worked out from the stated rules (baseline.js, summary.js rideVerdict,
- * purpose.js), read from the screens a blind rider sees (tools/ux-eval).
+ * worked out from the stated rules (baseline.ts, summary.ts rideVerdict,
+ * purpose.ts), read from the screens a blind rider sees (tools/ux-eval).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,7 +55,7 @@ test('F-19: a ride with no all-out effort. A: it can\'t tell, and offers no lowe
 
 test('F-19 edges: the all-out floor (95% of Coggan\'s threshold start, 91%) and the hour held, both sides', () => {
   assert.equal(ALL_OUT_FLOOR, 0.91 * 0.95);
-  const at = (w, today) => baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w }] }], now: 0, today }).ftp;
+  const at = (w, today ) => baselineCheck({ ftp: 200, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w }] }], now: 0, today }).ftp;
   // 95% of 182 W is 172.9: 173 W, at the floor of 172.9 W: a possible drop, said with "only if"
   assert.match(at(182).answer, /^Can't confirm 200 W: .* is 173 W, which is your FTP only if you went all out\. A 20-minute all-out test/);
   assert.equal(at(182).status, 'unconfirmed');
@@ -70,7 +70,7 @@ test('F-19 edges: the all-out floor (95% of Coggan\'s threshold start, 91%) and 
   // exactly at the floor counts as a possible drop: 2000 W x 0.8645 is 1729 W, 95% of 1820 W
   assert.equal(baselineCheck({ ftp: 2000, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 1820 }] }], now: 0 }).ftp.status, 'unconfirmed');
   // a tie between the hour and 95% of the 20 minutes names the hour, in every answer
-  const tie = (ftp, today) => baselineCheck({ ftp, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 160 }, { sec: 3600, w: 152 }] }], now: 0, today }).ftp.answer;
+  const tie = (ftp, today ) => baselineCheck({ ftp, ftpAt: 0, rides: [{ at: 0, bests: [{ sec: 1200, w: 160 }, { sec: 3600, w: 152 }] }], now: 0, today }).ftp.answer;
   assert.match(tie(250), /Your hardest hour averaged 152 W, well under it/);
   assert.match(tie(170, { np: 153, movingMs: 4000000 }), /Your best hour gives 152 W, which is your FTP only if you went all out/);
 });

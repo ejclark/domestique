@@ -3,7 +3,7 @@
  * Strava both import (research backlog T4). Every second becomes a record
  * (power, heart rate, cadence, speed and distance), each Lap tap closes a
  * lap, and one session and one activity message close the file, as the FIT
- * SDK's activity file guide lays out (sources.js 'fit-activity').
+ * SDK's activity file guide lays out (sources.ts 'fit-activity').
  *
  * The file is built on the phone and saved with the browser's download;
  * nothing is uploaded. The rider imports it on Garmin Connect or Strava.
@@ -13,6 +13,7 @@
  */
 
 import { fitCrc } from './fit.js';
+import { localDay } from './day.js';
 
 const FIT_EPOCH_MS = 631065600000; // 1989-12-31T00:00:00Z
 const PROFILE_VERSION = 2132;
@@ -59,11 +60,11 @@ const SUB_SPORT_INDOOR = 6;
 const EVENT = { timer: 0, session: 8, lap: 9, activity: 26 };
 const EVENT_TYPE = { start: 0, stop: 1, stopAll: 4 };
 const LAP_TRIGGER = { manual: 0, time: 1, distance: 2, sessionEnd: 7 };
-/** Why a lap event closed: by the rider, or by the auto lap rule's minutes or miles (laps.js). */
+/** Why a lap event closed: by the rider, or by the auto lap rule's minutes or miles (laps.ts). */
 const lapTrigger = (e) => (!e.auto ? LAP_TRIGGER.manual : e.auto === 'min' ? LAP_TRIGGER.time : LAP_TRIGGER.distance);
 
-/** Seconds since the FIT epoch. @param {number} ms Unix ms */
-const fitTime = (ms) => Math.round((ms - FIT_EPOCH_MS) / 1000);
+/** Seconds since the FIT epoch. @param ms Unix ms */
+const fitTime = (ms        ) => Math.round((ms - FIT_EPOCH_MS) / 1000);
 
 /** A value that fits its type, or the type's "invalid" marker. */
 function clean(v, type) {
@@ -75,6 +76,7 @@ function clean(v, type) {
 
 /** Byte writer that grows as needed. */
 class Bytes {
+                                        
   constructor() {
     this.buf = new Uint8Array(4096);
     this.len = 0;
@@ -103,6 +105,7 @@ class Bytes {
 
 /** Writes definition messages once per kind (each kind gets its own local number) and data messages after. */
 class FitWriter {
+                                                 
   constructor() {
     this.out = new Bytes();
     this.local = new Map();
@@ -168,12 +171,10 @@ function stats(samples) {
 
 /**
  * The ride as a FIT activity file.
- * @param {{samples: {t: number, watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}[],
- *   events?: {t: number, type: string, ms?: number}[], movingMs?: number|null}} ride
+ * @param ride
  *   samples once a second; 'lap' events close a lap (their ms is the lap's moving time); movingMs is the ride's
- * @returns {Uint8Array}
- */
-export function rideToFit({ samples, events = [], movingMs = null }) {
+ * */
+export function rideToFit({ samples, events = [], movingMs = null }                                                                                                                                                                                    )             {
   if (!samples.length) throw new Error('No samples to export');
   const w = new FitWriter();
   const start = samples[0].t;
@@ -232,9 +233,9 @@ export function rideToFit({ samples, events = [], movingMs = null }) {
   return w.file();
 }
 
-/** A file name like domestique-2026-12-19-0100.fit, in the rider's local time. @param {number} startMs */
-export function fitName(startMs) {
+/** A file name like domestique-2026-12-19-0100.fit, in the rider's local time. */
+export function fitName(startMs        ) {
   const d = new Date(startMs);
   const p = (n) => String(n).padStart(2, '0');
-  return `domestique-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.fit`;
+  return `domestique-${localDay(startMs)}-${p(d.getHours())}${p(d.getMinutes())}.fit`;
 }

@@ -1,5 +1,5 @@
 /**
- * What a critic of a moving clip, a picture or a page is asked (ADR 0090). Same rule as looks.mjs: change one thing, score it on
+ * What a critic of a moving clip, a picture or a page is asked (ADR 0090). Same rule as looks.mts: change one thing, score it on
  * catches it has never seen, then keep it. The reader sees frames, never the clip; so the prompt sends it from frame to frame.
  * Scores of every version: docs/critics.md. Each way belongs to a layer: work on the first layer that still has faults.
  */
@@ -38,10 +38,10 @@ export const PLAN_WAYS = [
 export const layerOf = (way) => (way === 'BODY' ? 'body' : [...WAYS, ...PLAN_WAYS].find(([k]) => k === way)?.[2] ?? 'finish');
 
 /**
- * @param {{dir: string, ask: string, pictures: {name: string, what: string}[], out: string, plan?: boolean, about?: string, real?: string, ways?: string[][], body?: boolean, spoilt?: boolean, numbers?: boolean}} o
+ * @param o
  * real: true numbers and facts about the thing shown, with their source; the reader measures the picture against them
  */
-export const clipPrompt = ({ dir, ask, pictures, out, plan = false, numbers = true, spoilt = numbers, about = plan ? PLAN : SCENE, real = '', ways = plan ? PLAN_WAYS : WAYS, body = !plan }) => `${BLIND}
+export const clipPrompt = ({ dir, ask, pictures, out, plan = false, numbers = true, spoilt = numbers, about = plan ? PLAN : SCENE, real = '', ways = plan ? PLAN_WAYS : WAYS, body = !plan }                                                                                                                                                                                                          ) => `${BLIND}
 
 You judge a ${numbers ? 'moving clip' : 'screen'} before its owner sees it. ${about} With it he is asked: "${ask}"${real ? `\nWhat is true of the real thing: ${real}` : ''}
 

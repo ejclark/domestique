@@ -1,10 +1,10 @@
 /**
  * Dumbbell bench press on a flat bench, feet flat on the floor. Move file
  * format: docs/strength-moves.md. Cues are standard coaching cues, not
- * trial results (no source in sources.js covers form).
+ * trial results (no source in sources.ts covers form).
  *
  * Top: arms straight with a soft lockout, the dumbbells stacked over the
- * shoulder joints (figure-presses.js overShoulder). The elbow angle
+ * shoulder joints (figure-presses.ts overShoulder). The elbow angle
  * can't be seen from the side, so the Bottom card adds a view from above.
  * The way in and the way out are the scary steps with no spotter, so each
  * gets a full-size card: Get in (the Set up card: big, lying back with the
@@ -68,7 +68,7 @@ export default {
   sources: [],
   kit: () => bench(BENCH),
   hold: (j, card) => (card === 'setup' || card === 'finish' ? { near: [], far: [] } : pair(j)), // the way in/out: drawn in front (inFront)
-  angled: { ...PRESS, pad: BENCH }, // seen from the feet as well, a little above: the elbows open and the weights go up (angled.js)
+  angled: { ...PRESS, pad: BENCH }, // seen from the feet as well, a little above: the elbows open and the weights go up (angled.ts)
   cards: {
     setup: {
       // the way in is the scariest step with no spotter (fix list r4, r7): three full-size steps. Round 10's riders

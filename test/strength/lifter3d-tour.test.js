@@ -16,7 +16,7 @@ import { loadLifts } from '../../src/lifter3d/lifts/index.js';
 import { onLegPiece } from '../../src/lifter3d/leg-lifts.js';
 import { whereIs } from '../../src/lifter3d/lifts/where.js';
 import { perform } from '../../src/lifter3d/lifts/move.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from '../../tools/strength/sheets.js';
 import { teachingFor } from '../../src/strength/teaching/index.js';
 import { moveFor } from '../../src/strength/technique.js';
 import { MEASURES, solid } from '../../tools/lifter3d/lifts/measure.mjs';
@@ -88,7 +88,7 @@ test('a lying lifter\'s head never ends up lower in the picture than his hips, w
     }
   }
 });
-/** What he holds or works at a moment, by kind, as live.js gives it. */
+/** What he holds or works at a moment, by kind, as live.ts gives it. */
 const held = (lift, s, k) => Object.fromEntries((lift.gear ?? []).map((g) => [g.kind, whereIs(g, s, k)]));
 test('every line to hold is on him: worked out from his own joints, with somewhere for its word', async () => {
   for (const id of TAUGHT) { const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body); for (const s of TOURS[id].stops) { const good = show.by(s.at), m = s.mark(good, good, held(lift, good, s.at)), lines = [m.holds, m.bright, m.arrows].find((x) => x?.length) ?? []; assert.ok(lines.length && m.label, `${id} ${s.step}`); for (const [a, b] of lines) { assert.ok(len(sub(a, b)) > (m.arrows ? 0.08 : 0.2), `${id} ${s.step}`); for (const v of [...a, ...b]) assert.ok(Number.isFinite(v)); } if (s.cross) assert.ok(s.cross(good).flat().every(Number.isFinite)); } }
@@ -105,6 +105,7 @@ const OURS = {
   'db-bench': { 'Elbows halfway out': 'armToTorso' }, 'incline-press': { 'Elbows halfway out': 'armToTorso' }, 'bodyweight-squat': { 'Knees over your toes': 'kneeOverFoot' },
   row: { 'Back flat as the bench': 'backBend', 'Chest faces the floor': 'torsoLean' }, 'goblet-squat': { 'Keep your chest up': 'torsoLean' }, 'db-squat': { 'Knees over your toes': 'kneeOverFoot' },
   'split-squat': { 'Chest tall, hips straight down': 'torsoLean' }, rdl: { 'Back stays flat': 'backBend', 'Shins stay upright': 'shinLean' },
+  triceps: { 'Low back on the pad': 'backBend' }, 'band-pull-apart': { 'Keep your arms long': 'elbowBend' },
   'calf-raise': { 'Ankle straight over your toes': 'handleSideways', 'Knee stays straight': 'kneeBend' },
 };
 test('every step comes from the lift\'s technique sheet or its own cues', () => {
@@ -115,10 +116,12 @@ test('every step comes from the lift\'s technique sheet or its own cues', () => 
   }
 });
 /** Lessons whose mistake is not the one the sheet's red picture shows: the second view's, which a side view hides. */
-const SECOND = ['bodyweight-squat', 'row', 'triceps', 'band-pull-apart'];
+const SECOND = ['bodyweight-squat', 'row'];
+/** Lessons that show another check of the sheet than its red picture: the one every coaching source there calls the main fault. */
+const OTHER = { rdl: { measure: 'backBend', min: 30 }, curl: { measure: 'armSway', min: 25 }, 'band-pull-apart': { measure: 'elbowBend', min: 45 }, 'reverse-crunch': { measure: 'torsoSway', max: 5 } };
 test('the mistake he shows is the one on the sheet, far enough in to be it; done right, he is clear of it', async () => {
   for (const id of TAUGHT) {
-    const { dont } = SHEETS[id] ?? {}; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.js, held to the sheet in lifter3d-hold
+    const dont = OTHER[id] ?? SHEETS[id]?.dont; if (!dont || SECOND.includes(id) || ['db-bench', 'incline-press'].includes(id)) continue; // the two presses: drift.ts, held to the sheet in lifter3d-hold
     const lift = onLegPiece((await loadLifts([id]))[id]), show = perform(lift, body), k = TOURS[id].stops.find((s) => s.wrong).at, first = solid(show.by(0), lift);
     const read = (off) => MEASURES[dont.measure](solid(show.by(k, 0, 1, null, 0, off), lift), dont.side ?? 'near', first, lift, k), is = (v) => v >= (dont.min ?? -Infinity) && v <= (dont.max ?? Infinity);
     assert.ok(is(read(1)), `${id}: ${dont.measure} reads ${read(1)}`); assert.ok(!is(read(0)), `${id} done right: ${read(0)}`);

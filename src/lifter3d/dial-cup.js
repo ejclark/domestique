@@ -1,7 +1,7 @@
 /**
  * The goblet hold that works on a dialed dumbbell. Its plates are thin and wide, so there is no thick head to cup: the palms go
  * side by side under the top one, heels together, the fingers hook over its front edge, the thumbs over its sides, and the near edge rests on his breastbone.
- * Fitted to his skin and the plates (tools/lifter3d/cup.mjs): hands and arms touch metal, none goes in. Ours, no source: Eric's own words for his
+ * Fitted to his skin and the plates (tools/lifter3d/cup.mts): hands and arms touch metal, none goes in. Ours, no source: Eric's own words for his
  * weights were that only one hand fits on the handle and that the palms get about half under the plates.
  */
 import { add, sub, mul, turn, rad } from './maths.js';

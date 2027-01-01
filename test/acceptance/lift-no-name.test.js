@@ -14,7 +14,7 @@ const lifter = (o = {}) => gym({ workout: BENCH, room: true, key: null, ...o });
 /** Somebody else is there, talking about their own things. */
 const chat = async (g) => { for (const w of ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister']) await g.say(w); };
 /** Under way, the first set about as long in as it takes. */
-const lifting = async (sec, o) => { const g = lifter(o); await g.wait(22); await g.say('ready'); assert.equal(g.session.phase, 'set'); await g.wait(sec); return g; };
+const lifting = async (sec, o ) => { const g = lifter(o); await g.wait(22); await g.say('ready'); assert.equal(g.session.phase, 'set'); await g.wait(sec); return g; };
 
 test('Q: Do I have to say its name? I start, finish, count and complain as I would to a trainer', async () => {
   const g = lifter();
@@ -222,7 +222,7 @@ test('Q: Does any screen, or anything it says, still tell me to say "coach"?', a
 /* What a second fresh reviewer broke (Dec 26). */
 const ROW = { name: 'S', items: [{ ex: 'row', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
 /** In the rest after a first set of ten. */
-const resting = async (sec = 10, o) => { const g = await lifting(38, o); await g.say('done'); await g.wait(sec); return g; };
+const resting = async (sec = 10, o ) => { const g = await lifting(38, o); await g.say('done'); await g.wait(sec); return g; };
 const setOne = (g) => [g.session.log[0]?.reps, g.session.log[0]?.rir ?? null];
 
 for (const words of ['about two', 'I think two', 'maybe two']) {
@@ -433,7 +433,7 @@ test('Q: Eight seconds of rest left, others talking, and it asks "Was that for m
     await g.say(words);
     await g.wait(3);
     if (runs) assert.deepEqual([left(g) <= 5, g.b.view().waiting], [true, false], `${words}: likely it was somebody else, and my rest is mine`);
-    else assert.ok(left(g) >= 8, 'asked about a pause, nothing starts over me');
+    else { await g.wait(6); assert.ok(left(g) >= 4 && g.session.phase === 'rest', 'asked about a pause, nothing starts over me'); }
   }
 });
 
@@ -450,7 +450,7 @@ test('Q: It asks in the middle of a set, and I missed it. Is it on the screen, w
 
 const LOUD = ['did you see where the keys went', 'they were next to the oven last night', 'well then ask your sister about it'];
 /** In the rest after the first set, with Claude at hand. */
-async function restingWithClaude({ loud = false, reply = {} } = {}) {
+async function restingWithClaude({ loud = false, reply = {} }                                  = {}) {
   const g = gym({ workout: BENCH, room: true, key: 'k', replyMs: 800, reply: () => ({ text: JSON.stringify({ say: 'Even with last week.', sets: [], weight: 'same', act: 'none', feedback: false, ...reply }) }) });
   await g.wait(22);
   await g.say('ready');
@@ -510,7 +510,7 @@ test('Q: "How am I doing": is it about how I am doing, not the next set read out
   for (const l of ['how am i doing', 'am i doing it right', 'are we doing okay', 'how is my form']) assert.notEqual(meantFor(l, 'rest')?.type, 'again', l);
 });
 
-/* ---------- what never leaves: a hard rule, whoever said it (private.js) ---------- */
+/* ---------- what never leaves: a hard rule, whoever said it (private.ts) ---------- */
 
 /** Everything a call to Claude carries: the newest words, the earlier talk and what was said in the set. */
 const sent = (g) => JSON.stringify(g.calls.map((c) => c.body.messages));

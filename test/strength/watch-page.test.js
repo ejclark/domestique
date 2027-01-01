@@ -8,7 +8,8 @@ import { gzBuffer } from './watch-fit.js';
 
 const said = [];
 globalThis.speechSynthesis = { speaking: false, pending: false, getVoices: () => [], resume() {}, cancel() {}, speak(u) { said.push(u.text); u.onstart?.(); u.onend?.(); } };
-globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+globalThis.SpeechSynthesisUtterance = class {
+                   constructor(t) { this.text = t; } };
 let acts = [];
 let file = null;
 globalThis.fetch = async (url) => (String(url).includes('intervals.icu') ? { ok: true, status: 200, json: async () => acts, arrayBuffer: async () => file } : { ok: false });
@@ -16,7 +17,7 @@ storage.set(ICU_KEY, JSON.stringify({ athlete: '0', key: 'made-up' }));
 const T0 = Date.parse('2026-12-21T13:30:00Z');
 mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: T0 });
 const SKEY = 'domestique:strength:v2';
-storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.js)
+storage.set(SKEY, JSON.stringify({ ...JSON.parse(storage.get(SKEY) ?? '{}'), usual: { at: 0, weights: {} } })); // asked before (usual-ui.ts)
 await import('../../src/strength/main.js');
 
 const $ = (id) => byId[id];

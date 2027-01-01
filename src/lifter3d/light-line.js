@@ -1,5 +1,5 @@
 /**
- * Light in the room beside him: every mark there is (drawn.js says when). It says two things, and the shape says which, never a color:
+ * Light in the room beside him: every mark there is (drawn.ts says when). It says two things, and the shape says which, never a color:
  *   go      it moves: go this way, at this pace. A bright head with a tail, a moment ahead of the weight or the joint, on a thin line that is there on the way out and gone on the way home
  *   lands   it holds still, on the floor: be here. Where a knee comes down, how wide the feet stand
  * So there is no arrow, no second line for the way back, no stroke for where it stops, no frame round him; and while he holds, no light runs. It lies behind him or beside him, hidden by his body and
@@ -10,7 +10,7 @@
  *       of, off   what it runs ahead of ('weight' or a joint) and metres from there to where it lies: farther from the camera than what it goes with, or beside it
  *       home      false: no light on the way home, where it would come out from behind him
  *       lands     lines on the floor, metres in the room; say: the words, under a place, while the rep is past `from`
- *   still(pts, ink, wide)     a light that holds still, for whoever draws one of his own (way-in/scene.js)
+ *   still(pts, ink, wide)     a light that holds still, for whoever draws one of his own (way-in/scene.ts)
  *   makeLight(scene).draw(strokes, from)     puts them in the room
  */
 import * as T from './vendor/three.js';
@@ -73,7 +73,7 @@ function picture(look) {
 const MOST = 80;
 /** Bands and dots turned to the camera, out of a pool. draw([{ pts, wide, ink, look }], from) */
 export function makeLight(scene) {
-  const maps = {}, pool = {};
+  const maps        = {}, pool        = {};
   const one = (look) => {
     const g = new T.BufferGeometry(), index = []; for (let i = 0; i < MOST - 1; i++) { const a = i * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     for (const [name, size] of [['position', 3], ['uv', 2], ['color', 4]]) g.setAttribute(name, new T.BufferAttribute(new Float32Array(MOST * 2 * size), size)); g.setIndex(index);
@@ -90,7 +90,7 @@ export function makeLight(scene) {
     m.geometry.setDrawRange(0, (n - 1) * 6); p.needsUpdate = uv.needsUpdate = color.needsUpdate = true;
   };
   return { draw(strokes, from) {
-    const used = {}; strokes.forEach((s, i) => { const list = (pool[s.look] ??= []), n = (used[s.look] = (used[s.look] ?? 0) + 1), m = (list[n - 1] ??= one(s.look)); m.visible = true; m.renderOrder = 4 + i / 100; lay(m, s, from); });
+    const used        = {}; strokes.forEach((s, i) => { const list = (pool[s.look] ??= []), n = (used[s.look] = (used[s.look] ?? 0) + 1), m = (list[n - 1] ??= one(s.look)); m.visible = true; m.renderOrder = 4 + i / 100; lay(m, s, from); });
     for (const [look, list] of Object.entries(pool)) list.forEach((m, i) => { if (i >= (used[look] ?? 0)) m.visible = false; });
   } };
 }

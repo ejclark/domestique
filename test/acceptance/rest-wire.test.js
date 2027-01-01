@@ -16,7 +16,7 @@ import { DAYS } from '../../src/strength/program.js';
 import { HOLD_SEC } from '../../src/strength/buddy.js';
 
 const LIFTS = Object.keys(ROUNDS), dt = 1 / 30;
-const film = (ex, o) => filmRounds(ex, { room: 90, ...o }, roundsOf);
+const film = (ex, o ) => filmRounds(ex, { room: 90, ...o }, roundsOf);
 const css = (f) => readFileSync(new URL(`../../${f}.css`, import.meta.url), 'utf8');
 
 test('Q: "Is what he does what it says?" On every lift of the easy day he does each step of the list, in its order and its words', () => {

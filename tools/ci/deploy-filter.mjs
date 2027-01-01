@@ -2,7 +2,7 @@
 /**
  * Does this push to main change the live site? (docs/adr/0009)
  *
- *   node tools/ci/deploy-filter.mjs --sha <full sha> --url <site url>
+ *   node tools/ci/deploy-filter.mts --sha <full sha> --url <site url>
  *
  * Prints `deploy=true|false` and `reason=...` lines for $GITHUB_OUTPUT.
  * Compares the pushed commit against what is live (the site's version.json),
@@ -24,11 +24,9 @@ export const isDocsPath = (path) => DOCS_ONLY.some((re) => re.test(path));
 
 /**
  * Decide from the live version and a GitHub compare (live...pushed).
- * @param {string|null} live short sha the site says it serves
- * @param {{status?: string, files?: {filename: string, previous_filename?: string}[]}|null} cmp
- * @returns {{deploy: boolean, reason: string}}
- */
-export function decide(live, cmp) {
+ * @param live short sha the site says it serves
+ * */
+export function decide(live             , cmp                                                                                  )                                    {
   if (!live) return { deploy: true, reason: 'live version unknown' };
   if (!cmp || cmp.status !== 'ahead') return { deploy: true, reason: `compare with live ${live}: ${cmp?.status ?? 'failed'}` };
   const files = (cmp.files ?? []).flatMap((f) => [f.filename, f.previous_filename]).filter(Boolean);

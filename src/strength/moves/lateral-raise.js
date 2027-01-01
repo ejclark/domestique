@@ -1,8 +1,8 @@
 /**
- * Dumbbell lateral raise, standing, drawn from the front (figure-views.js:
+ * Dumbbell lateral raise, standing, drawn from the front (figure-views.ts:
  * the arms move out to the sides, which a side view can't show). Set up is
  * where the light dumbbells sit (beside your feet), then two steps:
- * squat down to them, knees bent and back flat (side view, figure-g4.js; fix list
+ * squat down to them, knees bent and back flat (side view, figure-g4.ts; fix list
  * r7), then stand tall with soft knees (front view); the Finish card sets
  * them back the same way
  * (fix list r4: a way in and a way out, drawn). The rep starts at the
@@ -13,14 +13,14 @@
  * shoulder height, a touch higher than the hands (r4: "lead with the
  * elbows" drawn, not only said). Move file format: docs/strength-moves.md.
  * Cues are standard coaching cues, not trial results (no source in
- * sources.js covers form).
+ * sources.ts covers form).
  */
 import { leg, arm, dumbbell } from '../figure.js';
 import { dbEnd, planeInset, shrug } from '../figure-arms.js';
 import { dbFloorPick } from '../figure-g4.js';
 
 const legs = { near: leg([113, 175.5], 20, -1), far: leg([87, 175.5], 160, 1) };
-// bend 0 (figure-views.js): the arm drawn straight from shoulder to hand, shortened as it points a
+// bend 0 (figure-views.ts): the arm drawn straight from shoulder to hand, shortened as it points a
 // little toward you. Start uses it, so the looping rep (which keeps Start's bend) never folds the
 // elbows mid-way; the still Top and Down cards show the soft bend.
 const stand = (near, far, b = 1) => ({ hip: [100, 100], lean: 0, head: 0, legs, arms: { near: arm(near, -b), far: arm(far, b) } });

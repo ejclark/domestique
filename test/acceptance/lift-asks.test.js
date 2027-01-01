@@ -1,11 +1,12 @@
 /**
  * "The coach asks me something and the screen shows nothing I can press." Whatever it asks out loud stands on the screen too, big, with
- * a tap for each answer, and the tap ends the same as the word (buddy-asks.js). Made-up numbers only.
+ * a tap for each answer, and the tap ends the same as the word (buddy-asks.ts). Made-up numbers only.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gym } from '../strength/buddy-gym.js';
-import { likely, TANK_MS } from '../../src/strength/buddy-asks.js';
+import { TANK_MS } from '../../src/strength/buddy-asks.js';
+import { likely } from '../../src/strength/short-set.js';
 import { questionOf } from '../../src/strength/ask-ui.js';
 import { endWords } from '../../src/strength/still-ui.js';
 import { handsFree } from '../../src/strength/hands-free.js';
@@ -15,7 +16,7 @@ import { resolveDay } from '../../src/strength/program.js';
 const known = resolveDay('u4a', { kit, told: { 'db-bench': 35, row: 40 } });
 const guessed = resolveDay('u4a', { kit });
 /** On to a working set of a workout; quick: how long that set then takes, s. */
-async function rested({ workout = known, superset = false, quick = null, n = 0 } = {}) {
+async function rested({ workout = known, superset = false, quick = null, n = 0 }                                                                 = {}) {
   const g = gym({ workout, superset, warmup: true, key: null });
   await g.wait(14);
   let work = -1;
@@ -69,7 +70,7 @@ test('Q: "Did you get them all?" Can I press it, and how many if not?', async ()
   await g.wait(7);
   const { reps } = last(g);
   assert.ok(g.spoken.some((s) => s.text === 'Did you get them all?'));
-  assert.equal(view(g).ask.line, `Last set: did you get all ${reps}?`);
+  assert.equal(view(g).ask.line, `Last set: all ${reps}?`);
   assert.ok(g.buddy.tapped('no'));
   await g.wait(3);
   assert.equal(g.spoken.at(-1).text, 'How many did you get?');
@@ -95,27 +96,31 @@ test('Q: "How many more could you have done?" Can I press it, and does it go by 
     return g;
   };
   const g = await find();
-  assert.match(g.spoken.at(-1).text, /How many (more could you have done|were left on each)\?/);
-  assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['0', '1', '2', '3', '4+']);
+  assert.equal(view(g).ask.line, 'How many more could you have done?');
+  assert.doesNotMatch(g.spoken.at(-1).text, /How many/, 'on the screen at once');
+  const out = await find();
+  for (let k = 0; k < 40 && !/How many/.test(out.spoken.at(-1).text); k += 1) await out.wait(1);
+  assert.match(out.spoken.at(-1).text, /How many (more could you have done|were left on each)\?/, 'and out loud once they have their breath');
+  assert.deepEqual(view(g).ask.buttons.map(([, label]) => label), ['2+ short', '1 short', '0', '1', '2', '3', '4+'], 'a set cut short has an answer too');
   const row = last(g);
   assert.ok(g.buddy.tapped('r2'));
   assert.equal(row.rir, 2);
   const quiet = await find();
-  await quiet.wait(TANK_MS / 1000 + 1);
+  await quiet.wait((2 * TANK_MS) / 1000 + 5); // once on the screen, and once more as it is said
   assert.equal(view(quiet).ask, null);
 });
 
 test('Q: It asks about two lifts at once. Can I press both?', async () => {
   const g = await rested({ workout: guessed, superset: true, n: 1 });
   for (let k = 0; k < 60 && view(g).ask?.id !== 'tank'; k += 1) await g.wait(1);
-  if (!/on each/.test(g.spoken.at(-1).text)) return assert.fail(`it asked ${g.spoken.at(-1).text}`);
+  assert.match(view(g).ask.line, /: how many more\?$/, 'it names the lift');
   const [a, b] = g.session.log.slice(-2);
   const first = view(g).ask.line;
   assert.ok(g.buddy.tapped('r1'));
-  assert.equal(a.rir, 1);
+  assert.deepEqual([a.rir, b.rir], [null, 1], 'the one just done first');
   assert.notEqual(view(g).ask.line, first, 'then the other one');
   assert.ok(g.buddy.tapped('r3'));
-  assert.equal(b.rir, 3);
+  assert.equal(a.rir, 3);
   assert.equal(view(g).ask, null);
 });
 
@@ -130,14 +135,14 @@ test('Q: "Pounds or reps?" Can I press it?', async () => {
   assert.notEqual(view(g).ask?.id, 'unit', 'answered, and gone');
 });
 
-test('Q: The set is counted through and it asks "Through?" Is there a button?', async () => {
+test('Q: The set is counted through and it asks "Rest now?" Is there a button?', async () => {
   const g = await rested();
   for (let k = 0; k < 40 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(2); }
   await g.wait(30);
   g.buddy.countedOut();
   await g.wait(3);
-  assert.match(g.spoken.at(-1).text, /Through\?$/);
-  assert.equal(view(g).setAsk, 'Through?');
+  assert.match(g.spoken.at(-1).text, /Rest now\?$/);
+  assert.equal(view(g).setAsk, 'Rest now?');
   assert.equal(handsFree({ phase: 'set', hears: true, touchedAt: null, now: 0, asks: true }).buttons, true);
   assert.equal(handsFree({ phase: 'set', hears: true, touchedAt: null, now: 0 }).buttons, false, 'and none while nothing is asked');
   await g.say('done');
@@ -175,7 +180,7 @@ test('Q: Is there any question I only hear? Not in a whole workout, answered or 
         await g.say('done');
         await go(1);
       } else {
-        await go(k % 4 ? 40 : 12);
+        await go(k % 5 ? 55 : 12);
         if (k % 7 === 0 && g.session.phase === 'rest') { await g.say('seventeen'); await go(3); await g.say('reps'); }
         if (g.session.phase !== 'set') await g.say('ready');
       }

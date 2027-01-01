@@ -1,7 +1,7 @@
 /**
- * Expert-mode riders (render.mjs --mode expert) name friction with a
- * Nielsen heuristic and severity; score.mjs must ignore it for pass and
- * ease, and friction.mjs must rank it across riders, worst first.
+ * Expert-mode riders (render.mts --mode expert) name friction with a
+ * Nielsen heuristic and severity; score.mts must ignore it for pass and
+ * ease, and friction.mts must rank it across riders, worst first.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -21,7 +21,7 @@ export const WORKOUT = { name: 'Day T', items: [
 /** A Claude answer with every field. */
 export const says = (say, more = {}) => ({ text: JSON.stringify({ say, sets: [], weight: 'same', act: 'none', ...more }), usage: { input_tokens: 900, output_tokens: 60 } });
 
-export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null } = {}) {
+export function gym({ technique = null, teach = () => false, fresh = () => false, turned = () => false, key = 'k', reply = () => says('Fair enough.'), replyMs = 1000, workout = WORKOUT, superset = false, warmup = false, mic = true, kit = DEFAULT_KIT, at = 1_000_000, history, hurt = null, room = false, check = null, afterGear = undefined, ears = undefined }                                                                                                                                                                                                                                                                                                                                                                = {}) {
   let t = at;
   const now = () => t;
   const spoken = []; // { at, text, cut }
@@ -45,7 +45,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
   const g = { spoken, calls, storage, log, session, events, stopped: 0 };
   const limits = new Limits({ session, kit, workout, history, sore: hurt?.sore ?? [] });
   g.limits = limits;
-  const b = new Buddy({
+  const b = new Buddy({ afterGear, ears,
     technique, teach, fresh, turned, limits, hurt, session, name: workout.name, kit, voice, echo: new Echo({ now }), log, now, room, check: check?.(session) ?? null, getKey: () => key, play,
     ask: (k, turn) => new Promise((ok) => { const body = buddyRequest(turn); calls.push({ at: t, key: k, body }); due.push({ at: t + replyMs, go: () => ok(reply(body, calls.length)) }); }),
     onStart: () => play(session.start(t)), onStop: () => { g.stopped += 1; },
@@ -66,7 +66,7 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
     }
   };
   /** Say a line: words come in as they're spoken, then the whole line lands 0.6 s after the last word. */
-  const say = async (text, { conf = 0.95, settle = 0.75 } = {}) => {
+  const say = async (text, { conf = 0.95, settle = 0.75 }                                     = {}) => {
     const w = text.split(' ');
     let over = false;
     for (let i = 0; i < w.length; i += 2) {

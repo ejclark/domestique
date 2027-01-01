@@ -2,7 +2,7 @@
 /**
  * Can everybody read the looks of looks.json, and tell their meanings apart? Every number is taken as ordinary eyes see it and as the three
  * common kinds of color blindness do (protan, deutan, tritan), and brightness once more in plain gray, where shape and words have to do the rest.
- *   node tools/palette/check.mjs [--json]
+ *   node tools/palette/check.mts [--json]
  */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -20,9 +20,9 @@ export const NEED = { words: 4.5, shape: 3, paint: 5, color: 30, ordinary: 20, b
 const round = (v) => Math.round(v * 10) / 10;
 const colorOf = (c) => Math.hypot(...lab(c).slice(1));
 
-/** @param {object} l one look, whole @returns {object} every number, and what falls short */
-export function measure(l) {
-  const short = [], reads = {}, paint = {}, apart = {}, ride = {};
+/** @param l one look, whole @returns every number, and what falls short */
+export function measure(l       )        {
+  const short = [], reads        = {}, paint        = {}, apart        = {}, ride        = {};
   const need = (ok, words) => { if (!ok) short.push(words); };
   const seen = (f) => Object.fromEntries(Object.entries(EYES).map(([eye, see]) => [eye, round(f(see))]));
   const all = (k, what, least) => { for (const [eye, v] of Object.entries(what)) need(v >= least, `${k}, ${eye}: ${v}, needs ${least}`); return what; };

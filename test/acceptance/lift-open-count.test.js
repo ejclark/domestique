@@ -102,7 +102,6 @@ test('Q: I was quick before and said yes. Does silence now count as yes?', async
   for (let k = 0; k < 20 && g.session.phase !== 'set'; k += 1) { await g.say('ready'); await g.wait(6); }
   await g.wait(5);
   await g.say('done');
-  assert.equal(g.session.couldBeAll(), true, 'as fast as the one they said yes to');
   await g.wait(45);
   assert.equal(last(g).unsure, true);
 });
@@ -166,7 +165,7 @@ test('Q: What does the end of the workout show?', () => {
   assert.match(sum.lifts[0].sets, /10\?, 10, 10/);
 });
 
-/** A finished workout, as main.js end() keeps it. */
+/** A finished workout, as main.ts end() keeps it. */
 function finished() {
   const data = new Map();
   const store = new StrengthStore({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) });

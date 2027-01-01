@@ -7,6 +7,9 @@ import { readFileSync } from 'node:fs';
 export const html = readFileSync(new URL('../../strength.html', import.meta.url), 'utf8');
 
 export class El {
+                                                                                                                     
+                                                                                                                  
+                                          
   constructor(tag, attrs = {}) {
     this.tagName = tag.toUpperCase();
     this.children = [];
@@ -35,7 +38,7 @@ export class El {
   all() { return [this, ...this.children.filter((c) => typeof c !== 'string').flatMap((c) => c.all())]; }
 }
 
-export const byId = {};
+export const byId        = {};
 export const extra = [];
 for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map((a) => [a[1], a[2] ?? '']));
@@ -44,7 +47,10 @@ for (const m of html.matchAll(/<(\w+)([^>]*)>/g)) {
   if (attrs.id) byId[attrs.id] = e;
   else extra.push(e);
 }
+/** A device whose lifter has the warm-up switched off, also when it is emptied: it has tests of its own. */
 export const storage = new Map();
+storage.clear = () => { Map.prototype.clear.call(storage); storage.set('domestique:strength:warm-up', 'off'); };
+storage.clear();
 globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) };
 globalThis.document = {
   getElementById: (id) => byId[id] ?? null,
@@ -56,8 +62,8 @@ globalThis.document = {
   visibilityState: 'visible',
 };
 
-/** "No" to "Anything hurting?", once it has settled on the screen. @param {{timers: {tick: (ms: number) => void}}} mock */
-export function nothingHurts(mock) {
+/** "No" to "Anything hurting?", once it has settled on the screen. */
+export function nothingHurts(mock                                        ) {
   mock.timers.tick(700);
   byId['ask-box'].all().find((e) => e.tagName === 'BUTTON' && e.textContent === 'No')?.click();
 }

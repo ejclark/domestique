@@ -1,4 +1,4 @@
-/** A fake speech engine and clock for the voice queue tests (voice.js createSpeaker). */
+/** A fake speech engine and clock for the voice queue tests (voice.ts createSpeaker). */
 import { createSpeaker } from '../../src/voice.js';
 
 /** A fake speechSynthesis that plays one utterance at a time, as browsers do. */

@@ -1,4 +1,4 @@
-/** The shared push (tools/ci/push.mjs, ADR 0048): it pushes a branch, never main; untracked code and conflicts stop it. */
+/** The shared push (tools/ci/push.mts, ADR 0048): it pushes a branch, never main; untracked code and conflicts stop it. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { untrackedCode, branchProblem } from '../../tools/ci/push.mjs';
@@ -16,7 +16,7 @@ test('main and a detached HEAD are refused by name; a work branch is not', () =>
 });
 
 /*
- * P-294: a conflict with main used to crash push.mjs with a stack trace and
+ * P-294: a conflict with main used to crash push.mts with a stack trace and
  * leave the repo half done. Now it aborts, names the files, and exits 1. A temp origin and two clones that edit the same line.
  */
 import { execFileSync, spawnSync } from 'node:child_process';

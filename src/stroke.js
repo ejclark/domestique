@@ -23,11 +23,9 @@ let sends = null;
 
 /**
  * Remember the latest stroke angles and which fields the pedals send.
- * @param {object|null} stroke from parseCyclingPower
- * @param {string[]} fields
- * @param {number} now
- */
-export function noteStroke(stroke, fields, now = Date.now()) {
+ * @param stroke from parseCyclingPower
+ * */
+export function noteStroke(stroke            , fields          , now         = Date.now()) {
   if (stroke) {
     last = stroke;
     lastAt = now;
@@ -37,28 +35,24 @@ export function noteStroke(stroke, fields, now = Date.now()) {
 
 /**
  * A point on the crank circle (100 by 100 box) at a crank angle.
- * @param {number} deg
- * @returns {[number, number]}
- */
-export function crankPoint(deg) {
+ * */
+export function crankPoint(deg        )                   {
   const a = (deg * Math.PI) / 180;
   return [50 + R * Math.sin(a), 50 - R * Math.cos(a)];
 }
 
 /**
  * SVG path for the arc from one crank angle forward to another.
- * @param {number} from
- * @param {number} to
- */
-export function arcPath(from, to) {
+ * */
+export function arcPath(from        , to        ) {
   const sweep = (((to - from) % 360) + 360) % 360;
   const [x0, y0] = crankPoint(from);
   const [x1, y1] = crankPoint(to);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 ${sweep > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
 
-/** Plain words for the fields a power meter sends. @param {string[]|null} fields */
-export function sendsText(fields) {
+/** Plain words for the fields a power meter sends. */
+export function sendsText(fields               ) {
   if (!fields) return 'Stroke angles show here if your pedals send them.';
   const names = { 'pedal-balance': 'balance', 'crank-revs': 'cadence', 'accumulated-torque': 'torque' };
   const got = fields.map((f) => names[f]).filter(Boolean);
@@ -68,17 +62,16 @@ export function sendsText(fields) {
 /**
  * The stroke chip's words: where the push peaks, and whether that's in the
  * usual range, so the number has something to be judged against.
- * @param {number|undefined} angle
- */
-export function strokeNote(angle) {
+ * */
+export function strokeNote(angle                  ) {
   if (angle === undefined) return 'pedal stroke';
   const [lo, hi] = PEAK_GUIDE;
   const verdict = angle >= lo && angle <= hi ? 'in the usual range' : angle > hi ? 'later than most' : 'earlier than most';
   return `push peaks ${angle}° past top · ${verdict} (${lo}–${hi}°)`;
 }
 
-/** Draw the crank circle (once a second, from the hero renderer). @param {number} now */
-export function renderStroke(now = Date.now()) {
+/** Draw the crank circle (once a second, from the hero renderer). */
+export function renderStroke(now         = Date.now()) {
   const svg = $('m-stroke');
   const chip = $('chip-stroke');
   const note = $('m-stroke-note');
@@ -108,10 +101,8 @@ export function renderStroke(now = Date.now()) {
 /**
  * Made-up stroke angles for the demo ride: the peak drifts late when the
  * rider grinds a low cadence.
- * @param {number} sec
- * @param {number|null} rpm
- */
-export function demoStroke(sec, rpm) {
+ * */
+export function demoStroke(sec        , rpm             ) {
   const late = rpm && rpm < 75 ? 30 : 0;
   return {
     maxAngle: Math.round(100 + late + 6 * Math.sin(sec / 7)),

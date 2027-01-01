@@ -3,10 +3,10 @@
  * Pixel riders, step 1: phone screenshots of each task's screen state, taken
  * from the real app (ride.html served from this checkout) in headless
  * Chrome, so blind riders can answer the same tasks from images instead of
- * the text render (tools/ux-eval/render.mjs), which can't show hierarchy,
+ * the text render (tools/ux-eval/render.mts), which can't show hierarchy,
  * colour jobs, size, contrast or crowding.
  *
- *   node tools/pixel-eval/shoot.mjs [--ids live-01,live-03] [--out dir] [--themes day,night] [--bank tasks.json]
+ *   node tools/pixel-eval/shoot.mts [--ids live-01,live-03] [--out dir] [--themes day,night] [--bank tasks.json]
  *
  * Writes <out>/<task>-<theme>.png (412 × 915 CSS px at DPR 2.625, Pixel 6
  * Chrome) and <out>/manifest.json: per shot the state, the ride clock, the
@@ -15,7 +15,7 @@
  * (not committed). Without Chrome it prints a "skipped" line and exits 0,
  * like npm run e2e; exits 1 when a shot fails.
  *
- * How a state is reached, with no change to app code: harness.mjs seeds
+ * How a state is reached, with no change to app code: harness.mts seeds
  * localStorage (profile, mode, workout, theme, view, two known sensors),
  * fakes Web Bluetooth and speech, and runs the page on virtual time; the
  * ride is a replay rider (same persona and seed as the text screens) feeding
@@ -39,7 +39,7 @@ import { harnessSource } from './harness.mjs';
 /** The first five, proven end to end before breadth. */
 export const STARTER_IDS = ['live-01', 'live-03', 'live-08', 'live-10', 'live-11'];
 export const THEMES = ['day', 'night'];
-/** The owner's phone, the primary test device: Pixel 6 in Chrome (Web Bluetooth's home; tools/e2e/devices.mjs). */
+/** The owner's phone, the primary test device: Pixel 6 in Chrome (Web Bluetooth's home; tools/e2e/devices.mts). */
 export const VIEWPORT = PIXEL_6.metrics;
 const UA = PIXEL_6.userAgent;
 /** Virtual time at load: 5 PM Central on Dec 18, 2026, the text screens' day. */
@@ -52,17 +52,15 @@ export const START_STATES = ['live', 'quiet'];
 /**
  * After-ride summaries the harness can ride (P-338): a strap-only hour, the pedals paired but silent, coached
  * by heart rate, stopped and the summary scrolled into view. A replay rider, so its numbers are close to the
- * text screens' made-up ride (sample-rides.js strapOnlyRide), not equal: grade by the key's meaning.
+ * text screens' made-up ride (sample-rides.ts strapOnlyRide), not equal: grade by the key's meaning.
  */
 export const SUMMARY_RIDES = { strap: { plan: 'steady', mode: 'hr', persona: 'steady', at: 3600, quiet: ['power'] } };
 
 /**
  * Pick the tasks to shoot and say why any are left out.
- * @param {{tasks: object[]}} bank
- * @param {string[]} [ids] default STARTER_IDS
- * @returns {{tasks: object[], skipped: Array<{id: string, why: string}>}}
- */
-export function selectTasks(bank, ids = STARTER_IDS) {
+ * @param ids default STARTER_IDS
+ * */
+export function selectTasks(bank                  , ids           = STARTER_IDS)                                                              {
   const tasks = [];
   const skipped = [];
   for (const id of ids) {
@@ -85,24 +83,23 @@ export function selectTasks(bank, ids = STARTER_IDS) {
 }
 
 /**
- * The live state with the text screens' defaults filled in (screens.mjs liveScreen), on the view a ride opens on.
- * view: a view id (views.js), or 'workout' as the bank names that one.
- * @param {object} state a task's state
+ * The live state with the text screens' defaults filled in (screens.mts liveScreen), on the view a ride opens on.
+ * view: a view id (views.ts), or 'workout' as the bank names that one.
+ * @param state a task's state
  */
-export function liveState(state) {
+export function liveState(state       ) {
   const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'overview', seed = 7, heart } = state;
-  return { plan, mode, persona, at, profile, view, seed, ...(heart ? { heart } : {}) }; // heart: a hot heart the task asks for (screens.mjs)
+  return { plan, mode, persona, at, profile, view, seed, ...(heart ? { heart } : {}) }; // heart: a hot heart the task asks for (screens.mts)
 }
 
-/** One key per distinct state, so two tasks on the same screen share one ride. @param {object} state */
-export const stateKey = (state) => JSON.stringify(liveState(state));
+/** One key per distinct state, so two tasks on the same screen share one ride. */
+export const stateKey = (state       ) => JSON.stringify(liveState(state));
 
 /**
  * A task's state as the harness drives it: the live state with its defaults; on the start screen the
  * two sensors' states over the new rider's numbers; after a ride, the ride its summary comes from.
- * @param {{screen: string, state: object}} task
- */
-export function screenState(task) {
+ * */
+export function screenState(task                                ) {
   const st = task.state ?? {};
   if (task.screen === 'start') return { plan: 'vo2', mode: 'power', profile: st.profile ?? 'new', hr: st.hr, power: st.power };
   if (task.screen === 'summary') return { ...SUMMARY_RIDES[st.ride], profile: st.profile ?? 'owner', ride: st.ride };
@@ -111,11 +108,9 @@ export function screenState(task) {
 
 /**
  * localStorage seeds that put the app in this state before it boots.
- * @param {object} state a task's state
- * @param {'day'|'night'} theme
- * @returns {Record<string, string>}
- */
-export function seedStorage(state, theme) {
+ * @param state a task's state
+ * */
+export function seedStorage(state       , theme               )                         {
   const s = liveState(state);
   const p = PROFILES[s.profile];
   const anchors = { hr: p.maxHr, power: p.ftp, ...(p.lthr ? { lthr: p.lthr } : {}) };
@@ -132,8 +127,8 @@ export function seedStorage(state, theme) {
   };
 }
 
-/** What the harness rides: persona, plan, second, profile numbers and the coached band. @param {object} state */
-export function rideSpec(state) {
+/** What the harness rides: persona, plan, second, profile numbers and the coached band. */
+export function rideSpec(state       ) {
   const s = liveState(state);
   const p = PROFILES[s.profile];
   return { at: s.at, persona: s.persona, seed: s.seed, plan: s.plan, mode: s.mode, ftp: p.ftp, maxHr: p.maxHr, lthr: p.heartLthr, heart: s.heart ?? {}, band: DEFAULT_BAND[s.mode] };
@@ -142,10 +137,8 @@ export function rideSpec(state) {
 /**
  * The shots to take: one ride per distinct state and theme, each written
  * under every task that uses it.
- * @param {object[]} tasks @param {string[]} themes
- * @returns {Array<{key: string, theme: string, state: object, files: string[], tasks: string[]}>}
- */
-export function shotPlan(tasks, themes = THEMES) {
+ * */
+export function shotPlan(tasks         , themes           = THEMES)                                                                                      {
   const out = new Map();
   for (const t of tasks) {
     for (const theme of themes) {
@@ -162,20 +155,18 @@ export function shotPlan(tasks, themes = THEMES) {
 
 /**
  * Which of a task's evidence groups show in the page's text (one alternative
- * per group, case-insensitive), as tools/ux-eval/evidence.mjs checks the text render.
- * @param {object} task @param {string} text the page's visible text
- * @returns {{ok: boolean, missing: string[][]}}
- */
-export function evidenceOn(task, text) {
+ * per group, case-insensitive), as tools/ux-eval/evidence.mts checks the text render.
+ * @param text the page's visible text
+ * */
+export function evidenceOn(task       , text        )                                     {
   const missing = (task.evidence ?? []).filter((group) => !group.some((re) => new RegExp(re, 'i').test(text)));
   return { ok: missing.length === 0, missing };
 }
 
 /**
  * The manifest: what was shot, from which commit, and how each shot checked.
- * @param {{commit: string, tasks: object[], skipped: object[], shots: object[]}} o
- */
-export function manifest({ commit, tasks, skipped, shots }) {
+ * */
+export function manifest({ commit, tasks, skipped, shots }                                                                    ) {
   return {
     version: 1,
     commit,
@@ -285,7 +276,7 @@ async function shoot(cdp, base, shot, out) {
   try {
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-    const s = (m, p) => cdp.send(m, p, sessionId);
+    const s = (m, p ) => cdp.send(m, p, sessionId);
     const errors = [];
     cdp.listeners.push((m) => {
       if (m.sessionId === sessionId && m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description?.split('\n')[0] ?? m.params.exceptionDetails?.text ?? 'error');
@@ -327,7 +318,7 @@ async function shoot(cdp, base, shot, out) {
 const STOP_AND_SHOW = `(async () => { const b = document.getElementById('start');
   b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await window.__px.advance(1300, 50);
   b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await window.__px.advance(1500, 50);
-  document.querySelector('[data-finish-act="story"]')?.click(); // the finish screen comes first (src/finish.js)
+  document.querySelector('[data-finish-act="story"]')?.click(); // the finish screen comes first (src/finish.ts)
   document.getElementById('summary')?.scrollIntoView({ behavior: 'instant', block: 'start' }); await window.__px.advance(300, 16);
   return { clock: document.getElementById('clock')?.textContent ?? null, heard: [] }; })()`;
 
@@ -363,9 +354,8 @@ async function pool(items, n, fn) {
 
 /**
  * Shoot the selected tasks.
- * @param {{ids?: string[], out?: string, themes?: string[], bank?: string, chrome?: string|null, concurrency?: number}} o
- */
-export async function shootAll({ ids, out = fileURLToPath(new URL('./out/', import.meta.url)), themes = THEMES, bank: bankFile, chrome = findChrome(), concurrency = 4 } = {}) {
+ * */
+export async function shootAll({ ids, out = fileURLToPath(new URL('./out/', import.meta.url)), themes = THEMES, bank: bankFile, chrome = findChrome(), concurrency = 4 }                                                                                                               = {}) {
   if (!chrome) return { skipped: 'no Chrome found (install Chrome or set CHROME=/path/to/chrome); nothing was shot' };
   const bank = loadBank(bankFile ? resolve(bankFile) : undefined);
   const { tasks, skipped } = selectTasks(bank, ids);

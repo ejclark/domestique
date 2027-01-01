@@ -1,18 +1,18 @@
 /**
  * How the lifter is doing beside the lifts: how hard each workout was (1 to 10; until
- * Dec 25 the question was energy, 1 to 5, and those answers stay as they are), tape readings, and what hurt before a workout (hurt-ask.js). Kept in a value of its
+ * Dec 25 the question was energy, 1 to 5, and those answers stay as they are), tape readings, and what hurt before a workout (hurt-ask.ts). Kept in a value of its
  * own on this phone, and nowhere else: not in the lifts' value or their rows, because rows are copied online once signed in
- * (home/sync.js). saved-keys.js marks the name as one that never travels, and test/strength/body-log.test.js holds it to that.
+ * (home/sync.ts). saved-keys.ts marks the name as one that never travels, and test/strength/body-log.test.ts holds it to that.
  *
  *   { hard: [{ at, n }], energy: [{ at, n }], tape: [{ day: '2026-01-31', arm, chest }], hurt: [{ at, where: { arms: 'load' } }] }
  *   at: the workout's own start, or when they answered; inches; where: {} is "nothing hurts"; oldest first
  */
-import { K } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { AREAS } from './areas.js';
 
 /** The ends of the energy scale in words. Our own scale, for comparing with yourself; not from a study. */
 export const ENERGY = { low: 'Drained', high: 'Charged', steps: [1, 2, 3, 4, 5] };
-/** How hard a workout was, in words at its ends: the usual effort scale after a session, 1 to 10 (finish/hard.js). */
+/** How hard a workout was, in words at its ends: the usual effort scale after a session, 1 to 10 (finish/hard.ts). */
 export const HARD = { low: 'Easy', high: 'All I had', steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
 /** What a tape can read on a grown-up, inches: outside it, it is a slip of the thumb or centimetres. */
 export const TAPE_RANGE = { arm: [7, 30], chest: [25, 75] };
@@ -24,8 +24,7 @@ const HOWS = ['move', 'load', 'rest'];
 const list = (v) => (Array.isArray(v) ? v : []);
 const inRange = (part, v) => Number.isFinite(v) && v >= TAPE_RANGE[part][0] && v <= TAPE_RANGE[part][1];
 
-/** @param {Storage} storage @returns {{hard: {at: number, n: number}[], energy: {at: number, n: number}[], tape: {day: string, arm?: number, chest?: number}[], hurt: {at: number, where: Record<string, string>}[]}} */
-export function readBody(storage) {
+export function readBody(storage         )                                                                                                                                                                                 {
   let v = null;
   try {
     v = JSON.parse(storage.getItem(K.liftBody) ?? 'null');
@@ -39,8 +38,8 @@ export function readBody(storage) {
   };
 }
 
-/** Changed and read back. @returns {boolean} whether it is on the phone */
-function edit(storage, change) {
+/** Changed and read back. @returns whether it is on the phone */
+function edit(storage, change)          {
   try {
     const text = JSON.stringify(change(readBody(storage)));
     storage.setItem(K.liftBody, text);
@@ -64,9 +63,9 @@ export const clearHurt = (storage) => edit(storage, ({ hurt, ...v }) => v);
 
 /**
  * Why a reading can't be saved, in words, or null when it can. One part is enough.
- * @param {{day: string, arm?: number|null, chest?: number|null}} r @param {string} today the lifter's day, so a reading can't be from the future
+ * @param today the lifter's day, so a reading can't be from the future
  */
-export function tapeFault({ day, arm = null, chest = null }, today) {
+export function tapeFault({ day, arm = null, chest = null }                                                       , today        ) {
   if (!DAY.test(day ?? '')) return 'Pick the day you measured.';
   if (day > today) return 'That day hasn’t come yet.';
   if (arm === null && chest === null) return 'Type your arm, your chest, or both.';

@@ -31,7 +31,7 @@ test('director key: the kinds keep their published priorities and gaps', () => {
   });
 });
 
-for (const [kind, gap] of [['warn', 8000], ['nudge', 15000], ['report', 8000], ['info', 40000]]) {
+for (const [kind, gap] of [['warn', 8000], ['nudge', 15000], ['report', 8000], ['info', 40000]]         ) {
   test(`director key: a ${kind} waits exactly ${gap / 1000} s after the last line`, () => {
     const { d, at } = rig();
     d.say('Go', 'step'); // ends at 960 ms

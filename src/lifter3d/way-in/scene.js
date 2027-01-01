@@ -1,8 +1,9 @@
 /**
  * Getting into a lift, drawn: him, his dumbbells and the light on the floor, seen square from the side through a long lens, so that what lines up in the picture
- * lines up in the room. The film (tools/lifter3d/way-in.html) and the lesson in the app (../../strength/position-ui.js) draw with this. Needs three.js.
+ * lines up in the room. The film (tools/lifter3d/way-in.html) and the lesson in the app (../../strength/position-ui.ts) draw with this. Needs three.js.
  */
-import { makeStage, fit } from '../stage.js';
+import { makeStage } from '../stage.js';
+import { fit } from '../views.js';
 import { MAN_MS, coming, filmed } from '../who.js';
 import { loadBody } from '../body.js';
 import { loadLifts } from '../lifts/index.js';
@@ -47,10 +48,10 @@ function faded(g) {
 const only = (marks) => (marks?.side ? { side: marks.side.slice(0, 1), front: marks.front?.slice(0, 1) } : null);
 
 /**
- * @param {HTMLCanvasElement} canvas @param {string} id a lift of WAYS @param {{width: number, height: number, quality?: string, ratio?: number, lb?: number, view?: string, room?: number[], marks?: HTMLCanvasElement, font?: string, outfit?: string, man?: boolean, size?: string, wait?: number}} o
+ * @param id a lift of WAYS @param o
  *   room: what to leave free round him, shares of the picture [left, right, under, over]; marks: a canvas over his, for the few words beside a mark; font: theirs
  */
-export async function makeWay(canvas, id, { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), size = quality, wait = MAN_MS }) {
+export async function makeWay(canvas                   , id        , { width, height, quality = 'laptop', ratio, lb = 25, view = 'side', room = [0.06, 0.06, 0.13, 0.05], marks: top = null, font = 'system-ui, sans-serif', outfit = 'plain', man = filmed(), size = quality, wait = MAN_MS }                                                                                                                                                                                                                        ) {
   const his = coming(man, size);
   const body = await loadBody(), lift = (await loadLifts([id]))[id], stage = makeStage(canvas, body, { width, height, quality, outfit, ...(ratio && { ratio }) }), beam = makeLight(stage.scene);
   const { make, bench, bells: waits, lies = [], ahead = bench ? 'z' : 'x', views, looks } = WAYS[id], way = make(body, lift), step = Object.fromEntries((way.steps ?? []).map((s) => [s.id, s]));
@@ -63,7 +64,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   const mid = [0, 1, 2].map((a) => (Math.min(...keep.map((p) => p[a])) + Math.max(...keep.map((p) => p[a]))) / 2), from = views[view];
   const aim = (to, w, h, r) => fit({ from: mid.map((m, i) => m + to[i] * 9), to: [...mid], fov: from.fov }, keep, w / h, r), STOPS = 12;
   let cam, home, round = null; const seat = (w, h, r) => { cam = home = aim(from.way, w, h, r); round = null; }; seat(width, height, room);
-  /** The camera on its way from his side to the front of him (two-sides.js): he is as well in the picture at every stop of it, and it goes evenly between them. */
+  /** The camera on its way from his side to the front of him (two-sides.ts): he is as well in the picture at every stop of it, and it goes evenly between them. */
   const lookFrom = (turn) => {
     if (!turn) return home; round ??= Array.from({ length: STOPS + 1 }, (_, i) => (i ? aim(wayTo(i / STOPS, from.way[1]), W, H, share) : home));
     const n = Math.min(STOPS - 1, Math.floor(turn * STOPS)), u = turn * STOPS - n, [a, b] = [round[n], round[n + 1]]; return { ...a, from: a.from.map((v, i) => mix(v, b.from[i], u)), to: a.to.map((v, i) => mix(v, b.to[i], u)) };
@@ -73,7 +74,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   let dim = 0, left = 1; // dim: how far the waiting weights have stepped back; left: how much of it is there: it is never gone from one picture to the next
   /** That line, sec seconds after it began to come. */
   const step3 = (sec) => { const ink = marks ? left * smooth(0, 0.6, sec) : 0; return ink < 0.02 ? [] : [still(Array.from({ length: 25 }, (_, i) => [mix(marks.front, marks.back, i / 24), 0.012, z]), ink)]; };
-  // what is drawn beside him in the rep itself (../drawn.js), the same marks as in a workout: only the first of them, since he goes down once and stays
+  // what is drawn beside him in the rep itself (../drawn.ts), the same marks as in a workout: only the first of them, since he goes down once and stays
   const bare = perform(lift, body, { brace: false }), kept = new Map(), good = (k) => { if (!kept.has(k)) kept.set(k, bare.by(k)); return kept.get(k); };
   const hand = makeHand(id, { at: (name, k) => { const [d, j] = name.split('.'), { joints } = good(k); return [...(j ? joints[d][j] : joints[d])]; } }, only(LIGHTS[id]));
   let W = width, H = height, share = room, lit = false;
@@ -88,8 +89,8 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
   let turned = false, deep = 0, last = null;
   return {
     way, stage, marks, step,
-    /** @param {object} m way.at() or a lesson's at() @param {{lined?: number, empty?: boolean, mirrored?: boolean}} [o] lined: seconds since the line on the floor began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture; line: false: the line on the floor has done its work, and goes */
-    put(m, o = {}) {
+    /** @param m way.at() or a lesson's at() @param o lined: seconds since the line on the floor began; empty: no dumbbells anywhere; mirrored: the other foot in front; rep: he is in the rep, going down, and what is drawn beside him there stands in place of the line on the floor; by: ms since the last picture; line: false: the line on the floor has done its work, and goes */
+    put(m       , o                                                        = {}) {
       const { lined = 0, empty = false, mirrored = false, rep = false, by = 0, line: line_ = true } = o, solid = m.solid ?? (empty ? 0 : 1); last = [m, o];
       const solved = { ...m.solved, bells: m.bells }; turned = mirrored; stage.mirrored(mirrored);
       cam = lookFrom(m.sides?.turn ?? 0);
@@ -99,7 +100,7 @@ export async function makeWay(canvas, id, { width, height, quality = 'laptop', r
       for (const f of bellsOf) f(solid);
       gear.put(solved, m.k ?? 0); beam.draw([...ghosts(1 - solid), ...step3(lined), ...(pen?.strokes ?? [])], cam.from); stage.draw(solved, cam, { held: false }); const words = pen?.say?.show > 0.01 ? pen.say : null; said(words && way.rest && solid < 1 ? { ...words, at: [words.at[0], 0, way.rest.L.at[2] + 0.07] } : words); // under the weights that lie there, not on them
     },
-    /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.js). */
+    /** The picture that is up now, on a canvas of its own, words and all: what comes next is seen through it (position-ui.ts). */
     keep(into) {
       if (!last) return false; this.put(last[0], { ...last[1], by: 0 }); into.width = canvas.width; into.height = canvas.height; const x = into.getContext('2d');
       x.drawImage(canvas, 0, 0); if (top && lit) x.drawImage(top, 0, 0, into.width, into.height); hand?.clear(); deep = 0; return true;

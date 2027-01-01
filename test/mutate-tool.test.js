@@ -33,12 +33,12 @@ test('mutation tool: a test that pins both sides of every edge catches every pla
 test('mutation tool: a test that checks one easy value lets the edge bugs through', () => {
   const { out } = check("assert.equal(big(20), true); assert.equal(say(5), 'over two <b>');");
   assert.match(out, /caught 0 of 4 planted bugs \(0%\)/);
-  assert.match(out, /survived .*m\.js:1  > → >=/);
+  assert.match(out, /survived .*m\.[jt]s:1  > → >=/);
   assert.doesNotMatch(out, /<b> →|'two' →/); // markup and quoted words are not mutants
 });
 
 test('mutation tool: markup in a template that spans lines is not a mutant', () => {
   const { out } = check("assert.equal(big(11), true); assert.equal(big(10), false); assert.equal(say(2), 'over two <b>'); assert.equal(say(1), 'over one <b>');");
   assert.match(out, /of 4 planted bugs/); // the card's <b>, </b>, <i> and </p> add none
-  assert.doesNotMatch(out, /m\.js:[345] /);
+  assert.doesNotMatch(out, /m\.[jt]s:[345] /);
 });

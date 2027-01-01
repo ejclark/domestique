@@ -12,15 +12,16 @@
  *          of max heart rate (heart rate), on the same scale as yours
  *   panel  Alex stands in for a rider who joined your group ride: each
  *          second Alex becomes a packet, sent through the same check a
- *          real phone's packet gets (duo.js), and shows in the
- *          Riders view (riders-draw.js)
+ *          real phone's packet gets (duo.ts), and shows in the
+ *          Riders view (riders-draw.ts)
  *
  * stepPartner is pure, for tests; partnerPacket runs once a
- * second from renderLab (lab.js).
+ * second from renderLab (lab.ts).
  */
 
 import { ringAngle } from './ring.js';
 import { VERSION } from './duo.js';
+import { ran } from './kit/time/clock.js';
 
 /** The pretend partner. */
 export const PARTNER = { name: 'Alex', ftp: 260, maxHr: 182, restHr: 58 };
@@ -30,23 +31,20 @@ const HR_TAU = 30;
 
 /**
  * A fresh partner, resting.
- * @param {() => number} [rand]
  */
-export function createPartner(rand = Math.random, who = PARTNER) {
+export function createPartner(rand               = Math.random, who = PARTNER) {
   return { bias: 0, watts: 0, pct: 0, hr: who.restHr, rpm: 0, lean: -6, rand };
 }
 
 /**
  * Move the partner on by dt seconds, following your share of FTP.
- * @param {ReturnType<typeof createPartner>} s
- * @param {number|null} yourPct your power over your FTP (1 = at FTP)
- * @param {number} dt seconds since the last step
- * @param {number|null} [yourRpm] your cadence; Alex pedals a little slower
- * @param {typeof PARTNER} [who] the pretend rider: Alex, or the simulated
- *   friend who joins a group ride in Simulate (link-sim.js)
- * @returns {typeof s}
- */
-export function stepPartner(s, yourPct, dt, yourRpm = null, who = PARTNER) {
+ * @param yourPct your power over your FTP (1 = at FTP)
+ * @param dt seconds since the last step
+ * @param yourRpm your cadence; Alex pedals a little slower
+ * @param who the pretend rider: Alex, or the simulated
+ *   friend who joins a group ride in Simulate (link-sim.ts)
+ * */
+export function stepPartner(s                                  , yourPct             , dt        , yourRpm              = null, who                 = PARTNER)           {
   const r = s.rand;
   const fade = yourPct > 1 ? 0.0004 * dt : 0;
   s.bias = Math.min(0.08, Math.max(-0.12, s.bias + (r() - 0.5) * 0.012 * Math.sqrt(dt) - fade));
@@ -87,19 +85,16 @@ function markRing(hero, f) {
  * Once a second while the partner experiment is on: move Alex on, mark the
  * ring, and return Alex's packet as text, the way it would arrive from
  * another phone.
- * @param {{watts: number|null, hr: number|null, rpm: number|null}} live
- * @param {{anchors: {power: number, hr: number}}} coach
- * @param {number} [now] ms
- * @returns {string}
- */
-export function partnerPacket(live, coach, now = Date.now()) {
+ * @param now ms
+ * */
+export function partnerPacket(live                                                         , coach                                        , now         = Date.now())         {
   if (!state) {
     state = createPartner();
     // switched on mid-ride, Alex has been riding beside you: start at your share of max heart rate, not at rest,
     // so the panel never shows 115% FTP at 38% of max for its first minute (UI audit, P-316)
     if (live.watts && live.hr && coach.anchors.hr) state.hr = Math.max(PARTNER.restHr, Math.min(PARTNER.maxHr, PARTNER.maxHr * (live.hr / coach.anchors.hr)));
   }
-  const dt = last ? Math.min(5, Math.max(0, (now - last) / 1000)) : 1;
+  const dt = last ? ran(now, last) / 1000 : 1;
   last = now;
   const yourPct = live.watts && coach.anchors.power ? live.watts / coach.anchors.power : null;
   stepPartner(state, yourPct, dt, live.rpm);

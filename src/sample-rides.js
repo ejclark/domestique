@@ -26,10 +26,9 @@ function heart(watts, ftp, prev, minute) {
  * Eric's kind of free ride, 90 minutes: warm-up, six 4-minute hard efforts
  * (the last ones fading), then a long steady block at about threshold heart
  * rate, and a cool-down.
- * @param {number} t0 start, Unix ms
- * @param {number} [ftp]
+ * @param t0 start, Unix ms
  */
-export function freeRide(t0, ftp = 200) {
+export function freeRide(t0        , ftp         = 200) {
   const r = rng(7);
   const plan = [[600, (i) => 110 + (i / 600) * 40]];
   for (let k = 0; k < 6; k++) {
@@ -54,9 +53,9 @@ export function freeRide(t0, ftp = 200) {
 
 /**
  * An hour with only a heart rate strap: no power, no cadence, no speed.
- * @param {number} t0 start, Unix ms
+ * @param t0 start, Unix ms
  */
-export function strapOnlyRide(t0) {
+export function strapOnlyRide(t0        ) {
   const r = rng(11);
   const samples = [];
   let hr = 95;
@@ -72,11 +71,9 @@ export function strapOnlyRide(t0) {
  * The 5 × 3 min VO2 workout, done well: warm-up, five 3-minute efforts with
  * 3-minute rests, a cool-down. Returns the seconds and each effort's average
  * watts, as the workout would have saved them.
- * @param {number} t0 start, Unix ms
- * @param {number} [ftp]
- * @returns {{samples: object[], intervals: number[]}}
- */
-export function vo2Workout(t0, ftp = 200) {
+ * @param t0 start, Unix ms
+ * */
+export function vo2Workout(t0        , ftp         = 200)                                          {
   const r = rng(13);
   const plan = [[600, (i) => ftp * (0.55 + (i / 600) * 0.15), false]];
   for (let k = 0; k < 5; k++) {
@@ -86,7 +83,7 @@ export function vo2Workout(t0, ftp = 200) {
   plan.push([600, () => ftp * 0.5, false]);
   const samples = [];
   const intervals = [];
-  // time in target, as a real workout counts it: interval seconds inside the work target (plan.js TARGETS)
+  // time in target, as a real workout counts it: interval seconds inside the work target (plan.ts TARGETS)
   const [lo, hi] = TARGETS.work.power.map((k) => k * ftp);
   let workS = 0;
   let inS = 0;

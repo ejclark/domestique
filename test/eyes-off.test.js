@@ -51,7 +51,7 @@ test('every number in a prompt was said by the coach, or is the rider\'s own per
 });
 
 test('a task where the coach said nothing says so explicitly', () => {
-  // the bank's quiet tasks (live-01..03, live-10) gained the halfway line (arc.js, Dec 20); a task 40 s into
+  // the bank's quiet tasks (live-01..03, live-10) gained the halfway line (arc.ts, Dec 20); a task 40 s into
   // interval 1, past the go line and before halfway, keeps a quiet coach in the check
   const synthetic = { ...live.find((t) => t.id === 'live-01'), id: 'quiet-40s', state: { plan: 'vo2', at: 640 } };
   const quiet = [...live, synthetic].filter((t) => heardFor(t).length === 0);

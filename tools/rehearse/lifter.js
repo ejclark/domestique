@@ -1,11 +1,11 @@
 /**
  * A lifter who follows the gym buddy through a whole workout by voice alone, in the page (it is handed over as text, so
  * it can't import anything). It reads only what a lifter could: the screen and what is said out loud.
- * @param {{plan?: Record<string, string[]>, stopAt?: number, maxMin?: number, again?: boolean, setSec?: [number, number]}} o plan: something other than the usual for a
+ * @param o plan: something other than the usual for a
  *   moment, line by line, by "<nth working set>:rest" or "<nth working set>:set"; stopAt: come back after this many sets are done;
  *   again: "ready" is said again while the workout still waits for it, as a person does; setSec: how long a set takes them, seconds a rep and seconds before the first
  */
-export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again = false, setSec = [3.5, 4] } = {}) {
+export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again = false, setSec = [3.5, 4] }                                                                                                                  = {}) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
   const seen = (id) => ($(id)?.getClientRects().length ?? 0) > 0;
@@ -13,14 +13,14 @@ export async function lifter({ plan = {}, stopAt = Infinity, maxMin = 90, again 
   const end = r.now() + maxMin * 60000;
   let key = '';
   let since = r.now();
-  let said = {};
+  let said        = {};
   let paused = null;
   let saysAt = r.says.length;
   let sets = Number(window.lifterSets ?? 0);
   const say = (text) => { log.push([r.sec(), 'I say', text]); r.ear.say(text); };
-  const did = {};
-  /** The unusual lines for this moment, in turn, each `gap` s after the one before. @returns {boolean} still at it, so nothing usual is said */
-  const other = (at, first, t) => {
+  const did        = {};
+  /** The unusual lines for this moment, in turn, each `gap` s after the one before. @returns still at it, so nothing usual is said */
+  const other = (at, first, t)          => {
     const lines = plan[at];
     if (!lines) return false;
     const d = (did[at] ??= { n: 0, last: first - 9 });

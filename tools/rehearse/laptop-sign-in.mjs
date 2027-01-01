@@ -4,7 +4,7 @@
  * address: nobody signs in. The laptop's server runs as he starts it, at its real port. Every page that can lead to a sign-in is opened
  * by both names of this machine; none may show Google's own button there, because Google refuses it (origin_mismatch, Dec 27).
  *
- *   node tools/look/ask.mjs run tools/rehearse/laptop-sign-in.mjs --out "{out}"                       # needs a browser and the internet
+ *   node tools/look/ask.mts run tools/rehearse/laptop-sign-in.mts --out "{out}"                       # needs a browser and the internet
  *   … --server 31bdc9ca185b5a1aad34be48e5d49f286512aeb4    # this version's pages, still handed out by the server of that one: Terminal not started again
  */
 import { execFileSync, spawn } from 'node:child_process';

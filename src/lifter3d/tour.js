@@ -6,10 +6,10 @@
  * Rules, all Eric's: a step names only what its picture shows. One step at a time, two at most. He moves only while the camera stands still. A lying
  * lifter's head never ends up lower in the picture than his hips. Green and red mean right and wrong form, never load.
  *
- * Data only here, and a clock: nothing draws, nothing loads three.js. live.js draws it, tour-marks.js the lines, ../strength/lesson3d.js puts it in the rest.
+ * Data only here, and a clock: nothing draws, nothing loads three.js. live.ts draws it, tour-marks.ts the lines, ../strength/lesson3d.ts puts it in the rest.
  *
- * A stop: { at: which end of the rep he stands still at, 0 its start or 1 its far end, view: { round, up } (swing.js), near(good, all) -> the points to fill the picture with, when it is not all of him (all: round him, right and wrong),
- *   step: the words beside the picture, mark(good, now, gear) -> what to draw (spots.js), good: him doing it right, now: as he is in the picture, gear: what he holds or works,
+ * A stop: { at: which end of the rep he stands still at, 0 its start or 1 its far end, view: { round, up } (swing.ts), near(good, all) -> the points to fill the picture with, when it is not all of him (all: round him, right and wrong),
+ *   step: the words beside the picture, mark(good, now, gear) -> what to draw (spots.ts), good: him doing it right, now: as he is in the picture, gear: what he holds or works,
  *   moves: the mark follows him as he drifts, ok: the word by the green check, wrong: the word by the red cross (left out: only right is shown), cross(now) -> where the crosses go }
  */
 import { SIDES, sign } from './rig.js';
@@ -43,6 +43,8 @@ const behind = (s) => { const way = unit(sub(s.joints.neck, s.joints.hips)), { a
 /** The line his back keeps, drawn just behind it, from his seat to over his head. */
 const spine = (good) => { const { hips, neck } = good.joints, way = unit(sub(neck, hips)), out = mul(behind(good), 0.14), ends = [add(hips, out), add(add(neck, out), mul(way, 0.2))]; return { holds: [ends], label: ends[1] }; };
 /** On his upper back. */
+/** Over the middle of a back that bends up toward it. */
+const overBack = (now) => [add(mid(now.joints.hips, now.joints.neck), mul(behind(now), 0.36))];
 const upperBack = (now) => [add(add(now.joints.neck, mul(behind(now), 0.1)), mul(unit(sub(now.joints.hips, now.joints.neck)), 0.1))];
 /** Straight up from the ankle he stands on or both: where the shin stays. */
 const shins = (good) => { const { ankle: a, knee: n } = good.joints.L, front = mul(facingOf(good).ahead, -0.09), foot = add(a, front); return { holds: [[foot, add(foot, mul(sub(n, a), 1.25))]], label: add(foot, sub(n, a)) }; };
@@ -60,8 +62,8 @@ const forearms = (good) => { const { elbow, wrist } = good.joints.L, m = mid(elb
 const handToHand = (good) => ({ holds: [[good.grip.R.at, good.grip.L.at]], label: good.grip.L.at });
 /** One line from shoulders to knees. */
 const table = (good) => { const { shoulder, knee } = good.joints.L; return { holds: [[shoulder, knee]], label: knee }; };
-/** Straight up beside his head, from each shoulder: where the elbows point. */
-const elbowsUp = (good) => ({ holds: SIDES.map((d) => { const { shoulder: s, elbow: e } = good.joints[d], z = sign(d) * 0.07; return [add(s, [0, 0.06, z]), add(s, [0, (e[1] - s[1]) + 0.12, z])]; }), label: add(good.joints.L.elbow, [0, 0.1, 0.07]) });
+/** Along each arm, from shoulder to hand. */
+const longArms = (good) => ({ holds: SIDES.map((d) => [good.joints[d].shoulder, good.grip[d].at]), label: good.grip.L.at });
 /** On the floor under the toes of his back foot. */
 const backToes = (good) => { const { ankle } = good.joints.R, y = 0.005, z = ankle[2] + 0.05; return { holds: [[[ankle[0] - 0.3, y, z], [ankle[0] + 0.12, y, z]]], label: [ankle[0] + 0.12, y, z] }; };
 /** Along his ribs, from hip to shoulder. */
@@ -78,7 +80,6 @@ const onHands = (good) => SIDES.flatMap((d) => { const { elbow, wrist, shoulder 
 const belowHips = (good, all) => [...all.filter((p) => p[1] < good.joints.hips[1] + 0.12), good.joints.hips];
 const hipsUp = (good, all) => [...all.filter((p) => p[1] > good.joints.hips[1] - 0.3), ...SIDES.map((d) => good.joints[d].elbow)];
 const onHips = (good) => [good.joints.crown, add(good.joints.L.knee, [0, 0.12, 0]), add(good.joints.hips, [-0.42, -0.12, 0]), good.joints.neck];
-const onNeck = (good) => [add(good.joints.crown, [0, 0.12, 0]), add(good.joints.hips, [0, 0.2, 0]), ...SIDES.map((d) => good.joints[d].elbow)];
 const onShins = (good) => SIDES.flatMap((d) => { const { knee, ankle } = good.joints[d]; return [knee, ankle, add(ankle, [0, -0.1, 0]), add(ankle, mul(facingOf(good).ahead, 0.2)), add(ankle, mul(unit(sub(ankle, knee)), 0.2))]; });
 
 const elbows = { at: 1, near: fromKnees, step: 'Elbows halfway out', mark: elbowRange, ok: '45°', wrong: 'too wide', cross: pastElbows, moves: true };
@@ -108,8 +109,8 @@ export const TOURS = {
     { at: 1, view: { round: 4, up: 3 }, step: 'Chest tall, hips straight down', mark: spine, wrong: 'folding over', cross: upperBack },
   ] },
   rdl: { home: { round: 30, up: 6 }, stops: [
-    { at: 1, view: { round: -36, up: 8 }, step: 'Back stays flat', mark: spine },
-    { at: 1, view: { round: 4, up: 3 }, step: 'Shins stay upright', mark: shins, wrong: 'knees bending', cross: (now) => [add(now.joints.L.knee, mul(facingOf(now).ahead, -0.2))] },
+    { at: 1, view: { round: -36, up: 8 }, step: 'Shins stay upright', mark: shins },
+    { at: 1, view: { round: 4, up: 3 }, step: 'Back stays flat', mark: spine, wrong: 'back rounds', cross: overBack },
   ] },
   'leg-curl': { home: { round: 30, up: 22 }, stops: [
     { at: 0, near: onShins, view: { round: 22, up: 16 }, step: 'Roller just above your ankles', mark: roller(1) },
@@ -142,11 +143,11 @@ export const TOURS = {
   ] },
   triceps: { home: { round: 45, up: 6 }, stops: [
     { at: 1, view: { round: 4, up: 4 }, step: 'Stop with forearms level', mark: forearms },
-    { at: 1, view: { round: 88, up: 4 }, step: 'Elbows close to your ears', mark: elbowsUp, wrong: 'flaring out', cross: pastElbows },
+    { at: 1, view: { round: 4, up: 5 }, step: 'Low back on the pad', mark: spine, wrong: 'back arches', cross: (now) => [add(now.joints.hips, mul(behind(now), 0.3))] },
   ] },
   'band-pull-apart': { home: { round: 60, up: 12 }, stops: [
     { at: 1, view: { round: 90, up: 70 }, step: 'Band touches your chest', mark: handToHand },
-    { at: 1, near: onNeck, view: { round: 88, up: 4 }, step: 'Keep your shoulders down', mark: across('shoulder', 0.07, 0.36), wrong: 'shrugging', cross: (now) => SIDES.map((d) => add(now.joints[d].shoulder, [0, 0.17, sign(d) * 0.06])) },
+    { at: 1, view: { round: 90, up: 70 }, step: 'Keep your arms long', mark: longArms, wrong: 'elbows bend', cross: pastElbows },
   ] },
   'db-hip-thrust': { home: { round: 44, up: 8 }, stops: [
     { at: 1, near: (good) => onShins(good).concat([-0.34, 0.34].map((z) => add(good.joints.L.ankle, [0, 0.2, z]))), view: { round: -84, up: 6 }, step: 'Shins stand upright', mark: shins },
@@ -162,7 +163,7 @@ export const TOURS = {
   ] },
   'sl-rdl': { home: { round: 30, up: 6 }, stops: [
     { at: 1, near: onShins, view: { round: -24, up: 8 }, step: 'Back toes stay down', mark: backToes },
-    { at: 1, near: hipsUp, view: { round: 4, up: 3 }, step: 'Stop before your back rounds', mark: spine, wrong: 'back rounds', cross: (now) => [add(mid(now.joints.hips, now.joints.neck), mul(behind(now), 0.36))] },
+    { at: 1, near: hipsUp, view: { round: 4, up: 3 }, step: 'Stop before your back rounds', mark: spine, wrong: 'back rounds', cross: overBack },
   ] },
 };
 /** The step that matters most, for a short rest: the one with a wrong side. */
@@ -172,27 +173,27 @@ const ease = (u) => { const x = clamp(u); return x * x * (3 - 2 * x); };
 
 /**
  * The lesson as a clock, or null for a lift without one.
- * @param {string} ex @param {{room?: number, brief?: number, one?: boolean, cut?: number}} [o] room: the most seconds it may take; one: only the step that matters most;
+ * @param o room: the most seconds it may take; one: only the step that matters most;
  *   brief: the seconds there are when no rep has to follow it, as in the short walk to the second lift of a pair: then he is there already, in the place that step is about;
- *   stop: that step alone, from the set's own view and back to it (../strength/part-film.js); cut: sent away at this second: the move under way is finished, and the camera goes to the set's view
- * @returns {{ex: string, sec: number, steps: string[], at: (t: number) => object, without: (t: number) => object}|null}
+ *   stop: that step alone, from the set's own view and back to it (../strength/part-film.ts); cut: sent away at this second: the move under way is finished, and the camera goes to the set's view
+ * @returns
  *   at(t): { k: how far the rep is, 0..1, back: on the way home, from, to: 'home', 'set' or a stop's number, go: 0..1 of the way between them,
  *            stop: whose lines are up or null, show: 0..1 of them, drift: 0..1 from right to wrong, step: which of steps, or -1 }
  */
-export function tourOf(ex, { room = Infinity, brief = 0, one = false, cut = Infinity, stop = null } = {}) {
+export function tourOf(ex        , { room = Infinity, brief = 0, one = false, cut = Infinity, stop = null }                                                                            = {})                                                                                                           {
   const tour = TOURS[ex]; if (!tour) return null;
   const all = tour.stops; if (stop !== null) return wrap(build(all, [all[stop]], cut, false, 'set'), false, false, all[stop]);
   const whole = one ? null : build(all, all, cut); if (whole && whole.sec <= room) return wrap(whole, false);
   const short = build(all, [main(all)], cut); if (short.sec <= room) return wrap(short, true);
   const there = build(all, [main(all)], cut, true); return there.sec <= brief ? wrap(there, true, true) : null;
-  function wrap(b, only, quick, its = null) { return { ex, wrong: main(all).wrong, wrongStep: all.findIndex((s) => s.wrong), ...b, without: (t) => { const c = Math.min(cut, t); return its ? wrap(build(all, [its], c, false, 'set'), only, quick, its) : wrap(build(all, only ? [main(all)] : all, c, quick), only, quick); } }; }
+  function wrap(b, only, quick , its = null) { return { ex, wrong: main(all).wrong, wrongStep: all.findIndex((s) => s.wrong), ...b, without: (t) => { const c = Math.min(cut, t); return its ? wrap(build(all, [its], c, false, 'set'), only, quick, its) : wrap(build(all, only ? [main(all)] : all, c, quick), only, quick); } }; }
 }
 
 function build(all, stops, cut, quick = false, begins = 'home') {
   const beats = []; let t = 0, k = quick ? stops[0].at : 0, cam = begins, back = false;
-  const push = (secs, b) => { beats.push({ from: t, to: t + secs, k0: k, k1: k, cam0: cam, cam1: cam, back, stop: null, step: -1, ...b }); t += secs; };
+  const push = (secs, b ) => { beats.push({ from: t, to: t + secs, k0: k, k1: k, cam0: cam, cam1: cam, back, stop: null, step: -1, ...b }); t += secs; };
   const move = (to) => { if (to === k) return; back = to < k; push(PACE.slow, { k1: to, back }); k = to; };
-  const go = (to, more) => { if (to === cam) return; push(PACE.go, { cam1: to, ...more }); cam = to; };
+  const go = (to, more ) => { if (to === cam) return; push(PACE.go, { cam1: to, ...more }); cam = to; };
   if (!quick) push(PACE.stand);
   stops.forEach((s, step) => {
     const i = all.indexOf(s), last = stops[step - 1], same = last && last.view.round === s.view.round && last.view.up === s.view.up;

@@ -12,9 +12,9 @@ export const USUAL = 25;
  * set: a new weight, or null for the lift's own; every dumbbell handed out so far is loaded again. bell(own): a dumbbell that keeps up; own: the lift's own weight.
  */
 export function oneWeight(make, bells = 'round') {
-  const all = []; let asked = null, kind = bells; const lb = (own) => asked ?? own ?? USUAL, load = (b) => { b.clear(); b.add(make(lb(b.userData.own), kind)); };
+  const all = []; let asked = null, kind = bells; const lb = (own ) => asked ?? own ?? USUAL, load = (b) => { b.clear(); b.add(make(lb(b.userData.own), kind)); };
   return {
-    all, lb, bell: (own) => { const b = new Group(); b.userData.own = own; load(b); all.push(b); return b; },
+    all, lb, bell: (own ) => { const b = new Group(); b.userData.own = own; load(b); all.push(b); return b; },
     set({ lb: next, bells: other }) { const was = [asked, kind]; if (next !== undefined) asked = next; if (other !== undefined) kind = other; if (was[0] !== asked || was[1] !== kind) all.forEach(load); },
     /** Pounds on each horn of the leg attachment. */
     side: (own) => asked ?? own ?? 10,

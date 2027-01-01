@@ -1,11 +1,11 @@
 /**
- * Added to the lifting page by the laptop's own server (serve.mjs, ADR 0075); the public site never has it. Two jobs, and
+ * Added to the lifting page by the laptop's own server (serve.mts, ADR 0075); the public site never has it. Two jobs, and
  * neither touches the workout: bring a change in when it can't get in the way, and copy the lifts to the laptop's disk.
  *
  * A real workout is done on the version it began with: a change waits for the start screen. Only its looks (style sheets, nothing
  * that counts, times or saves) come in at a rest, and one press brings the old ones back (`newLook`). In practice a change to the looks
  * goes straight in; anything else needs the page loaded again, so it waits for a rest, for the workout to be written down
- * (open-lift.js, every 2 seconds), and then goes back into it by the page's own Resume.
+ * (open-lift.ts, every 2 seconds), and then goes back into it by the page's own Resume.
  */
 const meta = document.querySelector('meta[name="local-mark"]');
 const mark = meta.content;
@@ -13,13 +13,13 @@ const practice = Boolean(document.querySelector('meta[name="local-practice"]'));
 const BACK = 'domestique:local-back';
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const ask = (path, body, signal) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-coach-laptop': mark }, body: JSON.stringify(body), signal });
+const ask = (path, body, signal ) => fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-coach-laptop': mark }, body: JSON.stringify(body), signal });
 
-/** On the start screen with no workout on: one that was left for it goes on behind it (src/strength/places.js), and is still a workout. */
+/** On the start screen with no workout on: one that was left for it goes on behind it (src/strength/places.ts), and is still a workout. */
 const atStart = () => !$('pick').hidden && $('pick').dataset.going !== 'true';
 
-/** The start screen, or a rest with nobody talking and nothing open over it. @param {boolean} [rests] a rest will do */
-function free(rests = true) {
+/** The start screen, or a rest with nobody talking and nothing open over it. @param rests a rest will do */
+function free(rests          = true) {
   if (document.querySelector('.st-sheet:not([hidden])')) return false;
   if (!$('pick').hidden) return atStart();
   if (!rests) return false;
@@ -83,15 +83,15 @@ function oldLook(why = '') {
   if (why) { note(why); setTimeout(() => note(''), 8000); }
 }
 
-/** Turned down in this workout, it still comes in once that is over, as every change does. @param {string[]} paths */
-async function afterwards(paths) {
+/** Turned down in this workout, it still comes in once that is over, as every change does. */
+async function afterwards(paths          ) {
   while (!atStart()) await pause(500);
   look.refused = false;
   restyle(paths, Date.now());
 }
 
-/** One sheet beside the old one, which is only switched off. @returns {Promise<boolean>} */
-function beside(path, version) {
+/** One sheet beside the old one, which is only switched off. */
+function beside(path, version)                   {
   const from = look.now.get(path) ?? [...document.querySelectorAll('link[rel="stylesheet"]')].find((l) => { const at = new URL(l.href); return at.origin === location.origin && at.pathname.slice(1) === path; });
   if (!from) return Promise.resolve(true); // this page doesn't use it
   const fresh = from.cloneNode();
@@ -108,8 +108,8 @@ function beside(path, version) {
 }
 
 let looks = null; // what waits for the next rest: { paths, version }
-/** Nothing but looks changed while a real workout is on: in at the next rest. More of them meanwhile come in together, once. @param {string[]} paths @param {number} version */
-async function newLook(paths, version) {
+/** Nothing but looks changed while a real workout is on: in at the next rest. More of them meanwhile come in together, once. */
+async function newLook(paths          , version        ) {
   if (looks) return void Object.assign(looks, { paths: [...new Set([...looks.paths, ...paths])], version });
   looks = { paths, version };
   while (!free()) await pause(200);
@@ -171,8 +171,8 @@ addEventListener('keydown', (e) => {
 
 let owed = false;
 let rests = practice;
-/** @param {{now?: boolean}} [o] now: the server is a new one and answers this page no more, so a rest has to do */
-async function reload({ now = false } = {}) {
+/** @param o now: the server is a new one and answers this page no more, so a rest has to do */
+async function reload({ now = false }                  = {}) {
   rests ||= now;
   if (owed) return;
   owed = true;
@@ -187,7 +187,7 @@ async function reload({ now = false } = {}) {
       break;
     }
   }
-  globalThis.localReload = true; // no "leave the workout?" (serve.mjs)
+  globalThis.localReload = true; // no "leave the workout?" (serve.mts)
   location.reload();
 }
 
@@ -250,11 +250,13 @@ async function copy() {
   }
 }
 
-// On a laptop the start screen is one screen that doesn't scroll, and the way to sign in is at the page's foot (strength-start.css): here it stands beside the app's name
+// On a laptop the start screen is one screen that doesn't scroll, and the way to sign in is at the page's foot (strength-start.css): here it stands at the foot, under the lifter, who makes room for it; the line about the phone has the same place, and goes first
 document.head.append(Object.assign(document.createElement('style'), { textContent: `@media (orientation: landscape) { html:has(.st-lift #pick:not([hidden], [data-more="true"], [data-open="true"])) body.st-lift > p[data-home] {
-  position: fixed; top: 14px; left: 140px; z-index: 5; width: auto; margin: 0;
+  position: fixed; bottom: 12px; left: 50%; translate: -50%; z-index: 5; width: auto; margin: 0;
   & a { min-height: 40px; padding: 2px 9px; gap: 6px; } & svg { width: 20px; } & a[data-state="out"] svg { display: none; }
-} }` }));
+}
+body.st-lift:has(#follow:not([hidden])) > p[data-home] { display: none; }
+body.st-lift:has(> p[data-home] a) #pick:not([data-more="true"], [data-open="true"]) { & > .st-day-map { align-self: start; margin-top: 82px; } & .st-day-fig img { height: min(330px, calc(100 * var(--dvh, 1dvh) - 164px)); } } }` }));
 if (practice) {
   const tag = Object.assign(document.createElement('p'), { id: 'practice', textContent: 'Practice: nothing is saved' });
   tag.style.cssText = 'position:fixed;left:50%;top:4px;translate:-50%;z-index:99;margin:0;padding:3px 10px;border-radius:8px;font-size:14px;pointer-events:none;background:var(--panel-solid);color:var(--text)';
@@ -268,7 +270,7 @@ if (meta.dataset.behind !== undefined) { // on the start screen only: nobody can
 }
 follow();
 try {
-  saved = await import('/src/saved.js');
+  saved = { ...await import('/src/saved.js'), ...await import('/src/saved-keys.js') };
   back();
   copy();
 } catch (err) {

@@ -1,4 +1,4 @@
-/** Bodyweight calf raise, both feet. How to read a sheet: index.js. */
+/** Bodyweight calf raise, both feet. How to read a sheet: index.ts. */
 export default {
   id: 'calf-raise-bw',
   job: 'The same calf lift on both feet, for a finisher or a first week: sink, rise high, lower slowly.',

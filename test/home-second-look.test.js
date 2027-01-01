@@ -7,11 +7,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import vm from 'node:vm';
-import { K } from '../src/saved.js';
+import { js } from '../tools/ts/js.mjs';
+import { K } from '../src/saved-keys.js';
 import { memoryStorage, StrengthStore } from '../src/strength/store.js';
 import { asker, pack, signedIn } from '../src/home/sync.js';
 import { copyNow } from '../src/home/follow.js';
-import { leave, takeCard } from '../src/home/page.js';
+import { leave } from '../src/home/page.js';
+import { takeCard } from '../src/home/signin.js';
 import { loadBests } from '../src/summary.js';
 import { home } from '../tools/home/stand-in.mjs';
 import { liveCheckout } from '../tools/e2e/from-live.mjs';
@@ -24,7 +26,7 @@ const signIn = async (h, email = 'rider@example.com') => {
   assert.equal(await takeCard(h.card(email), { home: HOME, storage, get: h.fetch }), '');
   return { storage, token: signedIn(storage).token };
 };
-const put = (h, token, path, o) => h.fetch(HOME + path, { method: 'PUT', body: 'x', ...o, headers: { authorization: `Bearer ${token}`, 'x-changed': '9', ...o?.headers } });
+const put = (h, token, path, o ) => h.fetch(HOME + path, { method: 'PUT', body: 'x', ...o, headers: { authorization: `Bearer ${token}`, 'x-changed': '9', ...o?.headers } });
 
 test('"Is everything gone?" A ride still on its way when the account is deleted isn’t kept', async () => {
   const h = home();
@@ -63,17 +65,17 @@ test('one person’s delete and weekly clean-up leave the other’s alone', asyn
   assert.deepEqual(h.db.prepare('SELECT id FROM notes').all().map((r) => r.id), ['b']);
 });
 
-/** Just enough of the browser's row store for idbRows() in saved.js. A row whose id is `bad` can't be read, and then nor can the whole list, as in Chrome. */
+/** Just enough of the browser's row store for idbRows() in saved.ts. A row whose id is `bad` can't be read, and then nor can the whole list, as in Chrome. */
 function rowStore() {
   const dbs = new Map();
   const soon = (f) => setTimeout(f, 0);
   const open = (name) => {
-    const req = {};
+    const req        = {};
     soon(() => {
       if (!dbs.has(name)) dbs.set(name, new Map());
       const rows = dbs.get(name);
       const transaction = () => {
-        const tx = {};
+        const tx        = {};
         const done = (result) => { soon(() => tx.oncomplete()); return { result }; };
         const failed = () => { tx.error = new Error('Failed to read'); soon(() => tx.onerror()); return {}; };
         tx.objectStore = () => ({
@@ -96,7 +98,7 @@ test('a ride discarded on the other device takes its bests along; while another 
   try {
     const h = home();
     const other = asker(HOME, (await signIn(h)).token, h.fetch);
-    const send = async (row, changed, headers) => other(`/row/ride/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...headers }, body: await pack({ ...row, changed }) });
+    const send = async (row, changed, headers ) => other(`/row/ride/${row.id}`, { method: 'PUT', headers: { 'x-changed': String(changed), ...headers }, body: await pack({ ...row, changed }) });
     const [mine, theirs, odd] = [200, 300, 250].map((w, i) => ({ id: T + i, sum: { bests: [{ sec: 60, w }] } }));
     for (const r of [mine, theirs, odd]) await send(r, r.id);
     const { storage } = await signIn(h);
@@ -153,14 +155,14 @@ test('"I closed the page while my new phone was copying." What had come is in th
 
 test('"Does it open with no signal?" Also after the host answered with an error: that never takes the good copy’s place', async () => {
   const kept = new Map();
-  const on = {};
+  const on        = {};
   let net;
-  const caches = { open: async () => ({ put: async (r, res) => void kept.set(r.url, res) }), match: async (r) => kept.get(r.url)?.clone() };
-  vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), { self: { addEventListener: (n, f) => { on[n] = f; } }, caches, URL, location: { origin: 'https://site.test' }, fetch: () => net() });
+  const caches = { open: async (name) => ({ put: async (r, res) => void (name === 'domestique-v5' && kept.set(r.url, res)), match: async () => undefined }), match: async (r) => kept.get(r.url)?.clone() };
+  vm.runInNewContext(js(readFileSync(new URL('../sw.js', import.meta.url), 'utf8')), { self: { addEventListener: (n, f) => { on[n] = f; }, registration: { scope: 'https://site.test/' }, clients: { matchAll: async () => [] } }, caches, URL, Response, fetch: () => net() });
   const open = async (path) => {
     const after = [];
     let answer;
-    on.fetch({ request: { url: `https://site.test/${path}`, method: 'GET' }, respondWith: (a) => { answer = a; }, waitUntil: (w) => after.push(w) });
+    on.fetch({ request: { url: `https://site.test/${path}`, method: 'GET', headers: new Headers() }, respondWith: (a) => { answer = a; }, waitUntil: (w) => after.push(w) });
     const res = await answer;
     await Promise.all(after);
     return res && `${res.status} ${await res.text()}`;

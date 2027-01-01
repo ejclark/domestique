@@ -1,6 +1,6 @@
 /**
- * From one pose to another the way a body moves (the rep loop in card.js,
- * the way-in loop in getin.js). figure.js blend() slides every part in a
+ * From one pose to another the way a body moves (the rep loop in card.ts,
+ * the way-in loop in getin.ts). figure.ts blend() slides every part in a
  * straight line; a body doesn't move like that, so here:
  *
  * - a limb whose root stays put swings from its joints (a curl's elbow
@@ -147,7 +147,7 @@ export function tween(a, b, u) {
   const steps = SIDES.filter((s) => (both(s) || (!still('hip') && (onFloor(ja[s]) || onFloor(jb[s])))) && Math.abs(jb[s].ankle[0] - ja[s].ankle[0]) > STEP);
   const right = steps.length === 2 && jb.near.ankle[0] > ja.near.ankle[0];
   const first = steps.length === 2 && (ja.far.ankle[0] > ja.near.ankle[0]) === right ? 'far' : 'near';
-  const ways = {};
+  const ways        = {};
   for (const s of SIDES) {
     ways[s] = steps.includes(s) ? turnOf(lunge ? Math.min(u / LAND, 1) : u, steps.length === 2 ? (s === first ? 0 : 1) : null) : u;
     if (steps.includes(s)) p.legs[s].ankle = step(ja[s].ankle, jb[s].ankle, ways[s]);

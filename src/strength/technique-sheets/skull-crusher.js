@@ -1,4 +1,4 @@
-/** EZ bar skull crusher (lying triceps extension), flat bench. How to read a sheet: index.js. */
+/** EZ bar skull crusher (lying triceps extension), flat bench. How to read a sheet: index.ts. */
 export default {
   id: 'skull-crusher',
   job: 'Grow the back of the upper arm by bending and straightening only the elbows, lying down.',

@@ -5,17 +5,15 @@
  * a second per run. It is a ceiling on task success, not task success, and
  * catches a cut that buries an answer (LESSONS.md, "Cutting can bury answers").
  *
- *   node tools/ux-eval/evidence.mjs [--bank tasks.json]     lists each task: shown or missing
+ *   node tools/ux-eval/evidence.mts [--bank tasks.json]     lists each task: shown or missing
  */
 import { promptFor } from './render.mjs';
 import { bankPath, loadBank } from './bank.mjs';
 
 /**
  * Check every task's evidence against its own rendered screen.
- * @param {{tasks: object[], personas: object}} bank
- * @returns {{id: string, shown: boolean, missing: string[][]}[]}
- */
-export function evidence(bank) {
+ * */
+export function evidence(bank                                   )                                                      {
   return bank.tasks.map((t) => {
     const screen = promptFor(t, bank.personas).split('Your question:')[0];
     const missing = (t.evidence ?? []).filter((g) => !g.some((re) => new RegExp(re, 'i').test(screen)));

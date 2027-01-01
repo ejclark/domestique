@@ -62,7 +62,7 @@ test('Q: "The title is pushed on three lines." The name on a tile is the short o
   assert.deepEqual([name('db-squat', 'bodyweight-squat'), name('split-squat', 'rfe-split-squat'), name('rfe-split-squat', 'split-squat')], ['Dumbbell squat', 'Split squat', 'Bulgarian squat']);
   for (const e of all) {
     assert.doesNotMatch(name(e.id), /dumbbell|\(/i, e.name);
-    for (const n of [name(e.id), tileName(e, all)]) assert.ok(n.length <= 18, `${n}: one line under its picture (tools/e2e/lift-end.mjs reads them in Chrome)`);
+    for (const n of [name(e.id), tileName(e, all)]) assert.ok(n.length <= 18, `${n}: one line under its picture (tools/e2e/lift-end.mts reads them in Chrome)`);
   }
 });
 

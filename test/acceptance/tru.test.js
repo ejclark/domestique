@@ -6,13 +6,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { watchItems, spokenFor, lossLine, fallbackTarget, recentWatts } from '../../src/spotlight.js';
-import { lostDoLine } from '../../src/instructions.js';
-import { goLine, restLine, headsUpRange, doneLine, hrPlanNote } from '../../src/workout.js';
+import { lostDoLine, hrPlanNote } from '../../src/instructions.js';
+import { goLine, restLine, headsUpRange, doneLine } from '../../src/workout.js';
 import { PLANS, Plan } from '../../src/plan.js';
 import { trainedLine } from '../../src/trained.js';
 import { ridePurpose } from '../../src/purpose.js';
 import { ridersSvg } from '../../src/riders-draw.js';
-import { stopLabel, stopNote } from '../../src/start-stop.js';
+import { stopNote } from '../../src/ride-bar.js';
+import { holdLabel } from '../../src/kit/hold/end.js';
 
 const anchors = { hr: 190, lthr: 173, power: 200 };
 const snap = { driftPct: null };
@@ -142,8 +143,8 @@ test('ho-05: a partner\'s lost signal says your ride carries on', () => {
 // ho-13 "If I hold to stop now, do I lose the ride?" Key: no, you then choose to save or discard it (practice rides aren't saved).
 // F-6: next to the button, how long to hold and, plainly, that saving or discarding comes next.
 test('ho-13, F-6: the stop button says how long to hold, and its note says you then save or discard', () => {
-  assert.equal(stopLabel(false), 'Hold 1 second to finish');
-  assert.equal(stopLabel(true), 'Hold 1 second to finish');
+  assert.equal(holdLabel('finish'), 'Hold 1 second to finish');
+  assert.equal(holdLabel('finish'), 'Hold 1 second to finish');
   assert.equal(stopNote(false), 'Then save it or discard it');
   assert.equal(stopNote(true), 'Practice ride: not saved');
 });

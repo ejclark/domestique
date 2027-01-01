@@ -1,7 +1,7 @@
 /**
- * The scripted blind round (tools/ux-eval/round.mjs, F-67): prep renders
+ * The scripted blind round (tools/ux-eval/round.mts, F-67): prep renders
  * every part and writes one spawn entry per rider; report joins replies,
- * grades with score.mjs, ranks tasks, checks expert severity 3+ against the
+ * grades with score.mts, ranks tasks, checks expert severity 3+ against the
  * blind riders and drafts finding rows, never appending them. Fixtures under
  * test/fixtures/ux-round are synthetic banks and replies.
  */
@@ -271,7 +271,7 @@ test('report --log tells the rounds fold each bank\'s size and whether it was a 
   assert.deepEqual(told, { 'heldout-v9': { size: 6, slice: true, date: 'd2', commit: 'c2' } });
 });
 
-/** A changed.mjs result for the fixture banks: no tuned task changed, one held-out task did. */
+/** A changed.mts result for the fixture banks: no tuned task changed, one held-out task did. */
 const fixtureChanges = () => ({
   from: 'abc1234', to: 'def5678', unseen: ['entry.css'],
   banks: [

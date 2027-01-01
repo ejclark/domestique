@@ -17,7 +17,8 @@ function rig(plan, voices = []) {
     cancel() {}, getVoices: () => voices,
     speak(u) { tried.push(u); const how = plan.shift() ?? 'ok'; if (how === 'ok') { u.onstart(); u.onend(); } else if (how === 'half') { u.onstart(); t += 4000; u.onerror({ error: 'synthesis-failed' }); } else u.onerror({ error: how }); },
   };
-  const speaker = createSpeaker({ synth, Utterance: class { constructor(text) { this.text = text; } }, now: () => t, setTimer: (fn, ms) => { const h = { at: t + ms, fn }; q.push(h); return h; }, clearTimer: (h) => { q = q.filter((x) => x !== h); }, onGone: (w, r) => gone.push(r), onError: (e) => errors.push(e), onHealth: (h) => health.push(h) });
+  const speaker = createSpeaker({ synth, Utterance: class {
+                     constructor(text) { this.text = text; } }, now: () => t, setTimer: (fn, ms) => { const h = { at: t + ms, fn }; q.push(h); return h; }, clearTimer: (h) => { q = q.filter((x) => x !== h); }, onGone: (w, r) => gone.push(r), onError: (e) => errors.push(e), onHealth: (h) => health.push(h) });
   const wind = (ms) => { const end = t + ms; for (;;) { const n = q.filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0]; if (!n) break; q = q.filter((x) => x !== n); t = n.at; n.fn(); } t = end; };
   return { speaker, tried, errors, gone, health, wind };
 }

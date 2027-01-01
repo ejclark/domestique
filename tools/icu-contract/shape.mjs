@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * intervals.icu drift check: do the live API's answers still carry the
- * fields Domestique reads (tools/icu-contract/fields.mjs), with the same
+ * fields Domestique reads (tools/icu-contract/fields.mts), with the same
  * types, as the fixtures in test/fixtures/icu/ do? If intervals.icu renames
  * or retypes a field, this fails before a rider sees a blank screen, and
  * the fixtures (and mock mode) stay honest.
  *
- *   ICU_ATHLETE_ID=i123 ICU_API_KEY=... node tools/icu-contract/shape.mjs
+ *   ICU_ATHLETE_ID=i123 ICU_API_KEY=... node tools/icu-contract/shape.mts
  *
  * Compares keys and types only. The repo and its run logs are public, so
  * the report prints field paths, types, HTTP status and counts: never a
@@ -46,5 +46,5 @@ for (const [name, spec] of Object.entries(ICU_FIELDS)) {
   const changed = d.changed.map((c) => `${c.path} (${c.want} → ${c.got})`).join(', ') || '-';
   console.log(`| ${name} | ${res.status} | ${fields.length} of ${spec.fields.length} | ${d.missing.join(', ') || '-'} | ${changed} |`);
 }
-console.log(bad ? `\n**Drift found on ${bad} endpoint(s).** Update src/icu.js, tools/icu-contract/fields.mjs and test/fixtures/icu/ together.` : '\nNo drift: the fixtures match what intervals.icu sends.');
+console.log(bad ? `\n**Drift found on ${bad} endpoint(s).** Update src/icu.ts, tools/icu-contract/fields.mts and test/fixtures/icu/ together.` : '\nNo drift: the fixtures match what intervals.icu sends.');
 process.exit(bad ? 1 : 0);

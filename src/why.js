@@ -2,7 +2,7 @@
  * The "Why Domestique" screen under More (brand idea C4): what a domestique
  * does in a race, the app's three promises, and every source its training
  * guidance comes from, each a link to the page it was read on. Built from
- * sources.js, so a new source shows up here without another edit.
+ * sources.ts, so a new source shows up here without another edit.
  */
 
 /** The three promises, in the order the screen shows them. */
@@ -25,9 +25,8 @@ export function siteOf(url) {
 
 /**
  * The screen's HTML.
- * @param {Record<string, {url: string, note: string}>} sources
- */
-export function whyHtml(sources) {
+ * */
+export function whyHtml(sources                                             ) {
   const promises = PROMISES.map((p) => `<li><b>${esc(p.name)}.</b> ${esc(p.text)}</li>`).join('');
   const list = Object.values(sources)
     .map((s) => `<li>${esc(s.note)} <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(siteOf(s.url))}</a></li>`)

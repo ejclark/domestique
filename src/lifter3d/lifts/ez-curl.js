@@ -1,14 +1,17 @@
 /** EZ-bar curl, standing, palms up on the angled grips: the bar leaves the front of the thighs and comes up in a half circle round the elbows. */
-import { barCurl, ezBar, standing, reachAhead, curlWork, mix } from './family-arms.js';
+import { barCurl, ezBar, standing, reachAhead, curlWork } from './family-arms.js';
+import { mix } from '../maths.js';
 
 export default {
   id: 'ez-curl', starts: 'bottom', stands: true, still: ['feet', 'hips', 'elbows'], elbowMost: 0.045,
   beat: { down: 2.2, turn: 0.2, up: 1.3, top: 0.3 },
   bench: null, kg: 14, gear: [ezBar()], muscles: ['biceps'],
   work: curlWork,
-  pose(k, { push, body }) {
+  wrong: 'He leans back to heave the bar up.',
+  pose(k, { push, body, wrong = 0 }) {
     const bend = mix(5, 135, k);
-    return barCurl(body.rig, standing({ ahead: 1.1 * reachAhead(bend), push, knee: 10 }), { ahead: mix(11.5, 10, k), bend, wide: 4 });
+    const him = standing({ ahead: 1.1 * reachAhead(bend), push, knee: 10 + 7 * wrong, lean: 1.2 + 17 * wrong, pelvis: -2 + 11 * wrong }); him.hips[0] -= 0.02 * wrong; // leaning back, a man's hips go forward to keep him on his feet
+    return barCurl(body.rig, him, { ahead: mix(11.5, 10, k), bend, wide: 4 });
   },
   camera: { three: [-0.58, 0.2, 0.8] },
   sourced: [

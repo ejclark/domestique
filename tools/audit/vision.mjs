@@ -1,8 +1,8 @@
 /**
- * The measuring tools behind the page audit (run.mjs, page.mjs): how big a piece
+ * The measuring tools behind the page audit (run.mts, page.mts): how big a piece
  * of text looks from the saddle, how well two colors separate for each
  * kind of color vision, and WCAG contrast. Pure functions, tested in
- * test/audit.test.js.
+ * test/audit.test.ts.
  */
 
 import { PIXEL_6 } from '../e2e/devices.mjs';
@@ -10,7 +10,7 @@ import { PIXEL_6 } from '../e2e/devices.mjs';
 /**
  * Millimetres per CSS px on the owner's phone, the primary test device:
  * Pixel 6, 1080 px across at about 411 ppi, 2.625 device px per CSS px
- * (sources in tools/e2e/devices.mjs). Was a Pixel 7a (429 ppi) until Dec 19;
+ * (sources in tools/e2e/devices.mts). Was a Pixel 7a (429 ppi) until Dec 19;
  * the 6's coarser panel draws the same CSS px about 4% larger.
  */
 export const MM_PER_CSS_PX = (25.4 / PIXEL_6.ppi) * PIXEL_6.metrics.deviceScaleFactor;
@@ -19,11 +19,11 @@ export const MM_PER_CSS_PX = (25.4 / PIXEL_6.ppi) * PIXEL_6.metrics.deviceScaleF
  * Visual angle of a line of text's capital letters, in minutes of arc.
  * ISO 9241-303 asks at least 16 for text that must be read, 20 to 22
  * preferred; 10 is a fair floor for labels you only check now and then.
- * @param {number} fontPx CSS font size
- * @param {number} distanceMm eye to screen
- * @param {number} [capRatio] cap height over font size (Space Grotesk ~0.7)
+ * @param fontPx CSS font size
+ * @param distanceMm eye to screen
+ * @param capRatio cap height over font size (Space Grotesk ~0.7)
  */
-export function arcmin(fontPx, distanceMm, capRatio = 0.7) {
+export function arcmin(fontPx        , distanceMm        , capRatio         = 0.7) {
   const capMm = fontPx * capRatio * MM_PER_CSS_PX;
   return (2 * Math.atan(capMm / 2 / distanceMm) * 180 * 60) / Math.PI;
 }

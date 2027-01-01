@@ -3,12 +3,12 @@
  * or any bank in the same format with --bank) and log one row per task to
  * docs/ux-scores.csv, so rounds compare.
  *
- *   node tools/ux-eval/score.mjs answers.json [--bank tasks.json] [--commit abc1234] [--date 2026-12-19] [--dry]
- *   node tools/ux-eval/score.mjs --screen [--bank tasks.json]    log evidence.mjs's on-screen check as method screen
+ *   node tools/ux-eval/score.mts answers.json [--bank tasks.json] [--commit abc1234] [--date 2026-12-19] [--dry]
+ *   node tools/ux-eval/score.mts --screen [--bank tasks.json]    log evidence.mjs's on-screen check as method screen
  *
  * answers.json: [{ "id": "live-01", "answer": "...", "ease": 6 }, ...]
  * (a "persona" field, from a mixed panel, is logged in place of the task's;
- * an expert rider's "friction" list is ignored here: tools/ux-eval/friction.mjs).
+ * an expert rider's "friction" list is ignored here: tools/ux-eval/friction.mts).
  * (ease is the Single Ease Question, 1 very hard to 7 very easy).
  * Prints overall task success, mean ease and each miss.
  */
@@ -17,16 +17,13 @@ import { execSync } from 'node:child_process';
 import { bankPath, loadBank, positionals } from './bank.mjs';
 import { adjustedWald, meanCi, pct } from './stats.mjs';
 
-/** method: blind (fresh riders answered), or screen (evidence.mjs: the answer is on the screen at all; no ease). */
+/** method: blind (fresh riders answered), or screen (evidence.mts: the answer is on the screen at all; no ease). */
 export const CSV_HEADER = 'date,commit,task,persona,pass,ease,method';
 
 /**
  * Does one answer meet its task's key?
- * @param {{must?: string[][], mustNot?: string[]}} task
- * @param {string} answer
- * @returns {{pass: boolean, missing: string[][], forbidden: string[]}}
- */
-export function grade(task, answer) {
+ * */
+export function grade(task                                         , answer        )                                                            {
   const text = String(answer ?? '');
   const hit = (re) => new RegExp(re, 'i').test(text);
   const missing = (task.must ?? []).filter((group) => !group.some(hit));
@@ -36,17 +33,16 @@ export function grade(task, answer) {
 
 /**
  * Grade a round. A task with no answer counts as a fail with no ease. A
- * task ridden by several personas (render.mjs --personas) gives one row per
+ * task ridden by several personas (render.mts --personas) gives one row per
  * answer, logged under the answer's persona. Other fields (an expert
- * rider's friction list) are ignored here; friction.mjs reads them.
- * @param {object[]} tasks the bank's tasks
- * @param {{id: string, answer: string, ease?: number, persona?: string}[]} answers
- * successCi: 95% adjusted Wald interval (stats.mjs); easeCi: 95% t-interval
+ * rider's friction list) are ignored here; friction.mts reads them.
+ * @param tasks the bank's tasks
+ * @param answers
+ * successCi: 95% adjusted Wald interval (stats.mts); easeCi: 95% t-interval
  * of the ratings. Both treat each answer as independent (one rider's tasks
  * are a cluster, so the honest interval is wider).
- * @returns {{rows: object[], successPct: number, ease: number|null, successCi: object|null, easeCi: object|null}}
- */
-export function scoreRound(tasks, answers) {
+ * */
+export function scoreRound(tasks         , answers                                                                 )                                                                                                    {
   const byId = new Map();
   for (const a of answers) byId.set(a.id, [...(byId.get(a.id) ?? []), a]);
   const rows = tasks.flatMap((t) => (byId.get(t.id) ?? [undefined]).map((a) => {
@@ -67,10 +63,9 @@ export function scoreRound(tasks, answers) {
 /**
  * Success and ease per persona, so a mixed panel shows who struggles
  * (a tech-averse rider's low ease is a signal, not noise).
- * @param {object[]} rows scoreRound's rows
- * @returns {Array<{persona: string, n: number, successPct: number, ease: number|null}>}
- */
-export function byPersona(rows) {
+ * @param rows scoreRound's rows
+ * */
+export function byPersona(rows         )                                                                             {
   const groups = new Map();
   for (const r of rows) groups.set(r.persona, [...(groups.get(r.persona) ?? []), r]);
   return [...groups].map(([persona, rs]) => {
@@ -82,16 +77,15 @@ export function byPersona(rows) {
 /**
  * The round's headline with 95% intervals, so a reader sees how sure it is:
  * "Task success 87% (26/30, 95% CI 70-95%), ease 5.9 / 7 (95% CI 5.5-6.3)".
- * @param {ReturnType<typeof scoreRound>} r
- */
-export function headline(r) {
+ * */
+export function headline(r                               ) {
   const k = r.rows.filter((x) => x.pass).length;
   const e = r.easeCi ? ` (95% CI ${r.easeCi.lo.toFixed(1)}-${r.easeCi.hi.toFixed(1)})` : '';
   return `Task success ${r.successPct}% (${k}/${r.rows.length}, 95% CI ${pct(r.successCi)}), ease ${r.ease ?? '-'} / 7${e}`;
 }
 
-/** CSV lines for a graded round. @param {object[]} rows @param {string} date @param {string} commit @param {string} [method] */
-export function csvLines(rows, date, commit, method = 'blind') {
+/** CSV lines for a graded round. */
+export function csvLines(rows         , date        , commit        , method         = 'blind') {
   return rows.map((r) => [date, commit, r.task, r.persona, r.pass ? 1 : 0, r.ease ?? '', method].join(','));
 }
 
@@ -99,7 +93,7 @@ function main(argv) {
   if (argv.includes('--screen')) return logScreen(argv);
   const file = positionals(argv)[0];
   if (!file) {
-    console.error('usage: node tools/ux-eval/score.mjs answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]');
+    console.error('usage: node tools/ux-eval/score.mts answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]');
     process.exit(2);
   }
   const opt = (k) => argv[argv.indexOf(`--${k}`) + 1];
@@ -124,7 +118,7 @@ function main(argv) {
   console.log(`Logged ${r.rows.length} rows to docs/ux-scores.csv`);
 }
 
-/** Log the on-screen evidence check (evidence.mjs) as one row per task, method screen. */
+/** Log the on-screen evidence check (evidence.mts) as one row per task, method screen. */
 async function logScreen(argv) {
   const { evidence } = await import('./evidence.mjs');
   const root = new URL('../../', import.meta.url);

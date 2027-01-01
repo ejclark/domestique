@@ -1,6 +1,6 @@
 /**
  * The eval tools read any task bank in the frozen bank's format with
- * --bank (tools/ux-eval/bank.mjs), so a bank kept outside the repo is
+ * --bank (tools/ux-eval/bank.mts), so a bank kept outside the repo is
  * measured the same way; the default stays test/ux/tasks.json.
  */
 import { test } from 'node:test';

@@ -20,7 +20,9 @@ const ABOUT = {
   where: [1, /\b(ends? up|(pull|bring|lower|press|row|curl) (it |them |the (weight|dumbbell)s? )?(up |down )?to|(goes|come|comes|go) to my|beside the)\b/], forearm: [1, /\bforearms?\b/], front: [0.4, /\bfront\b/], rear: [0.4, /\b(back|rear) (knee|foot|leg|heel)\b/],
 };
 /** It is a question at all, and one that a note could answer. */
-const ASKS = /^((so|and|ok|okay|coach|hey|um|uh|wait|but|well|also|quick question|question|now) )*(what|whats|why|how|hows|where|wheres|which|should|shall|can|could|do|does|is|are|am|will|would|am i supposed|when)\b|\b(right|or not|or should i|supposed to|is (that|this|it) (ok|okay|bad|normal|fine|right|wrong))\b/;
+const ASKS = /^((so|and|ok|okay|coach|hey|um|uh|wait|but|well|also|quick question|question|now) )*(what|whats|why|how|hows|where|wheres|which|should|shall|can|could|do|does|is|are|am|will|would|am i supposed|when)\b|\bright$|\b(or not|or should i|supposed to|is (that|this|it) (ok|okay|bad|normal|fine|right|wrong))\b/;
+/** Told, not asked, though it has "or not" or "if" in it: a remark on when the coach begins got a lesson on the bench press (Dec 30). About the coach, the clock or the app is no question on a lift either. */
+const REMARK = /^((so|and|ok|okay|but|well|also|because|cuz|like|yeah|no) )*(it|that|this|theres|there|its|thats|youre|you|i|im|ive|the|they|he|she|we|my)\b(?!.*\b(right|ok|okay|correct|normal|bad)$).*\b(you|your|youre|clock|timer|count(down|ing|er)?|app|screen|video|picture|start(ed|ing)?|reset|restart(ed|ing)?|cadence)\b/;
 /** "What if", "is it bad", "why": about doing it another way; the rest want to know the right way. */
 const OTHERWISE = /\b(what if|is it (bad|ok|okay|fine|wrong|better)|does it matter|why|what happens|can i|could i|too)\b/;
 const HOW_FAR = /\bhow (far|wide|high|low|deep|close|long|much)\b/;
@@ -45,8 +47,7 @@ const STRETCH = { bottom: 0.12, up: 0.16, top: 0.1, lowering: 0.02, start: 0.08,
 /** How much of the question a note has to be about. */
 const ENOUGH = 0.7;
 
-/** @param {{phases: object, ask: object[], map?: object}} notes @param {string} text @returns {{say: string, from: string, score: number}|null} */
-export function answerIn(notes, text) {
+export function answerIn(notes                                            , text        )                                                  {
   const t = normal(text); if (!notes || !ASKS.test(t)) return null;
   if (MUSCLE.test(t) && notes.map?.main?.length) { const say = `Mostly in ${list(notes.map.main.map((m) => NAMES[m] ?? m))}.${notes.map.helpers?.length ? ` ${list(notes.map.helpers.slice(0, 2).map((m) => NAMES[m] ?? m)).replace(/^./, (c) => c.toUpperCase())} ${notes.map.helpers.length > 1 || /s$/.test(NAMES[notes.map.helpers[0]] ?? '') ? 'help' : 'helps'}.` : ''}`; return { say, short: say, from: 'map', score: 1 }; }
   const found = about(t), mine = found.includes('where') ? found.filter((k) => !['lean', 'hips', 'shoulder', 'top'].includes(k)) : found, whole = weigh(mine); // "to my chest" is a place there, not the way he leans
@@ -80,14 +81,14 @@ export class Asker {
   shorts = new Map();
   /** An answer of ours as the screen has room for it; any other line as it is. */
   short(text) { return this.shorts.get(text) ?? text; }
-  /** @param {string[]} ids today's lifts */
-  prepare(ids) { return Promise.all([...new Set(ids)].filter((id) => !this.notes.has(id)).map(async (id) => this.notes.set(id, await notesOf(id)))); }
-  /** @param {string} text @param {string[]} lifts the one it is likeliest about first @returns {{say: string, from: string, score: number, ex: string}|null} */
-  answer(text, lifts) {
+  /** @param ids today's lifts */
+  prepare(ids          ) { return Promise.all([...new Set(ids)].filter((id) => !this.notes.has(id)).map(async (id) => this.notes.set(id, await notesOf(id)))); }
+  /** @param lifts the one it is likeliest about first */
+  answer(text        , lifts          )                                                              {
     let best = null; for (const ex of new Set(lifts)) { const a = answerIn(this.notes.get(ex), text); if (a && (!best || a.score > best.score + 0.1)) best = { ...a, ex }; }
     if (best) this.shorts.set(best.say, best.short);
     return best;
   }
   /** Is it a question about how a lift is done, whether or not there is an answer? */
-  asks(text) { const t = normal(text); return ASKS.test(t) && (weigh(about(t)) >= 0.9 || MUSCLE.test(t)); }
+  asks(text) { const t = normal(text); return !REMARK.test(t) && ASKS.test(t) && (weigh(about(t)) >= 0.9 || MUSCLE.test(t)); }
 }

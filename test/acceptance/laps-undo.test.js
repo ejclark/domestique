@@ -1,5 +1,5 @@
 /**
- * Laps (src/laps.js). Eric, Dec 21: "Tapping the lap instantly increases the lap which feels wrong. No ability to
+ * Laps (src/laps.ts). Eric, Dec 21: "Tapping the lap instantly increases the lap which feels wrong. No ability to
  * recover from accidentally tapping"; "Laps feel more like a configuration option.. to set the distance per lap
  * (default is 5 miles on garmin)". A mark still laps at once; it can be undone; laps close by themselves.
  */
@@ -66,7 +66,7 @@ test('no lap button on the ride screen: marking one is in Adjust, with its undo;
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
   const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from)));
   assert.doesNotMatch(part('<section class="controls">', '</section>'), /lap-undo|id="lap"/);
-  const adjust = part('<div id="adjust"', '</section>');
+  const adjust = part('<dialog id="adjust"', '</dialog>');
   assert.match(adjust, /id="lap"/);
   assert.match(adjust, /id="lap-undo"[^>]*hidden/);
   assert.match(html, /id="auto-lap" type="number"/);

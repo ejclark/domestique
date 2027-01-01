@@ -2,7 +2,7 @@
 /**
  * "Practice the position" walked through in a browser, for GitHub's machine: from the how-to, by voice (a stand-in microphone, the page's own ears), by tap at
  * the end, with a picture of every step once he holds still. A step that never comes fails it.
- *   node tools/look/ask.mjs run tools/lifter3d/position.mjs --out "{out}" [--size 1512x860] [--rounds 0,1,2] [--lift split-squat] [--still]
+ *   node tools/look/ask.mts run tools/lifter3d/position.mts --out "{out}" [--size 1512x860] [--rounds 0,1,2] [--lift split-squat] [--still]
  * --still: with no 3D, as on a machine that has no graphics card: every step has to show its own picture.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';

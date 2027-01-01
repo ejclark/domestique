@@ -77,7 +77,7 @@ test('a silent strap says so, with a dash for the number', () => {
   assert.ok(t.some((x) => /no heart signal/.test(x)), t.join('|'));
 });
 
-function room({ you = 208, alex = 299, now = 1000, alexAt = 1000 } = {}) {
+function room({ you = 208, alex = 299, now = 1000, alexAt = 1000 }                                                                 = {}) {
   const r = createRoom('me');
   r.hear(readPacket(makePacket('alex', 'Alex', { watts: alex, hr: 166, rpm: 87 }, { power: 260, hr: 182 }, alexAt)), alexAt);
   r.hear(makePacket('me', 'You', { watts: you, hr: 171, rpm: 92 }, { power: 200, hr: 190 }, now), now);

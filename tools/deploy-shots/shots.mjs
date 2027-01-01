@@ -1,12 +1,12 @@
 /**
- * Deploy shots, the camera: render the fixed screens (plan.mjs SCREENS) of
+ * Deploy shots, the camera: render the fixed screens (plan.mts SCREENS) of
  * one checkout of the app in headless Chrome as the owner's Pixel 6, from seeded
  * synthetic states, so a deploy's before and after can be compared pixel
  * for pixel.
  *
  * The app is served from the given checkout (an old commit's worktree, or
  * the new one), but `/tools/` is served from this checkout, so the pixel
- * riders' harness (tools/pixel-eval/harness.mjs) and replay riders drive
+ * riders' harness (tools/pixel-eval/harness.mts) and replay riders drive
  * old and new the same way. version.json is fixed, so the build stamp
  * doesn't differ; Math.random is seeded; time is virtual (Dec 18, 2026,
  * 5 PM Central), parked by __px.hold() once the page boots so no shot
@@ -18,10 +18,10 @@
  * Overview, in 5 × 3 VO2, 1:30 into rep 1), rest (1:30 into the first rest), stopped (right after Stop: the finish screen),
  * summary (the whole after-ride card), settings (Settings opened, intervals.icu
  * connected in mock mode), lab (Settings with Experiments open), strength (strength.html), and the "Show me a
- * ride" demo (show.js) at 0:15 (warm-up), 0:54 (the end of interval 1) and
+ * ride" demo (show.ts) at 0:15 (warm-up), 0:54 (the end of interval 1) and
  * 1:58 (the end of interval 2, its hardest moment), on the owner's numbers;
  * Workout, Loop, Dial and the group ride (pretend partner) at the focus moment, with an experiment on the
- * beaker's list and a quick choice (lab-list, lab-choice), and focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mjs); the front door, and
+ * beaker's list and a quick choice (lab-list, lab-choice), and focus coached by heart rate (P-318); a workout on the lifting page, state by state (lift.mts); the front door, and
  * the dinner game at four moments.
  */
 import { spawn } from 'node:child_process';
@@ -30,6 +30,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { onDisk, served } from '../ts/js.mjs';
 import { harnessSource } from '../pixel-eval/harness.mjs';
 import { seedStorage, rideSpec, VIEWPORT, EPOCH, TZ } from '../pixel-eval/shoot.mjs';
 import { PIXEL_6 } from '../e2e/devices.mjs';
@@ -58,11 +59,11 @@ const SEEDED_RANDOM = '(() => { let s = 20261218; Math.random = () => ((s = (Mat
  * The app files (/src/...) that this checkout's tools served in the page
  * import, followed from the replay riders (the harness's one tools import):
  * e.g. /src/heart-model.js. An old checkout may lack one (6746b9f's before
- * had no heart-model.js), so the server falls back to this checkout's copy
+ * had no heart-model.ts), so the server falls back to this checkout's copy
  * for these, and only these: the old app's own files never change.
- * @param {string} [toolsRoot] @returns {Set<string>} paths from the site root
+ * @returns paths from the site root
  */
-export function toolSrcDeps(toolsRoot = TOOLS_ROOT) {
+export function toolSrcDeps(toolsRoot         = TOOLS_ROOT)              {
   const out = new Set();
   const seen = new Set();
   const walk = (rel) => {
@@ -85,36 +86,33 @@ export function toolSrcDeps(toolsRoot = TOOLS_ROOT) {
  * Which file answers a request: /tools/ from this checkout, the rest from
  * `root`, except a tools dependency (toolSrcDeps) the checkout lacks, which
  * comes from this checkout. Null when outside both or missing.
- * @param {string} root the app checkout @param {string} rel request path
- * @param {{toolsRoot?: string, deps?: Set<string>}} [o]
- * @returns {string|null}
- */
-export function fileFor(root, rel, { toolsRoot = TOOLS_ROOT, deps = toolSrcDeps(toolsRoot) } = {}) {
+ * @param root the app checkout @param rel request path
+ * */
+export function fileFor(root        , rel        , { toolsRoot = TOOLS_ROOT, deps = toolSrcDeps(toolsRoot) }                                           = {})              {
   const pick = (base) => {
     let file = normalize(join(base, rel));
     if (!file.startsWith(normalize(base + sep)) && file !== normalize(base)) return null;
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     if (basename(file) === 'ride.html' && !existsSync(file)) file = join(dirname(file), 'index.html'); // before ADR 0057 the ride page was the bare address
-    return existsSync(file) ? file : null;
+    return onDisk(file);
   };
   if (rel.startsWith('/tools/')) return pick(toolsRoot);
-  return pick(root) ?? (deps.has(normalize(rel).split(sep).join('/')) ? pick(toolsRoot) : null);
+  return pick(root) ?? (deps.has(normalize(rel).split(sep).join('/').replace(/\.(m?)js$/, '.$1ts')) ? pick(toolsRoot) : null);
 }
 
 /**
  * Serve `root`, with /tools/ (and what it imports from /src/, if `root`
  * lacks it) from this checkout and a fixed version.json.
- * @param {string} root @returns {Promise<{url: string, close: () => void}>}
- */
-export function serveCheckout(root) {
+ * */
+export function serveCheckout(root        )                                            {
   const deps = toolSrcDeps();
   const server = createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (rel === '/version.json') return res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end('{"version":"deploy-shots"}');
     const file = fileFor(root, rel, { deps });
     if (!file) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
-    res.end(readFileSync(file));
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file).replace('ts', 'js')] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(served(file));
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() })));
 }
@@ -179,7 +177,7 @@ async function tab(cdp, theme, storage) {
   const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
   const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-  const s = (m, p) => cdp.send(m, p, sessionId);
+  const s = (m, p ) => cdp.send(m, p, sessionId);
   await Promise.all(['Runtime.enable', 'Page.enable'].map((m) => s(m)));
   await s('Emulation.setDeviceMetricsOverride', VIEWPORT);
   await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -266,8 +264,8 @@ const NUMBERS = `(() => { const o = {}; const t = document.getElementById('sum-t
   for (const st of document.querySelectorAll('#summary .stat')) { const k = st.querySelector('.k')?.textContent.trim(); const v = st.querySelector('.v')?.textContent.trim(); if (k) o[k] = v ?? ''; }
   return o; })()`;
 
-/** Wait up to 5 s for something on a page that has no boot signal of its own. @returns {Promise<boolean>} */
-async function waitIn(t, expression) {
+/** Wait up to 5 s for something on a page that has no boot signal of its own. */
+async function waitIn(t, expression)                   {
   for (let i = 0; i < 25; i++) {
     if (await t.evaluate(`Boolean(${expression})`).catch(() => false)) return true;
     await sleep(200);
@@ -275,7 +273,7 @@ async function waitIn(t, expression) {
   return false;
 }
 
-/** Two made-up players who both want fajitas most (src/dinner/main.js fills in the rest). */
+/** Two made-up players who both want fajitas most (src/dinner/main.ts fills in the rest). */
 const vote = (yum) => Object.fromEntries(['santafe', 'honeychicken', 'pizza', 'fajitas', 'wraps', 'meatballs', 'salmon', 'mac', 'minestrone', 'potatoes'].map((id) => [id, yum.includes(id) ? 2 : id === 'potatoes' ? 0 : 1]));
 export const DINNER_PLAYED = { v: 1, step: 'result', players: [{ name: '', votes: vote(['fajitas', 'pizza']), never: ['olives'], meat: 'any', sec: 48 }, { name: '', votes: vote(['fajitas', 'salmon']), never: [], meat: 'any', sec: 52 }] };
 
@@ -294,7 +292,7 @@ const JOBS = {
       b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
       await window.__px.advance(1500, 50); scrollTo({ top: 0, behavior: 'instant' }); await window.__px.advance(200, 16); return true; })()`);
     out.stopped = await t.shot();
-    await t.evaluate(`(async () => { document.querySelector('[data-finish-act="story"]')?.click(); await window.__px.advance(300, 16); return true; })()`); // a tap below the finish screen (src/finish.js)
+    await t.evaluate(`(async () => { document.querySelector('[data-finish-act="story"]')?.click(); await window.__px.advance(300, 16); return true; })()`); // a tap below the finish screen (src/finish.ts)
     out.summary = await t.shot('#summary');
     out.numbers = await t.evaluate(NUMBERS);
     return out;
@@ -440,9 +438,8 @@ export const JOB_OF = { ...Object.fromEntries(LIFT_SCREENS.map((k) => [k, k.star
  * localStorage for the strap-only start (F-61): a new rider on a steady ride
  * coached by heart rate, who has paired only a strap, so the pedals stay
  * "Not connected" rather than paired and asleep.
- * @param {string} theme
- */
-export function strapStorage(theme) {
+ * */
+export function strapStorage(theme        ) {
   const seed = seedStorage({ ...RIDE, plan: 'steady', mode: 'hr', profile: 'new' }, theme);
   delete seed['ride-coach:device:power'];
   return seed;
@@ -460,11 +457,11 @@ export function storageFor(job, theme) {
 
 /**
  * Shoot the screens of several checkouts.
- * @param {{roots: Record<string, string>, screens: string[], themes: string[], chrome: string, concurrency?: number}} o
+ * @param o
  *   roots: label (before/after) -> checkout folder
- * @returns {Promise<Record<string, Record<string, {png: Buffer|null, error?: string}> & {numbers?: object}>>} label -> "screen|theme" -> shot
+ * @returns label -> "screen|theme" -> shot
  */
-export async function shootCheckouts({ roots, screens, themes, chrome, concurrency = 4 }) {
+export async function shootCheckouts({ roots, screens, themes, chrome, concurrency = 4 }                                                                                                            )                                                                                                  {
   const servers = Object.fromEntries(await Promise.all(Object.entries(roots).map(async ([k, root]) => [k, await serveCheckout(root)])));
   const browser = await launch(chrome);
   const cdp = await connect(browser.ws);

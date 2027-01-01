@@ -1,4 +1,4 @@
-/** heart-model.js: every number and edge pinned from its stated rule (LESSONS: tests that pin, not just run). */
+/** heart-model.ts: every number and edge pinned from its stated rule (LESSONS: tests that pin, not just run). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { heartAt, heartStep, bodyOf, DRIFT_PCT_PER_HOUR, REST_HR, LAG_SEC, LTHR_OF_MAX } from '../src/heart-model.js';

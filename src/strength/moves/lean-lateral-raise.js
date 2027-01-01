@@ -4,8 +4,8 @@
  * The lean keeps the side delt working from the very bottom. The rep starts
  * at the bottom, arm hanging, with a light dumbbell (the start line
  * owns the number). Move file
- * format: docs/strength-moves.md; arm parts: figure-arms.js. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * format: docs/strength-moves.md; arm parts: figure-arms.ts. Cues are
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  */
 import { leg, arm, add, blend, worn } from '../figure.js';
@@ -30,7 +30,7 @@ export default {
   id: 'lean-lateral-raise',
   short: 'Lean-away raise',
   starts: 'bottom',
-  muscles: [], // side delt: drawn lime by figure-arms.js delt()
+  muscles: [], // side delt: drawn lime by figure-arms.ts delt()
   tempo: { down: 2, up: 1 },
   depth: 'raise until your hand is level with your shoulder',
   up: 'lead with the elbow out to the side, thumbs level or slightly up; stop at shoulder height.',

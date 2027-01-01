@@ -3,7 +3,7 @@
  * on the bar's straight part just wider than the shoulders; the floor
  * stops the elbows. No rack needed. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { leg, arm, blend, add, ezEnd, ezFront } from '../figure.js';
 import { lyingFloor, overShoulder } from '../figure-presses.js';

@@ -2,7 +2,7 @@
 /**
  * His way onto the bench in the running workout: the first lift, before anything counts, and the rest before it when another lift comes first. A picture at each part
  * of it, and proof that "ready" begins the set while he is still sitting down. Made-up lifter, made-up time.
- *   node tools/lifter3d/way-in-app.mjs --out <dir> [--on full,laptop,tv]
+ *   node tools/lifter3d/way-in-app.mts --out <dir> [--on full,laptop,tv]
  *     full: a phone with the site installed, full screen with no address bar
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -25,7 +25,7 @@ const site = await serve(), lines = [], wrong = [], wait = (ms) => new Promise((
 
 /** One workout. first: the lifts it has, in order. */
 async function workout(device, first, name, todo) {
-  const [w, h] = SIZE[device], p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, w, h, { first: device === 'full' ? installed : null, before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const [w, h] = SIZE[device], p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, w, h, { first: device === 'full' ? installed : null, before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse), say = (t) => p.run(`rehearsal.ear.say(${JSON.stringify(t)})`), run = (ms) => p.run(`rehearsal.run(${ms})`);
   const at = () => p.run(`import('/src/strength/in3d.js').then((m) => { const l = document.getElementById('live'), n = m.state().now; return JSON.stringify({ screen: l.dataset.screen, count: l.dataset.count, ex: n?.ex ?? null, on: n?.round?.on ?? null, step: n?.round?.step ?? null }); })`).then(JSON.parse);
   const shot = async (what) => {

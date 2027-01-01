@@ -1,5 +1,5 @@
 /**
- * Key lock (tools/key-lock/check.mjs): every answer key in the frozen task
+ * Key lock (tools/key-lock/check.mts): every answer key in the frozen task
  * bank agrees with the screen it is graded against. A failure here means a
  * screen change made a key stale: fix the key in test/ux/tasks.json, log it
  * in docs/ux-keys-changelog.md, re-run. How: docs/key-lock.md.

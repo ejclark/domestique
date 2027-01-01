@@ -1,4 +1,4 @@
-/** Dumbbell lateral raise, standing. How to read a sheet: index.js. */
+/** Dumbbell lateral raise, standing. How to read a sheet: index.ts. */
 export default {
   id: 'lateral-raise',
   job: 'Load the side of the shoulder: long arms swing out and up from the thighs to shoulder height.',

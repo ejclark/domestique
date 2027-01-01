@@ -9,10 +9,10 @@
  * looking at a phone held at arm's length, not reading. Without a camera
  * or a code reader, a code can be copied and pasted instead (any chat).
  *
- * The link itself is link.js; once it opens, the riders' numbers travel
- * through the Lab's group ride (lab.js) and show in the Riders view.
+ * The link itself is link.ts; once it opens, the riders' numbers travel
+ * through the Lab's group ride (lab.ts) and show in the Riders view.
  *
- * In Simulate the same sheet runs with a pretend friend, Sam (link-sim.js):
+ * In Simulate the same sheet runs with a pretend friend, Sam (link-sim.ts):
  * Sam's phone shows in a frame where the camera would be, and is scanned
  * after a moment, so the whole flow can be tried and tested on one phone.
  */
@@ -21,8 +21,10 @@ import qrcode from './qrcode.js';
 import { peer } from './link.js';
 import { simPeer, simulating, fakeCode, FRIEND } from './link-sim.js';
 import { PREFIX } from './link-code.js';
-import { watchDialog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { tracker } from './close-reasons.js';
+import { box } from './kit/open/open.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 const NAME_KEY = K.riderName;
 const $ = (id) => globalThis.document?.getElementById(id);
@@ -54,10 +56,10 @@ export const currentLink = () => (simulating() ? simPeer : peer);
 const SIM_SCAN_MS = 2500;
 let simTimer = null;
 
-let stopCam = () => {};
+let stopCam                       = () => {};
 let myCode = '';
-/** Why the sheet closed (close-reasons.js); set up with the sheet in setupLinkUi. */
-let watch = null;
+/** The sheet, set up in setupLinkUi. */
+let sheet = null;
 
 /** Fill the sheet for one step. */
 function step({ title, say, code = '', scan = false, scanReply = false, friend = '' }) {
@@ -96,20 +98,22 @@ async function startCam() {
     note('This phone cannot read codes with its camera. Paste a code below instead.');
     return;
   }
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-  } catch {
-    note('No camera access. Paste a code below instead.');
-    return;
-  }
-  let live = true;
-  stopCam = () => {
+  let live = true, stream;
+  const stop = () => { // heard while the phone still asks whether it may use the camera, too
     live = false;
-    stream.getTracks().forEach((tr) => tr.stop());
+    stream?.getTracks().forEach((tr) => tr.stop());
+    if (stopCam !== stop) return; // the sheet was opened again meanwhile: the picture is the next one's
     video.hidden = true;
     video.srcObject = null;
   };
+  stopCam = stop;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+  } catch {
+    if (live) note('No camera access. Paste a code below instead.');
+    return;
+  }
+  if (!live) return void stop(); // the sheet went meanwhile: no camera stays on behind it
   video.hidden = false;
   video.srcObject = stream;
   await video.play().catch(() => {});
@@ -118,7 +122,7 @@ async function startCam() {
     if (!live) return;
     const found = await det.detect(video).catch(() => []);
     const hit = found.find((c) => c.rawValue?.startsWith(`${PREFIX}~`));
-    if (hit) { stopCam(); useCode(hit.rawValue); } else setTimeout(look, 250);
+    if (hit) { stop(); useCode(hit.rawValue); } else setTimeout(look, 250);
   };
   look();
 }
@@ -150,9 +154,7 @@ async function useCode(code) {
 
 function open(asRole) {
   role = asRole;
-  const sheet = $('link-sheet');
-  sheet?.showModal?.();
-  watch?.opened();
+  sheet.open();
   if (asRole === 'host') {
     step({ title: 'Host a ride', say: 'Making your code…' });
     const link = currentLink();
@@ -174,14 +176,6 @@ function open(asRole) {
   }
 }
 
-/** Close the sheet, saying why (close-reasons.js REASONS). @param {string} [reason] */
-function close(reason = 'programmatic') {
-  stopCam();
-  clearTimeout(simTimer);
-  watch?.because(reason);
-  $('link-sheet')?.close?.();
-}
-
 /** Show on the start screen whether this phone is linked. */
 function showState(state) {
   document.body.dataset.linked = state === 'open' ? 'true' : 'false';
@@ -193,7 +187,7 @@ function showState(state) {
     : 'Both phones need to be on the same Wi-Fi.';
   if (state === 'open') {
     step({ title: 'Linked', say: 'Start your ride. You both show in the Riders view.' });
-    setTimeout(() => close('completed'), 1500);
+    setTimeout(() => sheet?.close('completed'), 1500);
   }
 }
 
@@ -209,12 +203,11 @@ export function setupLinkUi() {
   host.addEventListener('click', () => open('host'));
   $('link-join')?.addEventListener('click', () => open('join'));
   $('link-off')?.addEventListener('click', () => { currentLink().close(); showState('closed'); });
-  $('ls-close')?.addEventListener('click', () => close('close-button'));
+  $('ls-close')?.addEventListener('click', () => sheet.close('close-button'));
   $('ls-scan')?.addEventListener('click', () => step({ title: 'Scan their reply', say: "Point the camera at your friend's reply code.", scan: true }));
   $('ls-use')?.addEventListener('click', () => useCode($('ls-code')?.value ?? ''));
   $('ls-copy')?.addEventListener('click', () => navigator.clipboard?.writeText(myCode).then(() => note('Copied. Send it to your friend.'), () => {}));
-  $('link-sheet')?.addEventListener?.('close', () => stopCam());
-  watch = watchDialog($('link-sheet'), 'link-sheet');
+  sheet = box($('link-sheet'), { track: tracker('link-sheet'), onShut() { stopCam(); clearTimeout(simTimer); } }); // whatever shut it: Escape let Sam link two seconds later
   peer.onState = showState;
   simPeer.onState = showState;
   // Simulate switches on and off on the start screen; keep the hint in step.

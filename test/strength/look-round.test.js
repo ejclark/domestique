@@ -23,7 +23,7 @@ test('the light is there while he learns or rests, and gone before the set gets 
   assert.equal(drawsNow({ phase: 'set', reps: null, now: 1e6 }), false, 'a lift he knows'); assert.equal(drawsNow({ phase: 'set', reps: 7, turnedAt: 1e6, now: 1e6 + LOOK_MS - 1 }), true, 'he turned him to look'); assert.equal(drawsNow({ phase: 'set', reps: 7, turnedAt: 1e6, now: 1e6 + LOOK_MS }), false); assert.equal(drawsNow({ phase: 'checkin' }), false);
 });
 test('a tap is not a drag; a drag turns him, two fingers bring him nearer, and it is over when the last one lifts', () => {
-  const el = () => { const on = {}; return { on, dataset: {}, kids: [], clientHeight: 400, append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, fire(t, o) { on[t]({ button: 0, pointerId: 1, preventDefault() {}, ...o }); } }; };
+  const el = () => { const on        = {}; return { on, dataset: {}, kids: [], clientHeight: 400, append(...k) { this.kids.push(...k); }, setAttribute(k, v) { this[k] = v; }, addEventListener: (t, f) => { on[t] = f; }, fire(t, o) { on[t]({ button: 0, pointerId: 1, preventDefault() {}, ...o }); } }; };
   const was = globalThis.document; globalThis.document = { createElement: el };
   try {
     const stage = el(), fig = el(), did = []; let view = null, there = true;

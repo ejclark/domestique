@@ -1,36 +1,37 @@
 /**
  * The app's own rules, loaded from any copy of the app: this folder, another commit, or a copy with one thing changed. The
- * season asks these for every decision; nothing here or in season.js knows a rule by heart.
+ * season asks these for every decision; nothing here or in season.ts knows a rule by heart.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { onDisk } from '../ts/js.mjs';
 
 export const REPO = fileURLToPath(new URL('../..', import.meta.url));
 const FILES = ['library', 'program', 'week-plan', 'build-up', 'planner', 'session', 'next-load', 'progression', 'store', 'summary', 'lift-rows', 'render', 'finish-line'];
 /** Not in every version: the count that times a set, and the limits on a raise. */
 const LATER = ['pace', 'limits', 'limits-live'];
 
-/** @param {string} [dir] a copy of the app @returns {Promise<object>} everything those files export, in one object */
-export async function loadRules(dir = REPO) {
-  const all = await Promise.all(FILES.map((f) => import(pathToFileURL(join(dir, 'src', 'strength', `${f}.js`)).href)));
-  const more = LATER.map((f) => join(dir, 'src', 'strength', `${f}.js`)).filter((f) => existsSync(f));
+/** @param dir a copy of the app @returns everything those files export, in one object */
+export async function loadRules(dir         = REPO)                 {
+  const all = await Promise.all(FILES.map((f) => import(pathToFileURL(onDisk(join(dir, 'src', 'strength', `${f}.js`))).href)));
+  const more = LATER.map((f) => onDisk(join(dir, 'src', 'strength', `${f}.js`))).filter(Boolean);
   return Object.assign({}, ...all, ...(await Promise.all(more.map((f) => import(pathToFileURL(f).href)))));
 }
 
 const folder = () => mkdtempSync(join(tmpdir(), 'domestique-season-'));
 
-/** The app's rules as another commit has them. @param {string} ref @returns {string} the folder */
-export function copyAt(ref) {
+/** The app's rules as another commit has them. @returns the folder */
+export function copyAt(ref        )         {
   const dir = folder();
   execFileSync('tar', ['-x', '-C', dir], { input: execFileSync('git', ['-C', REPO, 'archive', '--format=tar', ref, 'src', 'package.json'], { maxBuffer: 1 << 28 }) });
   return dir;
 }
 
-/** A copy with a few lines changed. @param {[string, string, string][]} edits file, what is there, what it becomes @param {string} [from] */
-export function copyWith(edits, from = REPO) {
+/** A copy with a few lines changed. @param edits file, what is there, what it becomes */
+export function copyWith(edits                            , from         = REPO) {
   const dir = folder();
   mkdirSync(join(dir, 'src'), { recursive: true });
   cpSync(join(from, 'src'), join(dir, 'src'), { recursive: true });

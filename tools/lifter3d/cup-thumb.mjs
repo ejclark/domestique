@@ -1,5 +1,5 @@
 /**
- * Lays the thumbs over the sides of the goblet dumbbell's plate, once cup.mjs has found the rest: node tools/lifter3d/cup-thumb.mjs [seed], 40 seconds.
+ * Lays the thumbs over the sides of the goblet dumbbell's plate, once cup.mts has found the rest: node tools/lifter3d/cup-thumb.mts [seed], 40 seconds.
  * Moves only the thumbs, and the hands by a millimetre or two; what it starts from is CUP as it stands. Prints how deep a hand goes into the metal, mm, where the
  * thumb tips are (above the plate's underside / past its edge), and the numbers for CUP.
  */

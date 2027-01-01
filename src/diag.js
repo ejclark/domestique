@@ -5,19 +5,20 @@
  * coaching (mode, FTP, max and threshold heart rate), and the intervals.icu
  * calls made since the page opened: path, status, time and field shapes
  * (names and types, never values), and why sheets, dialogs and voice lines
- * went away (close-reasons.js: counts by surface x reason, the last few).
+ * went away (close-reasons.ts: counts by surface x reason, the last few).
  *
  * Never in the blob: the API key, athlete id, names, e-mail or places. Paths
  * show the athlete as {id} and drop date queries; every string is passed
- * through shape.js redact() as a last guard.
+ * through shape.ts redact() as a last guard.
  *
- * Loads before app.js so the call observer wraps fetch before Settings reads
+ * Loads before app.ts so the call observer wraps fetch before Settings reads
  * on page open; it returns the original promise and never changes a call.
  */
 import { shapeLines, redact } from './shape.js';
 import { voiceErrors } from './voice-errors.js';
 import { closes as closeLog } from './close-reasons.js';
-import { K, phone } from './saved.js';
+import { phone } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** Close records carried in the blob (the summary covers all kept). */
 const LAST_CLOSES = 20;
@@ -30,9 +31,8 @@ export const calls = [];
 /**
  * An intervals.icu address with the athlete as {id} and only the curve and
  * type queries kept (dates dropped). Null for any other address.
- * @param {string} url @returns {string|null}
- */
-export function scrubPath(url) {
+ * */
+export function scrubPath(url        )              {
   if (!ICU.test(url)) return null;
   const u = new URL(url);
   const path = u.pathname.replace(/^\/api\/v1\/athlete\/[^/]*/, '/athlete/{id}');
@@ -42,9 +42,8 @@ export function scrubPath(url) {
 
 /**
  * Wrap fetch so intervals.icu calls are noted (status, ms, field shapes).
- * @param {{fetch: typeof fetch}} win @param {object[]} log @param {() => number} [clock]
  */
-export function observeFetch(win, log, clock = () => performance.now()) {
+export function observeFetch(win                       , log         , clock               = () => performance.now()) {
   const orig = win.fetch;
   win.fetch = function observed(input, init) {
     const p = orig.call(this, input, init);
@@ -76,10 +75,9 @@ const json = (storage, key) => {
 
 /**
  * The diagnostics blob. Pure apart from what it is handed.
- * @param {{nav: Navigator, win: object, storage: Storage, version: string, log: object[], now: number,
- *   closes?: {summary: () => object, recent: () => object[]}}} env closes: a close log (close-reasons.js); none, null in the blob
+ * @param env closes: a close log (close-reasons.ts); none, null in the blob
  */
-export function diagnostics({ nav, win, storage, version, log, now, closes = null }) {
+export function diagnostics({ nav, win, storage, version, log, now, closes = null }                                                                                                                                                      ) {
   const coach = json(storage, K.coach) ?? {};
   const last = json(storage, K.icuLast)?.read ?? null;
   const has = (b) => !!b;

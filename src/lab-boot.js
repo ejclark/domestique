@@ -1,7 +1,7 @@
 /**
- * Starts what Settings switches: what the coach says (says.js), the question about a workout's difficulty (carry.js), the
- * Lab (lab.js) with the list its beaker opens (lab-list.js), and the group ride's Host and Join controls (link-ui.js).
- * A page script of its own, so app.js stays as it is.
+ * Starts what Settings switches: what the coach says (says.ts), the question about a workout's difficulty (carry.ts), the
+ * Lab (lab.ts) with the list its beaker opens (lab-list.ts), and the group ride's Host and Join controls (link-ui.ts).
+ * A page script of its own, so app.ts stays as it is.
  */
 import { setupSays } from './says.js';
 import { setupCarry } from './carry.js';

@@ -2,9 +2,9 @@
 /**
  * A real thumb press on the ride buttons, in Chrome on an Android emulator.
  *
- *   node tools/touch/run.mjs                      # this checkout
- *   node tools/touch/run.mjs --root ../old --expect-fail   # the control: a build with the known bug must fail
- *   node tools/touch/run.mjs --out touch-out      # also save a screenshot after each press, and results.json
+ *   node tools/touch/run.mts                      # this checkout
+ *   node tools/touch/run.mts --root ../old --expect-fail   # the control: a build with the known bug must fail
+ *   node tools/touch/run.mts --out touch-out      # also save a screenshot after each press, and results.json
  *
  * Why not headless Chrome: DevTools touch events skip Android's own long-press handling, so a hold that selected
  * the button's words on the owner's Pixel passed every check (Dec 21). Here `adb shell input` sends the press

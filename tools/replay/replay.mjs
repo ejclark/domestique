@@ -4,7 +4,7 @@
  *
  * It wires the app's own Coach, Director (the voice's traffic control) and
  * Workout together on a virtual clock and feeds them one reading a second,
- * from a simulated rider (riders.mjs) or a saved ride log. The zone clocks
+ * from a simulated rider (riders.mts) or a saved ride log. The zone clocks
  * and reserve tank tick too, so VO2 credit and tank pivots run as on the
  * phone. Everything the
  * coach tried to say is kept, spoken or dropped, with the second it came.
@@ -22,7 +22,7 @@ import { installFakeDom, memoryStorage } from './fake-dom.mjs';
 import { Rider, askedWatts, logReadings, wattsAt } from './riders.mjs';
 import { LTHR_OF_MAX } from '../../src/heart-model.js';
 import { Coach, DEFAULT_BAND } from '../../src/coach.js';
-import { Director, speechMs } from '../../src/director.js';
+import { Director, speechMs,           } from '../../src/director.js';
 import { Workout } from '../../src/workout.js';
 import { PLANS } from '../../src/plan.js';
 import { minuteCue } from '../../src/cue.js';
@@ -33,32 +33,14 @@ import { watchItems, spotlightSpeech, speechMemory } from '../../src/spotlight.j
 
 const START = Date.UTC(2026, 0, 1, 12);
 
-/**
- * @typedef {object} ReplayOptions
- * @property {string} [persona] simulated rider, from PERSONAS
- * @property {{samples: object[]}} [log] a saved ride log instead of a rider
- * @property {{next: Function, hear: Function}} [source] a scripted rider instead of a persona (show.js ShowRide)
- * @property {keyof PLANS} [plan] workout: steady, vo2 or threshold
- * @property {'hr'|'power'} [mode] what the coach steers by
- * @property {object} [opts] coach settings to try (coach.js DEFAULTS)
- * @property {boolean} [quick] the 4-minute demo version of the plan
- * @property {number} [ftp] @property {number} [maxHr]
- * @property {number|null} [lthr] threshold heart rate: the rider's heart is anchored to it, and the coach knows it
- *   (near max then sits past it, heart-guard.js); default LTHR_OF_MAX (src/heart-model.js) of max, null for a
- *   rider who never set one (the coach then has none; the rider's heart still uses the ratio)
- * @property {{driftPct?: number, hrShift?: number}} [heart] a rider whose heart runs hotter than their line (riders.mjs)
- * @property {number} [cueSec] status cue spacing on a steady ride; 0, off, as the app starts
- * @property {number} [seconds] how long to ride; defaults to the plan plus a minute
- * @property {number} [seed]
- */
+                                                                                                                                                                                                                                                                                                                                                 
 
 /**
  * Ride once and return what was said and how it scored.
- * @param {ReplayOptions} o
- * @returns {{lines: Array<{t: number, text: string, kind: string, spoken: boolean}>, chimes: Array<{t: number, kind: string}>, score: object, ridden: object[]}}
- *   ridden: the reading of each second, for a group replay (group.mjs) to share between riders
+ * @returns
+ *   ridden: the reading of each second, for a group replay (group.mts) to share between riders
  */
-export function replay(o = {}) {
+export function replay(o                = {})                                                                                                                                                    {
   const { persona = 'steady', log, plan = 'vo2', mode = 'power', opts = {}, quick = false, ftp = 200, maxHr = 190, heart = {}, cueSec = 0, seed = 7 } = o;
   const lthr = o.lthr === undefined ? Math.round(maxHr * LTHR_OF_MAX) : o.lthr;
   const restoreDom = installFakeDom();
@@ -71,7 +53,7 @@ export function replay(o = {}) {
     const rider = log ? null : o.source ?? new Rider(persona, { seed, maxHr, ftp, lthr, ...heart });
     const readings = log ? logReadings(log) : null;
     const director = new Director({ speak() {}, chime: (kind) => chimes.push({ t: vt - START, kind }), now: () => vt });
-    const say = (text, kind = 'info') => {
+    const say = (text, kind       = 'info') => {
       if (!text) return false;
       const spoken = director.say(text, kind);
       const chime = AS_CHIME.some(([re]) => re.test(text.trim())); // played as a tone, not words
@@ -82,7 +64,7 @@ export function replay(o = {}) {
     const coach = new Coach({ mode, opts });
     coach.bands = { ...DEFAULT_BAND };
     coach.anchors = { hr: maxHr, power: ftp, ...(lthr ? { lthr } : {}) };
-    const workout = new Workout({ say: (t, k = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
+    const workout = new Workout({ say: (t, k       = 'step') => say(t, k), tone: (k) => director.tone(k), onBand() {}, storage: memoryStorage() });
     if (!workout.start(coach, vt, quick, plan)) say(freeStartLine(mode, coach.bandText()), 'step');
 
     const total = readings ? readings.length : o.seconds ?? Math.round((workout.plan ? workout.plan.total() : 1140000) / 1000) + 60;
@@ -103,16 +85,16 @@ export function replay(o = {}) {
       renderZones({ live, snap: { movingMs }, coach, now: vt });
       workout.tick({ now: vt, live, phase });
       if (cue) say(cue, 'nudge');
-      // what the phone draws this second, as app.js builds it after the engines step
+      // what the phone draws this second, as app.ts builds it after the engines step
       const v = mode === 'hr' ? live.hr : live.watts;
       coach.settling = coach.isSettling(vt, phase === 'stopped' ? null : coach.zoneOf(v), v);
-      // a rest ridden hot, or heart rate near max on a steady effort (heart-guard.js): the screen calls it out,
-      // and near max it names the easy number to ride to (zone-bars.js, F-35), so an ease line to it agrees
+      // a rest ridden hot, or heart rate near max on a steady effort (heart-guard.ts): the screen calls it out,
+      // and near max it names the easy number to ride to (zone-bars.ts, F-35), so an ease line to it agrees
       const easing = coach.hot?.kind === 'ease';
       const hot = document.body.dataset.hot === 'true' || easing;
       const screen = { zone: shownZone(phase, coach.settling, coach.zoneOf(v)), low: coach.low, high: coach.high, mode, hot, easeTo: easing ? coach.hot.to?.watts ?? null : null };
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen;
-      // the spotlight speaks as the app's does (spotlight.js showSpotlight): heart rate near max, balance, cadence
+      // the spotlight speaks as the app's does (spotlight.ts showSpotlight): heart rate near max, balance, cadence
       const step = workout.plan && !workout.plan.done ? workout.plan.current() : null;
       const items = watchItems({ live, snap: {}, mode, zone: screen.zone, phase, planned: Boolean(step), anchors: coach.anchors, step, held: coach.hot, effort: coach.effortNow, asked: coach.asked });
       spotlightSpeech(items, spot, vt, live, {}, say);
@@ -120,7 +102,7 @@ export function replay(o = {}) {
       if (steady && cueSec && sec % cueSec === 0) { const line = minuteCue(live, coach); if (say(line, 'info')) coach.told(line); }
       const z = phase === 'stopped' ? 'stopped' : coach.zoneOf(mode === 'hr' ? live.hr : live.watts);
       // easier than a rest asks is fine, and so is under a power band with heart rate near max on a steady
-      // effort: the coach said ease off (heart-guard.js)
+      // effort: the coach said ease off (heart-guard.ts)
       zones.push(z === 'below' && (coach.ceilingOnly || (mode === 'power' && coach.hot?.kind === 'ease')) ? 'in' : z);
       settled.push(settledZone(zones[zones.length - 1], mode, vt - (coach.bandAt ?? -Infinity), v === null || v === undefined ? null : coach.gapOf(z, v)));
       for (; drawn < lines.length; drawn++) lines[drawn].screen = screen; // a status line said after the draw
@@ -134,20 +116,19 @@ export function replay(o = {}) {
 
 /** Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart Rate). */
 export const HR_LAG_MS = 120000;
-/** Misses the coach calls too small for a word (coach.js minGap): 3 bpm, 8 W. */
+/** Misses the coach calls too small for a word (coach.ts minGap): 3 bpm, 8 W. */
 const NEAR = { hr: 3, power: 8 };
 
 /**
  * A second as a rider could be judged on it: by heart rate, the first 120 s
  * after the band moves don't count (heart rate can't be there yet), and a
  * miss the coach calls too small for a word counts as in.
- * @param {string|null} z the second's zone
- * @param {'hr'|'power'} mode
- * @param {number} sinceBand ms since the band last moved
- * @param {number|null} gap how far out, in units
- * @returns {string|null} null = not counted
+ * @param z the second's zone
+ * @param sinceBand ms since the band last moved
+ * @param gap how far out, in units
+ * @returns null = not counted
  */
-export function settledZone(z, mode, sinceBand, gap) {
+export function settledZone(z             , mode              , sinceBand        , gap             )              {
   if (z !== 'below' && z !== 'above') return z;
   if (mode === 'hr' && sinceBand < HR_LAG_MS) return null;
   return gap !== null && gap < NEAR[mode] ? 'in' : z;
@@ -157,7 +138,7 @@ export function settledZone(z, mode, sinceBand, gap) {
  * What the simulated rider aims at: the middle of the band on the screen.
  * By power that's the workout's target watts. By heart rate a rider rides
  * to the heart-rate band, so the aim is the watts that settle at its middle
- * (riders.mjs heartAt, the rider's own line, before drift).
+ * (riders.mts heartAt, the rider's own line, before drift).
  */
 function targetFor(workout, coach, rider) {
   const t = workout.plan && !workout.plan.done ? workout.targetWatts() : null;
@@ -169,11 +150,10 @@ function targetFor(workout, coach, rider) {
 
 /**
  * Which way a spoken line asks the rider to go, and the band it names.
- * @param {string} text
- * @returns {{dir: 'up'|'down'|null, band: [number, number]|null, ceiling: number|null, unit: 'watts'|'beats'|null, ahead: boolean}}
+ * @returns
  *   ahead: a heads-up about the next step ("in 10 seconds"), not about now
  */
-export function readCue(text) {
+export function readCue(text        )                                                                                                                         {
   const ahead = /\bin \d+ seconds\b/.test(text);
   const nudge = /\b(Push|Ease) \d+ (watts|beats?)\b/.exec(text);
   const edge = /\bHeart rate (over|under) (\d+)\b/.exec(text);
@@ -193,10 +173,9 @@ export function readCue(text) {
  * for now must be the band shown, in the unit being coached.
  * Near max on a steady effort the screen shows the easy number to ride to (easeTo), so an ease line naming
  * it agrees, and one naming another number doesn't.
- * @param {{text: string, screen?: {zone: string|null, low: number, high: number, mode: string, hot?: boolean, easeTo?: number|null}}} line
- * @returns {string|null} why it contradicts, or null
+ * @returns why it contradicts, or null
  */
-export function contradiction(line) {
+export function contradiction(line                                                                                                                            )              {
   const s = line.screen;
   if (!s) return null;
   const c = readCue(line.text);
@@ -223,15 +202,14 @@ export const URGENT = Object.keys(KINDS).filter((k) => KINDS[k].p >= 3 || k === 
 
 /**
  * Add up the ride as the rider would feel it.
- * @param {Array<{t: number, text: string, kind: string, spoken: boolean}>} lines
- * @param {Array<string|null>} zones zone each second: in, below, above, stopped or null
- * @param {number} total seconds ridden
- * @param {Array<string|null>} [settled] zones as settledZone judges them; inBandSettledPct is null without
+ * @param zones zone each second: in, below, above, stopped or null
+ * @param total seconds ridden
+ * @param settled zones as settledZone judges them; inBandSettledPct is null without
  */
-export function score(lines, zones, total, settled = null) {
+export function score(lines                                                                 , zones                    , total        , settled                     = null) {
   const heard = lines.filter((l) => l.spoken);
   const spoken = heard.filter((l) => !l.chime); // words; a chime takes no airtime
-  const byKind = {};
+  const byKind        = {};
   for (const l of spoken) byKind[l.kind] = (byKind[l.kind] ?? 0) + 1;
   const moving = zones.filter((z) => z && z !== 'stopped');
   const inBand = moving.filter((z) => z === 'in').length;
@@ -277,8 +255,8 @@ export function score(lines, zones, total, settled = null) {
   };
 }
 
-/** Share in the band of the seconds settledZone counts. @param {Array<string|null>|null} settled */
-function settledPct(settled) {
+/** Share in the band of the seconds settledZone counts. */
+function settledPct(settled                         ) {
   const counted = (settled ?? []).filter((z) => z && z !== 'stopped');
   return counted.length ? Math.round((counted.filter((z) => z === 'in').length / counted.length) * 100) : null;
 }

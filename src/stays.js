@@ -1,6 +1,6 @@
 /**
  * Of what somebody says on a ride or in a workout: is it about their body or how they feel? That stays on this device (ADR 0120): nobody has asked them about it yet.
- * And is it about the app: then the coach in a room with others in it takes it for its own (strength/room.js).
+ * And is it about the app: then the coach in a room with others in it takes it for its own (strength/room.ts).
  */
 import { normal } from './talk.js';
 
@@ -10,8 +10,8 @@ const APP = /\b(app|pages?|screens?|buttons?|menus?|settings?|switch(es)?|lists?
 const WORKOUT = /\b(watts?|cadence|power|zones?|intervals?|efforts?|laps?|rides?|bikes?|pedals?|gears?|resistance|hills?|climbs?|miles?|rests?|sets?|reps?|workouts?|warm ?ups?|exercises?|lifts?|weights?|dumbbells?|bar|plates|pounds|seconds|minutes|squats?|bench|press|rows?|curls?|deadlifts?|lunges?|raises?|flys?|flies|last week|did \d+|got \d+)\b/;
 const ON_SCREEN = '(app|page|screen|buttons?|timer|picture|drawing|animation|video|film|lifter|figure|guy|model|clock|text|font|colou?rs?|layout|voice|coach|counter|countdown|numbers?|words|letters|beeps?|music|volume|mic|microphone)';
 const FAULT = '(upside down|backwards?|wrong|broken|stuck|frozen|froze|crash\\w*|missing|gone|overlap\\w*|cut off|blurry|flicker\\w*|tiny|too \\w+|hard to|cant|cannot|doesnt|didnt|isnt|wont|not (working|listening|moving|hearing|showing|counting)|(stopped|quit) \\w+ing|never \\w+|keeps \\w+ing)';
-/** Finds fault with something of the app, by name: "the picture is upside down". Not "I got a text from my ex", nor "are you there, mum". @param {string} text */
-export const aboutScreen = (text) => new RegExp(`\\b(the|this|that|his|your|its) (\\w+ )?${ON_SCREEN}\\b.{0,40}\\b${FAULT}\\b`).test(normal(text));
+/** Finds fault with something of the app, by name: "the picture is upside down". Not "I got a text from my ex", nor "are you there, mum". */
+export const aboutScreen = (text        ) => new RegExp(`\\b(the|this|that|his|your|its) (\\w+ )?${ON_SCREEN}\\b.{0,40}\\b${FAULT}\\b`).test(normal(text));
 
 /** Hurt or ill, in words that hardly mean anything else: these aren't sent with a question to Claude either. */
 const HURT = `(${[
@@ -40,14 +40,13 @@ const SELF = /\b(i|im|ive|ill|id|me|my|mine|myself)\b/;
 const NOT_THEM = /\bheart rate\b|\bhands? free\b|\bby hand\b|\bon the other hand\b|\bheads? up\b/g;
 /**
  * Is it about their body or how they feel? A list of words never ends, so it also goes by what is not said: a line about oneself with nothing of an app or a workout
- * in it ("I'm running on fumes") stays. It can still miss some, and holds some harmless ones back. @param {string} text
- */
-export const aboutThem = (text) => {
+ * in it ("I'm running on fumes") stays. It can still miss some, and holds some harmless ones back. */
+export const aboutThem = (text        ) => {
   const said = normal(text).replace(NOT_THEM, ' '), self = SELF.test(said);
   const n = APP.test(said) ? said.replace(/\bmy (hands?|fingers?|thumbs?)\b/g, ' ') : said;
   const theirs = DRAWN.test(n) && !self ? n.replace(LOOKS, ' ') : n;
   return FELT.test(theirs) || MY_PART.test(n) || (PART.test(n) && !DRAWN.test(n) && !APP.test(n)) || (self && !APP.test(n) && !WORKOUT.test(n) && !DRAWN.test(n) && !ASKS.test(n));
 };
 
-/** Hurt or ill in so many words. @param {string} text */
-export const aboutHealth = (text) => new RegExp(`\\b${HURT}\\b`).test(normal(text));
+/** Hurt or ill in so many words. */
+export const aboutHealth = (text        ) => new RegExp(`\\b${HURT}\\b`).test(normal(text));

@@ -5,18 +5,19 @@
  *
  *   IN_3D       the switch for everybody. In the address, for one page: ?lifter=3d, ?lifter=flat, and ?lifter=3d-any (3D however slow: for
  *               the checks, on machines with no graphics card)
- *   MOVED       the lifts he does in 3D: every one in library.js (a test holds a new lift to it). A lift that isn't here shows the flat figure.
+ *   MOVED       the lifts he does in 3D: every one in library.ts (a test holds a new lift to it). A lift that isn't here shows the flat figure.
  *   prepare(ids)            load and warm up, the first lift first; again with other lifts: only what is new, and those before what was still waiting
  *   coming(ex)              he is on his way for this lift: show a calm sign, not the flat figure
  *   paint(host, want, ms)   true: he is drawn in host. false: draw the flat figure
- *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.js), or null: the flat film then
- *   turnView(name) dragView([right, down]) zoomView(by)   the camera round him (../lifter3d/around.js): the lift that is on, till viewNow() is null again
- *   showBeside(o) turnBeside(name)   a second, small picture of the lift that is on (peek-ui.js), and its camera
- *   figures()               his own times on this device, for the report the lifter can copy (buddy-log.js)
+ *   lessonOf(ex, o)         the lesson for a lift, the camera going round to its technique (../lifter3d/tour.ts), or null: the flat film then
+ *   turnView(name) dragView([right, down]) zoomView(by)   the camera round him (../lifter3d/around.ts): the lift that is on, till viewNow() is null again
+ *   showBeside(o) turnBeside(name)   a second, small picture of the lift that is on (peek-ui.ts), and its camera
+ *   figures()               his own times on this device, for the report the lifter can copy (buddy-log.ts)
  *   state()                 { on, ready, why, loadMs, frameMs, fps }, for the checks and the report on a machine
  */
 import { setWears, wears } from './wears.js';
 import { cutAt, framed } from './frame.js';
+import { isMove } from '../lifter3d/moves/index.js';
 
 export const IN_3D = true;
 export const MOVED = [
@@ -24,7 +25,7 @@ export const MOVED = [
   'rdl', 'ez-rdl', 'sl-rdl', 'db-hip-thrust', 'ez-hip-thrust', 'glute-bridge', 'reverse-crunch', 'dead-bug',
   'db-bench', 'incline-press', 'close-press', 'floor-press', 'ez-floor-press', 'push-up', 'seated-ohp', 'ohp', 'ez-ohp',
   'lateral-raise', 'lean-lateral-raise', 'band-lateral-raise', 'triceps', 'skull-crusher', 'kickback',
-  'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
+  'pull-up', 'chin-up', 'row', 'cs-row', 'ez-row', 'band-row', 'band-pull-apart', 'face-pull', 'rear-delt-fly',
   'curl', 'hammer-curl', 'incline-curl', 'preacher-curl', 'ez-curl', 'ez-reverse-curl', 'band-curl',
 ];
 
@@ -45,8 +46,8 @@ export function slowness(most = SLOW_MS, over = SLOW_FOR) {
     clear() { list = []; sum = 0; },
   };
 }
-/** @param {string} [search] the address's own part @returns {'off'|'on'|'any'} */
-export function asked(search = globalThis.location?.search, on = IN_3D) {
+/** @param search the address's own part */
+export function asked(search         = globalThis.location?.search, on = IN_3D)                   {
   const v = new URLSearchParams(search ?? '').get('lifter');
   return v === '3d-any' ? 'any' : v === '3d' ? 'on' : v === 'flat' ? 'off' : on ? 'on' : 'off';
 }
@@ -76,9 +77,9 @@ globalThis.document?.addEventListener?.('visibilitychange', () => pace.clear());
  * own it read as a picture stuck on (Dec 25).
  * over: the page over and under his place, px, where it is one part of the workout's frame (lift-frame.css): his room fills the frame, so it
  * stays the same when his place in it changes. up, tall: how far the picture reaches over his place, and its height, of his place's own.
- * @param {number} w @param {number} h @param {number[]} [beside] @param {number[]} [above] over and under
+ * @param above over and under
  */
-export function roomIn(w, h, beside = [0, 0], above = [0, 0]) {
+export function roomIn(w        , h        , beside           = [0, 0], above           = [0, 0]) {
   const page = w + beside[0] + beside[1];
   if (page > w + 1) {
     const past = beside.map((b) => (b + OVER * page) / w), all = 1 + past[0] + past[1], [up, down] = above.map((v) => v / h), tall = 1 + up + down;
@@ -110,8 +111,8 @@ function besides(host, { left, right, top, bottom }, mirrored) {
 }
 
 
-/** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns {string} what is wrong, or '' */
-export function noCard(make = () => document.createElement('canvas')) {
+/** Is there a real graphics card? Asked before anything is fetched: a machine that draws 3D with its processor would stand still for seconds just to find out. @returns what is wrong, or '' */
+export function noCard(make                       = () => document.createElement('canvas'))         {
   const gl = make().getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   if (!gl) return 'no graphics card for 3D';
   const info = gl.getExtension('WEBGL_debug_renderer_info'), name = seen.card = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
@@ -119,7 +120,7 @@ export function noCard(make = () => document.createElement('canvas')) {
   return /swiftshader|llvmpipe|software|basic render/i.test(name) ? `3D would be drawn by the processor (${name.slice(0, 60)})` : '';
 }
 
-/** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.js QUALITY). */
+/** A phone held in a hand: a smaller shadow and floor, that nobody can tell on a screen that size (stage.ts QUALITY). */
 export const handheld = () => Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches) && Math.min(globalThis.screen?.width ?? 9999, globalThis.screen?.height ?? 9999) < 600;
 
 /** Him, the room and one lift: from here on he can be drawn. */
@@ -129,11 +130,13 @@ async function load(first) {
   Object.assign(c.style, { position: 'absolute', top: '0', height: '100%', display: 'block', maskComposite: 'intersect' });
   c.addEventListener('webglcontextlost', () => stop('the graphics card let go'));
   // all of it at once: one file asking for the next costs a phone a trip over the network each time
-  const at = '../lifter3d/', [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), import('../lifter3d/body.js').then((m) => m.theBody()), import('../lifter3d/painting.js').then((m) => m.paintings()),
+  seen.quality = handheld() ? 'phone' : 'laptop';
+  const at = '../lifter3d/', body = import('../lifter3d/body.js').then((m) => m.theBody());
+  body.then(() => import('../lifter3d/who.js')).then((m) => m.early(seen.quality)).catch(() => {}); // the film man's own files after the body, never beside it: the drawn man, who may have to stand in, waits for nothing
+  const [{ makeLive }] = await Promise.all([import('../lifter3d/live.js'), body, import('../lifter3d/painting.js').then((m) => m.paintings()),
     ...['index', 'move', 'gear', 'where', 'shades', 'family-presses', first].map((f) => import(`${at}lifts/${f}.js`))]);
   const m = Object.assign(document.createElement('canvas'), { className: 'st-3d-lines' }); // the lines of a lesson, over him
   Object.assign(m.style, { position: 'absolute', top: '0', height: '100%', display: 'block', pointerEvents: 'none' });
-  seen.quality = handheld() ? 'phone' : 'laptop';
   const l = await makeLive(c, [first], { quality: seen.quality, outfit: wears(), marks: m, font: getComputedStyle(document.body).fontFamily });
   if (why) return l.stop();
   const size = { width: Math.round(innerWidth * (1 + 2 * OVER)), height: innerHeight };
@@ -161,17 +164,17 @@ async function loadAll() {
 export function prepare(lifts) {
   mode ??= asked();
   if (mode === 'off' || why) return Promise.resolve();
-  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id));
+  const want = [...new Set(lifts)].filter((id) => MOVED.includes(id) || isMove(id)).sort((a, b) => isMove(a) - isMove(b)); // the gentle moves after the lifts: a lift is what opens him
   if (want.length) wanted = want;
   if (wanted.every((id) => ids.has(id))) return loading ?? Promise.resolve();
   return (loading ??= loadAll().catch(stop).finally(() => { loading = null; }));
 }
 
 /**
- * @param {HTMLElement} host the figure's place @param {object|null} want what live.js draws: { ex, lb, sec, tempo } or { ex, lb, k, back } @param {number} by ms since the last picture
- * @param {{mirrored?: boolean}} [o] @returns {boolean} false: the flat figure, please
+ * @param host the figure's place @param want what live.ts draws: { ex, lb, sec, tempo } or { ex, lb, k, back } @param by ms since the last picture
+ * @returns false: the flat figure, please
  */
-export function paint(host, want, by, { mirrored = false } = {}) {
+export function paint(host             , want            , by        , { mirrored = false }                       = {})          {
   if (!live || !want || !ids.has(want.ex)) return false;
   try {
     const now = performance.now();
@@ -198,15 +201,15 @@ export function paint(host, want, by, { mirrored = false } = {}) {
   }
 }
 /**
- * The small picture beside him (peek-ui.js), drawn first, on a corner of his own canvas, every other time: twice the work for every picture would slow the lifter they keep time with.
- * Whatever goes wrong in it costs only itself. ask(ms) answers { ex, k, back, into, width, height } or null: it is over; tell(answer): what live.js peek() said; gone(): it could not be drawn.
+ * The small picture beside him (peek-ui.ts), drawn first, on a corner of his own canvas, every other time: twice the work for every picture would slow the lifter they keep time with.
+ * Whatever goes wrong in it costs only itself. ask(ms) answers { ex, k, back, into, width, height } or null: it is over; tell(answer): what live.ts peek() said; gone(): it could not be drawn.
  */
 let extra = null, odd = 0;
 export const showBeside = (o) => { extra = o; odd = 0; live?.peekOff?.(); };
 /** The other thing that can go: a phone gets hot in a long workout, and the drawn man asks less of it than the film man. Only then the flat figure. */
 function plainer() { if (!live.plainer()) return false; pace.clear(); return true; }
-/** @returns {boolean} there was a small picture, and now there is not: he may have his pace back */
-function lighter() { if (!extra) return false; const o = extra; showBeside(null); pace.clear(); o.gone?.(); return true; }
+/** @returns there was a small picture, and now there is not: he may have his pace back */
+function lighter()          { if (!extra) return false; const o = extra; showBeside(null); pace.clear(); o.gone?.(); return true; }
 function small(want, by, mirrored) {
   if (!extra || !live.peek) return;
   odd += by; const mine = extra.frame = !extra.frame; if (!mine) return;
@@ -223,34 +226,34 @@ function breathe(host, to, by) {
   const now = air.toFixed(2);
   if (now !== told) host.parentNode?.style?.setProperty('--breath', told = now);
 }
-/** The lesson for this lift as a clock, if he can be drawn right now. @param {string} ex @param {object} [o] tour.js tourOf */
-export const lessonOf = (ex, o) => (has(ex) ? live.lesson(ex, o) : null);
-/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.js), if he can be drawn right now and the lift has them. @param {string} ex @param {object} [o] roundsOf */
-export const roundsNow = (ex, o) => (has(ex) ? live.rounds(ex, o) : null);
-/** Where the light of the slow rounds goes (../lifter3d/live.js light()), with every point where it is on the window, px; null while there is none, or no 3D. */
+/** The lesson for this lift as a clock, if he can be drawn right now. @param o tour.ts tourOf */
+export const lessonOf = (ex        , o        ) => (has(ex) ? live.lesson(ex, o) : null);
+/** The slow rounds of a lift's steps as a clock (../lifter3d/rounds.ts), if he can be drawn right now and the lift has them. @param o roundsOf */
+export const roundsNow = (ex        , o        ) => (has(ex) ? live.rounds(ex, o) : null);
+/** Where the light of the slow rounds goes (../lifter3d/live.ts light()), with every point where it is on the window, px; null while there is none, or no 3D. */
 export function lightNow() {
   const l = canvas?.isConnected ? live?.light() : null; if (!l) return null;
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height], all = (list) => list.map((x) => x.map(on));
   return { ...l, at: on(l.at), guide: all(l.guide), line: all(l.line), fan: l.fan?.map(on) ?? null, label: l.label && { ...l.label, at: on(l.label.at) } };
 }
-/** Look at him from another side (../lifter3d/around.js NAMES), by a word or by hand. @returns {boolean} he is there to be turned */
-export const turnView = (name) => (canTurn() ? (live.turn(name), true) : false);
+/** Look at him from another side (../lifter3d/around.ts NAMES), by a word or by hand. @returns he is there to be turned */
+export const turnView = (name)          => (canTurn() ? (live.turn(name), true) : false);
 export const dragView = (way) => (canTurn() ? (live.drag(way), true) : false);
 export const zoomView = (by) => (canTurn() ? (live.zoom(by), true) : false);
 export const canTurn = () => Boolean(live?.turn && canvas?.isConnected && live.at());
-/** The same words for the small picture, while there is one. @returns {boolean} there is */
-export const turnBeside = (name) => (extra && live?.peekTurn ? (live.peekTurn(name), true) : false);
+/** The same words for the small picture, while there is one. @returns there is */
+export const turnBeside = (name)          => (extra && live?.peekTurn ? (live.peekTurn(name), true) : false);
 /** The view they picked for the lift that is on, or null: the camera has its own. */
 export const viewNow = () => (canTurn() ? live.looking() : null);
-/** Where a set's cue is on him now, on the window, px (../lifter3d/set-spots.js); null with no 3D. @param {string} name */
-export function spotNow(name) {
+/** Where a set's cue is on him now, on the window, px (../lifter3d/set-spots.ts); null with no 3D. */
+export function spotNow(name        ) {
   const s = canvas?.isConnected ? live?.spot(name) : null; if (!s) return null;
   const b = canvas.getBoundingClientRect(), on = ([u, v]) => [b.left + u * b.width, b.top + v * b.height];
   return { at: s.at.map(on), line: s.line.map((l) => l.map(on)) };
 }
-/** Where he goes in a whole rep, on the window, px (../lifter3d/live.js reach); none with no 3D. For tools/lifter3d/around-app.mjs --buttons. */
+/** Where he goes in a whole rep, on the window, px (../lifter3d/live.ts reach); none with no 3D. For tools/lifter3d/around-app.mts --buttons. */
 export function reachNow() { if (!canTurn() || !live.reach) return []; const b = canvas.getBoundingClientRect(); try { return live.reach().map(([u, v]) => [b.left + (shot?.mirrored ? 1 - u : u) * b.width, b.top + v * b.height]); } catch { return []; } } // a place for buttons is never worth his picture
-/** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.js OPENS)? */
+/** Does the camera begin a set of it at his side and then go round (../lifter3d/spots.ts OPENS)? */
 export const goesRound = (ex) => Boolean(live?.opens(ex));
 /** Is he on his way for this lift? Then the flat figure isn't shown first, only to be swapped for him. */
 export const coming = (ex) => Boolean(loading && !why && !has(ex) && wanted.includes(ex));

@@ -2,7 +2,7 @@
  * Dumbbell squat, one in each hand at the sides. The arms only hang; the
  * dumbbells go straight down beside the legs. Same feet as the squat with no
  * weight, a little more lean, since nothing in front holds him up (the pose
- * numbers are the technique sheet's, technique-sheets/db-squat.js). Getting in
+ * numbers are the technique sheet's, technique-sheets/db-squat.ts). Getting in
  * and out is drawn: a cradle on each side of the feet, knees bent, back flat,
  * straight up out of them, and straight back down into them at the end. Move
  * file format: docs/strength-moves.md.

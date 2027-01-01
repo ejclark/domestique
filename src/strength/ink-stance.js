@@ -2,7 +2,7 @@
  * The angle a side view hides: feet and knees from the front, one still in a
  * panel, shown at set-up for squats and hinges. A squat shows its bottom (knees
  * out over the toes); a hinge shows feet under the hips. Built as front-view
- * joints (figure-views.js frontJoints' shape), because a deep knee comes toward
+ * joints (figure-views.ts frontJoints' shape), because a deep knee comes toward
  * you and out, which its straight-legged poses can't say.
  */
 import { FLOOR, dumbbell, ezFront, joints } from './figure.js';
@@ -15,7 +15,7 @@ import { frontInk } from './ink-front.js';
 
 /**
  * Which stance a lift is set up in, and what the arms do and hold, the same as in
- * the big figure (the words are the teaching's, ink-words.js):
+ * the big figure (the words are the teaching's, ink-words.ts):
  *   ahead  arms straight out, so toward you: only the hands and a short arm show
  *   hug    the dumbbell upright on the chest, both palms under its top end
  *   sides  a dumbbell in each hand, knuckles to you
@@ -27,7 +27,7 @@ export const STANCES = {
   'db-squat': { stance: 'squat', arms: 'sides' },
   rdl: { stance: 'hinge', arms: 'sides' },
   'ez-rdl': { stance: 'hinge', arms: 'bar' },
-  ...FRONT_VIEWS, // on one leg, or one foot ahead: split-front.js
+  ...FRONT_VIEWS, // on one leg, or one foot ahead: split-front.ts
   row: { draw: () => rowFront(joints(row.cards.top.pose)), top: 38, low: 146, w: 57, h: 60, spot: [76, 3] }, // bent over: its own picture, from in front of the head, over the back
 };
 
@@ -70,7 +70,7 @@ export function stanceJoints(id) {
  * lift with no stance to show. One solid line a leg runs from the knee to the
  * toes it points at (a hinge: from the hip to the foot under it).
  */
-export function stancePanel(id, [x, y], { w = 68, h = 86 } = {}) {
+export function stancePanel(id, [x, y], { w = 68, h = 86 }                             = {}) {
   const told = STANCES[id];
   if (!told) return [];
   const squat = told.stance === 'squat';

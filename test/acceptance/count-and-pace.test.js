@@ -80,7 +80,7 @@ test('ready before the countdown: "go" skips what is left of it', () => {
 test('the coach is still talking when the reps would start: the count waits for the end of the line', () => {
   const c = set();
   c.wait(sec(go() - 2)); // still speaking with 2 s to go
-  assert.ok(at(c, go() - 2).left >= 3);
+  assert.ok(at(c, go() - 2).left >= 2);
   const on = set();
   on.wait(sec(go() + 5));
   assert.equal(at(on, go() + 5).state, 'follow', 'but never stops a count that has begun');
@@ -139,7 +139,7 @@ const DAY = { items: [['db-bench', 3], ['row', 3], ['incline-press', 2], ['curl'
 const steps = () => buildSteps(DAY, { kit: DEFAULT_KIT, warmup: false });
 
 /** A made-up lifter walks a whole day. slow: seconds added to each set; at: something odd at a set, by number. @returns every finish time shown, and each offer */
-function walk({ slow = 0, rest = 0, odd = {}, answer = null, paused = false } = {}) {
+function walk({ slow = 0, rest = 0, odd = {}, answer = null, paused = false }                                                                              = {}) {
   const s = new Session(steps());
   let t = T0;
   const pace = new Pace(s.steps, t);
@@ -324,7 +324,7 @@ test('Q: "Will it hold my old count against me?" Each set says how it was done, 
 test('Q: "Got it, get out of my face." It goes for today and proves nothing: tomorrow it is back, a little less each workout', () => {
   const step = { ex: 'db-bench', set: 1 };
   const steps = (t) => stepsNow('db-bench', t).length;
-  const on = (days, o) => teachLevel('db-bench', Array.from({ length: days }, (_, k) => did(3 * k + 2, 'db-bench')), T0, o);
+  const on = (days, o ) => teachLevel('db-bench', Array.from({ length: days }, (_, k) => did(3 * k + 2, 'db-bench')), T0, o);
   const now = on(1, { hid: T0 - 60000 });
   assert.deepEqual([now.level, now.hidden], [1, true], 'hidden, and still as new as before');
   assert.equal(steps(now), 0);

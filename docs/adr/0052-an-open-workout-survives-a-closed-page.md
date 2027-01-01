@@ -17,17 +17,17 @@ itself when memory runs short, broke both:
 | Ride, in interval 2 of 3 | the readings, but Resume came back as a steady ride with no targets, no strap or pedals, and nothing on the ride screen to connect them |
 
 ## Decision
-- **The lift under way is written down as it changes** (`src/strength/open-lift.js`): each event, and every 2 seconds. The page
+- **The lift under way is written down as it changes** (`src/strength/open-lift.ts`): each event, and every 2 seconds. The page
   opens on it with Resume, Done and New workout, the ride's own three (ADR 0046). Time away isn't workout time. Resume comes
   back to a rest that waits for "ready". There is no Undo here, so New workout asks for a second tap.
-- **The ride log keeps the workout's place** (`src/ride-place.js`): the plan, the step and how far into it, and on each reading
+- **The ride log keeps the workout's place** (`src/ride-place.ts`): the plan, the step and how far into it, and on each reading
   the step it was ridden in. Resume rebuilds the finished intervals from the readings and says where the ride stands.
 - **A sensor the ride had and the page has lost is a button on the ride screen.** Chrome lets a page pick a sensor only inside
   a tap, and gives known ones back only behind a flag, so Resume can't do it alone.
-- **Both whole sessions run in the gate** (`tools/e2e/pilot.mjs`), in a made-up world with a clock turned by hand
+- **Both whole sessions run in the gate** (`tools/e2e/pilot.mts`), in a made-up world with a clock turned by hand
   (`tools/rehearse/`), the page killed midway without warning. They take about 20 s beside the other scenarios.
 - **Later (Dec 25), the lifting page's own words:** Carry on, End workout and Delete it, the same as on Paused, each saying what becomes
-  of the sets; deleting asks over the whole screen, with keeping as the button to press (`still-ui.js`).
+  of the sets; deleting asks over the whole screen, with keeping as the button to press (`still-ui.ts`).
 
 ## Options weighed
 - Work the step out from the riding time: wrong once a step was stretched or cut short.

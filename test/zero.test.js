@@ -6,7 +6,7 @@ import { readZeroReply, runZero, zeroLine, CONTROL_POINT, START_OFFSET_COMPENSAT
 const dv = (bytes) => new DataView(new Uint8Array(bytes).buffer);
 
 /** A stand-in for the pedals' control point: answers each write with the bytes given. */
-function pedals(answer, { failWrite = false, legacy = false } = {}) {
+function pedals(answer, { failWrite = false, legacy = false }                                            = {}) {
   const t = new EventTarget();
   const cp = {
     written: [],

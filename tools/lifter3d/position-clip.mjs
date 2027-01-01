@@ -2,7 +2,7 @@
 /**
  * "Practice the position" as a film: the app's own page, frame by frame on a clock of our own, said to by a script (a stand-in microphone). For GitHub's machine;
  * the frames are joined where there is an ffmpeg. Each tab runs the whole script and draws only its own share, so two machines can take a part each.
- *   node tools/look/ask.mjs run tools/lifter3d/position-clip.mjs --out "{out}" [--size 1920x1080] [--fps 25] [--part 1/4] [--tabs 3] [--lift split-squat] [--sec 40]
+ *   node tools/look/ask.mts run tools/lifter3d/position-clip.mts --out "{out}" [--size 1920x1080] [--fps 25] [--part 1/4] [--tabs 3] [--lift split-squat] [--sec 40]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,7 +30,7 @@ const CLOCK = `(() => {
 })();`;
 
 async function main(argv) {
-  const opt = (f, or) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), out = opt('--out'), lift = opt('--lift', 'split-squat'), [w, h] = opt('--size', '1920x1080').split('x').map(Number), fps = +opt('--fps', 25), [part, parts] = opt('--part', '1/1').split('/').map(Number), tabs = +opt('--tabs', 3), { sec, says } = SCRIPTS[lift], total = Math.round(+opt('--sec', sec) * fps);
+  const opt = (f, or ) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : or), out = opt('--out'), lift = opt('--lift', 'split-squat'), [w, h] = opt('--size', '1920x1080').split('x').map(Number), fps = +opt('--fps', 25), [part, parts] = opt('--part', '1/1').split('/').map(Number), tabs = +opt('--tabs', 3), { sec, says } = SCRIPTS[lift], total = Math.round(+opt('--sec', sec) * fps);
   mkdirSync(out, { recursive: true });
   const site = await serve(), from = Math.round(((part - 1) / parts) * total), to = Math.round((part / parts) * total), share = Math.ceil((to - from) / tabs);
   const one = async (n) => {

@@ -1,13 +1,13 @@
 /**
- * Simulated riders in the release check (test/ux/riders.test.js): replays every rider
+ * Simulated riders in the release check (test/ux/riders.test.ts): replays every rider
  * persona through the quick VO2 and steady heart-rate rides and compares
  * each one's time in band with the baseline in test/ux/replay-baseline.json,
- * then checks every task's answer is still on screen (evidence.mjs).
+ * then checks every task's answer is still on screen (evidence.mts).
  * Prints a report; exits 1 when a persona's time in band drops more
  * than DROP points or an answer is not on screen.
  *
- *   node tools/ux-eval/riders.mjs            report, exit 1 on a drop
- *   node tools/ux-eval/riders.mjs --write    save today's numbers as the baseline
+ *   node tools/ux-eval/riders.mts            report, exit 1 on a drop
+ *   node tools/ux-eval/riders.mts --write    save today's numbers as the baseline
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { replay } from '../replay/replay.mjs';
@@ -21,7 +21,7 @@ export const RIDES = [{ plan: 'vo2', mode: 'power', quick: true }, { plan: 'stea
 
 /** Time in band per ride and persona, e.g. { "vo2/power": { steady: 74, ... } }. */
 export function measure() {
-  const out = {};
+  const out        = {};
   for (const r of RIDES) {
     const k = `${r.plan}/${r.mode}`;
     out[k] = {};
@@ -32,9 +32,8 @@ export function measure() {
 
 /**
  * Drops against the baseline: a persona missing from today, or more than DROP points down.
- * @returns {string[]}
- */
-export function drops(now, base, drop = DROP) {
+ * */
+export function drops(now, base, drop = DROP)           {
   const out = [];
   for (const [ride, riders] of Object.entries(base)) {
     for (const [p, was] of Object.entries(riders)) {

@@ -1,12 +1,12 @@
 /**
- * The tank: a layer of cloth on the skin's own points, with bones of its own round the shoulders (tank-file.js shares()), so a strap stays on his trunk when the arm goes up. For every point of the
+ * The tank: a layer of cloth on the skin's own points, with bones of its own round the shoulders (tank-file.ts shares()), so a strap stays on his trunk when the arm goes up. For every point of the
  * trunk the baked file says how far the settled cloth stands off the skin at rest and how far inside the sewn edge it is
  * (tools/lifter3d/tank/README.md: how it was cut and dropped, and how to do it again for another body).
  * Its color, knit, mark and wear are drawn in the shader from the place on the body; the room's light is never baked in.
  */
 import * as T from './vendor/three.js';
+import { GLOW, GLOWS, SHINES } from './glow.js';
 
-export { layers } from './tank-file.js';
 
 /**
  * Cloth lies over skin, even where a joint folds the two into each other: the card counts it this much nearer to the eye than it stands, metres,
@@ -27,13 +27,11 @@ float tRise = 0.0;`;
 
 /**
  * Makes the cloth. The skin's own way of moving comes in, so a muscle that swells lifts the shirt over it.
- * @param {{ pos: Float32Array, who: object, how: object, index: Uint16Array, tank: {off: Float32Array, edge: Float32Array}, skinned: (g: object, m: object) => object,
- *   own: boolean, vertex: { declare: string, moved: string }, uniforms: object }} o
- */
-export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own, vertex, uniforms }) {
+ * */
+export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own, vertex, uniforms }                                                                                                                                                                                                                                                         ) {
   const n = tank.edge.length, g = new T.BufferGeometry(), at = new Float32Array(n * 3), cloth = { yarn: { value: new T.Color() }, mark: { value: new T.Color() }, wears: { value: new T.Vector3() }, chalky: { value: 0 } };
-  const lay = () => { for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i]; };
-  lay(); g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
+  for (let i = 0; i < at.length; i++) at[i] = pos[i] + tank.off[i];
+  g.setAttribute('position', new T.BufferAttribute(at, 3)); g.setAttribute('skinIndex', who); g.setAttribute('skinWeight', how); g.setIndex(new T.BufferAttribute(index, 1)); g.computeVertexNormals();
   g.setAttribute('atRest', new T.BufferAttribute(pos, 3)); g.setAttribute('skinN', skinNormal); g.setAttribute('inside', new T.BufferAttribute(tank.edge, 1));
   const material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, alphaToCoverage: true, side: T.DoubleSide, shadowSide: 1 }); // where a strap stands off him you look in under it; the shadow is cast by its far side (BackSide), or it speckles itself
   material.onBeforeCompile = (sh) => {
@@ -41,7 +39,7 @@ export function makeTank({ pos, who, how, index, skinNormal, tank, skinned, own,
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 atRest; attribute vec3 skinN; attribute float inside; varying float vInside; varying vec3 vRest; varying vec3 vRestN; ${vertex.declare}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvRest = atRest; vRestN = skinN; vInside = inside; ${vertex.moved}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${OVER('0.012 + 0.032 * smoothstep(1.33, 1.40, vRest.y)')}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying vec3 vRestN; uniform vec3 sore; uniform float hurt; uniform vec3 red; ${KNIT}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying vec3 vRestN; uniform vec3 sore; uniform float hurt; uniform vec3 red; ${KNIT}${GLOW}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float cut = clamp(vInside / max(fwidth(vInside), 0.0001) + 0.5, 0.0, 1.0); if (cut < 0.02) discard; diffuseColor.a = cut;
 vec3 tn = normalize(vRestN); float ax = abs(vRest.x), dotM = length(fwidth(vRest)), low = smoothstep(0.985, 0.96, vRest.y), front = step(0.0, tn.z);
@@ -64,7 +62,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mark * (0.85 + 0.2 * rib), heart * wear
 vec2 wipe = vec2((round_ + 0.135) - 0.35 * (vRest.y - 1.045), vRest.y - 1.045); wipe.x += 0.004 * tNoise(vRest.xy * 60.0);
 float fingers = smoothstep(0.30, 0.75, 0.5 + 0.5 * cos(wipe.x * 285.0)) * smoothstep(0.034, 0.026, abs(wipe.x)) * smoothstep(0.050, 0.012, abs(wipe.y + 9.0 * wipe.x * wipe.x)), dust = tNoise(vec2(round_ * 210.0, vRest.y * 60.0)) * 0.55 + tNoise(vec2(round_, vRest.y) * 70.0) * 0.45;
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.50, 0.47), chalky * fingers * smoothstep(0.22, 0.70, dust) * 0.55);
-float ts = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(ax, vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, ts);`)
+float ts = hurt * (1.0 - smoothstep(0.028, 0.06, distance(vec3(ax, vRest.yz), sore))); diffuseColor.rgb = mix(diffuseColor.rgb, red, ts); ${GLOWS}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px); float det = dot(px, a) * faceDirection; vec3 g = sign(det) * (dFdx(tRise) * a + dFdy(tRise) * b) * smoothstep(0.15, 0.5, abs(dot(normal, normalize(vViewPosition))));
 #if NUM_DIR_LIGHTS > 0
@@ -72,12 +70,10 @@ g *= 0.2 + 0.8 * smoothstep(0.05, 0.4, dot(normal, directionalLights[0].directio
 #endif
 normal = normalize(abs(det) * normal - g); }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= 0.35; material.specularF90 *= 0.35;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.05 + red * ts * 0.9;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.05 + red * ts * 0.9;' + SHINES);
   };
   const mesh = skinned(g, material); mesh.name = 'tank';
-  /** He has grown (growth.js): the cloth lies on the new shape. */
-  const fit = () => { lay(); const p = own ? g.attributes.rest : g.attributes.position; if (own) p.array.set(at); p.needsUpdate = true; const f = new T.BufferGeometry(); f.setAttribute('position', new T.BufferAttribute(at, 3)); f.setIndex(new T.BufferAttribute(index, 1)); f.computeVertexNormals(); const to = own ? g.attributes.restN : g.attributes.normal; to.array.set(f.attributes.normal.array); to.needsUpdate = true; f.dispose(); g.attributes.atRest.needsUpdate = true; };
   /** Its colors and how it is worn: { cloth, mark, worn 0..1, heart 0..1, back 0..2 (over 1 it takes the mark's own color), chalk 0..1 }. */
   const wear = ({ cloth: c, mark, worn = 0, heart = 0, back = 0, chalk = 0 }) => { cloth.yarn.value.set(c); cloth.mark.value.set(mark); cloth.wears.value.set(worn, heart, back); cloth.chalky.value = chalk; };
-  return { mesh, wear, fit };
+  return { mesh, wear };
 }

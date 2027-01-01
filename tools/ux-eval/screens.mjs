@@ -4,13 +4,13 @@
  * that screen and, for the live ride, what they just heard.
  *
  * - live: rides the real Coach, Workout and Director on a virtual clock with
- *   a replay persona (tools/replay/riders.mjs) up to a chosen second, then
+ *   a replay persona (tools/replay/riders.mts) up to a chosen second, then
  *   reads the workout panel, the watch line and the zone bars (or the
  *   Workout view's lanes and story): the panels the frozen bank's keys were
  *   written against. With `glance`, it reads the view a ride opens on,
  *   Overview, as the page draws it. Options: a sensor that goes silent from a
  *   given second (`drop`), and a linked riding partner (`partner`).
- * - summary: rideSummary + summaryParts on a made-up ride (sample-rides.js
+ * - summary: rideSummary + summaryParts on a made-up ride (sample-rides.ts
  *   or a plain synthetic one), the same call the app's sample buttons make.
  *   The workout ride takes `fade` and `reps` to vary how it went.
  * - history: the past-rides list lines; `rides` and `gapDays` vary how many
@@ -45,7 +45,7 @@ import { lastRunOf } from '../../src/last-time.js';
 import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
 import { menuHtml } from '../../src/start-pages.js';
-import { clock } from '../../src/zones.js';
+import { gone as clock } from '../../src/kit/time/clock.js';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
 import { rowHtml, DUO_LABEL, DUO_HEAD } from './group-panel.mjs';
 import { createPartner, stepPartner } from '../../src/partner.js';
@@ -55,7 +55,7 @@ import { htmlToText, svgToText, splitFolds, foldsText } from './text.mjs';
 import { renderClusters, catchUpClusters } from '../../src/cluster-views.js';
 import { SENSORS } from '../../src/gear.js';
 import { effortBandText } from '../../src/coach-ui.js';
-import { PAUSE_HINT } from '../../src/start-stop.js';
+import { PAUSE_HINT } from '../../src/ride-bar.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 const T0 = Date.UTC(2026, 11, 18, 23, 0);
@@ -64,23 +64,22 @@ const TZ = 'America/Chicago';
 /**
  * Rider profiles a task can name: what the app knows (ftp, maxHr, lthr) and the
  * body the simulated rider rides with (heartLthr: its own threshold heart rate,
- * which a new rider has even before telling the app; riders.mjs heartAt).
+ * which a new rider has even before telling the app; riders.mts heartAt).
  */
 export const PROFILES = {
   owner: { ftp: 200, maxHr: 190, lthr: 173, heartLthr: 173 },
   new: { ftp: 200, maxHr: 190, lthr: null, heartLthr: 173 },
 };
 
-/** A sensor's icon on the ride bar: quiet, or amber with a mark once it has gone silent (gear.js). The frozen tasks keep their words for it. */
+/** A sensor's icon on the ride bar: quiet, or amber with a mark once it has gone silent (gear.ts). The frozen tasks keep their words for it. */
 const SENSOR_DOTS = { hr: 'HR', power: 'PWR' };
 
 /**
- * The group ride panel's text: each rider's row as group-panel.mjs writes it, with
+ * The group ride panel's text: each rider's row as group-panel.mts writes it, with
  * a friend's zone tag colour named (lime same zone as you, amber not).
- * @param {ReturnType<typeof createRoom>} room
- * @param {number} now ms
+ * @param now ms
  */
-function duoText(room, now) {
+function duoText(room                               , now        ) {
   const list = duoRows(room, now);
   const yours = list.find((r) => r.you)?.zone ?? -1;
   const html = list.map((r) => rowHtml(r, yours))
@@ -95,19 +94,17 @@ function duoText(room, now) {
 
 /**
  * The live ride at one second.
- * @param {{plan?: string, mode?: 'hr'|'power', persona?: string, at: number, profile?: string, view?: 'focus'|'workout', seed?: number,
- *   drop?: {hr?: number, power?: number}, partner?: boolean|{name?: string, ftp?: number, maxHr?: number, restHr?: number, lostAt?: number},
- *   heart?: {hrShift?: number, driftPct?: number}}} o
- *   glance: the page's own first view, Overview, drawn by the page's own code (render.mjs --page); off, the old panels,
+ * @param o
+ *   glance: the page's own first view, Overview, drawn by the page's own code (render.mts --page); off, the old panels,
  *   which the frozen bank's live keys were written against. A ride with a partner adds Riders, which is a swipe away.
- *   heart: a rider whose heart runs hotter than their usual line (riders.mjs): hrShift bpm over it from the
+ *   heart: a rider whose heart runs hotter than their usual line (riders.mts): hrShift bpm over it from the
  *   start (heat, fatigue), driftPct % an hour of creep at the same power. A task that shows near max, drift
  *   or a hot heart names it here, so the state is on purpose, not a side effect of the rider model.
  *   drop: the second from which that sensor sends nothing (power pedals carry cadence, so it goes too).
  *   partner: a linked rider (default the app's simulated friend) riding your share of FTP; lostAt is
  *   the second their packets stop arriving.
  */
-export function liveScreen(o) {
+export function liveScreen(o                                                                                                                                                                                                                                                                                                                           ) {
   const { plan = 'vo2', mode = 'power', persona = 'steady', at, profile = 'owner', view = 'focus', seed = 7, drop = {}, partner = null, heart = {}, glance = false } = o;
   const mate = partner ? { ...FRIEND, ...(partner === true ? {} : partner) } : null;
   const p = PROFILES[profile];
@@ -139,7 +136,7 @@ export function liveScreen(o) {
     let phase = 'rolling';
     const room = createRoom('me');
     const mateState = mate ? createPartner(seeded(seed + 1), mate) : null;
-    // a dropped sensor is lost once silent SILENT_MS, as the app's SensorWatch (app.js tick): then the
+    // a dropped sensor is lost once silent SILENT_MS, as the app's SensorWatch (app.ts tick): then the
     // voice says what to ride by and every surface gets the same fallback
     const samples = [];
     const lostAt = (k) => (drop[k] ? drop[k] + SILENT_MS / 1000 : Infinity);
@@ -149,7 +146,7 @@ export function liveScreen(o) {
     let fallback = null;
     const spot = speechMemory();
     const board = glance && view === 'focus' ? clusterBoard() : null;
-    // what the one-screen views draw from this second (app.js `shown`)
+    // what the one-screen views draw from this second (app.ts `shown`)
     const shown = () => {
       const easing = coach.hot?.kind === 'ease';
       return { live, snap: stats.snapshot(), plan: workout.plan, mode, anchors: coach.anchors, band: easing ? null : [coach.low, coach.high], ease: easing ? coach.hot.to?.effort : null, held: coach.paused, lost: lostNow((vt - START) / 1000) };
@@ -185,13 +182,13 @@ export function liveScreen(o) {
       }
       fallback = lost.includes(mode) ? fallbackOf(mode) : null;
       stats.add({ t: vt, ...live });
-      // the drift the screen draws this second, as app.js hands the ride state's drift to the coach (F-38)
+      // the drift the screen draws this second, as app.ts hands the ride state's drift to the coach (F-38)
       coach.drift = stats.snapshot().driftPct ?? null;
       const u = coach.update(vt, live);
       phase = u.phase;
       workout.tick({ now: vt, live, phase });
       if (u.cue) say(u.cue, 'nudge');
-      // the spotlight speaks as the app's does (spotlight.js showSpotlight): a near-max line, drift, balance
+      // the spotlight speaks as the app's does (spotlight.ts showSpotlight): a near-max line, drift, balance
       const vNow = mode === 'hr' ? live.hr : live.watts;
       const itemsNow = watchItems({ live, snap: stats.snapshot(), mode, zone: shownZone(phase, coach.settling, coach.zoneOf(vNow)), phase, lost, planned: Boolean(stepNow()), anchors: coach.anchors, step: stepNow(), fallback, held: coach.hot, effort: coach.effortNow, asked: coach.asked });
       spotlightSpeech(itemsNow, spot, vt, live, stats.snapshot(), say);
@@ -234,7 +231,7 @@ export function liveScreen(o) {
       htmlToText(trace.el.innerHTML),
       mate && duoText(room, vt),
       view === 'workout' && `[Interval by interval]\n${htmlToText(String(el('story').innerHTML || ''))}`,
-      // the effort control's own words (coach-ui.js); "target" stands for its label, which near max
+      // the effort control's own words (coach-ui.ts); "target" stands for its label, which near max
       // reads "heart rate near max" (views.css)
       `[Effort control] −1%   ${((g, t) => (coach.hot?.kind === 'ease' ? `heart rate near max: ${t}` : g ? t : `target ${t}`))(lostNow(at).includes(mode), effortBandText(coach, lostNow(at).includes(mode)))}   +1%`,
       `[Buttons] Pause (${PAUSE_HINT})`,
@@ -246,18 +243,18 @@ export function liveScreen(o) {
   }
 }
 
-/** The voice lines of the last 45 s, with how long ago. @param {{t: number, text: string}[]} heard @param {number} now */
-const recentLines = (heard, now) => heard.filter((h) => now - h.t <= 45000).map((h) => `"${h.text}" (${Math.round((now - h.t) / 1000)} s ago)`);
+/** The voice lines of the last 45 s, with how long ago. */
+const recentLines = (heard                             , now        ) => heard.filter((h) => now - h.t <= 45000).map((h) => `"${h.text}" (${Math.round((now - h.t) / 1000)} s ago)`);
 
 /** The room a cluster view gets on the owner's phone with Chrome's address bar showing (412 x 813), measured on a picture of the page, Dec 22. */
 const SLOT = { clientWidth: 412, clientHeight: 640 };
 
 /**
- * The page's place for the one-screen views, just enough of it for cluster-views.js to draw into, so a prompt reads the
+ * The page's place for the one-screen views, just enough of it for cluster-views.ts to draw into, so a prompt reads the
  * very drawing the page shows, picked and laid out by the page's own code. Needs the fake DOM.
- * @returns {{draw: (lens: string, shown: object) => string}} draw: one view's markup this second
+ * @returns draw: one view's markup this second
  */
-function clusterBoard() {
+function clusterBoard()                                                 {
   const doc = globalThis.document;
   const slot = () => ({
     ...SLOT, html: '', children: [], firstElementChild: null, replaceChildren(html = '') { this.html = html; },
@@ -282,9 +279,8 @@ const drawnText = (svg) => svgToText(svg.replace(/<tspan/g, ' <tspan')).replace(
 /**
  * What only the picture says, a line for each zone strip and one for the step's bar and ticks, read off the drawing's own
  * marks: which zone is lit, where the rider's mark stands against the stretch asked for, how full the bar is.
- * @param {string} svg
- */
-function marksText(svg) {
+ * */
+function marksText(svg        ) {
   const num = (tag, k) => Number(new RegExp(`\\b${k}="([-\\d.]+)"`).exec(tag)?.[1]);
   const lines = [];
   let from = 0;
@@ -307,12 +303,12 @@ function marksText(svg) {
 }
 
 /**
- * Overview as text (cluster-draw.js, overview-steps.js), under the page's own top bar and over its Pause bar. Closed or a
+ * Overview as text (cluster-draw.ts, overview-steps.ts), under the page's own top bar and over its Pause bar. Closed or a
  * swipe away: the target's two buttons, behind the \u00b1, and Riders on a group ride.
- * @param {{svg: string, at: number, total: number|null, lost: string[], effort: string, riders: string|null}} o total: the workout's length, ms
+ * @param o total: the workout's length, ms
  */
-function overviewScreen({ svg, at, total, lost, effort, riders }) {
-  const gone = SENSORS.filter((s) => lost.includes(s.kind)); // a lost sensor's sign stands where the view's name was (gear.js)
+function overviewScreen({ svg, at, total, lost, effort, riders }                                                                                                    ) {
+  const gone = SENSORS.filter((s) => lost.includes(s.kind)); // a lost sensor's sign stands where the view's name was (gear.ts)
   return [
     `[Top bar] \u2039 ${gone.length ? `${gone.map((s) => `${s.name} icon`).join(', ')} ${gone.length === 1 ? 'lost' : '!'} (amber)` : 'Overview'} \u203A`,
     `[Overview, one full-screen picture]${svg.includes('data-effort') ? '' : '   [button: \u00b1]'}`, // a step draws its own \u00b1; else the page's stands top right
@@ -342,10 +338,8 @@ function blocks(list, ftp, t0 = T0) {
  * The 5 × 3 min VO2 workout ridden another way: each interval's target share
  * falls by `fade` per rep, and the ride stops after `reps` intervals with a
  * short spin home.
- * @param {number} ftp
- * @param {{fade?: number, reps?: number}} o
- */
-function variedVo2(ftp, { fade = 0, reps = 5 }) {
+ * */
+function variedVo2(ftp        , { fade = 0, reps = 5 }                                ) {
   const list = [[600, 0.62]];
   for (let k = 0; k < reps; k++) {
     list.push([180, (1.19 - k * 0.01) * (1 - fade * k)]);
@@ -377,8 +371,8 @@ const RIDES = {
   },
 };
 
-/** Build a summary for one made-up ride. @param {object} [opts] the ride's own options (RIDES) */
-function summaryFor(ride, profile, opts = {}) {
+/** Build a summary for one made-up ride. @param opts the ride's own options (RIDES) */
+function summaryFor(ride, profile, opts        = {}) {
   const p = PROFILES[profile];
   applyHrThreshold(p.lthr, p.maxHr);
   const r = RIDES[ride](p, opts);
@@ -386,31 +380,30 @@ function summaryFor(ride, profile, opts = {}) {
   for (const s of r.samples) sim.add(s);
   const snap = sim.snapshot();
   const { samples, ...rest } = r;
-  // the miles the app adds up live (hero.js): its speed estimate from power, second by second, when no wheel sensor
+  // the miles the app adds up live (hero.ts): its speed estimate from power, second by second, when no wheel sensor
   const miles = r.speedEst === false ? null : samples.reduce((m, s) => m + (s.held ? 0 : virtualMph(s.watts ?? null) ?? 0) / 3600, 0);
   return rideSummary({ samples, miles, np: snap.np, movingMs: snap.movingMs, ftp: p.ftp, maxHr: p.maxHr, lthr: p.lthr, elapsedMs: snap.elapsedMs, driftPct: snap.driftPct, speedEst: true, baselineRides: [], timeZone: TZ, now: T0 + samples.length * 1000, ...rest });
 }
 
 /**
  * The after-ride summary: what shows, then what is folded under its More.
- * @param {{ride: keyof RIDES, profile?: string, fade?: number, reps?: number}} o
- */
-export function summaryScreen({ ride, profile = 'owner', ...opts }) {
+ * */
+export function summaryScreen({ ride, profile = 'owner', ...opts }                                                                     ) {
   const sum = summaryFor(ride, profile, opts);
   const { bottom, top, more } = summaryParts(sum);
   const { shown, folds } = splitFolds(bottom + top);
-  return { screen: `[After-ride summary]\n${htmlToText(shown)}\n▸ More (tap to open)${foldsText([...folds, { label: 'More', text: htmlToText(more) }])}`, heard: [`"${closingLine(sum.effort, closingTomorrow(sum))}" (5 s ago)`] }; // said as the summary opens (app.js stopRide)
+  return { screen: `[After-ride summary]\n${htmlToText(shown)}\n▸ More (tap to open)${foldsText([...folds, { label: 'More', text: htmlToText(more) }])}`, heard: [`"${closingLine(sum.effort, closingTomorrow(sum))}" (5 s ago)`] }; // said as the summary opens (app.ts stopRide)
 }
 
 const PAST = ['steady', 'workout', 'pushing', 'easy'];
 
 /**
  * The past-rides list on the start screen, newest first, two days apart, under
- * its fitness line (trend.js, F-45) as the page draws it (app.js renderHistory).
- * @param {{profile?: string, rides?: number, gapDays?: number, spacing?: number}} [o] rides: how many (the four kinds repeat);
+ * its fitness line (trend.ts, F-45) as the page draws it (app.ts renderHistory).
+ * @param o rides: how many (the four kinds repeat);
  *   gapDays: days since the newest ride; spacing: days between rides (2). With none, the list's empty hint (ride.html) shows.
  */
-export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, spacing = 2 } = {}) {
+export function historyScreen({ profile = 'owner', rides: n = 4, gapDays = 0, spacing = 2 }                                                                         = {}) {
   const rides = Array.from({ length: n }, (_, i) => ({ id: T0 - (gapDays + i * spacing) * 86400000, sum: summaryFor(PAST[i % PAST.length], profile) }));
   const html = page();
   const empty = htmlToText(/<p id="history-empty"[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? '');
@@ -430,11 +423,11 @@ const block = (html, open, tag) => {
  * The start screen before a ride (ADR 0055), as start.css and start-pages.css show it: a first visit sees one question
  * with two answers; after "Set up my bike", and for a returning rider alike, one path: preflight, workout, Start, with
  * the menu button in the head. A tap opens the menu, the workout list, or what a target rests on.
- * @param {{hr?: string, power?: string, speed?: string, profile?: string, plan?: string, entry?: string}} o
- *   sensor states (preflight.js checkState); plan: the picked workout (Steady by default);
+ * @param o
+ *   sensor states (preflight.ts checkState); plan: the picked workout (Steady by default);
  *   entry: force one, else owner rides, a new rider with a sensor on is setting up, else choosing
  */
-export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile = 'owner', plan = 'steady', entry = null } = {}) {
+export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile = 'owner', plan = 'steady', entry = null }                                                                                                 = {}) {
   const p = PROFILES[profile];
   const states = { hr, power, speed };
   const own = { power: profile === 'owner', hr: profile === 'owner' };
@@ -449,9 +442,9 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
   const ready = preflight.readiness(states, { known });
   const enough = preflight.enoughToRide(states, 'hr');
   // a row's hint shows only on the next thing to fix or a sensor that's paired but silent (styles.css .pf-hint,
-  // preflight.js paint: no next fix once what's in hand is enough)
+  // preflight.ts paint: no next fix once what's in hand is enough)
   const rows = Object.entries(states).filter(([k, s]) => k !== 'speed' || s !== 'off').map(([k, s]) => {
-    const v = preflight.rowView(k, s, { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
+    const v = preflight.rowView(k                       , s                                           , { value: s === 'live' ? (k === 'hr' ? '72 bpm' : k === 'power' ? '0 W' : '0 mph') : null });
     const shown = (!enough && k === ready.missing[0]) || v.tone === 'bad';
     return `[button: ${{ hr: 'Heart rate strap', power: 'Power pedals', speed: 'Speed sensor' }[k]} — ${v.value}${shown ? ` — ${v.hint}` : ''}]`;
   });
@@ -472,7 +465,7 @@ export function startScreen({ hr = 'off', power = 'off', speed = 'off', profile 
 }
 
 /** Settings, opened, with the profile's numbers filled in. */
-export function settingsScreen({ profile = 'owner' } = {}) {
+export function settingsScreen({ profile = 'owner' }                       = {}) {
   const p = PROFILES[profile];
   const html = page();
   const i = html.indexOf('<summary>Settings</summary>');

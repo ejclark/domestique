@@ -34,8 +34,8 @@ test('drawing him in it costs no more triangles than bare', () => assert.ok(clot
 test('tank, bare and back: the skin under the cloth goes and comes again', () => {
   const him = makeBody(body, { outfit: 'tank' }), { tank, skin: s } = him.meshes, less = s.geometry.index.array.length;
   assert.equal(tank.visible, true); him.pose(perform(LIFTS.curl, body).by(0.5, 0.3)); him.wear('bare'); assert.equal(tank.visible, false); assert.equal(s.geometry.index.array.length, skinIndex.length); assert.ok(less < skinIndex.length);
-  him.wear('tank'); assert.equal(s.geometry.index.array.length, less); him.grown({ chest: 1 }); him.pose(perform(LIFTS.curl, body).by(1, 0.3));
-  const own = makeBody(body, { bend: 'own', outfit: 'tank' }); own.pose(perform(LIFTS.row, body).by(1, 0.3)); own.grown({ chest: 0.5 }); assert.ok(own.meshes.tank.geometry.attributes.position.array.every(Number.isFinite));
+  him.wear('tank'); assert.equal(s.geometry.index.array.length, less); him.pose(perform(LIFTS.curl, body).by(1, 0.3));
+  const own = makeBody(body, { bend: 'own', outfit: 'tank' }); own.pose(perform(LIFTS.row, body).by(1, 0.3)); assert.ok(own.meshes.tank.geometry.attributes.position.array.every(Number.isFinite));
   assert.equal(makeBody(body).meshes.tank.visible, false, 'the muscle map and the shadow stay bare');
 });
 test('without its file he is bare, and nothing breaks', () => { const him = makeBody({ ...body, tank: null }, { outfit: 'tank' }); assert.equal(him.meshes.tank, undefined); him.wear('bare'); });

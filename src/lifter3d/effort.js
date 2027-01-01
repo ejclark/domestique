@@ -21,6 +21,8 @@ const hill = (x, at, reach) => 1 - smooth(0, reach, Math.abs(x - at));
 export const evened = (t, front, bent) => bent * THIGH.reduce((sum, [f, at, reach, out]) => sum + ((f === 'front') === front ? out * hill(t, at, reach) : 0), 0);
 /** How far each hip is bent, 0..1: none up to a half squat's start, all of it at a full one. */
 export const seated = (solved, s) => { const J = solved.joints[s], pelvis = solved.bones[0].q, a = turn(pelvis, [0, -1, 0]), b = unit(sub(J.knee, J.hip)); return smooth(35, 100, (Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)) * 180) / Math.PI); };
+/** How far cloth lies on one thigh, 0..1: with his hip bent, or with his thigh off upright, since cloth hangs down and not along a leg: on his back, in a bridge, on the leg behind him. */
+export const drapes = (solved, s) => { const { hip, knee } = solved.joints[s], v = sub(knee, hip); return Math.max(smooth(0, 0.6, seated(solved, s)), smooth(15, 50, (Math.acos(clamp(-v[1] / Math.hypot(...v), -1, 1)) * 180) / Math.PI)); };
 /** Parts that lie mostly under another: only their edge reaches the skin, so they take less color there. */
 const BELOW = { brachialis: 0.6 };
 /** How deep the color is at this much work: none while he only stands, a little as the fibres show, and most of it at the hard part. Never past half: what is left is his own skin. */
@@ -45,7 +47,7 @@ export function shortness(rig, solved, s) {
 /**
  * Four numbers a part and side, left first then right, in the order of NAMES: tint 0..1, tension 0..1, how far the belly
  * stands out in metres, and how peaked it is (1 long and flat, 2 gathered in the middle).
- *   share   { part: 0..1 } how much of the work is its own (parts() in muscles.js); side 'L' or 'R' when only one side works
+ *   share   { part: 0..1 } how much of the work is its own (parts() in muscles.ts); side 'L' or 'R' when only one side works
  *   load    0..1 how hard the lift is just now
  *   worked  { part: 0..1 } how much it has done this workout: a faint tint that stays between sets
  *   levels  optional, over that: { part: 0..1 or { L, R } }, how tense a part is now. A part with a level and no share braces.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * The loop part in a real browser: does it do what src/lift-loop.js says, how smooth is the join, and how heavy is it next to the live 3D lifter?
- *   node tools/look/ask.mjs run tools/lifter3d/loop-check.mjs --out "{out}"      loops.json, and pictures of the page
- * Time and weight are of a slow phone on a slow line, as tools/lifter3d/phone.mjs has them. The browser there has no graphics card, so the live lifter's frame rate means nothing: only its bytes and when he first stands there do.
+ * The loop part in a real browser: does it do what src/lift-loop.ts says, how smooth is the join, and how heavy is it next to the live 3D lifter?
+ *   node tools/look/ask.mts run tools/lifter3d/loop-check.mts --out "{out}"      loops.json, and pictures of the page
+ * Time and weight are of a slow phone on a slow line, as tools/lifter3d/phone.mts has them. The browser there has no graphics card, so the live lifter's frame rate means nothing: only its bytes and when he first stands there do.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,8 +10,8 @@ import { serve } from '../e2e/run.mjs';
 import { open } from './film.mjs';
 import { NETS } from './phone.mjs';
 
-const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(), rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), said = {}, wrong = []; mkdirSync(out, { recursive: true });
-const must = (what, ok, saw) => { said[what] = saw ?? ok; if (!ok) wrong.push(what); };
+const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(), rest = (ms) => new Promise((ok) => { setTimeout(ok, ms); }), said        = {}, wrong = []; mkdirSync(out, { recursive: true });
+const must = (what, ok, saw ) => { said[what] = saw ?? ok; if (!ok) wrong.push(what); };
 const until = async (tab, js, sec = 20) => { for (const end = Date.now() + sec * 1000; Date.now() < end; await rest(60)) if (await tab.run(js)) return true; return false; };
 const shot = async (tab, name) => writeFileSync(join(out, `${name}.png`), Buffer.from((await tab.send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
 const EIGHT = 'row:angles,split-squat:angles,row:angles,split-squat:angles,row:angles,split-squat:angles,row:angles,split-squat:angles';

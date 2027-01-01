@@ -10,6 +10,7 @@
 import { W, f1, cap, esc, zoneStrip } from './cluster-draw.js';
 import { POWER_ZONES } from './zones.js';
 import { BEAKER_DISC } from './experiments.js';
+import { NONE } from './kit/read/reading.js';
 
 const PAD = 20;
 /** A row is never taller than this, or two riders would drift apart and stop reading as a pair. */
@@ -17,8 +18,8 @@ const ROW_MAX = 196;
 /** A row shorter than this keeps the name, the share and the strip, and drops the other numbers. */
 const ROW_FULL = 128;
 
-/** How a rider's effort sits against yours, in zones; '' when either has no reading. @param {object} r @param {object} me rows from duo.js */
-export function apart(r, me) {
+/** How a rider's effort sits against yours, in zones; '' when either has no reading. @param me rows from duo.ts */
+export function apart(r       , me       ) {
   if (!me || r.stale || me.stale || r.zone < 0 || me.zone < 0) return '';
   const d = r.zone - me.zone;
   return d ? `${Math.abs(d)} zone${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'harder' : 'easier'}` : 'with you';
@@ -36,9 +37,9 @@ function row(r, me, y, rh, act) {
   if (full) {
     const base = y + 30 + Math.min(72, rh - 86);
     p.push(`<text class="cl-fv rd-pct" x="${PAD}" y="${f1(base)}">${esc(r.pct.replace('%', ''))}<tspan class="cl-unit" dx="4">% FTP</tspan></text>`);
-    [['of max', r.hr.replace('%', ''), '%'], ['cadence', r.rpm, ''], ['watts', r.watts.replace(' W', '') || '--', '']].forEach(([k, v, u], i) => {
+    [['of max', r.hr.replace('%', ''), '%'], ['cadence', r.rpm, ''], ['watts', r.watts.replace(' W', '') || NONE, '']].forEach(([k, v, u], i) => {
       const x = 214 + i * 66;
-      p.push(`<text class="cl-k" x="${x}" y="${f1(base - 26)}">${k}</text><text class="cl-v" x="${x}" y="${f1(base)}">${esc(v)}<tspan class="cl-vu" dx="1">${v === '--' ? '' : u}</tspan></text>`);
+      p.push(`<text class="cl-k" x="${x}" y="${f1(base - 26)}">${k}</text><text class="cl-v" x="${x}" y="${f1(base)}">${esc(v)}<tspan class="cl-vu" dx="1">${v === NONE ? '' : u}</tspan></text>`);
     });
   } else p.push(`<text class="cl-v" x="120" y="${f1(y + 24)}">${esc(r.pct)}</text>`);
   // the strip Overview and every folded number use, so a mark means the same thing on each
@@ -48,12 +49,12 @@ function row(r, me, y, rh, act) {
 }
 
 /**
- * @param {Array<object>} list rows() from duo.js, you first
- * @param {{h?: number, act?: {words: string, state: string, far: boolean, tab: number[]|null}|null}} [o] h: the height to
+ * @param list rows() from duo.ts, you first
+ * @param o h: the height to
  *   fill (the width is 412); act: what the coach asks of you, with the stretch asked for on the power zones when power
  *   is what it coaches
  */
-export function ridersSvg(list, { h = 340, act = null } = {}) {
+export function ridersSvg(list              , { h = 340, act = null }                                                                                            = {}) {
   const me = list.find((r) => r.you);
   const alone = list.length < 2;
   const n = Math.max(2, list.length);

@@ -1,14 +1,14 @@
 /**
  * The light that ties a rest together (Eric, Dec 26: "a hard connection"): out of the lit end of the clock's bar, down the left side, under the step's words, to the
  * very joint they name, where it opens into the line or angle to keep. One light at a time; between two steps there is none. It knows where the parts of the
- * page are by asking them, and where the joints are from the 3D lifter (in3d.js lightNow); with the flat figure it ends under the words.
+ * page are by asking them, and where the joints are from the 3D lifter (in3d.ts lightNow); with the flat figure it ends under the words.
  *
  *   restWire(canvas) -> { draw({ moment, tec, now }), clear() }
- *     moment: rounds-film.js moment(t), null for the quiet part of a rest; tec, now: where on the bar the technique begins and where the rest is, 0..1; tec null: no bar (before the first lift)
+ *     moment: rounds-film.ts moment(t), null for the quiet part of a rest; tec, now: where on the bar the technique begins and where the rest is, 0..1; tec null: no bar (before the first lift)
  */
 import { route, drawRail, drawWire, drawLanding } from '../wire.js';
 
-/** The place on the list of what to avoid (part-film.js). */
+/** The place on the list of what to avoid (part-film.ts). */
 const AVOID = 3;
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); }, out = (v) => 1 - (1 - clamp(v)) ** 3;
 /** Seconds into a step: the light's way there, when it lands, when what it draws may begin; and how long it takes to leave. */
@@ -21,9 +21,9 @@ export const rgbOf = (c) => { const h = /^#(\w{6})$/.exec(c.trim()); return h ? 
 
 /**
  * The way for a step: from the bar's lit end, down, along the left, under the words, to the spot; no spot: it ends under the words.
- * @param {{bar: {x: number, y: number}|null, left: number, gutter: number, base: number, end: number, spot: number[]|null, unit: number}} o unit: px of one px of the 864 by 491 drawing
+ * @param o unit: px of one px of the 864 by 491 drawing
  */
-export function wayOf({ bar, left, gutter, base, end, spot, unit }) {
+export function wayOf({ bar, left, gutter, base, end, spot, unit }                                                                                                                                ) {
   const from = bar ? [[bar.x, bar.y], [bar.x, gutter], [left, gutter], [left, base]] : [[left, base]];
   if (!spot) return route([...from, [end, base]], 8 * unit);
   const bend = Math.min(Math.max(end + 14 * unit, spot[0] - Math.abs(spot[1] - base) * 0.8), spot[0] - 10 * unit);

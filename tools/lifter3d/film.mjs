@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Films the 3D lifter in headless Chrome, a few frames at a time, then ffmpeg joins them. A picture that comes back is drawn once.
- *   node tools/lifter3d/film.mjs out.mp4 "/tools/lifter3d/page.html" "shot(T,'three')" 0 4 [30] [w] [h] [--jobs 4] [--loop 4.3] [--draft]
- *   node tools/lifter3d/film.mjs out.png  <page> "<call with T>" t1,t2,...
+ *   node tools/lifter3d/film.mts out.mp4 "/tools/lifter3d/page.html" "shot(T,'three')" 0 4 [30] [w] [h] [--jobs 4] [--loop 4.3] [--draft]
+ *   node tools/lifter3d/film.mts out.png  <page> "<call with T>" t1,t2,...
  * --loop s   the picture repeats every s seconds: those frames are drawn once and used again
  * --draft    640 x 360 at 15 frames a second, for judging motion and layout; never for judging the look
  * --jobs n   how many Chromes (default 1: with no graphics card one already uses every core, so more is slower). Prints how long each part took.
@@ -15,7 +15,7 @@ import { serve, findChrome } from '../e2e/run.mjs';
 
 /** The plain arguments and the --flags of a command line, apart. */
 export function options(argv) {
-  const flags = {}, rest = [];
+  const flags        = {}, rest = [];
   for (let i = 0; i < argv.length; i++) { if (argv[i] === '--draft') flags.draft = true; else if (argv[i].startsWith('--')) flags[argv[i].slice(2)] = +argv[++i]; else rest.push(argv[i]); }
   return { rest, flags };
 }
@@ -26,7 +26,7 @@ export function frames(a, b, fps, loop = 0) {
   return { n, uses, draw, times: draw.map((f) => +(a + f / fps).toFixed(4)) };
 }
 /** One Chrome with the page open and ready. run(js) answers its value. before: a script put in the page before its own; ready: what is true once it can be used; flags: more for Chrome; first(send): what to set before the page is asked for; heard(event): everything Chrome tells. */
-export async function open(url, w, h, { before = '', ready = 'window.ready', flags = [], first = null, heard = null } = {}) {
+export async function open(url, w, h, { before = '', ready = 'window.ready', flags = [], first = null, heard = null }                                                                             = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'film-'));
   const chrome = spawn(findChrome(), ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${w},${h}`, ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   // a run that is stopped halfway takes its Chrome with it: ones left behind go on eating the machine

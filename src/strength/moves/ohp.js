@@ -2,13 +2,13 @@
  * Standing dumbbell shoulder press: feet hip-width, glutes and belly
  * braced, press the dumbbells from the shoulders to straight arms over the
  * shoulder joints. Move file format: docs/strength-moves.md. Cues are
- * standard coaching cues, not trial results (no source in sources.js
+ * standard coaching cues, not trial results (no source in sources.ts
  * covers form).
  *
  * scale 0.78 shrinks the figure so the arms fit under the title overhead.
  * The rep starts at the bottom (dumbbells at the shoulders); a Finish card
  * shows the way down: to the shoulders, then to your sides. muscles is
- * empty on purpose: the deltoid is drawn by figure-presses.js delts().
+ * empty on purpose: the deltoid is drawn by figure-presses.ts delts().
  */
 import { dumbbell, leg, arm, blend, add } from '../figure.js';
 import { delts, lime, overShoulder } from '../figure-presses.js';

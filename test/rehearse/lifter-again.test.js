@@ -1,4 +1,4 @@
-// The made-up lifter of the browser's whole lift (tools/rehearse/lifter.js): a "ready" the closed microphone never got is said again; one it got is not.
+// The made-up lifter of the browser's whole lift (tools/rehearse/lifter.ts): a "ready" the closed microphone never got is said again; one it got is not.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lifter } from '../../tools/rehearse/lifter.js';

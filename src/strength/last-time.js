@@ -21,28 +21,26 @@ const setsOf = (log, ex) => (log ?? []).filter((l) => l.kind === 'work' && l.ex 
 
 /**
  * The same set, last time.
- * @param {object[]} rows saved workouts with their sets (lift-rows.js), any order
- * @param {{ex: string, set: number}} at which lift, which working set of it
- * @param {{light?: boolean, tempo?: boolean, by?: 'count'|'own'|null, before?: number}} [o] what today's set is like; by: counted by the page, or at their own pace (session.js by), null where nobody knows; before: only workouts begun before this
- * @returns {{weight: number, reps: number, at: number}|null} null: a first time, or nothing it compares with
+ * @param rows saved workouts with their sets (lift-rows.ts), any order
+ * @param at which lift, which working set of it
+ * @param o what today's set is like; by: counted by the page, or at their own pace (session.ts by), null where nobody knows; before: only workouts begun before this
+ * @returns null: a first time, or nothing it compares with
  */
-export function lastTime(rows, { ex, set }, { light = false, tempo = false, by = null, before = Infinity } = {}) {
+export function lastTime(rows         , { ex, set }                           , { light = false, tempo = false, by = null, before = Infinity }                                                                               = {})                                                  {
   const row = (rows ?? []).filter((r) => !r.discarded && r.at < before && setsOf(r.log, ex).length && isLight(r.dayId, itemOf(r.items, ex)) === light).toSorted((a, b) => b.at - a.at)[0];
   const did = setsOf(row?.log, ex).find((l) => l.set === set);
   if (!did || did.unsure || !(did.reps > 0) || Boolean(itemOf(row.items, ex)?.tempo) !== tempo || (by && did.by && did.by !== by)) return null;
   return { weight: did.weight, reps: did.reps, at: row.at };
 }
 
-/** The same for a step of today's workout. @param {object} step @param {{dayId?: string|null, easy?: boolean, by?: string|null, before?: number}} o dayId: today's; easy: they asked to go easy today (build-up.js goEasy): nothing to beat */
-export const lastFor = (rows, step, { dayId = null, easy = false, by = null, before } = {}) => (easy || step?.kind !== 'work' ? null
+/** The same for a step of today's workout. @param {{dayId?: string|null, easy?: boolean, by?: string|null, before?: number}} o dayId: today's; easy: they asked to go easy today (build-up.ts goEasy): nothing to beat */
+export const lastFor = (rows, step       , { dayId = null, easy = false, by = null, before }                                                          = {}) => (easy || step?.kind !== 'work' ? null
   : lastTime(rows, step, { light: isLight(dayId, step), tempo: Boolean(step.tempo), by, before }));
 
 /**
  * Did a set beat it? More weight does, for a fair number of reps; the same weight for more reps does.
- * @param {{weight: number, reps: number}} did @param {{weight: number, reps: number}|null} last
- * @returns {{by: 'weight'|'reps', more: number}|null}
- */
-export function beats(did, last) {
+ * */
+export function beats(did                                , last                                     )                                           {
   if (!did || !last) return null;
   if (did.weight > last.weight) return did.reps >= last.reps * ENOUGH ? { by: 'weight', more: did.weight - last.weight } : null;
   return did.weight === last.weight && did.reps > last.reps ? { by: 'reps', more: did.reps - last.reps } : null;
@@ -60,10 +58,9 @@ export function lastLine(step, last) {
 
 /**
  * A whole workout against the last time of each of its lifts, for the end of it: the best of a lift's sets, weight first.
- * @param {object[]} rows saved workouts, today's left out by `at` @param {object[]} log today's (session.js log) @param {{at: number, dayId?: string|null, items?: object[]}} today
- * @returns {{ex: string, set: number, did: {weight: number, reps: number}, last: {weight: number, reps: number, at: number}, beat: {by: string, more: number}|null}[]} lifts with a last time only
+ * @param rows saved workouts, today's left out by `at` @param log today's (session.ts log) @returns lifts with a last time only
  */
-export function againstLast(rows, log, { at, dayId = null, items = [] }) {
+export function againstLast(rows         , log         , { at, dayId = null, items = [] }                                                    )                                                                                                                                                            {
   return [...new Set(log.filter((l) => l.kind === 'work').map((l) => l.ex))].flatMap((ex) => {
     const item = itemOf(items, ex);
     const pairs = setsOf(log, ex).filter((l) => !l.unsure).flatMap((l) => {

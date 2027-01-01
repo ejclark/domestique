@@ -2,9 +2,9 @@
  * Reverse crunch: on your back, knees over the hips, the hips curl up off
  * the floor toward the ribs and lower slowly. The upper back and the arms
  * stay down, so the spine bends in the drawing (lean and upper differ).
- * The belly is marked with core() (core-mark.js). Move file format:
+ * The belly is marked with core() (core-mark.ts). Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { leg, blend } from '../figure.js';
 import { ghostPose, hangs } from '../figure-legs.js';

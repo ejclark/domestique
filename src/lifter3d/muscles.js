@@ -2,7 +2,7 @@
  * The muscles, part by part: each head is a closed curve drawn on the body at rest, seen from its front or its back, on
  * the lifter's left (the right is its mirror, so both sides are always the same): [x from the middle, y from the floor],
  * metres. `run` is the line its fibres follow, `root` the point they fan out from. Names are the ones the muscle work is
- * counted in (src/strength/muscle-parts); GROUPS turns the app's own names (src/strength/areas.js) into parts.
+ * counted in (src/strength/muscle-parts); GROUPS turns the app's own names (src/strength/areas.ts) into parts.
  * What each part does, and the source for it, is kept there too. The curves are our own, fitted by eye to this body.
  */
 /** One of the belly's blocks, from height a down to b. */
@@ -122,7 +122,7 @@ export const GROUPS = {
 export const NAMES = Object.keys(PARTS);
 /** 'quads', ['quads', 'glutes'] or { quads: 1, 'biceps-long': 0.5 } as { part: how much, 0..1 }; the larger wins where two name the same part. */
 export function parts(want) {
-  const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}, out = {};
+  const named = typeof want === 'string' ? { [want]: 1 } : Array.isArray(want) ? Object.fromEntries(want.map((n) => [n, 1])) : want ?? {}, out        = {};
   for (const [name, much] of Object.entries(named)) {
     const g = PARTS[name] ? { [name]: 1 } : GROUPS[name] ?? (HIDDEN.includes(name) ? {} : null); if (!g) throw new Error(`no muscle called ${name}`);
     for (const [p, k] of Object.entries(g)) out[p] = Math.max(out[p] ?? 0, k * much);
@@ -182,7 +182,7 @@ const MASS = { 'biceps-short': 'biceps', 'biceps-long': 'biceps', 'chest-upper':
 const VIEWS = ['front', 'back', 'side'], size = (dots) => [Math.round(SHEET.wide * dots), Math.round(SHEET.high * dots)];
 /**
  * The relief of every muscle at once, lit or not: four bytes a dot, how high it stands seen from the front and from the
- * back; `side` the same from his outside, its first byte. lifter.js turns it into light and shade on the skin, so each one a
+ * back; `side` the same from his outside, its first byte. lifter.ts turns it into light and shade on the skin, so each one a
  * lift can call out has its own edge to begin with.
  */
 export function paintRelief() {
@@ -284,7 +284,7 @@ export function planNow() {
 }
 /**
  * The picture of this moment: his front, his back and his outside, each left then right, side by side, four bytes a dot: tint, tension,
- * belly, how gathered. paint(numbers of effort.js) fills it. Parts run into each other over a centimetre, so no hard line shows.
+ * belly, how gathered. paint(numbers of effort.ts) fills it. Parts run into each other over a centimetre, so no hard line shows.
  */
 export function makeNow(plan = planNow()) {
   const { At, Who, Much, w, wide, h } = plan, data = new Uint8Array(wide * h * 4), N = NAMES.length;
@@ -296,7 +296,7 @@ export function makeNow(plan = planNow()) {
 }
 /** Parts whose curve has no edge of its own in the relief: they only show when they work. */
 const FLAT = ['brachialis', 'glute-side', 'adductors'];
-/** Every picture he is painted from, by name. Only numbers go in and out, so another thread can do it (painting.js). */
+/** Every picture he is painted from, by name. Only numbers go in and out, so another thread can do it (painting.ts). */
 export const PAINT = { relief: paintRelief, parts: paintParts, grain: paintGrain, plan: planNow };
 /** The names a lift may light, as other files know them. */
 export { GROUPS as MUSCLES };

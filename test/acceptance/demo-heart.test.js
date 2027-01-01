@@ -6,7 +6,7 @@
  * "push" within a minute.
  *
  * Rider questions with answer keys worked out from the stated rules
- * (heart-model.js, heart-guard.js), not from a run. The show ride runs
+ * (heart-model.ts, heart-guard.ts), not from a run. The show ride runs
  * end to end through the replay harness: the real coach, workout, voice
  * and spotlight on a virtual clock.
  */
@@ -62,7 +62,7 @@ test('Q "What heart rate does the demo rider ride at?" A: theirs: threshold hear
   const known = bodyOf(PROFILES.known);
   assert.deepEqual(known, { ftp: 200, lthr: 173, maxHr: 190, restHr: 60 });
   assert.equal(heartAt(200, known), 173);
-  // Coggan (sources.js power-levels): level middles as % of threshold heart rate inside each level's band
+  // Coggan (sources.ts power-levels): level middles as % of threshold heart rate inside each level's band
   const pct = (w) => (100 * heartAt(w, known)) / 173;
   assert.ok(pct(131) >= 69 && pct(131) <= 83, `L2 ${pct(131)}`); // 65.5% FTP: 69-83%
   assert.ok(pct(166) >= 84 && pct(166) <= 94, `L3 ${pct(166)}`); // 83% FTP: 84-94%
@@ -186,6 +186,8 @@ test('P-192: once near max lets go, no push back up to that band; the next band 
 // A rider who does what the coach says, with a heart that runs `shift` bpm over their line (a hot day, a new
 // rider without a threshold set): eases to the number it is told, back to the plan on a push or a new step.
 class Obliging {
+                                                                                                                         
+                   
   constructor(shift) {
     this.shift = shift;
     this.body = bodyOf(PROFILES.known);

@@ -1,14 +1,15 @@
 /**
- * The body map on the lifting page: a row under the week that opens a sheet with the map (body-map.js), a text button
+ * The body map on the lifting page: a row under the week that opens a sheet with the map (body-map.ts), a text button
  * for each area (the owner found those solid), a line from each name to its part, and the picked area's lifts to start: one, the
  * other, or both. One area at a time, on purpose: "We can
- * favor simplicity first" (Dec 22). Starting hands main.js a workout; the coach runs it like any other.
+ * favor simplicity first" (Dec 22). Starting hands main.ts a workout; the coach runs it like any other.
  */
 import { bodyView, bodyWords, areaWorkout, areaChoices, areaWeek, AREAS } from './areas.js';
 import { bodySvg, areaAt, sideFor, showsOn, BOX } from './body-map.js';
 import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { wireSheet } from './week-ui.js';
+import { actionNode } from '../kit/press/button.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -23,8 +24,7 @@ function areaUnder(e, host, side) {
   return areaAt(BOX.x + ((e.clientX - r.left) / r.width) * BOX.w, BOX.y + ((e.clientY - r.top) / r.height) * BOX.h, side);
 }
 
-/** @param {{store: import('./store.js').StrengthStore, canOpen: () => boolean, onStart: (workout: object) => void}} o @returns {{draw: () => void}} */
-export function wireBody({ store, canOpen, onStart }) {
+export function wireBody({ store, canOpen, onStart }                                                                                                        )                     {
   let view = null;
   let picked = null;
   let side = 'front';
@@ -44,7 +44,7 @@ export function wireBody({ store, canOpen, onStart }) {
   /** What a pick can start: a card a lift, the whole of it the button, and both under them. */
   function choice(c, i) {
     const move = c.items.length === 1 ? moveFor(c.items[0].ex) : null;
-    const b = c.items.length > 1 ? el('button', { type: 'button', className: 'st-ghost st-bm-both', textContent: c.go })
+    const b = c.items.length > 1 ? actionNode(c.go, { does: 'run', type: 'button', class: 'st-ghost st-bm-both' })
       : el('button', { type: 'button', className: 'st-bm-card' },
         el('span', { className: 'st-bm-pic', innerHTML: move ? stillPic(move) : '' }), el('b', { textContent: c.name }), el('span', { className: `st-bm-start${i ? '' : ' st-first'}`, textContent: c.go }));
     b.addEventListener('click', () => start(c));

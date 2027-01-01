@@ -1,4 +1,4 @@
-/** Tests for the Focus view's trace-and-plan panel (trace.js). */
+/** Tests for the Focus view's trace-and-plan panel (trace.ts). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bandsAhead, bandsNow, direction, pastBands, laneScales, traceSvg, xAt, W, H, AHEAD_S } from '../src/trace.js';

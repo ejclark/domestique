@@ -7,7 +7,7 @@
  *            tunnel, in three layers at three speeds for depth, faster as
  *            the effort climbs (data-flow from flow.js)
  *   sweep    the dial's band fills to the reading with slanted stripes
- *            running through it (ring.js), colored by what it means:
+ *            running through it (ring.ts), colored by what it means:
  *            lime on target, amber to act, cyan while it settles
  *   needle   a slim pointer instead of a ball, the target held between
  *            two bracket caps

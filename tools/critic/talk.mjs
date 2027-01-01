@@ -1,5 +1,5 @@
 /**
- * Every line the ride coach says, as one page for the reader who judges the talk (ride-looks.mjs): first the walk's own ride,
+ * Every line the ride coach says, as one page for the reader who judges the talk (ride-looks.mts): first the walk's own ride,
  * with what the rider said and tapped, then a few whole rides from the replay harness (tools/replay) with riders who
  * don't do as asked. Those know nothing of the questions or of Claude: the walk has these. Beside each line stands what the rider was doing in that second.
  */
@@ -17,8 +17,8 @@ const RIDES = [
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const ago = (s) => (s === null ? 'first line' : `quiet ${s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`}`);
 
-/** The walk's ride, sounds only. @param {object[]} rows walk.jsonl */
-export function fromWalk(rows) {
+/** The walk's ride, sounds only. @param rows walk.jsonl */
+export function fromWalk(rows         ) {
   let last = null;
   return rows.filter((r) => ['IT SAYS', 'I SAY', 'I TAP', 'I HOLD', 'MEANWHILE'].includes(r.who)).map((r) => {
     if (r.who !== 'IT SAYS') return `${clock(r.s)}  ${r.who === 'MEANWHILE' ? `(${r.what})` : `THE RIDER ${r.who === 'I SAY' ? 'SAYS' : r.who === 'I TAP' ? 'TAPS' : 'HOLDS'}: ${r.what}`}`;
@@ -28,8 +28,8 @@ export function fromWalk(rows) {
   });
 }
 
-/** @param {object[]} rows the walk @param {string} root the checkout whose coach talks @param {string} code four letters only a reader who came to the end can name */
-export async function talkText(rows, root, code) {
+/** @param rows the walk @param root the checkout whose coach talks @param code four letters only a reader who came to the end can name */
+export async function talkText(rows         , root        , code        ) {
   const { replay } = await import(pathToFileURL(join(root, 'tools/replay/replay.mjs')).href);
   const out = ['RIDE 1. Coached by power, a workout of 5 times 3 minutes hard. The rider does what is asked, except where it says otherwise.', ...fromWalk(rows)];
   RIDES.forEach((r, i) => {

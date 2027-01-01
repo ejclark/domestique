@@ -1,14 +1,14 @@
 /**
- * A lesson as part of the one film of a rest (../film.js, the same shape): into place from standing, the mistake, put right on
+ * A lesson as part of the one film of a rest (../film.ts, the same shape): into place from standing, the mistake, put right on
  * the spot, the rep finished the right way, then clean reps for as long as it is up. One line of words at a time, the same out loud.
  *
  *   lessonFilm(lesson, o) -> { ex, sec, at, step, svg, joints, box, without }   as filmOf gives it, and
  *     line(t)  { text, tone: 'wrong' | 'right' | 'why' } | null: the one line up at t. The cue stays up to the set
- *     says     [{ t, text }]: what is said when; live.js holds the picture at t until the voice is free
+ *     says     [{ t, text }]: what is said when; live.ts holds the picture at t until the voice is free
  *     pose(t)  { from, to, u }: what the body does at t, each end a card's name or how far through the rep, for whoever draws it
  *
  * Nothing is drawn here. The wrong moment is the lift's own Don't card (moves/), blended to and from the rep the way a way in is
- * (getin.js): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
+ * (getin.ts): no muscle lights up in it, and a cross marks where. No color lands on the body. Never a whole wrong rep.
  */
 import { cardSvg, repBox, repPhase, jointsOf, poseOf, viewOf, toCard, toSvg, PIC } from '../card.js';
 import { partPoint, lerp2 } from '../figure.js';
@@ -56,18 +56,18 @@ const sum = (list) => list.reduce((a, b) => a + b, 0);
 const SEEN = 4;
 
 const wrongs = new WeakMap();
-/** The lift as a way in from its start, through its mistake, to the same moment done right: what getin.js can play. */
+/** The lift as a way in from its start, through its mistake, to the same moment done right: what getin.ts can play. */
 function withMistake(move) {
   if (!wrongs.has(move)) {
     const right = move.cards[wrongAt(move) < 0.5 ? 'start' : move.starts === 'bottom' ? 'top' : 'bottom'];
-    // a leg machine's arm turns with the shins and is no one's to carry, so getin.js leaves it out: it is drawn with the bench
+    // a leg machine's arm turns with the shins and is no one's to carry, so getin.ts leaves it out: it is drawn with the bench
     const kit = (j, key) => { const h = move.hold(j, key); return [...move.kit(j, key), ...[...h.far, ...h.near].filter((p) => !p[GEAR])]; };
     wrongs.set(move, { ...move, wayKit: kit, wayKeys: ['start', 'mistake', 'mended'], cards: { ...move.cards, mended: { ...(right.hold && { hold: right.hold }), ...(right.kit && { kit: right.kit }), pose: poseOf(move, wrongAt(move)) } } });
   }
   return wrongs.get(move);
 }
 
-/** The ring that says "look here", as on the rep's own film (card.js). */
+/** The ring that says "look here", as on the rep's own film (card.ts). */
 const RING = { r: 13, c: 'none', stroke: 'cyan', sw: 3 };
 /** One mark over the picture. */
 const marked = (svg, mark) => svg.replace('</svg>', `${toSvg({ ...mark, o: Math.round(mark.o * 100) / 100 })}</svg>`);
@@ -86,10 +86,10 @@ function placeOf(j, risk) {
 }
 
 /**
- * @param {{ex: string, wrong: string|null, right: string, why: string, risk: string|null}} lesson index.js
- * @param {{lead?: boolean, from?: string|null, cut?: number, way?: 'mend'|'right'|'contrast'}} [o] lead: the way in from standing first; from: the way over from the lift just finished, in its place (passage.js); down: steps of sitting up already done as it begins (put-down.js); cut: sent away at this second
+ * @param lesson index.ts
+ * @param o lead: the way in from standing first; from: the way over from the lift just finished, in its place (passage.ts); down: steps of sitting up already done as it begins (put-down.ts); cut: sent away at this second
  */
-export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut = Infinity, way = 'mend' } = {}) {
+export function lessonFilm(lesson                                                                                 , { lead = false, from = null, down = 0, cut = Infinity, way = 'mend' }                                                                                                      = {}) {
   const { ex, right, why, risk, look: eye } = lesson;
   const move = moveFor(ex);
   if (!move) return null;
@@ -102,8 +102,7 @@ export function lessonFilm(lesson, { lead = false, from = null, down = 0, cut = 
   const segs = []; // { t0, t1, t2, kind: 'rep' | 'way', a, b, tone, text, on }: moves until t1, stands until t2
   let t = inSec;
   let was = 0;
-  /** @param {{kind?: string, to: number, sec: number, tone?: string|null, say?: boolean, look?: number}} s */
-  const go = ({ kind = 'rep', to, sec, tone = null, look = 0, ring = false }) => {
+  const go = ({ kind = 'rep', to, sec, tone = null, look = 0, ring = false }                                                                                                             ) => {
     if (t > cut) return;
     const from = was;
     const seg = { kind, a: from, b: to, t0: t, t1: t + sec, t2: t + sec + look, tone, ring };
@@ -177,7 +176,7 @@ function home(segs, { bad, tw, slow, cut }) {
   return last.t2;
 }
 
-/** The film there is time for: with the way in when it fits, else the lesson alone, else null (the page then makes the rest long enough). @param {object} lesson @param {{first: boolean, room: number, from?: string|null}} o */
-export function lessonFor(lesson, { first, room, from = null, down = 0, way = 'mend' }) {
+/** The film there is time for: with the way in when it fits, else the lesson alone, else null (the page then makes the rest long enough). */
+export function lessonFor(lesson       , { first, room, from = null, down = 0, way = 'mend' }                                                                                  ) {
   return [...(from ? [{ from, down }] : []), ...(first ? [{ lead: true }] : []), {}].map((o) => [o, lessonFilm(lesson, { ...o, way })]).find(([o, f]) => f && (!o.from || f.over) && f.sec <= room - REPS_AFTER_SEC)?.[1] ?? null;
 }

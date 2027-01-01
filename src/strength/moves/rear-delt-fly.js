@@ -9,7 +9,7 @@
  * drawn from the side (the pad, the chest on it); the rep is drawn from the
  * bench's top end (the arms go out to the sides, which a side view can't
  * show), the pad end drawn under the chin and over the hips (padFront in
- * figure-pulls.js), with a small side view on the Start card. The rep
+ * figure-pulls.ts), with a small side view on the Start card. The rep
  * starts with the arms hanging (starts: 'bottom'). Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
  * results.

@@ -3,9 +3,9 @@
  * The same kind of miss a third time starts its own fix (ADR 0071). Counted
  * by code, never by a model.
  *
- *   node tools/loop/repeats.mjs            every kind at three or more, and the one to start now
- *   node tools/loop/repeats.mjs --json
- *   node tools/loop/repeats.mjs --told     how often a kind came back within two days, before and after briefs carried it
+ *   node tools/loop/repeats.mts            every kind at three or more, and the one to start now
+ *   node tools/loop/repeats.mts --json
+ *   node tools/loop/repeats.mts --told     how often a kind came back within two days, before and after briefs carried it
  *
  * Each owner reaction is logged with the kind of miss it is and what could
  * have caught it, in one list: judge-his-eye/calls.py add --kind <kind> --catch check|question|judgment
@@ -18,7 +18,7 @@
  *   a script could have seen most of them    check
  *   one question up front would have         question
  *   neither: it takes judgment               skill   (baseline without it first; keep it only if it wins)
- * On two occasions in two days, its `ask` goes into the next briefs by itself (brief.mjs). A bet, not proven: the right past mistake in
+ * On two occasions in two days, its `ask` goes into the next briefs by itself (brief.mts). A bet, not proven: the right past mistake in
  * a brief stopped it in 5 of 5 runs of one job (Dec 23), but these are questions, not mistakes. `--told` says whether it helps.
  *
  * One is started at a time, the kind with the most in the last seven days. Off
@@ -39,7 +39,7 @@ export const STALE_DAYS = 3;
 export const busy = (k, now = new Date()) => Boolean(k.building) && now - new Date(k.building) < STALE_DAYS * DAY;
 
 /** What to build for a kind, from what could have caught its rows. */
-export function fixFor(rows, fixed) {
+export function fixFor(rows, fixed ) {
   if (fixed) return 'change';
   const n = (c) => rows.filter((r) => r.catch === c).length;
   if (n('check') && n('check') >= n('question') && n('check') >= n('judgment')) return 'check';
@@ -48,10 +48,8 @@ export function fixFor(rows, fixed) {
 
 /**
  * Kinds with three or more misses since their last fix, the most recent-heavy first.
- * @param {Array<{at: string, miss?: string, catch?: string}>} rows
- * @param {{kinds: Array<{id: string, name: string, fix?: {kind: string, at: string}|null}>}} reg
- */
-export function due(rows, reg, now = new Date()) {
+ * */
+export function due(rows                                                    , reg                                                                                   , now = new Date()) {
   if (reg.on === false) return [];
   const week = new Date(now - 7 * DAY).toISOString();
   return reg.kinds.map((k) => {
@@ -81,9 +79,8 @@ function occasions(rows, id) {
 
 /**
  * What the next brief carries: kinds he brought up on two occasions in two days, most first, three at most.
- * @returns {Array<{id: string, ask: string}>}
- */
-export function reminders(rows, reg, now = new Date()) {
+ * */
+export function reminders(rows, reg, now = new Date())                                   {
   if (reg.on === false) return [];
   return reg.kinds.map((k) => ({ id: k.id, ask: k.ask, at: occasions(rows, k.id).filter((t) => t <= +now && now - t <= REMIND.days * DAY) }))
     .filter((k) => k.ask && k.at.length >= REMIND.times)
@@ -94,9 +91,9 @@ export function reminders(rows, reg, now = new Date()) {
 /**
  * Does being told help? How often a kind came back within two days: after a brief carried it, and after the same
  * kind of spike before briefs carried any (the last three lines of a day). Once a kind a day, and only days whose two days are over.
- * @param {Array<{at: string, kinds: string[]}>} briefs loop/briefs.jsonl
+ * @param briefs loop/briefs.jsonl
  */
-export function told(rows, briefs, reg, now = new Date()) {
+export function told(rows, briefs                                      , reg, now = new Date()) {
   const share = (marks) => {
     const done = [...marks.values()].filter((m) => now - m.t >= REMIND.days * DAY);
     return { back: done.filter((m) => occasions(rows, m.id).some((t) => t > m.t && t - m.t <= REMIND.days * DAY)).length, of: done.length };
@@ -115,7 +112,7 @@ export function told(rows, briefs, reg, now = new Date()) {
 
 /** Why the count can't be trusted right now, or null: no row for two days, or rows of a kind nobody registered. */
 export function quiet(rows, reg, now = new Date()) {
-  const last = rows.map((r) => r.at).sort().at(-1), known = new Set(reg.kinds.map((k) => k.id)), odd = {};
+  const last = rows.map((r) => r.at).sort().at(-1), known = new Set(reg.kinds.map((k) => k.id)), odd        = {};
   for (const r of rows) if (!known.has(r.miss)) odd[r.miss] = (odd[r.miss] ?? 0) + 1;
   const out = [];
   if (!last) out.push('Nothing logged yet, or the private folder is out of reach: this count says nothing.');

@@ -1,4 +1,4 @@
-/** Split squat. How to read a sheet: index.js. */
+/** Split squat. How to read a sheet: index.ts. */
 export default {
   id: 'split-squat',
   job: 'Build the thigh and glute of the front leg by dropping straight down between two planted feet, most of the weight on the front one.',

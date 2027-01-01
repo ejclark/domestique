@@ -1,4 +1,4 @@
-/** Overhead dumbbell triceps extension, seated, one dumbbell in both hands. How to read a sheet: index.js. */
+/** Overhead dumbbell triceps extension, seated, one dumbbell in both hands. How to read a sheet: index.ts. */
 export default {
   id: 'triceps',
   job: 'Grow the back of the upper arm, above all its long head, by bending and straightening the elbows with the arms held overhead.',

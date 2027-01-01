@@ -4,20 +4,20 @@
  * beside each picture, so a picture round (riders see the phone, not a text render) can be keyed without anyone
  * looking at the screen.
  *
- *   node tools/ux-eval/view-shots.mjs --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
+ *   node tools/ux-eval/view-shots.mts --moments moments.json --out <dir> [--root <checkout>] [--ids a,b] [--view id] [--check]
  *   --view shoots every moment on that one view instead (a reference, such as overview)
  *
  * moments.json: {"moments": [{id, view, plan, mode, persona, at, theme?, heart?, quiet?, profile?, key?, then?, rpm?, mph?, best?, mic?}]}; mic: true has the
  * microphone on and working; key:
  * false shows the strip of a rider with no Claude key (the default is the owner's: a key, mic off; the key is fake); view is a
- * view id (views.js), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
+ * view id (views.ts), then is what the rider does next (effort: taps the number; pause: stops and pauses; back: pauses,
  * then just rides off; hush: taps the megaphone; mute: taps the mic; drop: the strap goes silent; unplug: the pedals do; several with a + between; truth.json is the moment before it), at is seconds into the ride, quiet lists sensors that stay silent. Pictures are 412 x 813 CSS
  * px (what Chrome leaves on the owner's Pixel 6 with its address bar showing, ADR 0037) at DPR 2.
  *
  * Writes <out>/<id>.png and <out>/truth.json: what the sensors and the plan said at that second (watts as the 3 s
  * average the app shows, heart rate, cadence, the step, its target, time left, what is next). --root shoots an older
  * or newer checkout with the same rider, so before and after differ only by the app. --check adds the layout
- * probe's problems (tools/layout/check.mjs) per picture. Dependency-free; needs Chrome (CHROME=/path).
+ * probe's problems (tools/layout/check.mts) per picture. Dependency-free; needs Chrome (CHROME=/path).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -58,10 +58,10 @@ const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) %
 
 /**
  * What was true at the moment, from the readings and the plan, never from the screen.
- * @param {object} m the moment @param {Array<{hr: number, watts: number, rpm: number}>} readings one a second
- * @returns {object} plain facts for a key writer
+ * @param m the moment @param readings one a second
+ * @returns plain facts for a key writer
  */
-export function truthOf(m, readings) {
+export function truthOf(m       , readings                                                 )        {
   const p = PROFILES[m.profile ?? 'owner'];
   const mode = m.mode ?? 'power';
   applyHrThreshold(p.lthr, p.maxHr);

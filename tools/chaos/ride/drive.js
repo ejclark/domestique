@@ -1,13 +1,12 @@
 /**
- * One stretch of a ride in the page: legs and heart that follow what the screen asks, trouble as it comes due (trouble.js),
- * and every second the rules that must hold on any ride (rules.mjs says them in words). It judges by what the rider can
+ * One stretch of a ride in the page: legs and heart that follow what the screen asks, trouble as it comes due (trouble.ts),
+ * and every second the rules that must hold on any ride (rules.mts says them in words). It judges by what the rider can
  * see and hear, never by the app's own variables: the drawn numbers, the words spoken, the saved ride.
  *
  * Handed over as text, so it can't import from this folder; the app's own plans and heart model it loads from the page.
- * @param {{ride: object, truth: object}} o ride: seed.mjs rideOf; truth: what is really so, carried over a closed page
- * @returns {Promise<{end: 'done'|'reload'|'tab', truth: object, found: object[], log: any[]}>}
- */
-export async function drive({ ride, truth: T }) {
+ * @param o ride: seed.mts rideOf; truth: what is really so, carried over a closed page
+ * */
+export async function drive({ ride, truth: T }                             )                                                                                  {
   const w = window.rehearsal;
   const c = window.chaos;
   const { PLANS, bandOf } = await import(new URL('src/plan.js', location.href).href);
@@ -173,7 +172,7 @@ export async function drive({ ride, truth: T }) {
     }
     const recent = (k, ms) => c.sensors[k].sent.filter((x) => w.now() - x.at <= ms).map((x) => x.v);
 
-    /* RULE clock-wrong: the time ridden; it waits while paused (src/paused.js) */
+    /* RULE clock-wrong: the time ridden; it waits while paused (src/paused.ts) */
     if (T.paused) T.held += 1;
     const rode = T.sec + T.away - T.held;
     const shown = secs(text('#clock'));
@@ -213,7 +212,7 @@ export async function drive({ ride, truth: T }) {
     }
 
     /* RULES old-number, no-sign, not-back, absurd: what each sensor shows */
-    const show = {};
+    const show        = {};
     for (const e of document.querySelectorAll('.ov-v')) {
       if (e.classList.contains('ov-pair') || !seen(e)) continue;
       let k = e;

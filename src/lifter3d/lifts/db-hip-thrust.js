@@ -1,17 +1,19 @@
 /** Dumbbell hip thrust: the upper back turns on the long edge of the bench, the feet stay put, the hips carry one dumbbell, in the crease on a folded towel, from just off the floor to level. */
-import { SIDES, sign, facing, mix, smooth, add, mul, legTo, flat, hug, offBell, backOnEdge, layHand, onPelvis, nest, drape, brace, HEAD, ACROSS, EDGE } from './family-hinges.js';
+import { hug, offBell, backOnEdge, layHand, onPelvis, nest, drape, brace, HEAD, ACROSS, EDGE } from './family-hinges.js';
+import { SIDES, sign, facing } from '../rig.js';
+import { mix, smooth, add, mul, turn } from '../maths.js';
+import { legTo, flat } from './kit.js';
 import { fingers } from './hands.js';
-import { turn } from '../maths.js';
 
 const FEET = EDGE[0] - 0.7; // the ankles' place
 const FOLD = (k) => mix(74, 8, k), CLOTH = 0.022; // how far the hips are bent, and how thick the towel is
 const spot = (k, clear) => nest(FOLD(k), clear, mix(-0.09, -0.012, k));
 const lies = (solved, k, clear) => ({ at: onPelvis(solved, spot(k, clear)), axis: turn(solved.bones[0].q, [1, 0, 0]) });
-let room = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
+let room                       = () => 0.2, towel; // how far out it lies, found from the body's own skin the first time a pose is asked for
 function thrust(k, clear, push, breath, body, wrong = 0) {
   const arch = wrong * smooth(0.5, 1, k); // only near the top, where he looks for more height
-  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 26 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 20 * arch), head = facing(lean - mix(27, 33, k) - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
-  const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms = {}, legs = {};
+  const b = brace(breath, push * (1 - k * 0.6)), lean = mix(47, 90, k), pelvis = facing(lean + mix(-2, -1, k) + b.give * 0.6 - 14 * arch), chest = facing(lean + mix(1, 1.5, k) + b.ribs - 1 - b.give * 0.5 + 10 * arch), head = facing(lean - mix(27, 33, k) + 10 * arch - b.give + b.ribs), blades = { back: 6 - b.give, up: -3 + b.ribs }, trunk = { pelvis, chest, blades };
+  const { hips, shoulders } = backOnEdge(body, trunk), W = (v) => turn(pelvis, v), bell = add(hips, W(spot(k, clear))), arms        = {}, legs        = {};
   for (const s of SIDES) {
     const o = sign(s);
     // the palm lies on the round edge of the end plate, on the side toward him, so hand and forearm are one line

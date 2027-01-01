@@ -1,9 +1,9 @@
 /**
- * A made-up lifter: a body that gets stronger, tired and sore by a few stated rules (numbers.js), and habits: what they do
+ * A made-up lifter: a body that gets stronger, tired and sore by a few stated rules (numbers.ts), and habits: what they do
  * when the screen says 10 reps, what they answer, which days they miss. Nobody real: every trait is drawn from a seed.
  *
  * Strength is kept per lift as the load they could lift ten times fresh, in the app's own unit for that lift plus what they
- * carry of themselves. What the app asks and does with the answers is never in this file: season.js asks the app.
+ * carry of themselves. What the app asks and does with the answers is never in this file: season.ts asks the app.
  */
 import { chance } from './chance.js';
 import { numbers } from './numbers.js';
@@ -13,6 +13,8 @@ import { numbers } from './numbers.js';
  * bar of the leg attachment (guesses for a made-up 170 lb body; NUMBERS.body scales them all).
  */
 const BODY = { 'leg-extension': 15, 'leg-curl': 15, 'lateral-raise': 4, 'lean-lateral-raise': 4, 'rear-delt-fly': 4, curl: 2, 'hammer-curl': 2, 'incline-curl': 2, triceps: 4, kickback: 2, 'db-bench': 4, 'incline-press': 4, 'close-press': 4, 'floor-press': 4, 'split-squat': 60, 'rfe-split-squat': 60, 'rfe-1half': 60, 'reverse-lunge': 60, 'goblet-squat': 110, 'db-squat': 55, rdl: 35, 'sl-rdl': 70, 'ez-rdl': 70, 'db-hip-thrust': 80, 'ez-hip-thrust': 80, 'calf-raise': 150 };
+/** What a bodyweight lift moves: all of them, and how many they have in them the first time (a guess: few). Only their own strength changes it. */
+const HANGS = { 'pull-up': { moves: 170, first: 5 }, 'chin-up': { moves: 170, first: 6 } };
 /** A lift the program swaps in: how strong they are on it beside a lift they already do (guesses; NUMBERS.alike scales them). */
 const LIKE = {
   'lean-lateral-raise': ['lateral-raise', 0.85], kickback: ['triceps', 0.5], 'skull-crusher': ['triceps', 2], 'incline-curl': ['curl', 0.85],
@@ -22,8 +24,8 @@ const LIKE = {
 /** Bands as a load. A guess. */
 const BAND = [0, 1, 1.6, 2.4];
 
-/** Draw a lifter. @param {number|string} seed @param {object} [set] traits to fix, for a lifter with a name (people.js) @param {Record<string, number>} [change] numbers to change */
-export function draw(seed, set = {}, change = {}) {
+/** Draw a lifter. @param set traits to fix, for a lifter with a name (people.ts) @param change numbers to change */
+export function draw(seed               , set        = {}, change                         = {}) {
   const c = chance(seed);
   const n = numbers(change);
   return {
@@ -58,6 +60,9 @@ export const tenFrom = (reps, load, curve) => (load * (curve + reps)) / (curve +
 
 /** The body behind the habits. @param {ReturnType<typeof draw>} who @param {{EXERCISES: object, DAYS: object, SPLITS: object}} R the app's rules, for its lifts and first weights */
 export class Body {
+                                                                                                                            
+                                                                                                          
+                                           
   constructor(who, R) {
     Object.assign(this, { who, R, n: who.n, c: chance(who.seed) });
     this.ten = {}; // fresh, on the first day
@@ -71,6 +76,7 @@ export class Body {
   /** The load on the body for the app's number. */
   load(ex, weight) {
     const e = this.R.EXERCISES[ex];
+    if (HANGS[ex]) return HANGS[ex].moves * this.n.body;
     if (e.load === 'body') return 1;
     if (e.load === 'band') return BAND[weight] ?? 1;
     return weight + (BODY[ex] ?? 0) * this.n.body;
@@ -82,7 +88,8 @@ export class Body {
     const own = this.first[ex];
     const like = LIKE[ex];
     const wobble = this.who.noise ? 1.5 * this.c.bell('lift', ex) : 0;
-    if (own) this.ten[ex] = tenFrom(Math.max(1, own.reps + this.who.spare + wobble), this.load(ex, own.weight), this.n.curve);
+    if (HANGS[ex]) this.ten[ex] = tenFrom(Math.max(1, HANGS[ex].first + (this.who.pulls ?? 0) + wobble), this.load(ex, 0), this.n.curve);
+    else if (own) this.ten[ex] = tenFrom(Math.max(1, own.reps + this.who.spare + wobble), this.load(ex, own.weight), this.n.curve);
     else if (like) this.ten[ex] = Math.max(0.5, (this.start(like[0]) - this.load(like[0], 0)) * like[1] * this.n.alike + this.load(ex, 0));
     else throw new Error(`the made-up lifter has never seen ${ex}: say in LIKE how strong they are on it`);
     return this.ten[ex];
@@ -108,8 +115,8 @@ export class Body {
     return [...e.muscles.map((m) => [m, 1]), ...e.also.map((m) => [m, this.n.helper])];
   }
 
-  /** A new morning. @param {number} day days since the start */
-  wake(day) {
+  /** A new morning. @param day days since the start */
+  wake(day        ) {
     this.day = day;
     this.bad = this.c.of('night', day) < this.who.badNights;
     this.today = (1 + (this.who.noise ? this.n.dayNoise * this.c.bell('day', day) : 0)) * (this.bad && this.who.noise ? 1 - this.n.badNight : 1);
@@ -118,8 +125,8 @@ export class Body {
     this.work = {};
   }
 
-  /** Reps to failure right now. @param {string} ex @param {number} weight @param {number} t seconds into the workout */
-  could(ex, weight, t) {
+  /** Reps to failure right now. @param t seconds into the workout */
+  could(ex        , weight        , t        ) {
     let left = this.today;
     for (const [m, share] of this.muscles(ex)) {
       const a = this.acute[m];
@@ -128,8 +135,8 @@ export class Body {
     return repsAt(this.start(ex) * (1 + (this.gained[ex] ?? 0)) * Math.max(0.3, left), this.load(ex, weight), this.n.curve);
   }
 
-  /** A set was done: what it costs, and what it will be worth. @param {number} spare reps they had left */
-  spend(ex, spare, t) {
+  /** A set was done: what it costs, and what it will be worth. @param spare reps they had left */
+  spend(ex, spare        , t) {
     const hard = this.n.easySet ** (Math.max(0, spare) / 2.5);
     for (const [m, share] of this.muscles(ex)) {
       const a = this.acute[m];
@@ -143,7 +150,7 @@ export class Body {
   /** The workout is over: they are tired, and a little stronger for the next one. */
   rest() {
     const { n, who, day } = this;
-    const gains = {};
+    const gains        = {};
     for (const [ex, w] of Object.entries(this.work)) {
       const d = this.did[ex];
       const newness = d ? Math.min(1, Math.max(0, (day - d.day - 7) / (n.soreFades - 7))) : 1;
@@ -165,15 +172,16 @@ export class Body {
     }
   }
 
-  /** Weeks off cost a little, from the third on. @param {number} days since the last workout */
-  idle(days) {
+  /** Weeks off cost a little, from the third on. @param days since the last workout */
+  idle(days        ) {
     if (days > 14) for (const ex of Object.keys(this.gained)) this.gained[ex] = Math.max(-0.2, this.gained[ex] - this.n.lose / 7);
   }
 }
 
-/** What they do with a set. @param {Body} body @param {object} step the app's step @param {number} t @param {string} id for the draw @returns {{reps: number, spare: number, says: number|null}} */
-export function doSet(body, step, t, id) {
+/** What they do with a set. @param step the app's step @param id for the draw */
+export function doSet(body      , step       , t        , id        )                                                   {
   const { who, n, c } = body;
+  if (step.lower) return { reps: step.reps, spare: 1, says: null }; // slow lowerings: a chair does the way up, so these are always there
   const leave = step.rir?.[0] ?? 2; // how many the page says to leave
   const could = Math.max(0, Math.floor(body.could(step.ex, step.weight, t) + 1e-9));
   const wants = { asked: step.open ? could - leave : step.reps, tank: Math.min(step.high, could - leave), last: step.set === step.of ? could - leave : step.reps, grind: Math.max(step.reps, Math.min(20, could)) }[who.does];

@@ -17,10 +17,9 @@ const VALUED = new Set(['--bank', '--out', '--ids', '--area', '--batch', '--comm
 
 /**
  * The bank path named by `--bank`, else the default.
- * @param {string[]} argv
- * @returns {string} an absolute path
+ * @returns an absolute path
  */
-export function bankPath(argv) {
+export function bankPath(argv          )         {
   const i = argv.indexOf('--bank');
   if (i < 0) return DEFAULT_BANK;
   const p = argv[i + 1];
@@ -30,10 +29,8 @@ export function bankPath(argv) {
 
 /**
  * Read and check a bank: it must have a tasks array and a personas map.
- * @param {string} [path]
- * @returns {{personas: Record<string, string>, tasks: object[]}}
- */
-export function loadBank(path = DEFAULT_BANK) {
+ * */
+export function loadBank(path         = DEFAULT_BANK)                                                     {
   const bank = JSON.parse(readFileSync(path, 'utf8'));
   if (!Array.isArray(bank.tasks) || !bank.personas || typeof bank.personas !== 'object') throw new Error(`${path}: not a task bank (needs tasks and personas)`);
   return bank;
@@ -41,8 +38,7 @@ export function loadBank(path = DEFAULT_BANK) {
 
 /**
  * Arguments that are neither options nor an option's value.
- * @param {string[]} argv
- */
-export function positionals(argv) {
+ * */
+export function positionals(argv          ) {
   return argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1]));
 }

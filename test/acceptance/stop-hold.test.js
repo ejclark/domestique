@@ -2,10 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { startStopButton, HOLD_MS, LATE_MS } from '../../src/start-stop.js';
+import { startStopButton } from '../../src/ride-bar.js';
+import { HOLD_MS } from '../../src/kit/hold/end.js';
+import { LATE_MS } from '../../src/kit/hold/press.js';
 
 const fakeBtn = () => {
-  const on = {};
+  const on        = {};
   return { dataset: {}, captured: null, on,
     addEventListener(ev, fn) { (on[ev] ??= []).push(fn); },
     setPointerCapture(id) { this.captured = id; },

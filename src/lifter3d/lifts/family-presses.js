@@ -1,7 +1,9 @@
 /**
  * Shared words for the presses: the arm of a press on any slant, a body leaning on two pads, feet, breath and blades.
  */
-import { add, sub, mul, dot, unit, len, mix, rad, clamp, smooth, SIDES, sign, facing, flat, legTo } from './kit.js';
+import { flat, legTo } from './kit.js';
+import { add, sub, mul, dot, unit, len, mix, rad, clamp, smooth } from '../maths.js';
+import { SIDES, sign, facing } from '../rig.js';
 import { pads, BENCH } from '../bench.js';
 
 /**
@@ -62,7 +64,7 @@ export const seatedOn = (set, sunk) => leaning(set, sunk).slice(0, 1).map((r) =>
 /** What holds up a body flat on a bench (y its top) or on the floor (y 0): the lowest of his back and seat. */
 export const lyingOn = (y = BENCH.top, wide = BENCH.wide / 2 - 0.01, sunk = 0.012) => [{ bones: /root|pelvis|spine|shoulder|clavicle/, from: [0, y, 0], up: [0, 1, 0], inside: (p) => Math.abs(p[2]) < wide, sunk }];
 /** The blades of a presser: held back and low, they give a little with the arm. k: how far down. */
-export const pinned = (k, { back = 13, give = 5, up = -3 } = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
+export const pinned = (k, { back = 13, give = 5, up = -3 }                                             = {}) => ({ back: back - give * (1 - smooth(0, 0.9, k)), up: up + 2 * (1 - k) });
 /** The blades of an overhead press: they turn up with the arm, about a third of the way it goes, and settle back by the shoulders. k: how high. */
 export const reaching = (k) => ({ back: 4 - 6 * k, up: 30 * smooth(0.05, 1, k) });
 /** The trunk's breath over a rep, -1..1: ribs fill on the way down, brace to push. */
@@ -73,7 +75,7 @@ export const breath = (k, push) => clamp(k) * (1 - 0.6 * push);
  */
 export const braced = (low, push, full = 1) => ({ fill: full * (0.4 + 0.6 * low), give: low * (1 - 0.7 * push) });
 /** A trunk on its back, seat and shoulders both down: as the ribs fill (0..1) the back arches a degree at each end, so neither end lifts. */
-export const onBack = (fill, { pelvis = 83.5, chest = 91, by = 1.1 } = {}) => ({ pelvis: facing(pelvis - by * fill), chest: facing(chest + by * fill) });
+export const onBack = (fill, { pelvis = 83.5, chest = 91, by = 1.1 }                                                   = {}) => ({ pelvis: facing(pelvis - by * fill), chest: facing(chest + by * fill) });
 /**
  * Both hands on one bar: they can't slide along it, so they stay `wide` from the middle while the bar goes up and down. Seen from the side
  * the forearm is upright all the way, which with the two bone lengths says where the elbow is.
@@ -97,7 +99,6 @@ export function pressingBar(s, k, how, more = {}) {
 }
 /** How hard a press is at this moment: the way the elbow hangs outside the line of the weight. */
 export const levered = (s, side = 'L') => { const j = s.joints[side]; return clamp(Math.hypot(j.elbow[0] - j.shoulder[0], j.elbow[2] - j.shoulder[2]) / 0.235); };
-export { mix, facing };
 
 /**
  * Both palms up under the top plate of one dumbbell standing on end, its handle down between thumbs and forefingers. The plate

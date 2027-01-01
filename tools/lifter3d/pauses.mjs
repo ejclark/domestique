@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** The table of every lift's camera pauses, from the data itself: node tools/lifter3d/pauses.mjs [--json] */
+/** The table of every lift's camera pauses, from the data itself: node tools/lifter3d/pauses.mts [--json] */
 import { readdirSync, existsSync } from 'node:fs';
 import { SPOTS, PLAIN } from '../../src/lifter3d/spots.js';
 import { HOLD, sourcedRange } from '../../src/lifter3d/hold.js';
@@ -8,7 +8,7 @@ import { perform } from '../../src/lifter3d/lifts/move.js';
 import { readBody } from './body.mjs';
 
 const dir = new URL('../../src/lifter3d/', import.meta.url), body = await readBody();
-const ids = ['db-bench', ...readdirSync(new URL('lifts/', dir)).filter((f) => /^[a-z-]+[a-z0-9]*\.js$/.test(f) && !/^(family|index|kit|move|gear|where|skin|hands)/.test(f)).map((f) => f.slice(0, -3))];
+const ids = ['db-bench', ...readdirSync(new URL('lifts/', dir)).filter((f) => /^[a-z-]+[a-z0-9]*\.[jt]s$/.test(f) && !/^(family|index|kit|move|gear|where|skin|hands)/.test(f)).map((f) => f.slice(0, -3))];
 export const facing = (round) => { const r = ((round + 540) % 360) - 180; return Math.abs(r) < 30 ? 'side' : r > 0 ? (r < 60 ? 'side, turned to the front' : r < 105 ? 'front or foot end' : 'front, other side') : r > -60 ? 'side, turned to the head end' : 'back or head end'; };
 const rows = [];
 for (const id of ids) {

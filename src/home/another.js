@@ -2,15 +2,16 @@
  * Lifting on the owner's laptop went to another account than the one on his phone (ADR 0104): take it out of there again and let him sign in
  * with the right one, with every lift of his whole. For that each lift that comes from an account says so, on this laptop only.
  */
-import { K, changedAt } from '../saved.js';
+import { changedAt } from '../saved.js';
+import { K } from '../saved-keys.js';
 import { forTheRoad, look, pack, signedIn, SignedOut } from './sync.js';
 import { settleLift } from '../strength/settle.js';
 
 /**
- * This laptop's lifts, where one that comes in from the account is marked as its own. The mark never travels (TRAVELS in sync.js).
- * @param {ReturnType<typeof import('../saved.js').records>} rows @param {number} person whose account it is
+ * This laptop's lifts, where one that comes in from the account is marked as its own. The mark never travels (TRAVELS in sync.ts).
+ * @param person whose account it is
  */
-export const tagged = (rows, person) => ({
+export const tagged = (rows                                                  , person        ) => ({
   ...rows,
   async put(row, o = {}) {
     const was = o.came ? await rows.get(row.id) : null;
@@ -24,10 +25,9 @@ export const tagged = (rows, person) => ({
  * Out of this account, so that another may sign in. What was done on this laptop stays and is taken out of the account; what came from the account
  * leaves the laptop and stays online. First every lift here gets a newer time than the word that it is gone gets there: wherever this stops, a next
  * round brings it back to the account rather than taking it from here, and so does signing in there again.
- * @param {{ask: ReturnType<typeof import('./sync.js').asker>, storage: Storage, rows: ReturnType<typeof import('../saved.js').records>, now?: number}} o
- * @returns {Promise<{said: string, lifts?: number}>} said: '' when done, else why not
+ * @returns said: '' when done, else why not
  */
-export async function useAnother({ ask, storage, rows, now = Date.now() }) {
+export async function useAnother({ ask, storage, rows, now = Date.now() }                                                                                                                                             )                                          {
   if (!signedIn(storage)) return { said: 'You’re signed out here already.' };
   if (storage.getItem(K.liftOpen)) return { said: 'A lift is still open. Save or finish it first.' };
   const all = await rows.readable().catch(() => ({ rows: [], unread: 1 }));
@@ -60,6 +60,6 @@ export async function useAnother({ ask, storage, rows, now = Date.now() }) {
     return { said: 'That didn’t finish. Your lifts are all still here. Try again in a minute.' };
   }
   await ask('/signin', { method: 'DELETE' }).catch(() => {}); // signed out here either way
-  for (const k of [K.homeSignIn, K.homeMark, K.homeWas]) storage.removeItem(k);
+  for (const k of [K.homeSignIn, K.homeMark, K.homeWas, K.homeSets]) storage.removeItem(k);
   return { said: '', lifts: mine.filter((r) => !r.discarded).length };
 }

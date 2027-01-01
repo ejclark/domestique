@@ -3,8 +3,8 @@
  * played again in the morning. Everything is made up; no real rider's numbers are in here.
  */
 
-/** A small seeded random (mulberry32). @param {number} a @returns {() => number} 0 to 1 */
-export function rng(a) {
+/** A small seeded random (mulberry32). @returns 0 to 1 */
+export function rng(a        )               {
   let s = a >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -62,10 +62,9 @@ const between = (r, [a, b]) => Math.round(a + r() * (b - a));
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 
 /**
- * @param {number} seed @param {{clean?: boolean, only?: string[], most?: number}} [o] clean: no trouble at all; only: these kinds; most: how many at once
- * @returns {{seed: number, mode: 'power'|'hr', plan: string, sec: number, says: object[], trouble: {id: number, at: number, kind: string, of: *, sec: number}[]}}
- */
-export function rideOf(seed, { clean = false, only = null, most = 5 } = {}) {
+ * @param o clean: no trouble at all; only: these kinds; most: how many at once
+ * */
+export function rideOf(seed        , { clean = false, only = null, most = 5 }                                                    = {})                                                                                                                                                        {
   const r = rng(seed * 7919 + 17);
   const mode = r() < 0.6 ? 'power' : 'hr';
   const plan = pick(r, ['threshold', 'threshold', 'vo2', 'anaerobic', 'sweetspot', 'steady']);

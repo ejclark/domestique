@@ -3,9 +3,9 @@
  * Plain questions to the coach, with no name in front (ADR 0100): are they answered at once, asked about ("Was that for me?") or let go?
  * Beside them, what must not be answered: things said aloud by somebody alone at home, and somebody else's talk.
  *
- *   node tools/rehearse/questions.mjs --lines <file> [--root <checkout>] [--json] [--show asked,nothing,moved,private,others]
+ *   node tools/rehearse/questions.mts --lines <file> [--root <checkout>] [--json] [--show asked,nothing,moved,private,others]
  *
- * The file: said.next, said.chat, private (optional), and talks as for room.mjs. Each line is said before the first set, in a set and in a rest,
+ * The file: said.next, said.chat, private (optional), and talks as for room.mts. Each line is said before the first set, in a set and in a rest,
  * in a quiet room and after three lines of other talk. moved: it changed the workout, which no question may do.
  */
 import { readFileSync } from 'node:fs';
@@ -18,8 +18,8 @@ const CHAT = ['did you see where the keys went', 'they were next to the oven las
 const ASKS = /^(Was that for me|End the workout here|Pause|Set done|Ready to go|Skip the rest|Drop that lift)\b.*\?$/;
 const PLACES = ['ready', 'set', 'rest'];
 
-/** What a line comes to, said in that moment. @returns {Promise<'answered'|'asked'|'nothing'|'moved'>} */
-async function comesTo(gym, line, { at, loud }) {
+/** What a line comes to, said in that moment. */
+async function comesTo(gym, line, { at, loud })                                                {
   const g = gym({ workout: { name: 'S', items: ITEMS }, room: true, key: 'k', replyMs: 800, reply: () => ({ text: JSON.stringify({ say: 'About even with last time.', sets: [], weight: 'same', act: 'none' }) }) });
   await g.wait(24); // its first line is over: a "ready" into the middle of "say ready" is its own voice
   if (at !== 'ready') { await g.say('ready'); if (g.session.phase !== 'set') throw new Error('the set never began: nothing here would be measured'); await g.wait(at === 'set' ? 14 : 38); }
@@ -45,7 +45,7 @@ export async function questions({ lines, gym }) {
 }
 
 export function tally(rows) {
-  const out = {};
+  const out        = {};
   for (const r of rows) {
     const o = out[`${r.kind} ${r.loud ? 'loud' : 'quiet'}`] ??= { n: 0, answered: 0, asked: 0, nothing: 0, moved: 0 };
     o.n += 1;

@@ -3,13 +3,14 @@
  * film goes there, plays it, and carries on from there. After the steps stands the one mistake to avoid. The rest's clock knows nothing of it.
  *
  *   partsOf(ex, shown) -> { steps: the three steps on the list, avoid: the mistake, in a few words }
- *   partFilm(ex, n, o) -> a film like any other (film.js), and parts: true, part(t): which line of the list is up, -1 none. n: 0..2 a step, 3 the mistake
+ *   partFilm(ex, n, o) -> a film like any other (film.ts), and parts: true, part(t): which line of the list is up, -1 none. n: 0..2 a step, 3 the mistake
  *     o.now, o.t: the film that is on and how far it is, so nothing jumps; o.room: seconds of rest left, or none: no clock
  *
- * How it is shown, the first that can: the 3D lifter's slow rounds (rounds-film.js), his lesson for that one step (lesson3d.js), the lift's own film. The
+ * How it is shown, the first that can: the 3D lifter's slow rounds (rounds-film.ts), his lesson for that one step (lesson3d.ts), the lift's own film. The
  * mistake is his picture from the how-to page where he has none to act out, and the words alone where there is no picture.
  */
 import { roundsNow, lessonOf } from './in3d.js';
+import { HOW } from '../lifter3d/how/index.js';
 import { filmRounds, jumped } from './rounds-film.js';
 import { filmOf } from './film.js';
 import { taughtIn, threeOf } from './teach.js';
@@ -21,32 +22,35 @@ import { repSec } from './count.js';
 export const AVOID_AT = 3;
 /** Don't cards whose name is too long to stand on one line, said shorter. */
 const SHORT = {
-  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'db-bench': 'Arms over your face', 'reverse-crunch': 'Legs swinging', rdl: 'Rounding your back', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
-  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-extension': 'Hips lifting', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
+  'reverse-lunge': 'Front heel lifting', 'ez-row': 'Torso swinging up', 'cs-row': 'Chest leaving the pad', 'reverse-crunch': 'Legs swinging', 'goblet-squat': 'Chest dropping', 'face-pull': 'Elbows dropping', 'glute-bridge': 'Pushing with your toes',
+  curl: 'Swinging your back', 'hammer-curl': 'Elbows drifting', 'band-curl': 'Elbows drifting', 'incline-curl': 'Elbows swinging', 'floor-press': 'Elbows bouncing', 'incline-press': 'Elbows flaring out', 'leg-curl': 'Hips lifting', 'preacher-curl': 'Elbows lifting', 'push-up': 'Hips sagging', 'rear-delt-fly': 'Chest lifting', row: 'Chest swinging up', 'sl-rdl': 'Rounding your back', 'seated-ohp': 'Back arching',
   triceps: 'Elbows flaring out', 'calf-raise-bw': 'Knees bending', 'calf-raise': 'Knee bending', kickback: 'Upper arm dropping',
 };
 /** A card says what happens ("Heels come up"); after "Avoid" it is what not to do. */
 const DOING = [['comes?', 'coming'], ['drifts?', 'drifting'], ['lifts?', 'lifting'], ['flares?', 'flaring'], ['bends?', 'bending'], ['swings?', 'swinging'], ['drops?', 'dropping'], ['rounds', 'rounding'], ['arches', 'arching'], ['bounces?', 'bouncing'], ['sags?', 'sagging'], ['shrugs?', 'shrugging'], ['folds?', 'folding']];
 const doing = (say) => DOING.reduce((t, [was, is]) => t.replace(new RegExp(`(?<=(?<! to) )${was}(?= |,|$)`), is), say);
-/** What the 3D lesson calls its mistake (../lifter3d/tour.js), whole. */
-const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'knees bending': 'Knees bending', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', shrugging: 'Shrugging', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
+/** What the 3D lesson calls its mistake (../lifter3d/tour.ts), whole. */
+const IN_3D = { 'too wide': 'Elbows too wide', 'caving in': 'Knees caving in', 'chest drops': 'Chest dropping', 'folding over': 'Folding over', 'hips lift': 'Hips lifting', 'knee bends': 'Knee bending', twisted: 'Chest twisting open', 'elbows swing': 'Elbows swinging', 'flaring out': 'Elbows flaring out', 'too high': 'Lifting too high', 'chest lifts': 'Chest lifting', 'elbows bend': 'Elbows bending', 'back arches': 'Low back arching', 'heel lifts': 'Front heel lifting', 'hips stay down': 'Hips staying down', 'back rounds': 'Rounding your back' };
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => { const x = clamp(v); return x * x * (3 - 2 * x); };
 
-/** @param {string} ex @param {{rounds?: Function, lesson?: Function}} [ask] who knows the 3D lifter's (a test's own) */
-export function partsOf(ex, { rounds = roundsNow, lesson = lessonOf } = {}) {
+/** @param ask who knows the 3D lifter's (a test's own) */
+export function partsOf(ex        , { rounds = roundsNow, lesson = lessonOf }                                         = {}) {
   const r = rounds(ex, {}), l = r ? null : lesson(ex, {});
   const move = moveFor(ex), name = move && title(move, 'mistake');
-  return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
+  return { steps: threeOf(ex, r?.steps ?? l?.steps), avoid: HOW[ex]?.pair?.says ?? r?.avoid ?? (l?.wrong && IN_3D[l.wrong]) ?? SHORT[ex] ?? doing(name ?? '') };
 }
+
+/** The mistake as the how-to page says it, beside his picture of it. */
+export const avoids = (ex) => partsOf(ex, { rounds: () => null, lesson: () => null }).avoid;
 
 /** Seconds of the right way that are left before the mistake begins, and how much faster he gets there. */
 const RIGHT = 0.8, HASTE = 1.6;
 /**
  * The lesson of a mistake as he asked for it: the mistake soon. He gets there faster and stands right only a moment, enough to see what goes wrong; from there on it is as it was.
- * @param {{sec: number, at: (t: number) => object}} tour lifter3d/tour.js, the one stop
+ * @param tour lifter3d/tour.ts, the one stop
  */
-export function soon(tour) {
+export function soon(tour                                         ) {
   const first = (is) => { let t = 0; while (t < tour.sec && !is(tour.at(t))) t += 0.05; return t; };
   const moves = Math.max(0, first((m) => m.k > 0.001) - 0.1), there = first((m) => m.show > 0.99), wrong = first((m) => m.drift > 0); if (wrong >= tour.sec || wrong - there <= RIGHT) return tour;
   const way = (there - moves) / HASTE, cut = moves + (there - moves - way) + (wrong - there - RIGHT), was = (t) => (t < way ? moves + t * HASTE : t < way + RIGHT ? there + Math.min(1, (t - way) / RIGHT) * 0.01 : t + cut);
@@ -78,7 +82,7 @@ function wrongFilm(ex) {
   return { sec, asks: 'mistake', at: (t) => (t >= sec ? repPhase(move.tempo, t - sec, move.starts) : 0), step: () => AVOID_AT, without: () => filmOf(ex), card: (t) => (t < until ? 'mistake' : null), solid: (t) => (t >= sec ? { sec: t - sec } : { k: 0, back: false }) };
 }
 
-export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} } = {}) {
+export function partFilm(ex, n, { now = null, t = 0, room = Infinity, ask = {} }                                                   = {}) {
   const { rounds = roundsNow, lesson = lessonOf } = ask;
   const r = filmRounds(ex, {}, rounds);
   if (r) return jumped(ex, r, n, { now: now?.rounds ? now : null, t, room });

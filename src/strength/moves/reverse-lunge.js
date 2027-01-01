@@ -2,9 +2,9 @@
  * Reverse lunge, dumbbells at the sides: from standing, one long step
  * back, the back knee lowers to just above the floor, then the front leg
  * pushes you back to standing. The hips stay over the front foot until the
- * back one is down (tween.js), so he never sits back on air. Move file format: docs/strength-moves.md.
+ * back one is down (tween.ts), so he never sits back on air. Move file format: docs/strength-moves.md.
  * Cues are standard coaching cues, not trial results (no source in
- * sources.js covers form).
+ * sources.ts covers form).
  */
 import { dumbbell, leg, arm, add, arrow, THICK } from '../figure.js';
 import { tween } from '../tween.js';

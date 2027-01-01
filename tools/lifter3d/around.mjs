@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Pictures of a lift from any side, with what is drawn beside him (around.html), as single frames: join them where there is an ffmpeg.
- *   node tools/lifter3d/around.mjs --out <dir> --shots '<name>|<what follows the ? of around.html>|<from-to@fps or t1,t2,..>[|WxH];<the next>'
- * Made for GitHub's machine (tools/look): node tools/look/ask.mjs run tools/lifter3d/around.mjs --out "{out}" --shots "..."
+ *   node tools/lifter3d/around.mts --out <dir> --shots '<name>|<what follows the ? of around.html>|<from-to@fps or t1,t2,..>[|WxH];<the next>'
+ * Made for GitHub's machine (tools/look): node tools/look/ask.mts run tools/lifter3d/around.mts --out "{out}" --shots "..."
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

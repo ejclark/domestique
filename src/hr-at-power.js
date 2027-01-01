@@ -29,13 +29,12 @@ const median = (a) => {
 
 /**
  * Steady-power buckets of this ride (10 W wide) and the heart rate read in them.
- * @param {{watts?: number|null, hr?: number|null, held?: boolean}[]} samples one a second
- * @param {number} ftp
- * @returns {Record<number, number>} bucket watts -> median heart rate
+ * @param samples one a second
+ * @returns bucket watts -> median heart rate
  */
-export function steadyHr(samples, ftp) {
+export function steadyHr(samples                                                           , ftp        )                         {
   const ridden = samples.filter((s) => !s.held);
-  const found = {};
+  const found        = {};
   for (let start = 0; start + BOUT_S <= ridden.length; start += 60) {
     const bout = ridden.slice(start, start + BOUT_S);
     const w = bout.map((s) => s.watts);
@@ -55,9 +54,8 @@ export function steadyHr(samples, ftp) {
 /**
  * Today's heart rate at a steady power against the last three rides that held
  * the same power (two at least). The power with the most such rides wins.
- * @param {Record<number, number>} today  @param {{at: number, hrAt?: Record<number, number>}[]} past
- */
-export function hrAtPower(today, past) {
+ * */
+export function hrAtPower(today                        , past                                               ) {
   let best = null;
   for (const [k, hr] of Object.entries(today ?? {})) {
     const prev = past.filter((r) => Number.isFinite(r.hrAt?.[k])).sort((a, b) => b.at - a.at).slice(0, 3).map((r) => r.hrAt[k]);
@@ -70,8 +68,8 @@ export function hrAtPower(today, past) {
   return best;
 }
 
-/** The summary's sentence. @param {ReturnType<typeof hrAtPower>} c */
-export function hrAtPowerText(c) {
+/** The summary's sentence. */
+export function hrAtPowerText(c                              ) {
   if (!c) return '';
   const head = `At a steady ${c.watts} W your heart rate was ${c.hr}`;
   const there = `your last ${c.rides} rides there (${c.before})`;

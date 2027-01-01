@@ -6,13 +6,13 @@
  * back flat, the big figure (2) stands tall with it, the true start, and
  * a front view draws the clips and the grip as two labels; the Finish card
  * sets it back the same way. The bar carries small plates, the start load.
- * Round 6: the harder step after the dumbbell RDL (rdl.js), said on Set up.
- * The body is the dumbbell RDL's (HINGE in rdl.js), so the two hinges say
+ * Round 6: the harder step after the dumbbell RDL (rdl.ts), said on Set up.
+ * The body is the dumbbell RDL's (HINGE in rdl.ts), so the two hinges say
  * the same: a small knee bend that stays, hips straight back; the hard stop leads the Bottom caption; the
  * back check is plain words and a phone on a stand (the old phone-with-a-
  * lens icon read as "film"), with a straight edge along the back. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { arm, add, arrow } from '../figure.js';
 import { ezEndSmall, onLegs, HINGE_FEET, ezClipsPanel, ezPick, padEnd, miniSide, stepBadge, phoneStand, planWords, PHONE_WORDS, flatEdge } from '../figure-pulls.js';
@@ -20,7 +20,7 @@ import { tween } from '../tween.js';
 import { HINGE } from './rdl.js';
 
 const FEET = HINGE_FEET;
-const stand = (hip, lean, wrist, more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the bar against the legs
+const stand = (hip, lean, wrist , more = {}) => { const w = wrist ?? onLegs({ hip, lean, legs: FEET }); return { hip, lean, head: more.head ?? 0, ...more, legs: FEET, arms: { near: arm(w, 1), far: arm(add(w, [-3, 0]), 1) } }; }; // no wrist: arms long, the bar against the legs
 
 const start = stand(HINGE.tall.hip, HINGE.tall.lean);
 const bottom = stand(HINGE.back.hip, HINGE.back.lean, null, { head: HINGE.back.head }); // bar just under the knees, on the legs

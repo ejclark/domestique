@@ -26,7 +26,7 @@ test('Q1 "Which numbers will the coach use, and are they mine?" A new rider is t
 test('Q2 "What do I put for FTP if I don\'t know it?" The start screen says what FTP is and how to get one', () => {
   const line = numbersLine({ ftp: 200, maxHr: 190, mode: 'power', own: { power: false, hr: false } });
   assert.match(line, /power you can hold for about an hour/);
-  // answer key (sources.js 'ftp-estimate'): from your rides, or 95% of a hard 20 minutes; or keep the guess
+  // answer key (sources.ts 'ftp-estimate'): from your rides, or 95% of a hard 20 minutes; or keep the guess
   assert.match(line, /Garmin|intervals\.icu/);
   assert.match(line, /20 minutes/);
   assert.match(line, /keep the guess/i);
@@ -121,7 +121,7 @@ test('Q10 "It says Start without power. Why, and what do I do?" (F-41) The butto
   assert.match(quiet.start, /^Start without power · /);
   assert.match(quiet.start, /asleep/i);
   assert.match(quiet.start, /spin the cranks/i);
-  // F-61: pedals not connected at all is a strap-only rider, so the button says what the ride uses (f61.test.js)
+  // F-61: pedals not connected at all is a strap-only rider, so the button says what the ride uses (f61.test.ts)
   assert.equal(readiness({ hr: 'live', power: 'off', speed: 'off' }).start, 'Start with heart rate only');
   assert.match(readiness({ hr: 'quiet', power: 'live' }).start, /^Start without heart rate · [^·]*(strap|pads)/i);
   // watts arrive: the button turns into plain Start ride

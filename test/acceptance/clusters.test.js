@@ -1,5 +1,5 @@
 /**
- * Clusters (src/clusters.js, src/cluster-draw.js), Eric Dec 21: zoom in on one metric, everything around it,
+ * Clusters (src/clusters.ts, src/cluster-draw.ts), Eric Dec 21: zoom in on one metric, everything around it,
  * folded to a lead row or open to detail; the four core numbers for a real ride, a missing sensor named.
  * Rider questions: "how long can I hold this?", "how close to max is my heart?", "where did my time go?".
  */

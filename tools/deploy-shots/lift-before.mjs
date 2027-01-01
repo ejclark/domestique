@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Take this checkout's workout pictures and keep none: exit 1 with the ones that can't be taken. The gate's (tools/e2e/release-shots.mjs). */
+/** Take this checkout's workout pictures and keep none: exit 1 with the ones that can't be taken. The gate's (tools/e2e/release-shots.mts). */
 import { fileURLToPath } from 'node:url';
 import { findChrome } from '../e2e/run.mjs';
 import { LIFT_SCREENS } from './lift.mjs';

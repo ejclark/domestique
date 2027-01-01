@@ -1,5 +1,5 @@
 /**
- * Trouble for the made-up world (tools/rehearse/world.js), put in the page right after it: sensors that drop, freeze and
+ * Trouble for the made-up world (tools/rehearse/world.ts), put in the page right after it: sensors that drop, freeze and
  * lie, a phone that locks, a voice that fails, no internet, no storage, a clock that jumps. It replaces the world's own
  * Bluetooth and Claude with ones that can go wrong, and keeps the truth: what each sensor really sent, and when.
  *
@@ -55,7 +55,7 @@ export function trouble() {
   };
 
   /* ---------- a strap and pedals ---------- */
-  const sensors = {};
+  const sensors        = {};
   const make = (kind, id, name) => {
     const s = { kind, want: null, rpm: 88, inRange: true, how: 'ok', hang: false, sent: [], live: false, held: [], last: null };
     const ch = new EventTarget();
@@ -140,8 +140,8 @@ export function trouble() {
     }
   };
   const cutMic = () => { const r = open; if (r && w.ear.open) { r.onerror?.({ error: mic.how === 'nonet' ? 'network' : 'audio-capture' }); r.finish(); } };
-  /** Say it: garbled when the mic mishears; lost when it can't hear. @returns {{until: number, lost: () => boolean}} */
-  const speak = (text, { mishear = false } = {}) => {
+  /** Say it: garbled when the mic mishears; lost when it can't hear. */
+  const speak = (text, { mishear = false }                        = {})                                       => {
     if (mic.how !== 'ok') return { until: w.now(), lost: () => true };
     const wrong = { power: 'flower', next: 'text', left: 'lift', heart: 'hard', ease: 'cheese', lap: 'nap', coach: 'couch', legs: 'eggs', ride: 'bride' };
     const line = mishear ? text.split(' ').map((x) => wrong[x] ?? x).join(' ') : text;

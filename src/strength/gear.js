@@ -6,12 +6,12 @@
  * technique sheet: a 200 x 200 picture with a numbered title bar, parts
  * named by labelled leaders (the cue boxes' look), and a caption band of
  * one or two short lines, each led by the word it explains ("Dial: ...").
- * Pure: primitives here, drawings in gear-draw.js, SVG via card.js toSvg,
- * PNG via tools/strength/frames.mjs --gear. Shown from the program screen
- * (gear-ui.js): a compact row near the top until it has been opened once,
+ * Pure: primitives here, drawings in gear-draw.ts, SVG via card.ts toSvg,
+ * PNG via tools/strength/frames.mts --gear. Shown from the program screen
+ * (gear-ui.ts): a compact row near the top until it has been opened once,
  * then a button under today's plan.
  */
-import { PIC, FULL_H, CAP_LINES, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
+import { PIC, FULL_H, CAP_CHARS, wrap, cueBox, toSvg, esc } from './card.js';
 import { FLOOR } from './figure.js';
 import { dumbbellCard, lightCard, benchCard, legCard, positionsCard, ezCard, bandsCard, DB, BENCH, LEGS, EZB, BAND } from './gear-draw.js';
 
@@ -173,4 +173,3 @@ export function gearView() {
   };
 }
 
-export { CAP_LINES };

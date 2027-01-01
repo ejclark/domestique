@@ -55,7 +55,7 @@ test('no threshold heart rate: nothing to say about it', () => {
 });
 
 test('changing FTP, threshold heart rate or max heart rate stamps the day it was set; other settings do not', () => {
-  const at = {};
+  const at        = {};
   stampAnchor(at, 'power', now);
   stampAnchor(at, 'lthr', now);
   stampAnchor(at, 'hr', now);

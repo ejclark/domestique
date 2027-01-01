@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { byId, startWell, storage } from '../page-dom.js';
 import { KEY } from '../../../src/strength/store.js';
 import { readBody } from '../../../src/strength/body-log.js';
-import { K } from '../../../src/saved.js';
+import { K } from '../../../src/saved-keys.js';
 import { seedOf } from '../../../tools/finish/seed.mjs';
 import { START } from '../../../tools/finish/pretend.mjs';
 
@@ -20,8 +20,8 @@ const later = async () => { for (let i = 0; i < 6; i++) await Promise.resolve();
 const bars = () => $('hard').all().filter((e) => e.tagName === 'BUTTON' && /of 10/.test(e.ariaLabel ?? ''));
 const button = (host, words) => $(host).all().find((e) => e.tagName === 'BUTTON' && e.textContent === words);
 const sets = () => $('today-meta').textContent.match(/(\d+) sets/)[1] * 1;
-/** A workout of the made-up lifter's, every set in, that the page closed on: Done ends it, as after any other. @param {number} day since his first */
-function lift(day, lateHours = 0) {
+/** A workout of the made-up lifter's, every set in, that the page closed on: Done ends it, as after any other. @param day since his first */
+function lift(day        , lateHours = 0) {
   const { open, now } = seedOf({ days: day });
   mock.timers.setTime(now + lateHours * 3_600_000);
   storage.set(K.liftOpen, JSON.stringify(open));
@@ -31,13 +31,15 @@ function lift(day, lateHours = 0) {
 test('How hard was it? Saved before any answer; one tap keeps it, another replaces it, the same one takes it off', async () => {
   lift(0);
   assert.equal(sessions().length, 1);
-  assert.match($('hard').textContent, /How hard was it\?12345678910/);
+  assert.match($('hard').textContent, /How hard was it\?.*12345678910/);
+  const before = $('hard').textContent;
   bars()[6].click();
   assert.deepEqual(body().hard, [], 'the tail of a double tap on Finish says nothing');
   mock.timers.tick(1000);
   bars()[6].click();
   assert.deepEqual(body().hard, [{ at: sessions()[0].at, n: 7 }]);
   assert.match($('hard').textContent, /on this device only/);
+  assert.equal($('hard').textContent, before, 'no line comes with the answer: it pushed the page about');
   bars()[2].click();
   assert.deepEqual(body().hard.map((e) => e.n), [3]);
   bars()[2].click();

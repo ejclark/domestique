@@ -19,7 +19,7 @@ import { strengthFit } from '../../test/strength/watch-fit.js'; // a made-up wat
 export const LIFT_SCREENS = ['lift-today', 'lift-body', 'lift-ready', 'lift-set', 'lift-rest', 'lift-remark', 'lift-next', 'lift-bar', 'lift-last', 'lift-done', 'lift-watch', 'lift-taps', 'lift-taps-rest'];
 /** A key that was never one: it only makes the buddy try to chat, and the stand-in answers. */
 const FAKE_KEY = 'sk-ant-made-up';
-export const liftStorage = (buddy) => ({ 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: { bench: 20 } }, startAt: Date.UTC(2026, 11, 14, 14) }) });
+export const liftStorage = (buddy) => ({ 'domestique:strength:warm-up': 'off', 'ride-coach:claude': FAKE_KEY, 'ride-coach:icu': JSON.stringify({ athlete: '0', key: 'made-up' }), 'domestique:strength:v2': JSON.stringify({ buddy, gearSeen: true, usual: { at: 1, weights: { bench: 20 } }, startAt: Date.UTC(2026, 11, 14, 14) }) });
 
 /** A microphone that hears what __hear() is given, a Claude that has nothing to add, and an intervals.icu that has the watch's file once __watch is set. */
 const STAND_INS = `(() => {
@@ -76,7 +76,7 @@ const HURTS = "/Anything hurting/.test(document.getElementById('ask-box')?.textC
 
 /** The workout talked through with the buddy. */
 export async function liftJob(t, base) {
-  const out = {};
+  const out        = {};
   if (!(await open(t, base))) return out;
   const wait = (ms) => t.evaluate(`window.__px.advance(${ms})`);
   const hear = (words, ms, final = true) => t.evaluate(`(__hear(${JSON.stringify(words)}, ${final}), window.__px.advance(${ms}))`);
@@ -100,7 +100,7 @@ export async function liftJob(t, base) {
   await hear('the picture on the row has the bench a bit too low for me', 2000);
   out['lift-remark'] = await t.shot();
   await wait(6000);
-  await t.evaluate("(document.getElementById('set-was')?.click(), document.getElementById('rir-row').children[2].click())"); // the question opens on a tap (ADR 0077)
+  await t.evaluate("(document.getElementById('set-was')?.click(), (document.getElementById('rir-row').children[2] ?? document.querySelector('#ask-box button')).click())"); // the question opens on a tap (ADR 0077), or stands there already
   await wait(1500);
   out['lift-next'] = await t.shot();
   await t.evaluate(TO("/EZ-bar/.test($('exercise').textContent)"));
@@ -130,7 +130,7 @@ export async function liftJob(t, base) {
 
 /** The same screens by taps alone, the buddy off. */
 export async function liftTapsJob(t, base) {
-  const out = {};
+  const out        = {};
   if (!(await open(t, base))) return out;
   await t.evaluate("(async () => { document.getElementById('start').click(); await window.__px.advance(1000); document.querySelector('#ask-box button')?.click(); await window.__px.advance(2500); })()"); // "Anything hurting?" No
   await t.evaluate(TO(`/^Set 1 of 3/.test(${LABEL})`)); // the first working set: its weight is a guess, and it says so

@@ -1,6 +1,6 @@
 /**
  * Other views of the technique figure, for what a side view can't show
- * (figure.js draws the side view): arms out to the sides, arms straight in
+ * (figure.ts draws the side view): arms out to the sides, arms straight in
  * front, a torso bent forward seen from the front, and a small inset from
  * above for how far the elbows open from the body.
  *
@@ -13,7 +13,7 @@
  * the left; both are drawn bright (both are equally close). An arm with
  * bend 0 is straight, pointing partly at you, so it foreshortens instead
  * of bending (arms straight in front). frontJoints() returns the same
- * shape as figure.js joints() plus each side's own hip and shoulder, so
+ * shape as figure.ts joints() plus each side's own hip and shoulder, so
  * holds, cues and marks work unchanged.
  */
 import { SEG, THICK, add, sub, mul, lerp2, unit, len, rad, ik, worn } from './figure.js';
@@ -69,7 +69,7 @@ export function frontPart(j, part, side = 'near') {
   }
 }
 
-/** A front-view body as the same groups figure.js body() returns (both sides bright). */
+/** A front-view body as the same groups figure.ts body() returns (both sides bright). */
 export function frontBody(j, { tone = 'body', ...told } = {}) {
   if (worn()) return worn().front(j, { tone, ...told });
   const c = tone === 'ghost' ? 'ghost' : 'body';
@@ -133,7 +133,7 @@ export const INSET = { w: 72, wLying: 80, h: 84 };
  *   label: an optional line at the top (e.g. "elbows ~45°").
  * Every mark stays inside the panel, and the panel inside the card.
  */
-export function fromAbove(x, y, deg, { wrong = null, tone = 'ghost', label = null, lying = false, fault = tone === 'amber' } = {}) {
+export function fromAbove(x, y, deg, { wrong = null, tone = 'ghost', label = null, lying = false, fault = tone === 'amber' }                                                                            = {}) {
   const W = lying ? INSET.wLying : INSET.w;
   const H = INSET.h;
   x = Math.min(Math.max(x, 4), 196 - W);

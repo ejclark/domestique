@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * "Show me again" in a running set (../../src/strength/peek-ui.js), in two tabs that run the same made-up workout to the same second: in one it is asked for, in the other
+ * "Show me again" in a running set (../../src/strength/peek-ui.ts), in two tabs that run the same made-up workout to the same second: in one it is asked for, in the other
  * nothing is said. A picture at each moment, and proof that the count, the reps and the set that is written down are the same in both.
  * --busy: no pictures, and it is asked for, turned, sent back and tapped away over and over, until the set is over. Any word said while they change sides gives the
  *   coach's own line room, and the next side starts a moment later. So the other tab hears as many words then, about the big lifter,
  *   and since no two words are equally long, only the set written down has to be the same there, its times to half a second. With --tap nothing is said in either, and every moment has to be.
- *   node tools/look/ask.mjs run tools/lifter3d/peek-app.mjs --out "{out}" [--lift split-squat] [--size 1512x860] [--tap] [--busy]
+ *   node tools/look/ask.mts run tools/lifter3d/peek-app.mts --out "{out}" [--lift split-squat] [--size 1512x860] [--tap] [--busy]
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ mkdirSync(out, { recursive: true });
 const site = await serve();
 /** The page in a set of the lift, its count on. */
 async function inSet() {
-  const p = await open(`${site.url}strength.html?day=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
+  const p = await open(`${site.url}strength.html?look=easy&lifter=3d-any`, W, H, { before: `${worldSource({})};${SKIP}`, ready: `document.documentElement?.dataset.ready === 'strength' && window.rehearsal` });
   const three = (f) => p.run(`import('/src/strength/in3d.js').then((m) => JSON.stringify(${f}))`).then(JSON.parse);
   for (let i = 0; i < 480 && !(await three('m.state()')).ready; i++) await wait(250);
   await p.run(`Promise.all(['program', 'library'].map((f) => import('/src/strength/' + f + '.js'))).then(([{ DAYS }, { EXERCISES }]) => {

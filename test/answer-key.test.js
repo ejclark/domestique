@@ -285,7 +285,7 @@ test('load from heart rate: the "threshold may be set low" note needs over an ho
 });
 
 test('saved bests keep the higher value; a tie leaves it', () => {
-  const m = {};
+  const m        = {};
   const st = { getItem: (k) => m[k] ?? null, setItem: (k, v) => (m[k] = v) };
   saveBests(st, [{ sec: 60, w: 300 }]);
   saveBests(st, [{ sec: 60, w: 300 }, { sec: 10, w: 500 }]);

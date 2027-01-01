@@ -1,6 +1,6 @@
 /**
- * After the workout (strength.html #summary, lift-finish.css): every lift of the day in pictures (finish/recap.js); folded under
- * it what they did, big, with the parts of the body it went to lit, then each lift on one line, what was done and a mark for what next time brings (summary.js nextMark). The whole sentences stay in the
+ * After the workout (strength.html #summary, lift-finish.css): every lift of the day in pictures (finish/recap.ts); folded under
+ * it what they did, big, with the parts of the body it went to lit, then each lift on one line, what was done and a mark for what next time brings (summary.ts nextMark). The whole sentences stay in the
  * page for a screen reader.
  */
 import { workedSvg } from './body-map.js';
@@ -17,7 +17,7 @@ const el = (tag, className, ...kids) => {
 
 /** "3 of 20 sets": the number big, the rest beside it small. */
 const fact = (t) => {
-  const [, n, u] = /^(\d+)( .*)$/.exec(t);
+  const [, n, u] = /^(\d+\??)( .*)$/.exec(t);
   return el('span', 'st-cell', el('b', 'st-n', n), el('span', 'st-u', u));
 };
 
@@ -32,8 +32,7 @@ function liftRow(l, kit) {
   return el('li', '', el('b', '', l.name), el('span', 'st-off', `: ${l.sets}${l.rir ? ` (${l.rir})` : ''}. ${l.next}`), el('span', 'st-lift-reps', l.reps, ...(l.each ? [el('small', '', l.each)] : [])), load, next);
 }
 
-/** @param {ReturnType<import('./render.js').summaryView>} vm @param {object} kit */
-export function drawSummary(vm, kit) {
+export function drawSummary(vm                                                      , kit       ) {
   $('summary').dataset.any = String(vm.any);
   $('sum-title').textContent = vm.title;
   $('summary').dataset.whole = String(Boolean(vm.whole));

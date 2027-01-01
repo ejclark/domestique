@@ -1,20 +1,20 @@
 /**
  * The Lab: experiments kept out of the main design until they earn a place. Each has its own page and switch in Settings
- * (experiments.js, ADR 0068), and shows in the spot it would live in; the list a ride screen's beaker opens (lab-list.js)
+ * (experiments.ts, ADR 0068), and shows in the spot it would live in; the list a ride screen's beaker opens (lab-list.ts)
  * can switch one off mid-ride. What runs is mirrored on <body> as data-lab-<id>="on", and data-lab="on" while any does.
  *
- *   wind    headwind cost: speed and watts the wind takes (wind.js), from a
+ *   wind    headwind cost: speed and watts the wind takes (wind.ts), from a
  *           wheel sensor outdoors, or a pretend headwind in Simulate
  *   partner group ride, with a pretend partner standing in for a rider who
- *           joined (partner.js): both of you show in the Riders view
- *           (duo.js, riders-draw.js)
- *   stroke  pedal stroke: where in the stroke you push hardest (stroke.js),
+ *           joined (partner.ts): both of you show in the Riders view
+ *           (duo.ts, riders-draw.ts)
+ *   stroke  pedal stroke: where in the stroke you push hardest (stroke.ts),
  *           moved here from Data after a new rider couldn't read it (Dec 18)
  *   link    group ride with a friend's phone, linked by scanning codes
- *           (link.js, link-ui.js); a linked friend replaces the pretend one
+ *           (link.ts, link-ui.ts); a linked friend replaces the pretend one
  *
  * setupLab builds the switches; renderLab runs once a second from the
- * dial's render (dial-target.js).
+ * dial's render (dial-target.ts).
  */
 
 import { speedFor, windCost } from './wind.js';
@@ -35,7 +35,7 @@ const attr = (id) => `lab${id[0].toUpperCase()}${id.slice(1)}`;
 
 /**
  * Draw the experiments in Settings and on their pages, and wire every switch on the page to one state: a change in one
- * shows in all, is kept on this phone, and is mirrored on <body>. "ride-lab" tells the views (views.js).
+ * shows in all, is kept on this phone, and is mirrored on <body>. "ride-lab" tells the views (views.ts).
  */
 export function setupLab() {
   const [list, pages, now] = ['lab-list', 'try', 'lab-rows'].map((id) => document.getElementById(id));
@@ -69,12 +69,11 @@ export function setupLab() {
 
 /**
  * The wind readout for this second, or null when there's nothing to show.
- * @param {{watts: number|null, mph: number|null, speedSource: string|null}} live
- * @param {boolean} sim Simulate is on (rides into SIM_WIND_MPH)
- * @returns {{text: string, note: string, level: number}|null}
+ * @param sim Simulate is on (rides into SIM_WIND_MPH)
+ * @returns
  *   level 0 to 3: how hard the wind is pushing, for the streaks
  */
-export function windReadout(live, sim) {
+export function windReadout(live                                                                  , sim         )                                                   {
   const actual = sim ? speedFor(live.watts, SIM_WIND_MPH) : live.speedSource === 'wheel' ? live.mph : null;
   if (actual === null) return { text: 'Wind: needs a wheel sensor', note: '', level: 0 };
   const c = windCost(live.watts, actual);
@@ -88,7 +87,6 @@ export function windReadout(live, sim) {
   };
 }
 
-export { EXPERIMENTS, GRADUATED, RETIRED, CHOICES, loadLab } from './lab-state.js';
 
 /** This phone's group ride room; the pretend partner joins it like a phone would. */
 const room = createRoom('me');
@@ -120,21 +118,19 @@ function renderGroup(live, coach, now = Date.now()) {
   room.sweep(now);
 }
 
-/** Everyone on the group ride as rows, you first, the pretend partner marked as the Lab's; none when no group ride is on. @param {number} [now] ms */
-export const groupRows = (now = Date.now()) => (globalThis.document?.body?.dataset?.group === 'on' ? rows(room, now).map((r) => (r.id === PARTNER_ID ? { ...r, lab: true } : r)) : []);
+/** Everyone on the group ride as rows, you first, the pretend partner marked as the Lab's; none when no group ride is on. @param now ms */
+export const groupRows = (now         = Date.now()) => (globalThis.document?.body?.dataset?.group === 'on' ? rows(room, now).map((r) => (r.id === PARTNER_ID ? { ...r, lab: true } : r)) : []);
 
 /**
  * Once a second: fill the Lab pieces that are switched on.
- * @param {{watts: number|null, hr: number|null, mph: number|null, speedSource: string|null}} live
- * @param {{anchors: {power: number, hr: number}}} [coach]
  */
-export function renderLab(live, coach) {
+export function renderLab(live                                                                                   , coach                                         ) {
   showLive(live);
   const body = globalThis.document?.body;
   const group = body?.dataset?.labPartner === 'on' || currentLink().open;
   if (body?.dataset && body.dataset.group !== (group ? 'on' : 'off')) {
     body.dataset.group = group ? 'on' : 'off';
-    globalThis.dispatchEvent?.(new Event('ride-group')); // Riders joins or leaves the views (views.js)
+    globalThis.dispatchEvent?.(new Event('ride-group')); // Riders joins or leaves the views (views.ts)
   }
   if (group && coach) renderGroup(live, coach);
   if (body?.dataset?.labWind !== 'on') return;

@@ -17,8 +17,8 @@
  * sent every second, so an old one is never worth waiting for.
  *
  * createLink takes the RTCPeerConnection class so tests can pass a fake.
- * `peer` is this page's one link, shared by the Lab (lab.js) and the
- * Host and Join controls (link-ui.js).
+ * `peer` is this page's one link, shared by the Lab (lab.ts) and the
+ * Host and Join controls (link-ui.ts).
  */
 
 import { compact, expand } from './link-code.js';
@@ -28,14 +28,13 @@ export const GATHER_MS = 3000;
 
 /**
  * A phone link. Set onMessage and onState to hear from it.
- * @param {typeof RTCPeerConnection} [RTC]
  */
-export function createLink(RTC) {
+export function createLink(RTC                           ) {
   let pc = null;
   let ch = null;
   const self = {
-    /** @type {(raw: string) => void} */ onMessage: () => {},
-    /** @type {(state: 'open'|'closed'|'failed') => void} */ onState: () => {},
+    onMessage: (() => {})                         ,
+    onState: (() => {})                                             ,
     get open() { return ch?.readyState === 'open'; },
     host, join, finish, send, close,
   };

@@ -1,5 +1,5 @@
 /**
- * The "Your gear" sheet on the strength page (gear.js): every gear card
+ * The "Your gear" sheet on the strength page (gear.ts): every gear card
  * left to right (swipe), then the same cards in words; the technique
  * sheet's pattern and styles (st-sheet, st-tech-cards). Opened from the
  * compact row near the top of today's plan (shown until it has been opened
@@ -29,7 +29,7 @@ function drawGear() {
 }
 
 /** Wire the sheet's buttons and its two ways in (call once). onFirst: the top row was used (mark it seen). */
-export function wireGear({ canOpen, onFirst = () => {} }) {
+export function wireGear({ canOpen, onFirst = () => {} }                                                  ) {
   $('gear-row').addEventListener('click', onFirst);
   wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row', 'gear-later'], close: ['gear-close', 'gear-done'], canOpen, onShow: drawGear });
 }

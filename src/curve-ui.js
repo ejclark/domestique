@@ -1,15 +1,15 @@
 /**
- * Wires "Your power curve" (power-curve.js): fills it from the kept rides,
+ * Wires "Your power curve" (power-curve.ts): fills it from the kept rides,
  * and offers a made-up sample while it's empty. Any link to #curve opens its page
- * (start-pages.js).
+ * (start-pages.ts).
  */
 import { curveFromRides, chaseRecord, recentRecords, recentRecordSecs, powerCurveHtml } from './power-curve.js';
 
 const DAY = 86400000;
 const r = (sec, w, best = false, was = null) => ({ sec, w, best, was });
 
-/** Made-up rides for the sample: a few weeks of riding with two recent records. @param {number} now */
-export function sampleCurveRides(now) {
+/** Made-up rides for the sample: a few weeks of riding with two recent records. */
+export function sampleCurveRides(now        ) {
   return [
     { at: now - 60 * DAY, bests: [r(10, 520), r(30, 410), r(60, 330), r(180, 262), r(600, 214), r(1800, 192), r(3600, 178)] },
     { at: now - 25 * DAY, bests: [r(10, 505), r(30, 420, true, 410), r(60, 325), r(180, 270, true, 262), r(600, 209), r(1800, 187)] },
@@ -19,11 +19,9 @@ export function sampleCurveRides(now) {
 
 /**
  * Draw the curve, or the empty note.
- * @param {{at: number, bests: object[]}[]} rides newest first or any order
- * @param {Record<number, number>} saved
- * @param {{now?: number, sample?: boolean, doc?: Document}} [o]
+ * @param rides newest first or any order
  */
-export function renderCurve(rides, saved, { now = Date.now(), sample = false, doc = document } = {}) {
+export function renderCurve(rides                                , saved                        , { now = Date.now(), sample = false, doc = document }                                                   = {}) {
   const body = doc.getElementById('curve-body');
   const empty = doc.getElementById('curve-empty');
   if (!body || !empty) return;

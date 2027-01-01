@@ -1,4 +1,4 @@
-/** Preacher curl, EZ bar, seated at the pad. How to read a sheet: index.js. */
+/** Preacher curl, EZ bar, seated at the pad. How to read a sheet: index.ts. */
 export default {
   id: 'preacher-curl',
   job: 'Curl with the upper arms resting on a sloped pad in front of you, so nothing can swing and the bottom does the work.',

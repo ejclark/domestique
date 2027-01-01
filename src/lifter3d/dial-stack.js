@@ -19,7 +19,7 @@ SLOTS.reduce((at, s) => { s.at = at + free / 2; return s.at + s.thick + free / 2
 
 /** The weight it can really be set to that is nearest. */
 export const setting = (lb) => SETTINGS.reduce((a, b) => (Math.abs(b - lb) < Math.abs(a - lb) ? b : a));
-/** What he holds, in plain words for under the lift's name; '' for a lift without dumbbells. gear: the lift's own list. Ask weight.js, which knows the weight. */
+/** What he holds, in plain words for under the lift's name; '' for a lift without dumbbells. gear: the lift's own list. Ask weight.ts, which knows the weight. */
 export function weightWords(gear, lb) {
   const bells = (gear ?? []).filter((g) => g.kind === 'bell'); if (!bells.length) return ''; const w = `${setting(lb)} lb`; return bells.length > 1 ? `${w} each hand` : bells[0].hand ? `${w}, one hand` : w;
 }

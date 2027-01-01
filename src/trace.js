@@ -14,16 +14,19 @@
  * Lanes, not one shared plot, so a low line never means "other scale".
  *
  * Pure: traceModel works out what to draw, traceSvg draws it to a string
- * (and a geometry spec that layouts.js mappingChecks can read). TraceView
+ * (and a geometry spec that layouts.ts mappingChecks can read). TraceView
  * keeps the 90 s of history and puts the SVG on the page.
  */
 
-import { bandOf, hrGuided } from './plan.js';
+import { bandOf, hrGuided, easierOk } from './plan.js';
+import { redraw } from './kit/open/open.js';
 import { textBox } from './layouts.js';
 import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 import { zoneBarsSvg, heading } from './zone-bars.js';
 import { pillWords, REBUILD } from './state-words.js';
+import { NONE, sits, whole } from './kit/read/reading.js';
+import { ran } from './kit/time/clock.js';
 
 export const W = 400;
 export const H = 376;
@@ -38,11 +41,11 @@ const UNIT = { power: 'W', hr: 'bpm', rpm: 'rpm' };
 const KEY = { power: 'watts', hr: 'hr', rpm: 'rpm' };
 const PLOT = { x0: 12, x1: 342, label: 390 };
 // The header has rows for name, number, push cue, zone and meaning; lanes start under them.
-// Sized by the page audit (tools/audit/page.mjs): the push cue and zone read at a glance from 60 cm.
+// Sized by the page audit (tools/audit/page.mts): the push cue and zone read at a glance from 60 cm.
 export const LANES = { power: [154, 242], hr: [252, 308], rpm: [318, 348] };
 
-/** x for a time offset in seconds (negative = past). @param {number} s */
-export function xAt(s) {
+/** x for a time offset in seconds (negative = past). */
+export function xAt(s        ) {
   const span = PLOT.x1 - PLOT.x0;
   return PLOT.x0 + ((Math.max(-PAST_S, Math.min(AHEAD_S, s)) + PAST_S) / (PAST_S + AHEAD_S)) * span;
 }
@@ -50,9 +53,8 @@ export function xAt(s) {
 /**
  * Each lane's value range: power from 0 to above FTP, its target and what
  * you rode; heart rate from half of max to max; cadence 40 to 120.
- * @param {{ftp: number, maxHr: number, history: object[], bands: object}} d
- */
-export function laneScales({ ftp, maxHr, history = [], bands = {} }) {
+ * */
+export function laneScales({ ftp, maxHr, history = [], bands = {} }                                                                ) {
   const seen = Math.max(0, ...history.map((s) => s.watts ?? 0));
   const tops = [ftp * 1.5, seen * 1.1, ...(bands.power ?? []).map((b) => b.hi * 1.15)];
   return {
@@ -74,11 +76,9 @@ export function yAt(m, v, scale) {
  * The target bands ahead: the current band from the coach (it carries the
  * rider's effort setting), then the plan's steps for the next 60 s. With no
  * plan, the coach's band runs flat, in the coached metric only.
- * @param {{plan?: object|null, coach: object}} d
- * @returns {{power?: {s0: number, s1: number, lo: number, hi: number}[], hr?: object[]}}
- */
-export function bandsAhead({ plan, coach }) {
-  const out = {};
+ * */
+export function bandsAhead({ plan, coach }                                   )                                                                             {
+  const out        = {};
   const anchor = { power: coach.anchors.power, hr: coach.anchors.hr };
   if (!plan || plan.done || !plan.steps?.length) {
     if (coach.low != null && coach.high != null) out[coach.mode] = [{ s0: 0, s1: AHEAD_S, lo: coach.low, hi: coach.high }];
@@ -90,7 +90,7 @@ export function bandsAhead({ plan, coach }) {
     for (let i = plan.idx; i < plan.steps.length && s < AHEAD_S; i++) {
       const step = plan.steps[i];
       const len = (i === plan.idx ? plan.left() : step.ms) / 1000;
-      // a step too short for heart rate to settle gets no guide (plan.js hrGuided): its time passes, unmarked
+      // a step too short for heart rate to settle gets no guide (plan.ts hrGuided): its time passes, unmarked
       if (m === 'hr' && !hrGuided(step, coach.mode)) {
         s += len;
         continue;
@@ -110,37 +110,33 @@ export function bandsAhead({ plan, coach }) {
  * rate is what's coached. With power leading, round 11's testers read the
  * unlabelled arrow as "raise your heart rate" (three of four readings), which
  * fights the power target; power riders get the zone and its words instead.
- * @param {'hr'|'power'} mode @param {object[]} history
- */
-export function headingShown(mode, history) {
+ * */
+export function headingShown(mode              , history         ) {
   return mode === 'hr' ? heading(history) : null;
 }
 
 /** Seconds before a step change that Focus shows where to be next. */
 export const NEXT_LEAD_S = 15;
 
-/** The next step's bands, only in the last NEXT_LEAD_S of a step. @returns {{power?: number[], hr?: number[]}|null} */
-export function bandsNext(ahead) {
-  const out = {};
+/** The next step's bands, only in the last NEXT_LEAD_S of a step. */
+export function bandsNext(ahead)                                         {
+  const out        = {};
   for (const [m, list] of Object.entries(ahead)) {
     if (list.length > 1 && list[0].s0 === 0 && list[0].s1 <= NEXT_LEAD_S) out[m] = [list[1].lo, list[1].hi];
   }
   return Object.keys(out).length ? out : null;
 }
 
-/** The bands in force right now, for history and arrows. @returns {{power?: number[], hr?: number[]}} */
-export function bandsNow(ahead) {
-  const now = {};
+/** The bands in force right now, for history and arrows. */
+export function bandsNow(ahead)                                    {
+  const now        = {};
   for (const m of ['power', 'hr']) if (ahead[m]?.[0] && ahead[m][0].s0 === 0) now[m] = [ahead[m][0].lo, ahead[m][0].hi];
   return now;
 }
 
 /** Which way to go: 'up', 'down', 'ok', or null with no target or reading. */
 export function direction(v, band) {
-  if (v == null || !band) return null;
-  if (v < band[0]) return 'up';
-  if (v > band[1]) return 'down';
-  return 'ok';
+  return { under: 'up', over: 'down', on: 'ok' }[sits(v, band).at] ?? null;
 }
 
 /** Merge per-second samples into runs of the same band, for the past target blocks. */
@@ -161,15 +157,12 @@ const f1 = (n) => n.toFixed(1);
 
 /**
  * Draw the panel.
- * @param {{live: object, history: {t: number, watts?: number, hr?: number, rpm?: number, band?: object}[],
- *   now: number, ftp: number, maxHr: number, ahead: object, lead?: 'power'|'hr'}} d
- * @returns {{svg: string, spec: {values: object[], labels: object[], graphics: object[]}}}
- */
-export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null, capped = false }) {
+ * */
+export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power', drift = null, ghost = null, held = false, lost = [], fallback = null, hot = null, capped = false, stepKind = null }                                                                                                                                                                                                                                                                                                  )                                                                             {
   const spec = { values: [], labels: [], graphics: [] };
   const parts = [];
   if (lost.includes('hr') || lost.includes('power')) drift = null; // heart rate against power: stale once either is gone (ho-08)
-  const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color } = {}) => {
+  const text = (role, m, x, y, size, str, { anchor = 'start', cls = '', color }                                                 = {}) => {
     const box = textBox(x, y, size, str, anchor);
     (role === 'value' ? spec.values : spec.labels).push({ m, size, text: String(str), color, ...box });
     const fill = color ? ` fill="${color}"` : '';
@@ -183,8 +176,8 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   const cols = { power: [12, 46], hr: [146, 40], rpm: [282, 36] };
   for (const m of ['power', 'hr', 'rpm']) {
     const [x, size] = cols[m];
-    const v = live[KEY[m]];
-    const shown = v == null ? '--' : Math.round(v);
+    const v = whole(live[KEY[m]]);
+    const shown = String(v ?? NONE);
     text('label', m, x, 22, 14.5, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
     const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
@@ -203,19 +196,20 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
     // stopped: the workout waits; say so where the instruction sits, in the plan's cyan (live-11)
     if (held && m === lead) parts.push(`<text class="tr-next" data-m="${m}" data-hold="true" x="${x}" y="99" font-size="17">On hold</text>`);
     // the coached sensor gone: what to ride by now in the instruction's place, and no row "follows" it
-    // (held-out ho-08, ho-09; the watch line gives the whole sentence, zone-bars.js the Focus rows)
+    // (held-out ho-08, ho-09; the watch line gives the whole sentence, zone-bars.ts the Focus rows)
     const leadLost = lost.includes(lead) && live[KEY[lead]] == null;
     if (leadLost && (m === lead || (fallback?.by === m && v != null))) {
       const short = { power: 'power', hr: 'HR', feel: 'feel' }[fallback?.by ?? 'feel'];
       const word = m === lead ? `${lead === 'power' ? 'keep' : 'ride'} by ${short}` : 'use this now';
       parts.push(`<text class="tr-state" data-m="${m}" data-dir="lost" data-coached="${m === lead}" x="${x}" y="99" font-size="17"><title>${m === lead ? `no ${NAME[m].toLowerCase()} signal, ${word}` : word}</title>${word}</text>`);
     }
-    const dir = held || leadLost ? null : direction(v, nowBand[m]);
+    const way = held || leadLost ? null : direction(v, nowBand[m]);
+    const dir = way === 'up' && m === lead && easierOk(stepKind) ? 'ok' : way; // easier than easy is right, as the other views say (ADR 0148)
     const hotHere = Boolean(hot && v != null && !held && !leadLost && ((m === 'hr' && (hot.kind === 'ease' || m !== lead)) || (m === 'power' && m === lead && hot.kind === 'ease' && dir !== 'down')));
     if ((dir || hotHere) && (m === 'power' || m === 'hr')) {
       const coached = m === lead;
       const b = nowBand[m];
-      const gap = dir === 'up' ? Math.round(b[0] - v) : dir === 'down' ? Math.round(v - b[1]) : 0;
+      const gap = sits(v, b).by;
       const u = m === 'power' ? 'W' : 'bpm';
       let word = coached
         ? (dir === 'ok' ? '\u2713 on target' : pillWords(dir, gap, u))
@@ -224,9 +218,9 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
       // heart rate came down from near max at this band: the coach asks no push, nor does the pill (P-210)
       const rebuild = coached && dir === 'up' && capped;
       if (rebuild) [word, said] = [REBUILD.short, REBUILD.screen(m === 'hr').toLowerCase()];
-      // heart rate near max (heart-guard.js): ease off on a steady effort, expected in a hard interval (F-21)
+      // heart rate near max (heart-guard.ts): ease off on a steady effort, expected in a hard interval (F-21)
       if (hotHere) {
-        // near max, the power cue names where to ease to (heart-guard.js easeTarget, F-35)
+        // near max, the power cue names where to ease to (heart-guard.ts easeTarget, F-35)
         word = m === 'power' ? hot.to?.pill ?? 'ease off' : { ease: 'ease off', spike: 'normal now', easing: 'let it drop' }[hot.kind];
         said = m === 'power' ? 'ease off, heart rate near max' : { ease: 'heart rate near max, ease off', spike: 'heart rate near max, normal in a hard interval', easing: 'heart rate near max, let it come down' }[hot.kind];
       }
@@ -303,33 +297,42 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   parts.push(`<text class="tr-time" x="${f1(xNow)}" y="368" font-size="14.5" text-anchor="middle">now</text>`);
   parts.push(`<text class="tr-time" x="${PLOT.x1}" y="368" font-size="14.5" text-anchor="end">next 60 s</text>`);
 
-  const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${live[KEY[m]] == null ? 'no reading' : Math.round(live[KEY[m]])} ${UNIT[m]}`).join(', ');
+  const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${whole(live[KEY[m]]) ?? 'no reading'} ${UNIT[m]}`).join(', ');
   const svg = `<svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
   return { svg, spec };
 }
 
 /** Keeps 90 s of history and draws the panel once a second. */
 export class TraceView {
-  /** @param {HTMLElement|null} el */
-  constructor(el) {
+                                                                                                                
+                                          
+  constructor(el                  ) {
     this.el = el;
     this.history = [];
     this.zoneMs = { power: new Array(7).fill(0), hr: new Array(5).fill(0) };
   }
 
   /**
-   * Focus redraws once a second, so the drift "Why drink?" panel's open state lives here, not in the
-   * DOM; a tap on the drift line opens it too. Listens once, on the panel itself.
+   * A tap on the drift line opens its "Why drink?" too. Listens once, on the panel itself: Focus redraws once a second.
    */
   watchWhy() {
     if (this.whyWired || !this.el?.addEventListener) return;
     this.whyWired = true;
-    this.el.addEventListener('toggle', (e) => { if (e.target?.classList?.contains('zb-why')) this.whyOpen = e.target.open; }, true);
     this.el.addEventListener('click', (e) => {
       if (!e.target?.closest?.('[data-drift], .zb-drift-box')) return;
       const d = this.el.querySelector('.zb-why');
       if (d) d.open = !d.open;
     });
+  }
+
+  /** The fold under the drawing is left alone while it says the same: what is open, where the place is and what a screen reader reads aloud all last longer than a second. */
+  put({ svg, html }) {
+    const why = html.slice(svg.length), fold = this.el.querySelector?.('.zb-why');
+    if (fold) this.whyOpen = fold.open; // remembered, for when the line comes and goes
+    if (fold && why === this.why) return void (this.el.querySelector('svg').outerHTML = svg);
+    redraw(this.el, html);
+    const now = (this.why = why) && this.el.querySelector?.('.zb-why');
+    if (now) now.open = Boolean(this.whyOpen);
   }
 
   clear() {
@@ -338,8 +341,8 @@ export class TraceView {
     if (this.el) this.el.innerHTML = '';
   }
 
-  /** The seconds ridden before this page opened, for a ride that goes on. @param {object[]} samples one a second */
-  catchUp(samples, anchors) {
+  /** The seconds ridden before this page opened, for a ride that goes on. @param samples one a second */
+  catchUp(samples         , anchors) {
     for (const s of samples.filter((x) => !x.held)) {
       for (const [m, v] of [['power', s.watts], ['hr', s.hr]]) {
         const z = zoneOf(m, v, anchors[m]);
@@ -348,15 +351,12 @@ export class TraceView {
     }
   }
 
-  /**
-   * @param {{live: object, coach: object, plan?: object|null, now?: number}} d
-   */
-  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, lost = [], fallback = null }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, lost = [], fallback = null }                                                                                                                                     ) {
     const ahead = bandsAhead({ plan, coach });
     // a redraw for the same second (switching views) adds no history
     if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
-    const dt = this.lastT && now > this.lastT ? Math.min(5000, now - this.lastT) : 0;
+    const dt = ran(now, this.lastT);
     this.lastT = now;
     for (const [m, v, anchor] of [['power', live.watts, coach.anchors.power], ['hr', live.hr, coach.anchors.hr]]) {
       const z = zoneOf(m, v, anchor);
@@ -365,13 +365,14 @@ export class TraceView {
     if (!this.el) return;
     // the coach's stop (a light, or Pause) holds the workout; the screen says so instead of an arrow
     const held = coach.phase === 'stopped';
-    // Lab: zones in one dimension in place of the time lanes (zone-bars.js), to test against this view
+    const stepKind = plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null;
+    // Lab: zones in one dimension in place of the time lanes (zone-bars.ts), to test against this view
     if (bars) {
       this.watchWhy();
-      this.el.innerHTML = zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, whyOpen: this.whyOpen, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind: plan && !plan.done ? (plan.current?.() ?? plan.steps?.[plan.idx])?.kind ?? null : null }).html;
+      this.put(zoneBarsSvg({ live, ftp: coach.anchors.power, maxHr: coach.anchors.hr, band: bandsNow(ahead), lead: coach.mode, hrHeading: headingShown(coach.mode, this.history), zoneMs: this.zoneMs, drift, next: bandsNext(ahead), nextIn: ahead[coach.mode]?.[0]?.s1 ?? null, held, leftMs: plan && !plan.done && plan.current?.() ? plan.left() : null, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), inBandMs: coach.totals?.inBandMs ?? null, nextKind: plan && !plan.done ? (plan.next?.() ?? plan.steps?.[plan.idx + 1])?.kind ?? null : null, stepKind }));
       return;
     }
-    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld) });
+    const { svg } = traceSvg({ live, history: this.history, now, ftp: coach.anchors.power, maxHr: coach.anchors.hr, ahead, lead: coach.mode, drift, ghost, held, lost, fallback, hot: coach.hot ?? null, capped: Boolean(coach.pushHeld), stepKind });
     this.el.innerHTML = svg;
   }
 }

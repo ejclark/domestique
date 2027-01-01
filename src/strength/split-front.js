@@ -3,15 +3,15 @@
  * and held at the bottom. A split stance: the feet on two tracks about hip
  * width, the front knee over its toes. A one-leg deadlift: hips and shoulders
  * level, not rolled open. The same joints as the side view's Bottom card, given
- * their place across the body (solid.js), so the two views can't disagree.
+ * their place across the body (solid.ts), so the two views can't disagree.
  *
  * x runs toward you, z out to the lifter's own sides: near (+) is the left of
- * this picture. ink-stance.js shows them, before the set only.
+ * this picture. ink-stance.ts shows them, before the set only.
  */
 import { joints } from './figure.js';
-import { brush, press, path } from './ink-brush.js';
+import { brush, press, path, solid } from './ink-brush.js';
 import { smooth } from './anatomy.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 import splitSquat from './moves/split-squat.js';
 import reverseLunge from './moves/reverse-lunge.js';
 import raised from './moves/rfe-split-squat.js';
@@ -67,7 +67,7 @@ const fist = (cam, W) => path(ball(cam, W, 5), 'body', edge);
 const plate = (cam, p) => [path(ring(cam, p, [0, 0, 8.6], [0, 8.6, 0]), 'kit', edge), path(ring(cam, p, [0, 0, 6.4], [0, 6.4, 0]), 'panel'), path(ring(cam, p, [0, 0, 2.6], [0, 2.6, 0]), 'kit')];
 
 /** The bottom of a split squat, lunge or raised split squat from the front. bench: the pad the back foot is on, { x0, x1, y }. */
-export function splitFront(j, { bench = null } = {}) {
+export function splitFront(j, { bench = null }                  = {}) {
   const cam = stand(j);
   const front = leg(cam, j.hip, j.near, [TRACK, TRACK + 1.5, TRACK + 1.5]);
   const back = leg(cam, j.hip, j.far, [-TRACK, -TRACK - 1, -TRACK - 1]);
@@ -110,8 +110,8 @@ export function hingeFront(j) {
 /** A dumbbell's end seen from the side: a block. */
 const box3 = (cam, [x, y, z]) => path(hull([-3.6, 3.6].flatMap((d) => ring(cam, [x, y, z + d], [8.2, 0, 0], [0, 8.2, 0]))), 'kit', edge);
 
-/** For ink-stance.js STANCES: a picture of its own, the part of it that shows, and its words when the teaching's start line says none. */
-const split = (move, more) => ({ draw: () => splitFront(joints(move.cards.bottom.pose), more), top: 22, low: 190, spot: [128, 14], w: 66, h: 84 }); // top right: the room every one of them leaves, with the hand close-up on the left
+/** For ink-stance.ts STANCES: a picture of its own, the part of it that shows, and its words when the teaching's start line says none. */
+const split = (move, more ) => ({ draw: () => splitFront(joints(move.cards.bottom.pose), more), top: 22, low: 190, spot: [128, 14], w: 66, h: 84 }); // top right: the room every one of them leaves, with the hand close-up on the left
 export const FRONT_VIEWS = {
   'split-squat': split(splitSquat),
   'reverse-lunge': split(reverseLunge),

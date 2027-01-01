@@ -32,7 +32,7 @@ export default {
   id: 'cs-row',
   short: 'Chest-supported row',
   starts: 'bottom',
-  muscles: [], // painted through hold (figure-pulls.js): back
+  muscles: [], // painted through hold (figure-pulls.ts): back
   paint: ['back'],
   tempo: { down: 2, up: 1 },
   bench: 'Bench: back to 45. Seat to 0.',

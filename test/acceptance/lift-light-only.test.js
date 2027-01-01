@@ -17,7 +17,7 @@ const thursday = (o = {}) => resolveDay('u4b', { kit, ...o });
 const mine = (o) => thursday(o).items.find((i) => i.ex === 'triceps');
 
 test('Q: Every rep, every time, for a season. Does it ever hand me a dumbbell that hits my head?', () => {
-  let lifts = {};
+  let lifts        = {};
   const seen = [];
   for (let n = 0; n < 24; n += 1) {
     const it = mine({ lifts });

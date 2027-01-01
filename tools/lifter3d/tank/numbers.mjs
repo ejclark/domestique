@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** His body and his lifts as plain numbers for the Blender side: WORK=/tmp/tank node tools/lifter3d/tank/numbers.mjs (README.md beside this file).
+/** His body and his lifts as plain numbers for the Blender side: WORK=/tmp/tank node tools/lifter3d/tank/numbers.mts (README.md beside this file).
  * body.json: the skin's triangles, bones and their heads; armw.f32: how much each point belongs to an arm; who.u8, how.u8: its bones and shares;
  * bones.json: every bone at 25 even steps of a rep, all 48 lifts; fr-curl.f32: the skin at rest and at those steps of the curl. */
 import { mkdirSync, writeFileSync } from 'node:fs';

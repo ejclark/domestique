@@ -28,8 +28,8 @@ export const PERSONAS = {
   ignorer: { desc: 'Hears the coach but does not change anything', bias: { work: 0.9, rest: 1.2 }, tau: 6, noise: 7, fade: 0, comply: 0 },
 };
 
-/** Small seeded random numbers (mulberry32), so every run is the same. @param {number} seed */
-export function seeded(seed) {
+/** Small seeded random numbers (mulberry32), so every run is the same. */
+export function seeded(seed        ) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -52,12 +52,11 @@ export function seeded(seed) {
  * of 5 as the old "Ease 15 watts" was; without watts it counts as 5.
  * The step's own line ("Rest. Ease under 110 watts.") is the new step,
  * which the rider aims at afresh, not a nudge.
- * @param {string} text
- * @param {number|null} [hr] the rider's heart rate as they hear it
- * @param {number|null} [watts] the rider's power as they hear it
- * @returns {number} positive to go up, negative to ease, 0 for anything else
+ * @param hr the rider's heart rate as they hear it
+ * @param watts the rider's power as they hear it
+ * @returns positive to go up, negative to ease, 0 for anything else
  */
-export function askedWatts(text, hr = null, watts = null) {
+export function askedWatts(text        , hr              = null, watts              = null)         {
   const target = /\b(Ease under|Push above) (\d+) watts\b/.exec(text);
   if (target && !/^Rest\. /.test(text)) {
     const gap = watts === null ? 5 : Math.max(5, Math.round((Math.abs(watts - Number(target[2])) + 5) / 5) * 5);
@@ -80,7 +79,7 @@ export function askedWatts(text, hr = null, watts = null) {
 /**
  * The heart rate a rider settles at for a power, before drift: a straight
  * line from a soft-pedal heart rate at 0 W to threshold heart rate at FTP
- * (Coggan's heart-rate levels; sourced in src/heart-model.js, which the
+ * (Coggan's heart-rate levels; sourced in src/heart-model.ts, which the
  * couch demo rides on too, so the demo, these riders and the tests share
  * one line).
  */
@@ -95,7 +94,7 @@ export function wattsAt(hr, { ftp, lthr, restHr }) {
  * Cardiac drift: heart rate creeping up at the same power, as a share of the
  * settled heart rate per hour of riding. TrainingPeaks' decoupling article
  * (https://www.trainingpeaks.com/learn/articles/aerobic-endurance-and-decoupling/,
- * sources.js decoupling): heart rate "gradually rises during a steady effort,
+ * sources.ts decoupling): heart rate "gradually rises during a steady effort,
  * even though their power or pace stays the same"; first half against second
  * half, under 5% is strong aerobic endurance, 5-10% fatigue. 2% an hour
  * (about 3.5 bpm an hour at 175; half against half, about 1% over an hour)
@@ -108,35 +107,35 @@ export const DRIFT_PCT_PER_HOUR = 2;
 /**
  * Seconds a rider holds an "ease to about N watts" before going back to the
  * plan on their own, if nothing repeats it or asks for more: the near-max
- * line comes back at least every 3 minutes while it stands (spotlight.js), so
+ * line comes back at least every 3 minutes while it stands (spotlight.ts), so
  * a rider who keeps hearing it keeps easing. A push, or a new step, ends it sooner.
  */
 export const EASE_HOLD_SEC = 180;
 
 /**
  * The number an "ease to about N watts" or "stay under N watts and let it
- * come down" line names (heart-guard.js easeTarget, the near-max line), or
+ * come down" line names (heart-guard.ts easeTarget, the near-max line), or
  * null for any other line. Not a band-edge nudge (askedWatts): the rider
  * rides to that number, whatever the plan says, until it stops being said.
- * @param {string} text
- * @returns {number|null}
- */
-export function easeTo(text) {
+ * */
+export function easeTo(text        )              {
   const m = /\b(?:[Ee]ase to about|[Ss]tay under) (\d+) watts and let it come down\b|\b[Ee]ase to about (\d+) watts\b/.exec(text);
   return m ? Number(m[1] ?? m[2]) : null;
 }
 
 export class Rider {
+                                                                                                                                 
+                                                                                                        
+                                                                   
   /**
-   * @param {keyof PERSONAS} name
-   * @param {{seed?: number, maxHr?: number, ftp?: number, lthr?: number|null, restHr?: number, driftPct?: number|null, hrShift?: number}} [o]
+   * @param o
    *   maxHr: heart rate never reads above it; ftp, lthr: the rider's own body, which heart rate is
-   *   anchored to (lthr unknown: LTHR_OF_MAX, src/heart-model.js); restHr: soft-pedal heart rate at 0 W;
+   *   anchored to (lthr unknown: LTHR_OF_MAX, src/heart-model.ts); restHr: soft-pedal heart rate at 0 W;
    *   driftPct: % an hour heart rate creeps at the same power (default the persona's, DRIFT_PCT_PER_HOUR);
    *   hrShift: bpm the heart runs over its usual line today (heat, fatigue), for a task that needs a hot heart;
    *   from: the second hrShift starts (a heart that runs away mid-ride), 0 for the whole ride
    */
-  constructor(name, { seed = 7, maxHr = 190, ftp = 200, lthr = null, restHr = 60, driftPct = null, hrShift = 0, from = 0 } = {}) {
+  constructor(name                , { seed = 7, maxHr = 190, ftp = 200, lthr = null, restHr = 60, driftPct = null, hrShift = 0, from = 0 }                                                                                                                                               = {}) {
     const p = PERSONAS[name];
     if (!p) throw new Error(`Unknown persona "${name}". Try: ${Object.keys(PERSONAS).join(', ')}`);
     this.name = name;
@@ -155,13 +154,13 @@ export class Rider {
     this.cap = null; // {watts, until}: an "ease to about N watts" it is riding to
   }
 
-  /** The watts this rider settles at for a heart rate (a heart-rate band's middle), before drift. @param {number} hr */
-  wattsFor(hr) {
+  /** The watts this rider settles at for a heart rate (a heart-rate band's middle), before drift. */
+  wattsFor(hr        ) {
     return Math.max(60, wattsAt(hr - (this.sec >= this.shiftFrom ? this.hrShift : 0), this.body));
   }
 
-  /** A coach line reached the rider. @param {string} text */
-  hear(text) {
+  /** A coach line reached the rider. */
+  hear(text        ) {
     const to = easeTo(text);
     if (to !== null) {
       // a rider told to ease to a number rides toward it, as much as they follow the coach; an ignorer doesn't
@@ -184,10 +183,9 @@ export class Rider {
 
   /**
    * The next 1 s reading.
-   * @param {{watts: number, kind: string, rep?: number, left?: number, ms?: number}} target what to aim at
-   * @returns {{hr: number, watts: number, rpm: number, leftPct: number, mph: null, speedSource: null}}
-   */
-  next(target) {
+   * @param target what to aim at
+   * */
+  next(target                                                                         )                                                                                          {
     const p = this.p;
     const key = `${target.kind}:${target.rep ?? 0}`;
     if (key !== this.stepKey) {
@@ -216,9 +214,8 @@ export class Rider {
 
 /**
  * Readings from a ride log saved by the app (the Event log's download), one a second.
- * @param {{samples: Array<{hr?: number, watts?: number, rpm?: number, mph?: number}>}} log
- */
-export function logReadings(log) {
+ * */
+export function logReadings(log                                                                             ) {
   return (log.samples ?? []).map((s) => ({
     hr: s.hr ?? null, watts: s.watts ?? null, rpm: s.rpm ?? null, mph: s.mph ?? null, speedSource: s.mph ? 'sensor' : null,
   }));

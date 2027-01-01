@@ -1,6 +1,6 @@
 /**
  * Nobody to spot, no rack: what the app may lead a lifter to when a weight runs out, and what it tells them when a rep won't go.
- * A lift earns its place as a step up by being named, with its way out, in SAFE_ALONE (library.js); anything new fails here first.
+ * A lift earns its place as a step up by being named, with its way out, in SAFE_ALONE (library.ts); anything new fails here first.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

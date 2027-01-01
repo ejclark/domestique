@@ -1,4 +1,4 @@
-// Screen checks (tools/layout/screen-checks.mjs): each judge catches a planted fault and passes its clean twin, on plain
+// Screen checks (tools/layout/screen-checks.mts): each judge catches a planted fault and passes its clean twin, on plain
 // boxes; then the in-page probe does the same on today's ride page. The browser part runs with SCREENS=1, in the release check (deploy.yml, job faults).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,10 +11,10 @@ const text = (say, x, y, size = 14, more = {}) => ({ uid: ++n, say, l: x, t: y, 
 const button = (name, x, y, w = 100, h = 50, more = {}) => ({ uid: ++n, name, face: name, href: '', tag: 'button', l: x, t: y, r: x + w, b: y + h, parent: 1, kind: 'BUTTON.', size: 14, filled: true, edged: true, off: false, toggle: false, look: '', pinned: false, on: true, under: null, ...more });
 const screen = (texts = [], controls = [], more = {}) => ({ w: 412, h: 900, tall: 900, inner: 0, y: 0, texts, controls, dialogs: [], tapped: null, ...more });
 const pause = () => button('Pause', 20, 800);
-const ride = (texts, controls = [pause()], more) => screen([text('11:32', 20, 20, 20), ...texts], controls, more);
+const ride = (texts, controls = [pause()], more ) => screen([text('11:32', 20, 20, 20), ...texts], controls, more);
 const checks = (list) => list.map((f) => f.check);
 /** A copy of a screen, later: the same parts (same uids), changed by `edit`. */
-const later = (s, edit = () => {}) => { const c = structuredClone(s); edit(c); return c; };
+const later = (s, edit                       = () => {}) => { const c = structuredClone(s); edit(c); return c; };
 
 test('near: now and next half a screen apart is caught, one row apart is not', () => {
   const at = (y) => ride([text('1:28', 20, 100, 60), text('left', 200, 140, 20), text('Next: rest 3 min', 20, y)]);
@@ -56,7 +56,7 @@ test('moves: a list that unfolds below the tap before a ride is no fault; the sa
 /** Pause on Overview: the watts, the step, the heart at the foot, the bar; then the sign over the bar and the heart up by `rise`. */
 const onOverview = () => ride([text('Power', 20, 100, 14, { svg: true }), text('On target', 300, 160, 20, { svg: true }), text('Next: rest', 20, 400, 20, { svg: true }),
   text('Heart', 20, 600, 14, { svg: true }), text('bpm', 80, 600, 14, { svg: true }), text('142', 20, 630, 60, { svg: true })]);
-const paused = (a, rise = 80, edit = () => {}) => later(a, (s) => { for (const x of s.texts.slice(4)) { x.t -= rise; x.b -= rise; } s.texts.push(text('Paused', 60, 740, 40)); s.controls[0].name = s.controls[0].face = 'Resume'; edit(s); });
+const paused = (a, rise = 80, edit                       = () => {}) => later(a, (s) => { for (const x of s.texts.slice(4)) { x.t -= rise; x.b -= rise; } s.texts.push(text('Paused', 60, 740, 40)); s.controls[0].name = s.controls[0].face = 'Resume'; edit(s); });
 
 test('moves: the Paused sign may raise the last group of numbers by its own height, whole, and by nothing else', () => {
   const a = onOverview(); const moved = (b) => judgeMoves(a, b).map((f) => f.what);
@@ -69,6 +69,10 @@ test('moves: the Paused sign may raise the last group of numbers by its own heig
   assert.match(moved(paused(a, 80, (s) => { s.texts[1].t -= 80; s.texts[1].b -= 80; }))[0], /"Power" moved 80 px up$/);
   assert.match(moved(paused(a, 80, (s) => { s.texts.pop(); }))[0], /"Heart" moved 80 px up/, 'no sign, no excuse');
   assert.match(moved(paused(a, 80, (s) => { for (const x of s.texts.slice(4, 6)) { x.t += 80; x.b += 80; } }))[0], /"142" moved 80 px up/, 'the number went without its label');
+  // the coach's strip between the drawing and the bar has the 8 px of air already
+  const spoken = onOverview(); spoken.texts.push(text('Zone 5, on target', 20, 700, 30));
+  assert.deepEqual(judgeMoves(spoken, later(spoken, (s) => { for (const x of s.texts.slice(4, 7)) { x.t -= 72; x.b -= 72; } for (const x of s.texts.slice(7)) { x.t -= 72; x.b -= 72; } s.texts.push(text('Paused', 60, 740, 40)); s.controls[0].name = s.controls[0].face = 'Resume'; })).filter((f) => /Heart|bpm|142/.test(f.what)), []);
+  assert.match(moved(paused(a, 72))[0], /"Heart" moved 72 px up/, 'without the strip that is 8 px short');
   // a drawing made anew has new elements: found by their words, never excused because they can't be found
   const anew = (s) => { for (const x of s.texts) x.uid += 1000; };
   assert.deepEqual(moved(paused(a, 80, anew)), []);

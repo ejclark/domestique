@@ -1,4 +1,4 @@
-/** What there is to beat today, from the saved workouts (last-time.js): like with like, or nothing. Every number is made up. */
+/** What there is to beat today, from the saved workouts (last-time.ts): like with like, or nothing. Every number is made up. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { againstLast, beats, lastFor, lastLine, lastTime, toBeat } from '../../src/strength/last-time.js';
@@ -79,7 +79,7 @@ test('its words: one short dry line', () => {
 const workout = { name: 'S', items: [{ ex: 'db-bench', sets: 3, low: 8, high: 12, reps: 10, weight: 20 }] };
 const LINE = /more than last time/;
 /** A set of ten that ends with these words. counted: how far the page's count got, null for none. */
-async function after(words, { counted = null, last = { weight: 20, reps: 9 }, sets = 1 } = {}) {
+async function after(words, { counted = null, last = { weight: 20, reps: 9 }, sets = 1 }                                               = {}) {
   const g = gym({ workout, key: null });
   g.b.lastTime = () => last;
   if (counted !== null) g.session.reached = () => counted;

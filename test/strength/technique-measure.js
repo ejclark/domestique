@@ -1,6 +1,6 @@
 /**
  * A ruler for the lift drawings: what angle a joint is really at, where the weight really is, which way a handle
- * points, read off the picture the page draws. technique-truth.test.js holds the readings against each lift's
+ * points, read off the picture the page draws. technique-truth.test.ts holds the readings against each lift's
  * technique sheet (src/strength/technique-sheets/).
  *
  * A picture is flat, a body isn't. A limb has one length, so a limb drawn shorter than it is points partly at you or
@@ -9,7 +9,7 @@
  * test with "elbows 45°" written over elbows at 19°.
  *
  * Directions, seen from the lifter's place: f = the way the picture runs (screen right, or the body's own front from
- * the front view), u = up, o = out to that arm's own side. Angles in degrees; distances in figure.js units (about 1.1 cm).
+ * the front view), u = up, o = out to that arm's own side. Angles in degrees; distances in figure.ts units (about 1.1 cm).
  */
 import { SEG, worn } from '../../src/strength/figure.js';
 import { FRONT } from '../../src/strength/figure-views.js';
@@ -31,9 +31,9 @@ const UP = [0, 1, 0];
 const hidden = (drawn, length) => { const o2 = length ** 2 - drawn ** 2; return o2 > 0.25 ? Math.sqrt(o2) : 0; };
 
 /**
- * The body in three directions, from solved joints (figure.js joints() or figure-views.js frontJoints()).
+ * The body in three directions, from solved joints (figure.ts joints() or figure-views.ts frontJoints()).
  * An upper arm is taken to point out from the body and a forearm back in, unless the pose was solved in depth and says so
- * (side.z: { elbow, wrist }, figure.js openArm).
+ * (side.z: { elbow, wrist }, figure.ts openArm).
  */
 export function solid(j) {
   const front = j.view === 'front';
@@ -155,7 +155,7 @@ export const MEASURES = {
   handsApart: ({ S }) => (S.front ? Math.abs(S.j.near.wrist[0] - S.j.far.wrist[0]) / (2 * FRONT.shoulder) : NaN),
 };
 
-/** Readings of the front panel (ink-stance.js), for what a side view hides. NaN for a lift with no panel. */
+/** Readings of the front panel (ink-stance.ts), for what a side view hides. NaN for a lift with no panel. */
 Object.assign(MEASURES, {
   /** The knee over the foot, from the front: 0 over the ankle, 1 over the toes, under 0 caving in. */
   kneeOverFoot: ({ front }, s) => (front ? (front[s].knee[0] - front[s].ankle[0]) / (front[s].toe[0] - front[s].ankle[0]) : NaN),
@@ -167,7 +167,7 @@ Object.assign(MEASURES, {
 
 const HELD = { near: [], far: [] };
 /** What a card or a rep frame (0..1) shows: the body, and the weight as drawn in each hand. first: the rep's first frame. */
-export function picture(move, id, { loads = 0 } = {}) {
+export function picture(move, id, { loads = 0 }                     = {}) {
   const t = typeof id === 'number' ? id : null;
   const key = t === null ? id : t < 0.5 ? 'start' : farCard(move);
   const j = jointsOf(move, id);

@@ -7,18 +7,18 @@
 import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.js';
 import { typedLimit } from './limits.js';
 
-/** @param {{save: (ex: string, lb: number, guess: boolean) => void, draw: () => void}} o save keeps the weight, and draws */
-export function tileWeight({ save, draw }) {
+/** @param o save keeps the weight, and draws */
+export function tileWeight({ save, draw }                                                                            ) {
   const first = new Map(); // ex: the lift as it stood before its first change, so many small steps are still one big one
   const agreed = new Map(); // ex: the big step they said yes to, which the next one is measured from
   let asked = null; // { ex, lb }
   return {
     /** A workout begins: what stood here before is over. */
     forget() { first.clear(); agreed.clear(); asked = null; },
-    /** @param {object} it the day's item @param {{kit: object, history: () => object}} o @returns {object|null} what liftTile takes as aim; null: nothing to set */
-    of(it, { kit, history }) {
+    /** @param it the day's item @returns what liftTile takes as aim; null: nothing to set */
+    of(it       , { kit, history }                                     )             {
       const ex = EXERCISES[it.ex];
-      if (['body', 'band'].includes(ex.load) || it.swappedFrom) return null; // a stand-in's weight comes from the lift it stands in for (library.js fitKit)
+      if (['body', 'band'].includes(ex.load)) return null;
       const was = first.get(it.ex), big = asked?.ex === it.ex ? asked.lb : null;
       const to = (lb) => {
         if (lb === it.weight && big == null) return;

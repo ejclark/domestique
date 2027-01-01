@@ -1,7 +1,7 @@
 /**
  * Every lifting screen at its own address, in a real Chrome: its own Back and Forward, a real refresh, a link, a second tab (ADR 0107).
- * The rules are tested on a stand-in page (test/strength/places.test.js); this is the browser's word for them.
- *   node tools/look/ask.mjs run tools/e2e/lift-places.mjs --out "{out}" [--size laptop,phone]     the same walk, with a picture at each stop
+ * The rules are tested on a stand-in page (test/strength/places.test.ts); this is the browser's word for them.
+ *   node tools/look/ask.mts run tools/e2e/lift-places.mts --out "{out}" [--size laptop,phone]     the same walk, with a picture at each stop
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -17,7 +17,7 @@ const READY = `document.documentElement.dataset.ready === 'strength'`;
 /** @param {(name: string) => Promise<void>} [snap] a picture here */
 export const liftPlacesScenario = {
   name: 'every lifting screen at its own address: Back, refresh, links, a second tab',
-  async run(p, base, device, snap = async () => {}) {
+  async run(p, base, device, snap                       = async () => {}) {
     // Chrome asks before a page with a lift on is loaded again; here the answer is yes
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); if (location.protocol.startsWith('http') && !localStorage.getItem('domestique:strength:v2')) localStorage.setItem('domestique:strength:v2', ${JSON.stringify(SEED)});` });
     const at = () => p.evaluate(AT);
@@ -33,7 +33,7 @@ export const liftPlacesScenario = {
     // by way of another page of ours, as a person comes back: from about:blank this Chrome never came back once a clip had been fetched (Dec 29), and no way a person has of leaving did that
     const load = async (hash = '') => { p.doing = `leaving for ${hash}, from ${p.doing}`; await p.go(`${base}apps.html`); p.doing = `loading ${hash}`; await p.go(`${base}strength.html${hash}`); await p.waitFor(READY, 'the lifting page'); };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
-    await load('?day=easy');
+    await load('?look=easy');
 
     for (const [door, hash, screen, close] of [['week-row', '#week', 'week-panel', 'week-close'], ['settings-row', '#settings', 'settings-panel', 'settings-close'], ['body-row', '#body', 'body', 'body-close'], ['gear-later', '#gear', 'gear', 'gear-close'], ['progress-row', '#progress', 'progress-sheet', 'progress-close']]) {
       await press(door); await is(hash, screen, `opening ${hash}`);
@@ -43,7 +43,8 @@ export const liftPlacesScenario = {
       await press(close); await is('', 'pick', `closing ${hash}`);
     }
 
-    // a workout: started, one set, left for the first screen, and back in
+    // a workout: started, one set, left for the first screen, and back in; the easy day, whose first set is a set (a day of the plan begins with a warm-up, and a warm-up alone is no workout)
+    await load('?look=easy');
     await p.tap('#start');
     await is('#workout', 'live', 'Start');
     for (let i = 0; i < 12 && (await at()).screen === 'ready'; i += 1) { await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === 'No')?.click()`); await wait(700); await p.evaluate(`{ const d = document.getElementById('done'); if (document.getElementById('live').dataset.screen === 'ready' && !d.hidden) d.click(); }`); await wait(300); }
@@ -102,7 +103,7 @@ export const liftPlacesScenario = {
   },
 };
 
-/** By itself, with pictures. Not awaited at the top: run.mjs reads this file too. */
+/** By itself, with pictures. Not awaited at the top: run.mts reads this file too. */
 async function pictures() {
   const { Cdp, findChrome, launch, serve } = await import('./run.mjs');
   const { deviceOf } = await import('../look/shots.mjs');

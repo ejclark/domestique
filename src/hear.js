@@ -47,8 +47,8 @@ function fft(re, im) {
   }
 }
 
-/** @param {Float32Array} sound at 16 kHz @returns {{data: Float32Array, frames: number}} band by band, as the model takes it */
-export function features(sound) {
+/** @param sound at 16 kHz @returns band by band, as the model takes it */
+export function features(sound              )                                       {
   const n = sound.length, frames = 1 + Math.floor(n / STEP);
   const data = new Float32Array(BANDS * frames), re = new Float64Array(SIZE), im = new Float64Array(SIZE), power = new Float64Array(BINS);
   const at = (i) => (i < 0 || i >= n ? 0 : i ? sound[i] - 0.97 * sound[i - 1] : sound[0]);
@@ -66,7 +66,7 @@ export function features(sound) {
   return { data, frames };
 }
 
-/** What makes sense when, as src/strength/buddy-commands.js takes it. */
+/** What makes sense when, as src/strength/buddy-commands.ts takes it. */
 const ALWAYS = ['pause', 'stop', 'go back', 'help', 'end workout'];
 export const MOMENTS = {
   set: ['done', "i'm done", "that's it", 'too heavy', 'skip this', ...ALWAYS],
@@ -80,11 +80,11 @@ const SAME = { "i'm done": 'done', "that's it": 'done', "i'm ready": 'ready', "l
 
 const plus = (a, b) => (a > b ? a + Math.log1p(Math.exp(b - a)) : b === -Infinity ? a : b + Math.log1p(Math.exp(a - b)));
 
-/** The reader's pieces, from its own list. @param {string} text one "piece number" a line @returns {Map<string, number>} */
-export const pieces = (text) => new Map(text.split('\n').filter(Boolean).map((l) => { const i = l.lastIndexOf(' '); return [l.slice(0, i), Number(l.slice(i + 1))]; }));
+/** The reader's pieces, from its own list. @param text one "piece number" a line */
+export const pieces = (text        )                      => new Map(text.split('\n').filter(Boolean).map((l) => { const i = l.lastIndexOf(' '); return [l.slice(0, i), Number(l.slice(i + 1))]; }));
 
-/** The ways to spell a phrase with those pieces, longest pieces first, a dozen at most. @param {string} phrase @param {Map<string, number>} of */
-export function spellings(phrase, of) {
+/** The ways to spell a phrase with those pieces, longest pieces first, a dozen at most. */
+export function spellings(phrase        , of                     ) {
   const s = phrase.split(' ').map((w) => `▁${w}`).join(''), out = [];
   const go = (i, got) => {
     if (out.length >= 12) return;
@@ -95,8 +95,8 @@ export function spellings(phrase, of) {
   return out;
 }
 
-/** The log chance that this sound is those pieces in that order, over every way they can lie in time (CTC's forward sum). @param {Float32Array} lp frames x size @param {number} size @param {number[]} said */
-export function chance(lp, size, said) {
+/** The log chance that this sound is those pieces in that order, over every way they can lie in time (CTC's forward sum). @param lp frames x size */
+export function chance(lp              , size        , said          ) {
   const blank = size - 1, n = 2 * said.length + 1, at = (i) => (i % 2 ? said[(i - 1) / 2] : blank);
   let a = new Float64Array(n).fill(-Infinity);
   a[0] = lp[blank];
@@ -115,10 +115,9 @@ export function chance(lp, size, said) {
 }
 
 /**
- * Which command was that, if any? @param {Float32Array} lp what the reader said @param {number} size pieces, with the blank @param {'set'|'rest'|'asked'} moment @param {Map<string, number>} of
- * @returns {{command: string|null, best: string, sure: number}} sure: how much likelier than whatever the reader would write by itself, 0 at most in practice
+ * Which command was that, if any? @param lp what the reader said @param size pieces, with the blank @returns sure: how much likelier than whatever the reader would write by itself, 0 at most in practice
  */
-export function command(lp, size, moment, of) {
+export function command(lp              , size        , moment                      , of                     )                                                     {
   let free = 0;
   for (let t = 0; t < lp.length; t += size) { let m = -Infinity; for (let i = t; i < t + size; i++) if (lp[i] > m) m = lp[i]; free += m; }
   let best = '', top = -Infinity;
@@ -133,14 +132,14 @@ export function command(lp, size, moment, of) {
 /** Quieter than this and the song didn't come in at all: a quiet room is about there. dB under the loudest there is. */
 const UNHEARD = -60;
 /**
- * What the test showed, and no more than that. @param {{music: 'own'|'headset'|null, words: number, of: number, song: number|null, songLoud: number|null, ms: number}} r music: with which microphone it kept playing;
- * words: heard right; song: commands taken from it, null: it wasn't playing; songLoud: how loud it came into the microphone; ms: a line's median time
+ * What the test showed, and no more than that. @param r music: with which microphone it kept its sound;
+ * words: heard right; song: commands taken from it; songLoud: how loud it came into the microphone; ms: a line's median time
  */
-export function verdict({ music, words, of, song, songLoud, ms }) {
+export function verdict({ music, words, of, song, songLoud, ms }                                                                                                      ) {
   const rows = [
-    { ok: music !== null, name: 'Music', text: music === 'own' ? 'kept playing, with the phone’s own microphone.' : music === 'headset' ? 'kept playing, with the headset’s microphone.' : 'didn’t keep playing right while the phone listened.' },
+    { ok: music !== null, name: 'Music', text: music === 'own' ? 'sounded the same while the phone’s own microphone listened.' : music === 'headset' ? 'sounded the same while the headset’s microphone listened.' : 'sounded worse in every way the phone listened.' },
     { ok: words >= Math.ceil(of * 0.8), name: 'Your words', text: `${words} of ${of} heard right.` },
-    { ok: song !== null && song <= 1, name: 'The song alone', text: song === null ? 'not tried, because the music stopped.' : song ? `taken for a command ${song === 1 ? 'once' : `${song} times`}.` : songLoud < UNHEARD ? 'didn’t reach the microphone. A song out loud in the room wasn’t tried.' : 'reached the microphone, and was never taken for you.' },
+    { ok: song <= 1, name: 'The song alone', text: song ? `taken for a command ${song === 1 ? 'once' : `${song} times`}.` : songLoud < UNHEARD ? 'didn’t reach the microphone. A song out loud in the room wasn’t tried.' : 'reached the microphone, and was never taken for you.' },
     { ok: ms <= 700, name: 'Speed', text: `${(ms / 1000).toFixed(1)} seconds to understand a line.` },
   ], ok = rows.every((r) => r.ok);
   return { ok, title: ok ? 'Yes, in this room, with this headset' : 'Not yet on this phone', rows };

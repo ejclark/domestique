@@ -1,7 +1,7 @@
 /**
- * The group ride table as the frozen task bank's screens describe it (screens.mjs): the riders' shares, zones and
+ * The group ride table as the frozen task bank's screens describe it (screens.mts): the riders' shares, zones and
  * numbers in rows under the old Focus panels. The app drew it on every one-screen view until Dec 22, when riders got
- * a view of their own (src/riders-draw.js, ADR 0050); the bank's keys were written against this text, so it stays here.
+ * a view of their own (src/riders-draw.ts, ADR 0050); the bank's keys were written against this text, so it stays here.
  */
 
 /**
@@ -17,12 +17,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /**
  * One rider's row as markup.
- * @param {object} r a row from rows() (duo.js)
- * @param {number} [yourZone] your zone index: a friend's zone tag goes lime
+ * @param r a row from rows() (duo.ts)
+ * @param yourZone your zone index: a friend's zone tag goes lime
  *   when it matches yours and amber when it doesn't, so "are we together?"
  *   reads from colour without a line of text
  */
-export function rowHtml(r, yourZone = -1) {
+export function rowHtml(r       , yourZone         = -1) {
   // Your watts, bpm and cadence are already on the dial; the persona audit's
   // repeats check fails if they show twice, so your row keeps only the
   // shares, which the dial doesn't show.

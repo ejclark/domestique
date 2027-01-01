@@ -4,22 +4,20 @@
  * seconds, holds Stop, and checks the core demo path: the build stamp
  * shows, the live screen ticks, and the summary appears. The verdict is
  * written to <html data-smoke="pass"> or data-smoke="fail: why", which
- * tools/smoke/check.mjs reads from headless Chrome's --dump-dom.
+ * tools/smoke/check.mts reads from headless Chrome's --dump-dom.
  *
- * Kept apart from app.js on purpose: it only presses the buttons a rider
+ * Kept apart from app.ts on purpose: it only presses the buttons a rider
  * presses, so it tests the page as shipped.
  */
 
 const RIDE_SEC = 6; // simulated seconds on the live screen before stopping
-const HOLD_MS = 1200; // longer than start-stop.js's hold, so Stop always fires
+const HOLD_MS = 1200; // longer than Hold's own (kit/hold/end.ts), so Stop always fires
 const GIVE_UP_MS = 45000;
 
 /**
  * Seconds shown on the ride clock ("1:05" -> 65).
- * @param {string} text
- * @returns {number}
- */
-export function clockSec(text) {
+ * */
+export function clockSec(text        )         {
   const parts = String(text).trim().split(':').map(Number);
   if (parts.some((n) => !Number.isFinite(n))) return 0;
   return parts.reduce((acc, n) => acc * 60 + n, 0);

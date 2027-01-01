@@ -8,11 +8,12 @@
  * This file is the data side only: a Ride record that takes one reading a
  * second and keeps what each cluster needs (time in zones, averages, best
  * efforts, the last minutes of heart rate, the reserve above FTP), and the
- * cluster models built from it. Drawing is cluster-draw.js, so the look can
+ * cluster models built from it. Drawing is cluster-draw.ts, so the look can
  * be restyled without touching the numbers.
  */
 import { POWER_ZONES, HR_ZONES, zoneIndex, Reserve } from './zones.js';
 import { sustain, Smooth } from './power-view.js';
+import { NONE, beats, shown, sits } from './kit/read/reading.js';
 
 /** Best-effort windows, in seconds: a sprint, a minute, five minutes (the usual power-curve marks). */
 export const BEST_WINDOWS = [5, 60, 300];
@@ -26,9 +27,8 @@ const NEAR_Z5 = 0.03;
 /**
  * Where a value sits on a strip of equal zones: the zone's index plus how far through it (2.5 is the middle of Z3),
  * so a number, its marker and a target's edges all use one ruler.
- * @param {number} v @param {number} anchor @param {Array<{lo: number, hi: number}>} zones @param {[number, number]} span
- */
-export function placeOf(v, anchor, zones, [from, to]) {
+ * */
+export function placeOf(v        , anchor        , zones                                 , [from, to]                  ) {
   const x = Math.min(to, Math.max(from, v / anchor));
   const i = Math.max(0, zoneIndex(x * anchor, anchor, zones));
   const lo = Math.max(from, zones[i].lo);
@@ -43,14 +43,12 @@ const CLOSE = { W: 5, bpm: 3 };
  * The number against what is asked, as the act it calls for, in the coach's own watts or beats, never by zone: 185 W
  * is in Z4, but with 190 to 210 asked it needs 5 more (riders, Dec 22: a screen that said "on aim" there told them to
  * hold; "5 W short" was understood but left the act to work out).
- * @param {number|null} v @param {{lo: number, hi: number}|null} band @param {'W'|'bpm'} unit
- * @returns {{state: 'on'|'under'|'over', words: string, far: boolean}|null} far: worth a colour
+ * @returns far: worth a colour
  */
-export function askOf(v, band, unit) {
+export function askOf(v             , band                               , unit           )                                                                 {
   if (!band || !v) return null;
-  const by = v < band.lo ? Math.round(band.lo - v) : v > band.hi ? Math.round(v - band.hi) : 0;
-  if (!by) return { state: 'on', words: 'on target', far: false };
-  return v < band.lo ? { state: 'under', words: `push +${by} ${unit}`, far: by > CLOSE[unit] } : { state: 'over', words: `ease -${by} ${unit}`, far: by > CLOSE[unit] };
+  const { at, by } = sits(v, band);
+  return { state: at, words: at === 'on' ? 'on target' : at === 'under' ? `push +${by} ${unit}` : `ease -${by} ${unit}`, far: by > CLOSE[unit] };
 }
 
 /** The stretch to light on the zone ruler: the asked band's own edges, or the whole zone when only a zone is asked. */
@@ -59,8 +57,12 @@ const midZone = (band, anchor, zones) => zoneIndex((Math.max(band.lo, 1) + band.
 
 /** One ride's running record, fed once a second. */
 export class Ride {
-  /** @param {{ftp: number, maxHr: number, smoothSec?: number}} anchors smoothSec: 3 for raw watts; the app's watts are already 3 s power, so it passes 1 */
-  constructor({ ftp, maxHr, smoothSec = 3 }) {
+                                                                                                                                     
+                                                                                                                      
+                                                                                                              
+                                                                                                                         
+  /** @param anchors smoothSec: 3 for raw watts; the app's watts are already 3 s power, so it passes 1 */
+  constructor({ ftp, maxHr, smoothSec = 3 }                                                  ) {
     this.ftp = ftp;
     this.maxHr = maxHr;
     this.sec = 0;
@@ -83,8 +85,8 @@ export class Ride {
     this.effortPeak = 0; // the highest heart rate of the last hard step, so a rest can say how far it has come down
   }
 
-  /** Tell the record which kind of step this is (plan.js kinds). @param {string|null} kind */
-  step(kind) {
+  /** Tell the record which kind of step this is (plan.ts kinds). */
+  step(kind             ) {
     if (kind === 'work' && this.kind !== 'work') this.effortPeak = 0;
     this.kind = kind;
     if (kind === 'work' && this.last.hr) this.effortPeak = Math.max(this.effortPeak, this.last.hr);
@@ -92,10 +94,9 @@ export class Ride {
 
   /**
    * One second's reading.
-   * @param {{watts?: number|null, hr?: number|null, rpm?: number|null, mph?: number|null}} r
-   * @param {boolean} [held] paused: the numbers stay live and the reserve refills, but averages, zones and bests wait
+   * @param held paused: the numbers stay live and the reserve refills, but averages, zones and bests wait
    */
-  add(r, held = false) {
+  add(r                                                                               , held          = false) {
     this.sec += 1;
     this.last = { watts: r.watts ?? null, hr: r.hr ?? null, rpm: r.rpm ?? null, mph: r.mph ?? null };
     const w = Number.isFinite(r.watts) ? r.watts : 0;
@@ -108,7 +109,7 @@ export class Ride {
     if (!held) this.count(r, w);
   }
 
-  /** What a ridden second adds; also called for held seconds that turn out to have been ridden (auto-resume.js). */
+  /** What a ridden second adds; also called for held seconds that turn out to have been ridden (auto-resume.ts). */
   count(r, w = Number.isFinite(r.watts) ? r.watts : 0) {
     this.watts.push(w);
     if (this.watts.length > Math.max(...BEST_WINDOWS)) this.watts.shift();
@@ -138,10 +139,10 @@ export class Ride {
 
 /** The power cluster: lead number, zone, how long it holds; detail: zones, time in zones, averages, best efforts. */
 /**
- * @param {Ride} ride @param {number} [aim] the zone index asked for, or -1
- * @param {{lo: number, hi: number}|null} [band] the watts asked for this second (it sets the aim zone too)
+ * @param aim the zone index asked for, or -1
+ * @param band the watts asked for this second (it sets the aim zone too)
  */
-export function powerCluster(ride, aim = -1, band = null) {
+export function powerCluster(ride      , aim         = -1, band                                = null) {
   if (band) aim = midZone(band, ride.ftp, POWER_ZONES);
   // one source for the number, its zone and every marker (coordinator review, Dec 22: a marker on smoothed watts
   // beside a zone lit by live watts sent mixed signals), so the big number is the smoothed watts too
@@ -173,11 +174,11 @@ export function powerCluster(ride, aim = -1, band = null) {
 
 /** The heart rate cluster: lead number, zone, share of max; detail: the last two minutes, average, peak, time in zones, the near-max line. */
 /**
- * @param {Ride} ride @param {number} [aim] the zone index asked for, or -1
- * @param {{band?: {lo: number, hi: number}|null, hard?: boolean}} [o] band: the beats asked for this second;
+ * @param aim the zone index asked for, or -1
+ * @param o band: the beats asked for this second;
  *   hard: the step asks for Z5 power or more, so a heart in Z5 is the plan and no warning (Eric, Dec 21)
  */
-export function hrCluster(ride, aim = -1, { band = null, hard = false } = {}) {
+export function hrCluster(ride      , aim         = -1, { band = null, hard = false }                                                         = {}) {
   if (band) aim = midZone(band, ride.maxHr, HR_ZONES);
   const lastZone = HR_ZONES.length - 1;
   const calm = hard || aim === lastZone;
@@ -218,11 +219,11 @@ export function hrCluster(ride, aim = -1, { band = null, hard = false } = {}) {
  * says so in words, because an indoor bike may send no speed: "no sensor", never a made-up 0.
  */
 export function coreStrip(ride) {
-  const v = (x, unit, digits = 0) => (Number.isFinite(x) && x > 0 ? { text: x.toFixed(digits), unit } : null);
+  const v = (x, unit, digits = 0) => (Number.isFinite(x) ? { text: shown(x, digits), unit } : null); // still legs read 0, as on every other view
   return [
-    { key: 'power', label: 'power', ...(v(ride.last.watts === null ? null : ride.smooth.v, 'W') ?? { text: '--', unit: 'W' }) },
-    { key: 'hr', label: 'heart', ...(v(ride.last.hr, 'bpm') ?? { text: '--', unit: 'bpm', missing: 'no strap' }) },
-    { key: 'rpm', label: 'cadence', ...(v(ride.last.rpm, 'rpm') ?? { text: '--', unit: 'rpm', missing: ride.last.rpm === null ? 'no sensor' : undefined }) },
-    { key: 'mph', label: 'speed', ...(v(ride.last.mph, 'mph', 1) ?? { text: '--', unit: 'mph', missing: ride.last.mph === null ? 'no sensor' : undefined }) },
+    { key: 'power', label: 'power', ...(v(ride.last.watts === null ? null : ride.smooth.v, 'W') ?? { text: NONE, unit: 'W' }) },
+    { key: 'hr', label: 'heart', ...(v(beats(ride.last.hr), 'bpm') ?? { text: NONE, unit: 'bpm', missing: 'no strap' }) },
+    { key: 'rpm', label: 'cadence', ...(v(ride.last.rpm, 'rpm') ?? { text: NONE, unit: 'rpm', missing: ride.last.rpm === null ? 'no sensor' : undefined }) },
+    { key: 'mph', label: 'speed', ...(v(ride.last.mph, 'mph', 1) ?? { text: NONE, unit: 'mph', missing: ride.last.mph === null ? 'no sensor' : undefined }) },
   ];
 }

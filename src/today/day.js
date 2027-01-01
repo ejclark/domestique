@@ -3,13 +3,14 @@
  * one shape; this file sorts them, picks the one that leads, and says why. It never asks what kind of system an item is.
  *
  * An item: { id, icon, name, when, min, sub, aim, why, pic, go, done, past, busy, lend }
- *   id, name  required. icon: a key of draw.js ICONS (an unknown one draws a dot)
+ *   id, name  required. icon: a key of draw.ts ICONS (an unknown one draws a dot)
  *   when      minutes after midnight, or null: it has no time of its own today
  *   min       how long, in minutes, or null
  *   sub, aim  one short line each: what it is, what to aim for
  *   why       [{ icon, text }]: its own reasons, facts only
- *   pic       { body?, first?, wide?, cap? }: SVG strings (draw.js places them) and a caption for wide
+ *   pic       { body?, first?, wide?, cap? }: SVG strings (draw.ts places them) and a caption for wide
  *   go        { label, href }: the one thing to press. Only an item with go can lead
+ *   other     { label, href }: what they can press in its place, drawn quieter; or null
  *   short     its name in a tight spot (the foot of one thing); name when left out
  *   done      finished today; past: over before the day began, in words ("last night"), or false; busy: takes the time, nothing to press
  *   until     for busy: when it ends, in minutes after midnight, or null
@@ -39,18 +40,17 @@ export function leadOf(items, now) {
 
 /**
  * The whole day.
- * @param {{now: number}} ctx now: minutes after midnight; the rest is whatever the systems read
- * @param {{id: string, items: (ctx: object) => object[]}[]} systems
- * @returns {{items: object[], lead: object|null, failed: string[]}} failed: systems that threw or sent nothing usable
+ * @param ctx now: minutes after midnight; the rest is whatever the systems read
+ * @returns failed: systems that threw or sent nothing usable
  */
-export function dayOf(ctx, systems) {
+export function dayOf(ctx               , systems                                                )                                                       {
   const failed = [];
   const items = systems.flatMap((s) => {
     try {
       const out = s.items(ctx) ?? [];
       const good = out.filter(isItem);
       if (good.length < out.length) failed.push(s.id);
-      return good.map((x) => ({ when: null, min: null, sub: '', aim: '', why: [], pic: null, go: null, done: false, past: false, busy: false, lend: null, ...x }));
+      return good.map((x) => ({ when: null, min: null, sub: '', aim: '', why: [], pic: null, go: null, other: null, done: false, past: false, busy: false, lend: null, ...x }));
     } catch {
       failed.push(s.id);
       return [];
@@ -83,7 +83,7 @@ export function reasons(item, items, now) {
 }
 
 /** Its time in words: "now" when it leads and is due, "any time", "6:00 AM". */
-export function whenText(item, { lead = null, now = 0 } = {}) {
+export function whenText(item, { lead = null, now = 0 }                               = {}) {
   if (item.past) return item.past;
   if (item.when == null) return item.done ? '' : 'any time';
   if (item === lead && !item.done && item.when <= now + SOON) return 'now';

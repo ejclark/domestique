@@ -107,7 +107,7 @@ test('zones: without a threshold it takes three zones, by % of max', () => {
   // 155 bpm is 82% of 190 (Z4), 100 W Z1: three apart; 145 bpm (76%, Z3) only two
   assert.equal(zoneDisagreement({ ...base, samples: blocksOf(Array(5).fill([100, 155])) }).byThreshold, false);
   assert.equal(zoneDisagreement({ ...base, samples: blocksOf(Array(5).fill([100, 145])) }), null);
-  // a threshold at or over max is not used (zones.js rule)
+  // a threshold at or over max is not used (zones.ts rule)
   assert.equal(zoneDisagreement({ ...base, lthr: 190, samples: blocksOf(Array(5).fill([100, 145])) }), null);
 });
 

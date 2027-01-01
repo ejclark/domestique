@@ -3,8 +3,8 @@
  */
 import { normal } from '../talk.js';
 
-/** "What went wrong?" is asked once in this long, and an answer to it comes within WHY_MS. */
-const WHY_AGAIN_MS = 300000;
+/** "What went wrong?" is asked once in this long, which is once a workout (asked every five minutes it was one more thing to be cross about, Dec 30), and an answer to it comes within WHY_MS. */
+const WHY_AGAIN_MS = 1800000;
 export const WHY_MS = 15000;
 export const WHY_LINE = 'What went wrong?';
 
@@ -16,8 +16,8 @@ export const unhappy = (text) => UNHAPPY.test(normal(text));
 
 /** Methods of Buddy; `this` is the buddy. */
 export const why = {
-  /** Plainly unhappy: asked about once the weight is down. @returns {boolean} */
-  askWhy(text, t) {
+  /** Plainly unhappy: asked about once the weight is down. */
+  askWhy(text, t)          {
     if (!unhappy(text) || this.mode !== 'lift') return false;
     if (t - (this.whyAt ?? -Infinity) < WHY_AGAIN_MS) return false;
     this.whyAt = t;
@@ -25,8 +25,8 @@ export const why = {
     return true;
   },
 
-  /** The good moment for it: the weight is down, they have their breath, and nobody is saying anything. @returns {boolean} asked */
-  asksWhy(t) {
+  /** The good moment for it: the weight is down, they have their breath, and nobody is saying anything. @returns asked */
+  asksWhy(t)          {
     if (t - this.whyAt > WHY_AGAIN_MS || this.hush) return (this.whyDue = false);
     const landed = !this.rest || t - this.rest.at > (this.rest.land ?? 0) + 3000;
     if (this.session.phase === 'set' || !landed || this.session.stillFrom !== null || this.queue.length || !this.idle(t) || t - this.wordsAt < 1500) return false;

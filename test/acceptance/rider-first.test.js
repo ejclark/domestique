@@ -132,7 +132,8 @@ test('lines nobody answered go along with the next question, once', async () => 
 
 test('hush: the phone stops, what was queued is dropped, and the next line still plays', () => {
   let t = 0; const timers = []; const said = []; let cancels = 0;
-  class U { constructor(x) { this.text = x; } }
+  class U {
+                     constructor(x) { this.text = x; } }
   const sp = createSpeaker({ synth: { speak: (u) => { said.push(u); u.onstart(); }, cancel: () => { cancels += 1; } }, Utterance: U, now: () => t, setTimer: (fn, ms) => timers.push([t + ms, fn]), clearTimer: () => {}, onGone: () => {} });
   sp.hush(); assert.equal(cancels, 0, 'nothing playing, nothing to stop');
   sp.say('a long line', 1); sp.say('waits', 2); sp.hush(); said[0].onerror({ error: 'interrupted' }); assert.ok(cancels >= 1);

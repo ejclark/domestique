@@ -1,7 +1,7 @@
 /**
  * The body around the bones: outlines for every part of the figure, built
- * from the joints that figure.js joints() solved and nothing else. A look
- * (figure-ink.js) decides how an outline is painted; it never gets to move a
+ * from the joints that figure.ts joints() solved and nothing else. A look
+ * (figure-ink.ts) decides how an outline is painted; it never gets to move a
  * joint, because it is only handed points that are already placed. Each part
  * comes back as a closed list of points in the 200-wide view box.
  *

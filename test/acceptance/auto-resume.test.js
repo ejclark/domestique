@@ -1,7 +1,7 @@
 /**
  * The rider's questions about a pause that ends by itself (Eric, Dec 22: "when I'm sitting at a 2 minute stoplight
  * ... my averages numbers aren't going down", and an auto resume "just as like a safety layer").
- * Every ride here is ridden second by second through the app's own parts, as app.js tick does it.
+ * Every ride here is ridden second by second through the app's own parts, as app.ts tick does it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,9 +25,11 @@ const RIDING = { watts: 180, hr: 150, rpm: 88 };
 const PEDALING = (i) => ({ ...RIDING, watts: 180 + (i % 3) - 1 });
 const STILL = { watts: 0, hr: 110, rpm: null };
 
-/** A ride on the app's own parts: the order and the calls of app.js tick, togglePause and watchPause. */
+/** A ride on the app's own parts: the order and the calls of app.ts tick, togglePause and watchPause. */
 class Rig {
-  constructor({ plan = null } = {}) {
+                                                                                                                        
+                                                                
+  constructor({ plan = null }                 = {}) {
     this.now = T0;
     this.said = [];
     this.coach = new Coach({ mode: 'power', low: 160, high: 200 });

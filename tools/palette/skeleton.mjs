@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * The bones of a proven icon, for our brush to go over (docs/palette.md, "A new icon"): reads one svg of lines (Lucide, ISC license) and prints its strokes as points on
- * the 24 by 24 grid, fewer and rounder than they came, ready to be pasted into ICONS in marks.mjs. Bones, not a drawing: most have to lose a stroke or two before a broad brush fits.
- *   node tools/palette/skeleton.mjs <file.svg>
+ * the 24 by 24 grid, fewer and rounder than they came, ready to be pasted into ICONS in marks.mts. Bones, not a drawing: most have to lose a stroke or two before a broad brush fits.
+ *   node tools/palette/skeleton.mts <file.svg>
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -50,8 +50,8 @@ export function fewer(pts, off = 0.12) {
   pts.forEach((p, i) => { const q = l < 1e-6 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / l; if (q > far) { far = q; k = i; } });
   return far <= off ? [a, b] : [...fewer(pts.slice(0, k + 1), off).slice(0, -1), ...fewer(pts.slice(k), off)];
 }
-/** Every stroke of an svg made of lines. @param {string} svg */
-export function skeleton(svg) {
+/** Every stroke of an svg made of lines. */
+export function skeleton(svg        ) {
   const out = [];
   for (const [, tag, own] of svg.matchAll(/<(path|line|circle|rect|polyline|polygon)\b([^>]*)/g)) {
     const g = (k, or = 0) => { const m = new RegExp(`\\s${k}="([^"]*)"`).exec(own); return m ? (k === 'd' || k === 'points' ? m[1] : Number(m[1])) : or; };

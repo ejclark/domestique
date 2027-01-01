@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * One version of the lifter beside another, drawn the way a graphics card draws him: the card's own shader bends the skin (quality "laptop"
- * in stage.js), where our films and still pictures bend it in the page. For a change to his body or skin. It opens a browser, so in a cloud
+ * in stage.ts), where our films and still pictures bend it in the page. For a change to his body or skin. It opens a browser, so in a cloud
  * job GitHub runs it (docs/look.md):
- *   node tools/look/ask.mjs run tools/lifter3d/card-pair.mjs "{out}" <sha before> [lift,lift]
+ *   node tools/look/ask.mts run tools/lifter3d/card-pair.mts "{out}" <sha before> [lift,lift]
  * Writes <lift>-<old|new>-<0..3>.png: the start of a rep, on the way, the far end, on the way back.
  */
 import { execFileSync } from 'node:child_process';

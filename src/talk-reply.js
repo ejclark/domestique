@@ -4,7 +4,7 @@
  * minute while the report said 1.7 seconds. So this keeps three things in one place:
  * - the answer being given, and, cut off before he got anything out of it, the answer owed: said again once, when he is done;
  * - the wait he felt: from his last word to an answer he could hear, or to none at all, for the report (`answered` lines);
- * - what to show for it, on the thing he used: the microphone's icon for a word, Coach for a tap (gear.js, talk-ui.js).
+ * - what to show for it, on the thing he used: the microphone's icon for a word, Coach for a tap (gear.ts, talk-ui.ts).
  * Pure but for what is handed in: no DOM, no voice.
  */
 import { speechMs } from './director.js';
@@ -19,8 +19,9 @@ export const OWED_MS = 15000;
 export const NOTED_MS = 2500;
 
 export class Reply {
-  /** @param {{trace?: Function, now?: () => number, setTimer?: Function}} o */
-  constructor({ trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms) } = {}) {
+                                                                                                                         
+                                             
+  constructor({ trace = () => {}, now = () => Date.now(), setTimer = (f, ms) => setTimeout(f, ms) }                                                              = {}) {
     Object.assign(this, { trace, now, setTimer });
     this.start();
   }
@@ -32,16 +33,16 @@ export class Reply {
     this.notedAt = -Infinity;
   }
 
-  /** Said or tapped for the coach. Going on before an answer moves the start: he waits from his last word. @param {number} from @param {'voice'|'tap'} by */
-  asked(from, by) {
+  /** Said or tapped for the coach. Going on before an answer moves the start: he waits from his last word. */
+  asked(from        , by               ) {
     this.last = from;
     if (this.wait && !this.wait.cuts) this.wait.from = Math.max(this.wait.from, from);
     else this.wait ??= { from, by, cuts: 0 };
     if (this.wait.by !== 'tap') this.wait.by = by; // the room going on doesn't move the light from the button he used
   }
 
-  /** Nothing will be said to it. @param {'noted'|'not for the coach'|'no answer'} why moved on, he stopped it: the other two in the report */
-  none(why) {
+  /** Nothing will be said to it. @param why moved on, he stopped it: the other two in the report */
+  none(why                                         ) {
     if (why === 'noted') this.notedAt = this.now();
     if (this.owed) return; // the answer before it is still to come
     this.over({ none: why });
@@ -53,18 +54,18 @@ export class Reply {
     if (wait) this.trace('answered', { ms: Math.max(0, (how.at ?? this.now()) - wait.from), by: wait.by, cuts: wait.cuts, none: how.none });
   }
 
-  /** The voice has an answer. @param {string} text @param {{by?: 'voice'|'tap', again?: boolean}} [o] again: it was owed */
-  given(text, { by = this.wait?.by ?? 'voice', again = false } = {}) {
+  /** The voice has an answer. @param o again: it was owed */
+  given(text        , { by = this.wait?.by ?? 'voice', again = false }                                        = {}) {
     const g = (this.giving = { text, by, again, at: this.now() });
     this.owed = null;
     this.setTimer(() => { if (!g.cut) this.over({ at: g.at }); }, Math.min(HEARD_MS, speechMs(text)));
   }
 
   /**
-   * The voice was stopped in this line. @param {string|null} text @param {{stop?: boolean}} [o] stop: he told it to
-   * @returns {boolean} is he owed it?
+   * The voice was stopped in this line. @param o stop: he told it to
+   * @returns is he owed it?
    */
-  cut(text, { stop = false } = {}) {
+  cut(text             , { stop = false }                   = {})          {
     const g = this.giving;
     if (!g || g.text !== text) return false;
     this.giving = null;
@@ -77,8 +78,8 @@ export class Reply {
     return true;
   }
 
-  /** Take the answer owed, to say it again: once. @returns {{text: string, by: string}|null} */
-  again() {
+  /** Take the answer owed, to say it again: once. */
+  again()                                  {
     const { owed } = this;
     this.owed = null;
     if (owed && this.now() - owed.at < OWED_MS) return owed;
@@ -102,10 +103,9 @@ export class Reply {
 
   /**
    * One signal, worked out and never kept, so no light can get stuck.
-   * @param {{asking: boolean, waiting: boolean, speaking: boolean, by?: string}} s asking: Claude has it; waiting: the answer waits for its turn
-   * @returns {{sign: 'working'|'answering'|'noted'|null, by: 'voice'|'tap'}}
-   */
-  signal({ asking, waiting, speaking }) {
+   * @param s asking: Claude has it; waiting: the answer waits for its turn
+   * */
+  signal({ asking, waiting, speaking }                                                                     )                                                                {
     if (this.giving && !speaking && this.now() - this.giving.at > HEARD_MS) this.giving = null; // said to its end
     const by = this.owed?.by ?? this.giving?.by ?? this.wait?.by ?? 'voice';
     if (this.giving) return { sign: 'answering', by };

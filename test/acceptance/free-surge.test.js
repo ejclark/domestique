@@ -4,7 +4,7 @@
  * a free ride near max at its steady power still hears "ease"; and once near
  * max lets go the coached row asks for no push the voice holds back.
  *
- * Answer keys worked out from the stated rule (heart-guard.js freeEffort:
+ * Answer keys worked out from the stated rule (heart-guard.ts freeEffort:
  * last 20 s at 106%+ of FTP and 15%+ of FTP over the median of 6 to 1 min
  * ago; held down to 100%; "easing" for 120 s after), not from a run.
  */

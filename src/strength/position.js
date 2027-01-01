@@ -2,11 +2,12 @@
  * Practice the position (strength.html#position-split-squat): getting into a lift, holding its two ends and getting out again, on its own, before any reps. The
  * lifter makes one move and holds it; "next", said or pressed, goes on. A lift with one foot in front has four rounds: empty hands, then the dumbbells, and the same with the other foot; the hip thrust has one, with empty hands.
  * Nothing is counted, timed or saved, and the app says nothing aloud. This file is the lesson without a page: the steps, their words and what a word does.
- * The moves are ../lifter3d/way-in/lesson.js, the page is position-ui.js.
+ * The moves are ../lifter3d/way-in/lesson.ts, the page is position-ui.ts.
  */
 
 const LEFT = { front: 'left', back: 'right' }, RIGHT = { front: 'right', back: 'left' };
 /** @typedef {{front: string, back: string, bells: boolean}} Round front: the foot in front */
+                                                                  
 /** Empty hands first: kneeling with nothing to hold is the safest way in, and it is how they find how long their step is. */
 const FEET = [{ ...LEFT, bells: false }, { ...LEFT, bells: true }, { ...RIGHT, bells: false }, { ...RIGHT, bells: true }];
 
@@ -48,12 +49,12 @@ export const teaches = (lift) => Object.hasOwn(LESSONS, lift ?? '');
 const repIn = (at) => stepsOf(at).findIndex((s) => s.part === LESSONS[at.lift].rep);
 export const partOf = (at) => (at.step < repIn(at) ? 'in' : 'rep');
 
-/** Where they are. @param {string} lift @returns {{lift: string, round: number, step: number}} */
-export const begin = (lift) => ({ lift, round: 0, step: 0 });
+/** Where they are. */
+export const begin = (lift        )                                              => ({ lift, round: 0, step: 0 });
 export const roundOf = (at) => LESSONS[at.lift].rounds[at.round];
 export const stepsOf = (at) => LESSONS[at.lift].steps(roundOf(at));
-/** After a word or a button: { ...where they are now, play: the move starts over }, or null: they are done. @param {'next'|'again'|'back'|'done'|'in'|'rep'|number} what in, rep: the start of that part, the same foot in front; a number: that step of this round */
-export function after(at, what) {
+/** After a word or a button: { ...where they are now, play: the move starts over }, or null: they are done. @param what in, rep: the start of that part, the same foot in front; a number: that step of this round */
+export function after(at, what                                                ) {
   const n = stepsOf(at).length, { rounds } = LESSONS[at.lift], first = rounds.findIndex((r) => r.front === rounds[at.round].front), to = (round, step) => ({ lift: at.lift, round, step, play: true });
   if (what === 'done') return null;
   if (what === 'again') return to(at.round, at.step);
@@ -75,8 +76,8 @@ export function nextWords(at) {
 /** The round, in one line. */
 export const roundWords = (at) => { const { front, bells } = roundOf(at), hands = bells ? 'with dumbbells' : 'empty hands'; return front ? `${cap(front)} foot in front, ${hands}` : cap(hands); };
 /** Is the lifter the other way round? */
-/** Does one step grow out of the other, so that it is one unbroken move? Else the picture melts into the next one: he never jumps. @param {boolean} whole the first one was played to its end */
-export const flows = (from, to, whole) => { const next = after(from, 'next'); return Boolean(whole && next && next.round === to.round && next.step === to.step && mirrored(from) === mirrored(to)); };
+/** Does one step grow out of the other, so that it is one unbroken move? Else the picture melts into the next one: he never jumps. @param whole the first one was played to its end */
+export const flows = (from, to, whole         ) => { const next = after(from, 'next'); return Boolean(whole && next && next.round === to.round && next.step === to.step && mirrored(from) === mirrored(to)); };
 export const mirrored = (at) => roundOf(at).front !== LESSONS[at.lift].first;
 
 /** Words before and after the one that counts. */
@@ -90,8 +91,8 @@ const WORDS = {
   done: ['done', "i'm done", 'stop', 'close', "that's it", 'finished'],
 };
 const BY = new Map(Object.entries(WORDS).flatMap(([k, list]) => list.map((w) => [w, k])));
-/** What a line asks for, or null. The whole line has to be it: a television or a phone call says "next" inside a sentence all the time. @param {string} text */
-export function asksFor(text) {
+/** What a line asks for, or null. The whole line has to be it: a television or a phone call says "next" inside a sentence all the time. */
+export function asksFor(text        ) {
   const line = String(text).toLowerCase().replace(/[’]/g, "'").replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
   return BY.get(line) ?? BY.get(line.replace(POLITE, '').trim()) ?? null;
 }

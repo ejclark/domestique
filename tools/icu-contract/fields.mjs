@@ -1,8 +1,8 @@
 /**
- * The intervals.icu fields Domestique's reader (src/icu.js) relies on, per
+ * The intervals.icu fields Domestique's reader (src/icu.ts) relies on, per
  * endpoint, with the type it reads. Pinned to the fixtures in
- * test/fixtures/icu/ by test/icu-fixtures.test.js, and compared with the live
- * API's shapes by tools/icu-contract/shape.mjs. When icu.js starts reading a
+ * test/fixtures/icu/ by test/icu-fixtures.test.ts, and compared with the live
+ * API's shapes by tools/icu-contract/shape.mts. When icu.ts starts reading a
  * new field, add it here and to the fixture in the same commit.
  *
  * optional: the app copes when it is absent (e.g. `_note` only rides on

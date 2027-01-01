@@ -1,4 +1,4 @@
-/** The rehearsal's own arithmetic (tools/rehearse/first-lift-faults.mjs): does it see a wrong record, and stay quiet about a right one? */
+/** The rehearsal's own arithmetic (tools/rehearse/first-lift-faults.mts): does it see a wrong record, and stay quiet about a right one? */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

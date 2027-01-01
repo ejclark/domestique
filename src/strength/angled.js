@@ -4,16 +4,16 @@
  * things to get right: the elbows open out, and the weights go up over the
  * shoulders. The side view can only show the second.
  *
- * It is the same arm the side view draws (card.js jointsOf), so nothing here
+ * It is the same arm the side view draws (card.ts jointsOf), so nothing here
  * decides how the lift is done. A lift asks for this view with `angled` in its
  * move file. Original art: no face, no brand's dumbbell.
  */
 import { rad, SEG } from './figure.js';
 import { jointsOf, repPhase, toSvg, esc, PIC } from './card.js';
 import { smooth } from './anatomy.js';
-import { brush, press, path } from './ink-brush.js';
+import { brush, press, path, solid } from './ink-brush.js';
 import { wake } from './ink-cloth.js';
-import { camera, hull, ring, ball, joined, solid, tube, between } from './solid.js';
+import { camera, hull, ring, ball, joined, tube, between } from './solid.js';
 
 /** The picture's height (it is PIC wide). */
 export const ANGLED_H = 200;
@@ -104,7 +104,7 @@ function fist(cam, at, o) {
 
 /** The bench: a padded board and its two feet, long way on. */
 function benchOf(cam, { x0, x1, y, incline = 0, hinge = x0 }, onFloor = []) {
-  const box = (a, b, w, top, low, c, more) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
+  const box = (a, b, w, top, low, c, more ) => path(hull([a, b].flatMap((x) => [-w, w].flatMap((z) => [top, low].map((v) => cam.at([x, v, z]))))), c, more);
   const post = (x, top = y) => [box(x - 1.6, x + 1.6, 1.8, top + 6, FLOOR, 'far'), box(x - 3, x + 3, 30, FLOOR - 4, FLOOR, 'far', { stroke: 'bg', sw: 1.6, under: true })];
   // the floor in square mats, lines running the same way as the bench: both are level, so the bench reads as level too
   const tile = (a, b) => ({ k: 'line', pts: [cam.at([a[0], FLOOR, a[1]]), cam.at([b[0], FLOOR, b[1]])], w: 1, c: 'rule', o: 0.45 });
@@ -275,12 +275,12 @@ function armInk(cam, A) {
 
 /**
  * The picture as primitives in a PIC x ANGLED_H box, or null for a lift that has no such view.
- * @param {object} move @param {number|string} at the moment: 0..1 of the way down, or a card's name
- * @param {{sec?:number, phase?:(s:number)=>number, stand?:object, marks?:Function, beside?:Function, under?:Function, gate?:boolean}} when
+ * @param at the moment: 0..1 of the way down, or a card's name
+ * @param when
  *   only: 'body' leaves out the bench, the floor and the frame; arms: (o) => { shoulder, elbow, wrist } to place the arms, with tip for an empty hand or axis (and fade) for a dumbbell;
  *   for a moving picture: the second, and where the rep is at a second; stand: another place for the camera; marks, beside and under: more to draw, over the lifter, between the body and the arms, or on the floor; gate: the marks at the height to reach
  */
-export function angledView(move, at, { sec = null, phase = null, stand = {}, marks = null, beside = null, under = null, gate = true, only = null, arms = null } = {}) {
+export function angledView(move       , at               , { sec = null, phase = null, stand = {}, marks = null, beside = null, under = null, gate = true, only = null, arms = null }                                                                                                                                                     = {}) {
   const told = move.angled;
   const j = jointsOf(move, at);
   if (!told || !(j.near.z || arms)) return null;
@@ -327,7 +327,7 @@ export function angledView(move, at, { sec = null, phase = null, stand = {}, mar
 }
 
 /** The view as an SVG string; '' for a lift that has none. */
-export function angledSvg(move, at, when) {
+export function angledSvg(move, at, when ) {
   const prims = angledView(move, at, when);
   return prims ? `<svg class="st-fig" data-drawn="1" viewBox="0 0 ${PIC} ${ANGLED_H}" role="img" aria-label="${esc(`${move.name}, seen from the feet`)}" font-family="Manrope, ui-sans-serif, system-ui, sans-serif">${prims.map(toSvg).join('')}</svg>` : '';
 }

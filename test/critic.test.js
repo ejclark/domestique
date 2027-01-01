@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atTheDoor, check, filesOf, fingerprint, links, owed, receipts, stops } from '../tools/critic/gate.mjs';
-import { alike, changed, closest, glances, LIFT_LIKE, modeFor, needed, readAnswer, saidAlike, sawTheControl, settles, signature, stills, stoodAlike, tally } from '../tools/critic/critic.mjs';
+import { alike, changed, closest, glances, heldTo, LIFT_LIKE, modeFor, newOnes, needed, readAnswer, redrawn, saidAlike, share, shotsOf, sawTheControl, settles, signature, stills, stoodAlike, tally, touched } from '../tools/critic/critic.mjs';
 import { bonesPrompt, glancePrompt, LOOKS, looksPrompt, recheckPrompt, talkPrompt } from '../tools/critic/looks.mjs';
 import { codeHash } from '../tools/critic/walk.mjs';
 import { toText } from '../tools/critic/text.mjs';
@@ -14,7 +14,7 @@ import { toText } from '../tools/critic/text.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 /** A tiny site: one judged page, one that needs no judge. */
-function site({ rows = [], pages = {}, files = {} } = {}) {
+function site({ rows = [], pages = {}, files = {} }                                           = {}) {
   const root = mkdtempSync(join(tmpdir(), 'critic-'));
   const put = (f, t) => { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); };
   put('lift.html', '<link rel="stylesheet" href="lift.css"><script type="module" src="src/a.js?v=1"></script><section id="live"></section>');
@@ -33,7 +33,7 @@ const judged = { id: 'K-1', page: 'lift.html', kind: 'full', stops: [] };
 const reasons = (root) => check(root).map((r) => r.why);
 
 test('at the door (CI, the push tool) no judged page ships without a critic having looked at this very version', { skip: !atTheDoor() && 'only where something ships: CI, or tools/ci/push.mjs' }, () => {
-  assert.deepEqual(stops(check(ROOT)).map((r) => r.why), [], 'node tools/critic/critic.mjs says what to do');
+  assert.deepEqual(stops(check(ROOT)).map((r) => r.why), [], 'node tools/critic/critic.mts says what to do');
 });
 
 test('a held draft may owe a reading and nothing else: only the pages the workflow names wait, and with none named all of it stops (ADR 0110)', () => {
@@ -135,7 +135,7 @@ test('the glance reader has to report the picture we spoilt on purpose', () => {
 
 test('cost: the same walk is free, a change after a whole reading costs one reader, the fourth change a whole reading again', () => {
   const row = (id, kind, walk) => ({ id, page: 'p', kind, walk, looks: 'l' });
-  const at = (rows, walk, full) => modeFor(rows, 'p', { walk, looks: 'l' }, full).kind;
+  const at = (rows, walk, full ) => modeFor(rows, 'p', { walk, looks: 'l' }, full).kind;
   assert.equal(at([], 'a'), 'full');
   assert.equal(at([row('K-1', 'full', 'a')], 'a'), 'same');
   assert.equal(at([row('K-1', 'full', 'a')], 'b'), 'recheck');
@@ -225,6 +225,46 @@ test('two walks of the same lifting page show the same: a clock and a flash asid
   assert.equal(saidAlike(walk('20 lb', '0:14  IT SAYS: Go.\n0:15  IT SAYS: Go.'), walk('20 lb', '0:14  IT SAYS: Go.')), false, 'said once instead of twice');
 });
 
+test('cost: a page judged by size is read whole again when much of it changed, not at every fourth change', () => {
+  const row = (id, kind, walk) => ({ id, page: 'p', kind, walk, looks: 'l' });
+  const rows = [row('K-1', 'full', 'a'), row('K-2', 'recheck', 'b'), row('K-3', 'recheck', 'c'), row('K-4', 'recheck', 'd')];
+  const at = (percent) => modeFor(rows, 'p', { walk: 'e', looks: 'l' }, false, undefined, (whole) => { assert.deepEqual(whole.map((r) => r.id), ['K-1']); return percent; }).kind;
+  assert.equal(at(3), 'recheck');
+  assert.equal(at(40), 'full');
+  assert.equal(at(Infinity), 'full', 'no walk kept of any whole reading');
+  const seen = (...phrases) => phrases.map((x, i) => `0:0${i}  ON SCREEN NOW (new): ${x}`).join('\n');
+  assert.equal(share(seen('Warm-up', '128 W'), seen('131 W', 'Warm-up')), 0, 'the legs are no change');
+  assert.equal(share(seen('Warm-up', 'Pause'), seen('Warm-up', 'Stop')), 50);
+  assert.deepEqual(newOnes(seen('Warm-up', '128 W'), seen('131 W', 'Warm-up | Stop')), ['ON SCREEN NOW (new): Warm-up | Stop']);
+});
+
+test('cost: the reader of a change opens the pictures that changed and their neighbours', () => {
+  const walk = (looks) => looks.map((look, i) => ({ who: 'PICTURE', what: `${String(i + 1).padStart(2, '0')}.png`, look: look.repeat(16) }));
+  const was = shotsOf(walk([...'abcdefghij'])), now = walk([...'abcdXfghij']);
+  const text = now.map((r, i) => `0:0${i}  IT SAYS: ${i}\n0:0${i}  PICTURE: ${r.what} (why)`).join('\n');
+  assert.deepEqual(touched(now, was, text, []), ['04.png', '05.png', '06.png']);
+  assert.deepEqual(touched(now, was, text, ['IT SAYS: 0']), ['01.png', '02.png', '04.png', '05.png', '06.png'], 'and the one beside a new line');
+  assert.equal(touched(now, undefined, text, []).length, 10, 'all, when nobody knows what it showed before');
+  assert.equal(touched(walk([...'abcdefghij']), was, text, []).length, 10, 'all, when no picture explains the change');
+  assert.equal(touched(walk([...'aXcdXfgXij']), was, text, []).length, 10, 'all, when most would be opened anyway');
+  assert.deepEqual(redrawn(now, was), ['05.png']);
+  assert.deepEqual(redrawn(now, undefined), []);
+  const p = recheckPrompt({ as: 'lift', dir: '/d', pictures: ['04.png'], alike: 36, redrawn: ['05.png'], out: '/o', before: [] });
+  assert.match(p, /36 more pictures/);
+  assert.match(p, /drew 05\.png differently/, 'a number gone pale was found and called slow, and slow holds nothing back (Dec 29)');
+});
+
+test('a page judged by size gets one reader only when that reader can be told which pictures changed', () => {
+  const was = '0:01  ON SCREEN NOW: Warm-up | Pause', texts = { old: '0:01  ON SCREEN NOW: Other | Words', now: was };
+  const row = (id, shots ) => ({ id, talk: 't', looks: 'l', shots });
+  const to = (rows, bySize) => heldTo(rows, { kept: (id) => texts[id] ?? null, sig: { talk: 't', looks: 'new' }, text: was, heard: was, ride: true, bySize });
+  const told = to([row('old', ['a']), row('now', ['a', 'b'])], true);
+  assert.deepEqual([told.kind, told.of.id], ['recheck', 'now']);
+  assert.deepEqual(to([row('old', ['a']), row('now')], true), { kind: 'full', of: undefined }, 'the nearest reading kept no picture hashes: a reader nobody told called a planted fault small (Dec 30)');
+  assert.equal(to([row('now', [])], true).kind, 'full', 'an empty list tells no more than none');
+  assert.equal(to([row('now')], false).kind, 'recheck', 'the lifting page keeps its whole reading at every fourth change');
+});
+
 test('a line gone before it can be read is a change', () => {
   const walk = (s) => `0:10  GONE AGAIN: "Down to your chest" after ${s} s`;
   assert.equal(stoodAlike(walk('12'), walk('12.8')), true);
@@ -255,7 +295,7 @@ test('the structure reader gets each place once, and not the pictures where only
 
 test('the gate says which page to run, so the lifting page is not judged by mistake', () => {
   const s = site({ rows: [judged], files: { 'ride.html': '<p>ride</p>' }, pages: { 'ride.html': { judged: 'every push', walk: 'ride' } } });
-  assert.match(reasons(s.root)[0], /no critic has looked at this version of ride\.html.*critic\.mjs --page ride\.html/);
+  assert.match(reasons(s.root)[0], /no critic has looked at this version of ride\.html.*critic\.m[jt]s --page ride\.html/);
   s.done();
 });
 
@@ -264,4 +304,10 @@ test('the progress screen is on the walk now that the start page leads to it', (
   assert.equal(pages['strength.html'].unwalked['progress-sheet'], undefined);
   assert.match(readFileSync(join(ROOT, 'tools/critic/scripts.mjs'), 'utf8'), /tap\('progress-row'\)/);
   assert.doesNotMatch(readFileSync(join(ROOT, 'progress.css'), 'utf8'), /#progress-row[^{]*\{ display: none/);
+});
+
+test('two branches gave two readings the same number: after the merge both still count, and the answers stay with the one that was read', () => {
+  const rows = [{ id: 'K-9', page: 'ride.html', kind: 'recheck', fingerprint: 'a', stops: [{ n: 1 }] }, { id: 'K-9', stop: 1, answer: 'settled' }, { id: 'K-9', page: 'strength.html', kind: 'same', of: 'K-1', fingerprint: 'b' }];
+  const got = receipts(rows.map((r) => JSON.stringify(r)).join('\n'));
+  assert.deepEqual(got.map((r) => [r.page, r.fingerprint, r.answers[1]]), [['ride.html', 'a', 'settled'], ['strength.html', 'b', undefined]]);
 });

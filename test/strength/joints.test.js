@@ -2,7 +2,7 @@
  * Joint limits (round 9): no lift may draw a knee or an elbow bent backward or
  * folded past what a body can do, on any card, rep frame or way-in frame.
  * Eric saw inverted elbows and impossible bends; the shared causes were a bend
- * side set by hand in each move file (now taken from the facing in figure.js
+ * side set by hand in each move file (now taken from the facing in figure.ts
  * joints) and curls folded past the elbow's range. Front views and limbs marked
  * free (raised out of the side view's plane) are skipped.
  */
@@ -17,7 +17,7 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const ang = (u, v) => (Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * 180) / Math.PI;
 /** Degrees of flexion (+ = the way the joint folds) for each knee and elbow of a side-view pose. */
 export function hinges(j) {
-  const out = {};
+  const out        = {};
   for (const s of ['near', 'far']) {
     const n = j[s];
     out[`${s} knee`] = ang(sub(n.knee, j.hip), sub(n.ankle, n.knee)) * j.face;

@@ -1,4 +1,4 @@
-// Layout check (tools/layout/check.mjs): on a Pixel 6 with Chrome's bars, no view clips or overlaps text, and a
+// Layout check (tools/layout/check.mts): on a Pixel 6 with Chrome's bars, no view clips or overlaps text, and a
 // focus view fits one screen (coordinator review, Dec 22: "bpm" ran off the edge, "rpm" across the divider).
 // Runs whenever Chrome is on the machine (CI has it); without Chrome it skips with a reason.
 import test from 'node:test';

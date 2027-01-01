@@ -1,0 +1,279 @@
+{
+ "id": "K-7ce9f559",
+ "page": "ride.html",
+ "at": "2026-12-31",
+ "findings": [
+  {
+   "by": "talk",
+   "moment": "TALK, ride 1, 12:42 to 13:55",
+   "what": "Heart rate climbs from 183 to 188 in the first interval and the coach never mentions it, while in ride 3 it calls 177 near a max of 190 and orders the rider down.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 1
+  },
+  {
+   "by": "talk",
+   "moment": "TALK, ride 3, 10:43, 14:05, 17:24 and 22:46",
+   "what": "43 seconds into an interval set at 190 to 210 watts the coach orders about 150 watts, and never says for how long or when to go back up.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 2
+  },
+  {
+   "by": "looks",
+   "moment": "BEST, end of interval 1, 12:42 to 13:55",
+   "what": "The heart climbs to 188 of a guessed maximum of 190 in the first of five intervals and the coach never mentions it: it only calls the interval on target and sends the rider back to the same watts.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 3
+  },
+  {
+   "by": "bones",
+   "moment": "BONES 8, 02.png",
+   "what": "A ride started without sensors is not kept, although no ride may ever be lost, so afterwards there is no place where it can be found.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 4
+  },
+  {
+   "by": "recheck",
+   "moment": "The menu, 04.png",
+   "what": "The entry for sending feedback is gone from the menu, and no other screen in the walk offers a way to say what was wrong.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 5
+  },
+  {
+   "by": "recheck",
+   "moment": "0:32, the first seconds of the ride",
+   "what": "The target panel first opens with 155–180 W and half a second later changes to 112–150 W, where the version before showed the right target at once.",
+   "hurts": "stops",
+   "seen": "still there since K-190",
+   "was": 6
+  },
+  {
+   "by": "recheck",
+   "moment": "HEARD, 4:41 to 5:00 and 12:22 to 12:42",
+   "what": "The coach says that the power is wrong only 19 to 20 seconds after the rider leaves the target, and in the interval it calls halfway in between without a word about the excess.",
+   "costs": "a ninth of a 3 minute effort ridden too hard, at a heart rate of 176 to 183",
+   "hurts": "slows",
+   "seen": "12:22 'I overcook it: about 35 watts too much'; 12:25 'Halfway, 90 seconds left.' at 253 W; 12:42 'Ease under 240 watts.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "HEARD, 1:12 to 1:31",
+   "what": "The answer buttons vanish 19 seconds before the coach says it heard no answer, and it then blames a phone call that nothing in the walk shows.",
+   "costs": "the rider hears that the question failed when it can no longer be tapped, and doubts the microphone",
+   "hurts": "slows",
+   "seen": "1:12 'GONE: Where are you riding? | [Trainer] | [Road] | [Not now]'; 1:31 'I heard no answer. A call may have the microphone.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "HEARD, 06.png",
+   "what": "The setup says all is set although the coach's voice, the one thing the ride depends on for talking, has not been checked.",
+   "costs": "a voice or microphone that does not work is found out only during the ride",
+   "hurts": "slows",
+   "seen": "'All set. Ride.' above 'Coach's voice  Tap to check'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 0:47, 07.png",
+   "what": "Trainer or road is asked while riding on target, although it is settled before the ride and the coach is to be quiet on target.",
+   "costs": "attention and a reach for the phone in the first minute",
+   "hurts": "slows",
+   "seen": "'Are you on the trainer, or out on the road?' at 133 W, asked for 112 to 150 W"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 6:31 and 14:39",
+   "what": "The coach interrupts a rider on target and a rider at rest with questions that serve the makers of the app, one of them about a class that is nowhere in this ride.",
+   "costs": "breath and attention for nothing the rider gets back",
+   "hurts": "slows",
+   "seen": "'Can you hear the class and me at the same time?'; 'What do you wish you could see or hear from me right now?'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 0:47, 6:31 and 14:39",
+   "what": "The coach's spoken questions are also written out word for word on the ride screen, which was decided against.",
+   "costs": "reading in the middle of a ride",
+   "hurts": "slows",
+   "seen": "ON SCREEN NOW and IT SAYS carry the same sentence: 'Can you hear the class and me at the same time?'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 01.png",
+   "what": "One of the three choices on the first page needs a Claude key, which a new person does not have and is not told how to get.",
+   "costs": "a choice that leads nowhere on the first visit",
+   "hurts": "slows",
+   "seen": "'Talk with the coach ... Needs a Claude key: yours, or one you were given.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 05.png",
+   "what": "Settings shows max heart rate 190, threshold 173 and FTP 200 like known values and does not say there that they are guesses.",
+   "costs": "the person who came to replace guesses cannot see which numbers still are",
+   "hurts": "slows",
+   "seen": "'190', '173' and '200' filled in without a mark, while the page before says 'FTP 200 W and max heart rate 190 are guesses'"
+  },
+  {
+   "by": "recheck",
+   "moment": "GLANCE, 07.png",
+   "what": "Heart rate shows only its zone and never whether that is right for this step, although the Workout view knows a guide for it.",
+   "costs": "one of the two leading numbers leaves the question 'am I right' open",
+   "hurts": "slows",
+   "seen": "'121 ... Z2' without a target mark, while the Workout view says 'guide 118–145'"
+  },
+  {
+   "by": "recheck",
+   "moment": "GLANCE, 32.png",
+   "what": "The chart of the ride has no scale, no target and one brown for everything, so hitting or missing the interval cannot be read from it.",
+   "costs": "the largest drawing after the ride gives no answer",
+   "hurts": "slows",
+   "seen": "brown bars without a number, a line or a name"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 32.png",
+   "what": "Discard looks exactly like Resume and stands right beside it.",
+   "costs": "a tired thumb can go for the wrong one, and it is the one that throws the ride away",
+   "hurts": "slows",
+   "seen": "two white buttons of the same size, 'Resume' and 'Discard'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 01.png",
+   "what": "The way to a ride is called setting up the bike, which sounds like something done once.",
+   "costs": "a person who wants to ride looks for a ride button and finds only a demo by that name",
+   "hurts": "slows",
+   "seen": "'Set up my bike' beside 'Show me a ride'"
+  },
+  {
+   "by": "recheck",
+   "moment": "MOVES, 2:40 to 2:52",
+   "what": "From the last view back to the first takes six taps on the arrow, because the views neither go round nor can be picked directly.",
+   "costs": "about 12 seconds of tapping while riding",
+   "hurts": "slows",
+   "seen": "Data, 'Workout', 'Loop', 'Dial', 'Heart rate', 'Power', 'Overview'"
+  },
+  {
+   "by": "recheck",
+   "moment": "MOVES, 07.png against 15.png",
+   "what": "When the coach asks a question, the time left shrinks, a row of the plan disappears and the heart rate moves up, and all of it jumps back afterwards.",
+   "costs": "the eye has to look for the heart rate again though nothing in the ride changed",
+   "hurts": "slows",
+   "seen": "heart number directly under 'then 7 more steps, 28 min' and higher than under 'then 6 more steps, 25 min'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 17:19, 32.png",
+   "what": "Neither the coach nor the summary says that one of five intervals was finished and how it went against its target.",
+   "costs": "the main result of an interval workout is missing",
+   "hurts": "slows",
+   "seen": "'Ride done. Moderate ride. Check the numbers on screen.'; only '16:15', '140 W', '137 bpm', '16 load'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 8:31",
+   "what": "Two minutes before the first effort the coach recites what the zone is in general instead of what comes: five times 3 minutes.",
+   "costs": "'3 to 8 minutes' leaves the rider wondering how long theirs are",
+   "hurts": "slows",
+   "seen": "'Coming up, zone 5: VO2 max. Hard efforts of 3 to 8 minutes.'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 07.png",
+   "what": "The half-filled circle in the top left corner, by its sign a switch for light and dark, stands on the ride screen although it is set once.",
+   "costs": "a corner of the ride screen and a sign to puzzle over",
+   "hurts": "small",
+   "seen": "the half-black circle left of 'OVERVIEW'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 33.png",
+   "what": "After the ride is saved the app opens the setup for the same very hard workout, with zeroing and a huge start button, and the ride just done is only a small button at the top.",
+   "costs": "one more step to what the person wants now, how it went",
+   "hurts": "small",
+   "seen": "'All set. Ride.' and 'START RIDE' under '16:15 ride saved. [See it]'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BELONGS, 2:31, the Data view",
+   "what": "The ride view carries settings, sensor readings and left/right rows that have no value, in a list that runs far below the screen.",
+   "costs": "scrolling past empty and set-once rows with sweaty hands",
+   "hurts": "small",
+   "seen": "'Left / right now, % --', 'Settings in use (below the screen)', 'Sensors (below the screen)'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 0:31 and 2:53",
+   "what": "The line under the target does not say what opens or what the big number is.",
+   "costs": "a sentence to work out in the first seconds of a ride",
+   "hurts": "small",
+   "seen": "'112–150 W Opens from your big number, too'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 13:55",
+   "what": "The heart's warning gives a number without saying of what, and counts to a maximum that is only a guess as if it were known.",
+   "costs": "a second look, and trust in a limit nobody measured",
+   "hurts": "small",
+   "seen": "'2 to max', while the setup says 'max heart rate 190 are guesses'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 32.png",
+   "what": "Copy report does not say which report or whom it is for.",
+   "costs": "a button a new person cannot use",
+   "hurts": "small",
+   "seen": "'Copy report' beside 'How it went'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 01.png, 02.png and the menu",
+   "what": "One and the same demo has three names in three places.",
+   "costs": "the person wonders whether they are different things",
+   "hurts": "small",
+   "seen": "'Show me a ride', 'No sensors? See a demo', 'Demo'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 02.png",
+   "what": "The row for the coach's voice carries a microphone, the sign for the person's own voice.",
+   "costs": "unclear whether the check is about hearing the coach or being heard",
+   "hurts": "small",
+   "seen": "the microphone beside 'Coach's voice'"
+  },
+  {
+   "by": "recheck",
+   "moment": "TELLS, 01.png",
+   "what": "The slogan is underlined with dots and can be tapped, but does not say what a tap does.",
+   "costs": "a tap out of curiosity",
+   "hurts": "small",
+   "seen": "'Rides beside you. Speaks when it counts.' with a dotted line, listed as a button"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 07.png",
+   "what": "Cadence stands large at the top beside the power, while the heart rate, which should lead, comes only below the list of steps.",
+   "costs": "the eye meets the lesser number first and travels down for the more important one",
+   "hurts": "small",
+   "seen": "'rpm 88' beside '135'; '121' under three rows of steps"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 33.png",
+   "what": "The start button covers the line that says the watts rest on a guess.",
+   "costs": "the reason to doubt the watts is unreadable",
+   "hurts": "small",
+   "seen": "'From a guess: FTP 200 W' cut off by 'START RIDE'"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 10:21 to 10:31",
+   "what": "Between the ten second call and the go there is no spoken countdown of the last seconds.",
+   "costs": "the rider cannot build up in time and is on target only 10 seconds into the interval",
+   "hurts": "small",
+   "seen": "10:21 'Interval 1 of 5 in 10 seconds.', then nothing until 10:31 'Go. 212 to 240 watts.'; 10:41 'On target'"
+  }
+ ]
+}

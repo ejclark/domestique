@@ -17,6 +17,7 @@ export const NEAR = 2;
  *   watch: number|null, reps: number, look: null|'missed'|'split'|'far'|'told'}} Row
  *   i: place in the log; watch: its count, per side for a one-side lift; reps: what Save would keep; look: why to check it
  */
+                                                                                                                                                                                              
 
 /** One-side lifts are logged per side, and the watch may have counted one arm or both: the nearer reading. */
 function perSide(n, ex, logged) {
@@ -25,12 +26,12 @@ function perSide(n, ex, logged) {
 }
 
 /**
- * @param {{ex: string, name: string, kind: string, set: number, of: number, reps: number, told?: boolean, toldReps?: boolean, t: number}[]} log Session.log; t: when the set ended
- * @param {{start: number, sec: number, reps: number|null}[]} sets parseFit().sets
- * @param {number} from when the workout started
- * @returns {{rows: Row[], extra: number}} rows: working sets only; extra: watch sets with reps that fit no set
+ * @param log Session.log; t: when the set ended
+ * @param sets parseFit().sets
+ * @param from when the workout started
+ * @returns rows: working sets only; extra: watch sets with reps that fit no set
  */
-export function matchSets(log, sets, from) {
+export function matchSets(log                                                                                                                                  , sets                                                   , from        )                               {
   const mine = log.map(() => []);
   let extra = 0;
   for (const s of sets) {
@@ -53,16 +54,16 @@ export function matchSets(log, sets, from) {
 
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** Why a set is up for a look, in the lifter's words. @param {Row} r */
-export function lookText(r) {
+/** Why a set is up for a look, in the lifter's words. */
+export function lookText(r     ) {
   if (r.look === 'missed') return `The watch missed it. Planned ${r.logged}.`;
   if (r.look === 'told') return `You said ${r.logged}, the watch counted ${r.watch}.`;
   if (r.look === 'split') return `The watch split it in two, ${r.watch} in all. Planned ${r.logged}.`;
   return `The watch counted ${r.watch}. Planned ${r.logged}.`;
 }
 
-/** The card's top line and the quiet one under it. @param {{rows: Row[], extra: number}} m */
-export function matchText({ rows, extra }) {
+/** The card's top line and the quiet one under it. */
+export function matchText({ rows, extra }                              ) {
   const counted = rows.filter((r) => r.watch !== null).length;
   const look = rows.filter((r) => r.look).length;
   return {
@@ -71,8 +72,8 @@ export function matchText({ rows, extra }) {
   };
 }
 
-/** Each lift with its sets' reps in order, for the sets that need no look. @param {Row[]} rows */
-export function liftLines(rows) {
+/** Each lift with its sets' reps in order, for the sets that need no look. */
+export function liftLines(rows       ) {
   const by = new Map();
   for (const r of rows) by.set(r.ex, [...(by.get(r.ex) ?? []), r]);
   return [...by.values()].map((rs) => ({ name: rs[0].name, reps: rs.map((r) => String(r.reps)).join(', ') }));

@@ -2,19 +2,19 @@
 /**
  * The judge for one clip, picture or page, before the owner sees it (ADR 0090). Plain code first, free; then one fresh helper.
  *
- *   node tools/critic/clip.mjs press.mp4 [row.mp4] --ask "Could you copy this?" [--role set|lesson|rest|start|page|plan] [--topic bench] [--lift db-bench,row] [--real "sourced numbers"]
- *   node tools/critic/clip.mjs rules press.mp4 [--role set]        only the settled rules: free, a second
- *   node tools/critic/clip.mjs record press.mp4 [row.mp4]          check the helper's answer, print the faults worst first, keep the receipt
- *   node tools/critic/clip.mjs answer press.mp4 2 "why he may see it anyway"
- *   node tools/critic/clip.mjs gate press.mp4 [...]                may it go on his TV? exit 1 when not
- *   node tools/critic/clip.mjs show press.mp4 --topic bench [--unseen "why"]   the same door, for the tools that put things on his TV: lets it in and writes down that he has seen it
- *   node tools/critic/clip.mjs again                               what passed an older set of questions and is worth another look
+ *   node tools/critic/clip.mts press.mp4 [row.mp4] --ask "Could you copy this?" [--role set|lesson|rest|start|page|plan] [--topic bench] [--lift db-bench,row] [--real "sourced numbers"]
+ *   node tools/critic/clip.mts rules press.mp4 [--role set]        only the settled rules: free, a second
+ *   node tools/critic/clip.mts record press.mp4 [row.mp4]          check the helper's answer, print the faults worst first, keep the receipt
+ *   node tools/critic/clip.mts answer press.mp4 2 "why he may see it anyway"
+ *   node tools/critic/clip.mts gate press.mp4 [...]                may it go on his TV? exit 1 when not
+ *   node tools/critic/clip.mts show press.mp4 --topic bench [--unseen "why"]   the same door, for the tools that put things on his TV: lets it in and writes down that he has seen it
+ *   node tools/critic/clip.mts again                               what passed an older set of questions and is worth another look
  *
  * .mp4, .webm, .png, .jpg, or .html (a page is opened at 1920 by 1080, pictured and measured). A page's --role says how strict.
  * Same file, same receipt: nothing is judged twice by the same questions. One helper: about 115,000 tokens for one clip, 150,000 for
  * two, and it finds as much in each: so hand over two at a time.
  *
- * With --lift it also prints a second line, for another fresh helper: does the lit muscle sit where a real one does (muscles.mjs)? Once for each new look of the body, not for
+ * With --lift it also prints a second line, for another fresh helper: does the lit muscle sit where a real one does (muscles.mts)? Once for each new look of the body, not for
  * every clip. What it finds is told and kept, and never closes the door: it has been scored on three pictures.
  */
 import { createHash } from 'node:crypto';
@@ -65,7 +65,7 @@ export async function page(file, out, later = []) {
 }
 
 /** Everything plain code can say. */
-async function look(file, dir, role, bits) {
+async function look(file, dir, role, bits ) {
   mkdirSync(dir, { recursive: true });
   let f = null, seen = file;
   if (/\.html$/i.test(file)) { seen = join(dir, 'page.png'); f = await page(file, seen); }
@@ -75,8 +75,8 @@ async function look(file, dir, role, bits) {
   return { r, broken, f };
 }
 
-/** Did the helper look, and what did it find? @param {string} raw @param {{codes: Record<string, string>, control: string|null}} job */
-export function readClip(raw, job) {
+/** Did the helper look, and what did it find? */
+export function readClip(raw        , job                                                       ) {
   let a;
   try { a = JSON.parse(raw); } catch { return { ok: false, why: ['the answer is not JSON'] }; }
   const given = Object.fromEntries(Object.entries(a.codes ?? {}).map(([n, c]) => [n.replace(/\.png$/, ''), c]));
@@ -91,10 +91,10 @@ export function readClip(raw, job) {
   return { ok: !why.length, why, body, findings: findings.map((f) => ({ ...f, layer: layerOf(f.way) })).sort((x, y) => HURTS.indexOf(x.hurts) - HURTS.indexOf(y.hurts) || rank(x) - rank(y)), first: a.first ?? [], knew: a.knew ?? [] };
 }
 
-/** Why may this file not go on his TV? @returns {string[]} */
-export function mayShow(sha, all) {
+/** Why may this file not go on his TV? */
+export function mayShow(sha, all)           {
   const row = all.filter((r) => r.sha === sha && r.findings).at(-1);
-  if (!row) return ['no judge has looked at it: node tools/critic/clip.mjs <file> --ask "<question>"'];
+  if (!row) return ['no judge has looked at it: node tools/critic/clip.mts <file> --ask "<question>"'];
   const answered = new Set(all.filter((r) => r.sha === sha && r.answer).map((r) => r.n));
   return row.stops.filter((s) => !answered.has(s.n)).map((s) => `${s.n}. ${s.what}`);
 }
@@ -135,7 +135,7 @@ function recordOne(file) {
 }
 
 async function main(argv) {
-  const opt = (k, d) => { const i = argv.indexOf(k); return i < 0 ? d : argv.splice(i, 2)[1]; };
+  const opt = (k, d ) => { const i = argv.indexOf(k); return i < 0 ? d : argv.splice(i, 2)[1]; };
   const asks = []; for (let q = opt('--ask'); q !== undefined; q = opt('--ask')) asks.push(q);
   const o = { role: opt('--role', 'page'), topic: opt('--topic', ''), about: opt('--about'), real: opt('--real', '') };
   const facts = (name) => { const p = join(process.env.CLIP_FACTS ?? '/mnt/project-files/domestique/critics/judge/real', `${name}.txt`); return existsSync(p) ? readFileSync(p, 'utf8').trim() : ''; };

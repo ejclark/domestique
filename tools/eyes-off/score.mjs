@@ -6,7 +6,7 @@
  *   - voice alone answers it: the screen may get simpler there;
  *   - screen answers it, voice doesn't: a gap for the voice stream (W4).
  *
- *   node tools/eyes-off/score.mjs answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]
+ *   node tools/eyes-off/score.mts answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]
  *
  * Grading is tools/ux-eval/score.mjs's own (imported, unchanged), so a pass
  * here means the same as a pass there. Method: docs/eyes-off.md.
@@ -21,10 +21,8 @@ export const METHOD = 'eyes-off';
 
 /**
  * The latest blind row (blind or blind-panel) per task in a ux-scores.csv text (later rows win).
- * @param {string} csv
- * @returns {Map<string, {pass: boolean, ease: number|null, commit: string}>}
- */
-export function latestBlind(csv) {
+ * */
+export function latestBlind(csv        )                                                                  {
   const out = new Map();
   for (const line of csv.split('\n').slice(1)) {
     const [, commit, task, , pass, ease, method] = line.split(',');
@@ -36,11 +34,9 @@ export function latestBlind(csv) {
 
 /**
  * Each task's verdict, eyes-off against screen-and-voice.
- * @param {{task: string, pass: boolean}[]} rows graded eyes-off rows
- * @param {Map<string, {pass: boolean}>} blind
- * @returns {{task: string, verdict: 'voice enough'|'voice gap'|'both miss'|'voice only'|'no screen result'}[]}
- */
-export function compare(rows, blind) {
+ * @param rows graded eyes-off rows
+ * */
+export function compare(rows                                 , blind                              )                                                                                                    {
   return rows.map((r) => {
     const b = blind.get(r.task);
     if (!b) return { task: r.task, verdict: 'no screen result' };
@@ -54,7 +50,7 @@ export function compare(rows, blind) {
 function main(argv) {
   const file = positionals(argv)[0];
   if (!file) {
-    console.error('usage: node tools/eyes-off/score.mjs answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]');
+    console.error('usage: node tools/eyes-off/score.mts answers.json [--bank tasks.json] [--commit sha] [--date YYYY-MM-DD] [--dry]');
     process.exit(2);
   }
   const opt = (k) => argv[argv.indexOf(`--${k}`) + 1];

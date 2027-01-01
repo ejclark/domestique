@@ -1,11 +1,11 @@
 /**
  * The wire: one live line from where something is known to what it is about. It knows nothing of lifts or rests: points in, light out.
- *   route(points, r)  a line through the points, its corners rounded by r. @returns {{at(s), length, pts}}
+ *   route(points, r)  a line through the points, its corners rounded by r. @returns
  *   drawRail(x, route, o)  the way it can go, asleep
  *   drawWire(x, route, { from, to, color, power, width, bare, edge })  the live stretch, from and to in px along it; bare: the last px of the way with no glow round them, edge: the dark that keeps those apart from what they lie over
  *   drawLanding(x, [px, py], { color, power, ring, bare })  where it arrives: the light it throws (bare: none) and the ring that closes on the spot
  */
-export function route(points, r = 16) {
+export function route(points, r = 16)                       {
   const pts = [];
   const push = (p) => { const l = pts.at(-1); if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.4) pts.push(p); };
   points.forEach((p, i) => {
@@ -24,7 +24,7 @@ export function route(points, r = 16) {
 const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a))})`;
 const line = (x, pts, style, w) => { x.strokeStyle = style; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p))); x.stroke(); };
 
-export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 } = {}) {
+export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 }                                                  = {}) {
   x.save(); x.lineCap = x.lineJoin = 'round';
   line(x, way.pts, `rgba(0,0,0,${0.55 * power})`, width + 5);
   line(x, way.pts, rgba(color, 0.55 * power), width);
@@ -32,7 +32,7 @@ export function drawRail(x, way, { color = [58, 72, 112], power = 1, width = 6 }
   x.restore();
 }
 /** Light that falls off like light: a wide faint one, a near one, the body, the hot core. The head runs a little ahead, brighter. */
-export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0, edge = null } = {}) {
+export function drawWire(x, way, { from = 0, to = way.length, color, power = 1, width = 6, head = 0, bare = 0, edge = null }                                                                                                                     = {}) {
   if (to - from < 1 || power < 0.01) return;
   const pts = way.cut(from, to), hot = color.map((c) => c + (255 - c) * 0.72);
   x.save(); x.lineCap = x.lineJoin = 'round';
@@ -57,7 +57,7 @@ export function glow(x, [px, py], r, color, a) {
   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
 }
 /** ring: 1 wide open and unseen .. 0 closed on the spot. */
-export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13, bare = false } = {}) {
+export function drawLanding(x, p, { color, power = 1, ring = 0, r = 13, bare = false }                                                                             = {}) {
   if (power < 0.01) return;
   const hot = color.map((c) => c + (255 - c) * 0.8);
   x.save(); x.globalCompositeOperation = 'lighter'; if (!bare) glow(x, p, 120, color, 0.3 * power);

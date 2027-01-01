@@ -34,7 +34,7 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
   read, and a discard whose copy is still online, put the tick in doubt. The page says "Everything is copied." only while nothing is only here (F-96).
 - **It is said where it is asked:** the button at the door reads "2 only on this phone"; the page You names them by day. Signed out, the
   page says that all of them are, before it offers the sign-in.
-- **A lift asks for protection as a ride does,** from one place (`protect` in `follow.js`), at any save. Chrome decides by itself. It stops
+- **A lift asks for protection as a ride does,** from one place (`protect` in `follow.ts`), at any save. Chrome decides by itself. It stops
   Chrome making room, not a person clearing the browser or losing the phone.
 
 ## Options weighed
@@ -47,11 +47,11 @@ behind it, for good, under "Will sync later". And only a saved ride asked the br
   checksum from the server would do.
 - It checks that this version is there, not every byte of it. A damaged copy shows when a device fetches it: that one is stepped over.
 - A home put back to a day before a discard gets the discard again only from a device that still has the row (a week).
-- `test/home-check.test.js` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
+- `test/home-check.test.ts` runs made-up weeks of two devices, bad signal and a home wiped or refusing: nothing lost on either side.
 - Two readers who hadn't built it went over it in turn before it went out: nine faults, among them a discarded ride that came back. Each has its test.
-- Dec 25: three more readers went over the F-95 to F-97 change in turn (fourteen faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.js` has the cases).
+- Dec 25: three more readers went over the F-95 to F-97 change in turn (fourteen faults, most of them on a full phone), the first with 300 made-up runs of rows that fail for good (`test/home-one-bad.test.ts` has the cases).
 - Known, not built for: a wiped home and another device's older version can bring back what was thrown away here over a week ago.
 - Known from before, not changed here: if the browser loses the rows but keeps the notes, a live workout online isn't fetched again (`had`).
 - Where the browser can't read one stored ride, Past rides shows the others and says how many it can't. A best taken back meanwhile is worked
   out from the rides that can be read.
-- Known: settings, kit and what is under way still live on this phone only.
+- Known: what is under way, and settings but the ones in ADR 0127, still live on this phone only.

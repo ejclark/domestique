@@ -3,7 +3,7 @@
  * metrics/ci.jsonl and shows push-to-live as cadence, shipped changes per
  * hour as power, red-main minutes as time in zone 5, and a power curve of
  * best throughput over 1, 6 and 24 hours. Every analogy opens to its real
- * number. The math is pure and exported (test/ship/pulse.test.js); the DOM
+ * number. The math is pure and exported (test/ship/pulse.test.ts); the DOM
  * part runs only in a browser.
  */
 
@@ -31,9 +31,9 @@ const median = (xs) => {
 
 /**
  * Best changes per hour over any window of `hours`: the throughput version of
- * a mean-max power. @param {number[]} times ms of each change going live
+ * a mean-max power. @param times ms of each change going live
  */
-export function bestRate(times, hours) {
+export function bestRate(times          , hours) {
   const t = [...times].sort((a, b) => a - b);
   const w = hours * 3600e3;
   let best = 0;
@@ -46,9 +46,8 @@ export function bestRate(times, hours) {
 
 /**
  * The ride numbers from ci.jsonl rows, over the 24 hours before the newest row.
- * @param {object[]} rows
- */
-export function pulse(rows) {
+ * */
+export function pulse(rows         ) {
   const at = (r) => Date.parse(r.pushed_at);
   const asOf = Math.max(0, ...rows.map(at));
   const day = rows.filter((r) => at(r) > asOf - 864e5);

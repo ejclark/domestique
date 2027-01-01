@@ -1,6 +1,6 @@
 /**
  * The adjustable dumbbell and the stand it lives in: thin round plates with gaps between them, a dial on each end with the number
- * on it, and the plates you didn't pick left standing. Our own plain shapes, no maker's art, name or mark (sizes: dial-stack.js).
+ * on it, and the plates you didn't pick left standing. Our own plain shapes, no maker's art, name or mark (sizes: dial-stack.ts).
  * Its handle lies along its own z; the open side of the plates, where the handle drops in, looks along -x.
  */
 import * as T from './vendor/three.js';

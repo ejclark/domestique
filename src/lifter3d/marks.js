@@ -3,10 +3,10 @@ export const LIGHT = '#ffffff'; // white, --cue in the garage (theme.css): what 
 export const TONE = { good: '#6bcb5e', bad: '#ff5a76', plan: LIGHT };
 
 /**
- * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.js. show: 0..1, the lines grow and the words come up.
+ * project: a point in the room -> where it is on the canvas, in shares. mark: see spots.ts. show: 0..1, the lines grow and the words come up.
  * stay: 0..1 the mark alone, when it outlasts its words. bad: the words get a red rim. body: points on his outline, so the words never lie on him. The words sit beside the thing they name with a short thread to it, and move in when they would run off the picture.
  */
-export function drawMark(x, W, H, project, mark, line, show, body = [], { stay = show, bad = false } = {}) {
+export function drawMark(x, W, H, project, mark, line, show, body = [], { stay = show, bad = false }                                = {}) {
   if (bad && mark?.far) mark = { ...mark, ...mark.far };
   if (Math.max(show, stay) < 0.01) return; const words = show; show = stay; const k = H / 720, on = (p) => { const [a, b] = project(p); return [a * W, b * H]; };
   x.save(); x.globalAlpha = Math.min(show * 1.6, 1); x.strokeStyle = x.fillStyle = LIGHT; x.lineCap = x.lineJoin = 'round'; x.shadowColor = '#000a'; x.shadowBlur = 8 * k;
@@ -38,7 +38,7 @@ function sign(x, [a, b], r, ok) {
   if (r < 1) return; x.save(); x.setLineDash([]); x.fillStyle = '#04070eeb'; x.strokeStyle = ok ? TONE.good : TONE.bad; x.lineWidth = r * 0.16; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.stroke();
   x.strokeStyle = '#f2f7ff'; x.lineWidth = r * 0.26; x.beginPath(); for (const line of ok ? [[[-0.45, 0.05], [-0.12, 0.4], [0.48, -0.36]]] : [[[-0.38, -0.38], [0.38, 0.38]], [[0.38, -0.38], [-0.38, 0.38]]]) line.forEach(([u, v], i) => (i ? x.lineTo(a + u * r, b + v * r) : x.moveTo(a + u * r, b + v * r))); x.stroke(); x.restore();
 }
-/** The lift's name, small, always in the same corner clear of him: top left. name: the app's own (strength/library.js). sub: the weight in words, under it (dial-stack.js weightWords). */
+/** The lift's name, small, always in the same corner clear of him: top left. name: the app's own (strength/library.ts). sub: the weight in words, under it (dial-stack.ts weightWords). */
 export function drawName(x, W, H, name, sub = '') {
   if (!name) return; const k = H / 720; x.save(); x.font = `700 ${26 * k}px system-ui, "Liberation Sans", sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top'; x.shadowColor = '#000c'; x.shadowBlur = 8 * k; x.fillStyle = '#dfe7f5'; x.fillText(name.replace(/ \([^)]*\)$/, ''), 28 * k, 26 * k); /* without its note in brackets */ if (sub) { x.font = `700 ${28 * k}px system-ui, "Liberation Sans", sans-serif`; x.fillStyle = '#ffffff'; x.fillText(sub, 28 * k, 60 * k); } x.restore();
 }

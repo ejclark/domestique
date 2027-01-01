@@ -1,4 +1,4 @@
-/** Band curl, standing on the band. How to read a sheet: index.js. */
+/** Band curl, standing on the band. How to read a sheet: index.ts. */
 export default {
   id: 'band-curl',
   job: 'Bend the elbows against a band you stand on: a curl for when there are no weights.',

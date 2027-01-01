@@ -37,10 +37,10 @@ test('are the tiles slow? Four small pictures, lighter together than the scene o
 test('my phone is set to light, do I get the same door? Yes: this page is always night, and nothing on it follows the phone', () => {
   assert.match(html, /<html[^>]* data-theme="night"/);
   assert.doesNotMatch(html, /prefers-color-scheme/);
-  assert.doesNotMatch(read('src/apps/main.js'), /theme\.js/);
+  assert.doesNotMatch(read('src/apps/main.js'), /theme\.[jt]s/);
 });
 
-test('whose sky is it? One photo, one credit: the line for the shared night (night.test.js) names it, and that night stands aside', () => {
+test('whose sky is it? One photo, one credit: the line for the shared night (night.test.ts) names it, and that night stands aside', () => {
   assert.equal(html.match(/S\. Brunier/g)?.length, 1);
   assert.match(css, /:root:not\(\[data-theme="day"\]\) body\.ap::before \{ display: none; \}/);
 });

@@ -5,7 +5,7 @@
  * with the legs long (a tiny bend, not locked), curls the heels up to a right
  * angle at the knees (on this slope the shins end a little past upright), and
  * lowers under control. The lower legs hang past the bench on purpose (hangs()
- * lists the feet for the foot check). The bench and the lever: leg-bench.js.
+ * lists the feet for the foot check). The bench and the lever: leg-bench.ts.
  * Move file format: docs/strength-moves.md. Cues are standard coaching cues;
  * prone curls on the plate-loaded pegs are from the maker's page (leg-attachment).
  */
@@ -49,7 +49,7 @@ const cards = {
   // one numbered step a card, in order (1 plates, 2 lie down, 3 heels under)
   setup: {
     pose: straight,
-    // no way-in loop (getin.js), like the leg extension: step 1 stands beside a bench drawn further
+    // no way-in loop (getin.ts), like the leg extension: step 1 stands beside a bench drawn further
     // left, so the bench would jump between steps; the three stills say it better
     loop: false,
     frames: [

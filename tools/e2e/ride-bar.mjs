@@ -5,7 +5,7 @@
  * on. Then the same by key. On each view the ± opens the step's target with -2 and +2 above it. What only Android itself
  * does with a long press is tools/touch's job.
  */
-import { HOLD_MS } from '../../src/start-stop.js';
+import { HOLD_MS } from '../../src/kit/hold/end.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const need = (ok, why) => { if (!ok) throw new Error(why); };
@@ -35,14 +35,15 @@ export const rideBarScenario = {
     const touch = (type, points) => p.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(({ x, y }, id) => ({ x, y, id })) });
     /**
      * A finger down on a button for this long, then up. The browser times it, not this side: the other checks share this process, and one of
-     * them held it up so long that a brush of 0.2 s lasted 1.7 (GitHub, Dec 27). One that slides is timed here, and is long either way.
+     * them held it up so long that a brush of 0.2 s lasted 1.7 (GitHub, Dec 27). One that slides goes down and
+     * off in one go, and only then lies there: with 0.15 s between the two, a machine that stood still for 4.6 s left the finger on Finish as long
+     * as a real hold, and the ride rightly ended (issue 209). How long it lies there after is timed here: longer changes nothing.
      */
-    const press = async (id, ms, slide) => {
+    const press = async (id, ms, slide ) => {
       const from = await at(id), t0 = Date.now(); sent = [];
       if (!slide) await p.send('Input.synthesizeTapGesture', { x: from.x, y: from.y, duration: ms, tapCount: 1, gestureSourceType: 'touch' });
       else {
-        const going = [touch('touchStart', [from])];
-        await wait(150); going.push(touch('touchMove', [slide]));
+        const going = [touch('touchStart', [from]), touch('touchMove', [slide])];
         await wait(ms); await Promise.all([...going, touch('touchEnd', [])]);
       }
       sent.push(Date.now() - t0);
@@ -52,9 +53,9 @@ export const rideBarScenario = {
     /**
      * A brush on Finish, which must never end the ride. Sent without waiting for the page's word on each touch: on a slow machine
      * that wait made it a real hold. The page keeps when Chrome says the finger came down and went up: one that lay there as long
-     * as a hold is no brush, so the ride is started again and it's done over. @returns {Promise<object>} where Finish is
+     * as a hold is no brush, so the ride is started again and it's done over. @returns where Finish is
      */
-    const brush = async (what, ms, two = false) => {
+    const brush = async (what, ms, two = false)                 => {
       const seen = await view();
       await p.evaluate(`(() => { if (window.e2eFinger) return; const f = window.e2eFinger = {}, b = document.getElementById('start');
         b.addEventListener('pointerdown', (e) => { if (e.isPrimary) Object.assign(f, { down: e.timeStamp, up: null }); }, true);

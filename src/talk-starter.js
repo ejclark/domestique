@@ -6,10 +6,11 @@
  *
  * Effort is read from sensors, or from the last numbers the rider read out; with neither, questions stay sparse.
  * The questions are ready made, so they cost nothing, and each one's answer helps the ride or the app. This decides
- * when and what; talk-session.js speaks it, only while the microphone is listening. Pure: no DOM, no voice.
+ * when and what; talk-session.ts speaks it, only while the microphone is listening. Pure: no DOM, no voice.
  */
 import { normal } from './talk.js';
 import { zoneIndex, POWER_ZONES, HR_ZONES } from './zones.js';
+import { sits } from './kit/read/reading.js';
 
 /** The first question, once the start line has been said. */
 export const START_MS = 15000;
@@ -38,8 +39,8 @@ const HARD_ZONE = 3;
 
 export const FIRST = 'How do your legs feel today, fresh or heavy?';
 export const UNCLEAR = 'I keep catching only bits of words. Is it the fans, or the class?';
-/** Asked in this order, each once a ride, when it fits. @type {{id: string, when?: (s: object) => boolean, text: (s: object) => string}[]} */
-export const QUESTIONS = [
+/** Asked in this order, each once a ride, when it fits. */
+export const QUESTIONS                                                                           = [
   { id: 'numbers', when: (s) => !s.known, text: () => 'What does the bike say right now? Read me your watts or heart rate, and I can follow along.' },
   { id: 'both', text: () => 'Can you hear the class and me at the same time?' },
   { id: 'feel', when: (s) => s.watts > 0, text: (s) => `At ${s.watts} watts, how hard does this feel, from one to ten?` },
@@ -50,16 +51,15 @@ export const QUESTIONS = [
 /** For a hard effort: one word answers it. */
 export const CHEERS = ['Looks like you\'re getting after it. Still good?', 'That\'s real work. Holding up?', 'Strong effort. All good?'];
 
-/** "Not yet", "not now", "later": only counts just after the coach spoke. @param {string} text */
-export const isLater = (text) => /^(no )?(not (yet|now|right now)|later|maybe later|ask me later|in a (minute|bit|sec|second)|hold on|give me a (minute|sec|second)|leave me alone)( (coach|please|thanks))*$/.test(normal(text));
-/** "Yep", "all good": an answer that needs no reply. @param {string} text */
-export const isYes = (text) => /^((yep|yup|yeah|yes|ok|okay|sure|good|great|fine|still|all|im|i am|doing|holding|up|right|absolutely|definitely|thanks|coach) ?)+$/.test(normal(text));
+/** "Not yet", "not now", "later": only counts just after the coach spoke. */
+export const isLater = (text        ) => /^(no )?(not (yet|now|right now)|later|maybe later|ask me later|in a (minute|bit|sec|second)|hold on|give me a (minute|sec|second)|leave me alone)( (coach|please|thanks))*$/.test(normal(text));
+/** "Yep", "all good": an answer that needs no reply. */
+export const isYes = (text        ) => /^((yep|yup|yeah|yes|ok|okay|sure|good|great|fine|still|all|im|i am|doing|holding|up|right|absolutely|definitely|thanks|coach) ?)+$/.test(normal(text));
 
 /**
  * One reading the rider read out: "180 watts", "heart rate is 152". Null when there is none, or it can't be one.
- * @param {string} text @returns {{watts?: number, hr?: number}|null}
- */
-export function calledOut(text) {
+ * */
+export function calledOut(text        )                                     {
   const n = normal(text);
   const nums = n.match(/\b\d+\b/g) ?? [];
   if (nums.length !== 1 || /\b(how|what|can|should|could|if|target|goal|ftp)\b/.test(n)) return null;
@@ -70,10 +70,13 @@ export function calledOut(text) {
 }
 
 export class Starter {
+                                                                                                                     
+                                                                                                                        
+                                                                                                                 
   constructor() { this.start(0); }
 
-  /** A new ride. @param {number} now */
-  start(now) {
+  /** A new ride. */
+  start(now        ) {
     Object.assign(this, {
       began: now, talkedAt: now, // the last thing said to or by the coach in conversation
       opened: false, used: new Set(), cheers: 0, cheeredAt: -Infinity, notBefore: -Infinity,
@@ -89,8 +92,8 @@ export class Starter {
     return { watts: f.watts ?? fresh(this.called.watts), hr: f.hr ?? fresh(this.called.hr) };
   }
 
-  /** @param {object} f talkFacts @param {number} now @returns {'hard'|'easy'|'unknown'} */
-  effortOf(f, now) {
+  /** @param f talkFacts */
+  effortOf(f       , now        )                          {
     const { watts, hr } = this.reading(f, now);
     if (watts === null && hr === null) return 'unknown';
     const hard = (watts > 0 && zoneIndex(watts, f.ftp, POWER_ZONES) >= HARD_ZONE) || (hr > 0 && zoneIndex(hr, f.maxHr, HR_ZONES) >= HARD_ZONE);
@@ -99,10 +102,9 @@ export class Starter {
 
   /**
    * What to say now, if anything. Called every couple of seconds.
-   * @param {object} f talkFacts @param {number} now
-   * @returns {{kind: 'first'|'question'|'follow'|'cheer'|'unclear', text?: string, id?: string}|null} follow: Claude words it, from the talk so far
+   * @param f talkFacts @returns follow: Claude words it, from the talk so far
    */
-  next(f, now) {
+  next(f       , now        )                                                                                         {
     const effort = this.effortOf(f, now);
     if (effort !== this.effort) Object.assign(this, { effort, since: now });
     if (this.asked) {
@@ -117,7 +119,7 @@ export class Starter {
     if (effort === 'hard') {
       // in an interval the coach has a target to talk about, and its rest is for breathing: no cheer from one into the other (critics, ADR 0094)
       if (f.step?.kind === 'work' || f.step?.kind === 'rest') return null;
-      const over = f[f.mode === 'hr' ? 'hr' : 'watts'] > f.band[1]; // the coach is asking for less: no cheering that on
+      const over = sits(f[f.mode === 'hr' ? 'hr' : 'watts'], f.band).at === 'over'; // the coach is asking for less: no cheering that on
       if (held < HARD_MS || over || quiet < SETTLED_MS || now - this.cheeredAt < CHEER_GAP_MS) return null;
       return { kind: 'cheer', text: CHEERS[this.cheers % CHEERS.length] };
     }
@@ -133,8 +135,8 @@ export class Starter {
     return q ? { kind: 'question', id: q.id, text: q.text(s) } : { kind: 'follow' };
   }
 
-  /** This was said; an answer may come until REPLY_MS after it ends. @param {{kind: string, id?: string}} what @param {number} now @param {number} ends */
-  said(what, now, ends = now) {
+  /** This was said; an answer may come until REPLY_MS after it ends. */
+  said(what                             , now        , ends         = now) {
     this.talkedAt = ends;
     this.asked = { kind: what.kind, until: ends + REPLY_MS, tries: 0 };
     if (what.kind === 'first') this.opened = true;
@@ -144,13 +146,13 @@ export class Starter {
     if (what.id) this.used.add(what.id);
   }
 
-  /** Is an answer expected now, and to what? @param {number} now @returns {string|null} */
-  waiting(now) {
+  /** Is an answer expected now, and to what? */
+  waiting(now        )              {
     return this.asked && now < this.asked.until ? this.asked.kind : null;
   }
 
-  /** The rider said this to the coach. @param {string} text @param {number} now */
-  heard(text, now) {
+  /** The rider said this to the coach. */
+  heard(text        , now        ) {
     this.talkedAt = now;
     if (this.asked && this.asked.kind !== 'cheer') this.follow = !this.follow; // every other question picks up the thread
     this.asked = null;
@@ -160,8 +162,8 @@ export class Starter {
     if (c?.hr) this.called.hr = { v: c.hr, at: now };
   }
 
-  /** A line too unclear or short to use. @param {number} now */
-  scrap(now) { this.scraps.push(now); }
+  /** A line too unclear or short to use. */
+  scrap(now        ) { this.scraps.push(now); }
 
   /** Claude had no question worth asking: wait as if one had been asked, and go back to the ready-made ones. */
   nothing(now) {
@@ -169,8 +171,8 @@ export class Starter {
     this.talkedAt = now;
   }
 
-  /** "Not yet". @param {number} now */
-  later(now) {
+  /** "Not yet". */
+  later(now        ) {
     this.asked = null;
     this.notBefore = now + LATER_MS;
   }

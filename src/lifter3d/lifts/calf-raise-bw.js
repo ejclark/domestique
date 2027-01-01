@@ -1,5 +1,6 @@
 /** Calf raise on both feet off the edge of a plate, no weight, both palms on a wall. */
-import { facing, mix, clamp, SIDES } from './kit.js';
+import { facing, SIDES } from '../rig.js';
+import { mix, clamp } from '../maths.js';
 import { PLATE, plateAt, calfLeg, onWall, palmsOnWall } from './family-core.js';
 
 const WALL = -0.55, OUT = 0.07, HIP = -0.018; // the wall; each foot out from the middle line, close together on the round plate; the hip joints, behind the balls of the feet
@@ -10,8 +11,9 @@ export default {
   gear: [{ kind: 'plate', at: plateAt() }, { kind: 'wall', x: WALL }, { kind: 'toes', height: PLATE.top }],
   track: (s) => s.joints.hips,
   work: (s, k) => clamp(0.4 + 0.5 * k),
-  pose(k, { push, breath }) {
-    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4 })]));
+  wrong: 'His knees bend to push him up.',
+  pose(k, { push, breath, wrong = 0 }) {
+    const out = 1 - breath, pelvis = facing(mix(-3.6, -2.2, k)), both = Object.fromEntries(SIDES.map((s) => [s, calfLeg(s, k, pelvis, { out: OUT, hipX: HIP, toes: 4, knee: 8 + 34 * wrong })]));
     return { hips: both.L.hips, pelvis, chest: facing(mix(-3.8, -1.8, k) + 1.2 * push - 1.6 * out), head: facing(-2.5 * out - 1.5 * (1 - k)), blades: { back: 1 - 1.5 * out, up: -2 * out - push },
       legs: { L: both.L.leg, R: both.R.leg },
       arms: Object.fromEntries(SIDES.map((s) => [s, onWall(s, WALL, s === 'L' ? 1.42 : 1.435, 0.225)])) };

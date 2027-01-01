@@ -1,8 +1,8 @@
 /**
  * How the shirt sits on him, measured in every lift: is each strap one unbroken band, does cloth sink into him, does it stand off him? Numbers only, no picture, so the release
- * check can ask it (test/strength/lifter3d-tank.test.js) and so can the film man's build. Made after the overhead press buried a strap in the shoulder (Dec 29).
+ * check can ask it (test/strength/lifter3d-tank.test.ts) and so can the film man's build. Made after the overhead press buried a strap in the shoulder (Dec 29).
  *
- *   node tools/lifter3d/tank/wears.mjs [--skin] [--json] [lift ...]     a line a lift, narrowest strap first; --skin: with the skin's own shares, as it was before Dec 29
+ *   node tools/lifter3d/tank/wears.mts [--skin] [--json] [lift ...]     a line a lift, narrowest strap first; --skin: with the skin's own shares, as it was before Dec 29
  */
 import { body } from '../measure.mjs';
 import { layers, shares } from '../../../src/lifter3d/tank-file.js';
@@ -10,7 +10,7 @@ import { perform } from '../../../src/lifter3d/lifts/move.js';
 import { loadLifts } from '../../../src/lifter3d/lifts/index.js';
 import { MOVED } from '../../../src/strength/in3d.js';
 
-/** What may be: how much of itself a strap keeps in each 2 cm of its length (a strap that sinks into the shoulder shrinks to half); how deep cloth may lie under skin, metres (the card draws it over skin that far, tank.js OVER); how far it may stand off (a strap spans the hollow between neck and shoulder when the arm comes forward, as a real one does). */
+/** What may be: how much of itself a strap keeps in each 2 cm of its length (a strap that sinks into the shoulder shrinks to half); how deep cloth may lie under skin, metres (the card draws it over skin that far, tank.ts OVER); how far it may stand off (a strap spans the hollow between neck and shoulder when the arm comes forward, as a real one does). */
 export const MAY = { strap: [0.8, 1.25], sinks: 0.040, off: 0.050 };
 const { pos, info, tank: { off, edge } } = body, name = info.bones.map((b) => b.name), skinIndex = body.index.slice(0, info.parts.skin), { cloth } = layers(skinIndex, edge, pos);
 const ARM = name.map((n) => /^(upperarm|elbow|lowerarm|wrist|finger)/.test(n)), arms = (i) => [0, 1, 2, 3].reduce((s, k) => s + (ARM[body.who[i * 4 + k]] ? body.how[i * 4 + k] / 255 : 0), 0);
@@ -51,9 +51,8 @@ function sits(solved, cut, near) {
 }
 /**
  * Every lift, the worst moment of each measure. own: false with the skin's own shares, as the shirt was before; near: every how many moments depth is looked at too (it takes the longest).
- * @returns {Promise<{ id: string, least: number, most: number, sinks: number, off: number, ok: boolean }[]>}
- */
-export async function wears({ ids = MOVED, own = true, moments = 13, near = 6 } = {}) {
+ * */
+export async function wears({ ids = MOVED, own = true, moments = 13, near = 6 }                                                                = {})                                                                                                  {
   const lifts = await loadLifts(ids), cut = own ? shares(body, cloth) : body;
   return ids.map((id) => {
     const show = perform(lifts[id], body), all = Array.from({ length: moments }, (_, m) => sits(show.by(m / (moments - 1), 0.3), cut, m % near === 0)), top = (k) => Math.max(...all.map((x) => x[k])), x = { id, least: Math.min(...all.map((a) => a.least)), most: top('most'), sinks: top('sinks'), off: top('off') };

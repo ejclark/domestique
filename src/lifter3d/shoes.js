@@ -139,7 +139,7 @@ diffuseColor.rgb = c; }`).replace('float raised = 0.0;', 'float raised = 0.0; fl
 
 const BUILD = { low, high };
 /**
- * One shoe. side: 1 his left, -1 his right. look: { shape, a color for each slot } as an outfit has it (outfits.js), colors as numbers.
+ * One shoe. side: 1 his left, -1 his right. look: { shape, a color for each slot } as an outfit has it (outfits.ts), colors as numbers.
  * Answers { group, wear(look), bend(foot, shin) }: put the group where the foot bone is, turned as it is; bend() lets a cuff follow the shin.
  */
 export function makeShoe(info, side, look) {
@@ -157,7 +157,7 @@ export function makeShoe(info, side, look) {
   const bend = (foot, shin) => {
     if (!soft.length) return; const rel = qmul(qinv(foot), shin);
     for (const s of soft) {
-      const { p, rest, much, mark } = s, a = p.array; if (s.last && s.at === a[mark * 3 + 1] && rel.every((v, k) => Math.abs(v - s.last[k]) < 1e-4)) continue; // as it was, and nothing else has moved it (lifts/gear.js bends toes)
+      const { p, rest, much, mark } = s, a = p.array; if (s.last && s.at === a[mark * 3 + 1] && rel.every((v, k) => Math.abs(v - s.last[k]) < 1e-4)) continue; // as it was, and nothing else has moved it (lifts/gear.ts bends toes)
       const steps = Array.from({ length: 33 }, (_, k) => slerp(NONE, rel, k / 32));
       for (let i = 0; i < p.count; i++) { if (!much[i]) continue; const v = turn(steps[Math.round(much[i] * 32)], [side * rest[i * 3] + off, rest[i * 3 + 1] - ankle[1], rest[i * 3 + 2] - ankle[2]]); a[i * 3] = side * (v[0] - off); a[i * 3 + 1] = v[1] + ankle[1]; a[i * 3 + 2] = v[2] + ankle[2]; }
       p.needsUpdate = true; s.g.computeVertexNormals(); s.last = rel; s.at = a[mark * 3 + 1];

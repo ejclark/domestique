@@ -1,7 +1,7 @@
 /**
  * Live ride, voice and start, round 8 expert and held-out v2 findings (F-49,
  * F-46, F-47, F-48): each rider question with its answer key, checked on the
- * blind-rider prompt (tools/ux-eval/screens.mjs) and the replay harness, so
+ * blind-rider prompt (tools/ux-eval/screens.mts) and the replay harness, so
  * what a rider reads and hears is what's tested, plus the pure functions'
  * edges.
  */
@@ -12,8 +12,7 @@ import { replay } from '../../tools/replay/replay.mjs';
 import { watchItems, spotlightSpeech, speechMemory, URGENT_AGAIN_MS } from '../../src/spotlight.js';
 import { plannedLine } from '../../src/instructions.js';
 import { zoneBarsSvg } from '../../src/zone-bars.js';
-import { readiness, coachByLine, PICKED_PLAN_KEY } from '../../src/preflight.js';
-import { PLAN_KEY } from '../../src/start-steps.js';
+import { readiness, coachByLine } from '../../src/preflight.js';
 
 const line = (screen, k) => screen.split('\n').find((l) => l.startsWith(k)) ?? '';
 const anchors = { hr: 190, lthr: 173, power: 200 };
@@ -130,7 +129,7 @@ test('F-47: time in band leads, zone minutes follow only when both fit, labelled
 
 // F-48 (held-out v2) "Only my strap is on. What will this ride coach me by?" Key: heart rate, 145–160 bpm.
 // First fix put it on the Start button's second line; reopened at ease 3.0, it moved to its own line by the
-// sensors (test/acceptance/live10.test.js), and the button went back to the fix alone.
+// sensors (test/acceptance/live10.test.ts), and the button went back to the fix alone.
 test('F-48: the Start button gives the fix alone, in every sensor state', () => {
   assert.equal(readiness({ hr: 'quiet', power: 'live' }).start, 'Start without heart rate · Strap not reading: wet the pads and snug the strap');
   assert.equal(readiness({ hr: 'live', power: 'live' }).start, 'Start ride');
@@ -139,11 +138,10 @@ test('F-48: the Start button gives the fix alone, in every sensor state', () => 
   assert.doesNotMatch(startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen, /\[button: Start without power · Coaches by/);
 });
 
-test('F-48: coachByLine names the band on a steady ride only, and reads the picked plan where the cards keep it', () => {
+test('F-48: coachByLine names the band on a steady ride only', () => {
   assert.equal(coachByLine({ mode: 'hr', low: '145', high: '160' }), 'Coaches by heart rate: 145–160 bpm');
   assert.equal(coachByLine({ mode: 'hr', low: 145, high: 160, planned: true }), 'Coaches by heart rate');
   assert.equal(coachByLine({ mode: 'power', low: 0, high: 160 }), 'Coaches by power');
   assert.equal(coachByLine({ mode: 'hr', low: 160, high: 145 }), 'Coaches by heart rate');
   assert.equal(coachByLine({}), '');
-  assert.equal(PICKED_PLAN_KEY, PLAN_KEY);
 });

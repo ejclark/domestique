@@ -1,8 +1,9 @@
 /** Lying leg curl on the bench's leg lever: face down, hips pressed into the pad, only the shins turn about the knees. */
-import { spin, facing, mix, clamp, rad, add, SIDES, sign } from './kit.js';
+import { spin } from './kit.js';
+import { facing, SIDES, sign, solve } from '../rig.js';
+import { mix, clamp, rad, add } from '../maths.js';
 import { layHand } from './family-hinges.js';
 import { fingers } from './hands.js';
-import { solve } from '../rig.js';
 import { legBy, leverOn, restingAt } from './family-core.js';
 import { pads, BENCH } from '../bench.js';
 
@@ -12,7 +13,7 @@ const lever = leverOn({ side: -1, faces: -1, down: 0.8, off: 0.091 });
 const EDGE = -(BENCH.gap / 2 + BENCH.back) - 0.004, OUT = 0.098, GRIP = { bend: [36, 50, 8], near: 0.95, thumb: 0, flat: -44, beside: -38 };
 /** Built with his head toward -x, then turned to the head end of the bench. He pulls himself down on the pad as he curls: shoulders draw back a little, ribs fill before it. */
 function lying(k, push, h, breath, body) {
-  const pelvis = facing(-90 + 1.2 * push), hips = [HIP, h, 0], legs = {}, arms = {}, slope = 2.5; // the thighs run down a little to the knees
+  const pelvis = facing(-90 + 1.2 * push), hips = [HIP, h, 0], legs        = {}, arms        = {}, slope = 2.5; // the thighs run down a little to the knees
   for (const s of SIDES) {
     const o = sign(s) * 0.022, bend = mix(10, 101, k) - slope, c = Math.cos(rad(bend)), n = Math.sin(rad(bend));
     legs[s] = legBy(s, hips, pelvis, [Math.cos(rad(slope)), -Math.sin(rad(slope)), o], [c, n, o * 0.4], [n, -c, sign(s) * 0.06], mix(2, 14, k));

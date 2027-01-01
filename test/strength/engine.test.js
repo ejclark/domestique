@@ -1,5 +1,5 @@
 /**
- * The technique engine's options (card.js, figure.js), checked on small
+ * The technique engine's options (card.ts, figure.ts), checked on small
  * made-up moves so they hold whatever a lift's file does. Each option is
  * opt-in: a move file that doesn't use it draws exactly as before.
  *  - starts: 'bottom' (rows, curls, raises): 0 Set up, 1 Start (the low
@@ -16,6 +16,7 @@ import { cardsOf, farCard, title, poseOf, scene, repPhase, thumbLabel, tempoLine
 import { leg, arm, SEG, FLOOR, THICK, joints } from '../../src/strength/figure.js';
 import { frontJoints, fromAbove } from '../../src/strength/figure-views.js';
 import { setLook } from '../../src/strength/look.js';
+import { files } from '../../tools/ci/files.mjs';
 
 setLook('flat'); // this file reads the plain drawing's shapes, whichever look the page wears
 
@@ -220,7 +221,7 @@ test('scale: a standing overhead press fits in the picture; the floor stays put'
 });
 
 test('the strength page\'s own classes are prefixed st- so none collides with the ride pages\' stylesheets (P-100)', async () => {
-  const { readFileSync, readdirSync } = await import('node:fs');
+  const { readFileSync, } = await import('node:fs');
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   const sel = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\{[^}]*\}/g, '{}').matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
   const mine = sel(read('strength.css'));
@@ -229,8 +230,8 @@ test('the strength page\'s own classes are prefixed st- so none collides with th
   for (const c of mine) assert.ok(c.startsWith('st-'), `strength.css .${c} has no st- prefix`);
   for (const c of mine) assert.ok(!shared.has(c), `.${c} is also in styles.css or parts.css`);
   const used = [...read('strength.html').matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
-  for (const f of readdirSync(new URL('../../src/strength/', import.meta.url)).filter((x) => x.endsWith('.js'))) {
-    const js = read(`src/strength/${f}`);
+  for (const f of files(/^src\/strength\/[^/]*\.ts$/)) {
+    const js = read(f);
     for (const line of js.split('\n').filter((l) => l.includes('className:'))) {
       // the className value: its string pieces, minus comparisons ('mistake') and the props after it
       const v = line.split('className:').slice(1).join(' ').split(/textContent|innerHTML|type:|\.\.\.props|\s\}/)[0].replace(/===\s*'[^']*'/g, '').replace(/\/[^/]+\/\.test\([^)]*\)/g, '');

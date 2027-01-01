@@ -1,5 +1,5 @@
 {
-  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mjs). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mjs --page; 'no' = why says who looks instead. also: folders outside the page that put words on it. readers: who reads a whole one when it isn't looks and glance. unwalked: sections the walk never opens, each with who looks at it.",
+  "about": "Which critic looks at which page (ADR 0083). A page missing here fails the push (gate.mts). judged: 'every push' = it can't ship unjudged; 'by hand' = the walk exists, run it with critic.mts --page; 'no' = why says who looks instead. steady: its walk is turned by our clock alone, so the same page gives the same walk (steady.ts). also: folders outside the page that put words on it. readers: who reads a whole one when it isn't looks and glance. whole: 'by size' = the whole page is read again when a fifth of it differs from every whole reading so far, not every fourth change. unwalked: sections the walk never opens, each with who looks at it.",
   "pages": {
     "strength.html": {
       "judged": "every push",
@@ -11,20 +11,23 @@
       "unwalked": {
         "body": "the body sheet opens after a workout; read by strength's own pictures (docs/strength-scores.csv)",
         "gear": "a settings sheet; the page audit reads it",
-        "position": "opens only from the split squat's how-to: tools/lifter3d/position.mjs walks it on GitHub, by tap and by voice, and a person looks at the pictures"
+        "tech": "opens only from an old link: the lift itself, large, took its place and the walk opens that one. tools/e2e/lift-tips.mts, lift-pair.mts and lift-places.mts hold it",
+        "position": "opens only from the split squat, large: tools/lifter3d/position.mts walks it on GitHub, by tap and by voice, and a person looks at the pictures"
       },
       "note": "One easy day by voice: about four of the lifts, ended early on purpose. Every other lift's figure is held by lift-realism and lift-rules (plain code), and its words are read by nobody here."
     },
     "ride.html": {
       "judged": "every push",
       "walk": "ride",
+      "steady": true,
       "readers": ["looks", "bones", "talk"],
+      "whole": "by size",
       "unwalked": {
         "power-view": "the Lab's own Power view, off unless switched on: the page audit",
         "trace": "the older Focus and All views, reached only from Settings: the page audit",
         "session": "the same older views",
         "rest-card": "the same older views, in a rest",
-        "lab-now": "experiments, off unless switched on: test/acceptance/lab-mode.test.js",
+        "lab-now": "experiments, off unless switched on: test/acceptance/lab-mode.test.ts",
         "pivot": "an experiment, the same",
         "try": "a page per experiment behind Settings: the page audit",
         "summary": "past rides behind the menu: the page audit",
@@ -36,8 +39,10 @@
     "index.html": { "judged": "no", "why": "plain-reader and the page audit" },
     "dinner.html": { "judged": "no", "why": "plain-reader and the page audit" },
     "devices.html": { "judged": "no", "why": "a tool for builders" },
-    "parts.html": { "judged": "no", "why": "a gallery for builders" },
     "hear.html": { "judged": "no", "why": "a three-minute test for one phone (ADR 0119), walked by its own rehearsal; it goes once it is answered" },
+    "two-mics.html": { "judged": "no", "why": "a three-minute test for one laptop (ADR 0140), walked by its own rehearsal; it goes once it is answered" },
+    "how-said.html": { "judged": "no", "why": "a trial on one laptop (ADR 0144): he talks and sees his words twice; walked by its own rehearsal" },
+    "how-said-talk.html": { "judged": "no", "why": "a trial on one laptop (ADR 0151): he talks and Claude answers out loud; walked by its own rehearsal" },
     "pulse.html": { "judged": "no", "why": "plain-reader and the page audit" }
   }
 }

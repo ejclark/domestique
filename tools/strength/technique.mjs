@@ -1,15 +1,15 @@
 /**
  * Which lift drawings go against their technique sheet, worst for safety first.
- *   node tools/strength/technique.mjs [lift ...]   the list; --json for agents
- *   node tools/strength/technique.mjs --prune      take settled lines out of test/strength/technique-debt.json
- *   node tools/strength/technique.mjs --take       write today's misses as the debt (for a new sheet: say so in the commit)
- *   node tools/strength/technique.mjs --read ID    everything the ruler reads on a lift, at five moments, near/far side
+ *   node tools/strength/technique.mts [lift ...]   the list; --json for agents
+ *   node tools/strength/technique.mts --prune      take settled lines out of test/strength/technique-debt.json
+ *   node tools/strength/technique.mts --take       write today's misses as the debt (for a new sheet: say so in the commit)
+ *   node tools/strength/technique.mts --read ID    everything the ruler reads on a lift, at five moments, near/far side
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import '../../src/strength/look.js';
 import { MOVES } from '../../src/strength/technique.js';
-import { SHEETS } from '../../src/strength/technique-sheets/index.js';
+import { SHEETS } from './sheets.js';
 import { misses } from '../../test/strength/technique-truth.js';
 import { MEASURES, picture } from '../../test/strength/technique-measure.js';
 

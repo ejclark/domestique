@@ -3,13 +3,13 @@
  * than the shoulders, glutes and belly braced, press the bar from the
  * shoulders to straight arms over the shoulder joints. Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  *
  * The pickup is the risky moment, so the Set up card lifts the bar off the
  * bench (not the floor) with a flat back; the Finish card sets it back.
  * scale 0.78 fits the arms overhead under the title; the rep starts at
  * the bottom (bar at the shoulders). muscles is empty on purpose: the
- * deltoid is drawn by figure-presses.js delts().
+ * deltoid is drawn by figure-presses.ts delts().
  */
 import { bench, leg, arm, blend, add, ezEnd } from '../figure.js';
 import { delts, lime, overShoulder } from '../figure-presses.js';

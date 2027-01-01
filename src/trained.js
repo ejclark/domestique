@@ -1,7 +1,7 @@
 /**
  * "What this ride trained" (research backlog, top idea 2): one line from the
  * power zone times, on Coggan's levels as TrainingPeaks describes them
- * (sources.js 'power-levels'): level 4 trains threshold in blocks of 10 to
+ * (sources.ts 'power-levels'): level 4 trains threshold in blocks of 10 to
  * 30 min, level 5 is for 3 to 8 min intervals meant to raise VO2 max, level 6
  * for 30 s to 3 min efforts that raise anaerobic capacity.
  *
@@ -34,10 +34,10 @@ export const STEADY_MIN_S = 600;
 const span = (s) => (s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 
 /**
- * @param {number[]} power seconds in each of the 7 power zones
- * @returns {{level: number, name: string, sec: number, why: string, text: string}|null} level is Coggan's 1 to 7
+ * @param power seconds in each of the 7 power zones
+ * @returns level is Coggan's 1 to 7
  */
-export function trainedLine(power) {
+export function trainedLine(power          )                                                                             {
   const raw = (i) => power?.[i] ?? 0;
   const spill = raw(5) > 0 && raw(5) < raw(4); // Z6 seconds inside VO2 efforts
   const t = (i) => (spill && i === 5 ? 0 : spill && i === 4 ? raw(4) + raw(5) : raw(i));

@@ -5,7 +5,7 @@
  * zone's color. Every word on the card comes from the ride: its verdict,
  * date, moving time, load, average power and what it trained ("Risk: pretty
  * but empty. Fix: every line on the card is a real number from the ride").
- * Drawing lives in share-card-draw.js; this part is plain data, so it's tested.
+ * Drawing lives in share-card-draw.ts; this part is plain data, so it's tested.
  */
 import { zoneIndex, POWER_ZONES, HR_ZONES } from './zones.js';
 import { dayLabel } from './format.js';
@@ -21,11 +21,10 @@ const avgOf = (vals) => {
 /**
  * Cut a trace into BARS slices: each bar's height is its slice's average over
  * the highest slice average, and its zone is that average's zone.
- * @param {(number|null)[]} values one a second
- * @param {number} anchor FTP or max heart rate
- * @param {typeof POWER_ZONES} zones
- */
-export function slices(values, anchor, zones) {
+ * @param values one a second
+ * @param anchor FTP or max heart rate
+ * */
+export function slices(values                 , anchor        , zones                    ) {
   const n = values.length;
   const avgs = Array.from({ length: BARS }, (_, i) => avgOf(values.slice(Math.floor((i * n) / BARS), Math.floor(((i + 1) * n) / BARS))));
   const top = Math.max(0, ...avgs.filter((a) => a !== null));
@@ -34,9 +33,8 @@ export function slices(values, anchor, zones) {
 
 /**
  * Everything the card shows.
- * @param {{sum: ReturnType<typeof import('./summary.js').rideSummary>, samples: {watts?: number|null, hr?: number|null, held?: boolean}[], ftp: number, maxHr: number, date: Date, sample?: boolean}} r
- */
-export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }) {
+ * */
+export function shareModel({ sum, samples, ftp, maxHr, date, sample = false }                                                                                                                                                                                            ) {
   const ridden = samples.filter((s) => !s.held);
   const watts = ridden.map((s) => s.watts ?? null);
   const hrs = ridden.map((s) => s.hr ?? null);

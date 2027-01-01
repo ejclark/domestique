@@ -1,4 +1,4 @@
-/** The light beside the lifter (src/lifter3d/light-line.js): does it say which way, how fast and when to hold still, without a color, and stay off his skin? */
+/** The light beside the lifter (src/lifter3d/light-line.ts): does it say which way, how fast and when to hold still, without a color, and stay off his skin? */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIGHT, LIGHTS, leadAt, shine } from '../../src/lifter3d/light-line.js';

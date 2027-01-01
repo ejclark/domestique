@@ -5,7 +5,7 @@
  * measures the result: size from the saddle, layout, repeats, zone colours
  * by night and day and for colour-blind riders.
  *
- *   node tools/audit/run.mjs        markdown report; exits 1 on a severity 3 or 4 fail
+ *   node tools/audit/run.mts        markdown report; exits 1 on a severity 3 or 4 fail
  *
  * Failures carry a heuristic severity (0 to 4); 3 and 4 fail the run (exit 1),
  * lower ones stay listed as open findings.
@@ -126,7 +126,7 @@ export function audit() {
     rows.push({ persona: mode, what: 'zone and metric colours stay off the status colours', value: `${worst.toFixed(0)} (${what})`, need: '20', ok: worst >= 20, sev: 3, where: 'theme.css' });
   }
   for (const r of moodChecks(th)) rows.push(r);
-  // sweaty-hand S1: every mid-ride control at least 48 px tall while riding (tools/audit/targets.mjs)
+  // sweaty-hand S1: every mid-ride control at least 48 px tall while riding (tools/audit/targets.mts)
   const html = css('ride.html');
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"?]+)/g)].map((m) => css(m[1]));
   for (const r of targetChecks(html, sheets)) rows.push({ ...r, where: 'ride.html' });

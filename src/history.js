@@ -1,7 +1,7 @@
 /**
  * Ride history (research backlog T3): every real ride kept on the phone, so
  * any past summary can be reopened, and the raw seconds are there for a FIT
- * export later. Rows of their own (records('ride') in saved.js, ADR 0065), since
+ * export later. Rows of their own (records('ride') in saved.ts, ADR 0065), since
  * an hour of 1 Hz samples is too big for a value; memory rows stand in for tests.
  */
 
@@ -9,22 +9,22 @@ import { readable } from './saved.js';
 import { listTitle } from './titles.js';
 import { dayLabel } from './format.js';
 
-export { memoryRows as memoryBackend } from './saved.js';
 
 /** How long a discarded ride can be put back: our own pick, long enough to miss it. */
 export const GONE_MS = 7 * 24 * 3600000;
 
-/** Every ride the rider keeps, however short, if a sensor read anything. A demo never is. @param {{demo: boolean, movingMs: number}} r */
-export const shouldKeep = ({ demo, movingMs }) => !demo && movingMs > 0;
+/** Every ride the rider keeps, however short, if a sensor read anything. A demo never is. */
+export const shouldKeep = ({ demo, movingMs }                                   ) => !demo && movingMs > 0;
 
 export class History {
-  /** @param {ReturnType<typeof import('./saved.js').records>} backend records('ride') */
-  constructor(backend) {
+                  
+  /** @param backend records('ride') */
+  constructor(backend                                                 ) {
     this.db = backend;
   }
 
-  /** Keep a ride, unless it is here already with more of it: an old page can still hold it as it was. @param {{startedAt: number, sum: object, samples: object[], extra?: object}} r @returns {Promise<boolean>} kept, or a longer one was here */
-  async save({ startedAt, sum, samples, extra = {} }) {
+  /** Keep a ride, unless it is here already with more of it: an old page can still hold it as it was. @returns kept, or a longer one was here */
+  async save({ startedAt, sum, samples, extra = {} }                                                                  )                   {
     const had = await this.db.get(startedAt);
     if (had && !had.discarded && (had.samples?.length ?? 0) > samples.length) return false;
     await this.db.put({ id: startedAt, sum, samples, ...extra });
@@ -48,35 +48,35 @@ export class History {
 
   /**
    * Discard a ride: out of everything now, off the phone a week later (purge).
-   * @param {number} id @param {number|null} at null puts it back
-   * @param {object[]} [talk] its part of the coach's report (talk-log.js), for a ride kept before rides had their own
+   * @param at null puts it back
+   * @param talk its part of the coach's report (talk-log.ts), for a ride kept before rides had their own
    */
-  async discard(id, at, talk = []) {
+  async discard(id        , at             , talk          = []) {
     const { discarded, ...row } = (await this.db.get(id)) ?? {};
     if (row.id) await this.db.put({ ...row, talk: row.talk?.length ? row.talk : talk, ...(at && { discarded: at }) });
   }
 
-  /** Take a ride off the phone at once. @param {number} id */
-  async remove(id) {
+  /** Take a ride off the phone at once. */
+  async remove(id        ) {
     await this.db.remove(id);
   }
 
-  /** Delete what was discarded more than a week ago. @param {number} now */
-  async purge(now) {
+  /** Delete what was discarded more than a week ago. */
+  async purge(now        ) {
     for (const r of (await readable(this.db)).rows) if (r.discarded && now - r.discarded > GONE_MS) await this.db.remove(r.id);
   }
 
-  /** One ride, whole, or null. @param {number} id */
-  async get(id) {
+  /** One ride, whole, or null. */
+  async get(id        ) {
     return this.db.get(id);
   }
 }
 
-/** Said above the list when some of it can't be shown. @param {number} n */
-export const unreadLine = (n) => (n ? `${n === 1 ? '1 ride' : `${n} rides`} can’t be read on this device just now. ${n === 1 ? 'It isn’t' : 'They aren’t'} deleted.` : '');
+/** Said above the list when some of it can't be shown. */
+export const unreadLine = (n        ) => (n ? `${n === 1 ? '1 ride' : `${n} rides`} can’t be read on this device just now. ${n === 1 ? 'It isn’t' : 'They aren’t'} deleted.` : '');
 
-/** One line for the list: "Fri, Dec 18 · Moderate ride (feels 3–4 of 10) · Load 53 · 60:00 · 60 steady minutes · brisk group-ride pace · 33 min in Z3, tempo". @param {{id: number, sum: object}} r @param {string} [timeZone] */
-export function listLine({ id, sum }, timeZone) {
+/** One line for the list: "Fri, Dec 18 · Moderate ride (feels 3–4 of 10) · Load 53 · 60:00 · 60 steady minutes · brisk group-ride pace · 33 min in Z3, tempo". */
+export function listLine({ id, sum }                          , timeZone         ) {
   const day = dayLabel(id, timeZone, { weekday: true });
   const load = Number.isFinite(sum.tss) ? `Load ${sum.tss}` : sum.hrLoad ? `Load ${sum.hrLoad.value}` : null;
   const v = sum.verdict;

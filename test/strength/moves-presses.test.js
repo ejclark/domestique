@@ -3,7 +3,7 @@
  * shoulder presses, triceps lifts): positions a beginner copies from the
  * picture, so they must be right in the geometry, not only in the words.
  * The shared checks (cards, cues, captions, limbs, feet, colors) live in
- * technique.test.js; these pin each lift's own positions.
+ * technique.test.ts; these pin each lift's own positions.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

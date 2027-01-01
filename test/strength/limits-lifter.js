@@ -1,6 +1,6 @@
 /**
- * Walks a case of limits-cases.js through the real parts: the day as the page plans it, the sets, the gym buddy with a
- * microphone, the numbers kept for next time. Only the page itself is left out (limits-page.test.js holds its taps).
+ * Walks a case of limits-cases.ts through the real parts: the day as the page plans it, the sets, the gym buddy with a
+ * microphone, the numbers kept for next time. Only the page itself is left out (limits-page.test.ts holds its taps).
  */
 import { gym } from './buddy-gym.js';
 import { dayPlan } from '../../src/strength/build-up.js';
@@ -11,6 +11,7 @@ import { nextForWorkout, liftUpdates } from '../../src/strength/progression.js';
 import { summarize, sessionLifts } from '../../src/strength/summary.js';
 
 const MON = new Date(2030, 0, 7, 7).getTime();
+const CALLED = { row: 'row', 'hammer-curl': 'curl', curl: 'curl', 'db-bench': 'bench' };
 const at = (n) => new Date(2030, 0, 7 + n, 7).getTime();
 
 /** What the lifter does with the question once it is up: nothing, or an answer said out loud. */
@@ -29,15 +30,16 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const g = gym({ key: null, workout, superset: !workout.straight, warmup: true, at: now, history, hurt: day.hurt ?? null });
   const { session, limits } = g;
   const opens = Object.fromEntries(workout.items.map((it) => [it.ex, it.weight]));
-  const nth = {};
+  const nth        = {};
   const settle = async () => { if (limits.open) await g.say(answer); };
   const ask = async (what, row) => {
-    if (what === 'heavier') await g.say('heavier');
+    const other = row && session.next?.ex !== row.ex; // in a pair the other lift is on the screen: a weight for this one is said with its name
+    if (what === 'heavier') await g.say(other ? 'too light' : 'heavier');
     else if (what === 'tap') {
       const up = nextLoads(session, row, kit).find((l) => l.way === 'up');
       if (!up) throw new Error(`no heavier button after ${row.name}`);
       g.tap(() => limits.pick(row, up.weight));
-    } else if (what?.make) await g.say(`make it ${what.make}`);
+    } else if (what?.make) await g.say(`make it ${what.make}${other ? ` on the ${CALLED[row.ex]}` : ''}`);
     else if (what?.used) await g.say(`I used ${what.used} pounds`);
     await g.wait(1);
     await settle();
@@ -77,8 +79,8 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   return { g, workout, opens, ended, said: [...typed, ...limits.said], next, sessions: [kept, ...sessions], lifts: after };
 }
 
-/** @returns {Promise<Awaited<ReturnType<typeof walkDay>>[]>} one a day */
-export async function walk(c, o = {}) {
+/** @returns one a day */
+export async function walk(c, o = {})                                                 {
   const out = [];
   let state = { sessions: [], lifts: {} };
   for (const day of c.days) {

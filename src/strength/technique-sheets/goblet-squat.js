@@ -1,4 +1,4 @@
-/** Goblet squat. How to read a sheet: index.js. */
+/** Goblet squat. How to read a sheet: index.ts. */
 export default {
   id: 'goblet-squat',
   job: 'Build the thighs and glutes with a squat made harder by one dumbbell hugged to the chest, which also helps you stay upright.',

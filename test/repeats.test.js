@@ -11,7 +11,7 @@ import { brief } from '../tools/kit/brief.mjs';
 const now = new Date('2026-12-24T20:00:00Z');
 const m = (miss, at, c = 'check') => ({ miss, at, catch: c });
 const kind = (id, more = {}) => ({ id, name: `the ${id} thing`, source: 's', added: '2026-12-24', fix: null, ask: 'q', ...more });
-const three = (id, c) => ['2026-12-20', '2026-12-21', '2026-12-22'].map((d) => m(id, `${d}T10:00:00.000Z`, c));
+const three = (id, c ) => ['2026-12-20', '2026-12-21', '2026-12-22'].map((d) => m(id, `${d}T10:00:00.000Z`, c));
 
 test('Q: Do I have to ask for the fix? No: the third time starts it, the second does not', () => {
   const reg = { kinds: [kind('jumps')] };

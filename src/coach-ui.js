@@ -3,15 +3,16 @@
  * (kept on the phone so each mode remembers its own), max heart rate and
  * FTP for the effort dial's percent, the slim inline effort bar, and the
  * Adjust panel (full dial, coach by, band width, status cue interval).
- * Every + and − keeps stepping while held (hold-repeat.js).
+ * Every + and − keeps stepping while held (kit/hold/repeat.ts).
  */
 
 import { stampAnchor } from './baseline.js';
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
-import { holdRepeat } from './hold-repeat.js';
+import { holdToRepeat } from './kit/hold/repeat.js';
+import { box } from './kit/open/open.js';
 import { tracker } from './close-reasons.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 const KEY = K.coach;
 /** Starting guesses until the rider enters their own. */
@@ -22,55 +23,83 @@ const WIDTH = { hr: { step: 2, min: 6 }, power: { step: 10, min: 20 } };
 
 /**
  * Build the coach from saved settings.
- * @param {Storage} storage
- * @returns {Coach} with `bands` (band per mode) and `anchors` (max HR, FTP)
+ * @returns with `bands` (band per mode) and `anchors` (max HR, FTP)
  */
-export function loadCoach(storage) {
-  let saved = {};
-  try {
-    saved = JSON.parse(storage.getItem(KEY)) ?? {};
-  } catch {
-    /* bad JSON: start fresh */
-  }
+export function loadCoach(storage         )        {
+  const saved = held(storage) ?? {};
   const bands = { ...DEFAULT_BAND, ...saved.bands };
   const mode = saved.mode === 'power' ? 'power' : 'hr';
   const coach = new Coach({ mode, low: bands[mode][0], high: bands[mode][1] });
   coach.bands = bands;
   coach.anchors = { ...DEFAULT_ANCHORS, ...saved.anchors };
-  coach.anchorsAt = { ...saved.anchorsAt }; // the day FTP and threshold heart rate were last set (baseline.js)
+  coach.anchorsAt = { ...saved.anchorsAt }; // the day FTP and threshold heart rate were last set (baseline.ts)
+  coach.read = { anchors: { ...coach.anchors }, at: { ...coach.anchorsAt } }; // to tell what this page changes from what it only read
   return coach;
 }
 
-/** @param {Storage} storage @param {Coach} coach */
-export function saveCoach(storage, coach) {
-  coach.bands[coach.mode] = [coach.low, coach.high];
+/** What the phone holds, or null: nothing, or not to be read. */
+function held(storage) {
   try {
-    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {} }));
+    return JSON.parse(storage.getItem(KEY)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The numbers this page didn't change follow what the phone holds: another tab, or another device (home/sets.ts), may have set them since.
+ * @param now what the phone holds @returns whether this page changed one
+ */
+export function followNumbers(coach       , now            )          {
+  if (!coach.read) return true;
+  const at = (coach.anchorsAt ??= {});
+  let mine = false;
+  for (const k of new Set([...Object.keys(coach.anchors), ...Object.keys(now?.anchors ?? {})])) {
+    if (coach.anchors[k] !== coach.read.anchors[k] || at[k] !== coach.read.at[k]) mine = true;
+    else if (now?.anchors) {
+      coach.anchors[k] = now.anchors[k] ?? DEFAULT_ANCHORS[k];
+      if (coach.anchors[k] === undefined) delete coach.anchors[k]; // taken back there, so it isn't one here either
+      if (now.anchorsAt?.[k]) at[k] = now.anchorsAt[k];
+      else delete at[k];
+    }
+  }
+  coach.read = { anchors: { ...coach.anchors }, at: { ...at } };
+  return mine;
+}
+
+/** Read the numbers again. */
+export const readNumbers = (storage         , coach       ) => followNumbers(coach, held(storage));
+
+/**
+ * fresh: nobody has set a number here since the phone held none, so these are the app's guesses. by: the page that set them knows of
+ * other devices (2); one from before that writes none, so what it writes over newer numbers can be told (home/sets.ts).
+ * */
+export function saveCoach(storage         , coach       ) {
+  coach.bands[coach.mode] = [coach.low, coach.high];
+  const now = held(storage);
+  const mine = followNumbers(coach, now);
+  const [fresh, by] = [!mine && (now ? now.fresh : true), mine || !now ? 2 : now.by];
+  try {
+    storage.setItem(KEY, JSON.stringify({ mode: coach.mode, bands: coach.bands, anchors: coach.anchors, anchorsAt: coach.anchorsAt ?? {}, ...(fresh && { fresh }), ...(by && { by }) }));
   } catch { /* storage full: ending the ride matters more */ }
 }
 
-/** The dial's 100%: max heart rate or FTP. @param {Coach} coach */
-export const anchorOf = (coach) => coach.anchors[coach.mode];
+/** The dial's 100%: max heart rate or FTP. */
+export const anchorOf = (coach       ) => coach.anchors[coach.mode];
 
 /**
  * What to say once the rider stops turning the dial.
- * @param {Coach} coach
- * @param {number} pct
- * @returns {string} e.g. "Effort 74 percent. Heart rate 136 to 146."
+ * @returns e.g. "Effort 74 percent. Heart rate 136 to 146."
  */
-export function effortCue(coach, pct) {
+export function effortCue(coach       , pct        )         {
   return `Effort ${pct} percent. ${coach.mode === 'hr' ? 'Heart rate' : 'Power'} ${coach.bandText()}.`;
 }
 
 /**
  * New band one width step narrower or wider, keeping its center.
- * @param {'hr'|'power'} mode
- * @param {number} low
- * @param {number} high
- * @param {1|-1} dir 1 = wider
- * @returns {[number, number]}
- */
-export function resizeBand(mode, low, high, dir) {
+ * @param dir 1 = wider
+ * */
+export function resizeBand(mode              , low        , high        , dir      )                   {
   const { step, min } = WIDTH[mode];
   const width = Math.max(min, high - low + step * dir);
   const center = (low + high) / 2;
@@ -90,13 +119,12 @@ export function resizeBand(mode, low, high, dir) {
 /**
  * The effort control's target words: the step's band, "no signal" with the
  * coached sensor lost, and with heart rate near max on a steady effort where
- * to ease to (heart-guard.js easeTarget), so it never shows the interval's
+ * to ease to (heart-guard.ts easeTarget), so it never shows the interval's
  * band while every other line says ease off (F-35).
- * @param {{mode: 'hr'|'power', low: number, high: number, hot?: {kind: string, to?: {effort: string}}|null}} coach
- * @param {boolean} [gone] the coached sensor is lost
- * @param {string} [kind] the step's kind (instructions.js sets it on #plan): a rest shows its ceiling
+ * @param gone the coached sensor is lost
+ * @param kind the step's kind (instructions.ts sets it on #plan): a rest shows its ceiling
  */
-export function effortBandText(coach, gone = false, kind = '') {
+export function effortBandText(coach                                                                                                   , gone          = false, kind         = '') {
   if (!coach.paused && coach.hot?.kind === 'ease' && coach.hot.to) return coach.hot.to.effort; // "ease to 150 W", under its own label (views.css)
   if (gone) return 'no signal';
   const unit = coach.mode === 'hr' ? 'bpm' : 'W';
@@ -123,9 +151,9 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
     const text = `${sign}${tap}${unit}`;
     if (btn && btn.textContent !== text) {
       btn.innerHTML = `${sign}${tap}<span class="effort-u">${unit}</span>`;
-      btn.setAttribute('aria-label', `This step only, ${tap} ${unit} ${sign === '+' ? 'harder' : 'easier'}`);
     }
   }
+  nameSteps((word) => `This step only, ${tap} ${unit} ${word}`);
   const bar = document.querySelector('.effort-bar');
   if (bar) {
     // Track: the band and a live dot on the dial's scale, 0 to 100
@@ -147,8 +175,8 @@ export function renderEffort(gauge, coach, value, zone, gone = false) {
   document.querySelectorAll('[data-cue]').forEach((b) => (b.dataset.on = String(b.dataset.cue === cue)));
 }
 
-/** Show the coach's settings in the settings boxes. @param {Coach} coach */
-export function showCoachSettings(coach) {
+/** Show the coach's settings in the settings boxes. */
+export function showCoachSettings(coach       ) {
   $('coach-mode').value = coach.mode;
   $('band-low').value = coach.low;
   $('band-high').value = coach.high;
@@ -158,14 +186,17 @@ export function showCoachSettings(coach) {
   $('ftp').value = coach.anchors.power;
 }
 
+/** Says anew what the two steps under the big number come to, once they are wired (holdToRepeat). */
+let nameSteps                       = () => {};
+/** A word that starts a name. */
+const first = (word) => word[0].toUpperCase() + word.slice(1);
+
 /**
  * Wire the effort dial, its buttons and the settings boxes.
- * @param {Coach} coach
- * @param {{onChange: () => void, onSettle: (said: string) => void}} handlers
+ * @param handlers
  *   onChange after any change, onSettle with the line to speak once the dial rests
- * @returns {Gauge}
- */
-export function wireCoachControls(coach, { onChange, onSettle }) {
+ * */
+export function wireCoachControls(coach       , { onChange, onSettle }                                                          )        {
   const gauge = new Gauge($('gauge'), {
     onStep: (pct) => {
       coach.retarget(...bandAt(pct, coach.high - coach.low, anchorOf(coach)), Date.now());
@@ -173,9 +204,9 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     },
     onSettle: (pct) => onSettle(effortCue(coach, pct)),
   });
-  for (const [id, dir] of [['effort-down', -1], ['effort-up', 1], ['sheet-down', -1], ['sheet-up', 1]]) {
-    holdRepeat($(id), () => gauge.nudge(dir)); // hold to keep stepping
-  }
+  const nudge = (by) => gauge.nudge(by);
+  nameSteps = holdToRepeat($('effort-down'), $('effort-up'), { turns: 'effort', name: (word) => `This step 1 percent ${word}`, shows: 'effort-pct', step: nudge });
+  holdToRepeat($('sheet-down'), $('sheet-up'), { turns: 'effort', name: (word) => `${first(word)} by 1 percent`, shows: 'gauge', step: nudge });
   wireAdjustPanel(coach, onChange, gauge);
   $('coach-mode').addEventListener('change', () => {
     const mode = $('coach-mode').value;
@@ -210,41 +241,20 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
 }
 
 /**
- * Open and close the Adjust sheet: the effort bar opens it, Done or a tap
- * on the backdrop closes it (slides out, hidden after 280 ms). Each close
- * records why (close-reasons.js: close-button or backdrop); recording only.
- * @param {{sheet: HTMLElement, opener: EventTarget, done: EventTarget, backdrop: EventTarget}} els
- * @param {{onOpen?: () => void, track?: ReturnType<typeof tracker>, frame?: (fn: () => void) => void, later?: (fn: () => void, ms: number) => void}} [o]
+ * The Adjust sheet: the effort bar opens it; Done, a tap beside it, Escape or the phone's Back shut it, and each says why (close-reasons.ts; recording only).
+ * @param o back: the bar that opens it tucks itself away meanwhile, so the place goes to the ± that brings it up
  */
-export function wireAdjustSheet({ sheet, opener, done, backdrop }, {
-  onOpen = () => {},
-  track = tracker('adjust'),
-  frame = (fn) => requestAnimationFrame(fn),
-  later = (fn, ms) => setTimeout(fn, ms),
-} = {}) {
-  const open = () => {
-    sheet.hidden = false;
-    frame(() => {
-      sheet.dataset.open = 'true';
-      onOpen();
-    });
-    track.open();
-  };
-  const close = (reason) => {
-    sheet.dataset.open = 'false';
-    later(() => (sheet.hidden = true), 280);
-    track.close(reason);
-  };
-  opener.addEventListener('click', open);
-  done.addEventListener('click', () => close('close-button'));
-  backdrop.addEventListener('click', () => close('backdrop'));
+export function wireAdjustSheet({ sheet, opener, done }                                                                    , { onOpen = () => {}, track = tracker('adjust'), back }                                                                                           = {}) {
+  const adjust = box(sheet, { track, beside: true, back });
+  opener.addEventListener('click', () => { adjust.open(); onOpen(); });
+  done.addEventListener('click', () => adjust.close('close-button'));
 }
 
 /** Open and close the Adjust panel, and wire its choices. */
 function wireAdjustPanel(coach, onChange, gauge) {
   wireAdjustSheet(
-    { sheet: $('adjust'), opener: $('effort-open'), done: $('adjust-done'), backdrop: $('adjust-backdrop') },
-    { onOpen: () => gauge.teach() }, // show the band can be dragged, until it has been
+    { sheet: $('adjust'), opener: $('effort-open'), done: $('adjust-done') },
+    { onOpen: () => gauge.teach(), back: () => $('effort-tap') }, // show the band can be dragged, until it has been
   );
   for (const mode of ['hr', 'power']) {
     $(`adj-${mode}`).addEventListener('click', () => {
@@ -252,12 +262,11 @@ function wireAdjustPanel(coach, onChange, gauge) {
       onChange();
     });
   }
-  for (const [id, dir] of [['adj-narrow', -1], ['adj-widen', 1]]) {
-    holdRepeat($(id), () => {
-      coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, dir), Date.now());
-      onChange();
-    });
-  }
+  const resize = (by) => {
+    coach.retarget(...resizeBand(coach.mode, coach.low, coach.high, by), Date.now());
+    onChange();
+  };
+  holdToRepeat($('adj-narrow'), $('adj-widen'), { turns: 'width', name: (word) => `${first(word)} band`, shows: 'adj-width', step: resize });
   document.querySelectorAll('[data-cue]').forEach((b) =>
     b.addEventListener('click', () => {
       $('cue-sec').value = b.dataset.cue;

@@ -2,18 +2,18 @@
  * Getting into the hip thrust with empty hands, on its own, before any rep: he sits on the bench's long edge, walks his feet out and slides down until that edge
  * is under his shoulder blades. From there it is the lift's own: hips up, and down. The way out is the same slide back up onto the bench.
  *
- * The lift (../lifts/db-hip-thrust.js) owns the feet, the place of his back on the edge and both ends of the rep; the slide ends in its own first moment. All of it
+ * The lift (../lifts/db-hip-thrust.ts) owns the feet, the place of his back on the edge and both ends of the rep; the slide ends in its own first moment. All of it
  * is written facing -x with the bench behind him, as the lift is, and turned across the bench last. No page and no three.js: tests run it as it is.
  *
  *   const way = slideIn(body, lift); way.moment(step, u, { breath }) -> { solved, bells: null, k, step, u }; way.names: the steps
  */
-import { solve, reach } from '../rig.js';
-import { lerp, slerp, turn } from '../maths.js';
+import { solve, reach, SIDES, sign, facing } from '../rig.js';
+import { lerp, slerp, turn, mix, clamp, smooth, add, sub, unit } from '../maths.js';
 import { capped } from '../lifts/move.js';
 import { skinOf } from '../lifts/skin.js';
-import { SIDES, sign, facing, mix, clamp, smooth, add, sub, unit, legTo, flat, layHand, EDGE } from '../lifts/family-hinges.js';
+import { layHand, EDGE } from '../lifts/family-hinges.js';
+import { legTo, flat, spin } from '../lifts/kit.js';
 import { through, glide } from '../lifts/family-squats.js';
-import { spin } from '../lifts/kit.js';
 
 /** His ankles while he sits: near enough to the bench to sit back onto it, far enough for bent knees. And how wide, the lift's own. */
 const NEAR = EDGE[0] - 0.3, WIDE = 0.14;
@@ -76,7 +76,7 @@ export function slideIn(body, lift) {
   let air = 1;
   function inLift(k, push = 0) { const p = lift.pose(k, { push, breath: air, body }); return made({ ...p, arms: undefined }, (s, S, hips, q) => onHip(s, S, hips, q)); }
   const K = { low: () => 0, up: glide, top: () => 1, down: (u) => 1 - glide(u) };
-  const moment = (id, u, { breath = 1, local = false } = {}) => {
+  const moment = (id, u, { breath = 1, local = false }                                       = {}) => {
     air = breath; const p = STEPS[id](u), q = local || !lift.turned ? p : spin(p, lift.turned.by, lift.turned.at), solved = capped(rig, solve(rig, q));
     return { solved: { ...solved, feet: { L: q.legs.L.foot, R: q.legs.R.foot } }, bells: null, k: K[id]?.(u) ?? null, step: id, u };
   };

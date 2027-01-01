@@ -2,7 +2,7 @@
 import { turn } from '../maths.js';
 
 /** Sampled points of the body's skin on the bones whose names match, that `keep(x, y, z)` allows at rest. */
-export function skinOf(body, bones = /./, { every = 3, keep = () => true } = {}) {
+export function skinOf(body, bones = /./, { every = 3, keep = () => true }                                                  = {}) {
   const { pos, who, how, info } = body, heads = info.bones.map((b) => b.head), on = new Set(info.bones.flatMap((b, i) => (bones.test(b.name) ? [i] : []))), pick = [];
   for (let i = 0; i < info.points; i += every) if (on.has(who[i * 4]) && keep(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])) pick.push(i);
   /** Every sampled point, where the pose puts it. */
@@ -14,7 +14,7 @@ export function skinOf(body, bones = /./, { every = 3, keep = () => true } = {})
   return { at, pick, bone: (n) => info.bones[who[pick[n] * 4]].name };
 }
 /** How far the nearest of these points is over a plane through `from`, along its `up`; under 0 it is through it. inside(p): only points over the pad itself. */
-export function gap(points, from, up, inside = () => true) {
+export function gap(points, from, up, inside                       = () => true) {
   let low = Infinity;
   for (const p of points) if (inside(p)) low = Math.min(low, (p[0] - from[0]) * up[0] + (p[1] - from[1]) * up[1] + (p[2] - from[2]) * up[2]);
   return low;

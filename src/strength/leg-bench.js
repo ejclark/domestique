@@ -4,7 +4,7 @@
  * end; the leg curl lies face down with the head at the low end. The lever has
  * two rollers that move together, both always on: the lower one goes in front
  * of the shins (extension), the upper one behind the ankles (curl). Sizes are
- * the real ones (1 unit = 1.1 cm); how the bench is set: technique-sheets/benches.js.
+ * the real ones (1 unit = 1.1 cm); how the bench is set: technique-sheets/benches.ts.
  */
 import { FLOOR, add, sub, unit, mul, rad } from './figure.js';
 
@@ -52,7 +52,7 @@ export const leverTo = (pivot, at, use) => { const d = sub(at, pivot); return (M
  * The lever: its bracket on the bench's high end (x), two arms, two rollers, and a plate on the peg each side.
  * use: the roller that works, drawn first. plates: 'both', 'far' (the near one is going on) or 'none'.
  */
-export function legLever(x, { pivot, low, up, peg, mid }, { use = 'low', plates = 'both' } = {}) {
+export function legLever(x, { pivot, low, up, peg, mid }, { use = 'low', plates = 'both' }                                    = {}) {
   const arm = (to) => [{ k: 'line', pts: [pivot, to], w: 8, c: 'panel' }, { k: 'line', pts: [pivot, to], w: 4, c: 'kit' }]; // a dark edge: the arm runs along a leg of the same light color
   const roller = (at) => ({ k: 'circle', at, r: 6, c: 'panel', stroke: 'kit', sw: KIT_W });
   const far = plates === 'none' ? [] : [{ k: 'circle', at: add(peg, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 }];
@@ -63,7 +63,7 @@ export function legLever(x, { pivot, low, up, peg, mid }, { use = 'low', plates 
     ...arm(first), ...arm(second), { k: 'line', pts: [mid, peg], w: 6, c: 'panel' }, { k: 'line', pts: [mid, peg], w: 3, c: 'kit' }, ...near,
     roller(first), roller(second), { k: 'circle', at: pivot, r: 3.5, c: 'kit' },
   ];
-  return P.map((q) => ({ ...q, lever: true })); // hinged to the bench, moved by the leg, not a hand (realism.js)
+  return P.map((q) => ({ ...q, lever: true })); // hinged to the bench, moved by the leg, not a hand (realism.ts)
 }
 
 /** Where a roller presses on a shin: u of the way down it, in front of it (front 1) or behind (-1). */

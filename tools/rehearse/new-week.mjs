@@ -6,7 +6,7 @@
  * at every screen for a button off the page. And the week before it, on a laptop: a full-body day put down on the weekend, in an
  * older version, four days picked in the settings, and then the Monday. Not in the gate: run it after a change to the days, the calendar or what is saved.
  *
- *   CHROME=/path/to/chrome node tools/rehearse/new-week.mjs [--only <words>] [--shots dir] [--live <sha>] [--monday 2030-01-07]
+ *   CHROME=/path/to/chrome node tools/rehearse/new-week.mts [--only <words>] [--shots dir] [--live <sha>] [--monday 2030-01-07]
  *   ... --plant weights|calendar|saved|layout     # break it on purpose in a copy: must come out red
  */
 import { execFileSync } from 'node:child_process';
@@ -63,7 +63,7 @@ const DAYS = [['u4a', 'Bench and rows', 0], ['l4a', 'Thighs and calves', 1], ['b
 const held = (more = {}) => ({ days: 4, planAt: MON, startAt: at(-20), buddy: false, watch: false, gearSeen: true, superset: true, lifts: {}, sessions: [], usual: { at: 1, weights: {} }, ...more });
 
 /** Follows the page by its buttons, in the page. It reads the screen, waits as long as the set takes, and taps what a finger would hit. */
-async function byButtons({ stopAt = Infinity, plan = {}, left = 2 } = {}) {
+async function byButtons({ stopAt = Infinity, plan = {}, left = 2 }                                              = {}) {
   const r = window.rehearsal;
   const $ = (id) => document.getElementById(id);
   const seen = (id) => Boolean($(id)?.checkVisibility()); // last week's page lacks some
@@ -160,8 +160,8 @@ const scenario = (name, root, run) => ({ name, long: true, async run(p) {
 /** Working sets by muscle from what was really saved, by the program's own count. */
 const HARD = (rows) => `Promise.all([import('./src/strength/program.js'), import('./src/strength/areas.js')]).then(([{ weeklySets }, { setsIn }]) => weeklySets(${JSON.stringify(rows)}.map((r) => ({ items: [...new Set(r.log.map((l) => l.ex))].map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }))))`;
 
-async function week(l, { shots = '' } = {}) {
-  const took = {};
+async function week(l, { shots = '' }                     = {}) {
+  const took        = {};
   for (const [id, name, n] of DAYS) {
     await l.open(at(n));
     if (id === 'bonus') { check(await l.p.evaluate(`document.getElementById('bonus-row').checkVisibility()`), 'the spare day does not offer the bonus'); await l.p.tap('#bonus-row'); }

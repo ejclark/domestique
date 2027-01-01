@@ -2,9 +2,9 @@
  * Dead bug: on your back, arms up, knees over the hips; one leg reaches out
  * long while the opposite arm reaches back past the head, and the low back
  * stays on the floor. Drawn with the near leg and the far arm. The belly is
- * marked with core() (core-mark.js). Move file format:
+ * marked with core() (core-mark.ts). Move file format:
  * docs/strength-moves.md. Cues are standard coaching cues, not trial
- * results (no source in sources.js covers form).
+ * results (no source in sources.ts covers form).
  */
 import { leg, arm, blend } from '../figure.js';
 import { ghostPose, hangs } from '../figure-legs.js';

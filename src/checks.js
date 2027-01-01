@@ -1,13 +1,13 @@
 /**
- * Which new feature to ask about, and when (ADR 0058): the list is ride-checks.js, this picks from it. One the rider has just used
+ * Which new feature to ask about, and when (ADR 0058): the list is ride-checks.ts, this picks from it. One the rider has just used
  * is asked about on the next easy stretch; one never used is offered once, to try. What came back is remembered on this
  * phone from ride to ride, so nothing is asked twice, and the coach's report ends with it.
  *
- * It runs inside the ride's few questions (quiz.js) and after them: asked on the trainer only, the same voice, taps, "skip" and "no more
- * questions", never in a hard part or in a rest being compared. quiz.js knows the ride; this knows the features. Pure.
+ * It runs inside the ride's few questions (quiz.ts) and after them: asked on the trainer only, the same voice, taps, "skip" and "no more
+ * questions", never in a hard part or in a rest being compared. quiz.ts knows the ride; this knows the features. Pure.
  */
 import { CHECKS, WENT } from './ride-checks.js';
-import { K } from './saved.js';
+import { K } from './saved-keys.js';
 
 /** After friction said with one tap: what it was, in the rider's words. */
 export const WHY = 'What got in the way?';
@@ -34,8 +34,9 @@ export const askOf = (e) => e.ask ?? `How did ${e.it} go?`;
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 export class Checks {
-  /** @param {{storage?: Storage|null, list?: object[], trace?: (type: string, detail: object) => void}} [o] */
-  constructor({ storage = null, list = CHECKS, trace = () => {} } = {}) {
+                                                                                                                        
+                                      
+  constructor({ storage = null, list = CHECKS, trace = () => {} }                                                                                          = {}) {
     Object.assign(this, { storage, list, trace });
     this.mem = this.kept().mem; // by id: { v, uses, tap, voice, slips, offered, tries, state, by, at }
     this.start(0, { off: true });
@@ -53,8 +54,8 @@ export class Checks {
     }
   }
 
-  /** @param {number} now @param {{off?: boolean}} [o] off: a practice ride, which tries nothing out for real */
-  start(now, { off = false } = {}) {
+  /** @param o off: a practice ride, which tries nothing out for real */
+  start(now        , { off = false }                  = {}) {
     this.off = off;
     this.was = off ? null : this.kept().ride; // in case this ride goes on from it
     // seen: uses this ride, { n, at }; asked: ids; offer: the one brought up last, still to be tried; screens: seconds on each
@@ -62,7 +63,7 @@ export class Checks {
     this.why = null;
   }
 
-  /** The ride just stopped, or left by a closed page, goes on (quiz.js pickUp): nothing it did is counted again. */
+  /** The ride just stopped, or left by a closed page, goes on (quiz.ts pickUp): nothing it did is counted again. */
   resume() {
     if (!this.was) return;
     for (const [id, s] of Object.entries(this.ride.seen)) if (this.mem[id]) this.mem[id].uses -= s.n;
@@ -75,8 +76,8 @@ export class Checks {
     return m?.v === e.v ? m : (this.mem[e.id] = { v: e.v, uses: 0 });
   }
 
-  /** Something happened on the ride. @param {string} type @param {object} d @param {number} now */
-  seen(type, d = {}, now = 0) {
+  /** Something happened on the ride. */
+  seen(type        , d        = {}, now         = 0) {
     if (this.off) return;
     for (const e of this.list) {
       const m = this.of(e);
@@ -94,17 +95,16 @@ export class Checks {
     }
   }
 
-  /** A second on this screen, which says better than a question which one he likes. @param {string} view */
-  on(view) {
+  /** A second on this screen, which says better than a question which one he likes. */
+  on(view        ) {
     if (!this.off && view) this.ride.screens[view] = (this.ride.screens[view] ?? 0) + 1;
   }
 
   /**
-   * The feature to bring up now, on a stretch where quiz.js has room for one.
-   * @param {number} now @param {{elapsedMs?: number, quietMs?: number, hushed?: boolean}} [o] elapsedMs: ridden; quietMs: since anybody said anything in conversation; hushed: the rider wants no voice
-   * @returns {{check: string, kind: 'ask'|'why'|'try', text: string, show?: string, answers?: {text: string}[]}|null}
-   */
-  next(now, { elapsedMs = 0, quietMs = Infinity, hushed = false } = {}) {
+   * The feature to bring up now, on a stretch where quiz.ts has room for one.
+   * @param o elapsedMs: ridden; quietMs: since anybody said anything in conversation; hushed: the rider wants no voice
+   * */
+  next(now        , { elapsedMs = 0, quietMs = Infinity, hushed = false }                                                           = {})                                                                                                         {
     if (this.off || hushed) return null; // he asked for quiet: the question about the hush comes once the voice is back
     const { ride } = this;
     if (this.why) {
@@ -123,8 +123,8 @@ export class Checks {
     return fresh && quietMs >= QUIET_MS ? { check: fresh.id, kind: 'try', text: fresh.try.say, show: fresh.try.show } : null;
   }
 
-  /** Offered, to try. @param {string} id @param {number} now @param {object} [moment] the ride's numbers then */
-  offered(id, now, moment = {}) {
+  /** Offered, to try. @param moment the ride's numbers then */
+  offered(id        , now        , moment        = {}) {
     const e = this.list.find((x) => x.id === id);
     const m = this.of(e);
     m.offered = (m.offered ?? 0) + 1;
@@ -134,14 +134,12 @@ export class Checks {
     this.keep();
   }
 
-  /** What a tapped answer means. @param {string} id @param {string} text @returns {'worked'|'friction'|null} */
-  verdict(id, text) { return own(this.list.find((e) => e.id === id)).find(([t]) => t === text)?.[1] ?? null; }
+  /** What a tapped answer means. */
+  verdict(id        , text        )                           { return own(this.list.find((e) => e.id === id)).find(([t]) => t === text)?.[1] ?? null; }
 
   /**
-   * The question is over (quiz.js close). @param {object} q from next() @param {string} result
-   * @param {{by?: string, said?: string, verdict?: string|null}} got @param {number} now @param {object} moment
-   */
-  closed(q, result, got, now, moment) {
+   * The question is over (quiz.ts close). @param q from next() */
+  closed(q       , result        , got                                                     , now        , moment       ) {
     const e = this.list.find((x) => x.id === q.check);
     const m = this.of(e);
     const { ride } = this;
@@ -178,15 +176,15 @@ export class Checks {
     }
   }
 
-  /** Features by where they stand. @returns {{worked: object[], friction: object[], said: object[], used: object[], untried: object[]}} */
-  sorted() {
+  /** Features by where they stand. */
+  sorted()                                                                                       {
     const out = { worked: [], friction: [], said: [], used: [], untried: [] };
     for (const e of this.list) out[this.of(e).state ?? (this.of(e).uses ? 'used' : 'untried')].push(e);
     return out;
   }
 
-  /** One line for the finish screen, or none when no feature came up. @returns {string[]} */
-  said() {
+  /** One line for the finish screen, or none when no feature came up. */
+  said()           {
     const { results } = this.ride;
     if (!results.length) return [];
     const n = (state) => results.filter(([, s]) => s === state).length;
@@ -197,9 +195,8 @@ export class Checks {
 
   /**
    * The end of the coach's report. His own words live only in the report's lines, so they come from there.
-   * @param {{lines: [number, string, object][]}[]} sessions talk-log.js @returns {string[]}
-   */
-  report(sessions) {
+   * @param sessions talk-log.ts */
+  report(sessions                                      )           {
     if (!Object.values(this.mem).some((m) => m.uses || m.offered)) return [];
     const words = (id) => sessions.flatMap((s) => s.lines).filter(([, type, d]) => type === 'check' && d.feature === id && d.said && d.by === 'voice').map(([, , d]) => `"${d.said}"`).slice(-2).join(', then ');
     const app = (m) => [m.uses && `used ${plural(m.uses, 'time')}`, m.tap && `${m.tap} by tap`, m.voice && `${m.voice} by voice`, m.slips && `${m.slips} taken back at once`, m.offered && !m.uses && `offered on ${plural(m.offered, 'ride')}`, m.tries && !m.state && `asked ${plural(m.tries, 'time')} with no answer`].filter(Boolean).join(', ');
