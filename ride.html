@@ -362,30 +362,27 @@
     </section>
   </main>
   <!-- Adjust panel: the full effort dial and the other workout controls -->
-  <div id="adjust" class="sheet" hidden>
-    <div id="adjust-backdrop" class="sheet-backdrop"></div>
-    <section class="sheet-body" role="dialog" aria-label="Adjust">
-      <header class="sheet-head"><span class="sheet-title">Adjust</span><span id="coach-state" class="coach-state"></span><button id="adjust-done" class="sheet-done" data-part="atom.action" data-does="open">Done</button></header>
-      <div class="effort">
-        <button id="sheet-down" class="effort-btn">&minus;</button>
-        <div id="gauge" class="gauge"></div>
-        <button id="sheet-up" class="effort-btn">+</button>
-      </div>
-      <div class="adj-row"><span class="adj-k">Workout</span>
-        <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
-      <div class="adj-row"><span class="adj-k">Ride level</span>
-        <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
-      <div class="adj-row"><span class="adj-k">Coach by</span>
-        <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
-      <div class="adj-row"><span class="adj-k">Band width</span>
-        <div class="seg"><button id="adj-narrow">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen">+</button></div></div>
-      <div class="adj-row"><span class="adj-k">Status cues</span>
-        <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
-      <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
-      <div class="adj-row ride-only"><span class="adj-k">Laps</span>
-        <div class="seg"><button id="lap" class="lap-mark" data-part="atom.action" data-does="run">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden data-part="atom.action" data-does="undo">Undo lap</button></div></div>
-    </section>
-  </div>
+  <dialog id="adjust" class="sheet-body" aria-label="Adjust">
+    <header class="sheet-head"><span class="sheet-title">Adjust</span><span id="coach-state" class="coach-state"></span><button id="adjust-done" class="sheet-done" data-part="atom.action" data-does="open">Done</button></header>
+    <div class="effort">
+      <button id="sheet-down" class="effort-btn">&minus;</button>
+      <div id="gauge" class="gauge"></div>
+      <button id="sheet-up" class="effort-btn">+</button>
+    </div>
+    <div class="adj-row"><span class="adj-k">Workout</span>
+      <div class="seg seg-wrap"><button data-plan="steady">Steady</button><button data-plan="tempo">Tempo</button><button data-plan="sweetspot">Sweet spot</button><button data-plan="threshold">3 × 8 min</button><button data-plan="vo2">5 × 3 min</button></div></div>
+    <div class="adj-row"><span class="adj-k">Ride level</span>
+      <div class="seg"><button id="plan-level" class="plan-level" data-dir="flat" aria-label="Ride level. Tap to go back to the plan as written">100%</button><span class="seg-v adj-hint">tap to reset</span></div></div>
+    <div class="adj-row"><span class="adj-k">Coach by</span>
+      <div class="seg"><button id="adj-hr" data-on="false">Heart rate</button><button id="adj-power" data-on="false">Power</button></div></div>
+    <div class="adj-row"><span class="adj-k">Band width</span>
+      <div class="seg"><button id="adj-narrow">&minus;</button><span id="adj-width" class="seg-v">--</span><button id="adj-widen">+</button></div></div>
+    <div class="adj-row"><span class="adj-k">Status cues</span>
+      <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
+    <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
+    <div class="adj-row ride-only"><span class="adj-k">Laps</span>
+      <div class="seg"><button id="lap" class="lap-mark" data-part="atom.action" data-does="run">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden data-part="atom.action" data-does="undo">Undo lap</button></div></div>
+  </dialog>
 
   <div class="setup-only start-tail">
     <nav id="menu" class="menu" data-in="menu" aria-label="Menu"></nav>
