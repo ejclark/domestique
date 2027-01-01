@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { LOOK } from './lift-wide.mts';
+import { FORGET } from './lift-mic.mts';
 import { K } from '../../src/saved-keys.ts';
 import { DEFAULT_KIT, EXERCISES } from '../../src/strength/library.ts';
 import { DAYS, resolveDay } from '../../src/strength/program.ts';
@@ -73,8 +74,7 @@ export const liftDayScenario = {
       for (const [size, width, height, hand] of s.every ? SIZES : SIZES.filter(([n]) => ['laptop', 'side', 'phone'].includes(n))) {
         const where = `${name}, ${size}`;
         await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand });
-        await p.evaluate(`(async () => { const { records } = await import(new URL('src/saved.js', document.baseURI).href), rows = records('lift'); for (const r of await rows.all()) await rows.remove(r.id); // another state's workouts
-          localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('made-up-now', '${s.now}'); localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(s.value))}); ${s.open ? `localStorage.setItem(${JSON.stringify(K.liftOpen)}, ${JSON.stringify(JSON.stringify(s.open))});` : ''} })()`);
+        await p.evaluate(`(async () => { await ${FORGET}; sessionStorage.setItem('made-up-now', '${s.now}'); localStorage.setItem(${JSON.stringify(K.strength)}, ${JSON.stringify(JSON.stringify(s.value))}); ${s.open ? `localStorage.setItem(${JSON.stringify(K.liftOpen)}, ${JSON.stringify(JSON.stringify(s.open))});` : ''} })()`);
         await open(where);
         if (s.open) { await p.evaluate(press('#open-done')); await p.waitFor(`document.getElementById('again').checkVisibility()`, 'the finish'); await p.evaluate(press('#again')); await p.waitFor(`document.getElementById('left-later').checkVisibility()`, 'what is left'); await shot(`${where} asked`); await p.evaluate(press('#left-later')); }
         for (const act of s.then ?? []) await p.evaluate(act);

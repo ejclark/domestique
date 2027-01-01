@@ -5,6 +5,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { LOOK } from './lift-wide.mts';
+import { FORGET } from './lift-mic.mts';
 
 const must = (ok, why) => { if (!ok) throw new Error(why); };
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -36,7 +37,7 @@ export const liftLargeScenario = {
   async run(p, base) {
     const bad = [], shot = async (n) => { if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/large-${n.replace(/[^a-z0-9]+/gi, '-')}.png`, Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); };
     const size = async (width, height, hand) => { await p.send('Emulation.setTouchEmulationEnabled', { enabled: hand }); await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: hand ? 2 : 1, mobile: hand }); };
-    const seed = (days) => p.evaluate(`(async () => { const { KEY } = await import('./src/strength/store.js'); localStorage.clear(); sessionStorage.clear(); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
+    const seed = (days) => p.evaluate(`(async () => { await ${FORGET}; const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: ${days}, startAt: Date.now(), planAt: Date.now(), gearSeen: true, buddy: false, usual: { at: 0, weights: {} }, lifts: {}, sessions: [] })); })()`);
     const drawn = (id = '') => p.waitFor(`${LESSON}?.dataset.drawn && (!'${id}' || ${LESSON}.getAttribute('lift') === '${id}')`, `him, large ${id}`, 15000);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true);` });
     await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page');
