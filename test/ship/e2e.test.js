@@ -57,7 +57,7 @@ test('the gate runs every scenario: its parts together are the whole list, each 
   const two = [{ name: 'a' }, { name: 'b', apart: 'x' }, { name: 'c', apart: 'x' }], times = { a: 90, b: 20, c: 20 };
   assert.deepEqual(shares(two, 2, times).map((g) => g.map((s) => s.name)), [['a', 'c'], ['b']], 'two that would fill a machine stand on two');
   assert.deepEqual(shares(two, 1, times)[0].length, 3, 'and with one machine on that');
-  assert.ok(got.every((g) => g.filter((s) => s.apart === 'skin').length <= 1));
+  assert.ok(got.every((g) => g.filter((s) => s.apart === 'long').length <= 1));
   assert.deepEqual(partOf('2/3'), { n: 2, of: 3 });
   for (const bad of ['0/3', '4/3', '3', undefined, '1/3x']) assert.throws(() => partOf(bad), /which of how many/);
 });
