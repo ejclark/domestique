@@ -105,43 +105,79 @@ export const saysScenario = {
   async walk(p, base, { plant = '', answers = ANSWERS, piles = Object.keys(PILES), shot = null }: { plant?: string; answers?: any; piles?: any; shot?: any } = {}, bad = []) {
     const met = { answers: [], piles: {} }, no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: PHONE(`${piles.length ? DEAD : ''} ${DOORS} ${EAR} `) });
-    const line = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })()`;
-    const until = async (look, ok, ms = 4000) => { let v; for (let i = 0; i < ms / 80; i += 1) { v = await look(); if (ok(v)) return v; await wait(80); } return v; };
     let on = '';
-    for (const [what, at, act, sel, words, again] of answers) {
-      p.doing = what;
-      if (on !== at) {
-        await p.go(`${base}${at.split('#')[0]}?says=${met.answers.length}#${at.split('#')[1] ?? ''}`); on = at;
-        await p.waitFor(`document.readyState === 'complete' && document.querySelectorAll('button').length > 0`, at); await wait(700);
-        await p.evaluate(`${SHOW} ${plant}`); await wait(at === 'dinner.html' ? 0 : 300);
-        if (at === 'dinner.html') { await p.evaluate(`document.querySelector('[data-act="begin"]').click()`); for (let i = 0; i < 10; i += 1) { await wait(260); await p.evaluate(`document.querySelector('#v2')?.click()`); } await wait(300); for (const a of ['done', 'solo']) { await p.evaluate(`document.querySelector('[data-act="${a}"]')?.click()`); await wait(500); } await p.evaluate(SHOW); }
-      }
-      for (const time of again ? ['', ', pressed once more'] : ['']) {
-        p.doing = what + time; await p.evaluate(`window.__heard.length = 0`); await p.evaluate(act, { userGesture: true });
-        const shows = await until(() => p.evaluate(line(sel)), (v) => words.test(v));
-        if (!no(words.test(shows), shows ? `shows "${shows}", and not ${words}` : 'shows nothing')) break;
-        await wait(350); const heard = await p.evaluate('window.__heard'), times = heard.filter((h) => h.includes(shows)).length;
-        no(times === 1, times ? `"${shows.slice(0, 60)}" is heard ${times} times` : `shows "${shows.slice(0, 60)}", and is not heard${heard.length ? `; heard: ${heard.join(' | ').slice(0, 90)}` : ''}`);
-        met.answers.push(what + time);
-      }
+    for (const one of answers) {
+      const at = one[1]; p.doing = one[0];
+      if (on !== at) { await open(p, `${base}${at.split('#')[0]}?says=${met.answers.length}#${at.split('#')[1] ?? ''}`, at, plant); on = at; }
+      await answer(p, one, no, met.answers);
     }
-    for (const name of piles) {
-      p.doing = name; await PILES[name](p, base); if (plant) { await p.evaluate(plant); await wait(600); }
-      const s = await p.evaluate(NOTES); met.piles[name] = s.notes.map((n) => n.words); await shot?.(name, s);
-      if (!no(s.notes.length > 0, 'nothing shows')) continue;
-      no(s.notes.length === 1, `${s.notes.length} notes at once: ${s.notes.map((n) => `"${n.words}"`).join(', ')}`);
-      for (const n of s.notes) for (const k of s.keep) no(n.bottom <= k.top || n.top >= k.bottom || n.right <= k.left || n.left >= k.right, `"${n.words}" lies over ${k.what}`);
-      if (s.riding) no(s.keep.every((k) => k.top >= 0 && k.bottom <= s.high), `${s.keep.filter((k) => k.bottom > s.high).map((k) => k.what)} is pushed off the screen`);
-      const all = new Set(s.notes.map((n) => n.words)), others = Number(/^\d+/.exec(s.more)?.[0] ?? 0);
-      for (let i = 0; i < others; i += 1) { await p.evaluate(`window.__heard.length = 0; document.querySelector('.notes-more').click()`); await wait(300); const now = await p.evaluate(NOTES); now.notes.forEach((n) => all.add(n.words)); no(now.notes.length === 1, `after ${i + 1} more, ${now.notes.length} show`); const h = await p.evaluate('window.__heard'); no(h.length === 1, `the next one is heard ${h.length} times`); no(!/[a-z][A-Z]/.test(h.join()), `two words run together: "${h}"`); }
-      no(all.size === others + 1, `it counts ${others} more, and ${all.size - 1} can be reached`); met.piles[name] = [...all];
-      if (name === 'after a ride, with a newer version') no(/discarded/.test(s.notes[0].words), `he pressed Discard, and the note that answers it isn't the one that shows: "${s.notes[0].words}"`);
-      if (name === 'in a ride gone on with') no(all.size === 4 && /out of room/.test([...all][0]), `of no room, no sensors, no voice and no screen lock it shows ${[...all].join(' | ')}`);
-    }
+    for (const name of piles) await pile(p, base, name, { plant, shot, no, met: met.piles });
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true, met });
     return met;
   },
 };
+
+/** The page that answers stand on, with everything folded open. */
+async function open(p, url, at, plant) {
+  await p.go(url);
+  await p.waitFor(`document.readyState === 'complete' && document.querySelectorAll('button').length > 0`, at); await wait(700);
+  await p.evaluate(`${SHOW} ${plant}`); await wait(at === 'dinner.html' ? 0 : 300);
+  if (at === 'dinner.html') await pickDinner(p);
+}
+/** Dinner answers only once the dishes have been gone through. */
+async function pickDinner(p) {
+  await p.evaluate(`document.querySelector('[data-act="begin"]').click()`);
+  for (let i = 0; i < 10; i += 1) { await wait(260); await p.evaluate(`document.querySelector('#v2')?.click()`); }
+  await wait(300);
+  for (const a of ['done', 'solo']) { await p.evaluate(`document.querySelector('[data-act="${a}"]')?.click()`); await wait(500); }
+  await p.evaluate(SHOW);
+}
+const lineOf = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })()`;
+const until = async (look, ok, ms = 4000) => { let v; for (let i = 0; i < ms / 80; i += 1) { v = await look(); if (ok(v)) return v; await wait(80); } return v; };
+/** How what is heard differs from what shows, or ''. */
+function unheard(shows, heard) {
+  const times = heard.filter((h) => h.includes(shows)).length;
+  if (times) return times === 1 ? '' : `"${shows.slice(0, 60)}" is heard ${times} times`;
+  return `shows "${shows.slice(0, 60)}", and is not heard${heard.length ? `; heard: ${heard.join(' | ').slice(0, 90)}` : ''}`;
+}
+/** One answer: it shows, its words are the ones meant, and it is heard once. */
+async function answer(p, [what, , act, sel, words, again], no, met) {
+  for (const time of again ? ['', ', pressed once more'] : ['']) {
+    p.doing = what + time; await p.evaluate(`window.__heard.length = 0`); await p.evaluate(act, { userGesture: true });
+    const shows = await until(() => p.evaluate(lineOf(sel)), (v) => words.test(v));
+    if (!no(words.test(shows), shows ? `shows "${shows}", and not ${words}` : 'shows nothing')) return;
+    await wait(350); const wrong = unheard(shows, await p.evaluate('window.__heard')); no(!wrong, wrong);
+    met.push(what + time);
+  }
+}
+const apart = (n, k) => n.bottom <= k.top || n.top >= k.bottom || n.right <= k.left || n.left >= k.right;
+/** What each pile has to show besides. */
+const PILE_SAYS = {
+  'after a ride, with a newer version': (first) => (/discarded/.test(first) ? '' : `he pressed Discard, and the note that answers it isn't the one that shows: "${first}"`),
+  'in a ride gone on with': (_, all) => (all.length === 4 && /out of room/.test(all[0]) ? '' : `of no room, no sensors, no voice and no screen lock it shows ${all.join(' | ')}`),
+};
+/** One pile: one note shows, over nothing he needs, and the button brings each of the others. */
+async function pile(p, base, name, { plant, shot, no, met }) {
+  p.doing = name; await PILES[name](p, base); if (plant) { await p.evaluate(plant); await wait(600); }
+  const s = await p.evaluate(NOTES); met[name] = s.notes.map((n) => n.words); await shot?.(name, s);
+  if (!no(s.notes.length > 0, 'nothing shows')) return;
+  no(s.notes.length === 1, `${s.notes.length} notes at once: ${s.notes.map((n) => `"${n.words}"`).join(', ')}`);
+  for (const n of s.notes) for (const k of s.keep) no(apart(n, k), `"${n.words}" lies over ${k.what}`);
+  if (s.riding) no(s.keep.every((k) => k.top >= 0 && k.bottom <= s.high), `${s.keep.filter((k) => k.bottom > s.high).map((k) => k.what)} is pushed off the screen`);
+  const others = Number(/^\d+/.exec(s.more)?.[0] ?? 0), all = [...await theOthers(p, others, s.notes.map((n) => n.words), no)];
+  no(all.length === others + 1, `it counts ${others} more, and ${all.length - 1} can be reached`); met[name] = all;
+  const wrong = PILE_SAYS[name]?.(s.notes[0].words, all); no(!wrong, wrong);
+}
+/** Every note that the button brings, with those that showed first. */
+async function theOthers(p, others, first, no) {
+  const all = new Set(first);
+  for (let i = 0; i < others; i += 1) {
+    await p.evaluate(`window.__heard.length = 0; document.querySelector('.notes-more').click()`); await wait(300);
+    const now = await p.evaluate(NOTES); now.notes.forEach((n) => all.add(n.words)); no(now.notes.length === 1, `after ${i + 1} more, ${now.notes.length} show`);
+    const h = await p.evaluate('window.__heard'); no(h.length === 1, `the next one is heard ${h.length} times`); no(!/[a-z][A-Z]/.test(h.join()), `two words run together: "${h}"`);
+  }
+  return all;
+}
 
 const mine = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (mine) (async () => { // the pile-ups, as pictures; not awaited at the top, since run.mts takes this file in
