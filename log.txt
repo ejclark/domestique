@@ -1,0 +1,4 @@
+pass  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  14633 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":22101,"results":[{"name":"by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":14633,"detail":{"screens":4,"known":0,"missed":["dinner: \"About this page\"","the ride’s start: \"Show me a ride Try it now: a guided ride of abou\"","the ride’s start: \"Talk with the coach Ask it anything out loud as \""]}}]}
+(node:2672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
