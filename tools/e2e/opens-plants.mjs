@@ -8,7 +8,7 @@ import { PIXEL_6 } from './devices.mjs';
 import { Cdp, findChrome, launch, serve } from './run.mjs';
 import { PLACES, opensScenario } from './opens.mjs';
 
-const start = PLACES.slice(0, 1), put = (js) => `{ const h = document.createElement('div'); h.innerHTML = '<button type="button" id="zz" aria-expanded="false" aria-controls="zz-in">More zz</button><div id="zz-in" hidden><button type="button" id="zz-deep">Inside zz</button></div>'; document.querySelector('main').prepend(h); const b = h.firstChild, i = h.lastChild, say = (on) => { i.hidden = !on; b.setAttribute('aria-expanded', String(on)); }, shut = () => { const held = i.contains(document.activeElement); say(false); if (held) b.focus(); }; ${js} }`;
+const start = PLACES.filter(([w]) => w === 'devices'), put = (js) => `{ const h = document.createElement('div'); h.innerHTML = '<button type="button" id="zz" aria-expanded="false" aria-controls="zz-in">More zz</button><div id="zz-in" hidden><button type="button" id="zz-deep">Inside zz</button></div>'; document.body.prepend(h); const b = h.firstChild, i = h.lastChild, say = (on) => { i.hidden = !on; b.setAttribute('aria-expanded', String(on)); }, shut = () => { const held = i.contains(document.activeElement); say(false); if (held) b.focus(); }; ${js} }`;
 const RIGHT = `b.onclick = () => (i.hidden ? say(true) : shut()); addEventListener('keydown', (e) => { if (e.key === 'Escape' && !i.hidden) shut(); });`;
 const onShut = (js) => `{ const shown = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { ${js} }; }`;
 /** [what, the change, a word of what has to be said, with the ride?] */

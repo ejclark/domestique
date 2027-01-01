@@ -22,7 +22,7 @@ const EYES = `(() => {
     list: () => [...document.querySelectorAll('summary, button[aria-expanded]')].filter((e) => up(e) && !e.disabled).map((e) => ({ key: key(e), words: words(e), fold: e.localName === 'summary' })),
     /* open: what it says; there: whether what it names is to be seen; on: whether the place is on it. A panel that is a list with one line left showing counts its lines */
     of: (k) => { const e = find(k); if (!e) return null; const i = inner(e), says = e.localName === 'summary' ? e.parentElement.open : e.getAttribute('aria-expanded') === 'true'; return { says, named: Boolean(i), there: up(i), lines: i ? [...i.querySelectorAll('button, input, a, p, li')].filter(up).length : 0, on: document.activeElement === e, name: words(e), text: e.innerText.trim() }; },
-    to: (k) => { find(k)?.focus(); return document.activeElement === find(k); },
+    to: (k) => { const e = find(k); e?.focus(); return Boolean(e) && document.activeElement === e; },
     into: (k) => { const c = [...(inner(find(k))?.querySelectorAll('button, input, a[href], select, textarea') ?? [])].filter((e) => up(e) && !e.disabled); c.at(-1)?.focus(); return c.length > 0 && document.activeElement === c.at(-1); },
     box: () => { const d = document.querySelector('dialog[open]'); if (!d) return null; const r = d.getBoundingClientRect(), a = document.activeElement, back = [...document.querySelectorAll('button, a[href]')].find((e) => !d.contains(e) && e.checkVisibility()); back?.focus(); const reached = back && document.activeElement === back; if (!reached) a?.focus?.(); let touched = false; for (const x of [0.1, 0.5, 0.9]) for (const y of [0.05, 0.5, 0.95]) { const hit = document.elementFromPoint(innerWidth * x, innerHeight * y); if (hit && !d.contains(hit) && hit !== document.documentElement) touched = true; } return { id: d.id || d.className, inside: d.contains(a), reached: Boolean(reached) || touched, named: Boolean(d.getAttribute('aria-label') || document.getElementById(d.getAttribute('aria-labelledby') ?? '')?.textContent.trim()), top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: innerHeight, w: innerWidth }; },
     on: () => { const a = document.activeElement; return !a || a === document.body || !a.checkVisibility() ? '' : key(a); },
@@ -33,11 +33,11 @@ export const opensScenario = {
   async run(p, base, device, o = {}) {
     if (device && !device.metrics.mobile) return { skipped: 'the same on every size' };
     let late; const cut = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${MOST_MS / 1000} s, at ${p.doing}`)), MOST_MS); });
-    try { return await Promise.race([opensScenario.walk(p, base, o), cut]); } finally { clearTimeout(late); }
+    const bad = []; try { return await Promise.race([opensScenario.walk(p, base, o, bad), cut]); } catch (e) { if (!e.found && bad.length) e.message = `${e.message}\nbefore that: ${bad.join('\n')}`; throw e; } finally { clearTimeout(late); }
   },
   /** plant: put into every page once it stands; only: one part of the walk. */
-  async walk(p, base, { plant = '', places = PLACES, ride = true } = {}) {
-    const bad = [], no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; }, seen = { folds: 0, panels: 0, boxes: 0 };
+  async walk(p, base, { plant = '', places = PLACES, ride = true } = {}, bad = []) {
+    const no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; }, seen = { folds: 0, panels: 0, boxes: 0 };
     const press = async (key) => { const text = { Enter: '\r', Space: ' ' }[key], ev = { key: key === 'Space' ? ' ' : key, code: key, windowsVirtualKeyCode: CODES[key] }; await p.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, ...(text && { text }) }); await p.send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev }); await wait(60); };
     const mouse = async (type, x, y) => p.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
     const ask = (what, k) => p.evaluate(`window.__opens.${what}(${k === undefined ? '' : JSON.stringify(k)})`);
@@ -89,7 +89,7 @@ export const opensScenario = {
       if (await p.evaluate(`document.getElementById('feedback-open').checkVisibility()`)) { await ask('to', '#feedback-open'); await press('Enter'); await aBox('quick feedback', '#feedback-open'); }
       await go('in a ride', 'ride.html'); await p.evaluate(`document.getElementById('demo').click()`); await p.waitFor(`document.body.dataset.riding === 'true' && document.getElementById('effort-tap').checkVisibility()`, 'the ride'); await wait(5600); // its target shows itself first, and tucks away
       for (const c of (await ask('list')).filter((x) => !x.fold)) await both(c, 'in a ride');
-      const adjust = async () => { await ask('to', '#effort-tap'); await press('Enter'); await p.waitFor(`document.body.dataset.effort === 'open'`, 'the step\'s target'); await ask('to', '#effort-open'); await press('Enter'); await until(() => ask('box'), Boolean); };
+      const adjust = async () => { if (!(await p.evaluate(`document.body.dataset.effort === 'open'`))) { await ask('to', '#effort-tap'); await press('Enter'); } await p.waitFor(`document.body.dataset.effort === 'open'`, 'the step\'s target'); await until(() => ask('to', '#effort-open'), Boolean); await press('Enter'); await until(() => ask('box'), Boolean); };
       await adjust(); await wait(5200); await aBox('Adjust, left open until its bar has gone', '#effort-tap', true);
       p.doing = 'Adjust'; await adjust(); await wait(400); const e = await ask('box'); await mouse('mousePressed', 200, e.top / 2); await mouse('mouseReleased', 200, e.top / 2); no(!(await until(() => ask('box'), (x) => !x)), 'a tap beside it doesn\'t shut it');
       await adjust(); await p.evaluate(`document.getElementById('adjust-done').click()`, { userGesture: true }); no(!(await until(() => ask('box'), (x) => !x)), 'Done doesn\'t shut it');
