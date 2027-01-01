@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/hear/talk-real.mjs",
+  "--url",
+  "https://ejclark.github.io/domestique/",
+  "--out",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 212
+}
