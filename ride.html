@@ -185,7 +185,7 @@
     <!-- A Claude key without a trip to Settings (voice-check.js; Eric, Dec 22): the row above opens this, a paste is tested at once.
          Not a form: Chrome would offer to keep the key with the passwords -->
     <div id="key-box" class="key-box" role="group" aria-label="Claude key" hidden>
-      <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+      <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-describedby="voice-check-state" data-part="atom.field"></label>
       <div class="key-do"><button id="key-go" type="button" data-part="atom.action" data-does="save">Save and test</button><button id="key-swap" type="button" hidden data-part="atom.action" data-does="open">Use another key</button><button id="key-drop" type="button" hidden data-part="atom.action" data-does="delete">Remove key</button><button id="key-how" class="linkish" type="button" data-part="atom.action" data-does="open">How do I get one?</button></div>
       <p class="hint">Kept only on this phone, sent only to Anthropic. The test costs under 1 cent.</p>
     </div>
@@ -476,7 +476,7 @@
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
       <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
-      <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
+      <textarea id="diag-text" readonly hidden rows="6" style="width:100%;font:12px monospace" aria-label="Diagnostics to copy" data-part="atom.copybox"></textarea>
     </details>
 
     <details class="settings" data-in="prefs">
@@ -545,8 +545,8 @@
       <div class="icu" id="icu">
         <p class="icu-h">intervals.icu</p>
         <p class="hint">Read your FTP, when it took effect, and your power curve from intervals.icu. In intervals.icu, open Settings, then Developer Settings, and copy your athlete ID and API key. The key is kept only on this phone and sent only to intervals.icu.</p>
-        <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty"></label>
-        <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty" data-part="atom.field"></label>
+        <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="icu-head" data-part="atom.field"></label>
         <p id="icu-key-state" class="hint" hidden></p>
         <div class="icu-row"><button id="icu-connect" data-part="atom.action" data-does="save">Connect and read</button> <button id="icu-forget" hidden data-part="atom.action" data-does="delete">Forget key</button></div>
         <div id="icu-status" class="icu-status" aria-live="polite">
@@ -581,7 +581,7 @@
             <li>Copy the key, since it's shown only once, and paste it below.</li>
           </ol>
         </div>
-        <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
+        <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="talk-state" data-part="atom.field"></label>
         <div class="icu-row"><button id="talk-save" data-part="atom.action" data-does="save">Save and test</button> <button id="talk-test" hidden data-part="atom.action" data-does="run">Test the connection</button> <button id="talk-forget" hidden data-part="atom.action" data-does="delete">Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
         <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
@@ -612,7 +612,7 @@
     <details class="settings lab" data-in="build demo try-link" data-fold="true">
       <summary>Ride with a friend</summary>
       <div id="link" class="link">
-        <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>
+        <label class="link-name">Your name <input id="link-name" type="text" maxlength="12" autocomplete="nickname" placeholder="Rider" data-part="atom.field"></label>
         <div class="link-btns"><button id="link-host" data-part="atom.action" data-does="open">Host a ride</button><button id="link-join" data-part="atom.action" data-does="open">Join a ride</button><button id="link-off" data-part="atom.action" data-does="run">Unlink</button></div>
         <p id="link-status" class="hint">Both phones need to be on the same Wi-Fi.</p>
       </div>
@@ -625,7 +625,7 @@
       <video id="ls-cam" class="ls-cam" playsinline muted hidden></video>
       <figure id="ls-friend" class="ls-friend" hidden><div class="ls-friend-qr"></div><figcaption>Sam's phone (simulated)</figcaption></figure>
       <details class="ls-paste"><summary>No camera? Paste a code</summary>
-        <textarea id="ls-code" rows="3" aria-label="Code from the other phone"></textarea>
+        <textarea id="ls-code" rows="3" aria-describedby="ls-say" aria-label="Code from the other phone" data-part="atom.field"></textarea>
         <div class="link-btns"><button id="ls-use" data-part="atom.action" data-does="save">Use this code</button><button id="ls-copy" hidden data-part="atom.action" data-does="send">Copy my code</button></div>
       </details>
       <div class="link-btns"><button id="ls-scan" hidden data-part="atom.action" data-does="open">Scan their reply</button><button id="ls-close" data-part="atom.action" data-does="open">Close</button></div>

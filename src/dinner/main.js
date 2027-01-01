@@ -15,6 +15,7 @@ import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { action } from '../kit/press/button.js';
+import { copyBox, field } from '../kit/type/field.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
@@ -57,7 +58,7 @@ const VIEW = {
     <div class="cloth both" aria-hidden="true"><div class="pl a">${dish('santafe', 'chicken salad with beans, corn and avocado')}</div><div class="pl b">${dish('honeychicken', 'glazed chicken over rice')}</div></div>
     <div class="deck"><h1 tabindex="-1">What’s for dinner?</h1>
     <p>Tap what looks good, pass the phone, and find the dinner you both want. About a minute each.</p>
-    <div class="names"><label class="r">Goes first<input id="n0" maxlength="16" autocomplete="off" placeholder="Name (optional)" value="${esc(S.players[0].name)}"></label><label class="b">Goes second<input id="n1" maxlength="16" autocomplete="off" placeholder="Name (optional)" value="${esc(S.players[1].name)}"></label></div>
+    <div class="names">${[['r', 'Goes first'], ['b', 'Goes second']].map(([c, t], i) => field([t], { id: `n${i}`, maxlength: 16, autocomplete: 'off', placeholder: 'Name (optional)', value: esc(S.players[i].name), row: { class: c } })).join('')}</div>
     ${action('Let’s eat', { does: 'open', class: 'go', 'data-act': 'begin' })}${VIEW.about()}</div></div>`,
 
   /** Small print, photo credits and the way into a test round, folded away from a first-time player. */
@@ -91,16 +92,16 @@ const VIEW = {
   places() {
     const all = S.places.map((p, i) => ({ ...p, i })).filter(p => !S.deals || p.deal), fits = all.filter(p => S.mood === 'any' || p.k === S.mood), rest = all.filter(p => !fits.includes(p));
     const row = p => `<li><div><b>${esc(p.n)}</b><small>${esc(p.k === 'any' ? 'Any mood' : MOODS[p.k])}</small>${p.deal ? `<p class="deal">${esc(p.deal.t)}<small>You typed this in on ${esc(p.deal.on)}. Check it still works.</small></p>` : ''}</div><div class="row">${action(p.deal ? 'Change deal' : 'Add a deal', { does: 'open', class: 'small', id: `d-${p.i}`, 'data-act': 'deal', 'data-n': p.i })}${action('Remove', { does: 'delete', class: 'small', 'data-act': 'unplace', 'data-n': p.i, about: ` ${esc(p.n)}` })}</div>
-      ${asked === p.i ? `<div class="type"><input id="dealtext" maxlength="90" autocomplete="off" aria-label="Deal at ${esc(p.n)}" placeholder="The deal, and where you saw it" value="${esc(p.deal?.t || '')}">${action('Save', { does: 'save', 'data-act': 'dealsave', 'data-n': p.i })}</div>` : ''}</li>`;
+      ${asked === p.i ? `<div class="type">${field(null, { id: 'dealtext', maxlength: 90, autocomplete: 'off', named: `Deal at ${esc(p.n)}`, placeholder: 'The deal, and where you saw it', value: esc(p.deal?.t || '') })}${action('Save', { does: 'save', 'data-act': 'dealsave', 'data-n': p.i })}</div>` : ''}</li>`;
     return `<section class="shop out"><details id="places"><summary>Your own places<small>${S.places.length ? `${S.places.length} saved, add another` : 'Add the ones you like'}</small></summary>${S.places.some(p => p.deal) ? `<div class="row"><button class="small" id="dealsonly" data-act="deals" aria-pressed="${S.deals}">${S.deals ? '✓ ' : ''}Only with a deal</button></div>` : ''}
       ${fits.length ? `<ul>${fits.map(row).join('')}</ul>` : ''}${rest.length ? `<h3>Or something else</h3><ul>${rest.map(row).join('')}</ul>` : ''}
-      <h3>Add a place</h3><div class="type"><input id="placetext" maxlength="40" autocomplete="off" aria-label="Name of a takeout place" placeholder="${S.mood === 'any' ? 'Name of the place' : `A place for ${MOODS[S.mood].toLowerCase()}`}">${action('Add', { does: 'save', 'data-act': 'place' })}</div></details></section>`;
+      <h3>Add a place</h3><div class="type">${field(null, { id: 'placetext', maxlength: 40, autocomplete: 'off', named: 'Name of a takeout place', placeholder: S.mood === 'any' ? 'Name of the place' : `A place for ${MOODS[S.mood].toLowerCase()}` })}${action('Add', { does: 'save', 'data-act': 'place' })}</div></details></section>`;
   },
 
   end() {
     const ps = active(), timed = ps.every(p => p.sec > 0);
     return `<section class="band end"><details id="mine"><summary>Your picks</summary><p>${!timed ? '' : S.solo ? `That took ${clock(ps[0].sec)}. ` : `${nm(0)} took ${clock(ps[0].sec)}, ${nm(1)} took ${clock(ps[1].sec)}. `}They stay in this phone’s browser. Copy them if you want to keep them.</p>
-      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div><p class="note" id="copied2" role="status"></p><textarea id="raw2" readonly hidden aria-label="Your picks as text"></textarea>${credits()}</details></section></div>`;
+      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div><p class="note" id="copied2" role="status"></p>${copyBox({ named: 'Your picks as text', id: 'raw2', hidden: true })}${credits()}</details></section></div>`;
   },
 
   result() {
@@ -157,7 +158,7 @@ const VIEW = {
       ${also.length ? `<section class="band"><h2>Also on your list</h2><div class="grid">${also.map(card).join('')}</div></section>` : ''}
       ${rest.length + splits.length ? `<section class="band"><details class="more" id="more"${hero ? '' : ' open'}><summary>${S.solo ? 'More you’d like' : rest.length ? 'More you both like' : 'One yum, one nope: worth a talk'}</summary>${rest.length ? `<div class="grid">${rest.map(card).join('')}</div>` : ''}${splits.length ? `${rest.length ? '<h2>One yum, one nope</h2>' : ''}<div class="grid">${splits.map(card).join('')}</div>` : ''}</details></section>` : ''}
       ${R.off.length ? `<section class="band"><p class="note">Left out because of a never-food: ${list(R.off.map(o => o.d.name.toLowerCase()))}.</p></section>` : ''}
-      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}<p class="note" id="copied" role="status"></p><textarea id="raw" readonly hidden aria-label="The list as text"></textarea>
+      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}<p class="note" id="copied" role="status"></p>${copyBox({ named: 'The list as text', id: 'raw', hidden: true })}
         ${L.aisles.map(g => `<h3>${g.a}</h3><ul>${g.items.map(tickRow).join('')}</ul>`).join('')}${L.cup.length ? `<h3>Check the cupboard first</h3><ul>${L.cup.map(tickRow).join('')}</ul>` : ''}</details></section>` : ''}` + end;
   },
 };

@@ -5,6 +5,7 @@
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
 import { action } from '../kit/press/button.js';
+import { field as typed } from '../kit/type/field.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -88,7 +89,7 @@ export function drawOne({ items, lead }, id, { now }) {
 }
 
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
-const field = (name, label, value, type = 'time') => `<label><span>${label}</span><input id="wk-${name}" name="${name}" type="${type}" value="${esc(value)}"></label>`;
+const field = (name, label, value, type = 'time') => typed([`<span>${label}</span>`], { kind: type, id: `wk-${name}`, name, value: esc(value) });
 
 /** Your usual week: a tap for each day, and the times. */
 export function drawWeek(week, { failed = false } = {}) {

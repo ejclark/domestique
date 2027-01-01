@@ -19,6 +19,7 @@ import { watchDialog } from './close-reasons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
+import { copyBox, field } from './kit/type/field.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
@@ -95,14 +96,14 @@ function sheetHtml() {
     <h2>Quick feedback</h2>
     <p class="fb-lead">Try each one on this phone, then mark it. For the summary ones, tap Back to the summary; your marks stay. About a minute, and answers stay on this phone.</p>
     ${rows}
-    <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
+    ${field([OPEN_QUESTION], { kind: 'long', name: 'open', rows: 2, row: { class: 'fb-open' } })}
     <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
     <div class="fb-actions">${action('Back to the summary', { does: 'open', type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { does: 'save', type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
     <p class="fb-lead">Send these to the owner: Share or Copy. Nothing was sent anywhere.</p>
-    <textarea class="fb-json" rows="6" readonly></textarea>
+    ${copyBox({ named: 'Your answers as text', class: 'fb-json', rows: 6 })}
     <div class="fb-actions">${action('Copy', { does: 'send', type: 'button', class: 'fb-copy' })}${action('Share', { does: 'send', type: 'button', class: 'fb-share' })}${action('Done', { does: 'open', type: 'button', class: 'fb-close fb-quiet' })}</div>
   </div>`;
 }
