@@ -603,6 +603,11 @@ export class Session {
     this.steps = this.steps.map((s, k) => { if (k <= this.i || s.ex !== row.ex || s.fell !== row.set) return s; const { lower, fell, was, ...rest } = s; return { ...rest, ...was }; });
   }
 
+  /** They said to stay at the weight this lift is put to: it is theirs from now on, and not for today (progression.ts heldToday). */
+  stays(ex: string) {
+    this.steps = this.steps.map((s) => (s.ex === ex ? { ...s, stays: true } : s));
+  }
+
   /** What hurts now holds these lifts for the rest of the day, as it would have from the start (hurt.ts dayWith): their weight is the most they go to. */
   holdLight(items: {ex: string, weight: number}[]) {
     for (const { ex, weight } of items) {

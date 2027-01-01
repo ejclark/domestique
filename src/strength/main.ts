@@ -49,7 +49,7 @@ import { drawWarm, moveFigure } from './gentle-ui.ts';
 import { MOVE_WORDS, moveNow, moveUnder, movesFor, skipMove, tickMove } from './between.ts';
 import { holdLine } from './hold-line.ts';
 import { summarize, sessionLifts, plannedLifts } from './summary.ts';
-import { nextForWorkout, liftUpdates } from './progression.ts';
+import { heldToday, nextForWorkout, liftUpdates } from './progression.ts';
 import { comingAim, loadAim } from './next-load.ts';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.ts';
 import { historyOf } from './limits.ts';
@@ -2058,7 +2058,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!run) return;
   sheetOff();
   goOff();
-  const { session, workout, kit, demo, dayId, watch: counted, past = [] } = run;
+  const { session, kit, demo, dayId, watch: counted, past = [] } = run, workout = heldToday(run.workout, session.steps);
   clearInterval(run.timer);
   releaseWakeLock();
   const { partOf = null } = run;

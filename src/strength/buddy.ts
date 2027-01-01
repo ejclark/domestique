@@ -136,7 +136,7 @@ export class Buddy {
   declare story: any; declare partial: any; declare rescued: any; declare asking: any; declare kept: any;
   declare queue: any[]; declare saying: any; declare saidUp: boolean; declare saidUnder: Set<any>; declare cares: boolean;
   declare saidStuck: boolean; declare history: any[]; declare aside: any[]; declare raised: Set<any>; declare seen: Set<any>;
-  declare loads: any; declare stood: any; declare rest: any; declare setAt: number; declare confirm: any;
+  declare loads: any; declare stood: any; declare lightSaid: Set<string>; declare rest: any; declare setAt: number; declare confirm: any;
   declare ending: number; declare tank: any; declare lastSaid: any; declare wantReps: boolean; declare fewer: boolean;
   declare denied: boolean; declare hurried: boolean; declare owed: boolean; declare lastKept: string; declare bye: any;
   declare askedCount: boolean; declare inAll: boolean; declare askedAt: number; declare hush: boolean; declare whichDue: string;
@@ -205,6 +205,7 @@ export class Buddy {
     this.seen = new Set(); // lifts already set up
     this.loads = {}; // the last load announced per lift
     this.stood = {}; // the weights each lift stood at before they were changed (goesBackTo)
+    this.lightSaid = new Set(); // lifts taken lighter, where it was said that their usual weight comes back (justToday)
     this.rest = null;
     this.setAt = 0;
     this.confirm = null;

@@ -6,9 +6,15 @@
  */
 import { EXERCISES, nextWeight, prevWeight, weightsFor } from './library.ts';
 import { typedLimit } from './limits.ts';
+import { onlyToday } from './progression.ts';
 
-/** What to keep for a lift set to lb. Back where it stood, it is what it was: a guess again, if it was one, with the weight from before still kept (program.ts withNumbers). */
-function keptAs(stood: {weight: number, guess?: boolean, had?: number}, lb: number) {
+/**
+ * What to keep for a lift set to lb. Back where it stood, it is what it was: a guess again, if it was one, with the weight from before still kept (program.ts withNumbers).
+ * Lighter than a weight of their own is for the next workout (`day`), and that weight stays beside it (progression.ts onlyToday).
+ * @param stood the lift as it stood
+ */
+function keptAs(stood: Parameters<typeof onlyToday>[0], lb: number, kit) {
+  if (lb < stood.usual || onlyToday(stood, lb, kit)) return { weight: stood.usual ?? stood.weight, guess: false, own: true, day: lb };
   const back = lb === stood.weight;
   if (back && stood.had) return { weight: stood.had, guess: false, own: false, start: lb };
   const guess = back && Boolean(stood.guess);
@@ -36,7 +42,7 @@ export function tileWeight({ save, draw }: {save: (ex: string, lb: number, kept:
         if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; return draw(); }
         if (lb === big) agreed.set(it.ex, { ...from, weight: lb });
         first.set(it.ex, from);
-        save(it.ex, lb, keptAs(from, lb));
+        save(it.ex, lb, keptAs(from, lb, kit));
       };
       const [up, down] = [nextWeight(ex, kit, it.weight), prevWeight(ex, kit, it.weight)];
       return {

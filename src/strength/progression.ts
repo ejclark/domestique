@@ -13,6 +13,8 @@
  * to 17.5 is a sixth more), the top has to be reached in two workouts running. Of a made-up season's raises one in seven came back
  * down, one in three on such lifts; with both it is one in twenty, and nobody ends lighter (tools/season).
  * A step up needs at least half the lift's sets done.
+ * Lighter than their own weight for one day is that day's only (lightDay): next time begins at the weight they had. Lighter twice running
+ * is their weight from then on.
  * The top reached with nothing left holds the weight once (`last: 'held'`), then it goes up all the same: an honest 0 must not keep
  * someone at one weight for weeks. The same for the hold after a day an area was pushed to the end twice.
  *
@@ -70,6 +72,27 @@ function steppedDown(item, sets, ex, kit) {
   return own.at(-1).reps < item.low && Math.max(...own.map((s) => s.reps)) >= item.low - NEAR && after.every((s) => s.weight === step && s.reps >= item.low);
 }
 
+/** What a light day is told by, of a lift of the day. usual: their own weight, where this day's was set lighter before it began (program.ts withNumbers). */
+type Day = {ex: string, low: number, weight: number, usual?: number, last?: string, had?: number, guess?: boolean, light?: boolean, asIs?: boolean|string, stays?: boolean};
+/**
+ * Is a lift at less than their own weight that for this day only? Not where that was a guess, or the day had it light already; nor a second
+ * time running: then the lighter one is theirs. And a raise turned down for the weight they came from leaves them there: the new one was never theirs yet.
+ */
+export function onlyToday(item: Day, lb: number, kit): boolean {
+  const ex = EXERCISES[item.ex], usual = item.usual ?? item.weight;
+  if (ex.load === 'body' || item.guess || item.light || item.asIs || item.stays || item.had || item.last === 'light') return false;
+  return lb < usual && !(item.last === 'up' && lb === prevWeight(ex, kit, usual));
+}
+/** They took it lighter for the day, by voice or by tap, and got their reps there. Short at the lighter weight too, stuck or hurting is no light day. */
+const lightDay = (item: Day, sets: {reps: number, weight: number, cut?: string}[], kit) =>
+  onlyToday(item, sets[sets.length - 1].weight, kit) && sets.every((s) => s.weight <= (item.usual ?? item.weight) && s.reps >= item.low && !s.cut);
+
+/** A workout as it ended: a lift they said to stay lighter on, or one held light halfway for something that hurts, doesn't come back up by itself. `stays` never goes online (HUSH in home/sync.ts). */
+export function heldToday<I extends {ex: string, asIs?: boolean|string}, T extends {items: I[]}>(workout: T, steps: {ex: string, asIs?: boolean|string, stays?: boolean}[]): T {
+  const held = new Set(steps.filter((s) => s.asIs || s.stays).map((s) => s.ex));
+  return held.size ? { ...workout, items: workout.items.map((it) => (held.has(it.ex) && !it.asIs ? { ...it, stays: true } : it)) } : workout;
+}
+
 /** Reps left on every set but the last before a bodyweight lift gets a rep more; the last one may end with one fewer. */
 const ROOM = 2;
 /**
@@ -94,7 +117,7 @@ function climbReps(item, sets, ex) {
  * @param item the plan for the lift
  * @param sets this session's working sets of it
  * */
-export function nextTime(item: {ex: string, low: number, high: number, weight: number, sets?: number, tempo?: boolean}, sets: {reps: number, weight: number, rir: number|null, unsure?: boolean}[], kit: Loose): {action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, held?: boolean, why?: 'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number} {
+export function nextTime(item: {ex: string, low: number, high: number, weight: number, usual?: number, reps?: number, last?: string, sets?: number, tempo?: boolean}, sets: {reps: number, weight: number, rir: number|null, unsure?: boolean}[], kit: Loose): {action: 'up'|'hold'|'max'|'none', weight: number, reps: number, from: number, back?: boolean, held?: boolean, why?: 'light-day'|'short'|'unsure'|'near'|'again'|'missed'|'too-close'|'hard-day'|'light'|'set', stage?: string, to?: string, low?: number, high?: number} {
   const ex = EXERCISES[item.ex];
   const from = sets.length ? sets[sets.length - 1].weight : item.weight;
   if (!sets.length) return { action: 'none', weight: item.weight, reps: item.reps ?? item.low, from };
@@ -113,6 +136,7 @@ export function nextTime(item: {ex: string, low: number, high: number, weight: n
   const lighter = ex.load === 'body' ? from : prevWeight(ex, kit, from);
   const half = sets.length * 2 >= (item.asked ?? item.sets ?? sets.length); // asked: swapped partway, what the plan wanted (swap.ts)
   if (half && steppedDown(item, sets, ex, kit)) return { ...hold, weight: item.weight, reps: item.low, from: item.weight, why: 'near', back: true };
+  if (lightDay(item, sets, kit)) { const usual = item.usual ?? item.weight; return { ...hold, weight: usual, reps: item.reps ?? item.low, from, why: 'light-day', back: true }; }
   if (half && lighter < from && sets.every((s) => s.reps < item.low && s.weight === from)) {
     if (item.last === 'up' && sets[0].reps >= item.low - NEAR) return { ...hold, reps: item.low, why: 'near' };
     return { action: 'hold', weight: lighter, reps: item.low, from, why: 'missed' };
@@ -132,7 +156,7 @@ export function nextTime(item: {ex: string, low: number, high: number, weight: n
   if (!topAll || tooClose) return hold;
   if (up != null) return raise();
   const stage = ceilingStage({ tempo: false, ...item, sets: item.asked ?? item.sets ?? 3 }, ex);
-  const max = { action: 'max', weight: from, from, stage };
+  const max = { action: 'max' as const, weight: from, from, stage };
   if (stage === 'reps') return { ...max, reps: item.high + 1, high: CEILING.high };
   if (stage === 'tempo') return { ...max, reps: item.low };
   if (stage === 'harder') {
@@ -151,13 +175,15 @@ export function nextForWorkout(workout: {items: Loose[]}, log: {kind: string, ex
   return workout.items.map((it) => {
     const sets = log.filter((l) => l.kind === 'work' && l.ex === it.ex);
     let n = { ex: it.ex, ...nextTime(it, sets, kit) };
-    if (n.back && (workout.easy || hard.some((a) => areasOf(it.ex).includes(a)))) n = { ex: it.ex, ...nextTime({ ...it, last: 'hold' }, sets, kit) }; // no second go off a hard day, or one they asked to be easy
+    if (n.back && (workout.easy || hard.some((a) => areasOf(it.ex).includes(a)))) n = { ex: it.ex, ...nextTime({ ...it, last: 'hold' } as Parameters<typeof nextTime>[0], sets, kit) }; // no second go off a hard day, or one they asked to be easy
     if (it.asIs && n.action !== 'none') return { ex: it.ex, action: 'none', why: it.before ? 'set' : 'light', weight: it.weight, reps: it.reps, from: n.from };
     const held = n.action === 'up' && !(it.last === 'held' && it.weight === n.from) && hard.find((a) => areasOf(it.ex).includes(a));
     return held ? { ...n, action: 'hold', weight: n.from, reps: it.high, why: 'hard-day', held: true } : n;
   });
 }
 
+/** How this time went, as the next one goes by it. */
+const lastOf = (n: {why?: string, held?: boolean, action: string}) => (n.why === 'again' ? 'again' : n.why === 'light-day' ? 'light' : n.held ? 'held' : n.action);
 /**
  * What to keep per lift for next time (the program reads it back by lift,
  * on every day it appears): weight and target reps moved on, no longer
@@ -174,7 +200,7 @@ export function liftUpdates(workout, next, lifts: Record<string, {weight?: numbe
     const n = next[k];
     if (!n || n.action === 'none') return;
     // begun lighter (had), and lifted: from here it goes by what was lifted
-    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.held ? 'held' : n.action, ...(it.had && { start: 0 }) };
+    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: lastOf(n), ...(it.had && { start: 0 }), ...(it.usual && { day: 0 }) };
     if (it.high > (it.slotHigh ?? it.high) || n.high) keep.high = n.high ?? it.high;
     if (it.addSets) keep.addSets = it.addSets;
     if (n.stage === 'tempo') keep.tempo = true;

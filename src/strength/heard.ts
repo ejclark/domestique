@@ -62,7 +62,7 @@ export const digits = (t) => t
 export const numbersIn = (text: string): number[] => [...digits(normal(text)).matchAll(/\b(\d{1,3})( 5)?\b/g)].map((m) => Number(m[1]) + (m[2] ? 0.5 : 0));
 /** A weight, "22 5" for 22.5 as normal() leaves it, and how it may trail off. Anything else after it makes the line talk. */
 const LB = '(?:the )?(\\d{1,3})( 5)?s?( pounds?| lbs?)?';
-const TAIL = '(?: (?:please|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
+const TAIL = '(?: (?:please|from now on|instead|next|next time|now|then|again|today|tonight|this time|to start|to start with|(?:in |on )?each(?: hand| side| arm)?|(?:a|per) (?:hand|side|arm)|in (?:both|either) hands?|both sides|apiece|dumbbells?|for this|for this one|for this set|for this lift|on this|on this one|on that one|for that one|on that|for the (?:first|next) (?:set|one)))*$';
 const LEAD = '^(?:(?:so|ok|okay|alright|yeah|and|well|then|actually|i think|probably|maybe|just|please|lets|fine|can we|can you) )*';
 const WILL = '(?:(?:im|i am|were|we are) (?:just |probably )?(?:going to|gonna)|going to|gonna|ill|i will|lets|let me|i want to|i wanna|id like to)(?: just| probably| try to)*';
 /** Said of the weight in their hands, or about to be. Plain enough to act on. */
@@ -403,6 +403,8 @@ export function eachLeft(text: string): {two?: number[], both?: number, named?: 
 /** "I don't know": the light starts stand. "Not sure, start light" is what the button says. */
 export const startsLight = (text) => /^((im )?not sure )?((just )?start( me)?( off)? light|light|(i )?(dont|do not) know( yet)?|no idea|not sure|im not sure|im new( to (this|it))?)$/.test(normal(text));
 /** Their usual weights are all in: "that's all", and the button's own "that's all, start". */
+/** "Stay at 30", "30 from now on": that weight for good, and not for today (progression.ts heldToday). */
+export const fromNowOn = (text: string) => /\b(stay|staying|stick|sticking|(keep|leave) (it|me|that|this)( there)?|from now on)\b/.test(normal(text)) && !/\b(today|tonight|this time|for now|this (set|one))\b/.test(normal(text));
 export const thatsAll = (text) => /^((ok|okay|no|nope|yeah|yep|and) )*(thats (all|it|everything|the lot)( of (it|them))?|nothing else|no more|just that|start)( (lets )?start| for now| thanks)?$/.test(normal(text));
 /** Not their day: said before the first set. */
 export const isOffDay = (text) => /^(lets |ill |i want to |can we )?(go|take it|keep it) (easy|light|lighter)( today| on me)?$|^(im |i am |i feel |feeling |im feeling |a bit |a little |pretty |really |so |kind of |not )*(tired|off|sore|beat|wiped( out)?|rough|great|worn out|exhausted)( today| tonight)?$/.test(normal(text)) && !/^(im |i am |i feel |feeling |im feeling |pretty |really |so )*great/.test(normal(text));

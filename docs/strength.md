@@ -97,6 +97,10 @@ back to the bottom; otherwise same weight, one more rep. The EZ bar climbs by
 plate pairs and skips totals one plate of each size can't make (60 and 65 lb;
 a second pair of 10s would fill that gap).
 
+**A light day is that day's only** (ADR 0157, `onlyToday`): lighter than their own weight, with the reps there, and next time starts at the weight they had; the coach
+says why, once. Lighter again the next time, or "stay at 30", and it is theirs at once. Set lighter on the list before Start it is kept as `day` beside the weight.
+Never for a weight lowered because something hurts: that stays down.
+
 **The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
 is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
 harder version (split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
