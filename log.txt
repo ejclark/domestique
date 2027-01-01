@@ -1,0 +1,31 @@
+the hearing test's files: reader.onnx, tokens.txt, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, moonshine/moonshine.wasm, moonshine/moonshine.mjs, moonshine/agent-flow.js, moonshine/asset-downloader.js, moonshine/embedding-model.js, moonshine/enums.js, moonshine/errors.js, moonshine/events.js, moonshine/grapheme-to-phonemizer.js, moonshine/index.js, moonshine/intent-recognizer.js, moonshine/mic-transcriber.js, moonshine/microphone-transcriber.js, moonshine/module.js, moonshine/stream.js, moonshine/stt-worker-host.js, moonshine/stt-worker-protocol.js, moonshine/text-to-speech.js, moonshine/transcriber.js, moonshine/tts-worker-host.js, moonshine/tts-worker-protocol.js, moonshine/types.js, moonshine/voice-clone.js
+yes  it waited through every pause of the ramble, 6 s the longest
+yes  and the ramble was as long as it was written
+yes  its own voice in the microphone didn’t stop it
+yes  its own voice wasn’t taken for his
+yes  his voice stopped it
+yes  a "yeah, okay" from him didn’t stop it
+yes  what he said over its voice holds none of its words
+yes  and his own words are there
+yes  it waited through every pause of the ramble, 6 s the longest
+yes  and the ramble was as long as it was written
+yes  its own voice in the microphone didn’t stop it
+yes  its own voice wasn’t taken for his
+STOPPED timed out waiting for an answer to his question
+
+1 not right
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:3159) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
