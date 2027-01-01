@@ -178,6 +178,14 @@ function hygiene(root) {
 /** What is wrong with the ledgers after main came in by union merge (ledgers.mts, ADR 0024). */
 const ledgerGuard = (root) => check(readLedgers(root)).problems;
 
+/** What a change may not make worse: its types (ADR 0153) and how it is built (ADR 0154). Each says so in seconds, before the minutes of the tests. */
+function reviewed(root) {
+  for (const [tool, wrong] of [['tools/types/check.mts', 'brings type mistakes (npm run types)'], ['tools/coach/ratchet.mts --no-layers', 'makes the code harder to follow (npm run review)']]) {
+    if (!existsSync(join(root, tool.split(' ')[0]))) continue;
+    try { console.log(sh(`node ${tool}`, { cwd: root, timeout: 180000 }).trim().split('\n').at(-1)); } catch (e) { throw new Error(`your change ${wrong}:\n${String(e.stdout || e.stderr || e.message).slice(0, 3000)}`); }
+  }
+}
+
 function main({ dry, draft }) {
   const root = sh('git rev-parse --show-toplevel').trim();
   const loose = untrackedCode(sh('git ls-files --others --exclude-standard', { cwd: root }));
@@ -213,7 +221,7 @@ function main({ dry, draft }) {
   }
   const head = sh('git rev-parse --short HEAD', { cwd: root }).trim();
   try {
-    if (existsSync(join(root, 'tools/types/check.mts'))) try { console.log(sh('node tools/types/check.mts', { cwd: root, timeout: 180000 }).trim().split('\n').at(-1)); } catch (e) { throw new Error(`your change brings type mistakes (npm run types):\n${String(e.stdout ?? e.message).slice(0, 3000)}`); }
+    reviewed(root);
     console.log(`clean checkout of ${head}: ${cleanTest(root, waits.length > 0)}`);
   } catch (e) {
     const all = String(e.stdout || e.message);
