@@ -25,6 +25,7 @@ export const inTheGap = (base: string) => new Promise<{ url: string, met: () => 
 
 export const leftEarlyScenario = {
   name: 'a page opened while the service worker gets ready has it too',
+  here: true, // it holds back two answers of a server of its own
   async run(p: Page, base: string) {
     const site = await inTheGap(base);
     try {
