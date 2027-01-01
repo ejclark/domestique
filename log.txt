@@ -1,0 +1,17 @@
+ok  quiet: a button that opens nothing
+ok  quiet: larger letters
+NO  seen: a fold that shuts again by itself   it said: nothing
+ok  seen: one that names nothing
+ok  seen: words its name leaves out
+ok  quiet: a panel done right
+ok  seen: a button that says shut while it stands open
+ok  seen: one that says open and shows nothing
+ok  seen: one that loses the place
+ok  seen: a panel Escape leaves standing
+ok  seen: a slip off it that shuts it
+ok  seen: a box that gives the place to nobody
+ok  seen: a box that isn't over the page
+ok  seen: a box Escape doesn't shut
+11 faults and 3 harmless changes, 1 wrong
+(node:2620) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
