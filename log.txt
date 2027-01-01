@@ -1,0 +1,25 @@
+the same address, processor 6x slower, worker file 0 ms late: 4 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 25 ms late: 4 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 50 ms late: 4 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 75 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 100 ms late: 4 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 125 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 150 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 175 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 200 ms late: 1 x WITHOUT, worker active activated; 3 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 225 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 250 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 275 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 300 ms late: 1 x WITHOUT, worker active activated; 3 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 325 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 350 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 375 ms late: 3 x has it, worker active activated, came by it; 1 x WITHOUT, worker active activated
+the same address, processor 6x slower, worker file 400 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
+the same address, processor 6x slower, worker file 425 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
+the same address, processor 6x slower, worker file 450 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
+the same address, processor 6x slower, worker file 475 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
+the same address, processor 6x slower, worker file 500 ms late: 1 x has it, worker active activated; 3 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 525 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
+the same address, processor 6x slower, worker file 550 ms late: 1 x has it, worker active activated; 3 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 575 ms late: 1 x has it, worker active activated; 3 x has it, worker active activated, came by it
+the same address, processor 6x slower, worker file 600 ms late: 3 x has it, worker active activated, came by it; 1 x has it, worker active activated
