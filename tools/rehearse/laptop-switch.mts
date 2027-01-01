@@ -2,6 +2,7 @@
 /**
  * The laptop takes in a pushed version while a real lift is on: every file of the app is changed on the disk at once, under a page that
  * is running. Says whether the lift is done to its end on the version it began with, what the page still fetched, and what went wrong.
+ * The new version is the plain one that goes to the laptop (tools/local/for-laptop.mts), and the server is the laptop's own.
  *
  *   node tools/look/ask.mts run tools/rehearse/laptop-switch.mts --out "{out}" --camera --ref <what the laptop has> --from <a branch with the new version>
  */
@@ -9,14 +10,17 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, existsSync, rmSync, sta
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { served } from '../ts/js.mts';
+import { execFileSync } from 'node:child_process';
+import { forLaptop } from '../local/for-laptop.mts';
 import { e2e } from '../e2e/run.mts';
 
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-const NEW = fileURLToPath(new URL('../../', import.meta.url)), OLD = resolve(opt('--root') ?? NEW);
-const { createLocal } = await import(pathToFileURL(join(OLD, 'tools/local/serve.mts')).href); // the server he has running goes on as it is
-const { createKeeper } = await import(pathToFileURL(join(OLD, 'tools/local/keep.mts')).href);
+const HERE = fileURLToPath(new URL('../../', import.meta.url)), OLD = resolve(opt('--root') ?? HERE), NEW = mkdtempSync(join(tmpdir(), 'laptop-'));
+execFileSync('tar', ['-x', '-C', NEW], { input: execFileSync('git', ['-C', HERE, 'archive', 'HEAD'], { maxBuffer: 2e9 }), maxBuffer: 2e9 });
+forLaptop(NEW);
+const own = (name) => import(pathToFileURL(['mjs', 'mts'].map((x) => join(OLD, `tools/local/${name}.${x}`)).find((f) => existsSync(f))).href); // the server he has running goes on as it is
+const { createLocal } = await own('serve'), { createKeeper } = await own('keep');
 const app = (f) => /\.(html|css|[jt]s|json|webmanifest)$/.test(f) || ['src', 'icons', 'vendor'].includes(f);
 const put = (from, to) => { for (const f of readdirSync(from)) if (app(f)) cpSync(join(from, f), join(to, f), { recursive: true }); };
 const files = (root, at = '') => readdirSync(join(root, at)).flatMap((f) => { const p = at ? `${at}/${f}` : f; return !at && !app(f) ? [] : statSync(join(root, p)).isDirectory() ? files(root, p) : [p]; });
@@ -38,7 +42,7 @@ const go = (name: string, when: 'set'|'start'|'crash', day: string) => ({ name, 
     local.server.prependListener('request', (req, res) => { if (swapped) res.on('finish', () => asked.push(`${res.statusCode} ${req.url.split('?')[0]}`)); });
     const swap = () => { put(NEW, root); for (const f of changed) if (!existsSync(join(NEW, f))) rmSync(join(root, f), { force: true }); swapped = true; return local.touch(changed).length; };
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.wrong = []; addEventListener('error', (e) => wrong.push(String(e.message ?? e.target?.src ?? e.target?.href))); addEventListener('unhandledrejection', (e) => wrong.push('promise: ' + String(e.reason?.stack ?? e.reason).slice(0, 300)));` });
-    await p.go(`http://localhost:${port}/strength.html?look=${day}`);
+    await p.go(`http://localhost:${port}/strength.html?look=${day}&day=${day}`);
     await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'the lifting page');
     await p.evaluate('globalThis.before = true');
     await p.tap('#buddy-row'); // by taps: there is no microphone
@@ -76,7 +80,7 @@ const go = (name: string, when: 'set'|'start'|'crash', day: string) => ({ name, 
     must(kept, 'the lift is not on the disk');
     await p.evaluate(`document.getElementById('again').click()`);
     await p.waitFor(`globalThis.before !== true && document.documentElement.dataset.ready === 'strength'`, 'the new version, on the start screen');
-    const fresh = served(join(NEW, 'src/strength/progression.ts')) === await (await fetch(`http://localhost:${port}/src/strength/progression.js`)).text();
+    const fresh = readFileSync(join(NEW, 'src/strength/progression.js'), 'utf8') === await (await fetch(`http://localhost:${port}/src/strength/progression.js`)).text();
     return { files: changed.length, used, sets: kept.log.length, drawn: [...drawn], reloaded, held, wrong: end.wrong, fresh, asked: [...new Set(asked)].filter((x) => !/^200 .*\/local\//.test(x)).slice(0, 40) };
   } finally { if (local) { local.server.closeAllConnections(); local.server.close(); } rmSync(dir, { recursive: true, force: true }); }
 } });
