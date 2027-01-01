@@ -1,0 +1,868 @@
+{
+ "size": "phone",
+ "rows": [
+  {
+   "step": {
+    "js": "localStorage.removeItem(`domestique:strength:warm-up`)"
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Plan | Hips | Fri, Jan 22 | Start | Your plan | Tap a lift to see how. | Hip thrust | − | 25 | lb | + | 4 × 10 | One-leg | calf raise | − | 20 | lb | + | 2 × 13 | Reverse lunge | − | 10 | lb each | + | 3 × 10 | Reverse crunch | no weight | 3 × 12 | Single-leg | RDL | − | 15 | lb | + | 3 × 11",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 3,
+   "words": [
+    "\"Start\" lies over \"Tap a lift to see how.\""
+   ]
+  },
+  {
+   "step": {
+    "reload": true
+   },
+   "coach": [],
+   "screen": {
+    "top": "pick",
+    "stage": "none",
+    "words": "Lifting | Gym buddy can't chat › | Plan | Hips | Fri, Jan 22 | Start | Your plan | Tap a lift to see how. | Hip thrust | − | 25 | lb | + | 4 × 10 | One-leg | calf raise | − | 20 | lb | + | 2 × 13 | Reverse lunge | − | 10 | lb each | + | 3 × 10 | Reverse crunch | no weight | 3 × 12 | Single-leg | RDL | − | 15 | lb | + | 3 × 11",
+    "bar": " | ",
+    "y": 0,
+    "at": "strength.html"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 2,
+   "words": [
+    "\"Start\" lies over \"Tap a lift to see how.\""
+   ]
+  },
+  {
+   "step": {
+    "tap": "#start",
+    "wait": 9
+   },
+   "there": true,
+   "coach": [
+    "0.0 s: Hips and core.",
+    "1.5 s: Anything hurting, not just tired? Say “no” or “my shoulder”."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | End workout | Anything hurting, not just tired? | Say “no” or “my shoulder” | No | Back | upper, lower | Shoulders | neck | Chest | ribs | Arms | elbow, wrist | Core | stomach, side | Legs | hip, knee, ankle",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 11
+  },
+  {
+   "step": {
+    "say": "no",
+    "wait": 8
+   },
+   "coach": [
+    "-0.1 s: First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Get in place, weights up. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:26 | End workout | Say “ready” | Hip thrust | Stop flat like a table | 8 | reps | 12.5 | lb | Bench | How to do it | Swap this lift | Skip this lift | − | Lighter | 25 | lb | 12.5 to warm up | + | Heavier | I'm ready",
+    "bar": "First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Get in place, weights up. Say ready.",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 20,
+   "words": [
+    "\"First up, hip thrust, one dumbbell, 12.5 pounds. Dial both ends in the cradle. Shake it: no plate moves. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Get in place, weights up. Say ready.\" is cut in its height by buddy-words"
+   ]
+  },
+  {
+   "step": {
+    "say": "skip",
+    "wait": 12
+   },
+   "coach": [
+    "0.9 s: First up, hip thrust, one dumbbell, 12.5 pounds. Bench flat. Dumbbell on a towel across your hips. A palm on each end. Say ready.",
+    "10.4 s: No Claude key, so I run the sets and write down what you say."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:26 | End workout | Say “ready” | Hip thrust | Stop flat like a table | 8 | reps | 12.5 | lb | Bench | How to do it | Swap this lift | Skip this lift | − | Lighter | 25 | lb | 12.5 to warm up | + | Heavier | I'm ready",
+    "bar": "No Claude key, so I run the sets and write down what you say.",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 33
+  },
+  {
+   "step": {
+    "run": 60
+   },
+   "coach": [],
+   "screen": {
+    "top": "live",
+    "stage": "ready",
+    "words": "Back | Done by 7:26 | End workout | Say “ready” | Hip thrust | Stop flat like a table | 8 | reps | 12.5 | lb | Bench | How to do it | Swap this lift | Skip this lift | − | Lighter | 25 | lb | 12.5 to warm up | + | Heavier | I'm ready",
+    "bar": "Say “ready” “wait” “back”",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 93
+  },
+  {
+   "step": {
+    "say": "ready",
+    "wait": 6
+   },
+   "coach": [
+    "-0.2 s: 8 reps. Say done. Follow my count."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 0 | / 8 | Starts in | 1",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 8 12.5",
+     "log": []
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 100
+  },
+  {
+   "step": {
+    "run": 25
+   },
+   "coach": [
+    "0.0 s: Go.",
+    "3.8 s: 1.",
+    "7.8 s: 2.",
+    "11.8 s: 3.",
+    "15.8 s: 4.",
+    "19.8 s: 5.",
+    "23.8 s: 6."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "set",
+    "words": "Back | End workout | Warm-up | 6 | / 8 | At 8, say “done”",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "set",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 8 12.5",
+     "log": []
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 125
+  },
+  {
+   "step": {
+    "say": "done",
+    "wait": 8
+   },
+   "coach": [
+    "-0.3 s: Rest 45."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | 0:37 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 134
+  },
+  {
+   "step": {
+    "say": "what's next",
+    "wait": 9
+   },
+   "coach": [
+    "0.1 s: Hip thrust, one dumbbell, 17.5 pounds. Dumbbell on a towel across your hips. A palm on each end. Warm-up 2 of 2, 5 reps."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | 0:27 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Hip thrust, one dumbbell, 17.5 pounds. Dumbbell on a towel across your hips. A palm on each end. Warm-up 2 of 2, 5 reps.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 144
+  },
+  {
+   "step": {
+    "say": "make it fifteen pounds",
+    "wait": 6
+   },
+   "coach": [
+    "0.1 s: Hip thrust, one dumbbell, 15 pounds. Warm up with one dumbbell, 10 pounds."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | 0:19 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Hip thrust, one dumbbell, 15 pounds. Warm up with one dumbbell, 10 pounds.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 10",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 151
+  },
+  {
+   "step": {
+    "say": "go back",
+    "wait": 6
+   },
+   "coach": [
+    "-0.1 s: Undone."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | Rep 1 | 0:24 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 159
+  },
+  {
+   "step": {
+    "say": "stop",
+    "wait": 5
+   },
+   "coach": [
+    "0.1 s: Paused. Say carry on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | Rep 3 | 0:24 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Paused. Say carry on.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 164,
+   "words": [
+    "\"Paused\" lies over \"Done by 7:26\"",
+    "\"Paused\" lies over \"Hip thrust\"",
+    "\"The clock stopped. Say “carry on”.\" lies over \"Hip thrust\"",
+    "\"End workout\" lies over \"0:24\"",
+    "\"No sets to keep yet\" lies over \"0:24\""
+   ]
+  },
+  {
+   "step": {
+    "say": "carry on",
+    "wait": 8
+   },
+   "coach": [
+    "0.7 s: Carrying on."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest",
+    "words": "Done by 7:26 | Rest | Rep 5 | 0:16 | Hip thrust | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 174
+  },
+  {
+   "step": {
+    "say": "wait",
+    "wait": 6
+   },
+   "coach": [
+    "-0.1 s: It waits for you. Dial both ends in the cradle. Shake it: no plate moves. Say ready."
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:26 | In place? | Say “ready” | Hip thrust | Warm-up 2 of 2 | 5 | reps | Dial both ends in the cradle. Shake it: no plate moves.",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 180
+  },
+  {
+   "step": {
+    "say": "end workout",
+    "wait": 5
+   },
+   "coach": [
+    "0.0 s: End the workout here?"
+   ],
+   "screen": {
+    "top": "live",
+    "stage": "rest held",
+    "words": "Done by 7:26 | In place? | Say “ready” | Hip thrust | Warm-up 2 of 2 | 5 | reps | End the workout here?",
+    "bar": "",
+    "y": 0,
+    "at": "strength.html#workout"
+   },
+   "saved": {
+    "open": {
+     "phase": "rest",
+     "i": 0,
+     "of": 17,
+     "next": "warmup db-hip-thrust 5 17.5",
+     "log": [
+      "db-hip-thrust 8 12.5 left null"
+     ]
+    },
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 186,
+   "words": [
+    "\"Step out\" lies over \"Say “ready”\"",
+    "\"It waits for you on today’s page\" lies over \"Say “ready”\""
+   ]
+  },
+  {
+   "step": {
+    "say": "yes",
+    "wait": 9,
+    "pic": "end"
+   },
+   "coach": [
+    "-0.0 s: 0 sets in 1 minute. Same weights next time, a rep more. Anything to change next time?"
+   ],
+   "screen": {
+    "top": "summary",
+    "stage": "none",
+    "words": "Hips and core, not started | Done | Copy report | Nothing to save: no sets were done. | Lifts are kept in this device only. | Sign in to keep a copy | Report for the chat | Everything said in your last workout. | Copy report | Delete from this device | It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it. | Read it first",
+    "bar": "Anything to change next time? | Say it, like “the rests are too long” | Nothing",
+    "y": 0,
+    "at": "strength.html#done"
+   },
+   "saved": {
+    "open": null,
+    "finished": 15,
+    "last": [
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 5",
+     "incline-press 12 17.5 left 4",
+     "incline-press 12 17.5 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 4",
+     "curl 12 15 left 3",
+     "curl 12 15 left 2",
+     "cs-row 12 25 left 3",
+     "cs-row 12 25 left 2",
+     "cs-row 11 25 left 2",
+     "cs-row 10 25 left 2",
+     "lateral-raise 5 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "lateral-raise 4 7.5 left 2",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "triceps 15 8 left 5",
+     "band-pull-apart 20 1 left 2",
+     "band-pull-apart 19 1 left 2"
+    ],
+    "lifts": "{}"
+   },
+   "sec": 196,
+   "pic": "phone-01-end.png"
+  }
+ ],
+ "errors": []
+}
