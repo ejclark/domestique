@@ -1,0 +1,8 @@
+file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:1011
+  talkScenario,
+  ^
+
+ReferenceError: Cannot access 'talkScenario' before initialization
+    at file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mjs:1011:3
+
+Node.js v22.24.0

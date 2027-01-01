@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/hear/talk.mjs",
+  "--times",
+  "12"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 0
+}
