@@ -250,23 +250,20 @@ export function startFor(ex, kit, from, fromWeight) {
 }
 
 /**
- * Swap any exercise the kit can't do for its alternative (following the alt
+ * A lift of the day, or the one that stands in for it where the kit can't do it (following the alt
  * chain; a program slot may name its own first alt), keeping sets and
- * reps. The new weight is a guess.
- * */
-export function fitKit(workout: {items: Loose[]}, kit: typeof DEFAULT_KIT) {
-  const items = workout.items.map((it) => {
-    let ex = EXERCISES[it.ex];
-    const from = ex;
-    if (!hasKit(ex, kit) && it.alt && EXERCISES[it.alt]) ex = EXERCISES[it.alt];
-    for (let hops = 0; ex && !hasKit(ex, kit) && hops < 5; hops++) ex = EXERCISES[ex.alt];
-    const legs = from.muscles.some((m) => ['quads', 'glutes', 'hamstrings', 'calves'].includes(m));
-    if (!ex || !hasKit(ex, kit)) ex = EXERCISES[legs ? 'bodyweight-squat' : 'push-up'];
-    if (ex === from) return { ...it };
-    const weight = ex.load === from.load ? atOrBelow(ex, kit, it.weight) : startFor(ex, kit, from, it.weight);
-    return { ...it, ex: ex.id, weight, guess: true, swappedFrom: from.id, tempo: false };
-  });
-  return { ...workout, items };
+ * reps. Its weight is a guess, until it has one of its own (program.ts resolveDay).
+ */
+export function fitKit(it: Loose, kit: Partial<typeof DEFAULT_KIT>) {
+  let ex = EXERCISES[it.ex];
+  const from = ex;
+  if (!hasKit(ex, kit) && it.alt && EXERCISES[it.alt]) ex = EXERCISES[it.alt];
+  for (let hops = 0; ex && !hasKit(ex, kit) && hops < 5; hops++) ex = EXERCISES[ex.alt];
+  const legs = from.muscles.some((m) => ['quads', 'glutes', 'hamstrings', 'calves'].includes(m));
+  if (!ex || !hasKit(ex, kit)) ex = EXERCISES[legs ? 'bodyweight-squat' : 'push-up'];
+  if (ex === from) return { ...it };
+  const weight = ex.load === from.load ? atOrBelow(ex, kit, it.weight) : startFor(ex, kit, from, it.weight);
+  return { ...it, ex: ex.id, weight, guess: true, swappedFrom: from.id, tempo: false };
 }
 
 /** Exercises the kit can do. */

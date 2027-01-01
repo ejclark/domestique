@@ -18,7 +18,7 @@ export function tileWeight({ save, draw }: {save: (ex: string, lb: number, guess
     /** @param it the day's item @returns what liftTile takes as aim; null: nothing to set */
     of(it: Loose, { kit, history }: {kit: Loose, history?: () => Loose}): Loose|null {
       const ex = EXERCISES[it.ex];
-      if (['body', 'band'].includes(ex.load) || it.swappedFrom) return null; // a stand-in's weight comes from the lift it stands in for (library.ts fitKit)
+      if (['body', 'band'].includes(ex.load)) return null;
       const was = first.get(it.ex), big = asked?.ex === it.ex ? asked.lb : null;
       const to = (lb) => {
         if (lb === it.weight && big == null) return;
