@@ -1,0 +1,16 @@
+740 scripts
+the hearing test's files: reader.onnx, tokens.txt, silero_vad.onnx, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, moonshine/moonshine.wasm, moonshine/moonshine.mjs, moonshine/agent-flow.js, moonshine/asset-downloader.js, moonshine/embedding-model.js, moonshine/enums.js, moonshine/errors.js, moonshine/events.js, moonshine/grapheme-to-phonemizer.js, moonshine/index.js, moonshine/intent-recognizer.js, moonshine/mic-transcriber.js, moonshine/microphone-transcriber.js, moonshine/module.js, moonshine/stream.js, moonshine/stt-worker-host.js, moonshine/stt-worker-protocol.js, moonshine/text-to-speech.js, moonshine/transcriber.js, moonshine/tts-worker-host.js, moonshine/tts-worker-protocol.js, moonshine/types.js, moonshine/voice-clone.js
+{"ok":true,"errors":[],"pageMb":{"1-start":180,"2-ready":597,"3-say":660,"4-sentence":572,"5-verdict":282},"text":"Not good enough yet\nHeard: 12 of 14 orders. Missed 2.\nSpeed: 0.3 seconds after you stop talking. The slowest took 0.3.\nLifter: 0 pictures a second while it listened, 60 before. The page never stuck.\nMemory: the phone kept the page open to the end.\nThe coach’s voice: never taken for your order.\n\nYour sentence came out as “my left shoulder felt better on the second set”.\n\nCopy the report\n\nListener: NVIDIA Conformer-CTC Small, CC BY 4.0, packed by sherpa-onnx, and Silero, MIT. No sound was kept or sent.","report":{"test":"phone-ear 1","ok":false,"heard":"12/14","lines":[["ten reps","",null,"ten racks"],["done","",287,"done"],["ready","",290,"ready"],["I got eight","",314,"i got eight"],["skip this one","",322,"skip this one"],["thirty pounds","",311,"thirty pounds"],["pause","",292,"pause"],["go","",293,"go"],["make it twenty five","",328,"make it twenty five"],["yes","",285,"yes"],["ready","over coach",287,"ready"],["I got twelve","over coach",312,"i got twelve"],["stop","over coach",null,"stock"],["done","over coach",283,"done"]],"readMs":[37,39,54,61,50,31,32,67,34,37,52,33],"coachAlone":[],"sentence":["my left shoulder felt better on the second set","9/9"],"before":{"fps":60.0012000240005,"worst":16.800000000000182},"during":{"fps":60.002319519981434,"worst":16.80000000000291},"lifter":{"on":"on","ready":false,"man":null,"why":"no graphics card for 3D","loadMs":0,"frameMs":0,"loads":0,"fps":0,"now":null,"shot":null},"mic":"MediaStreamAudioDestinationNode","broughtSec":0,"loadedMs":1679,"cores":4,"agent":"Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"}}
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
