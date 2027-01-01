@@ -136,10 +136,14 @@
     <span id="gears" class="gears" role="group" aria-label="Microphone and coach's voice"></span>
   </div>
 
+  <!-- Notes that come by themselves: one shows at a time, by the order in src/kit/say/notes.js -->
+  <div id="notes" class="notes" data-part="atom.notes">
   <button id="update-note" type="button" hidden data-part="atom.action" data-does="run">New version ready. Tap to update.</button>
+  <div id="platform-note"></div>
   <p id="warn" class="warn" hidden></p>
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
-  <section id="ride-note" class="ride-note" role="status" hidden></section>
+  <section id="ride-note" class="ride-note" hidden></section>
+  </div>
 
 
   <!-- One open ride (src/finish.js): what Stop opens, and what the app opens on while a ride waits -->
@@ -172,14 +176,14 @@
     <p class="show-why">A demo ride runs on made-up sensor data. It is not saved to your history.</p>
     <button id="talk-first" class="fork-go fork-talk"><b>Talk with the coach</b><small>Ask it anything out loud as you ride, with or without sensors. Needs a Claude key: yours, or one you were given.</small></button>
   </section>
-  <p id="show-note" class="show-note" aria-live="polite"></p>
+  <p id="show-note" class="show-note" data-part="atom.said"></p>
 
   <!-- Preflight: one line per sensor, green only once real numbers arrive,
        so a forgotten strap shows up before the ride. Tap a line to connect. -->
   <section id="preflight" class="preflight setup-only path-only" aria-label="Preflight" data-ready="false">
     <header class="pf-head"><span class="pf-title">Preflight</span><span id="pf-summary" class="pf-summary" aria-live="polite"></span></header>
     <!-- What the ride coaches by when only the coached sensor reads (preflight.js coachNote, F-48) -->
-    <p id="pf-coach" class="pf-coach" aria-live="polite" hidden></p>
+    <p id="pf-coach" class="pf-coach" data-part="atom.said"></p>
     <!-- Will the coach hear me and talk back? First, since the coach can help with the rest once it talks (voice-check.js; Eric, Dec 21) -->
     <button id="voice-check" class="sensor pf-row voice-row" type="button" data-tone="idle" aria-expanded="false" aria-controls="key-box"><i class="gear" data-gear="mic" data-state="off" aria-hidden="true"></i><span class="pf-name">Coach's voice</span><span id="voice-check-word" class="state"></span><small id="voice-check-state" class="pf-hint" aria-live="polite"></small></button>
     <!-- A Claude key without a trip to Settings (voice-check.js; Eric, Dec 22): the row above opens this, a paste is tested at once.
@@ -192,7 +196,7 @@
     <button id="connect-hr" class="sensor pf-row"><i class="gear" data-gear="hr" data-state="off" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="gear" data-gear="power" data-state="off" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>
-      <p id="zero-result" class="hint" aria-live="polite">Unclip, hold the cranks still, tap</p>
+      <p id="zero-result" class="hint" data-part="atom.said">Unclip, hold the cranks still, tap</p>
       <button id="zero-pedals" class="fit-use" type="button" data-part="atom.action" data-does="run">Zero the pedals</button>
     </div>
     <!-- A number of the rider's shows here only while it is still our guess; it is a setting (preflight.js guessNote) -->
@@ -413,7 +417,7 @@
         <button id="sum-fit" class="fit-use" type="button" data-part="atom.action" data-does="send">Save for Garmin or Strava</button>
         <p class="hint">Only if your watch didn't record this ride: Garmin may show it twice. Saves a .fit file to import on Garmin Connect or upload to Strava.</p>
         <button id="sum-home" class="linkish" type="button" hidden data-part="atom.action" data-does="save">My watch has this ride already</button>
-        <p id="sum-home-said" class="hint" role="status" hidden>Noted: this ride is taken care of.</p>
+        <p id="sum-home-said" class="hint" data-part="atom.said"></p>
       </div>
       <div id="sum-share-box" hidden>
         <button id="sum-share" class="fit-use" type="button" data-part="atom.action" data-does="send">Share a picture of this ride</button>
@@ -475,7 +479,7 @@
         <button id="sample-workout" data-part="atom.action" data-does="open">Sample summary: a workout, second time</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
-      <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
+      <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" data-part="atom.said">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
       <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
     </details>
 
@@ -508,7 +512,7 @@
           <option value="off">off</option>
         </select>
       </label>
-      <p id="auto-lap-said" class="hint" aria-live="polite"></p>
+      <p id="auto-lap-said" class="hint" data-part="atom.said"></p>
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
       <label><input id="glance-words" type="checkbox"> Show what to do in words on Loop</label>
       <p class="hint">Off: the dot and the zone strips show it and the voice says it. On: "Push above 212 W" shows too.</p>
@@ -539,7 +543,7 @@
       <div class="fit-import">
         <label class="fit-pick">Set from Garmin rides <input id="fit-files" type="file" accept=".fit,.zip,application/zip,application/octet-stream" multiple></label>
         <p class="hint">In Garmin Connect, open a hard ride, then the gear menu, Export Original. Pick one or more of those files. They're read on this phone only.</p>
-        <p id="fit-result" class="hint" aria-live="polite"></p>
+        <p id="fit-result" class="hint" data-part="atom.said"></p>
         <button id="fit-use" class="fit-use" hidden data-part="atom.action" data-does="save">Use these</button>
       </div>
       <div class="icu" id="icu">
@@ -549,8 +553,8 @@
         <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
         <p id="icu-key-state" class="hint" hidden></p>
         <div class="icu-row"><button id="icu-connect" data-part="atom.action" data-does="save">Connect and read</button> <button id="icu-forget" hidden data-part="atom.action" data-does="delete">Forget key</button></div>
-        <div id="icu-status" class="icu-status" aria-live="polite">
-          <p id="icu-head" class="icu-state" data-state="none"></p>
+        <div id="icu-status" class="icu-status">
+          <p id="icu-head" class="icu-state" data-state="none" data-part="atom.said"></p>
           <table id="icu-table" class="icu-table" hidden><caption class="sr-only">Thresholds on intervals.icu and in Domestique</caption><thead><tr><th scope="col"></th><th scope="col">intervals.icu</th><th scope="col">Domestique</th></tr></thead><tbody id="icu-rows"></tbody></table>
           <p id="icu-compare" class="hint" hidden></p>
           <p id="icu-in-use" class="icu-in-use" hidden></p>
@@ -583,13 +587,13 @@
         </div>
         <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
         <div class="icu-row"><button id="talk-save" data-part="atom.action" data-does="save">Save and test</button> <button id="talk-test" hidden data-part="atom.action" data-does="run">Test the connection</button> <button id="talk-forget" hidden data-part="atom.action" data-does="delete">Remove key</button></div>
-        <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
+        <p id="talk-state" class="hint" data-part="atom.said">No key saved, so Talk is off.</p>
         <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
         <label><input id="talk-keep" type="checkbox"> Keep what I say with the ride, in my account</label>
         <p class="hint">Only when you’re signed in, and never public. Whoever builds this app reads it there. It holds whatever the mic took for you, other people too. What sounds like it’s about your body stays on this phone, but some may slip through.</p>
         <div class="icu-row"><button id="talk-check" data-part="atom.action" data-does="run">Listening check</button></div>
         <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>
-        <p id="talk-check-state" class="hint" role="status" hidden></p>
+        <p id="talk-check-state" class="hint" data-part="atom.said"></p>
         <ol id="talk-check-list" class="talk-check" aria-live="polite" hidden></ol>
         <div id="talk-report" class="talk-report" hidden></div>
         <p class="hint">The key is kept only on this phone and sent only to Anthropic, with what you say, what the mic heard just before it (other people too) and your ride numbers. It isn't locked away: anyone who can open Chrome on this phone could copy it. While it listens, Chrome may send the sound to Google to turn it into words.</p>
@@ -620,7 +624,7 @@
 
     <dialog id="link-sheet" class="link-sheet" aria-labelledby="ls-title">
       <h3 id="ls-title">Group ride</h3>
-      <p id="ls-say"></p>
+      <p id="ls-say" data-part="atom.said"></p>
       <div id="ls-qr" class="ls-qr" hidden></div>
       <video id="ls-cam" class="ls-cam" playsinline muted hidden></video>
       <figure id="ls-friend" class="ls-friend" hidden><div class="ls-friend-qr"></div><figcaption>Sam's phone (simulated)</figcaption></figure>

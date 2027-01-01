@@ -10,6 +10,7 @@ import { RevRate, RollingAvg, wheelRpmToKph, virtualMph, calibrateSpeedFactor, D
 import { statusCue, minuteCue } from './cue.js';
 import { createSpeaker, chime, unlockAudio } from './voice.js';
 import { platformHealth } from './platform-note.js';
+import { notes } from './kit/say/notes.js';
 import { Director } from './director.js';
 import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
@@ -95,7 +96,8 @@ const NEWS_MS = 8000;
 
 /** Every spoken line and chime goes through the director (event-driven, never chatty). */
 // a failed voice or screen-awake shows a note with what to do (platform-note.js); lines queue by priority (voice.js)
-const health = platformHealth({ isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
+const onTop = notes($('notes'));
+const health = platformHealth({ notes: onTop, box: $('platform-note'), isRiding: () => riding, onTap: (a) => (a === 'voice' ? speaker.retry('Voice check.') : a === 'wake' ? holdWakeLock(() => riding, note, wakeOpts) : $(`connect-${a}`).click()) });
 const wakeOpts = { onHealth: (h) => health.set('wake', h) };
 const speaker = createSpeaker({
   report: (type, detail) => {
@@ -1031,8 +1033,8 @@ async function readVersion() {
 /** Entry point. */
 async function main() {
   if (!navigator.bluetooth) {
-    $('warn').hidden = false;
     $('warn').textContent = 'No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.';
+    onTop.set('bluetooth', $('warn'));
   }
   // Not waited for: on a slow signal nothing on the page would answer a tap until it came
   readVersion();
@@ -1066,7 +1068,7 @@ async function main() {
   chart = new LiveChart($('chart'));
   trace = new TraceView($('trace'));
   setupCoach();
-  finish = setupFinish({ onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport() });
+  finish = setupFinish({ notes: onTop, onDone: keepRide, onResume: resumeRide, onDiscard: dropRide, onUndo: undoDrop, onSee: () => openPast(kept), onFile: handOver, onCopy: () => talk.copyReport() });
   pastList = setupPast({ onOpen: openPast, onDiscard: moveRide(discardPast), onBack: moveRide(putBack) });
   $('sum-discard').addEventListener('click', discardShown);
   renderHistory();
@@ -1154,7 +1156,7 @@ async function main() {
     },
     onTake: takeUpdate,
   };
-  updates = setupUpdateNote({ isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ place: (btn) => onTop.set('update', btn), isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   if (returned) updates.tell(!returned.changed ? FAILED_SHOWN : returned.free ? CHANGED_SHOWN : BACK_SHOWN);
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down
