@@ -30,6 +30,9 @@ const box = join(dir, 'LibriSpeech/dev-clean-2'), people = readdirSync(box).sort
 const readers = people.map((who) => { const book = readdirSync(join(box, who)).sort()[0], parts = []; let n = 0; for (const f of readdirSync(join(box, who, book)).filter((x) => x.endsWith('.flac')).sort()) { if (n > 30 * 16000) break; const x = read16(join(box, who, book, f)); parts.push(x); n += x.length; } const sound = join32(parts); return { who, sound, words: t.transcribe(sound, { sampleRate: 16000 }).lines.flatMap((l) => (l.words ?? []).map((w) => [w.text, w.start, w.end])) }; });
 writeFileSync(join(out, 'words-at.json'), JSON.stringify(readers.map(({ who, words, sound }) => ({ who, sec: sound.length / 16000, words: words.slice(0, 40) }))));
 all.push(...planted(readers.filter((r) => r.words.length > 30).slice(0, 38), seed));
+const raw = join(dir, 'all.f32');
+writeFileSync(raw, Buffer.concat(all.map((k) => Buffer.from(k.sound.buffer, k.sound.byteOffset, k.sound.byteLength))));
+execFileSync('ffmpeg', ['-v', 'error', '-f', 'f32le', '-ar', '16000', '-ac', '1', '-i', raw, '-c:a', 'libopus', '-b:a', '48k', join(out, 'sounds.webm')]);
 const got = [];
 let n = 0;
 for (const k of all) {
@@ -41,10 +44,7 @@ for (const k of all) {
   s.stop();
   got.push({ voice: k.voice, from: n, length: k.sound.length, truth: k.truth, whole, live, ms: Date.now() - at });
   n += k.sound.length;
+  writeFileSync(join(out, 'talks.json'), JSON.stringify(got)); // a run that is cut off still leaves what it had
   console.log(k.voice, `${(k.sound.length / 16000).toFixed(0)} s`, whole.map((l) => l.text).join(' / ').slice(0, 300));
 }
-writeFileSync(join(out, 'talks.json'), JSON.stringify(got));
-const raw = join(dir, 'all.f32');
-writeFileSync(raw, Buffer.concat(all.map((k) => Buffer.from(k.sound.buffer, k.sound.byteOffset, k.sound.byteLength))));
-execFileSync('ffmpeg', ['-v', 'error', '-f', 'f32le', '-ar', '16000', '-ac', '1', '-i', raw, '-c:a', 'libopus', '-b:a', '48k', join(out, 'sounds.webm')]);
 process.exit(0); // the engine's threads would keep it here

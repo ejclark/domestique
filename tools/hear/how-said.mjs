@@ -1,6 +1,6 @@
 /**
  * How you say it (how-said.html, ADR 0144), walked from its first screen to the marks on a laptop. The microphone plays a made-up talk of buzzes and the worker
- * writes its words with their times; what is measured and drawn is the page's own. With the real engine: how-said-real.mjs.
+ * writes its words with their times; what is measured and drawn is the page's own. With the real engine and a computer voice: how-said-real.mjs.
  */
 import { MAC_LAPTOP, PIXEL_6 } from '../e2e/devices.mjs';
 import { Cdp, findChrome, launch } from '../e2e/run.mjs';
