@@ -218,9 +218,12 @@ jobs:
           [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/words-out\.[jt]s|src/strength/report-out\.[jt]s|\.github/workflows/(home|deploy)\.yml)' && exit 0
           echo "home=yes" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
-        if: steps.at.outputs.home
         with:
           node-version: 24
+      # Here because this machine has main beside it, whole, and mostly stands idle: no forbidden import between folders, and no more hard-to-follow code than main has (docs/adr/0154).
+      - name: The code is no harder to follow than main's
+        if: github.event_name == 'pull_request'
+        run: node tools/coach/ratchet.mts --base HEAD^1
       # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this job.
       - if: steps.at.outputs.home
         run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0

@@ -12,9 +12,10 @@
  * harness, the checkout's own tools/replay is used instead. Prints
  * {harness, rides: [{ride, lines: [{t, text}]}]}.
  */
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { onDisk } from '../ts/js.mts';
 
 const TOOLS_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -46,10 +47,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   cpSync(join(TOOLS_ROOT, 'tools', 'replay'), dest, { recursive: true });
   let out;
   try {
-    out = { harness: 'current', rides: rideAll(await import(pathToFileURL(join(dest, 'replay.mjs')).href), rides) };
+    out = { harness: 'current', rides: rideAll(await import(pathToFileURL(join(dest, 'replay.mts')).href), rides) };
   } catch (err) {
-    const own = join(root, 'tools', 'replay', 'replay.mjs');
-    if (!existsSync(own)) throw err;
+    const own = onDisk(join(root, 'tools', 'replay', 'replay.mts')); // a version from before the move has it as .mjs
+    if (!own) throw err;
     out = { harness: `own (current failed: ${String(err.message).slice(0, 120)})`, rides: rideAll(await import(pathToFileURL(own).href), rides) };
   }
   process.stdout.write(JSON.stringify(out));
