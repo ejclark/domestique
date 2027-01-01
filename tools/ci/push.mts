@@ -105,8 +105,8 @@ const sh = (cmd, opts = {}) => execSync(cmd, { encoding: 'utf8', stdio: ['ignore
  * (Dec 20: eight runs failed in CI on a test that passed in a full worktree).
  * Returns the tail of the output or throws.
  */
-/** The whole suite takes four to five minutes on a slow machine: at five, two green runs were cut off and called red (Dec 31). */
-const MOST_MS = 9 * 60000;
+/** The whole suite takes eight minutes as three parts at once on a slow machine, longer in one go: at five and at nine, green runs were cut off (Dec 31, Jan 1). */
+const MOST_MS = 20 * 60000;
 
 function cleanTest(root, unread) {
   const dir = join(mkdtempSync(join(tmpdir(), 'push-')), 'clean');
