@@ -67,6 +67,7 @@ test('the verdict: one line for each thing that decides it, and yes only when al
     assert.equal(v.ok, false);
     assert.equal(v.rows.filter((r) => !r.ok).length, 1, JSON.stringify(bad));
   }
+  assert.match(verdict({ ...good, during: 0, why: 'no graphics card for 3D' }).rows[2].text, /didn’t start here \(no graphics card/);
 });
 
 test('a file that isn’t the one that was tested never reaches the site', async () => {

@@ -10,14 +10,14 @@ The laptop's listener (0140) needs about 1 GB, several threads and two headers t
 of real time on a Snapdragon 870, as a native app (github.com/davamix/ondevice-streaming-asr-bench). Most of what a lifter says in a set is a short order.
 The reader of the first phone test, NVIDIA's Conformer-CTC Small, is 46 MB, runs on one thread on any page, and reads a 2.6 s line in 0.4 s on the owner's Pixel 6, four times as long as here.
 
-Tried on the made-up workouts of 0140 (tools/mic/orders.mts), 84 orders a room, each piece of work made four times as long; tuned on the first 28, held on the other 56:
+Tried on the made-up workouts of 0140 (tools/mic/orders.mts), 84 orders a room over three of them, each piece of work made four times as long; tuned on the first two, the third came out the same:
 | Right of 100 | quiet | breath, iron | music | song with words |
 |---|---|---|---|---|
-| this one, with the list of orders | 85 | 71 | 74 | 31 |
+| this one, with the list of orders | 94 | 79 | 79 | 35 |
+| Chrome 159, two of the same workouts | 68 | 54 | 66 | 21 |
 | Moonshine small, told the orders (0140) | 82 | 69 | 57 | 21 |
-| Chrome (0140) | 73 | 59 | 66 | 27 |
 
-It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a computer voice's talk it wrote 4 words in 100 wrong. A slowed machine isn't a phone, a computer voice isn't a lifter, and counts this small are a lean.
+It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a computer voice's talk it wrote 4 words in 100 wrong and took none for an order. In Chrome on GitHub's machine the page grew by about 450 MB (0140: about 1 GB). A slowed machine isn't a phone, a computer voice isn't a lifter, and counts this small are a lean.
 
 ## Decision
 - **A short line is held against the orders a lifter gives** (`src/hear.ts`, ORDERS): "ten racks" is "ten reps". Where none fits, and in every line over 3.5 s, what the reader wrote stands.
@@ -34,5 +34,5 @@ It answers 0.4 to 0.6 s after the word and is at work a tenth of the time. Of a 
 
 ## Consequences
 - hear.html's first test is gone, with its words of the moment and its comparison of microphones.
-- Over a song with words nearly one order in five is taken for another one. Before this listens in a workout, it needs the app's own check of who was spoken to.
+- Over a song with words nearly one order in four is taken for another one. Before this listens in a workout, it needs the app's own check of who was spoken to.
 - It goes the day it is answered: the page, its worker and its walk. src/hear.ts stays if the answer is yes.

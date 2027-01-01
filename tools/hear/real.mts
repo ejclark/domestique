@@ -32,7 +32,7 @@ try {
   const p = await (await Cdp.open(browser.ws)).page(PRIMARY);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: mic(voices()) });
   const rss = () => execFileSync('ps', ['-axo', 'rss=,args=']).toString().split('\n').filter((l) => /type=renderer/.test(l)).reduce((m, l) => Math.max(m, Number(l.trim().split(/\s+/)[0]) / 1024), 0), mb: Record<string, number> = {};
-  const got = await walk(p, `${url}hear.html`, { shot: async (name) => { mb[name] = Math.round(rss()); writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); } });
+  const got = await walk(p, `${url}hear.html?lifter=3d-any`, { shot: async (name) => { mb[name] = Math.round(rss()); writeFileSync(join(out, `${name}.png`), Buffer.from((await p.shot({ format: 'png' })).data, 'base64')); } });
   const sum = { ok: !p.errors.length, errors: p.errors, pageMb: mb, text: got.text, report: got.report };
   writeFileSync(join(out, 'got.json'), JSON.stringify(sum, null, 1));
   console.log(JSON.stringify(sum));

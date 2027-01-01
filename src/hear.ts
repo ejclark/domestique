@@ -111,6 +111,8 @@ export const ORDERS: string[] = [...new Set([
 /** So much less likely than the reader's own writing, and a line still counts as the order; and a line longer than LONG_SEC is talk. Chosen on one made-up workout, held on two others (ADR 0158). */
 const SURE = -4;
 const LONG_SEC = 3.5;
+/** Two words or more on both sides: a noise is hardly ever that. */
+const SURE_LONG = -11;
 /** So many ways to spell each order: three, longest pieces first, heard as many as twelve did, in a third of the time. */
 const WAYS = 3;
 export type Table = { name: string[], orders: [string, number[][]][] };
@@ -137,7 +139,7 @@ export function said(lp: Float32Array, size: number, sec: number, { name, orders
     const v = ways.reduce((sum, w) => plus(sum, chance(lp, size, w)), -Infinity);
     if (v > top) { top = v; best = order; }
   }
-  return top - free >= SURE ? { text: best, order: true, wrote } : { text: wrote, order: false, wrote };
+  return top - free >= (best.includes(' ') && wrote.includes(' ') ? SURE_LONG : SURE) ? { text: best, order: true, wrote } : { text: wrote, order: false, wrote };
 }
 
 /** One look of the speech finder, samples: 32 ms. */
@@ -170,12 +172,12 @@ export class Cutter {
 }
 
 /** What the test on the phone showed. fps: pictures of the lifter a second, before and while it listened; worst: the longest the page stood still while it listened, ms */
-export function verdict({ heard, of, secs, before, during, worst, coach }: {heard: number, of: number, secs: number[], before: number, during: number, worst: number, coach: number}) {
+export function verdict({ heard, of, secs, before, during, worst, coach, why = null }: {why?: string|null, heard: number, of: number, secs: number[], before: number, during: number, worst: number, coach: number}) {
   const t = [...secs].sort((a, b) => a - b), half = t[t.length >> 1] ?? null, most = t.at(-1) ?? null;
   const rows = [
     { ok: heard >= Math.ceil(of * 0.8), name: 'Heard', text: `${heard} of ${of} orders. ${of - heard ? `Missed ${of - heard}.` : 'None missed.'}` },
     { ok: half !== null && half <= 0.8, name: 'Speed', text: half === null ? 'no order came through.' : `${half.toFixed(1)} seconds after you stop talking. The slowest took ${most.toFixed(1)}.` },
-    { ok: during >= 24 && during >= before * 0.8 && worst <= 250, name: 'Lifter', text: `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`}` },
+    { ok: during >= 24 && during >= before * 0.8 && worst <= 250, name: 'Lifter', text: why ? `he didn’t start here (${why}).` : `${Math.round(during)} pictures a second while it listened, ${Math.round(before)} before. ${worst <= 250 ? 'The page never stuck.' : `The page stuck once for ${(worst / 1000).toFixed(1)} seconds.`}` },
     { ok: true, name: 'Memory', text: 'the phone kept the page open to the end.' },
     { ok: coach === 0, name: 'The coach’s voice', text: coach ? `taken for your order ${coach === 1 ? 'once' : `${coach} times`}.` : 'never taken for your order.' },
   ], ok = rows.every((r) => r.ok);

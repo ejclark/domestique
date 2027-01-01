@@ -19,7 +19,7 @@ export const mic = (voices: Record<string, string> = {}, hum = false) => `(() =>
   const say = async (line) => {
     await c.resume();
     if (sounds[line]) { const b = new AudioBufferSourceNode(c, { buffer: await sounds[line] }); b.connect(out); b.start(c.currentTime + 0.4); return; }
-    const t = new OscillatorNode(c, { frequency: 200 + 80 * LINES.indexOf(line) }), g = new GainNode(c, { gain: 0.3 });
+    const t = new OscillatorNode(c, { frequency: 200 + 120 * LINES.indexOf(line) }), g = new GainNode(c, { gain: 0.3 });
     t.connect(g).connect(out); t.start(c.currentTime + 0.4); t.stop(c.currentTime + (line.length > 30 ? 2.4 : 0.9));
   };
   document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const line = document.querySelector('.say b')?.textContent ?? ''; if (line === on) return; on = line; if (LINES.includes(line)) say(line); }).observe(document.body, { subtree: true, childList: true, characterData: true }));
@@ -45,7 +45,7 @@ const READER = `(() => {
     export class Tensor { constructor(type, data, dims) { Object.assign(this, { type, data, dims }); } }
     const finder = async ({ x: { data } }) => { const loud = Math.hypot(...data) / Math.sqrt(512) > 0.1; if (loud) { looks += 1; for (let i = 1; i < 512; i++) if (data[i] >= 0 !== data[i - 1] >= 0) turns += 1; } return { prob: { data: [loud ? 1 : 0] }, new_h: 0, new_c: 0 }; };
     const reader = async () => {
-      const hz = looks ? turns / looks / 0.064 : 0, line = LINES[Math.round((hz - 200) / 80)] ?? [], size = W.length + 2, ids = [size - 1, ...line.flatMap((w) => [W.indexOf(w) + 1, size - 1])], data = new Float32Array(ids.length * size).fill(-12);
+      const hz = looks ? turns / looks / 0.064 : 0, line = LINES[Math.round((hz - 200) / 120)] ?? [], size = W.length + 2, ids = [size - 1, ...line.flatMap((w) => [W.indexOf(w) + 1, size - 1])], data = new Float32Array(ids.length * size).fill(-12);
       turns = looks = 0;
       ids.forEach((k, t) => { data[t * size + k] = -0.01; });
       return { logprobs: { data, dims: [1, ids.length, size] } };
