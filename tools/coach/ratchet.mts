@@ -20,36 +20,46 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 export const LINE = 30;
-type Found = { rule_id: string; lifecycle: string; path: string; subject?: string; evidence?: string; location: { start_row?: number }; related_locations?: { location: { start_row?: number } }[] };
+type Found = { rule_id: string; path: string; subject?: string; evidence?: string; location: { start_row?: number }; related_locations?: { location: { start_row?: number } }[] };
 type Fine = { rule: string; path: string; subject: string; evidence: string; code: string[]; why: string };
 type Look = Omit<Fine, 'why'> & { row: number; was?: number };
+/** A finding now and what it was before: nothing for a new one, no `now` for one that is gone. */
+type Pair = { was?: Found; now?: Found };
 type Knot = { where: string; was: number; now: number };
 
 const score = (f: Found) => Number(/=(\d+)/.exec(f.evidence ?? '')?.[1] ?? 0);
 const above = (n: number) => Math.max(n - LINE, 0);
 
-/** Every knot that changed, and by how much the pile did. Coach calls a knot new whenever its number moves, so its old self is looked up among the resolved. */
-export function pile(found: Found[]): { by: number; knots: Knot[] } {
-  const at = new Map<string, Knot>();
-  for (const f of found) {
-    if (f.rule_id !== 'complexity.cognitive_complexity' || (f.lifecycle !== 'introduced' && f.lifecycle !== 'resolved')) continue;
-    const where = `${f.path} ${f.subject ?? ''}`, k = at.get(where) ?? { where, was: 0, now: 0 };
-    if (f.lifecycle === 'introduced') k.now += above(score(f)); else k.was += above(score(f));
-    at.set(where, k);
+/**
+ * The findings of two versions side by side. Coach can hold two commits against each other itself, but of a file that was renamed or copied it says it can't tell, and a knot
+ * could slip through with it. So each version is read whole: first the same place, then, among those left over, the same function in another file. A copy finds no partner.
+ */
+export function paired(was: Found[], now: Found[]): Pair[] {
+  const keys = [(f: Found) => `${f.rule_id} ${f.path} ${f.subject ?? ''} ${f.evidence ?? ''}`, (f: Found) => `${f.rule_id} ${f.path} ${f.subject ?? ''}`, (f: Found) => (f.subject ? `${f.rule_id} ${f.subject} ${f.evidence ?? ''}` : ''), (f: Found) => (f.subject ? `${f.rule_id} ${f.subject}` : '')];
+  const out: Pair[] = [];
+  for (const key of keys) {
+    const left = Map.groupBy(was, key);
+    now = now.filter((f) => { const old = key(f) && left.get(key(f))?.shift(); if (old) out.push({ was: old, now: f }); return !old; });
+    was = was.filter((f) => !out.some((p) => p.was === f));
   }
-  const knots = [...at.values()].filter((k) => k.now !== k.was).sort((a, b) => (b.now - b.was) - (a.now - a.was));
+  return [...out, ...now.map((f) => ({ now: f })), ...was.map((f) => ({ was: f }))];
+}
+/** Every knot that changed, and by how much the pile did. */
+export function pile(pairs: Pair[]): { by: number; knots: Knot[] } {
+  const knots = pairs.filter((p) => (p.now ?? p.was)!.rule_id === 'complexity.cognitive_complexity')
+    .map((p) => ({ where: `${(p.now ?? p.was)!.path} ${(p.now ?? p.was)!.subject ?? ''}`, was: p.was ? above(score(p.was)) : 0, now: p.now ? above(score(p.now)) : 0 }))
+    .filter((k) => k.now !== k.was).sort((a, b) => (b.now - b.was) - (a.now - a.was));
   return { by: knots.reduce((n, k) => n + k.now - k.was, 0), knots };
 }
 export const crossed = (found: Found[]) => found.filter((f) => f.rule_id.startsWith('architecture.')).map((f) => (f.evidence ?? f.path).replace(/ \(lifecycle is.*/s, ''));
 const STOPS = (f: Found) => f.rule_id.startsWith('architecture.') || (f.rule_id.endsWith('cognitive_complexity') && score(f) > LINE);
 
 /** What a change brings that doesn't stop it, whatever the rule. An old one whose number moved is shown only if it rose. */
-export function shown(found: Found[], lineOf: (path: string, row: number) => string): Look[] {
-  const was = new Map(found.filter((f) => f.lifecycle === 'resolved' && score(f)).map((f) => [`${f.rule_id} ${f.path} ${f.subject ?? ''}`, score(f)]));
-  return found.filter((f) => f.lifecycle === 'introduced' && !STOPS(f)).flatMap((f) => {
-    const before = was.get(`${f.rule_id} ${f.path} ${f.subject ?? ''}`), row = f.location.start_row ?? 0;
-    if (before && before >= score(f)) return [];
-    const rows = [...new Set([row, ...(f.related_locations ?? []).map((l) => l.location.start_row ?? 0)])];
+export function shown(pairs: Pair[], lineOf: (path: string, row: number) => string): Look[] {
+  return pairs.flatMap(({ was, now: f }) => {
+    const before = was && score(was);
+    if (!f || STOPS(f) || (was && (!before || before >= score(f)))) return [];
+    const row = f.location.start_row ?? 0, rows = [...new Set([row, ...(f.related_locations ?? []).map((l) => l.location.start_row ?? 0)])];
     return [{ rule: f.rule_id, path: f.path, subject: f.subject ?? '', evidence: f.evidence ?? '', code: rows.map((n) => lineOf(f.path, n).trim()), row: row + 1, was: before }];
   });
 }
@@ -84,14 +94,15 @@ function asItStands(): string {
     return execFileSync('git', ['write-tree'], { env, encoding: 'utf8' }).trim();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
-/** One state of the files laid straight on top of another, in an empty folder of its own: Coach compares two commits, and work that isn't committed has none. `away` takes it down. */
-export function laidOn(base: string, tree = asItStands()): string {
-  const dir = mkdtempSync(join(tmpdir(), 'ratchet-'));
-  const one = (of: string, ...on: string[]) => git('-c', 'user.name=ratchet', '-c', 'user.email=ratchet@localhost', 'commit-tree', `${of}^{tree}`, ...on, '-m', 'ratchet');
-  git('worktree', 'add', '-q', '--detach', '--no-checkout', dir, one(tree, '-p', one(base)));
+/** One state of the files in an empty folder of its own, for Coach reads commits and work that isn't committed has none. `away` takes it down, also when the time ran out. */
+const open = new Set<string>();
+export function laid(state: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'ratchet-')); open.add(dir);
+  git('worktree', 'add', '-q', '--detach', '--no-checkout', dir, git('-c', 'user.name=ratchet', '-c', 'user.email=ratchet@localhost', 'commit-tree', `${state}^{tree}`, '-m', 'ratchet'));
   return dir;
 }
-export function away(dir: string) { try { git('worktree', 'remove', '--force', dir); } catch { rmSync(dir, { recursive: true, force: true }); } }
+export function away(dir: string) { open.delete(dir); try { git('worktree', 'remove', '--force', dir); } catch { rmSync(dir, { recursive: true, force: true }); } }
+for (const s of ['SIGTERM', 'SIGINT'] as const) process.once(s, () => { for (const d of [...open]) away(d); process.exit(2); });
 
 type Seen = { by: number; knots: Knot[]; over: string[]; look: Look[]; fine: (Look & { why: string })[] };
 const isWorse = (s: Seen) => s.by > 0 || s.over.length > 0;
@@ -118,12 +129,17 @@ export function filled(dir: string): string {
 /** The commit this work started from. Main's own progress since then is no doing of this change. */
 function startedFrom(base: string): string { try { return git('merge-base', 'HEAD', base); } catch { return base; } }
 
+const LAYERS = 'tools/coach/layers.json';
+/** All that Coach finds in one version. With its layers it takes 15 s, without them 1. */
+export async function all(dir: string, layers: boolean): Promise<Found[]> {
+  return layers && existsSync(join(filled(dir), LAYERS)) ? coach(dir, '--baseline', '--project-config', LAYERS) : coach(dir, '--baseline');
+}
 async function look(base: string, layers: boolean): Promise<Seen> {
-  const dir = laidOn(startedFrom(base));
+  const [before, here] = [laid(startedFrom(base)), laid(asItStands())];
   try {
-    const [diff, whole] = await Promise.all([coach(dir, '--base', 'HEAD^'), layers ? coach(filled(dir), '--baseline', '--project-config', 'tools/coach/layers.json') : []]);
-    return { ...pile(diff), over: crossed(whole), ...sorted(shown(diff, (path, row) => git('-C', dir, 'show', `HEAD:${path}`).split('\n')[row] ?? ''), marks()) };
-  } finally { away(dir); }
+    const [was, now] = await Promise.all([all(before, false), all(here, layers)]), pairs = paired(was, now);
+    return { ...pile(pairs), over: crossed(now), ...sorted(shown(pairs, (path, row) => git('-C', here, 'show', `HEAD:${path}`).split('\n')[row] ?? ''), marks()) };
+  } finally { away(before); away(here); }
 }
 
 async function main(argv: string[]) {

@@ -9,9 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { complaints } from '../types/check.mts';
-import { away, coach, crossed, filled, laidOn, LINE, pile } from './ratchet.mts';
+import { all, away, crossed, laid, LINE, paired, pile } from './ratchet.mts';
 
-const LAYERS = 'tools/coach/layers.json';
 const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 256e6 }).trim();
 const [file, ...argv] = process.argv.slice(2), flag = (n: string, or = '') => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : or);
 
@@ -19,26 +18,25 @@ const [file, ...argv] = process.argv.slice(2), flag = (n: string, or = '') => (a
 const wasTyped = (sha: string) => git('ls-tree', '--name-only', sha, 'tsconfig.json') !== '' || null;
 /** What stands in the files at one release, and what that release moved. */
 async function row(sha: string, before: string) {
-  const dir = laidOn(before, sha);
+  const [dir, old] = [laid(sha), laid(before)];
   try {
-    const layers = existsSync(join(filled(dir), LAYERS)); // the switch itself had none yet
-    const [all, diff] = await Promise.all([coach(dir, '--baseline', ...(layers ? ['--project-config', LAYERS] : [])), coach(dir, '--base', 'HEAD^')]);
+    const [found, was] = await Promise.all([all(dir, true), all(old, false)]);
     const types: Record<string, number> = {};
     for (const { file } of complaints(dir)) { const p = file.split('/'), k = p[0] === 'src' && p.length > 2 ? `src/${p[1]}` : p.length > 1 ? p[0] : 'the pages'; types[k] = (types[k] ?? 0) + 1; }
     const kinds: Record<string, number> = {};
-    for (const f of all) { const k = f.rule_id.split('.').pop()!; kinds[k] = (kinds[k] ?? 0) + 1; }
+    for (const f of found) { const k = f.rule_id.split('.').pop()!; kinds[k] = (kinds[k] ?? 0) + 1; }
     const hard = (mine: boolean) => { // the app, and apart from it the tools and tests
-      const n = all.filter((f) => f.rule_id.endsWith('cognitive_complexity') && f.path.startsWith('src/') === mine).map((f) => Number(/=(\d+)/.exec(f.evidence ?? '')?.[1] ?? 0));
+      const n = found.filter((f) => f.rule_id.endsWith('cognitive_complexity') && f.path.startsWith('src/') === mine).map((f) => Number(/=(\d+)/.exec(f.evidence ?? '')?.[1] ?? 0));
       return { from15: n.length, over30: n.filter((s) => s > LINE).length, hardest: Math.max(0, ...n) };
     };
-    const moved = pile(diff);
+    const moved = pile(paired(was, found));
     return {
       release: sha.slice(0, 8), at: git('show', '-s', '--format=%cI', sha),
       hardToFollow: { app: hard(true), toolsAndTests: hard(false) },
       thisRelease: wasTyped(before) && { harder: moved.knots.filter((k) => k.now > k.was && k.was).length, newlyHard: moved.knots.filter((k) => !k.was).length, easier: moved.knots.filter((k) => k.now < k.was).length },
-      foldersCrossed: layers ? crossed(all).length : null, findings: kinds, typeErrors: types,
+      foldersCrossed: existsSync(join(dir, 'tools/coach/layers.json')) ? crossed(found).length : null, findings: kinds, typeErrors: types,
     };
-  } finally { away(dir); }
+  } finally { away(dir); away(old); }
 }
 
 const rows: Awaited<ReturnType<typeof row>>[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
