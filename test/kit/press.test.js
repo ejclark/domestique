@@ -30,6 +30,8 @@ test('open and its name follow from values: whether it stands open, and what the
 test('its name holds its words, wherever they stand in it', () => {
   assert.equal(action('How am I doing?', { does: 'run', named: 'Ask the coach: how am I doing, and what next?' }), `<button aria-label="Ask the coach: how am I doing, and what next?"${END('run')}>How am I doing?</button>`);
   assert.throws(() => action('Next day', { does: 'open', named: 'Delete the plan' }), /leaves out its words/);
+  assert.throws(() => action('1', { does: 'save', named: '11 reps' }), /leaves out its words/, 'whole words: 1 isn\'t in 11');
+  assert.match(action('−', { does: 'save', named: 'Lighter' }), /aria-label="Lighter"/, 'a sign has no word to hold');
   assert.equal(action('Use 8', { does: 'save', named: undefined, about: null }), `<button${END('save')}>Use 8</button>`, 'nothing given is nothing said, as with its other values');
 });
 

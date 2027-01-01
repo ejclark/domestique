@@ -96,7 +96,7 @@ const field = (name, label, value, type = 'time') => `<label><span>${label}</spa
  */
 export function drawWeek(week, { failed = false, planned = false } = {}) {
   const kinds = planned ? KINDS.filter((k) => k !== 'lift') : KINDS;
-  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.${planned ? ' Your lifting plan has its own.' : ''}</p>
+  return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.${planned ? ' Your lifting plan has its own days.' : ''}</p>
 <div class="td-grid" data-kinds="${kinds.length}" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${kinds.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>

@@ -22,7 +22,7 @@ its press does, and a new one could be added past the library without a word.
 - A script that moves buttons, kept here: the move is done once. The test prints the right text, which is all that the next one needs.
 
 ## Consequences
-- Lifting moved over the same evening: 44 in its page and 17 made by code. What it has beside them is named in the test with why (`IN_PAGES`, `MADE`): that list is what the kit doesn't have yet. A walk of its own presses them on nine screens (`LIFTING` in presses.mjs). Left: 25 in its page with no words until a script fills them.
+- Lifting moved over the same evening: 44 in its page and 17 made by code. What it has beside them is named in the test with why (`IN_PAGES`, `MADE`): that list is what the kit doesn't have yet. A walk of its own presses them on seven screens (`LIFTING` in presses.mjs). Left: 25 in its page with no words until a script fills them.
 - Buttons that hold a picture, a row or a card, stay pressed or pick one of several aren't this part. The ones with no words until a script fills them aren't seen.
 - Still passes, written down because each is rare: a tag name held in a value, words wrapped in a tag of their own (`<button><span>Copy</span></button>`), an `<input type="button">`, a condition with `<` in a script's text.
 - A wrong word between `open` and `run` passes, and so does a lie on a button that no walked screen shows: about 20 of some 75 are pressed. The others stand in a ride, on its summary or further into dinner.

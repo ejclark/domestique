@@ -131,7 +131,7 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
     const said = make('p', { className: 'st-sub', textContent: WORDS[state] ?? WORDS.waiting });
     said.setAttribute('role', 'status');
     return [make('h2', { textContent: 'Reps from your watch' }), said,
-      make('div', { className: 'st-row' }, button('Look now', 'run', () => check(true)), button('Skip', 'discard', forget, 'st-ghost')), filePick()];
+      make('div', { className: 'st-row' }, button('Look now', 'run', () => check(true)), button('Skip', 'open', forget, 'st-ghost')), filePick()];
   }
 
   function draw() {

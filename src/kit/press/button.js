@@ -38,7 +38,7 @@ function marks(words, { does, ...is }) {
     if (k === 'open') typeof v === 'boolean' ? out.push(['aria-expanded', v]) : no('open is true or false');
     else if ((k === 'about' || k === 'named') && v == null) continue;
     else if (k === 'about') out.push(['aria-label', words + v]);
-    else if (k === 'named') said(v).includes(said(words)) ? out.push(['aria-label', v]) : no(`the name "${v}" leaves out its words, "${words}"`);
+    else if (k === 'named') ` ${said(v)} `.includes(` ${said(words)} `.replace(/^ +$/, ' ')) ? out.push(['aria-label', v]) : no(`the name "${v}" leaves out its words, "${words}"`);
     else {
       if (!/^[a-z][a-z-]*$/.test(k) || OURS.test(k)) no(`${k} isn't written by hand: it comes from does, open, about and named, or this is another part`);
       if (k === 'class' && LOOKS_ON.test(v)) no(`"${v}" looks pressed, and this button doesn't stay pressed`);

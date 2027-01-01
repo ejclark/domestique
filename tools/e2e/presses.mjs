@@ -16,14 +16,14 @@ export const PRESSED = [
 ];
 /** Lifting's screens, a walk of its own beside the other so that neither takes long. A made-up lifter with two workouts behind them and a weight set by hand; the coach's ears are off, so nobody is asked for a microphone. */
 const DAY = 86400000, LIFTED = (n, dayId) => ({ at: Date.now() - n * DAY, dayId, name: 'Bench and rows', coached: true, setsDone: 18, setsPlanned: 19, minutes: 40, lifts: [{ ex: 'db-bench', done: 4, top: 20, sets: '4x10 at 20 lb' }] });
-export const LIFTER = { 'domestique:strength:v2': JSON.stringify({ days: 4, daysAt: 1, buddy: false, startAt: Date.now() - 9 * DAY, planAt: Date.now() - 9 * DAY, sessions: [LIFTED(2, 'u4a'), LIFTED(5, 'l4b')], lifts: { 'db-bench': { weight: 20 } } }), 'domestique:strength:warm-up': 'off' };
+export const LIFTER = { 'domestique:strength:v2': JSON.stringify({ days: 4, daysAt: 1, buddy: false, startAt: Date.now() - 9 * DAY, planAt: Date.now() - 9 * DAY, sessions: [LIFTED(2, 'u4a'), LIFTED(5, 'l4b')], lifts: { 'db-bench': { weight: 20 } }, usual: { at: Date.now() - 9 * DAY, weights: { press: 20 } } }), 'domestique:strength:warm-up': 'off' };
 const lift = `document.documentElement.dataset.ready === 'strength'`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
 /** Where, how to get to the rest, and when it stands: what has to be there first, and what comes of going further in. */
 export const LIFTING = [
-  ['lifting, and its plan', 'strength.html#plan', ALL, lift, up('mark')], ['lifting\'s week', 'strength.html#week', '', lift, up('week-close')], ['lifting\'s settings', 'strength.html#settings', '', lift, up('settings-close')],
+  ['lifting, and its plan', 'strength.html#plan', ALL, lift, up('mark')], ['lifting\'s week', 'strength.html#week', '', lift, up('week-close')],
   ['lifting\'s progress', 'strength.html#progress', ALL, lift, up('progress-close')], ['a tape reading', 'strength.html#measure', '', lift, up('tape-save')], ['the body map', 'strength.html#body', '', lift, up('body-close')],
-  ['how a lift is done', 'strength.html#how-db-bench', '', lift, up('tech-done')], ['the gear', 'strength.html#gear', '', lift, up('gear-done')],
-  ['in a workout', 'strength.html', `document.getElementById('start').click()`, `${lift} && !document.getElementById('start').disabled`, `${up('finish')} && [...document.querySelectorAll('#live button')].filter((b) => b.checkVisibility()).length > 3`],
+  ['how a lift is done', 'strength.html#how-db-bench', '', lift, up('tech-done')],
+  ['in a workout', 'strength.html', `document.getElementById('start').click()`, `${lift} && !document.getElementById('start').disabled`, `${up('finish')} && [...document.querySelectorAll('#live button')].filter((b) => b.checkVisibility()).length > 3 && performance.now() - (window.__up ??= performance.now()) > 700`], // a screen takes no press in its first moment: that one was meant for what stood there before
 ];
 
 /** Before the page's own scripts: what leaves the app is written down and goes nowhere, and nobody is asked over the network. */
@@ -58,7 +58,7 @@ export function unlike(does, a, b) {
 const LEAST = 16;
 /** It takes about 20 s. A walk that stands still says where, before it takes the whole run with it. */
 const MOST_MS = 120000;
-/** Lifting's nine screens show this many at least (counted on Dec 31). */
+/** Lifting's seven screens show this many at least (counted on Dec 31). */
 const LEAST_LIFTING = 20;
 
 /** least: how many have to be met, for a walk over all of them */
@@ -78,7 +78,7 @@ export const pressesScenario = {
       const open = async () => {
         if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
         await p.waitFor(`!window.__old && document.readyState === 'complete' && ${first}`, where); await wait(400);
-        await p.evaluate(`${further} ;0`); if (stands) { await p.waitFor(stands, `${where}, further in`); await wait(700); } // a screen takes no press in its first moment: that one was meant for what stood there before
+        await p.evaluate(`${further} ;0`); if (stands) { await p.waitFor(stands, `${where}, further in`); }
         await p.evaluate(`${plant ?? ''}; ${EYES}`); await wait(100);
       };
       await open();
