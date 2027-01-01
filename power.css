@@ -1,4 +1,4 @@
-/* Power, a trial view (src/power-view.js): one power cluster, drawn edge to edge. It takes the room the
+/* Power, a trial view (src/power-view.ts): one power cluster, drawn edge to edge. It takes the room the
    screen has left above the controls, so Pause and Stop are never pushed off the bottom. */
 #power-view { display: none; }
 body[data-riding="true"][data-view="focus"][data-lens="power"] #power-view { display: block; order: -2; flex: 1 1 0; min-height: 240px; }

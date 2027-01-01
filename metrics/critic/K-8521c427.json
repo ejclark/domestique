@@ -1,0 +1,287 @@
+{
+ "id": "K-8521c427",
+ "page": "strength.html",
+ "at": "2026-12-31",
+ "findings": [
+  {
+   "by": "looks",
+   "moment": "LEARN, 7:49 to 10:39, 23.png, 24.png, 27.png",
+   "what": "Getting two dumbbells from the floor to over the chest is taught only in one quick spoken line, while every picture shows the man already lying down with the weights up.",
+   "hurts": "stops",
+   "seen": "still there since K-71041e2f",
+   "was": 1
+  },
+  {
+   "by": "looks",
+   "moment": "AROUND, bench press sets, lying down",
+   "what": "Nothing before the first set checks that the coach can be heard and can hear the person from the bench, though once they lie under the weights voice is the only control.",
+   "hurts": "stops",
+   "seen": "still there since K-71041e2f",
+   "was": 2
+  },
+  {
+   "by": "recheck",
+   "moment": "0:20, Plan settings, 04.png",
+   "what": "The longer text on where the sound and words go runs to the bottom edge and pushes \"Keep what I say\", the switch for what is sent, off the screen; before, it was in view.",
+   "costs": "doesn't see that sending can be switched off without scrolling",
+   "seen": "NEW: \"Keep what I say Sends what you say to the coach, and each workout’s report when … (below the screen)\"; GONE: the same switch without \"(below the screen)\"; the text grew from 10.9% to 11.7%",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "0:42, Plan settings, what stays here",
+   "what": "The promise about pain answers and Claude's answers is now made two ways: they simply stay here in one text, and may slip through in the next.",
+   "costs": "can't tell whether answers about pain may leave the device",
+   "seen": "\"Stays here: words that sound like they’re about your body or health (some may slip through), your answers about pain, and what Claude answers.\" against \"Words about your body, your answers about pain and what Claude answers stay here, but some may slip through.\"",
+   "hurts": "worse"
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 1:23, first squat set",
+   "what": "It asks for 13 reps and in the same breath to stop with 2 or 3 left, without saying which one wins or that \"in the tank\" means reps you could still do.",
+   "costs": "guesses when to stop the very first set",
+   "hurts": "slows",
+   "seen": "IT SAYS: 13 reps. Leave 2 or 3 in the tank. Say done."
+  },
+  {
+   "by": "recheck",
+   "moment": "DO, 1:52 to 2:30, squat sets",
+   "what": "Nobody says whether to move in time with the figure or at one's own pace; only the bench press gets \"Follow my count\".",
+   "costs": "falls out of step with the number on the screen",
+   "hurts": "slows",
+   "seen": "squat: \"Heels stay on the floor\", \"Go\", then 1, 2 on the screen only; bench at 8:54: \"Follow my count.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 07.png, the pain question",
+   "what": "Two buttons on one screen are called \"Back\": one leaves the screen, the other says the back hurts.",
+   "costs": "presses or says the wrong one on the one question about pain",
+   "hurts": "slows",
+   "seen": "07.png: \"‹ Back\" top left and \"Back / upper, lower\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 15.png, 23.png, 31.png",
+   "what": "\"2+ short\" and \"1 short\" don't answer \"How many more could you have done?\", and nothing says short of what.",
+   "costs": "stops to puzzle, or skips the answer",
+   "hurts": "slows",
+   "seen": "\"How many more could you have done?\" above \"2+ short | 1 short | 0 | 1 | 2 | 3 | 4+\""
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 14:58 to 15:17, 33.png, 34.png",
+   "what": "After \"end workout\", \"yes\" and \"Done\" the person meets one more screen with \"End this workout\" on it.",
+   "costs": "unsure whether it ended the first time",
+   "hurts": "slows",
+   "seen": "\"End the workout here?\" yes, then 33.png [Done], then 34.png \"Carry on | Later | End this workout\""
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 26.png, 27.png",
+   "what": "How to set the dumbbells, the one job of that rest, stands small at the very bottom while the lift's name is more than three times as tall and the middle of the left side is empty.",
+   "costs": "overlooks the safety check from 3 metres",
+   "hurts": "slows",
+   "seen": "\"Dial both ends in the cradle. Shake it: no plate moves.\" letters 35 px; \"Bench press\" letters 119 px; 59% empty"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 12:32 to 12:47, bench press set 2",
+   "what": "It promises to count the person in, then says nothing for the whole 15 seconds until \"Go\"; the countdown is only on a screen they can't watch lying down.",
+   "costs": "holds 20 lb in each hand up without knowing how long",
+   "hurts": "slows",
+   "seen": "IT SAYS: \"I'll count you in.\" at 12:32, next words \"Go.\" at 12:47; \"Starts in 15\" on the screen"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 6:07 to 7:28, 22.png",
+   "what": "It asks once whether the person wants to rest, then stays silent for 80 seconds in a set that it knows is complete.",
+   "costs": "stands waiting, the workout runs late",
+   "hurts": "slows",
+   "seen": "\"That's 13. Rest now?\" at 6:07, nothing more said until \"done\" at 7:28"
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 10:23, before the first real bench set",
+   "what": "How to get out from under the weights is first told after a whole warm-up set has been done lying under them, and then in a run of ten short sentences.",
+   "costs": "did one set without knowing the way out, may miss it now",
+   "hurts": "slows",
+   "seen": "\"Stuck? Weights to your chest, knees up, sit up. Can't? Let go, one out to each side.\" first at 10:23; warm-up 8:54 to 9:32"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 10:23, bench press",
+   "what": "It tells the person to drop the dumbbells out to the sides, but never to clear the floor there, and has just had them put the 8s down without saying where.",
+   "costs": "drops 20 lb onto the other weights or whatever lies there",
+   "hurts": "slows",
+   "seen": "\"Can't? Let go, one out to each side.\"; 9:32 \"Put the 8s down.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 0:10 to 0:44, setting up",
+   "what": "Nothing before Start says how to put it on the TV, where the sound will come from, or that the microphone hears from where the person will stand.",
+   "costs": "finds out mid-workout that something doesn't work",
+   "hurts": "slows",
+   "seen": "01.png and 02.png: \"Start\", \"Gym buddy on. Runs your sets by voice.\" and no word on TV, sound or microphone"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 2:31, 15.png",
+   "what": "The first squat set is written down as 13 reps without asking, though \"done\" came after some 38 seconds at about 4 seconds a rep; the next set does ask.",
+   "costs": "a wrong record nobody notices",
+   "hurts": "slows",
+   "seen": "Go 1:52, \"1\" 1:55, \"2\" 1:59, done 2:30, then \"did 13 reps\"; set 2: \"Last set: all 13?\""
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 23.png to 31.png",
+   "what": "The weight is changed with − and + on a screen 3 metres away, and no words to say instead are ever given.",
+   "costs": "walks to the laptop or lifts the wrong weight",
+   "hurts": "slows",
+   "seen": "\"− 20 lb each hand +\" with no spoken way beside it"
+  },
+  {
+   "by": "recheck",
+   "moment": "AROUND, 0:12 and 7:49",
+   "what": "It takes for granted which equipment is at home and never asks a first-time person whether they have it.",
+   "costs": "is sent for weights that may not be there",
+   "hurts": "slows",
+   "seen": "\"Get out: bench, adjustable dumbbells, fixed dumbbells (8 and 15 lb).\"; \"Get the fixed pair of 8s.\"; Equipment only far down in Plan settings"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 9:42, 26.png",
+   "what": "Setting the adjustable dumbbells is taught in words only, with \"cradle\" unexplained, while the picture shows the press.",
+   "costs": "sets it wrong, a plate can come loose above them",
+   "hurts": "slows",
+   "seen": "\"Dial both dumbbells to 20 pounds. Dial both ends in the cradle.\" beside a man lying on the bench"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 1:31 to 1:42, 14.png",
+   "what": "Asking to be shown the squat brings one silent repeat with one line; the right-and-wrong knee pictures exist only behind a tap on the plan page.",
+   "costs": "learns neither the feet nor the knees when asking for help",
+   "hurts": "slows",
+   "seen": "14.png \"Thighs level with the floor\", nothing said; 05.png with the check and the cross"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 1:02, the words to say",
+   "what": "The list of what can be said leaves out \"show me\", the one a beginner needs most, and is gone once the set starts.",
+   "costs": "doesn't know that help can be asked for by voice",
+   "hurts": "slows",
+   "seen": "\"Say ready start / wait more time / back undo the last thing\""
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 8:07, bench press",
+   "what": "The mistake is put on the screen without the \"Not this\" that the voice says, so the words alone read as an instruction.",
+   "costs": "takes the mistake for the right way",
+   "hurts": "slows",
+   "seen": "ON SCREEN: \"Weights end over your face\"; IT SAYS: \"Not this: weights end over your face.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 7:29, 23.png",
+   "what": "A trainer would count the 80 seconds already spent standing as rest; this gives a full 90 more and a red \"3 min behind\".",
+   "costs": "waits twice and is scolded for it",
+   "hurts": "slows",
+   "seen": "\"Rest 90.\" and \"3 min behind\" right after the wait"
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 1:03",
+   "what": "\"The first set of each lift settles its own\" can't be understood on one hearing.",
+   "costs": "misses that set 1 is for finding the weight",
+   "hurts": "small",
+   "seen": "IT SAYS: The weights start light. The first set of each lift settles its own."
+  },
+  {
+   "by": "recheck",
+   "moment": "EACH, 01.png and 02.png",
+   "what": "The same lift is given as a range on one page and as one number on the next, with no word on why.",
+   "costs": "doesn't know which is the goal",
+   "hurts": "small",
+   "seen": "01.png \"3 × 10-15\"; 02.png \"3 × 13\""
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 24.png",
+   "what": "The four form points are the dimmest words on the screen, and \"bench flat\" sits right on top of the first one's box.",
+   "costs": "hard to read from the bench",
+   "hurts": "small",
+   "seen": "24.png: grey \"Shoulders back and down\" with \"bench flat\" touching its box"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 10.png to 21.png",
+   "what": "\"13 to go\" and \"Squat\" run across the edge of the picture, half on it and half off.",
+   "costs": "looks broken and reads worse",
+   "hurts": "small",
+   "seen": "10.png \"13 to go\", 15.png \"Squat\" over the picture's left edge"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 02.png, 06.png",
+   "what": "The \"Practice: nothing is saved\" label lies over the page's own words.",
+   "costs": "the first sentence of the plan can't be read",
+   "hurts": "small",
+   "seen": "02.png: \"...est 45 to 90 s between sets.\" with its start covered; 06.png: the question mark of the title clipped"
+  },
+  {
+   "by": "recheck",
+   "moment": "ROOM, 11.png to 32.png, top",
+   "what": "The only sign of how far along the whole workout is, is a row of hairline ticks with no words.",
+   "costs": "can't be read or understood from 3 metres",
+   "hurts": "small",
+   "seen": "the small groups of strokes next to \"Done by 3:35\""
+  },
+  {
+   "by": "recheck",
+   "moment": "TIME, 1:31 and 1:42, after \"show me\"",
+   "what": "\"Go\" flashes up twice when the set isn't starting: as the showing begins, and right before a new count from 10.",
+   "costs": "starts too soon",
+   "hurts": "small",
+   "seen": "\"Go\" gone after 0.8 s, then \"Go\" gone after 0.3 s, then \"Starts in 10\""
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, 23.png to 25.png, warm-up",
+   "what": "The picture shows the big adjustable dumbbells while the voice asks for the fixed 8s.",
+   "costs": "picks up the wrong pair",
+   "hurts": "small",
+   "seen": "\"Get the fixed pair of 8s.\" next to dumbbells with round plates"
+  },
+  {
+   "by": "recheck",
+   "moment": "LEARN, squat sets 1 to 3",
+   "what": "All three sets carry the same single dim cue, so nothing new is taught after the first.",
+   "costs": "stops reading it",
+   "hurts": "small",
+   "seen": "\"Heels stay on the floor\" in 10.png, 18.png and 21.png"
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 15:20, 36.png",
+   "what": "After a first ever workout the progress page shows a zero and a red line that the plan will fall short, and nothing of what was done today but one weight.",
+   "costs": "leaves feeling behind on day one",
+   "hurts": "small",
+   "seen": "\"0 of 30 to reach\", \"At 3 days a week you end on 27. 30 takes 4 days.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, 2:31, 4:10, 7:29, 13:43",
+   "what": "No finished set gets a word of praise or a comment on how it went, only the length of the rest.",
+   "costs": "feels unseen, no pull to go on",
+   "hurts": "small",
+   "seen": "\"Rest 45.\" \"Rest 45.\" \"Rest 90.\" \"Rest 90.\""
+  },
+  {
+   "by": "recheck",
+   "moment": "BEST, squat sets",
+   "what": "A trainer would count the squats out loud as this one does for the bench press; here the person must keep watching the screen.",
+   "costs": "loses count when looking away",
+   "hurts": "small",
+   "seen": "no number spoken from 1:52 to 2:30, 3:25 to 4:09 or 4:55 to 5:46"
+  }
+ ]
+}

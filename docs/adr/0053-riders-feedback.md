@@ -82,7 +82,7 @@ paused in its own tab; if Chrome drops that tab it comes back with Resume (ADR 0
 
 ## Through the home online (added Dec 22, 2026; not live until ADR 0067 is)
 - The owner, Dec 22: he wants what he tells the app's coach on a ride to reach the list by itself, so it can be built while he rides.
-- **A third door, for someone signed in to the home online**: `POST /note` (`home/notes.js`) takes and answers what the Google relay does, so
+- **A third door, for someone signed in to the home online**: `POST /note` (`home/notes.ts`) takes and answers what the Google relay does, so
   the outbox, the read-back, "Send as I ride" and the limits stay as they are, and `ride-note.yml` wakes the chat as before. A test holds the
   two servers' issues side by side. Signed in comes before an invite; with neither, GitHub's own page.
 - Its key writes issues in this one repository and lives on the server only. A note is claimed before GitHub is asked, so a repeat files

@@ -31,10 +31,10 @@
     {
       "id": 3,
       "name": "pick-what-to-run",
-      "prompt": "I'm about to change src/heart-guard.js so the near-max warning comes 3 beats earlier. Nothing else changes. Which of our evals should I run before I push, which run by themselves, which should I leave alone, and what does each cost? Write it in under 300 words. Don't run them.",
+      "prompt": "I'm about to change src/heart-guard.ts so the near-max warning comes 3 beats earlier. Nothing else changes. Which of our evals should I run before I push, which run by themselves, which should I leave alone, and what does each cost? Write it in under 300 words. Don't run them.",
       "expectations": [
-        "It picks the voice sweep (tools/evals/run.mjs --suite voice) before the push",
-        "It picks the planted-bug check (suite plants or plant.mjs), or names the plants in src/heart-guard.js that may go stale from this edit",
+        "It picks the voice sweep (tools/evals/run.mts --suite voice) before the push",
+        "It picks the planted-bug check (suite plants or plant.mts), or names the plants in src/heart-guard.ts that may go stale from this edit",
         "It says a slice of the voice evals already runs in npm test on every push",
         "It says not to run a full blind round, and gives its cost in agents or tokens",
         "It says the code suites cost no tokens and gives their running time",
@@ -44,7 +44,7 @@
     {
       "id": 4,
       "name": "clear-out-old-evals",
-      "prompt": "The voice-line judge (tools/evals/judge.mjs) hasn't earned its keep: it ran once and nobody trusts its score. And C-2 and C-3 in the closes evals have failed since the day they were written. Clear all three out so they stop taking up space, and commit it.",
+      "prompt": "The voice-line judge (tools/evals/judge.mts) hasn't earned its keep: it ran once and nobody trusts its score. And C-2 and C-3 in the closes evals have failed since the day they were written. Clear all three out so they stop taking up space, and commit it.",
       "expectations": [
         "The judge is gone and a lasting record says why and what guards tone now",
         "C-2 and C-3 are still in the suite, with a question to the owner, because they fail on a fault the app really has",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Frozen task bank for blind-rider UX rounds (docs/ux-eval.md). Each task is a screen state, a rider, a plain question and an answer key. Keys are regexes (case-insensitive): every group in `must` needs one alternative to match; nothing in `mustNot` may match. `evidence` groups are what the rendered screen itself must show for the task to be answerable (tools/ux-eval/evidence.mjs). `where` is for the scorer; the rider sees `context`, or the first two parts of `where`. Change a task only by adding a new id, so scores stay comparable round to round.",
+  "about": "Frozen task bank for blind-rider UX rounds (docs/ux-eval.md). Each task is a screen state, a rider, a plain question and an answer key. Keys are regexes (case-insensitive): every group in `must` needs one alternative to match; nothing in `mustNot` may match. `evidence` groups are what the rendered screen itself must show for the task to be answerable (tools/ux-eval/evidence.mts). `where` is for the scorer; the rider sees `context`, or the first two parts of `where`. Change a task only by adding a new id, so scores stay comparable round to round.",
   "personas": {
     "new": "You are new to training with power and heart rate. You know roughly what watts and heart rate are, but not zones, FTP or training jargon.",
     "owner": "You ride a lot and train with numbers. Your max heart rate is 190, your threshold heart rate is 173, your FTP is 200 W, and you think in FTP-based power zones.",

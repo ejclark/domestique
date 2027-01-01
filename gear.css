@@ -1,4 +1,4 @@
-/* The icons of what the ride runs on (src/gear.js), and the corner of the ride screen that holds them. An icon is a mask, so
+/* The icons of what the ride runs on (src/gear.ts), and the corner of the ride screen that holds them. An icon is a mask, so
    it takes the color it stands in; Preflight uses the same ones, crossed out while a sensor is off. */
 .gear { position: relative; width: 18px; height: 18px; color: var(--muted); }
 .gear::before { content: ''; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }

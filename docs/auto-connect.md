@@ -1,6 +1,6 @@
 # Sensors that connect by themselves
 
-What the app does (src/sensors.js, src/sensor-ui.js):
+What the app does (src/sensors.ts, src/sensor-ui.ts):
 - First time: tap the row, pick the sensor in Chrome's list. Chrome requires that tap.
 - Every later opening (a refresh, a new version, a fresh start): the app asks Chrome for the sensors this page may use
   (`getDevices()`). If Chrome answers, a known strap or pedals connect with no tap. One that is asleep is looked for

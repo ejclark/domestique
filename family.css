@@ -22,7 +22,7 @@
   background: repeating-linear-gradient(0deg, var(--weft)), repeating-linear-gradient(90deg, var(--weft)), var(--linen);
 }
 
-/* Sign in, then your account: one small button, the same on every page that has it (src/home/follow.js) */
+/* Sign in, then your account: one small button, the same on every page that has it (src/home/follow.ts) */
 [data-home] a { display: inline-flex; align-items: center; gap: 9px; box-sizing: border-box; min-height: 48px; padding: 5px 14px 5px 11px; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel-solid); color: var(--strong); text-decoration: none; }
 [data-home] svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 [data-home] a:not([data-state="out"]) svg > :is(circle:first-child, path:nth-child(2)) { fill: currentColor; } /* somebody is in: the same face, filled */

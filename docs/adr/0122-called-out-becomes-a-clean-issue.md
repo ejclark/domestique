@@ -1,6 +1,6 @@
 # 0122 What is called out mid-workout becomes a clean issue
 
-- Status: proposed (asked for by the owner, Dec 29, 2026; live only once he has seen a sample, because issues are public)
+- Status: accepted (the owner saw a sample, Jan 1, 2027)
 - Date: 2026-12-29
 - Structural: a workflow, a table, a model on the server, and the home online writes to GitHub again (0120 had ended that)
 - Changes: 0120, "to your private account and nowhere else": still true of the words
@@ -10,7 +10,7 @@ What somebody says to the coach reaches the private database about 20 s later, a
 another word: an anonymous issue, tied by an ID to the words in the database, on the event of the row coming in and not on a schedule.
 
 ## Decision
-- **The server that keeps a note reads it right after**, once the phone has its answer (`home/remarks.js`). No clock, no queue.
+- **The server that keeps a note reads it right after**, once the phone has its answer (`home/remarks.ts`). No clock, no queue.
 - **The reader picks, it doesn't write.** It may only name a part and a fault from two fixed lists ("the rest clock", "is hard to see, hear or find"). Anything else it answers
   is dropped, on the server and again in the workflow. So the public issue can't hold a name, a number or a word that was said, whatever the reader is told to do.
 - **Talk is put together before it is read.** The microphone cuts sentences up, so lines of one moment within 8 s are one line again, and a stretch is read with the last lines before it. A whole
@@ -43,4 +43,4 @@ the instructions were written on. A set never seen waits (`--last`), and so does
 - An issue says where and what kind, not the detail: whoever fixes it needs the database.
 - Two different faults of one part and kind share an issue until it is closed; each has its ID.
 - The time an issue is filed shows roughly when somebody was training.
-- `node tools/home/remarks-trial.mjs` (home.yml, run by hand) measures the reader on made-up talk; run it when the lists, the instructions or the model change.
+- `node tools/home/remarks-trial.mts` (home.yml, run by hand) measures the reader on made-up talk; run it when the lists, the instructions or the model change.

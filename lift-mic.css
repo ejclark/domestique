@@ -1,4 +1,4 @@
-/* The microphone's three looks (src/strength/mic-look.js), "back" by tap (step-back.js). Without them nobody saw that a line had been left alone.
+/* The microphone's three looks (src/strength/mic-look.ts), "back" by tap (step-back.ts). Without them nobody saw that a line had been left alone.
    Still: five flat dots. A voice coming in: they stand up and move. Then a tick, or an amber ? for a line that was left alone. */
 .st-hears { display: flex; align-items: center; justify-content: center; gap: 3px; width: 30px; height: 26px; flex: none; }
 .st-hears[hidden] { display: none; }
@@ -11,6 +11,10 @@
 .st-hears i:nth-child(4) { --up: 0.7; animation-delay: -0.5s !important; }
 .st-hears i:nth-child(5) { --up: 0.4; animation-delay: -0.25s !important; }
 @keyframes hears { from { transform: scaleY(0.18); } to { transform: scaleY(var(--up, 1)); } }
+/* The browser is behind: the bars go, since they look like live listening, and the microphone wears the three dots of "it's being worked on" (gear.css) */
+.st-lift .st-buddy .st-hears[data-behind="true"] { visibility: hidden; }
+.st-lift .st-buddy button.st-mic[data-sign="behind"] { --g: var(--sign-dots); }
+@media (prefers-reduced-motion: no-preference) { .st-lift .st-buddy button.st-mic[data-sign="behind"]::before { animation: coming 1s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .st-hears[data-moving="true"] i { animation: none; transform: scaleY(var(--up, 1)); } }
 
 .st-lift .st-buddy button.st-mic[data-sign="noted"] { background: var(--mark-cyan); color: var(--bg); }
@@ -22,7 +26,7 @@
 
 /* The words that always work, each with what it does; the rest of them in one line. Over everything: it is what they asked for */
 .st-lift #live > .st-can-say { z-index: 6; max-width: 100%; box-sizing: border-box; }
-.st-can-say .st-say-row { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; align-items: baseline; }
+.st-can-say .st-say-row { display: grid; grid-template-columns: 5.4em 1fr; gap: 10px; align-items: baseline; }
 .st-can-say .st-say-row small { color: var(--muted); font: 500 15px/1.2 var(--font-text); }
 .st-can-say .st-say-also { margin-top: 3px; max-width: 330px; color: var(--muted); font: 500 15px/1.35 var(--font-text); }
 .st-can-say :is(.st-say-row, .st-say-also) { grid-column: 1 / -1; }
@@ -49,7 +53,18 @@
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
   .st-lift #live#live:is([data-screen="ready"], [data-screen="set"]) > .st-can-say:not([hidden]) { position: absolute; display: grid; left: 32px; right: auto; bottom: 20px; background: var(--bg); }
   .st-lift #live#live[data-screen="ready"] > .st-can-say:not([hidden]) { bottom: 72px; border: 0; padding: 0; background: none; }
+  /* Over the weight and its minus and plus, never on them; the whole list, asked for, has their place too */
+  .st-lift #live#live[data-screen="ready"]:has(> .st-load-pick:not([hidden])) > .st-can-say[data-first="true"]:not([hidden]) { bottom: 140px; }
+  .st-lift #live#live[data-screen="ready"]:has(> .st-can-say:not([hidden], [data-first="true"])) > .st-load-pick { visibility: hidden; }
   .st-lift main:has(> .st-buddy[data-tell="learn"]) > #live > .st-track { visibility: visible; }
   .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-tell="learn"] .st-buddy-text { visibility: hidden; }
 }
 @media (orientation: portrait) { .st-lift #live > .st-can-say { left: 0; } }
+
+/* In a rest there is time to read: his whole sentence, by the microphone that heard it, till the next set (mic-look.ts). On a wide page it has the place of the marks: which set comes next stands over the lift's name */
+.st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { color: var(--text); font: 500 14px/17px var(--font-text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; text-wrap: wrap; }
+@media (orientation: landscape) and (min-width: 1200px) {
+  .st-lift main:has(> #live:not([hidden])) > .st-buddy[data-talk="true"] { width: 395px; }
+  .st-lift main:has(> .st-buddy:not([hidden])) > #live > .st-track { right: 345px; } /* up to the five dots: words by the microphone take its place, never share it. With 14 sets a mark was 2 px wide */
+  .st-lift main > .st-buddy[data-talk="true"] .st-buddy-text b { font-size: 13px; line-height: 15.5px; -webkit-line-clamp: 3; }
+}

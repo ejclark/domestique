@@ -1,6 +1,6 @@
 /*
  * The start screen's shape (ADR 0055): one path, preflight then workout then go, and the pages behind the menu
- * (src/start-pages.js). Both blocks of the path are the same panel: a head with its name and its one action or answer,
+ * (src/start-pages.ts). Both blocks of the path are the same panel: a head with its name and its one action or answer,
  * then rows. Colours are theme tokens only.
  */
 
@@ -26,6 +26,7 @@ body[data-page] main.ride:not(body[data-riding="true"] *) { display: none; }
 .pf-guess-row[hidden], .zero-box[hidden] { display: none !important; }
 
 .wk-more { flex: none; min-height: 44px; padding: 0 16px; margin-right: -16px; border: none; background: none; box-shadow: none; color: var(--accent); font: 700 15px var(--font-text); }
+.carry-q > [data-other] { grid-column: 1 / -1; }
 .ready-today { border-top: 1px solid var(--rule); padding: 0 16px; }
 .ready-today summary { display: grid; align-content: center; gap: 2px; min-height: 52px; padding: 6px 28px 6px 0; position: relative; cursor: pointer; list-style: none; }
 .ready-today summary::-webkit-details-marker { display: none; }

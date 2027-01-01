@@ -3,7 +3,7 @@
    there are any, at the foot of the two sides. Set: top left the reps done, dim until there is one, which set it is over them, and
    under them the bar that says the same; the seconds to the first rep, and the word, stand big under the floor, so they are never
    read as reps. The last seconds of a rest that runs into a count have both already ("into"). Ready: what to say in the clock's
-   place, the lift where a rest has what is next. Cyan until the first rep, white while they count, lime once the reps are done. What is said: live-ui.js captionFor. */
+   place, the lift where a rest has what is next. Cyan until the first rep, white while they count, lime once the reps are done. What is said: live-ui.ts captionFor. */
 .st-lift #live:is([data-screen="set"], [data-screen="ready"], [data-into="true"]) { --num: 88px; --unit: 26px; --say: 20px; --bar: 150px; --sec: 50px; }
 #live:is([data-screen="set"], [data-screen="ready"], [data-screen="rest"], [data-screen="checkin"]) > :not(.st-stage), #live[data-screen="rest"] > #rest > * { z-index: 1; } /* the 3D lifter's room goes on behind the words */
 
@@ -54,7 +54,7 @@
 #live[data-count="finished"]:not([data-down="true"]) .st-demo-fig { opacity: 0.4; } /* over: the figure steps back */
 
 /* The floor in 3D is a room that fades out, so the line the flat figure stands on is drawn here: lifter over it, words under it, and nothing between them. It draws in as he breathes out
-   and widens as he breathes in (in3d.js --breath); a picture that stands still has it whole */
+   and widens as he breathes in (in3d.ts --breath); a picture that stands still has it whole */
 .st-stage:has(> .st-demo-fig > .st-3d)::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--floor, 100%); height: 2px; background: linear-gradient(to right, transparent, var(--muted) 16%, var(--muted) 84%, transparent); translate: -50% 0; scale: calc(0.72 + 0.28 * var(--breath, 1)) 1; transition: width 0.35s; pointer-events: none; }
 @media (orientation: landscape), (min-width: 600px) {
   .st-stage:has(> .st-demo-fig > .st-3d)::after { bottom: 14px; } /* clear of the big seconds and the word under it, and still under his feet: he keeps a twentieth of the height free */
@@ -118,7 +118,7 @@
   #live[data-screen="set"] > .st-count-in { grid-area: 8 / 1 / 9 / -1; }
   .st-lift #live[data-screen="set"][data-buttons="true"] > .st-set-say { grid-area: say; font-size: 19px; line-height: 20px; }
   #live[data-screen="set"] > .st-label { font-size: 19px; }
-  .st-lift #live[data-screen="set"] > .st-done { grid-area: done; align-self: end; margin: 0; min-height: 58px; font-size: 22px; border-radius: 16px; }
+  .st-lift #live[data-screen="set"] > .st-done { grid-area: done; align-self: end; margin: 0; min-height: 58px; font-size: 22px; }
   .st-lift #live[data-screen="set"] > #rest-ctl { grid-area: opts; align-self: end; margin: 0; padding: 0; grid-template-columns: 1fr; }
   .st-lift #live[data-screen="set"] > .st-count-ctl { grid-area: count; margin: 0 0 6px; }
   .st-lift #live[data-screen="set"] > .st-lift-ctl { grid-area: ctl; margin: 0 0 6px; gap: 6px; grid-template-columns: 1fr; }
@@ -131,7 +131,7 @@
   #live[data-screen="ready"] > .st-target { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; align-content: start; justify-items: start; }
   #live[data-screen="ready"] > .st-target .st-n { font-size: 60px; line-height: 0.9; }
   #live[data-screen="ready"] > .st-target > .st-cell ~ .st-cell { border: 0; }
-  .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; min-height: 58px; margin: 0 0 8px; border-radius: 16px; font-size: 22px; }
+  .st-lift #live[data-screen="ready"] > .st-done { grid-area: done; min-height: 58px; margin: 0 0 8px; font-size: 22px; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl { grid-area: ctl; margin: 0; gap: 6px; align-self: end; grid-template-columns: 1fr; }
   .st-lift #live[data-screen="ready"] > .st-lift-ctl button { min-height: 40px; font-size: 15px; padding: 4px; }
   #live[data-screen="ready"] > .st-steps-3 { white-space: nowrap; }
@@ -182,3 +182,11 @@
   #live[data-screen="rest"][data-buttons="false"]:not([data-fix="true"], [data-into="true"], :has(> :is(.st-can-say, #load-pick:has(.st-offer), .st-ask-box):not([hidden]))) > .st-works:not([hidden]) { grid-area: 5 / 1 / -2 / 2; align-self: end; display: flex; gap: 8px; height: var(--tall-works, 138px); color: var(--text); font: 600 17px/1.15 var(--font-text); }
   #live > .st-kept:not([hidden]):has(> .st-kept-lift) ~ .st-works { --tall-works: 116px; } /* the last set says whose it is: a line more over it */
 }
+
+/* The 3D lifter is on his way (technique-ui.ts COMING): the light he will stand in, breathing slowly, and a word. In his place until he comes up in it. */
+.st-coming { align-self: stretch; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; height: 100%; min-height: 0; gap: 10px; }
+.st-coming i { width: min(78%, 420px); aspect-ratio: 3.4; border-radius: 50%; background: radial-gradient(closest-side, rgb(120 150 205 / 0.34), rgb(120 150 205 / 0.12) 55%, transparent); animation: st-coming 2.8s ease-in-out infinite; }
+.st-coming span { color: var(--muted); font: 600 max(17px, 1em)/1.3 var(--font-text); text-align: center; }
+#live[data-screen="set"][data-side="2"] .st-coming span { scale: -1 1; } /* the other arm's figure is turned round (strength-set.css): the words aren't */
+@keyframes st-coming { 50% { opacity: 0.45; transform: scaleX(0.93); } }
+@media (prefers-reduced-motion: reduce) { .st-coming i { animation: none; } }

@@ -1,6 +1,6 @@
-# The home online (ADR 0067). tools/home/deploy.mjs fills in the database's id at deploy time: no account detail is kept here.
+# The home online (ADR 0067). tools/home/deploy.mts fills in the database's id at deploy time: no account detail is kept here.
 name = "domestique-home"
-main = "server.js"
+main = "server.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false

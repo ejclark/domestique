@@ -13,9 +13,9 @@ check takes and what stopped it: GitHub's own runs of `test-and-deploy`.
 
 ## 2. Ask of each piece
 - **Would somebody have to keep it alive?** Then it goes into the release check, where it blocks, or it goes.
-- **What did it catch?** Nothing in 20 tries: take it out, or put it on the bench (`tools/loop/bench.mjs`).
-- **Does it still catch what it was built for?** Put the fault back and see (`tools/chaos/ride/fixed.mjs --plants`,
-  `tools/layout/screen-checks.mjs --planted`, `tools/evals/plant.mjs`).
+- **What did it catch?** Nothing in 20 tries: take it out, or put it on the bench (`tools/loop/bench.mts`).
+- **Does it still catch what it was built for?** Put the fault back and see (`tools/chaos/ride/fixed.mts --plants`,
+  `tools/layout/screen-checks.mts --planted`, `tools/evals/plant.mts`).
 - **Brief growth**: every added line must have prevented a real miss. Move detail down a level or cut it.
 - **Rework**: which check would have caught it before the push? A test, not more prose.
 - **Stronger model**: where a step says *how* and an outcome would do, state the outcome and the check that proves it.
@@ -23,4 +23,4 @@ check takes and what stopped it: GitHub's own runs of `test-and-deploy`.
 
 ## 3. Act
 Small and safe: a draft now, commit subject starting "Kit:". Anything else that is real: a GitHub issue. The rest is let go, the same day.
-Merge LESSONS rules that say the same thing (keep every cited id); the index stays under 5,000 bytes (`lessons.mjs --check`).
+Merge LESSONS rules that say the same thing (keep every cited id); the index stays under 5,000 bytes (`lessons.mts --check`). Rules in `docs/lessons/` that say the same become one file.

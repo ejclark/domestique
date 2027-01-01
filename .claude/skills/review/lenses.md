@@ -1,6 +1,6 @@
 # Review lenses
 
-One section per lens; `node tools/loop/reviewers.mjs --show` prints only the
+One section per lens; `node tools/loop/reviewers.mts --show` prints only the
 sections your change needs. Each item is a question; a "no" is a finding
 (severity 0-4, the same scale as riders: 1 cosmetic, 2 slows someone, 3 they
 could get it wrong or a builder could break something, 4 harm, data loss or
@@ -19,7 +19,7 @@ must not teach to the test; one rider's view is a lead, not a verdict.
 - Which task ids (tuned and held-out) measure this, and was the baseline
   scored before the change? New job, new task id; never edit a task's meaning.
 - Could a builder or rider have seen the keys (file names, captions, notes)?
-- Is the rating the standard one (SEQ wording, `tools/ux-eval/seq.mjs`), and
+- Is the rating the standard one (SEQ wording, `tools/ux-eval/seq.mts`), and
   does the report give n and a 95% interval, not a bare percentage?
 - Does the claim fit the sample (5 riders find problems; 30+ estimate a rate)?
 - Is a fix re-tested on the same task before it is called verified?
@@ -34,7 +34,7 @@ owner per file; boundaries keep streams from colliding; prefer reversible.
   source, test method, ownership)? An ADR in the same push, numbered after
   the last rebase.
 - Does it cross stream boundaries or touch a hotspot (`index.html`,
-  `src/app.js`, shared CSS)? Owner asked; smaller seam possible?
+  `src/app.ts`, shared CSS)? Owner asked; smaller seam possible?
 - Is there one source of truth per fact (one function computes what both
   voice and screen say; one schema per ledger)?
 - Does it keep the no-build, no-dependency static site (ADR 0008)?
@@ -43,7 +43,7 @@ owner per file; boundaries keep streams from colliding; prefer reversible.
   people (ADR 0018)?
 
 ## systems
-Fires on: `.github/workflows/`, `tools/ci|smoke|rollback`, `sw.js`, `metrics/ci.*`.
+Fires on: `.github/workflows/`, `tools/ci|smoke|rollback`, `sw.ts`, `metrics/ci.*`.
 Principles: every push is safe to ship; failures are loud and roll back;
 data flows one way with a named source of truth (Garmin wins).
 - Can this turn main red or break the live page? Which gate, smoke or
@@ -95,12 +95,15 @@ person using it? Finding nothing is a good result: many screens are fine as they
 - Together: what must be held in mind at once sits together, and a control sits by what it changes, once.
 - No hidden need: an item that works only when something else is on, linked or set says so, there.
 - Agrees with itself: no two statuses, numbers or headings say different things.
-- Findable: a new feature or page has a goal in `tools/loop/doors.mjs`, in the rider's words, and it passes. Then
+- Keeps their place: after choosing one thing, can they still read and use what they need beside it? Lost when it vanishes with the tap.
+- Says what happens: would a newcomer expect what the button does? "Close" misleads when nothing lies on top.
+- A score helps them act: does it show what to work on? One overall grade alone hides that.
+- Findable: a new feature or page has a goal in `tools/loop/doors.mts`, in the rider's words, and it passes. Then
   someone told only what the rider wants, not where it is, starts at the front door and gets there.
 
 ## accessibility
 Principles: the rider is sweaty, glancing, one-handed, at 75 cm on a Pixel 6;
-anything acted on mid-effort is also spoken (S1-S5, `tools/ux-eval/sweaty.mjs`).
+anything acted on mid-effort is also spoken (S1-S5, `tools/ux-eval/sweaty.mts`).
 - Text contrast 4.5:1 day and night; colours with different jobs 20 dE apart
   (10 for colour-blind riders); colour is never the only cue.
 - Mid-ride controls 48 px tall or more; nothing under 24 px; low in thumb reach.
@@ -123,10 +126,11 @@ stay on the phone or in repo secrets; least data leaves the device.
 - Workflow changes: secrets only where needed; output prints pass/fail.
 
 ## performance
-Fires on: `sw.js`, the build-site step, ride hot paths (`src/app|ble-parse|coach|director|gauge|chart|fx|zone-bars.js`), images and fonts.
+Fires on: `sw.ts`, ride hot paths (`src/app|ble-parse|coach|director|gauge|chart|fx|zone-bars.ts`), the 3D lifter and the workout screen.
 Principles: the phone is mid-ride and on battery; start fast, stay smooth,
 never drop a sensor packet.
-- Page weight: new images or fonts sized and compressed? Lazy where possible.
+- Weight: every sent file is packed again in each release (`tools/weight/check.mts`, ADR 0130), so don't judge packing here. Ask what it can't see:
+  is it fetched before it's needed, is the picture larger than it is shown, is it needed at all?
 - Start: does first paint or the boot guard's 8 s budget get worse?
 - Per-packet work (BLE parse, coach tick) constant-time; no layout thrash or
   timers per sample; animation only via `requestAnimationFrame`.
@@ -134,7 +138,7 @@ never drop a sensor packet.
 - Measured, not guessed: a number before and after where it matters.
 
 ## dual-audience
-Fires on: `docs/adr/`, `metrics/README.md`, the CLI cards agents read first (`tools/info.mjs`), `pulse.*`.
+Fires on: `docs/adr/`, `metrics/README.md`, the CLI cards agents read first (`tools/info.mts`), `pulse.*`.
 Principles (ADR 0018): most of what we build outside the UI is read by
 agents first; people still traverse it. Serve both with one artifact.
 - Structured data behind every view: a `--json` (or JSONL, CSV) for any

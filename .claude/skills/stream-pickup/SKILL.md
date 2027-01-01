@@ -12,7 +12,7 @@ bank, with no collisions.
 1. The issue: `gh api repos/ejclark/domestique/issues/<n>` and its comments.
    It gives owned files, target and flow label. Your files are the only ones
    you edit. Phase: explore if the capability is new to the app, else exploit.
-2. The Rules index at the top of `LESSONS.md` (open an entry when its rule
+2. The rules, `node tools/kit/lessons.mts --rules` (open an entry when its rule
    applies), and the open pull requests that touch your files, so you don't repeat a
    miss or collide with a push in flight.
 3. The latest per-task scores for your screens: `docs/ux-scores.csv`, and the
@@ -29,20 +29,19 @@ several plausible answers, use `fan-out-reconcile` instead of guessing.
 Set the issue's label to `flow: building` if it isn't.
 
 ## Build
-- Failing test first in `test/acceptance/<stream>.test.js` or a unit test,
+- Failing test first in `test/acceptance/<stream>.test.ts` or a unit test,
   with the answer key worked out from the source or the code's documented
   rule, both sides of every edge (59.9 s and 60 s).
 - Build until green. Pure functions for screen lines; test both coaching modes.
-- After a logic change: `node tools/mutate/run.mjs src/<file>.js`.
-- `node tools/ux-eval/evidence.mjs` must not lose an answer.
+- After a logic change: `node tools/mutate/run.mts src/<file>.ts`.
+- `node tools/ux-eval/evidence.mts` must not lose an answer.
 
 ## Ship
 - Push rule in `CLAUDE.md`. One small commit per idea, `Refs #<n>`,
   `Phase:` trailer.
 - Measure with `scored-loop` (quick check after a change, full round every 3
   features). Keep the change only if scores hold or rise.
-- Add a numbered `LESSONS.md` entry for every miss, then cite its id under
-  the matching Rules theme (merge into a line that says it). Comment a short round summary on the
+- Add a file for every miss, `docs/lessons/<name>.md`: what went wrong, and one line `Rule: ...`. Comment a short round summary on the
   issue; move the label to `flow: testing` or `flow: live` when it is.
 
 ## Stop and hand back when

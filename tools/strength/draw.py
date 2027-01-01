@@ -1,4 +1,4 @@
-"""Draw technique cards from primitives (see frames.mjs and src/strength/card.js).
+"""Draw technique cards from primitives (see frames.mts and src/strength/card.ts).
 
 Each primitive is a cap (round-capped thick segment), line (polyline, may be
 dashed), poly, circle, rect or text in a 200-unit-wide view box; drawn 4x

@@ -1,9 +1,9 @@
 # Key lock: answer keys that still match their screens
 
-`test/key-lock.test.js` runs `tools/key-lock/check.mjs` on every `npm test`.
+`test/key-lock.test.ts` runs `tools/key-lock/check.mts` on every `npm test`.
 It fails when a screen change makes a UX answer key (`test/ux/tasks.json`)
 stale, so the builder finds it at push time, not a judge after blind riders
-have answered. `test/ux/render.test.js` checks `evidence` is still on screen;
+have answered. `test/ux/render.test.ts` checks `evidence` is still on screen;
 this checks that the `key` and `must` still agree with it.
 
 ## What it checks, per task (screen + voice lines + the question)
@@ -20,9 +20,9 @@ this checks that the `key` and `must` still agree with it.
   a reader still gets there.
 
 ```sh
-node tools/key-lock/check.mjs              # locked/STALE per task
-node tools/key-lock/check.mjs --all        # also shows accepted findings
-node tools/key-lock/check.mjs --bank <tasks.json> --render <render.mjs> --known none   # another commit
+node tools/key-lock/check.mts              # locked/STALE per task
+node tools/key-lock/check.mts --all        # also shows accepted findings
+node tools/key-lock/check.mts --bank <tasks.json> --render <render.mts> --known none   # another commit
 ```
 
 ## When it fails
@@ -30,7 +30,7 @@ node tools/key-lock/check.mjs --bank <tasks.json> --render <render.mjs> --known 
 2. If the screen is right, update that task's `key` and `must` in
    `test/ux/tasks.json` to what a correct rider would say from it now.
 3. Log the change with its reason in `docs/ux-keys-changelog.md` (old → new,
-   and why), plus a right and a wrong sample in `test/ux/keys.test.js`.
+   and why), plus a right and a wrong sample in `test/ux/keys.test.ts`.
 4. Re-run `npm test`. If the screen is wrong, fix the screen instead.
 5. Only a deliberate inference or an owned, dated fix goes in
    `tools/key-lock/known.json` (finding id → reason). An entry that no longer
@@ -54,8 +54,8 @@ node tools/key-lock/check.mjs --bank <tasks.json> --render <render.mjs> --known 
   owner: live-09's question quotes "creeping up 7%", which the screen no longer
   says (it shows "same power, +7% vs 1st half"); its `must[1]` is anchored only
   by the question's word.
-- **Mutation:** adding 1 to the "W more" gap in `src/zone-bars.js` fails the
+- **Mutation:** adding 1 to the "W more" gap in `src/zone-bars.ts` fails the
   test naming `live-05 key 46 W` and `live-06 key 2 W`. Renaming "Strong" in
   the plan note does not: live-14's key also accepts the screen's numbers.
 - Runtime: the check itself ~10 ms; rendering the 30 screens ~1 s (shared
-  with render.test.js, mostly live-12/13's simulated rides).
+  with render.test.ts, mostly live-12/13's simulated rides).

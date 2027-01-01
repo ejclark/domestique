@@ -10,26 +10,27 @@ like a real one, with every muscle visible as it works. Tried first: a body buil
 (good legs, poor hands and face), a free scanned-style body with cloth shorts (the cloth tore at bent hips).
 
 ## Decision
-- **One body**: MakeHuman's base mesh and bones, public domain (CC0), baked once by `tools/lifter3d/bake.mjs` into `body.bin`.
+- **One body**: MakeHuman's base mesh and bones, public domain (CC0), baked once by `tools/lifter3d/bake.mts` into `body.bin`.
   Where it came from and what we changed: `src/lifter3d/body/SOURCE.md`. It is nobody's likeness.
 - **Everything he wears is color on the skin**: shorts, waistband, socks, hair and eyes are worked out from where each
   point is at rest, so nothing slips, tears or pokes through in a new pose. Shoes are real shapes, since feet don't bend here.
-- **Muscles are data** (`muscles.js`): a few curves a head. The same curves give the edge you see and how far the belly stands out when it works.
+- **Muscles are data** (`muscles.ts`): a few curves a head. The same curves give the edge you see and how far the belly stands out when it works.
   He has one skin (Dec 27): work gives a muscle no color, no light and no other tone, and nothing else of him goes darker. Red read as a
-  sunburn, and light on a darkened man as two skin colors on one man, which is worse. The room's lamps are evened out by view (`light.js` `onSkin`), so he is the same man
+  sunburn, and light on a darkened man as two skin colors on one man, which is worse. The room's lamps are evened out by view (`light.ts` `onSkin`), so he is the same man
   from above as from the side. Where to feel a lift is said in words and shown by the view (the row, from behind); fine detail under load comes later.
-  `tools/lifter3d/skin-page.js` measures his skin on the drawn picture, in the browser check. Under work the belly still tightens and stands out, as shape. The fibers are worked out in the shader from each muscle's own direction, so a small
+  `tools/lifter3d/skin-page.ts` measures his skin on the drawn picture, in the browser check. Under work the belly still tightens and stands out, as shape. The fibers are worked out in the shader from each muscle's own direction, so a small
   picture drops them and the big and small bodies are one body. A warning about a joint is a bright red ball of light, never this tone.
-- **The back of a bent knee keeps its depth** (`knee.js`, Dec 27): following the bones alone it sank to a hooked notch at both sides, where the hamstrings'
+- **The back of a bent knee keeps its depth** (`knee.ts`, Dec 27): following the bones alone it sank to a hooked notch at both sides, where the hamstrings'
   tendons cross on a real leg. It holds a soft crease 6.6 cm behind the joint, as on measured seated men. What stands out of him is added along the skin at
   rest where a graphics card does the bending, along the bent skin where the page does; the browser check draws both and compares.
-- **He can grow** (`growth.js`): day one is this body with each muscle thinner by no more than twelve weeks of lifting added in people new
-  to it (Abe 2000). Three honest months barely show side by side, so a page should turn one body from day one to now in place.
-- **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.js` holds how much
+- **He is there to show proper form.** He is muscular and toned because a body like that shows it best, and his body may change wherever that shows form better.
+  He never stands for the user's own fitness. ~~He can grow with the sets that were saved~~: that tie, and the code that reshaped him, were taken out Dec 31, never on a
+  screen. The reshaping of one muscle at a time (`src/lifter3d/growth.js` at commit `4d9366cf`) is worth a look when a working muscle has to stand out more.
+- **Bending keeps its flesh**: skin loses fullness inside a bent elbow and knee and bunches on top of a bent thigh; `effort.ts` holds how much
   is given back, and tests measure it on his skin.
 - **A lift is data too**: hips, trunk, hands and feet at moments of the rep. The rig works out every joint, so a hand can't slide on a
   handle and a foot can't leave the floor. Tests read the solved body, not the picture.
-- **Drawn live or filmed**: the same scene runs in a page, or `film.mjs` turns it into a clip. No build step; loaded only by pages that show him.
+- **Drawn live or filmed**: the same scene runs in a page, or `film.mts` turns it into a clip. No build step; loaded only by pages that show him.
 
 ## Options
 - **Keep drawing flat**: light and settled, but each angle and each lift is hand work, and muscles stay a sketch.

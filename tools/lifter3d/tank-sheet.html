@@ -1,7 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>What he wears</title><style>html,body{margin:0;background:#04070e;color:#dbe4f2;font:600 22px system-ui}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
 // One sheet of him in what he may wear, from the app's own lifter: ?sheet=designs (three takes, front and back) or ?sheet=lifts&ids=curl,row,.. (each at the two ends of its rep, tank; gear of an earlier lift can stay in the picture: for all 48, stills.mjs) and &wear=bare. window.ready when it is drawn.
-import { makeStage, fit } from '/src/lifter3d/stage.js';
+import { makeStage } from '/src/lifter3d/stage.js';
+import { fit } from '/src/lifter3d/views.js';
 import { loadBody } from '/src/lifter3d/body.js';
 import { camera } from '/src/lifter3d/swing.js';
 import { SPOTS, PLAIN } from '/src/lifter3d/spots.js';

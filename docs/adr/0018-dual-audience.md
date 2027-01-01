@@ -8,7 +8,7 @@ The owner (Dec 19): most of what we build outside the UI is optimized for AI,
 not humans; surfaces humans traverse should improve developer experience in
 ways that work well for AI, and surfaces meant for humans should pick
 solutions that equally enable AI. Many surfaces already do this unevenly:
-`next.mjs` and `loops.mjs` print text and `--json`; `findings.jsonl` has
+`next.mjs` and `loops.mts` print text and `--json`; `findings.jsonl` has
 stable ids; but some tables exist only as prose or markdown, and some owner
 views (deploy shots, the owner card) have no machine twin.
 

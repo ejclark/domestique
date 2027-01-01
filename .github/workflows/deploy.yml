@@ -1,13 +1,13 @@
 # Test and ship (docs/ship-safety.md). On a push to main: the tests and the
 # end-to-end run, on a machine each; then build, publish to GitHub Pages and
 # smoke-check the live site
-# (tools/smoke/check.mjs rides the demo and opens every page), and if the smoke
+# (tools/smoke/check.mts rides the demo and opens every page), and if the smoke
 # fails put the last green build back live in the same job. PRs run the same gate.
 # A manual run with a sha puts that commit live (one-step rollback,
 # tools/rollback.sh); drill=true fails the smoke on purpose to prove the
 # auto-revert. A push that changes only docs/, metrics/, .claude/ or *.md
 # since what is live runs the tests and skips build, deploy and smoke
-# (tools/ci/deploy-filter.mjs, docs/adr/0009).
+# (tools/ci/deploy-filter.mts, docs/adr/0009).
 name: test-and-deploy
 run-name: ${{ inputs.sha && format('rollback to {0}', inputs.sha) || (inputs.drill && 'revert drill') || '' }}
 
@@ -43,40 +43,55 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # On main, right after a merge: did these very files pass `test` in the pull request? Then the tests below aren't run a second time and the
+  # ship starts at once (docs/adr/0126). Anything not certain is a no, and so is a run started by hand. If this job itself fails, all is tested.
+  same:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      tested: ${{ steps.look.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge, and the pull request's last commit beside it
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci/tested.mts
+
   # What a ship waits for, and a pull request runs the very same two jobs
   # (docs/adr/0049). Each has a machine of its own: sharing one, a slow machine
   # ran out of time with nothing wrong. A rollback (inputs.sha) runs neither.
   # The tests go out in three parts by node's own --test-shard: on one machine they took 181 to 311 s and were cut off at 300 with
   # nothing wrong (docs/adr/0105). `needs.unit` is a success only when every part was.
   unit:
-    if: ${{ !inputs.sha }}
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     strategy:
       fail-fast: false
       matrix:
         part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    outputs:
-      # every part works it out from the same commit, so it doesn't matter whose word GitHub keeps.
-      # said only when nothing is owed, so a word that gets lost on the way means held, never cleared
-      cleared: ${{ steps.reading.outputs.owed == '' && 'yes' || '' }}
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      # A draft goes up before the critics have read it (ADR 0103), so owing that is no failure. Only here, and only for a draft: what this
-      # names is all that waits below, and naming anything takes the name `test` from this commit's check (ADR 0110).
-      - name: Reading a draft still owes
-        id: reading
-        if: github.event.pull_request.draft == true
+          node-version: 24
+      # Whether a page without a reading may go is the next job's word, `reading`, with a browser. What this names is all that waits below.
+      - name: Pages that have no reading of their own
+        id: unread
         run: |
-          owed=$(node tools/critic/gate.mjs --owed)
+          owed=$(node tools/critic/gate.mts --owed)
           echo "owed=$owed" >> "$GITHUB_OUTPUT"
-          [ -z "$owed" ] || echo "::notice title=Held::the critics have not read $owed yet. Everything else is tested; it can't merge until they have."
       - name: Gate
         env:
-          CRITIC_OWED: ${{ steps.reading.outputs.owed }}
+          CRITIC_OWED: ${{ steps.unread.outputs.owed }}
           TEST_PART: ${{ matrix.part }}
         # `|| rc=$?`: this shell stops at the first failure, so a plain `; echo $?`
         # never wrote a failure down and the gate waited out its full time.
@@ -106,52 +121,93 @@ jobs:
           floor=$(node -p "Math.ceil(0.75 * require('./test/floor.json').tests / ${TEST_PART#*/})")
           if [ "${ran:-0}" -lt "$floor" ]; then echo "Only ${ran:-0} tests ran; the floor is $floor (test/floor.json). A test file stopped early or was dropped."; exit 1; fi
 
-  # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
-  # `needs.e2e` is a success only when every part was
-  e2e:
-    if: ${{ !inputs.sha }}
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1/3, 2/3, 3/3]
+  # The critics' gate where it needs a browser (docs/adr/0129). A judged page nobody has read is walked here and held against the ones that were: the same
+  # words and pictures stand on that reading, so a finished change needs no new push because another went in first. Not the same: a draft is held
+  # (its green is no `test`), anything else is red, a merge on main too, and nothing goes live.
+  reading:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    outputs:
+      # said only when nothing is owed, so a word that gets lost on the way, or a step that never ran, means held, never cleared
+      cleared: ${{ steps.walk.outcome == 'success' && steps.walk.outputs.owed == '' && 'yes' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+      - id: walk
+        run: timeout 420 node tools/critic/same.mts ${{ github.event.pull_request.draft && '--draft' || '' }}
+
+  # In parts, a machine each: one machine took 231 to 330 s and was cut off at 330 with nothing wrong (docs/adr/0105).
+  # `needs.e2e` is a success only when every part was
+  e2e:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/5, 2/5, 3/5, 4/5, 5/5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The app as it goes out, bundled, never the source: the bundler once left a page broken and all else was green (docs/adr/0131).
       # The layout check it holds failed for a night while changes went live,
       # because only a run at night had it (docs/adr/0049)
       - name: End to end on the owner's phone size
         run: |
-          e=0; timeout 330 npm run -s e2e -- --require --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
+          e=0; timeout 330 node tools/e2e/as-released.mts --part ${{ matrix.part }} > "$RUNNER_TEMP/e2e.log" 2>&1 || e=$?
           cut -c1-400 "$RUNNER_TEMP/e2e.log"
-          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (npm run e2e)"; exit 1; }
+          [ "$e" = 0 ] || { echo "End to end failed, or did not run (exit $e): nothing goes live (tools/e2e/as-released.mts)"; exit 1; }
 
-  # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
-  # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
-  faults:
-    if: ${{ !inputs.sha }}
+  # Eight plain questions, asked of every moment of a workout, of one that shows every other kind of lift, and of a ride (docs/adr/0132). No model reads anything.
+  questions:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+      - name: Can he see it, does he know what to do, is anything lost?
+        run: timeout 400 node tools/critic/questions.mts --walk
+
+  # Does the check still catch what it was built for? Old bugs are put back and each has to be seen (ADR 0098, 0117), and today's screens are
+  # read by the same eyes (ADR 0069). It ran at night, red for eight nights, and nobody looked: a check that stops nothing is not kept.
+  faults:
+    needs: same
+    if: ${{ !cancelled() && !inputs.sha && needs.same.outputs.tested != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Twelve old ride bugs, put back, are caught
-        run: timeout 180 node tools/chaos/ride/fixed.mjs --plants
+        run: timeout 180 node tools/chaos/ride/fixed.mts --plants
       - name: Today's screens hold, and faults put into them are seen
         env:
           SCREENS: 1
-        run: timeout 240 node --test test/screens-today.test.js test/screen-checks.test.js
+        run: timeout 240 node --test test/screens-today.test.ts test/screen-checks.test.ts
 
   # The home online (docs/adr/0067) with two real browsers, only when a pull request changes it. home.yml puts it live from main.
   home:
     if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -159,19 +215,22 @@ jobs:
       - name: Does this touch it?
         id: at
         run: |
-          [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/words-out\.js|\.github/workflows/(home|deploy)\.yml)' && exit 0
+          [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only HEAD^1 | grep -qE '^(home/|tools/home/|src/home/|src/words-out\.[jt]s|src/strength/report-out\.[jt]s|\.github/workflows/(home|deploy)\.yml)' && exit 0
           echo "home=yes" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
-        if: steps.at.outputs.home
         with:
-          node-version: 22
+          node-version: 24
+      # Here because this machine has main beside it, whole, and mostly stands idle: no forbidden import between folders, and no more hard-to-follow code than main has (docs/adr/0154).
+      - name: The code is no harder to follow than main's
+        if: github.event_name == 'pull_request'
+        run: node tools/coach/ratchet.mts --base HEAD^1
       # A tool of this job only: the site itself has no dependencies (docs/adr/0008). No secret is in reach of this job.
       - if: steps.at.outputs.home
         run: npm install --no-save --no-package-lock --no-audit --no-fund wrangler@4.177.0
       - if: steps.at.outputs.home
-        run: node tools/home/trial.mjs
+        run: node tools/home/trial.mts
       - if: steps.at.outputs.home
-        run: mkdir -p shots && SHOTS=shots node tools/e2e/run.mjs --only 'two devices' --require
+        run: mkdir -p shots && SHOTS=shots node tools/e2e/run.mts --only 'two devices' --require
       - uses: actions/upload-artifact@v4
         if: always() && steps.at.outputs.home
         with:
@@ -185,6 +244,7 @@ jobs:
     if: ${{ !inputs.sha && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
     permissions:
       contents: read
       pull-requests: read
@@ -201,27 +261,45 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/inside.mjs ${{ github.event.pull_request.number }} ${{ github.event.pull_request.draft && '--tell' || '' }}
+        run: node tools/ci/inside.mts ${{ github.event.pull_request.number }} ${{ github.event.pull_request.draft && '--tell' || '' }}
+      # No type complaint and no new hole that main doesn't have (docs/adr/0153). The two versions are read side by side, in a few seconds.
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: node tools/types/check.mts --base HEAD^1
 
   # The one name a pull request has to pass. It runs on every branch, however this was started: GitHub counts a skipped check as
   # passed, so a skipped one must never stand beside a red one on the same commit (ADR 0103).
   # A draft that passed all but what it owes (a reading, a word for a draft that goes live inside it) ends under another name. The rule on main then waits for a `test` that commit doesn't
-  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Failed: `test`, and red.
+  # have, so a held draft's green can't be carried into a merge, however it is marked ready (ADR 0110). Ready and failed: `test`, and red.
+  # While it is a draft it is never `test`, and `continue-on-error` above lets a part of it fail without failing the run: the part stays red on the
+  # pull request for the job that is building it, and nobody gets a mail. Marking it ready runs everything again with none of that.
+  # Opened again (`reopened`) it is strict too: the same commit may still carry a green `test` from when it was ready, and only a new `test` replaces it.
   test:
     if: always() && github.ref != 'refs/heads/main'
-    needs: [unit, e2e, faults, home, inside]
-    name: ${{ ((needs.unit.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.e2e.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
+    needs: [unit, reading, e2e, questions, faults, home, inside]
+    name: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' && (needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes' && 'held, still a draft' || 'held, something is owed') || ((needs.reading.outputs.cleared == 'yes' && needs.inside.outputs.unsaid != 'yes') || needs.unit.result != 'success' || needs.reading.result != 'success' || needs.e2e.result != 'success' || needs.questions.result != 'success' || needs.faults.result != 'success' || needs.home.result != 'success' || needs.inside.result != 'success') && 'test' || 'held, something is owed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    continue-on-error: ${{ github.event.pull_request.draft == true && github.event.action != 'reopened' }}
+    permissions:
+      actions: read
     steps:
-      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
+      # GitHub calls a job that was let off a success, here and in `needs`. So a draft's last check asks how each part really ended, and is
+      # red when one failed: the job that is building it must never see green on something broken. No answer is red too.
+      - name: How each part of a draft really ended
+        if: github.event.pull_request.draft == true && github.event.action != 'reopened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[] | select(.status == "completed") | "\(.conclusion) \(.name)"' > ended
+          ! grep -vE '^(success|skipped) ' ended && [ "$(grep -c '^success ' ended)" -ge 13 ]
+      - run: '[ "${{ needs.unit.result }}" = success ] && [ "${{ needs.reading.result }}" = success ] && [ "${{ needs.e2e.result }}" = success ] && [ "${{ needs.questions.result }}" = success ] && [ "${{ needs.faults.result }}" = success ] && [ "${{ needs.home.result }}" = success ] && [ "${{ needs.inside.result }}" = success ]'
 
   ship:
-    # All passed, or it is a rollback to a commit that passed when it shipped.
+    # All passed, here or in the pull request with these very files, or it is a rollback to a commit that passed when it shipped.
     # `!cancelled()` lets a rollback through with them skipped; without it a
     # skipped job skips whatever needs it.
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || (needs.unit.result == 'success' && needs.e2e.result == 'success' && needs.faults.result == 'success')) }}
-    needs: [unit, e2e, faults]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.sha || needs.same.outputs.tested == 'yes' || (needs.unit.result == 'success' && needs.reading.result == 'success' && needs.e2e.result == 'success' && needs.questions.result == 'success' && needs.faults.result == 'success')) }}
+    needs: [same, unit, reading, e2e, questions, faults]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -239,14 +317,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       # Docs-only since what is live: test, but leave the site alone. Any
       # doubt or error deploys (outputs empty reads as deploy).
       - name: Plan
         id: plan
         if: github.event_name == 'push'
         continue-on-error: true
-        run: node tools/ci/deploy-filter.mjs --sha "$GITHUB_SHA" --url "$SITE_URL" | tee -a "$GITHUB_OUTPUT"
+        run: node tools/ci/deploy-filter.mts --sha "$GITHUB_SHA" --url "$SITE_URL" | tee -a "$GITHUB_OUTPUT"
         shell: bash -o pipefail {0}
       - name: Docs only, skip deploy
         if: steps.plan.outputs.deploy == 'false'
@@ -262,9 +340,12 @@ jobs:
           path: _rollback
       - name: Build site
         if: steps.plan.outputs.deploy != 'false'
+        env:
+          WAY_BACK: ${{ inputs.sha }} # going back works without the bundler too, a release doesn't
         run: |
           echo "BUILT=$(git -C "$SRC" rev-parse HEAD)" >> "$GITHUB_ENV"
           HEAR_FILES=1 .github/workflows/build-site.sh "$SRC" _site "$(git -C "$SRC" rev-parse HEAD)"
+          timeout 90 node tools/weight/keep.mts _site "$SITE_URL" "$SRC" || true
       - uses: actions/upload-pages-artifact@v3
         if: steps.plan.outputs.deploy != 'false'
         with:
@@ -276,7 +357,7 @@ jobs:
       - name: Smoke
         id: smoke
         if: steps.plan.outputs.deploy != 'false'
-        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "$BUILT" --src "$SRC" ${{ inputs.drill && '--force-fail' || '' }} $([ -f "$SRC/src/smoke.js" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mts --url "$SITE_URL" --sha "$BUILT" --src "$SRC" ${{ inputs.drill && '--force-fail' || '' }} $([ -n "$(ls "$SRC"/src/smoke.[jt]s 2> /dev/null)" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}
       # Auto-revert: only when this build reached Pages and failed its smoke,
       # never for a rollback run (no revert loops). Newer pushes wait for this
@@ -285,7 +366,7 @@ jobs:
         id: green
         if: failure() && steps.smoke.outcome == 'failure' && !inputs.sha
         run: |
-          good=$(node tools/rollback/last-green.mjs --exclude "$BUILT")
+          good=$(node tools/rollback/last-green.mts --exclude "$BUILT")
           echo "sha=$good" >> "$GITHUB_OUTPUT"
           echo "Reverting the live site to $good" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check out last green
@@ -297,7 +378,9 @@ jobs:
       - name: Build last green
         id: build_green
         if: failure() && steps.green.outputs.sha
-        run: .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
+        run: |
+          WAY_BACK=1 .github/workflows/build-site.sh _green _site_green "${{ steps.green.outputs.sha }}"
+          timeout 90 node tools/weight/keep.mts _site_green "$SITE_URL" _green || true
       - name: Upload last green
         if: failure() && steps.build_green.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
@@ -312,5 +395,5 @@ jobs:
           artifact_name: revert
       - name: Smoke the revert
         if: failure() && steps.revert.outcome == 'success'
-        run: timeout 300 node tools/smoke/check.mjs --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" --src _green $([ -f _green/src/smoke.js ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
+        run: timeout 300 node tools/smoke/check.mts --url "$SITE_URL" --sha "${{ steps.green.outputs.sha }}" --src _green $([ -n "$(ls _green/src/smoke.[jt]s 2> /dev/null)" ] || echo --no-browser) | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash -o pipefail {0}

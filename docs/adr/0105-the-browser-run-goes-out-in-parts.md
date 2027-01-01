@@ -1,4 +1,4 @@
-# 0105 The gate goes out in parts, a machine each: the browser run in three, the tests in three
+# 0105 The gate goes out in parts, a machine each: the browser run in five, the tests in three
 
 - Status: accepted
 - Date: 2026-12-26
@@ -9,7 +9,7 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 
 ## Decision
 - The job `e2e` runs in three parts side by side, `npm run e2e -- --part 1/3` and so on, each on a machine of its own with the same 330 s.
-- Every part works out the same shares from the same list (`tools/e2e/parts.mjs`): longest first, each to the part with the least to do,
+- Every part works out the same shares from the same list (`tools/e2e/parts.mts`): longest first, each to the part with the least to do,
   by the seconds in `tools/e2e/times.json`. A test holds that the shares together are the whole list, each path once.
 - `test` and `ship` wait for `e2e` as before: it is a success only when every part was.
 - From Dec 29 the tests too, in three parts by node's own `--test-shard`: `TEST_PART=1/3 npm test`, every third file. Each part is held to
@@ -33,3 +33,17 @@ wrong. Everything that is released waits for it, so it was the constraint on eve
 - Times before and after, on GitHub: before 231, 248, 258, 265, 269, 309, 311, 318 s green and 330 s cut off; after: 82, 100 and
   155 s side by side, so 155, all 47 paths passing. One path alone, a whole lift, takes 130. What a release waited for next was the tests, 147 to 240 s.
 - New files move the turns, so the parts won't stay this even. The worst they can do is what two parts did badly: about 215 s on a slow machine.
+
+## Update, 2026-12-30: one that runs alone counts four times
+Three scenarios run by themselves, last. They were counted like the rest, all three fell to part 1, and it took up to 350 s against a limit of
+330 (three pull requests cut off in one afternoon, nothing wrong). In the shares such a one now counts as the whole machine it holds.
+
+## Update, 2026-12-31: the browser run in four
+From 47 paths to 86, the three machines were full: of 24 parts that evening seven took over 270 s of their 330, up to 319, and two of those were cut
+off with nothing wrong. Two walks more (0139) tipped it. Shared out by newer seconds alone, all three would still end near 320. In four each is
+planned to end by 240 s on a usual evening and by 285 on a slow one, less than a release waited before. A test holds the plan 30 s under the limit, so the next time says so before it is red.
+
+## Update, 2026-12-31, night: the browser run in five
+In four, of 67 parts that night five took over 300 s of their 330, up to 323, with nothing wrong, and one was cut off. Looked at first: the same four
+machines, shared out by the seconds of that night. All four would be planned to end at 315, so no sharing makes the room. In five, on the same standard
+machine, each is planned to end at about 250 s, 80 under the limit. Two that draw the 3D lifter in software stand on two machines (`apart`, parts.mts).

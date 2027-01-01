@@ -6,6 +6,9 @@ structural judgment call (skill: `.claude/skills/adr/SKILL.md`). A decision
 changes by a new record that supersedes the old; the old one stays, with its
 status set to `superseded by NNNN`.
 
+The table below ends with 0127: later records have no row, `npm run info` lists them all from
+their own title and status.
+
 Structural, as `node .claude/kit-check.mjs` reads it: a commit that touches
 `.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer
@@ -44,7 +47,7 @@ What gets easier, what gets harder, what to watch.
 | [0005](0005-blind-measurement.md) | Measurement: frozen tasks, blind riders, separate key judge | accepted |
 | [0006](0006-workstreams-own-files.md) | Parallel workstreams own files; full tests after every rebase | accepted |
 | [0007](0007-shared-base-product-lines.md) | Shared base plus product lines, in one app | accepted |
-| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted |
+| [0008](0008-static-site-no-build.md) | Static site, no build step, no dependencies | accepted; what goes live is bundled since 0131 |
 | [0009](0009-docs-only-pushes-skip-deploy.md) | Docs-only pushes test but skip the deploy | accepted |
 | [0010](0010-one-learning-loop.md) | One learning loop, a ratcheting bar, owner signals kept private | superseded by 0117 |
 | [0011](0011-metric-parts-library.md) | Metric displays as a parts library: atoms, gauges, clusters, screens | accepted |
@@ -146,7 +149,19 @@ What gets easier, what gets harder, what to watch.
 | [0119](0119-a-hearing-test-for-the-phone.md) | A three-minute hearing test: can a phone turn lifting words into commands by itself, with music on? A trial page that goes once answered | accepted |
 | [0119](0119-a-lesson-is-a-judge-over-the-whole-app.md) | A fault he named that code can show becomes a small judge in test/lessons/, proven both ways, and the release check sends it over the whole app | accepted |
 | [0121](0121-one-man-in-films-and-app.md) | One man in the films and the app: modeled once, slimmed by script, on the app's own bones; one switch for every page and picture | accepted |
-| [0122](0122-called-out-becomes-a-clean-issue.md) | Something wrong with the app, called out mid-workout, becomes a public issue by itself: picked from a fixed list of our own words, tied by a random ID to the words in the private database | proposed |
-| [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | proposed |
+| [0122](0122-called-out-becomes-a-clean-issue.md) | Something wrong with the app, called out mid-workout, becomes a public issue by itself: picked from a fixed list of our own words, tied by a random ID to the words in the private database | accepted |
 | [0124](0124-a-release-says-which-drafts-it-takes-in.md) | A release says of every draft whose work it takes in that it closes it, or why it stays; GitHub closes it with the merge | accepted |
+| [0125](0125-a-lesson-is-a-file-of-its-own.md) | A new lesson is a file of its own, so that two pull requests never clash over the last line of LESSONS.md | accepted |
+| [0126](0126-the-same-files-are-tested-once.md) | A merge that leaves main with the very files its pull request passed `test` with ships at once; anything else is tested again on main | accepted |
 | [0123](0123-the-lifts-are-the-first-screen.md) | On a phone held upright today's lifts are Lifting's first screen, each with picture and weight; a tap makes one large, the rest stands under them | accepted |
+| [0105](0105-the-browser-run-goes-out-in-parts.md) | The browser run in the gate goes out in three parts, a machine each | accepted |
+| [0127](0127-his-numbers-are-kept-online-too.md) | FTP, heart rate limits, weight, equipment, working weights and the lifting plan are kept online too; taken before anything is sent, never written over unseen, and asked about when two devices differ | accepted |
+| [0128](0128-a-second-screen-follows-the-phone.md) | A second screen follows the workout open on the phone | accepted |
+| [0130](0130-nothing-goes-out-bigger-than-it-has-to-be.md) | Every sent file is packed again in each release; one that could be smaller with nothing lost, or a kind nobody has a rule for, stops it. The build takes our notes out | accepted |
+| [0131](0131-a-release-is-bundled.md) | A release is bundled with Rspack into pieces named by what is in them, and a phone fetches only the ones that changed. The source stays plain files | accepted |
+| [0132](0132-plain-questions-before-a-paid-reader.md) | Eight plain questions are asked by a script of every moment of a workout of each kind and of a ride, in the release check and before any paid reader; shared code may name no more single lifts | accepted |
+| [0134](0134-the-report-goes-by-itself.md) | The report of a workout goes to the lifter's own account by itself once the workout is over, and waits on the device until it is there; what is about a body, what hurts and what Claude answered stay | accepted |
+| [0135](0135-every-piece-on-every-screen-is-accounted-for.md) | Every piece on every screen the release's walks open is drawn by the library, named as new on purpose, or not accounted for; one that main's source doesn't have stops the release | accepted |
+| [0142](0142-only-what-a-page-reaches-stays.md) | A part goes into the library with the screen that draws it, and each is imported by its own name, so the bundler drops what no page uses; the release check refuses new unused code, barrels and lists that keep everything. 20 of 24 pieces and their gallery are out | accepted |
+| [0154](0154-coach-reviews-how-the-code-is-built.md) | Coach reviews how the code is built at the end of a turn, before a push and at a release: no forbidden import between folders, and no more hard-to-follow code than the change started from; every other rule is shown, and one finding at a time can be marked fine with its reason | accepted |
+| [0155](0155-a-quick-check-before-a-commit.md) | Before a commit a check of 2 to 4 s asks what the change touches: types, how it is built, the tests nearest to it, and whether the commit says why; the push tests what changed on a clean checkout, and the whole suite runs once, on GitHub | accepted |

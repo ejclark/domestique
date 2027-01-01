@@ -45,10 +45,10 @@ or privacy. [T1] gave the wish list and the fears, no design.
 
 ## 3. Map to Domestique
 - **Have:** every number an answer needs is already computed and sourced:
-  `summary.js`, `trained.js`, `trust.js`, `relative-load.js`, `load-check.js`,
-  `hr-at-power.js`, `readiness.js`, `power-curve.js`, `history.js`, and
-  `sources.js` for each fact. Speech input exists in the strength page
-  (`src/strength/heard.js`), not on the ride.
+  `summary.ts`, `trained.ts`, `trust.ts`, `relative-load.ts`, `load-check.ts`,
+  `hr-at-power.ts`, `readiness.ts`, `power-curve.ts`, `history.ts`, and
+  `sources.ts` for each fact. Speech input exists in the strength page
+  (`src/strength/heard.ts`), not on the ride.
 - **Can't support honestly yet:** a hosted language model. It needs an API
   key, a small server and money: an owner decision (idea-intake check-in
   rule). Strava's API terms bar feeding its data to AI; intervals.icu data
@@ -60,7 +60,7 @@ or privacy. [T1] gave the wish list and the fears, no design.
   "What did it train?", "Should I ride hard today?", "Am I getting fitter?"),
   each answered by a template over our computed facts, spoken and shown,
   with the source tap. This proves J1/J3 and the trust bar before any model.
-- Owners: summary questions W2/W0 (`summary.js`, `story.js`); voice in W4
+- Owners: summary questions W2/W0 (`summary.ts`, `story.ts`); voice in W4
   (#4); new question module unowned (assign W4).
 
 ## 4. Domestique-native design: "Ask your rides"

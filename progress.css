@@ -1,4 +1,4 @@
-/* Your progress (src/strength/progress-ui.js), in the lifting page's language: strength.css. */
+/* Your progress (src/strength/progress-ui.ts), in the lifting page's language: strength.css. */
 
 /* Your progress. Lime = on target, amber = not, cyan = the plan still to come, light = said without a judgment. */
 .st-pg .st-sub { font-size: 14px; margin: 4px 0; }

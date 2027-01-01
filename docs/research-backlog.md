@@ -15,7 +15,7 @@ have them:
 Cost is rough: **S** one round, **M** two or three, **L** more, or needs
 something outside the app. Every item ships Lab-first unless it only adds
 words to the after-ride summary, and every claim it makes names a source in
-`sources.js`.
+`sources.ts`.
 
 ## Build now: table stakes
 Things nearly every leading ride app or head unit has that Domestique lacks
@@ -27,7 +27,7 @@ These go ahead of the ranked ideas. Ordered by fit with Eric's riding.
 | T1 | **Lap button** | Every Garmin and Wahoo head unit; Peloton and Zwift split rides into segments | None | S | Big target, or a double tap anywhere on the ride screen; voice says "lap 3". Each lap gets a row in the Data story like a workout step. Free-form HIIT is where Eric needs it; item 3 (auto-found efforts) can later fill laps he didn't mark |
 | T2 | **HR load when power is missing** | TrainingPeaks hrTSS [6], Strava Relative Effort [7], Garmin, WHOOP [8] | Load is power-only, so a ride with a dead pedal battery has no load | S | Same code as top item 2. Anchored on threshold HR |
 | T3 | **Ride history** | Every app | Only the last ride's summary and saved bests | M | A list of past rides (date, length, load, effort word), each reopening its summary. IndexedDB. Unlocks fitness, ghosts of past rides and zone levels |
-| T4 | **Export the ride as a FIT file** (Garmin Connect, Strava) | Every head unit and trainer app | JSON download only | M | FIT activity with records (time, HR, power, cadence, speed) and laps from T1. Garmin's FIT SDK documents the format; `fit.js` already reads it |
+| T4 | **Export the ride as a FIT file** (Garmin Connect, Strava) | Every head unit and trainer app | JSON download only | M | FIT activity with records (time, HR, power, cadence, speed) and laps from T1. Garmin's FIT SDK documents the format; `fit.ts` already reads it |
 | T5 | **Zero the pedals before the ride** | Head units prompt for it; DC Rainmaker says do it every ride [9] | None | S-M | Cycling Power Control Point, Start Offset Compensation (verify op code 0x0C and the feature bit). Keep the offsets to spot a jump |
 | T6 | **Rider weight and W/kg** | Zwift, TrainerRoad, Wahoo SYSTM, Garmin | No weight setting | S | One setting; W/kg beside FTP and in the power curve. Needed by item 12 (segments) and 13 (power profile) |
 | T7 | **Pause** | Every app | Auto-holds when power stops; no pause control | S | A pause that stops the clock and the log, with a resume. Hold-to-confirm like Stop |
@@ -56,7 +56,7 @@ Answers "was it productive?" in one line, the way Garmin's Training Effect prima
 - **HR load (hrTSS-style)** next to power TSS, anchored on threshold HR. TrainingPeaks doesn't publish its hrTSS formula; it scales time in threshold-HR zones so an hour at threshold HR is 100 [6]. A per-second sum of (HR / threshold HR)^2 is a fair, stated approximation; label it an estimate. TrainingPeaks warns it understates hard intervals because HR lags [6], so show it as the main load only when power is missing, and as the cross-check for item 1 otherwise.
 - Strava does the same pairing: power load where there's power, HR-based Relative Effort where there isn't, and it learns the link between them after 10 rides with both [7].
 
-Pitfalls: Garmin's 0-5 scale is theirs; don't imitate it (summary.js already says so). For a 90-minute ride at threshold, the HR load lands near 150; TrainingPeaks reads 150+ as a ride that needs a day or two to recover, which is a useful sanity check.
+Pitfalls: Garmin's 0-5 scale is theirs; don't imitate it (summary.ts already says so). For a 90-minute ride at threshold, the HR load lands near 150; TrainingPeaks reads 150+ as a ride that needs a day or two to recover, which is a useful sanity check.
 
 ### 3. Efforts found on a free ride  (value: high, cost: M)
 Eric rides free-form HIIT. Today a free ride gets drift and a steady-ride compare, while a structured workout gets the full interval story. Detect the efforts and give a free ride the same story rows.
@@ -71,7 +71,7 @@ Pitfalls: thresholds that split one effort into three; keep the merge rule tunab
 ### 4. Ride history, then fitness and form  (value: high, cost: M to L)
 "Productive" means more once it's measured against Eric's own recent riding, which is how Friel sizes a workout (coaching-research.md). Also unlocks items 5, 6 and 9.
 - **Ride history** on the phone (IndexedDB): one summary row per ride (date, length, TSS, HR load, zone seconds, bests, anchors at the time) and the 1 Hz log for recent rides. Roadmap stage 2, item 8.
-- **Seed it from Garmin:** `fit.js` already reads Garmin's Export Original .zip for FTP; the same import can fill months of history on day one.
+- **Seed it from Garmin:** `fit.ts` already reads Garmin's Export Original .zip for FTP; the same import can fill months of history on day one.
 - **Fitness, fatigue, form:** the Banister impulse-response model that Coggan applied to cycling, as Strava [7] and intervals.icu [11] show it. Fitness is a slow average of daily load, fatigue a fast one, form the difference. TrainingPeaks' fitness (CTL) is an exponentially weighted average of daily load over 42 days [25]; fatigue is 7 days in TrainingPeaks' Performance Management Chart per the builder's sweep (https://www.trainingpeaks.com/learn/articles/what-is-the-performance-management-chart/), and intervals.icu makes both configurable [11].
 - **The one line that pays off:** "Today's load was about 1.5 times your usual day" in the summary.
 
@@ -81,7 +81,7 @@ Pitfalls: phone storage can be cleared; offer an export of the history. Don't sh
 Natural gamification Eric asked for. Zwift's HoloReplay replays your 90-day best or your most recent effort on the same route, visible only to you [14].
 - **Same workout, last time:** when a workout runs again, its last run's power trace sits behind yours in the trace and story, labelled "last time". Lab already draws a ghost of the last interval; this is the same drawing with history behind it.
 - **Power curve against 90 days, not just all-time:** a record now and then for a rider coming back from a break; all-time bests alone stop firing. intervals.icu compares seasons [3].
-- **Record callouts** (already Lab, `records.js`) graduate when real rides show they fire at the right moments.
+- **Record callouts** (already Lab, `records.ts`) graduate when real rides show they fire at the right moments.
 
 Pitfalls: a ghost line can read as a second rider (wargame already noted: faint dashed line, labelled). Gamification lifts activity modestly and fades when it stops, per a meta-analysis of 16 trials [17], so tie rewards to real effort, not to opening the app.
 
@@ -91,7 +91,7 @@ Pitfalls: a ghost line can read as a second rider (wargame already noted: faint 
 |---|---|---|---|---|
 | 6a | **Live load against your typical ride**: on a free ride, load so far beside "your usual 90-min ride: 140" | High | S (needs T3) | Peloton shows Typical Strive for similar classes and grows it live; WHOOP tracks strain toward a target (builder's sweep, feature-map-draft.md). Gives a free ride a goal without a workout |
 | 6 | **Zone levels, 1 to 10 per zone**, climbing when you finish work above your level, easing after a struggle or time off | High | M (needs 4) | TrainerRoad Progression Levels [12]. Turns zones into the game: "Threshold level 4.2". Needs workout levels first |
-| 7 | **Learning library**: grow `facts.js` past zone facts (pacing, cadence, HR lag, drift, why rests matter), each sourced; list what was said in the summary | Medium-high | S per batch | TrainerRoad timed workout text with an alert sound [21]; users ask to reread tips after the ride [21] |
+| 7 | **Learning library**: grow `facts.ts` past zone facts (pacing, cadence, HR lag, drift, why rests matter), each sourced; list what was said in the summary | Medium-high | S per batch | TrainerRoad timed workout text with an alert sound [21]; users ask to reread tips after the ride [21] |
 | 8 | **Fit W' (and CP) from your rides** so the reserve chip stops assuming 20 kJ | Medium (accuracy) | M (needs 4) | intervals.icu fits Morton 3P and Monod-Scherrer [3]; W' ranged 25-39 kJ across riders (coaching-research.md) |
 | 9 | **HR at your usual power, ride to ride**: e.g. bpm at 200 W on steady stretches | Medium | S (needs 4) | Submaximal exercise HR has the best signal-to-noise of HR measures: typical error ~3%, smallest worthwhile change ~1% lower [24]. Better than HR recovery for tracking fitness |
 | 10 | **Export the ride as a FIT file** for Garmin Connect and Strava | Medium | M | Puts Domestique rides into Garmin's training status and Strava; JSON only today |
@@ -105,7 +105,7 @@ Pitfalls: a ghost line can read as a second rider (wargame already noted: faint 
 ### Item 12 in detail: Strava segment PRs
 What Eric pictured: a session built around beating a segment PR. What it takes:
 - **Strava API:** OAuth needs a client secret, so a static GitHub Pages app needs a small token server; Eric would register his own Strava API app (his step). Personal records and segment efforts inside activities stay available without a Strava subscription, but `/segment_efforts` listings are subscriber-only [19]. Data may be cached at most 7 days, shown only to that rider, and may not be fed to any AI system [20], which matters if coaching ever uses an LLM.
-- **Matching indoors:** a Peloton has no gradient or GPS, so the ride can't "be on" the segment. Instead turn the segment into power: length, average grade and PR time, plus rider and bike weight, give the watts that would beat it on the standard physics model (`wind.js` already has one). Then build a workout at that power for that long, and say "that pace beats your PR on Mill Road by 6 s".
+- **Matching indoors:** a Peloton has no gradient or GPS, so the ride can't "be on" the segment. Instead turn the segment into power: length, average grade and PR time, plus rider and bike weight, give the watts that would beat it on the standard physics model (`wind.ts` already has one). Then build a workout at that power for that long, and say "that pace beats your PR on Mill Road by 6 s".
 - **Cheaper first step (no API):** Eric types the segment's length, grade and PR time; the app builds the workout. If he likes it, the API comes later.
 - Pitfalls: real segments vary in grade, wind and drafting, so the target is an estimate; say so.
 
@@ -135,7 +135,7 @@ Each idea was dreamed up, wargamed against the rubric in [brand-rubric.md](brand
 | C4 | **"Why Domestique" screen** under More: what a domestique does, the three promises (sets your pace, speaks only when it counts, every cue sourced) and where sources live | R1, R6 | S | Rapha built on a true story about the sport; this is ours. Risk: nobody opens it. Fix: link it from the tagline and the source taps. **Keep, cheap** |
 | C5 | **Show mode** for demos: a 60-second guided Simulate ride with voice, made for handing the phone to a coworker | R7, R1 | S-M | Eric shows Domestique to coworkers; today Simulate starts cold. Risk: a demo path that rots. Fix: it runs the real ride code on scripted data, like Simulate does now. **Keep** |
 | C6 | **"Pulls" for hard efforts on free rides** ("6 pulls, the last one 8% down") | R2, R5 | S (with top idea 3) | A word that's true to the name gives a verbal asset. Risk: jargon to a new rider breaks "name things by what they do". Fix: "6 hard efforts (pulls)" until testers show it reads. **Keep, test first** |
-| C7 | **Field notes**: the sourced facts library published as short notes on the site (e.g. why heart rate lags a 30-second sprint), the same text the voice uses | R6, R1 | M (writing) | Rapha's films and magazine are content as brand; ours is sourced know-how, which matches Eric's ask to learn in the saddle. Risk: content upkeep. Fix: generate from `sources.js` entries, one note per fact. **Keep, later** |
+| C7 | **Field notes**: the sourced facts library published as short notes on the site (e.g. why heart rate lags a 30-second sprint), the same text the voice uses | R6, R1 | M (writing) | Rapha's films and magazine are content as brand; ours is sourced know-how, which matches Eric's ask to learn in the saddle. Risk: content upkeep. Fix: generate from `sources.ts` entries, one note per fact. **Keep, later** |
 | C8 | **Paceline rotation in group ride**: riders take turns "on the front"; the app says whose turn it is and tracks each rider's pulls | R1, R2 | M-L (stage 3) | The name, the mark and the feature become one idea. Zwift grew from the group riding its founder missed. **Keep for stage 3** |
 | C9 | **Month and year recap** ("Your year in the wind") from ride history | R7 | M (needs T3) | Strava's Year in Sport: 2.6M shares in 2024. **Keep, after history** |
 
@@ -166,20 +166,20 @@ named tasks) x confidence / cost (S=1, M=3, L=8).
 
 | # | Theme (merged) | Sources | Votes / likes | Recency | AI | We do it | Goes to |
 |---|---|---|---|---|---|---|---|
-| 1 | **Plans that bend to real life**: missed days, illness, travel, tired days, edits that stick | 37 | 671 votes, ~915 likes, 507 posts | 2018-2026, most 2025-26 | yes | partly: `readiness.js`, `comeback.js`, `difficulty.js` adapt per ride; no "today" pick | **R1** (new), O-1; absorb [adaptive-plan-with-reasons](absorb/adaptive-plan-with-reasons.md) |
-| 2 | **Explain the why**: adaptive changes with no reason lose trust | 18 | 2,080 likes; 698-voter poll split 315 worse / 310 better | 9 of 11 forum threads 2025-26 | yes | partly: every fact sourced (`sources.js`, Why screen), `reasonText`, comeback reason | R1 (reason line), B6 source taps |
+| 1 | **Plans that bend to real life**: missed days, illness, travel, tired days, edits that stick | 37 | 671 votes, ~915 likes, 507 posts | 2018-2026, most 2025-26 | yes | partly: `readiness.ts`, `comeback.ts`, `difficulty.ts` adapt per ride; no "today" pick | **R1** (new), O-1; absorb [adaptive-plan-with-reasons](absorb/adaptive-plan-with-reasons.md) |
+| 2 | **Explain the why**: adaptive changes with no reason lose trust | 18 | 2,080 likes; 698-voter poll split 315 worse / 310 better | 9 of 11 forum threads 2025-26 | yes | partly: every fact sourced (`sources.ts`, Why screen), `reasonText`, comeback reason | R1 (reason line), B6 source taps |
 | 3 | **Talk to a coach about my own data**: riders wiring LLMs to their history | 18 | ~1,200 likes, 57.6k views; one bridge thread 959 posts | all 2025-26 | yes | no (voice out only; speech in only on the strength page) | **R2** (new); absorb [ask-your-own-data](absorb/ask-your-own-data.md) |
-| 4 | **Targets that fit me**: FTP or zones wrong, AI FTP distrusted, dial down on a tired day | 23 | ~1,000 likes | 2021-2026, most 2025-26 | partly | yes, mostly: `trust.js` flags anchors the ride argues with, `comeback.js` uses intervals.icu's estimate with Undo, "easier" mid-ride | built (top ideas 1); keep in W2 #2 tests |
-| 5 | **Count everything I do**: outdoor and free rides, rides without power, strength, other devices | 22 | 189 votes, ~601 likes | 2018-2026 | partly | partly: Garmin rides via `icu-history.js`, HR load when power is missing (`load-check.js`), `efforts.js` on free rides; lifting and Strava-only rides not counted | **R3** (new), W6 #6 |
-| 6 | **Guardrail: shallow, wrong or preachy AI**: restated stats, hallucinations, patronizing cheer, auto opt-in | 14 | r/Strava study 5,692 comments; 417-comment DC Rainmaker post | Oct 2024-Dec 2026 | yes (risk) | yes by principle: sourced facts, no AI service, `director.js` speaks events not chatter | **G1** (new), W1 #1 |
-| 7 | **Steer the trainer / ride to heart rate**: type a wattage, ERG as cruise control, hold a target HR | 19 | 309 votes, 768 posts | half the ERG threads opened in 2026 | partly | HR: yes by voice (`coach.js` HR band, cue by feel); trainer control: not a fit (Peloton resistance isn't app-controlled) | W4 #4; "Not a fit" stays |
-| 8 | **Talk to me / let me talk**: spoken cues, audio for accessibility, voice commands | 13 | 109 votes, ~148 likes; #1 Zwift request of the past year (Sep 2026) | 2018-2026 | yes | yes (core: `voice.js`, `director.js`); voice commands no on the ride | W4 #4; **R4** (new) |
-| 9 | **Plain words for my numbers**: jargon, overload, "should I ride?", preview what's coming | 13 | ~594 likes, 73k views | 2016-2026 | yes | partly: `purpose.js` headline, `trained.js`, `relative-load.js`, story rows | built (top idea 2); R2 answers the rest |
-| 10 | **Motivation, community, accountability** | 16 | Zwift 4.7 from 22K ratings, SYSTM 4.7 from 2.6K (whole-app) | 2022-2026 | partly | partly: Lab group ride (`duo.js`), `records.js`, `last-time.js` | W8 #8, W6 #6 |
+| 4 | **Targets that fit me**: FTP or zones wrong, AI FTP distrusted, dial down on a tired day | 23 | ~1,000 likes | 2021-2026, most 2025-26 | partly | yes, mostly: `trust.ts` flags anchors the ride argues with, `comeback.ts` uses intervals.icu's estimate with Undo, "easier" mid-ride | built (top ideas 1); keep in W2 #2 tests |
+| 5 | **Count everything I do**: outdoor and free rides, rides without power, strength, other devices | 22 | 189 votes, ~601 likes | 2018-2026 | partly | partly: Garmin rides via `icu-history.ts`, HR load when power is missing (`load-check.ts`), `efforts.ts` on free rides; lifting and Strava-only rides not counted | **R3** (new), W6 #6 |
+| 6 | **Guardrail: shallow, wrong or preachy AI**: restated stats, hallucinations, patronizing cheer, auto opt-in | 14 | r/Strava study 5,692 comments; 417-comment DC Rainmaker post | Oct 2024-Dec 2026 | yes (risk) | yes by principle: sourced facts, no AI service, `director.ts` speaks events not chatter | **G1** (new), W1 #1 |
+| 7 | **Steer the trainer / ride to heart rate**: type a wattage, ERG as cruise control, hold a target HR | 19 | 309 votes, 768 posts | half the ERG threads opened in 2026 | partly | HR: yes by voice (`coach.ts` HR band, cue by feel); trainer control: not a fit (Peloton resistance isn't app-controlled) | W4 #4; "Not a fit" stays |
+| 8 | **Talk to me / let me talk**: spoken cues, audio for accessibility, voice commands | 13 | 109 votes, ~148 likes; #1 Zwift request of the past year (Sep 2026) | 2018-2026 | yes | yes (core: `voice.ts`, `director.ts`); voice commands no on the ride | W4 #4; **R4** (new) |
+| 9 | **Plain words for my numbers**: jargon, overload, "should I ride?", preview what's coming | 13 | ~594 likes, 73k views | 2016-2026 | yes | partly: `purpose.ts` headline, `trained.ts`, `relative-load.ts`, story rows | built (top idea 2); R2 answers the rest |
+| 10 | **Motivation, community, accountability** | 16 | Zwift 4.7 from 22K ratings, SYSTM 4.7 from 2.6K (whole-app) | 2022-2026 | partly | partly: Lab group ride (`duo.ts`), `records.ts`, `last-time.ts` | W8 #8, W6 #6 |
 | 11 | **Bring my coach's plan in** (intervals.icu, TrainingPeaks) | 6 | 533 votes | 2019-2026 | yes | no | **R5** (new), low |
 | 12 | Price and subscription fatigue | 13 | Zwift +38% (2024), Peloton tiers +85% | 2017-2026 | no | n/a: free, no account | Brand R1, not a build item |
-| 13 | Connectivity and sync bugs | 11 | ~40 of 60 listed Zwift Companion negatives | to Dec 2026 | no | partly: `trust.js` dropouts, `diag.js` | W3 #3, ship safety |
-| 14 | Sleep, HRV, readiness change today's session | 5 | small | 2023-2026 | yes | yes: `readiness.js` on the start screen | R1 uses it |
+| 13 | Connectivity and sync bugs | 11 | ~40 of 60 listed Zwift Companion negatives | to Dec 2026 | no | partly: `trust.ts` dropouts, `diag.ts` | W3 #3, ship safety |
+| 14 | Sleep, HRV, readiness change today's session | 5 | small | 2023-2026 | yes | yes: `readiness.ts` on the start screen | R1 uses it |
 | 15 | Fuelling and weight-loss plans | 5 | ~266 likes (one SYSTM thread 220) | 2022-2025 | partly | no | 14a; meal-prep product line (vision Doc). Never food-equivalent calories (a 112-like thread says it harms riders with eating disorders) |
 
 Narrow but material: Strava's Nov 2024 API change barred AI use of its data
