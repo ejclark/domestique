@@ -16,6 +16,7 @@ import { phone } from '../saved.ts';
 import { K } from '../saved-keys.ts';
 import { redraw } from '../kit/open/open.ts';
 import { action } from '../kit/press/button.ts';
+import { gone } from '../kit/time/clock.ts';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = (name?) => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
@@ -46,7 +47,7 @@ function tonight() {
 }
 // Counts playing time only: a pause longer than 20 seconds counts as 20.
 const tick = () => { const n = Date.now(); if (last) S.players[S.who].sec += Math.min(20, (n - last) / 1000); last = n; };
-const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : gone(s * 1000); };
 
 const CROSS = Object.keys(NEVER).filter(k => k !== 'spicy'); // spicy isn't something to refuse: dinners start mild
 const from = d => `From <a href="${/^https/.test(d.src[0]) ? '' : BB}${d.src[0]}" target="_blank" rel="noopener">${d.src[1]} at ${d.src[2] || 'Budget Bytes'}</a>`;
@@ -144,7 +145,7 @@ const VIEW = {
       const on = B.picks.includes(r.d.id), d = r.d;
       return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
-        <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
+        <button id="p-${d.id}" class="pick" data-act="pick" data-k="${d.id}" aria-pressed="${on}" aria-label="${on ? 'On the list' : 'Add to the list'}: ${esc(d.name)}">${on ? '✓ On the list' : 'Add to the list'}</button></div>${inside(r)}</article>`;
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];

@@ -9,14 +9,8 @@
  */
 
 import { bandOf, stepName, targetOf } from './plan.ts';
-import { clock } from './metrics.ts';
+import { left, length } from './kit/time/clock.ts';
 import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.ts';
-
-/** How long a step lasts, said plainly: "35 s", "3 min". */
-const span = (ms: number) => {
-  const s = Math.round(ms / 1000);
-  return s < 120 && s % 60 ? `${s} s` : `${Math.round(s / 60)} min`;
-};
 
 /** How each kind of step is said as an instruction. */
 const VERB = { work: 'Hold', warmup: 'Build to', cooldown: 'Spin down to', steady: 'Hold' };
@@ -62,7 +56,7 @@ export function hrPlanNote(plan: {steps: Loose[]}) {
   const work = plan.steps.filter((st) => st.kind === 'work').map((st) => st.sec);
   if (!work.length || Math.min(...work) >= HR_SHORT_SEC) return '';
   const sec = Math.min(...work);
-  const len = sec % 60 ? `${sec} s` : `${sec / 60} min`;
+  const len = length(sec * 1000);
   return `By heart rate, these ${len} efforts go by feel: heart rate takes 90\u2013120 s to answer`;
 }
 
@@ -143,7 +137,7 @@ export function nextLostLine(step: Loose|null, reps: number, lost: {by: string},
   if (!step) return 'Finish';
   if (lost.by === 'power') return nextLine(step, reps, 'power', ftp, 0);
   const feel = step.kind === 'rest' || step.kind === 'cooldown' ? 'spin easy' : effortWords(step) ? `feel ${effortWords(step)}` : '';
-  return `${stepName(step, reps)} · ${span(step.ms)}${feel ? `, ${feel}` : ''}`;
+  return `${stepName(step, reps)} · ${length(step.ms)}${feel ? `, ${feel}` : ''}`;
 }
 
 /** A step's target as the panel says it: a band, or for a rest its ceiling, "under 140 W" (the voice says the same). */
@@ -161,7 +155,7 @@ const targetText = (kind, mode, lo, hi) => (kind === 'rest' ? `under ${hi} ${uni
  * @param leftMs time left in the current step
  */
 export function nextLine(step: Loose|null, reps: number, mode: 'hr'|'power', anchor: number, leftMs?: number) {
-  const when = leftMs > 0 ? ` in ${clock(leftMs)}` : '';
+  const when = leftMs > 0 ? ` in ${left(leftMs)}` : '';
   if (!step) return `Finish${when}`;
   const [lo, hi] = bandOf(step, mode, anchor);
   const name = stepName(step, reps);
@@ -169,7 +163,7 @@ export function nextLine(step: Loose|null, reps: number, mode: 'hr'|'power', anc
   // so it keeps the time and the target and drops the step's length.
   const target = targetText(step.kind, mode, lo, hi);
   if (when) return `${name}${when} · ${target}`;
-  return `${name} · ${span(step.ms)}${step.kind === 'rest' ? '' : ' at'} ${target}`;
+  return `${name} · ${length(step.ms)}${step.kind === 'rest' ? '' : ' at'} ${target}`;
 }
 
 /**
@@ -249,15 +243,15 @@ export function renderInstructions(coach: {mode: 'hr'|'power', low: number, high
     return;
   }
   const reps = plan.reps();
-  const left = plan.left();
+  const leftMs = plan.left();
   panel.dataset.kind = step.kind;
-  panel.dataset.soon = String(left <= soonMs(plan.pace) && left > 0);
+  panel.dataset.soon = String(leftMs <= soonMs(plan.pace) && leftMs > 0);
   panel.dataset.turn = turnOf(step, plan.next(), coach);
   set('plan-step', stepName(step, reps));
   set('plan-do', hotDoLine(hot) ?? (lost ? lostDoLine(lost) : doLine(step.kind, coach.mode, coach.low, coach.high, step)));
   set('plan-was', plannedLine(hot, step, coach));
-  set('plan-left', clock(left));
+  set('plan-left', left(leftMs));
   // The countdown shows big beside the step in every view, so the next line leaves the time out
   setKept('plan-next', lost ? nextLostLine(plan.next(), reps, lost, coach.anchors.power) : nextLine(plan.next(), reps, coach.mode, coach.mode === 'hr' ? coach.anchors.hr : coach.anchors.power, 0));
-  panel.style.setProperty('--p', String(Math.min(1, 1 - left / (step.ms || 1)).toFixed(3)));
+  panel.style.setProperty('--p', String(Math.min(1, 1 - leftMs / (step.ms || 1)).toFixed(3)));
 }

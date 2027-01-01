@@ -79,6 +79,9 @@ test('time left comes from the workout; a free ride says it has no end', () => {
   const plan = new Plan([{ kind: 'warmup', sec: 300 }, { kind: 'work', sec: 180, rep: 1 }, { kind: 'cooldown', sec: 120 }]);
   plan.tick(120000, true);
   assert.equal(answer('left', steady({ plan })), '3 minutes left in this one. 8 left in all.');
+  plan.tick(85000, true);
+  assert.equal(answer('left', steady({ plan })), '95 seconds left in this one. 7 minutes left in all.', 'the unit is dropped only where it is the same one');
+  plan.tick(0, true);
   assert.equal(answer('next', steady({ plan })), 'Next: Interval, 3 minutes, 212 to 240 watts.');
   assert.equal(answer('left', steady()), 'No workout is set, so nothing is counting down. You have ridden 12 minutes.');
   assert.match(answer('next', steady()), /No workout is set/);

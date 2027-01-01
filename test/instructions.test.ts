@@ -28,6 +28,6 @@ test('a step length reads in seconds under 2 min unless whole minutes, both side
   assert.equal(at(60000), '1 min');
   assert.equal(at(119000), '119 s');
   assert.equal(at(120000), '2 min');
-  assert.equal(at(150000), '3 min'); // 2.5 min rounds up
+  assert.equal(at(150000), '2:30'); // not "3 min": the other views say 2:30 of the same step (ADR 0148)
   assert.equal(at(34600), '35 s');
 });

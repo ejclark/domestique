@@ -19,6 +19,9 @@ export const TARGETS = {
 
 export type Step = {kind: 'warmup'|'work'|'rest'|'cooldown', sec: number, rep?: number};
 
+/** A step where easier than asked is right, so nobody is ever told to push: a rest, and a cool-down. Every view and the coach ask here (ADR 0148). */
+export const easierOk = (kind: string|null|undefined) => kind === 'rest' || kind === 'cooldown';
+
 function intervals(reps: number, workSec: number, restSec: number): Step[] {
   const steps = [{ kind: 'warmup', sec: 600 }];
   for (let r = 1; r <= reps; r++) {

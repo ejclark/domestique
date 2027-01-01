@@ -12,6 +12,7 @@
  * workout, so no outside norm is claimed (CLAUDE.md: sourced facts).
  */
 import { stepName } from './plan.ts';
+import { lengthSaid } from './kit/time/clock.ts';
 
 /**
  * The step's name for the heads-up: the final interval is called the last.
@@ -127,8 +128,7 @@ export function fading(watts: number[]) {
  * Halfway through a long interval: the time left, and nothing else.
  * */
 export function halfwaySaid({ leftMs }: {leftMs: number}) {
-  const sec = Math.round(leftMs / 1000);
-  return `Halfway, ${sec >= 120 ? `${Math.round(sec / 60)} minutes` : `${sec} seconds`} left.`;
+  return `Halfway, ${lengthSaid(leftMs)} left.`;
 }
 
 /** The final minute of the final interval. */

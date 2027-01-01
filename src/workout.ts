@@ -21,12 +21,12 @@
  */
 
 import { effortKind } from './heart-guard.ts';
-import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE } from './plan.ts';
+import { PLANS, Plan, bandOf, stepName, targetOf, quickSteps, QUICK_PACE, easierOk } from './plan.ts';
 import { workoutStartLead } from './bookends.ts';
 import { pivotFor, hotInRest, legsAnswer } from './pivots.ts';
 import { PlanStrip } from './strip.ts';
 import { reservePct, vo2Ms } from './zone-panel.ts';
-import { clock } from './zones.ts';
+import { gone, lengthSaid, secondsLeft, ran } from './kit/time/clock.ts';
 import { Difficulty, repVerdict, shiftText, reasonText } from './difficulty.ts';
 import { startLevel, useCarry } from './carry.ts';
 import { says } from './says.ts';
@@ -45,14 +45,6 @@ const $ = (id) => document.getElementById(id);
 const OFFER_MS = 20000; // a choice stays up this long, then the plan carries on
 const HOT_CUE_AFTER = 8000; // a rest ridden hard this long gets called out
 const HOT_CUE_GAP = 45000;
-
-/** "3 minutes", "90 seconds" (short odd lengths stay in seconds). */
-export const mins = (ms) => {
-  const sec = Math.round(ms / 1000);
-  if (sec < 120 && sec % 60) return `${sec} seconds`;
-  const m = Math.round(sec / 60);
-  return `${m} minute${m === 1 ? '' : 's'}`;
-};
 
 /**
  * Heart rate takes 90-120 s to answer an effort (TrainerRoad, Power vs Heart
@@ -96,10 +88,10 @@ const BLIND_REP = 0.25;
  */
 export function headsUpRange(next, mode, lo, hi, lost = null) {
   const unit = mode === 'hr' ? 'beats' : 'watts';
-  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${mins(next.ms)}.` : '';
+  if (next.kind === 'rest') return next.ms >= 1000 ? `You get ${lengthSaid(next.ms)}.` : '';
   const feel = next.kind === 'work' && mode === 'hr' ? feelSaid(next) : '';
   // how long, because the rider paces by it: neither line of a 20-minute effort said it was one (critics, ADR 0094)
-  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${mins(next.ms)}` : '';
+  const long = next.kind === 'work' && next.ms >= 1000 ? `, for ${lengthSaid(next.ms)}` : '';
   if (lost) return `Then ${bySaid(lost)}${long}.`;
   if (feel) return `Then ${feel.replace(' of ', ' out of ')}${long}.`;
   return `Then ${lo} to ${hi} ${unit}${long}.`;
@@ -366,7 +358,7 @@ export class Workout {
     }
     const anchor = this.coach.mode === 'hr' ? this.coach.anchors.hr : this.coach.anchors.power;
     const [lo, hi] = bandOf(step, this.coach.mode, anchor);
-    this.coach.ceilingOnly = step.kind === 'rest';
+    this.coach.ceilingOnly = easierOk(step.kind);
     this.coach.effort = effortKind(step); // what a heart rate near max means in this step (heart-guard.ts)
     this.coach.step = step;
     this.coach.retarget(lo, hi, now);
@@ -390,13 +382,13 @@ export class Workout {
       return;
     }
     const name = stepName(step, this.plan.reps());
-    if (lost) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, ${bySaid(lost)}.${gained}`);
+    if (lost) return this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)}, ${bySaid(lost)}.${gained}`);
     // by heart rate an interval is said by feel with its ceiling, a rest with heart rate's window to come down (H3)
     const feel = mode === 'hr' && step.kind === 'work' ? feelSaid(step) : '';
-    if (feel) return this.sayStep(now, `${lead}${name}. ${mins(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
-    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${mins(step.ms)}. Spin easy.${gained}`);
+    if (feel) return this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)}, feel ${feel}. Stay under ${hi} beats.${gained}`);
+    if (mode === 'hr' && step.kind === 'rest') return this.sayStep(now, `${lead}${name}, ${lengthSaid(step.ms)}. Spin easy.${gained}`);
     const what = mode === 'hr' ? `heart rate ${lo} to ${hi}` : `${lo} to ${hi} watts`;
-    this.sayStep(now, `${lead}${name}. ${mins(step.ms)} at ${what}.${gained}`);
+    this.sayStep(now, `${lead}${name}. ${lengthSaid(step.ms)} at ${what}.${gained}`);
   }
 
   /**
@@ -447,7 +439,7 @@ export class Workout {
   tick({ now, live, phase }: {now: number, live: Loose, phase: string}) {
     if (!this.plan && this.coach && this.free) {
       // a free ride: no plan, but the same story in ten-minute blocks (how Eric rides)
-      const dt = Math.min(now - (this.lastAt ?? now), 5000);
+      const dt = ran(now, this.lastAt);
       this.lastAt = now;
       if (phase !== 'stopped') {
         this.freeMs += dt;
@@ -459,7 +451,7 @@ export class Workout {
       return;
     }
     if (!this.plan || !this.coach) return;
-    const dt = Math.min(now - this.lastAt, 5000);
+    const dt = ran(now, this.lastAt);
     this.lastAt = now;
     const moving = phase !== 'stopped';
     const wasDone = this.plan.done;
@@ -546,9 +538,9 @@ export class Workout {
       const range = headsUpRange(lift, this.coach.mode, lo, hi, this.lost(lift));
       this.tone('heads');
       buzz('heads');
-      this.say(`${headsUpName(next, this.plan.reps())} in ${Math.round(left / 1000)} seconds. ${range}`.trim());
+      this.say(`${headsUpName(next, this.plan.reps())} in ${secondsLeft(left)} seconds. ${range}`.trim());
     }
-    const sec = Math.ceil(left / 1000);
+    const sec = secondsLeft(left);
     if (next.kind === 'work' && sec <= 3 && sec >= 1 && sec !== this.lastTick) {
       this.lastTick = sec;
       this.tone('tick');
@@ -600,7 +592,7 @@ export class Workout {
     const sec = Math.round((vo2Ms() - this.vo2At) / 1000);
     const el = $('m-vo2-last');
     if (el) {
-      el.textContent = `+${clock(sec * 1000)}`;
+      el.textContent = `+${gone(sec * 1000)}`;
       el.dataset.new = 'false';
       void el.offsetWidth; // restart the flash
       el.dataset.new = 'true';
@@ -709,7 +701,7 @@ export class Workout {
     buzz('tap');
     if (key === 'extend') {
       this.plan.extend(60);
-      const more = this.plan.pace === 1 ? 'one more minute' : `${Math.round(this.plan.stretchMs(60) / 1000)} seconds more`;
+      const more = this.plan.pace === 1 ? 'one more minute' : `${lengthSaid(this.plan.stretchMs(60))} more`;
       this.say(byLegs ? `${step === 'rest' ? 'Resting' : 'Going'} ${more}.` : `${more[0].toUpperCase()}${more.slice(1)}.`);
     } else if (key === 'end') {
       const prev = this.plan.current();

@@ -12,6 +12,7 @@
  *   from the first half of the ride to the second; above about 5% the
  *   rider is fading at that effort
  */
+import { ran } from './kit/time/clock.ts';
 
 export const MOVING_WATTS = 15;
 const MIN_DRIFT_MS = 10 * 60 * 1000; // drift needs at least 10 moving minutes
@@ -42,7 +43,7 @@ export class RideStats {
    *   held: the rider paused; the clock runs, nothing else counts
    */
   add({ t, hr = null, watts = null, rpm = null, leftPct = null, held = false }: {t: number, hr?: number|null, watts?: number|null, rpm?: number|null, leftPct?: number|null, held?: boolean}) {
-    const dt = this.lastT === null ? 1000 : Math.min(Math.max(t - this.lastT, 0), 5000);
+    const dt = this.lastT === null ? 1000 : ran(t, this.lastT);
     this.lastT = t;
     this.elapsedMs += dt;
     if (held) this.heldMs += dt;
@@ -136,16 +137,5 @@ export function summarize(samples: Array<{t: number, hr?: number|null, watts?: n
   const stats = new RideStats();
   for (const s of samples) stats.add(s);
   return stats.snapshot();
-}
-
-/**
- * h:mm:ss or m:ss.
- * */
-export function clock(ms: number): string {
-  const total = Math.floor(ms / 1000);
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = String(total % 60).padStart(2, '0');
-  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 

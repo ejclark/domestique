@@ -1,7 +1,8 @@
 /** Tests for zones, the reserve above FTP, stress and the zone dial math. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock, clock } from '../src/zones.ts';
+import { HR_ZONES, POWER_ZONES, zoneIndex, Reserve, holdText, stress, ZoneClock } from '../src/zones.ts';
+import { gone as clock } from '../src/kit/time/clock.ts';
 import { ringAngle, ringArc } from '../src/ring.ts';
 
 test('zone index by share of the anchor', () => {

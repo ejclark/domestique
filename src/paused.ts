@@ -3,7 +3,7 @@
  * waits. Eric, Dec 23: "we should be able to clearly tell" riding from paused; until then most views said it only by the word
  * Resume, while the clock beside it ran on. Pure: app.ts puts it on the page.
  */
-import { clock } from './metrics.ts';
+import { gone } from './kit/time/clock.ts';
 
 /** Under Resume: the ride also goes on by itself once the legs do (auto-resume.ts). */
 export const PEDAL_HINT = 'or just pedal';
@@ -14,7 +14,7 @@ export const TAP_HINT = 'Tap';
 export const resumeHint = ({ practice, pedals }: {practice: boolean, pedals: boolean}) => (!practice && pedals ? PEDAL_HINT : TAP_HINT);
 
 /** The time on the bar: ridden, stops at a light too, without the pauses. */
-export const barClock = ({ elapsedMs, heldMs }: {elapsedMs: number, heldMs: number}) => clock(elapsedMs - heldMs);
+export const barClock = ({ elapsedMs, heldMs }: {elapsedMs: number, heldMs: number}) => gone(elapsedMs - heldMs);
 
 /**
  * When the pause under way began, from the ride's own log. A page loaded for a newer version ends the pause and begins it
@@ -27,4 +27,4 @@ export function pausedSince(events: {t: number, type: string, since?: number}[])
 }
 
 /** How long it has been, for the sign: "0:42". */
-export const pausedFor = (events: {t: number, type: string, since?: number}[], now: number) => clock(Math.max(0, now - (pausedSince(events) ?? now)));
+export const pausedFor = (events: {t: number, type: string, since?: number}[], now: number) => gone(Math.max(0, now - (pausedSince(events) ?? now)));

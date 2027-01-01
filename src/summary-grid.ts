@@ -6,13 +6,14 @@
  * "doesn't apply" (round 11 test: three riders read the red-barred "--" as
  * broken).
  */
+import { NONE } from './kit/read/reading.ts';
 
 /** Tiles the story already shows. */
 export const SHOWN_ABOVE = ['sum-time', 'sum-avg', 'sum-np'];
 
 /** Which tiles to hide. */
 export function hiddenTiles(tiles: {id: string, value: string}[]) {
-  return tiles.filter((t) => SHOWN_ABOVE.includes(t.id) || !t.value.trim() || t.value.trim() === '--').map((t) => t.id);
+  return tiles.filter((t) => SHOWN_ABOVE.includes(t.id) || !t.value.trim() || t.value.trim() === NONE).map((t) => t.id);
 }
 
 /** Hide them in the page; a tile is the value's parent. */

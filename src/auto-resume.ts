@@ -16,6 +16,7 @@
  */
 
 import { ROLL_WATTS } from './coach.ts';
+import { ran } from './kit/time/clock.ts';
 
 /** Pedaling this long is riding again, not a nudge. */
 export const SURE_MS = 10000;
@@ -90,7 +91,7 @@ export function giveBack(since: number, { samples, stats, coach, laps, workout, 
   let last = since - 1000;
   workout.lastAt = last; // the interval's clock waited since the pause; it picks up where the legs did
   for (const s of back) {
-    const dt = Math.min(Math.max(s.t - last, 0), 5000);
+    const dt = ran(s.t, last);
     last = s.t;
     delete s.held;
     if (workout.plan && !workout.plan.done) s.step = workout.plan.idx; // as app.ts tick marks a ridden second (ride-place.ts)

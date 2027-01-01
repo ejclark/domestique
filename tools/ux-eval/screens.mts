@@ -45,7 +45,7 @@ import { lastRunOf } from '../../src/last-time.ts';
 import * as preflight from '../../src/preflight.ts';
 import * as steps from '../../src/start-steps.ts';
 import { menuHtml } from '../../src/start-pages.ts';
-import { clock } from '../../src/zones.ts';
+import { gone as clock } from '../../src/kit/time/clock.ts';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.ts';
 import { rowHtml, DUO_LABEL, DUO_HEAD } from './group-panel.mts';
 import { createPartner, stepPartner } from '../../src/partner.ts';
