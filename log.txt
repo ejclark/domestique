@@ -1,0 +1,31 @@
+pico 53 s When I walk into the garage garage the screen should already know what I came for. / We could start with the small version and see whether anybody notices. / The numbers look alright to me but the order of them feels strange. / My question is how we know that it's better and not just different. / If
+en-us 57 s We could start with a small version um and see whether anybody know this is / The numbers look right to me, but the order of them feels strange. / My question is how we know that it got better, and not just different. / If the first page is clear clear then the second one almost explains itself / I 
+en-gb+m3 56 s The numbers look right to me, but the order of them feels strange. / My question is how we know that. / It's not better and not just different. / If the first page is clear then the second one almost explains itself. / I will rather have three things that work than tend not nearly do. / The sound co
+en-us+f3 56 s My question is how we know how to get better and how to get different. / In the first page it's clear and the second one one / All know explain itself / I will travel among free things that were done and not nearly too. / The sound comes a little late and that makes me not merman / Let us keep me al
+person 0c40e715 15 s Down. / Eight. / Four. / Go. / Marvin. / No. / Ah. / Right. / Stop. / Tree. / Up.
+person 0cb74144 11 s  / Backward down five go / Left, no, off. / Oh / 1. Right. 6. Stop. / Uh,
+person 0ea0e2f4 11 s Bed. / Down / Go laugh / No. / On right. / Stop. / Two. / Yes.
+person 0fa1e7a9 15 s Bird. / Down. / Go, / Off. / On. / Right. / Stop! / Tree. / Up. / Yes. / Zero.
+person 189cbabe 9 s Down go left no off on / Right, stop. / Oh yes
+person 18f8afd5 11 s you / Down eight. / For. / Go left, no. / Off on / Right. / Stop. / Top two up. / Yes.
+person 1acc97de 11 s Yeah / Down. / Go learn left no off on right / Sakes / Stop. / Yes.
+person 1b4c9b89 14 s you / Down. / Go / Left 9 no / Off. / On. / Right? / Stop up / Yes. / Which was zero.
+person 26b28ea7 8 s you / Down, go. / Left. / 9. No. Off. / Right? / Stop yes
+person 2796ac50 14 s  / Down / Go! / Left / No. / Off / One. / Right, / Stop! / Yes,
+person 27c30960 9 s Down. / Less. / No. / Oh / On. / Morrible. / Stop. / Three. / Up. / Yeah.
+person 2c6d3924 11 s Yeah / Bird / Dog down, left, no, off! / On right, / Stop. / Up. / Yes.
+person 2d82a556 13 s you / Cat. / Down. / Eight. / Go. / Left / No. / Right. / Up / Yes.
+person 370844f7 9 s Down. / Go left off on right Sheila / Stop. / Three. / Yes.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
