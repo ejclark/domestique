@@ -1,0 +1,248 @@
+[
+ {
+  "name": "now-workout-phone",
+  "words": 66,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Starter weights. Sign in Plan Incline Thu, Jan 7 Start The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Incline press 15 lb each 3 10 Curl 12.5 lb each 2 11 Supported row 20 lb each 3 10 Lateral raise 5 lb each 2 16 Overhead triceps 8 lb 2 13 Pull-apart medium 2 18",
+  "errors": []
+ },
+ {
+  "name": "side-workout-phone",
+  "words": 64,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 31,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Incline Start 30 min Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ },
+ {
+  "name": "now-workout-laptop",
+  "words": 114,
+  "smallest": 16.1,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Incline and curls",
+   "Starter weights, not yours yet",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [
+   "Sign in for your own"
+  ],
+  "scroll": true,
+  "text": "Lifting Today, Thursday Incline and curls about 30 min Start Plan and settings Starter weights, not yours yet Sign in for your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves Wed rest",
+  "errors": []
+ },
+ {
+  "name": "side-workout-laptop",
+  "words": 65,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 31,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Incline Start 30 min Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ },
+ {
+  "name": "now-workout-tv",
+  "words": 114,
+  "smallest": 20.2,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "Incline and curls",
+   "Starter weights, not yours yet",
+   "Add the Claude key: ride page, Preflight, Coach's voice.",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [
+   "Sign in for your own"
+  ],
+  "scroll": true,
+  "text": "Lifting Today, Thursday Incline and curls about 30 min Start Plan and settings Starter weights, not yours yet Sign in for your own Gym buddy can't chat Add the Claude key: ride page, Preflight, Coach's voice. Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves Wed rest",
+  "errors": []
+ },
+ {
+  "name": "side-workout-tv",
+  "words": 65,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 31,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Incline Start 30 min Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ },
+ {
+  "name": "now-rest-phone",
+  "words": 65,
+  "smallest": 11.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [
+   "The weights are guesses: set your own, or find them in set 1. Tap a lift to see how.",
+   "Overhead triceps"
+  ],
+  "out": [],
+  "press": 18,
+  "low": [],
+  "scroll": true,
+  "text": "Rest day. Next one tomorrow Plan Incline Start early The weights are guesses: set your own, or find them in set 1. Tap a lift to see how. Incline press 15 lb each 3 10 Curl 12.5 lb each 2 11 Supported row 20 lb each 3 10 Lateral raise 5 lb each 2 16 Overhead triceps 8 lb 2 13 Pull-apart medium 2 18",
+  "errors": []
+ },
+ {
+  "name": "side-rest-phone",
+  "words": 35,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 16,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Rest Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-rest-laptop",
+  "words": 113,
+  "smallest": 16.1,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "A day off between workouts.",
+   "Next: Incline and curls tomorrow, about 30 min.",
+   ": Incline and curls",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Wednesday Rest day A day off between workouts. Next: Incline and curls tomorrow, about 30 min. Start early Incline and curls Plan and settings Gym buddy can't chat Spare day? Do the bonus Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today rest Thu Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves",
+  "errors": []
+ },
+ {
+  "name": "side-rest-laptop",
+  "words": 36,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 16,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Rest Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "now-rest-tv",
+  "words": 113,
+  "smallest": 20.2,
+  "small": [
+   "lb",
+   "lb",
+   "lb"
+  ],
+  "wraps": [
+   "A day off between workouts.",
+   "Next: Incline and curls tomorrow, about 30 min.",
+   ": Incline and curls",
+   "Incline and curls",
+   "Hips and core",
+   "Bench and rows",
+   "Thighs and calves"
+  ],
+  "out": [],
+  "press": 11,
+  "low": [],
+  "scroll": true,
+  "text": "Lifting Today, Wednesday Rest day A day off between workouts. Next: Incline and curls tomorrow, about 30 min. Start early Incline and curls Plan and settings Gym buddy can't chat Spare day? Do the bonus Incline press 15 lb chest 3 8-12 each hand Curl 12.5 lb arms 2 10-12 each hand Supported row 20 lb back 3 8-12 each hand Lateral raise 5 lb shoulders 2 12-20 each hand Overhead triceps 8 lb arms 2 10-15 one dumbbell Pull-apart medium band shoulders 2 15-20 2 of 4 done this week Today rest Thu Incline and curls Fri Hips and core Sat rest Sun rest Mon Bench and rows Tue Thighs and calves",
+  "errors": []
+ },
+ {
+  "name": "side-rest-tv",
+  "words": 36,
+  "smallest": 27.6,
+  "small": [
+   "Progress",
+   "Body",
+   "Gear"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 16,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Today Rest Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ }
+]
