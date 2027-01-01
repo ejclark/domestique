@@ -10,10 +10,10 @@ export const NEAR_MS = 6000;
 export const READ_MS = 20000;
 export const LIST_MS = 9000;
 
-/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded; asks: the coach asks whether this set is over, and the button is the answer by tap @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
+/** @param {{phase: string, hears: boolean, touchedAt: number|null, now: number, open?: boolean}} o open: are the options unfolded; asks: the coach asks whether this set is over, or twice for "ready" with not a sound back, and the button is the answer by tap @returns {{free: boolean, buttons: boolean}} free: the picture may use their room; buttons: are they drawn */
 export function handsFree({ phase, hears, touchedAt, now, open = false, asks = false }) {
   const free = hears && (phase === 'set' || phase === 'rest');
-  return { free, buttons: !free || (asks && phase === 'set') || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
+  return { free, buttons: !free || (asks && free) || (touchedAt !== null && now - touchedAt < (open ? READ_MS : NEAR_MS)) };
 }
 
 /** What can be said now, a few words each; every one of them is a button's name or does what that button does. @param {{phase: string, counting?: boolean, canFix?: boolean}} o @returns {(string|[string, string])[]} a pair: the word, and what it does */

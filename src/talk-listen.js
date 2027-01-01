@@ -146,6 +146,15 @@ export class Listener {
     this.onState('off');
   }
 
+  /** Listen anew: this session may be dead without saying so. What it still held is passed on. */
+  anew() {
+    if (!this.on || !this.rec) return;
+    this.renewed.dead += 1;
+    const { rec } = this;
+    rec.abort?.();
+    rec.onend?.(); // some end only when asked twice; an ended one takes no notice
+  }
+
   /** One recogniser session. */
   begin() {
     if (!this.on) return;

@@ -32,6 +32,10 @@ export const SCENES = {
   silent: { weeks: 5, warm: 'go', deaf: 'silent', sets: 3 }, // the microphone is open and hears nothing, from the first second
   blocked: { weeks: 5, warm: 'go', deaf: 'blocked', sets: 3 },
   mute: { weeks: 5, warm: 'go', mute: true, sets: 2 }, // the phone's voice says nothing
+  dies: { weeks: 5, warm: 'go', at: { '2:set': 'dead' }, sets: 6 }, // it has heard him, and hears nothing from then on; on the laptop he lifts with: { "laptop": true }
+  resting: { weeks: 5, warm: 'go', at: { '1:rest': 'dead' }, sets: 6 },
+  comesBack: { weeks: 5, warm: 'go', at: { '2:set': 'dead', '4:rest': 'back' }, sets: 9 },
+  hushed: { weeks: 5, warm: 'go', at: { '2:set': 'long', '4:set': 'long' }, sets: 6 }, // nothing wrong: he takes two minutes over a set and says nothing
 };
 
 /** What is saved before he starts. weeks 0: a plan begun this week, its two upper days done on the last two evenings. */
@@ -66,7 +70,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
   const saved = savedOf(now, scene), log = [], began = real();
   for (const p of [a, b].filter(Boolean)) {
     const seed = p === a ? Object.entries(saved).map(([k, v]) => `if (!localStorage.getItem('${k}')) localStorage.setItem('${k}', ${JSON.stringify(JSON.stringify(v))});`).join('') : '';
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com'))} if (location.protocol.startsWith('http')) { ${seed} window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); } ${worldSource({ home: h.url, ...(p === a && scene.deaf === 'blocked' && { mic: 'blocked' }) })};` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `${before({ home: h.url, google: 'trial-client' }, h.card('rider@example.com'))} if (location.protocol.startsWith('http')) { ${seed} window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); } ${worldSource({ home: h.url, meter: true, ...(p === a && scene.deaf === 'blocked' && { mic: 'blocked' }) })};` });
   }
   const lifting = async (p) => { await p.go(`${base}strength.html`); await p.waitFor(`document.documentElement.dataset.ready === 'strength' && window.rehearsal`, 'the lifting page', 60000); };
   for (const p of [a, b].filter(Boolean)) {
@@ -135,6 +139,8 @@ async function live(name, scene, { base, cdp, out, shots }) {
     else if (what === 'second') await reload(b ?? a, 'the second screen');
     else if (what === 'silent') { note('PLANTED', 'the mic hears nothing for 50 s'); deaf = true; const was = s.now; troubleOver = () => { if (s.now - was > 50000) { deaf = false; troubleOver = null; note('PLANTED', 'the mic hears again'); } }; }
     else if (what === 'offline') { note('PLANTED', 'the second screen has no signal for 40 s'); down = true; const was = s.now; await b?.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); offlineOver = async () => { if (s.now - was > 40000) { offlineOver = null; down = false; await b?.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); note('PLANTED', 'the second screen has signal again'); } }; }
+    else if (what === 'dead' || what === 'back') { deaf = what === 'dead'; note('PLANTED', deaf ? 'the mic dies' : 'the mic works again'); await a.evaluate(`rehearsal.ear.level = ${deaf ? 0 : 0.01}`); }
+    else if (what === 'long') { note('PLANTED', 'two quiet minutes in one set'); await run(120); }
     else if (what === 'talk') { note('PLANTED', 'he talks about something else for a while'); for (const t of ['my shoulder feels fine today by the way', 'I was thinking we should paint this room some time', 'anyway']) await say(t); }
     else await say(what);
   };
@@ -176,6 +182,7 @@ async function live(name, scene, { base, cdp, out, shots }) {
         m.at = s.now; m.n = (m.n ?? 0) + 1; m.word = word;
         if (m.n <= 2) { await say(word); m.from ??= s.now; return; }
         note('STUCK', `"${word}" twice and nothing; he looks at the screen: ${s.main}; ${s.bar}`);
+        if (s.screen === 'rest') { await a.evaluate(`document.getElementById('live').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`); await tick(250); } // its buttons come with a touch
         await press(id);
       };
       if (/hurting/i.test(s.ask)) { if (t > 1) await answers('no', '#ask-box button'); continue; }
