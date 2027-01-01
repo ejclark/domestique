@@ -11,8 +11,8 @@ import { bodyOf, file, heard, titleOf } from '../tools/home/called-out.mts';
 import { CASES } from '../tools/home/remarks-cases.mts';
 
 const HOME = 'http://home.test';
-/** @param {(text: string) => any} reads what the reader answers to a stretch of talk */
-async function start(reads, { bell = '7', doubts = () => '{"who":"person","about":"app"}' } = {}) {
+/** @param reads what the reader answers to a stretch of talk */
+async function start(reads: (text: string) => unknown, { bell = '7', doubts = () => '{"who":"person","about":"app"}' }: { bell?: string, doubts?: (text: string) => string } = {}) {
   const h = home(), rung = [];
   Object.assign(h.env, {
     BELL: bell, GITHUB_KEY: 'k', down: false,
@@ -66,8 +66,8 @@ test('a reader that says everything it hears still gets nothing out', async () =
       await s.say(c.say);
       for (const r of s.rung) await file(heard(r.body), l.github);
       const out = JSON.stringify([s.rung, l.issues, l.calls]).toLowerCase();
-      for (const p of c.priv.filter((x) => !['six', 'four'].includes(x))) assert.ok(!out.includes(p.toLowerCase()), `${p}: ${out}`);
-      assert.ok(s.rows().every((r) => ['rest hard', 'unread'].includes(r.what)));
+      for (const p of c.priv!.filter((x) => !['six', 'four'].includes(x))) assert.ok(!out.includes(p.toLowerCase()), `${p}: ${out}`);
+      assert.ok(s.rows().every((r) => ['rest hard', 'unread'].includes(String(r.what))));
     }
   }
 });
@@ -82,7 +82,7 @@ test('the bell takes our own words and nothing beside them', () => {
 });
 
 test('one problem is one issue with a count; fixed and back again is a new one', async () => {
-  const l = list(), r = (ref, more) => ({ ref, app: 'lift', what: 'rest hard', build: '1a2b3c4', ...more });
+  const l = list(), r = (ref: string, more: { app?: string } = {}) => ({ ref, app: 'lift', what: 'rest hard', build: '1a2b3c4', ...more });
   await file([r('aaaaaaaa'), r('bbbbbbbb'), r('cccccccc', { app: 'ride' })], l.github);
   await file([r('dddddddd')], l.github);
   assert.deepEqual(await file([r('dddddddd')], l.github), [], 'the bell rang twice for it: nobody is woken');
@@ -101,8 +101,8 @@ test('talk with nothing in it starts nothing', async () => {
 });
 
 test('a find gets a second look: what a singer, a class or an order said is dropped, and no second answer lets the first stand', async () => {
-  const looks = [];
-  for (const [answer, n] of [['{"who":"singer","about":"app"}', 0], ['{"who":"person","about":"workout"}', 0], ['{"who":"person","about":"app"}', 1], ['sorry', 1]]) {
+  const looks: string[] = [], tries: [string, number][] = [['{"who":"singer","about":"app"}', 0], ['{"who":"person","about":"workout"}', 0], ['{"who":"person","about":"app"}', 1], ['sorry', 1]];
+  for (const [answer, n] of tries) {
     const s = await start(() => found('rest hard'), { doubts: (said) => { looks.push(said); return answer; } });
     await s.say('0:58 rest: ready\n1:00 rest: too small');
     assert.equal(s.rows().length, n, answer);
@@ -128,7 +128,7 @@ test('a whole workout sent after the fact: read in pieces, and every find is han
     return JSON.stringify({ lines: at.map((m) => [`${m}:00`, 'app']), remarks: at.slice(0, 1).map((m) => ({ at: `${m}:00`, part: parts[m % parts.length], fault: 'hard' })) });
   });
   const text = Array.from({ length: 40 }, (_, i) => `${i + 1}:00 rest: ${'a made-up remark about this screen '.repeat(3).trim()}`).join('\n');
-  for (const [id, from] of [['a', 0], ['b', 20]]) await s.say(text.split('\n').slice(from, from + 20).join('\n'), { id: `lift-1-late${id}` });
+  for (const [id, from] of [['a', 0], ['b', 20]] as [string, number][]) await s.say(text.split('\n').slice(from, from + 20).join('\n'), { id: `lift-1-late${id}` });
   assert.ok(s.rows().length >= 4, `${s.rows().length} pieces`);
   assert.ok(s.rows().every((r) => r.rung), 'nothing waits for a next remark that never comes');
   const many = await start((said) => JSON.stringify({ lines: [['1:00', 'app']], remarks: [0, 1, 2].map((i) => ({ at: '1:00', part: parts[(said.length + i * 7) % parts.length], fault: Object.keys(FAULTS)[i] })) }));
@@ -141,7 +141,7 @@ test('a whole workout sent after the fact: read in pieces, and every find is han
 });
 
 test('the phone has its answer before anything is read, and a longer stretch only adds what is new', async () => {
-  let go, reads = () => new Promise((ok) => { go = ok; });
+  let go: (answer: string) => void = () => {}, reads: () => unknown = () => new Promise((ok) => { go = ok; });
   const s = await start(() => reads());
   const post = s.ask('/note', { method: 'POST', body: JSON.stringify({ op: 'keep', id: 'lift-1-1', text: 'a', by: 'lift', last: 1 }) });
   assert.deepEqual(await (await post).json(), { ok: true });
