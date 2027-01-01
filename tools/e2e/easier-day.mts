@@ -19,10 +19,17 @@ export const easierDayScenario = {
     const shown = (plan) => p.waitFor(`document.querySelector('.wk-card[data-on="true"]')?.dataset.plan === '${plan}'`, `the ride page on ${plan}`);
     const press = async (sel) => {
       p.doing = `pressing ${sel}`;
-      const at = await p.evaluate(`(() => { const e = document.querySelector('${sel}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return { x, y, free: e.contains(hit), tall: r.height }; })()`);
+      // a person presses what stands still. On Jan 1 a press came to nothing twice in a dozen releases, on a page still coming in; if it does again, it says where it landed
+      await p.evaluate(`document.querySelector('${sel}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      const where = `(() => { const r = document.querySelector('${sel}')?.getBoundingClientRect(); return r ? [r.left, r.top].map(Math.round).join() : ''; })()`;
+      for (let i = 0, was = ''; i < 60; i += 1) { const now = await p.evaluate(where); if (now && now === was) break; was = now; await new Promise((ok) => setTimeout(ok, 120)); }
+      await p.evaluate(`window.landed = ''; document.addEventListener('click', (e) => { window.landed ||= e.target.closest('${sel}') ? 'on it' : (e.target.id || e.target.className || e.target.tagName) + ', and it stands at ' + ${where}; }, { capture: true, once: true })`);
+      const at = await p.evaluate(`(() => { const e = document.querySelector('${sel}'); const r = e.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return { x, y, free: e.contains(hit), tall: r.height }; })()`);
       need(at.free, `something lies over ${sel}`);
       need(at.tall >= 44, `${sel} is ${at.tall} px tall`);
       for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', clickCount: 1 });
+      const landed = await p.evaluate('window.landed').catch(() => undefined); // undefined: the press opened another page
+      need(landed === undefined || landed === 'on it', `the press on ${sel} at ${Math.round(at.x)},${Math.round(at.y)} landed on ${landed || 'nothing'}`);
     };
 
     p.doing = 'opening Today';
