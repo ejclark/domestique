@@ -35,7 +35,7 @@ export function boxes(html) {
   const t = html.replace(/<!--[^]*?-->/g, ''), out = [];
   for (const m of t.matchAll(/<(input|textarea|select)\b((?:"[^"]*"|[^">])*)>(?:([^]*?)<\/\1>)?/g)) {
     const own = m[1] === 'input' ? `<input${m[2]}>` : m[0];
-    const before = t.slice(0, m.index), at = before.lastIndexOf('<label'), inside = at > before.lastIndexOf('</label>');
+    const before = t.slice(0, m.index), at = before.lastIndexOf('<label'), inside = at > before.lastIndexOf('</label>') && !/<(input|select|textarea)\b/.test(before.slice(at)); // a label names the first box in it alone
     const label = inside ? t.slice(at, t.indexOf('</label>', m.index)).replace(own, '').replace(/<(input|select|textarea)\b[^]*$/, '').replace(/<[^>]*>/g, '').trim() : '';
     out.push({ tag: m[1], whole: own, label, is: Object.fromEntries([...m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, v ?? true])) });
   }

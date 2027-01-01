@@ -10,6 +10,7 @@ import { stampAnchor } from './baseline.js';
 import { Coach, DEFAULT_BAND } from './coach.js';
 import { Gauge, bandAt, effortPct, SCALE } from './gauge.js';
 import { holdToRepeat } from './kit/hold/repeat.js';
+import { sayWrong } from './kit/type/field.js';
 import { tracker } from './close-reasons.js';
 import { K } from './saved-keys.js';
 
@@ -227,8 +228,9 @@ export function wireCoachControls(coach, { onChange, onSettle }) {
     $(id).addEventListener('change', () => {
       const low = Number($('band-low').value);
       const high = Number($('band-high').value);
-      if (low > 0 && high > low) coach.setBand(coach.mode, low, high);
-      onChange();
+      if (high > low) coach.setBand(coach.mode, low, high);
+      onChange(); // draws the band that holds: the old one, when these two cross
+      sayWrong($(id), high > low ? null : `The first number has to be the lower one. Still ${coach.low} to ${coach.high}.`);
     });
   }
   $('lthr').addEventListener('change', () => {

@@ -33,6 +33,7 @@ const LIST = {
   cueSec: ['ride-coach:cue-sec', 'setting', 'how often the coach speaks'],
   calMph: ['ride-coach:cal-mph', 'setting', 'speed used to guess speed from power'],
   calWatts: ['ride-coach:cal-watts', 'setting', 'power used to guess speed from power'],
+  wheelMm: ['ride-coach:wheel-mm', 'setting', 'how far the wheel rolls in one turn, for the speed sensor'],
   riderName: ['ride-coach:rider-name', 'setting', 'name on a group ride'],
   weight: ['domestique:weight', 'setting', 'body weight'],
   week: ['domestique:week', 'setting', 'the days and hours of a week'],
