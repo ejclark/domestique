@@ -1,0 +1,16 @@
+a page opened in the gap: FAIL 7096 ms timed out waiting for the service worker, /ride.html?again complete: No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone. Bike coach Menu ; waiting for nothing; tp :1
+a page opened in the gap: FAIL 6544 ms timed out waiting for the service worker, /ride.html?again complete: No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone. Bike coach Menu ; waiting for nothing; idle
+a page opened in the gap: FAIL 6566 ms timed out waiting for the service worker, /ride.html?again complete: No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone. Bike coach Menu ; waiting for nothing; tp :1
+the pause walk, in the gap: FAIL 16664 ms timed out waiting for the service worker, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; ? :67
+met: true
+the pause walk, in the gap: FAIL 16614 ms timed out waiting for the service worker, /ride.html complete: Bike coach Menu Rides beside you. Speaks when it counts. What would you like to do? Set up my bike Put on your heart rat; waiting for nothing; ? :67
+met: true
+the pause walk, as it is: pass 13785 ms 
+the big screen, 7 did not load: 404 http://localhost/favicon.ico 404 http://localhost/docs/picks/2/card.json 404 http://localhost/docs/picks/4/card.json
+the big screen, processor 1x slower: pass 5539 ms 
+the big screen, 7 did not load: 404 http://localhost/favicon.ico 404 http://localhost/docs/picks/2/card.json 404 http://localhost/docs/picks/4/card.json
+the big screen, processor 1x slower: pass 5731 ms 
+the big screen, 7 did not load: 404 http://localhost/favicon.ico 404 http://localhost/docs/picks/2/card.json 404 http://localhost/docs/picks/4/card.json
+the big screen, processor 10x slower: pass 7117 ms 
+the big screen, 10 did not load: 404 http://localhost/favicon.ico 404 http://localhost/docs/picks/2/card.json 404 http://localhost/docs/picks/4/card.json
+the big screen, processor 20x slower: pass 11308 ms 
