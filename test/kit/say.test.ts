@@ -119,7 +119,7 @@ test('a press that lands on a note as it changes by itself was for the one befor
 test('the button says how many wait, in one word more for two; and news behind the one that shows leaves a press on it alone', () => {
   const l = lane(), said = () => l.next.attrs['aria-label']; l.put('voice', 'update'); assert.equal(said(), '1 more note'); l.put('bluetooth'); assert.equal(said(), '2 more notes');
   l.run(SLIP_MS); let stopped = false; l.made.update.textContent = 'other words'; l.put('update');
-  l.box.on.click[0]({ target: l.made.voice, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); assert.equal(stopped, false, 'nothing moved under his finger');
+  (l.box.on as Loose).click[0]({ target: l.made.voice, preventDefault() {}, stopImmediatePropagation() { stopped = true; } }); assert.equal(stopped, false, 'nothing moved under his finger');
 });
 
 test('a note without a place in the order is refused, and every place says why it is there', () => {
