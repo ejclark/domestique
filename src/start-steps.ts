@@ -260,6 +260,7 @@ function setupStart() {
   const store = phone;
   const own = ownNumbers(store);
   body.dataset.entry = entryOf({ choice: store.getItem(ENTRY_KEY), known: knownDevice(store), own: own.power || own.hr });
+  let offer = ''; // the other ride, as it stands on the page
   const line = () => {
     const el = $('go-summary');
     const now = picked();
@@ -271,7 +272,8 @@ function setupStart() {
     $('wk-target').setAttribute('href', `#${t.page}`);
     const other = $('wk-other');
     other.hidden = !now.other;
-    other.innerHTML = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...(now.other.fresh && { 'data-new': '' }) })}` : '';
+    const html = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...(now.other.fresh && { 'data-new': '' }) })}` : '';
+    if (html !== offer) other.innerHTML = offer = html; // the same button swapped for its copy while a finger is on it loses the press
   };
   // The first question's second answer: keep it, and open the setup at the sensors
   const setUp = () => {
