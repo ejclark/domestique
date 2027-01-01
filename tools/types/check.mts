@@ -31,6 +31,8 @@ export async function complaints(dir: string, config = 'tsconfig.json', notes = 
   return out;
 }
 
+/** Mistakes the checker has to stop, each under a note that says so: the one file where such a note is no hole. */
+const LIES = 'test/kit/lies.ts';
 /** Ways to say nothing about a type. Each is a hole that a mistake fits through. */
 const HOLES = /\bany\b(?!\w)|\bLoose\b|@ts-(?:ignore|expect-error|nocheck)/g;
 /** The code without its strings and notes, near enough to count by. @ts- lines are notes, and count. */
@@ -38,7 +40,7 @@ const bare = (t: string) => t.replace(/\/\*[\s\S]*?\*\/|\/\/(?!\s*@ts-).*|'(?:[^
 export const holesIn = (text: string): number => (bare(text).match(HOLES) ?? []).length;
 function holes(dir: string): Map<string, number> {
   const files = execFileSync('git', ['-C', dir, 'ls-files', '--cached', '--others', '--exclude-standard', '*.ts', '*.mts'], { encoding: 'utf8', maxBuffer: 1e9 }).trim().split('\n').filter((f) => existsSync(join(dir, f)));
-  return new Map(files.map((f) => [f, holesIn(readFileSync(join(dir, f), 'utf8'))]));
+  return new Map(files.filter((f) => f !== LIES).map((f) => [f, holesIn(readFileSync(join(dir, f), 'utf8'))]));
 }
 
 /** What is new: the same kind about the same name in the same file, counted, so a line that only moved isn't, nor one whose long type reads a little differently now. A file
