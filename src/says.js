@@ -50,6 +50,7 @@ export function setupSays(doc = globalThis.document, storage = phone) {
   const cue = doc.getElementById('cue-sec');
   if (!list || !cue) return;
   keep(storage, loadSays(storage)); // carried over from the Lab before its picks are written again
+  cue.value = storage?.getItem?.(K.cueSec) ?? cue.value; // the box is filled by app.js, later than this: the switch said off while the cue was on
   const sec = () => Math.max(0, Number(cue.value) || 0);
   let last = sec() || 60; // the time to go back to when it is switched on again
   list.innerHTML = saysHtml({ ...loadSays(storage), minute: sec() > 0 });

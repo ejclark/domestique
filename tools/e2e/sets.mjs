@@ -11,7 +11,7 @@ const MOST_MS = 100000;
 const DINER = { votes: {}, sec: 0 };
 /** Made up, in the shape that versions before this one wrote. */
 const KEPT = {
-  'ride-coach:coach': JSON.stringify({ mode: 'power', bands: { hr: [120, 140], power: [150, 180] }, anchors: { hr: 191, power: 233, lthr: 164 }, anchorsAt: {} }), 'ride-coach:cue-sec': '45', 'ride-coach:plan': 'tempo', 'ride-coach:cal-mph': '18.5', 'ride-coach:cal-watts': '150', 'ride-coach:auto-lap': '{"every":3,"unit":"mi"}',
+  'ride-coach:coach': JSON.stringify({ mode: 'power', bands: { hr: [120, 140], power: [150, 180] }, anchors: { hr: 191, power: 233, lthr: 164 }, anchorsAt: {} }), 'ride-coach:cue-sec': '45', 'ride-coach:plan': 'tempo', 'ride-coach:cal-mph': '18.5', 'ride-coach:cal-watts': '150', 'ride-coach:auto-lap': '3', 'ride-coach:lab': '{"trial":true,"link":true}',
   'domestique:weight': '{"value":70,"unit":"kg"}', 'ride-coach:rider-name': 'Ada', 'ride-coach:says': '{"records":true}', 'domestique:views-added': '["lap"]', 'domestique:week': JSON.stringify({ lift: { days: [1, 4], at: '07:30', weekend: '' }, ride: { days: [2], at: '', weekend: '' }, work: { days: [], from: '', to: '', back: '' }, set: true }),
   'domestique:dinner': JSON.stringify({ v: 1, step: 'never', who: 0, i: 0, solo: false, players: [{ ...DINER, name: 'Ada', never: ['mushrooms'], meat: 'some' }, { ...DINER, name: 'Bo', never: [], meat: 'any' }], picks: null, got: [], sides: {}, touched: false, mood: 'any', time: 'plan', bags: {}, places: [], deals: false, way: 'delivery', spot: 0, crave: null, kind: {}, hot: {}, dip: {} }),
 };
@@ -67,7 +67,8 @@ export const setsScenario = {
       await go(where, at, further);
       for (const [k, v] of Object.entries(before)) { p.doing = `${where}, saved before this version`; const now = await ask('of', k); no(now?.says === v, `${k} was ${v}, and the screen says ${now?.says}`); }
       const groups = new Set();
-      for (const b of await ask('list')) {
+      const here = await ask('list'); no(here.length, 'nothing to type in, set or pick is on the screen');
+      for (const b of here) {
         p.doing = `${where}, "${b.words}"`; met[b.part] = (met[b.part] ?? 0) + 1;
         const was = await ask('of', b.key); if (!no(was, 'went away before it was its turn')) continue;
         if (b.type === 'checkbox') {
@@ -91,7 +92,8 @@ export const setsScenario = {
       p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all');
       if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
       await go(where, at, further); const again = await ask('all');
-      for (const [k, v] of Object.entries(left)) no(again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
+      for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
+        again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
     }
     if (places === PLACES) for (const [part, least] of Object.entries({ number: 9, switch: 8, pick: 30, field: 5, groups: 2 })) if ((met[part] ?? 0) < least) bad.push(`only ${met[part] ?? 0} of ${part} met, ${least} before: does a screen no longer show what it did?`);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
