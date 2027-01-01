@@ -29,4 +29,5 @@ count over seven days was called "this week". Each was right by its own sum.
 ## Consequences
 - The judges stop a second sum written like the old ones, not two screens that ask the right function for different days.
 - When to ease off mid-ride still has two limits: which one is the rider's to choose.
-- The ride page learns last night's sleep when it has read intervals.icu, a moment after it opens. Until then it goes by the last read.
+- The ride page learns last night's sleep when it has read intervals.icu, a moment after it opens. The ride on the screen stays (`holdPick`),
+  and another one that the new nights call for is offered under it, one press away: a choice never changes under somebody's finger.

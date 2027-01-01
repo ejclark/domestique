@@ -81,7 +81,7 @@ export function setupCarry(doc = globalThis.document, storage = phone) {
     globalThis.dispatchEvent?.(new Event('ride-carry')); // the target line under it names the watts it now starts at
   });
   cards.addEventListener('click', () => setTimeout(draw, 0)); // another workout picked
-  globalThis.addEventListener?.('domestique:read', draw); // or another ride for today, by last night's sleep
+  globalThis.addEventListener?.('ride-pick', draw); // or the ride that last night's sleep offers
   new MutationObserver(draw).observe(doc.body, { attributes: true, attributeFilter: ['data-riding'] }); // a ride just ended moves the level
   draw();
 }

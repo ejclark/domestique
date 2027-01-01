@@ -33,7 +33,7 @@ import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 import { isEased, loadComeback } from './comeback.js';
 import { phone } from './saved.js';
-import { ridePick, otherRide, takePick } from './ride-pick.js';
+import { ridePick, otherRide, takePick, holdPick, newPick, takeNew } from './ride-pick.js';
 import { action } from './kit/press/button.js';
 import { K } from './saved-keys.js';
 
@@ -236,10 +236,10 @@ function picked() {
   const num = (id) => Number($(id)?.value);
   const ftp = num('ftp');
   const cb = loadComeback(phone);
-  const { key, picked: last, why } = ridePick(phone);
+  const { key, picked: last, why } = ridePick(phone), fresh = newPick(phone);
   return {
     plan: PLANS[key],
-    other: why && { ...otherRide(last), key: last, why },
+    other: fresh ? { ...otherRide(fresh.key), key: fresh.key, says: `Just in: ${fresh.why}`, fresh: true } : why && { ...otherRide(last), key: last, says: `Picked for today: ${why}` },
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
     ftp,
     maxHr: num('max-hr'),
@@ -263,6 +263,7 @@ const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem
 function setupStart() {
   const at = new URL(location.href);
   if (at.searchParams.has('pick')) history.replaceState(history.state, '', at.pathname + takePick(phone, at.search) + at.hash); // from Today: used once, so a reload leaves a later pick alone
+  holdPick(phone); // last night's sleep may come in while he looks: the ride on the screen stays, and the new one is offered
   renderCards();
   const key = $('wk-key');
   if (key) key.innerHTML = wordsKey();
@@ -282,7 +283,7 @@ function setupStart() {
     $('wk-target').setAttribute('href', `#${t.page}`);
     const other = $('wk-other');
     other.hidden = !now.other;
-    other.innerHTML = now.other ? `<p>Picked for today: ${now.other.why}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key })}` : '';
+    other.innerHTML = now.other ? `<p>${now.other.says}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key, ...(now.other.fresh && { 'data-new': '' }) })}` : '';
   };
   // The first question's second answer: keep it, and open the setup at the sensors
   const setUp = () => {
@@ -304,10 +305,15 @@ function setupStart() {
   if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
   $('wk-other').addEventListener('click', (e) => {
-    const key = e.target.closest?.('[data-other]')?.dataset.other;
-    if (key) cards.querySelector(`[data-plan="${key}"]`).click(); // the same press as on its own card (workout.js)
+    const { other: key, new: fresh } = e.target.closest?.('[data-other]')?.dataset ?? {};
+    if (fresh !== undefined) {
+      takeNew(phone);
+      globalThis.dispatchEvent(new Event('ride-pick')); // workout.js marks its card, carry.js asks about it
+      line();
+    } else if (key) cards.querySelector(`[data-plan="${key}"]`).click(); // the same press as on its own card (workout.js)
   });
   globalThis.addEventListener?.('ride-carry', line);
+  globalThis.addEventListener?.('domestique:read', line); // another ride by last night's sleep: offered, never switched
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');
   const list = more && panel(more, cards, { words: { open: ['Done', ', keep this workout'], shut: ['Change', ' workout'] }, show(open) {

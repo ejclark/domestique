@@ -141,8 +141,8 @@ export class Workout {
     this.strip = $('plan-strip') ? new PlanStrip($('plan-strip')) : null;
     this.wire();
     this.showPicker();
-    // the night's sleep may come in while the page stands open; a ride under way keeps its workout
-    globalThis.addEventListener?.('domestique:read', () => { if (!this.coach) { this.key = ridePick(storage).key; this.showPicker(); } });
+    // he took the ride that last night's sleep offers (start-steps.js); a ride under way keeps its workout
+    globalThis.addEventListener?.('ride-pick', () => { if (!this.coach) { this.key = ridePick(storage).key; this.showPicker(); } });
     globalThis.addEventListener?.('ride-view', () => this.renderStory(false, this.lastLive));
   }
 

@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickRide, ridePick, takePick } from '../../src/ride-pick.js';
+import { holdPick, newPick, pickRide, ridePick, takeNew, takePick } from '../../src/ride-pick.js';
 import { dayCall } from '../../src/readiness.js';
 import { localDay } from '../../src/day.js';
 import { PLANS } from '../../src/plan.js';
@@ -80,4 +80,21 @@ test('with nothing handed to it, the nights are the ones this phone last read', 
   const s = phone({ [K.plan]: 'vo2', [K.icuLast]: { read: { ok: false }, good: { wellness: LOW } } });
   assert.equal(ridePick(s, { now }).key, 'recovery');
   for (const broken of ['{', 'null', '[]']) { s.setItem(K.icuLast, broken); assert.equal(ridePick(s, { now }).key, 'vo2'); }
+});
+
+test('the ride on the ride page stays when last night comes in; the other one is offered, and a press takes it', () => {
+  const s = phone({ [K.plan]: 'vo2', [K.icuLast]: { good: { wellness: FINE } } });
+  holdPick(s, now);
+  assert.equal(newPick(s, now), null, 'nothing new, nothing offered');
+  s.setItem(K.icuLast, JSON.stringify({ good: { wellness: LOW } }));
+  assert.equal(ridePick(s).key, 'vo2', 'it stays');
+  assert.deepEqual(newPick(s, now), { key: 'recovery', picked: 'vo2', why: 'your HRV is low' });
+  assert.equal(ridePick(s, { wellness: LOW, now }).key, 'recovery', 'a page that hands its own nights is asked anew');
+  takeNew(s, now);
+  assert.deepEqual([ridePick(s), newPick(s, now), s.getItem(K.plan)], [{ key: 'recovery', picked: 'vo2', why: 'your HRV is low' }, null, 'vo2'], 'taken, and his own pick is kept');
+  s.setItem(K.icuLast, JSON.stringify({ good: { wellness: FINE } }));
+  assert.equal(ridePick(s).key, 'recovery');
+  assert.deepEqual(newPick(s, now), { key: 'vo2', picked: 'vo2', why: 'your sleep and HRV allow it' }, 'the other way round too');
+  pickRide(s, 'tempo', now);
+  assert.deepEqual([ridePick(s).key, newPick(s, now)], ['tempo', null], 'his own press ends it');
 });

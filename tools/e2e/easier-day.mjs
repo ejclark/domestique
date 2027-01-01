@@ -44,6 +44,18 @@ export const easierDayScenario = {
     await p.go(`${base}ride.html`);
     await shown('vo2');
 
+    p.doing = 'last night coming in while he looks at the ride';
+    await p.evaluate(SEED);
+    await p.evaluate(`sessionStorage.setItem('walk-nights', localStorage.getItem('ride-coach:icu-last')); localStorage.removeItem('ride-coach:icu-last')`);
+    await p.go(`${base}ride.html`);
+    await shown('vo2');
+    await p.evaluate(`localStorage.setItem('ride-coach:icu-last', sessionStorage.getItem('walk-nights')); dispatchEvent(new Event('domestique:read'))`);
+    await p.waitFor(`/Just in: your HRV is low/.test(document.getElementById('wk-other').textContent)`, 'the offer of the easy ride');
+    need((await on()) === 'vo2', 'the ride changed by itself');
+    await press('#wk-other [data-new]');
+    await shown('recovery');
+    await p.waitFor(`/Ride 5 × 3 min VO2 instead/.test(document.getElementById('wk-other').textContent)`, 'the way back to the hard one');
+
     p.doing = 'from Today, in one press';
     await p.evaluate(SEED);
     await p.go(`${base}today.html`);
