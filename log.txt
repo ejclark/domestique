@@ -1,0 +1,63 @@
+the hearing test's files: reader.onnx, tokens.txt, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.wasm, moonshine/moonshine.wasm, moonshine/moonshine.mjs, moonshine/agent-flow.js, moonshine/asset-downloader.js, moonshine/embedding-model.js, moonshine/enums.js, moonshine/errors.js, moonshine/events.js, moonshine/grapheme-to-phonemizer.js, moonshine/index.js, moonshine/intent-recognizer.js, moonshine/mic-transcriber.js, moonshine/microphone-transcriber.js, moonshine/module.js, moonshine/stream.js, moonshine/stt-worker-host.js, moonshine/stt-worker-protocol.js, moonshine/text-to-speech.js, moonshine/transcriber.js, moonshine/tts-worker-host.js, moonshine/tts-worker-protocol.js, moonshine/types.js, moonshine/voice-clone.js
+yes  it waited through every pause of the ramble, 6 s the longest
+yes  and the ramble was as long as it was written
+NO   its own voice in the microphone didn’t stop it
+yes  its own voice wasn’t taken for his
+yes  his voice stopped it
+NO   a "yeah, okay" from him didn’t stop it
+yes  what he said over its voice holds none of its words
+yes  and his own words are there
+yes  it waited through every pause of the ramble, 6 s the longest
+yes  and the ramble was as long as it was written
+NO   its own voice in the microphone didn’t stop it
+yes  its own voice wasn’t taken for his
+yes  his voice stopped it
+yes  a "yeah, okay" from him didn’t stop it
+yes  what he said over its voice holds none of its words
+yes  and his own words are there
+yes  the marks are in the first talk and not in the second
+yes  the silence of 6 s is in it
+yes  no errors 
+{
+ "coin": 1,
+ "ms": {
+  "last word to sent": 1496,
+  "his question to sent": 3546,
+  "cut in to silence": 5170
+ },
+ "sent": [
+  "I keep going back and forth about the garden this year. [2.8 s silence] The bees looked tired and I did not know why. [1.2 s silence] I think we should move them to the SOUTH side of the house. [6.6 s silence] Or maybe, [again] [3.2 s silence] Maybe we leave them where they are for when more week. [1.3 s silence] How do you even move a whole bed of beans? [4.6 s silence] The path needs new stones before the winter comes back, and I am not sure that we have enough of them. [2.0 s silence] Over to you.",
+  "(They started talking before you had finished.)\nI would rather have a place to sit in the evening than more beings. [2.6 s silence] What do you think?",
+  "(They started talking before you had finished.)\nI was talking about the roses by the door, not the bench. Over to you."
+ ]
+}
+{
+ "coin": 0,
+ "ms": {
+  "last word to sent": 1580,
+  "his question to sent": 2796,
+  "cut in to silence": null
+ },
+ "sent": [
+  "I keep going back and forth about the bargain this year. The bees looked tired and I did not know why. I think we should move them to the south side of the house. Or maybe. Maybe we leave them where they are for when more week. How do you even move a whole bed of beans? The path needs new stones before the winter comes back, and I am not sure that we have enough of them. Over to you.",
+  "(They started talking before you had finished.)\nI would rather have the place to sit in the evening than more beings. What do you think?",
+  "(They started talking before you had finished.)\nWait, that is not what I meant. I was talking about the roses by the door, not the bench. Over to you."
+ ]
+}
+
+3 not right
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+(node:2606) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
