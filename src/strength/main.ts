@@ -2070,7 +2070,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
     const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
-    const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
+    const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), before);
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);
     lookedAt = null;

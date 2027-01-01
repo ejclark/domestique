@@ -125,7 +125,7 @@ test('Q: "Way too light!" After one set, 50 is one pick for every set that is le
   assert.deepEqual(byTap.left, byVoice.left, 'by voice and by tap');
   const { s, workout } = byTap;
   s.log.push(...byTap.left.map((weight, k) => ({ kind: 'work', ex: 'db-bench', set: k + 2, reps: 10, weight, rir: 2, load: 'each' })));
-  const next = resolveDay(EASY, { kit, lifts: liftUpdates(workout, nextForWorkout(workout, s.log, kit)) }).items.find((i) => i.ex === 'db-bench');
+  const next = resolveDay(EASY, { kit, lifts: liftUpdates(workout, nextForWorkout(workout, s.log, kit), {}) }).items.find((i) => i.ex === 'db-bench');
   assert.ok(next.weight >= 50, `the next workout starts at ${next.weight}`);
 });
 

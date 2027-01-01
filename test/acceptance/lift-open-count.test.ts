@@ -171,7 +171,7 @@ function finished() {
   const store = new StrengthStore({ getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) });
   const workout = { name: 'Easy', items: [ITEM] }, log = structuredClone(open), session = { startedAt: 5, endedAt: 6e5, log };
   const before = { ...store.lifts }, sum = summarize(workout, log, store.kit, { startedAt: 5, endedAt: 6e5, setsPlanned: 3 });
-  const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit));
+  const next = liftUpdates(workout, nextForWorkout(workout, log, store.kit), {});
   store.addSession({ at: 5, name: 'Easy', reps: sum.reps, setsPlanned: 3, lifts: sessionLifts(sum) }, next, liftDetail(workout, next, session));
   return { store, p: pendingFrom({ session, workout, sum, before, after: store.lifts }) };
 }

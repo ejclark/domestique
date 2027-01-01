@@ -163,9 +163,11 @@ export function nextForWorkout(workout: {items: Loose[]}, log: {kind: string, ex
  * on every day it appears): weight and target reps moved on, no longer
  * guesses, and any ceiling rung taken (a widened top, tempo, added sets).
  * A move to a harder variant leaves a pointer (to) on the old lift and
- * starts the new one at a guess, the day's own range, normal tempo.
+ * starts the new one at a guess, the day's own range, normal tempo; one
+ * that has a weight of its own already goes on from that.
+ * @param lifts the numbers he has for every lift as the workout ends
  * */
-export function liftUpdates(workout, next): Record<string, Loose> {
+export function liftUpdates(workout, next, lifts: Record<string, {weight?: number, guess?: boolean}>): Record<string, Loose> {
   const out: Loose = {};
   workout.items.forEach((it, k) => {
     const n = next[k];
@@ -177,7 +179,8 @@ export function liftUpdates(workout, next): Record<string, Loose> {
     if (n.stage === 'set') keep.addSets = (it.addSets ?? 0) + 1;
     if (n.stage === 'harder') {
       out[it.ex] = { ...keep, weight: n.from, to: n.to };
-      out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' };
+      const his = out[n.to] ?? lifts[n.to]; // done today too, or before
+      if (!his?.weight || his.guess) out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' };
       return;
     }
     out[it.ex] = keep;
