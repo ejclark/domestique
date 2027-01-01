@@ -67,7 +67,7 @@ Where you are: Live ride, Focus view, you have just stopped at a red light. This
 
 What the phone screen shows: open this image and look at it: /home/runner/work/domestique/domestique/pixel-out/live-11-day.png
 What you just heard from the voice coach:
-- "Stopped. The workout's on hold until you roll." (12 s ago)
+- "Stopped. On hold until you pedal." (12 s ago)
 
 Your question: I stopped at a red light. Is the ride clock still counting, and does the workout keep going without me?
 
