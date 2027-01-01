@@ -1,0 +1,4 @@
+FAIL  think out loud, to the one question  16723 ms  it shows which talk it was before he has judged; 1 did not load, first 404 http://127.0.0.1:43595/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":30369,"results":[{"name":"think out loud, to the one question","device":"pixel6","ok":false,"ms":16723,"why":"it shows which talk it was before he has judged; 1 did not load, first 404 http://127.0.0.1:43595/favicon.ico","errors":[]}]}
+(node:2618) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
