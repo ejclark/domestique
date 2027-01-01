@@ -114,6 +114,15 @@ export function putOn(session, ex, lb, kit, { tap = false }: { tap?: boolean } =
     .map((x) => (x.ex !== ex ? x : x.fixed ? { ...x, full: x.full ?? x.weight, weight: Math.min(x.full ?? x.weight, lb) } : { ...x, told: back ? day.told ?? false : true })); // limits.ts cameFrom
 }
 
+/** The workout is laid out anew before its first set ("What do you usually lift?" is answered): a weight they said meanwhile stays, and what was heard beside it. @param answered a lift they just named in the answer itself goes by that */
+export function keepTheirs(session, was: {ex: string, kind: string, weight: number, told?: boolean, stays?: boolean, doubt?: boolean}[], answered: Record<string, number>, kit) {
+  for (const s of new Map(was.filter((x) => x.kind === 'work' && x.told && !(x.ex in answered)).map((x) => [x.ex, x] as const)).values()) {
+    putOn(session, s.ex, s.weight, kit);
+    if (s.stays) session.stays(s.ex);
+    if (s.doubt) session.doubt(s.ex);
+  }
+}
+
 /** At the same weight never more than the plan asks; at another, what the set says, else the plan's own reps. More than a step up the set says little: the low end of the plan then, as by voice, and the next set tells. */
 function aimAt(row, step, weight, kit = null) {
   const n = repsAt(row, weight);

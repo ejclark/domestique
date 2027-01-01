@@ -53,7 +53,7 @@ import { MOVE_WORDS, moveNow, moveUnder, movesFor, skipMove, tickMove } from './
 import { holdLine } from './hold-line.ts';
 import { summarize, sessionLifts, plannedLifts } from './summary.ts';
 import { heldToday, lastDone, nextForWorkout, liftUpdates } from './progression.ts';
-import { comingAim, loadAim } from './next-load.ts';
+import { comingAim, keepTheirs, loadAim } from './next-load.ts';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.ts';
 import { historyOf } from './limits.ts';
 import { Limits } from './limits-live.ts';
@@ -871,7 +871,7 @@ const keep = () => run && !run.demo && !run.follows && keepOpen(phone, { ...run,
 /** The coach's check before the first set (buddy-commands.ts checked): the workout is laid out again around the answer. */
 function checkFor(session) {
   let easy = false;
-  const again = () => {
+  const again = (answered: Record<string, number> = {}) => {
     vm = view();
     if (session.phase !== 'ready' || run?.session !== session) return;
     const day = run.hurt ? run.hurt.fit(vm.workout) : vm.workout; // what hurts still counts
@@ -879,13 +879,15 @@ function checkFor(session) {
     run.swapped = back.swapped;
     run.workout = easy ? goEasy(back.workout) : back.workout;
     run.limits.plan(run.workout);
+    const was = session.steps;
     session.steps = stepsFor(run.workout, run.kit);
+    keepTheirs(session, was, answered, run.kit);
     draw();
   };
   return {
     again,
     asks: asksUsual(vm.workout, store.data.usual) || asksAgain(vm.workout, store.data.usual, store.sessions, Date.now()),
-    onUsual: (weights) => { const said = { ...run?.picks, ...weights }; store.setUsual({ ...store.data.usual?.weights, ...said }, Date.now(), said); again(); },
+    onUsual: (weights) => { const said = { ...run?.picks, ...weights }; store.setUsual({ ...store.data.usual?.weights, ...said }, Date.now(), said); again(said); },
     picking: () => Object.keys(run?.picks ?? {}).length > 0,
     onEasy: () => { easy = true; again(); },
     onEffort: (closer) => {
