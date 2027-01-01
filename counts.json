@@ -1,0 +1,70 @@
+[
+ {
+  "name": "side-workout-phone",
+  "words": 64,
+  "smallest": 12.5,
+  "small": [
+   "lb each",
+   "lb each",
+   "lb each"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 31,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Incline Start 30 min Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Incline press 3 10 15 lb each Curl 2 11 12.5 lb each Supported row 3 10 20 lb each Lateral raise 2 16 5 lb each Overhead triceps 2 13 8 lb Pull-apart 2 18 medium band",
+  "errors": []
+ },
+ {
+  "name": "side-rest-phone",
+  "words": 35,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 16,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Rest Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Add a workout Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ },
+ {
+  "name": "side-easy-phone",
+  "words": 57,
+  "smallest": 12.5,
+  "small": [
+   "no weight",
+   "lb each",
+   "lb"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 28,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Easy Start 34 min Starter weights. Sign in Wed Easy Thu Rest Fri Rest Sat Rest Sun Rest Mon Bench Tue Thighs Squat 3 13 no weight Bench press 3 10 20 lb each One-arm row 2 10 15 lb Incline press 3 10 15 lb each Curl 2 13 8 lb each",
+  "errors": []
+ },
+ {
+  "name": "side-finished-phone",
+  "words": 34,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 16,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body Gear Plan Thighs Starter weights. Sign in Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Want more? Incline 30 min Easy 34 min Bonus 18 min",
+  "errors": []
+ }
+]

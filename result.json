@@ -1,0 +1,18 @@
+{
+ "ask": [
+  "tools/lifting-calm/shoot.mts",
+  "--out",
+  "{out}",
+  "--only",
+  "side",
+  "--size",
+  "phone",
+  "--states",
+  "workout,rest,easy,finished",
+  "--line",
+  "Starter weights. Sign in"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 11
+}
