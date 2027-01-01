@@ -33,7 +33,7 @@ export const THINGS = `(() => {
   const put = (sort, e, more) => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; took.add(e); out.push({ sort, tag: e.tagName.toLowerCase(), cls: cls(e), id: e.id, up: up(e), say: flat(e.innerText ?? e.textContent).slice(0, 60), box: [r.x, r.y, r.width, r.height].map(Math.round), ...more(e, r) }); };
   for (const e of document.querySelectorAll('[data-part]:not([role=button])')) if (part(e) === e && !part(e.parentElement) && seen(e)) put('part', e, (n) => ({ part: n.dataset.part, ...(n.matches(CTL) && { name: name(n), act: act(n) }) }));
   for (const e of document.querySelectorAll(CTL)) if (!part(e) && !theirs(e) && seen(e) && !hushed(e)) put('control', e, (n, r) => ({ look: [...looks(n, r), ['small', 'low', 'tall', 'big'][step(r.height, [24, 44, 72])], ...(n.querySelector('svg, img, canvas') ? ['drawn'] : [])].join(' '), role: n.getAttribute('role') ?? '', name: name(n), act: act(n), ...(n.disabled && { dead: 1 }) }));
-  const inCtl = (e) => e.closest(CTL);
+  const inCtl = (e) => e.closest(CTL + ', label.opt'); /* the face of a pick (src/kit/pick) is its input's */
   const NUM = /^[\\u2212+~\\u2248<>\\u00b1-]?\\s?\\d[\\d.,:]*(\\s?[\\u2013/\\u00d7-]\\s?\\d[\\d.,:]*)?\\s?(W|[a-z%\\u00b0]{1,5})?$/;
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = words.nextNode(); n; n = words.nextNode()) {
