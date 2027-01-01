@@ -19,7 +19,7 @@ export const PRESSED = [
 const DOORS = `(() => { if (!location.protocol.startsWith('http')) return; window.__sent = [];
   addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); /* a press may start a ride, and a ride asks "Leave site?": nobody answers, and the browser hangs (Dec 31, twice; Hold met it too) */
   window.confirm = () => true; window.alert = () => {}; window.prompt = () => null; const gone = (what) => async () => { window.__sent.push(what); };
-  for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+  localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) localStorage.setItem(k, v); /* here, before the page reads it: after, dinner went on where the last press had left it */
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: gone('copied'), write: gone('copied') } }); navigator.share = gone('shared'); navigator.canShare = () => true;
   const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) window.__sent.push('a file'); else click.call(this); };
   const ask = window.fetch; window.fetch = (u, o) => (new URL(u?.url ?? u, location.href).origin === location.origin ? ask(u, o) : Promise.resolve(new Response('{}', { status: 401 })));
@@ -64,7 +64,7 @@ export const pressesScenario = {
       const open = async () => {
         if ((await p.evaluate('window.__old = 1, location.href')).split('#')[0] === url.split('#')[0]) { await p.evaluate(`history.replaceState(null, '', ${JSON.stringify(url)})`); await p.send('Page.reload'); } else await p.go(url);
         await p.waitFor(`!window.__old && document.readyState === 'complete' && document.querySelectorAll('button').length > 0`, where); await wait(400);
-        await p.evaluate(`localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) localStorage.setItem(k, v); ${further} ${plant ?? ''}; ${EYES}`); await wait(100);
+        await p.evaluate(`${further} ${plant ?? ''}; ${EYES}`); await wait(100);
       };
       await open();
       let used = false; // a press that changed what is kept, or went somewhere, gets the next one a fresh page; the rest save a load
