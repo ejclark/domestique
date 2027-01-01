@@ -1,32 +1,32 @@
 {
-  "before": "4bc779197c936ee8d917bb5f312f3703a7a93400",
-  "after": "cfe04c3444642c6691c257f16db5de4cd2a12f3d",
-  "paths": 25,
+  "before": "f55d5238712ce45c71fc32f2666f925dee30165b",
+  "after": "dca8f771cd6b8f1d7ab87001ccfaffbaf3ad46c7",
+  "paths": 30,
   "kinds": {
     "visual": true,
     "voice": false,
     "numbers": false,
     "other": [
       ".github/workflows/build-site.sh",
-      ".gitignore",
-      "docs/adr/0135-two-microphones-side-by-side.md",
-      "docs/lessons/worker-served-by-its-own-address.md",
+      "docs/adr/0151-thinking-out-loud-and-a-coin-for-the-marks.md",
+      "docs/e2e.md",
+      "docs/lessons/a-pause-of-six-seconds-was-one-and-a-half.md",
+      "docs/lessons/an-answer-of-two-seconds-was-looked-for-every-fifth.md",
+      "how-said-talk.html",
+      "package.json",
+      "test/how-said-talk.test.js",
+      "test/local/laptop.test.js",
       "test/ship/e2e.test.js",
       "test/two-mics.test.js",
       "tools/critic/screens.json",
       "tools/e2e/run.mjs",
-      "tools/e2e/times.json",
-      "tools/hear/fetch.mjs",
-      "tools/hear/two-mics.mjs",
-      "tools/hear/two-real.mjs",
-      "tools/mic/orders.mjs",
-      "tools/mic/run.mjs",
+      "tools/hear/talk-again.mjs",
+      "tools/hear/talk-real.mjs",
+      "tools/hear/talk.mjs",
+      "tools/local/serve.mjs",
+      "tools/local/talk.mjs",
       "tools/smoke/pages.mjs",
-      "tools/weight/check.mjs",
-      "tools/weight/list.mjs",
-      "two-mics-sw.js",
-      "two-mics-worker.js",
-      "two-mics.html"
+      "two-mics-sw.js"
     ]
   },
   "themes": [
@@ -34,8 +34,8 @@
     "night"
   ],
   "ms": {
-    "screens": 181018,
-    "total": 183185
+    "screens": 239724,
+    "total": 241907
   },
   "skipped": [],
   "screens": [
@@ -196,10 +196,15 @@
       "screen": "demo-warmup",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 5185,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-effort",
@@ -214,10 +219,15 @@
       "screen": "demo-effort",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 5687,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "demo-end",
@@ -232,10 +242,15 @@
       "screen": "demo-end",
       "theme": "night",
       "kept": false,
-      "changed": 0,
+      "changed": 4109,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 79,
+        "y0": 93,
+        "x1": 1019,
+        "y1": 2323
+      }
     },
     {
       "screen": "workout",
