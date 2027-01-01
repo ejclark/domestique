@@ -1,5 +1,5 @@
 /*
- * Each ride view shows only what answers its question (src/view-charters.js).
+ * Each ride view shows only what answers its question (src/view-charters.ts).
  * Workout and Data share the scrolling layout (body[data-view="all"]);
  * body[data-lens] says which one is up. Colours are theme tokens only.
  */

@@ -1,9 +1,9 @@
-/* The first screen of a phone held upright: today's lifts are the page (Eric, Dec 29: "way to much text on the main page, before users can see the thumbnails"; ADR 0123; src/strength/front.js).
+/* The first screen of a phone held upright: today's lifts are the page (Eric, Dec 29: "way to much text on the main page, before users can see the thumbnails"; ADR 0123; src/strength/front.ts).
    All lifts: what is done together stands together, each with its picture, its name and its weight. One large (#pick[data-one]): he has the screen, the others one row under him. Start and the
    microphone's switch keep one place in both, under the thumb. All that is needed sometimes stands under it, in the page's own parts. A laptop, a TV and a phone on its side: not a line of this. */
 .st-front, .st-front-week, .st-front-why, .st-plan-row { display: none; }
 
-/* A picture framed by the whole rep (rep-box.js): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
+/* A picture framed by the whole rep (rep-box.ts): --l --t --r --b is where he is in it, --low the lowest thing that moves, --clear what words cover at the foot of its place */
 .st-lift .st-rep { position: absolute; inset: 0; place-self: stretch; aspect-ratio: auto; overflow: hidden; container-type: size; }
 .st-lift .st-rep > :is(img, lift-loop) { --free: calc(100cqh - var(--clear, 0px)); --side: min((100cqw - 10px) / (var(--r) - var(--l)), (var(--free) - 10px) / (var(--low) - var(--t)));
   position: absolute; inset: auto; width: var(--side); height: var(--side); max-width: none; border-radius: 0; object-fit: fill;

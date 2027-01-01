@@ -13,18 +13,18 @@ holds up badly from one person to the next.
 
 ## Decision
 - **A mark says what was heard, never a feeling**: a silence and its length, a word leaned on (with what stood out: louder, higher, longer), a faster or slower stretch, a
-  word said twice. All of it is measured from the sound (`src/how-said.js`), none of it guessed by a model.
+  word said twice. All of it is measured from the sound (`src/how-said.ts`), none of it guessed by a model.
 - **Against his own usual in the same talk.** A loud voice isn't loud all the time. A word counts as leaned on only when two of the three stand out.
-- **Missing beats false.** The cuts are set on talk with known answers (`tools/hear/said-talks.mjs`) so that a mark is rarely wrong. A kind that can't be told well enough is left out.
+- **Missing beats false.** The cuts are set on talk with known answers (`tools/hear/said-talks.mts`) so that a mark is rarely wrong. A kind that can't be told well enough is left out.
 - **A second, small reader tells when each word was said.** The engine's own word times are wrong while it streams (Jan 1: twelve words of a line at one moment, a
-  silence inside a word), so the reader of 0119 hears the same sound in a second worker (`two-mics-reader.js`), and the engine's words are laid along what it heard
-  (`src/word-times.js`). 61 MB more, from our own site, and about 4% of the time of the talk.
+  silence inside a word), so the reader of 0119 hears the same sound in a second worker (`two-mics-reader.ts`), and the engine's words are laid along what it heard
+  (`src/word-times.ts`). 61 MB more, from our own site, and about 4% of the time of the talk.
 - **The page always shows that he is heard**: a bar, the microphone's name, and a banner with two tones when no sound comes for four seconds. He lost six minutes to a
   muted microphone in another app that day.
 - **Each mark is in plain words on the screen**, no signs to learn, and one press says that it isn't true.
 - **His sound stays in the page's memory** and goes when it closes. Words leave only by his own copy.
 - **The microphone is opened without automatic gain**, which would even out the very thing that is measured.
-- **The helper of 0140 serves it too**, registered a second time for this page's own address. The store and the helper's start moved to `src/page-store.js`, which both pages use.
+- **The helper of 0140 serves it too**, registered a second time for this page's own address. The store and the helper's start moved to `src/page-store.ts`, which both pages use.
 - It is reached by its address, and by one line on the page with two microphones.
 
 ## Rejected

@@ -1,4 +1,4 @@
-/* Overview, Power, Heart rate, Dial and Riders (src/cluster-views.js): one screen each in the one-screen layout. The page's own layout
+/* Overview, Power, Heart rate, Dial and Riders (src/cluster-views.ts): one screen each in the one-screen layout. The page's own layout
    gives them the room left above the controls, so Pause and Stop stay clear the moment the page changes height (Chrome's
    address bar); sized by the script once a second, they sat under the coach's strip until its next turn (F-87).
    The open cluster gives up height first; on a page too short for 240 px the view scrolls (talk.css). */

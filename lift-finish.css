@@ -1,4 +1,4 @@
-/* The workout stops (src/strength/still-ui.js) and the workout is over (src/strength/summary-ui.js), in the lifting page's language: strength.css.
+/* The workout stops (src/strength/still-ui.ts) and the workout is over (src/strength/summary-ui.ts), in the lifting page's language: strength.css.
    (finish.css is the ride's.) Lime = good work and the button to press first, cyan = what next time brings, amber = lost, or lighter next time. */
 
 /* ---------- it stops: paused, "End here?", a workout left open ---------- */
@@ -143,7 +143,7 @@ body.st-lift:has(#summary:not([hidden])):has(.st-buddy:not([hidden])) > :is(p[da
   .st-lift #summary > #again:has(+ #sum-copy:not([hidden])) { display: inline-block; width: calc(50% - 7px); margin-right: 8px; vertical-align: bottom; }
 }
 
-/* "Don't count this workout" (src/strength/not-counted.js): on the finish page, on a workout still open, and by the last ones under Your progress. */
+/* "Don't count this workout" (src/strength/not-counted.ts): on the finish page, on a workout still open, and by the last ones under Your progress. */
 .st-not-said { grid-column: 1 / -1; margin: 6px 0 0; font: 600 17px/1.35 var(--font-text); text-align: center; text-wrap: balance; }
 .st-not-said:empty { display: none; }
 #summary[data-not="true"] > .st-saved:not([data-failed="true"]) { display: none; } /* the line above says what is kept */

@@ -25,10 +25,10 @@ it. And then like write it over with a new ride".
 
 ## Decision
 - **A ride is open until the rider says what becomes of it.** Stop, or opening the app on a ride a closed page left, shows
-  one screen (`src/finish.js`): the time over the ride's shape, three numbers, and Save ride, Resume, Discard. Start can't be
+  one screen (`src/finish.ts`): the time over the ride's shape, three numbers, and Save ride, Resume, Discard. Start can't be
   tapped over an open ride, and it waits however long he's away.
 - **Save keeps it, whatever its length.** Only then does it reach Past rides, records, averages and "last time"
-  (`src/ride-keep.js`), so hopping in and out touches nothing.
+  (`src/ride-keep.ts`), so hopping in and out touches nothing.
 - **Discard deletes it.** The log is only written over when the next ride starts, so Undo works until then.
 - **Resume** in the same page carries on the workout step, laps and totals.
 - If saving a kept ride fails, the app says so, the log stays, and it is filed the next time the app opens. Start sets
@@ -45,7 +45,7 @@ it. And then like write it over with a new ride".
 - A ride is on this phone only, in one place, until Save. That is where it was before; what changed is that nothing writes
   over it.
 - After the page closed, Resume and Save know the ride but not the workout it followed: it goes on as a free ride. Next. (Resume since Dec 22, ADR 0052; Save since
-  Dec 26: the log's own place, laps and totals give the workout, its intervals and the time on target back, `workoutOf` in `src/ride-place.js`.)
+  Dec 26: the log's own place, laps and totals give the workout, its intervals and the time on target back, `workoutOf` in `src/ride-place.ts`.)
 - Undo lasts until the next start or until the page closes; after a reload, Past rides can put the ride back for a week.
 - Records his earliest pilots set stay until he discards the rides that set them.
 - Later, when he wants comparisons: match Past rides to his Garmin rides by time and show the pair as one.
@@ -67,7 +67,7 @@ tap started another; and a ride left unanswered opens with a big Resume each tim
   the foot of its summary. In IndexedDB, not localStorage, whose 5 MB the ride under way needs: at most 75 KB beside some 700 KB of
   readings for 90 minutes. Settings' delete leaves those copies, and the page says so; Discard takes them.
 - **One ride, one report** (Dec 22): a ride picked up after an update, a closed page or a stop goes on in its own session of the
-  report (`goOn` in `src/talk-log.js`), and Copy report is on the finish screen after a reload too, before Save or Resume.
+  report (`goOn` in `src/talk-log.ts`), and Copy report is on the finish screen after a reload too, before Save or Resume.
 - **One tap, Undo in its place.** The row stays where it was. A week long the ride is under "Discarded (n)", then it leaves the
   phone. A week is our pick. A ride discarded at the finish goes there too, so a closed page no longer ends its Undo.
 - **What it set goes with it.** Averages, trends, "last time" and the list read only kept rides. A best goes back to the best of

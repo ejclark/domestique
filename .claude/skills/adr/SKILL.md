@@ -11,7 +11,7 @@ commit without one.
 
 ## When
 In the push that makes the call. Structural, as kit-check reads it: touches
-`.github/workflows/`, `src/*state*.js` or `package.json`, adds a top-level
+`.github/workflows/`, `src/*state*.ts` or `package.json`, adds a top-level
 folder or `.html` page, or carries a `Structural: yes` trailer. Also any call
 a later builder would otherwise undo by accident (a data source, a test
 method, who owns what). Routine edits to those paths: `Structural: no`.

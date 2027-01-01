@@ -9,11 +9,11 @@ lab to generate features." Eleven experiments had piled up in two days, none
 with a verdict or a test that would end it.
 
 ## Decision
-An experiment leaves the lab by one of two doors (src/lab.js): GRADUATED
+An experiment leaves the lab by one of two doors (src/lab.ts): GRADUATED
 (always on, switch gone) or RETIRED (always off, switch gone, code kept until
 a cleanup). Every experiment still in the lab names its `exit`, shown under
 its switch as "Joins the app when ...". At most 7 may wait for a verdict
-(test/acceptance/lab-exits.test.js), so new experiments force old ones out.
+(test/acceptance/lab-exits.test.ts), so new experiments force old ones out.
 
 ## First verdicts (Dec 20)
 | Experiment | Verdict | Why |

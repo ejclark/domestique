@@ -1,4 +1,4 @@
-/* A paused ride, said the same way on every ride view (src/paused.js, ADR 0060; Eric, Dec 23: "we should be able to clearly
+/* A paused ride, said the same way on every ride view (src/paused.ts, ADR 0060; Eric, Dec 23: "we should be able to clearly
    tell"). Until then most views said it only by the word Resume. */
 /* 1. The sign: one solid slab on top of the ride bar and one piece with it, the page's own light turned over (dark by day,
    light by night). It stands where the thumb just pressed. Its room comes out of the drawing's foot, as the coach's strip

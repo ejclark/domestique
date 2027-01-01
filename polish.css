@@ -2,7 +2,7 @@
  * Polish: small layout fixes from the UI audit of Dec 20, 2026, kept in one
  * sheet so each owner's sheet stays theirs. Every rule names the screen and
  * what it fixed; fold a rule into its owner's sheet when that file is next
- * touched. Colours are theme tokens only (test/acceptance/col.test.js).
+ * touched. Colours are theme tokens only (test/acceptance/col.test.ts).
  */
 
 /* Ride, step header: a number never splits from its unit or range ("212–" / "240 W") */

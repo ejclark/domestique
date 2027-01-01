@@ -11,7 +11,7 @@ merges came within two hours of being opened. Closing the 32 by hand woke the ol
 
 ## Decision
 - **A release stops until its text says of every draft it takes in `Closes #12`, or `Stays open: #12, why`.** Job `inside` in `deploy.yml`,
-  `tools/ci/inside.mjs`. A draft is only told, and its green then isn't called `test` (ADR 0110), so it can't be carried into a merge.
+  `tools/ci/inside.mts`. A draft is only told, and its green then isn't called `test` (ADR 0110), so it can't be carried into a merge.
   A run started by hand has no text to read, and is held as well.
 - **GitHub closes them.** A closing word before another pull request's number closes that one with the merge
   (docs.github.com, "Linking a pull request to an issue"). One event each, no comment, nothing of ours that writes.
@@ -35,7 +35,7 @@ merges came within two hours of being opened. Closing the 32 by hand woke the ol
   it has left (134 was, at 100%, with two fixes gone): a loss is seen only in the release that makes it.
 
 ## Check
-`test/ship/inside.test.js`: a small history with a draft copied in, one merged in, a half, a next step, one live before and one the join
+`test/ship/inside.test.ts`: a small history with a draft copied in, one merged in, a half, a next step, one live before and one the join
 dropped, one that mostly moved old lines; then the whole command with a stand-in for GitHub. Replayed on 55 releases from Dec 24 to 29 against the drafts open at each: it named 19 as taken in,
 at 90 to 100%, and none of them ever went out by itself later. Two more had been joined and lost most of their new lines (94 and 102, both in
 one join on Dec 27). One of the 19 was an experiment that nearly all came from elsewhere (166): that is what `Stays open` is for.

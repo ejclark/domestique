@@ -1,0 +1,98 @@
+/**
+ * The week on its own screen (strength.html#week) and as the strip on the start screen: a card a day with the lift it opens
+ * with, a day off kept narrow, a missed one struck through beside the day it moved to. A tap puts that workout behind Start;
+ * it starts nothing. Words: week-view.ts. Also the way a screen of this kind opens and closes, which Plan settings shares.
+ */
+import { stillPic } from './stills.ts';
+import { moveFor } from './technique.ts';
+import { go, here, leave, onPlace } from './places.ts';
+import { mark } from '../marks.ts';
+
+const $ = (id) => document.getElementById(id);
+export const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter((k) => k != null));
+  return n;
+};
+
+/**
+ * A screen with its own place in the address (places.ts), so the browser's Back closes it, a refresh keeps it and it can be bookmarked.
+ * @param o
+ *   from: the buttons that open it; close: those that close it
+ */
+export function wireSheet({ id, hash, from = [], close: out = [`${id.replace('-panel', '')}-close`], canOpen, onShow = () => {}, onHide = () => {}, onChange = () => {} }: {id: string, hash: string, from?: string[], close?: string[], canOpen: () => boolean, onShow?: () => void, onHide?: () => void, onChange?: () => void}) {
+  const sheet = $(id);
+  function show() {
+    if (!canOpen() || !sheet.hidden) return;
+    for (const x of ['pick', 'tech', 'summary']) $(x).hidden = true; // the other screens like this one hide themselves
+    sheet.hidden = false;
+    onShow();
+    onChange();
+    globalThis.scrollTo?.(0, 0);
+  }
+  function hide() {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    onHide();
+    if (here()) return; // on to another screen, which shows itself
+    $('pick').hidden = false;
+    onChange();
+    globalThis.scrollTo?.(0, 0); // and from there to where it was left (places.ts)
+  }
+  const look = () => (here() === hash ? show() : hide());
+  const open = () => go(hash);
+  /** @param o up: to the top of the start screen, where Start is */
+  function close({ up = false }: {up?: boolean} = {}) {
+    if (!sheet.hidden) leave({ up });
+  }
+  for (const b of from) $(b).addEventListener('click', open);
+  for (const b of out) $(b).addEventListener('click', () => close());
+  onPlace(look);
+  return { open, close };
+}
+
+/** A lift as a small still, the same picture as in the day's list. */
+export function stillOf(ex, className) {
+  const move = moveFor(ex);
+  return el('span', { className, innerHTML: move ? stillPic(move) : '' });
+}
+const words = (className, textContent) => (textContent ? el('span', { className, textContent }) : null);
+
+/** One column: a card to press, or a day with nothing to press. */
+function column(c, onPick, pictures) {
+  const press = ['day', 'extra'].includes(c.kind);
+  const n = el(press ? 'button' : 'span', { className: 'st-wk' },
+    words('st-wk-when', c.when), c.state === 'done' ? el('span', { className: 'st-wk-state' }, 'done', mark('done')) : words('st-wk-state', c.state), words('st-wk-name', c.name),
+    press && pictures ? stillOf(c.ex, 'st-wk-pic') : null,
+    c.lifts ? el('span', { className: 'st-wk-lifts' }, ...c.lifts.map((l) => el('span', { textContent: l }))) : null,
+    words('st-wk-line', c.line), words('st-wk-min', c.minutes), words('st-wk-act', c.act));
+  Object.assign(n.dataset, { kind: c.kind, done: String(Boolean(c.done || c.kind === 'did')), now: String(Boolean(c.now)) });
+  if (!press) return n;
+  n.type = 'button';
+  n.setAttribute('aria-pressed', String(c.on));
+  n.addEventListener('click', () => onPick(c.id));
+  return n;
+}
+
+/** The week's screen. The drawings wait until somebody looks. @param w render.ts programView().weekScreen */
+export function drawWeek(w: Loose, onPick: (id: string) => void) {
+  const pictures = !$('week-panel').hidden;
+  $('week-title').textContent = w.title;
+  $('week-line').textContent = w.sub;
+  Object.assign($('week').dataset, { calendar: String(w.calendar), narrow: String(w.columns.filter((c) => c.kind === 'day').length > 4) });
+  $('week').replaceChildren(...w.columns.map((c) => column(c, onPick, pictures)), el('span', { className: 'st-wk-break' }), el('span', { className: 'st-sub st-wk-outside', textContent: w.outside }), ...w.extras.map((x) => column(x, onPick, pictures)));
+  $('week-rule').textContent = w.rule;
+  $('week-change').textContent = w.change;
+}
+
+/** Seven days from today on the start screen, today outlined (week-plan.ts nextSeven); a missed day has its own note. A press opens the week. */
+export function drawStrip(strip) {
+  $('strip').hidden = !strip.length;
+  $('strip').replaceChildren(...strip.map((c) => {
+    const n = el('span', { className: 'st-day' }, el('b', {}, c.day, ...(c.state === 'done' ? [mark('done')] : [])), el('span', { textContent: c.half || 'Rest' }));
+    n.dataset.state = c.state;
+    if (c.today) n.dataset.today = 'true';
+    return n;
+  }));
+  $('strip').setAttribute('aria-label', `See the week. ${strip.map((c) => `${c.day}: ${{ open: 'nothing planned', done: `${c.name} done`, plan: c.name }[c.state]}`).join(', ')}`);
+}

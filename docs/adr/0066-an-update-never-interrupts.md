@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Structural: how saved data may change (`src/form.js`), what a build says it can carry (`version.json`), and a release check in the gate (`tools/e2e/from-live.mjs`)
+- Structural: how saved data may change (`src/form.ts`), what a build says it can carry (`version.json`), and a release check in the gate (`tools/e2e/from-live.mts`)
 - Extends: ADR 0061 (a paused ride takes an update), 0065 (one way to save)
 
 ## Context
@@ -15,7 +15,7 @@ In this order:
 1. **Add, don't change.** A new field with a default, read as missing in older data. What an older page reads goes on being written
    until a rollback can no longer land on one. Most changes stop here.
 2. **When what is there must mean something else, the form goes up by one**, with one step that brings older data up as it is read
-   (`src/form.js`): for the ride under way, or for one kind of row (`src/saved.js`). Data that says no form is form 1. A step that
+   (`src/form.ts`): for the ride under way, or for one kind of row (`src/saved.ts`). Data that says no form is form 1. A step that
    rewrites the ride under way keeps the old text until the ride is filed.
 3. **When a ride can't be carried at all, the build says so** (`CARRIES_FROM`, which the build puts in `version.json`). A page with
    an older ride on doesn't offer that version until the ride has ended, the way a lift already waits. Such a build must still open

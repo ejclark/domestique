@@ -15,7 +15,7 @@ the largest part of what the coach listened for, and it held sets back and asked
 - **Pause stops everything, at any point, for as long as they like.** "Stop" is the same word. "Carry on" or "ready" goes on from the same place, with the time the rest had.
 - **It never asks why, and never guesses.** It has no list of things that may have gone wrong, no state for them, no lines about them and no words it waits for afterwards.
 - **What stays**: the question at Start whose answer changes the day's lifts (0081), the way out of a press written on its technique card, and that what sounds like it is about somebody's body
-  stays on the device (`stays.js`): not in a note, and not with a question to Claude.
+  stays on the device (`stays.ts`): not in a note, and not with a question to Claude.
 
 ## What that costs
 A lifter who says what is wrong instead of "pause" isn't paused. In a rest that waits for "ready" nothing moves either way; in the others the next set
@@ -26,4 +26,4 @@ With the microphone off or broken, the buttons do the same.
 It needs an ask from somebody who lifts, in words, for the thing the coach should do. A situation we can imagine is no ask. If the answer to it is "stop for a while", pause already does it.
 
 ## Check
-`test/acceptance/pause-is-just-pause.test.js`: every moment, both sizes, both words, and lines that must do nothing.
+`test/acceptance/pause-is-just-pause.test.ts`: every moment, both sizes, both words, and lines that must do nothing.

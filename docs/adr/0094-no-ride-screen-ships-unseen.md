@@ -10,7 +10,7 @@ The ride page passed every check, and two real rides turned up 34 things. Our re
 single picture shows: a sensor that drops out, a pause, a line said at the wrong second. Structure came out as small remarks beside six other questions.
 
 ## Decision
-- **`ride.html` is judged at every push**, by the same gate and the same ledger. The walk rides through every state a real ride passes (`tools/critic/ride-walk.mjs`).
+- **`ride.html` is judged at every push**, by the same gate and the same ledger. The walk rides through every state a real ride passes (`tools/critic/ride-walk.mts`).
 - **Three readers**: the ride lived through (looks), what stands where and for how long (bones), and the coach's words alone over five rides (talk).
 - **Only the reader whose material changed reads again.** Words alone: one, about 100,000 tokens. A screen: one, about 190,000. When a fifth of the page differs from every whole
   reading so far, or `--full`: all three, about 430,000 (608,000 on Dec 29). Until Dec 29 that was every fourth change.
@@ -25,7 +25,7 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
   the same open points: heart rate near its limit, a ride without sensors, Discard beside Resume. The lifting page keeps its count: there the whole readings did
   find about a dozen new points, on getting off a heavy bench press.
 - **A reader of a change opens what changed**: nine releases in a row changed none or one of the lifting page's 37 pictures. Two planted faults, read this way by
-  one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. On the ride page four faults in one copy (`plants.mjs --ride`), two of
+  one fresh reader each, were both caught, for 203,000 and 218,000 tokens against 254,000. On the ride page four faults in one copy (`plants.mts --ride`), two of
   them in no word: a first reader named all four, and called the Dial's number gone pale only slow, which holds nothing back. Told which pictures the change drew
   differently, a second fresh reader called all four worse, for 209,000 against 608,000 by three readers. Most of what is left is a helper's opening (ADR 0070), not reading.
 - **One reader only when it can be told** (Dec 31): the pictures a change drew differently are known from the hashes kept with the reading it is held against (`shots`).
@@ -44,4 +44,4 @@ single picture shows: a sensor that drops out, a pause, a line said at the wrong
 - Most of the gain is on finds the tuner had read; on the hidden ones it is small (3 and 2 of 11 before, 4 and 4 after). Half of what the owner found, neither run did.
 - Not walked: coached by heart rate, night colours, the Lab, a laptop. Their words are read by the talk reader (one ride by heart rate), their looks by plain code only.
 - Points the critics raise that belong to somebody else's files get an answer that says so; they come back in the next whole reading.
-- Look again on Jan 14, with 0083: the next real rides' finds go in with `critic.mjs missed ... --page ride.html`.
+- Look again on Jan 14, with 0083: the next real rides' finds go in with `critic.mts missed ... --page ride.html`.

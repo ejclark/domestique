@@ -11,15 +11,15 @@ count over seven days was called "this week". Each was right by its own sum.
 ## Decision
 | The rider asks | The one answer | What went |
 |---|---|---|
-| What should I ride today? | `ridePick` (`src/ride-pick.js`): the workout picked last, unless `dayCall` (`src/readiness.js`) says easier. Easy: the recovery spin. Moderate: one steady tempo block. The picked one is a press away, and a pick made today stands all day | Four files that read the picked workout by themselves |
-| What is my FTP? | The value on intervals.icu (Garmin, ADR 0004), then `ftpFrom` (`src/baseline.js`): 95% of the best 20 minutes or the best hour, the higher | The sum in `baselines.js` that never saw the hour |
-| How long will it take? | `planSec` and `planMin` (`src/strength/pace.js`) | `estimateSec` and its timings in `planner.js` |
+| What should I ride today? | `ridePick` (`src/ride-pick.ts`): the workout picked last, unless `dayCall` (`src/readiness.ts`) says easier. Easy: the recovery spin. Moderate: one steady tempo block. The picked one is a press away, and a pick made today stands all day | Four files that read the picked workout by themselves |
+| What is my FTP? | The value on intervals.icu (Garmin, ADR 0004), then `ftpFrom` (`src/baseline.ts`): 95% of the best 20 minutes or the best hour, the higher | The sum in `baselines.ts` that never saw the hour |
+| How long will it take? | `planSec` and `planMin` (`src/strength/pace.ts`) | `estimateSec` and its timings in `planner.ts` |
 | How is my week? | "This week" is the plan's, from Monday. A count back from now says "last 7 days" | The mixed words |
 
 - **Nothing saved is rewritten.** The picked workout stays picked, and comes back on a day that allows it. An FTP in use stays until the rider changes it.
 - **A short lifting day keeps its lifts.** It was fitted to 25 minutes by the low sum, and took 24 to 31 by the workout's clock. The limit is now 30 by that clock, and a minute over still counts.
 - **A second answer stops the release**: one small judge for each row in `test/lessons/` (ADR 0119), over the whole app. The ride's answer is also pressed
-  on both pages by the release's walk `tools/e2e/easier-day.mjs`.
+  on both pages by the release's walk `tools/e2e/easier-day.mts`.
 
 ## Options weighed
 - Writing the easier ride over the picked one: simpler to read back, and it loses what the rider chose.

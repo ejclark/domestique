@@ -1,4 +1,4 @@
-/* The way back to the front door (src/apps/from.js, ADR 0057), at the top of every app, and the demo's first and last word. */
+/* The way back to the front door (src/apps/from.ts, ADR 0057), at the top of every app, and the demo's first and last word. */
 /* at the top left on every app, on a line that is there anyway, so nothing below moves (the Today page has none to spare) */
 .fr-bar { display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin: 0 auto; }
 .fr-name { display: flex; align-items: center; gap: 8px; padding-left: 16px; font: 700 18px/1 var(--font-num); color: var(--strong); }

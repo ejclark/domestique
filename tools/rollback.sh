@@ -9,9 +9,9 @@
 # main ships as usual. Needs gh, signed in with actions: write.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [ "${1:-}" = "--list" ]; then exec node tools/rollback/last-green.mjs --list 10; fi
+if [ "${1:-}" = "--list" ]; then exec node tools/rollback/last-green.mts --list 10; fi
 live=$(curl -fsS "https://ejclark.github.io/domestique/version.json?t=$(date +%s)" | sed -E 's/.*"version":"([0-9a-f]+).*/\1/')
-sha=${1:-$(node tools/rollback/last-green.mjs --exclude "$live")}
+sha=${1:-$(node tools/rollback/last-green.mts --exclude "$live")}
 echo "Live now: $live. Rolling back to: $sha"
 gh workflow run deploy.yml --repo ejclark/domestique --ref main -f sha="$sha"
 echo "Started. Watch: gh run list --repo ejclark/domestique --workflow deploy.yml --limit 1"

@@ -24,8 +24,8 @@ Unmoderated (our panel) is cheap and fixed; when the why is unclear after a
 round, add a probe: expert mode, or one follow-up question to the owner.
 
 ## 2. Instruments in their published wording
-- **SEQ** after each task (default in `render.mjs`, wording in
-  `tools/ux-eval/seq.mjs`): "How easy or difficult was it to complete this
+- **SEQ** after each task (default in `render.mts`, wording in
+  `tools/ux-eval/seq.mts`): "How easy or difficult was it to complete this
   task?" 1 very difficult to 7 very easy. Published average about 5.5.
   `--seq legacy` only to rerun a pre-Dec-19 round like for like.
 - **SUS** (10 items, 5 points; odd minus 1, even 5 minus; sum x 2.5; average
@@ -35,8 +35,8 @@ round, add a probe: expert mode, or one follow-up question to the owner.
   candidate (ADR 0015).
 
 ## 3. Say how sure
-- Task success with its 95% adjusted Wald interval (`score.mjs`, `rounds.mjs`
-  print it; `tools/ux-eval/stats.mjs`). A point estimate over
+- Task success with its 95% adjusted Wald interval (`score.mts`, `rounds.mts`
+  print it; `tools/ux-eval/stats.mts`). A point estimate over
   the bar with a lower bound under it is "not yet"; the two-round rule exists
   for that.
 - Attempts by one rider are clustered: report attempts and riders.

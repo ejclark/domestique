@@ -1,5 +1,5 @@
 {
- "about": "Sections of Anthropic's docs we rely on (tools/kit/docs.mjs --changed, --mark). hash: the section's text when last checked.",
+ "about": "Sections of Anthropic's docs we rely on (tools/kit/docs.mts --changed, --mark). hash: the section's text when last checked.",
  "checked": "2026-12-23",
  "rows": [
   {
@@ -7,7 +7,7 @@
    "section": "What threads pick up from your repositories",
    "hash": "7bb80a472636",
    "took": "Cloud jobs run no hooks or permission rules and can skip our skills and agents, so guarantees are code and CI",
-   "where": "docs/agent-kit.md What loads where; tools/ci/push.mjs"
+   "where": "docs/agent-kit.md What loads where; tools/ci/push.mts"
   },
   {
    "page": "claude-projects",
@@ -49,7 +49,7 @@
    "section": "Enforce the rules that can't have exceptions",
    "hash": "a5be659c32f8",
    "took": "A rule with no exceptions is code: the push tool refuses, it does not ask",
-   "where": "tools/ci/push.mjs"
+   "where": "tools/ci/push.mts"
   },
   {
    "page": "best-practices",
