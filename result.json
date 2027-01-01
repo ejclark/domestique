@@ -1,0 +1,12 @@
+{
+ "ask": [
+  "tools/e2e/run.mts",
+  "--only",
+  "every day of Lifting",
+  "--shots",
+  "{out}"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 104
+}
