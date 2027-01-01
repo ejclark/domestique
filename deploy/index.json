@@ -1,5 +1,11 @@
 [
   {
+    "sha": "153b587",
+    "at": "2027-01-01T00:14:32.620Z",
+    "run": "53060314040",
+    "note": "Hold the lifter to teaching form, and the front door to its list; Say what the lifter is for, and leave the way there open; Put what the lifter is for at the top of his README. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "f5ee020",
     "at": "2027-01-01T00:13:34.532Z",
     "run": "53060211841",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T11:46:21.958Z",
     "run": "52958437091",
     "note": "Send the whole workout report once the workout is over; Take a step once when the phone writes it down twice; Draw a lift's next pose before it goes in; +9 more. Look at screens: strength, lift-today, lift-done."
-  },
-  {
-    "sha": "f7bfe28",
-    "at": "2026-12-31T11:24:17.960Z",
-    "run": "52955720571",
-    "note": "Stop a release that can't be bundled, and build a way back with its own tools; Build a changed copy of the site with this checkout's own tools. Nothing to rate: docs/test/tooling only."
   }
 ]
