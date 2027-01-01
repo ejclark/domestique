@@ -18,6 +18,7 @@ import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
 import { cameFrom, goBack } from './return.js';
 import { action } from '../kit/press/button.js';
+import { saidLine, say as tell, drawn } from '../kit/say/said.js';
 
 const GOOGLE = 'https://accounts.google.com/gsi/client';
 /** Taps this soon after the question opens are the second half of the tap that opened it. */
@@ -84,7 +85,7 @@ function liftsHtml(lifts, timeZone) {
 
 /** The page on the owner's laptop (ADR 0104): lifts only, one sign-in through a window of the public site, and no way to delete the account. */
 function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, where, lifts, counts }) {
-  const say = (text) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
+  const say = (text) => saidLine(text, { id: 'dv-said', class: 'dv-said' });
   if (!me) {
     return `<h1 tabindex="-1">${was ? 'Lifting is signed out here' : 'See your lifts on your phone'}</h1><p>${was ? 'New lifts stay on this laptop until you sign in again.' : 'Sign in once, with the account your phone uses. Then every lift you finish here shows there, and lifts from your phone show here.'}</p>
       ${action('Sign in with Google', { does: 'run', class: 'dv-go', 'data-do': 'window', type: 'button' })}${say(said)}${was ? '' : liftsHtml(lifts)}<details class="dv-what"><summary>What is copied, and who can see it</summary>${LAPTOP_GOES}</details>`;
@@ -113,7 +114,7 @@ function laptopHtml({ me, mark, said, at, round, copied, off, only, was, now, wh
  */
 export function pageHtml({ where, me, mark, counts, said, at, round = null, copied = null, off = false, only = [], was = false, lifts = [], sets = null, now = Date.now() }) {
   const title = (t) => `<h1 tabindex="-1">${t}</h1>`;
-  const say = (text = said) => `<p id="dv-said" class="dv-said" role="status">${text}</p>`;
+  const say = (text = said) => saidLine(text, { id: 'dv-said', class: 'dv-said' });
   const has = `${counts.ride} ${counts.ride === 1 ? 'ride' : 'rides'} and ${counts.lift} ${counts.lift === 1 ? 'lift' : 'lifts'}`;
   if (where.startAgain) return `${title('Start Lifting again to sign in')}<p>In Terminal, press Control and C, then start it again. Sign in is on the first screen.</p><p>${SAFE}</p>`;
   if (!where.home) return `${title('Not open yet')}<p>Your rides and lifts are saved on this device only.</p>`;
@@ -197,7 +198,7 @@ function door(root) {
   const { opener } = globalThis;
   document.querySelector('.home-line').remove(); // a window for one thing
   root.innerHTML = opener
-    ? '<h1>Sign in Lifting on your laptop</h1><p>For the Domestique you started on this computer. If you didn’t just press Sign in there, close this window.</p><div id="dv-google" class="dv-google"></div><div id="dv-sure" hidden><h2 tabindex="-1">Lifts will go to <span id="dv-who"></span></h2><p>Is that the account on your phone?</p><div class="dv-ends">' + action('Yes, that’s the one', { does: 'run', class: 'dv-go', 'data-do': 'yes', type: 'button' }) + action('Pick another account', { does: 'open', 'data-do': 'pick', type: 'button' }) + '</div></div><p id="dv-said" class="dv-said" role="status"></p>'
+    ? '<h1>Sign in Lifting on your laptop</h1><p>For the Domestique you started on this computer. If you didn’t just press Sign in there, close this window.</p><div id="dv-google" class="dv-google"></div><div id="dv-sure" hidden><h2 tabindex="-1">Lifts will go to <span id="dv-who"></span></h2><p>Is that the account on your phone?</p><div class="dv-ends">' + action('Yes, that’s the one', { does: 'run', class: 'dv-go', 'data-do': 'yes', type: 'button' }) + action('Pick another account', { does: 'open', 'data-do': 'pick', type: 'button' }) + '</div></div><p id="dv-said" class="dv-said" data-part="atom.said"></p>'
     : '<h1>Start from your laptop</h1><p>This page signs in Lifting on your own laptop. Press Sign in there, and it opens by itself.</p>';
   if (!opener) return;
   const [said, button, sure] = ['dv-said', 'dv-google', 'dv-sure'].map((id) => document.getElementById(id));
@@ -205,7 +206,7 @@ function door(root) {
   /** Which account it is, before anything is asked of the home: a wrong one is left with one tap. */
   const show = (picked) => {
     card = picked;
-    said.textContent = '';
+    tell(said, '');
     [button.hidden, sure.hidden] = [Boolean(card), !card];
     document.getElementById('dv-who').textContent = cardEmail(card) || 'the account you picked';
     if (card) sure.querySelector('h2').focus();
@@ -217,13 +218,13 @@ function door(root) {
     const picked = card;
     show('');
     button.hidden = true;
-    said.textContent = 'Signing in…';
+    tell(said, 'Signing in…');
     const no = await handOver(picked, { home: WHERE.home, laptop: WHERE.laptop, opener });
-    said.textContent = no || 'Signed in. You can close this window.';
+    tell(said, no || 'Signed in. You can close this window.');
     button.hidden = !no; // turned down: another can be picked right here
     if (!no) globalThis.close();
   });
-  googleButton(button, WHERE.google, show).catch(() => { said.textContent = 'Google’s sign-in didn’t load. Close this window and press Sign in again.'; });
+  googleButton(button, WHERE.google, show).catch(() => { tell(said, 'Google’s sign-in didn’t load. Close this window and press Sign in again.'); });
 }
 
 const root = globalThis.document?.getElementById?.('devices');
@@ -271,8 +272,9 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
       scrollTo({ top: 0, behavior: 'instant' });
       root.querySelector('h1').focus({ preventScroll: true }); // another screen: a screen reader starts at its title
     }
+    drawn(root);
     const at = document.getElementById('dv-google');
-    if (at) googleButton(at, WHERE.google, async (card) => { s.said = await takeCard(card, { home: WHERE.home, storage: phone }); if (!s.said) return signedNow(); return draw(); }).catch(() => { document.getElementById('dv-said').textContent = 'Google’s sign-in didn’t load. Check the connection and open this page again.'; });
+    if (at) googleButton(at, WHERE.google, async (card) => { s.said = await takeCard(card, { home: WHERE.home, storage: phone }); if (!s.said) return signedNow(); return draw(); }).catch(() => { tell(document.getElementById('dv-said'), 'Google’s sign-in didn’t load. Check the connection and open this page again.'); });
   };
   const copy = async () => {
     [s.at, s.round, s.copied, s.said] = ['', null, null, 'Copying…'];

@@ -7,6 +7,7 @@
 
 import { parseFit, fitsFromZip } from './fit.js';
 import { baselines, baselineText } from './baselines.js';
+import { say } from './kit/say/said.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -40,14 +41,14 @@ export function setupFitImport() {
 
   input.addEventListener('change', async () => {
     use.hidden = true;
-    out.textContent = 'Reading…';
+    say(out, 'Reading…');
     const rides = await readRides(input.files ?? []);
     if (!rides.length) {
-      out.textContent = 'No Garmin rides found in those files. Pick .fit files, or the .zip from Export Original.';
+      say(out, 'No Garmin rides found in those files. Pick .fit files, or the .zip from Export Original.');
       return;
     }
     const b = baselines(rides);
-    out.textContent = baselineText(b);
+    say(out, baselineText(b));
     pick = b.suggest;
     const what = [pick.ftp && `FTP ${pick.ftp}`, pick.maxHr && `max heart rate ${pick.maxHr}`].filter(Boolean);
     use.textContent = `Use ${what.join(' and ')}`;
@@ -61,6 +62,6 @@ export function setupFitImport() {
       $(id).dispatchEvent(new Event('change'));
     }
     use.hidden = true;
-    out.textContent += ' Saved.';
+    say(out, `${out.textContent} Saved.`);
   });
 }

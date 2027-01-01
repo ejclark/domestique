@@ -15,6 +15,7 @@ import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { action } from '../kit/press/button.js';
+import { say, saidLine } from '../kit/say/said.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
@@ -100,7 +101,7 @@ const VIEW = {
   end() {
     const ps = active(), timed = ps.every(p => p.sec > 0);
     return `<section class="band end"><details id="mine"><summary>Your picks</summary><p>${!timed ? '' : S.solo ? `That took ${clock(ps[0].sec)}. ` : `${nm(0)} took ${clock(ps[0].sec)}, ${nm(1)} took ${clock(ps[1].sec)}. `}They stay in this phone’s browser. Copy them if you want to keep them.</p>
-      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div><p class="note" id="copied2" role="status"></p><textarea id="raw2" readonly hidden aria-label="Your picks as text"></textarea>${credits()}</details></section></div>`;
+      <div class="row">${action('Copy our picks', { does: 'send', 'data-act': 'picks' })}${action(`Redo ${nm(0)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 0 })}${action(`${S.solo ? 'Add ' : 'Redo '}${nm(1)}`, { does: 'delete', 'data-act': 'redo', 'data-n': 1 })}${action('Start over', { does: 'delete', 'data-act': 'again' })}${TEST ? '' : action('Test round', { does: 'open', 'data-act': 'test' })}</div>${saidLine('', { id: 'copied2', class: 'note' })}<textarea id="raw2" readonly hidden aria-label="Your picks as text"></textarea>${credits()}</details></section></div>`;
   },
 
   result() {
@@ -157,7 +158,7 @@ const VIEW = {
       ${also.length ? `<section class="band"><h2>Also on your list</h2><div class="grid">${also.map(card).join('')}</div></section>` : ''}
       ${rest.length + splits.length ? `<section class="band"><details class="more" id="more"${hero ? '' : ' open'}><summary>${S.solo ? 'More you’d like' : rest.length ? 'More you both like' : 'One yum, one nope: worth a talk'}</summary>${rest.length ? `<div class="grid">${rest.map(card).join('')}</div>` : ''}${splits.length ? `${rest.length ? '<h2>One yum, one nope</h2>' : ''}<div class="grid">${splits.map(card).join('')}</div>` : ''}</details></section>` : ''}
       ${R.off.length ? `<section class="band"><p class="note">Left out because of a never-food: ${list(R.off.map(o => o.d.name.toLowerCase()))}.</p></section>` : ''}
-      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}<p class="note" id="copied" role="status"></p><textarea id="raw" readonly hidden aria-label="The list as text"></textarea>
+      ${chosen.length ? `<section class="shop"><details id="groceries"><summary>Get the groceries<small>${chosen.length} dinner${chosen.length > 1 ? 's' : ''}, ${toBuy(L)}</small></summary><p id="left">${toGo(all.filter(x => !B.got.includes(x.key)).length)}</p>${action('Copy the list', { does: 'send', class: 'go', 'data-act': 'copy' })}${saidLine('', { id: 'copied', class: 'note' })}<textarea id="raw" readonly hidden aria-label="The list as text"></textarea>
         ${L.aisles.map(g => `<h3>${g.a}</h3><ul>${g.items.map(tickRow).join('')}</ul>`).join('')}${L.cup.length ? `<h3>Check the cupboard first</h3><ul>${L.cup.map(tickRow).join('')}</ul>` : ''}</details></section>` : ''}` + end;
   },
 };
@@ -188,8 +189,8 @@ const names = () => [0, 1].forEach(i => { const e = $('n' + i); if (e) S.players
 const round = i => { S.who = i; S.i = 0; S.step = 'dish'; clear(); last = Date.now(); };
 const picksText = () => 'Our dinner picks\n' + active().map((p, i) => `${p.name || PLATES[i]}\n` + [2, 1, 0].map(k => `- ${SAY[k]}: ${DECK.filter(d => p.votes[d.id] === k).map(d => d.name).join(', ') || 'none'}`).join('\n') + `\n- never: ${p.never.map(k => NEVER[k]).join(', ') || 'none'}\n- meat: ${{ any: 'any night', some: 'now and then', none: 'leave it out' }[p.meat]}`).join('\n');
 function copy(text, note, raw) {
-  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); $(note).textContent = 'Copy was blocked here. The text is selected below, so copy it from there.'; };
-  try { navigator.clipboard.writeText(text).then(() => { if ($(note)) $(note).textContent = 'Copied.'; }, fail); } catch { fail(); }
+  const fail = () => { const t = $(raw); if (!t) return; t.hidden = false; t.value = text; t.focus(); t.select(); say($(note), 'Copy was blocked here. The text is selected below, so copy it from there.', { again: true }); };
+  try { navigator.clipboard.writeText(text).then(() => { say($(note), 'Copied.', { again: true }); }, fail); } catch { fail(); }
 }
 
 const flip = (a, k) => { const i = a.indexOf(k); i < 0 ? a.push(k) : a.splice(i, 1); }, any = a => a[Math.floor(Math.random() * a.length)];

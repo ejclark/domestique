@@ -5,6 +5,7 @@
  * sent by the app: a tap puts it on the clipboard or opens the share sheet, and the rider picks where it goes.
  */
 import { actionNode } from './kit/press/button.js';
+import { saidNode, say } from './kit/say/said.js';
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
@@ -28,8 +29,7 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   if (!host) return () => {};
   const text = () => reportText(log.sessions, { ...env(), now: Date.now() });
   const about = make('p', { className: 'hint' });
-  const said = make('p', { className: 'hint' });
-  said.setAttribute('role', 'status');
+  const said = saidNode('', { class: 'hint' });
   const copy = actionNode('Copy report', { does: 'send', type: 'button', class: 'talk-copy' });
   const share = actionNode('Share report', { does: 'send', type: 'button', hidden: !navigator.share });
   const wipe = actionNode(WIPE, { does: 'delete', type: 'button' });
@@ -48,11 +48,11 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   const copyIt = async () => {
     try {
       await navigator.clipboard.writeText(text());
-      said.textContent = 'Copied. Now paste it where you want to send it.';
+      say(said, 'Copied. Now paste it where you want to send it.', { again: true });
       return true;
     } catch {
       byHand();
-      said.textContent = "Couldn't copy here. It's selected below, so copy it by hand.";
+      say(said, "Couldn't copy here. It's selected below, so copy it by hand.", { again: true });
       return false;
     }
   };
@@ -60,9 +60,9 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   share.addEventListener('click', async () => {
     try {
       await navigator.share({ title: 'Domestique coach talk', text: text() });
-      said.textContent = 'Handed to the app you picked.';
+      say(said, 'Handed to the app you picked.', { again: true });
     } catch (err) {
-      if (err?.name !== 'AbortError') said.textContent = "Couldn't open the share sheet. Use Copy report instead.";
+      if (err?.name !== 'AbortError') say(said, "Couldn't open the share sheet. Use Copy report instead.", { again: true });
     }
   });
   wipe.addEventListener('click', () => {
@@ -74,7 +74,7 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
 
   return Object.assign(() => {
     host.hidden = !log.sessions.length;
-    said.textContent = '';
+    say(said, '');
     wipe.textContent = WIPE;
     read.open = false;
     const heard = log.sessions.reduce((n, s) => n + tally(s).heard, 0);

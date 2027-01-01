@@ -36,7 +36,7 @@ const RIDE = `(() => {
 const ALL = `(async () => {
   const out = {};
   const words = () => {
-    const skip = '#clock, .ride-clock, #paused-for, #update-note, #platform-note, #talk-said, .gear-lost, script, style';
+    const skip = '#clock, .ride-clock, #paused-for, #update-note, #platform-note, #talk-said, .gear-lost, [data-part="atom.hear"], .notes-more, script, style';
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest(skip) || !n.parentElement.checkVisibility({ visibilityProperty: true }) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
     const got = [];
     while (walk.nextNode()) if (walk.currentNode.data.trim()) got.push(walk.currentNode.data.trim());

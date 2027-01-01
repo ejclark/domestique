@@ -5,6 +5,7 @@
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
 import { action } from '../kit/press/button.js';
+import { saidLine } from '../kit/say/said.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -97,5 +98,5 @@ export function drawWeek(week, { failed = false } = {}) {
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}
-${failed ? '<p class="td-warn" role="alert">This phone didn’t keep it. Its storage may be full.</p>' : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
+${failed ? saidLine('This phone didn’t keep it. Its storage may be full.', { class: 'td-warn', 'data-urgent': 'true' }) : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
 }

@@ -14,6 +14,7 @@ import { buzz } from './haptics.js';
 import { setupIcons } from './icons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
+import { say } from './kit/say/said.js';
 
 /** A reading older than this no longer counts as live. */
 export const STALE_MS = 5000;
@@ -290,11 +291,7 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     const r = readiness(st, { known: Object.keys(CHECKS).some((k) => phone.getItem(K.device + k)) });
     // what the ride coaches by, on its own line by the sensors (F-48)
     const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: Boolean(pick) && pick !== 'steady' });
-    const pfCoach = $('pf-coach');
-    if (pfCoach) {
-      pfCoach.textContent = document.body.dataset.sim === 'true' ? '' : note;
-      pfCoach.hidden = !pfCoach.textContent;
-    }
+    say($('pf-coach'), document.body.dataset.sim === 'true' ? '' : note);
     // enough to ride (F-61): what's in hand is enough, so no missing sensor is "the next thing to fix" and Start
     // takes the go look, not the caution one
     const enough = document.body.dataset.sim !== 'true' && enoughToRide(st, mode);

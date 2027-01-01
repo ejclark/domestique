@@ -29,6 +29,7 @@ import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
 import { K } from './saved-keys.js';
+import { say as tell } from './kit/say/said.js';
 
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
@@ -372,11 +373,11 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     if ($('key-steps')) $('key-steps').hidden = Boolean(kept);
     if ($('talk-open-row')) $('talk-open-row').hidden = !kept;
     if ($('talk-open')) $('talk-open').checked = isOpen();
-    el.state.textContent = said ?? (kept ? `Key saved on this phone, ending ${kept.slice(-4)}.` : 'No key saved, so Talk is off.');
+    tell(el.state, said ?? (kept ? `Key saved on this phone, ending ${kept.slice(-4)}.` : 'No key saved, so Talk is off.'));
   };
   const test = async () => {
     el.test.disabled = true;
-    el.state.textContent = 'Asking Claude…';
+    tell(el.state, 'Asking Claude…');
     const r = await testClaude(loadClaude(storage));
     el.test.disabled = false;
     el.state.dataset.ok = String(r.ok);
@@ -385,7 +386,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
   /** A key pasted here or on the preflight row takes the same way in. */
   const tryKey = async (raw) => {
     el.save.disabled = true;
-    el.state.textContent = 'Asking Claude…';
+    tell(el.state, 'Asking Claude…');
     const r = await tryClaude(storage, raw);
     el.save.disabled = false;
     el.state.dataset.ok = String(r.ok);
@@ -572,10 +573,7 @@ function setupCheck({ Recognition, coachTalking, onTap, onStart, log, about, onD
   let timer = null;
   let ears = null;
   let n = { heard: 0, passed: 0 };
-  const say = (t) => {
-    el.state.hidden = false;
-    el.state.textContent = t;
-  };
+  const say = (t) => tell(el.state, t);
   const stop = () => {
     if (!ears) return;
     clearTimeout(timer);

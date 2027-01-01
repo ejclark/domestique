@@ -65,18 +65,21 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
  * @typedef {{isPaused: () => boolean, canLeave?: () => boolean, onReady?: (on: boolean) => void, whole: (sha: string) => Promise<boolean>, goesOn?: (told: object) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
  *   for a ride that can be left and come back to (swap.js). canLeave: is this one such a ride; onReady: a newer version waits for the next pause, or no longer does; whole: is every file of this version there; goesOn: can it carry this ride (form.js), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
- * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number}} o
+ * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number, place?: ((btn: HTMLElement|null) => void)|null}} o
+ *   place: who decides when it shows, on a page with other notes (src/kit/say/notes.js); without it, it is there when it is wanted
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
  * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now } = {}) {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now, place = null } = {}) {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
   let backAt = null; // when the rider came back, until they touch the page
   let tries = 0;
   const plain = btn.textContent;
+  let up = false; // on offer, whether or not another note stands before it
+  const stand = (on) => { up = on; if (place) place(on ? btn : null); else btn.hidden = !on; };
   let over = false; // a paused ride is on the screen
   let whole = null; // the last version known to be all there
   let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
@@ -106,8 +109,9 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     const step = updateStep({ running, live, active: isActive(), paused: over, whole: whole === live, back, held: isHeld() || answering(doc), tried: storage?.getItem(TRIED) ?? null });
     const fresh = over && step === 'offer' && offered !== live && !(news && clock() - news.at < NEWS_MS);
     if (fresh) [news, offered] = [null, live];
-    btn.hidden = step !== 'offer' && !news;
-    if (over && !btn.hidden) put(news?.words ?? pause.words());
+    const on = step === 'offer' || Boolean(news);
+    if (over && on) put(news?.words ?? pause.words());
+    stand(on);
     if (fresh) pause.onOffer();
     tellRider(live);
     if (step !== 'reload') return;
@@ -149,7 +153,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   };
   /** A tap or a word, whichever comes first; the other finds it done. */
   const take = (by) => {
-    if (taken || !paused() || btn.hidden || offered === null || offered !== whole) return false;
+    if (taken || !paused() || !up || offered === null || offered !== whole) return false;
     news = null;
     taken = pause.onTake(by);
     if (taken) put(['Updating…', 'Your ride is kept.']);

@@ -16,6 +16,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 export const PHONE = (more = '') => `if (location.protocol.startsWith('http')) {
   addEventListener('beforeunload', (e) => e.stopImmediatePropagation());
   if (!sessionStorage.getItem('says')) { localStorage.clear(); sessionStorage.setItem('says', 'on'); }
+  { const r = sessionStorage.getItem('ridden'); if (r) { localStorage.setItem('ride-coach:current-log', r); sessionStorage.removeItem('ridden'); } }
   const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (sessionStorage.getItem('full') && this === localStorage && (sessionStorage.getItem('full') === 'all' || k === 'ride-coach:current-log')) throw new DOMException('no room', 'QuotaExceededError'); return set.call(this, k, v); };
   const real = window.fetch; window.fetch = (u, o) => (String(u).endsWith('version.json') ? Promise.resolve(new Response(JSON.stringify({ version: (sessionStorage.getItem('newer') ? 'bbbbbbb' : 'aaaaaaa') + ' 2026-12-31T00:00Z' }))) : real(u, o));
   const built = () => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'data:text/css,?v=aaaaaaa'; l.setAttribute('href', 'styles.css?v=aaaaaaa'); document.head.prepend(l); };
@@ -29,18 +30,18 @@ const NOTES = `(() => {
   const up = (e) => Boolean(e) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), at = (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
   const notes = [...document.querySelectorAll('#platform-note > *, #warn, #ride-note, #update-note, #home-note')].filter(up).map((e) => ({ words: e.innerText.replace(/\\s+/g, ' ').trim(), ...at(e) }));
   const keep = ['pause', 'start'].map((id) => document.getElementById(id)).filter(up).map((e) => ({ what: e.innerText.trim().split('\\n')[0] || e.id, ...at(e) }));
-  return { notes, keep, more: [...document.querySelectorAll('[data-part="atom.more"]')].filter(up).map((e) => e.innerText.trim()).join(), high: innerHeight, tall: document.documentElement.scrollHeight, riding: document.body.dataset.riding === 'true', paused: document.body.dataset.paused === 'true' };
+  return { notes, keep, more: [...document.querySelectorAll('.notes-more')].filter(up).map((e) => e.innerText.trim()).join(), high: innerHeight, tall: document.documentElement.scrollHeight, riding: document.body.dataset.riding === 'true', paused: document.body.dataset.paused === 'true' };
 })()`;
 
 /** A ride that was under way when the page closed, with power and heart rate on it: gone on with, neither strap nor pedals are there. */
 async function strandedRide(p, base) {
-  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: PHONE(DEAD) });
-  await p.go(`${base}ride.html`);
-  await p.waitFor(`document.readyState === 'complete' && !document.documentElement.dataset.bootFailed && Boolean(window.__ready ??= document.getElementById('start')) && document.getElementById('pf-summary').textContent.length > 0`, 'the ride page');
+  await p.evaluate(`sessionStorage.removeItem('full'); sessionStorage.removeItem('newer'); localStorage.clear()`).catch(() => {});
+  await p.go(`${base}ride.html?ride=${Date.now()}`);
+  await p.waitFor(`document.readyState === 'complete' && !document.documentElement.dataset.bootFailed && Boolean(document.getElementById('start')) && document.getElementById('pf-summary').textContent.length > 0`, 'the ride page');
   await p.evaluate(`document.getElementById('start').click()`, { userGesture: true });
   await p.waitFor(`document.body.dataset.riding === 'true'`, 'a ride without sensors');
   await p.waitFor(`(JSON.parse(localStorage.getItem('ride-coach:current-log') ?? '{}').samples ?? []).length > 4`, 'the ride to be written down', 20000);
-  await p.evaluate(`{ const k = 'ride-coach:current-log', d = JSON.parse(localStorage.getItem(k)); for (const s of d.samples) Object.assign(s, { watts: 150, hr: 120 }); const t = JSON.stringify(d); addEventListener('pagehide', () => localStorage.setItem(k, t)); }`);
+  await p.evaluate(`{ const k = 'ride-coach:current-log', d = JSON.parse(localStorage.getItem(k)); for (const s of d.samples) Object.assign(s, { watts: 150, hr: 120 }); sessionStorage.setItem('ridden', JSON.stringify(d)); }`);
   await p.send('Page.reload');
   await p.waitFor(`Boolean(document.querySelector('[data-finish-act="resume"]')?.checkVisibility())`, 'the ride to be offered again');
 }
@@ -62,16 +63,89 @@ export const PILES = {
   },
 };
 
+/** In-page: what a screen reader would be handed, as the page's own marks tell it. A region counts only once it was there and to be seen before its words changed; behind a box that holds the page back, none does. */
+const EAR = `{ window.__heard = []; let known = new Set(); const KIND = { status: 'polite', log: 'polite', alert: 'assertive' };
+  const live = (n) => { for (n = n.nodeType === 1 ? n : n.parentElement; n; n = n.parentElement) { const l = n.getAttribute('aria-live') ?? KIND[n.getAttribute('role')]; if (l === 'off') return null; if (l) return n; } return null; };
+  const there = (r) => { const d = [...document.querySelectorAll('dialog[open]')].findLast((x) => x.matches(':modal')); return r.isConnected && r.checkVisibility() && (!d || d.contains(r)); };
+  new MutationObserver((list) => { const told = new Map();
+    for (const m of list) { if (m.type === 'attributes' || (m.type === 'childList' && !m.addedNodes.length)) continue;
+      const r = live(m.target); if (r && known.has(r) && there(r)) { const one = r.getAttribute('role') === 'log' && m.type === 'childList'; told.set(one ? m.addedNodes[0] : r, one ? [...m.addedNodes].map((n) => n.textContent).join(' ') : r.textContent); }
+      if (!r) for (const n of m.addedNodes) if (n.nodeType === 1) for (const a of [n, ...n.querySelectorAll('[role="alert"]')]) if (a.getAttribute('role') === 'alert' && there(a)) told.set(a, a.textContent); }
+    for (const w of told.values()) if (w.trim()) window.__heard.push(w.replace(/\\s+/g, ' ').trim());
+    known = new Set([...document.querySelectorAll('[aria-live], [role="status"], [role="log"], [role="alert"]')].filter(there));
+  }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open', 'class', 'role', 'aria-live', 'data-riding', 'data-page'] }); }`;
+/** A clipboard that takes it, or doesn't; nobody is asked over the network. */
+const DOORS = `Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { if (window.__refuse) throw new Error('no'); } } }); navigator.share = async () => {};
+  { const ask = window.fetch; window.fetch = (u, o) => (new URL(u?.url ?? u, location.href).origin === location.origin ? ask(u, o) : Promise.resolve(new Response('{}', { status: 401 }))); }`;
+const SHOW = `for (const d of document.querySelectorAll('details')) d.open = true;`, click = (id) => `document.getElementById('${id}').click();`, type = (id, v) => `{ const i = document.getElementById('${id}'); i.value = '${v}'; i.dispatchEvent(new Event('change', { bubbles: true })); }`;
+/** The answers: [what, where, what he does there, the line, its words, the same once more? 'same': then it is heard again]. A page is opened once for all that stand on it. */
+export const ANSWERS = [
+  ['Copy diagnostics', 'ride.html#build', click('diag-copy'), '#diag-note', /^Copied .* KB\./, 'same'],
+  ['the same, refused', 'ride.html#build', `window.__refuse = true; ${click('diag-copy')}`, '#diag-note', /^Couldn't copy here/, 'same'],
+  ['laps by themselves', 'ride.html#prefs', type('auto-lap-unit', 'min'), '#auto-lap-said', /^A lap closes every/],
+  ['a lap too long', 'ride.html#prefs', type('auto-lap', '9999'), '#auto-lap-said', /^Pick \d+ to \d+ minutes/, 'same'],
+  ['a file that is no ride', 'ride.html#prefs', `{ const d = new DataTransfer(), i = document.getElementById('fit-files'); d.items.add(new File(['x'], 'x.fit')); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); }`, '#fit-result', /^No Garmin rides found/],
+  ['no key for intervals.icu', 'ride.html#prefs', click('icu-connect'), '#icu-head', /^Paste your API key first/],
+  ['the wrong kind of key', 'ride.html#prefs', `document.getElementById('talk-key').value = 'zzz'; ${click('talk-save')}`, '#talk-state', /\w{3}/],
+  ['the code of a friend', 'ride.html#try-link', `{ const on = document.querySelector('input[data-lab="link"]'); if (on && !on.checked) on.click(); document.getElementById('link-join').click(); document.getElementById('ls-code').value = 'zzz'; setTimeout(() => document.getElementById('ls-use').click(), 600); }`, '#ls-say', /Try again|code/i],
+  ['dinner, copied', 'dinner.html', `document.querySelector('[data-act="picks"]').click()`, '#copied2', /^Copied\.$/, 'same'],
+  ['the week, no room', 'today.html#week', `sessionStorage.setItem('full', 'all'); document.querySelector('.td-go').click();`, '.td-warn', /^This phone didn.t keep it/],
+];
+const MOST_MS = 100000;
+
+export const saysScenario = {
+  name: 'what it says is seen, and heard once; of several notes one shows',
+  async run(p, base, device, o = {}) {
+    if (device && !device.metrics.mobile) return { skipped: 'the same on every size' };
+    let late; const cut = new Promise((_, no) => { late = setTimeout(() => no(new Error(`no end after ${MOST_MS / 1000} s, at ${p.doing}`)), MOST_MS); });
+    const bad = []; try { return await Promise.race([saysScenario.walk(p, base, o, bad), cut]); } catch (e) { if (!e.found && bad.length) e.message = `${e.message}\nbefore that: ${bad.join('\n')}`; throw e; } finally { clearTimeout(late); }
+  },
+  /** plant: put into every page once it stands; answers: fewer of them; piles: names of PILES; shot: takes a picture of a pile. */
+  async walk(p, base, { plant = '', answers = ANSWERS, piles = Object.keys(PILES), shot = null } = {}, bad = []) {
+    const met = { answers: [], piles: {} }, no = (ok, why) => { if (!ok) bad.push(`${p.doing}: ${why}`); return ok; };
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: PHONE(`${piles.length ? DEAD : ''} ${DOORS} ${EAR} `) });
+    const line = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })()`;
+    const until = async (look, ok, ms = 4000) => { let v; for (let i = 0; i < ms / 80; i += 1) { v = await look(); if (ok(v)) return v; await wait(80); } return v; };
+    let on = '';
+    for (const [what, at, act, sel, words, again] of answers) {
+      p.doing = what;
+      if (on !== at) {
+        await p.go(`${base}${at.split('#')[0]}?says=${met.answers.length}#${at.split('#')[1] ?? ''}`); on = at;
+        await p.waitFor(`document.readyState === 'complete' && document.querySelectorAll('button').length > 0`, at); await wait(700);
+        await p.evaluate(`${SHOW} ${plant}`); await wait(at === 'dinner.html' ? 0 : 300);
+        if (at === 'dinner.html') { await p.evaluate(`document.querySelector('[data-act="begin"]').click()`); for (let i = 0; i < 10; i += 1) { await wait(260); await p.evaluate(`document.querySelector('#v2')?.click()`); } await wait(300); for (const a of ['done', 'solo']) { await p.evaluate(`document.querySelector('[data-act="${a}"]')?.click()`); await wait(500); } await p.evaluate(SHOW); }
+      }
+      for (const time of again ? ['', ', pressed once more'] : ['']) {
+        p.doing = what + time; await p.evaluate(`window.__heard.length = 0`); await p.evaluate(act, { userGesture: true });
+        const shows = await until(() => p.evaluate(line(sel)), (v) => words.test(v));
+        if (!no(words.test(shows), shows ? `shows "${shows}", and not ${words}` : 'shows nothing')) break;
+        await wait(350); const heard = await p.evaluate('window.__heard'), times = heard.filter((h) => h.includes(shows)).length;
+        no(times === 1, times ? `"${shows.slice(0, 60)}" is heard ${times} times` : `shows "${shows.slice(0, 60)}", and is not heard${heard.length ? `; heard: ${heard.join(' | ').slice(0, 90)}` : ''}`);
+        met.answers.push(what + time);
+      }
+    }
+    for (const name of piles) {
+      p.doing = name; await PILES[name](p, base); if (plant) { await p.evaluate(plant); await wait(600); }
+      const s = await p.evaluate(NOTES); met.piles[name] = s.notes.map((n) => n.words); await shot?.(name, s);
+      if (!no(s.notes.length > 0, 'nothing shows')) continue;
+      no(s.notes.length === 1, `${s.notes.length} notes at once: ${s.notes.map((n) => `"${n.words}"`).join(', ')}`);
+      for (const n of s.notes) for (const k of s.keep) no(n.bottom <= k.top || n.top >= k.bottom || n.right <= k.left || n.left >= k.right, `"${n.words}" lies over ${k.what}`);
+      if (s.riding) no(s.keep.every((k) => k.top >= 0 && k.bottom <= s.high), `${s.keep.filter((k) => k.bottom > s.high).map((k) => k.what)} is pushed off the screen`);
+      const all = new Set(s.notes.map((n) => n.words)), others = Number(/^\d+/.exec(s.more)?.[0] ?? 0);
+      for (let i = 0; i < others; i += 1) { await p.evaluate(`window.__heard.length = 0; document.querySelector('.notes-more').click()`); await wait(300); const now = await p.evaluate(NOTES); now.notes.forEach((n) => all.add(n.words)); no(now.notes.length === 1, `after ${i + 1} more, ${now.notes.length} show`); const h = await p.evaluate('window.__heard'); no(h.length === 1, `the next one is heard ${h.length} times`); }
+      no(all.size === others + 1, `it counts ${others} more, and ${all.size - 1} can be reached`); met.piles[name] = [...all];
+      if (name === 'in a ride gone on with') no(all.size === 4 && /out of room/.test([...all][0]), `of no room, no sensors, no voice and no screen lock it shows ${[...all].join(' | ')}`);
+    }
+    if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true, met });
+    return met;
+  },
+};
+
 const mine = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (mine) {
+if (mine) { // the pile-ups, as pictures
   const { PIXEL_6 } = await import('./devices.mjs'), { Cdp, findChrome, launch, serve } = await import('./run.mjs');
-  const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws);
-  const told = {}; let p = null, n = 0;
-  for (const [name, go] of Object.entries(PILES)) {
-    if (!name.startsWith('the same')) p = await cdp.page(PIXEL_6);
-    try { await go(p, site.url); } catch (e) { console.log(`${name}: ${e.message}; ${await p.evaluate('location.href + " " + document.body.innerText.slice(0, 300)').catch(() => '')}; ${p.errors.join(' / ')}`); }
-    told[name] = await p.evaluate(NOTES); const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `${n += 1}.png`), Buffer.from(data, 'base64'));
-    console.log(name, JSON.stringify(told[name], null, 1));
-  }
+  const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws), p = await cdp.page(PIXEL_6); let n = 0;
+  const shot = async (name, s) => { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `${n += 1}.png`), Buffer.from(data, 'base64')); console.log(`${n}.png`, name, JSON.stringify(s)); };
+  await saysScenario.run(p, site.url, null, { shot }).then((m) => console.log('all well', JSON.stringify(m)), (e) => console.log(e.message));
   cdp.ws.close(); await b.stop(); site.close(); process.exit(0);
 }

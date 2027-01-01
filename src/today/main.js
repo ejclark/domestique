@@ -24,6 +24,7 @@ import { setupUpdateNote } from '../update-note.js';
 import { readFrom, seen } from '../apps/from.js';
 import { exampleHtml, openExample, tourSystems } from '../apps/example.js';
 import { phone, records } from '../saved.js';
+import { drawn } from '../kit/say/said.js';
 
 const DAY = 86400000;
 
@@ -99,6 +100,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     if (was === null) return;
     const to = was !== hash ? 'h1, h2' : at ? `[data-open="${CSS.escape(at)}"]` : null;
     if (to) root.querySelector(to)?.focus({ preventScroll: true });
+    drawn(root);
   }
 
   function draw() {

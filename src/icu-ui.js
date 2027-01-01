@@ -18,6 +18,7 @@ import { stampAnchor } from './baseline.js';
 import { mountReady } from './ready-parts.js';
 import { savedPicks } from './part-picks.js';
 import { phone } from './saved.js';
+import { say } from './kit/say/said.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -107,7 +108,7 @@ export function setupIcu({ coach, storage, onChange }) {
 
     const here = { ftp: coach.anchors.power, ftpAt: coach.anchorsAt?.power ?? null, lthr: coach.anchors.lthr ?? null, lthrAt: coach.anchorsAt?.lthr ?? null };
     const s = icuStatus(last.read, here, { now: Date.now(), kept: !!kept, lastGood: last.good });
-    el.head.textContent = s.head;
+    say(el.head, s.head);
     el.head.dataset.state = s.state;
     el.rows.replaceChildren(...(s.rows ?? []).map((r) => {
       const tr = document.createElement('tr');
@@ -136,11 +137,11 @@ export function setupIcu({ coach, storage, onChange }) {
     const kept = loadIcu(storage);
     if (!kept) {
       render();
-      el.head.textContent = 'Paste your API key first.';
+      say(el.head, 'Paste your API key first.');
       el.head.dataset.state = 'error';
       return;
     }
-    el.head.textContent = 'Reading from intervals.icu…';
+    say(el.head, 'Reading from intervals.icu…');
     el.head.dataset.state = 'busy';
     el.connect.disabled = true;
     const read = await readIcu(kept);
@@ -155,7 +156,7 @@ export function setupIcu({ coach, storage, onChange }) {
   /** Say so and keep nothing. */
   const refuse = (why) => {
     el.key.value = '';
-    el.head.textContent = why;
+    say(el.head, why, { again: true });
     el.head.dataset.state = 'error';
   };
   el.connect.addEventListener('click', () => {
@@ -172,7 +173,7 @@ export function setupIcu({ coach, storage, onChange }) {
     last = { read: null, good: null };
     undo = null;
     render();
-    el.head.textContent = 'Key forgotten on this phone. Not connected.';
+    say(el.head, 'Key forgotten on this phone. Not connected.');
   });
 
   el.use.addEventListener('click', () => {

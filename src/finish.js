@@ -10,6 +10,7 @@ import { shareModel } from './share-card.js';
 import { dayLabel, clockLabel } from './format.js';
 import { drawOnly } from './home/follow.js';
 import { action } from './kit/press/button.js';
+import { drawn, saidLine } from './kit/say/said.js';
 
 /** Taps this soon after the screen opens are the finger that held Stop, not a choice; this soon after it closes, the second half of a double tap. */
 export const GRACE_MS = 700;
@@ -63,7 +64,7 @@ function shapeSvg({ bars, by }) {
 export function finishHtml(m) {
   const act = (a, cls = 'fin-act') => action(a === 'done' && !m.read ? 'Done' : WORDS[a], { does: a === 'done' && !m.read ? 'open' : DOES[a], type: 'button', class: cls, 'data-finish-act': a });
   const more = ['done', 'resume', m.read && 'discard', m.read && 'story', m.talked && 'copy'].filter((a) => a && a !== m.main);
-  return `<p class="fin-status" data-waited="${m.waited}" role="status">${m.status}</p>
+  return `${saidLine(m.status, { class: 'fin-status', 'data-waited': String(m.waited) })}
     <h2 class="fin-title">${esc(m.title)}</h2>
     <p class="fin-time"><b>${m.time}</b><span>riding time</span></p>
     ${shapeSvg(m)}
@@ -90,10 +91,10 @@ export function noteHtml(what, time) {
 
 /**
  * The screen and the line on the page. body[data-finish] is "card" (the screen alone) or "story" (the whole summary under it).
- * @param {{onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
+ * @param {{notes: {set: (key: 'ride', node: HTMLElement|null) => void}, onDone: () => void, onResume: () => void, onDiscard: () => void, onUndo: () => void, onSee: () => void, onFile: () => void, onCopy: () => Promise<boolean>}} o
  *   onCopy resolves false when the phone wouldn't copy and the words are shown to copy by hand
  */
-export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }) {
+export function setupFinish({ notes, onDone, onResume, onDiscard, onUndo, onSee, onFile, onCopy }) {
   const $ = (id) => document.getElementById(id);
   const [box, note] = [$('finish'), $('ride-note')];
   let shown = null; // finishModel's input
@@ -103,6 +104,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     const had = box.contains(document.activeElement) ? document.activeElement.dataset.finishAct : null;
     box.innerHTML = finishHtml(finishModel(shown));
     drawOnly(); // whether anybody copies it
+    drawn(box);
     if (had) box.querySelector(`[data-finish-act="${had}"]`)?.focus(); // a redraw keeps a keyboard or screen-reader user where they were
   };
   const view = (v) => {
@@ -118,7 +120,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   const close = () => {
     shown = null;
     view(null);
-    note.hidden = true;
+    notes.set('ride', null);
   };
   const leave = (then) => () => {
     leftAt = Date.now();
@@ -158,7 +160,7 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
   note.addEventListener('click', (e) => {
     const act = e.target.closest('button')?.dataset.noteAct;
     if (!act) return;
-    if (act !== 'file') note.hidden = true;
+    if (act !== 'file') notes.set('ride', null);
     ({ undo: onUndo, see: onSee, file: onFile })[act]();
   });
   return {
@@ -166,15 +168,15 @@ export function setupFinish({ onDone, onResume, onDiscard, onUndo, onSee, onFile
     open(o) {
       shown = o;
       openedAt = Date.now();
-      note.hidden = true;
-      draw();
+      notes.set('ride', null);
       view('card');
+      draw();
       scrollTo({ top: 0, behavior: 'instant' });
     },
     /** @param {Parameters<typeof noteHtml>[0]} what @param {string} time */
     say(what, time) {
       note.innerHTML = noteHtml(what, time);
-      note.hidden = false;
+      notes.set('ride', note);
     },
     close,
     /** Discard from elsewhere on the page: the button at the end of the summary. */

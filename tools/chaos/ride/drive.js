@@ -240,7 +240,7 @@ export async function drive({ ride, truth: T }) {
       if (unshown[k] > 3) fail('not-back', `${k} has read well for ${healthy[k]} s and the screen shows "${e.textContent}"`);
       const s = c.sensors[k];
       T.near[k] = s.inRange && !s.hang && !s.live && T.had[k] ? (T.near[k] ?? 0) + 1 : 0;
-      if (T.near[k] > 35 && !seen(document.querySelector(`#platform-note [data-note="${k}"]`))) fail('not-back', `${k} is back in range for ${T.near[k]} s and still not connected, with no button to tap`);
+      if (T.near[k] > 35 && !seen(document.querySelector(`#platform-note [data-note="${k}"]`)) && !seen(document.querySelector('.notes-more'))) fail('not-back', `${k} is back in range for ${T.near[k]} s and still not connected, with no button to tap`);
     }
 
     /* RULE nonsense: never NaN, undefined or a minus where a number goes */
@@ -255,7 +255,7 @@ export async function drive({ ride, truth: T }) {
 
     /* RULE silent-coach: a step change is said, or something says that the voice is off */
     const hushed = $('gear-voice')?.dataset.state === 'off';
-    const voiceSign = seen(document.querySelector('#platform-note [data-note="voice"]'));
+    const voiceSign = seen(document.querySelector('#platform-note [data-note="voice"]')) || seen(document.querySelector('.notes-more'));
     const now = `${text('.ss-name')}`;
     if (now !== 'null' && now !== T.name) { if (T.name && !T.paused) ahead = { at: T.sec, from: w.now() }; T.name = now; } // a note on top takes the step's place for a while: the same step back is no change
     if (c.hidden) T.hiddenAt = T.sec;
