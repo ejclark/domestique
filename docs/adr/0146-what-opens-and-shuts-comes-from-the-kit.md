@@ -4,8 +4,8 @@
 - Date: 2026-12-31
 
 ## Context
-Third behavior of our own library, after Hold (ADR 0143) and Press (ADR 0145). Outside Lifting we had 42 folds, all the browser's own `<details>`, and nine things that opened and shut by code of their own: three boxes and a fourth that only
-looked like one, four panels shown by a button, and three screens that each put their folds back in their own way when they were drawn anew. Each of them had some of the rules and none had all. Adjust, the one used mid-ride, had no Escape, didn't take
+Third behavior of our own library, after Hold (ADR 0143) and Press (ADR 0145). Outside Lifting we had 42 folds, all the browser's own `<details>`, and eight things that opened and shut by code of their own: two dialogs, two that only
+looked like one, and four panels shown by a button. Three screens each put their folds back in their own way when they were drawn anew. Each of them had some of the rules and none had all. Adjust, the one used mid-ride, had no Escape, didn't take
 the place in or give it back, and left the ride behind it in reach of a key. Our own evals had said so since December 23 (C-2, C-3 at 0%), and nothing stopped a release for it.
 
 ## Decision
@@ -27,4 +27,6 @@ the place in or give it back, and left the ride behind it in reach of a key. Our
 - Only Adjust shuts at a tap beside it, as before. Quick feedback and the sheet for two riders don't: marks and a code are at stake.
 - In a browser without `overlay` transitions (Safari today) Adjust slides in and goes at once.
 - Still passes: a full-screen layer made by width and height of 100%, a mark of its own under another word than "open", `popover`.
+- Back from the practice ride's question leaves the page, as it did; on its last screen Back shows the ride behind it.
+- `redraw()` is for a screen that changes now and then. What is drawn every second leaves its fold alone instead (`put`, src/trace.js): a screen reader would start over each time.
 - The phone's own Back on a dialog isn't pressed by any check of ours; it is the browser's promise.
