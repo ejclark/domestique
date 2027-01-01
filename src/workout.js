@@ -161,7 +161,7 @@ export class Workout {
   }
 
   showPicker() {
-    document.querySelectorAll('[data-plan]').forEach((b) => (b.dataset.on = String(b.dataset.plan === this.key)));
+    document.querySelectorAll('[data-plan]').forEach((b) => (b.checked = b.dataset.plan === this.key));
   }
 
   /**

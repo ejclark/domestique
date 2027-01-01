@@ -184,10 +184,10 @@ async function endedEarly({ p, srv, show, open, begin, walk, HOUR, name }) {
   const planned = was.rows[0].items, done = new Set(was.rows[0].log.filter((l) => l.kind === 'work').map((l) => l.ex));
   await open(evening + 12 * HOUR);
   await p.waitFor(`document.documentElement.dataset.ready === 'strength'`, 'this version');
-  const first = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), text = (id) => document.getElementById(id).textContent; return { big: see('left-over'), row: see('left-row'), title: text('left-title'), sub: text('left-sub'), go: text('left-go'), rowTitle: text('left-row-title') }; })()`);
+  const first = await p.evaluate(`(() => { const see = (id) => Boolean(document.getElementById(id)?.checkVisibility()), text = (id) => document.getElementById(id).textContent; return { big: see('left-over'), row: see('front-line') && /left/.test(text('front-line')), title: text('left-title'), sub: text('left-sub'), go: text('left-go'), rowTitle: text('front-line') }; })()`);
   if (opt('--out')) await picture(p, `carry-on-${name}`);
   check(first.big || first.row, `nothing is offered of ${planned.length - done.size} lifts and more: ${JSON.stringify(first)}`);
-  if (!first.big) { await p.evaluate(`document.getElementById('left-row').click()`); await p.evaluate('rehearsal.run(800)'); }
+  if (!first.big) { await p.evaluate(`document.getElementById('front-line').click()`); await p.evaluate('rehearsal.run(800)'); }
   await p.evaluate(`document.getElementById('left-go').click()`);
   await p.evaluate('rehearsal.run(1000)');
   for (let q = 0; q < 3; q += 1) if (await p.evaluate(`(() => { const b = document.querySelector('#ask-box button'); if (!b?.checkVisibility()) return false; b.click(); return true; })()`)) await p.evaluate('rehearsal.run(1000)');

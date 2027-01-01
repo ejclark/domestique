@@ -105,6 +105,8 @@ const MIN = 60_000;
  * @param o quiet: ms since the workout last changed; idle: ms since anybody opened, touched or came back to this page
  */
 export const nextAsk = ({ on, quiet, idle }                                            ) => (on ? (quiet < 3 * MIN ? 1000 : quiet < 10 * MIN ? 2000 : 10_000) : idle < 10 * MIN ? 5000 : idle < 120 * MIN ? 30_000 : Infinity);
+/** The page looks once a second, and that second can come early: 997 ms after the last one is its turn too. Counted as too soon, every other question was left out. */
+const EARLY_MS = 250;
 /** A phone not heard for this long has left: the screen goes back to the plan. */
 const GONE_MS = 30 * MIN;
 /** Not heard for this long, the screen says since when. */
@@ -126,7 +128,7 @@ export class LiveIn {
   /** @param may is this page showing, with no workout of its own? */
   tick(may         )                     {
     const now = this.clock();
-    if (this.off || this.busy || !may || now - this.askedAt < nextAsk({ on: this.on !== null, quiet: now - this.newsAt, idle: now - this.touchedAt })) return null;
+    if (this.off || this.busy || !may || now - this.askedAt < nextAsk({ on: this.on !== null, quiet: now - this.newsAt, idle: now - this.touchedAt }) - EARLY_MS) return null;
     this.askedAt = now;
     return this.look(now);
   }

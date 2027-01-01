@@ -7,6 +7,7 @@
 import { Laps, lapLine, UNDO_SEC } from './laps.js';
 import { says } from './says.js';
 import { loadRule, saveRule, lapRule, amount, LIMITS } from './lap-rule.js';
+import { say as tell } from './kit/say/said.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,7 +50,8 @@ export function setupLaps({ storage, note, say, buzz, riding }                  
     box.unit.value = r.every ? r.unit : 'off';
     box.n.value = r.every ? String(r.every) : '';
     box.n.hidden = !r.every;
-    box.said.textContent = r.every ? `A lap closes every ${amount(r)}.` : 'Laps close only when you mark one.';
+    [box.n.min, box.n.max] = (LIMITS[r.unit] ?? LIMITS.mi).map(String);
+    tell(box.said, r.every ? `A lap closes every ${amount(r)}.` : 'Laps close only when you mark one.');
   };
   const setRule = (rule) => {
     saveRule(storage, rule);
@@ -61,7 +63,7 @@ export function setupLaps({ storage, note, say, buzz, riding }                  
     const rule = unit === 'off' ? lapRule(0) : lapRule(box.n.value || (unit === 'min' ? 10 : 5), unit);
     if (rule && (rule.every || unit === 'off')) return setRule(rule);
     draw();
-    box.said.textContent = `Pick ${LIMITS[unit][0]} to ${LIMITS[unit][1]} ${unit === 'min' ? 'minutes' : 'miles'}. Still every ${amount(loadRule(storage))}.`;
+    tell(box.said, `Pick ${LIMITS[unit][0]} to ${LIMITS[unit][1]} ${unit === 'min' ? 'minutes' : 'miles'}. Still every ${amount(loadRule(storage))}.`, { again: true });
   };
   box.n.addEventListener('change', typed);
   box.unit.addEventListener('change', () => {

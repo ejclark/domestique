@@ -27,8 +27,7 @@ const text = (id) => $(id).textContent;
 const settle = async () => { for (let i = 0; i < 200; i++) await Promise.resolve(); };
 const type = (day, arm, chest) => { $('tape-day').value = day; $('tape-arm').value = arm; $('tape-chest').value = chest; $('tape-save').click(); };
 
-test('the start screen has the row with the count, and it opens the screen alone', async () => {
-  assert.equal(text('progress-sub'), '11 of 30 workouts · lifts, tape');
+test('Progress on the first screen opens the screen alone', async () => {
   $('progress-row').click();
   assert.deepEqual([$('progress-sheet').hidden, $('progress-sheet').dataset.reading], [false, 'true'], 'open at once, and it says that the saved workouts are being read: never half a page that jumps');
   await settle();
@@ -54,6 +53,14 @@ test('a reading typed in is kept for its day, a slip is caught in words, and wha
   assert.deepEqual(readBody(globalThis.localStorage).tape, [{ day: '2026-12-24', arm: 11, chest: 33 }, { day: '2027-01-17', arm: 11.5 }]);
   assert.match(text('progress-tape'), /Right armDec 24 to Jan 1711 → 11\.5 inChestDec 24start, 33 in/);
   assert.equal(readBody(globalThis.localStorage).energy.length, body.energy.length, 'the ratings beside them stay');
+});
+
+test('a number that was taken out as he went to Save keeps the other one back once, and says which', () => {
+  const before = readBody(globalThis.localStorage).tape.length, chest = $('tape-chest');
+  Object.assign(chest, { ariaInvalid: 'true', ownerDocument: globalThis.document, getAttribute: () => null, removeAttribute: () => { chest.ariaInvalid = null; }, focus() {} });
+  type('2026-12-30', '11.2', '');
+  assert.match(text('tape-said'), /^Nothing saved yet: the chest can’t be right\. Type it again, or press Save once more to leave it out\.$/);
+  assert.deepEqual([$('tape-arm').value, readBody(globalThis.localStorage).tape.length, chest.ariaInvalid], ['11.2', before, null]);
 });
 
 test('Save says when it would write over a reading', () => {

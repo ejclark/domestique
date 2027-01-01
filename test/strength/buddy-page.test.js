@@ -186,21 +186,23 @@ test('Q: I take two minutes to get ready for a new lift. Is how deep to go still
   $('finish').click(); $('finish').click();
 });
 
-test('signed out where they were signed in before: said beside the coach before the workout, and gone with the coach or the switch off (ADR 0116)', () => {
-  const shows = () => { $('buddy-row').click(); $('buddy-row').click(); return !$('notes-out').hidden; }; // drawn anew, the coach as it was
+test('signed out where they were signed in before: the quiet line says so before the workout, and gone with the coach or the switch off (ADR 0116)', () => {
+  $('front-line').click(); $('left-end').click(); if (!$('sure').hidden) $('sure-go').click(); // what is left of the last one goes first in that line
+  const says = () => !$('front-line').hidden && /^Not signed in/.test($('front-line').textContent);
+  const shows = () => { $('buddy-row').click(); $('buddy-row').click(); return says(); }; // drawn anew, the coach as it was
   $('listen').checked = true;
   $('listen').change();
   assert.equal(shows(), false, 'a stranger isn’t told');
   storage.set('domestique:home-was', 'x');
   assert.equal(shows(), true);
   $('buddy-row').click();
-  assert.equal($('notes-out').hidden, true);
+  assert.equal(says(), false);
   $('buddy-row').click();
   $('sends').checked = false;
   $('sends').change();
-  assert.equal($('notes-out').hidden, true);
+  assert.equal(says(), false);
   $('sends').checked = true;
   $('sends').change();
-  assert.equal($('notes-out').hidden, false);
+  assert.equal(says(), true);
   storage.delete('domestique:home-was');
 });

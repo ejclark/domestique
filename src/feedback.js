@@ -21,6 +21,9 @@ import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
 import { localDay } from './day.js';
+import { group, options } from './kit/pick/pick.js';
+import { tick } from './kit/switch/switch.js';
+import { copyBox, field } from './kit/type/field.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
@@ -80,23 +83,23 @@ const today = () => localDay(Date.now());
 
 /** The sheet's markup: a row per task, the open question, then save. */
 function sheetHtml() {
-  const ease = (id) => Array.from({ length: 7 }, (_, i) => `<label><input type="radio" name="ease-${id}" value="${i + 1}"><span>${i + 1}</span></label>`).join('');
+  const ease = (id) => options({ name: `ease-${id}` }, Array.from({ length: 7 }, (_, i) => ({ value: i + 1, words: `<span>${i + 1}</span>` })));
   const rows = FEEDBACK_TASKS.map((t) => `<fieldset class="fb-task" data-id="${t.id}"><legend>${t.ask}</legend>
-    <div class="fb-done"><label><input type="radio" name="done-${t.id}" value="1"><span>Done</span></label><label><input type="radio" name="done-${t.id}" value="0"><span>Not done</span></label></div>
-    <div class="fb-ease" aria-label="How easy was it, 1 very hard to 7 very easy">${ease(t.id)}</div>
+    <div class="fb-done" ${group({ named: 'Done or not' })}>${options({ name: `done-${t.id}` }, [{ value: 1, words: '<span>Done</span>' }, { value: 0, words: '<span>Not done</span>' }])}</div>
+    <div class="fb-ease" ${group({ named: 'How easy was it, 1 very hard to 7 very easy' })}>${ease(t.id)}</div>
     <small class="fb-ends"><span>${EASE_ENDS[0]}</span><span>${EASE_ENDS[1]}</span></small></fieldset>`).join('');
   return `<form method="dialog" class="fb-form">
     <h2>Quick feedback</h2>
     <p class="fb-lead">Try each one on this phone, then mark it. For the summary ones, tap Back to the summary; your marks stay. About a minute, and answers stay on this phone.</p>
     ${rows}
-    <label class="fb-open">${OPEN_QUESTION}<textarea name="open" rows="2"></textarea></label>
-    <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
+    ${field([OPEN_QUESTION], { kind: 'long', name: 'open', rows: 2, row: { class: 'fb-open' } })}
+    ${tick(['', ' I train with power or heart-rate zones'], { name: 'trains', row: { class: 'fb-trains' } })}
     <div class="fb-actions">${action('Back to the summary', { does: 'open', type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { does: 'save', type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>
     <h2>Thanks, saved on this phone</h2>
     <p class="fb-lead">Send these to the owner: Share or Copy. Nothing was sent anywhere.</p>
-    <textarea class="fb-json" rows="6" readonly></textarea>
+    ${copyBox({ named: 'Your answers as text', class: 'fb-json', rows: 6 })}
     <div class="fb-actions">${action('Copy', { does: 'send', type: 'button', class: 'fb-copy' })}${action('Share', { does: 'send', type: 'button', class: 'fb-share' })}${action('Done', { does: 'open', type: 'button', class: 'fb-close fb-quiet' })}</div>
   </div>`;
 }

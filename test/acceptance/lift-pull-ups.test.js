@@ -76,7 +76,7 @@ test('Q: when do I do more? All four sets with room to spare, then one rep more'
 
 test('Q: and it is there next time, on both days', () => {
   const w = day('u4a'), log = sets(3, 3, 3, 3), next = nextForWorkout(w, log, KIT);
-  const lifts = liftUpdates(w, next);
+  const lifts = liftUpdates(w, next, {});
   assert.equal(day('u4b', KIT, { lifts }).items[0].reps, 4);
   assert.equal(day('u4b', KIT, { lifts }).items[0].weight, 0);
 });

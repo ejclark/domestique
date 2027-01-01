@@ -4,12 +4,12 @@
  */
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { El, byId, storage } from '../strength/page-dom.js';
 import { KEY } from '../../src/strength/store.js';
 import { LOW, repBox } from '../../src/strength/rep-box.js';
 import { HOW } from '../../src/lifter3d/how/index.js';
-import { benchShort, bigName, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.js';
+import { benchShort, frontLine, places, rowsOf, shortLoad } from '../../src/strength/front.js';
+import { bigName } from '../../src/strength/start-week.js';
 
 // the front finds its tiles by class; the stand-in page learns that here
 const has = (e, sel) => (sel.startsWith('.') ? String(e.className ?? '').split(' ').includes(sel.slice(1)) : e.tagName === sel.toUpperCase());
@@ -23,13 +23,13 @@ mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.pars
 storage.set(KEY, JSON.stringify({ days: 4, was: 3, planAt: Date.parse('2026-12-29T00:00:00'), startAt: Date.parse('2026-12-01T00:00:00'), sessions: [{ dayId: 'f3a', name: 'Day A', at: Date.parse('2026-12-27T09:00:00'), setsDone: 18, setsPlanned: 20, minutes: 40 }] }));
 const { here, go, leave } = await import('../../src/strength/places.js');
 await import('../../src/strength/main.js');
-const $ = (id) => byId[id], css = readFileSync(new URL('../../lift-phone-start.css', import.meta.url), 'utf8');
+const $ = (id) => byId[id];
 const row = () => $('plan-row').children, tile = (ex) => $('plan').all().find((e) => e.dataset.lift === ex && e.tagName === 'BUTTON');
 
 test('Q: "What am I doing today?" One word, the lifts in the order they come with what is done together together, and Start says how long', () => {
   assert.equal($('front-name').textContent, 'Bench');
   assert.deepEqual($('plan').children.map((li) => li.all().filter((e) => e.className === 'st-tile-name').map((e) => e.textContent)), [['1ABench press', '1BOne-arm row'], ['2AClose-grip press', '2BHammer curl'], ['3Lateral raise']]);
-  assert.match($('start').dataset.min, /^2\d min$/); assert.equal($('front-date').textContent, 'Tue, Dec 29', 'the real date, no "day 1"');
+  assert.match($('start').dataset.min, /^2\d min$/); assert.equal($('front-date').textContent, 'Today', 'the week beside it names the day');
   assert.equal($('plan').all().filter((e) => e.tagName === 'SELECT').length, 5, 'each with its own weight, the control the sets have');
 });
 
@@ -53,9 +53,9 @@ test('Q: "How is it done?" The large one shows it by himself, with nothing to op
   row()[1].click(); assert.deepEqual(lesson().map((e) => e.attrs.lift), ['row'], 'one at a time'); leave(); assert.equal(lesson().length, 0);
 });
 
-test('Q: "Which lift is this, and how often?" The large one has its name on top with its sets and the bench, and the way back says where it goes', () => {
-  tile('db-bench').click(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent, $('front-day').textContent], ['Bench press', '3 × 10', 'Bench and rows']);
-  leave(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent], ['Bench', 'Tue, Dec 29']);
+test('Q: "Which lift is this, and how often?" The large one has its name on top with its sets, how far the reps go, what it works and the bench, and the way back says where it goes', () => {
+  tile('db-bench').click(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent, $('front-day').textContent], ['Bench press', '3 × 10 · 8 to 12 reps · chest', 'Bench']);
+  leave(); assert.deepEqual([$('front-name').textContent, $('front-date').textContent], ['Bench', 'Today']);
   assert.equal(benchShort('Back to 30. Seat to 10.'), 'Back 30, seat 10'); assert.equal(benchShort('Back to 15. Seat down 15.'), 'Back 15, seat down 15');
 });
 
@@ -79,22 +79,15 @@ test('Q: "What is that line on top?" One thing at a time, the most pressing firs
   assert.equal(say(vm()), null);
   assert.equal(say(vm({ note: plan })), 'Your week is now 4 days');
   assert.equal(say(vm({ note: plan }), { left: 'Bench and rows', setsLeft: 7 }), '7 sets left');
-  assert.equal(say(vm({ today: { rest: { did: 'x', when: 'tomorrow' } } })), 'Done today. Next one tomorrow');
-  assert.equal(say(vm({ today: { rest: { did: '', when: 'on Monday' } } })), 'Rest day. Next one on Monday');
-  assert.equal(say(vm({ note: { kind: 'miss', id: 'u4a' } })), 'Moved here from a missed day');
-  assert.equal(say(vm({ note: plan }), { mic: { title: "Gym buddy can't chat", tone: 'warn' } }), "Gym buddy can't chat");
+  assert.equal(say(vm({ today: { rest: { did: 'x', why: '' } } })), null, 'the week has the tick and what is next');
+  assert.equal(say(vm({ today: { rest: { did: '', why: 'Your legs rest today.' } } })), 'Your legs rest today', 'a day off without a reason reads as a fault (Dec 31)');
+  assert.equal(say(vm({ note: { kind: 'miss', id: 'u4a' } })), 'You missed a day. What happened?');
+  const mic = { title: "Gym buddy can't chat", tone: 'warn' };
+  assert.deepEqual([say(vm(), { mic }), say(vm({ note: plan }), { mic })], ["Gym buddy can't chat", 'Your week is now 4 days'], 'what one press answers goes first: the other stays for weeks');
   assert.equal(frontLine(vm({ easy: { offer: true, title: 'First lift in a while? Start easy' } })).to, 'easy');
   assert.deepEqual([bigName('Thighs and calves'), bigName('Day A'), bigName('Bonus')], [['Thighs', ' and calves'], ['Day A', ''], ['Bonus', '']]);
   assert.deepEqual([rowsOf(5), rowsOf(6), rowsOf(7), rowsOf(8)], [1, 1, 2, 2]);
   assert.deepEqual([shortLoad({ load: 'band', weight: 1 }), shortLoad({ load: 'body', weight: 0 }), shortLoad({ load: 'plates', weight: 12.5 })], ['Light', 'no weight', '12.5 lb']);
-});
-
-test('Q: "Where did the rest go?" The week, its note, what to get out, the settings and the progress all stand under the lifts, and Plan goes there', () => {
-  const order = (sel) => Number(new RegExp(`${sel.replace(/[.#()]/g, '\\$&')}[^{]*\\{ order: (\\d+)`).exec(css)?.[1]);
-  for (const s of ['#strip', '#week-note', '#build-up', '#today-gear', '.st-rows', '.st-below']) assert.ok(order(s) > 4, s);
-  assert.match($('note-title').textContent, /four short days/); assert.equal($('week-note').hidden, false);
-  assert.match(css, /#today-title, #today-did, #today-next\)[^{]*\{[^}]*clip-path/, 'a screen reader still hears the day in full');
-  assert.match($('front-why').textContent, /can't (chat|listen here)\. \S/, 'what is wrong with the gym buddy, and the way out of it'); assert.equal($('front-why').hidden, false);
 });
 
 test('Q: "Do his hands stay in the picture?" Every lift with films knows where its whole rep is, and a film drawn anew must be measured anew', () => {
@@ -106,20 +99,15 @@ test('two to a row: what is done together stays together, and one with nobody be
   assert.deepEqual(places([2, 2, 1]), ['pair', 'pair', 'whole']); assert.deepEqual(places([1, 1, 1, 1, 1]), ['half', 'half', 'half', 'half', 'whole']); assert.deepEqual(places([1, 2, 1, 1]), ['whole', 'pair', 'half', 'half']);
 });
 
-test('Q: "I lift with the laptop and the TV. How is it done there?" (Dec 31) The same: a tap on the list, he is large and teaches it, his name, sets and weight beside him, the others in a column', () => {
+test('Q: "I lift with the laptop and the TV. How is it done there?" (Dec 31) The same: a press on a lift, he is large and teaches it, his name, sets and weight beside him, the others under them; and turning a phone keeps it all', () => {
+  const framed = () => $('plan').all().filter((e) => /st-rep/.test(e.className)).length; assert.equal(framed(), 5);
   turn(false);
   try {
-    const lesson = () => $('plan').all().filter((e) => e.tagName === 'LIFT-LESSON').map((e) => e.attrs.lift), rows = () => $('day-lifts').all().filter((e) => e.className === 'st-day-go');
-    assert.deepEqual([rows().length, lesson()], [5, []]); rows()[3].click();
+    assert.equal(framed(), 5, 'the same pictures at every size');
+    const lesson = () => $('plan').all().filter((e) => e.tagName === 'LIFT-LESSON').map((e) => e.attrs.lift);
+    tile('hammer-curl').click();
     assert.deepEqual([here(), $('pick').dataset.one, $('tech').hidden, lesson()], ['#lift-hammer-curl', 'hammer-curl', true, ['hammer-curl']], 'no how-to page opens');
-    assert.deepEqual([$('front-name').textContent, $('front-date').textContent, $('front-day').textContent, $('front-back').hidden], ['Hammer curl', '2 × 11', 'Bench and rows', false]);
-    assert.deepEqual(row().map((b) => b.dataset.ex).length, 5); assert.match(row()[0].children[1].textContent, /lb$/);
-    tile('hammer-curl').click(); assert.equal(here(), '#lift-hammer-curl', 'a second tap holds him');
+    assert.deepEqual([$('front-name').textContent, $('front-day').textContent, $('front-back').hidden], ['Hammer curl', 'Bench', false]);
     row()[0].click(); assert.deepEqual(lesson(), ['db-bench']); leave(); assert.deepEqual([here(), lesson()], ['', []]);
   } finally { turn(true); }
-});
-
-test('Q: "I turned the phone, where are the words?" On its side the tiles are the list\'s own again, and the large ones come back upright', () => {
-  const framed = () => $('plan').all().filter((e) => /st-rep/.test(e.className)).length;
-  assert.equal(framed(), 5); turn(false); assert.equal(framed(), 0, 'a picture framed for the first screen lay over the names (seen Dec 29)'); turn(true); assert.equal(framed(), 5);
 });

@@ -64,7 +64,6 @@ export function leftWords(open, { now, minutes }) {
     go: ['Carry on', `About ${minutes} min`],
     later: ['Later', till],
     end: ['End this workout', ''],
-    row: [`${many(n)} left in ${open.name} ›`, till],
     start: ['Carry on', ` ${open.name}`],
   };
 }
@@ -83,11 +82,7 @@ export const closeWords = () => ({ title: 'End this workout?', sub: 'What you di
 /** The screen for it, first whenever the page opens, until they say later: then it is a row. @param up is it what the page shows? */
 export function drawLeft(open            , up         , words, kit) {
   $('left-over').hidden = !open || !up;
-  $('left-row').hidden = !open || up;
-  if (!open) return;
-  $('left-row-title').textContent = words.row[0];
-  $('left-row-sub').textContent = words.row[1];
-  if (!up) return;
+  if (!open || !up) return;
   $('left-title').textContent = words.title;
   $('left-sub').textContent = words.sub;
   $('left-moved').textContent = words.moved;

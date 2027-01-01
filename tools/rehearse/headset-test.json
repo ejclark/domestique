@@ -1,5 +1,6 @@
 [
   {"part": "Quiet, the phone where it always is", "say": "no", "first": 9},
+  {"say": "skip", "first": 6},
   {"say": "ready", "first": 14},
   {"say": "done", "first": 30},
   {"say": "make it fifteen pounds", "first": 6},

@@ -41,7 +41,7 @@ function under(workout = easy) {
 test('Q: "It has been weeks. What do I do?" The easy day is offered on top, one tap, and not once a lift is done', () => {
   const vm = programView(at());
   assert.equal(vm.easy.offer, true);
-  assert.match(toText(vm), /\[Row ›\] First lift in a while\? Start easy: Easy day: full body, light, about \d+ min/);
+  assert.match(toText(vm), /^\[Quiet line ›\] First lift in a while\? Start easy/m);
   assert.equal(programView(at({ pick: EASY })).easy.offer, false, 'already on it');
   const lifted = (ago, more = {}) => [{ dayId: 'f3a', at: T - ago * DAY, setsDone: 20, ...more }];
   assert.equal(longAway(lifted(AWAY_DAYS - 1), T), false);

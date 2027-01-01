@@ -4,6 +4,7 @@
  */
 import { SHORTER, SWITCHES } from './render.js';
 import { el } from './week-ui.js';
+import { optionNodes } from '../kit/pick/pick.js';
 import { dress } from './in3d.js';
 import { credit } from './credit.js';
 import { CREDIT, filmed } from '../lifter3d/who.js';
@@ -12,15 +13,12 @@ const $ = (id) => document.getElementById(id);
 
 /** A few choices side by side, one of them on: a word, and under it what it means. Each press draws them anew: whoever presses by key keeps the place, or the next key starts at the top of the page. */
 function choices(host, items, onPick) {
-  const at = [...host.children].indexOf(document.activeElement);
-  host.replaceChildren(...items.map((it) => {
-    const b = el('button', { type: 'button' }, el('b', { textContent: it.label }), ...it.notes.map((t) => el('span', { textContent: t })));
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(it.on));
-    b.addEventListener('click', () => onPick(it.value));
-    return b;
-  }));
-  if (at >= 0) host.children[at]?.focus({ preventScroll: true });
+  const at = [...host.children].findIndex((c) => c.control === document.activeElement);
+  const all = items.map((it) => ({ value: it.value, words: [el('b', { textContent: it.label }), ...it.notes.map((t) => el('span', { textContent: t }))] }));
+  const nodes = optionNodes({ name: host.id, now: items.find((it) => it.on)?.value ?? null }, all);
+  nodes.forEach((n, i) => n.control.addEventListener('click', () => onPick(items[i].value)));
+  host.replaceChildren(...nodes);
+  if (at >= 0) nodes[at]?.control.focus({ preventScroll: true });
 }
 
 /** What the lifter on the screen wears. */

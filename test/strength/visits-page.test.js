@@ -42,8 +42,7 @@ test('Q: "I have to leave after two lifts. What happens to the rest?" It says ho
 test('Q: "It’s evening. How do I go on?" One button: only what is left, a question about aches as before any workout, and a light set first', async () => {
   $('left-later').click(); await settle();
   assert.equal($('left-over').hidden, true, 'put aside');
-  assert.match(text('left-row-title'), /^3 lifts left in Bench and rows/);
-  assert.equal(text('left-row-sub'), 'Open today');
+  assert.match(text('front-line'), /^\d+ sets left ›$/, 'the one quiet line');
   assert.match(text('today-title'), /Bench and rows/, 'its name, not Done: it isn’t over');
   assert.equal($('live').hidden, true, 'and nothing began');
   const was = JSON.stringify(value());
@@ -51,14 +50,10 @@ test('Q: "It’s evening. How do I go on?" One button: only what is left, a ques
   assert.equal(JSON.stringify(value()), was, 'later writes nothing down');
   assert.equal(text('start'), 'Carry on Bench and rows', 'the big button goes on with it, and says so');
   assert.deepEqual([$('start').classList.contains('st-early'), $('start').classList.contains('st-left')], [false, false], 'in full color, and not in the look of the reps left, which spilled its words out on a phone');
-  assert.match(text('start-day'), /^Start .+ instead$/, 'the plan’s own next workout is one button down');
-  assert.equal($('start-day').hidden, false);
-  assert.equal($('done-by').hidden, true, 'that time was the other workout’s');
-  assert.match(text('today-meta'), /^3 lifts, about \d+ min left$/, 'the time is for what is left');
-  assert.equal($('day-lifts').children.length, 3, 'and so are the lifts beside it');
-  $('left-row').click();
+  assert.match(text('today-title'), /about \d+ min left$/, 'the time is for what is left');
+  assert.equal($('plan').all().filter((e) => e.className === 'st-tile-go').length, 3, 'and so are the lifts beside it');
+  $('front-line').click();
   assert.equal($('left-over').hidden, false, 'and it comes back at a tap');
-  assert.deepEqual([$('start').textContent.startsWith('Start'), $('start-day').hidden, $('done-by').hidden], [true, true, false], 'as it was');
   assert.equal(text('left-title'), '3 left');
   assert.match(text('left-go'), /^Carry on\s*About \d+ min$/);
   assert.equal($('left-menu').children.length, 5, 'the whole day in pictures');
@@ -98,6 +93,5 @@ test('Q: "It’s the next evening, and I never finished." It is gone without a w
   mock.timers.setTime(MONDAY + 25 * H);
   mock.timers.tick(20000); await settle();
   assert.equal($('left-over').hidden, true);
-  assert.equal($('left-row').hidden, true);
-  assert.equal($('week-note').hidden, true);
+  assert.doesNotMatch($('front-line').hidden ? '' : text('front-line'), /left|missed/);
 });

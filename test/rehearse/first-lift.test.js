@@ -2,6 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { El } from '../strength/page-dom.js'; // also puts the stand-in document in place
+import { drawNext, drawTarget } from '../../src/strength/live-ui.js';
+import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { changeovers, faults, minutes, waitsIn } from '../../tools/rehearse/first-lift-faults.mjs';
 
 const did = (more = {}) => ({ k: 1, lift: 'Dumbbell row', set: 'set 1', asked: 10, sides: 1, did: 10, lb: 20, left: 2, ...more });
@@ -61,5 +64,21 @@ test('a set that shows one arm at a time is done with both', () => {
     assert.equal(lines.length, 1, f);
     const both = new RegExp(/(each side.+?)\/i\.test/.exec(lines[0])[1], 'i');
     for (const [shown, want] of [['0 / 10 reps right arm × 30 lb', true], ['10 reps each side × 30 lb', true], ['0 / 10 reps × 25 lb each hand', false]]) assert.equal(both.test(shown), want, `${f} on “${shown}”`);
+  }
+});
+
+Object.assign(El.prototype, { prepend(          ...k      ) { this.children.unshift(...k); } }); // the stand-in page has no such thing of its own yet
+test('a made-up lifter picks up the weight of the set that comes, not the one it leads up to: "Warm-up 1 of 2, then 35 lb" and 17.5 lb each hand is 17.5', () => {
+  const read = readFileSync(new URL('../../tools/rehearse/gym-lifters.js', import.meta.url), 'utf8').split('\n').filter((l) => /const lbs = /.test(l));
+  assert.equal(read.length, 1);
+  const pattern = new RegExp(/const m = \/(.+)\/i\.exec/.exec(read[0])[1], 'i'), lb = (shown) => Number(pattern.exec(shown)?.[1]);
+  const step = (more) => ({ ex: 'db-bench', name: 'Dumbbell bench press', load: 'each', set: 1, of: 2, reps: 8, rir: [1, 2], ...more }), aim = { id: 'db-bench', weight: 35, reps: 10, weights: [17.5, 35], set() {}, up() {}, down() {} };
+  for (const [next, want] of [[step({ kind: 'warmup', weight: 17.5 }), 17.5], [step({ kind: 'warmup', set: 2, reps: 5, weight: 25 }), 25], [step({ kind: 'work', weight: 35 }), 35]]         ) {
+    const rest = new El('p'), set = new El('p');
+    drawNext(rest, next, { from: step({ ex: 'bodyweight-squat', name: 'Bodyweight squat', load: 'body', kind: 'work', weight: 0 }), kit: DEFAULT_KIT, aim });
+    drawTarget(set, new El('p'), next, DEFAULT_KIT, null, null, aim);
+    if (next.kind === 'warmup') for (const shown of [rest, set]) assert.match(shown.textContent, /then 35 lb/, 'what it was mistaken for stands there too');
+    assert.equal(lb(rest.textContent), want, `in the rest, on “${rest.textContent}”`);
+    assert.equal(lb(set.textContent), want, `in the set, on “${set.textContent}”`);
   }
 });

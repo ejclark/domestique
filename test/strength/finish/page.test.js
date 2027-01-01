@@ -19,7 +19,7 @@ const body = () => readBody(globalThis.localStorage);
 const later = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
 const bars = () => $('hard').all().filter((e) => e.tagName === 'BUTTON' && /of 10/.test(e.ariaLabel ?? ''));
 const button = (host, words) => $(host).all().find((e) => e.tagName === 'BUTTON' && e.textContent === words);
-const sets = () => $('today-meta').textContent.match(/(\d+) sets/)[1] * 1;
+const sets = () => $('plan').all().filter((e) => e.className === 'st-tile-dose').reduce((n, e) => n + parseInt(e.textContent, 10), 0);
 /** A workout of the made-up lifter's, every set in, that the page closed on: Done ends it, as after any other. @param day since his first */
 function lift(day        , lateHours = 0) {
   const { open, now } = seedOf({ days: day });

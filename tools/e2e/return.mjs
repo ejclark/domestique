@@ -11,8 +11,8 @@ const must = (ok, why) => { if (!ok) throw new Error(why); };
 const SPOT = `(() => { const a = document.querySelector('[data-home] a'); const r = a?.getBoundingClientRect(); return r?.height ? { says: a.innerText.replace(/\\s+/g, ' ').trim(), seen: r.top >= 0 && r.bottom <= innerHeight, state: a.dataset.state } : null; })()`;
 const PLACES = [
   { name: 'front-door', at: 'index.html', ready: `document.querySelector('#apps a')`, next: '#apps a' },
-  { name: 'lifting', at: 'strength.html', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
-  { name: 'lifting-a-day', at: 'strength.html?look=u4a', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#start' },
+  { name: 'lifting', at: 'strength.html#settings', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#settings-close' }, // its foot is where the way stands,
+  { name: 'lifting-with-a-question', at: 'strength.html?week#settings', ready: `document.documentElement.dataset.ready === 'strength'`, next: '#settings-close' },
   { name: 'past-rides', at: 'ride.html#past', ready: `document.body.dataset.page === 'past'` },
   // a workout's end has no address: it is still there only if the browser kept the page
   { name: 'lift-finished', at: 'strength.html?end', ready: `document.documentElement.dataset.ready === 'strength'`, end: true },

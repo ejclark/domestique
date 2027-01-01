@@ -8,11 +8,11 @@ import { DEFAULT_KIT } from '../../src/strength/library.js';
 
 const at = (day, h = 9) => new Date(2025, 5, day, h).getTime(); // June 2025: the 7th is a Saturday
 const view = (o) => programView({ days: 4, phase: 'build', short: false, superset: false, kit: DEFAULT_KIT, lifts: {}, sessions: [], startAt: at(6), planAt: new Date(2025, 5, 9).getTime(), now: at(7), ...o });
-const told = (v) => v.strip.map((c) => `${c.day}${c.today ? '*' : ''} ${c.half || '-'} ${c.state}`);
+const told = (v) => v.seven.map((c) => `${c.day}${c.today ? '*' : ''} ${c.half || '-'} ${c.state}`);
 
 test('Q: My plan starts Monday and today opens on the easy day. Does the week say so?', () => {
   assert.deepEqual(told(view({})).slice(0, 4), ['Today* Easy plan', 'Sun - open', 'Mon Bench plan', 'Tue Thighs plan']);
-  assert.equal(view({}).strip.length, 7);
+  assert.equal(view({}).seven.length, 7);
 });
 
 test('Q: And once it is done?', () => {
@@ -35,7 +35,7 @@ test('Q: It is Saturday, my plan starts Monday and I have never lifted. What doe
   const v = view({});
   assert.equal(v.today.id, EASY);
   assert.equal(v.today.header.replace(/\d+/, 'n'), 'Today, Saturday · Easy day · about n min');
-  assert.deepEqual([v.start, v.today.rest, v.easy.offer, v.bonus.offer], ['Start Easy day', null, false, false], 'one Start, nothing beside it');
+  assert.deepEqual([v.start, v.today.rest, v.easy.offer, v.note], ['Start Easy day', null, false, null], 'one Start, nothing beside it');
   assert.equal(told(v)[0], 'Today* Easy plan', 'the week says the same');
 });
 

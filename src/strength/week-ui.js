@@ -84,15 +84,3 @@ export function drawWeek(w       , onPick                      ) {
   $('week-rule').textContent = w.rule;
   $('week-change').textContent = w.change;
 }
-
-/** Seven days from today on the start screen, today outlined (week-plan.ts nextSeven); a missed day has its own note. A press opens the week. */
-export function drawStrip(strip) {
-  $('strip').hidden = !strip.length;
-  $('strip').replaceChildren(...strip.map((c) => {
-    const n = el('span', { className: 'st-day' }, el('b', {}, c.day, ...(c.state === 'done' ? [mark('done')] : [])), el('span', { textContent: c.half || 'Rest' }));
-    n.dataset.state = c.state;
-    if (c.today) n.dataset.today = 'true';
-    return n;
-  }));
-  $('strip').setAttribute('aria-label', `See the week. ${strip.map((c) => `${c.day}: ${{ open: 'nothing planned', done: `${c.name} done`, plan: c.name }[c.state]}`).join(', ')}`);
-}

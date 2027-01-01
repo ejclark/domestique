@@ -30,12 +30,12 @@ export const LOOK = `(() => {
   }
   const ctls = [...root.querySelectorAll('button, a[href], summary, select, input')].filter((e) => !gone(e) && e.getClientRects().length && getComputedStyle(e).opacity !== '0').map((e) => ({ e, say: (e.innerText || e.getAttribute('aria-label') || e.id).trim().replace(/\\s+/g, ' ').slice(0, 40), full: e.getBoundingClientRect(), b: shown(e, e.getBoundingClientRect()), stuck: stuck(e) })).filter((c) => c.b);
   const over = (p, q, px = PX) => Math.min(p.r, q.r) - Math.max(p.l, q.l) > px && Math.min(p.b, q.b) - Math.max(p.t, q.t) > px;
-  /* .st-tile-go, .st-day-go: the clear button that is the whole of a lift's tile or row, its words with it. A button on that tile has to be the one a press lands on */
-  const lands = (c) => { const top = document.elementFromPoint((c.b.l + c.b.r) / 2, (c.b.t + c.b.b) / 2); return !top || c.e.contains(top) || top.contains(c.e); };
-  const tile = (a, b) => (a.e.matches('.st-tile-go, .st-day-go') ? lands(b) : b.e.matches('.st-tile-go, .st-day-go') && lands(a));
+  /* .st-tile-go: the clear button that is the whole of a lift's tile, its words with it. A button on that tile has to be the one a press lands on */
+  const lands = (c) => { const top = document.elementFromPoint((c.b.l + c.b.r) / 2, (c.b.t + c.b.b) / 2); return !top || c.e.contains(top) || top.contains(c.e) || Boolean(top.closest('dialog')) || (!c.stuck && stuck(top)); }; // a question or the bar at the foot lies over both: scrolled up, or answered, it is checked
+  const tile = (a, b) => (a.e.matches('.st-tile-go') ? lands(b) : b.e.matches('.st-tile-go') && lands(a));
   const kin = (a, b) => a === b || a.contains(b) || b.contains(a), bad = new Set();
   lines.forEach((a, i) => { for (const b of lines.slice(i + 1)) if (a.e !== b.e && a.stuck === b.stuck && over(a.b, b.b)) bad.add('"' + a.say + '" over "' + b.say + '"'); });
-  for (const a of lines) for (const c of ctls) if (!kin(a.e, c.e) && a.ctl !== c.e && a.stuck === c.stuck && !c.e.matches('.st-tile-go, .st-day-go') && over(a.b, c.b)) bad.add('"' + a.say + '" over the button "' + c.say + '"');
+  for (const a of lines) for (const c of ctls) if (!kin(a.e, c.e) && a.ctl !== c.e && a.stuck === c.stuck && !c.e.matches('.st-tile-go') && over(a.b, c.b)) bad.add('"' + a.say + '" over the button "' + c.say + '"');
   ctls.forEach((a, i) => { for (const b of ctls.slice(i + 1)) if (!kin(a.e, b.e) && a.stuck === b.stuck && over(a.b, b.b) && !tile(a, b)) bad.add('the button "' + a.say + '" over "' + b.say + '"'); });
   const still = !$scrolls();
   function $scrolls() { const d = document.scrollingElement; return d.scrollHeight > d.clientHeight + 1 && getComputedStyle(document.documentElement).overflowY !== 'hidden'; }
@@ -44,14 +44,9 @@ export const LOOK = `(() => {
   return { bad: [...bad], n: lines.length + ctls.length };
 })()`;
 
-/** The rows the start's left column can have, at their longest, as the page's own code words them. */
-const SAYS = { 'today-did': 'Done today: 1 set of Easy day, ended early.', 'left-row': ['1 lift left in Easy day ›', 'Open today'], 'buddy-row': ["Gym buddy can't chat", "Add the Claude key: ride page, Preflight, Coach's voice."], 'easy-row': null, 'bonus-row': null };
-const WITH = [[], ['buddy-row'], ['today-did', 'left-row'], ['today-did', 'left-row', 'buddy-row'], ['today-did', 'left-row', 'buddy-row', 'easy-row'], ['easy-row', 'buddy-row'], ['today-did', 'bonus-row', 'buddy-row']];
-const put = (rows) => `(() => { const says = ${JSON.stringify(SAYS)}, on = ${JSON.stringify(rows)};
-  for (const id of Object.keys(says)) { const e = document.getElementById(id), up = on.includes(id);
-    if (id === 'today-did') { e.textContent = up ? says[id] : ''; continue; }
-    if (id === 'buddy-row') e.dataset.tone = up ? 'warn' : 'on'; else e.hidden = !up;
-    if (up && says[id]) { e.querySelector('b').textContent = says[id][0]; e.querySelector('span').textContent = says[id][1]; } } })()`;
+/** The quiet line on the first screen at its longest, as the page's own code words it. Every state of that screen, at every size: lift-day.mts. */
+const WITH = ['', 'You missed a day. What happened? ›', 'Starter plan. Yours didn’t come yet', 'Not signed in: your words stay here ›'];
+const put = (says) => `(() => { const e = document.getElementById('front-line'); e.textContent = ${JSON.stringify(says)}; e.hidden = ${!says}; if (!e.hidden) document.getElementById('day-undo').hidden = true; /* never both: a workout taken in has no line */ })()`;
 /** The finish, each at its hardest: [the title, the line of result, a set that never got its count is asked about]. */
 const ENDS = [['Bench and rows done', 'Row: 1 rep more than last time', true], ['Thighs and calves done', 'Single-leg Romanian deadlift: 12 reps more than last time', true], ['Bench and rows done', 'Close-grip press: 5 lb more than last time', false], ['Easy day done', '12 sets in 31 minutes', true]];
 
@@ -82,7 +77,7 @@ export const liftWideScenario = {
     // the first screen, and every other one with an address of its own; a workout's are looked at in lift-screens.mts
     const to = async (hash, more = '') => { await p.evaluate(`window.old = true; location.href = 'strength.html?v=${looked}${more}${hash}'`).catch(() => {}); await p.waitFor(`!window.old && ${READY}`, `the lifting page at ${hash || 'its start'}`); await wait(300); };
     await to('');
-    for (const rows of WITH) await look(`the start once today is done, with ${rows.join(', ') || 'nothing more'}`, put(rows));
+    for (const says of WITH) await look(`the start once today is done, "${says}"`, put(says));
     for (const place of [...PLACES.filter((x) => !['workout', 'demo', 'done'].includes(x)), 'how-goblet-squat', 'how-sl-rdl', 'position-split-squat']) {
       await p.evaluate(`location.hash = '#${place}'`); await wait(500);
       if ((await p.evaluate('location.hash')) !== `#${place}`) { bad.push(`#${place} didn't open`); continue; }
@@ -91,7 +86,7 @@ export const liftWideScenario = {
     // the days with the longest names, before anything is lifted
     for (const day of ['u4a', 'l4a', 'easy']) {
       await p.evaluate(`localStorage.clear(); sessionStorage.clear()`); await to('', `&look=${day}`);
-      for (const rows of WITH) await look(`the start on ${day} with ${rows.join(', ') || 'nothing more'}`, put(rows));
+      for (const says of WITH) await look(`the start on ${day}, "${says}"`, put(says));
     }
     // and every workout there is, in the window where a row is narrowest: one of them had its weight pushed out of the page, and it was none of the three above (Dec 31)
     for (const [days, all] of [[4, ['u4a', 'l4a', 'u4b', 'l4b', 'easy', 'bonus']], [3, SPLITS[3].days], [2, SPLITS[2].days]]) for (const kit of days === 4 ? [{}, { pullbar: true }] : [{}]) {

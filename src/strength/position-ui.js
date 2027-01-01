@@ -11,6 +11,7 @@ import { standsStill } from './technique-ui.js';
 import { go, here, leave, onPlace, placeOf, positionHash } from './places.js';
 import { Listener } from '../talk-listen.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
+import { say as tell } from '../kit/say/said.js';
 
 const $ = (id) => document.getElementById(id);
 /** A word is taken as it comes in, and comes in once more as a finished line, this much later at most: that is not a second ask. */
@@ -25,7 +26,7 @@ let flat = false; // a still stands in for him
 let late = 0; // the timer for a slow one
 let ear = null, byTap = false, taken = null, raf = 0, was = 0, told = 0;
 
-const say = (words, yes = false) => { $('position-ears').textContent = words; $('position-ears').dataset.heard = String(yes); };
+const say = (words, yes = false) => { tell($('position-ears'), words); $('position-ears').dataset.heard = String(yes); };
 
 /** Everything but the picture. */
 function draw() {

@@ -6,6 +6,7 @@
  * once) or the button under the plan, at an address of its own (#gear); Close and Back return to the program.
  */
 import { GEAR, gearView, gearSvg, gearDescribe } from './gear.js';
+import { go } from './places.js';
 import { wireSheet } from './week-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,5 +32,6 @@ function drawGear() {
 /** Wire the sheet's buttons and its two ways in (call once). onFirst: the top row was used (mark it seen). */
 export function wireGear({ canOpen, onFirst = () => {} }                                                  ) {
   $('gear-row').addEventListener('click', onFirst);
-  wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row', 'gear-later'], close: ['gear-close', 'gear-done'], canOpen, onShow: drawGear });
+  $('gear-kit').addEventListener('click', () => { go('#settings'); ($('kit')                      ).open = true; $('kit').scrollIntoView?.(); });
+  wireSheet({ id: 'gear', hash: '#gear', from: ['gear-row'], close: ['gear-close', 'gear-done'], canOpen, onShow: drawGear });
 }

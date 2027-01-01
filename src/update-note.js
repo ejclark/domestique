@@ -57,6 +57,11 @@ export function buildLine(running, version, { locale, timeZone }                
   return `Build ${running}${when}`;
 }
 
+/** The build, everywhere the page says which one it is. */
+function showBuild(doc          , line        ) {
+  for (const el of doc.querySelectorAll?.('[data-build]') ?? []) el.textContent = line;
+}
+
 /** Is the rider in the middle of typing or answering something? */
 const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement?.tagName ?? '');
 
@@ -65,18 +70,21 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
  *   for a ride that can be left and come back to (swap.ts). canLeave: is this one such a ride; onReady: a newer version waits for the next pause, or no longer does; whole: is every file of this version there; goesOn: can it carry this ride (form.ts), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
  * @param o
+ *   place: who decides when it shows, on a page with other notes (src/kit/say/notes.ts); without it, it is there when it is wanted
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
  * @returns look: call it when a ride
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
                                                                                                                                                                                                                                                                                        
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now }                                                                                                                                                                                                                               = {})                                                                                                                                                      {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now, place = (b) => { doc.getElementById('update-note').hidden = !b; } }                                                                                                                                                                                                                                                                                             = {})                                                                                                                                                      {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
   let backAt = null; // when the rider came back, until they touch the page
   let tries = 0;
   const plain = btn.textContent;
+  let up = false; // on offer, whether or not another note stands before it
+  const stand = (on, now = false) => { up = on; place(on ? btn : null, { asked: now }); };
   let over = false; // a paused ride is on the screen
   let whole = null; // the last version known to be all there
   let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
@@ -92,11 +100,9 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     small.textContent = line;
     btn.replaceChildren(bold, ' ', small); // the space keeps a screen reader from running them together
   };
-  const show = () => {
-    for (const el of doc.querySelectorAll?.('[data-build]') ?? []) el.textContent = buildLine(running, version);
-  };
+  const show = () => showBuild(doc, buildLine(running, version));
   const act = () => {
-    const live = commitOf(version) || null;
+    const live = commitOf(version); // '' before it was read
     const back = backAt !== null && clock() - backAt < BACK_MS;
     if (taken) return;
     if (over !== paused()) {
@@ -106,8 +112,9 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     const step = updateStep({ running, live, active: isActive(), paused: over, whole: whole === live, back, held: isHeld() || answering(doc), tried: storage?.getItem(TRIED) ?? null });
     const fresh = over && step === 'offer' && offered !== live && !(news && clock() - news.at < NEWS_MS);
     if (fresh) [news, offered] = [null, live];
-    btn.hidden = step !== 'offer' && !news;
-    if (over && !btn.hidden) put(news?.words ?? pause.words());
+    const on = step === 'offer' || Boolean(news);
+    if (over && on) put(news?.words ?? pause.words());
+    stand(on, Boolean(news) || fresh); // what the coach is saying at this moment is what shows
     if (fresh) pause.onOffer();
     tellRider(live);
     if (step !== 'reload') return;
@@ -149,7 +156,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   };
   /** A tap or a word, whichever comes first; the other finds it done. */
   const take = (by) => {
-    if (taken || !paused() || btn.hidden || offered === null || offered !== whole) return false;
+    if (taken || !paused() || !up || offered === null || offered !== whole) return false;
     news = null;
     taken = pause.onTake(by);
     if (taken) put(['Updating…', 'Your ride is kept.']);

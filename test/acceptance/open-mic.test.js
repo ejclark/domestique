@@ -228,7 +228,7 @@ test('Claude is told the mic is open, and only then', () => {
 
 test('Settings: open mic is hidden without a key and says it comes on by itself; the free check says it never asks Claude', () => {
   const html = readFileSync(new URL('../../ride.html', import.meta.url), 'utf8');
-  assert.match(html, /id="talk-open-row" hidden><input id="talk-open" type="checkbox">[^<]*by itself when you start a ride/);
+  assert.match(html, /id="talk-open-row" class="set-on" hidden><input id="talk-open" type="checkbox" role="switch"[^>]*>[^<]*by itself when you start a ride/);
   assert.match(html, /Once a key is saved, the microphone comes on when you start a ride/);
   assert.match(html, /id="talk-check"/); assert.match(html, /never asks Claude, so it's free/);
 });

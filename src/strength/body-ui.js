@@ -30,14 +30,8 @@ export function wireBody({ store, canOpen, onStart }                            
   let side = 'front';
   const read = () => bodyView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now() });
 
-  /** The row on the start screen. */
-  function draw() {
-    view = read();
-    const w = bodyWords(view);
-    $('body-row-title').textContent = `${w.title} ›`;
-    $('body-row-sub').textContent = w.line;
-    $('body-row-fig').innerHTML = bodySvg(view, { side: sideFor(view.nudge) });
-  }
+  /** Worked out again with what is saved now. */
+  function draw() { view = read(); }
 
   const start = (choice) => onStart(areaWorkout(view, picked, choice)); // the workout takes this screen's place in the address
 

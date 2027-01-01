@@ -22,6 +22,8 @@ export const AREAS = {
   core: { name: 'Core', muscles: ['core'] },
   legs: { name: 'Legs', muscles: ['quads', 'hamstrings', 'glutes', 'calves'] },
 };
+/** The area a lift is there for, in a word: its first muscle's. */
+export const areaWord = (ex        )         => Object.values(AREAS).find((a) => a.muscles.includes(EXERCISES[ex].muscles[0]))?.name.toLowerCase() ?? '';
 /** Said for an area the week gives nothing (the core, on the splits that leave it to the bonus). */
 export const NOT_PLANNED = 'Not part of your week: extra, whenever you like.';
 const KEYS = Object.keys(AREAS);

@@ -180,9 +180,9 @@ export class StrengthStore {
 
 const byHand = (data, exIds, at) => { data.hand = { ...data.hand, ...Object.fromEntries(exIds.map((ex) => [ex, at])) }; };
 
-/** @param updates per-lift numbers, laid over what each lift has */
+/** @param updates per-lift numbers, laid over what each lift has; a new weight ends a lighter start (progression.ts liftUpdates) */
 export function mergeLifts(data       , updates       ) {
-  for (const [ex, v] of Object.entries(updates)) data.lifts[ex] = { ...(data.lifts[ex] ?? {}), ...v };
+  for (const [ex, v] of Object.entries(updates)) data.lifts[ex] = { ...(data.lifts[ex] ?? {}), ...(v.weight && data.lifts[ex]?.start && { start: 0 }), ...v };
 }
 
 /** What a lift's row needs beyond its summary waits here until the row has it: a page can close in between. Three at most, for a browser that keeps no rows. */

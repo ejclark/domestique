@@ -176,7 +176,7 @@ test('a lighter day leaves the numbers for next time alone, and never sends one 
   const log = workout.items.flatMap((it) => Array.from({ length: it.sets }, () => ({ kind: 'work', ex: it.ex, reps: it.high, weight: it.weight, rir: 4 })));
   const next = nextForWorkout(workout, log, kit);
   assert.deepEqual(next.map((n) => n.action), ['none', 'none', 'none', 'none', 'up']);
-  assert.deepEqual(Object.keys(liftUpdates(workout, next)), ['lateral-raise']);
+  assert.deepEqual(Object.keys(liftUpdates(workout, next, {})), ['lateral-raise']);
 });
 
 test('deleted where they show: every answer, and nothing else kept beside them', () => {

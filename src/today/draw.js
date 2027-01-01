@@ -5,6 +5,9 @@
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
 import { action } from '../kit/press/button.js';
+import { group, options } from '../kit/pick/pick.js';
+import { field as typed } from '../kit/type/field.js';
+import { saidLine } from '../kit/say/said.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -91,7 +94,7 @@ export function drawOne({ items, lead }, id, { now }) {
 }
 
 const LABEL = { lift: 'Lift', ride: 'Ride', work: 'Work' };
-const field = (name, label, value, type = 'time') => `<label><span>${label}</span><input id="wk-${name}" name="${name}" type="${type}" value="${esc(value)}"></label>`;
+const field = (name, label, value, type = 'time') => typed([`<span>${label}</span>`], { kind: type, id: `wk-${name}`, name, value: esc(value) });
 
 /**
  * Your usual week: a tap for each day, and the times.
@@ -100,9 +103,9 @@ const field = (name, label, value, type = 'time') => `<label><span>${label}</spa
 export function drawWeek(week       , { failed = false, planned = false }                                        = {}) {
   const kinds = planned ? KINDS.filter((k) => k !== 'lift') : KINDS;
   return `<header><button type="button" class="td-back" data-open="">${icon('back', 20)}Today</button></header><form id="week-form" class="td-week"><h1 tabindex="-1">Your usual week</h1><p>Tap what you do on each day.${planned ? ' Your lifting plan has its own days.' : ''}</p>
-<div class="td-grid" data-kinds="${kinds.length}" role="group" aria-label="Days">${DAY_NAMES.map((d, i) => `<b>${d}</b>${kinds.map((k) => `<button type="button" data-kind="${k}" data-day="${i}" aria-pressed="${week[k].days.includes(i)}" aria-label="${LABEL[k]} on ${d}">${LABEL[k]}</button>`).join('')}`).join('')}</div>
+<div class="td-grid" data-kinds="${kinds.length}" ${group({ named: 'Days', many: true })}>${DAY_NAMES.map((d, i) => `<b>${d}</b>${kinds.map((k) => options({ name: `days-${k}`, many: true, now: week[k].days }, [{ value: i, words: LABEL[k], named: `${LABEL[k]} on ${d}`, 'data-kind': k, 'data-day': i }])).join('')}`).join('')}</div>
 <h2>Times</h2><p>Leave one empty for any time.</p>
 <div class="td-times">${field('lift-at', 'Lift, weekdays', week.lift.at)}${field('lift-weekend', 'Lift, weekend', week.lift.weekend)}${field('ride-at', 'Ride, weekdays', week.ride.at)}${field('ride-weekend', 'Ride, weekend', week.ride.weekend)}${field('work-from', 'Work starts', week.work.from)}${field('work-to', 'Work ends', week.work.to)}</div>
 ${field('work-back', 'Off now? Back at work on', week.work.back, 'date')}
-${failed ? '<p class="td-warn" role="alert">This phone didn’t keep it. Its storage may be full.</p>' : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
+${failed ? saidLine('This phone didn’t keep it. Its storage may be full.', { class: 'td-warn', 'data-urgent': 'true' }) : ''}${action('Save', { does: 'save', type: 'submit', class: 'td-go' })}<p class="td-note">Kept on this phone only.</p></form>`;
 }

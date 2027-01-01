@@ -39,7 +39,7 @@ try {
   for (const who of opt('--as', 'weeks').split(',')) {
     const p = await cdp.page({ ...PIXEL_6, metrics: { ...PIXEL_6.metrics, height: PAGE_HEIGHT, deviceScaleFactor: 1 } }), walk = [];
     if (who !== 'nobody') await finishOn(p, base, seedOf({ days: Number(opt('--days', 24)) }), { size: 'phone', open: true, left: who === 'open' });
-    if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
+    if (who === 'weeks') await p.evaluate(`(async () => { const { K } = await import(new URL('src/saved-keys.js', document.baseURI).href); localStorage.removeItem(K.liftOpen); })()`);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); ${worldSource({})}` }); // "Leave site?" is Chrome's own question, and nobody here can answer it: the walk stood still for 25 minutes
 
     await p.go(`${base}apps.html`);

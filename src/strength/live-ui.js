@@ -4,6 +4,7 @@
  * (docs/loop.md): quiet marks, light = where you are, cyan = what to aim for, one big number a cell with small words.
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
+import { chooseNode } from '../kit/pick/pick.js';
 import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue, shortName } from './buddy-words.js';
@@ -50,7 +51,7 @@ export const restShare = (v) => (v.restSec > 0 ? Math.max(0, Math.min(1, v.restL
 
 /* ---------- drawing ---------- */
 
-const el = (tag, className , ...kids) => {
+const el = (tag, className, ...kids) => {
   const n = Object.assign(document.createElement(tag), { className });
   n.append(...kids);
   return n;
@@ -423,9 +424,8 @@ const roomForLast = (held, last, aim) => 10.4 * held.length + 8 * last.length + 
 /** The coming weight is itself the way to change it: any other is on its list, also while a question has the place of the − and the + (lift-weight-now.css). @param kid where it is written @param pick next-load.ts comingAim */
 function onWeight(kid       , step, pick            ) {
   if (!pick || !kid) return kid;
-  const list = el('select', 'st-on-weight', ...pick.weights.map((w) => Object.assign(el('option'), { value: String(w), label: `${w} lb`, selected: w === pick.weight })));
+  const list = chooseNode(null, pick.weights.map((w) => ({ value: w, words: `${w} lb` })), { now: pick.weights.includes(pick.weight) ? pick.weight : null, named: `Change the weight of the ${shortName(step).toLowerCase()}`, class: 'st-on-weight' });
   list.value = String(pick.weight);
-  list.setAttribute('aria-label', `Change the weight of the ${shortName(step).toLowerCase()}`);
   list.addEventListener('change', () => pick.set(Number(list.value)));
   kid.ariaHidden = null;
   kid.append(Object.assign(el('i', 'st-on-weight-go'), { ariaHidden: 'true' }), list);
@@ -566,10 +566,7 @@ export function drawLoads(host, name, aim            , after          = false) {
     weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
 }
 
-/** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */
-export const dotted = (host, text) => host.replaceChildren(...text.split(' · ').flatMap((t, k) => [...(k ? [el('span', 'st-off', ' · ')] : []), el('span', 'st-part', t)]));
-
-/** The same, with each part's number apart from its unit: "4 of 22 sets · 38 reps". */
+/** A line of parts, each with its number apart from its unit: "4 of 22 sets · 38 reps". */
 export const factCells = (host, parts) => host.replaceChildren(...parts.flatMap((t, k) => {
   const m = /^(.*\d)( \D+)$/.exec(t);
   return [...(k ? [el('span', 'st-off', ' · ')] : []), el('span', 'st-cell', el('b', 'st-n', m?.[1] ?? t), ...(m ? [el('span', 'st-u', m[2])] : []))];

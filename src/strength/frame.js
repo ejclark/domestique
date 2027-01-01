@@ -15,6 +15,7 @@ export const framed = () => Boolean((asked ??= globalThis.matchMedia?.(FRAME))?.
  */
 const BESIDE = new Set(['curl', 'bodyweight-squat']);
 /** Has he all the height? It goes by the lift alone, so the rest before a set and the set give him the same box. */
+export const upright = () => Boolean(globalThis.matchMedia?.('(orientation: portrait) and (max-width: 599.98px)').matches);
 export const standsTall = (step                    ) => BESIDE.has(step?.ex);
 /** The lifts that only his arms do, standing: nothing under this height in the room, metres, has to be seen, so he can stand near, as on the film Eric picked (Dec 26). */
 const ARMS = new Set(['curl', 'hammer-curl', 'ez-curl', 'ez-reverse-curl']);

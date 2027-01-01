@@ -28,13 +28,13 @@ function redo(d, p, rows, extra ) {
     return { ...rest, reps: row.reps };
   });
   const workout = { name: p.name, items: p.items };
-  const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit));
   const kept = Object.keys(p.after).filter((ex) => !same(d.lifts[ex] ?? null, p.after[ex]));
   for (const [ex, was] of Object.entries(p.before)) {
     if (kept.includes(ex)) continue;
     if (was) d.lifts[ex] = was;
     else delete d.lifts[ex];
   }
+  const next = liftUpdates(workout, nextForWorkout(workout, log, d.kit), d.lifts); // as they were before it
   mergeLifts(d, Object.fromEntries(Object.entries(next).filter(([ex]) => !kept.includes(ex))));
   const old = d.sessions.find((s) => s.at === p.at);
   const sum = summarize(workout, log, d.kit, { startedAt: p.at, endedAt: p.end, setsPlanned: old?.setsPlanned ?? 0 });

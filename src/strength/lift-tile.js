@@ -4,6 +4,7 @@
  * Dec 27: "less texty and less dense"). The name leads. What is not for the eye at once waits behind a tap on the tile, and a screen
  * reader hears it with the full name. Every tile has the same parts in the same places, so a list keeps even rows whatever a lift has to say.
  */
+import { chooseNode } from '../kit/pick/pick.js';
 import { moveFor } from './technique.js';
 import { gearSvg, loadSvg } from './load-ui.js';
 import { nearPic, stillPic } from './stills.js';
@@ -50,10 +51,8 @@ export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under
     b.dataset.aim = `${aim.id}${sign}`;
     return b;
   };
-  const pick = el('select', '', ...aim.weights.map((w) => Object.assign(el('option', '', `${w} lb`), { value: String(w), selected: w === weight })));
+  const pick = chooseNode(null, aim.weights.map((w) => ({ value: w, words: `${w} lb` })), { now: aim.weights.includes(weight) ? weight : null, named: `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`, 'data-aim': aim.id });
   pick.value = String(weight);
-  pick.dataset.aim = aim.id;
-  pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
   return el('span', 'st-lbs', step('Lighter', '−', aim.down, why[0]), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), step('Heavier', '+', aim.up, why[1]));
 }

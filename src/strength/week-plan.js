@@ -69,7 +69,7 @@ function weekOf(s, day) {
     if (done.length) {
       yesterday = slot(done.at(-1));
       left = left.filter((k) => !done.includes(order[k]));
-      return { ...cell, id: done.at(-1), state: 'done' };
+      return { ...cell, id: done.findLast((id) => order.includes(id)) ?? done.at(-1), state: 'done' }; // an extra after it doesn't hide the day's own
     }
     while (left.length && by[left[0]] < n) dropped.push(order[left.shift()]);
     if (!left.length || on[left[0]] > n || t < start) return cell;

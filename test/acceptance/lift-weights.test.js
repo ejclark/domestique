@@ -15,7 +15,7 @@ import { followSet, nextLoads, takeLoad } from '../../src/strength/next-load.js'
 import { nextForWorkout, liftUpdates } from '../../src/strength/progression.js';
 
 const easy = resolveDay(EASY, { kit });
-const again = (log) => resolveDay(EASY, { kit, lifts: liftUpdates(easy, nextForWorkout(easy, log, kit)) });
+const again = (log) => resolveDay(EASY, { kit, lifts: liftUpdates(easy, nextForWorkout(easy, log, kit), {}) });
 const item = (day, ex) => day.items.find((i) => i.ex === ex);
 
 /** Walk on, answering plainly, until this lift is the one ahead (or on). */

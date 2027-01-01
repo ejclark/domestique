@@ -44,8 +44,8 @@ test('it tells nobody anything: no notes, no map, no folder of the machine it wa
   assert.deepEqual(readdirSync(join(again, 'b')).filter((f) => f.endsWith('.js')).sort(), [...scripts].sort());
 });
 test('a place in a bundled script leads back to our own line', () => {
-  const f = Object.keys(outputs).find((x) => outputs[x].inputs.includes('src/app.js') && readFileSync(join(made, x), 'utf8').includes('"sw.js"')), js = readFileSync(join(made, f), 'utf8'), i = js.indexOf('"sw.js"'), line = js.slice(0, i).split('\n').length, col = i - js.lastIndexOf('\n', i);
-  const n = readFileSync(join(root, 'src/app.js'), 'utf8').split('\n').findIndex((l) => l.includes("register('sw.js')")) + 1; assert.equal(where(made, `https://x.test/${f}:${line}:${col}`), `src/app.js:${n}`);
+  const f = Object.keys(outputs).find((x) => outputs[x].inputs.includes('src/worker-here.js') && readFileSync(join(made, x), 'utf8').includes('"sw.js"')), js = readFileSync(join(made, f), 'utf8'), i = js.indexOf('"sw.js"'), line = js.slice(0, i).split('\n').length, col = i - js.lastIndexOf('\n', i);
+  const n = readFileSync(join(root, 'src/worker-here.js'), 'utf8').split('\n').findIndex((l) => l.includes("register('sw.js')")) + 1; assert.equal(where(made, `https://x.test/${f}:${line}:${col}`), `src/worker-here.js:${n}`);
 });
 test('every picture a style names is still there: the small marks drawn in the sheet itself, and the files beside it', () => {
   // Dec 31: a mark in quotes, url("data:…"), came out as url(../"data:…"), which no browser reads: every mark on the live site was a plain square

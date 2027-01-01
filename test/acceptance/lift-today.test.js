@@ -11,7 +11,6 @@ import { DEFAULT_KIT } from '../../src/strength/library.js';
 import { nextWorkout } from '../../src/strength/finish/view.js';
 import { lift } from '../../src/today/lift.js';
 import { cleanWeek } from '../../src/today/week.js';
-import { frontLine } from '../../src/strength/front.js';
 import { leadsToday } from '../../src/strength/visits.js';
 import { movedWord } from '../../src/strength/visits-ui.js';
 import { workoutsView } from '../../src/strength/finish-line.js';
@@ -56,14 +55,16 @@ function play(seed)                                     {
     looked += 1;
     const { v, places } = told(s), all = new Set(Object.values(places));
     if (all.size > 1) faults.push(`${where}: ${JSON.stringify(places)}`);
-    const counts = [v.count, v.weekSub, v.weekScreen.sub].map((t) => t.match(/^(All )?\d+( of \d+)? done/)?.[0]); // three places say how the week stands
-    if (counts.some((c) => c !== counts[0]) && !/^Your plan/.test(v.count)) faults.push(`${where}: ${[v.count, v.weekSub, v.weekScreen.sub].join(' | ')}`);
-    let off = 0; for (const c of v.seven) { off = c.state === 'open' ? off + 1 : 0; if (off > 3 && days === 4 && !/^(4|5|6|7) /.test(v.count)) faults.push(`${where}: ${off} days off in a row, ${v.count}`); }
+    const counts = [v.weekSub, v.weekScreen.sub].map((t) => t.match(/^(All )?\d+( of \d+)? done/)?.[0]); // both places that say how the week stands
+    if (counts.some((c) => c !== counts[0])) faults.push(`${where}: ${[v.weekSub, v.weekScreen.sub].join(' | ')}`);
+    const week = v.rows.map((r) => `${r.state} ${r.id}`), on = v.rows.filter((r) => r.today); // the week that is pressed: today is in it once, with the workout every other place names, and it goes on from there as the plan does
+    if (v.rows.length !== 7 || on.length !== 1 || `${on[0].state} ${on[0].id}` !== `${v.seven[0].state} ${v.seven[0].id}` || !week.join().endsWith(v.seven.slice(0, 7 - v.rows.indexOf(on[0])).map((d) => `${d.state} ${d.id}`).join())) faults.push(`${where}: the week says ${week.join(', ')}`);
+    let off = 0; for (const c of v.seven) { off = c.state === 'open' ? off + 1 : 0; if (off > 3 && days === 4 && !/^(All )?[4-7] /.test(v.weekSub)) faults.push(`${where}: ${off} days off in a row, ${v.weekSub}`); }
     const others = [...SPLITS[days].days, EASY, BONUS];
     for (const id of [others[looked % others.length]]) { // a look at any other changes nothing about today; one a moment, in turn
       const l = told({ ...s, pick: id });
       if (!l.v.look) { if (l.v.today.id !== v.today.id) faults.push(`${where}: ${id} stands there as if it were today's`); continue; }
-      if (JSON.stringify(l.v.seven) !== JSON.stringify(v.seven) || l.v.count !== v.count) faults.push(`${where}: a look at ${id} changed the week`);
+      if (JSON.stringify(l.v.seven) !== JSON.stringify(v.seven) || l.v.weekSub !== v.weekSub || JSON.stringify(l.v.rows) !== JSON.stringify(v.rows)) faults.push(`${where}: a look at ${id} changed the week`);
       if (/^(Today|Tonight)/.test(l.v.today.header) || l.v.look.start === 'Start') faults.push(`${where}: ${id} reads as today's: ${l.v.today.header}, ${l.v.look.start}`);
     }
     const line = { from: localDay(at(0)), weeks: 3, perWeek: 4, goal: 9 }, p = workoutsView(s.sessions, s.now, line, 4), nights = s.sessions.filter((x) => x.dayId !== BONUS && didDay(x)); // Your progress puts each on the evening it was, and stands in the same week
@@ -97,17 +98,17 @@ test('Q: "I have four workouts a week, two are done. Why four days off in a row?
   assert.equal(strip(s), 'Today l4a, Fri off, Sat l4b, Sun off, Mon u4a, Tue l4a, Wed off');
   const v = programView(s);
   assert.equal(v.today.header.replace(/\d+/, 'n'), 'Today, Thursday · Thighs and calves · about n min');
-  assert.equal(v.count, '2 of 4 done this week');
+  assert.match(v.weekSub, /^2 of 4 done/);
   assert.equal(v.start, 'Start Thighs and calves');
 });
 
 test('Q: "How many have I done this week?" One count, also after the days were changed, with two in a day, and with an easy day', () => {
-  const says = (o) => { const v = programView(state(o)); return [v.count, v.weekSub.split(' · ')[0], v.weekScreen.sub.split('. ')[0]]; };
+  const says = (o) => { const v = programView(state(o)); return [v.weekSub.split(' · ')[0], v.weekScreen.sub.split('. ')[0]]; };
   const old = ['f3b', 'f3a'].map((id, k) => did(id, at(1 - k)));
-  assert.deepEqual(says({ sessions: old, planAt: at(2), now: at(3) }), ['2 of 4 done this week', '2 of 4 done', '2 of 4 done'], 'two of the plan before, two to go');
-  assert.deepEqual(says({ days: 3, sessions: ['l4b', 'u4b', 'l4a', 'u4a'].map((id, k) => did(id, at(3 - k))), now: at(4) }), ['4 done this week', '4 done', '4 done'], 'never four of three');
-  assert.deepEqual(says({ sessions: [did('u4b', at(3, 20)), did('l4a', at(3, 9)), did('l4b', at(1)), did('u4a', at(0))], now: at(4) }), ['All 4 done this week', 'All 4 done', 'All 4 done']);
-  assert.deepEqual(says({ sessions: [did(EASY, at(0))], now: at(1) }).slice(0, 2).map((t) => t[0]), ['0', '0'], 'an easy day is an extra');
+  assert.deepEqual(says({ sessions: old, planAt: at(2), now: at(3) }), ['2 of 4 done', '2 of 4 done'], 'two of the plan before, two to go');
+  assert.deepEqual(says({ days: 3, sessions: ['l4b', 'u4b', 'l4a', 'u4a'].map((id, k) => did(id, at(3 - k))), now: at(4) }), ['4 done', '4 done'], 'never four of three');
+  assert.deepEqual(says({ sessions: [did('u4b', at(3, 20)), did('l4a', at(3, 9)), did('l4b', at(1)), did('u4a', at(0))], now: at(4) }), ['All 4 done', 'All 4 done']);
+  assert.deepEqual(says({ sessions: [did(EASY, at(0))], now: at(1) }).map((t) => t[0]), ['0', '0'], 'an easy day is an extra');
   assert.equal(says({ sessions: [], planAt: at(2), now: at(2) })[0], 'Your plan starts Monday');
 });
 
@@ -156,7 +157,6 @@ test('Q: "Is this today\'s?" Another workout on the screen says whose it is, wha
   assert.equal(look('l4a'), null, "today's own is no look");
   assert.deepEqual([look(BONUS).whose, look(BONUS).start], ['Extra, not in the plan', 'Start the bonus']);
   const v = programView({ ...s, pick: 'u4b' });
-  assert.match(frontLine(v).say, /^Thursday's workout\. Back to today$/);
   assert.deepEqual(v.weekScreen.columns.filter((c) => c.act === 'Go to Start ›').map((c) => c.id), ['l4a'], 'one card leads to Start');
 });
 

@@ -192,26 +192,26 @@ test('every lift on the four days and the bonus has its pictures, and DAYS names
 
 const pick = (n, sessions = [], more = {}) => programView({ days: 4, phase: 'build', short: false, superset: true, kit, lifts: {}, sessions, startAt: MON - 9 * 86400000, planAt: MON, now: at(n), ...more });
 
-test('Q: "What is today?" The top line names the day it is for, the strip shows the week, and another workout says whose it is', () => {
+test('Q: "What is today?" The top line names the day it is for, the week names every day, and another workout says whose it is', () => {
   assert.match(pick(0).today.header, /^Today, Monday · Bench and rows · about 27 min$/, 'the first week is lighter (first-weeks.test.ts)');
   assert.match(pick(0, [did('u4a', 0)]).today.header, /^Next: Tuesday · Thighs and calves ·/);
   assert.match(pick(-2).today.header, /^Today, Saturday · Easy day ·/, 'never lifted, and nothing planned today: start easy (lift-start-today.test.ts)');
   assert.match(pick(5, [did('l4b', 4), did('u4b', 3), did('l4a', 1), did('u4a', 0)]).today.header, /^Next: Monday · Bench and rows ·/, 'all four done');
-  assert.match(toText(pick(1)), /^\[Strip\] Today Bench · Wed Thighs · Thu Incline · Fri Hips · Sat Rest · Sun Rest · Mon Bench$/m);
+  assert.match(toText(pick(1)), /^\[Week, a press shows that day\] Mon Bench \(missed\) · Tue \(today\) Bench · Wed Thighs · Thu Incline · Fri Hips · Sat Rest · Sun Rest$/m);
   assert.match(pick(1, [], { pick: 'l4b' }).today.header, /^Friday's workout · Hips and core/);
   assert.deepEqual(pick(4).week.map((d) => d.when), ['Fri', 'Sat', 'Next week', 'Next week']);
 });
 
-test('Q: "It is Saturday, why does it show me Monday?" The strip starts at today, and a day off says so', () => {
-  const strip = (...o) => toText(pick(...o)).match(/^\[Strip\] (.*)$/m)[1];
-  assert.equal(strip(-2), 'Today Easy · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips', 'two days before the plan, with the easy day on Rester');
-  assert.equal(strip(-2, [did('easy', -2)]), 'Today Easy ✓ · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips');
-  assert.equal(strip(-1, [did('easy', -2)]), 'Today Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips · Sat Rest');
+test('Q: "It is Saturday, why does it show me Monday?" The week is Monday to Sunday while it has work left, and starts at today once it has none', () => {
+  const week = (...o) => toText(pick(...o)).match(/^\[Week[^\]]*\] (.*)$/m)[1];
+  assert.equal(week(-2), 'Sat (today) Easy · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips', 'two days before the plan, with the easy day on Rester');
+  assert.equal(week(-2, [did('easy', -2)]), 'Sat (today) Easy ✓ · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips');
+  assert.equal(week(-1, [did('easy', -2)]), 'Sun (today) Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline · Fri Hips · Sat Rest');
   const half = [did('l4a', 1), did('u4a', 0)];
-  assert.equal(strip(2, half), 'Today Rest · Thu Incline · Fri Hips · Sat Rest · Sun Rest · Mon Bench · Tue Thighs');
+  assert.equal(week(2, half), 'Mon Bench ✓ · Tue Thighs ✓ · Wed (today) Rest · Thu Incline · Fri Hips · Sat Rest · Sun Rest');
   const all = [did('l4b', 4), did('u4b', 3), ...half];
-  assert.equal(strip(4, all), 'Today Hips ✓ · Sat Rest · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline');
-  for (let n = -5; n < 20; n += 1) { const s = pick(n).strip; assert.deepEqual([s.length, s[0].day, s.filter((c) => c.today).length], [7, 'Today', 1]); }
+  assert.equal(week(4, all), 'Fri (today) Hips ✓ · Sat Rest · Sun Rest · Mon Bench · Tue Thighs · Wed Rest · Thu Incline');
+  for (let n = -5; n < 20; n += 1) { const { rows } = pick(n); assert.deepEqual([rows.length, new Set(rows.map((c) => c.wd)).size, rows.filter((c) => c.today).length], [7, 7, 1], 'seven days, each by its own name, one of them today'); }
 });
 
 test('Q: "Where did my three days go?" One note says what changed, from when, and the way back; then it never returns', () => {
@@ -226,7 +226,7 @@ test('Q: "I missed a day" on the start screen: Start stays first, one question u
   const vm = pick(1);
   assert.equal(vm.note.kind, 'miss');
   const text = toText(vm);
-  assert.ok(text.indexOf('[Big button] Start Bench and rows') < text.indexOf('[Note]'));
+  assert.ok(text.indexOf('[Big button] Start Bench and rows') < text.indexOf('[Slept badly]'));
   assert.match(text, /\[Slept badly\] \[No time\] \[Sore or hurt\] \[Couldn't get going\] \[I did it, mark it done\] \[Skip the question\]/);
   const after = pick(1, [], { misses: [{ day: localDay(MON), why: 'time', at: at(1) }] }).note;
   assert.deepEqual([after.kind, after.options.length], ['answer', 0]);
@@ -234,15 +234,14 @@ test('Q: "I missed a day" on the start screen: Start stays first, one question u
   assert.equal(pick(1, [], { days: 3 }).note, null, 'three days keep no calendar');
 });
 
-test('Q: "Nothing today?" A spare day offers the bonus; a lift day, a day already lifted and the bonus done do not', () => {
-  const full = [did('l4a', 1), did('u4a', 0)];
-  assert.equal(pick(2, full).bonus.offer, true);
-  assert.match(toText(pick(2, full)), /^\[Row ›\] Spare day\? Do the bonus: Core, shoulders, calves, about 18 min\. No bench needed$/m);
-  assert.equal(pick(1, [did('u4a', 0)]).bonus.offer, false);
-  assert.equal(pick(1, full).bonus.offer, false);
-  assert.equal(pick(2, [did('bonus', 2), ...full]).bonus.offer, false);
+test('Q: "Nothing today?" A day with nothing to do says why, and offers the next workout, the easy day and the bonus; a lift day does not', () => {
+  const full = [did('l4a', 1), did('u4a', 0)], offers = (vm) => vm.extras.map((x) => x.name);
+  assert.deepEqual(offers(pick(2, full)), ['Incline and curls', 'Easy day', 'Bonus']);
+  assert.match(toText(pick(2, full)), /^Add a workout \[Picture: Incline, 30 min\] \[Picture: Easy day, 34 min\] \[Picture: Bonus, 18 min\]$/m);
+  assert.doesNotMatch(toText(pick(1, [did('u4a', 0)])), /^(Add a workout|Want more\?)/m);
+  assert.match(toText(pick(1, full)), /^Want more\? \[Picture: Incline/m, 'done for the day: offered, in other words');
+  assert.deepEqual(offers(pick(2, [did('bonus', 2), ...full])), ['Incline and curls', 'Easy day']);
   assert.match(pick(2, full, { pick: 'bonus' }).today.header, /^Extra, not in the plan · Bonus · about 18 min$/);
-  assert.equal(pick(2, []).bonus.offer, false, 'nothing lifted in weeks: the easy day is offered instead');
 });
 
 test('what an outside read of the code found: each stays fixed', () => {

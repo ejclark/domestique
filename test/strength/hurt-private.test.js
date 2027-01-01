@@ -81,7 +81,7 @@ test('not in the lift, its row, or the copy that goes online', async () => {
   assert.equal(mayTravel(K.liftBody), false);
   const { workout, session } = g;
   const sum = summarize(workout, session.log, kit, { startedAt: 777, endedAt: 999777, setsPlanned: 12 });
-  const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
+  const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), {});
   const store = new StrengthStore(storage, 1);
   const rows = records('lift', { rows: memoryRows() });
   const lift = { dayId: 'u4a', name: 'Bench and rows', at: 777, coached: true, setsDone: sum.setsDone, lifts: sessionLifts(sum) };

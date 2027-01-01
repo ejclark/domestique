@@ -1,7 +1,7 @@
 /** Your progress, worked out: every state it can be in, and the days on each side of a change. Invented numbers only. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARM_REAL, LINE, STALL, dayStart, energyView, liftsView, mainLifts, progressRow, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
+import { ARM_REAL, LINE, STALL, dayStart, energyView, liftsView, mainLifts, progressView, setsView, tapeView, workoutsView } from '../../src/strength/finish-line.js';
 import { localDay } from '../../src/day.js';
 import { STRENGTH_CUES, STRENGTH_SOURCES } from '../../src/strength/sources.js';
 import { madeUpLifter, madeUpRow } from './made-up-lifter.js';
@@ -156,9 +156,6 @@ test('a browser that keeps no rows still counts workouts from the page’s own l
   const none = progressView({ rows: rows.slice(-3), sessions: rows, days: 4, body, now: noon('2027-01-10'), keeps: false });
   assert.deepEqual([none.workouts.done, none.lifts.lifts.length, none.sets], [8, 0, null], 'three lifts waiting for a row are not his first three');
   assert.match(none.lifts.text, /doesn’t keep your sets/);
-  assert.equal(progressRow(rows, noon('2027-01-10')), '8 of 30 workouts · lifts, tape');
-  assert.equal(progressRow([], noon('2026-12-24')), '', 'nothing to see before the first workout');
-  assert.match(progressRow([{ at: noon('2026-12-24') }], noon('2026-12-24')), /^1 workout so far · the count starts Dec 28/, 'a workout before the count begins is not hidden');
   assert.equal(localDay(dayStart('2027-01-09')), '2027-01-09');
 });
 
@@ -235,7 +232,6 @@ test('a first workout after those nine weeks are over starts nine of its own: da
   const v = progressView({ rows: [], sessions: s, days: 3, body: { tape: [], energy: [] }, now: noon('2027-04-14') });
   assert.deepEqual([v.verdict.tone, v.from], ['early', '2027-04-12']);
   assert.match(v.when, /weeks left, to Jun 13$/);
-  assert.doesNotMatch(progressRow(s, noon('2027-04-14')), /Feb|starts/);
   const before = progressView({ rows: [], sessions: [{ ...s[0], at: noon('2027-02-20') }, ...s], days: 4, body: { tape: [], energy: [] }, now: noon('2027-04-14') });
   assert.match(before.when, /^Ended Feb 28$/, 'whoever began in them still sees how they ended');
 });

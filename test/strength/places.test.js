@@ -28,10 +28,10 @@ test('what an address names: each screen, a lift, and the first screen for anyth
 });
 
 test('what is shown for it: a workout under way is only ever left for the first screen, and nothing is shown that is not there', () => {
-  const at = (run, done = false) => Object.fromEntries(['start', 'plan', 'how', 'workout', 'demo', 'done', 'week'].map((n) => [n, placeFor(n, { run, done })]));
-  assert.deepEqual(at(null), { start: 'start', plan: 'plan', how: 'how', workout: 'start', demo: 'demo', done: 'start', week: 'week' });
-  assert.deepEqual(at('on', true), { start: 'start', plan: 'plan', how: 'how', workout: 'workout', demo: 'workout', done: 'workout', week: 'workout' });
-  assert.deepEqual(at('ready'), { start: 'start', plan: 'plan', how: 'how', workout: 'workout', demo: 'demo', done: 'start', week: 'week' });
+  const at = (run, done = false) => Object.fromEntries(['start', 'how', 'workout', 'demo', 'done', 'week'].map((n) => [n, placeFor(n, { run, done })]));
+  assert.deepEqual(at(null), { start: 'start', how: 'how', workout: 'start', demo: 'demo', done: 'start', week: 'week' });
+  assert.deepEqual(at('on', true), { start: 'start', how: 'how', workout: 'workout', demo: 'workout', done: 'workout', week: 'workout' });
+  assert.deepEqual(at('ready'), { start: 'start', how: 'how', workout: 'workout', demo: 'demo', done: 'start', week: 'week' });
   assert.deepEqual([at('demo').demo, at('demo').workout, at(null, true).done], ['demo', 'start', 'done']);
 });
 
@@ -88,7 +88,7 @@ test('Q: Can I end up with two workouts?', async () => {
   threeSets();
   const { startedAt } = lift().session;
   back();
-  $('start').click(); $('bonus-row').click(); $('start').click(); // hidden, but pressed all the same
+  $('start').click(); $('day-do').click(); $('start').click(); // hidden, but pressed all the same
   await later(mock);
   assert.deepEqual([location.hash, seen(), lift().session.startedAt], ['#workout', ['live'], startedAt]);
   back();
@@ -100,18 +100,18 @@ test('Q: Can I end up with two workouts?', async () => {
   assert.deepEqual([location.hash, seen(), saved().length], ['#done', ['summary'], 2]);
 });
 
-test('Q: Done lifting, back on the first screen: is "done by" about the workout it shows now?', async () => {
+test('Q: Done lifting, back on the first screen: does it show the workout that is next now?', async () => {
   phone();
   await open(mock);
-  $('easy-row').click();
+  $('week').children.find((b) => b.tagName === 'BUTTON' && b.textContent.includes('Easy day')).click(); // the easy day, taken into today
   oneSet();
   $('finish').click(); $('sure-go').click();
   assert.equal(location.hash, '#done');
   $('again').click(); await later(mock);
   assert.deepEqual(seen(), ['pick']);
-  const says = $('done-by').textContent;
+  const says = $('today-title').textContent;
   await refresh(mock);
-  assert.equal(says, $('done-by').textContent, 'as a fresh look at the page has it');
+  assert.equal(says, $('today-title').textContent, 'as a fresh look at the page has it');
 });
 
 test('Q: I refresh in a rest, in a set, and on the summary. Am I where I was?', async () => {
@@ -173,7 +173,7 @@ test('Q: I press Start, then Back before the first set. Is anything left behind?
 
 test('Q: Each other screen: does its address open it, does Back close it, does a refresh keep it?', async () => {
   phone();
-  const doors = { '#week': ['week-row', 'week-panel', 'week-close'], '#settings': ['settings-row', 'settings-panel', 'settings-close'], '#body': ['body-row', 'body', 'body-close'], '#gear': ['gear-later', 'gear', 'gear-done'], '#progress': ['progress-row', 'progress-sheet', 'progress-close'] };
+  const doors = { '#week': ['week-row', 'week-panel', 'week-close'], '#settings': ['settings-row', 'settings-panel', 'settings-close'], '#body': ['body-row', 'body', 'body-close'], '#gear': ['gear-row', 'gear', 'gear-done'], '#progress': ['progress-row', 'progress-sheet', 'progress-close'] };
   for (const [hash, [door, id, close]] of Object.entries(doors)) {
     await open(mock);
     $(door).click();
@@ -196,16 +196,12 @@ test('Q: Each other screen: does its address open it, does Back close it, does a
 test('one over another: usual weights over settings, measuring over progress, a lift from the day, the laptop’s own rows', async () => {
   phone();
   await open(mock);
-  $('day-more').click();
-  assert.deepEqual([location.hash, $('pick').dataset.more, $('day-more').textContent], ['#plan', 'true', 'Back to today']);
   $('settings-row').click(); $('usual-row').click();
   assert.deepEqual([location.hash, seen()], ['#usual', ['usual']]);
   $('usual-close').click(); await later(mock);
   assert.deepEqual([location.hash, seen()], ['#settings', ['settings-panel']]);
   back();
-  assert.deepEqual([location.hash, seen(), $('pick').dataset.more], ['#plan', ['pick'], 'true']);
-  back();
-  assert.deepEqual([location.hash, seen(), $('pick').dataset.more], ['', ['pick'], 'false']);
+  assert.deepEqual([location.hash, seen()], ['', ['pick']]);
   $('progress-row').click(); $('tape-open').click();
   assert.deepEqual([location.hash, $('tape-form').hidden], ['#measure', false]);
   $('progress-close').click(); await later(mock);
@@ -217,7 +213,6 @@ test('one over another: usual weights over settings, measuring over progress, a 
   await refresh(mock);
   assert.deepEqual([seen(), $('pick').dataset.one], [['pick'], one]);
   back(); assert.equal($('pick').dataset.one, '');
-  $('day-more').click(); $('plan').all().find((e) => e.dataset.lift).click(); assert.deepEqual([$('pick').dataset.more, $('pick').dataset.one], ['false', one], 'from Plan and settings too'); back(); assert.equal(location.hash, '#plan'); back();
   assert.deepEqual([location.hash, seen()], ['', ['pick']]);
 });
 
@@ -316,6 +311,6 @@ test('a tab opened as a copy asks before it goes on', async () => {
 
 test('no address ever holds a weight, a set or a note', () => {
   assert.ok(everySeen.size > 10);
-  for (const u of everySeen) assert.match(new URL(u).hash, /^(#(plan|workout|demo|done|week|settings|usual(-light)?|progress|measure|body|gear|nonsense|(how|lift)-[a-z-]+))?$/, u);
+  for (const u of everySeen) assert.match(new URL(u).hash, /^(#(workout|demo|done|week|settings|usual(-light)?|progress|measure|body|gear|nonsense|(how|lift)-[a-z-]+))?$/, u);
   for (const u of everySeen) assert.equal(new URL(u).search, '');
 });

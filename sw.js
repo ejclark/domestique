@@ -18,6 +18,7 @@ const lists = new Map(), pages = new Map(), coming = new Map(), again = new Map(
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => !MINE.includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('message', (e                                                             ) => { if (e.data === 'take this page') e.waitUntil(self.clients.claim()); }); // one that was still on its way just then (src/worker-here.ts)
 
 /** A small note of our own. */
 const read = async (key) => (await (await caches.open(LISTS)).match(at(key)))?.json().catch(() => null) ?? null;

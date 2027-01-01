@@ -257,7 +257,7 @@ export function nextText(n                                                      
     const top = ex.load === 'body' ? `Every set hit ${ex.high}` : `Every set hit ${ex.high} at the heaviest weight (${w(n.from)})`;
     if (n.stage === 'reps') return `${top}: next time the range goes to ${n.high}, aim for ${n.reps} reps, same weight`;
     if (n.stage === 'tempo') return `${top}: next time lower over 3 seconds, back to ${n.reps} reps`;
-    if (n.stage === 'harder') return `${top}: next time move to ${n.toName}, start at ${weightText({ load: n.toLoad, weight: n.weight })}`;
+    if (n.stage === 'harder') return `${top}: next time move to ${n.toName}`; // at what weight, the day's list says: it may be one of their own
     if (n.stage === 'set') return `${top}: next time add a set`;
     return `${top}: at the top of this ladder, keep the sets hard`;
   }

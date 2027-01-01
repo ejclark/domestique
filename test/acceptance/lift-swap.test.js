@@ -53,7 +53,7 @@ test('Q: I did the other one today. Whose numbers move? Only its own, and the pi
   const w = swapped(day('l4a', { lifts }), 'db-squat', { lifts });
   assert.deepEqual(ids(w), ['goblet-squat', 'leg-curl', 'rdl', 'leg-extension', 'calf-raise']);
   const log = [1, 2, 3].map(() => ({ kind: 'work', ex: 'goblet-squat', reps: 12, weight: 40, rir: 2 }));
-  const up = liftUpdates(w, nextForWorkout(w, log, kit));
+  const up = liftUpdates(w, nextForWorkout(w, log, kit), {});
   assert.deepEqual(Object.keys(up), ['goblet-squat']);
   assert.ok(ids(day('l4a', { lifts: { ...lifts, ...up } })).includes('db-squat'));
 });

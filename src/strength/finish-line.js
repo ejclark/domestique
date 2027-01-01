@@ -275,9 +275,3 @@ export function progressView({ rows, sessions, days, body, now, line = null, kee
   };
 }
 
-/** The row on the start screen that opens it: the count, from what the page already has; '' before the first workout, when there is nothing to see. */
-export const progressRow = (sessions, now, line = lineFor(sessions)) => {
-  if (!sessions.length) return '';
-  const w = workoutsView(sessions, now, line), n = sessions.length;
-  return w.now < 0 ? `${n} workout${n === 1 ? '' : 's'} so far · the count starts ${dayWords(line.from)}` : `${w.done} of ${w.goal} workouts · lifts, tape`;
-};

@@ -116,22 +116,22 @@ test('the raise starts from the weight actually lifted on the last set', () => {
 test('liftUpdates: kept per lift; a lift not done is left alone; guesses become real', () => {
   const w = { items: [{ ...squat, guess: true }, curl] };
   const log = sets([12, 12, 12], 2).map((s) => ({ ...s, kind: 'work', ex: 'goblet-squat' }));
-  const up = liftUpdates(w, nextForWorkout(w, log, kit));
+  const up = liftUpdates(w, nextForWorkout(w, log, kit), {});
   assert.deepEqual(up, { 'goblet-squat': { weight: 40, reps: 8, tempo: false, guess: false, last: 'up' } });
 });
 
 test('liftUpdates: ceiling rungs are kept (widened top, tempo, added sets) and a harder move leaves a pointer', () => {
   const w1 = { items: [bench] };
   const log = (it) => top(it).map((s) => ({ ...s, kind: 'work', ex: it.ex }));
-  assert.equal(liftUpdates(w1, nextForWorkout(w1, log(bench), kit))['db-bench'].high, 20);
+  assert.equal(liftUpdates(w1, nextForWorkout(w1, log(bench), kit), {})['db-bench'].high, 20);
   const it2 = { ...bench, high: 20, slotHigh: 12 };
-  assert.equal(liftUpdates({ items: [it2] }, nextForWorkout({ items: [it2] }, log(it2), kit))['db-bench'].tempo, true);
+  assert.equal(liftUpdates({ items: [it2] }, nextForWorkout({ items: [it2] }, log(it2), kit), {})['db-bench'].tempo, true);
   const it3 = { ...bench, ex: 'rdl', high: 20, slotHigh: 12, tempo: true };
-  const up3 = liftUpdates({ items: [it3] }, nextForWorkout({ items: [it3] }, log(it3), kit));
+  const up3 = liftUpdates({ items: [it3] }, nextForWorkout({ items: [it3] }, log(it3), kit), {});
   assert.equal(up3.rdl.to, 'ez-rdl');
   assert.deepEqual(up3['ez-rdl'], { weight: 90, reps: 8, tempo: false, guess: true, last: 'harder' });
   const raise = { ex: 'lateral-raise', sets: 3, low: 12, high: 20, reps: 16, weight: 52.5, tempo: true };
-  assert.equal(liftUpdates({ items: [raise] }, nextForWorkout({ items: [raise] }, log(raise), kit))['lateral-raise'].addSets, 1);
+  assert.equal(liftUpdates({ items: [raise] }, nextForWorkout({ items: [raise] }, log(raise), kit), {})['lateral-raise'].addSets, 1);
 });
 
 test('warm-up sets are not counted', () => {

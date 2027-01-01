@@ -585,7 +585,7 @@ export const WALKS = [
     await snap('visits-left', 'You come back to the page some time later, with ten minutes to lift.');
     await h.tap('left-later'); await h.run(1);
     await snap('visits-later', 'You want to do the rest later today.');
-    await h.tap('left-row'); await h.run(1); await h.tap('left-end'); await h.run(1);
+    await h.tap('front-line'); await h.run(1); await h.tap('left-end'); await h.run(1);
     await snap('visits-end', 'You do not want to do the rest of this workout at all.');
     await h.tap('sure-stay'); await h.run(1); await h.tap('left-go'); await h.run(2);
     await snap('visits-on', 'You went on with the rest of the workout.');
@@ -610,11 +610,10 @@ export const WALKS = [
   { name: 'weeks-in', now: LATER, saved: lifterSaved(LATER), async go(h, snap) {
     await snap('start-regular', 'You have trained for five weeks. It is a training day and you want to start.');
     const back = async () => { await new Promise((r) => setTimeout(r, 300)); await h.run(1); }; // the browser's own Back
-    await h.tap('week-row'); await h.run(1);
+    await h.tap('settings-row'); await h.run(1); await h.tap('week-row'); await h.run(1); // both far down Plan
     await snap('week', 'You want to see this week and maybe pick another day.');
     await h.tap('week-close');
     await back();
-    await h.tap('settings-row'); await h.run(1);
     await snap('settings', 'You want to change how the plan is set up.');
     await h.tap('usual-row');
     await snap('usual-later', 'You want to change what you usually lift.');
@@ -633,7 +632,7 @@ export const WALKS = [
     await h.tap('body-chest');
     await snap('body-picked', 'You picked your chest.');
     await h.tap('body-close');
-    await h.tap('gear-later'); await h.run(1);
+    await h.tap('gear-row'); await h.run(1);
     await snap('gear', 'You want to know what your equipment is called.');
   } },
   { name: 'one-missed-a-week', now: BEHIND, saved: lifterSaved(BEHIND, { miss: [3, 7, 11], stall: ['row'] }), async go(h, snap) {
@@ -642,13 +641,12 @@ export const WALKS = [
   } },
   { name: 'missed-a-day', now: LATER + 86400000, saved: lifterSaved(LATER, { miss: [18] }), async go(h, snap) {
     await snap('start-missed', 'You have trained for weeks and missed one day this week. You open the app.');
-    await h.tap('week-row'); await h.run(1);
+    await h.tap('settings-row'); await h.run(1); await h.tap('week-row'); await h.run(1);
     await snap('week-missed', 'You missed one day this week and want to see what became of it.');
   } },
   { name: 'which-day', now: THURSDAY, saved: twoDone(THURSDAY), async go(h, snap) { // what today is, and a look at another day (render.ts `look`)
     await snap('start-midweek', 'You lifted on Tuesday and on Wednesday, and open the app on Thursday. You train four days a week.');
-    await h.tap('week-row'); await h.run(1);
-    await h.press('#week .st-wk[data-done="true"]:last-of-type, #week .st-wk[data-done="true"]'); await new Promise((r) => setTimeout(r, 300)); await h.run(1);
+    await h.press('#day-week .st-wd[data-state="done"]'); await new Promise((r) => setTimeout(r, 300)); await h.run(1);
     await snap('look-done', 'You tapped a workout that you have already done this week.');
   } },
   { name: 'rest-day', now: THURSDAY + 86400000, saved: twoDone(THURSDAY + 86400000, true), async go(h, snap) {

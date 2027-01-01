@@ -48,6 +48,7 @@
  *   no words over words   every lifting screen at five wide sizes, its longest lines and its open questions among them: nothing over anything else, no button cut off (lift-wide.mts)
  *   on one pile   a workout with the menu open in every phase, the phone's line and each question up, two at a time: nothing over anything, and the weight can be changed (lift-pileups.mts)
  *   a tired lifter   the screens between two sets no other walk stands on, by voice and tap: words whole and alone, and "back" keeps the set (lift-between.mts)
+ *   every day of Lifting   the first screen in every state: a workout, rest, done, missed, half done, another day, one taken in, at nine sizes (lift-day.mts)
  *   lifts first   the first screen of Lifting on a phone held upright: every kind of day, four sizes, all lifts and one large (lift-front.mts)
  *   the report    a whole workout by voice, twice: Done puts its whole report in the account, also when the signal was cut and the tab closed (report-sent.mts)
  *   the finish    every word on it whole, on day one and nine weeks in, three digits too; "Don't count this workout" in view, over nothing (lift-end.mts)
@@ -72,8 +73,10 @@ import { partOf, shares } from './parts.mjs';
 import { emulate, pickDevices, PRIMARY, PAGE_HEIGHT } from './devices.mjs';
 import { holdsScenario } from './holds.mjs';
 import { liftPressesScenario, pressesScenario } from './presses.mjs';
+import { setsScenario } from './sets.mjs';
 import { easierDayScenario } from './easier-day.mjs';
 import { opensScenario } from './opens.mjs';
+import { saysScenario } from './says.mjs';
 import { readingsScenario } from './readings.mjs';
 import { rideBarScenario } from './ride-bar.mjs';
 import { nightRideScenario } from './night-ride.mjs';
@@ -108,6 +111,7 @@ import { liftFrontScenario } from './lift-front.mjs';
 import { liftBackScenario } from './lift-back.mjs';
 import { byKeysLiftScenario, byKeysScenario } from './by-keys.mjs';
 import { liftWideScenario } from './lift-wide.mjs';
+import { liftDayScenario } from './lift-day.mjs';
 import { liftLargeScenario } from './lift-large.mjs';
 import { liftPileupsScenario } from './lift-pileups.mjs';
 import { liftTapsScenario } from './lift-taps.mjs';
@@ -119,6 +123,7 @@ import { liftVisitsScenario } from './lift-visits.mjs';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mjs';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mjs';
 import { lostFileScenario } from './lost-file.mjs';
+import { leftEarlyScenario } from './left-early.mjs';
 import { dinnerScenario } from './dinner.mjs';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mjs';
 import { updateScenario } from './update.mjs';
@@ -942,9 +947,11 @@ export const SCENARIOS = [
   rideBarScenario,
   holdsScenario,
   pressesScenario,
+  setsScenario,
   liftPressesScenario,
   easierDayScenario,
   opensScenario,
+  saysScenario,
   readingsScenario,
   nightRideScenario,
   pausedScenario,
@@ -1038,6 +1045,7 @@ export const SCENARIOS = [
   byKeysLiftScenario,
   byKeysScenario,
   liftWideScenario,
+  liftDayScenario,
   liftLargeScenario,
   liftPileupsScenario,
   liftTapsScenario,
@@ -1046,6 +1054,7 @@ export const SCENARIOS = [
   liftRestWordsScenario,
   liftVisitsScenario,
   lostFileScenario,
+  leftEarlyScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,

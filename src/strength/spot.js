@@ -10,6 +10,8 @@ const PIECE = '.st-lift-card[data-ex], [id]';
 /** It is held this long, ms, while pictures come in and push things about; longer where the page is still too short to get there. A touch ends it. */
 const HOLD_MS = 1200;
 const SHORT_MS = 5000;
+/** One frame counts for no more than this, ms: a slow phone that stands still for two seconds has held nothing meanwhile. */
+const FRAME_MS = 100;
 const win = globalThis;
 const now = () => win.performance?.now?.() ?? Date.now();
 
@@ -52,12 +54,14 @@ function step({ y, piece })          {
 
 /** To this spot, and held there while the page settles. */
 export function backTo(spot                            ) {
-  const mine = (held = spot), from = now();
+  const mine = (held = spot);
+  let spent = 0, last = now();
   const turn = () => {
     if (held !== mine) return;
     const there = step(mine);
     if (!mine.y) return void (held = null); // nothing above the top can push it about
-    if (now() - from < (there ? HOLD_MS : SHORT_MS)) win.requestAnimationFrame?.(turn);
+    spent += Math.min(now() - last, FRAME_MS); last = now();
+    if (spent < (there ? HOLD_MS : SHORT_MS)) win.requestAnimationFrame?.(turn);
     else held = null;
   };
   turn();

@@ -22,20 +22,39 @@ const LOOK = `(async () => {
 const CLOCK = /^(?:IN )?((?:\d+:)?\d{1,2}:\d\d)\b|(?:^|[ :·])((?:\d+:)?\d{1,2}:\d\d) left/;
 const PUSH = /push \+|W more$|go harder|^push above/i, EASE = /ease -|W less$|ease off|^ease under/i, HOLD = /on target|hold it/i;
 
+                                                                
+/** The time left that a view says, or undefined. The data view says it in the middle of a line. */
+function leftOn(view        , w          ) {
+  if (view === 'data') return w.map((s) => /([\d:]+) left/.exec(s)?.[1]).find(Boolean);
+  const t = w.map((s) => CLOCK.exec(s)).find(Boolean); return t?.[1] ?? t?.[2];
+}
+const WAYS                     = [['hold', HOLD], ['push', PUSH], ['ease', EASE]];
+const wayOf = (s        ) => WAYS.find(([, r]) => r.test(s))?.[0];
+/** What a view tells him to do, when it isn't what is wanted. */
+function wrongWay(view        , w          , way                       ) {
+  if (way === undefined) return [];
+  return [...new Set(w.map(wayOf))].filter((x) => x && x !== way).map((x) => `${view} says ${x}, not ${way ?? 'nothing'}: ${w.filter(wayOf).join(' | ')}`);
+}
+const NO_POWER = /^0( W)?$|^easy$|^resting$/i;
+/** What a view says of a reading that isn't there. */
+function saysGone(view        , w          , gone         ) {
+  if (gone === 'power' && w.some((s) => NO_POWER.test(s))) return [`${view} has no power and says ${w.filter((s) => NO_POWER.test(s)).join(', ')}`];
+  if (gone === 'hr' && view !== 'pwr' && w.some((s) => /^0( bpm)?$/i.test(s))) return [`${view} says a heart beats 0 times a minute`];
+  return [];
+}
+/** Is the number wanted missing on a view? The heart's own view has none. */
+const lacks = (view        , w          , n         ) => Boolean(n) && view !== 'heart' && !w.some((s) => new RegExp(`(^|[^\\d:+.–-])${n}($|[^\\d:%–.])`).test(s));
+
 /** What is wrong at one moment, in words. @param seen by view */
-export function unlike(seen                                                 , want                                                      ) {
+export function unlike(seen                                                 , want      ) {
   const bad = [], lefts        = {};
   for (const [view, { words: w, left }] of Object.entries(seen)) {
-    const t = w.map((s) => CLOCK.exec(s)).find(Boolean); if (t && view !== 'data') lefts[view] = t[1] ?? t[2];
-    const data = view === 'data' ? w.map((s) => /([\d:]+) left/.exec(s)?.[1]).find(Boolean) : null; if (data) lefts[view] = data;
-    if (lefts[view] && lefts[view] !== left) bad.push(`${view} says ${lefts[view]} left, the workout's panel ${left}`);
-    const has = (n) => w.some((s) => new RegExp(`(^|[^\\d:+.–-])${n}($|[^\\d:%–.])`).test(s));
-    if (want.number && view !== 'heart' && !has(want.number)) bad.push(`${view} doesn't show ${want.number} W: ${w.slice(0, 14).join(' | ')}`);
-    const ways = [...new Set(w.map((s) => (HOLD.test(s) ? 'hold' : PUSH.test(s) ? 'push' : EASE.test(s) ? 'ease' : '')).filter(Boolean))];
-    if (want.way !== undefined) for (const x of ways) if (x !== want.way) bad.push(`${view} says ${x}, not ${want.way ?? 'nothing'}: ${w.filter((s) => HOLD.test(s) || PUSH.test(s) || EASE.test(s)).join(' | ')}`);
+    const says = leftOn(view, w); if (says) lefts[view] = says;
+    if (says && says !== left) bad.push(`${view} says ${says} left, the workout's panel ${left}`);
+    if (lacks(view, w, want.number)) bad.push(`${view} doesn't show ${want.number} W: ${w.slice(0, 14).join(' | ')}`);
+    bad.push(...wrongWay(view, w, want.way));
     if (w.some((s) => /\b0 W (more|less)|[+-]0 W/.test(s))) bad.push(`${view} asks for 0 W`);
-    if (want.gone === 'power' && w.some((s) => /^0( W)?$|^easy$|^resting$/i.test(s))) bad.push(`${view} has no power and says ${w.filter((s) => /^0( W)?$|^easy$|^resting$/i.test(s)).join(', ')}`);
-    if (want.gone === 'hr' && view !== 'pwr' && w.some((s) => /^0( bpm)?$/i.test(s))) bad.push(`${view} says a heart beats 0 times a minute`);
+    bad.push(...saysGone(view, w, want.gone));
   }
   return { bad, lefts };
 }
