@@ -95,7 +95,7 @@ import { liftMicScenarios, liftStopScenario } from './lift-mic.mjs';
 import { liftBehindScenario } from './lift-behind.mjs';
 import { liftEndScenario } from './lift-end.mjs';
 import { liftMotionScenario } from './lift-motion.mjs';
-import { oneSkinScenario } from './one-skin.mjs';
+import { oneSkinScenarios } from './one-skin.mjs';
 import { liftPlacesScenario } from './lift-places.mjs';
 import { liftTipsScenario } from './lift-tips.mjs';
 import { liftPairScenario, liftPairRestScenario, liftPairWideScenario } from './lift-pair.mjs';
@@ -1017,7 +1017,7 @@ export const SCENARIOS = [
   liftStopScenario,
   liftEndScenario,
   liftMotionScenario,
-  oneSkinScenario,
+  ...oneSkinScenarios,
   lifterPhoneScenario,
   lifterSwapScenario,
   liftHandsScenario,
