@@ -177,7 +177,7 @@ export function liftUpdates(workout, next): Record<string, Loose> {
     if (n.stage === 'set') keep.addSets = (it.addSets ?? 0) + 1;
     if (n.stage === 'harder') {
       out[it.ex] = { ...keep, weight: n.from, to: n.to };
-      out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' };
+      if (n.to !== it.swappedFrom) out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' }; // one it only stands in for has its own weight, and waits for its gear
       return;
     }
     out[it.ex] = keep;

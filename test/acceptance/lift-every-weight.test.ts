@@ -87,3 +87,22 @@ test('A lift that stands in keeps to the plan it stands in for, sets and reps, a
   assert.deepEqual([now.weight, now.low, now.high, now.sets, now.tempo, now.last, now.swappedFrom], [25, plan.low, plan.high, plan.sets, false, undefined, 'leg-curl']);
   assert.equal(p.store.lifts['leg-curl'].weight, 20);
 });
+
+test('Q: "My bar is at a friend\'s this month. Is my deadlift still where I left it?" The easier lift stands in again and is topped out, and the one it stands in for keeps its weight', () => {
+  const seen = new Set(), mine = { weight: 35, reps: 8, tempo: false, guess: false, last: 'up' };
+  for (const kit of KITS) for (const { id: ex, harder } of Object.values(EXERCISES)) for (const id of Object.keys(DAYS)) {
+    const p = phone(kit, NOW), most = weightsFor(EXERCISES[ex], kit).at(-1);
+    p.store.setLifts({ [ex]: { weight: most, reps: 20, high: 20, tempo: true, guess: false, last: 'hold', to: harder }, ...(harder && { [harder]: mine }) }); // he had moved on to the harder one
+    const top = p.on(id, ex);
+    if (!harder || top?.swappedFrom !== harder) continue;
+    const workout = p.plan(id), k = workout.items.findIndex((it) => it.ex === ex);
+    const log = Array.from({ length: top.sets }, () => ({ kind: 'work', ex, reps: top.high, weight: top.weight, rir: 3 }));
+    const next = nextForWorkout(workout, log, kit);
+    assert.equal('to' in next[k] && next[k].to, harder, `${ex} on ${id}: nowhere to go but the harder one`);
+    p.store.addSession({ dayId: id, at: NOW, setsDone: log.length, lifts: [{ ex, done: log.length }] }, liftUpdates(workout, next));
+    assert.deepEqual(p.store.lifts[harder], mine, `${ex} on ${id}, for ${harder}`);
+    assert.equal(p.again().on(id, ex).weight, most, `${ex} on ${id}: and it stays where it was itself`);
+    seen.add(`${ex} for ${harder}`);
+  }
+  assert.ok(seen.size >= 3, `pairs met: ${[...seen].join(', ')}`);
+});
