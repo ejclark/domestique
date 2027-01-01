@@ -86,10 +86,13 @@ export const ANSWER_MS = 8000;
 /** The microphone closes and opens again by itself, and what is said in between is lost. A line that begins this soon after it opened may have lost its first word, ms (our own number). */
 const CUT_MS = 1500;
 /**
- * "End workout" with its "end" lost: "workout" and nothing else. In a real workout it was let go as somebody else's word during the count into a set.
- * Only this one is made whole: it asks before it ends anything, so being wrong costs a "no". @param since ms from the microphone opening to the line
+ * "End workout" with its "end" lost or written as a word that sounds like it: that and nothing else. In a real workout it was let go as somebody else's word during the count into a set,
+ * and in another "in workout" and "and workout" were let go as talk. Only this one is made whole: it asks before it ends anything, so being wrong costs a "no".
+ * Once it has asked, only the words themselves count, since those said again are a yes. @param since ms from the microphone opening to the line @param asked it has just asked
  */
-const wholeEnd = (text: string, since: number) => (since >= 0 && since < CUT_MS && /^(the |my |this )?workout$/.test(normal(text)) ? 'end workout' : text);
+const wholeEnd = (text: string, since: number, asked: boolean) => (!asked && ((since >= 0 && since < CUT_MS && /^(the |my |this )?workout$/.test(normal(text))) || NEAR_END.test(normal(text))) ? 'end workout' : text);
+/** What "end" has been written as in front of "workout", or sounds like; "work out" in two words is the same. "In my workout" and "and a workout" are talk. */
+const NEAR_END = /^(?:(?:in|and|an|n|send|ent|ant) (?:the )?work ?out|end (?:the |my |this )?work out)$/;
 /** "End the workout here?" waits this long for a bare yes. */
 const ENDING_MS = 30000;
 /** "Once more" stays up this long after a "ready" that wasn't taken. */
@@ -521,7 +524,7 @@ export class Buddy {
     } else if (ev.type === 'ready-back') {
       Object.assign(this, { rest: null, queue: [], wantReps: false });
       this.reply('Back to the start.', { passing: true });
-    } else if (ev.type === 'put-back') this.reply('Undone.', { passing: true });
+    } else if (ev.type === 'put-back') this.reply(W.putBackLine(ev, this.kit), { passing: true });
     else if (ev.type === 'undone') {
       this.backIn = this.session.i;
       this.rest = null;
@@ -845,7 +848,7 @@ export class Buddy {
     if (this.mode === 'off') return;
     this.hearsAgain();
     const t = this.now();
-    text = wholeEnd(once(text, this.room), (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt);
+    text = wholeEnd(once(text, this.room), (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt, Boolean(this.ending));
     this.partial = null;
     this.hearing = null;
     const { rescued } = this;
@@ -949,6 +952,7 @@ export class Buddy {
     if (phase === 'ready' && this.checked(mine)) return keep('check');
     let cmd = hint ?? (this.room ? null : parseHeard(mine) ?? wholeLine(mine, at));
     if (!this.room && cmd && !parseHeard(mine) && this.tooSoon(cmd, mine, t)) cmd = null;
+    if (cmd && this.beganAgain(mine)) this.turn = null;
     const itself = cmd;
     if (!this.turn && this.session.phase !== 'checkin') cmd = this.inPassing(cmd, mine);
     const part = Boolean(itself && !cmd); // the end of a remark: told, and it changes nothing
@@ -1097,6 +1101,12 @@ export class Buddy {
     this.turn.unsure &&= unsure;
     this.turn.texts.push(text);
     this.wordsAt = this.now();
+  }
+
+  /** "Make it", a breath, "make it 15": they began the same line again, so what stands open is only its first go and no story the order would be lost in. */
+  beganAgain(text: string): boolean {
+    const { texts = [], notes = [] } = this.turn ?? {};
+    return texts.length === 1 && !notes.length && normal(text).startsWith(`${normal(texts[0])} `);
   }
 
   /** The moment, in words, that a line is about. */

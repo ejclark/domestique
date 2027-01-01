@@ -68,7 +68,7 @@ test('Q: "How did it go?" One line: what beat last time, more weight first; else
   assert.equal(line([set('curl', 8, 13), set('db-bench', 25, 8)]), 'Bench press: 5 lb more than last time');
   assert.equal(line([set('curl', 8, 9)]), '13 sets in 34 minutes');
   assert.equal(resultLine({ setsDone: 1, minutes: 1 }), '1 set in 1 minute');
-  assert.equal(resultLine({ setsDone: 0, minutes: 0 }), '');
+  assert.equal(resultLine({ setsDone: 0, minutes: 0 }), 'Nothing counted: no working sets.', 'said, not left empty: he looked for a way to leave his try-out out (Jan 1)');
 });
 
 test('Q: "What do you say when I’m done?" One thing, and it leads somewhere', () => {

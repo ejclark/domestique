@@ -43,6 +43,9 @@ export function formCue(ex, set = 1) {
   return cue ? `${upper(cue)}.` : '';
 }
 
+/** "Go back", after something that wasn't a set: a weight says where it stands again, for one who isn't looking. @param weighs step-back.ts */
+export const putBackLine = ({ weighs = null }: Loose, kit) => (weighs ? `Back to ${loadSay(weighs, kit)}.` : 'Undone.');
+
 /** The load, with how to build it: "20 pounds each hand", "40 pounds total, a 10 on each side". */
 export function loadSay(step, kit) {
   const w = plural(step.weight, 'pound');

@@ -273,8 +273,12 @@ export function nextText(n: {action: string, weight: number, reps: number, from:
 /** Next time in one line, when nothing gets heavier or lighter: a rep more only if that is what every lift done brings (summary.ts nextMark). */
 export const sameLine = (lifts = []) => `Same weights next time${lifts.some((l) => l.mark && l.mark.to !== 'more') ? '' : ', a rep more'}`;
 
+/** A workout ended before its first working set: nothing is kept of it, so there is nothing to leave out either. */
+export const NOTHING_COUNTED = 'Nothing counted: no working sets.';
+
 /** The spoken wrap-up. */
 export function finishLine(sum) {
+  if (!sum.setsDone) return NOTHING_COUNTED;
   const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
   const down = sum.downCount ? `${n(sum.downCount, 'lift')} lighter` : '';
   const up = sum.upCount ? `${n(sum.upCount, 'lift')} ${sum.upCount === 1 ? 'goes' : 'go'} up next time${down && `, ${down}`}` : down ? `${down} next time` : sameLine(sum.lifts);
