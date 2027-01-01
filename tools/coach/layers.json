@@ -1,0 +1,131 @@
+{
+ "schema_version": "1",
+ "language": "typescript",
+ "roots": [
+  "."
+ ],
+ "layers": [
+  {
+   "name": "kit",
+   "prefixes": [
+    "src/kit"
+   ]
+  },
+  {
+   "name": "strength",
+   "prefixes": [
+    "src/strength"
+   ]
+  },
+  {
+   "name": "home",
+   "prefixes": [
+    "src/home"
+   ]
+  },
+  {
+   "name": "today",
+   "prefixes": [
+    "src/today"
+   ]
+  },
+  {
+   "name": "apps",
+   "prefixes": [
+    "src/apps"
+   ]
+  },
+  {
+   "name": "lifter3d",
+   "prefixes": [
+    "src/lifter3d"
+   ]
+  },
+  {
+   "name": "dinner",
+   "prefixes": [
+    "src/dinner"
+   ]
+  },
+  {
+   "name": "tools",
+   "prefixes": [
+    "tools"
+   ]
+  }
+ ],
+ "forbidden_imports": [
+  {
+   "from": "kit",
+   "to": "strength"
+  },
+  {
+   "from": "kit",
+   "to": "home"
+  },
+  {
+   "from": "kit",
+   "to": "today"
+  },
+  {
+   "from": "kit",
+   "to": "apps"
+  },
+  {
+   "from": "kit",
+   "to": "lifter3d"
+  },
+  {
+   "from": "kit",
+   "to": "dinner"
+  },
+  {
+   "from": "dinner",
+   "to": "strength"
+  },
+  {
+   "from": "dinner",
+   "to": "today"
+  },
+  {
+   "from": "dinner",
+   "to": "home"
+  },
+  {
+   "from": "dinner",
+   "to": "lifter3d"
+  },
+  {
+   "from": "lifter3d",
+   "to": "strength"
+  },
+  {
+   "from": "kit",
+   "to": "tools"
+  },
+  {
+   "from": "strength",
+   "to": "tools"
+  },
+  {
+   "from": "home",
+   "to": "tools"
+  },
+  {
+   "from": "today",
+   "to": "tools"
+  },
+  {
+   "from": "apps",
+   "to": "tools"
+  },
+  {
+   "from": "lifter3d",
+   "to": "tools"
+  },
+  {
+   "from": "dinner",
+   "to": "tools"
+  }
+ ]
+}
