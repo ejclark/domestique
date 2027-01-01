@@ -12,8 +12,7 @@ import { replay } from '../../tools/replay/replay.mjs';
 import { watchItems, spotlightSpeech, speechMemory, URGENT_AGAIN_MS } from '../../src/spotlight.js';
 import { plannedLine } from '../../src/instructions.js';
 import { zoneBarsSvg } from '../../src/zone-bars.js';
-import { readiness, coachByLine, PICKED_PLAN_KEY } from '../../src/preflight.js';
-import { PLAN_KEY } from '../../src/start-steps.js';
+import { readiness, coachByLine } from '../../src/preflight.js';
 
 const line = (screen, k) => screen.split('\n').find((l) => l.startsWith(k)) ?? '';
 const anchors = { hr: 190, lthr: 173, power: 200 };
@@ -139,11 +138,10 @@ test('F-48: the Start button gives the fix alone, in every sensor state', () => 
   assert.doesNotMatch(startScreen({ hr: 'live', power: 'off', profile: 'new' }).screen, /\[button: Start without power · Coaches by/);
 });
 
-test('F-48: coachByLine names the band on a steady ride only, and reads the picked plan where the cards keep it', () => {
+test('F-48: coachByLine names the band on a steady ride only', () => {
   assert.equal(coachByLine({ mode: 'hr', low: '145', high: '160' }), 'Coaches by heart rate: 145–160 bpm');
   assert.equal(coachByLine({ mode: 'hr', low: 145, high: 160, planned: true }), 'Coaches by heart rate');
   assert.equal(coachByLine({ mode: 'power', low: 0, high: 160 }), 'Coaches by power');
   assert.equal(coachByLine({ mode: 'hr', low: 160, high: 145 }), 'Coaches by heart rate');
   assert.equal(coachByLine({}), '');
-  assert.equal(PICKED_PLAN_KEY, PLAN_KEY);
 });

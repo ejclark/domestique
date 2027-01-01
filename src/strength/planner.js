@@ -1,6 +1,6 @@
 /**
  * Turns a workout into the ordered list of sets the coach walks through,
- * with the rest after each one, and estimates how long it takes.
+ * with the rest after each one. How long it takes is pace.js's to say.
  *
  * Straight sets: every set of one exercise, then the next; 90 s rest
  * (rest-interval: past about 90 s no clear extra gain).
@@ -13,11 +13,10 @@
 import { EXERCISES, LIGHT_DB, RIR, atOrBelow } from './library.js';
 
 /**
- * Seconds. SET_SEC (one set of 8 to 12 reps), SIDE_SEC (the same on one side, then the other), DIAL (turn the adjustable
- * dumbbells to the other lift's weight) and SETUP (dial the dumbbells, load the bar, move to the next pair) are our design
- * estimates for the minutes shown, not sourced numbers.
+ * Seconds of rest. DIAL (turn the adjustable dumbbells to the other lift's weight) and SETUP (after the one light set: dial the
+ * dumbbells, load the bar) are our design estimates, not sourced numbers.
  */
-export const TIMING = { SET_SEC: 40, SIDE_SEC: 60, REST_STRAIGHT: 90, REST_SMALL: 60, MOVE: 15, DIAL: 10, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
+export const TIMING = { REST_STRAIGHT: 90, REST_SMALL: 60, MOVE: 15, DIAL: 10, ROUND_REST: 75, WARM_REST: 45, SETUP: 60 };
 
 /** The longest gap between the two lifts of a pair: up to here a rest is a move, and the next lift is named at once. */
 export const PAIR_MOVE = TIMING.MOVE + TIMING.DIAL;
@@ -136,32 +135,6 @@ export function buildSteps(workout, { superset = false, kit, warmup = true }) {
   return steps;
 }
 
-/** Estimated seconds for a list of steps: sets, rests, and a setup each time a new lift or pair starts. */
-export function estimateSec(steps, seen = new Set()) {
-  let t = 0;
-  const under = seen.size > 0; // part of a workout: its first lift may need setting up too
-  steps.forEach((s, k) => {
-    t += (s.side ? TIMING.SIDE_SEC : TIMING.SET_SEC) + s.restSec;
-    if ((k > 0 || under) && !seen.has(s.ex) && s.pair !== 'B') t += TIMING.SETUP;
-    seen.add(s.ex);
-  });
-  return t;
-}
-
-/**
- * About how long a workout under way still takes, seconds: the rest on the clock, then every set, rest and setup to come.
- * It is worked out from what is left, so it answers "when am I done" and not "am I on time".
- */
-export function leftSec(session, now) {
-  if (session.phase === 'done') return 0;
-  const over = session.phase === 'rest' || session.phase === 'checkin';
-  const from = session.i + (over ? 1 : 0);
-  const seen = new Set(session.steps.slice(0, from).map((s) => s.ex));
-  if (!over) seen.add(session.step.ex); // set up already
-  const rest = session.phase === 'rest' ? Math.max(0, (session.restEnd - now) / 1000) : 0;
-  return rest + estimateSec(session.steps.slice(from), seen);
-}
-
 /** Rest words for one group of the plan, as the week list shows them. */
 export function restText(group, superset, kit, workout = {}) {
   if (group.length === 2 && superset) return `rest ${moveSec(...group, kit)} s between, ${TIMING.ROUND_REST} s after each pair`;
@@ -170,13 +143,3 @@ export function restText(group, superset, kit, workout = {}) {
 
 /** Working sets in a list of steps (warm-ups don't count). */
 export const workSets = (steps) => steps.filter((s) => s.kind === 'work').length;
-
-/**
- * Both orders' estimates, for the picker: minutes straight, with supersets, and saved.
- * @returns {{straight: number, superset: number, saved: number, sets: number}}
- */
-export function estimates(workout, kit) {
-  const straight = Math.round(estimateSec(buildSteps(workout, { kit })) / 60);
-  const superset = workout.straight ? straight : Math.round(estimateSec(buildSteps(workout, { kit, superset: true })) / 60);
-  return { straight, superset, saved: straight - superset, sets: workSets(buildSteps(workout, { kit })) };
-}
