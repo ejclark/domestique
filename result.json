@@ -1,0 +1,16 @@
+{
+ "ask": [
+  "tools/rehearse/tired.mts",
+  "--out",
+  "{out}",
+  "--size",
+  "phone,laptop",
+  "--days",
+  "22",
+  "--steps",
+  "[{\"js\":\"localStorage.setItem(`domestique:strength:warm-up`,`1`)\"},{\"tap\":\"#start\",\"wait\":9},{\"say\":\"no\",\"wait\":8},{\"say\":\"skip\",\"wait\":12},{\"run\":60},{\"say\":\"ready\",\"wait\":6},{\"run\":25},{\"say\":\"done\",\"wait\":8},{\"say\":\"what's next\",\"wait\":9},{\"say\":\"make it\",\"wait\":1},{\"say\":\"make it twenty pounds\",\"wait\":6},{\"say\":\"go back\",\"wait\":6},{\"say\":\"stop\",\"wait\":5},{\"say\":\"carry on\",\"wait\":8},{\"say\":\"in workout\",\"wait\":7},{\"say\":\"yes\",\"wait\":9,\"pic\":\"end\"}]"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 17
+}
