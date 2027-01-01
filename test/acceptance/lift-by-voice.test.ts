@@ -142,10 +142,9 @@ const resting = async (weight = 15) => {
   await g.wait(12);
   return g;
 };
-const acts = (g) => g.log.workouts.at(-1).lines.filter((l) => l.type === 'heard').map((l) => l.act);
 
 test('Q: I say "end workout" and it writes "in workout" or "and workout". Do I have to say it three times?', async () => {
-  for (const line of ['in workout', 'and workout', 'an workout', 'n workout', 'send workout', 'and the workout', 'in work out', 'end work out']) {
+  for (const line of ['in workout', 'and workout', 'an workout', 'n workout', 'send workout', 'in work out', 'end work out', 'end the work out']) {
     const g = await resting(), from = g.now();
     await g.say(line);
     await g.wait(3);
@@ -158,7 +157,7 @@ test('Q: I say "end workout" and it writes "in workout" or "and workout". Do I h
 });
 
 test('Q: I talk about a workout. Does it ask me to end mine?', async () => {
-  for (const line of ['in workout mode', 'and workout clothes', 'it was in my workout', 'in this workout', 'good workout', 'and a workout', 'pre workout', 'in workout one', 'I had a hard workout', 'the next workout', 'on workout days', 'and my workout']) {
+  for (const line of ['in the workout', 'and the workout', 'in workout mode', 'and workout clothes', 'it was in my workout', 'in this workout', 'good workout', 'and a workout', 'pre workout', 'in workout one', 'I had a hard workout', 'the next workout', 'on workout days', 'and my workout']) {
     const g = await resting(), from = g.now();
     await g.say(line);
     await g.wait(6);
@@ -213,4 +212,67 @@ test('Q: I stop after a warm-up, only to try it out. Does it tell me nothing cou
   const none = { setsDone: 0, minutes: 1, upCount: 0, downCount: 0, lifts: [] };
   assert.equal(finishLine(none), 'Nothing counted: no working sets.');
   assert.equal(resultLine(none), 'Nothing counted: no working sets.');
+});
+
+test('Q: Somebody beside me talks, or the coach does. Can that end my workout?', async () => {
+  const g = gym({ key: null, room: true, warmup: true, workout: { name: 'W', items: [{ ex: 'db-squat', sets: 2, low: 8, high: 12, reps: 10, weight: 25 }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(40);
+  await g.say('done');
+  await g.wait(12);
+  for (const line of ['did you see the game last night', 'it was on at the gym', 'they lost again right', 'in workout', 'yes']) { await g.say(line); await g.wait(1); }
+  assert.ok(!g.all().includes('End the workout here?'));
+  assert.notEqual(g.session.phase, 'done');
+  const own = await resting();
+  own.b.reply('You have two lifts left in workout.');
+  while (own.last() !== 'You have two lifts left in workout.') await own.wait(0.25);
+  await own.wait(1);
+  own.b.heard('in workout', 0.9, true);
+  await own.wait(4);
+  assert.ok(!own.all().includes('End the workout here?'), 'its own words off the speaker');
+});
+
+test('Q: I begin the same line again, and it is about something that hurts, or a number nobody should keep. Is it still treated as that?', async () => {
+  const hurt = await resting(25), from = hurt.now();
+  await hurt.say('my shoulder hurts');
+  await hurt.wait(0.3);
+  await hurt.say('my shoulder hurts two left');
+  await hurt.wait(60);
+  assert.equal(hurt.session.phase, 'rest', `it waits for me: ${hurt.since(from).join(' | ')}`);
+  const g = await resting(25);
+  await g.say('nine one four');
+  await g.wait(0.3);
+  await g.say('nine one four ten reps');
+  await g.wait(4);
+  assert.ok(!JSON.stringify(g.log.workouts).includes('nine one four ten reps'));
+  const dont = await resting(25), lifts = dont.session.steps.length;
+  await dont.say('do not');
+  await dont.wait(0.3);
+  await dont.say('do not skip this lift');
+  await dont.wait(4);
+  assert.equal(dont.session.steps.length, lifts);
+});
+
+test('Q: Two lifts take turns and I take a weight back. Does it say of which lift?', async () => {
+  const g = gym({ key: null, superset: true, workout: { name: 'W', items: [{ ex: 'db-squat', sets: 2, low: 8, high: 12, reps: 10, weight: 25 }, { ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 40 }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(50);
+  await g.say('done');
+  await g.wait(6);
+  const other = g.session.next.ex === 'db-squat' ? ['bench', 30] : ['squat', 15];
+  await g.say(`make the ${other[0]} ${other[1]}`);
+  await g.wait(8);
+  const from = g.now();
+  await g.say('go back');
+  await g.wait(2);
+  assert.match(g.since(from).join(' '), /^Dumbbell \S+( press)?, back to \d+ pounds each hand\./);
+});
+
+test('the record keeps what the phone wrote, so the next mishearing can be found', async () => {
+  const g = await resting();
+  await g.say('in workout');
+  await g.wait(2);
+  assert.match(JSON.stringify(g.log.workouts), /"in workout"/);
 });

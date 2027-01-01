@@ -86,13 +86,14 @@ export const ANSWER_MS = 8000;
 /** The microphone closes and opens again by itself, and what is said in between is lost. A line that begins this soon after it opened may have lost its first word, ms (our own number). */
 const CUT_MS = 1500;
 /**
- * "End workout" with its "end" lost or written as a word that sounds like it: that and nothing else. In a real workout it was let go as somebody else's word during the count into a set,
- * and in another "in workout" and "and workout" were let go as talk. Only this one is made whole: it asks before it ends anything, so being wrong costs a "no".
- * Once it has asked, only the words themselves count, since those said again are a yes. @param since ms from the microphone opening to the line @param asked it has just asked
+ * "End workout" with its "end" lost: "workout" and nothing else. In a real workout it was let go as somebody else's word during the count into a set.
+ * Only this one is made whole: it asks before it ends anything, so being wrong costs a "no".
  */
-const wholeEnd = (text: string, since: number, asked: boolean) => (!asked && ((since >= 0 && since < CUT_MS && /^(the |my |this )?workout$/.test(normal(text))) || NEAR_END.test(normal(text))) ? 'end workout' : text);
-/** What "end" has been written as in front of "workout", or sounds like; "work out" in two words is the same. "In my workout" and "and a workout" are talk. */
-const NEAR_END = /^(?:(?:in|and|an|n|send|ent|ant) (?:the )?work ?out|end (?:the |my |this )?work out)$/;
+const LOST_END = /^(the |my |this )?workout$/;
+/** The same with "workout" written in two words. */
+const END_APART = /^end (the |my |this )?work out$/;
+/** What "end" gets written as in front of it, or sounds like (Jan 1: "in workout" and "and workout" were let go as talk). "In the workout", "in my workout" and "and a workout" are talk. */
+const NEAR_END = /^(in|and|an|n|send|ent|ant) work ?out$/;
 /** "End the workout here?" waits this long for a bare yes. */
 const ENDING_MS = 30000;
 /** "Once more" stays up this long after a "ready" that wasn't taken. */
@@ -848,7 +849,8 @@ export class Buddy {
     if (this.mode === 'off') return;
     this.hearsAgain();
     const t = this.now();
-    text = wholeEnd(once(text, this.room), (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt, Boolean(this.ending));
+    const wrote = once(text, this.room);
+    text = this.wholeEnd(wrote, t);
     this.partial = null;
     this.hearing = null;
     const { rescued } = this;
@@ -868,7 +870,7 @@ export class Buddy {
     const about = this.where(); // the moment it is about, before anything it sets off
     const keep = (act, extra?) => {
       if (!['echo', 'noise'].includes(act)) this.last.took = !['talk', 'aside'].includes(act); // the screen says "Got" only of what did something
-      return this.log.add('heard', { text, mine: mine === text ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, about, weight: this.session.step?.weight, screen: this.screen(), act, ...lateness(when), ...(act === 'echo' && { back: this.echo.since(text) }), ...extra });
+      return this.log.add('heard', { text: wrote, mine: mine === wrote ? null : mine, conf: Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : null, over, phase, about, weight: this.session.step?.weight, screen: this.screen(), act, ...lateness(when), ...(act === 'echo' && { back: this.echo.since(text) }), ...extra });
     };
     if (echo) {
       this.missed(text, t);
@@ -1103,10 +1105,23 @@ export class Buddy {
     this.wordsAt = this.now();
   }
 
-  /** "Make it", a breath, "make it 15": they began the same line again, so what stands open is only its first go and no story the order would be lost in. */
+  /**
+   * "End workout", however it was written down. What only sounds like it counts for less than the words: not as an answer once it has asked (those words again are a yes), not out of
+   * other people's talk in the room, and not when it is the end of the coach's own line.
+   */
+  wholeEnd(text: string, t: number): string {
+    const line = normal(text), since = (this.lineAt ?? t - 330 * wordsIn(text)) - this.earAt;
+    if (END_APART.test(line) || (LOST_END.test(line) && since >= 0 && since < CUT_MS)) return 'end workout';
+    return NEAR_END.test(line) && !this.ending && !(this.room && this.busy(t)) && !this.echo.lately(text) ? 'end workout' : text;
+  }
+
+  /**
+   * "Make it", a breath, "make it 15": they began the same line again, so what stands open is only its first go and no story the order would be lost in.
+   * Not a word about how they are or anything private, which the whole thought is weighed for, nor a "don't".
+   */
   beganAgain(cmd: object|null, text: string) {
-    const { texts = [], notes = [] } = this.turn ?? {};
-    if (cmd && texts.length === 1 && !notes.length && normal(text).startsWith(`${normal(texts[0])} `)) this.turn = null;
+    const { texts = [], notes = [] } = this.turn ?? {}, line = normal(text);
+    if (cmd && texts.length === 1 && !notes.length && line.startsWith(`${normal(texts[0])} `) && !/^(not|dont|do not|never)\b/.test(line) && !isPrivate(text) && !aboutHealth(text)) this.turn = null;
   }
 
   /** The moment, in words, that a line is about. */
