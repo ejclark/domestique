@@ -192,13 +192,14 @@ const stripOf = (cells, own = null) => cells.map((cell, n) => {
   const c = own && !n && !cell.id ? { ...cell, ...own } : cell, name = c.id ? DAYS[c.id]?.name ?? 'Done' : ''; // a day only a newer version knows, lifted on another device
   return { day: n ? WEEKDAYS[dowOf(c.at)] : 'Today', id: c.id, state: c.state, today: !n, half: name.split(' ')[0], name };
 });
-/** The same for a split without days of its own: today's, then its suggested week, in turn. @param {object|null} done today's, once it is done @param {string} next the workout that is next */
+/** The same for a split without days of its own: today's, then its suggested week, in turn. @param {object|null} done today's, once it is done @param {string} next the workout that is next; what is left of another one (s.left) takes today, and it moves on */
 function suggested(s, day, done, next) {
   const { days, week } = SPLITS[s.days];
-  let turn = days.indexOf(next) + (done ? 0 : 1);
+  const first = done?.dayId ?? s.left ?? next;
+  let turn = days.indexOf(next) + (!done && first === next ? 1 : 0);
   return stripOf(WEEKDAYS.map((_, n) => {
     const at = dayAt(day, n);
-    if (!n) return { at, id: done ? done.dayId : next, state: done ? 'done' : 'plan' };
+    if (!n) return { at, id: first, state: done ? 'done' : 'plan' };
     return week.includes(WEEKDAYS[dowOf(at)]) ? { at, id: days[turn++ % days.length], state: 'plan' } : { at, id: null, state: 'open' };
   }));
 }
@@ -215,8 +216,8 @@ function offWhy(cells, day, all) {
 /**
  * The start screen: the program.
  * @param {{days: number, phase: string, short: boolean, superset: boolean, kit: object, lifts: object,
- *   sessions: object[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null,
- *   misses?: object[]}} s planAt, was and misses: the split that keeps to a calendar (week-plan.js); pick: another workout than today's, looked at by hand.
+ *   sessions: object[], startAt: number, now: number, pick?: string|null, planAt?: number, was?: number|null, left?: string|null,
+ *   misses?: object[]}} s planAt, was and misses: the split that keeps to a calendar (week-plan.js); pick: another workout than today's, looked at by hand; left: the workout Start goes on with, when it is another one.
  *   It changes what stands on the screen and behind the quiet button, never what today is: the strip, the week and every word about today stay the plan's
  */
 export function programView(s) {

@@ -290,7 +290,8 @@ test('mark done without the coach moves on to the next day and saves no lift num
   assert.match(text('today-next'), /^Next: Day B after a day off, about \d+ min\.$/);
   assert.equal(text('done-by'), '');
   assert.equal($('show-row').hidden, true);
-  assert.match(text('week'), /Thu ?done/);
+  const day = new Date(Date.now() - 3 * 3600000).toLocaleDateString('en-US', { weekday: 'short' }); // run at 1 AM, it is still yesterday's workout
+  assert.match(text('week'), new RegExp(`${day} ?done`));
   assert.equal($('easy-row').hidden, true, 'a lift done: no longer away');
 });
 

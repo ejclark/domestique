@@ -161,7 +161,8 @@ const finish = wireFinish({ storage: phone, rows: liftRows, store, hosts: { clim
 } });
 /** Another workout than today's, looked at by hand: this page's alone, never saved and never another device's, and gone with a reload, with the way back, with a workout and with time. */
 let lookedAt = null;
-const view = () => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), pick: lookedAt });
+const viewWith = (more) => programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), ...more });
+const view = () => viewWith({ pick: lookedAt });
 const lookAt = (id) => { lookedAt = id; drawPick(); };
 
 /** How much of this lift is still taught (teach.js). */
@@ -373,8 +374,9 @@ function drawDay(workout) {
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 18 || (l.weight.of && l.sets.includes('side'))));
   $('day-count').textContent = vm.count;
-  const on = vm.look?.id && vm.seven.findIndex((d) => d.id === vm.look.id);
-  $('day-week').replaceChildren(...vm.seven.map((d, k) => {
+  const seven = left && left.id !== vm.seven[0].id ? viewWith({ left: left.id }).seven : vm.seven; // what is left of another workout takes today, and the plan's moves on
+  const on = vm.look?.id && seven.findIndex((d) => d.id === vm.look.id);
+  $('day-week').replaceChildren(...seven.map((d, k) => {
     const name = left && !k ? left.name : d.name; // today is what Start goes on with, and it isn't done
     const n = el('li', {}, el('span', { textContent: d.day }), el('b', {}, name || 'rest', ...(d.state === 'done' && !(left && !k) ? [mark('done')] : [])));
     n.dataset.on = String(Boolean(name));
@@ -662,7 +664,7 @@ function drawKit() {
 
 /** Done without the coach: the day on screen, or one from the week at its own time. */
 function markDone(dayId = vm.today.id, at = Date.now()) {
-  const w = dayId === vm.today.id ? vm.workout : programView({ ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions, now: Date.now(), pick: dayId }).workout;
+  const w = dayId === vm.today.id ? vm.workout : viewWith({ pick: dayId }).workout;
   const lift = { dayId, name: w.name, at, coached: false, setsDone: 0, minutes: 0, lifts: plannedLifts(w) };
   const detail = liftDetail(w, store.lifts);
   store.addSession(lift, {}, detail);
