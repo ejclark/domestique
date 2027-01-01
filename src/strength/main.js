@@ -100,7 +100,7 @@ import { wirePosition } from './position-ui.js';
 import { fill, frontLine, mountFront, moveName, upright } from './front.js';
 import { go, here, leave, look, onPlace, placeFor, placeOf, stateHere } from './places.js';
 import { oneTab } from './one-tab.js';
-import { closesAt, goOn as goOnSteps, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
+import { closesAt, goOn as goOnSteps, leadsToday, restOf, rootOf, stillOpen, wholeRows } from './visits.js';
 import { closeWords, drawLeft, leftWords, menuOf, openWord, restWords, wholeDay } from './visits-ui.js';
 import { keepDone, loadDone, dropDone } from './done-again.js';
 import { restFoot, drawFoot, drawLate, drawClock, drawKept, didText, setupLines, drawName, drawGrip, drawTarget, drawTrack, drawTank, drawRest, drawNext, drawLoads, drawCount, toGo, drawSteps, drawWorks, drawCanSay, stripWord, moreThanLast, aboutToCount, drawOffer, drawLabel, countCell, countWords, captionFor, gettingIn, isWaiting, dotted, drawUnder } from './live-ui.js';
@@ -214,8 +214,7 @@ function drawLeftOver() {
   drawStart(startsLeft(open) ? open : null);
   return open;
 }
-/** What is left of today's own workout comes first. Of another day's, last night's, only while today has none of its own: today's leads, and the rest is a row under it. */
-const leads = (open) => Boolean(open) && !vm.look && (liftDay(open.at) === liftDay(Date.now()) || !vm.seven[0].id);
+const leads = (open) => Boolean(open) && !vm.look && leadsToday(open, vm.seven[0].id, Date.now());
 /** Does Start go on with what is left? Once they said later, unless they picked another workout. On Plan and settings too: one page about another workout than the one before it reads as a mistake (critics, K-113 to K-118). */
 const startsLeft = (open) => Boolean(open && later && leads(open));
 /** The big button and what it starts, in words: a workout stopped half way was one line above a Start that meant another. @param {object|null} open */
@@ -275,6 +274,7 @@ function drawAgain() {
 /** The heading, the time and the lifts of the workout Start begins: the plan's own, or what is left of the last one. @param {object|null} open what is left */
 function drawToday(open) {
   const { rest } = vm.today, on = startsLeft(open) ? restOf(open) : null;
+  if (on && on.id !== vm.seven[0].id) { const { seven, strip } = viewWith({ left: on.id }); vm = { ...vm, seven, strip }; } // it takes today, and the plan's moves on
   const half = rest && open; // some of it is done, and it isn't over: its name, not "Done"
   const about = on && `about ${leftMinutes(open)} min left`, own = rest?.title ?? vm.today.header;
   dotted($('today-title'), on ? `${own.split(' · ')[0]} · ${on.name} · ${about}` : half ? rest.title.replace(rest.word, open.name) : own);
@@ -375,8 +375,7 @@ function drawDay(workout) {
   $('day-lifts').dataset.many = String(many);
   $('day-lifts').dataset.tight = String(many || rows.some((l) => l.name.length + (l.bench === null ? 0 : 5) > 16 || (l.weight.of && l.sets.includes('side'))));
   $('day-count').textContent = vm.count;
-  const seven = left && left.id !== vm.seven[0].id ? viewWith({ left: left.id }).seven : vm.seven; // what is left of another workout takes today, and the plan's moves on
-  $('day-week').replaceChildren(...seven.map((d, k) => {
+  $('day-week').replaceChildren(...vm.seven.map((d, k) => {
     const name = left && !k ? left.name : d.name; // today is what Start goes on with, and it isn't done
     const n = el('li', {}, el('span', {}, d.day, ...(d.state === 'done' && !(left && !k) ? [mark('done')] : [])), el('b', { textContent: name || 'rest' }));
     n.dataset.on = String(Boolean(name));

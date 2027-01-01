@@ -63,16 +63,15 @@ function columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }) 
   return [...out, ...[...left].map((id) => take(id, { when: 'Next week', state: '' })), ...(coming && !left.has(coming.id) && coming.done ? [card({ ...coming, done: false }, { when: `Next ${WEEKDAYS[dowOf(planned.at)]}`, state: '' })] : [])];
 }
 
-/** The week's own screen. @param {object} o as columns(), and planned: the next workout and its day, or null; swapIn: weeks to the next change of lifts; extras: the easy day and the bonus, {id, on, minutes} */
-export function weekScreen({ week, cells, sessions, now, planned, swapIn, extras, workoutOf, minutesOf }) {
+/** The week's own screen. @param {object} o as columns(), and counted: how the week stands; planned: the next workout and its day, or null; swapIn: weeks to the next change of lifts; extras: the easy day and the bonus, {id, on, minutes} */
+export function weekScreen({ week, counted, cells, sessions, now, planned, swapIn, extras, workoutOf, minutesOf }) {
   const cal = cells.length > 0;
   const next = week.find((d) => d.today);
-  const done = week.filter((d) => d.done).length;
   const when = planned && inLine(whenWord(planned.at, now));
   const about = { [EASY]: ['Any day', 'Light. For a first lift, or after a break.'], [BONUS]: ['Spare day', 'Core, shoulders, calves. No bench needed.'] };
   return {
     title: 'This week',
-    sub: `${done === week.length ? `All ${done} done` : `${done} of ${week.length} done`}. Next: ${next.name}${when ? `, ${when}` : ''}.`,
+    sub: `${counted}. Next: ${next.name}${when ? `, ${when}` : ''}.`,
     columns: columns({ week, cells, sessions, now, planned, workoutOf, minutesOf }),
     calendar: cal,
     outside: 'Extras, not in the plan',

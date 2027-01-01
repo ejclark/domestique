@@ -9,6 +9,7 @@
 import { EXERCISES } from './library.js';
 import { whole, wholeRows } from './visits.js';
 import { BONUS, EASY, DAYS, SPLITS, didDay, weeklySets } from './program.js';
+import { liftDay } from './week-plan.js';
 
 /** The line: four workouts a week for nine weeks, 30 of the 36 to reach it. */
 export const LINE = { from: '2026-12-28', weeks: 9, perWeek: 4, goal: 30 };
@@ -49,7 +50,7 @@ const daysFrom = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY_MS);
  * @returns {{weeks: number[], first: string|null}} for each week, how many; and the day of the very first one, on the line or before it */
 function byWeek(sessions, line) {
   const did = sessions.filter((s) => s.dayId && s.dayId !== BONUS && !s.discarded && didDay(s));
-  const done = [...new Map(did.map((s) => [`${dayOf(s.at)} ${s.dayId}`, { d: dayOf(s.at), id: s.dayId }])).values()];
+  const done = [...new Map(did.map((s) => [`${dayOf(liftDay(s.at))} ${s.dayId}`, { d: dayOf(liftDay(s.at)), id: s.dayId }])).values()];
   const first = done.map((w) => w.d).sort()[0] ?? null;
   const weeks = Array(line.weeks).fill(0);
   for (const { d, id } of done) {
@@ -84,14 +85,14 @@ const roomLeft = (missed, spare, goal) => (missed > 0 ? `${missed} missed. ` : '
 export function workoutsView(sessions, now, line = LINE, days = line.perWeek) {
   const { weeks, first } = byWeek(sessions, line);
   const { began, owed } = owedByWeek(weeks, first, line);
-  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, dayOf(now)) / 7)));
+  const nowWeek = Math.max(-1, Math.min(line.weeks, Math.floor(daysFrom(line.from, dayOf(liftDay(now))) / 7)));
   const planned = line.weeks * line.perWeek;
   const done = weeks.reduce((a, n) => a + n, 0);
   const missed = Math.max(0, weeks.slice(0, Math.max(0, nowWeek)).reduce((a, n, i) => a + owed[i] - n, 0)); // of the weeks that are over
   const v = { done, planned, goal: line.goal, weeks, owed, now: nowWeek, missed, started: Boolean(first) };
   if (nowWeek < 0) return { ...v, state: 'early', text: `The count starts ${dayWords(line.from)}.` };
-  const today = dayOf(now);
-  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => dayOf(s.at) === today && s.dayId && s.dayId !== BONUS) ? 1 : 0); // of this week, today too while it is open
+  const today = dayOf(liftDay(now));
+  const daysLeft = 7 - (daysFrom(line.from, today) % 7) - (sessions.some((s) => dayOf(liftDay(s.at)) === today && s.dayId && s.dayId !== BONUS && didDay(s)) ? 1 : 0); // of this week, today too while it is open
   /** The most it can end on at so many a week. */
   const mostAt = (n) => (nowWeek === line.weeks ? done : done + Math.max(0, Math.min(n - (weeks[nowWeek] ?? 0), daysLeft)) + (line.weeks - nowWeek - 1) * n);
   const most = mostAt(line.perWeek);

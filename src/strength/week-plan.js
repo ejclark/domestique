@@ -113,9 +113,12 @@ export function nextUp(s) {
   return { id: next.id, at: next.at };
 }
 
+/** Today and the six days after it while something else takes today: what is left of another workout. The plan's own moves on, as it will if today passes without it. */
+export const sevenWith = (s, id) => { const day = liftDay(s.now); return [{ at: day, id, state: 'plan', from: null }, ...nextSeven({ ...s, now: noonOf(dayAt(day, 1)) }).slice(0, 6)]; };
+
 /** Is a workout planned that day? (the Today page) */
 export function plannedOnDay(s, t) {
-  const cell = planWeek(s).cells.find((c) => c.at === dayAt(t));
+  const cell = [...planWeek(s).cells, ...nextSeven(s)].find((c) => c.at === dayAt(t));
   return cell ? cell.state === 'plan' : SPLITS[s.days].on.includes(dowOf(t));
 }
 

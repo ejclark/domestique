@@ -49,10 +49,11 @@ a setting on Monday morning.
   with workouts of it already done, the page said only days off, under a big Start for one of those. Now a plan begins the day it is
   picked and joins the week where it is (`beginOf`): what was done of it that week counts, the days that are left get their workouts, nothing is caught up.
   Somebody who hasn't lifted for two weeks still begins on the Monday, and a free day opens on the easy one. A "next Monday" saved before reads as today, so
-  no phone needs a change of settings. A day of lifting ends at 3 at night (`liftDay`), everywhere, as visits.js already had it.
+  no phone needs a change of settings; until that Monday a day skipped in such a week is let go without a word. A day of lifting ends at 3 at night (`liftDay`) in the
+  week, the first screen, the Today page and Your progress. The blocks of five weeks count from the Monday of the plan's first week.
 - **A workout looked at is no state.** It was saved (`pick`), went to his other devices, lasted all day, and the Today page wrote it into its link, so an
   address from the evening before could bring it back. Now it lives in the open page alone (main.js `lookedAt`), says whose it is, and the big button leads back to
   today; its own is the quiet one under it and never says just "Start". Links are `?look=u4b`; `?day=` is no longer heard. `programView` gives every screen the same
-  `seven` days and `count`; `test/acceptance/lift-today.test.js` plays made-up fortnights and stops a release where two places disagree.
+  `seven` days and one count of what is done (the plan before this one's workouts too, never an extra); `test/acceptance/lift-today.test.js` plays made-up fortnights and stops a release where two places disagree.
 - The seven days stand on top of the laptop's first screen, with how the week stands ("2 of 4 done this week"); a rest day says why.
 - Reversal: drop `on` and `by` from `SPLITS[4]` for the calendar; the note's "Back to 3 days" for the setting.

@@ -22,7 +22,7 @@ import { showsOf } from './how-show.js';
 import { buildSteps, estimates, groups, restText, PAIR_MOVE } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
-import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, dayAt, liftDay, mondayOf, noonOf, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven } from './week-plan.js';
+import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, dayAt, liftDay, mondayOf, noonOf, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven, sevenWith } from './week-plan.js';
 import { sameLine, targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -204,7 +204,7 @@ function suggested(s, day, done, next) {
   }));
 }
 
-/** Why today is off, in a few words: a day without a workout and without a reason reads as a fault (Eric, Dec 31). @param {object[]} cells this week's @param {boolean} all the week's workouts are done */
+/** Why today is off, in a few words: a day without a workout and without a reason reads as a fault (the owner, Dec 31). @param {object[]} cells this week's @param {boolean} all the week's workouts are done */
 function offWhy(cells, day, all) {
   if (all) return 'All done this week.';
   const before = cells.find((c) => c.at === dayAt(day, -1)), next = cells.find((c) => c.state === 'plan');
@@ -272,9 +272,12 @@ export function programView(s) {
   const dueWhen = !planned ? '' : !dueToday ? nextWhen.trim() : tomorrow.id === today && tomorrow.at === dayAt(day, 1) ? 'today or tomorrow' : 'today';
   const ownDone = s.sessions.find((x) => [EASY, BONUS].includes(x.dayId) && didDay(x) && liftDay(x.at) === day)?.dayId;
   const extra = ownDone ? { id: ownDone, state: 'done' } : own === EASY ? { id: EASY, state: 'plan' } : null;
-  const week7 = cal ? stripOf(seven, extra) : suggested(s, day, lifted ? last : null, today);
-  const [did, left] = cal ? ['done', 'plan'].map((state) => cells.filter((c) => c.state === state).length) : [s.sessions.filter((x) => x.dayId && x.dayId !== BONUS && didDay(x) && liftDay(x.at) >= since).length, 0];
-  const count = did >= split.days.length || did + left === split.days.length || !cal ? `${did} of ${split.days.length} done this week` : `${did} done this week, ${left} to go`;
+  const week7 = cal ? stripOf(s.left && s.left !== seven[0].id ? sevenWith(cal, s.left) : seven, extra) : suggested(s, day, lifted ? last : null, today);
+  // how the week stands, counted once for every place that says it: workouts of the week, one of the plan before this one too, and never the extras
+  const did = new Set(s.sessions.filter((x) => DAYS[x.dayId] && !DAYS[x.dayId].outside && didDay(x) && liftDay(x.at) >= since).map((x) => x.dayId)).size, whole = split.days.length;
+  const left = cells.filter((c) => c.state === 'plan').length;
+  const counted = did === whole ? `All ${did} done` : did > whole ? `${did} done` : !cal || did + left === whole ? `${did} of ${whole} done` : `${did} done, ${left} to go`;
+  const count = cal && !did && !left ? 'Your plan starts Monday' : /to go$/.test(counted) ? counted.replace(' done', ' done this week') : `${counted} this week`;
   // the workout looked at, when it isn't today's: whose it is, in words, and what its button does
   const at = picked && ((c) => c && { at: c.at, done: c.state === 'done' ? s.sessions.find((x) => x.dayId === pick && didDay(x) && liftDay(x.at) === c.at).at : null })([...cells, ...seven].find((c) => c.id === pick && c.state !== 'missed'));
   const whose = !picked ? '' : outside ? 'Extra, not in the plan' : at ? whoseDay(at.at, at.done, s.now) : doneIds.has(pick) ? 'Done this week' : "Not today's workout";
@@ -282,7 +285,6 @@ export function programView(s) {
   const look = picked ? { id: pick, on, whose, extra: outside, start: outside ? `Start the ${DAYS[pick].name.toLowerCase()}` : at?.done || doneIds.has(pick) ? 'Do it again today' : 'Do it today instead',
     back: early ? 'Back to today' : `Back to today's ${DAYS[own].name}` } : null;
   const phase = PHASES[s.phase] ?? PHASES.build;
-  const doneCount = week.filter((d) => d.done).length;
   const daysMin = (n) => { const m = SPLITS[n].days.map((id) => minutesOf(dayPlan(id, { ...then, days: n, ease: false }))); return Math.round(m.reduce((a, b) => a + b) / m.length); };
   const ownW = picked ? sized(own) : w; // the settings speak of the plan's next workout, whatever is looked at
   const settings = settingsScreen({ s, steps: picked ? buildSteps(ownW, { superset: s.superset, kit: s.kit }) : steps, days: [2, 3, 4].map((n) => ({ n, minutes: daysMin(n) })), shortMin, saved: e.saved, past: buildWeek(then) > EASE_WEEKS, kitLine: KIT_LINE,
@@ -293,9 +295,9 @@ export function programView(s) {
     phases: Object.values(PHASES).map((p) => ({ id: p.id, name: p.name, on: p.id === s.phase })),
     phaseLine: phase.line,
     week,
-    weekScreen: weekScreen({ week, cells, sessions: s.sessions, now: s.now, planned, swapIn, workoutOf: sized, minutesOf, extras: [{ id: EASY, on: pick === EASY, minutes: minutesOf(easy) }, { id: BONUS, on: pick === BONUS, minutes: minutesOf(bonus) }] }),
+    weekScreen: weekScreen({ week, counted, cells, sessions: s.sessions, now: s.now, planned, swapIn, workoutOf: sized, minutesOf, extras: [{ id: EASY, on: pick === EASY, minutes: minutesOf(easy) }, { id: BONUS, on: pick === BONUS, minutes: minutesOf(bonus) }] }),
     weekRow: `This week: ${week.map((d) => `${d.when} ${d.name}${d.done ? ' (done ✓)' : d.today ? ' (next up)' : ''}`).join(' · ')}`,
-    weekSub: `${doneCount} of ${week.length} done${s.sessions.some((x) => x.at >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${DAYS[today].name} ${dueToday ? 'today' : planned ? nextWhen.trim() : 'next'}`,
+    weekSub: `${counted}${s.sessions.some((x) => x.at >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${DAYS[today].name} ${dueToday ? 'today' : planned ? nextWhen.trim() : 'next'}`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `shorter workouts, about ${shortMin} min` : `full workouts, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · shorter' : ''}${s.superset ? ' · supersets' : ''}`,
     seven: week7, // today and the six days after it, for every screen that shows them
@@ -308,7 +310,7 @@ export function programView(s) {
     today: {
       id: pick,
       // a day with nothing left to do: what was done, and when the lifts on the screen are for
-      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${todayWord(s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', why: last ? '' : offWhy(cells, day, did >= split.days.length), next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.`, when: nextWhen.trim() },
+      rest: !early || picked ? null : { word: last ? 'Done' : 'Rest day', title: `${todayWord(s.now)} · ${last ? 'Done' : 'Rest day'}`, did: last ? didLine(last) : '', why: last ? '' : offWhy(cells, day, did >= whole), next: `Next: ${DAYS[pick].name}${nextWhen}, about ${minutes} min.`, when: nextWhen.trim() },
       part: part ? `Done today: ${part.setsDone} set${part.setsDone === 1 ? '' : 's'} of ${part.name}, ended early.` : '',
       name: DAYS[pick].name,
       minutes,

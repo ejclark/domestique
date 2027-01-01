@@ -18,6 +18,7 @@
  */
 import { EXERCISES, SAFE_ALONE, atOrBelow, fitKit } from './library.js';
 import { estimates } from './planner.js';
+import { mondayOf } from './week-plan.js';
 
 /** A program slot: lift, sets, rep range, starting weight guess. Target reps start mid-range. */
 const S = (ex, sets, low, high, weight, more = {}) => ({ ex, sets, low, high, reps: low + Math.round((high - low) / 2), weight, guess: true, ...more });
@@ -190,8 +191,8 @@ export function weekInfo(startAt, now) {
   return { week, block, inBlock, swapWeek: block * BLOCK_WEEKS + 1 };
 }
 
-/** The day the blocks are counted from: a split that keeps to a calendar counts from its own first day, not from the day the app was first opened. */
-export const blockStart = (s) => (SPLITS[s.days].on ? s.planAt ?? s.startAt : s.startAt);
+/** The day the blocks are counted from: a split that keeps to a calendar counts from the Monday of its own first week, so lifts change between two weeks and never inside one. */
+export const blockStart = (s) => (SPLITS[s.days].on ? mondayOf(s.planAt ?? s.startAt) : s.startAt);
 
 /** The lift that fills a slot this block. */
 export function rotate(ex, block, kit) {

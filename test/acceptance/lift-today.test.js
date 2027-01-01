@@ -12,6 +12,9 @@ import { nextWorkout } from '../../src/strength/finish/view.js';
 import { lift } from '../../src/today/lift.js';
 import { cleanWeek } from '../../src/today/week.js';
 import { frontLine } from '../../src/strength/front.js';
+import { leadsToday } from '../../src/strength/visits.js';
+import { movedWord } from '../../src/strength/visits-ui.js';
+import { workoutsView } from '../../src/strength/finish-line.js';
 import { liftDay } from '../../src/strength/week-plan.js';
 import { KEY, StrengthStore, memoryStorage } from '../../src/strength/store.js';
 
@@ -51,6 +54,8 @@ function play(seed) {
     looked += 1;
     const { v, places } = told(s), all = new Set(Object.values(places));
     if (all.size > 1) faults.push(`${where}: ${JSON.stringify(places)}`);
+    const counts = [v.count, v.weekSub, v.weekScreen.sub].map((t) => t.match(/^(All )?\d+( of \d+)? done/)?.[0]); // three places say how the week stands
+    if (counts.some((c) => c !== counts[0]) && !/^Your plan/.test(v.count)) faults.push(`${where}: ${[v.count, v.weekSub, v.weekScreen.sub].join(' | ')}`);
     let off = 0; for (const c of v.seven) { off = c.state === 'open' ? off + 1 : 0; if (off > 3 && days === 4 && !/^(4|5|6|7) /.test(v.count)) faults.push(`${where}: ${off} days off in a row, ${v.count}`); }
     const others = [...SPLITS[days].days, EASY, BONUS];
     for (const id of [others[looked % others.length]]) { // a look at any other changes nothing about today; one a moment, in turn
@@ -88,6 +93,33 @@ test('Q: "I have four workouts a week, two are done. Why four days off in a row?
   assert.equal(v.today.header.replace(/\d+/, 'n'), 'Today, Thursday · Thighs and calves · about n min');
   assert.equal(v.count, '2 of 4 done this week');
   assert.equal(v.start, 'Start Thighs and calves');
+});
+
+test('Q: "How many have I done this week?" One count, also after the days were changed, with two in a day, and with an easy day', () => {
+  const says = (o) => { const v = programView(state(o)); return [v.count, v.weekSub.split(' · ')[0], v.weekScreen.sub.split('. ')[0]]; };
+  const old = ['f3b', 'f3a'].map((id, k) => did(id, at(1 - k)));
+  assert.deepEqual(says({ sessions: old, planAt: at(2), now: at(3) }), ['2 of 4 done this week', '2 of 4 done', '2 of 4 done'], 'two of the plan before, two to go');
+  assert.deepEqual(says({ days: 3, sessions: ['l4b', 'u4b', 'l4a', 'u4a'].map((id, k) => did(id, at(3 - k))), now: at(4) }), ['4 done this week', '4 done', '4 done'], 'never four of three');
+  assert.deepEqual(says({ sessions: [did('u4b', at(3, 20)), did('l4a', at(3, 9)), did('l4b', at(1)), did('u4a', at(0))], now: at(4) }), ['All 4 done this week', 'All 4 done', 'All 4 done']);
+  assert.deepEqual(says({ sessions: [did(EASY, at(0))], now: at(1) }).slice(0, 2).map((t) => t[0]), ['0', '0'], 'an easy day is an extra');
+  assert.equal(says({ sessions: [], planAt: at(2), now: at(2) })[0], 'Your plan starts Monday');
+});
+
+test('Q: "I put the rest of my easy day off. Where did today\'s workout go?" On to tomorrow, in the week too', () => {
+  const s = state({ now: at(0), left: EASY });
+  assert.match(strip(s), /^Today easy, Tue u4a, Wed l4a, Thu u4b/);
+});
+
+test('Q: "Is tomorrow a lifting day?" The Today page and the week say the same, also when next Monday\'s was done early', () => {
+  for (const sessions of [[did('u4a', at(5)), ...['l4b', 'u4b', 'l4a', 'u4a'].map((id, k) => did(id, at(4 - (k > 1 ? k + 1 : k))))], []]) for (let n = 0; n < 7; n++) {
+    const s = state({ sessions: sessions.filter((x) => x.at < at(n)), now: at(n) });
+    assert.equal(lift.items({ strength: s, week: cleanWeek({}), dow: 0, nowMs: s.now, minuteOf: () => 0, ahead: 1, rode: 0 }).length, programView(s).seven[1].state === 'plan' ? 1 : 0, `day ${n}: ${strip(s)}`);
+  }
+});
+
+test('Q: "Why did two lifts change on a Wednesday?" They change between two weeks, whatever day the plan began', () => {
+  const block = (n) => JSON.stringify(programView(state({ planAt: at(2), now: at(n), pick: 'u4a' })).workout.items.map((x) => x.ex));
+  assert.equal(block(28), block(34)); assert.notEqual(block(34), block(35)); assert.equal(block(35), block(41));
 });
 
 test('Q: "I changed the days in the middle of the week." It goes on from today: the days that are left, no catching up', () => {
@@ -138,4 +170,18 @@ test('Q: "It opened on yesterday\'s workout by itself." A workout looked at is n
   assert.ok(!('pick' in JSON.parse(phone.getItem(KEY))));
   store.setPrefs({ days: 3 }, at(3)); store.setPrefs({ days: 4 }, at(3));
   assert.equal(store.data.planAt, liftDay(at(3)), 'a plan begins the day it is picked');
+});
+
+test('Q: "I stopped half way last night. What does the page open on?" The rest of it, unless today has another workout', () => {
+  const open = { at: at(0, 20), dayId: 'u4a' };
+  assert.deepEqual(['u4a', null, 'l4a'].map((today) => leadsToday(open, today, at(1, 7))), [true, true, false], 'the same one again goes on where it stopped');
+  assert.equal(leadsToday(open, 'l4a', at(1, 1)), true, 'past midnight it is still tonight');
+  assert.match(movedWord({ back: ['row'], nextAt: at(1, 0) }, at(1, 0, 30)), /Tuesday$/, 'at half past midnight Tuesday is not today');
+});
+
+test('Q: "I lifted at half past midnight after Sunday. Which week is it in?" The one it ends, in Your progress as in the week', () => {
+  const s = state({ sessions: [did('l4b', at(7, 0, 30))], now: at(7, 1) }), line = { from: '2027-03-01', weeks: 2, perWeek: 4, goal: 6 };
+  assert.deepEqual(workoutsView(s.sessions, s.now, line).weeks, [1, 0]);
+  assert.equal(workoutsView(s.sessions, s.now, line).now, 0);
+  assert.match(strip(s), /^Today l4b\+/);
 });
