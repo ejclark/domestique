@@ -2132,7 +2132,8 @@ if (linked) {
   globalThis.history?.replaceState(history.state, '', at);
 }
 drawPick();
-if (linked && linked !== vm.rows.find((d) => d.today)?.id) pullIn(linked); // a link opens it, whatever day it is
+const due = vm.rows.find((d) => d.today);
+if (linked && (linked !== due?.id || due.state === 'done')) pullIn(linked); // a link opens it, whatever day it is
 if (!inWorkout()) look(); // the screen the address names; one in a workout waits for goOn
 goOn();
 watch.check();
