@@ -11,7 +11,7 @@
  */
 
 const RIDE_SEC = 6; // simulated seconds on the live screen before stopping
-const HOLD_MS = 1200; // longer than start-stop.js's hold, so Stop always fires
+const HOLD_MS = 1200; // longer than Hold's own (kit/hold/end.js), so Stop always fires
 const GIVE_UP_MS = 45000;
 
 /**

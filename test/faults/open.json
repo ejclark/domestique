@@ -217,9 +217,9 @@
   "where": "",
   "edits": [
    {
-    "file": "src/start-stop.js",
-    "from": "`Hold ${holdWords} to finish`",
-    "to": "'Hold to finish'"
+    "file": "src/kit/hold/end.js",
+    "from": "`Hold ${holdWords} to ${word}`",
+    "to": "`Hold to ${word}`"
    }
   ]
  },

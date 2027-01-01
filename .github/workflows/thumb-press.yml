@@ -18,7 +18,8 @@ on:
       - 'styles.css'
       - 'paused.css'
       - 'effort-pop.css'
-      - 'src/start-stop.js'
+      - 'src/ride-bar.js'
+      - 'src/kit/hold/**'
       - 'tools/touch/**'
       - '.github/workflows/thumb-press.yml'
   pull_request:

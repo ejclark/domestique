@@ -36,7 +36,7 @@ export const PLANTS = [
 export const RIDE_PLANTS = [
   ['Discard looks like the one to press', 'finish.css', null, '\n.fin-main { background: var(--panel); color: var(--text); }\n.fin-more .fin-act:nth-child(2) { background: var(--go); color: var(--on-go); }\n'],
   ['the big number of the Dial nearly gone', 'finish.css', null, '\n.dl-big { opacity: 0.22; }\n'],
-  ['how long to hold to finish left out', 'src/start-stop.js', '`Hold ${holdWords} to finish`', "'Hold to finish'"],
+  ['how long to hold to finish left out', 'src/kit/hold/end.js', '`Hold ${holdWords} to ${word}`', '`Hold to ${word}`'],
   ['the watts still asked for once the pedals are lost', 'src/step-stack.js', '=> b.standIn ?? (b.open', '=> (b.open'],
 ];
 

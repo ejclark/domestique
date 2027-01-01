@@ -55,7 +55,7 @@ import { htmlToText, svgToText, splitFolds, foldsText } from './text.mjs';
 import { renderClusters, catchUpClusters } from '../../src/cluster-views.js';
 import { SENSORS } from '../../src/gear.js';
 import { effortBandText } from '../../src/coach-ui.js';
-import { PAUSE_HINT } from '../../src/start-stop.js';
+import { PAUSE_HINT } from '../../src/ride-bar.js';
 
 const START = Date.UTC(2026, 0, 1, 12);
 const T0 = Date.UTC(2026, 11, 18, 23, 0);
