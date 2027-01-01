@@ -11,7 +11,7 @@ import { Cdp, findChrome, launch, serve } from './run.mjs';
 const $ = (id) => `document.getElementById('${id}')`, deaf = (id) => `{ const o = ${$(id)}, n = o.cloneNode(true); o.replaceWith(n); }`, [PREFS, CARDS, RIDERS, WEEK, DINNER] = PLACES.keys();
 /** [what, where, what is done to the page, a word of what has to be said] */
 const FAULTS = [
-  ['a number nobody listens to', PREFS, deaf('ftp'), '#ftp said'],
+  ['a number nobody listens to', PREFS, deaf('ftp'), 'by itself'],
   ['a number without limits', PREFS, `${$('wheel-mm')}.dataset.part = 'atom.number '.trim(); document.addEventListener('change', (e) => { if (e.target.id === 'wheel-mm') e.target.value = '99999'; })`, 'it says 99999'],
   ['a switch that says its state', PREFS, `${$('buzz-on')}.addEventListener('change', (e) => { e.target.nextSibling.textContent = e.target.checked ? ' Buzz is on' : ' Buzz is off'; })`, 'words change'],
   ['a switch that turns back', PREFS, `${$('glance-words')}.addEventListener('click', (e) => e.preventDefault())`, 'stays as it was'],

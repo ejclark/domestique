@@ -14,6 +14,7 @@ import '../theme.js'; // day or night, the same pick as the other apps
 import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
+import { redraw } from '../kit/open/open.js';
 import { action } from '../kit/press/button.js';
 import { enterPicks, group, options } from '../kit/pick/pick.js';
 import { tick as ticked } from '../kit/switch/switch.js';
@@ -146,7 +147,7 @@ const VIEW = {
       const on = B.picks.includes(r.d.id), d = r.d;
       return `<article class="din${on ? ' on' : ''}" style="--rim:var(--${k % 2 ? 'weave' : 'blue'})"><div class="pic">${dish(d.id, d.name)}</div><div class="txt"><h3>${d.name}</h3><p>${mins(d.min)}, makes ${d.makes}${shows(d)}</p>
         ${r.v.includes(null) ? `<p>${d.bite}.</p>` : S.solo ? '' : `<p class="who">${r.v.map((x, i) => `<span class="w${i}">${nm(i)}: ${SAY[x]}</span>`).join('')}</p>`}${notes(r)}
-        ${action(on ? '✓ On the list' : 'Add to the list', { does: on ? 'undo' : 'save', named: on ? 'On the list, take it off' : undefined, id: `p-${d.id}`, class: on ? 'pick got' : 'pick', 'data-act': 'pick', 'data-k': d.id })}</div>${inside(r)}</article>`;
+        ${action(on ? '✓ On the list' : 'Add to the list', { does: on ? 'undo' : 'save', ...(on && { named: 'On the list, take it off' }), id: `p-${d.id}`, class: on ? 'pick got' : 'pick', 'data-act': 'pick', 'data-k': d.id })}</div>${inside(r)}</article>`;
     };
     const more = rows.length > 1, also = chosen.filter(r => r !== hero), rest = R.match.filter(r => !B.picks.includes(r.d.id)), splits = R.split.filter(r => !B.picks.includes(r.d.id));
     const none = S.time === 'quick' ? ['Nothing that quick', 'Give it more time, or have it delivered.'] : main ? ['No match yet', 'Go again with a few more maybes.'] : ['No match for that mood', 'Try another one.'];
@@ -181,11 +182,10 @@ let cooking = null; // the dinner whose recipe is showing under the plate
 let reveal = false; // true for the one drawing where the lid comes off
 /** Draws the current step. keep: stay at this scroll position with focus on the same control. */
 function draw(keep) {
-  const id = document.activeElement?.id, open = [...document.querySelectorAll('details[open]')].map(d => d.id), y = scrollY;
+  const y = scrollY;
   document.documentElement.classList.toggle('testing', TEST);
-  $('app').innerHTML = (TEST ? `<div class="test" role="region" aria-label="Test round"><b>Test round</b>${action('Fill it in', { does: 'delete', 'data-act': 'fill' })}${action('Restart', { does: 'delete', 'data-act': 'retest' })}${action('Leave', { does: 'open', 'data-act': 'real' })}</div>` : '') + VIEW[S.step]();
-  open.forEach(o => $(o) && ($(o).open = true));
-  if (keep) { scrollTo(0, y); id && $(id)?.focus({ preventScroll: true }); }
+  redraw($('app'), (TEST ? `<div class="test" role="region" aria-label="Test round"><b>Test round</b>${action('Fill it in', { does: 'delete', 'data-act': 'fill' })}${action('Restart', { does: 'delete', 'data-act': 'retest' })}${action('Leave', { does: 'open', 'data-act': 'real' })}</div>` : '') + VIEW[S.step](), { place: Boolean(keep) });
+  if (keep) scrollTo(0, y);
   else { scrollTo(0, 0); document.querySelector('h1[tabindex]')?.focus({ preventScroll: true }); }
   save(); reveal = false;
 }

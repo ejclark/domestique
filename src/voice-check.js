@@ -8,6 +8,7 @@
  * The class decides what happens and when, with everything handed in; mountVoiceCheck() wires it to the page.
  */
 import { goPage } from './start-pages.js';
+import { panel } from './kit/open/open.js';
 import { isClaudeKey } from './key-kind.js';
 import { MicWatch } from './mic-watch.js';
 import { EchoGuard, normal } from './talk.js';
@@ -228,11 +229,11 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
   /** The key box under the line: a box to paste into, or, with a key kept, a way to swap or remove it. */
   const box = $('key-box');
   let busy = false; // a key is being tested
+  const keys = panel(btn, box, { press: false, show: (open) => { box.hidden = !open; } });
   const keyBox = (open, paste = !getKey()) => {
-    box.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
     $('key-new').hidden = $('key-go').hidden = $('key-how').hidden = !paste;
     $('key-swap').hidden = $('key-drop').hidden = paste;
+    open ? keys.open() : keys.close();
     if (open && paste && !busy) $('key-paste').select(); // a refused key is replaced by the next paste
   };
   const go = async () => {
@@ -245,6 +246,8 @@ export function mountVoiceCheck({ Recognition, director, coachTalking, getKey, t
     $('key-go').disabled = false;
     if (r.kept) $('key-paste').value = '';
     keyBox(true, !r.kept);
+    const at = doc.activeElement;
+    if (r.kept && (!at || at === doc.body || box.contains?.(at))) btn.focus?.({ preventScroll: true }); // what he pressed is gone and this row comes next; somebody who went on to another box stays there
     if (r.ok) paint('Connected', `Key ending ${getKey().slice(-4)}. Headset on, then tap here for a voice check.`, 'ok');
     else paint(r.untested ? 'Key kept, not tested' : r.kept ? "Can't use this key" : 'Key not kept', r.text, 'bad');
   };

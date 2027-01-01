@@ -82,7 +82,7 @@ export const PROBE = `(() => {
       const r = range.getBoundingClientRect(); if (r.width < 1) continue; const shown = cut(e, r); const b = shown ?? { l: r.left, t: r.top, r: r.right, b: r.bottom }; /* scrolled out of its box: kept, as off screen */
       const s = getComputedStyle(e); const svg = e instanceof SVGElement; const m = svg ? e.getScreenCTM() : null;
       const ctl = e.closest(CONTROL); const t = nodes.map((x) => x.data).join(' ').replace(/\\s+/g, ' ').trim();
-      const o = { uid: uid(e), say: t, ...b, size: parseFloat(s.fontSize) * (m ? Math.hypot(m.a, m.b) : 1), color: svg ? s.fill : s.color, ctl: ctl ? uid(ctl) : 0, head: Boolean(e.closest('h1,h2,h3,[role=heading],[role=tab][aria-selected=true]')), svg, pinned: pinned(e), on: Boolean(shown) && onScreen(b) };
+      const o = { uid: uid(e), say: t, ...b, size: parseFloat(s.fontSize) * (m ? Math.hypot(m.a, m.b) : 1), color: svg ? s.fill : s.color, ctl: ctl ? uid(ctl) : 0, head: Boolean(e.closest('h1,h2,h3,[role=heading],[role=tab][aria-selected=true],.views [aria-current=true]')), svg, pinned: pinned(e), on: Boolean(shown) && onScreen(b) };
       if (o.on) o.under = under(e, b);
       texts.push(o);
     }

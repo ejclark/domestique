@@ -8,6 +8,7 @@ import { VIEWS } from '../views.js';
 import { phone, tab } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { action } from '../kit/press/button.js';
+import { box } from '../kit/open/open.js';
 
 const TOUR_KEY = K.tour;
 const VIEW_KEY = K.view; // views.js, which opens on the first one until someone picks another
@@ -70,15 +71,16 @@ export function maySpeak(g = globalThis, ms = 900) {
 /** The guided ride, for a visitor from the front door. */
 function setupPlay(from) {
   const $ = (id) => document.getElementById(id);
-  const over = document.createElement('section');
+  const over = document.createElement('dialog');
   over.className = 'fr-over';
-  over.hidden = true;
   document.body.append(over);
-  const say = (html) => { over.innerHTML = html; over.hidden = false; over.querySelector('h2').focus(); };
+  let asking = false;
+  const screen = box(over, { track: { open() {}, close(why) { if (asking && why === 'escape') location.assign(BACK[from].href); } } }); // Back from the question leaves, as it did when this was no dialog
+  const say = (html, question = false) => { asking = question; over.innerHTML = html; over.setAttribute('aria-label', over.querySelector('h2').textContent); screen.open(); over.querySelector('h2').focus(); };
   const view = phone.getItem(VIEW_KEY);
   const lend = !view || view === VIEWS[0]; // the gauge on the tile is the one they get, for this demo; a view someone picked stays
   const start = () => {
-    over.hidden = true;
+    screen.close('completed');
     // Started once: Back or a reload finds the ride page, not the same ride starting over
     history.replaceState(history.state, '', `${location.pathname}${from === 'tour' ? '?from=tour' : ''}`);
     if (lend) {
@@ -91,15 +93,15 @@ function setupPlay(from) {
   over.addEventListener('click', (e) => {
     const what = e.target.closest('[data-from]')?.dataset.from;
     if (what === 'start') start();
-    if (what === 'look') { over.hidden = true; $('summary')?.scrollIntoView({ block: 'start' }); }
+    if (what === 'look') { screen.close('close-button'); $('summary')?.scrollIntoView({ block: 'start' }); }
   });
   new MutationObserver(() => {
     if (document.body.dataset.show !== 'done') return;
     if (from === 'tour') see('ride');
     say(endHtml(from));
   }).observe(document.body, { attributes: true, attributeFilter: ['data-show'] });
-  addEventListener('hashchange', () => { if (!location.hash) over.hidden = true; }); // Back leaves the end screen for the ride behind it
-  maySpeak().then((ok) => (ok ? start() : say(askHtml())));
+  addEventListener('hashchange', () => { if (!location.hash) screen.close('back'); }); // Back leaves the end screen for the ride behind it
+  maySpeak().then((ok) => (ok ? start() : say(askHtml(), true)));
 }
 
 /** The ride page has the mark and its name in a header of its own. */

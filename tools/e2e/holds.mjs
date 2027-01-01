@@ -51,7 +51,7 @@ export const holdsScenario = {
     const open = `document.body.dataset.effort === 'open'`; // it shows itself as a ride starts, and tucks away; a tap keeps it up
     const effort = async () => { if (!(await p.evaluate(open))) await p.evaluate(`(document.querySelector('#cluster-view .ov-pm') ?? document.getElementById('effort-tap')).dispatchEvent(new MouseEvent('click', { bubbles: true }))`); await p.waitFor(open, 'the step\'s target'); await wait(350); };
     await effort(); await pairs();
-    await effort(); await p.evaluate(`document.getElementById('effort-open').click()`); await p.waitFor(`document.getElementById('adjust').dataset.open === 'true'`, 'Adjust'); await wait(400);
+    await effort(); await p.evaluate(`document.getElementById('effort-open').click()`); await p.waitFor(`document.getElementById('adjust').open`, 'Adjust'); await wait(400);
     await p.evaluate(`document.getElementById('adj-narrow').scrollIntoView({ block: 'center' })`); await wait(200); await pairs();
     await p.evaluate(`document.getElementById('sheet-up').scrollIntoView({ block: 'center' })`); await wait(200); await pairs();
     await p.evaluate(`document.getElementById('adjust-done').click()`); await wait(400);

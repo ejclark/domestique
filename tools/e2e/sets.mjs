@@ -66,7 +66,7 @@ export const setsScenario = {
     for (const [where, at, before, further, save] of places) {
       await go(where, at, further);
       for (const [k, v] of Object.entries(before)) { p.doing = `${where}, saved before this version`; const now = await ask('of', k); no(now?.says === v, `${k} was ${v}, and the screen says ${now?.says}`); }
-      const groups = new Set();
+      const groups = new Set(), set = {};
       const here = await ask('list'); no(here.length, 'nothing to type in, set or pick is on the screen');
       for (const b of here) {
         p.doing = `${where}, "${b.words}"`; met[b.part] = (met[b.part] ?? 0) + 1;
@@ -86,10 +86,10 @@ export const setsScenario = {
         } else if (b.tag === 'select') { const other = await p.evaluate(`[...document.querySelector(${JSON.stringify(b.key)}).options].map((o) => o.value).find((v) => v !== ${JSON.stringify(was.says)} && v !== 'off')`); await ask('put', b.key, other); no((await ask('of', b.key)).says === other, `set to ${other}, and it says something else`);
         } else if (b.part === 'number') {
           const from = (await ask('of', b.key)).says; await type(b.key, String(Number(b.max) * 10 + 9)); const now = await until(() => ask('of', b.key), (s) => s?.wrong); no(now?.says === from, `${Number(b.max) * 10 + 9} can't be, and it says ${now?.says}, not ${from}`); no(now?.wrong, 'says nothing about a number that can\'t be');
-          const to = String((from === '' ? Number(b.min) : Number(from)) + (Number(from) + 1 <= Number(b.max) && b.key !== '#band-low' ? (b.key === '#cue-sec' ? 5 : 1) : -1)); await type(b.key, to); const then = await ask('of', b.key); no(then?.says === to && !then.wrong, `${to} is fine, and it says ${then?.says}${then?.wrong ? ` and "${then.wrong}"` : ''}`);
+          const to = String((from === '' ? Number(b.min) : Number(from)) + (Number(from) + 1 <= Number(b.max) && b.key !== '#band-low' ? (b.key === '#cue-sec' ? 5 : 1) : -1)); await type(b.key, to); const then = await ask('of', b.key); if (b.key !== '#auto-lap') set[b.key] = to; /* its unit, next to it, gives it another number */ no(then?.says === to && !then.wrong, `${to} is fine, and it says ${then?.says}${then?.wrong ? ` and "${then.wrong}"` : ''}`);
         } else if (b.type === 'time') { await ask('put', b.key, '18:45'); } else { await type(b.key, 'Grace'); no((await ask('of', b.key)).says === 'Grace', 'what is typed isn\'t what it says'); }
       }
-      p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all');
+      p.doing = `${where}, loaded anew`; await ask('at'); const left = await ask('all'); for (const [k, v] of Object.entries(set)) no(left[k] === v, `${k} said ${v}, and went back to ${left[k]} by itself`);
       if (save) { await p.evaluate(`document.querySelector(${JSON.stringify(save)}).click()`); await wait(300); }
       await go(where, at, further); const again = await ask('all');
       for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
