@@ -17,6 +17,9 @@ const SCREEN = `document.getElementById('live').hidden ? 'none' : document.getEl
 const LIES = `(() => { const f = document.getElementById('follow').getBoundingClientRect(); const it = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); const bad = []; for (let n; (n = it.nextNode());) { const e = n.parentElement; if (!n.data.trim() || document.getElementById('follow').contains(e) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.width && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(n.data.trim()); } for (const e of document.querySelectorAll('#track .st-mark, #pick button, #pick a, .st-day-fig img')) { const q = e.getBoundingClientRect(); if (q.width && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && Math.min(q.right, f.right) - Math.max(q.left, f.left) > 2 && Math.min(q.bottom, f.bottom) - Math.max(q.top, f.top) > 2) bad.push(e.id || e.className || e.textContent); } return f.left < 0 || f.right > innerWidth || f.bottom > innerHeight ? 'it leaves the window' : bad.join(' | '); })()`;
 /** The big clock of a rest, in seconds, and the lift that is named. */
 const STANDS = `JSON.stringify({ screen: ${SCREEN}, name: document.getElementById('exercise').textContent, clock: document.getElementById('clock').textContent })`;
+/** From here on a page notes when it asked the home online and was answered, and its longest stall: 50 ms should be 50 ms. */
+const WATCH = `performance.clearResourceTimings(); window.stall = 0; { let was = Date.now(); setInterval(() => { window.stall = Math.max(window.stall, Date.now() - was - 50); was = Date.now(); }, 50); }`;
+const asks = (from: number) => `performance.getEntriesByType('resource').filter((e) => /\\/live\\//.test(e.name)).map((e) => [e.startTime, e.responseEnd].map((t) => Math.round(performance.timeOrigin + t - ${from})).join(' to ')).join(', ') + ' (longest stall ' + window.stall + ')'`;
 const secs = (t) => t.trim().replace(/^\D+/, '').split(':').reduce((n, x) => n * 60 + Number(x), 0);
 
 export const secondScreenScenario = {
@@ -80,12 +83,16 @@ export const secondScreenScenario = {
       await clear('a set');
 
       p.doing = 'a rest, on both';
+      for (const x of [mob, laptop]) await x.evaluate(WATCH);
       await mob.tap('#done');
       await mob.waitFor(`${SCREEN} === 'rest'`, 'the phone’s rest');
       const from = Date.now();
       await laptop.waitFor(`${SCREEN} === 'rest'`, 'the laptop’s rest', 5000);
       const late = Date.now() - from;
-      check(late < 2500, `the laptop came ${late} ms after the phone`);
+      const [told, heard] = await Promise.all([mob, laptop].map((x) => x.evaluate(asks(from))));
+      const where = `${late} ms after the phone; in ms from its rest, the phone told ${told}, the laptop asked ${heard}`;
+      console.log(`second screen: ${where}`);
+      check(late < 2500, `the laptop came ${where}`);
       await wait(3000);
       const apart = [];
       for (let i = 0; i < 6; i++) {
