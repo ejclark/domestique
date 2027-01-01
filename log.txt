@@ -1,0 +1,17 @@
+ok  seen: a live region on the line too
+NO  seen: a line nobody hears   it said: nothing
+ok  seen: a line heard twice
+ok  seen: a line that says something else than is heard
+ok  seen: a line that stays unseen
+ok  seen: in a box, handed over outside of it
+ok  seen: the wrong words
+NO  seen: a note that lies over Pause   it said: the walk itself broke: timed out waiting for the ride to go on
+NO  seen: a second note beside the first   it said: the walk itself broke: timed out waiting for the ride to go on
+NO  seen: a note that pushes Pause off the screen   it said: the walk itself broke: timed out waiting for the ride to go on
+ok  quiet: a reading that moves, marked as quiet
+ok  quiet: larger letters
+NO  seen: a count that is wrong   it said: the walk itself broke: timed out waiting for the ride to go on
+NO  quiet: other words elsewhere   it said: the walk itself broke: timed out waiting for the ride to go on
+11 faults and 3 harmless changes, 6 wrong
+(node:2666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
