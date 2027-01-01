@@ -153,8 +153,7 @@ test('no page writes a plain button of its own: each is letter for letter what t
 const MADE = { 'src/how-said-page.js': [1, 'a word he marks as not true: stays pressed'],
   'src/strength/main.js': [1, 'a lift on the card of the day: its picture and its numbers'], 'src/strength/front.js': [1, 'a lift of the day, small: a picture, picked'], 'src/strength/body-ui.js': [2, 'a lift with its picture, and a part of the body with its bar'],
   'src/strength/finish/page.js': [1, 'how hard it was, one to ten: a bar that stays pressed'], 'src/strength/lift-tile.js': [1, 'a tile\'s own: a sign with a word under it, or its picture'], 'src/strength/live-ui.js': [1, 'a weight to choose: its name, a bar and a time'],
-  'src/strength/look-round.js': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.js': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.js': [1, 'a step of the way in: the one he is on is marked'],
-  'src/strength/settings-ui.js': [1, 'picks one of a few, each with a line under it'], 'src/strength/technique-ui.js': [1, 'a picture of the lift with its name'], 'src/strength/tips.js': [1, 'an arrow: a picture and no words'] };
+  'src/strength/look-round.js': [1, 'a side to see him from: stays pressed'], 'src/strength/peek-ui.js': [1, 'the lifter himself, small: a picture'], 'src/strength/position-ui.js': [1, 'a step of the way in: the one he is on is marked'], 'src/strength/technique-ui.js': [1, 'a picture of the lift with its name'], 'src/strength/tips.js': [1, 'an arrow: a picture and no words'] };
 const madeIn = (t) => [...t.matchAll(/(?:\bcreateElement|(?<![.\w$])[\w$]+)\(\s*(['"`])button\1/g)].length;
 test('no script makes a button of its own out of an element', () => {
   for (const [f, t] of scripts) assert.equal(madeIn(t), MADE[f]?.[0] ?? 0, `${f} makes ${madeIn(t)} by hand, ${MADE[f]?.[0] ?? 0} of them known. ${HOW}`);

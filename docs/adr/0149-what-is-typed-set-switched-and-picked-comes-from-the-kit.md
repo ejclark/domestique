@@ -22,5 +22,6 @@ A number box had limits that nothing held to: an FTP of 9999 was kept, a thresho
 
 ## Consequences
 - Stay as they are, with why in `OWN` of the tests: Pause, the vote on a plate (a press that goes on), a word marked as not true, the effort gauge (a drag over a live reading). The microphone and the coach's voice have more than two states and belong to Talk.
+- On lifting's page stay, in `OWN` too: the six parts round the body, how hard it was (a second press takes it back), a day's card, the camera and the microphone. Its switches keep the look of a tick; whether they should look like the ride's is a matter of taste, left open.
 - A stepper is Hold's repeat (0143); there is no second one. Nothing asks for typing mid-workout.
 - Still passes: a tag name held in a value, and a face drawn as picked by a class of its own beside the input.

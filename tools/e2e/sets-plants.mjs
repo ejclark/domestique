@@ -8,7 +8,7 @@ import { PIXEL_6 } from './devices.mjs';
 import { setsScenario, PLACES } from './sets.mjs';
 import { Cdp, findChrome, launch, serve } from './run.mjs';
 
-const $ = (id) => `document.getElementById('${id}')`, deaf = (id) => `{ const o = ${$(id)}, n = o.cloneNode(true); o.replaceWith(n); }`, [PREFS, CARDS, RIDERS, WEEK, DINNER] = PLACES.keys();
+const $ = (id) => `document.getElementById('${id}')`, deaf = (id) => `{ const o = ${$(id)}, n = o.cloneNode(true); o.replaceWith(n); }`, [PREFS, CARDS, RIDERS, WEEK, DINNER, LIFTING] = PLACES.keys();
 /** [what, where, what is done to the page, a word of what has to be said] */
 const FAULTS = [
   ['a number nobody listens to', PREFS, deaf('ftp'), 'by itself'],
@@ -23,6 +23,7 @@ const FAULTS = [
   ['a name that isn\'t kept', RIDERS, deaf('link-name'), '#link-name said'],
   ['a day that shows the other way round', WEEK, `document.querySelector('[data-kind="lift"][data-day="1"]').checked = false`, 'saved before'],
   ['the place is lost on a pick', DINNER, `document.getElementById('app').addEventListener('click', () => setTimeout(() => document.activeElement?.blur(), 0))`, 'place is lost'],
+  ['a goal that isn\'t kept', LIFTING, `document.getElementById('phase').addEventListener('click', (e) => e.stopImmediatePropagation(), { capture: true })`, 'phase'],
 ];
 const HARMLESS = [
   ['another look', DINNER, `document.querySelectorAll('.opt').forEach((o) => { o.style.borderRadius = '2px'; })`],

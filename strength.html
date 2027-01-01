@@ -326,18 +326,18 @@
       </div>
       <div class="st-set-part">
         <h2>Shorter or lighter</h2>
-        <label class="st-switch"><input type="checkbox" id="short"><span id="short-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="superset"><span id="superset-line"></span></label>
-        <label id="ease-row" class="st-switch"><input type="checkbox" id="ease"><span id="ease-line"></span></label>
+        <label class="st-switch"><input id="short" type="checkbox" role="switch" aria-labelledby="short-line" data-part="atom.switch"><span id="short-line"></span></label>
+        <label class="st-switch"><input id="superset" type="checkbox" role="switch" aria-labelledby="superset-line" data-part="atom.switch"><span id="superset-line"></span></label>
+        <label id="ease-row" class="st-switch"><input id="ease" type="checkbox" role="switch" aria-labelledby="ease-line" data-part="atom.switch"><span id="ease-line"></span></label>
       </div>
       <div class="st-set-part">
         <h2>During a workout</h2>
-        <label class="st-switch"><input type="checkbox" id="warm"><span id="warm-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="count"><span id="count-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="listen"><span id="listen-line"></span></label>
+        <label class="st-switch"><input id="warm" type="checkbox" role="switch" aria-labelledby="warm-line" data-part="atom.switch"><span id="warm-line"></span></label>
+        <label class="st-switch"><input id="count" type="checkbox" role="switch" aria-labelledby="count-line" data-part="atom.switch"><span id="count-line"></span></label>
+        <label class="st-switch"><input id="listen" type="checkbox" role="switch" aria-labelledby="listen-line" data-part="atom.switch"><span id="listen-line"></span></label>
         <p class="st-sub st-set-under"><b>To Google:</b> the sound, to turn it into words.<br><b>To Claude:</b> what sounds meant for the coach, at times a line of a call or a film, and your sets.<br><b>Stays here:</b> your answers about pain and what Claude answers. Words about your body too, but some may slip through.</p>
-        <label class="st-switch"><input type="checkbox" id="sends"><span id="sends-line"></span></label>
-        <label class="st-switch"><input type="checkbox" id="watch"><span id="watch-line"></span></label>
+        <label class="st-switch"><input id="sends" type="checkbox" role="switch" aria-labelledby="sends-line" data-part="atom.switch"><span id="sends-line"></span></label>
+        <label class="st-switch"><input id="watch" type="checkbox" role="switch" aria-labelledby="watch-line" data-part="atom.switch"><span id="watch-line"></span></label>
       </div>
       <div class="st-set-part st-set-him">
         <h2 id="top-title">Your lifter</h2>
@@ -347,7 +347,7 @@
       <details id="kit"><summary><b>Equipment</b><span id="kit-line"></span></summary>
         <p class="st-sub">Untick what you don't have. Its lifts swap to ones you can do.</p>
         <div id="kit-boxes" class="st-kit"></div>
-        <label class="st-kit-bar">EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" step="0.5"> lb</label>
+        <label class="st-kit-bar">EZ bar weight <input type="number" inputmode="decimal" data-kit="ezBar" min="5" max="60" step="0.5" required data-part="atom.number"> lb</label>
         <p class="st-sub">An estimate: EZ bars run from 16 to 35 lb. Weigh yours on a bathroom scale.</p>
       </details>
     </section><!-- /settings-panel -->
@@ -387,11 +387,11 @@
       <!-- Measuring has the sheet to itself: where the tape goes, then the box to write it in, with the last reading beside it -->
       <form id="tape-form" class="st-pg-form" hidden>
         <div class="st-pg-spot"><div id="tape-arm-pic" class="st-pg-pic"></div><h2>Right arm</h2><p>Halfway from shoulder to elbow. Let the arm hang.</p>
-          <label><input id="tape-arm" type="number" inputmode="decimal" step="0.05" aria-label="Right arm, inches"> in</label><p id="tape-arm-last" class="st-pg-last"></p></div>
+          <label><input id="tape-arm" type="number" inputmode="decimal" min="5" max="30" step="0.05" aria-label="Right arm, inches" data-part="atom.number"> in</label><p id="tape-arm-last" class="st-pg-last"></p></div>
         <div class="st-pg-spot"><div id="tape-chest-pic" class="st-pg-pic"></div><h2>Chest</h2><p>Under the arms, across the nipples, level all round. Arms down.</p>
-          <label><input id="tape-chest" type="number" inputmode="decimal" step="0.05" aria-label="Chest, inches"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>
+          <label><input id="tape-chest" type="number" inputmode="decimal" min="20" max="70" step="0.05" aria-label="Chest, inches" data-part="atom.number"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>
         <p class="st-pg-rule">Snug, not tight. Same time of day each time. One of the two is fine.</p>
-        <label class="st-pg-day">Day <input id="tape-day" type="date"></label>
+        <label class="st-pg-day">Day <input id="tape-day" type="date" data-part="atom.field"></label>
         <button id="tape-save" class="st-primary" type="button" data-part="atom.action" data-does="save">Save reading</button>
         <p id="tape-said" class="st-sub" role="status">Stays on this device.</p>
       </form>

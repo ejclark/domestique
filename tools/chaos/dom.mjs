@@ -60,6 +60,7 @@ export class El {
   set textContent(t) { this.own = String(t); this.children = []; }
   get textContent() { return this.children.length ? this.own + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join('') : this.own; }
   append(...k) { for (const c of k) { this.children.push(c); if (typeof c !== 'string' && c) c.parent = this; } }
+  get control() { return this.children.find((c) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(c?.tagName)) ?? null; } // a label's own box, as in the browser
   replaceChildren(...k) { this.children = []; this.own = ''; this.append(...k); }
   get childElementCount() { return this.children.filter((c) => typeof c !== 'string').length; }
   setAttribute(k, v) { this.attrs[k] = String(v); }

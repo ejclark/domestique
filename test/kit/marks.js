@@ -7,9 +7,6 @@ const files = (...what) => execFileSync('git', ['ls-files', '--cached', '--other
 const read = (f) => [f, readFileSync(new URL(f, ROOT), 'utf8')];
 export const pages = files(':(glob)*.html').map(read), scripts = files('src', ':(glob)*.js').filter((f) => /\.m?js$/.test(f)).map(read);
 
-/** Lifting's page and scripts move in a change of their own. Take the line out with it. */
-export const LATER = /^(strength\.html|src\/strength\/)/;
-
 const KIND = { number: 'number', range: 'number', checkbox: 'switch', radio: 'pick', file: 'file', hidden: 'hidden' };
 /** Which part a tag would be. */
 export const partOf = (tag, type = 'text') => (tag === 'textarea' ? 'type' : tag === 'select' ? 'pick' : tag === 'input' ? KIND[type] ?? 'type' : '');

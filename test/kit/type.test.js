@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { field, copyBox, sayWrong } from '../../src/kit/type/field.js';
-import { LATER, boxes, byHand, pages, scripts } from './marks.js';
+import { boxes, byHand, pages, scripts } from './marks.js';
 import { FakeDoc } from './fake-doc.js';
 
 test('it writes its box with its words, and says which part it is', () => {
@@ -33,7 +33,7 @@ const HOW = 'We have this box. Write it with the kit, src/kit/type/field.js: fie
 const OWN = {};
 
 test('no script writes a field of its own', () => {
-  for (const [f, t] of scripts) if (!LATER.test(f)) assert.deepEqual(byHand(t).type.length, OWN[f]?.[0] ?? 0, `${f}: ${byHand(t).type.join('\n')}\n${HOW}`);
+  for (const [f, t] of scripts) assert.deepEqual(byHand(t).type.length, OWN[f]?.[0] ?? 0, `${f}: ${byHand(t).type.join('\n')}\n${HOW}`);
 });
 /** What is wrong with a page's fields: each is letter for letter what the kit writes from its values, and has a name. */
 export function wrongFields(html) {
@@ -45,7 +45,7 @@ export function wrongFields(html) {
     } catch (e) { return [`${b.whole}\n  ${e.message}`]; }
   });
 }
-test('no page writes a field of its own', () => assert.deepEqual(pages.filter(([f]) => !LATER.test(f)).flatMap(([f, t]) => wrongFields(t).map((w) => `${f}: ${w}`)), [], HOW));
+test('no page writes a field of its own', () => assert.deepEqual(pages.flatMap(([f, t]) => wrongFields(t).map((w) => `${f}: ${w}`)), [], HOW));
 
 test('planted, each is caught; what is another part or no box passes', () => {
   for (const js of ['`<input id="x">`', '"<input type=\\"text\\">"', "'<textarea></textarea>'", "document.createElement('input')", 'd.createElement("textarea")', "el('input', { placeholder: 'Name' })", "make(\n 'textarea', {})", 'h(`input`, { type: "date" })', 'n.contentEditable = true', '`<p contenteditable>`', "n.setAttribute('role', 'textbox')", "{ role: 'searchbox' }", "make('input', { type: 'password' })", '`<input type="${kind}">`', '`<input\n class="a"\n type="email">`']) assert.equal(byHand(js).type.length, 1, js);

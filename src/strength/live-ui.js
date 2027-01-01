@@ -4,6 +4,7 @@
  * (docs/loop.md): quiet marks, light = where you are, cyan = what to aim for, one big number a cell with small words.
  * The first half is pure; the second half draws it and leaves the DOM alone until something changes (it runs 4 x a second).
  */
+import { chooseNode } from '../kit/pick/pick.js';
 import { moveFor, sidesLine } from './technique.js';
 import { holdLine } from './hold-line.js';
 import { formCue, shortName } from './buddy-words.js';
@@ -427,9 +428,8 @@ const roomForLast = (held, last, aim) => 10.4 * held.length + 8 * last.length + 
 /** The coming weight is itself the way to change it: any other is on its list, also while a question has the place of the − and the + (lift-weight-now.css). @param {object} kid where it is written @param {object|null} pick next-load.js comingAim */
 function onWeight(kid, step, pick) {
   if (!pick || !kid) return kid;
-  const list = el('select', 'st-on-weight', ...pick.weights.map((w) => Object.assign(el('option'), { value: String(w), label: `${w} lb`, selected: w === pick.weight })));
+  const list = chooseNode(null, pick.weights.map((w) => ({ value: w, words: `${w} lb` })), { now: pick.weights.includes(pick.weight) ? pick.weight : null, named: `Change the weight of the ${shortName(step).toLowerCase()}`, class: 'st-on-weight' });
   list.value = String(pick.weight);
-  list.setAttribute('aria-label', `Change the weight of the ${shortName(step).toLowerCase()}`);
   list.addEventListener('change', () => pick.set(Number(list.value)));
   kid.ariaHidden = null;
   kid.append(Object.assign(el('i', 'st-on-weight-go'), { ariaHidden: 'true' }), list);

@@ -16,7 +16,7 @@ const $ = (id) => byId[id];
 const text = (id) => $(id).textContent;
 const cards = () => $('week').children.filter((e) => e.tagName === 'BUTTON');
 const advance = (ms) => { for (let t = 0; t < ms; t += 250) mock.timers.tick(250); };
-const find = (root, label) => root.all().find((e) => e.tagName === 'BUTTON' && e.textContent.includes(label));
+const find = (root, label) => root.all().find((e) => ['BUTTON', 'LABEL'].includes(e.tagName) && e.textContent.includes(label));
 
 test('the first screen is today: what it is and Start, every lift, then the rows for the rest (strength.html order); the week and the settings open screens of their own', () => {
   const pos = (id) => { const i = html.indexOf(`id="${id}"`); assert.ok(i > 0, id); return i; };
@@ -49,7 +49,7 @@ test('the program screen: Day A today, Start, all eight lifts, rules and weekly 
   assert.match(text('settings-sub'), /3 days · Build · supersets/);
   assert.match(text('kit-line'), /Home kit: adjustable dumbbells to 52\.5 lb/);
   assert.equal($('days').childElementCount, 3);
-  assert.equal($('days').children.find((b) => b.attrs['aria-checked'] === 'true').textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
+  assert.equal($('days').children.find((b) => b.control.checked).textContent.replace(/\d+ min/, '#'), '3 daysfull body#', 'each number says how, and how long');
   assert.equal(cards().length, 5, 'three days, the easy one and the bonus');
   assert.equal($('strip').hidden, true, 'no calendar on three days');
   assert.equal(text('note-title'), 'Starter weights, not yours yet', 'signed out, and every weight is a guess: it says so, with the way to his own');

@@ -6,7 +6,7 @@
  * The page calls keepNumbers() once, before its own code listens: what hears a change then only ever reads a number that can be.
  * On the page: data-part="atom.number".
  */
-import { boxed, marks, text } from '../write.js';
+import { boxed, marks, node, text } from '../write.js';
 import { sayWrong } from '../type/field.js';
 
 const PART = 'atom.number';
@@ -24,6 +24,9 @@ function drawn(words, { min, max, step = 1, empty, says, named, by, row, value, 
  * @returns {string}
  */
 export const number = (words, is) => text(drawn(words, is));
+
+/** The same as an element. @param {Parameters<typeof number>[0]} words @param {Parameters<typeof number>[1]} is @param {Document} [doc] @returns {any} */
+export const numberNode = (words, is, doc = document) => node(drawn(words, is), doc);
 
 /**
  * The number that can be for what was typed, or why there is none.

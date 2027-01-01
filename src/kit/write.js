@@ -28,9 +28,10 @@ export function node(d, doc = document) {
   if (!Array.isArray(d)) return d;
   const [tag, is, ...held] = d, n = doc.createElement(tag);
   for (const [k, v] of is) {
-    n.setAttribute(k, v === true ? '' : String(v));
-    if (v === true && ['checked', 'selected'].includes(k)) n[k] = true;
-    if (k === 'value' && tag === 'input') n.value = String(v);
+    if (k.startsWith('data-')) n.dataset[k.slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = String(v);
+    else if (k === 'class') n.className = String(v);
+    else n.setAttribute(k, v === true ? '' : String(v));
+    if (['checked', 'selected', 'type', 'id', 'value'].includes(k)) n[k] = v === true ? true : String(v);
   }
   n.append(...held.filter((h) => h != null).map((h) => node(h, doc)));
   return n;
@@ -42,5 +43,5 @@ export function boxed(part, words, box, { named, by, row = {} }) {
   if (!said && !named && !by) throw new Error(`${part}: say its name: words that stay beside it, or named, or by (the id of words that stand on the page). What stands inside it goes as soon as somebody types`);
   box[1] = [...box[1].filter(([k]) => k === 'id'), ...box[1].filter(([k]) => k !== 'id')]; // its id first, so that it is found at a glance
   box[1].push(...(named ? [['aria-label', named]] : []), ...(by ? [['aria-labelledby', by]] : []), ['data-part', part]);
-  return words ? ['label', marks(part, row), words[0] ?? '', box, ...words.slice(1)] : box;
+  return words ? ['label', marks(part, row), ...(words[0] ? [words[0]] : []), box, ...words.slice(1)] : box;
 }

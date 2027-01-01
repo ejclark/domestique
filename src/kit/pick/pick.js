@@ -1,6 +1,6 @@
 /**
  * Pick: one of a few, or some of them (ADR 0149). The browser's own radio or checkbox, laid unseen over what is drawn, so the whole face is the thing that is pressed (theme.css, .opt).
- * options(): a few that stand side by side, drawn as the screen likes; a word, a number, a card with a picture. A list that opens is the browser's own select, for more than five or where there is no room.
+ * options(): a few that stand side by side, drawn as the screen likes; a word, a number, a card with a picture. chooseNode(): a list that opens, for more than five or where there is no room.
  * Not for a press that does something else than pick (src/kit/press), on or off by itself (src/kit/switch), or where somebody is: a page or a step that is showing carries aria-current.
  * What is picked is one thing, the browser's own `checked`: a style asks for :has(:checked), a script for .checked. Nothing else may say it.
  * Ways in: a press; arrows move and pick, Tab goes past the group; Space; with enterPicks(), Enter too. Each pick is a click on the input, also by arrow.
@@ -34,6 +34,18 @@ export const optionNodes = (group, all, doc = document) => drawn(group, all).map
 
 /** What the box round them carries: what is asked, for who doesn't see it. @param {{named?: string, by?: string, many?: boolean}} o @returns {string} */
 export const group = ({ named, by, many = false }) => (named || by ? `role="${many ? 'group' : 'radiogroup'}" ${by ? `aria-labelledby="${by}"` : `aria-label="${String(named).replaceAll('"', '&quot;')}"`}` : no('a group says what is asked: named, or by'));
+
+/** @param {any[]|null} words @param {{value: any, words: string}[]} all @param {object} is */
+function list(words, all, { now = null, named, by, row, ...is }) {
+  if (now !== null && !all.some((o) => String(o.value) === String(now))) no(`${now} isn't on its list`);
+  return boxed(PART, words, ['select', marks(PART, is), ...all.map((o) => ['option', [['value', o.value], ...(now !== null && String(o.value) === String(now) ? [['selected', true]] : [])], o.words])], { named, by, row });
+}
+/**
+ * A list that opens, the browser's own, as an element.
+ * @param {any[]|null} words before and after it, in its label; null: the list alone, and then named @param {{value: any, words: string}[]} all @param {{now?: any, named?: string, by?: string, row?: object} & Record<string, any>} [is] @param {Document} [doc]
+ * @returns {any}
+ */
+export const chooseNode = (words, all, is = {}, doc = document) => node(list(words, all, is), doc);
 
 /** Enter picks too, as on the buttons these were; without it a form would be sent. @param {EventTarget} root */
 export const enterPicks = (root) => root.addEventListener('keydown', (/** @type {any} */ e) => {

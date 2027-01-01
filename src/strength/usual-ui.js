@@ -3,6 +3,7 @@
  * settings after that. Each answer is that lift's first weight and moves its near ones (program.js startTold). Every line can
  * stay empty, how close to failure they go stands under it, and "I don't know" is an answer: the light starts stand.
  */
+import { chooseNode } from '../kit/pick/pick.js';
 import { EFFORTS, EXERCISES, KNOWS_EFFORT, hasKit, weightsFor } from './library.js';
 import { effortOf } from './build-up.js';
 import { shortName } from './buddy-words.js';
@@ -65,7 +66,7 @@ export function setupUsual({ store, canOpen, onChange }) {
   /** How close to failure, the same for every lift. */
   function effortRow() {
     const [on] = effortOf(store.data) ?? KNOWS_EFFORT;
-    effort = el('select', {}, ...EFFORTS.map((e, k) => el('option', { value: String(k), textContent: `${e[0]} to ${e[1]} more`, selected: e[0] === on })));
+    effort = chooseNode(null, EFFORTS.map((e, k) => ({ value: k, words: `${e[0]} to ${e[1]} more` })), { now: EFFORTS.findIndex((e) => e[0] === on), named: 'When you stop a set, how many more could you do?' });
     effort.addEventListener('change', () => { chose = true; });
     return el('label', { className: 'st-us-effort' }, el('span', {}, 'When you stop a set, how many more could you do?', el('small', { textContent: 'It tells the coach how hard you train.' })), effort);
   }
@@ -74,9 +75,8 @@ export function setupUsual({ store, canOpen, onChange }) {
     picks = [];
     chose = false;
     $('usual-lifts').replaceChildren(...usualRows(store.kit, store.data.usual?.weights).map((r) => {
-      const pick = el('select', {}, el('option', { value: '', textContent: 'Not sure' }), ...r.weights.map((w) => el('option', { value: String(w), textContent: `${w} lb`, selected: w === r.on })));
-      pick.dataset.usual = r.ex;
-      if (r.on) pick.value = String(r.on);
+      const pick = chooseNode(null, [{ value: '', words: 'Not sure' }, ...r.weights.map((w) => ({ value: w, words: `${w} lb` }))], { now: r.weights.includes(r.on) ? r.on : '', named: `${r.name}, ${r.counted}`, 'data-usual': r.ex });
+      pick.value = r.weights.includes(r.on) ? String(r.on) : '';
       pick.addEventListener('change', drawWays);
       picks.push(pick);
       return el('label', { className: 'st-us-lift' }, stillOf(r.ex, 'st-us-pic'), el('span', {}, r.name, el('small', { textContent: r.counted })), pick);

@@ -3,7 +3,7 @@
  *   first the screen shows what was saved before this version; then every box gets something else, the page is loaded anew, and it has to say the same again;
  *   a number that can't be brings the old one back with words beside it; arrows move inside a group, one thing stays picked, and Tab goes past it.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "is what is kept" --pieces        node tools/look/ask.mjs run tools/e2e/sets-plants.mjs puts faults in: each has to be seen
- * Not seen: a file picked, keys (they are tested by asking their owners), the boxes of a later step of dinner, and lifting's own boxes that come up in a workout (lift-weights.mjs).
+ * Not seen: a file picked, keys (they are tested by asking their owners), the boxes of a later step of dinner, and lifting's own lists that come up in a workout (lift-weights.mjs).
  */
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const CODES = { Tab: 9, Enter: 13, Space: 32, ArrowRight: 39, ArrowLeft: 37 };
@@ -22,6 +22,7 @@ export const PLACES = [
   ['two riders', 'ride.html#try-link', { '#link-name': 'Ada' }, `document.getElementById('link-name').closest('details').open = true`],
   ['your usual week', 'today.html#week', { '[data-kind="lift"][data-day="1"]': 'true', '[data-kind="lift"][data-day="2"]': 'false', '[data-kind="ride"][data-day="2"]': 'true', '#wk-lift-at': '07:30' }, '', `#week-form [type="submit"]`],
   ['dinner', 'dinner.html', { '#x-mushrooms': 'true', '#m-some': 'true', '#m-any': 'false' }],
+  ['lifting\'s settings', 'strength.html#settings', { '[name="days"][value="4"]': 'true', '[name="phase"][value="lean"]': 'true', '#short': 'true', '[data-kit="ezBar"]': '20' }, `document.getElementById('kit').open = true`, '', { 'domestique:strength:v2': JSON.stringify({ days: 4, phase: 'lean', short: true, kit: { ezBar: 20 } }) }],
 ];
 /** In-page. A box is told by its id or its own marks, so that a screen drawn anew still has it. */
 const EYES = `(() => {
@@ -29,7 +30,7 @@ const EYES = `(() => {
   const key = (e) => e.id ? '#' + e.id : e.localName + Object.entries(e.dataset).filter(([k]) => k !== 'part').map(([k, v]) => '[data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + '="' + v + '"]').join('') + (e.type === 'radio' ? '[name="' + e.name + '"][value="' + e.value + '"]' : '');
   const face = (e) => e.closest('label') ?? e, up = (e) => { const f = e.closest('label.opt') ?? e; return f.checkVisibility({ visibilityProperty: true }) && f.getBoundingClientRect().width > 0; };
   const says = (e) => ['checkbox', 'radio'].includes(e.type) ? String(e.checked) : e.value, all = () => [...document.querySelectorAll('input, select, textarea')].filter((e) => OURS.includes(e.dataset.part) && up(e) && !e.disabled && e.type !== 'password' && e.type !== 'date');
-  const name = (e) => (e.getAttribute('aria-label') || face(e).innerText || e.id).replace(/\\s+/g, ' ').trim().slice(0, 40);
+  const name = (e) => (e.getAttribute('aria-label') || face(e).querySelector('b')?.innerText || face(e).innerText || e.id).replace(/\\s+/g, ' ').trim().slice(0, 40);
   window.__sets = {
     list: () => all().map((e) => ({ key: key(e), part: e.dataset.part.slice(5), tag: e.localName, type: e.type, group: e.type === 'radio' ? e.name : '', words: name(e), min: e.min, max: e.max })),
     of: (k) => { const e = document.querySelector(k); if (!e) return null; const on = e.type === 'radio' ? [...document.getElementsByName(e.name)].filter((x) => x.checked).length : 1, line = document.getElementById(e.getAttribute('aria-describedby')); return { says: says(e), on, words: name(e), at: document.activeElement === e, wrong: e.getAttribute('aria-invalid') === 'true' && line && line.checkVisibility() ? line.innerText : '' }; },
@@ -63,7 +64,8 @@ export const setsScenario = {
     /** Pressed where it is drawn, as a finger would. */
     const tap = async (k) => { const at = await ask('where', k); if (!no(at, 'is not there to press') || !no(at.ours, 'something else lies on it')) return false; for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }); await wait(40); return true; };
     const type = async (k, v) => { await ask('to', k); await p.evaluate(`document.activeElement.select?.()`); await p.send('Input.insertText', { text: v }); await press('Enter'); await p.evaluate(`document.activeElement?.blur?.()`); await wait(30); };
-    for (const [where, at, before, further, save] of places) {
+    for (const [where, at, before, further, save, kept] of places) {
+      if (kept) { await p.go(`${base}devices.html`); await p.evaluate(`for (const [k, v] of Object.entries(${JSON.stringify(kept)})) localStorage.setItem(k, v)`); } // here: with a plan, the usual week asks less
       await go(where, at, further);
       for (const [k, v] of Object.entries(before)) { p.doing = `${where}, saved before this version`; const now = await ask('of', k); no(now?.says === v, `${k} was ${v}, and the screen says ${now?.says}`); }
       const groups = new Set(), set = {};
@@ -95,7 +97,7 @@ export const setsScenario = {
       for (const [k, v] of Object.entries(left)) if (k !== '#icu-athlete') no( // kept when he presses Connect
         again[k] === v, `${k} said ${v}, and after loading it says ${again[k]}`);
     }
-    if (places === PLACES) for (const [part, least] of Object.entries({ number: 9, switch: 8, pick: 30, field: 5, groups: 2 })) if ((met[part] ?? 0) < least) bad.push(`only ${met[part] ?? 0} of ${part} met, ${least} before: does a screen no longer show what it did?`);
+    if (places === PLACES) for (const [part, least] of Object.entries({ number: 9, switch: 8, pick: 30, field: 5, tick: 8, groups: 5 })) if ((met[part] ?? 0) < least) bad.push(`only ${met[part] ?? 0} of ${part} met, ${least} before: does a screen no longer show what it did?`);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true });
     return met;
   },

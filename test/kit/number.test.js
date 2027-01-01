@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keepNumbers, number, possible } from '../../src/kit/number/number.js';
-import { LATER, boxes, byHand, pages, scripts } from './marks.js';
+import { boxes, byHand, pages, scripts } from './marks.js';
 import { FakeDoc } from './fake-doc.js';
 
 test('it writes its limits, its step and its unit, and may be empty only where that is said', () => {
@@ -33,7 +33,7 @@ test('on the page: the old number comes back with the words beside it, and nobod
 const HOW = 'We have this box. Write it with the kit, src/kit/number/number.js: number() (a page\'s HTML holds what it writes). Turned up and down while it is looked at: a minus and a plus that run while held, src/kit/hold/repeat.js. One of a few, as the weights somebody owns: src/kit/pick.';
 /** What stays a number of its own: how many in a file, and why. */
 const OWN = { 'src/gauge.js': [1, 'the effort gauge: a band dragged over the live reading, no box to type in'] };
-test('no script writes a number box of its own', () => { for (const [f, t] of scripts) if (!LATER.test(f)) assert.equal(byHand(t).number.length, OWN[f]?.[0] ?? 0, `${f}: ${byHand(t).number.join(' ')}\n${HOW}`); });
+test('no script writes a number box of its own', () => { for (const [f, t] of scripts) assert.equal(byHand(t).number.length, OWN[f]?.[0] ?? 0, `${f}: ${byHand(t).number.join(' ')}\n${HOW}`); });
 
 /** What is wrong with a page's number boxes. */
 export const wrongNumbers = (html) => boxes(html).filter((b) => ['number', 'range'].includes(b.is.type)).flatMap((b) => {
@@ -43,7 +43,7 @@ export const wrongNumbers = (html) => boxes(html).filter((b) => ['number', 'rang
     return right === b.whole ? [] : [`${b.whole}\n  write it as ${right}`];
   } catch (e) { return [`${b.whole}\n  ${e.message}`]; }
 });
-test('no page writes a number box of its own', () => assert.deepEqual(pages.filter(([f]) => !LATER.test(f)).flatMap(([f, t]) => wrongNumbers(t).map((w) => `${f}: ${w}`)), [], HOW));
+test('no page writes a number box of its own', () => assert.deepEqual(pages.flatMap(([f, t]) => wrongNumbers(t).map((w) => `${f}: ${w}`)), [], HOW));
 
 test('planted, each is caught', () => {
   for (const js of ['`<input type="number">`', "el('input', { type: 'number' })", "make('input', { inputMode: 'decimal', type: \"number\" })", '`<input id="a" type=\'range\'>`', "b.setAttribute('role', 'spinbutton')", "{ role: 'slider' }"]) assert.equal(byHand(js).number.length, 1, js);

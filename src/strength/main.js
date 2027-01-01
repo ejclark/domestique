@@ -9,6 +9,9 @@
  * loops the lift's rep (technique-ui.js); "Your gear" names the kit's parts (gear-ui.js).
  * With the gym buddy on (buddy-ui.js, ADR 0038) it does all the talking and listening; the taps always work.
  */
+import { enterPicks } from '../kit/pick/pick.js';
+import { keepNumbers, numberNode } from '../kit/number/number.js';
+import { tickNode } from '../kit/switch/switch.js';
 import { createSpeaker, unlockAudio, chime, PRIORITY } from '../voice.js';
 import { buzz } from '../haptics.js';
 import { holdWakeLock, releaseWakeLock } from '../wake.js';
@@ -630,7 +633,7 @@ function drawEdit() {
   const rows = w.items.map((it) => {
     const ex = EXERCISES[it.ex];
     const num = (field, label, attrs = {}) => {
-      const input = el('input', { type: 'number', inputMode: 'decimal', value: it[field], min: 0, ...attrs });
+      const line = numberNode([label], { inputmode: 'decimal', value: it[field], ...attrs }), input = line.control;
       input.addEventListener('change', () => {
         const v = Number(input.value);
         if (!Number.isFinite(v)) return;
@@ -638,12 +641,12 @@ function drawEdit() {
         if (field === 'weight') typedWeight(row, { ex: it.ex, lb: v, was: it, history: historyOf(store.sessions, Date.now()), kit: store.kit, keep: keepIt });
         else keepIt(v);
       });
-      return el('label', {}, label, input);
+      return line;
     };
     const row = el('div', { className: 'st-edit-row' });
     row.append(...[el('div', { className: 'st-ename' }, el('span', { textContent: ex.name })),
-      num('reps', 'Target reps', { min: 1 }),
-      ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 })].filter(Boolean));
+      num('reps', 'Target reps', { min: 1, max: 100 }),
+      ex.load === 'body' ? null : num('weight', ...(ex.load === 'band' ? ['Band (1 light, 2 heavy, 3 both)', { min: 1, max: 3 }] : ['Weight (lb)', { min: 0, max: 600, step: 0.5 }]))].filter(Boolean));
     return row;
   });
   const reset = actionNode('Back to the starting guesses for this day', { does: 'delete', type: 'button', class: 'st-ghost' }, () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
@@ -652,10 +655,10 @@ function drawEdit() {
 
 function drawKit() {
   $('kit-boxes').replaceChildren(...KIT_PIECES.map(([k, label]) => {
-    const input = el('input', { type: 'checkbox', checked: Boolean(store.kit[k]) });
-    input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
     const note = k === 'pullbar' && store.kit.pullbar && el('small', { className: 'st-sub st-kit-note', textContent: BAR_CHECK });
-    return el('label', {}, input, note ? el('span', {}, label, note) : ` ${label}`);
+    const row = tickNode(['', note ? el('span', {}, label, note) : ` ${label}`], { on: Boolean(store.kit[k]), 'data-piece': k }), input = row.control;
+    input.addEventListener('change', () => { store.setKit({ [k]: input.checked }); drawPick(); });
+    return row;
   }));
   for (const input of document.querySelectorAll('[data-kit]')) input.value = store.kit[input.dataset.kit];
 }
@@ -678,6 +681,8 @@ function wirePick() {
   $('ease').addEventListener('change', (e) => { store.setPrefs({ ease: e.target.checked }); drawPick(); });
   $('superset').addEventListener('change', (e) => { store.setPrefs({ superset: e.target.checked }); drawPick(); });
   $('short').addEventListener('change', (e) => { store.setPrefs({ short: e.target.checked }); drawPick(); });
+  enterPicks(document);
+  keepNumbers(); // before what follows listens: it only ever reads a number that can be
   for (const input of document.querySelectorAll('[data-kit]')) {
     input.addEventListener('change', () => {
       const v = Number(input.value);
