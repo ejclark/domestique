@@ -1,0 +1,8 @@
+1.png in a ride gone on with {"notes":[{"words":"Phone is out of room: keep this page open until you save","top":76,"bottom":144,"left":12,"right":314}],"keep":[{"what":"Pause","top":829,"bottom":905,"left":12,"right":400}],"more":"3 more","high":915,"tall":915,"riding":true,"paused":false}
+2.png the same ride, paused, and a newer version {"notes":[{"words":"Screen may sleep: turn off auto-lock in phone Settings","top":76,"bottom":144,"left":12,"right":314}],"keep":[{"what":"Resume","top":829,"bottom":905,"left":12,"right":206},{"what":"Hold 1 second to finish","top":829,"bottom":905,"left":206,"right":400}],"more":"3 more","high":915,"tall":915,"riding":true,"paused":true}
+3.png after a ride, with a newer version {"notes":[{"words":"No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.","top":12,"bottom":102,"left":12,"right":313},{"words":"Fri, Jan 1, 0:05: saved to Garmin? I can’t tell","top":627,"bottom":671,"left":12,"right":400}],"keep":[],"more":"2 more","high":915,"tall":915,"riding":false,"paused":false}
+after a ride, with a newer version: 2 notes at once: "No Web Bluetooth here, so sensors connect only in Chrome on Android. Show me a ride works on any phone.", "Fri, Jan 1, 0:05: saved to Garmin? I can’t tell"
+after a ride, with a newer version: after 2 more, 2 show
+after a ride, with a newer version: it counts 2 more, and 3 can be reached
+(node:2669) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
