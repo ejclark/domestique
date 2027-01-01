@@ -122,6 +122,29 @@ test('a ride discarded on the other device takes its bests along; while another 
   }
 });
 
+test('"I deleted my account and pressed Sign in again." A round still going then says nothing of being signed out elsewhere', async () => {
+  for (const [here, did] of [[true, 'nothing'], [false, 'signed-out']]) {
+    const h = home();
+    const { storage, token } = await signIn(h);
+    let onItsWay, answer;
+    const [asked, answered] = [new Promise((ok) => { onItsWay = ok; }), new Promise((ok) => { answer = ok; })];
+    const was = [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent];
+    try {
+      [globalThis.indexedDB, globalThis.localStorage, globalThis.dispatchEvent] = [rowStore(), storage, () => {}];
+      globalThis.fetch = async (url, o) => { onItsWay(); await answered; return h.fetch(url, o); };
+      const round = copyNow({ doc: { body: { dataset: {} }, getElementById: () => null }, storage, where: { home: HOME } });
+      await asked;
+      if (here) assert.equal(await leave('delete', { home: HOME, storage, get: h.fetch }), '');
+      else await h.fetch(`${HOME}/me`, { method: 'DELETE', headers: { authorization: `Bearer ${token}` } }); // on another device
+      answer();
+      assert.equal((await round).did, did);
+      assert.equal(signedIn(storage), null);
+    } finally {
+      [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent] = was;
+    }
+  }
+});
+
 test('"I closed the page while my new phone was copying." What had come is in the lifting list and the bests already', async () => {
   const was = [globalThis.indexedDB, globalThis.localStorage, globalThis.fetch, globalThis.dispatchEvent];
   try {
