@@ -1,0 +1,17 @@
+{
+ "ask": [
+  "tools/mic/run.mts",
+  "--out",
+  "{out}",
+  "--plan",
+  "orders",
+  "--seed",
+  "1",
+  "--engine",
+  "moonshine-tiny",
+  "--file"
+ ],
+ "code": 2,
+ "ran": true,
+ "seconds": 30
+}

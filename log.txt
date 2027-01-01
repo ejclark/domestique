@@ -1,0 +1,4 @@
+Google Chrome 159.0.8154.112 | 808 s of talk, 112 lines
+Error: page: TypeError: Class extends value undefined is not a constructor or null
+    at Object.evaluate (file:///home/runner/work/domestique/domestique/job/tools/e2e/run.mts:303:37)
+    at async main (file:///home/runner/work/domestique/domestique/job/tools/mic/run.mts:355:19)
