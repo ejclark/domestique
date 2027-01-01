@@ -8,6 +8,10 @@ const git = (at, ...a) => { try { return execFileSync('git', ['-C', at, ...a], {
 // A cloud job starts one folder above the repo; a laptop starts in it.
 const repo = git(cwd, 'rev-parse', '--show-toplevel') || join(cwd, 'domestique');
 if (again || !/[:/]ejclark\/domestique(\.git)?$/.test(git(repo, 'remote', 'get-url', 'origin')) || !existsSync(join(repo, 'tools/coach/ratchet.mts'))) process.exit(0);
+if (at === 'PreToolUse') { // Claude Code asks about any command it can't take apart, such as one with $(…) in it: only a commit, and only one in this repo, is ours
+  const said = tool_input?.command ?? '', i = said.search(/\bgit\b[^\n|;&]*\bcommit\b/), there = i < 0 ? null : [...said.slice(0, i + 200).matchAll(/(?:\bcd|\bgit -C)\s+["']?(\/[^\s"';&]+)/g)].at(-1)?.[1];
+  if (i < 0 || (there && there !== repo && !there.startsWith(`${repo}/`))) process.exit(0);
+}
 const touched = `${git(repo, 'diff', '--name-only', 'origin/main...HEAD')}\n${git(repo, 'status', '--porcelain')}`;
 if (!/\.m?ts$/m.test(touched)) process.exit(0);
 const r = spawnSync('npm', ['run', '--silent', at === 'PreToolUse' ? 'quick' : 'review'], { cwd: repo, encoding: 'utf8', env: { ...process.env, COMMIT: tool_input?.command ?? '' } });
