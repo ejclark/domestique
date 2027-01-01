@@ -54,7 +54,7 @@ export const made = (): Record<string, {tank?: string, bare?: string}> => (exist
 /** Both lists as they stand now, in the order of FILMS and STILLS. films: { key: { sec, says, words } }, shows: as made() */
 export function write(films, shows) {
   const kept = (which, all) => Object.fromEntries(Object.keys(which).filter((k) => all[k]).map((k) => [k, all[k]])), lines = (all) => `{\n${Object.entries(all).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}`;
-  writeFileSync(join(DIR, 'index.js'), `/** Written by tools/lifter3d/loops.mts: how long each film's round is, and the words that stand on it. What it was made of: shows.json. */\nexport const LOOPS = ${lines(kept(FILMS, films))};\n`); writeFileSync(MADE, `${lines(kept(KEPT, shows))}\n`);
+  writeFileSync(join(DIR, 'index.ts'), `/** Written by tools/lifter3d/loops.mts: how long each film's round is, and the words that stand on it. What it was made of: shows.json. */\nexport const LOOPS = ${lines(kept(FILMS, films))};\n`); writeFileSync(MADE, `${lines(kept(KEPT, shows))}\n`);
 }
 export async function stale(outfit = 'tank') { const then = made(), now = await nameOf(Object.keys(KEPT), outfit); return Object.keys(KEPT).filter((k) => then[k]?.[outfit] !== now[k] || (STILLS[k] ? ['webp'] : ['mp4', 'webp']).some((e) => !existsSync(join(dirOf(outfit), `${k}.${e}`)))); }
 

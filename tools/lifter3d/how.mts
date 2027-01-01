@@ -29,7 +29,7 @@ import { MOVED } from '../../src/strength/in3d.ts';
 import { DRAWN } from './loops.mts';
 import { SMALL, worn } from './stills.mts';
 
-const DIR = fileURLToPath(new URL('../../src/lifter3d/how/', import.meta.url)), INDEX = join(DIR, 'index.js'), dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit));
+const DIR = fileURLToPath(new URL('../../src/lifter3d/how/', import.meta.url)), INDEX = join(DIR, 'index.ts'), dirOf = (outfit) => (outfit === 'tank' ? DIR : join(DIR, outfit));
 /** Side of a picture and of a film, dots; how hard a picture is squeezed; pictures a second. */
 export const SIZE = 640, FILM = 1080, QUALITY = 76, FPS = 30;
 const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' });
