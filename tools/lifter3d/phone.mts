@@ -24,11 +24,12 @@ export const NETS = { slow: { down: 1.6e6, wait: 150 }, fast: { down: 9e6, wait:
  * the page until he stands, the longest the page may stand still meanwhile, and KB of his own that come over the network, squeezed. On Dec 27
  * it was 14 s, 2 s and 670 KB; before that 40 s, 10 s and 690 KB. Finer skin has to fit in the seconds too.
  */
-// stands: of the app as it is released, which is what the gate times since Jan 1 (ADR 0131): 14.7 to 17.3 s over eight visits on two machines. Run as source it comes in hundreds of files and takes longer: source, ms more.
+// stands: of the app as it is released, which is what the gate times since Jan 1 (ADR 0131): 14.7 to 19.4 s, by the machine GitHub gives (14 visits on 8 of them), so the limit leaves the slowest room. To see less
+// than that, two commits on one machine: two.mts. Run as source it comes in hundreds of files and takes longer: source, ms more.
 // kb was 800 for the drawn man alone (670). The film man (docs/adr/0121) brings 1.1 MB of his own, fetched once and kept: 1.9 before his shape was packed (2530 in all, now 1775). He may not
 // cost time: on a line too slow for him the drawn man stands there within the same seconds, and he comes at the next visit.
 // pics: his pictures and the one moving film on the lifting page (lifter3d/how/, loops/), which come whether he stands or not: counted apart since the page opens on them (ADR 0123).
-export const SOON = { stands: 20000, source: 3000, still: 4000, kb: 1900, pics: 450 };
+export const SOON = { stands: 23000, source: 3000, still: 4000, kb: 1900, pics: 450 };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
 /** The site over one connection, squeezed where that helps. line: { down, wait } makes the line itself slow, so that Chrome's own brake isn't needed. */
 export async function host(root = ROOT, line = null) {
