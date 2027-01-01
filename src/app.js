@@ -1156,7 +1156,7 @@ async function main() {
     },
     onTake: takeUpdate,
   };
-  updates = setupUpdateNote({ place: (btn) => onTop.set('update', btn), isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
+  updates = setupUpdateNote({ place: (btn, o) => onTop.set('update', btn, o), isActive: () => riding, pause, isHeld: () => Boolean(open?.here || thrown || unkept || $('key-paste')?.value || document.querySelector('[id^="connect-"]:is([data-status="connected"], [data-status="connecting"]), [data-mic="on"]')) });
   if (returned) updates.tell(!returned.changed ? FAILED_SHOWN : returned.free ? CHANGED_SHOWN : BACK_SHOWN);
   requestAnimationFrame(render);
   window.dispatchEvent(new Event('domestique:booted')); // the boot guard in ride.html stands down

@@ -28,7 +28,7 @@ const DEAD = `Object.defineProperty(Navigator.prototype, 'wakeLock', { value: un
 /** In-page: the notes that show, and where they and the things they may never cover stand. */
 const NOTES = `(() => {
   const up = (e) => Boolean(e) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), at = (e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; };
-  const notes = [...document.querySelectorAll('#platform-note > *, #warn, #ride-note, #update-note, #home-note')].filter(up).map((e) => ({ words: e.innerText.replace(/\\s+/g, ' ').trim(), ...at(e) }));
+  const notes = [...document.querySelectorAll('#notes > :not(.notes-more, #platform-note), #platform-note > *, #warn, #ride-note, #update-note, .warn:not(#notes *, #platform-note *)')].filter(up).map((e) => ({ words: e.innerText.replace(/\\s+/g, ' ').trim(), ...at(e) }));
   const keep = ['pause', 'start'].map((id) => document.getElementById(id)).filter(up).map((e) => ({ what: e.innerText.trim().split('\\n')[0] || e.id, ...at(e) }));
   return { notes, keep, more: [...document.querySelectorAll('.notes-more')].filter(up).map((e) => e.innerText.trim()).join(), high: innerHeight, tall: document.documentElement.scrollHeight, riding: document.body.dataset.riding === 'true', paused: document.body.dataset.paused === 'true' };
 })()`;
@@ -53,8 +53,8 @@ export const PILES = {
     await p.evaluate(`sessionStorage.setItem('full', 'log'); document.querySelector('[data-finish-act="resume"]').click()`, { userGesture: true });
     await p.waitFor(`document.body.dataset.riding === 'true'`, 'the ride to go on'); await wait(12500); // two saves without room
   },
-  'the same ride, paused, and a newer version': async (p) => {
-    await p.evaluate(`sessionStorage.setItem('newer', '1'); document.getElementById('pause').click()`, { userGesture: true }); await wait(12000);
+  'the same ride, paused': async (p) => {
+    await p.evaluate(`document.getElementById('pause').click()`, { userGesture: true }); await wait(1500);
   },
   'after a ride, with a newer version': async (p, base) => {
     await strandedRide(p, base);
@@ -135,6 +135,7 @@ export const saysScenario = {
       const all = new Set(s.notes.map((n) => n.words)), others = Number(/^\d+/.exec(s.more)?.[0] ?? 0);
       for (let i = 0; i < others; i += 1) { await p.evaluate(`window.__heard.length = 0; document.querySelector('.notes-more').click()`); await wait(300); const now = await p.evaluate(NOTES); now.notes.forEach((n) => all.add(n.words)); no(now.notes.length === 1, `after ${i + 1} more, ${now.notes.length} show`); const h = await p.evaluate('window.__heard'); no(h.length === 1, `the next one is heard ${h.length} times`); }
       no(all.size === others + 1, `it counts ${others} more, and ${all.size - 1} can be reached`); met.piles[name] = [...all];
+      if (name === 'after a ride, with a newer version') no(/discarded/.test(s.notes[0].words), `he pressed Discard, and the note that answers it isn't the one that shows: "${s.notes[0].words}"`);
       if (name === 'in a ride gone on with') no(all.size === 4 && /out of room/.test([...all][0]), `of no room, no sensors, no voice and no screen lock it shows ${[...all].join(' | ')}`);
     }
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: true, met });
@@ -145,7 +146,7 @@ export const saysScenario = {
 const mine = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (mine) (async () => { // the pile-ups, as pictures; not awaited at the top, since run.mjs takes this file in
   const { PIXEL_6 } = await import('./devices.mjs'), { Cdp, findChrome, launch, serve } = await import('./run.mjs');
-  const out = process.argv[process.argv.indexOf('--out') + 1], site = await serve(fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws), p = await cdp.page(PIXEL_6); let n = 0;
+  const out = process.argv[process.argv.indexOf('--out') + 1], at = process.argv.indexOf('--root'), site = await serve(at > 0 ? `${process.argv[at + 1]}/`.replace('//', '/') : fileURLToPath(new URL('../../', import.meta.url))), b = await launch(findChrome()), cdp = await Cdp.open(b.ws), p = await cdp.page(PIXEL_6); let n = 0;
   const shot = async (name, s) => { const { data } = await p.send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `${n += 1}.png`), Buffer.from(data, 'base64')); console.log(`${n}.png`, name, JSON.stringify(s)); };
   await saysScenario.run(p, site.url, null, { shot }).then((m) => console.log('all well', JSON.stringify(m)), (e) => console.log(e.message));
   cdp.ws.close(); await b.stop(); site.close(); process.exit(0);

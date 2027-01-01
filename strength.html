@@ -226,7 +226,7 @@
       </div>
       <div class="st-ways"><button id="sure-go" type="button"></button><button id="sure-stay" type="button"></button><button id="sure-out" type="button"></button></div>
     </div>
-    <div id="follow" class="st-follow" hidden><p id="follow-say" data-part="atom.said"></p><button id="follow-go" class="st-ghost" type="button">Show the plan</button></div><!-- the workout open on the phone, on this screen (second-screen.js) -->
+    <div id="follow" class="st-follow" hidden><p id="follow-say" data-said></p><button id="follow-go" class="st-ghost" type="button">Show the plan</button></div><!-- the workout open on the phone, on this screen (second-screen.js) -->
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
@@ -299,7 +299,7 @@
       <!-- "Options", said out loud: what else can be said, for a moment (hands-free.js) -->
       <div id="can-say" class="st-can-say" role="status" hidden></div>
       <button id="done" class="st-primary st-done" type="button">Set done</button>
-      <p id="voice-note" class="st-sub" data-part="atom.said"></p>
+      <p id="voice-note" class="st-sub" data-said></p>
       <!-- The light from the clock's bar to the joint a step names (rest-wire.js): over everything, touched by nothing -->
       <canvas id="wire" class="st-wire" aria-hidden="true"></canvas>
     </section>
@@ -379,7 +379,7 @@
       <p class="st-pg-wait">Reading your workouts</p>
       <div id="progress-body"></div>
       <div id="progress-work"></div>
-      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" data-part="atom.said"></p></div>
+      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" data-said></p></div>
       <div id="progress-lifts"></div>
       <div id="progress-more"></div>
       <details id="progress-last" hidden></details>
@@ -393,7 +393,7 @@
         <p class="st-pg-rule">Snug, not tight. Same time of day each time. One of the two is fine.</p>
         <label class="st-pg-day">Day <input id="tape-day" type="date"></label>
         <button id="tape-save" class="st-primary" type="button">Save reading</button>
-        <p id="tape-said" class="st-sub" data-part="atom.said">Stays on this device.</p>
+        <p id="tape-said" class="st-sub" data-said>Stays on this device.</p>
       </form>
     </section>
 
@@ -412,7 +412,7 @@
       <div class="st-pos-ctl">
         <div id="position-steps" class="st-pos-steps" role="group" aria-label="The steps"></div>
         <div class="st-pos-go"><button id="position-next" class="st-primary" type="button">Next</button><button id="position-again" class="st-ghost" type="button">Again</button><button id="position-part" class="st-ghost" type="button">Just the rep</button></div>
-        <div class="st-pos-mic gears"><button id="position-mic" class="gear-sw st-mic" data-gear="mic" data-state="off" type="button"></button><span id="position-ears" data-part="atom.said"></span></div>
+        <div class="st-pos-mic gears"><button id="position-mic" class="gear-sw st-mic" data-gear="mic" data-state="off" type="button"></button><span id="position-ears" data-said></span></div>
       </div>
     </section>
 
@@ -438,7 +438,7 @@
       <button id="again" class="st-primary st-huge" type="button">Done</button>
       <button id="sum-copy" class="st-ghost" type="button" hidden>Copy report</button>
       <button id="sum-under" class="st-ghost" type="button">Details ›</button>
-      <p id="sum-not-said" class="st-not-said" data-part="atom.said"></p>
+      <p id="sum-not-said" class="st-not-said" data-said></p>
       <p id="sum-weights"></p><!-- the weights next time, in one line, in the end's own frame; "Each lift today" has them lift by lift -->
       <button id="sum-not" class="st-ghost st-wide" type="button" hidden></button><!-- "Don't count this workout" (not-counted.js): not pressed, it counts -->
       <p id="sum-saved" class="st-saved"></p>

@@ -5,7 +5,7 @@
  * It is seen and heard from one value. The line on the page is plain words; one unseen line of ours, the same for the whole page, hands them to a screen reader, once. So it makes no difference whether the line was hidden,
  * empty or drawn anew with its screen, each of which a live region of its own (role=status, aria-live) passes over in silence.
  * Three moments: `say()` changes the words of a line that stands; `saidLine()` or `saidNode()` writes one with its screen, and `drawn()` then hands over what is new on it.
- * On the page: data-part="atom.said"; the unseen one is atom.hear. tools/e2e/says.mjs makes each of them come up, and compares.
+ * On the page: data-said; the unseen one is data-hear. tools/e2e/says.mjs makes each of them come up, and compares.
  */
 
 /** Long enough for a screen reader to have met the unseen line before its first words, and for the words to be gone when somebody reads the page by hand, ms (as React Aria's announcer, patterns only). */
@@ -13,7 +13,7 @@ export const MEETS_MS = 100, GONE_MS = 7000;
 const UNSEEN = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
 const no = (why) => { throw new Error(`atom.said: ${why}`); };
 /** Follows from the part, or is another one. */
-const OURS = /^(role|aria-.*|data-part|hidden)$/;
+const OURS = /^(role|aria-.*|data-said|hidden)$/;
 
 function marks({ tag = 'p', ...is }) {
   if (!/^(p|span|small|div|b)$/.test(tag)) no(`a line is a p, span, small, div or b, not ${tag}`);
@@ -22,7 +22,7 @@ function marks({ tag = 'p', ...is }) {
     if (!/^[a-z][a-z-]*$/.test(k) || OURS.test(k)) no(`${k} isn't written by hand: it is heard by itself, and with no words it isn't there`);
     if (v != null && v !== false) out.push([k, v]);
   }
-  return [tag, [...out, ['data-part', 'atom.said']]];
+  return [tag, [...out, ['data-said', '']]];
 }
 
 /**
@@ -31,7 +31,7 @@ function marks({ tag = 'p', ...is }) {
  */
 export function saidLine(words, is = {}) {
   const [tag, all] = marks(is);
-  return `<${tag}${all.map(([k, v]) => ` ${k}="${String(v).replaceAll('"', '&quot;')}"`).join('')}>${words ?? ''}</${tag}>`;
+  return `<${tag}${all.map(([k, v]) => (k === 'data-said' ? ' data-said' : ` ${k}="${String(v).replaceAll('"', '&quot;')}"`)).join('')}>${words ?? ''}</${tag}>`;
 }
 
 /** The same line as an element; its words are plain text. @param {string} words @param {Parameters<typeof saidLine>[1]} [is] @param {Document} [doc] @returns {HTMLElement} */
@@ -59,7 +59,7 @@ const before = new WeakMap(); // by screen: what its lines said when it was last
 /** After a screen is drawn anew: hands over what its lines say that they didn't before. @param {HTMLElement} root */
 export function drawn(root) {
   const was = before.get(root), now = new Map();
-  for (const n of root.querySelectorAll?.('[data-part="atom.said"]') ?? []) {
+  for (const n of root.querySelectorAll?.('[data-said]') ?? []) {
     const key = n.id || n.className, words = n.textContent.trim();
     if (!words || !shows(n)) continue;
     now.set(key, words);
@@ -71,11 +71,11 @@ export function drawn(root) {
 /** Hands words to a screen reader, once, whatever is drawn. The one live region of a page; over a box that holds the page back, one in the box, for the rest can't be heard from there. */
 export function hear(words, { urgent = false, doc = document, later = setTimeout } = {}) {
   const on = [...doc.querySelectorAll('dialog[open]')].at(-1) ?? doc.body, kind = urgent ? 'assertive' : 'polite';
-  let line = [...on.children].find((n) => n.dataset?.part === 'atom.hear' && n.ariaLive === kind);
+  let line = [...on.children].find((n) => n.dataset?.hear !== undefined && n.ariaLive === kind);
   const met = Boolean(line);
   if (!met) {
     line = doc.createElement('div');
-    for (const [k, v] of [['data-part', 'atom.hear'], ['role', 'log'], ['aria-live', kind], ['aria-relevant', 'additions'], ['style', UNSEEN]]) line.setAttribute(k, v);
+    for (const [k, v] of [['data-hear', ''], ['role', 'log'], ['aria-live', kind], ['aria-relevant', 'additions'], ['style', UNSEEN]]) line.setAttribute(k, v);
     on.append(line);
   }
   later(() => {

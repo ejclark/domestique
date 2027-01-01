@@ -16,24 +16,24 @@ function page() {
       setAttribute: (k, v) => { e.attrs[k] = v; if (k.startsWith('data-')) e.dataset[k.slice(5)] = v; },
       append: (...c) => { for (const x of c) { x.up = e; e.children.push(x); } }, remove: () => { e.up.children = e.up.children.filter((c) => c !== e); },
       contains: (x) => x === e || e.children.some((c) => c.contains(x)), checkVisibility: () => !e.hidden && (e.up ? e.up.checkVisibility() : true),
-      addEventListener: (k, f) => (e.on[k] ??= []).push(f), querySelectorAll: () => e.children.flatMap((c) => [...(c.dataset.part === 'atom.said' ? [c] : []), ...c.querySelectorAll()]) };
+      addEventListener: (k, f) => (e.on[k] ??= []).push(f), querySelectorAll: () => e.children.flatMap((c) => [...(c.dataset.said !== undefined ? [c] : []), ...c.querySelectorAll()]) };
     return e;
   };
   doc.createElement = el; doc.body = el('body');
   const time = { now: 0, due: [] }, later = (f, ms = 0) => time.due.push([time.now + ms, f]);
   const run = (ms) => { const end = time.now + ms; for (;;) { time.due.sort((a, b) => a[0] - b[0]); if (!time.due.length || time.due[0][0] > end) break; const [at, f] = time.due.shift(); time.now = at; f(); } time.now = end; };
-  const lines = (on = doc.body) => on.children.filter((c) => c.dataset.part === 'atom.hear'), heard = (on) => lines(on).flatMap((l) => l.children.map((c) => c.textContent));
+  const lines = (on = doc.body) => on.children.filter((c) => c.dataset.hear !== undefined), heard = (on) => lines(on).flatMap((l) => l.children.map((c) => c.textContent));
   return { doc, el, run, later, clock: () => time.now, heard, lines };
 }
 /** say() uses the page's own timers. */
 const withTimers = (p, f) => { const real = globalThis.setTimeout; globalThis.setTimeout = p.later; try { f(); } finally { globalThis.setTimeout = real; } };
 
 test('a line says which part it is, and what follows from it can\'t be written by hand', () => {
-  assert.equal(saidLine('Copied.', { id: 'x', class: 'hint' }), '<p id="x" class="hint" data-part="atom.said">Copied.</p>');
-  assert.equal(saidLine('', { tag: 'span', class: 'a"b' }), '<span class="a&quot;b" data-part="atom.said"></span>');
-  for (const is of [{ role: 'status' }, { 'aria-live': 'polite' }, { hidden: true }, { 'data-part': 'x' }, { tag: 'section' }, { 'a b': 1 }]) assert.throws(() => saidLine('x', is), /^Error: atom\.said: /, JSON.stringify(is));
+  assert.equal(saidLine('Copied.', { id: 'x', class: 'hint' }), '<p id="x" class="hint" data-said>Copied.</p>');
+  assert.equal(saidLine('', { tag: 'span', class: 'a"b' }), '<span class="a&quot;b" data-said></span>');
+  for (const is of [{ role: 'status' }, { 'aria-live': 'polite' }, { hidden: true }, { 'data-said': 'x' }, { tag: 'section' }, { 'a b': 1 }]) assert.throws(() => saidLine('x', is), /^Error: atom\.said: /, JSON.stringify(is));
   const { doc } = page(), n = saidNode('<b>', { class: 'hint' }, doc);
-  assert.deepEqual([n.tag, n.textContent, n.attrs], ['p', '<b>', { class: 'hint', 'data-part': 'atom.said' }]);
+  assert.deepEqual([n.tag, n.textContent, n.attrs], ['p', '<b>', { class: 'hint', 'data-said': '' }]);
 });
 
 test('what it says is heard once: when it can be seen, when it is new, and again only for who asked again', () => {
@@ -90,6 +90,10 @@ test('what matters more waits until the one showing could be read; what he turne
   const l = lane(); l.put('update'); l.run(1000); l.put('room'); assert.equal(l.shows(), 'update'); l.run(READ_MS - 1000); assert.equal(l.shows(), 'room');
   l.press(); assert.equal(l.shows(), 'update'); l.run(60000); assert.equal(l.shows(), 'update', 'he turned to it');
   l.put('bluetooth'); l.run(READ_MS); assert.equal(l.shows(), 'update', 'less than what he reads'); l.put('voice'); assert.equal(l.shows(), 'room', 'news that matters more: back to the top');
+});
+
+test('the answer to a press comes at once, and news that matters more still takes its place', () => {
+  const l = lane(); l.put('bluetooth', 'update'); l.run(1000); l.n.set('ride', l.made.ride, { asked: true }); assert.equal(l.shows(), 'ride'); l.run(READ_MS); l.put('voice'); assert.equal(l.shows(), 'voice');
 });
 
 test('each is told once, the grave ones at once; the same note set again with other words is told again', () => {
@@ -182,8 +186,8 @@ test('no page and no script writes a message of its own', () => {
 
 test('each line in a page is letter for letter what the kit writes', () => {
   let n = 0;
-  for (const [f, t] of files) for (const [whole, tag, attrs] of t.matchAll(/<([a-z]+)((?:\s+[\w-]+="[^"]*"|\s+[\w-]+)*)>/g)) if (attrs.includes('"atom.said"')) {
-    const is = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v])); delete is['data-part']; n += 1;
+  for (const [f, t] of files) for (const [whole, tag, attrs] of t.matchAll(/<([a-z]+)((?:\s+[\w-]+="[^"]*"|\s+[\w-]+)*)>/g)) if (/\sdata-said\b/.test(attrs)) {
+    const is = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));  n += 1;
     assert.equal(saidLine('', { tag, ...is }), `${whole}</${tag}>`, f);
   }
   assert.ok(n >= 11, `only ${n} lines found: does this still read them?`);

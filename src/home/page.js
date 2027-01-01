@@ -199,7 +199,7 @@ function door(root) {
   const { opener } = globalThis;
   document.querySelector('.home-line').remove(); // a window for one thing
   root.innerHTML = opener
-    ? '<h1>Sign in Lifting on your laptop</h1><p>For the Domestique you started on this computer. If you didn’t just press Sign in there, close this window.</p><div id="dv-google" class="dv-google"></div><div id="dv-sure" hidden><h2 tabindex="-1">Lifts will go to <span id="dv-who"></span></h2><p>Is that the account on your phone?</p><div class="dv-ends">' + action('Yes, that’s the one', { does: 'run', class: 'dv-go', 'data-do': 'yes', type: 'button' }) + action('Pick another account', { does: 'open', 'data-do': 'pick', type: 'button' }) + '</div></div><p id="dv-said" class="dv-said" data-part="atom.said"></p>'
+    ? '<h1>Sign in Lifting on your laptop</h1><p>For the Domestique you started on this computer. If you didn’t just press Sign in there, close this window.</p><div id="dv-google" class="dv-google"></div><div id="dv-sure" hidden><h2 tabindex="-1">Lifts will go to <span id="dv-who"></span></h2><p>Is that the account on your phone?</p><div class="dv-ends">' + action('Yes, that’s the one', { does: 'run', class: 'dv-go', 'data-do': 'yes', type: 'button' }) + action('Pick another account', { does: 'open', 'data-do': 'pick', type: 'button' }) + '</div></div><p id="dv-said" class="dv-said" data-said></p>'
     : '<h1>Start from your laptop</h1><p>This page signs in Lifting on your own laptop. Press Sign in there, and it opens by itself.</p>';
   if (!opener) return;
   const [said, button, sure] = ['dv-said', 'dv-google', 'dv-sure'].map((id) => document.getElementById(id));

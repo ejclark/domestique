@@ -39,10 +39,10 @@ export const fits = (key, riding, paused) => !riding || ORDER[key].in === 'ride'
 /**
  * @param {HTMLElement} box what holds the notes, each of them in it or not; the button that counts stands at its end
  * @param {{clock?: () => number, later?: typeof setTimeout, tell?: typeof hear, body?: HTMLElement}} [o] body: says data-riding and data-paused
- * @returns {{set: (key: keyof typeof ORDER, node: HTMLElement|null) => void, at: () => string|null}} set: this note is to be shown, or (null) is over; the same one with new words is set again
+ * @returns {{set: (key: keyof typeof ORDER, node: HTMLElement|null, o?: {asked?: boolean}) => void, at: () => string|null}} set: this note is to be shown, or (null) is over; the same one with new words is set again. asked: it answers what he just pressed, so it comes at once
  */
 export function notes(box, { clock = Date.now, later = setTimeout, tell = hear, body = document.body } = {}) {
-  const on = new Map(), words = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+  const on = new Map(), heldWords = new Map(), words = (n) => n.textContent.replace(/\s+/g, ' ').trim();
   const waiting = () => KEYS.filter((k) => on.has(k) && fits(k, body.dataset.riding === 'true', body.dataset.paused === 'true'));
   let at = null, since = -Infinity, picked = false, told = '', slipped = -Infinity;
   const next = actionNode('1 more', { does: 'open', type: 'button', class: 'notes-more', about: ' note' }, () => { const all = waiting(); show(all[(all.indexOf(at) + 1) % all.length], true); }, box.ownerDocument);
@@ -64,15 +64,16 @@ export function notes(box, { clock = Date.now, later = setTimeout, tell = hear, 
     show(first(waiting(), at, clock() - since >= READ_MS, picked));
     if (at && !picked && clock() - since < READ_MS) later(settle, READ_MS - (clock() - since)); // a better one may be waiting for its time
   }
-  if (globalThis.MutationObserver) new MutationObserver(settle).observe(body, { attributes: true, attributeFilter: ['data-riding', 'data-paused'] });
+  if (globalThis.MutationObserver) new MutationObserver(() => { picked = false; settle(); }).observe(body, { attributes: true, attributeFilter: ['data-riding', 'data-paused'] });
   return {
-    set(key, node) {
+    set(key, node, { asked = false } = {}) {
       if (!Object.hasOwn(ORDER, key)) throw new Error(`atom.notes: ${key} has no place in ORDER (src/kit/say/notes.js): say there what it matters less than`);
-      const was = on.get(key);
+      const was = on.get(key), before = was && heldWords.get(key);
       if (was && was !== node) was.hidden = true;
       if (!node && !was) return;
-      if (node) on.set(key, node); else on.delete(key);
+      if (node) { on.set(key, node); heldWords.set(key, words(node)); } else on.delete(key);
       if (node && !was && KEYS.indexOf(key) < KEYS.indexOf(at)) picked = false; // news that matters more than the one he turned to
+      if (node && asked && before !== words(node) && waiting().includes(key)) show(key); // it has its five seconds too
       settle();
     },
     at: () => at,

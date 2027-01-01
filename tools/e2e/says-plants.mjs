@@ -11,17 +11,17 @@ import { ANSWERS, saysScenario } from './says.mjs';
 const diag = ANSWERS.filter(([w]) => w === 'Copy diagnostics'), box = ANSWERS.filter(([w]) => w === 'the code of a friend');
 /** Something put right behind a change of the line. */
 const onLine = (js) => `new MutationObserver((_, o) => { const n = document.getElementById('diag-note'); o.disconnect(); ${js} o.observe(n, { childList: true, characterData: true, subtree: true }); }).observe(document.getElementById('diag-note'), { childList: true });`;
-const gone = `for (const n of document.querySelectorAll('[data-part="atom.hear"]')) n.remove(); new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.dataset?.part === 'atom.hear') n.remove(); }).observe(document.body, { childList: true });`;
-const note = (words, how = '') => `{ const n = document.createElement('p'); n.id = 'warn'; n.className = 'warn'; n.textContent = '${words}'; ${how} document.getElementById('pause')?.checkVisibility() && document.body.append(n); }`;
+const gone = `for (const n of document.querySelectorAll('[data-hear]')) n.remove(); new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.dataset?.hear !== undefined) n.remove(); }).observe(document.body, { childList: true });`;
+const note = (words, how = '') => `{ const n = document.createElement('p'); n.className = 'warn'; n.textContent = '${words}'; ${how} document.getElementById('pause')?.checkVisibility() && document.body.append(n); }`;
 /** [what, the change, a word of what has to be said, which answers, which piles] */
 const FAULTS = [
   ['a line nobody hears', gone, 'is not heard', diag],
-  ['a line heard twice', onLine(`{ const r = document.createElement('p'); r.textContent = n.textContent; setTimeout(() => document.querySelector('[data-part="atom.hear"]')?.append(r), 150); }`), 'heard 2 times', diag],
+  ['a line heard twice', onLine(`{ const r = document.createElement('p'); r.textContent = n.textContent; setTimeout(() => document.querySelector('[data-hear]')?.append(r), 150); }`), 'heard 2 times', diag],
   ['a live region on the line too', `document.getElementById('diag-note').setAttribute('role', 'status');`, 'heard 2 times', diag],
   ['a line that says something else than is heard', onLine(`n.textContent = 'Copied 1.0 KB. Something else.';`), 'is not heard', diag],
   ['a line that stays unseen', `document.getElementById('diag-note').style.visibility = 'hidden';`, 'shows nothing', diag],
   ['the wrong words', onLine(`n.textContent = 'Well done.';`), 'and not', diag],
-  ['in a box, handed over outside of it', `{ const a = HTMLElement.prototype.append; HTMLDialogElement.prototype.append = function (n) { n.dataset?.part === 'atom.hear' ? document.body.append(n) : a.call(this, n); }; }`, 'is not heard', box],
+  ['in a box, handed over outside of it', `{ const a = HTMLElement.prototype.append; HTMLDialogElement.prototype.append = function (n) { n.dataset?.hear !== undefined ? document.body.append(n) : a.call(this, n); }; }`, 'is not heard', box],
   ['a second note beside the first', note('The sale ends today'), '2 notes at once', [], ['in a ride gone on with']],
   ['a note that lies over Pause', note('Over it', `n.style.cssText = 'position:fixed;inset:auto 0 0 0;height:300px;z-index:99';`), 'lies over', [], ['in a ride gone on with']],
   ['a note that pushes Pause off the screen', `document.querySelector('#platform-note > :not([hidden])').style.cssText = 'display:block;height:1000px';`, 'off the screen', [], ['in a ride gone on with']],

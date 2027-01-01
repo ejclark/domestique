@@ -176,7 +176,7 @@ export function setupFinish({ notes, onDone, onResume, onDiscard, onUndo, onSee,
     /** @param {Parameters<typeof noteHtml>[0]} what @param {string} time */
     say(what, time) {
       note.innerHTML = noteHtml(what, time);
-      notes.set('ride', note);
+      notes.set('ride', note, { asked: true });
     },
     close,
     /** Discard from elsewhere on the page: the button at the end of the summary. */

@@ -65,7 +65,7 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
  * @typedef {{isPaused: () => boolean, canLeave?: () => boolean, onReady?: (on: boolean) => void, whole: (sha: string) => Promise<boolean>, goesOn?: (told: object) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean}} PauseHooks
  *   for a ride that can be left and come back to (swap.js). canLeave: is this one such a ride; onReady: a newer version waits for the next pause, or no longer does; whole: is every file of this version there; goesOn: can it carry this ride (form.js), or does it wait for the end; words: for the button;
  *   onOffer: a version is offered, once each; onTake: put the ride away and load the page again, or false when it can't
- * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number, place?: ((btn: HTMLElement|null) => void)|null}} o
+ * @param {{isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number, place?: ((btn: HTMLElement|null, o: {asked: boolean}) => void)|null}} o
  *   place: who decides when it shows, on a page with other notes (src/kit/say/notes.js); without it, it is there when it is wanted
  *   isActive: a ride or lift is on; isHeld: this page holds something a reload would lose
  * @returns {{look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void}} look: call it when a ride
@@ -79,7 +79,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   let tries = 0;
   const plain = btn.textContent;
   let up = false; // on offer, whether or not another note stands before it
-  const stand = (on) => { up = on; if (place) place(on ? btn : null); else btn.hidden = !on; };
+  const stand = (on) => { up = on; if (place) place(on ? btn : null, { asked: Boolean(news) }); else btn.hidden = !on; };
   let over = false; // a paused ride is on the screen
   let whole = null; // the last version known to be all there
   let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
