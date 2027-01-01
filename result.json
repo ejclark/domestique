@@ -1,0 +1,10 @@
+{
+ "ask": [
+  "tools/e2e/run.mjs",
+  "--only",
+  "holds do what they say, on a lift"
+ ],
+ "code": 1,
+ "ran": true,
+ "seconds": 48
+}

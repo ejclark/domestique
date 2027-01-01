@@ -1,0 +1,6 @@
+FAIL  the holds do what they say, on a lift: the weight runs, and stops at the finger, the kit and a question  42237 ms  "Heavier: bench press" (next), tapped: 5 became undefined
+"undefined" (next) runs on after the finger slid off: undefined became undefined
+"Heavier: bench press, now 20 pounds" (set), tapped: 10 became 10, at set, db-bench; 1 did not load, first 404 http://127.0.0.1:34235/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":44495,"results":[{"name":"the holds do what they say, on a lift: the weight runs, and stops at the finger, the kit and a question","device":"pixel6","ok":false,"ms":42237,"why":"\"Heavier: bench press\" (next), tapped: 5 became undefined\n\"undefined\" (next) runs on after the finger slid off: undefined became undefined\n\"Heavier: bench press, now 20 pounds\" (set), tapped: 10 became 10, at set, db-bench; 1 did not load, first 404 http://127.0.0.1:34235/favicon.ico","errors":[]}]}
+(node:2440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
