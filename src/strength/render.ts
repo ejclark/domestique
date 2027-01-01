@@ -213,9 +213,14 @@ function pulledWeek(s, cal: object|null, day) {
   return cal ? stripOf(sevenWith({ ...s, ...cal, sessions: after.sessions }, s.pulled)) : suggested({ ...after, left: s.pulled }, day, null, nextDay(s.days, after.sessions));
 }
 type Work = { items: {ex: string}[] };
-/** Workouts a day with none of its own can take in: the plan's next one, the easy day, the bonus until it is done. The easy day shows its row: it begins with the squat that another one begins with. */
+/** Workouts a day with none of its own can take in: the plan's next one, the easy day, the bonus until it is done. Each with the picture of its first lift that has a weight in it and isn't there yet. */
 function extrasOf(ids: (string|null|undefined)[], workoutOf: (id: string) => Work, minutesOf: (w: Work) => number): Extra[] {
-  return ids.filter((id) => id != null).map((id) => { const w = workoutOf(id), lifts = w.items.map((it) => it.ex), { name } = DAYS[id]; return { id, name, word: bigName(name)[0], minutes: minutesOf(w), lift: id === EASY && lifts.includes('row') ? 'row' : lifts[0] }; });
+  const shown: string[] = [];
+  return ids.filter((id) => id != null).map((id) => {
+    const w = workoutOf(id), lifts = w.items.map((it) => it.ex), { name } = DAYS[id], lift = lifts.find((ex) => !shown.includes(ex) && EXERCISES[ex].load !== 'body') ?? lifts[0];
+    shown.push(lift);
+    return { id, name, word: bigName(name)[0], minutes: minutesOf(w), lift };
+  });
 }
 
 /** Why today is off, in a few words: a day without a workout and without a reason reads as a fault (the owner, Dec 31). @param cells this week's @param all the week's workouts are done */

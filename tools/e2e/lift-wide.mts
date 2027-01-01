@@ -46,7 +46,7 @@ export const LOOK = `(() => {
 
 /** The quiet line on the first screen at its longest, as the page's own code words it. Every state of that screen, at every size: lift-day.mts. */
 const WITH = ['', 'You missed a day. What happened? ›', 'Starter plan. Yours didn’t come yet', 'Not signed in: your words stay here ›'];
-const put = (says) => `(() => { const e = document.getElementById('front-line'); e.textContent = ${JSON.stringify(says)}; e.hidden = ${!says}; })()`;
+const put = (says) => `(() => { const e = document.getElementById('front-line'); e.textContent = ${JSON.stringify(says)}; e.hidden = ${!says}; if (!e.hidden) document.getElementById('day-undo').hidden = true; /* never both: a workout taken in has no line */ })()`;
 /** The finish, each at its hardest: [the title, the line of result, a set that never got its count is asked about]. */
 const ENDS = [['Bench and rows done', 'Row: 1 rep more than last time', true], ['Thighs and calves done', 'Single-leg Romanian deadlift: 12 reps more than last time', true], ['Bench and rows done', 'Close-grip press: 5 lb more than last time', false], ['Easy day done', '12 sets in 31 minutes', true]];
 

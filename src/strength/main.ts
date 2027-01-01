@@ -66,6 +66,7 @@ import { isStarter, whosePlan } from './whose-plan.ts';
 import { copyNow, hasSets, isPhone } from '../home/follow.ts';
 import { asker as askHome, signedIn } from '../home/sync.ts';
 import { WHERE } from '../home/where.ts';
+import { wayTo } from '../home/return.ts';
 import { LiveIn, LiveOut, SILENT_MS, standsAs } from './second-screen.ts';
 import { keepLift, liftDetail, takeIn } from './lift-rows.ts';
 import { leaveOut } from './leave-out.ts';
@@ -328,7 +329,7 @@ const LINE = {
   note: () => noteBox.open(),
   mic: () => { go('#settings'); $('listen').scrollIntoView?.({ block: 'center' }); },
   usual: () => go('#usual'),
-  in: () => globalThis.location?.assign('devices.html'),
+  in: () => globalThis.location?.assign(wayTo(location.href)),
 };
 const front = mountFront({ lifts: () => shownLifts, line: (to) => LINE[to]() });
 const setsIn = (w) => w.items.reduce((n, it) => n + it.sets, 0);
@@ -2131,7 +2132,7 @@ if (linked) {
   globalThis.history?.replaceState(history.state, '', at);
 }
 drawPick();
-if (linked) lookAt(linked);
+if (linked && linked !== vm.rows.find((d) => d.today)?.id) pullIn(linked); // a link opens it, whatever day it is
 if (!inWorkout()) look(); // the screen the address names; one in a workout waits for goOn
 goOn();
 watch.check();

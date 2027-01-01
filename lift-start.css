@@ -3,7 +3,7 @@
 /* Until everything behind it is there Start is a quiet word in its own place (strength.html, the boot guard) */
 .st-lift button#start:disabled { background: transparent; color: var(--muted); border: 2px solid var(--rule); opacity: 1; cursor: default; }
 .st-boot { margin: 10px 0 0; color: var(--strong); font: 600 17px/1.4 var(--font-text); border-left: 3px solid var(--warn); padding-left: 12px; }
-:root[data-boot-failed] :is(#pick > :not(.st-now), .st-now > :not(#boot-failed, #start)) { display: none; }
+:root[data-boot-failed] :is(#pick > :not(.st-now), .st-now > :not(#boot-failed, #start)) { display: none !important; } /* whatever the first screen gives them */
 
 /* ---------- every lift of the day, a tile each: the lifter, the name, sets and reps, the weight ---------- */
 .st-plan { list-style: none; padding: 0; margin: 0; }
@@ -37,4 +37,12 @@
 /* ---------- what is read once, and seldom needed: on Plan, under the settings ---------- */
 .st-below { margin-top: 26px; }
 .st-below-go { display: grid; gap: 10px; margin: 16px 0; }
-@media (orientation: landscape), (min-width: 600px) { .st-below-go { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (orientation: landscape), (min-width: 600px) {
+  .st-below-go { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* a workout still open, or what is left of one, has the page to itself (lift-finish.css, lift-recap.css): with its tiles a size smaller */
+  .st-lift main:has(> #pick[data-open="true"]:not([hidden])) { max-width: none; padding: 8px max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left)); }
+  .st-lift .st-lift-card { grid-template-columns: 90px minmax(0, 1fr); gap: 10px; min-height: 80px; padding: 4px 0; }
+  .st-tile-words { gap: 2px; }
+  .st-tile-name { font-size: 17px; }
+  .st-tile-dose { font-size: 13px; }
+}

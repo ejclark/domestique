@@ -141,9 +141,9 @@
 /* A phone on its side: the week lies on top of the lifts, a finger high */
 @media (orientation: landscape) and (max-height: 420px) and (pointer: coarse) {
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { padding-block: 6px 8px; }
-  .st-lift #pick:not([hidden], [data-open="true"]) { --name: 38px; --small: 13px; --word: 21px; --mic-wide: 48px; --what: 13.5px; --lift: 13.5px; --gap: 6px; --in: 5px; --high: 36px; --step: 40px; --lb: 17px;
+  .st-lift #pick:not([hidden], [data-open="true"]) { --name: 38px; --small: 13px; --word: 21px; --mic-wide: 48px; --what: 13.5px; --lift: 13.5px; --gap: 6px; --in: 5px; --high: 40px; --step: 40px; --lb: 17px;
     grid-template: "far week" 48px "whose lifts" auto "name lifts" auto "act lifts" auto "line lifts" minmax(0, 1fr) / 228px minmax(0, 1fr); column-gap: 16px;
-    & > .st-far { gap: 12px; } & > .st-far > button { min-height: 44px; } & > .fr-bar .fr-home { width: 36px; height: 36px; }
+    & > .st-far { gap: 7px; } & > .st-far > button { min-width: 34px; min-height: 44px; text-align: center; } & > .fr-bar .fr-home { width: 36px; height: 36px; }
     & .st-front-date { margin-top: 20px; }
     & :is(#front-line, #day-undo) { min-height: 44px; align-self: start; margin-top: 2px; }
     & > .st-week-days { align-self: stretch; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-bottom: 4px; }
@@ -155,7 +155,7 @@
 @media (orientation: portrait) and (max-width: 599.98px) {
   .st-lift main:has(> #pick:not([hidden], [data-open="true"])) { --foot: calc(80px + max(12px, env(safe-area-inset-bottom))); --top: 152px; max-width: none; padding: 0 0 calc(var(--foot) + 4px); }
   .st-lift main:has(> #pick[data-one]:not([data-one=""], [hidden], [data-open="true"])) { --top: 116px; }
-  .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 44px; --lb: 20px; padding-inline: 12px;
+  .st-lift #pick:not([hidden], [data-open="true"]) { --small: 13px; --name: 40px; --word: 28px; --mic-wide: 58px; --what: 13px; --lift: 15.5px; --gap: 8px; --in: 6px; --high: 44px; --step: 42px; --lb: 20px; padding-inline: 12px;
     grid-template: "far far" 52px "week week" 52px "name line" 48px "lifts lifts" auto / auto minmax(0, 1fr);
     & > .st-far { gap: 16px; } & > .st-far > button { min-width: 40px; min-height: 40px; font-size: 15px; text-align: center; }
     & > .fr-bar .fr-home { width: 42px; height: 42px; }
@@ -170,7 +170,7 @@
     & .st-plan > li { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     & .st-plan > li:not([data-place="half"]) { grid-column: 1 / -1; }
     & .st-tile-words > .st-lbs { --wide: minmax(0, 1fr); }
-    & .st-tile-words .st-lbs-n { gap: 2px; padding: 0; font-size: 11.5px; }
+    & .st-tile-words .st-lbs-n { gap: 2px; padding: 0; font-size: 11px; }
     /* A lift with nobody beside him: he stands on the right, as tall as his place, and the words beside him */
     &:is([data-one=""], :not([data-one])) .st-plan > [data-place="whole"] > .st-lift-card { --clear: 0px !important;
       & > .st-rep { left: 47%; }
@@ -223,8 +223,10 @@
 
   }
 }
+/* a small phone: the unit under its number, or "12.5 lb each" has no room between the two */
+@media (orientation: portrait) and (max-width: 399.98px) { .st-lift #pick:not([hidden], [data-open="true"]) { & .st-tile-words .st-lbs-n { flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; & > * { line-height: 1; } } } }
 @media (orientation: portrait) and (max-width: 379.98px) {
-  .st-lift #pick:not([hidden], [data-open="true"]) { --step: 38px; --lb: 18px; --lift: 14px; --name: 34px; & > .st-far { gap: 9px; } & .st-tile-words .st-lbs-n { flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; & > * { line-height: 1; } } & .st-wd b { font-size: 11.5px; } }
+  .st-lift #pick:not([hidden], [data-open="true"]) { --step: 38px; --lb: 18px; --lift: 14px; --name: 34px; & > .st-far { gap: 9px; } & .st-wd b { font-size: 11.5px; } }
 }
 
 /* The tile turning into the large one, and back: one man, never two. What is said beside him just changes */

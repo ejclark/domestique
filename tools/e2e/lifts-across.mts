@@ -94,7 +94,7 @@ export const liftsAcrossScenario = {
       await lap.evaluate(lifted(tried, 'Easy day', 99, 2));
       await lap.evaluate(lifted(monday, 'Bench day', 30, 13));
       await lap.go(`${at}strength.html?again`);
-      await lap.tap('#settings-row'); await lap.waitFor(`${WAY} === 'Sign in See lifts on your phone'`, 'the way to sign in, at the foot of Plan'); await lap.evaluate(`document.querySelector('[data-home] a').scrollIntoView({ block: 'end', behavior: 'instant' })`);
+      await lap.waitFor(READY, 'Lifting, with what was lifted'); await lap.tap('#settings-row'); await lap.waitFor(`${WAY} === 'Sign in See lifts on your phone'`, 'the way to sign in, at the foot of Plan'); await lap.evaluate(`document.querySelector('[data-home] a').scrollIntoView({ block: 'end', behavior: 'instant' })`);
       const seen = await lap.evaluate(`(() => { const r = document.querySelector('[data-home] a').getBoundingClientRect(); const over = [...document.querySelectorAll('#settings-panel :is(button, h1, li, b)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }); return { in: r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 40, over: over.map((e) => e.textContent.slice(0, 20)) }; })()`);
       must(seen.in && !seen.over.length, `the way to sign in can't be seen, or lies over something: ${JSON.stringify(seen)}`);
       await shot(lap, '1-laptop-start');
@@ -123,7 +123,7 @@ export const liftsAcrossScenario = {
         await shot(small, name);
         await small.evaluate(`document.querySelector('[data-do="yes"]').click()`);
         await lap.waitFor(`${READY} && location.pathname === '/strength.html' && /^Signed in/.test(${WAY})`, 'Lifting again, saying he is signed in');
-        must(await lap.evaluate(`location.search === '?again' && !document.getElementById('pick').hidden`), 'not the start screen he pressed Sign in on');
+        must(await lap.evaluate(`location.search === '?again' && !document.getElementById('settings-panel').hidden`), 'not the screen he pressed Sign in on');
         await shot(lap, `${name}-back`);
         for (let i = 0; i < 30 && (await small.open()); i += 1) await sleep(100);
         must(!(await small.open()), 'the small window stayed open');
