@@ -4,6 +4,8 @@
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "buttons do"        node tools/look/ask.mjs run tools/e2e/presses-plants.mjs puts lies in: each has to be seen
  * Not seen: a wrong word between open and run, what an open or a run does later than the first thing it shows, a lie on a button no screen here shows, and what is kept in a database of its own (rides).
  */
+import { DAYS } from '../../src/strength/program.js';
+
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Made up. With a key and an account the buttons that take them away are there to press; with a ride that is over, there is a file to take. */
 const KEPT = { 'ride-coach:current-log': JSON.stringify({ startedAt: '2026-01-02T10:00:00.000Z', open: false, samples: [{ t: 1767348000000, watts: 150 }, { t: 1767348001000, watts: 150 }], events: [{ t: 1767348002000, type: 'ride-stop' }] }), 'ride-coach:claude': 'sk-ant-fake-not-real', 'ride-coach:icu': '{"athlete":"i0","key":"not-real"}' };
@@ -14,9 +16,9 @@ export const PRESSED = [
   ['two riders', 'ride.html#try-link', ALL], ['the power curve', 'ride.html#curve', ALL], ['the demo page', 'ride.html#demo', ''],
   ['today', 'today.html', ''], ['today\'s week', 'today.html#week', ''], ['devices', 'devices.html', ''], ['dinner', 'dinner.html', ''],
 ];
-/** Lifting's screens, a walk of its own beside the other so that neither takes long. A made-up lifter with two workouts behind them and a weight set by hand; the coach's ears are off, so nobody is asked for a microphone. */
+/** Lifting's screens, a walk of its own beside the other so that neither takes long. A made-up lifter with two workouts behind them and a weight of their own on every lift; the coach's ears are off, so nobody is asked for a microphone. */
 const DAY = 86400000, LIFTED = (n, dayId) => ({ at: Date.now() - n * DAY, dayId, name: 'Bench and rows', coached: true, setsDone: 18, setsPlanned: 19, minutes: 40, lifts: [{ ex: 'db-bench', done: 4, top: 20, sets: '4x10 at 20 lb' }] });
-export const LIFTER = { 'domestique:strength:v2': JSON.stringify({ days: 4, daysAt: 1, buddy: false, startAt: Date.now() - 9 * DAY, planAt: Date.now() - 9 * DAY, sessions: [LIFTED(2, 'u4a'), LIFTED(5, 'l4b')], lifts: { 'db-bench': { weight: 20 } }, usual: { at: Date.now() - 9 * DAY, weights: { press: 20 } } }), 'domestique:strength:warm-up': 'off' };
+export const LIFTER = { 'domestique:strength:v2': JSON.stringify({ days: 4, daysAt: 1, buddy: false, startAt: Date.now() - 9 * DAY, planAt: Date.now() - 9 * DAY, sessions: [LIFTED(2, 'u4a'), LIFTED(5, 'l4b')], lifts: Object.fromEntries(Object.values(DAYS).flatMap((d) => d.items.map((it) => [it.ex, { weight: 20, own: Date.now() - 9 * DAY }]))), usual: { at: Date.now() - 9 * DAY, weights: { press: 20 } } }), 'domestique:strength:warm-up': 'off' };
 const lift = `document.documentElement.dataset.ready === 'strength'`, up = (id) => `document.getElementById('${id}').checkVisibility()`;
 /** Where, how to get to the rest, and when it stands: what has to be there first, and what comes of going further in. */
 export const LIFTING = [
