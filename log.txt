@@ -1,0 +1,14 @@
+lift.S.intro=0,lift.S.near=false,lift.S.play=false,lift.S.p= -> 1
+(async()=>{for(let i=0;i<12;i++)await lift.turn(0.06);return -> 25
+lift.ACT.muscle(),lift.S.p=41,1 -> 1
+(async()=>{for(let i=0;i<34;i++)await lift.turn(0.06);return -> 41
+lift.ACT.muscle(),lift.S.play=true,lift.look('c'),document.g -> 1
+(async()=>{for(let i=0;i<20;i++)await lift.turn(0.06);return -> 22.637931034482737
+(async()=>{for(let i=0;i<18;i++)await lift.turn(0.06);return -> 3.8310344827587013
+lift.talk.clear(),lift.ACT.wrong(),lift.S.play=false,lift.S. -> 1
+(async()=>{for(let i=0;i<20;i++)await lift.turn(0.06);return -> 40
+lift.ACT.wrong(),lift.S.play=true,lift.startRest(),1 -> 1
+(async()=>{for(let i=0;i<104;i++)await lift.turn(0.08);retur -> 0.15394717464148197
+errors []
+(node:2494) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
