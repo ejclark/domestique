@@ -34,8 +34,6 @@ const OTHERS = [
   ['src/zone-bars.js', 'ms < 60000', 'a total so far, rounded'], ['src/app.js', 's kept', 'how many seconds a pause gave back'],
   ['src/strength/words.js', 'restWords', 'a rest said to the second: "150 seconds"'], ['src/strength/gentle.js', '(at / 1000) % 3600', 'a clock for a picture, nobody reads it'],
 ];
-/** Lifting's own two: the second commit of this move takes them out. */
-const LATER = ['src/strength/words.js', 'src/strength/gentle.js'];
 const BY_HAND = [
   /%\s*(60|3600|60000|3600000|6e4|60_000)\b/, /-\s*[\w.]+\s*\*\s*60\b/, // the seconds or minutes left over
   /\/ ?(1000|1e3)\)\}? ?(s|sec|seconds?)\b/, // whole seconds put into words
@@ -43,7 +41,7 @@ const BY_HAND = [
   /Math\.min\([^;\n]*?-[^;\n]*?,\s*(5000|5_000|5e3)\)/, /Math\.min\((5000|5_000|5e3|5),[^;\n]*-/, // a sleeping phone, capped by hand
 ];
 const bare = (t) => t.replace(/\/\*[^]*?\*\/|(?<=^|\s)\/\/.*$/gm, '');
-const byHand = (f, t) => bare(t).split('\n').filter((l) => BY_HAND.some((re) => re.test(l)) && !OTHERS.some(([file, piece]) => file === f && l.includes(piece)) && !LATER.some((x) => f.startsWith(x)));
+const byHand = (f, t) => bare(t).split('\n').filter((l) => BY_HAND.some((re) => re.test(l)) && !OTHERS.some(([file, piece]) => file === f && l.includes(piece)));
 const SRC = new URL('../../', import.meta.url);
 const scripts = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src'], { cwd: SRC, encoding: 'utf8' }).split('\n').filter((f) => /\.m?js$/.test(f) && !/\/vendor\/|^src\/(lifter3d|kit\/time)\//.test(f)).map((f) => [f, readFileSync(new URL(f, SRC), 'utf8')]);
 const HOW = `A clock or a length of time comes from the kit, src/kit/time/clock.js: left() for time to go, gone() for time that has passed, length() for how long something lasts, lengthSaid() for a voice, ran() for a clock that is fed once a second.

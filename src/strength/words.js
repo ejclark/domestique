@@ -9,6 +9,7 @@ import { moveLine } from './between.js';
 import { clockLabel } from '../format.js';
 import { ON_PACE_MIN } from './pace.js';
 import { BANDS, DEFAULT_KIT, LIGHT_DB, PLATES, perSide } from './library.js';
+import { gone } from '../kit/time/clock.js';
 
 /** Weight as the screen shows it. */
 export function weightText(step) {
@@ -161,7 +162,7 @@ export function rirText(step) {
 }
 
 /** Seconds as the rest clock shows them: 1:30, 0:09. */
-export const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec) % 60).padStart(2, '0')}`;
+export const clock = (sec) => gone(sec * 1000);
 
 /**
  * Why this rest is this long, in a line (sources: rest-interval, supersets; 45 and 60 s after a light set are our own).
