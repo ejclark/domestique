@@ -3,6 +3,7 @@
  * After each talk one question, and only then which it was. His sound stays in this page's memory for one turn; his words go to Claude and nowhere else, and are
  * gone with the page unless he copies them. What is kept is one line a talk: marks or not, got him or not, how long, what it cost.
  */
+import { actionNode } from './kit/press/button.js';
 import { asPlain, asText, marks, measure } from './how-said.js';
 import { begins, kept, listen } from './how-said-ear.js';
 import { store } from './page-store.js';
@@ -19,7 +20,7 @@ import { timer } from './word-times.js';
 const main = document.getElementById('said'), root = document.documentElement, TITLE = 'Think out loud';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const h1 = (textContent) => el('h1', { textContent }), p = (textContent, className = '') => el('p', { textContent, className });
-const button = (textContent, id, onclick, className = '') => el('button', { type: 'button', id, textContent, onclick, className });
+const button = (words, id, onPress, look, does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
 const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { root.dataset.ready = 'how-said-talk'; root.dataset.state = state; };
 const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
@@ -47,7 +48,7 @@ async function talk() {
   const begin = () => { turn = { at: n / 16000, parts: [], when: timer(ears.read) }; };
   const says = p('', 'whose'), its = p('', 'its'), live = el('div', { className: 'live' }), when = p('', 'small'), spent = p('', 'small'), note = p('', 'small');
   const voice = createBuddyVoice({ onHealth: (h) => { note.textContent = h === 'ok' ? '' : 'This computer’s voice didn’t speak. The answer is on the screen.'; } });
-  const main1 = button('', 'turn', () => (floor.whose === 'his' ? hand() : floor.whose === 'claude' ? stop() : again()), 'last');
+  const main1 = button('Over to you (Space)', 'turn', () => (floor.whose === 'his' ? hand() : floor.whose === 'claude' ? stop() : again()), 'last');
   const draw = () => {
     root.dataset.whose = floor.whose;
     says.textContent = busy || floor.whose === 'thinking' ? 'Thinking. Go on if you weren’t done.' : floor.whose === 'claude' ? 'Claude. Talk over it to stop it.' : failed ?? 'Your turn. Take your time.';
@@ -161,7 +162,7 @@ function copyOf(history) {
   const b = button('Copy the talk', 'copy', async () => {
     const text = history.map((h) => `Me: ${h.both.marks}\n\nClaude: ${h.reply}${h.cut ? ' (I cut in here)' : ''}`).join('\n\n');
     b.textContent = await navigator.clipboard.writeText(text).then(() => 'Copied', () => 'The copy was refused');
-  }, 'no');
+  }, 'no', 'send');
   return b;
 }
 
@@ -180,7 +181,7 @@ function judge(row, history) {
     main.querySelector('#again').focus({ preventScroll: true });
     is('told');
   };
-  show(h1('Did it get what you meant?'), p('Think of the whole talk, not one answer. Then you see whether it had the marks.'), el('div', { className: 'two' }, button('Yes', 'yes', () => answer(true)), button('Not quite', 'no', () => answer(false))), button('Something broke, don’t count it', 'broke', () => answer(null), 'quiet'));
+  show(h1('Did it get what you meant?'), p('Think of the whole talk, not one answer. Then you see whether it had the marks.'), el('div', { className: 'two' }, button('Yes', 'yes', () => answer(true), undefined, 'save'), button('Not quite', 'no', () => answer(false), undefined, 'save')), button('Something broke, don’t count it', 'broke', () => answer(null), 'quiet'));
   is('judge');
 }
 const progress = (list) => `${list.length} of ${RULE.talks} talks judged. That many show a big difference, not a small one, and a small one isn’t worth keeping.`;
@@ -192,8 +193,8 @@ function verdict(list) {
 
 /** No key here yet: his own, pasted into this page, or his laptop's Claude plan. */
 function door() {
-  const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no');
-  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key. It stays in this browser and goes only to Claude.', input), el('button', { type: 'submit', id: 'keep', textContent: 'Use this key', className: 'no' }));
+  const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, name: 'key' }), told = p('', 'small'), copy = button('Copy that line', 'line', async () => { copy.textContent = await navigator.clipboard.writeText(LAPTOP).then(() => 'Copied', () => 'The copy was refused'); }, 'no', 'send');
+  const form = el('form', { onsubmit: async (e) => { e.preventDefault(); told.textContent = 'Trying it'; const r = await tryClaude(phone, input.value); told.textContent = r.text.replace(/^Connected\. Start a ride[^.]*: the mic comes on by itself\./, 'Connected.'); if (r.kept) begin(); } }, el('label', {}, 'Your own Claude key. It stays in this browser and goes only to Claude.', input), actionNode('Use this key', { does: 'save', type: 'submit', id: 'keep', class: 'no' }));
   told.setAttribute('role', 'status');
   show(h1('Who answers you?'), p('Free, on your own Claude plan: paste this into Terminal on your Mac. The page opens from there.'), el('pre', { textContent: LAPTOP }), copy, p('Or here, for less than 10 cents per ten minutes:'), form, told);
   is('door');

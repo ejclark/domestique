@@ -4,7 +4,7 @@
  */
 import { reasons, whenText, timeText } from './day.js';
 import { DAY_NAMES, KINDS } from './week.js';
-import { action } from '../part-action.js';
+import { action } from '../kit/press/button.js';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

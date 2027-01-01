@@ -4,6 +4,7 @@
  * of its own: Discard takes the ride and its report together (Eric, Dec 22). Nothing is
  * sent by the app: a tap puts it on the clipboard or opens the share sheet, and the rider picks where it goes.
  */
+import { actionNode } from './kit/press/button.js';
 import { reportText, tally } from './talk-log.js';
 
 /** What the report holds, said before the buttons. */
@@ -29,9 +30,9 @@ export function mountReport(host, { log, env, sent = () => '', onChange = () => 
   const about = make('p', { className: 'hint' });
   const said = make('p', { className: 'hint' });
   said.setAttribute('role', 'status');
-  const copy = make('button', { type: 'button', className: 'talk-copy', textContent: 'Copy report' });
-  const share = make('button', { type: 'button', textContent: 'Share report', hidden: !navigator.share });
-  const wipe = make('button', { type: 'button', textContent: WIPE });
+  const copy = actionNode('Copy report', { does: 'send', type: 'button', class: 'talk-copy' });
+  const share = actionNode('Share report', { does: 'send', type: 'button', hidden: !navigator.share });
+  const wipe = actionNode(WIPE, { does: 'delete', type: 'button' });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'talk-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);

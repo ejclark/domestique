@@ -17,7 +17,7 @@ import { setsHtml } from './sets-words.js';
 import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
 import { cameFrom, goBack } from './return.js';
-import { action } from '../part-action.js';
+import { action } from '../kit/press/button.js';
 
 const GOOGLE = 'https://accounts.google.com/gsi/client';
 /** Taps this soon after the question opens are the second half of the tap that opened it. */

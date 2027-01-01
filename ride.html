@@ -136,7 +136,7 @@
     <span id="gears" class="gears" role="group" aria-label="Microphone and coach's voice"></span>
   </div>
 
-  <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
+  <button id="update-note" type="button" hidden data-part="atom.action" data-does="run">New version ready. Tap to update.</button>
   <p id="warn" class="warn" hidden></p>
   <!-- What became of the last ride, with the one tap that may be wanted next (src/finish.js) -->
   <section id="ride-note" class="ride-note" role="status" hidden></section>
@@ -186,22 +186,22 @@
          Not a form: Chrome would offer to keep the key with the passwords -->
     <div id="key-box" class="key-box" role="group" aria-label="Claude key" hidden>
       <label id="key-new"><span>Paste a Claude key, yours or one you were given</span><input id="key-paste" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
-      <div class="key-do"><button id="key-go" type="button">Save and test</button><button id="key-swap" type="button" hidden>Use another key</button><button id="key-drop" type="button" hidden>Remove key</button><button id="key-how" class="linkish" type="button">How do I get one?</button></div>
+      <div class="key-do"><button id="key-go" type="button" data-part="atom.action" data-does="save">Save and test</button><button id="key-swap" type="button" hidden data-part="atom.action" data-does="open">Use another key</button><button id="key-drop" type="button" hidden data-part="atom.action" data-does="delete">Remove key</button><button id="key-how" class="linkish" type="button" data-part="atom.action" data-does="open">How do I get one?</button></div>
       <p class="hint">Kept only on this phone, sent only to Anthropic. The test costs under 1 cent.</p>
     </div>
     <button id="connect-hr" class="sensor pf-row"><i class="gear" data-gear="hr" data-state="off" aria-hidden="true"></i><span class="pf-name">Heart rate strap</span><span class="state"></span><small id="pf-hint-hr" class="pf-hint"></small></button>
     <button id="connect-power" class="sensor pf-row"><i class="gear" data-gear="power" data-state="off" aria-hidden="true"></i><span class="pf-name">Power pedals</span><span class="state"></span><small id="pf-hint-power" class="pf-hint"></small></button>
     <div id="zero-box" class="zero-box" hidden>
       <p id="zero-result" class="hint" aria-live="polite">Unclip, hold the cranks still, tap</p>
-      <button id="zero-pedals" class="fit-use" type="button">Zero the pedals</button>
+      <button id="zero-pedals" class="fit-use" type="button" data-part="atom.action" data-does="run">Zero the pedals</button>
     </div>
     <!-- A number of the rider's shows here only while it is still our guess; it is a setting (preflight.js guessNote) -->
-    <p id="pf-guess-row" class="pf-guess-row" hidden><span id="pf-guess"></span><button id="pf-numbers" class="wk-numbers" type="button">Set it</button></p>
+    <p id="pf-guess-row" class="pf-guess-row" hidden><span id="pf-guess"></span><button id="pf-numbers" class="wk-numbers" type="button" data-part="atom.action" data-does="open">Set it</button></p>
   </section>
 
   <!-- The workout: how ready you are, what you picked, and what it will ask of you, together (Eric, Dec 22) -->
   <section id="workouts" class="workouts setup-only" aria-label="Workout">
-    <header class="pf-head"><span class="pf-title">Workout</span><button id="wk-more" class="wk-more" type="button" aria-expanded="false" aria-label="Change workout">Change</button></header>
+    <header class="pf-head"><span class="pf-title">Workout</span><button id="wk-more" class="wk-more" type="button" aria-expanded="false" aria-label="Change workout" data-part="atom.action" data-does="open">Change</button></header>
     <!-- Today's readiness (readiness.js via icu-ui.js), shown only when intervals.icu has Garmin HRV with a normal range.
          Closed: the verdict, HRV and last night's sleep; open: the three lines. -->
     <details id="ready-today" class="ready-today" hidden>
@@ -223,7 +223,7 @@
   <!-- Demo: what the picked workout looks like played fast (start-steps.js demoLine) -->
   <section class="go setup-only" aria-label="Demo">
     <p id="go-summary" class="go-summary"></p>
-    <button id="demo" class="start sim-go">Watch it ride</button>
+    <button id="demo" class="start sim-go" data-part="atom.action" data-does="run">Watch it ride</button>
   </section>
 
   <main class="ride">
@@ -313,7 +313,7 @@
          1% taps; the middle opens the Adjust panel. -->
     <button id="effort-tap" class="effort-tap" type="button" aria-expanded="false" aria-controls="effort-bar" aria-label="Change this step's target"></button>
     <!-- Ask the coach how it is going, beside the workout it is about (talk-ui.js; Overview draws its place: overview-steps.js) -->
-    <button id="coach-me" class="coach-me" type="button" hidden aria-label="Ask the coach: how am I doing, and what next?" data-ask="Coach, how is my ride going so far, and what should I focus on next?">How am I doing?</button>
+    <button id="coach-me" class="coach-me" type="button" hidden aria-label="Ask the coach: how am I doing, and what next?" data-ask="Coach, how is my ride going so far, and what should I focus on next?" data-part="atom.action" data-does="run">How am I doing?</button>
     <section id="effort-bar" class="effort-bar" aria-label="This step's target">
       <button id="effort-down" class="effort-btn">&minus;1%</button>
       <button id="effort-open" class="effort-open" aria-label="Open Adjust">
@@ -343,7 +343,7 @@
          it; the drawing above gives it the room -->
     <section id="talk-bar" class="talk-bar" aria-label="The coach" data-strip="quiet">
       <p id="talk-said" class="talk-said" aria-live="polite" hidden></p>
-      <button id="talk-answer" class="talk-answer" type="button">Tap to answer</button>
+      <button id="talk-answer" class="talk-answer" type="button" data-part="atom.action" data-does="open">Tap to answer</button>
       <div id="talk-canned" class="talk-canned" role="group" aria-label="Tap an answer"></div>
     </section>
 
@@ -356,14 +356,14 @@
       <span class="ride-clock ride-only"><span class="clock-now"><span class="live-dot" aria-hidden="true"></span><span id="clock" class="clock">0:00</span></span><small id="clock-of">ride time</small><span id="demo-badge" class="badge" hidden>Sim</span></span>
       <button id="pause" class="lap pause ride-only" aria-pressed="false">Pause</button>
       <button id="start" class="start">Start ride</button>
-      <button id="demo-workout" hidden>Try a 4-minute demo workout</button>
+      <button id="demo-workout" hidden data-part="atom.action" data-does="run">Try a 4-minute demo workout</button>
     </section>
   </main>
   <!-- Adjust panel: the full effort dial and the other workout controls -->
   <div id="adjust" class="sheet" hidden>
     <div id="adjust-backdrop" class="sheet-backdrop"></div>
     <section class="sheet-body" role="dialog" aria-label="Adjust">
-      <header class="sheet-head"><span class="sheet-title">Adjust</span><span id="coach-state" class="coach-state"></span><button id="adjust-done" class="sheet-done">Done</button></header>
+      <header class="sheet-head"><span class="sheet-title">Adjust</span><span id="coach-state" class="coach-state"></span><button id="adjust-done" class="sheet-done" data-part="atom.action" data-does="open">Done</button></header>
       <div class="effort">
         <button id="sheet-down" class="effort-btn">&minus;</button>
         <div id="gauge" class="gauge"></div>
@@ -381,7 +381,7 @@
         <div class="seg"><button data-cue="0">Off</button><button data-cue="60">1 min</button><button data-cue="120">2 min</button><button data-cue="300">5 min</button></div></div>
       <!-- laps are set up, not managed mid-ride (laps-ui.js; Eric, Dec 21): by voice, or here with no mic -->
       <div class="adj-row ride-only"><span class="adj-k">Laps</span>
-        <div class="seg"><button id="lap" class="lap-mark">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden>Undo lap</button></div></div>
+        <div class="seg"><button id="lap" class="lap-mark" data-part="atom.action" data-does="run">Mark lap 1</button><button id="lap-undo" class="lap-undo" type="button" hidden data-part="atom.action" data-does="undo">Undo lap</button></div></div>
     </section>
   </div>
 
@@ -410,16 +410,16 @@
       </details>
       <p id="sum-note" class="hint"></p>
       <div id="sum-fit-box" hidden>
-        <button id="sum-fit" class="fit-use" type="button">Save for Garmin or Strava</button>
+        <button id="sum-fit" class="fit-use" type="button" data-part="atom.action" data-does="send">Save for Garmin or Strava</button>
         <p class="hint">Only if your watch didn't record this ride: Garmin may show it twice. Saves a .fit file to import on Garmin Connect or upload to Strava.</p>
-        <button id="sum-home" class="linkish" type="button" hidden>My watch has this ride already</button>
+        <button id="sum-home" class="linkish" type="button" hidden data-part="atom.action" data-does="save">My watch has this ride already</button>
         <p id="sum-home-said" class="hint" role="status" hidden>Noted: this ride is taken care of.</p>
       </div>
       <div id="sum-share-box" hidden>
-        <button id="sum-share" class="fit-use" type="button">Share a picture of this ride</button>
+        <button id="sum-share" class="fit-use" type="button" data-part="atom.action" data-does="send">Share a picture of this ride</button>
         <img id="sum-share-img" class="share-img" hidden alt="">
       </div>
-      <button id="sum-discard" class="sum-discard" type="button" hidden>Discard ride</button>
+      <button id="sum-discard" class="sum-discard" type="button" hidden data-part="atom.action" data-does="discard">Discard ride</button>
       <div id="sum-talk" class="talk-report" hidden></div>
     </section>
 
@@ -455,7 +455,7 @@
     <details id="curve" class="settings curve-box" data-in="curve">
       <summary>Your power curve</summary>
       <div id="curve-body"></div>
-      <p id="curve-empty" class="hint">Your best power for each length, from 10 seconds to an hour, builds here from your rides. <button id="curve-sample" class="linkish" type="button">See a sample</button></p>
+      <p id="curve-empty" class="hint">Your best power for each length, from 10 seconds to an hour, builds here from your rides. <button id="curve-sample" class="linkish" type="button" data-part="atom.action" data-does="open">See a sample</button></p>
       <p id="curve-icu" class="hint" hidden></p>
       <div id="curve-history" class="curve-history" hidden><p class="icu-h">How your bests changed, from intervals.icu</p><p id="curve-history-head"></p><ul id="curve-history-lines"></ul><p id="curve-history-action" class="icu-in-use"></p></div>
     </details>
@@ -467,15 +467,15 @@
     <details class="settings" data-in="build">
       <summary>Samples and checks</summary>
       <section class="tools">
-        <button id="test-cue">Speak a cue now</button>
-        <button id="download">Download ride log</button>
-        <button id="replay">Replay last saved ride</button>
-        <button id="sample-free">Sample summary: 90-minute free ride</button>
-        <button id="sample-strap">Sample summary: an hour, strap only</button>
-        <button id="sample-workout">Sample summary: a workout, second time</button>
+        <button id="test-cue" data-part="atom.action" data-does="run">Speak a cue now</button>
+        <button id="download" data-part="atom.action" data-does="send">Download ride log</button>
+        <button id="replay" data-part="atom.action" data-does="run">Replay last saved ride</button>
+        <button id="sample-free" data-part="atom.action" data-does="open">Sample summary: 90-minute free ride</button>
+        <button id="sample-strap" data-part="atom.action" data-does="open">Sample summary: an hour, strap only</button>
+        <button id="sample-workout" data-part="atom.action" data-does="open">Sample summary: a workout, second time</button>
       </section>
       <p class="hint">Samples show a made-up ride's summary, so you can see what it says after a long ride. Nothing is saved.</p>
-      <p class="diag"><button id="diag-copy">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
+      <p class="diag"><button id="diag-copy" data-part="atom.action" data-does="send">Copy diagnostics</button> <span id="diag-note" class="hint" aria-live="polite">For a bug report: version, phone features and the last intervals.icu call. No keys or ids.</span></p>
       <textarea id="diag-text" readonly hidden aria-label="Diagnostics to copy" rows="6" style="width:100%;font:12px monospace"></textarea>
     </details>
 
@@ -540,7 +540,7 @@
         <label class="fit-pick">Set from Garmin rides <input id="fit-files" type="file" accept=".fit,.zip,application/zip,application/octet-stream" multiple></label>
         <p class="hint">In Garmin Connect, open a hard ride, then the gear menu, Export Original. Pick one or more of those files. They're read on this phone only.</p>
         <p id="fit-result" class="hint" aria-live="polite"></p>
-        <button id="fit-use" class="fit-use" hidden>Use these</button>
+        <button id="fit-use" class="fit-use" hidden data-part="atom.action" data-does="save">Use these</button>
       </div>
       <div class="icu" id="icu">
         <p class="icu-h">intervals.icu</p>
@@ -548,13 +548,13 @@
         <label>Athlete ID <input id="icu-athlete" type="text" autocomplete="off" spellcheck="false" placeholder="i12345, or leave empty"></label>
         <label>API key <input id="icu-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
         <p id="icu-key-state" class="hint" hidden></p>
-        <div class="icu-row"><button id="icu-connect">Connect and read</button> <button id="icu-forget" hidden>Forget key</button></div>
+        <div class="icu-row"><button id="icu-connect" data-part="atom.action" data-does="save">Connect and read</button> <button id="icu-forget" hidden data-part="atom.action" data-does="delete">Forget key</button></div>
         <div id="icu-status" class="icu-status" aria-live="polite">
           <p id="icu-head" class="icu-state" data-state="none"></p>
           <table id="icu-table" class="icu-table" hidden><caption class="sr-only">Thresholds on intervals.icu and in Domestique</caption><thead><tr><th scope="col"></th><th scope="col">intervals.icu</th><th scope="col">Domestique</th></tr></thead><tbody id="icu-rows"></tbody></table>
           <p id="icu-compare" class="hint" hidden></p>
           <p id="icu-in-use" class="icu-in-use" hidden></p>
-          <div class="icu-row"><button id="icu-use" class="fit-use" hidden>Use</button> <button id="icu-undo" hidden>Undo</button></div>
+          <div class="icu-row"><button id="icu-use" class="fit-use" hidden data-part="atom.action" data-does="save">Use</button> <button id="icu-undo" hidden data-part="atom.action" data-does="undo">Undo</button></div>
           <p id="icu-curve" class="icu-curve" hidden></p>
           <p id="icu-next" class="hint" hidden></p>
           <div id="icu-ready" class="icu-ready" hidden>
@@ -582,12 +582,12 @@
           </ol>
         </div>
         <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></label>
-        <div class="icu-row"><button id="talk-save">Save and test</button> <button id="talk-test" hidden>Test the connection</button> <button id="talk-forget" hidden>Remove key</button></div>
+        <div class="icu-row"><button id="talk-save" data-part="atom.action" data-does="save">Save and test</button> <button id="talk-test" hidden data-part="atom.action" data-does="run">Test the connection</button> <button id="talk-forget" hidden data-part="atom.action" data-does="delete">Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
         <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
         <label><input id="talk-keep" type="checkbox"> Keep what I say with the ride, in my account</label>
         <p class="hint">Only when you’re signed in, and never public. Whoever builds this app reads it there. It holds whatever the mic took for you, other people too. What sounds like it’s about your body stays on this phone, but some may slip through.</p>
-        <div class="icu-row"><button id="talk-check">Listening check</button></div>
+        <div class="icu-row"><button id="talk-check" data-part="atom.action" data-does="run">Listening check</button></div>
         <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>
         <p id="talk-check-state" class="hint" role="status" hidden></p>
         <ol id="talk-check-list" class="talk-check" aria-live="polite" hidden></ol>
@@ -613,7 +613,7 @@
       <summary>Ride with a friend</summary>
       <div id="link" class="link">
         <label class="link-name">Your name <input id="link-name" maxlength="12" autocomplete="nickname" placeholder="Rider"></label>
-        <div class="link-btns"><button id="link-host">Host a ride</button><button id="link-join">Join a ride</button><button id="link-off">Unlink</button></div>
+        <div class="link-btns"><button id="link-host" data-part="atom.action" data-does="open">Host a ride</button><button id="link-join" data-part="atom.action" data-does="open">Join a ride</button><button id="link-off" data-part="atom.action" data-does="run">Unlink</button></div>
         <p id="link-status" class="hint">Both phones need to be on the same Wi-Fi.</p>
       </div>
     </details>
@@ -626,9 +626,9 @@
       <figure id="ls-friend" class="ls-friend" hidden><div class="ls-friend-qr"></div><figcaption>Sam's phone (simulated)</figcaption></figure>
       <details class="ls-paste"><summary>No camera? Paste a code</summary>
         <textarea id="ls-code" rows="3" aria-label="Code from the other phone"></textarea>
-        <div class="link-btns"><button id="ls-use">Use this code</button><button id="ls-copy" hidden>Copy my code</button></div>
+        <div class="link-btns"><button id="ls-use" data-part="atom.action" data-does="save">Use this code</button><button id="ls-copy" hidden data-part="atom.action" data-does="send">Copy my code</button></div>
       </details>
-      <div class="link-btns"><button id="ls-scan" hidden>Scan their reply</button><button id="ls-close">Close</button></div>
+      <div class="link-btns"><button id="ls-scan" hidden data-part="atom.action" data-does="open">Scan their reply</button><button id="ls-close" data-part="atom.action" data-does="open">Close</button></div>
     </dialog>
 
     <details class="settings" data-in="build" data-fold="true">
