@@ -75,7 +75,7 @@ export async function both(cdp, here, base, shot = async () => {}) {
   const sent = await one(lap, (n) => shot(lap, n));
   must(sent.length === 3 && sent[0][0] === 'I keep thinking about the beans. How do you even move a bed of beans? Maybe the south side. Over to you.', `sent: ${JSON.stringify(sent)}`);
   must(/^\(They started talking/.test(sent[2].at(-1)) && /Wait, I meant the roses\.$/.test(sent[2].at(-1)) && !/beans/.test(sent[2].at(-1)), `after he cut in: ${JSON.stringify(sent[2])}`);
-  must(!/marks|coin/i.test(await text(lap)) || !/had/.test(await text(lap)), 'it shows which talk it was before he has judged');
+  must(!/This one|silences|words alone/.test(await text(lap)), 'it shows which talk it was before he has judged');
   await shot(lap, '3-judge');
   await lap.tap('#yes');
   await lap.waitFor(state('told'), 'which it was');

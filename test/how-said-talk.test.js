@@ -57,6 +57,11 @@ test('Q: Can I talk over it, and does it stop for itself? My words stop it; its 
   const b = floor();
   b.f.take(); b.f.speaks(); b.echo.said('Leave the beans where they are.');
   assert.equal(b.say('That’s not it at all'), 'cut');
+  const loud = floor();
+  loud.f.take(); loud.f.speaks();
+  for (const t of ['So the beans worry you, but the stones decide it.', 'Count the stones first.', 'What would make you leave the beans alone?']) loud.echo.said(t);
+  for (const t of ['so the beings worry you', 'but this tones to side it', 'Count this tones first', 'counter stones fursed', 'what would mate you lead the beans a loan']) assert.equal(loud.say(t), null, t);
+  for (const t of ['I was talking about the roses', 'that is not what I meant', 'but I already counted all of them', 'we have plenty of time for that', 'maybe I should ask my neighbor', 'no the roses by the door']) assert.equal(loud.say(t), 'cut', t);
   const late = floor();
   late.f.take(); late.f.speaks(); late.echo.said('See if they come back.'); late.f.quiet();
   late.c.t += 500; late.say('come back');
