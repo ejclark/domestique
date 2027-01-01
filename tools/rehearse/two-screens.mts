@@ -35,7 +35,7 @@ export const SCENES = {
   dies: { weeks: 5, warm: 'go', at: { '2:set': 'dead' }, sets: 6 }, // it has heard him, and hears nothing from then on; on the laptop he lifts with: { "laptop": true }
   resting: { weeks: 5, warm: 'go', at: { '1:rest': 'dead' }, sets: 6 },
   comesBack: { weeks: 5, warm: 'go', at: { '2:set': 'dead', '4:rest': 'back' }, sets: 9 },
-  light: { weeks: 5, warm: 'go', lifts: { 'db-bench': { weight: 45, reps: 9, guess: false, last: 'light' } }, at: { '1:rest': 'stay at 40' } }, // last time was a light day: back at 45, and they want 40 from now on
+  light: { weeks: 5, warm: 'go', lifts: { 'db-bench': { weight: 45, reps: 9, guess: false, last: 'light' } }, at: { '0:rest': 'stay at 40' } }, // last time was a light day: back at 45, and they want 40 from now on (after the first real set it would be about the row, which comes then)
   hushed: { weeks: 5, warm: 'go', at: { '2:set': 'long', '4:set': 'long' }, sets: 6 }, // nothing wrong: he takes two minutes over a set and says nothing
 };
 
