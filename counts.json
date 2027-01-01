@@ -1,0 +1,36 @@
+[
+ {
+  "name": "side-workout-after-4-laptop",
+  "words": 56,
+  "smallest": 22,
+  "small": [
+   "Progress",
+   "Body map",
+   "Plan"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 26,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Hips Do it today 29 min Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Hip thrust 3 10 25 lb One-leg calf raise 2 13 20 lb Reverse lunge 2 10 10 lb each Reverse crunch 2 12 no weight Single-leg RDL 2 11 15 lb",
+  "errors": []
+ },
+ {
+  "name": "side-workout-after-4-phone",
+  "words": 56,
+  "smallest": 13,
+  "small": [
+   "Mon",
+   "Tue",
+   "Wed"
+  ],
+  "wraps": [],
+  "out": [],
+  "press": 26,
+  "low": [],
+  "scroll": false,
+  "text": "Progress Body map Plan Hips Do it today 29 min Mon Bench Tue Thighs Wed Rest Thu Incline Fri Hips Sat Rest Sun Rest Hip thrust 3 10 25 lb One-leg calf raise 2 13 20 lb Reverse lunge 2 10 10 lb each Reverse crunch 2 12 no weight Single-leg RDL 2 11 15 lb",
+  "errors": []
+ }
+]
