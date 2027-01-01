@@ -113,6 +113,7 @@ export const liftHoldsScenario = {
     const now = async (mouse) => { const a = await p.evaluate(`window.__pairs.all().find((b) => b.dataset.by === '1')?.dataset.again ?? ''`), [where, id] = a.split(' '); if (!id) return no(false, 'no pair before the first set'); await pair(where, id, mouse); };
     await size(412, 785, true); await fresh(); await pair('day', 'db-bench', false); await fresh(); await begin(); await now(false);
     await size(1512, 860, false); await fresh(); await begin(); await now(true);
+    await p.evaluate(`document.getElementById('done').click()`); await p.waitFor(`window.__pairs.all().some((b) => b.dataset.again.startsWith('under '))`, 'the weight under the name, in a set', 20000); await wait(300); await now(true);
     if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: bad });
     return { held };
   },

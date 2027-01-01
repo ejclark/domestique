@@ -310,8 +310,11 @@ export function drawUnder(step, cue = '', left = '', aim = null) {
   what.hidden = !step;
   said.hidden = !step || !cue;
   if (!step) return;
-  const words = underName(step), [less, more] = byStep(shortName(step), aim);
-  show(what, `${words.join('|')}|${stepKey(aim)}`, () => [...words.map((w) => el('span', '', w)), ...(less ? [el('span', 'st-next-lb', el('small', '', step.kind === 'warmup' ? 'then' : 'next set'), less, el('b', '', String(aim.weight)), more)] : [])]); // a set under way keeps its weight: this is the one after it
+  const words = underName(step), next = () => {
+    const [less, more] = byStep(shortName(step), aim, 'under', 'lbs-under');
+    return less ? [el('span', 'st-next-lb', el('small', '', step.kind === 'warmup' ? 'then' : 'next set'), less, Object.assign(el('b', '', String(aim.weight)), { id: 'lbs-under' }), more)] : [];
+  };
+  show(what, `${words.join('|')}|${stepKey(aim)}`, () => [...words.map((w) => el('span', '', w)), ...next()]); // a set under way keeps its weight: this is the one after it
   show(said, cue, () => [cue]);
 }
 
