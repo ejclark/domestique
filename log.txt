@@ -1,0 +1,17 @@
+ok  seen: a line heard twice
+ok  seen: a line nobody hears
+ok  seen: a line that says something else than is heard
+ok  seen: a live region on the line too
+ok  seen: a line that stays unseen
+ok  seen: in a box, handed over outside of it
+ok  seen: the wrong words
+ok  seen: a note that lies over Pause
+ok  seen: a second note beside the first
+ok  seen: a note that pushes Pause off the screen
+ok  quiet: a reading that moves, marked as quiet
+ok  quiet: larger letters
+ok  seen: a count that is wrong
+ok  quiet: other words elsewhere
+11 faults and 3 harmless changes, 0 wrong
+(node:2456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
