@@ -10,6 +10,7 @@
  *   why       [{ icon, text }]: its own reasons, facts only
  *   pic       { body?, first?, wide?, cap? }: SVG strings (draw.js places them) and a caption for wide
  *   go        { label, href }: the one thing to press. Only an item with go can lead
+ *   other     { label, href }: what they can press in its place, drawn quieter; or null
  *   short     its name in a tight spot (the foot of one thing); name when left out
  *   done      finished today; past: over before the day began, in words ("last night"), or false; busy: takes the time, nothing to press
  *   until     for busy: when it ends, in minutes after midnight, or null
@@ -50,7 +51,7 @@ export function dayOf(ctx, systems) {
       const out = s.items(ctx) ?? [];
       const good = out.filter(isItem);
       if (good.length < out.length) failed.push(s.id);
-      return good.map((x) => ({ when: null, min: null, sub: '', aim: '', why: [], pic: null, go: null, done: false, past: false, busy: false, lend: null, ...x }));
+      return good.map((x) => ({ when: null, min: null, sub: '', aim: '', why: [], pic: null, go: null, other: null, done: false, past: false, busy: false, lend: null, ...x }));
     } catch {
       failed.push(s.id);
       return [];

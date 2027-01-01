@@ -10,13 +10,13 @@ import { loadWeek, saveWeek, cleanWeek } from './week.js';
 import { rodeMinutes } from './ride.js';
 import { applyTheme } from '../theme.js';
 import { History } from '../history.js';
-import { PLAN_KEY } from '../start-steps.js';
+import { ridePick, keptWellness } from '../ride-pick.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
 import { setWears } from '../strength/wears.js';
 import { framed } from '../strength/stills.js';
-import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
+import { loadIcu, authHeader } from '../icu.js';
 import { parseWellness } from '../readiness.js';
 import { localDay as isoOf } from '../day.js';
 import { dayLabel } from '../format.js';
@@ -49,19 +49,9 @@ export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
     dow: (then.getDay() + 6) % 7, iso: isoOf(then.getTime()),
     week: loadWeek(storage), rides, rode, wellness,
     strength: { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions },
-    planKey: storage.getItem(PLAN_KEY),
+    pick: ridePick(storage, { wellness, now: nowMs }),
     coach: { mode: coach.mode, anchor: coach.anchors[coach.mode], own: ownNumbers(storage)[coach.mode] },
   };
-}
-
-/** The wellness days the ride page last read. */
-export function keptWellness(storage) {
-  try {
-    const kept = JSON.parse(storage.getItem(ICU_LAST));
-    return kept?.read?.wellness ?? kept?.good?.wellness ?? [];
-  } catch {
-    return [];
-  }
 }
 
 /** Last night's sleep, fresh from intervals.icu with the key saved on the ride page; null when it can't be read. */

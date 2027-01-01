@@ -7,7 +7,7 @@
  * early (rest now, start the next interval now): the pivot points.
  * Work steps can also be lifted or lowered as a whole (see difficulty.js).
  */
-import { hrShare, hrGuideCap } from './zones.js';
+import { hrShare, hrGuideCap, zoneIndex, POWER_ZONES } from './zones.js';
 
 /** Target ranges per step kind: power as a share of FTP, heart rate as a share of max. */
 export const TARGETS = {
@@ -72,6 +72,14 @@ export const PLANS = {
   vo2: { name: '5 × 3 min VO2', short: '5 × 3', type: 'vo2', blurb: 'Five 3-minute efforts in Z5, very hard.', steps: intervals(5, 180, 180) },
   anaerobic: { name: '10 × 30 s anaerobic', short: '10 × 30 s', type: 'anaerobic', blurb: 'Ten 30-second efforts in Z6, with 30 seconds easy between.', steps: aim(intervals(10, 30, 30), [1.21, 1.4], [0.82, 0.95]) },
 };
+
+/** A step's power zone index (0 is Z1), from the middle of its target, in whole percent as the zones are stated. */
+export const stepZone = (s) => {
+  const [lo, hi] = s.target ?? TARGETS[s.kind].power;
+  return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES);
+};
+/** The hardest zone a workout asks for, or -1 for one with no steps: its effort is the rider's. @param {Step[]} steps */
+export const topZone = (steps) => Math.max(-1, ...steps.map(stepZone));
 
 /** A workout's whole length in seconds. @param {Step[]} steps */
 export const planSec = (steps) => steps.reduce((t, s) => t + s.sec, 0);

@@ -5,7 +5,7 @@
  * stops of the tour they opened, for this visit (sessionStorage), so a ride they tried comes back ticked.
  */
 import { WEEK_KEY } from '../today/week.js';
-import { PLAN_KEY } from '../start-steps.js';
+import { pickRide } from '../ride-pick.js';
 import { ICU_LAST } from '../icu.js';
 import { KEY as LIFT_KEY, memoryStorage } from '../strength/store.js';
 import { seen } from './from.js';
@@ -34,7 +34,7 @@ export function exampleDay({ nowMs, stops = [] }) {
   const storage = memoryStorage();
   const put = (k, v) => storage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   put(WEEK_KEY, { set: true, ride: { days: [dow, (dow + 2) % 7], at: '17:30', weekend: '17:30' }, lift: { days: [dow, (dow + 1) % 7], at: '19:00', weekend: '19:00' }, work: { days: [], from: '', to: '', back: '' } });
-  put(PLAN_KEY, 'vo2');
+  pickRide(storage, 'vo2', now - DAY);
   put(K.coach, { mode: 'power', anchors: { power: 200, hr: 190 }, anchorsAt: { power: iso(now) } });
   put(ICU_LAST, { read: { wellness: Array.from({ length: 60 }, (_, i) => ({ day: iso(now - i * DAY), hrv: 58 + (i * 3) % 7, rhr: 52, sleepSecs: (7 + ((i * 5) % 9) / 10) * 3600 + (i ? 0 : 40 * MIN / 1000), sleepScore: 82 })) } });
   const back = now - 4 * MIN;

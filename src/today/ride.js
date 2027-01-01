@@ -1,7 +1,8 @@
-/** Riding: the workout last picked on the ride page, on a ride day, or what was ridden today. The ride page opens with it picked. */
+/** Riding: today's workout (ride-pick.js), on a ride day, or what was ridden today. The ride page opens with it picked. */
 import { PLANS, planSec, bandOf } from '../plan.js';
 import { profileBars } from '../start-steps.js';
 import { listTitle } from '../titles.js';
+import { otherRide } from '../ride-pick.js';
 import { barsSvg } from './bars.js';
 import { plannedOn, timeOn } from './week.js';
 
@@ -33,9 +34,9 @@ function lastRides(rides) {
 
 export const ride = {
   id: 'ride',
-  items({ rides, planKey, coach, week, dow, midnight, nowMs, minuteOf, ahead }) {
+  items({ rides, pick, coach, week, dow, midnight, nowMs, minuteOf, ahead }) {
     const base = { id: 'ride', icon: 'bike', name: 'Ride' };
-    const plan = PLANS[planKey] ?? PLANS.steady;
+    const plan = PLANS[pick.key];
     const min = plan.steps.length ? Math.round(planSec(plan.steps) / 60) : null;
     // A warm-up, a class and a cool-down are three kept rides and one ride today; a short test is kept too, but isn't today's ride
     const rode = ahead ? [] : (rides ?? []).filter((r) => r.id >= midnight && r.id <= nowMs);
@@ -50,7 +51,7 @@ export const ride = {
     const go = { label: 'Open ride', href: 'ride.html' };
     if (ahead) return [{ ...base, when, go }];
     const open = !plan.steps.length;
-    return [...did, { ...base, when, min, sub: plan.name, aim: aimText(plan, coach),
+    return [...did, { ...base, when, min, sub: pick.why ? `${plan.name}: ${pick.why}` : plan.name, other: pick.why ? otherRide(pick.picked) : null, aim: aimText(plan, coach),
       why: [{ icon: 'bike', text: plan.blurb }], pic: open ? lastRides(rides) : { wide: shapeSvg(plan) }, go }];
   },
 };

@@ -23,19 +23,20 @@
  */
 
 import { startLevel } from './carry.js';
-import { PLANS, TARGETS, planSec, quickSteps, bandOf } from './plan.js';
+import { PLANS, TARGETS, planSec, quickSteps, bandOf, stepZone, topZone } from './plan.js';
 import { hrPlanNote, unitOf } from './instructions.js';
 import { goPage } from './start-pages.js';
 import { plannedLoad, ENGINE } from './zone-style.js';
-import { POWER_ZONES, POWER_RPE, zoneIndex } from './zones.js';
+import { POWER_ZONES, POWER_RPE } from './zones.js';
 import { ownNumbers } from './preflight.js';
 import { stepColor } from './strip.js';
 import { isEased, loadComeback } from './comeback.js';
 import { phone } from './saved.js';
+import { ridePick, otherRide, takePick } from './ride-pick.js';
+import { action } from './kit/press/button.js';
 import { K } from './saved-keys.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-export const PLAN_KEY = K.plan;
 /** The answer a rider gave to the first question, kept so it's asked once. */
 export const ENTRY_KEY = K.entry;
 const DEVICE_KEYS = ['hr', 'power', 'speed'].map((k) => K.device + k); // sensor-ui.js deviceKey
@@ -103,17 +104,9 @@ const FEEL = ['easy', 'easy', 'moderate', 'hard', 'very hard', 'very hard', 'all
  */
 export function cardFeel(plan) {
   if (!plan.steps.length) return 'one steady effort';
-  const top = Math.max(...plan.steps.map((s) => {
-    const [lo, hi] = s.target ?? TARGETS[s.kind].power;
-    return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES); // whole percent, as the zones are stated
-  }));
+  const top = topZone(plan.steps);
   return FEEL[top] ?? FEEL[FEEL.length - 1];
 }
-/** A step's power zone index, from the middle of its target (whole percent, as the zones are stated). */
-const stepZone = (s) => {
-  const [lo, hi] = s.target ?? TARGETS[s.kind].power;
-  return zoneIndex(Math.round(((lo + hi) / 2) * 100) / 100, 1, POWER_ZONES);
-};
 /** Zone index of Z5 (VO2 max), from which a card counts its minutes. */
 const Z5 = 4;
 
@@ -128,7 +121,7 @@ const Z5 = 4;
  */
 export function cardMeasure(plan) {
   if (!plan.steps.length) return cardFeel(plan);
-  const top = Math.max(...plan.steps.map(stepZone));
+  const top = topZone(plan.steps);
   const head = `top Z${top + 1}, ${cardFeel(plan)}`;
   if (top < Z5) return head;
   const sec = plan.steps.filter((s) => stepZone(s) >= Z5).reduce((n, s) => n + s.sec, 0);
@@ -242,8 +235,10 @@ function picked() {
   const num = (id) => Number($(id)?.value);
   const ftp = num('ftp');
   const cb = loadComeback(phone);
+  const { key, picked: last, why } = ridePick(phone);
   return {
-    plan: PLANS[phone.getItem(PLAN_KEY)] ?? PLANS.steady,
+    plan: PLANS[key],
+    other: why && { ...otherRide(last), key: last, why },
     mode: $('coach-mode')?.value === 'power' ? 'power' : 'hr',
     ftp,
     maxHr: num('max-hr'),
@@ -251,7 +246,7 @@ function picked() {
     own: ownNumbers(phone),
     band: { low: $('band-low')?.value, high: $('band-high')?.value },
     eased: isEased(cb, ftp) ? cb.from : 0,
-    level: startLevel(phone, phone.getItem(PLAN_KEY) ?? ''),
+    level: startLevel(phone, key),
   };
 }
 
@@ -265,6 +260,8 @@ const guessedBox = () => {
 const knownDevice = (storage) => DEVICE_KEYS.some((k) => Boolean(storage.getItem(k)));
 
 function setupStart() {
+  const at = new URL(location.href);
+  if (at.searchParams.has('pick')) history.replaceState(history.state, '', at.pathname + takePick(phone, at.search) + at.hash); // from Today: used once, so a reload leaves a later pick alone
   renderCards();
   const key = $('wk-key');
   if (key) key.innerHTML = wordsKey();
@@ -282,6 +279,9 @@ function setupStart() {
     $('wk-target-from').textContent = t.from;
     Object.assign($('wk-target').dataset, { at: t.at });
     $('wk-target').setAttribute('href', `#${t.page}`);
+    const other = $('wk-other');
+    other.hidden = !now.other;
+    other.innerHTML = now.other ? `<p>Picked for today: ${now.other.why}</p>${action(now.other.label, { does: 'run', type: 'button', 'data-other': now.other.key })}` : '';
   };
   // The first question's second answer: keep it, and open the setup at the sensors
   const setUp = () => {
@@ -302,6 +302,10 @@ function setupStart() {
   const mirror = () => cards?.querySelectorAll('.wk-card').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.on === 'true')));
   if (cards) new MutationObserver(mirror).observe(cards, { attributes: true, subtree: true, attributeFilter: ['data-on'] });
   cards?.addEventListener('click', () => setTimeout(line, 0));
+  $('wk-other').addEventListener('click', (e) => {
+    const key = e.target.closest?.('[data-other]')?.dataset.other;
+    if (key) cards.querySelector(`[data-plan="${key}"]`).click(); // the same press as on its own card (workout.js)
+  });
   globalThis.addEventListener?.('ride-carry', line);
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');

@@ -13,6 +13,7 @@
 import { buzz } from './haptics.js';
 import { setupIcons } from './icons.js';
 import { phone } from './saved.js';
+import { ridePick } from './ride-pick.js';
 import { K } from './saved-keys.js';
 
 /** A reading older than this no longer counts as live. */
@@ -186,8 +187,6 @@ export function enoughToRide(states, mode) {
   return states[mode] === 'live' && CHECKS[mode]?.need === true && need.some((k) => states[k] !== 'live');
 }
 
-/** Where start-steps.js keeps the picked workout (its PLAN_KEY); 'steady' or none is a ride with no plan. */
-export const PICKED_PLAN_KEY = K.plan;
 
 /** Where coach-ui.js keeps the rider's settings, and its starting guesses. */
 const COACH_KEY = K.coach;
@@ -286,10 +285,10 @@ export function setupPreflight({ isRiding, onReady = () => {} }) {
     }
     last = st;
     const mode = $('coach-mode')?.value === 'power' ? 'power' : 'hr';
-    const pick = phone.getItem(PICKED_PLAN_KEY);
+    const pick = ridePick(phone).key;
     const r = readiness(st, { known: Object.keys(CHECKS).some((k) => phone.getItem(K.device + k)) });
     // what the ride coaches by, on its own line by the sensors (F-48)
-    const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: Boolean(pick) && pick !== 'steady' });
+    const note = coachNote(st, { mode, low: $('band-low')?.value, high: $('band-high')?.value, planned: pick !== 'steady' });
     const pfCoach = $('pf-coach');
     if (pfCoach) {
       pfCoach.textContent = document.body.dataset.sim === 'true' ? '' : note;

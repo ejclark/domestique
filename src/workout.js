@@ -38,11 +38,10 @@ import { effortWords } from './instructions.js';
 import { fading, FADE_LEFT_MS, FADING_SAID, headsUpName, roomLeft, learnedSaid, RecoveryWatch, halfwaySaid, midDue, LAST_MINUTE_SAID } from './arc.js';
 import { restCard, renderRest } from './rest-view.js';
 import { finishedWork, knownPlace, putBack } from './ride-place.js';
-import { K } from './saved-keys.js';
+import { ridePick, pickRide } from './ride-pick.js';
 
 
 const $ = (id) => document.getElementById(id);
-const KEY = K.plan;
 const OFFER_MS = 20000; // a choice stays up this long, then the plan carries on
 const HOT_CUE_AFTER = 8000; // a rest ridden hard this long gets called out
 const HOT_CUE_GAP = 45000;
@@ -137,11 +136,13 @@ export class Workout {
     this.tone = tone;
     this.onBand = onBand;
     this.storage = storage;
-    this.key = PLANS[storage.getItem(KEY)] ? storage.getItem(KEY) : 'steady';
+    this.key = ridePick(storage).key;
     this.plan = null;
     this.strip = $('plan-strip') ? new PlanStrip($('plan-strip')) : null;
     this.wire();
     this.showPicker();
+    // the night's sleep may come in while the page stands open; a ride under way keeps its workout
+    globalThis.addEventListener?.('domestique:read', () => { if (!this.coach) { this.key = ridePick(storage).key; this.showPicker(); } });
     globalThis.addEventListener?.('ride-view', () => this.renderStory(false, this.lastLive));
   }
 
@@ -150,7 +151,7 @@ export class Workout {
     document.querySelectorAll('[data-plan]').forEach((b) =>
       b.addEventListener('click', () => {
         this.key = b.dataset.plan;
-        this.storage.setItem(KEY, this.key);
+        pickRide(this.storage, this.key);
         this.showPicker();
         if (this.coach) this.start(this.coach, Date.now(), this.demo);
       }),
