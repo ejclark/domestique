@@ -4,6 +4,7 @@
  * manners as the ride's (talk-report-ui.js), with the last workout first.
  */
 import { reportText, tally } from './buddy-log.js';
+import { actionNode } from '../kit/press/button.js';
 import { saidNode, say } from '../kit/say/said.js';
 
 export const HOLDS = "It holds your words as they were heard, other people's if the microphone caught them, what I said, your sets, and how fast the figure came up. If you're signed in, it goes to your private account by itself when the workout is over, without what sounds like it's about your body and what Claude answered. Anywhere else, only when you tap. Deleting it here leaves the copy in your account, which goes with the account. Your key is never in it.";
@@ -32,9 +33,9 @@ export function mountReport(host, { log, env, sent = () => '', away = () => fals
   const text = () => reportText(log.workouts, { ...env(), now: Date.now() });
   const about = make('p', { className: 'st-sub' });
   const said = saidNode('', { class: 'st-sub' });
-  const copy = make('button', { type: 'button', className: 'st-ghost st-wide', textContent: 'Copy report' });
-  const share = make('button', { type: 'button', className: 'st-ghost', textContent: 'Share', hidden: !globalThis.navigator?.share });
-  const wipe = make('button', { type: 'button', className: 'st-ghost', textContent: WIPE });
+  const copy = actionNode('Copy report', { does: 'send', type: 'button', class: 'st-ghost st-wide' });
+  const share = actionNode('Share', { does: 'send', type: 'button', class: 'st-ghost', hidden: !globalThis.navigator?.share });
+  const wipe = actionNode(WIPE, { does: 'delete', type: 'button', class: 'st-ghost' });
   const box = make('textarea', { readOnly: true, rows: 8, className: 'st-report-text' });
   box.setAttribute('aria-label', 'The report');
   const read = make('details', {}, make('summary', { textContent: 'Read it first' }), box);

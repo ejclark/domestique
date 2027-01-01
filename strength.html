@@ -101,7 +101,7 @@
   <script type="module" src="src/home/follow.js"></script><!-- copies finished rides and lifts to the home online, once signed in (ADR 0067) -->
 </head>
 <body class="st-lift">
-  <button id="update-note" type="button" hidden>New version ready. Tap to update.</button>
+  <button id="update-note" type="button" hidden data-part="atom.action" data-does="run">New version ready. Tap to update.</button>
   <main>
     <!-- The gym buddy: where the mic stands, and the last thing heard or said. At the foot of the screen (strength.css),
          outside the screens, because it stays on after the workout while they say what should change -->
@@ -130,7 +130,7 @@
       <!-- Today, all of it on one screen of a laptop (render.js programView, lift-start.css): what it is, how long, what to get
            out and Start; beside it every lift. Seldom used things are rows under it -->
       <!-- A phone held upright (front.js, lift-phone-start.css): what the day is in one word, one line at most, and the way to all that stands under the lifts. Hidden from a screen reader where it says what the title below says -->
-      <div id="front" class="st-front"><button id="front-back" type="button" hidden><i class="st-mk" data-mark="back" aria-hidden="true"></i><span id="front-day"></span></button><button id="front-line" type="button" hidden></button><button id="front-plan" type="button" hidden>Plan<i class="st-mk" data-mark="next" aria-hidden="true"></i></button><button id="front-position" type="button" aria-label="Practice the position" hidden>Practice ›</button><p id="front-name" class="st-front-name" aria-hidden="true"></p><time id="front-date" class="st-front-date"></time></div>
+      <div id="front" class="st-front"><button id="front-back" type="button" hidden><i class="st-mk" data-mark="back" aria-hidden="true"></i><span id="front-day"></span></button><button id="front-line" type="button" hidden></button><button id="front-plan" type="button" hidden>Plan<i class="st-mk" data-mark="next" aria-hidden="true"></i></button><button id="front-position" type="button" aria-label="Practice the position" hidden data-part="atom.action" data-does="open">Practice ›</button><p id="front-name" class="st-front-name" aria-hidden="true"></p><time id="front-date" class="st-front-date"></time></div>
       <div class="st-now">
         <h1 id="today-title" class="st-today"></h1>
         <p id="today-did" class="st-did"></p>
@@ -145,9 +145,9 @@
         <!-- Another day's workout is on the screen: the way back to today's is the big button, and this one's own, #start, the quiet one under it (render.js `look`) -->
         <button id="look-back" class="st-primary st-look-back" type="button" hidden></button>
         <p id="boot-failed" class="st-boot" role="alert" hidden>A part of this page didn't load. Check the connection, then load it again. Your workouts are kept.</p>
-        <button id="start" class="st-primary st-huge" type="button" disabled>Getting ready</button><!-- main.js gives it its words and lets it go; until then the guard above has it -->
+        <button id="start" class="st-primary st-huge" type="button" disabled data-part="atom.action" data-does="run">Getting ready</button><!-- main.js gives it its words and lets it go; until then the guard above has it -->
         <button id="start-day" class="st-ghost" type="button" hidden></button>
-        <button id="day-more" class="st-ghost" type="button" aria-expanded="false">Plan and settings</button><!-- only on a laptop or a TV, where the rest waits behind it (strength-start.css) -->
+        <button id="day-more" class="st-ghost" type="button" aria-expanded="false" data-part="atom.action" data-does="open">Plan and settings</button><!-- only on a laptop or a TV, where the rest waits behind it (strength-start.css) -->
         <!-- The one note a week can carry: the plan changed, or a day was missed (week-plan.js) -->
         <div id="week-note" class="st-week-note" role="status" tabindex="-1" hidden><b id="note-title"></b><p id="note-sub"></p><div id="note-options" class="st-note-options"></div></div>
         <!-- The gym buddy (buddy-ui.js): on or off, and what is missing, always in words: right under Start, because it decides whether they need their hands -->
@@ -195,9 +195,9 @@
         <details id="why"><summary>Where these rules come from</summary><ul id="why-list" class="st-why"></ul></details>
         <div id="buddy-reports" class="st-report" hidden></div>
         <div class="st-below-go">
-          <button id="mark" class="st-ghost" type="button">Mark done</button>
-          <button id="gear-later" class="st-ghost" type="button" aria-controls="gear">Your gear: what the cards call each part</button>
-          <button id="show" class="st-ghost" type="button">Watch a 1-minute made-up workout</button>
+          <button id="mark" class="st-ghost" type="button" data-part="atom.action" data-does="save">Mark done</button>
+          <button id="gear-later" class="st-ghost" type="button" aria-controls="gear" data-part="atom.action" data-does="open">Your gear: what the cards call each part</button>
+          <button id="show" class="st-ghost" type="button" data-part="atom.action" data-does="run">Watch a 1-minute made-up workout</button>
         </div>
         <p id="last" class="st-sub"></p>
         <p class="st-sub"><a href="ride.html">Ride coach</a></p>
@@ -226,11 +226,11 @@
       </div>
       <div class="st-ways"><button id="sure-go" type="button"></button><button id="sure-stay" type="button"></button><button id="sure-out" type="button"></button></div>
     </div>
-    <div id="follow" class="st-follow" hidden><p id="follow-say" data-said></p><button id="follow-go" class="st-ghost" type="button">Show the plan</button></div><!-- the workout open on the phone, on this screen (second-screen.js) -->
+    <div id="follow" class="st-follow" hidden><p id="follow-say" data-said></p><button id="follow-go" class="st-ghost" type="button" data-part="atom.action" data-does="run">Show the plan</button></div><!-- the workout open on the phone, on this screen (second-screen.js) -->
     <section id="live" hidden>
       <!-- One screen, no scrolling (strength.css): how far along, the lift and its picture, two big numbers, how hard, one button.
            A rest has the clock on the left, what comes next on the right, and the figure between them with one line of text under it. Drawing: live-ui.js -->
-      <div class="st-bar"><button id="ways" class="st-ghost" type="button" aria-label="Back, or end the workout" aria-expanded="false"></button><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><i class="st-mk" data-mark="back" aria-hidden="true"></i>Back</button><p class="st-time"><i id="now" class="st-now"></i><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button">End workout</button></div>
+      <div class="st-bar"><button id="ways" class="st-ghost" type="button" aria-label="Back, or end the workout" aria-expanded="false"></button><button id="leave" class="st-ghost" type="button" aria-label="Back to today. The workout goes on" title="Back to today"><i class="st-mk" data-mark="back" aria-hidden="true"></i>Back</button><p class="st-time"><i id="now" class="st-now"></i><b id="left"></b><span id="progress"></span><span id="sets-done" class="st-off"></span></p><span id="demo-tag" class="st-tag" hidden>Made-up workout</span><button id="finish" class="st-ghost" type="button" data-part="atom.action" data-does="open">End workout</button></div>
       <div id="track" class="st-track" aria-hidden="true"></div>
       <p id="label" class="st-label"></p>
       <h2 id="exercise" class="st-exercise"></h2>
@@ -276,9 +276,9 @@
       <!-- One question over the moment: what hurts before the first lift, or a raise that is a lot (ask-ui.js) -->
       <div id="ask-box" class="st-ask-box" role="status" hidden></div>
       <!-- The count's own two, with a set's options -->
-      <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button">Start over</button><button id="count-off" type="button">Count off</button><button id="count-wait" type="button">Wait</button></div>
+      <div id="count-ctl" class="st-count-ctl" hidden><button id="count-again" type="button" data-part="atom.action" data-does="run">Start over</button><button id="count-off" type="button" data-part="atom.action" data-does="run">Count off</button><button id="count-wait" type="button" data-part="atom.action" data-does="run">Wait</button></div>
       <!-- The lift on screen, or the one resting for: its pictures, and out of it -->
-      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button">How to do it</button><button id="swap" type="button">Swap this lift</button><button id="lowers" type="button" hidden>Slow lowers</button><button id="drop" type="button">Skip this lift</button></div>
+      <div id="lift-ctl" class="st-lift-ctl" hidden><button id="how" type="button" data-part="atom.action" data-does="open">How to do it</button><button id="swap" type="button" data-part="atom.action" data-does="run">Swap this lift</button><button id="lowers" type="button" hidden data-part="atom.action" data-does="run">Slow lowers</button><button id="drop" type="button" data-part="atom.action" data-does="discard">Skip this lift</button></div>
       <div id="ask" class="st-ask" hidden>
         <p class="st-past-row"><b class="st-past">Last set</b> <span class="st-you">you did</span><span id="ask-did" class="st-ask-did"></span></p>
         <p id="question" class="st-q"></p>
@@ -286,8 +286,8 @@
         <p id="hint" class="st-sub"></p>
         <p id="logged" class="st-logged"></p>
         <div class="st-fix">
-          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more">+</button></span>
-          <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier">+</button></span>
+          <span class="st-adj"><button type="button" data-adj="reps" data-by="-1" aria-label="One rep fewer" data-part="atom.action" data-does="save">−</button><span class="st-cell"><b id="log-reps" class="st-n"></b><span class="st-u">reps</span></span><button type="button" data-adj="reps" data-by="1" aria-label="One rep more" data-part="atom.action" data-does="save">+</button></span>
+          <span id="fix-weight" class="st-adj"><button type="button" data-adj="weight" data-by="-1" aria-label="Lighter" data-part="atom.action" data-does="save">−</button><span class="st-cell"><b id="log-weight" class="st-n"></b><span id="log-unit" class="st-u">lb</span></span><button type="button" data-adj="weight" data-by="1" aria-label="Heavier" data-part="atom.action" data-does="save">+</button></span>
         </div>
         <div id="set-check" class="st-set-check"></div>
       </div>
@@ -295,10 +295,10 @@
       <button id="coach-said" class="st-said" type="button" hidden><span id="coach-said-text"></span><small>Tap to hear it again</small></button>
       <div id="load-pick" class="st-load-pick" hidden></div>
       <p id="answered" class="st-sub st-answered"></p>
-      <div id="rest-ctl" class="st-row" hidden><button id="options" type="button" aria-expanded="false" aria-controls="lift-ctl">Options</button><button id="more" type="button">Wait</button><button id="skip" type="button">Ready</button></div>
+      <div id="rest-ctl" class="st-row" hidden><button id="options" type="button" aria-expanded="false" aria-controls="lift-ctl" data-part="atom.action" data-does="open">Options</button><button id="more" type="button" data-part="atom.action" data-does="run">Wait</button><button id="skip" type="button" data-part="atom.action" data-does="run">Ready</button></div>
       <!-- "Options", said out loud: what else can be said, for a moment (hands-free.js) -->
       <div id="can-say" class="st-can-say" role="status" hidden></div>
-      <button id="done" class="st-primary st-done" type="button">Set done</button>
+      <button id="done" class="st-primary st-done" type="button" data-part="atom.action" data-does="save">Set done</button>
       <p id="voice-note" class="st-sub" data-said></p>
       <!-- The light from the clock's bar to the joint a step names (rest-wire.js): over everything, touched by nothing -->
       <canvas id="wire" class="st-wire" aria-hidden="true"></canvas>
@@ -306,14 +306,14 @@
 
     <!-- The week, a card a day (week-ui.js): also at strength.html#week. A tap on one puts it behind Start -->
     <section id="week-panel" class="st-sheet st-wks" role="dialog" aria-labelledby="week-title" hidden>
-      <div class="st-sheet-bar"><h1 id="week-title">This week</h1><p id="week-line"></p><button id="week-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="week-title">This week</h1><p id="week-line"></p><button id="week-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <div id="week" class="st-week"></div>
       <div class="st-wk-foot"><p id="week-rule" class="st-sub"></p><p id="week-change" class="st-sub"></p></div>
     </section><!-- /week-panel -->
 
     <!-- Plan settings (settings-ui.js): also at strength.html#settings. The next workout stands on top and changes with every choice -->
     <section id="settings-panel" class="st-sheet st-set" role="dialog" aria-labelledby="settings-title" hidden>
-      <div class="st-sheet-bar"><h1 id="settings-title">Plan settings</h1><p class="st-set-next" role="status"><span class="st-key">Your next workout</span><b id="settings-next"></b><span id="settings-counts"></span></p><button id="settings-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="settings-title">Plan settings</h1><p class="st-set-next" role="status"><span class="st-key">Your next workout</span><b id="settings-next"></b><span id="settings-counts"></span></p><button id="settings-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <div class="st-set-part">
         <h2 id="days-title">Days a week</h2>
         <div id="days" class="st-seg" role="radiogroup" aria-labelledby="days-title"></div>
@@ -354,14 +354,14 @@
 
     <!-- Asked once, before the first workout: what they usually lift, so nothing starts far too light (usual-ui.js) -->
     <section id="usual" class="st-sheet st-usual" role="dialog" aria-labelledby="usual-title" hidden>
-      <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="usual-title">What do you usually lift?</h1><button id="usual-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <p id="usual-sub"></p>
       <div id="usual-lifts"></div>
       <div class="st-sheet-foot"><button id="usual-light" type="button"></button><button id="usual-go" class="st-primary" type="button"></button></div>
     </section>
 
     <section id="body" class="st-sheet" role="dialog" aria-labelledby="body-title" hidden>
-      <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="body-title">Pick what to work</h1><button id="body-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <div class="st-bm-map">
         <div class="st-bm-side"><button id="body-shoulders" type="button">Shoulders</button><button id="body-arms" type="button">Arms</button><button id="body-core" type="button">Core</button></div>
         <div id="body-fig" class="st-bm-fig"></div>
@@ -374,12 +374,12 @@
     </section>
 
     <section id="progress-sheet" class="st-sheet st-pg" role="dialog" aria-labelledby="progress-title" hidden>
-      <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="progress-title">Your progress</h1><button id="progress-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <!-- the critics know this line only says wait: WAITING in tools/critic/critic.mjs, change both -->
       <p class="st-pg-wait">Reading your workouts</p>
       <div id="progress-body"></div>
       <div id="progress-work"></div>
-      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button">Add a reading</button><p id="tape-kept" class="st-sub" data-said></p></div>
+      <div id="tape-box"><h2>Tape</h2><div id="progress-tape"></div><button id="tape-open" type="button" data-part="atom.action" data-does="open">Add a reading</button><p id="tape-kept" class="st-sub" data-said></p></div>
       <div id="progress-lifts"></div>
       <div id="progress-more"></div>
       <details id="progress-last" hidden></details>
@@ -392,36 +392,36 @@
           <label><input id="tape-chest" type="number" inputmode="decimal" step="0.05" aria-label="Chest, inches"> in</label><p id="tape-chest-last" class="st-pg-last"></p></div>
         <p class="st-pg-rule">Snug, not tight. Same time of day each time. One of the two is fine.</p>
         <label class="st-pg-day">Day <input id="tape-day" type="date"></label>
-        <button id="tape-save" class="st-primary" type="button">Save reading</button>
+        <button id="tape-save" class="st-primary" type="button" data-part="atom.action" data-does="save">Save reading</button>
         <p id="tape-said" class="st-sub" data-said>Stays on this device.</p>
       </form>
     </section>
 
     <section id="tech" class="st-sheet" role="dialog" aria-labelledby="tech-title" hidden>
-      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-position" class="st-ghost" type="button" hidden>Practice the position</button><button id="tech-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="tech-title"></h1><button id="tech-position" class="st-ghost" type="button" hidden data-part="atom.action" data-does="open">Practice the position</button><button id="tech-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <p id="tech-bench" class="st-sub"></p>
       <div id="tech-cards" class="st-show"></div>
-      <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button">Back to the program</button></div>
+      <div class="st-sheet-foot"><button id="tech-done" class="st-primary st-wide" type="button" data-part="atom.action" data-does="open">Back to the program</button></div>
     </section>
 
     <!-- Getting into a lift and out again, before any reps (position-ui.js, strength-lesson.css). Nothing here is counted or saved -->
     <section id="position" class="st-pos" role="dialog" aria-labelledby="position-title" hidden>
-      <div class="st-pos-bar"><h1 id="position-title"></h1><button id="position-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-pos-bar"><h1 id="position-title"></h1><button id="position-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <div id="position-fig" class="st-pos-fig" aria-hidden="true"></div>
       <div class="st-pos-words" aria-live="polite"><p id="position-round" class="st-pos-round"></p><p id="position-say" class="st-pos-say"></p><p id="position-more" class="st-pos-more"></p></div>
       <div class="st-pos-ctl">
         <div id="position-steps" class="st-pos-steps" role="group" aria-label="The steps"></div>
-        <div class="st-pos-go"><button id="position-next" class="st-primary" type="button">Next</button><button id="position-again" class="st-ghost" type="button">Again</button><button id="position-part" class="st-ghost" type="button">Just the rep</button></div>
+        <div class="st-pos-go"><button id="position-next" class="st-primary" type="button" data-part="atom.action" data-does="run">Next</button><button id="position-again" class="st-ghost" type="button" data-part="atom.action" data-does="run">Again</button><button id="position-part" class="st-ghost" type="button" data-part="atom.action" data-does="open">Just the rep</button></div>
         <div class="st-pos-mic gears"><button id="position-mic" class="gear-sw st-mic" data-gear="mic" data-state="off" type="button"></button><span id="position-ears" data-said></span></div>
       </div>
     </section>
 
     <section id="gear" class="st-sheet" role="dialog" aria-labelledby="gear-title" hidden>
-      <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button">Close</button></div>
+      <div class="st-sheet-bar"><h1 id="gear-title">Your gear</h1><button id="gear-close" class="st-ghost" type="button" data-part="atom.action" data-does="open">Close</button></div>
       <p id="gear-meta" class="st-sub"></p>
       <div id="gear-cards" class="st-tech-cards" aria-label="Your gear, one card a piece"></div>
       <details><summary>The same in words</summary><ol id="gear-steps" class="st-tech-steps"></ol><p class="st-sub">Drawings are our own, not the makers' pictures.</p></details>
-      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button">Back to the program</button></div>
+      <div class="st-sheet-foot"><button id="gear-done" class="st-primary st-wide" type="button" data-part="atom.action" data-does="open">Back to the program</button></div>
     </section>
 
     <!-- What they lifted in pictures (lift-recap.css), one question, what is next, the way out, then their climb (strength-finish.css). Each lift today is folded at the foot (lift-finish.css) -->
@@ -435,9 +435,9 @@
       <div id="sum-open" class="st-open" hidden></div><!-- a set that ended too soon and never got its count: "10?" -->
       <div id="hard" class="st-hard" hidden></div><!-- one tap, one word, or none; the workout is saved before this shows -->
       <button id="sum-next" class="st-on-next" type="button"></button><!-- what comes next; a tap shows its lifts in the same pictures -->
-      <button id="again" class="st-primary st-huge" type="button">Done</button>
-      <button id="sum-copy" class="st-ghost" type="button" hidden>Copy report</button>
-      <button id="sum-under" class="st-ghost" type="button">Details ›</button>
+      <button id="again" class="st-primary st-huge" type="button" data-part="atom.action" data-does="open">Done</button>
+      <button id="sum-copy" class="st-ghost" type="button" hidden data-part="atom.action" data-does="send">Copy report</button>
+      <button id="sum-under" class="st-ghost" type="button" data-part="atom.action" data-does="open">Details ›</button>
       <p id="sum-not-said" class="st-not-said" data-said></p>
       <p id="sum-weights"></p><!-- the weights next time, in one line, in the end's own frame; "Each lift today" has them lift by lift -->
       <button id="sum-not" class="st-ghost st-wide" type="button" hidden></button><!-- "Don't count this workout" (not-counted.js): not pressed, it counts -->
@@ -459,7 +459,7 @@
         </div>
         <p id="sum-why" class="st-sub"></p>
       </details>
-      <button id="sum-progress" class="st-ghost st-wide" type="button">Your progress ›</button>
+      <button id="sum-progress" class="st-ghost st-wide" type="button" data-part="atom.action" data-does="open">Your progress ›</button>
     </section>
   </main>
   <p data-home hidden></p>

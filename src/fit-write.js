@@ -13,6 +13,7 @@
  */
 
 import { fitCrc } from './fit.js';
+import { localDay } from './day.js';
 
 const FIT_EPOCH_MS = 631065600000; // 1989-12-31T00:00:00Z
 const PROFILE_VERSION = 2132;
@@ -236,5 +237,5 @@ export function rideToFit({ samples, events = [], movingMs = null }) {
 export function fitName(startMs) {
   const d = new Date(startMs);
   const p = (n) => String(n).padStart(2, '0');
-  return `domestique-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.fit`;
+  return `domestique-${localDay(startMs)}-${p(d.getHours())}${p(d.getMinutes())}.fit`;
 }

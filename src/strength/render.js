@@ -22,7 +22,8 @@ import { showsOf } from './how-show.js';
 import { buildSteps, estimates, groups, restText, PAIR_MOVE } from './planner.js';
 import { DAYS, EASY, BONUS, blockStart, didDay, longAway, SPLITS, PHASES, MUSCLES, weekInfo, nextDay, weeklySets, fitMinutes, SHORT_MIN } from './program.js';
 import { EASE_WEEKS, buildUpLine, buildWeek, dayPlan, effortOf, isEased } from './build-up.js';
-import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, dayAt, liftDay, mondayOf, noonOf, isoOf, REASONS, DID, SKIP, WEEKDAYS, dowOf, nextSeven, sevenWith } from './week-plan.js';
+import { keepsDays, planWeek, nextUp, missedDay, missWords, missAnswer, whenWord, whoseDay, todayWord, longDay, REASONS, DID, SKIP, WEEKDAYS, nextSeven, sevenWith } from './week-plan.js';
+import { localDay, liftDay, dayAt, mondayOf, dowOf, noonOf } from '../day.js';
 import { sameLine, targetText, rirText, nextSetText, restWhy, minLeft, clock, weightText, startText } from './words.js';
 import { settingsScreen, weekScreen } from './week-view.js';
 import { GEAR_ROW, GEAR_ROW_SUB, GEAR_LATER } from './gear.js';
@@ -179,7 +180,7 @@ function guessLine(workout) {
 function weekNote(s, planned) {
   if (s.was) return { kind: 'plan', title: 'Your week is now four short days', sub: `${planned.at > s.now ? `It starts ${whenWord(planned.at, s.now).replace(/^To/, 'to')}. ` : ''}Upper body one day, legs the next. ${isEased(s) && buildWeek(s.then) <= EASE_WEEKS ? 'The first two weeks are lighter. ' : ''}Your weights came with you.`, options: [['ok', 'Sounds good'], ['back', `Back to ${s.was} days`]] };
   const miss = missedDay(s);
-  if (miss) return { kind: 'miss', day: isoOf(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID, SKIP] };
+  if (miss) return { kind: 'miss', day: localDay(miss.day), id: miss.id, at: miss.day, ...missWords(miss, s.now), options: [...REASONS, DID, SKIP] };
   const answer = missAnswer(s.misses ?? [], s.now);
   return answer ? { kind: 'answer', title: '', sub: answer, options: [] } : null;
 }
@@ -297,7 +298,7 @@ export function programView(s) {
     week,
     weekScreen: weekScreen({ week, counted, cells, sessions: s.sessions, now: s.now, planned, swapIn, workoutOf: sized, minutesOf, extras: [{ id: EASY, on: pick === EASY, minutes: minutesOf(easy) }, { id: BONUS, on: pick === BONUS, minutes: minutesOf(bonus) }] }),
     weekRow: `This week: ${week.map((d) => `${d.when} ${d.name}${d.done ? ' (done ✓)' : d.today ? ' (next up)' : ''}`).join(' · ')}`,
-    weekSub: `${counted}${s.sessions.some((x) => x.at >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${DAYS[today].name} ${dueToday ? 'today' : planned ? nextWhen.trim() : 'next'}`,
+    weekSub: `${counted}${s.sessions.some((x) => liftDay(x.at) >= since && x.dayId === EASY && didDay(x)) ? ', plus the easy day' : ''} · ${DAYS[today].name} ${dueToday ? 'today' : planned ? nextWhen.trim() : 'next'}`,
     settingsRow: `Plan settings: ${s.days} days a week · ${phase.name} · ${s.short ? `shorter workouts, about ${shortMin} min` : `full workouts, about ${minutesOf(full)} min`} · supersets ${s.superset ? 'on' : 'off'}`,
     settingsSub: `${s.days} days · ${phase.name}${s.short ? ' · shorter' : ''}${s.superset ? ' · supersets' : ''}`,
     seven: week7, // today and the six days after it, for every screen that shows them

@@ -3,7 +3,8 @@
  * address of its own, strength.html#progress, so it can be bookmarked and the phone's Back closes it. Adding a tape reading
  * takes the whole sheet (#measure): the tape is in one hand, so where it goes is seen before the box is.
  */
-import { progressView, progressRow, isSame, dayOf, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { progressView, progressRow, isSame, dayWords, SETS_AIM, STALL, LINE } from './finish-line.js';
+import { localDay } from '../day.js';
 import { anyNotCounted, drawLast } from './not-counted-ui.js';
 import { readBody, saveTape, tapeFault } from './body-log.js';
 import { sourceFor } from './sources.js';
@@ -11,6 +12,7 @@ import { weightText } from './words.js';
 import { EASE_WEEKS, buildWeek, isEased } from './build-up.js';
 import { tapeSvg } from './body-map.js';
 import { go, here, leave, onPlace, stateHere } from './places.js';
+import { actionNode } from '../kit/press/button.js';
 import { say } from '../kit/say/said.js';
 
 export const HASH = '#progress';
@@ -134,8 +136,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   function drawWork(v) {
     const w = v.workouts;
     const plan = w.plan && el('p', { className: 'st-pg-plan' }, w.plan);
-    const change = w.plan && el('button', { type: 'button', textContent: 'Change the plan' });
-    change?.addEventListener('click', () => go('#settings'));
+    const change = w.plan && actionNode('Change the plan', { does: 'open', type: 'button' }, () => go('#settings'));
     const during = w.now >= 0 && w.now < w.weeks.length;
     $('progress-work').replaceChildren(...[h2(during ? `Workouts, week ${w.now + 1} of ${w.weeks.length}` : 'Workouts'),
       el('p', { className: 'st-pg-count' }, el('b', { textContent: String(w.done) }), ` of ${w.goal} to reach`),
@@ -168,7 +169,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
   function save() {
     const typed = (id) => ($(id).value === '' ? null : Number($(id).value));
     const reading = { day: $('tape-day').value, arm: typed('tape-arm'), chest: typed('tape-chest') };
-    const fault = tapeFault(reading, dayOf(Date.now()));
+    const fault = tapeFault(reading, localDay(Date.now()));
     const kept = !fault && saveTape(storage, reading);
     const said = fault ?? (kept ? `Saved for ${dayWords(reading.day)}, on this device only.` : 'Not saved: this device has no room for it.');
     say($('tape-said'), said, { again: true });
@@ -189,7 +190,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     $('progress-title').textContent = measure ? 'Measure' : 'Your progress';
     $('progress-close').textContent = measure ? 'Back' : 'Close';
     if (measure) {
-      $('tape-day').value = dayOf(Date.now());
+      $('tape-day').value = localDay(Date.now());
       say($('tape-said'), 'Stays on this device.');
       $('tape-said').dataset.fault = 'false';
       say($('tape-kept'), '');
@@ -203,7 +204,7 @@ export function wireProgress({ store, rows, storage, canOpen, notCounted }) {
     for (const id of ['pick', 'body', 'tech', 'gear', 'summary']) $(id).hidden = true;
     $('progress-sheet').hidden = false;
     $('progress-sheet').dataset.reading = 'true'; // the saved workouts come a moment later: until then one line says so, not half a page that is pushed down (progress.css)
-    $('tape-day').value = $('tape-day').max = dayOf(Date.now());
+    $('tape-day').value = $('tape-day').max = localDay(Date.now());
     say($('tape-kept'), '');
     for (const part of ['arm', 'chest']) $(`tape-${part}-pic`).innerHTML = tapeSvg(part);
     globalThis.scrollTo?.(0, 0);

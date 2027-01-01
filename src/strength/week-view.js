@@ -6,7 +6,8 @@ import { EXERCISES, DEFAULT_KIT, KIT_PIECES } from './library.js';
 import { moveFor } from './technique.js';
 import { BONUS, DAYS, EASY, SPLITS } from './program.js';
 import { EASE_WEEKS } from './build-up.js';
-import { WEEKDAYS, dowOf, liftDay, whenWord } from './week-plan.js';
+import { WEEKDAYS, whenWord } from './week-plan.js';
+import { liftDay, dowOf } from '../day.js';
 import { workSets } from './planner.js';
 
 const upper = (t) => t[0].toUpperCase() + t.slice(1);

@@ -4,6 +4,7 @@
  */
 import { loadBests, saveBests, saveSteady } from '../summary.js';
 import { uncountRide } from '../ride-keep.js';
+import { localDay } from '../day.js';
 
 /** @param {Storage} storage @param {object} row @param {object|null} had what this device had of it @param {object[]} [kept] the sums of the other rides kept here */
 export function rideCame(storage, row, had, kept = []) {
@@ -13,5 +14,5 @@ export function rideCame(storage, row, had, kept = []) {
   if (counted) return;
   // a saved best with no ride behind it here is still a best: only ever raised
   saveBests(storage, (row.sum.bests ?? []).filter((b) => b.w > (loadBests(storage)[b.sec] ?? 0)));
-  if (row.sum.steady) saveSteady(storage, { zone: row.sum.steady.zone, drift: row.sum.steady.drift, minutes: row.sum.steady.minutes }, new Date(row.id).toISOString().slice(0, 10));
+  if (row.sum.steady) saveSteady(storage, { zone: row.sum.steady.zone, drift: row.sum.steady.drift, minutes: row.sum.steady.minutes }, localDay(row.id));
 }

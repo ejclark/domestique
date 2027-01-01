@@ -15,7 +15,8 @@ import { holdWakeLock, releaseWakeLock } from '../wake.js';
 import { BAR_CHECK, EFFORTS, EXERCISES, KIT_PIECES, RIR, nextWeight, prevWeight } from './library.js';
 import { buildSteps, checksGuess } from './planner.js';
 import { DAYS, dayFromQuery, nameNow } from './program.js';
-import { DID, keepsDays, liftDay, nextUp, noonOf } from './week-plan.js';
+import { DID, keepsDays, nextUp } from './week-plan.js';
+import { liftDay, noonOf } from '../day.js';
 import { Session } from './session.js';
 import { speechFor, finishLine, targetParts, fixedLine, clockAt, paceWord, offerSay, turned, LOCK_LINE } from './words.js';
 import { RepCount, LEAD, getInSec, figureSide, paceOf, WAIT_SEC, repSec } from './count.js';
@@ -109,6 +110,7 @@ import { savedPicks } from '../part-picks.js';
 import { setupUpdateNote } from '../update-note.js';
 import { phone, records } from '../saved.js';
 import { K } from '../saved-keys.js';
+import { actionNode } from '../kit/press/button.js';
 import { say as tell } from '../kit/say/said.js';
 
 /** Questions about how a lift is done, from the app's own notes: about the lift that is coming, or the one just done. */
@@ -329,7 +331,7 @@ function drawPick() {
   $('rules').replaceChildren(...[...vm.rules, vm.ceiling].map((r) => el('li', { textContent: r })));
   $('weekly').textContent = vm.weekly;
   const last = store.sessions[0];
-  $('last').textContent = last ? `Last: ${nameNow(last)}, ${dayLabel(last.at)}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min${last.spent ? ` (${last.spent.planned} planned)` : ''}`}.` : '';
+  $('last').textContent = last ? `Last: ${nameNow(last)}, ${dayLabel(liftDay(last.at))}${last.coached === false ? ' (marked done)' : `, ${last.setsDone} sets in ${last.minutes} min${last.spent ? ` (${last.spent.planned} planned)` : ''}`}.` : '';
   drawDoneBy();
   body.draw();
   progress.draw();
@@ -401,8 +403,7 @@ function drawNote() {
   $('note-title').textContent = note.title;
   $('note-sub').replaceChildren(note.sub, ...(note.way ? [el('a', { href: note.at ?? 'devices.html', textContent: note.way })] : []));
   $('note-options').replaceChildren(...note.options.map(([id, label]) => {
-    const b = el('button', { type: 'button', textContent: label });
-    b.addEventListener('click', () => {
+    return actionNode(label, { does: id === 'back' ? 'undo' : 'save', type: 'button' }, () => {
       if (id === DID[0]) markDone(note.id, note.at + 12 * 3600000);
       else if (note.kind === 'miss') store.addMiss(note.day, id);
       else if (id === 'back') store.setPrefs({ days: store.data.was });
@@ -410,7 +411,6 @@ function drawNote() {
       drawPick();
       $('week-note').focus?.({ preventScroll: true }); // the button tapped is gone
     });
-    return b;
   }));
 }
 
@@ -647,8 +647,7 @@ function drawEdit() {
       ex.load === 'body' ? null : num('weight', ex.load === 'band' ? 'Band (1 light, 2 heavy, 3 both)' : 'Weight (lb)', { step: 0.5 })].filter(Boolean));
     return row;
   });
-  const reset = el('button', { type: 'button', className: 'st-ghost', textContent: 'Back to the starting guesses for this day' });
-  reset.addEventListener('click', () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
+  const reset = actionNode('Back to the starting guesses for this day', { does: 'delete', type: 'button', class: 'st-ghost' }, () => { store.resetLifts(w.items.map((it) => it.ex)); drawPick(); });
   $('edit-body').replaceChildren(el('p', { className: 'st-sub', textContent: 'A lift keeps its numbers on every day it appears. The coach moves them on after each session.' }), ...rows, el('div', { className: 'st-edit-row' }, reset));
 }
 
@@ -1967,11 +1966,11 @@ function drawAnswers(options) {
   const key = counts ? `counts${at}` : row?.toldReps ? 'left' : 'all';
   if (host.dataset.key === key && host.childElementCount) return;
   host.dataset.key = key;
-  const way = (text, label, fn) => { const b = el('button', { type: 'button', textContent: text, ariaLabel: label }); b.addEventListener('click', fn); return b; };
+  const way = (text, label, fn) => actionNode(text, { does: 'save', type: 'button', named: label }, fn);
   if (counts) return host.replaceChildren(...likely(row.reps - 1, true).map((n) => way(String(n), `${n} reps`, () => { session.fix(at, { reps: n }); session.pending = at; answer(0); })));
   const [some, one] = SHORTS, can = !row?.toldReps && !row?.open && row?.reps > 2;
   host.replaceChildren(...options.map((o, n) => way(o, `${o} reps left`, () => answer(n))),
-    ...(can ? [way(some[1], 'Two or more short of the plan', () => { run.shortAt = at; draw(); }), way(one[1], 'One rep short of the plan', () => { session.cutBy(at, 1); answer(0); })] : [])); // drawn before the zero (strength.css)
+    ...(can ? [way(some[1], `${some[1]}: two or more short of the plan`, () => { run.shortAt = at; draw(); }), way(one[1], `${one[1]}: one rep short of the plan`, () => { session.cutBy(at, 1); answer(0); })] : [])); // drawn before the zero (strength.css)
 }
 
 function answer(n) {

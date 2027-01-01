@@ -45,10 +45,10 @@ test('an area worked today or yesterday is never the nudge, and says when it was
   assert.equal(see([extra('row', 3, 2)]).areas.back.worked, 'today');
 });
 
-test('today and yesterday go by the calendar, not by 24 hours', () => {
+test('today and yesterday go by the days of lifting, which end at 3 at night, not by 24 hours', () => {
   const at = (h, m, back) => new Date(2026, 11, 25 - back, h, m).getTime();
   const when = (t) => see([{ ...extra('row', 3, 0), at: t }]).areas.back.worked;
-  assert.deepEqual([at(0, 0, 0), at(8, 59, 0), at(23, 59, 1), at(0, 0, 1), at(23, 59, 2)].map(when), ['today', 'today', 'yesterday', 'yesterday', null]);
+  assert.deepEqual([at(3, 0, 0), at(8, 59, 0), at(2, 59, 0), at(23, 59, 1), at(3, 0, 1), at(2, 59, 1), at(23, 59, 2)].map(when), ['today', 'today', 'yesterday', 'yesterday', 'yesterday', null, null]);
   assert.equal(see([extra('ez-curl', 3, 20)]).areas.back.worked, null, 'curls are not a day of back work');
   assert.equal(see([extra('row', 3, 20)]).areas.arms.worked, null, 'helping with a row is not a day of arm work');
 });

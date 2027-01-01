@@ -176,6 +176,18 @@ test('the usual week: anything in, a whole week out; saved, read back, and hones
   assert.equal(drawWeek(WEEK).match(/data-kind=/g).length, 21);
 });
 
+test('the usual week asks for lifting days only where the answer is used: a plan with days of its own asks for the hour', () => {
+  const four = { [WEEK_KEY]: WEEK, [KEY]: { days: 4, daysAt: 1, startAt: at(0, 0, 21), planAt: at(0, 0, 21), sessions: [] } }, lifts = (kept, d) => read({ kept, now: at(7, 0, d) });
+  assert.equal(lifts(four, 22).planned, true); assert.equal(read().planned, false, 'three days a week: the usual week is where its days come from');
+  const html = drawWeek(WEEK, { planned: true });
+  assert.deepEqual([html.match(/data-kind="lift"/g), html.match(/data-kind=/g).length, /id="wk-lift-at"[^>]*value="06:30"/.test(html)], [null, 14, true]);
+  assert.match(html, /Your lifting plan has its own days\./);
+  for (const d of [21, 22, 23, 24, 25, 26, 27]) { // whatever was ticked before, Today says the same: that is why it isn't asked
+    const say = (days) => JSON.stringify(dayOf(lifts({ ...four, [WEEK_KEY]: { ...WEEK, lift: { ...WEEK.lift, days } } }, d), SYSTEMS).items.filter((x) => x.id.startsWith('lift')).map((x) => [x.name, x.when]));
+    assert.equal(say([]), say([0, 1, 2, 3, 4, 5, 6]), `Dec ${d}`);
+  }
+});
+
 test('opening the page writes nothing: rides, lifts and settings are only read', () => {
   const s = phone();
   s.setItem = () => assert.fail('wrote to the phone');
