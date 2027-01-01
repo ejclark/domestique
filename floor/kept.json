@@ -1,0 +1,563 @@
+{
+ "name": "floor",
+ "who": "cannot see the TV while lying down or bent over: hears only",
+ "minutes": 31.3,
+ "end": "the summary",
+ "stuck": false,
+ "taps": 0,
+ "sets": [
+  {
+   "k": 1,
+   "lift": "Squat",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 2,
+   "lift": "Squat",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 3,
+   "lift": "Squat",
+   "set": "set 3",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 0,
+   "left": 2
+  },
+  {
+   "k": 4,
+   "lift": "Bench press",
+   "set": "warm-up 1",
+   "asked": 8,
+   "sides": 1,
+   "did": 8,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 5,
+   "lift": "Bench press",
+   "set": "warm-up 2",
+   "asked": 5,
+   "sides": 1,
+   "did": 5,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 6,
+   "lift": "Bench press",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2,
+   "toldLeft": true
+  },
+  {
+   "k": 7,
+   "lift": "Bench press",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 8,
+   "lift": "Bench press",
+   "set": "set 3",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 35,
+   "left": 2
+  },
+  {
+   "k": 9,
+   "lift": "Row",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 2,
+   "did": 10,
+   "lb": 30,
+   "left": 2
+  },
+  {
+   "k": 10,
+   "lift": "Row",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 2,
+   "did": 10,
+   "lb": 30,
+   "left": 2
+  },
+  {
+   "k": 11,
+   "lift": "Incline press",
+   "set": "set 1",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2,
+   "told": true
+  },
+  {
+   "k": 12,
+   "lift": "Incline press",
+   "set": "set 2",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2
+  },
+  {
+   "k": 13,
+   "lift": "Incline press",
+   "set": "set 3",
+   "asked": 10,
+   "sides": 1,
+   "did": 10,
+   "lb": 25,
+   "left": 2
+  },
+  {
+   "k": 14,
+   "lift": "Curl",
+   "set": "set 1",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 8,
+   "left": 2
+  },
+  {
+   "k": 15,
+   "lift": "Curl",
+   "set": "set 2",
+   "asked": 13,
+   "sides": 1,
+   "did": 13,
+   "lb": 8,
+   "left": 2
+  }
+ ],
+ "notes": [],
+ "pauses": 0,
+ "wrote": [
+  {
+   "text": "(what hurts: kept out of the report)"
+  },
+  {
+   "text": "bench thirty five and rows forty"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "yes"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "2 left"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "yes"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "10"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "yes"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "ready"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "done"
+  },
+  {
+   "text": "yes"
+  }
+ ],
+ "heard": [
+  "(what hurts: kept out of the report)",
+  "bench thirty five and rows forty",
+  "ready",
+  "done",
+  "done",
+  "yes",
+  "done",
+  "ready",
+  "done",
+  "ready",
+  "done",
+  "ready",
+  "done",
+  "2 left",
+  "done",
+  "yes",
+  "done",
+  "ready",
+  "done",
+  "done",
+  "ready",
+  "done",
+  "10",
+  "done",
+  "yes",
+  "done",
+  "ready",
+  "done",
+  "done",
+  "yes"
+ ],
+ "time": {
+  "lift": 562,
+  "rest": 917,
+  "questions": 46,
+  "setUp": 0,
+  "countIn": 212,
+  "putDown": 87,
+  "end": 54
+ },
+ "saved": [
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 1,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798835466373,
+   "by": "count",
+   "go": 1798835407873
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 2,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798835559873,
+   "by": "count",
+   "go": 1798835501423
+  },
+  {
+   "kind": "work",
+   "ex": "bodyweight-squat",
+   "name": "Bodyweight squat",
+   "load": "body",
+   "set": 3,
+   "of": 3,
+   "reps": 13,
+   "weight": 0,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798835653373,
+   "by": "count",
+   "unsure": true,
+   "go": 1798835594923
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 2,
+   "reps": 8,
+   "weight": 17.5,
+   "rir": null,
+   "t": 1798835776123,
+   "by": "count",
+   "wait": 1798835653373,
+   "ready": 1798835731873,
+   "go": 1798835731873
+  },
+  {
+   "kind": "warmup",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 2,
+   "of": 2,
+   "reps": 5,
+   "weight": 25,
+   "rir": null,
+   "t": 1798835844123,
+   "by": "count",
+   "ready": 1798835809623,
+   "go": 1798835809623
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 1,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": 2,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798835930373,
+   "by": "count",
+   "ready": 1798835877623,
+   "go": 1798835877623,
+   "told": true
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 2,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798836055373,
+   "by": "count",
+   "go": 1798836005423
+  },
+  {
+   "kind": "work",
+   "ex": "db-bench",
+   "name": "Dumbbell bench press",
+   "load": "each",
+   "set": 3,
+   "of": 3,
+   "reps": 10,
+   "weight": 35,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798836179873,
+   "by": "count",
+   "unsure": true,
+   "go": 1798836130423
+  },
+  {
+   "kind": "work",
+   "ex": "row",
+   "name": "One-arm dumbbell row",
+   "load": "one",
+   "set": 1,
+   "of": 2,
+   "reps": 10,
+   "weight": 30,
+   "rir": null,
+   "t": 1798836359623,
+   "by": "count",
+   "wait": 1798836179873,
+   "ready": 1798836266123,
+   "go": 1798836266123
+  },
+  {
+   "kind": "work",
+   "ex": "row",
+   "name": "One-arm dumbbell row",
+   "load": "one",
+   "set": 2,
+   "of": 2,
+   "reps": 10,
+   "weight": 30,
+   "rir": null,
+   "t": 1798836533123,
+   "by": "count",
+   "go": 1798836439673
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 1,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798836662623,
+   "by": "count",
+   "wait": 1798836533123,
+   "ready": 1798836611623,
+   "go": 1798836611623,
+   "toldReps": true,
+   "told": true
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 2,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798836787123,
+   "by": "count",
+   "go": 1798836737673
+  },
+  {
+   "kind": "work",
+   "ex": "incline-press",
+   "name": "Incline dumbbell press",
+   "load": "each",
+   "set": 3,
+   "of": 3,
+   "reps": 10,
+   "weight": 25,
+   "rir": null,
+   "aim": [
+    1,
+    2
+   ],
+   "t": 1798836911623,
+   "by": "count",
+   "unsure": true,
+   "go": 1798836862173
+  },
+  {
+   "kind": "work",
+   "ex": "curl",
+   "name": "Dumbbell curl",
+   "load": "each",
+   "set": 1,
+   "of": 2,
+   "reps": 13,
+   "weight": 8,
+   "rir": null,
+   "t": 1798837048623,
+   "by": "count",
+   "wait": 1798836911623,
+   "ready": 1798836990123,
+   "go": 1798836990123
+  },
+  {
+   "kind": "work",
+   "ex": "curl",
+   "name": "Dumbbell curl",
+   "load": "each",
+   "set": 2,
+   "of": 2,
+   "reps": 13,
+   "weight": 8,
+   "rir": null,
+   "t": 1798837185123,
+   "by": "count",
+   "go": 1798837126673
+  }
+ ],
+ "files": 1,
+ "errors": []
+}
