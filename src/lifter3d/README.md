@@ -1,5 +1,9 @@
 # The 3D lifter: how to put a lift on it
 
+**What he is for:** someone looks at him and can copy the lift with good form. That is a first-class job of the app, and everything about him may change to do it better: his build, a muscle drawn larger while it works, the camera, the light, the gear in his hands from today's plan.
+**What works against it:** a body that stands for the user's own fitness. Then he is as clear a teacher as they are fit, and he is read as a score. How someone is getting on has a page made for it (`../strength/progress-ui.js`).
+**Judge a change by the goal:** is the form easier to copy? A fresh reader answers that from the picture alone: `node tools/critic/clip.mjs <clip> --ask "Could you copy this?"`
+
 One jointed body, one bench, one pair of dumbbells. A lift is **data**: where the hips, trunk, hands and feet are at a moment of the rep. The rig works out every joint, so a hand cannot slide and a foot cannot float.
 
 He is there to show proper form. He is muscular and toned because that shows it best, and may change wherever a change shows it better; he never stands for the user's own fitness (ADR 0096).
