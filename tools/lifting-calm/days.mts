@@ -23,8 +23,8 @@ export const STATES = {
 /** What the page would find in its storage: today's own page, drawn with the same lifter. */
 export const savedOf = (state: keyof typeof STATES) => ({ 'domestique:strength:v2': { days: 4, startAt: BEGAN, planAt: STATES[state].planAt, gearSeen: true, buddy: true, superset: true, lifts: {}, sessions: STATES[state].sessions } });
 
-export type Lift = { id: string, name: string, sets: string, n: string, unit: string, of: string };
-export type Day = { wd: string, id: string|null, word: string, name: string, state: string, today: boolean, minutes: number, lifts: Lift[] };
+export type Lift = { id: string, name: string, sets: string, n: string, unit: string, of: string, group: number };
+export type Day = { wd: string, id: string|null, word: string, name: string, state: string, today: boolean, minutes: number, lifts: Lift[], pairs: boolean };
 export type World = { days: Day[], today: number, extras: Day[] };
 const word = (id: string) => DAYS[id].name.split(' ')[0];
 
@@ -38,10 +38,10 @@ export function worldOf(state: keyof typeof STATES, pulled: string|null = null):
   const s = { days: 4, phase: 'build', superset: true, kit: DEFAULT_KIT, lifts: {}, sessions, startAt: BEGAN, planAt, now, left: null, misses: [] };
   const look = (pick: string|null) => programView({ ...s, pick });
   const dayOf = (wd: string, id: string|null, stands: string, today = false): Day => {
-    if (!id) return { wd, id, word: 'Rest', name: 'Rest day', state: stands, today, minutes: 0, lifts: [] };
-    const v = look(id), sized = new Map(v.today.groups.flatMap((g) => g.lifts).map((l) => [l.id, l.sets]));
-    return { wd, id, word: word(id), name: DAYS[id].name, state: stands, today, minutes: v.today.minutes,
-      lifts: liftRowsOf(v.workout).map((r) => ({ id: r.id, name: r.name, sets: sized.get(r.id) ?? r.sets, ...r.weight })) };
+    if (!id) return { wd, id, word: 'Rest', name: 'Rest day', state: stands, today, minutes: 0, lifts: [], pairs: false };
+    const v = look(id), sized = new Map<string, { sets: string, group: number }>(v.today.groups.flatMap((g, group) => g.lifts.map((l) => [l.id, { sets: l.sets, group }])));
+    return { wd, id, word: word(id), name: DAYS[id].name, state: stands, today, minutes: v.today.minutes, pairs: v.today.groups.some((g) => g.lifts.length > 1),
+      lifts: liftRowsOf(v.workout).map((r) => ({ id: r.id, name: r.name, ...(sized.get(r.id) ?? { sets: r.sets, group: 0 }), ...r.weight })) };
   };
   const day = liftDay(now), after = { ...s, now: now + 864e5, sessions: pulled ? [{ ...went(pulled, 1), at: now }, ...sessions] : sessions };
   const coming = look(null).seven.map((c, n) => ({ at: dayAt(day, n), id: c.id, state: c.state }));

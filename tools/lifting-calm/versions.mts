@@ -12,6 +12,7 @@ export type Version = 'side'|'stage';
 const pic = (id: string) => `<span class="rep" style="${repStyle(id)}"><img src="/${(repUrl(id) ?? '').split('/domestique/').pop()?.replace(/^.*?\/src\//, 'src/')}" alt=""></span>`;
 const TICK = '<svg class="tick" viewBox="0 0 16 16" role="img" aria-label="done"><path d="M3 8.5l3.4 3.4L13 4.8"/></svg>';
 
+const LONG: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 const lead = (d: Day) => d.lifts[0]?.id;
 /** One day of the week. The weekday always keeps its name: the mark round it says it is today's. */
 const dayCell = (d: Day, n: number, shown: number) => `<button class="day" data-day="${n}" data-today="${d.today}" data-free="${!d.id}" data-state="${d.state}" aria-pressed="${n === shown}" aria-label="${d.wd}${d.today ? ', today' : ''}: ${d.name}${d.state === 'done' ? ', done' : ''}"><span class="wd">${d.wd}</span><b class="what">${d.word}${d.state === 'done' ? TICK : ''}</b></button>`;
@@ -35,16 +36,17 @@ function act(w: World, n: number, pulled: string|null) {
 }
 /** A free or finished day: three workouts that can be pulled in, as pictures. */
 const pull = (w: World, d: Day) => `<div class="pull"><h2>${d.state === 'done' ? 'Want more?' : 'Add a workout'}</h2><ul>${w.extras.map((e) => `<li class="lift"><button class="open" data-pull="${e.id}" aria-label="Add ${e.name}, ${e.minutes} minutes">${pic(e.id === 'easy' ? 'row' : lead(e))}<span class="nm"><b>${e.word}</b><i>${e.minutes} min</i></span></button></li>`).join('')}</ul></div>`;
-const WAYS = `<nav class="ways">${['Progress', 'Body map', 'Plan'].map((x) => `<button>${x}</button>`).join('')}</nav>`;
+const WAYS = `<nav class="ways">${['Progress', 'Body', 'Gear', 'Plan'].map((x) => `<button>${x}</button>`).join('')}</nav>`;
 const LOGO = '<a class="logo" href="#" aria-label="Domestique"><svg viewBox="0 0 24 24"><path d="M10 5h9l-2 3H8zM7 10h9l-2 3H5zM4 15h9l-2 3H2z"/></svg></a>';
 
 /** The page with one day looked at. @param large on the stage: the lift that stands large @param line the one quiet line a first screen may have */
 export function view(v: Version, w: World, shown: number, { pulled = null, large = 0, line = '' }: { pulled?: string|null, large?: number, line?: string } = {}) {
   const d = w.days[shown], over = d.state === 'done' && d.today;
   const week = `<div class="week" role="group" aria-label="Your week">${w.days.map((x, n) => dayCell(x, n, shown)).join('')}</div>`;
-  const all = `<ol class="lifts" data-n="${d.lifts.length}">${d.lifts.map((l) => tile(l)).join('')}</ol>`;
+  const groups = [...new Set(d.lifts.map((l) => l.group))].map((g) => d.lifts.filter((l) => l.group === g)); // what is done together stands in one frame, and the frames follow one another
+  const all = d.pairs ? `<ol class="rounds" data-n="${groups.length}">${groups.map((g) => `<li><ol class="round">${g.map((l) => tile(l)).join('')}</ol></li>`).join('')}</ol>` : `<ol class="lifts" data-n="${d.lifts.length}">${d.lifts.map((l) => tile(l)).join('')}</ol>`;
   const one = () => `<div class="stage"><ol class="big">${tile(d.lifts[large])}</ol><ol class="others">${d.lifts.map((l, n) => small(l, n, n === large)).join('')}</ol></div>`;
-  return `<div class="top">${LOGO}${WAYS}</div><header><h1>${d.word}${d.state === 'done' ? ` ${TICK}` : ''}</h1>${act(w, shown, pulled)}${line && d.today ? `<button class="line">${line}</button>` : ''}</header>${week}${!d.id || over ? pull(w, d) : v === 'stage' ? one() : all}`;
+  return `<div class="top">${LOGO}${WAYS}</div><header><p class="whose">${d.today ? 'Today' : LONG[d.wd]}</p><h1>${d.word}${d.state === 'done' ? ` ${TICK}` : ''}</h1>${act(w, shown, pulled)}${line && d.today ? `<button class="line">${line}</button>` : ''}</header>${week}${!d.id || over ? pull(w, d) : v === 'stage' ? one() : all}`;
 }
 
 /** A whole page; every day, every lift and every workout pulled into today is in it, so a press works with no server. */

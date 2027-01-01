@@ -27,30 +27,33 @@ h2 { font: 700 calc(26 * var(--u)) / 1.2 var(--num); color: var(--strong); }
 .wd { font-size: calc(20 * var(--u)); color: var(--text); font-weight: 700; } .what { font: 700 calc(25 * var(--u)) / 1.1 var(--num); color: var(--strong); white-space: nowrap; }
 [data-free="true"] .what { color: var(--muted); font-weight: 500; }
 [data-today="true"] .wd { background: var(--strong); color: var(--bg); border-radius: 99px; padding: 0 0.6em; margin-left: -0.3em; }
+/* Whose workout it is */
+.whose { margin: 0; font-size: calc(24 * var(--u)); font-weight: 700; color: var(--text); }
+.rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(14 * var(--u)); min-height: 0; } .rounds > li { min-height: 0; border: 1px solid var(--rule); border-radius: calc(22 * var(--u)); padding: calc(5 * var(--u)); } .round { height: 100%; display: grid; grid-auto-rows: minmax(0, 1fr); gap: calc(5 * var(--u)); } .rounds > li:not(:has(.lift + .lift)) { border-color: transparent; }
 /* A lift: his picture, and on its foot the name, how often and the weight, always in the same places */
 .lifts, .pull ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(14 * var(--u)); min-height: 0; }
 .lift { position: relative; min-height: 0; border-radius: calc(20 * var(--u)); overflow: hidden; background: #0a0f19; }
-.open { display: block; } .lift .open { position: absolute; inset: 0; width: 100%; } .lift { --clear: calc(64 * var(--u)); }
+.open { display: block; } .lift .open { position: absolute; inset: 0; width: 100%; } .lift { --clear: calc(78 * var(--u)); }
 .rep { position: absolute; inset: calc(8 * var(--u)) 0 0; overflow: hidden; container-type: size; }
 /* the same frame as the page's own (lift-phone-start.css .st-rep): as large as the whole rep allows */
 .rep > img { --free: calc(100cqh - var(--clear, 0px)); --side: min((100cqw - 10px) / (var(--r) - var(--l)), (var(--free) - 10px) / (var(--low) - var(--t))); position: absolute; width: var(--side); height: var(--side); max-width: none;
   left: calc(50cqw - var(--side) * (var(--l) + var(--r)) / 2); top: calc(5px - var(--side) * var(--t) + max(0px, (var(--free) - 10px - var(--side) * (var(--b) - var(--t))) * 0.45));
   mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 94%, transparent); mask-composite: intersect; }
 .lift .open::after { content: ''; position: absolute; inset: 42% 0 0; background: linear-gradient(transparent, rgba(6, 10, 18, 0.95) 62%); }
-.nm { position: absolute; z-index: 1; left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: calc(62 * var(--u)); display: flex; justify-content: space-between; align-items: baseline; gap: 0.5em; white-space: nowrap; }
+.nm { position: absolute; z-index: 1; left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: calc(74 * var(--u)); display: flex; justify-content: space-between; align-items: baseline; gap: 0.5em; white-space: nowrap; }
 .nm b { font: 700 calc(27 * var(--u)) / 1.1 var(--num); color: var(--strong); } .nm i { font-size: calc(22 * var(--u)); } .pull .nm { bottom: calc(18 * var(--u)); } .pull .lift { --clear: calc(30 * var(--u)); }
 .lb { white-space: nowrap; color: var(--text); font-size: calc(22 * var(--u)); } .lb b { font: 700 calc(32 * var(--u)) / 1 var(--num); color: var(--strong); }
-.lift .lb { position: absolute; z-index: 2; left: calc(6 * var(--u)); right: calc(6 * var(--u)); bottom: calc(6 * var(--u)); display: flex; align-items: center; justify-content: space-between; } .lift .none { left: calc(18 * var(--u)); bottom: calc(18 * var(--u)); }
-.steps button { flex: none; width: calc(56 * var(--u)); height: calc(52 * var(--u)); text-align: center; font: 600 calc(30 * var(--u)) / 1 var(--num); color: var(--text); }
+.lift .lb { position: absolute; z-index: 2; left: calc(14 * var(--u)); right: calc(14 * var(--u)); bottom: calc(12 * var(--u)); display: flex; align-items: center; justify-content: start; gap: calc(14 * var(--u)); } .lift .none { left: calc(18 * var(--u)); bottom: calc(18 * var(--u)); }
+.steps button { flex: none; width: calc(56 * var(--u)); height: calc(52 * var(--u)); text-align: center; font: 600 calc(30 * var(--u)) / 1 var(--num); color: var(--strong); background: color-mix(in srgb, var(--text) 20%, var(--bg)); border-radius: calc(14 * var(--u)); }
 main:has(.line) .mic svg { stroke: var(--warn); } main:has(.line) .mic path { stroke: var(--warn); }
 .undo, .line { display: block; margin-top: calc(10 * var(--u)); min-height: calc(40 * var(--u)); font-size: calc(22 * var(--u)); color: var(--text); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: var(--rule); }
 .top { display: flex; align-items: center; justify-content: space-between; }
 
 @media (min-aspect-ratio: 1/1) {
   main { grid-template-columns: calc(372 * var(--u)) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
-  .top, header, .week { grid-column: 1; } .lifts, .pull, .stage { grid-column: 2; grid-row: 1 / 4; }
+  .top, header, .week { grid-column: 1; } .lifts, .rounds, .pull, .stage { grid-column: 2; grid-row: 1 / 4; }
   .ways { gap: calc(24 * var(--u)); } .ways button { font-size: calc(22 * var(--u)); }
-  header { margin-top: calc(14 * var(--u)); } .go { margin-top: calc(18 * var(--u)); }
+  header { margin-top: calc(4 * var(--u)); } .go { margin-top: calc(18 * var(--u)); }
   .week { grid-template-columns: 1fr; gap: 0; align-self: end; } .day { grid-template-columns: calc(84 * var(--u)) 1fr; align-items: baseline; min-height: calc(56 * var(--u)); } .wd { justify-self: start; font-size: calc(22 * var(--u)); } .what { font-size: calc(28 * var(--u)); }
   .lifts[data-n="5"] { grid-template-columns: repeat(6, 1fr); } .lifts[data-n="5"] .lift { grid-column: span 2; } .lifts[data-n="5"] .lift:nth-child(-n + 2) { grid-column: span 3; }
   .pull { align-self: center; } .pull ul { margin-top: calc(18 * var(--u)); } .pull .lift { aspect-ratio: 0.78; }
@@ -65,9 +68,11 @@ main:has(.line) .mic svg { stroke: var(--warn); } main:has(.line) .mic path { st
   .week { grid-row: 2; gap: 0; } .day { padding: calc(7 * var(--u)) 0; justify-items: center; gap: calc(3 * var(--u)); border-radius: calc(12 * var(--u)); min-height: calc(54 * var(--u)); } .wd { font-size: calc(13 * var(--u)); } [data-today="true"] .wd { margin: 0; } .what { font-size: calc(13.5 * var(--u)); letter-spacing: -0.02em; } .day { position: relative; } .day .tick { position: absolute; right: calc(1 * var(--u)); top: calc(9 * var(--u)); margin: 0; }
   header { display: contents; } main > *, header > * { grid-column: 1; } h1 { grid-row: 3; font-size: calc(46 * var(--u)); } .go { grid-row: 5; margin: 0; } .go > button:first-child { min-height: calc(62 * var(--u)); border-radius: calc(18 * var(--u)); padding: 0 calc(18 * var(--u)); } .go b { font-size: calc(26 * var(--u)); } .go i { font-size: calc(17 * var(--u)); } .ghost b { font-size: calc(21 * var(--u)); } .mic { width: calc(62 * var(--u)); border-radius: calc(18 * var(--u)); }
   .undo, .line { grid-row: 3; justify-self: end; align-self: center; font-size: calc(15 * var(--u)); margin: 0; max-width: calc(190 * var(--u)); text-align: right; }
+  .whose { grid-row: 3; align-self: start; display: none; }
+  .rounds { grid-row: 4; grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: minmax(0, 1fr); gap: calc(7 * var(--u)); } .rounds > li { padding: calc(3 * var(--u)); border-radius: calc(17 * var(--u)); } .round { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: calc(4 * var(--u)); } .ways { gap: calc(16 * var(--u)) !important; }
   .lifts { grid-row: 4; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); } .lifts[data-n="5"] .lift:last-child { grid-column: 1 / 3; } .lift { border-radius: calc(16 * var(--u)); } .lift { min-width: 0; --clear: calc(60 * var(--u)); } .pull .lift { --clear: 0px; } .pull .rep { left: 40%; top: 0; } .pull .open::after { display: none; } .pull .lift .nm { justify-content: start; } .pull .nm b { font-size: calc(24 * var(--u)); } .pull .nm i { font-size: calc(16 * var(--u)); }
-  .nm { left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(48 * var(--u)); } .nm b { font-size: calc(16.5 * var(--u)); letter-spacing: -0.02em; } .nm i { font-size: calc(13.5 * var(--u)); }
-  .lift .lb { left: calc(2 * var(--u)); right: calc(2 * var(--u)); bottom: 0; } .lift .none { left: calc(12 * var(--u)); bottom: calc(14 * var(--u)); } .lb { font-size: calc(14 * var(--u)); } .lb b { font-size: calc(23 * var(--u)); } .steps button { flex: none; width: calc(48 * var(--u)); height: calc(46 * var(--u)); font-size: calc(24 * var(--u)); }
+  .nm { left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(53 * var(--u)); } .nm b { font-size: calc(16.5 * var(--u)); letter-spacing: -0.02em; } .nm i { font-size: calc(13.5 * var(--u)); }
+  .lift .lb { left: calc(5 * var(--u)); right: calc(5 * var(--u)); bottom: calc(5 * var(--u)); justify-content: space-between; gap: 0; } .lift .none { left: calc(12 * var(--u)); bottom: calc(14 * var(--u)); } .lb { font-size: calc(14 * var(--u)); } .lb b { font-size: calc(23 * var(--u)); } .steps button { flex: none; width: calc(48 * var(--u)); height: calc(44 * var(--u)); border-radius: calc(12 * var(--u)); font-size: calc(24 * var(--u)); }
   .pull { grid-row: 4 / 6; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(8 * var(--u)); } .pull ul { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); } .pull .nm { bottom: calc(12 * var(--u)); } h2 { font-size: calc(18 * var(--u)); }
   .stage { grid-row: 4; display: grid; grid-template-rows: minmax(0, 1fr) calc(128 * var(--u)); gap: calc(8 * var(--u)); min-height: 0; } .big { display: grid; min-height: 0; } .big .nm b { font-size: calc(24 * var(--u)); } .others { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(5 * var(--u)); } .small .open { position: relative; width: 100%; height: 100%; border-radius: calc(10 * var(--u)); overflow: hidden; background: #0a0f19; } .small .open[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--strong); } .small .rep { inset: calc(4 * var(--u)) 0 calc(52 * var(--u)); } .small .nm { left: calc(4 * var(--u)); right: 0; bottom: calc(4 * var(--u)); display: grid; white-space: normal; gap: 0; } .small .nm b { font-size: calc(12.5 * var(--u)); } .small .nm i { font-size: calc(12 * var(--u)); }
 }
