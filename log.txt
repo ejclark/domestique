@@ -1,0 +1,6 @@
+9 kinds of piece in 1 looks: 4 from the library, 0 new on purpose, 5 not accounted for. Nothing new. 14.7 s
+pass  what is typed, set and picked is what is kept  64146 ms
+pass  every piece on every screen is accounted for  14688 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":91652,"results":[{"name":"what is typed, set and picked is what is kept","device":"pixel6","ok":true,"ms":64146,"detail":{"number":12,"pick":60,"switch":20,"field":8,"groups":5,"gone":["input[data-plan=\"recovery\"][name=\"wk\"][value=\"recovery\"]","input[data-plan=\"endurance\"][name=\"wk\"][value=\"endurance\"]","input[data-plan=\"tempo\"][name=\"wk\"][value=\"tempo\"]","input[data-plan=\"sweetspot\"][name=\"wk\"][value=\"sweetspot\"]","input[data-plan=\"vo2\"][name=\"wk\"][value=\"vo2\"]","input[data-plan=\"anaerobic\"][name=\"wk\"][value=\"anaerobic\"]","#ease"],"tick":10}},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":14688,"why":""}]}
+(node:2460) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
