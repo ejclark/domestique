@@ -36,6 +36,7 @@
  *   the hearing test, start to verdict   a trial page for one phone, its reader made up (tools/hear/walk.mjs, ADR 0119)
  *   two microphones, start to result   a trial page for one laptop, both made up (tools/hear/two-mics.mjs, ADR 0140)
  *   how you say it, from talk to marks   a trial page: a made-up talk, its words plain and marked (tools/hear/how-said.mjs, ADR 0144)
+ *   think out loud, to the one question   a trial page: he talks, a made-up Claude answers, he cuts in, and says whether it got him (tools/hear/talk.mjs, ADR 0146)
  *   signed in, back where it began     from each page with a way to sign in: that page again, and its spot says so (return.mjs)
  *   the big screen   the page left open on the TV: shown by hand, held still, his words kept, nothing from outside (big-screen.mjs)
  *   every lifting screen   each kind of moment of a workout at seven window sizes: a dozen words, nothing cut (lift-screens.mjs)
@@ -85,6 +86,7 @@ import { laptopScenario, looksScenario } from './laptop.mjs';
 import { hearScenario } from '../hear/walk.mjs';
 import { twoMicsScenario } from '../hear/two-mics.mjs';
 import { howSaidScenario } from '../hear/how-said.mjs';
+import { talkScenario } from '../hear/talk.mjs';
 import { liftsAcrossScenario } from './lifts-across.mjs';
 import { returnScenario } from './return.mjs';
 import { bigScreenScenario } from './big-screen.mjs';
@@ -1004,6 +1006,7 @@ export const SCENARIOS = [
   hearScenario,
   twoMicsScenario,
   howSaidScenario,
+  talkScenario,
   returnScenario,
   bigScreenScenario,
   liftFrameScenario,

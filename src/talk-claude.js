@@ -93,7 +93,7 @@ export function askRequest({ said, facts, history, open = false, starting = fals
 }
 
 /** Words a voice can read: no markdown, no dashes, units spelled out. @param {string} t */
-const spoken = (t) => t.replace(/[*_`#]+/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/(\d)\s?W\b/g, '$1 watts').replace(/\bbpm\b/g, 'beats').replace(/\s+/g, ' ').trim();
+export const spoken = (t) => t.replace(/[*_`#]+/g, '').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/(\d)\s?W\b/g, '$1 watts').replace(/\bbpm\b/g, 'beats').replace(/\s+/g, ' ').trim();
 
 /** A 200 answer as words to say, or why there are none. @param {object} json */
 export function readReply(json) {

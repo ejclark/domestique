@@ -59,6 +59,7 @@ const LIST = {
   homeWas: ['domestique:home-was', 'device', 'whose rides and lifts these are, once signed in'],
   homeOff: ['domestique:home-off', 'device', 'copying online switched off'],
   talkLog: ['ride-coach:talk-log', 'device', 'the coach’s report: what it heard and said'],
+  talkTrial: ['domestique:talk-trial', 'device', 'talks out loud with Claude: which had the marks, whether it got him, how long and what it cost; never a word of them'],
   // keys
   claude: ['ride-coach:claude', 'key', 'the rider’s own Claude key'],
   icu: ['ride-coach:icu', 'key', 'the rider’s intervals.icu key'],

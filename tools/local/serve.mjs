@@ -3,6 +3,7 @@
  * The lifting app on the owner's own machine, with the coach's thinking done by Claude Code on his plan (ADR 0075).
  *
  *   npm run gym                   serve it, open to this machine only, and follow this branch on GitHub
+ *   npm run talk                  only thinking out loud with Claude (how-said-talk.html, ADR 0146), on an address of its own
  *   node tools/local/serve.mjs    the same, without following; --day easy, --practice (saves nothing), --port 8765, --no-claude
  *
  * Three things are added to the page as it is served, and none is in the app: a mark that says the laptop answers for the
@@ -22,13 +23,18 @@ import { keepAwake } from './awake.mjs';
 import { createClaude, planEnv } from './claude.mjs';
 import { createKeeper } from './keep.mjs';
 import { coachReady } from './ready.mjs';
+import { ANSWER_MS as TALK_MS, SCHEMA as TALK_SCHEMA, SYSTEM as TALK_SYSTEM, readTurn as readTalkTurn, talkText } from './talk.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** Practice has its own, so its browser storage is its own too. */
 export const PRACTICE_PORT = 8766;
+/** And so has the talk, beside a gym that is open. */
+export const TALK_PORT = 8767;
 /** Never another by itself: what the browser saves belongs to the address, port and all. */
 export const PORT = 8765;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.bin': 'application/octet-stream', '.woff2': 'font/woff2' };
+/** The listeners' own files, 75 MB, are in no checkout: they come from the public site, where the same page has them from. */
+const EARS = { from: 'https://ejclark.github.io/domestique/', path: /^(?:two-mics\/)?voice\/[\w-]+(?:\.[\w-]+)*\.(onnx|txt|mjs|js|wasm)$/, types: { onnx: 'application/octet-stream', txt: 'text/plain; charset=utf-8', mjs: 'text/javascript; charset=utf-8', js: 'text/javascript; charset=utf-8', wasm: 'application/wasm' } };
 const MAX_BODY = 2_000_000; // a page's lifts, all of them
 /** The window of the public site that signs this laptop in (src/home/laptop.js, ADR 0104). Google knows no other address of ours. */
 export const DOOR = 'https://ejclark.github.io/domestique/devices.html#laptop';
@@ -49,7 +55,7 @@ export function appPath(url) {
 }
 
 /** This program as it is on the disk now. A running one keeps the code it began with, so after an update the two can differ. */
-const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs', 'awake.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
+const OWN = ['serve.mjs', 'keep.mjs', 'claude.mjs', 'awake.mjs', 'talk.mjs'].map((f) => new URL(`./${f}`, import.meta.url));
 const ownCode = () => OWN.map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
 const BEGAN = ownCode();
 
@@ -69,9 +75,10 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  *
  *   behind: an update changed this program since it was started, and the page says so (page.js)
  *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
+ *   talk: the same for how-said-talk.html, which then has the mark (ADR 0146); ears: where the listeners' files come from
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
-export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
+export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears = fetch, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {
   let version = 1;
   let changed = []; // since the server began: { v, path }
   const waiting = new Set();
@@ -100,6 +107,13 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       if (!turn || !ask) return json(res, 400, { error: 'request' });
       const { text: words, error, detail, parts } = await ask(turn);
       say(words ? `Coach answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Coach had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
+      return json(res, 200, words ? { text: words, parts } : { error, parts });
+    }
+    if (path === '/local/talk') {
+      const turn = readTalkTurn(j);
+      if (!turn || !talk) return json(res, 400, { error: 'request' });
+      const { text: words, error, detail, parts } = await talk(turn);
+      say(words ? `Claude answered in ${(parts.allMs / 1000).toFixed(1)} s` : `Claude had no answer: ${TROUBLE[error] ?? error}${detail ? `\n  Claude Code said: ${detail}` : ''}`);
       return json(res, 200, words ? { text: words, parts } : { error, parts });
     }
     if (path === '/local/keep') return json(res, 200, practice ? { kept: [], open: false } : await keeper.save(j));
@@ -148,6 +162,14 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
       res.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-store' });
       return res.end(await readFile(new URL('./page.js', import.meta.url)));
     }
+    const ear = new URL(req.url, 'http://localhost').pathname.slice(1).match(EARS.path);
+    if (ear && talk) {
+      const back = await ears(EARS.from + ear[0], { redirect: 'error' }).catch(() => null);
+      if (!back?.ok) { res.writeHead(502, { 'content-type': TYPES['.txt'] }); return res.end('No answer from the public site'); }
+      const bytes = Buffer.from(await back.arrayBuffer());
+      res.writeHead(200, { 'content-type': EARS.types[ear[1]], 'content-length': bytes.length, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin' });
+      return res.end(bytes);
+    }
     const path = appPath(req.url);
     let data = null;
     if (path) {
@@ -158,7 +180,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
     loaded.add(path);
     // every page, for all of them share one saved sign-in: Google signs people in on the public site only, so here there is no home or one by way of this server
     const where = path.endsWith('.html') ? `<script>globalThis.domestiqueHome = ${JSON.stringify(online ? { home: `http://localhost:${port}/local/home`, door: online.door, kinds: ['lift'], place: 'laptop' } : { home: null })};</script>` : '';
-    if (where && path !== 'strength.html') data = data.toString('utf8').replace('</head>', () => `${where}</head>`);
+    if (where && path !== 'strength.html') data = data.toString('utf8').replace('</head>', () => `${where}${talk && path === 'how-said-talk.html' ? `<meta name="coach-laptop" content="${mark}">` : ''}</head>`);
     if (path === 'strength.html') {
       // before any of the app's own code: what an earlier practice left goes, and a change in the middle of this one keeps it
       const fresh = practice ? `<script>if (localStorage.getItem('practice') !== '${mark}') { localStorage.clear(); sessionStorage.clear(); indexedDB.deleteDatabase('domestique-lifts'); localStorage.setItem('practice', '${mark}'); }</script><meta name="local-practice" content="yes">` : '';
@@ -197,6 +219,10 @@ export function createLocal({ root = ROOT, port = PORT, ask, keeper, mark = rand
 }
 
 /* ---------- from the command line ---------- */
+
+const STAYS = 'Leave this window open. Control and C stops it.';
+/** Only the talk: no lifts, no files kept, nothing of the gym. */
+const onlyTalk = (argv) => argv.includes('--talk');
 
 const TROUBLE = { key: "Claude Code isn't signed in. In another Terminal tab, run `claude auth login`, then ask the coach again. Nothing here needs restarting.", limit: 'your Claude plan has reached its limit for now', old: 'this Claude Code is too old. Run `claude update`, then start this again.', missing: '`claude` was not found in this window', slow: 'it took over 12 seconds', busy: 'Claude is busy', declined: 'Claude declined' };
 const run = promisify(execFile);
@@ -261,17 +287,17 @@ async function main(argv) {
     process.exit(1);
   }
   const has = (f) => argv.includes(f);
-  const port = Number(argv[argv.indexOf('--port') + 1]) || (has('--practice') ? PRACTICE_PORT : PORT);
+  const port = Number(argv[argv.indexOf('--port') + 1]) || (onlyTalk(argv) ? TALK_PORT : has('--practice') ? PRACTICE_PORT : PORT);
   const { WHERE } = await import('../../src/home/where.js');
   const words = pathToFileURL(join(ROOT, 'src/strength/buddy-claude.js')).href;
   const { MODEL } = await import('../../src/talk-claude.js');
   let mind = await import(words);
   let claude = null;
-  const begin = () => { claude?.close(); claude = createClaude({ system: mind.SYSTEM, schema: mind.SCHEMA, model: MODEL }); };
+  const begin = () => { claude?.close(); claude = createClaude(onlyTalk(argv) ? { system: TALK_SYSTEM, schema: TALK_SCHEMA, model: MODEL, answerMs: TALK_MS } : { system: mind.SYSTEM, schema: mind.SCHEMA, model: MODEL }); };
   if (!has('--no-claude')) begin();
   const dir = join(homedir(), 'Domestique lifts');
   let seen = 0;
-  const local = createLocal({ port, practice: has('--practice'), ask: claude && ((turn) => claude.ask(mind.turnText(turn))), keeper: createKeeper(dir), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
+  const local = createLocal({ port, practice: has('--practice'), ask: claude && !onlyTalk(argv) ? (turn) => claude.ask(mind.turnText(turn)) : null, talk: claude && onlyTalk(argv) ? (turn) => claude.ask(talkText(turn)) : null, keeper: createKeeper(dir), home: port === PORT ? { url: WHERE.home, door: DOOR } : null, say: (s) => console.log(s) });
   local.server.on('request', () => { seen = Date.now(); });
   try { await local.listen(); } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;
@@ -281,7 +307,7 @@ async function main(argv) {
   }
   let n = 0;
   watchFiles(local, ROOT, async (paths) => {
-    if (!claude || !paths.includes('src/strength/buddy-claude.js')) return;
+    if (!claude || onlyTalk(argv) || !paths.includes('src/strength/buddy-claude.js')) return;
     mind = await import(`${words}?v=${n += 1}`); // the coach's own words changed: the next answer uses them
     begin();
   });
@@ -297,8 +323,8 @@ async function main(argv) {
   }
   keepAwake(); // after any starting over, so there is only ever one
   const day = has('--day') ? argv[argv.indexOf('--day') + 1] : '';
-  const url = `http://localhost:${port}/strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`;
-  console.log(`\nLifting is at ${url}\nLeave this window open. Control and C stops it.${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
+  const url = `http://localhost:${port}/${onlyTalk(argv) ? 'how-said-talk.html' : `strength.html${/^\w+$/.test(day ?? '') ? `?day=${day}` : ''}`}`;
+  console.log(onlyTalk(argv) ? `\nThink out loud at ${url}\n${STAYS}\n` : `\nLifting is at ${url}\n${STAYS}${branch ? `\nChanges pushed to ${branch} come in by themselves.` : ''}\n${has('--practice') ? 'Practice: nothing is saved, and the next practice starts empty.' : `Every lift is also saved in: ${dir}`}\n`);
   const stop = () => { claude?.close(); process.exit(0); };
   process.on('SIGINT', stop).on('SIGTERM', stop);
   if (claude) {

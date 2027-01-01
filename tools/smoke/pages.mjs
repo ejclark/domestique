@@ -21,6 +21,7 @@ export const READY = {
   'hear.html': `document.documentElement.dataset.ready === 'hear'`,
   'two-mics.html': `document.documentElement.dataset.ready === 'two-mics'`,
   'how-said.html': `document.documentElement.dataset.ready === 'how-said'`,
+  'how-said-talk.html': `document.documentElement.dataset.ready === 'how-said-talk'`,
   'pulse.html': `/\\d/.test(document.getElementById('cadence-real').textContent)`,
 };
 

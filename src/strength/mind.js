@@ -39,14 +39,14 @@ export function createMind({ storage, mark = laptopMark(), fetchImpl = (...a) =>
   return { by: 'laptop', key: () => mark, ask: (_, turn) => askLaptop(mark, turn, fetchImpl) };
 }
 
-/** One turn, to the server this page came from. @returns {Promise<Answer>} */
-async function askLaptop(mark, turn, fetchImpl) {
+/** One turn, to the server this page came from. @param {{path?: string, ms?: number}} [o] another door of the same server, for how-said-talk.html (ADR 0146) @returns {Promise<Answer>} */
+export async function askLaptop(mark, turn, fetchImpl, { path = '/local/coach', ms = LAPTOP_MS } = {}) {
   try {
-    const res = await fetchImpl('/local/coach', {
+    const res = await fetchImpl(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-coach-laptop': mark },
       body: JSON.stringify(turn),
-      signal: AbortSignal.timeout(LAPTOP_MS),
+      signal: AbortSignal.timeout(ms),
     });
     const { text, error, parts } = await res.json();
     return { by: 'laptop', parts, ...(text ? { text } : { error: error ?? 'busy', why: LAPTOP_WHY[error] }) };
