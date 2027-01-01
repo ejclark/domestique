@@ -1,0 +1,11 @@
+the same page again with no signal: does not open
+a page opened in the gap: pass 7115 ms 
+the same page again with no signal: does not open
+a page opened in the gap: pass 6567 ms 
+the same page again with no signal: does not open
+a page opened in the gap: pass 6578 ms 
+the pause walk, in the gap: pass 14814 ms 
+met: true
+the pause walk, in the gap: pass 14517 ms 
+met: true
+the pause walk, as it is: pass 13546 ms 
