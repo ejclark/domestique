@@ -75,7 +75,7 @@ export class Floor {
     if (all.length < LETTERS) return w.filter((x) => its.includes(x)).length / w.length >= ALIKE ? '' : text;
     const wrong = misfits(all, its.join(''));
     let best = Infinity, cut = 0;
-    for (let k = 0, n = 0; k <= w.length; n += w[k]?.length ?? 0, k += 1) { const cost = wrong[n] + MISHEARD * (all.length - n); if (cost <= best) { best = cost; cut = k; } }
+    for (let k = 0, n = 0; k <= w.length; n += w[k]?.length ?? 0, k += 1) { const cost = k && n < LETTERS ? Infinity : wrong[n] + MISHEARD * (all.length - n); if (cost <= best) { best = cost; cut = k; } } // a few letters at its beginning fit anywhere: they are no echo
     const tail = raw.slice(cut);
     return tail.length >= ENOUGH || STOP.test(w.slice(cut).join(' ')) ? this.echo.strip(tail.join(' '), { over: true }) : '';
   }

@@ -64,6 +64,7 @@ test('Q: Can I talk over it, and does it stop for itself? My words stop it; its 
   for (const t of ['I was talking about the roses', 'that is not what I meant', 'but I already counted all of them', 'we have plenty of time for that', 'maybe I should ask my neighbor', 'no the roses by the door']) assert.equal(loud.say(t), 'cut', t);
   // as the real listener wrote it, look by look (Jan 1): its first look at an echo is often quite another sentence
   for (const looks of [['Turn with the sun.', 'Here are the stones first'], ['Here are the system.', 'Count the stones first']]) for (const t of looks) assert.equal(loud.say(t, { at: looks[1], done: false }), null, t);
+  for (const t of ['Wait, I meant the roses', 'Hold on, the roses', 'Stop']) { const w = floor(); w.f.take(); w.f.speaks(); w.echo.said('Then leave them for a week and look again on Friday, before you dig anything up at all.'); assert.equal(w.say(t, { done: false }), 'cut', `${t}: at the first look`); assert.equal(w.f.text, t); }
   const both = floor();
   both.f.take(); both.f.speaks(); both.echo.said('Put it where the evening sun falls, and plant nothing new until you have used it for a whole month and know which corner you like best.');
   const grows = ['Put it where it is.', 'Put it where the evening starts.', 'Put it where the evening sun falls, and it', 'Put it where the evening sun falls and play nothing', 'Put it where the evening sun falls and play nothing that is not', 'Put it where the evening sun falls and play nothing that is not what i meant'];
