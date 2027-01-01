@@ -52,7 +52,7 @@ globalThis.localStorage = { getItem: (k) => storage.get(k) ?? null, setItem: (k,
 globalThis.document = {
   getElementById: (id) => byId[id] ?? null,
   createElement: (t) => new El(t),
-  querySelectorAll: (sel) => extra.filter((e) => (sel === '[data-kit]' ? e.dataset.kit : e.dataset.adj)),
+  querySelectorAll: (sel) => { const adj = /^\[data-adj="(\w+)"\]$/.exec(sel)?.[1]; return extra.filter((e) => (sel === '[data-kit]' ? e.dataset.kit : adj ? e.dataset.adj === adj : e.dataset.adj)); },
   addEventListener: () => {},
   documentElement: { dataset: {} },
   body: { dataset: {} },

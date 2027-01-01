@@ -75,3 +75,46 @@ export const holdsScenario = {
     return { held: [...new Set(found)] };
   },
 };
+
+/** In-page: the pairs in sight on a lifting page, each by the name it keeps when it is drawn anew. */
+const PAIRS = `window.__pairs = {
+  all: () => [...document.querySelectorAll('[data-again]')].filter((b) => b.checkVisibility()),
+  of: (again) => { const b = window.__pairs.all().find((x) => x.dataset.again === again); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { x, y, w: r.width, h: r.height, free: b.contains(document.elementFromPoint(x, y)), by: Number(b.dataset.by), off: b.disabled, name: b.getAttribute('aria-label') }; },
+  lb: (again) => { const b = window.__pairs.all().find((x) => x.dataset.again === again) ?? window.__pairs.all().find((x) => x.dataset.again.startsWith(again.replace(/-?1$/, ''))), n = document.getElementById(b?.getAttribute('aria-controls')); return Number(/\\d+(\\.\\d+)?/.exec(n?.textContent ?? '')?.[0] ?? NaN); },
+  kit: (id) => [...(document.querySelector('select[data-aim="' + id + '"]')?.options ?? [])].map((o) => Number(o.value)),
+  asks: () => [...document.querySelectorAll('.st-lbs-ask, #ask-box')].some((e) => e.checkVisibility()),
+}`;
+
+export const liftHoldsScenario = {
+  name: 'the holds do what they say, on a lift: the weight runs, and stops at the finger, the kit and a question',
+  async run(p, base) {
+    const bad = [], held = [], no = (ok, why) => { if (!ok) bad.push(why); }, READY = `document.documentElement.dataset.ready === 'strength'`;
+    const size = async (width, height, mobile) => { await p.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile }); await p.send('Emulation.setTouchEmulationEnabled', { enabled: mobile }); };
+    const of = (a) => p.evaluate(`window.__pairs.of(${JSON.stringify(a)})`), lb = (a) => p.evaluate(`window.__pairs.lb(${JSON.stringify(a)})`);
+    /** Held for this long with a finger or a mouse, then let go or slid off: what the weight was, became and stayed. */
+    const hold = async (again, ms, mouse, slide) => {
+      const at = await of(again), was = await lb(again), send = (type, x, y) => (mouse ? p.send('Input.dispatchMouseEvent', { type: { down: 'mousePressed', move: 'mouseMoved', up: 'mouseReleased' }[type], x, y, button: 'left', buttons: type === 'up' ? 0 : 1, clickCount: 1 }) : p.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [{ x, y, id: 0 }] }));
+      if (!at?.free || at.off) return null;
+      await send('down', at.x, at.y); await wait(ms); if (slide) await send('move', at.x, at.y + at.h + 30); else await send('up', at.x, at.y);
+      await wait(350); const ran = await lb(again); await wait(900); const after = await lb(again); if (slide) await send('up', at.x, at.y + at.h + 30);
+      return { ...at, was, ran, after, asks: await p.evaluate('window.__pairs.asks()') };
+    };
+    const pair = async (where, id, mouse) => {
+      const [less, more] = [-1, 1].map((by) => `${where} ${id} ${by}`), say = (r) => `${r.was} became ${r.ran}`; p.doing = `${where}, ${id}`;
+      const tap = await hold(more, 40, mouse); if (!tap) return no(false, `${where}, ${id}: + is covered or can't be pressed`);
+      const one = tap.ran - tap.was; held.push(`${where} ${id}`);
+      no(one > 0 && /heavier/i.test(tap.name), `"${tap.name}" (${where}), tapped: ${say(tap)}`);
+      const up = await hold(more, 1700, mouse); if (up) { no(up.ran > up.was && (up.asks || up.ran - up.was >= 2 * one), `"${up.name}" (${where}), held: ${say(up)}`); no(up.after === up.ran, `"${up.name}" (${where}) runs on after the lift: ${up.ran} became ${up.after}`); }
+      const off = await hold(less, 700, mouse, true); no(off && off.ran < off.was && off.after === off.ran, `"${off?.name}" (${where}) runs on after the finger slid off: ${off?.ran} became ${off?.after}`);
+      const end = await hold(less, 9000, mouse), kit = await p.evaluate(`window.__pairs.kit(${JSON.stringify(id)})`); if (end) no(end.ran < end.was && (!kit.length || (kit.includes(end.ran) && end.ran === Math.min(...kit))), `"${end.name}" (${where}), held to the end: ${say(end)}, and the kit has ${kit.join(', ')}`);
+    };
+    const fresh = async () => { await p.go(`${base}strength.html`); await p.waitFor(READY, 'the lifting page'); await p.evaluate(`(async () => { localStorage.clear(); const { KEY } = await import('./src/strength/store.js'); localStorage.setItem(KEY, JSON.stringify({ days: 4, startAt: Date.now(), planAt: Date.now(), gearSeen: true, lifts: {}, sessions: [] })); })()`); await p.go(`${base}strength.html?day=u4a`); await p.waitFor(READY, 'the lifting page'); await wait(400); await p.evaluate(PAIRS); };
+    const begin = async () => { await p.evaluate(`document.getElementById('start').click()`); await p.waitFor(`(() => { [...document.querySelectorAll('#ask-box button, #usual-light')].find((b) => b.checkVisibility() && /^(No|Not sure)\\b/.test(b.textContent))?.click(); return document.getElementById('ask-box').hidden && !document.getElementById('live').hidden && window.__pairs.all().length > 0; })()`, 'the first set'); await wait(500); };
+    const now = async (mouse) => { const a = await p.evaluate(`window.__pairs.all().find((b) => b.dataset.by === '1')?.dataset.again ?? ''`), [where, id] = a.split(' '); if (!id) return no(false, 'no pair before the first set'); await pair(where, id, mouse); };
+    await size(412, 785, true); await fresh(); await pair('day', 'db-bench', false); await fresh(); await begin(); await now(false);
+    await size(1512, 860, false); await fresh(); await begin(); await now(true);
+    await p.evaluate(`document.getElementById('done').click()`); await p.waitFor(`window.__pairs.all().some((b) => b.dataset.again.startsWith('under '))`, 'the weight under the name, in a set', 20000); await wait(300); await now(true);
+    if (bad.length) throw Object.assign(new Error(bad.join('\n')), { found: bad });
+    return { held };
+  },
+};

@@ -18,6 +18,9 @@ that is turned off, a mouse's right button), the one that repeats five (those fi
 - **Nothing moves in look, or in feel for a finger.** The slack stays as it was: 40 px for the one that ends a ride, none for the one that repeats, because what runs on has to stop when the finger moves away. Two thumbs drumming on a
   step still count each. What is new: Space held on a step repeats like a finger, a page busy for over 0.1 s hears a lift before the next step, and a screen reader hears what Finish ends.
 
+- **Lifting's plus and minus repeat too**, slower (`READ`), because the number is read as it runs. Those screens draw the button anew at each step, so the press goes on with the one in its place (`again`), and ends at the kit's last weight,
+  at a question, and when nothing stands there any more. A question is never answered by a finger that is still down.
+
 ## Options weighed
 - Finding hand-timed presses by following the code from listener to timer: it misses a timer in another file, and needs a reader of our code. Naming the eleven places that hear a finger go down is shorter and has no such gap; it costs a line
   for a new drag.
