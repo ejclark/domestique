@@ -9,7 +9,7 @@
  *     its right end (rings.js). The pillar cards under it repeated all
  *     three, so Focus drops them; their trends live in the Trends view.
  *   - the ring carries its scale in watts or bpm, like a speedometer
- *     (ring.js setRingScale).
+ *     (ring.ts setRingScale).
  *   - a "?" opens a key that names each part beside a picture of it
  *     (gauge-key.js).
  *
@@ -21,7 +21,7 @@
 body[data-riding="true"][data-view="focus"] .tiles { grid-template-rows: minmax(0, 1fr); position: relative; }
 
 /*
- * Sizes come from the persona audit (tools/audit/run.mjs): a reading you
+ * Sizes come from the persona audit (tools/audit/run.mts): a reading you
  * act on mid-effort needs 16 arcmin capitals from 75 cm (32 px on a
  * Pixel 7a), one you check now and then 10 arcmin (20 px). The dial's SVG
  * units are about 1.57 px each at 412 px wide.

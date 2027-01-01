@@ -10,7 +10,7 @@ Holding Stop on the owner's Pixel 6 selected the button's words, Android cancell
 Android's own long-press handling, and the unit test for the fix reads the CSS instead of pressing anything.
 
 ## Decision
-- `tools/touch/run.mjs` drives Chrome on an Android 16 emulator and presses with `adb shell input`, which goes through Android
+- `tools/touch/run.mts` drives Chrome on an Android 16 emulator and presses with `adb shell input`, which goes through Android
   like a finger does. It holds Stop still and with a small roll, brushes it, slides off it onto Pause, holds and taps
   Pause, and holds the coach's strip; it fails when any words
   get selected or the button doesn't do its job.
@@ -33,4 +33,4 @@ Android's own long-press handling, and the unit test for the fix reads the CSS i
 - It covers one thumb on one button at a time: not sweat, gloves, two fingers or a phone on a shaking bar.
 - Its first runs also found the coach strip's button (`#talk-go`) selecting its words when held; fixed and in the check with
   the joined ride bar.
-- A new ride button needs a line in `tools/touch/press.mjs`.
+- A new ride button needs a line in `tools/touch/press.mts`.

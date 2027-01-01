@@ -28,7 +28,7 @@ export function isStructural({ files, body, parentTop }) {
   if (/^Structural:\s*no\b/im.test(body)) return false;
   if (/^Structural:\s*yes\b/im.test(body)) return true;
   const newTop = ({ status, path }) => status.startsWith('A') && (path.includes('/') || path.endsWith('.html')) && !parentTop.has(path.split('/')[0]);
-  return files.some((f) => /^\.github\/workflows\//.test(f.path) || /^src\/[^/]*state[^/]*\.js$/.test(f.path) || f.path === 'package.json' || newTop(f));
+  return files.some((f) => /^\.github\/workflows\//.test(f.path) || /^src\/[^/]*state[^/]*\.[jt]s$/.test(f.path) || f.path === 'package.json' || newTop(f));
 }
 
 /** The commit writes or updates an ADR, or names the one that covers it (`ADR: 0007`). */
@@ -115,7 +115,7 @@ for (const b of briefs) {
 if (report.reworkPct >= 15) flags.push(`rework ${report.reworkPct}% of ${subjects.length} commits (${reverts} reverts, ${fixes} fixes). Read them: what check would have caught each?`);
 if (phase.untagged > (phase.explore + phase.exploit)) flags.push(`${phase.untagged} of ${subjects.length} commits have no Phase: trailer; efficiency can't be judged.`);
 if (noAdr.length) flags.push(`${noAdr.length} structural commit(s) with no ADR (write or update one in docs/adr/, or add an ADR: NNNN trailer next time): ${noAdr.slice(0, 5).join('; ')}`);
-if (docsAgeDays > 14) flags.push(`Anthropic's docs last checked ${docsAgeDays} days ago: run node tools/kit/docs.mjs --changed, act on what moved, then --mark.`);
+if (docsAgeDays > 14) flags.push(`Anthropic's docs last checked ${docsAgeDays} days ago: run node tools/kit/docs.mts --changed, act on what moved, then --mark.`);
 
 console.log(`Kit check, last ${days} days at ${report.commit}`);
 for (const b of briefs) console.log(`  ${b.path.padEnd(42)} ${String(b.lines).padStart(4)} lines ${String(b.words).padStart(5)} words${b.growthPct ? `  ${b.growthPct > 0 ? '+' : ''}${b.growthPct}%` : ''}`);

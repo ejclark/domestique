@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/**
+ * Which expert lenses a change needs (ADR 0017), from the files it touches
+ * and the lines it adds, so the gate costs no tokens to decide. Lenses and
+ * their triggers: .claude/skills/review/lenses.json; checklists: lenses.md.
+ *
+ *   node tools/loop/reviewers.mts                  lenses for this branch vs origin/main, plus uncommitted work
+ *   node tools/loop/reviewers.mts --base HEAD~1    against another base
+ *   node tools/loop/reviewers.mts --files a,b [--created b]  for named files (no diff content); --created marks new ones
+ *   node tools/loop/reviewers.mts --show           also print the needed checklists
+ *   node tools/loop/reviewers.mts --json           the routing as JSON
+ *
+ * What a lens said goes in the pull request's own text; no log is kept (ADR 0117).
+ */
+import { readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { firstOf, ownLines, sit, spotCheck } from './bench.mts';
+
+const ROOT = new URL('../../', import.meta.url);
+const DIR = new URL('.claude/skills/review/', ROOT);
+
+/** The lens registry. */
+export function loadLenses(dir = DIR) {
+  return JSON.parse(readFileSync(new URL('lenses.json', dir), 'utf8'));
+}
+
+const any = (res, s) => (res || []).some((re) => new RegExp(re, 'i').test(s));
+const areaOf = (f) => (f.includes('/') ? f.split('/')[0] : f.endsWith('.md') ? 'docs-root' : 'site-root');
+
+/**
+ * Route a change to lenses.
+ * @param files changed paths, repo-relative
+ * @param added added lines (diff content), may be empty
+ * @param created the subset of files the change adds (pathsAdded, independentAdded)
+ * @returns
+ *   independent: the files that need a fresh reviewer (empty: the pusher walks it)
+ */
+export function route(files: string[], added: string[], registry: {lenses: Loose[], areaIgnore?: string[]}, created: string[] = []): Array<{id: string, name: string, why: string, files: string[], content: string[], independent: string[]}> {
+  // Tests, docs and ledgers ride along with most changes; they don't make a change cross-cutting.
+  const areas = new Set(files.map(areaOf).filter((a) => !(registry.areaIgnore || []).includes(a)));
+  const out = [];
+  for (const l of registry.lenses) {
+    const hit = [...new Set([...files.filter((f) => any(l.paths, f)), ...created.filter((f) => any(l.pathsAdded, f))])];
+    const content = (l.content || []).filter((re) => added.some((line) => new RegExp(re, 'i').test(line)));
+    const cross = l.crossAreas && areas.size >= l.crossAreas;
+    if (!hit.length && !content.length && !cross) continue;
+    const independent = [...new Set([...files.filter((f) => any(l.independent, f)), ...created.filter((f) => any(l.independentAdded, f))])];
+    out.push({ id: l.id, name: l.name, why: cross && !hit.length && !content.length ? `spans ${areas.size} areas` : l.why, files: hit, content, independent });
+  }
+  return out;
+}
+
+/** The `## <id>` section of lenses.md. */
+export function section(md, id) {
+  const m = md.split(/\n(?=## )/).find((b) => b.startsWith(`## ${id}\n`));
+  return m ? m.trim() : `## ${id}\n(no checklist written yet)`;
+}
+
+/** Plain text, one lens a line: id, who walks it, why, what triggered it. */
+export function text(routed) {
+  if (!routed.length) return 'Reviewers: none needed by rule for this change.';
+  const sat = routed.filter((r) => r.bench), need = routed.filter((r) => !r.bench);
+  const bench = sat.length ? [`On the bench for lifting, so skip your own walk: ${sat.map((r) => r.id).join(', ')} (tools/loop/bench.mts).`] : [];
+  if (!need.length) return ['Reviewers: nobody has to look at this change.', ...bench].join('\n');
+  return ['Reviewers this change needs (checklists: --show):',
+    ...need.map((r) => `- ${r.id} (${r.independent.length ? `independent: ${r.independent.slice(0, 3).join(', ')}` : 'walk it yourself'}): ${r.why}; ${[...r.files.slice(0, 4), ...r.content.map((c) => `adds /${c}/`)].join(', ')}${r.files.length > 4 ? ', ...' : ''}`), ...bench].join('\n');
+}
+
+function git(args) {
+  try { return execFileSync('git', args, { cwd: new URL(ROOT).pathname, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return ''; }
+}
+
+/** Changed files and added lines on this branch since base, plus uncommitted and untracked work. */
+export function diffOf(base = 'origin/main') {
+  const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').map((s) => s.trim()).filter(Boolean);
+  const names = [git(['diff', '--name-only', `${base}...HEAD`]), git(['diff', '--name-only', 'HEAD']), ...untracked].join('\n');
+  const files = [...new Set(names.split('\n').map((s) => s.trim()).filter(Boolean))];
+  const created = [...new Set([...git(['diff', '--name-only', '--diff-filter=A', `${base}...HEAD`]).split('\n'), ...git(['diff', '--name-only', '--diff-filter=A', '--cached']).split('\n'), ...untracked].map((s) => s.trim()).filter(Boolean))];
+  const patch = git(['diff', '-U0', `${base}...HEAD`]) + git(['diff', '-U0', 'HEAD']);
+  const added = patch.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
+  // New files have no diff yet: their whole text is added (small text files only).
+  for (const f of untracked) {
+    const p = new URL(f, ROOT);
+    try { if (statSync(p).size < 200_000) added.push(...readFileSync(p, 'utf8').split('\n')); } catch { /* unreadable: paths still route */ }
+  }
+  return { files, added, created };
+}
+
+function main(argv) {
+  const f: Loose = {};
+  for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) f[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
+  const registry = loadLenses();
+  const base = typeof f.base === 'string' ? f.base : 'origin/main';
+  const { files, added, created } = f.files
+    ? { files: String(f.files).split(','), added: [], created: typeof f.created === 'string' ? f.created.split(',') : [] }
+    : diffOf(base);
+  const key = f.files ? null : firstOf(base);
+  const routed = sit(route(files, added, registry, created), { files, lines: f.files ? [] : ownLines(files, base), key, lenses: registry.lenses });
+  if (f.json) return console.log(JSON.stringify({ files, reviewers: routed }, null, 2));
+  console.log([text(routed), ...spotCheck(files, key)].join('\n'));
+  if (f.show) {
+    const md = readFileSync(new URL('lenses.md', DIR), 'utf8');
+    for (const r of routed.filter((x) => !x.bench)) console.log(`\n${section(md, r.id)}`);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
+}

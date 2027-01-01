@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Which evals have gone stale? Reads registry.json, run.mjs's case list, the score logs and git; no tokens, a second.
+ * Which evals have gone stale? Reads registry.json, run.mts's case list, the score logs and git; no tokens, a second.
  *
  *   node .claude/skills/evals/scripts/stale.mjs [--json]
  *
@@ -17,7 +17,7 @@
  *   too-easy   costs tokens, and these tasks never failed in MIN_TRIES+ tries over MIN_COMMITS+ commits
  *   graduate   a code capability case at 100% in its last two recorded runs: make it a regression case
  * What it can't see: a guard path taken off a row, a check inside a case that got weaker, and the age of an eval
- * with `log: null`. Code suites' ids come from run.mjs itself, so an unwired suite counts as gone. Pure functions take values; only main() reads files and git.
+ * with `log: null`. Code suites' ids come from run.mts itself, so an unwired suite counts as gone. Pure functions take values; only main() reads files and git.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -116,7 +116,7 @@ async function main(argv) {
   for (const f of new Set(evals.map((e) => e.log?.file).filter(Boolean))) logs[f] = existsSync(join(ROOT, f)) ? parseLog(f, readFileSync(join(ROOT, f), 'utf8')) : [];
   const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
   const shallow = git('rev-parse', '--is-shallow-repository') === 'true';
-  const { SUITES } = await import('../../../../tools/evals/run.mjs');
+  const { SUITES } = await import('../../../../tools/evals/run.mts');
   const live = new Set([...(await Promise.all(Object.values(SUITES).map((f) => f()))).flat(), ...JSON.parse(readFileSync(join(ROOT, 'test/ux/tasks.json'), 'utf8')).tasks].map((c) => c.id));
   const everRows = [...new Set([...git('log', '--format=', '-p', '--', '.claude/skills/evals/registry.json').matchAll(/^[+-]\s*\{ "id": "([\w-]+)"/gm)].map((m) => m[1]))];
   const found = stale(evals, { logs, exists: (p) => existsSync(join(ROOT, p)), live, everRows, changedSince: (paths, at) => (paths.length ? Number(git('rev-list', '--count', `--since=${at.length === 10 ? `${at}T23:59:59Z` : at}`, 'HEAD', '--', ...paths)) : 0) });

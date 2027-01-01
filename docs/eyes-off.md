@@ -9,21 +9,21 @@ the coach **said** in the last 30 s, with the screen hidden? Idea P3, #9.
 - **Voice gap** (eyes-off fail, screen pass): a concrete gap for the voice stream (W4).
 
 ## How
-1. `node tools/eyes-off/render.mjs --out <dir> --batch 7` writes `batch-N.md`.
+1. `node tools/eyes-off/render.mts --out <dir> --batch 7` writes `batch-N.md`.
    Each prompt has the persona, one plain line on what the rider is doing
    (workout kind and coaching mode from the task's state; no screen numbers,
    no plan counts), the voice lines from the last 30 s with rough timing, and
    the question. A quiet coach reads `(the coach said nothing in the last 30 s)`.
    The batch head quotes the app's own promise about when it talks
-   (`src/why.js`), which a rider reads before the first ride.
+   (`src/why.ts`), which a rider reads before the first ride.
 2. Voice lines are never written by hand: they are what the app's Coach,
    Workout and Director speak on the same virtual ride the screen prompt is
-   built from (`tools/ux-eval/screens.mjs`, seed 7). The zone facts
+   built from (`tools/ux-eval/screens.mts`, seed 7). The zone facts
    aren't run here, and new bests are off, as in the default app.
 3. Give each batch to one fresh blind rider (`.claude/agents/blind-rider.md`;
    only the session with the Agent tool can start one). Join replies.
-4. `node tools/eyes-off/score.mjs answers.json` grades with the bank's own keys
-   (`tools/ux-eval/score.mjs`, unchanged), appends `method eyes-off` rows to
+4. `node tools/eyes-off/score.mts answers.json` grades with the bank's own keys
+   (`tools/ux-eval/score.mts`, unchanged), appends `method eyes-off` rows to
    `docs/eyes-off-scores.csv`, and prints each task's verdict against its
    latest blind screen row in `docs/ux-scores.csv`.
 

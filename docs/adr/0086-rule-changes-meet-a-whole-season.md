@@ -23,7 +23,7 @@ is built or how weeks are counted is run through it before and after, and the tw
   leave the same weights saved as the simulator does.
 
 ## Consequences
-- The page's wiring of a set (`answer`, `end`, `markDone` in `main.js`) is followed in `season.js`; when it changes, the
+- The page's wiring of a set (`answer`, `end`, `markDone` in `main.ts`) is followed in `season.ts`; when it changes, the
   two-week test fails and says so.
 - No number from a season is a gate. A share that moves is a reason to look, because some lean on guesses (`--shake` shows which).
 - Food, form, pain and voice are left out.

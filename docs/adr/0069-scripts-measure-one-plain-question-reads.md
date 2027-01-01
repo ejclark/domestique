@@ -31,12 +31,12 @@ it is worth, facts that explain each other standing apart, basics missing.
   new page or a screen laid out anew, once, with all its pictures together: starting a reader costs far more than a screen
   (about 140k tokens to start in our setup, about 2k a screen after that).
 - **The lens's lines stay** for the builder's own walk: free of a second session, and not tested here.
-- **Scripts stay** (`tools/layout/screen-checks.mjs`, `test/screens-today.test.js`): no tokens, about 20 s. They run after each release,
+- **Scripts stay** (`tools/layout/screen-checks.mts`, `test/screens-today.test.ts`): no tokens, about 20 s. They run after each release,
   into `CHECKS.txt` beside its pictures, and nightly as a test. Not in the release gate: there they pushed the tests past their
   five minutes and stopped a release.
   Low on the exam, but the ones kept found 10 of 34 practice catches and four faults on today's screens. `KNOWN` lists those
   four; only a new one is marked NEW, and fails the night. Two checks were cut after the exam (uneven rows, text running into a drawing), and off-centre
-  numbers stay with `check.mjs`, which already had them.
+  numbers stay with `check.mts`, which already had them.
 
 ## Options weighed
 - Keep the questions as a comment-only layer: same cost as the plain one for fewer finds.

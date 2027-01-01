@@ -16,7 +16,7 @@ and is across the room from the screen. And a set nobody finished ran on for an 
 
 ## Decision
 - `usual`: `{ at, weights }`, lb by lift. That lift starts at just that; its near ones as far from the program's start as it is, small muscles and single-leg
-  lifts 1.5 times at most (`LIKE`, `NEAR` in `program.js`, our own numbers). A press moves no pull. It goes before an older saved weight until the lift is done again. Saved lifts are never changed.
+  lifts 1.5 times at most (`LIKE`, `NEAR` in `program.ts`, our own numbers). A press moves no pull. It goes before an older saved weight until the lift is done again. Saved lifts are never changed.
 - A lift that is light on purpose (the easy day) moves only by its own number, stays as much lighter, and is never assumed to be near failure.
 - Warm-ups: half, then three quarters, once the work is over three times the day's one light set.
 - `effort`: `[low, high]` reps left. Someone who gives a weight is taken to stop at 1 to 2; anyone else keeps 2 to 3 and the question. Changed in words ("closer to failure") or in Plan settings.
@@ -39,14 +39,14 @@ and is across the room from the screen. And a set nobody finished ran on for an 
   The price: more raises, so more of them meet one that comes back (69 against 62 in 100; 4.8% of raises against 4.4%).
   Never off a set that ended stuck or in pain, whatever its reps, and only at the weight the wait was about (an independent reading, before release). At the heaviest
   dumbbell, or with body weight alone, a 0 still holds the next step.
-- On lifts face up or face down the count is spoken, every rep (`out-of-sight.js`): the screen can't be seen from there.
+- On lifts face up or face down the count is spoken, every rep (`out-of-sight.ts`): the screen can't be seen from there.
 - The coach is direct and dry: the number, the next thing, safety. A weight, a cue and an effort are said once, and nothing at the half minute.
 - The first two weeks take sets away, not weight or effort. "Go easy" before the start does the same for one day, and adds a rep left.
 - Six minutes past what the set or rest takes, with no tap and no word to the coach, the workout stands still (`view().still`): said once, carry on or finish.
   The gap comes off the workout's time and the times kept with the set (`away`, seconds).
 
 ## Consequences
-- The two new screens (`usual-ui.js`, `still-ui.js`) cover the page; the live screens only read `view().assumed` and `view().still`.
-- `test/acceptance/lift-usual.test.js`, `lift-effort.test.js`, `lift-season.test.js`, `lift-chaos.test.js` and the end of `lift-hunt.test.js` hold the rules.
+- The two new screens (`usual-ui.ts`, `still-ui.ts`) cover the page; the live screens only read `view().assumed` and `view().still`.
+- `test/acceptance/lift-usual.test.ts`, `lift-effort.test.ts`, `lift-season.test.ts`, `lift-chaos.test.ts` and the end of `lift-hunt.test.ts` hold the rules.
 - An older page reads the saved value and ignores the new fields.
 - Reversal: `effort` to `[2, 3]` in Plan settings brings the old stop back; clearing `usual` brings the light starts back.

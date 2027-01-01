@@ -1,4 +1,4 @@
-/* The 3D lifter from any side (src/strength/look-round.js): his picture can be held and turned, and a small button for each view stands over it. */
+/* The 3D lifter from any side (src/strength/look-round.ts): his picture can be held and turned, and a small button for each view stands over it. */
 .st-demo-fig:has(> .st-3d) { cursor: grab; touch-action: pan-y; }
 .st-demo-fig[data-held="true"] { cursor: grabbing; }
 .st-look { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; display: flex; gap: 6px; }
@@ -15,7 +15,7 @@
   .st-lift .st-look-to { padding: 0 8px; font-size: 15px; }
 }
 
-/* The lift once more, small, beside the lifter in a set (src/strength/peek-ui.js). It stands where the one quiet cue stands, and the cue waits. */
+/* The lift once more, small, beside the lifter in a set (src/strength/peek-ui.ts). It stands where the one quiet cue stands, and the cue waits. */
 .st-lift .st-peek { display: flex; align-items: center; gap: 14px; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--strong); text-align: left; cursor: pointer; }
 .st-lift .st-peek[hidden] { display: none; }
 .st-peek-fig { display: block; flex: none; width: 132px; height: 148px; border-radius: 12px; border: 1px solid var(--rule); }
@@ -32,7 +32,7 @@
   body.st-lift #live[data-screen="set"] .st-peek-fig { width: 226px; height: 192px; }
   body.st-lift #live[data-screen="set"] .st-peek-say { font-size: 22px; }
   #live[data-peek="true"]:not([data-count="finished"]) > :is(.st-set-cue, .st-steps-3), body.st-lift #live[data-screen="set"][data-peek="true"]:not([data-count="finished"]) > .st-set-say { visibility: hidden; }
-  #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.js) */
+  #live[data-screen="set"]:has(> .st-count-in:not([hidden])) > .st-peek { visibility: hidden; } /* 3, 2, 1, go first: it waits for them (peek-ui.ts) */
   /* with the options open it stands over their buttons */
   body.st-lift #live[data-screen="set"][data-options="true"] > .st-peek { align-self: start; margin: 6px 0 0; }
   body.st-lift #live[data-screen="set"][data-options="true"] .st-peek-fig { height: 146px; }
@@ -41,7 +41,7 @@
 /* the last rep is done: how to end the set is all there is to say */
 #live[data-count="finished"] > .st-peek { visibility: hidden; }
 
-/* The two minutes before the first lift (src/strength/warm-up.js, gentle-ui.js; ADR 0137): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
+/* The two minutes before the first lift (src/strength/warm-up.ts, gentle-ui.ts; ADR 0137): the lifter has the screen, his move's name and the time over him, one line and the way out under him.
    Go and Skip are the same size and the same color: neither is the one to press. */
 .st-lift #live#live[data-screen="warm"]:not([hidden]) { display: flex; flex-direction: column; position: relative; overflow: hidden; }
 #live#live[data-screen="warm"] > :is(.st-bar, .st-exercise, .st-label, .st-set-say) { position: relative; z-index: 1; } /* his room runs on behind the words */
@@ -79,7 +79,7 @@ body:has(#live[data-screen="warm"]:not([hidden])) #buddy-words { visibility: hid
   .st-lift #live#live[data-screen="warm"] > .st-ask-box .st-ask-ways button { min-height: 46px; font-size: 17px; }
 }
 
-/* A gentle move in a rest (src/strength/between.js): his move has the name's place for as long as it lasts, and what comes after steps back. The line under it is the only one to read. */
+/* A gentle move in a rest (src/strength/between.ts): his move has the name's place for as long as it lasts, and what comes after steps back. The line under it is the only one to read. */
 #live#live[data-move="true"] > .st-exercise { display: none; }
 #live#live[data-move="true"] :is(.st-hold, .st-bench-say, .st-last), #live#live[data-move="true"] > .st-kept { visibility: hidden; }
 @media (orientation: portrait) and (max-width: 599px) {

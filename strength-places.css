@@ -1,4 +1,4 @@
-/* The way back out of a workout (src/strength/places.js): one arrow in the corner every way back stands in, as on the ride page. It goes
+/* The way back out of a workout (src/strength/places.ts): one arrow in the corner every way back stands in, as on the ride page. It goes
    and comes with a set's and a rest's buttons, so a set lifted by voice still has the screen to itself. The way to end it stays, in plain small letters with no frame:
    Eric, Dec 26, never saw that there was one (it came with a touch, too), and thought he had to skip to the end to send his notes. */
 .st-lift #live > .st-bar > #finish { border-color: transparent; background: none; color: var(--text); }

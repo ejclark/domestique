@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-22
-- Structural: every read and write of saved data goes through `src/saved.js`; `src/saved-keys.js` lists what may be saved
+- Structural: every read and write of saved data goes through `src/saved.ts`; `src/saved-keys.ts` lists what may be saved
 - Extends: ADR 0008 (no server today), 0046 and 0052 (one open workout, none lost), 0061 (an update mid-ride)
 
 ## Context
@@ -12,7 +12,7 @@ spelled in up to four of them. Two shapes for the same thing: a ride is a row of
 an entry in one value holding kit, program, weights and lifts (`domestique:strength:v2`), cut at 60, so the 61st pushes the first
 off the phone for good. Dinner is one value for both people. Nothing says which values are secret but the code that reads them.
 
-What is saved, by what may happen to it (each name, its kind and its owner is in `src/saved-keys.js`):
+What is saved, by what may happen to it (each name, its kind and its owner is in `src/saved-keys.ts`):
 
 | Kind | Rule | Examples |
 |---|---|---|
@@ -47,7 +47,7 @@ What is saved, by what may happen to it (each name, its kind and its owner is in
   each other. The same lift finished twice is one lift, and moves the weights once.
 - **Nothing on screen waits for the rows.** Where they can't be reached (blocked, hanging), the old value carries on alone.
 - **What may go online is a yes-list:** record and setting. A key, or a name not listed, is a no, tested on every name.
-- **A check** (`test/saved.test.js`) fails when any other file touches the browser's storage or spells a saved name itself.
+- **A check** (`test/saved.test.ts`) fails when any other file touches the browser's storage or spells a saved name itself.
   Exempt: the boot guard in `ride.html`, which runs before modules, and the service worker's copy of the site.
 
 ## Options weighed

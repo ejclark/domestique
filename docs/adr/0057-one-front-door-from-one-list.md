@@ -17,27 +17,27 @@ before saying what this is: two of two simulated visitors left after the demo an
 - **A separate link for sharing**: two addresses to keep apart, and a rider who opens the shared one lands in the wrong place.
 
 ## Decision
-- `src/apps/list.js` is the list, one entry an app; `draw.js` never names one. An entry without `open` shows "Not open yet"
+- `src/apps/list.ts` is the list, one entry an app; `draw.ts` never names one. An entry without `open` shows "Not open yet"
   and no link. A broken entry is left out. A test joins an app nobody planned.
 - **Today is an app on the list** (Eric, Dec 22, asked if it should get a tile: "Build it"). It had an address but no door: the
   only way in was the band "See them work together", which opens the example day. The tile takes the band's place, size and
   words, with two doors, "My day" (`today.html`) and "Example day"; a tap anywhere else on it opens My day. Keeping the band
   too would have put two doors to the example day one above the other. An entry with `pair` draws this. A test fails when an
   app page has no plain door.
-- The example day is the real Today page on a made-up person's day (`today.html?from=tour`, `example.js`): held in
+- The example day is the real Today page on a made-up person's day (`today.html?from=tour`, `example.ts`): held in
   memory, never saved, and the visitor's own data is never read. Each stop leads on; what was tried comes back ticked.
 - **The base address opens the list for everyone, and each app has its own plain address**: `ride.html`, `strength.html`,
   `today.html`. First version: a phone it knew (a paired sensor, a key, an open ride) was sent on to the ride page. Within
   the half hour Eric was "stuck" there with no way to the rest, and found it "a bit presumptuous to basically march me to
   an app when I go to the base page"; "think of like bookmarks"; "features that are trying to be intelligent tend to be the
-  source of frustration". So nothing guesses who is asking (`door.js`), and a test keeps it that way.
+  source of frustration". So nothing guesses who is asking (`door.ts`), and a test keeps it that way.
 - What lived at the base address is looked after. A ride or workout left open shows first on the list ("Back to your ride"),
   read and never changed there. An address that names a part of the ride page (`#past`, `#invite=`, `?mock=icu`) goes on to
   `ride.html`. An old home screen icon opens the list; holding it offers each app (`manifest.webmanifest` shortcuts).
   Saved numbers, rides and sensor permissions belong to the site, not the page, so they carry over.
 - Every build answers at `ride.html` and at `apps.html`, the list's first address, a rollback to an older commit too
   (`build-site.sh`). The smoke ride and the picture tools open `ride.html`.
-- Every app shows "All apps" at the top right (`from.js`), on a line that was there anyway; on the tour it says "The example
+- Every app shows "All apps" at the top right (`from.ts`), on a line that was there anyway; on the tour it says "The example
   day". Never on a live ride.
 - **Riding leads, the demo follows** (Eric, Dec 23). The cycling tile was
   built around a stranger's first visit: its green button, and the tile around it, started the demo, and your own ride was the
@@ -64,6 +64,6 @@ before saying what this is: two of two simulated visitors left after the demo an
 
 ## Change, Dec 25: the mark is the way home
 "All apps" with an arrow, to the right of the app's name, read as a breadcrumb the wrong way round. Every app now has the mark as a home
-button at the top left, its name beside it, said and shown on hover as "Home, all apps" (`src/apps/from.js`). The tour keeps "The example day" at the
+button at the top left, its name beside it, said and shown on hover as "Home, all apps" (`src/apps/from.ts`). The tour keeps "The example day" at the
 right. Five simulated readers were asked how to reach the cycling app: all five pressed the mark, none surely (2 to 3 out of 7) because it didn't look
-pressable, so it got a button's edge and fill after that. Not read again since. Reversal: `barHtml('apps')` in `from.js` and the label back in `BACK`.
+pressable, so it got a button's edge and fill after that. Not read again since. Reversal: `barHtml('apps')` in `from.ts` and the label back in `BACK`.

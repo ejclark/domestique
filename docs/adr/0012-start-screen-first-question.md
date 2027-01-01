@@ -13,7 +13,7 @@ or two taps. The stepper also hid the Start button until step 3, so "Start
 without power" met the rider with the sensor rows out of sight (F-41).
 
 ## Decision
-- `body[data-entry]`, set by `src/start-steps.js` `entryOf`, picks one of three
+- `body[data-entry]`, set by `src/start-steps.ts` `entryOf`, picks one of three
   start screens; `start.css` shows and orders the parts:
   - `choose` (first visit): "What would you like to do?" with Show me a ride
     (first, the demo path) and Set up my bike, then the Simulate row.
@@ -29,7 +29,7 @@ without power" met the rider with the sensor rows out of sight (F-41).
 - The start-screen body is a flex column so `order` can put Start first for a
   returning rider without moving `#start` out of `main` (it is also the ride's
   Stop button).
-- `tools/ux-eval/screens.mjs` `startScreen` renders the screen for the entry
+- `tools/ux-eval/screens.mts` `startScreen` renders the screen for the entry
   (new rider with nothing on: choose; a sensor on: setup; the owner: ride), so
   blind riders read what the page shows.
 

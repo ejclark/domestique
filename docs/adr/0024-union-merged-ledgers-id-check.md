@@ -18,8 +18,8 @@ one row quietly overwrites the other.
 
 ## Decision
 Keep union merge, and check what it can hide right after each rebase:
-`tools/ci/ledgers.mjs`, run by `tools/ci/push.mjs` and by
-`test/ship/metrics.test.js`.
+`tools/ci/ledgers.mts`, run by `tools/ci/push.mts` and by
+`test/ship/metrics.test.ts`.
 - Every `metrics/*.jsonl` line parses and each non-empty file ends with a
   newline (union merge joins two rows into one line when one side lacks it).
 - Each finding id has exactly one **first row**: a row with `where` that is

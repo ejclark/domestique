@@ -1,4 +1,4 @@
-/* The steps, stacked (src/step-stack.js): cyan is the plan, white is the clock and what is hard, grey is what is easy. */
+/* The steps, stacked (src/step-stack.ts): cyan is the plan, white is the clock and what is hard, grey is what is easy. */
 .ss-now { fill: color-mix(in srgb, var(--mark-cyan) 8%, transparent); stroke: var(--mark-cyan); stroke-width: 3; }
 .ss-name { font-size: 18px; font-weight: 700; fill: var(--text); }
 .ss-t { font-weight: 800; fill: var(--text); letter-spacing: -1px; font-variant-numeric: tabular-nums; }

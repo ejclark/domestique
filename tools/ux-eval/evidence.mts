@@ -1,0 +1,32 @@
+/**
+ * Is each task's answer on its screen at all? A blind rider can't answer
+ * what the screen doesn't show, so this checks every task's `evidence`
+ * groups (tasks.json) against its rendered prompt: deterministic, no rider,
+ * a second per run. It is a ceiling on task success, not task success, and
+ * catches a cut that buries an answer (LESSONS.md, "Cutting can bury answers").
+ *
+ *   node tools/ux-eval/evidence.mts [--bank tasks.json]     lists each task: shown or missing
+ */
+import { promptFor } from './render.mts';
+import { bankPath, loadBank } from './bank.mts';
+
+/**
+ * Check every task's evidence against its own rendered screen.
+ * */
+export function evidence(bank: {tasks: Loose[], personas: Loose}): {id: string, shown: boolean, missing: string[][]}[] {
+  return bank.tasks.map((t) => {
+    const screen = promptFor(t, bank.personas).split('Your question:')[0];
+    const missing = (t.evidence ?? []).filter((g) => !g.some((re) => new RegExp(re, 'i').test(screen)));
+    return { id: t.id, shown: !missing.length, missing };
+  });
+}
+
+function main(argv) {
+  const bank = loadBank(bankPath(argv));
+  const rows = evidence(bank);
+  const shown = rows.filter((r) => r.shown).length;
+  console.log(`Answer on screen: ${shown}/${rows.length} (${Math.round((shown / rows.length) * 100)}%)`);
+  for (const r of rows.filter((x) => !x.shown)) console.log(`- ${r.id}: missing ${r.missing.map((g) => g.join(' | ')).join('; ')}`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

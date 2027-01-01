@@ -1,7 +1,7 @@
 /* A rest, and what stands before the first set, on a laptop or a TV (strength.html #live). One layout for all of it:
    nothing comes, goes, moves or changes size; only what is lit moves on, and only one thing is lit. Left to right: how long, then what is next,
    both on one line; under them what to do, then the lifter who does it. The rest is one bar. Its last part is for the technique: a quiet tint until it comes, then lit, and out of
-   its lit end runs the light that goes under a step's words to the joint they name (src/strength/rest-wire.js). What they are asked, or opened, stands in the steps' place.
+   its lit end runs the light that goes under a step's words to the joint they name (src/strength/rest-wire.ts). What they are asked, or opened, stands in the steps' place.
    Sizes are the 864 by 491 drawing's (strength-wide.css). Not on a phone: upright and on its side it has its own (strength.css, strength-wide.css). */
 .st-wire { display: none; }
 @media (orientation: landscape) and (min-height: 421px), (orientation: landscape) and (pointer: fine) {
@@ -106,7 +106,7 @@
   .st-now:not(:empty) { display: block; color: var(--muted); font: 700 24px/1.1 var(--font-num); letter-spacing: -0.01em; }
   .st-lift #live#live > .st-bar:not(:has(> .st-tag:not([hidden]))) ~ .st-track { left: 336px; }
 
-  /* The steps while he goes through them: the one he is at, large, in one place; asked for, all of them stand there to press (part-film.js) */
+  /* The steps while he goes through them: the one he is at, large, in one place; asked for, all of them stand there to press (part-film.ts) */
   .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) { display: grid; }
   .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li { grid-area: 1 / 1; padding-left: 0; background: none; color: var(--cue); font: 700 40px/43px var(--font-text); }
   .st-lift #live#live > .st-steps-3[data-each="true"][data-list="true"]:not([data-alone="true"]) li::before { display: none; }

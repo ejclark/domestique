@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "esnext", "module": "nodenext", "moduleResolution": "nodenext", "lib": ["esnext", "dom", "dom.iterable"], "types": ["node"],
+    "noEmit": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "isolatedModules": true, "skipLibCheck": true, "resolveJsonModule": true,
+    "strict": false, "noFallthroughCasesInSwitch": false, "allowUnreachableCode": false
+  },
+  "include": ["*.ts", "src/**/*.ts", "test/**/*.ts", "tools/**/*.ts", "tools/**/*.mts", "home/**/*.ts", "types/*.d.ts"]
+}

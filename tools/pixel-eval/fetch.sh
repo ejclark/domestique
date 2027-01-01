@@ -22,5 +22,5 @@ for f in $files; do
   get "$f" "$dest/$f"
   n=$((n + 1))
 done
-node "$here/prompts.mjs" --manifest "$dest/manifest.json" --images "$dest" --out "$dest/prompts" --batch 5
+node "$here/prompts.mts" --manifest "$dest/manifest.json" --images "$dest" --out "$dest/prompts" --batch 5
 echo "Fetched $n shots from $repo@pixel-shots into $dest"

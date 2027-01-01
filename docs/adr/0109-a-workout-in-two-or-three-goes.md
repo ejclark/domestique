@@ -5,12 +5,12 @@ Status: accepted to build, in draft (Dec 27, 2026)
 ## Context
 A session of 30 to 60 minutes is often hard to fit in, so a workout has to survive being put down and picked up again within a day (the owner's rule, Dec 27). The
 page closed a workout for good at "End workout", and Start then offered a whole new one. Splitting a day's sets over the day costs about nothing in muscle in the
-one study that tested it (`sources.js` `split-day`); breaks of an hour weren't tested.
+one study that tested it (`sources.ts` `split-day`); breaks of an hour weren't tested.
 
 ## Decision
 - **What is left stays open until the end of the day** (the owner's rule, "a simple rule of thumb"; it replaced 24 hours the same night), then is no longer offered. The day
   ends at 3 AM by the phone's clock; begun from 6 PM on, it has the next day too (`closesAt`, our numbers). Said in days, "Open today" or "Open through tomorrow", never by the clock.
-- **Each go is saved as a workout of its own** with `partOf`, the first go's time. What is left is worked out from the saved sets (`visits.js`), so there is no state to
+- **Each go is saved as a workout of its own** with `partOf`, the first go's time. What is left is worked out from the saved sets (`visits.ts`), so there is no state to
   keep in step, and a workout saved by an older version opens the same way. The first plan joined the goes into one saved workout; a critic showed that a second
   device then overwrites a whole go, since the copy online keeps the newest of an id and never merges.
 - **Whatever counts reads the goes as one, on the day it began** (`store.sessions`, `whole()`); whatever looks a workout up by its time reads `store.data.sessions`.
@@ -29,7 +29,7 @@ one study that tested it (`sources.js` `split-day`); breaks of an hour weren't t
   both with the first rule of 24 hours. "Before" takes stopping as ending. Letting a day go that was under half done would have cost 5 to 11 points, so that rule stays.
 - Two goes are two rows under Your progress and two answers to "how hard was it". The watch gives reps to one go only.
 - A page from before this counts the second go as a workout of its own.
-  It also drops `partOf` from a list or a copy it sends: the row a newer page holds keeps it (`lift-rows.js`, `sync.js`).
+  It also drops `partOf` from a list or a copy it sends: the row a newer page holds keeps it (`lift-rows.ts`, `sync.ts`).
 
 ## Revisit when
 He opens the page and doesn't see how to go on, or the rest is put aside more often than it is done.

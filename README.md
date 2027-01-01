@@ -232,7 +232,7 @@ body) and the output map (how your legs are making the power). **All** adds
 the cadence and speed tiles and a "this ride so far" row: can hold, load,
 ride vs FTP, VO2 work, breathing and the stroke. **Trends** is history.
 
-In Focus the lead metric follows the phase (`src/focus.js`): a rest is
+In Focus the lead metric follows the phase (`src/focus.ts`): a rest is
 about recovery, so heart rate takes the big dial with "▼ 14 bpm in
 30 s" and power shows as a ceiling ("power under 110 W"); other steps lead
 with the coached metric. Tap a tile to lead with it until the next step.
@@ -261,7 +261,7 @@ digits. On target is a check; heart rate already on its way is the arrow
 alone. The output map says its fix the same way, with an arrow beside the
 cadence or resistance pill instead of words.
 
-The output map (`src/output-map.js`) draws the equation behind power:
+The output map (`src/output-map.ts`) draws the equation behind power:
 watts = torque × 2π × rpm / 60. Across is cadence, up is resistance (torque
 at the crank, which the Peloton knob sets). Points of equal power make a
 curve, so the watts target is a green curved stripe; your dot and a 20 s
@@ -274,7 +274,7 @@ past that it suggests only resistance).
 ### Buzzes you can feel
 
 Each moment that matters also buzzes the phone, one pattern per meaning
-(`src/haptics.js`): ba-ba-BAAM for an interval starting, one long buzz for
+(`src/haptics.ts`): ba-ba-BAAM for an interval starting, one long buzz for
 a rest, two medium for a warm-up or cool-down, two soft 10 s before a
 change, a blip on each of the last 3 seconds into an interval, three quick
 for "push", one firm for "ease", and a roll when the workout's done. A
@@ -342,10 +342,10 @@ checked against all of them in a minute:
 | ignorer | hears the coach and does nothing |
 
 ```sh
-node tools/replay/run.mjs --all --plan vo2                 # one row per rider
-node tools/replay/run.mjs --all --opts '{"cueGapMs":30000}' # A/B a coach setting
-node tools/replay/run.mjs --persona fader --plan vo2       # what was said, and when
-node tools/replay/run.mjs --log ride.json --mode hr        # a saved ride log
+node tools/replay/run.mts --all --plan vo2                 # one row per rider
+node tools/replay/run.mts --all --opts '{"cueGapMs":30000}' # A/B a coach setting
+node tools/replay/run.mts --persona fader --plan vo2       # what was said, and when
+node tools/replay/run.mts --log ride.json --mode hr        # a saved ride log
 ```
 
 Each row scores what a rider would feel: lines a minute, the busiest minute,
@@ -378,24 +378,24 @@ shows the commit it is running.
 
 ## Layout
 
-- `src/ble-parse.js` — GATT notification parsers
-- `src/rates.js` — cadence/speed from revolution counters, rolling averages
-- `src/sensors.js` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.js` the connect buttons and remembered devices
-- `src/output-map.js` — the cadence × resistance map and its hint; `output.css` the lens grouping and map styles
-- `src/voice.js` — speech output and chimes; `src/director.js` decides what gets said and when; `src/haptics.js` the buzz patterns
-- `src/cue.js` — cue wording
-- `src/ride-log.js` — on-device ride log
-- `src/coach.js` — rule-based coach (band, nudges, stops); `src/coach-ui.js` its settings and the effort dial wiring; `src/gauge.js` the dial; `src/spotlight.js` what to watch; `src/views.js` the ride views; `src/fx.js` rolling numbers and pulses
-- `src/metrics.js` — ride metrics (NP, kJ, EF, drift) and the spoken summary
-- `src/chart.js` — 10-minute trend chart
-- `src/panels.js` — fills the metric panels; `src/hero.js` the big tile views; `src/focus.js` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/meters.js` their small gauges; `src/stroke.js` where in the pedal stroke power lands
-- `src/plan.js` — workouts and the plan clock; `src/instructions.js` the workout panel's words (now, next); `src/dial-target.js` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.js` runs one on top of the coach; `src/pivots.js` the forks and how the legs answer them; `src/difficulty.js` the level that follows the rider; `src/strip.js` the workout strip
-- `src/zones.js`, `src/zone-panel.js`, `src/ring.js` — zones, reserve above FTP, training stress and the zone dials
-- `src/demo.js` — simulated sensors and log replay
-- `src/fit.js` — reads Garmin FIT files (and Export Original zips); `src/baselines.js` FTP and max heart rate from them; `src/fit-ui.js` the Settings picker
-- `src/preflight.js` — the start screen checklist: a sensor is ready only on real numbers
-- `src/ride-bar.js` — the bar under a ride: Pause, Resume, Finish, Start; `src/kit/hold/` how a press that is held behaves, for every screen
-- `src/app.js` — page wiring
+- `src/ble-parse.ts` — GATT notification parsers
+- `src/rates.ts` — cadence/speed from revolution counters, rolling averages
+- `src/sensors.ts` — Web Bluetooth connect and auto-reconnect; `src/sensor-ui.ts` the connect buttons and remembered devices
+- `src/output-map.ts` — the cadence × resistance map and its hint; `output.css` the lens grouping and map styles
+- `src/voice.ts` — speech output and chimes; `src/director.ts` decides what gets said and when; `src/haptics.ts` the buzz patterns
+- `src/cue.ts` — cue wording
+- `src/ride-log.ts` — on-device ride log
+- `src/coach.ts` — rule-based coach (band, nudges, stops); `src/coach-ui.ts` its settings and the effort dial wiring; `src/gauge.ts` the dial; `src/spotlight.ts` what to watch; `src/views.ts` the ride views; `src/fx.ts` rolling numbers and pulses
+- `src/metrics.ts` — ride metrics (NP, kJ, EF, drift) and the spoken summary
+- `src/chart.ts` — 10-minute trend chart
+- `src/panels.ts` — fills the metric panels; `src/hero.ts` the big tile views; `src/focus.ts` which metric leads each phase; `src/pillars.js` the three pillars and their arrows; `src/meters.js` their small gauges; `src/stroke.ts` where in the pedal stroke power lands
+- `src/plan.ts` — workouts and the plan clock; `src/instructions.ts` the workout panel's words (now, next); `src/dial-target.ts` the workout on the big dial (step, countdown, gap to target, time ring); `src/workout.ts` runs one on top of the coach; `src/pivots.ts` the forks and how the legs answer them; `src/difficulty.ts` the level that follows the rider; `src/strip.ts` the workout strip
+- `src/zones.ts`, `src/zone-panel.ts`, `src/ring.ts` — zones, reserve above FTP, training stress and the zone dials
+- `src/demo.ts` — simulated sensors and log replay
+- `src/fit.ts` — reads Garmin FIT files (and Export Original zips); `src/baselines.ts` FTP and max heart rate from them; `src/fit-ui.ts` the Settings picker
+- `src/preflight.ts` — the start screen checklist: a sensor is ready only on real numbers
+- `src/ride-bar.ts` — the bar under a ride: Pause, Resume, Finish, Start; `src/kit/hold/` how a press that is held behaves, for every screen
+- `src/app.ts` — page wiring
 - `docs/system-design.md` — the system design: one ride state, the data model, what each view and voice line answers, paired mode
-- `tools/replay/` — the replay harness: `run.mjs` the command line, `replay.mjs` the engine and scoring, `riders.mjs` the simulated riders, `fake-dom.mjs` a stand-in page
-- `sw.js`, `manifest.webmanifest`, `icons/` — installable app; `tools/make-icons.py` draws the icons from the same mark as the start screen
+- `tools/replay/` — the replay harness: `run.mts` the command line, `replay.mts` the engine and scoring, `riders.mts` the simulated riders, `fake-dom.mts` a stand-in page
+- `sw.ts`, `manifest.webmanifest`, `icons/` — installable app; `tools/make-icons.py` draws the icons from the same mark as the start screen

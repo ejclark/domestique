@@ -1,4 +1,4 @@
-"""Our lifter's skin as numbers.mjs wrote it: which points make its triangles, his bones, and finer skin where the cut needs it."""
+"""Our lifter's skin as numbers.mts wrote it: which points make its triangles, his bones, and finer skin where the cut needs it."""
 import json,os,numpy as np,scipy.sparse as sp
 W=os.environ.get('WORK','/tmp/tank'); O=json.load(open(W+'/body.json')); F=np.array(O['index']).reshape(-1,3)
 def split(n,f,times,hard=None):
