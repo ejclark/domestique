@@ -38,7 +38,7 @@ const editLifting = (storage: Storage, change: Parameters<StrengthStore['edit']>
 const lifted = (v) => Boolean(v?.sessions?.length || Object.keys(v?.lifts ?? {}).length);
 
 /** An exercise's next time as the person meets it: not whether the app guessed it, nor how the last one went. */
-const liftsSeen = ({ lifts }: {lifts: Record<string, Record<string, string|number|boolean>>}) => Object.fromEntries(Object.entries(lifts).map(([ex, l]) => [ex, [l.weight || 0, l.reps || 0, Boolean(l.tempo), l.addSets || 0, l.high || 0, l.to ?? '', l.start || 0]]));
+const liftsSeen = ({ lifts }: {lifts: Record<string, Record<string, string|number|boolean>>}) => Object.fromEntries(Object.entries(lifts).map(([ex, l]) => [ex, [l.weight || 0, l.reps || 0, Boolean(l.tempo), l.addSets || 0, l.high || 0, l.to ?? '', l.start || 0, l.day || 0]]));
 /** The plan as the settings show it: only one of them has a lighter start, on until it is switched off. */
 const planSeen = (v) => ({ ...named(v, PLAN), ease: Boolean(SPLITS[v.days]?.ease) && v.ease !== false });
 

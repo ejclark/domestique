@@ -87,7 +87,7 @@ test('A lift that stands in keeps to the plan it stands in for, sets and reps, a
   const plan = DAYS.l4a.items.find((it) => it.ex === 'leg-curl');
   p.aim('l4a', 'sl-rdl').set(25); p.aim('l4a', 'sl-rdl').ask?.take();
   const now = p.on('l4a', 'sl-rdl');
-  assert.deepEqual([now.weight, now.low, now.high, now.sets, now.tempo, now.last, now.swappedFrom], [25, plan.low, plan.high, plan.sets, false, undefined, 'leg-curl']);
+  assert.deepEqual([now.weight, now.low, now.high, now.sets, now.tempo, now.last, now.swappedFrom], [25, plan.low, plan.high, plan.sets, false, 'set', 'leg-curl']);
   assert.equal(p.store.lifts['leg-curl'].weight, 20);
 });
 
