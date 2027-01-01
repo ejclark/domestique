@@ -121,6 +121,7 @@ import { liftVisitsScenario } from './lift-visits.mts';
 import { lifterPhoneScenario, lifterSwapScenario } from './lifter-phone.mts';
 import { liftScreensScenario, liftScreensKnownScenario, liftHandsScenario, liftReloadScenario } from './lift-screens.mts';
 import { lostFileScenario } from './lost-file.mts';
+import { leftEarlyScenario } from './left-early.mts';
 import { dinnerScenario } from './dinner.mts';
 import { liftScenario, rideScenario, hushScenario } from './pilot.mts';
 import { updateScenario } from './update.mts';
@@ -1050,6 +1051,7 @@ export const SCENARIOS = [
   liftRestWordsScenario,
   liftVisitsScenario,
   lostFileScenario,
+  leftEarlyScenario,
   liftScreensScenario,
   liftScreensKnownScenario,
   dinnerScenario,
