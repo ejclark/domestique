@@ -164,7 +164,7 @@ export const liftsAcrossScenario = {
       await lap.waitFor(`/1 only on this laptop/.test(${WAY})`, 'word that it waits');
       await shot(lap, '6-laptop-no-internet');
       net.on = true;
-      await lap.go(`${at}strength.html?later`);
+      await lap.go(`${at}strength.html?later#settings`);
       await lap.waitFor(`/^Signed in Past workouts synced/.test(${WAY})`, 'it to go by itself');
       await shot(lap, '7-laptop-synced');
       // and it comes while the phone has no room for its list: the next open puts it in
