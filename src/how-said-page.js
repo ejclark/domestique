@@ -2,6 +2,7 @@
  * How you say it (how-said.html, ADR 0144): he talks for a minute or two, then sees the same words twice, plain and with what was heard beside them. A press on a
  * mark says that it isn't true. The sound stays in this page's memory and goes with it; words leave only by his own copy.
  */
+import { actionNode } from './kit/press/button.js';
 import { asText, asPlain, marks, measure } from './how-said.js';
 import { pageEar } from './page-ear.js';
 import { features, pieces as spelled } from './hear.js';
@@ -12,7 +13,7 @@ import { timer } from './word-times.js';
 const main = document.getElementById('said');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const h1 = (textContent) => el('h1', { textContent }), p = (textContent, className = '') => el('p', { textContent, className });
-const button = (textContent, id, onclick, className = '') => el('button', { type: 'button', id, textContent, onclick, className });
+const button = (words, id, onPress, look, does = 'run') => actionNode(words, { does, type: 'button', id, class: look }, onPress);
 const show = (...kids) => main.replaceChildren(...kids);
 const is = (state) => { document.documentElement.dataset.ready = 'how-said'; document.documentElement.dataset.state = state; };
 /** Longer than this and it ends by itself: the sound is held in memory, 4 MB a minute. Half an hour takes a few seconds to measure. */
@@ -142,7 +143,7 @@ function finish(x, words) {
   const copy = button('Copy it for Claude', 'copy', async () => {
     const text = [`How I said it (Domestique, ${Math.round(x.length / 16000)} s)`, '', asText(said), '', `${all().length} marks, ${wrong().length} not true${wrong().length ? `: ${wrong().map((b) => `${b.dataset.kind} ${b.querySelector('b')?.textContent ?? b.innerText}`.trim()).join('; ')}` : ''}`].join('\n');
     copy.textContent = await navigator.clipboard.writeText(text).then(() => 'Copied. Paste it in the chat.', () => 'The copy was refused');
-  });
+  }, undefined, 'send');
   show(el('div', { className: 'pair' }, el('section', {}, el('h2', { textContent: 'What Claude gets today' }), el('div', { className: 'talk', textContent: asPlain(said) })), el('section', {}, el('h2', { textContent: 'With how you said it' }), heard)),
     p('', 'small'), el('div', { className: 'row' }, copy, button('Talk again', 'again', talk, 'no')));
   main.querySelector('.small:not(small)').id = 'tally';
@@ -164,7 +165,7 @@ async function begin() {
   show(h1('How you say it, beside what you say'), p('Talk for a minute or two, about anything. Then you see your words twice: as Claude gets them today, and with the silences, the words you lean on and the changes of pace.'),
     p(`Your voice stays in this page and is gone when you close it. Nothing is sent, and your words leave only if you copy them. ${have ? 'The listener is already here.' : `${ear ? 'The listener is here. A small second one, for when each word was said,' : 'It'} downloads once, ${mb} MB.`}`, 'small'),
     button(have ? 'Start talking' : `Download ${mb} MB and start`, 'start', talk, 'last'));
-  if (have) main.append(button('Delete the 226 MB', 'drop', async () => { await Promise.all([store('drop'), kept('drop')]); begin(); }, 'quiet'));
+  if (have) main.append(button('Delete the 226 MB', 'drop', async () => { await Promise.all([store('drop'), kept('drop')]); begin(); }, 'quiet', 'delete'));
   main.querySelector('#start').focus({ preventScroll: true });
   is('start');
 }

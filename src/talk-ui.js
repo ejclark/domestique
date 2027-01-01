@@ -12,6 +12,7 @@
  * ride starts with it off, because that is where the app is shown to other people. The listening check shows those
  * judgments for a minute with no call to Claude, so the rider can try their headset and a class first.
  */
+import { actionNode } from './kit/press/button.js';
 import { trying } from './lab-state.js';
 import { Talk } from './talk-session.js';
 import { Listener } from './talk-listen.js';
@@ -205,16 +206,12 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     of.className = 'talk-of';
     of.textContent = asking.short;
     canned.replaceChildren(of, ...asking.answers.map((a) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = a;
-      b.addEventListener('click', () => {
+      return actionNode(a, { does: 'run', type: 'button' }, () => {
         if (Math.abs(Date.now() - at) < DOUBLE_MS) return; // the second half of a bouncy tap is not an answer
         onTap();
         show('', 'thinking');
         talk.tapped(a);
       });
-      return b;
     }));
     strip('answers');
     later(ASKED_MS);
