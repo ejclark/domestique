@@ -6,7 +6,7 @@
  */
 import { worldSource } from '../rehearse/world.js';
 
-const VIEWS = ['overview', 'pwr', 'heart', 'dial', 'lap', 'all', 'data'];
+const VIEWS = ['overview', 'pwr', 'heart', 'dial', 'lap', 'workout', 'data'];
 const KEPT = { 'ride-coach:plan': 'vo2', 'ride-coach:coach': JSON.stringify({ mode: 'power', anchors: { hr: 186, power: 212 } }), 'domestique:views-added': JSON.stringify(['dial', 'lap', 'all']), 'ride-coach:glance-words': 'on' };
 /** Before the page's own code: the made-up world, what is kept, and nobody asked before the page is left. */
 const FIRST = `if (location.protocol.startsWith('http')) { addEventListener('beforeunload', (e) => e.stopImmediatePropagation()); localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(KEPT)})) localStorage.setItem(k, v); addEventListener('domestique:booted', () => { window.started = true; }); }`;
@@ -50,10 +50,10 @@ export const readingsScenario = {
   },
   async walk(p, base, { plant } = {}) {
     for (const source of [FIRST, `${worldSource({})}\nwindow.ownScripts = 'src';`]) await p.send('Page.addScriptToEvaluateOnNewDocument', { source });
-    const bad = [], met = [], ride = () => p.evaluate(`({ clock: document.getElementById('clock').textContent, left: document.getElementById('plan-left').textContent, miles: document.getElementById('m-dist')?.textContent })`), secs = (t) => t.split(':').reduce((a, n) => a * 60 + Number(n), 0);
+    const bad = [], met = {}, ride = () => p.evaluate(`({ clock: document.getElementById('clock').textContent, left: document.getElementById('plan-left').textContent, miles: document.getElementById('m-dist')?.textContent })`), secs = (t) => t.split(':').reduce((a, n) => a * 60 + Number(n), 0);
     const moment = async (what, set, ms, want) => {
       p.doing = what; await p.evaluate(`Object.assign(rehearsal.ble, ${JSON.stringify(set)})`); await p.evaluate(`rehearsal.run(${ms})`);
-      const seen = await p.evaluate(LOOK), got = unlike(seen, want); met.push(Object.keys(seen).length);
+      const seen = await p.evaluate(LOOK), got = unlike(seen, want); met[what] = Object.fromEntries(Object.entries(seen).map(([v, { words: w }]) => [v, w.filter((x) => CLOCK.test(x) || PUSH.test(x) || EASE.test(x) || HOLD.test(x) || /lost|signal|strap/.test(x)).join(' | ')]));
       for (const v of VIEWS) if (!seen[v] || seen[v].words.length < 3) bad.push(`${what}: the walk never saw ${v}, only ${Object.keys(seen).join(', ')}`);
       if (Object.keys(got.lefts).length < VIEWS.length - 1) bad.push(`${what}: a time left on ${Object.keys(got.lefts).join(', ') || 'no view'} alone`);
       for (const b of got.bad) bad.push(`${what}: ${b}`);
@@ -69,8 +69,8 @@ export const readingsScenario = {
     await p.evaluate(`{ let n = 0; Object.defineProperty(rehearsal.ble, 'watts', { configurable: true, get: () => ((n += 1) % 6 < 2 ? ${lo - 1} : ${lo}), set(v) { Object.defineProperty(rehearsal.ble, 'watts', { value: v, writable: true, configurable: true }); } }); }`);
     await moment('a hair under the target', {}, 12000, { number: String(lo), way: 'hold' });
     await moment('far over', { watts: hi + 90 }, 12000, { number: String(hi + 90), way: 'ease' });
-    // between two seconds: a tap on the phone held one look back by 0.6 s
-    await p.evaluate('rehearsal.sleep(600)'); await moment('between two seconds', { watts: Math.round((lo + hi) / 2) }, 12000, { way: 'hold' });
+    // between two seconds: a tap on the phone held one look back by 0.4 s, so each from here on falls nearer to the next second than to the one it is in
+    await p.evaluate('rehearsal.sleep(400)'); await moment('between two seconds', { watts: Math.round((lo + hi) / 2) }, 12000, { way: 'hold' });
     await moment('a strap off the skin', { hr: 0 }, 2000, { gone: 'hr' });
     await moment('the strap quiet', {}, 8000, { gone: 'hr' });
     await moment('the strap back', { hr: 150 }, 4000, { way: 'hold' });
@@ -79,7 +79,7 @@ export const readingsScenario = {
     const [rode, stepped] = [secs(after.clock) - secs(before.clock), secs(before.left) - secs(after.left)]; if (Math.abs(rode - stepped) > 1) bad.push(`after a minute asleep the ride went on ${rode} s and the step ${stepped} s`);
     await p.evaluate('rehearsal.sleep(-20000)'); await moment('the phone\'s clock went back', {}, 23000, {}); const back = await ride(); if (secs(back.clock) < secs(after.clock) || Number(back.miles) < Number(after.miles)) bad.push(`the clock went back and took some of the ride: ${JSON.stringify([after, back])}`);
     await moment('the pedals quiet', { watts: null, rpm: 0 }, 4000, { gone: 'power', way: undefined });
-    if (bad.length) throw Object.assign(new Error(`${bad.length} where the views don't agree:\n${bad.join('\n')}`), { found: true });
-    return { moments: met.length, views: met[0] };
+    if (bad.length) throw Object.assign(new Error(`${bad.length} where the views don't agree:\n${bad.join('\n')}`), { found: true, met });
+    return { moments: Object.keys(met).length, views: VIEWS.length, met: met['a hair under the target'] };
   },
 };
