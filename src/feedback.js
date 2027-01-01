@@ -18,7 +18,7 @@
 import { watchDialog } from './close-reasons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
-import { action } from './part-action.js';
+import { action, actionNode } from './kit/press/button.js';
 
 /** Where the sessions are kept on the phone. */
 export const FEEDBACK_KEY = K.feedback;
@@ -136,12 +136,7 @@ function setupFeedback() {
   const json = dialog.querySelector('.fb-json');
   const watch = watchDialog(dialog, 'feedback'); // why it closed (close-reasons.js); recording only
 
-  const offer = document.createElement('button');
-  offer.id = 'feedback-open';
-  offer.type = 'button';
-  offer.className = 'fb-offer';
-  offer.textContent = 'Quick feedback: 4 short tasks, about a minute';
-  offer.hidden = true;
+  const offer = actionNode('Quick feedback: 4 short tasks, about a minute', { does: 'open', id: 'feedback-open', type: 'button', class: 'fb-offer', hidden: true });
   $('summary')?.prepend(offer);
 
   // marks stay while the tester goes back to look at the summary; a saved sheet starts fresh for the next tester
