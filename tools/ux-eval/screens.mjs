@@ -45,7 +45,7 @@ import { lastRunOf } from '../../src/last-time.js';
 import * as preflight from '../../src/preflight.js';
 import * as steps from '../../src/start-steps.js';
 import { menuHtml } from '../../src/start-pages.js';
-import { clock } from '../../src/zones.js';
+import { gone as clock } from '../../src/kit/time/clock.js';
 import { createRoom, makePacket, readPacket, rows as duoRows, VERSION } from '../../src/duo.js';
 import { rowHtml, DUO_LABEL, DUO_HEAD } from './group-panel.mjs';
 import { createPartner, stepPartner } from '../../src/partner.js';

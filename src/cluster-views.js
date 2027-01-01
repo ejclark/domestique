@@ -24,6 +24,7 @@ import { ridersSvg } from './riders-draw.js';
 import { POWER_ZONES } from './zones.js';
 import { bandOf, targetOf, stepName } from './plan.js';
 import { morph } from './svg-morph.js';
+import { LOST, NONE } from './kit/read/reading.js';
 
 /** The view ids (views.js) these draw, and their names. */
 export const CLUSTER_VIEWS = { overview: 'Overview', pwr: 'Power', heart: 'Heart rate', dial: 'Dial', riders: 'Riders' };
@@ -121,7 +122,7 @@ export function stripsNow({ live, snap, plan, mode, anchors, band, ease, held = 
   const numbers = numbersOf(r, { band, ease, mode, step: plan && !plan.done ? plan.current() : null, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
   const had = { power: r.powered, hr: r.seen.hr !== null };
   const other = mode === 'hr' ? 'power' : 'hr';
-  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST_SAID[k] : '', held }));
+  return [mode, ...(had[other] ? [other] : [])].map((k) => ({ m: numbers[k], unit: k === 'hr' ? 'bpm' : 'W', missing: lost.includes(k) ? LOST[k] : '', held }));
 }
 
 /** A ride that goes on in a page just opened: its record starts with the seconds already ridden. @param {object[]} samples one a second */
@@ -160,8 +161,7 @@ const redrawn = (el) => {
   sizes.observe(el);
 };
 
-/** What a number says when its sensor read this ride and fell silent. */
-const LOST_SAID = { hr: 'strap lost', power: 'pedals lost', rpm: 'pedals lost' };
+/** Which sensor each number comes from. */
 const LOST_BY = { hr: 'hr', power: 'power', rpm: 'power' };
 
 /**
@@ -202,7 +202,7 @@ export function renderClusters(o) {
   if (!(view in CLUSTER_VIEWS)) return void (el.firstElementChild && el.replaceChildren());
   if (!el.firstElementChild) el.innerHTML = '<div class="cv-s"></div><div class="cv-a"></div><div class="cv-b"></div>';
   const { power: pw, hr: hc } = numbersOf(r, { band, ease, mode, step, held, rising: windingUp(plan, mode, mode === 'hr' ? anchors.hr : anchors.power) });
-  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST_SAID[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
+  const cells = coreStrip(r).map((c) => (lost.includes(LOST_BY[c.key]) ? { ...c, lost: true, missing: LOST[c.key] } : held ? { ...c, missing: null } : c)); // still legs are not a missing sensor
   const [s, a, b] = el.children;
   el.dataset.view = view;
   const put = (slot, html) => { if (html) morph(slot, html); else slot.replaceChildren(); };
@@ -210,17 +210,17 @@ export function renderClusters(o) {
   // Dial and Overview draw the step themselves when the screen has room; short on room, the step row does
   const roomy = view === 'overview' ? overviewRoomy(el.clientWidth, el.clientHeight, held) : view === 'dial' && unitsHigh(el.clientWidth, el.clientHeight) >= DIAL_FULL;
   put(s, facts && !roomy ? stepSvg(facts) : '');
-  const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === '--' ? null : c.text; };
+  const raw = (k) => { const c = cells.find((x) => x.key === k); return c.missing || c.text === NONE ? null : c.text; };
   // cadence and speed ride in the folded row, so the four core numbers are on every view in one row less
   const core = [['cadence', raw('rpm'), ''], ['mph', raw('mph'), '']];
   if (view === 'dial') {
     put(b, '');
-    const other = mode === 'hr' ? `${pw.value ?? '--'} W` : `${hc.value ?? '--'} bpm`;
-    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? '--'} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight), rideBy: standIn(fallback) }));
+    const other = mode === 'hr' ? `${pw.value ?? NONE} W` : `${hc.value ?? NONE} bpm`;
+    put(a, dialClusterSvg(mode === 'hr' ? hc : pw, { facts: roomy ? facts : null, other: { text: other, rpm: `${raw('rpm') ?? NONE} rpm` }, h: unitsHigh(a.clientWidth, a.clientHeight), rideBy: standIn(fallback) }));
   } else if (view === 'riders') {
     put(b, '');
     // your row uses the same smoothed watts as every other view, so its number and zone never differ from theirs
-    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? '--' : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
+    const list = riders.map((x) => (x.you ? { ...x, zone: pw.zone, zoneFrac: pw.zoneFrac, pct: pw.pct === null ? NONE : `${pw.pct}%`, watts: pw.value ? `${pw.value} W` : '' } : x));
     const ask = (mode === 'hr' ? hc : pw).ask;
     put(a, ridersSvg(list, { h: unitsHigh(a.clientWidth, a.clientHeight), act: ask && { ...ask, tab: mode === 'hr' ? null : pw.tab } }));
   } else if (view === 'overview') {

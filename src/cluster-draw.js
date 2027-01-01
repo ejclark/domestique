@@ -8,6 +8,8 @@
  */
 import { POWER_ZONES, HR_ZONES } from './zones.js';
 import { ICONS, ICON_OF } from './icons.js';
+import { gone, left, length } from './kit/time/clock.js';
+import { NONE, SILENT } from './kit/read/reading.js';
 
 export const W = 412;
 export const f1 = (n) => (Math.round(n * 10) / 10).toString();
@@ -60,10 +62,10 @@ function zoneBar(ms, x, y, w, label) { // y: the label's baseline; the bar ends 
  */
 function folded(kind, label, m, unit, facts, zones, lead) {
   const p = [head(kind, label, m)];
-  p.push(`<text class="cl-fv" x="20" y="68">${m.value ?? '--'}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
+  p.push(`<text class="cl-fv" x="20" y="68">${m.value ?? NONE}<tspan class="cl-unit" dx="4">${unit}</tspan></text>`);
   facts.forEach(([k, v, u], i) => {
     const x = 188 + i * 74;
-    p.push(`<text class="cl-k" x="${x}" y="42">${k}</text><text class="cl-v" x="${x}" y="68">${v ?? '--'}${u ? `<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan>` : ''}</text>`);
+    p.push(`<text class="cl-k" x="${x}" y="42">${k}</text><text class="cl-v" x="${x}" y="68">${v ?? NONE}${u ? `<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan>` : ''}</text>`);
   });
   p.push(zoneStrip(20, 86, W - 40, zones, m));
   return `<svg class="cl cl-${kind}" data-open="false" viewBox="0 0 ${W} 102" role="img" aria-label="${kind === 'hr' ? 'Heart rate' : 'Power'}: ${esc(lead)}">${p.join('')}</svg>`;
@@ -71,10 +73,6 @@ function folded(kind, label, m, unit, facts, zones, lead) {
 
 /** How close to the change the next step's target shows. */
 const SOON_MS = 20000;
-export const clockText = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600); return `${h ? `${h}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-
-/** A length said plainly, so it is never read as a clock: "3 min", "30 s", "1:30". */
-export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60000 ? clockText(ms) : `${ms / 60000} min`);
 
 /**
  * The step row on top of all three views: time left, a bar that fills to the step's end, and what comes next with its
@@ -85,10 +83,10 @@ export const span = (ms) => (ms < 60000 ? `${Math.round(ms / 1000)} s` : ms % 60
  * @param {{leftMs: number, ms: number, name: string, target?: string, next: {name: string, ms: number, kind?: string, target?: string}|null}} s
  */
 export function stepSvg(s) {
-  const t = clockText(s.leftMs);
+  const t = left(s.leftMs);
   const size = t.length > 5 ? 34 : t.length > 4 ? 44 : 52;
   const to = s.next?.kind !== 'rest' && s.next?.target; // a rest is a rest; an effort is its number
-  const next = s.next ? `Next: ${to || s.next.name}${to || /\d$/.test(s.next.name) ? ',' : ''} ${span(s.next.ms)}` : 'Next: finish';
+  const next = s.next ? `Next: ${to || s.next.name}${to || /\d$/.test(s.next.name) ? ',' : ''} ${length(s.next.ms)}` : 'Next: finish';
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
   const soon = Boolean(s.next?.target) && s.leftMs <= SOON_MS;
   return `<svg class="cl cl-step" viewBox="0 0 ${W} 70" role="img" aria-label="${esc(`${t} left, ${s.name}${s.target ? `, ${s.target}` : ''}. ${next}`)}">`
@@ -103,7 +101,7 @@ export const CARD_H = 72;
 
 /** The clock on top: what is counted, the time left as the biggest thing on screen, a bar that fills to the step's end. The digits stand alone (test/lessons). */
 export function clockBlock(s) {
-  const t = clockText(s.leftMs);
+  const t = left(s.leftMs);
   const done = s.ms ? Math.min(1, Math.max(0, 1 - s.leftMs / s.ms)) : 0;
   return `<text class="st-n" x="${CX}" y="14" text-anchor="middle">${esc(s.name)} \u00b7 time left</text>`
     + `<text class="st-t" x="${CX}" y="80" text-anchor="middle" style="font-size:${t.length > 5 ? 60 : 78}px">${t}</text>`
@@ -114,9 +112,9 @@ export function clockBlock(s) {
 export function nextCard(s, y) {
   const n = s.next;
   return `<rect class="dl-next" x="20" y="${f1(y)}" width="${W - 40}" height="${CARD_H}" rx="12"/>`
-    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${clockText(s.leftMs)}</text>`
+    + `<text class="dl-next-k" x="34" y="${f1(y + 20)}">NEXT \u00b7 IN ${left(s.leftMs)}</text>`
     + `<text class="dl-next-n" x="34" y="${f1(y + 44)}">${esc(n ? cap(n.name) : 'Finish')}</text>`
-    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${span(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
+    + `<text class="dl-next-d" x="34" y="${f1(y + 64)}">${esc(n ? `${length(n.ms)}${n.target ? `${n.target.startsWith('under') ? ' ' : ' at '}${n.target}` : ''}` : 'last step')}</text>`;
 }
 
 /** Point on the power fan: a share (0 = left end, 1 = right end) of a half circle. */
@@ -180,7 +178,7 @@ export function gaugeFan(m) {
 function factRow(cells, x0, gap, y, first = gap) {
   return cells.map(([k, v, u], i) => {
     const x = x0 + (i ? first + (i - 1) * gap : 0);
-    return `<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? '--'}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`;
+    return `<text class="cl-k" x="${x}" y="${y}">${k}</text><text class="cl-v" x="${x}" y="${y + 26}">${v ?? NONE}<tspan class="cl-vu" dx="${u === '%' ? 1 : 3}">${u}</tspan></text>`;
   }).join('');
 }
 
@@ -194,9 +192,9 @@ function factRow(cells, x0, gap, y, first = gap) {
  */
 export function powerClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
   const hold = m.hold.state === 'rest' ? ['easy', ''] : [m.hold.text, m.hold.unit];
-  const lead = `${m.value ?? '--'} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
+  const lead = `${m.value ?? NONE} W${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''} · ${!m.hold.unit ? SILENT.power : m.hold.state === 'rest' ? 'easy' : `holds ${m.hold.text} ${m.hold.unit}`}`;
   if (!open) return folded('power', 'POWER', m, 'W', extra ?? [['avg W', m.avg, ''], ['of FTP', m.pct, '%'], ['can hold', hold[0], hold[1]]], POWER_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} W`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? NONE} W`), cornerStatus(m, act)];
   // one row of one kind of number (Eric, Dec 21: % of FTP belongs here); "holds 10 min" under the watts was read as time left
   p.push(factRow([['can hold', ...hold], ['of FTP', m.pct, '%'], ...m.best.map((b) => [b.s < 60 ? `best ${b.s} s` : `best ${b.s / 60} min`, b.w, 'W'])], 20, 75, 210, 86));
   // the reserve above FTP, a thin bar under how long you could hold: full when fresh, empty when spent
@@ -217,7 +215,7 @@ export function gaugeNumber(m, { cls = '', y = CY - 16 } = {}) {
   const ico = ICONS[name].map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('');
   return `<g class="cl-ico" data-icon="${name}" transform="translate(${CX - 15.6} ${CY - 98}) scale(1.3)">${ico}</g>`
     // letter-spacing (-2 px) is laid out after the last digit too, so the ink's middle is 1 px right of the anchor
-    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? '--'}</text>`;
+    + `<text class="cl-big ${cls}" x="${CX - 1}" y="${y}" text-anchor="middle">${m.value ?? NONE}</text>`;
 }
 
 /** What stands at the heart of an open gauge: the live number, and under it one line of the same kind, the ride's average. */
@@ -244,11 +242,11 @@ function cornerStatus(m, act) {
  * @param {{extra?: Array, zones?: boolean, act?: object|null}} [o] as powerClusterSvg
  */
 export function hrClusterSvg(m, open = true, { extra, zones = true, act = null } = {}) {
-  const lead = `${m.value ?? '--'} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
+  const lead = `${m.value ?? NONE} bpm${m.zone >= 0 ? ` · Z${m.zone + 1} ${esc(m.zoneName)}` : ''}${m.pctMax ? ` · ${m.pctMax}% of max` : ''}`;
   if (!open) return folded('hr', 'HEART RATE', m, 'bpm', extra ?? [['avg bpm', m.avg, ''], ['of max', m.pctMax, '%'], ['peak bpm', m.peak, '']], HR_ZONES.length, lead);
-  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? '--'} bpm`), cornerStatus(m, act)];
+  const p = [gaugeFan(m), heart(m, `ride avg ${m.avg ?? NONE} bpm`), cornerStatus(m, act)];
   if (m.zone >= 0) p.push(factRow([['of max', m.pctMax, '%'], ['beats to max', m.toMax, ''], m.dropped === null || m.dropped === undefined ? ['peak', m.peak, 'bpm'] : ['down', m.dropped, 'bpm']], 20, 140, 210));
-  else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${clockText(m.lost.sec * 1000)} ago: check the strap` : 'no heart signal: check the strap'}</text>`);
+  else p.push(`<text class="cl-sub" data-near="true" x="20" y="232">${m.lost?.last ? `last ${m.lost.last} bpm, ${gone(m.lost.sec * 1000)} ago: check the strap` : `${SILENT.hr}: check the strap`}</text>`);
   if (zones) p.push(zoneBar(m.zonesMs, 20, 272, W - 40, 'time in zones'));
   return `<svg class="cl cl-hr" data-open="true" data-near="${m.nearMax}" viewBox="0 0 ${W} ${zones ? 304 : 254}" role="img" aria-label="Heart rate: ${esc(lead)}">${p.join('')}</svg>`;
 }
@@ -326,7 +324,7 @@ export function stripCell(m, { x, y, w }, { unit, missing = '', held = false }) 
   const half = edges.length * 4.1; // half its width at 14 px, so the words stay over the strip
   const mid = m.tab ? x + ((m.tab[0] + m.tab[1]) / 2) * (w / n) : x + w / 2;
   const said = (t) => t || '\u00a0'; // an empty text has no node, and the morph would rebuild the drawing
-  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? '--'}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
+  return `<text class="sc-v" data-missing="${m.value === null}" x="${x}" y="${y}">${m.value ?? NONE}<tspan class="cl-unit" dx="3">${unit}</tspan></text>`
     + `<text class="ov-wz" x="${x + w}" y="${y - 21}" text-anchor="end">${said(act ? place : '')}</text>`
     + `<text class="ov-w sc-w cl-st" data-ask="${m.ask?.state ?? 'free'}" data-far="${Boolean(m.ask?.far)}" data-near="${Boolean(m.warn || missing)}" data-long="${act.length > 11}" x="${x + w}" y="${y}" text-anchor="end">${said(act || place)}</text>`
     + zoneStrip(x, y + 18, w, n, m, 18, true)

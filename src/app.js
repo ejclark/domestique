@@ -15,7 +15,9 @@ import { buzz, nudgeBuzz, setupHaptics } from './haptics.js';
 import { RideLog } from './ride-log.js';
 import { mayForget } from './home/sync.js';
 import { loadCoach, readNumbers, saveCoach, showCoachSettings, wireCoachControls, renderEffort } from './coach-ui.js';
-import { RideStats, clock } from './metrics.js';
+import { RideStats } from './metrics.js';
+import { gone } from './kit/time/clock.js';
+import { beats } from './kit/read/reading.js';
 import { freeStartLine, closingLine } from './bookends.js';
 import { LiveChart } from './chart.js';
 import { DemoRide, LogReplay } from './demo.js';
@@ -227,7 +229,7 @@ const surfaces = new Surfaces()
   .add('clock', (s) => {
     $('clock').textContent = barClock(s.snap);
     $('clock').dataset.long = String($('clock').textContent.length > 5); // an hour in: gear.css
-    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${clock(s.plan.total())}` : 'ride time';
+    $('clock-of').textContent = s.plan && !s.plan.done ? `of ${gone(s.plan.total())}` : 'ride time';
   })
   .add('paused sign', () => showSign())
   .add('10-minute chart', () => chart.draw())
@@ -920,7 +922,7 @@ function stopRide() {
   renderFatigue(gridSnap(snap, sum), 'sum');
   tidySummaryTiles();
   const stops = coach.totals.stops;
-  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${clock(coach.totals.stoppedMs)} stopped.` : '';
+  $('sum-note').textContent = stops ? `${stops} stop${stops === 1 ? '' : 's'} held, ${gone(coach.totals.stoppedMs)} stopped.` : '';
   $('summary').hidden = false;
   if (!demoRide) showOpen({ ride, data: log.data, here: true });
   else if (document.body.dataset.show !== 'true') goPage('ride'); // show.js brings its own up
@@ -1040,7 +1042,7 @@ async function main() {
   sensors.setup('hr', ({ bpm, rrMs }) => {
     preflight?.seen('hr', bpm > 0 ? `${bpm} bpm` : null); // 0 = strap not on skin
     strapBpm = bpm;
-    live.hr = strap.doubted ? null : bpm; // too low to believe: no surface or cue reads it (strap-check.js)
+    live.hr = strap.doubted ? null : beats(bpm); // too low to believe: no surface or cue reads it (strap-check.js)
     rrSinceSample.push(...rrMs);
     breath.push(rrMs, Date.now());
   });

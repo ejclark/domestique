@@ -11,7 +11,9 @@
  * Works with or without a plan (a free ride on the Peloton). Smooths the
  * reading over ~5 s so the number breathes instead of jumping.
  */
-import { POWER_ZONES, zoneIndex, clock } from './zones.js';
+import { POWER_ZONES, zoneIndex } from './zones.js';
+import { gone, ran } from './kit/time/clock.js';
+import { NONE, SILENT, whole } from './kit/read/reading.js';
 import { ZONE_COLORS } from './ring.js';
 import { morph } from './svg-morph.js';
 
@@ -24,9 +26,10 @@ const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
  * Under FTP: "60+ min" (FTP is about an hour's power, Coggan; no false
  * precision below it). Above: the reserve left over the watts above FTP.
  * @param {number|null} watts smoothed @param {number} ftp @param {{left: number, max: number}} reserve
- * @returns {{text: string, unit: string, state: 'rest'|'long'|'limited'|'empty', secs: number|null}}
+ * @returns {{text: string, unit: string, state: 'none'|'rest'|'long'|'limited'|'empty', secs: number|null}}
  */
 export function sustain(watts, ftp, reserve) {
+  if (!Number.isFinite(watts)) return { text: NONE, unit: '', state: 'none', secs: null }; // no reading is not an easy one
   if (!watts || watts < 0.3 * ftp) return { text: 'Easy', unit: 'spinning', state: 'rest', secs: null };
   if (watts <= ftp) return { text: '60+', unit: 'min', state: 'long', secs: null };
   const secs = reserve.left / (watts - ftp);
@@ -53,7 +56,7 @@ export class Smooth {
 
 /** Everything the Power view draws this second. */
 export function powerModel({ watts, ftp, reserve, zonesMs }) {
-  const w = watts === null || watts === undefined ? null : Math.round(watts);
+  const w = whole(watts);
   const z = w ? zoneIndex(w, ftp, POWER_ZONES) : -1;
   const total = zonesMs.reduce((a, b) => a + b, 0);
   return {
@@ -77,9 +80,9 @@ export function powerSvg(m) {
   p.push(`<circle class="pw-ring-bg" cx="${cx}" cy="${cy}" r="${r}"/>`);
   p.push(`<circle class="pw-ring" cx="${cx}" cy="${cy}" r="${r}" pathLength="100" transform="rotate(-90 ${cx} ${cy})" style="stroke:${col};stroke-dasharray:${f1(m.tank * 100)} 100"/>`);
   p.push(`<circle class="pw-pulse" data-state="${m.hold.state}" cx="${cx}" cy="${cy}" r="${r - 28}" style="stroke:${col}"/>`);
-  p.push(`<text class="pw-k" x="${cx}" y="${cy - 58}" text-anchor="middle">${m.hold.state === 'rest' ? 'resting' : `${m.hold.unit === 's' ? 'seconds' : 'minutes'} you could hold this`}</text>`);
+  p.push(`<text class="pw-k" x="${cx}" y="${cy - 58}" text-anchor="middle">${m.hold.state === 'none' ? SILENT.power : m.hold.state === 'rest' ? 'resting' : `${m.hold.unit === 's' ? 'seconds' : 'minutes'} you could hold this`}</text>`);
   p.push(`<text class="pw-big" x="${cx}" y="${cy + 28}" text-anchor="middle" font-size="${m.hold.text.length > 2 ? 78 : 96}">${esc(m.hold.text)}</text>`);
-  p.push(`<text class="pw-w" x="${cx}" y="${cy + 68}" text-anchor="middle">${m.watts ?? '--'} W · ${m.pct ?? '--'}% FTP</text>`);
+  p.push(`<text class="pw-w" x="${cx}" y="${cy + 68}" text-anchor="middle">${m.watts ?? NONE} W · ${m.pct ?? NONE}% FTP</text>`);
   p.push(`<text class="pw-est" x="${cx}" y="${cy + r + 28}" text-anchor="middle">estimate from FTP ${m.ftp} W and a 20 kJ reserve</text>`);
   // zone staircase: each zone a step, taller as it gets harder, coloured; your power a marker on it
   const base = 520;
@@ -104,8 +107,8 @@ export function powerSvg(m) {
   });
   const top = m.zonesMs.map((ms, i) => [ms, i]).filter(([ms]) => ms >= 1000).sort((a, b) => b[0] - a[0]).slice(0, 3);
   p.push(`<text class="pw-k" x="24" y="${y - 10}">time in zones</text>`);
-  p.push(`<text class="pw-tzt" x="24" y="${y + 44}">${top.length ? top.map(([ms, i]) => `Z${i + 1} ${clock(ms)}`).join('   ') : 'starts when you pedal'}</text>`);
-  const label = `You could hold this ${m.hold.text} ${m.hold.unit}. ${m.watts ?? 'no'} watts, ${m.pct ?? '--'}% of FTP ${m.ftp}, zone ${m.zone + 1}.`;
+  p.push(`<text class="pw-tzt" x="24" y="${y + 44}">${top.length ? top.map(([ms, i]) => `Z${i + 1} ${gone(ms)}`).join('   ') : 'starts when you pedal'}</text>`);
+  const label = `You could hold this ${m.hold.text} ${m.hold.unit}. ${m.watts ?? 'no'} watts, ${m.pct ?? NONE}% of FTP ${m.ftp}, zone ${m.zone + 1}.`;
   return `<svg class="pw-svg" viewBox="0 80 ${W} 625" role="img" aria-label="${esc(label)}">${p.join('')}</svg>`;
 }
 
@@ -115,9 +118,10 @@ let last = null;
 /** Draw the Power view each second while riding with it showing. */
 export function renderPower({ live, coach, reserve, zonesMs, now }) {
   const el = typeof document !== 'undefined' ? document.getElementById('power-view') : null;
-  const dt = last === null ? 0 : Math.min(5, (now - last) / 1000);
+  const dt = ran(now, last) / 1000;
   last = now;
-  const w = smooth.add(live.watts ?? 0, dt);
+  if (!Number.isFinite(live.watts)) smooth.v = null; // silent pedals: no reading, and the first one back stands as it is
+  const w = smooth.add(live.watts, dt);
   if (!el || document.body.dataset.lens !== 'power' || !reserve) return;
   morph(el, powerSvg(powerModel({ watts: w, ftp: coach.anchors.power, reserve, zonesMs })));
 }

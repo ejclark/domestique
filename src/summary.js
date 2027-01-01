@@ -9,7 +9,7 @@
  */
 import { bottomLineHtml } from './bottom-line.js';
 import { lapsHtml } from './laps.js';
-import { POWER_ZONES, POWER_RPE, HR_ZONES, zoneIndex, stress, clock } from './zones.js';
+import { POWER_ZONES, POWER_RPE, HR_ZONES, zoneIndex, stress } from './zones.js';
 import { wkg } from './weight.js';
 import { trustLines, trustHtml } from './trust.js';
 import { trainedLine } from './trained.js';
@@ -26,6 +26,7 @@ import { PLANS } from './plan.js';
 import { workKj, totalsLine } from './ride-totals.js';
 import { dayLabel, lengthLabel } from './format.js';
 import { K } from './saved-keys.js';
+import { rideLength } from './kit/time/clock.js';
 
 /** Best-effort windows, in seconds: Garmin's power curve lengths (Eric, Dec 19), plus 20 minutes, the length FTP is estimated from (TrainingPeaks help: best recent 20 min x 95%). */
 export const BEST_WINDOWS = [10, 30, 60, 180, 600, 1200, 1800, 3600];
@@ -304,7 +305,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     intensityPct: Number.isFinite(ifactor) ? Math.round(ifactor * 100) : null,
     np: Number.isFinite(ifactor) && np > 0 ? Math.round(np) : null,
     lthr: lthr > 0 ? lthr : null,
-    moving: clock(movingMs),
+    moving: rideLength(movingMs),
     tss: Number.isFinite(tss) ? Math.round(tss) : null,
     recovery: recoveryLine(tss),
     power,
@@ -320,7 +321,7 @@ export function rideSummary({ samples, np, movingMs, ftp, maxHr, saved = {}, pra
     maxW: pw.length ? Math.round(Math.max(...pw)) : null,
     avgRpm: rpms.length ? Math.round(rpms.reduce((a, b) => a + b, 0) / rpms.length) : null,
     maxRpm: rpms.length ? Math.round(Math.max(...rpms)) : null,
-    total: Number.isFinite(elapsedMs) && elapsedMs - movingMs >= 60000 ? clock(elapsedMs) : null,
+    total: Number.isFinite(elapsedMs) && elapsedMs - movingMs >= 60000 ? rideLength(elapsedMs) : null,
     miles: Number.isFinite(miles) && miles >= 0.05 ? miles.toFixed(1) : null,
     avgMph: Number.isFinite(miles) && movingMs > 60000 ? (miles / (movingMs / 3600000)).toFixed(1) : null,
     speedEst,

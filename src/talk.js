@@ -7,6 +7,7 @@ import { sustain } from './power-view.js';
 import { POWER_ZONES, HR_ZONES, zoneIndex } from './zones.js';
 import { bandOf, stepName } from './plan.js';
 import { split, joinedIn } from './two-voices.js';
+import { lengthSaid } from './kit/time/clock.js';
 
 /** Sounds and fillers that aren't words for the coach. */
 const FILLER = new Set(['uh', 'um', 'hmm', 'hm', 'mm', 'mhm', 'ah', 'oh', 'ha', 'huh', 'ugh', 'er', 'eh', 'phew', 'woo', 'whoo', 'shh']);
@@ -225,14 +226,6 @@ export function talkFacts({ live, watts5 = null, ftp, maxHr, reserve, snap, coac
   };
 }
 
-/** "50 seconds", "3 minutes", "1 minute": time as it is said. @param {number} ms */
-export function saidTime(ms) {
-  const sec = Math.max(0, Math.round(ms / 1000));
-  if (sec < 60) return `${sec} second${sec === 1 ? '' : 's'}`;
-  const m = Math.round(sec / 60);
-  return `${m} minute${m === 1 ? '' : 's'}`;
-}
-
 /** Heart rate and power said together: the one the ride is coached by first, so heart rate unless that is power (docs/loop.md). */
 const heartFirst = (f, hr, power) => (f.mode === 'power' ? [power, hr] : [hr, power]).filter(Boolean);
 const unit = (f) => (f.mode === 'hr' ? 'beats' : 'watts');
@@ -252,7 +245,7 @@ function holdLine(f) {
   if (f.hold.state === 'rest') return 'You are spinning easy, so there is nothing to hold.';
   if (f.hold.state === 'long') return 'An hour or more at this power, by estimate.';
   if (f.hold.state === 'empty') return 'Close to nothing left above FTP, by estimate.';
-  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : saidTime(Number(f.hold.text) * 60000)} at this power, by estimate.`;
+  return `About ${f.hold.unit === 's' ? `${f.hold.text} seconds` : lengthSaid(Number(f.hold.text) * 60000)} at this power, by estimate.`;
 }
 
 /** Ease off first: said ahead of anything else while heart rate is near max (heart-guard.js). */
@@ -280,8 +273,8 @@ const ANSWERS = {
   cadence: (f) => (f.rpm === null ? 'No cadence reading right now.' : `Cadence ${f.rpm}.`),
   average: (f) => (f.avgWatts === null ? 'No average power yet.' : `Average so far, ${heartFirst(f, f.avgHr ? `heart rate ${f.avgHr}` : '', `${f.avgWatts} watts`).join(', ')}.`),
   target: targetLine,
-  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${saidTime(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${saidTime(f.stepLeftMs)} left, and this is the last one.` : `${saidTime(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? saidTime(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
-  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${saidTime(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
+  left: (f) => (f.planLeftMs === null ? `No workout is set, so nothing is counting down. You have ridden ${lengthSaid(f.elapsedMs)}.` : f.planLeftMs - f.stepLeftMs < 1000 ? `${lengthSaid(f.stepLeftMs)} left, and this is the last one.` : `${lengthSaid(f.stepLeftMs)} left in this one. ${f.stepLeftMs < 60000 ? lengthSaid(f.planLeftMs) : Math.round(f.planLeftMs / 60000)} left in all.`),
+  next: (f) => (f.planLeftMs === null ? 'No workout is set, so there is no next step.' : f.next ? `Next: ${f.next.name}, ${lengthSaid(f.next.ms)}, ${f.next.band.join(' to ')} ${unit(f)}.` : 'This is the last step.'),
   status: (f) => [...heartFirst(f, f.hr ? `Heart rate ${f.hr}.` : '', powerLine(f)), holdLine(f) === NO_POWER || f.hold?.state === 'rest' ? '' : holdLine(f)].join(' ').trimEnd(),
   hello: () => "I hear you. Ask me anything.",
   deaf: () => 'Okay, my mic is off. Tap the microphone at the top when you want it back.',

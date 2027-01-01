@@ -11,7 +11,7 @@
  * style (width, transform, dash), so an in-place update (svg-morph.js) lets
  * CSS glide them; every element is always drawn, so the shape never changes.
  */
-import { clock } from './zones.js';
+import { left } from './kit/time/clock.js';
 import { stripCell } from './cluster-draw.js';
 
 const W = 400;
@@ -31,7 +31,7 @@ function nextParts(m) {
   return [name, rest.join(' · ')];
 }
 
-const svg = (cls, m, parts) => `<svg class="g-svg cl ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${m.title}. ${clock(m.leftMs)} left. ${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`)}">${parts.join('')}</svg>`;
+const svg = (cls, m, parts) => `<svg class="g-svg cl ${cls}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${m.title}. ${left(m.leftMs)} left. ${m.say}. Target ${m.bandText}. Next: ${m.next ? m.next.text : 'finish'}.`)}">${parts.join('')}</svg>`;
 
 const LOOP = { cx: 200, top: 26, a: 150, straight: 150 };
 const STRIP = { x: 84, w: 232 }; // clear of the track's inner edge down to the second strip's foot
@@ -76,7 +76,7 @@ export function loopSvg(m) {
   p.push(`<text class="g-title" x="${cx}" y="90" text-anchor="middle">${esc(stepWords)}</text>`);
   if (after.length) p.push(`<text class="g-small" x="${cx}" y="108" text-anchor="middle">${esc(after.join(' · '))}</text>`);
   p.push(`<text class="g-small" x="${cx}" y="${after.length ? 125 : 120}" text-anchor="middle">one lap = this ${m.rest ? 'rest' : m.kind === 'work' ? 'interval' : 'step'}</text>`);
-  p.push(`<text class="g-time" x="${cx}" y="200" text-anchor="middle">${clock(m.leftMs)}</text>`);
+  p.push(`<text class="g-time" x="${cx}" y="200" data-long="${m.leftMs >= 3600000}" text-anchor="middle">${left(m.leftMs)}</text>`);
   p.push(`<text class="g-time-k" x="${cx}" y="226" text-anchor="middle">left</text>`);
   // the coached number's strip, and the other one's under it, as wide as the straights allow; alone, it takes the middle
   p.push(stripCell(lead.m, { ...STRIP, y: other ? 268 : 300 }, lead));
@@ -85,7 +85,7 @@ export function loopSvg(m) {
   p.push(`<text class="g-rpm" x="${cx}" y="440" text-anchor="middle">${esc(m.rpm)}</text>`);
   const [name, detail] = nextParts(m);
   const ny = top + 2 * a + straight + 30;
-  p.push(`<text class="g-next-line" x="${cx}" y="${ny}" text-anchor="middle">${esc(`Next in ${clock(m.leftMs)}: ${name}`)}</text>`);
+  p.push(`<text class="g-next-line" x="${cx}" y="${ny}" text-anchor="middle">${esc(`Next in ${left(m.leftMs)}: ${name}`)}</text>`);
   p.push(`<text class="g-next-d" x="${cx}" y="${ny + 22}" text-anchor="middle">${esc(detail)}</text>`);
   return svg('g-loopv', m, p);
 }

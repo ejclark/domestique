@@ -12,6 +12,7 @@ import { WHERE } from './home/where.js';
 import { aboutThem } from './stays.js';
 import { isPrivate } from './private.js';
 import { Safe } from './words-safe.js';
+import { gone } from './kit/time/clock.js';
 
 /** What has been said goes together, once the first of it is this old: one row for a stretch of talk, not one a line. Our own number. */
 export const SETTLES_MS = 20_000;
@@ -34,9 +35,8 @@ export const wordsOf = ([, type, d]) => (type !== 'heard' || NOT_THEIRS.has(d.ac
 /** Still to go, of one ride or workout. One from before the record went anywhere was said when all of it stayed here. @param {{goes?: boolean, lines: any[]}} w */
 export const unsent = (w) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
 
-const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 /** One line as it is read later: when, at what, and whether the coach took it for theirs. @param {[number, string, object]} line */
-const written = (line) => `${clock(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
+const written = (line) => `${gone(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
 
 /** Lines in rows no longer than ROW. Two lines of the same moment stay together: a row goes by its first line's time. */
 function rowsOf(lines) {

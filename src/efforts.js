@@ -12,6 +12,7 @@ import { POWER_ZONES, zoneIndex } from './zones.js';
 
 /** Hard means threshold and up: Coggan level 4 starts at 91% of FTP. */
 import { mainZone } from './titles.js';
+import { gone } from './kit/time/clock.js';
 
 export const HARD_SHARE = 0.91;
 /** Shorter than this is a spike or a surge, not an effort. */
@@ -86,7 +87,7 @@ export function effortsStory(efforts) {
 /** The block: the story, then one row per effort (up to 10), each row saying only what changes from row to row. */
 export function effortsHtml(efforts) {
   if (!efforts?.length) return '';
-  const clockS = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const clockS = (sec) => gone(sec * 1000);
   const shown = efforts.slice(0, 10);
   const same = (f) => shown.length > 1 && shown.every((e) => f(e) === f(shown[0]));
   const sameLength = same((e) => clockS(e.sec));

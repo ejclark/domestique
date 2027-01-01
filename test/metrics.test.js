@@ -1,7 +1,8 @@
 /** Tests for ride metrics: average and normalized power, kJ, EF, drift, clock text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RideStats, summarize, clock } from '../src/metrics.js';
+import { RideStats, summarize } from '../src/metrics.js';
+import { gone as clock } from '../src/kit/time/clock.js';
 
 const steady = (secs, watts, hr, start = 0) =>
   Array.from({ length: secs }, (_, i) => ({ t: (start + i) * 1000, watts, hr, rpm: 90 }));

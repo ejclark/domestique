@@ -21,6 +21,7 @@
  */
 
 import { targetOf } from './plan.js';
+import { lengthSaid } from './kit/time/clock.js';
 
 /**
  * A power rule for one answer: true when the watts say so; held for sec
@@ -45,7 +46,7 @@ export function pivotFor({ plan, live, anchors, reservePct, hotMs, offered }) {
   const left = plan.left();
   // timings shrink with the quick demo's pace, but never below what a spoken offer needs
   const scaled = (sec, floor) => Math.max(sec * 1000 * plan.pace, floor * 1000);
-  const more = plan.pace === 1 ? '1 minute' : `${Math.round(plan.stretchMs(60) / 1000)} seconds`;
+  const more = lengthSaid(plan.stretchMs(60));
   const once = (offer) => (offered.has(offer.id) ? null : offer);
   const ftp = anchors.power;
   const work = [step, plan.next()].find((s) => s?.kind === 'work');

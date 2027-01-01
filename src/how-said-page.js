@@ -9,6 +9,7 @@ import { features, pieces as spelled } from './hear.js';
 import { ENGINE, ready, second, store, worker } from './page-store.js';
 import { AT, FILES } from './reader-files.js';
 import { timer } from './word-times.js';
+import { gone } from './kit/time/clock.js';
 
 const main = document.getElementById('said');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -96,7 +97,7 @@ async function talk() {
     of = await Promise.race([Promise.all([small.loaded, ears.load()]).then(([map]) => map), died]);
     when = timer(small.read);
     const live = el('div', { className: 'live' }, 'Go ahead, talk.'), clock = p('', 'small'), end = button('I’m done', 'end', () => over(), 'last');
-    drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = `${Math.floor(n / 16000 / 60)}:${String(Math.floor(n / 16000) % 60).padStart(2, '0')}`; };
+    drawn = () => { const said = [...lines.values()].map((l) => l.text).join(' ').split(' '); if (lines.size) live.textContent = said.slice(-26).join(' '); clock.textContent = gone(n / 16); };
     ear = hearing(track, () => lines.size > 0);
     show(el('div', { className: 'top' }, ear.node, clock), ear.shout, live, p('Not sure where to start? What bothered you in the app today, and what should it have done?', 'small'), end);
     end.focus({ preventScroll: true });

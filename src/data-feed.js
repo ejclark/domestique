@@ -6,12 +6,13 @@
  * never 0. Each group's rows are built from the one ride state (ride-state.js)
  * by a pure function, so the feed has a structured twin for agents (ADR 0018).
  */
-import { HR_ZONES, POWER_ZONES, clock } from './zones.js';
+import { HR_ZONES, POWER_ZONES } from './zones.js';
+import { gone, left } from './kit/time/clock.js';
+import { NONE, beats, shown, whole } from './kit/read/reading.js';
 
-const DASH = '--';
-const num = (v, unit = '', d = 0) => (Number.isFinite(v) ? `${v.toFixed(d)}${unit ? ` ${unit}` : ''}` : DASH);
-const pct = (v, of) => (Number.isFinite(v) && of ? `${Math.round((v / of) * 100)}%` : DASH);
-const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
+const num = (v, unit = '', d = 0) => (Number.isFinite(v) && unit ? `${shown(v, d)} ${unit}` : shown(v, d));
+const pct = (v, of) => (Number.isFinite(v) && of ? `${Math.round((whole(v) / of) * 100)}%` : NONE);
+const time = (ms) => (Number.isFinite(ms) ? gone(ms) : NONE);
 
 /**
  * The feed's groups, top to bottom.
@@ -21,19 +22,19 @@ const time = (ms) => (Number.isFinite(ms) ? clock(ms) : DASH);
  * @returns {{title: string, rows: [string, string][]}[]}
  */
 export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = null, zones = null, lost = [], step = null }) {
-  const lr = Number.isFinite(live.leftPct) ? `${Math.round(live.leftPct)} / ${Math.round(100 - live.leftPct)}` : DASH;
-  const avgLr = Number.isFinite(snap.avgLeftPct) ? `${Math.round(snap.avgLeftPct)} / ${Math.round(100 - snap.avgLeftPct)}` : DASH;
+  const lr = Number.isFinite(live.leftPct) ? `${Math.round(live.leftPct)} / ${Math.round(100 - live.leftPct)}` : NONE;
+  const avgLr = Number.isFinite(snap.avgLeftPct) ? `${Math.round(snap.avgLeftPct)} / ${Math.round(100 - snap.avgLeftPct)}` : NONE;
   // heart rate is listed first, unless power is the number the ride is coached by (Eric, Dec 22)
   const inOrder = (hr, power) => (mode === 'power' ? [power, hr] : [hr, power]);
   const groups = [
     ...(step ? [{ title: 'Workout', rows: [
-      [step.name, `${time(step.leftMs)} left${step.target ? ` \u00b7 ${step.target}` : ''}`],
+      [step.name, `${left(step.leftMs)} left${step.target ? ` \u00b7 ${step.target}` : ''}`],
       ['Next', step.next ? `${step.next.name[0].toUpperCase()}${step.next.name.slice(1)} \u00b7 ${time(step.next.ms)}${step.next.target ? ` \u00b7 ${step.next.target}` : ''}` : 'Finish'],
     ] }] : []),
     ...inOrder({ title: 'Heart rate', rows: [
-      ['Now', num(live.hr > 0 ? live.hr : null, 'bpm')], ['Now, share of max', pct(live.hr > 0 ? live.hr : null, maxHr)],
+      ['Now', num(beats(live.hr), 'bpm')], ['Now, share of max', pct(beats(live.hr), maxHr)],
       ['Average', num(snap.avgHr, 'bpm')], ['Highest', num(snap.maxHr, 'bpm')],
-      ['Creep at the same power (decoupling)', Number.isFinite(snap.driftPct) ? `${snap.driftPct > 0 ? '+' : ''}${snap.driftPct.toFixed(1)}%` : DASH],
+      ['Creep at the same power (decoupling)', Number.isFinite(snap.driftPct) ? `${snap.driftPct > 0 ? '+' : ''}${snap.driftPct.toFixed(1)}%` : NONE],
     ] }, { title: 'Power', rows: [
       ['Now (3 s average)', num(live.watts, 'W')], ['Now, share of FTP', pct(live.watts, ftp)],
       ['Average', num(snap.avgWatts, 'W')], ['Weighted average (normalized)', num(snap.np, 'W')],
@@ -45,7 +46,7 @@ export function feedGroups({ live = {}, snap = {}, ftp, maxHr, mode, totals = nu
     ] },
     { title: 'Ride so far', rows: [
       ['Elapsed', time(snap.elapsedMs)], ['Moving', time(snap.movingMs)],
-      ['In the target band', totals?.activeMs ? `${Math.round((totals.inBandMs / totals.activeMs) * 100)}%` : DASH],
+      ['In the target band', totals?.activeMs ? `${Math.round((totals.inBandMs / totals.activeMs) * 100)}%` : NONE],
       ['Stopped', time(totals?.stoppedMs)],
     ] },
   ];

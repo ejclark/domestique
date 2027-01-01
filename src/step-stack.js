@@ -8,7 +8,8 @@
  * here: it stands with its zones (wideCell in cluster-draw.js).
  */
 import { bandOf, stepName } from './plan.js';
-import { clockText, cap, esc, f1, span } from './cluster-draw.js';
+import { cap, esc, f1 } from './cluster-draw.js';
+import { left, length } from './kit/time/clock.js';
 
 /** This close to the change, the next step comes forward. */
 export const SOON_MS = 10000;
@@ -70,7 +71,7 @@ const nameOf = (b, reps, most = NAME_MAX) => { const n = cap(b.word); return b.k
 export function stackSaid(m) {
   const count = m.now.kind === 'work' && m.reps > 1 ? ` ${m.now.rep} of ${m.reps}` : '';
   const [next] = m.later;
-  return `${m.now.word}${count}, ${clockText(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${span(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
+  return `${m.now.word}${count}, ${left(m.leftMs)} left, ${targetText(m.now, m.unit)}, ${next ? `then ${next.word} ${length(next.ms)}, ${targetText(next, m.unit)}` : 'then the finish'}`;
 }
 
 /** Narrower than this a row of ticks reads as a number, 10000 (four critics, ADR 0094), so the number itself is said. */
@@ -128,7 +129,7 @@ export function stackFit(h, later, riding = h) {
 export function stackSvg(m, { x = 20, y = 0, w = 372, h, riding = h }) {
   const { rows, all, nowH, rowH } = stackFit(h, m.later.length, riding);
   const [l, r] = [x + 14, x + w - 14];
-  const t = clockText(m.leftMs);
+  const t = left(m.leftMs);
   const base = y + nowH - 27;
   const free = w - 28 - COACH.w - 8 - LEFT_W; // beside the coach's button
   const size = Math.min(t.length > 5 ? 50 : 100, Math.floor((nowH - 27 - 36) / 0.73), Math.floor(free / ((t.length - 1) * 0.62 + 0.3))); // figures stand 0.73 of their size
@@ -149,12 +150,12 @@ export function stackSvg(m, { x = 20, y = 0, w = 372, h, riding = h }) {
     const top = y + nowH + GAP + i * (rowH + GAP);
     const ty = f1(top + rowH / 2 + 6.5);
     p.push(`<g class="ss-row" data-kind="${b?.kind ?? 'finish'}" data-soon="${m.soon && i === 0}"><rect x="${x + 1}" y="${f1(top)}" width="${w - 2}" height="${f1(rowH)}" rx="11"/>`
-      + `<text class="ss-rn" x="${l}" y="${ty}">${i ? '' : '<tspan class="ss-next">Next: </tspan>'}<tspan>${b ? esc(nameOf(b, m.reps, i ? NAME_MAX : 10)) : 'Finish'}</tspan></text><text class="ss-rl" x="${x + 217}" y="${ty}" text-anchor="end">${b ? span(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
+      + `<text class="ss-rn" x="${l}" y="${ty}">${i ? '' : '<tspan class="ss-next">Next: </tspan>'}<tspan>${b ? esc(nameOf(b, m.reps, i ? NAME_MAX : 10)) : 'Finish'}</tspan></text><text class="ss-rl" x="${x + 217}" y="${ty}" text-anchor="end">${b ? length(b.ms) : ''}</text><text class="ss-rt" x="${r}" y="${ty}" text-anchor="end">${b ? esc(targetText(b, m.unit)) : ''}</text></g>`);
   }
   if (!all) {
     const rest = m.later.slice(rows);
     const min = Math.max(1, Math.round(rest.reduce((a, b) => a + b.ms, 0) / 60000));
-    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${!rest.length ? 'then the finish' : rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${span(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
+    p.push(`<text class="ss-more" x="${l}" y="${f1(y + nowH + rows * (rowH + GAP) + 21)}">${!rest.length ? 'then the finish' : rows || rest.length < 2 ? `then ${rest.length} more ${rest.length === 1 ? 'step' : 'steps'}, ${min} min` : `Next: ${esc(nameOf(rest[0], m.reps))} ${length(rest[0].ms)}, then ${rest.length - 1} more`}</text>`);
   }
   return `<g class="ss">${p.join('')}</g>`;
 }

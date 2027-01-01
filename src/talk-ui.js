@@ -29,6 +29,7 @@ import { Hush, HUSHED_START, BACK } from './hush.js';
 import { buzz } from './haptics.js';
 import { askClaude, testClaude, tryClaude, loadClaude, forgetClaude, costUsd, costSaid } from './talk-claude.js';
 import { K } from './saved-keys.js';
+import { sits } from './kit/read/reading.js';
 
 /** An answer stays on screen this long, and a question with answers to tap a little longer. */
 const SHOW_MS = 15000;
@@ -191,7 +192,7 @@ export function setupTalk({ storage, director, facts, note, laps = null, version
     if (practice) rideMic.offLine = null; // they want the coach, not word that the mic is off
     const f = facts();
     const reads = f?.[f.mode === 'hr' ? 'hr' : 'watts'] ?? null;
-    const off = f && !f.paused && reads !== null && (reads < f.band[0] || reads > f.band[1]); // on target there is nothing to add
+    const off = f && !f.paused && sits(reads, f.band).by > 0; // on target there is nothing to add
     const line = off && talk.unwellAt === -Infinity ? `${BACK} ${answer('target', f)}` : BACK;
     if (director.answer(line)) talk.echo.said(line); // said and not written
   };

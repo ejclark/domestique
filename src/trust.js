@@ -9,7 +9,8 @@
  * sources.js 'threshold-hour'), so riding at or over it for longer says the
  * setting is low.
  */
-import { clock, zoneIndex, POWER_ZONES, HR_BY_THRESHOLD } from './zones.js';
+import { zoneIndex, POWER_ZONES, HR_BY_THRESHOLD } from './zones.js';
+import { rideLength } from './kit/time/clock.js';
 
 /** Glitch ceiling, the same as the summary's: no rider holds 2500 W. */
 export const SPIKE_W = 2500;
@@ -133,7 +134,7 @@ export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = nu
   if (peak) lines.push({ kind: 'max-hr', text: `Heart rate held ${peak} for ${MAX_HOLD_S} seconds or more, over your max of ${maxHr}${when.hr ? ` (${when.hr})` : ''}. Max heart rate is the highest your heart reaches, so yours is at least ${peak}: raise it in Settings so your heart-rate numbers fit.` });
   if (lthr > 0) {
     const above = samples.filter((s) => Number.isFinite(s.hr) && s.hr >= lthr).length;
-    if (above > ABOUT_HOUR_S) lines.push({ kind: 'lthr', text: `You rode at or above your threshold heart rate (${lthr}) for ${clock(above * 1000)}. Threshold is about the most you can hold for an hour, so your threshold heart rate may be set low.` });
+    if (above > ABOUT_HOUR_S) lines.push({ kind: 'lthr', text: `You rode at or above your threshold heart rate (${lthr}) for ${rideLength(above * 1000)}. Threshold is about the most you can hold for an hour, so your threshold heart rate may be set low.` });
   }
   if (ftp > 0 && Number.isFinite(np) && np >= ftp && movingMs > ABOUT_HOUR_S * 1000) {
     lines.push({ kind: 'ftp', text: `Your normalized power (${Math.round(np)} W) matched or beat your FTP (${ftp} W) over more than an hour. FTP is about the most you can hold for an hour, so it may be set low.` });
@@ -144,7 +145,7 @@ export function trustLines({ samples, np, movingMs, ftp, lthr = null, maxHr = nu
     const missing = [];
     samples.forEach((s, i) => { if (!Number.isFinite(s[key])) missing.push(i); });
     if (n && missing.length / n > GAP_SHARE) {
-      lines.push({ kind, text: `${name} dropped out for ${clock(missing.length * 1000)} (${Math.round((missing.length / n) * 100)}% of the ride), mostly around ${worstMinute(missing)} min in.` });
+      lines.push({ kind, text: `${name} dropped out for ${rideLength(missing.length * 1000)} (${Math.round((missing.length / n) * 100)}% of the ride), mostly around ${worstMinute(missing)} min in.` });
     }
   }
   const spikes = samples.filter((s) => Number.isFinite(s.watts) && s.watts >= SPIKE_W).length;

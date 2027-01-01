@@ -6,13 +6,13 @@
  * - Last ride: the same numbers frozen when the ride stops
  */
 
-import { clock } from './metrics.js';
+import { gone } from './kit/time/clock.js';
+import { NONE, shown } from './kit/read/reading.js';
 import { coachedWords } from './state-words.js';
 
 const sentence = (s) => (s ? s[0].toUpperCase() + s.slice(1) : null);
 
 const $ = (id) => document.getElementById(id);
-const num = (v, digits = 0) => (v === null || v === undefined || Number.isNaN(v) ? '--' : v.toFixed(digits));
 
 /**
  * Drift color, in TrainingPeaks' decoupling bands: under 5% steady, 5 to 10% some, over 10% a lot.
@@ -31,7 +31,7 @@ export function driftTone(pct) {
  * @returns {string}
  */
 export function balancePair(leftPct) {
-  if (leftPct === null || leftPct === undefined) return '--';
+  if (leftPct === null || leftPct === undefined) return NONE;
   const l = Math.round(leftPct);
   return `${l} / ${100 - l}`;
 }
@@ -79,12 +79,12 @@ export function showBalance(tile, text, leftPct) {
  * @param {object} [totals] coach totals, for the under / in / over bar
  */
 export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
-  cell(`${prefix}-time`, clock(snap.movingMs));
-  cell(`${prefix}-avg`, num(snap.avgWatts));
-  cell(`${prefix}-np`, num(snap.np));
-  cell(`${prefix}-kj`, num(snap.kj));
-  cell(`${prefix}-hr`, num(snap.avgHr));
-  cell(`${prefix}-band`, inBandPct === null ? '--' : `${Math.round(inBandPct)}%`);
+  cell(`${prefix}-time`, gone(snap.movingMs));
+  cell(`${prefix}-avg`, shown(snap.avgWatts));
+  cell(`${prefix}-np`, shown(snap.np));
+  cell(`${prefix}-kj`, shown(snap.kj));
+  cell(`${prefix}-hr`, shown(snap.avgHr));
+  cell(`${prefix}-band`, inBandPct === null ? NONE : `${Math.round(inBandPct)}%`);
   const bar = $(`${prefix}-zonebar`);
   const split = zoneSplit(totals);
   if (bar && split) for (const k of ['below', 'in', 'above']) bar.style.setProperty(`--${k}`, split[k].toFixed(1));
@@ -96,8 +96,8 @@ export function renderRide(snap, inBandPct, prefix = 'ride', totals = null) {
  */
 export function renderFatigue(snap, prefix = 'fat') {
   cell(`${prefix}-balance`, balancePair(snap.avgLeftPct));
-  cell(`${prefix}-drift`, snap.driftPct === null ? '--' : `${num(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
-  cell(`${prefix}-ef`, num(snap.ef, 2));
+  cell(`${prefix}-drift`, snap.driftPct === null ? NONE : `${shown(snap.driftPct, 1)}%`, driftTone(snap.driftPct));
+  cell(`${prefix}-ef`, shown(snap.ef, 2));
 }
 
 /**

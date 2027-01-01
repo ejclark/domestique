@@ -24,6 +24,8 @@ import { corridorPath } from './corridor.js';
 import { zoneOf, zoneStripes, meaningOf } from './zone-style.js';
 import { zoneBarsSvg, heading } from './zone-bars.js';
 import { pillWords, REBUILD } from './state-words.js';
+import { NONE, sits, whole } from './kit/read/reading.js';
+import { ran } from './kit/time/clock.js';
 
 export const W = 400;
 export const H = 376;
@@ -137,10 +139,7 @@ export function bandsNow(ahead) {
 
 /** Which way to go: 'up', 'down', 'ok', or null with no target or reading. */
 export function direction(v, band) {
-  if (v == null || !band) return null;
-  if (v < band[0]) return 'up';
-  if (v > band[1]) return 'down';
-  return 'ok';
+  return { under: 'up', over: 'down', on: 'ok' }[sits(v, band).at] ?? null;
 }
 
 /** Merge per-second samples into runs of the same band, for the past target blocks. */
@@ -183,8 +182,8 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   const cols = { power: [12, 46], hr: [146, 40], rpm: [282, 36] };
   for (const m of ['power', 'hr', 'rpm']) {
     const [x, size] = cols[m];
-    const v = live[KEY[m]];
-    const shown = v == null ? '--' : Math.round(v);
+    const v = whole(live[KEY[m]]);
+    const shown = String(v ?? NONE);
     text('label', m, x, 22, 14.5, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
     const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
@@ -303,7 +302,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
   parts.push(`<text class="tr-time" x="${f1(xNow)}" y="368" font-size="14.5" text-anchor="middle">now</text>`);
   parts.push(`<text class="tr-time" x="${PLOT.x1}" y="368" font-size="14.5" text-anchor="end">next 60 s</text>`);
 
-  const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${live[KEY[m]] == null ? 'no reading' : Math.round(live[KEY[m]])} ${UNIT[m]}`).join(', ');
+  const said = ['power', 'hr', 'rpm'].map((m) => `${NAME[m].toLowerCase()} ${whole(live[KEY[m]]) ?? 'no reading'} ${UNIT[m]}`).join(', ');
   const svg = `<svg class="trace-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${said}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
   return { svg, spec };
 }
@@ -356,7 +355,7 @@ export class TraceView {
     // a redraw for the same second (switching views) adds no history
     if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });
     while (this.history.length && now - this.history[0].t > (PAST_S + 2) * 1000) this.history.shift();
-    const dt = this.lastT && now > this.lastT ? Math.min(5000, now - this.lastT) : 0;
+    const dt = ran(now, this.lastT);
     this.lastT = now;
     for (const [m, v, anchor] of [['power', live.watts, coach.anchors.power], ['hr', live.hr, coach.anchors.hr]]) {
       const z = zoneOf(m, v, anchor);

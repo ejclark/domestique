@@ -15,6 +15,7 @@ import { morph } from './svg-morph.js';
 import { zoneOf } from './zone-style.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
+import { beats, shown, sits, whole } from './kit/read/reading.js';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -63,12 +64,12 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const [lo, hi] = asked ?? bandOf(step, mode, anchor);
   const rideScale = glanceScale(plan, mode, anchor);
   const raw = mode === 'hr' ? live.hr : live.watts;
-  const value = Number.isFinite(raw) && raw > 0 ? Math.round(raw) : null;
+  const value = whole(mode === 'hr' ? beats(raw) : raw);
   const rest = step.kind === 'rest';
   // a rest has a ceiling, not a band (easier is fine), as the step card and voice say
   const band = rest ? [rideScale[0], hi] : [lo, hi];
   const scale = stepScale(band, rest);
-  const state = held ? 'held' : value === null ? 'missing' : value < band[0] ? 'under' : value > band[1] ? 'over' : 'on';
+  const state = held ? 'held' : sits(value, band).at;
   const unit = UNIT[mode];
   const leftMs = plan.left();
   const next = plan.next();
@@ -84,7 +85,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
     say: instruction(state, step.kind, mode, band, unit),
     gap: state === 'under' ? `${band[0] - value} ${unit} short` : state === 'over' ? `${value - band[1]} ${unit} over` : '',
     next: next ? { text: nextLine(next, reps, mode, anchor), name: stepName(next, reps), band: nextBand, ceiling: next.kind === 'rest', ms: next.ms } : null,
-    rpm: Number.isFinite(live.rpm) ? `${Math.round(live.rpm)} rpm` : '-- rpm',
+    rpm: `${shown(live.rpm)} rpm`,
   };
 }
 

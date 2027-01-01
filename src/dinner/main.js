@@ -15,6 +15,7 @@ import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { action } from '../kit/press/button.js';
+import { gone } from '../kit/time/clock.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
 const player = name => ({ name: name || '', votes: {}, never: [], meat: 'any', sec: 0 });
@@ -45,7 +46,7 @@ function tonight() {
 }
 // Counts playing time only: a pause longer than 20 seconds counts as 20.
 const tick = () => { const n = Date.now(); if (last) S.players[S.who].sec += Math.min(20, (n - last) / 1000); last = n; };
-const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const clock = s => { s = Math.round(s); return s < 60 ? `${s} seconds` : gone(s * 1000); };
 
 const CROSS = Object.keys(NEVER).filter(k => k !== 'spicy'); // spicy isn't something to refuse: dinners start mild
 const from = d => `From <a href="${/^https/.test(d.src[0]) ? '' : BB}${d.src[0]}" target="_blank" rel="noopener">${d.src[1]} at ${d.src[2] || 'Budget Bytes'}</a>`;

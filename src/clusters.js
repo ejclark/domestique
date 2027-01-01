@@ -13,6 +13,7 @@
  */
 import { POWER_ZONES, HR_ZONES, zoneIndex, Reserve } from './zones.js';
 import { sustain, Smooth } from './power-view.js';
+import { NONE, beats, shown, sits } from './kit/read/reading.js';
 
 /** Best-effort windows, in seconds: a sprint, a minute, five minutes (the usual power-curve marks). */
 export const BEST_WINDOWS = [5, 60, 300];
@@ -48,9 +49,8 @@ const CLOSE = { W: 5, bpm: 3 };
  */
 export function askOf(v, band, unit) {
   if (!band || !v) return null;
-  const by = v < band.lo ? Math.round(band.lo - v) : v > band.hi ? Math.round(v - band.hi) : 0;
-  if (!by) return { state: 'on', words: 'on target', far: false };
-  return v < band.lo ? { state: 'under', words: `push +${by} ${unit}`, far: by > CLOSE[unit] } : { state: 'over', words: `ease -${by} ${unit}`, far: by > CLOSE[unit] };
+  const { at, by } = sits(v, band);
+  return { state: at, words: at === 'on' ? 'on target' : at === 'under' ? `push +${by} ${unit}` : `ease -${by} ${unit}`, far: by > CLOSE[unit] };
 }
 
 /** The stretch to light on the zone ruler: the asked band's own edges, or the whole zone when only a zone is asked. */
@@ -218,11 +218,11 @@ export function hrCluster(ride, aim = -1, { band = null, hard = false } = {}) {
  * says so in words, because an indoor bike may send no speed: "no sensor", never a made-up 0.
  */
 export function coreStrip(ride) {
-  const v = (x, unit, digits = 0) => (Number.isFinite(x) && x > 0 ? { text: x.toFixed(digits), unit } : null);
+  const v = (x, unit, digits = 0) => (Number.isFinite(x) ? { text: shown(x, digits), unit } : null); // still legs read 0, as on every other view
   return [
-    { key: 'power', label: 'power', ...(v(ride.last.watts === null ? null : ride.smooth.v, 'W') ?? { text: '--', unit: 'W' }) },
-    { key: 'hr', label: 'heart', ...(v(ride.last.hr, 'bpm') ?? { text: '--', unit: 'bpm', missing: 'no strap' }) },
-    { key: 'rpm', label: 'cadence', ...(v(ride.last.rpm, 'rpm') ?? { text: '--', unit: 'rpm', missing: ride.last.rpm === null ? 'no sensor' : undefined }) },
-    { key: 'mph', label: 'speed', ...(v(ride.last.mph, 'mph', 1) ?? { text: '--', unit: 'mph', missing: ride.last.mph === null ? 'no sensor' : undefined }) },
+    { key: 'power', label: 'power', ...(v(ride.last.watts === null ? null : ride.smooth.v, 'W') ?? { text: NONE, unit: 'W' }) },
+    { key: 'hr', label: 'heart', ...(v(beats(ride.last.hr), 'bpm') ?? { text: NONE, unit: 'bpm', missing: 'no strap' }) },
+    { key: 'rpm', label: 'cadence', ...(v(ride.last.rpm, 'rpm') ?? { text: NONE, unit: 'rpm', missing: ride.last.rpm === null ? 'no sensor' : undefined }) },
+    { key: 'mph', label: 'speed', ...(v(ride.last.mph, 'mph', 1) ?? { text: NONE, unit: 'mph', missing: ride.last.mph === null ? 'no sensor' : undefined }) },
   ];
 }

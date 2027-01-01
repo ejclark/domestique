@@ -40,6 +40,7 @@ import { fixHint } from './fix.js';
 import { hotHeart, freeEffort, STEADY_FROM_SEC } from './heart-guard.js';
 import { DRIFT_ACT } from './zone-style.js';
 import { REBUILD } from './state-words.js';
+import { ran } from './kit/time/clock.js';
 
 /** How far one Easier/Harder tap moves the band. */
 export const STEP = { hr: 5, power: 10 };
@@ -215,7 +216,7 @@ export class Coach {
    */
   update(now, live) {
     this.dir = null;
-    const dt = this.lastNow === null ? 0 : Math.min(now - this.lastNow, 5000);
+    const dt = ran(now, this.lastNow);
     this.lastNow = now;
     this.rpm = live.rpm ?? null;
     this.watts = live.watts ?? null;

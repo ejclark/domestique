@@ -10,7 +10,8 @@
  * themselves every so many miles or minutes (lap-rule.js; 5 miles by default),
  * as Garmin's Auto Lap does. A mark still laps at once: nothing is delayed.
  */
-import { clock } from './zones.js';
+import { gone } from './kit/time/clock.js';
+import { NONE } from './kit/read/reading.js';
 import { DEFAULT_RULE } from './lap-rule.js';
 
 const blank = () => ({ ms: 0, w: 0, wn: 0, h: 0, hn: 0, maxW: 0, mi: 0 });
@@ -127,7 +128,7 @@ function summarize(c, n) {
 export function lapLine(lap) {
   const w = lap.watts === null ? '' : ` at ${lap.watts} watts`;
   const h = lap.hr === null ? '' : `, heart rate ${lap.hr}`;
-  return `Lap ${lap.n}: ${clock(lap.ms)}${w}${h}.`;
+  return `Lap ${lap.n}: ${gone(lap.ms)}${w}${h}.`;
 }
 
 /** The after-ride lap table, only when the rider marked a lap. @param {ReturnType<Laps['all']>} laps */
@@ -135,7 +136,7 @@ export function lapsHtml(laps) {
   if (laps.length < 2) return '';
   const best = Math.max(...laps.map((l) => l.watts ?? 0));
   const rows = laps
-    .map((l) => `<tr${l.watts === best && best > 0 ? ' data-best="true"' : ''}><td>${l.n}</td><td>${clock(l.ms)}</td><td>${l.watts ?? '--'} W</td><td>${l.hr ?? '--'} bpm</td><td>${l.maxW ?? '--'} W</td></tr>`)
+    .map((l) => `<tr${l.watts === best && best > 0 ? ' data-best="true"' : ''}><td>${l.n}</td><td>${gone(l.ms)}</td><td>${l.watts ?? NONE} W</td><td>${l.hr ?? NONE} bpm</td><td>${l.maxW ?? NONE} W</td></tr>`)
     .join('');
   return `<div class="sm-laps"><span class="sm-k">Laps · highest average lit</span><table><thead><tr><th>Lap</th><th>Time</th><th>Avg</th><th>Heart</th><th>Max</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }

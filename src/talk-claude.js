@@ -9,7 +9,7 @@
  * no dependencies (ADR 0008).
  */
 import { POWER_ZONES } from './zones.js';
-import { saidTime } from './talk.js';
+import { lengthSaid } from './kit/time/clock.js';
 import { notForClaude } from './key-kind.js';
 import { K } from './saved-keys.js';
 
@@ -64,10 +64,10 @@ export function factsLine(f) {
     f.hr === null ? `heart rate: no reading; max ${f.maxHr}` : `heart rate ${f.hr}, zone ${f.hrZone + 1}, max ${f.maxHr}`,
     f.rpm === null ? '' : `cadence ${f.rpm}`,
     f.avgWatts === null ? '' : `average power ${f.avgWatts} W`,
-    `ridden ${saidTime(f.elapsedMs)}`,
-    f.step ? `now ${f.step.name}, ${saidTime(f.stepLeftMs)} left; workout ${saidTime(f.planLeftMs)} left` : 'no workout set',
+    `ridden ${lengthSaid(f.elapsedMs)}`,
+    f.step ? `now ${f.step.name}, ${lengthSaid(f.stepLeftMs)} left; workout ${lengthSaid(f.planLeftMs)} left` : 'no workout set',
     `target ${f.band.join(' to ')} ${f.mode === 'hr' ? 'bpm' : 'W'}`,
-    f.next ? `next ${f.next.name}, ${saidTime(f.next.ms)}` : '',
+    f.next ? `next ${f.next.name}, ${lengthSaid(f.next.ms)}` : '',
     f.paused ? 'paused' : '',
   ];
   return bits.filter(Boolean).join('; ');

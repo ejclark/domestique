@@ -19,6 +19,7 @@
  * "as if on a flat road". The live screen already shows these miles as
  * "miles est.", so the summary keeps the same number and the same honesty.
  */
+import { ran } from './kit/time/clock.js';
 
 /**
  * Work done at the pedals, in kJ, counted exactly as the ride stats count it
@@ -33,7 +34,7 @@ export function workKj(samples) {
   let seen = false;
   let lastT = null;
   for (const s of samples) {
-    const dt = lastT === null || !Number.isFinite(s.t) ? 1000 : Math.min(Math.max(s.t - lastT, 0), 5000);
+    const dt = lastT === null || !Number.isFinite(s.t) ? 1000 : ran(s.t, lastT);
     lastT = Number.isFinite(s.t) ? s.t : lastT;
     if (s.held) continue;
     if (Number.isFinite(s.watts)) seen = true;
