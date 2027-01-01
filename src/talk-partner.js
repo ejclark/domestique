@@ -1,5 +1,5 @@
 /**
- * Claude as somebody to think out loud with (how-said-talk.html, ADR 0147): what it is told, what it gets, and how its answer is read. The prompt is the same
+ * Claude as somebody to think out loud with (how-said-talk.html, ADR 0151): what it is told, what it gets, and how its answer is read. The prompt is the same
  * whether a talk has the marks or not, so the words that come are all that differs. Who answers is one of the two the coach has (ADR 0036, 0075): the API with
  * his own key, or Claude Code on the laptop that serves the page.
  */

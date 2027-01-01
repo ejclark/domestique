@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Think out loud (how-said-talk.html, ADR 0147) with the real listeners and computer voices: one rambles with long pauses, asks, cuts in and ends it; the other is
+ * Think out loud (how-said-talk.html, ADR 0151) with the real listeners and computer voices: one rambles with long pauses, asks, cuts in and ends it; the other is
  * Claude's, and comes back through the microphone as from a loudspeaker. Claude's answers are made up (no key here), and so is the browser's own voice. On GitHub's machine:
  *   node tools/look/ask.mjs run tools/hear/talk-real.mjs --out "{out}" --minutes 20 [--url https://...]
  *   ... --laptop     from `npm run talk` instead, with a made-up Claude Code behind the real server; the listeners' files then come from the live site

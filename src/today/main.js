@@ -18,12 +18,13 @@ import { setWears } from '../strength/wears.js';
 import { framed } from '../strength/stills.js';
 import { loadIcu, authHeader, ICU_LAST } from '../icu.js';
 import { parseWellness } from '../readiness.js';
-import { localDay as isoOf } from '../day.js';
+import { dayAt, localDay } from '../day.js';
 import { dayLabel } from '../format.js';
 import { setupUpdateNote } from '../update-note.js';
 import { readFrom, seen } from '../apps/from.js';
 import { exampleHtml, openExample, tourSystems } from '../apps/example.js';
 import { phone, records } from '../saved.js';
+import { keepsDays } from '../strength/week-plan.js';
 
 const DAY = 86400000;
 
@@ -35,21 +36,19 @@ const minuteOf = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.
  * @param {{storage: Storage, rides: object[], wellness: object[], nowMs: number, ahead?: number}} o
  */
 export function readDay({ storage, rides, wellness, nowMs, ahead = 0 }) {
-  const midnight = new Date(nowMs).setHours(0, 0, 0, 0);
+  const midnight = dayAt(nowMs);
   const then = new Date(nowMs);
   then.setDate(then.getDate() + ahead);
-  const before = new Date(midnight);
-  before.setDate(before.getDate() - 1);
   const store = new StrengthStore({ getItem: (k) => storage.getItem(k), setItem: () => {} }, nowMs); // read only: opening this page must not start the program
   setWears(store.data.top); // the lift's picture is the man they chose
   const coach = loadCoach(storage);
-  const rode = rides.filter((r) => r.id >= before.getTime() && r.id < midnight).reduce((t, r) => t + (rodeMinutes(r) ?? 0), 0);
+  const rode = rides.filter((r) => r.id >= dayAt(nowMs, -1) && r.id < midnight).reduce((t, r) => t + (rodeMinutes(r) ?? 0), 0);
   return {
     now: ahead ? 0 : minuteOf(nowMs), nowMs, midnight, ahead, minuteOf,
-    dow: (then.getDay() + 6) % 7, iso: isoOf(then.getTime()),
+    dow: (then.getDay() + 6) % 7, iso: localDay(then.getTime()),
     week: loadWeek(storage), rides, rode, wellness,
     strength: { ...store.data, kit: store.kit, lifts: store.lifts, sessions: store.sessions },
-    planKey: storage.getItem(PLAN_KEY),
+    planned: keepsDays(store.data.days), planKey: storage.getItem(PLAN_KEY),
     coach: { mode: coach.mode, anchor: coach.anchors[coach.mode], own: ownNumbers(storage)[coach.mode] },
   };
 }
@@ -69,7 +68,7 @@ export async function freshWellness(storage, { fetchFn = globalThis.fetch, nowMs
   const icu = loadIcu(storage);
   if (!icu) return null;
   try {
-    const res = await fetchFn(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(icu.athlete || '0')}/wellness?oldest=${isoOf(nowMs - 90 * DAY)}&newest=${isoOf(nowMs)}`, { headers: { Authorization: authHeader(icu.key), Accept: 'application/json' } });
+    const res = await fetchFn(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(icu.athlete || '0')}/wellness?oldest=${localDay(nowMs - 90 * DAY)}&newest=${localDay(nowMs)}`, { headers: { Authorization: authHeader(icu.key), Accept: 'application/json' } });
     if (!res.ok) return null;
     const days = parseWellness(await res.json());
     return days.length ? days : null;
@@ -106,7 +105,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash === 'week') {
       edit ??= loadWeek(storage);
-      put(drawWeek(edit, { failed }), hash);
+      put(drawWeek(edit, { failed, planned: readDay({ storage, rides, wellness, nowMs }).planned }), hash);
     } else {
       edit = null;
       failed = false;
@@ -115,7 +114,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
       if (day.failed.length) console.warn('Today left out:', day.failed.join(', '));
       const tomorrow = dayOf(readDay({ storage, rides, wellness, nowMs, ahead: 1 }), systems).items.filter((x) => x.go);
       put(hash.startsWith('one-') ? drawOne(day, hash.slice(4), { now: ctx.now })
-        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow, links }), hash);
+        : drawDay(day, { now: ctx.now, date: dayLabel(nowMs, undefined, { weekday: true }), set: ctx.week.set, tomorrow, links, planned: ctx.planned }), hash);
     }
     const level = hash === 'week' || hash.startsWith('one-') ? 1 : 0;
     if (!level) inside = false;
@@ -175,7 +174,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     if (clock() - readAt < (readOk ? 60 : 10) * 60000) return; // an hour between reads, as the ride page waits; ten minutes while last night isn't in
     readAt = clock();
     const fresh = await freshWellness(storage, { nowMs: clock() });
-    readOk = Boolean(fresh?.some((d) => d.day === isoOf(clock()) && d.sleepSecs));
+    readOk = Boolean(fresh?.some((d) => d.day === localDay(clock()) && d.sleepSecs));
     if (fresh) { wellness = fresh; if (location.hash !== '#week') draw(); }
   }
   draw();

@@ -1,4 +1,4 @@
-/** Think out loud (how-said-talk.html, ADR 0147): whose turn it is, what Claude gets, and the rule that decides about the marks. Every line here is made up. */
+/** Think out loud (how-said-talk.html, ADR 0151): whose turn it is, what Claude gets, and the rule that decides about the marks. Every line here is made up. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

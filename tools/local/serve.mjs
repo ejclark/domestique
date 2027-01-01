@@ -3,7 +3,7 @@
  * The lifting app on the owner's own machine, with the coach's thinking done by Claude Code on his plan (ADR 0075).
  *
  *   npm run gym                   serve it, open to this machine only, and follow this branch on GitHub
- *   npm run talk                  only thinking out loud with Claude (how-said-talk.html, ADR 0147), on an address of its own
+ *   npm run talk                  only thinking out loud with Claude (how-said-talk.html, ADR 0151), on an address of its own
  *   node tools/local/serve.mjs    the same, without following; --day easy, --practice (saves nothing), --port 8765, --no-claude
  *
  * Three things are added to the page as it is served, and none is in the app: a mark that says the laptop answers for the
@@ -75,7 +75,7 @@ const same = (a, b) => typeof a === 'string' && a.length === b.length && timingS
  *
  *   behind: an update changed this program since it was started, and the page says so (page.js)
  *   home: the home online, for lifts (ADR 0104); null or practice: the pages have none
- *   talk: the same for how-said-talk.html, which then has the mark (ADR 0147); ears: where the listeners' files come from
+ *   talk: the same for how-said-talk.html, which then has the mark (ADR 0151); ears: where the listeners' files come from
  *   ask null: the page is as the public one, and uses the lifter's own key if there is one
  */
 export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears = fetch, keeper, mark = randomBytes(24).toString('base64url'), practice = false, home = null, say = () => {}, behind = () => ownCode() !== BEGAN }) {

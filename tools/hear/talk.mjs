@@ -1,5 +1,5 @@
 /**
- * Think out loud (how-said-talk.html, ADR 0147), walked on a laptop from the door to the one question and what it says after. Made up: the listeners, whose lines
+ * Think out loud (how-said-talk.html, ADR 0151), walked on a laptop from the door to the one question and what it says after. Made up: the listeners, whose lines
  * the walk writes, the voice, which only takes time, and Claude. What is judged is the page's own: whose turn it is, what is sent, what is kept. With the real
  * listeners and a computer voice that rambles and cuts in: talk-real.mjs.
  */

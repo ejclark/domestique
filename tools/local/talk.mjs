@@ -1,5 +1,5 @@
 /**
- * A talk out loud for Claude Code on the laptop (how-said-talk.html, ADR 0147): the same prompt as the API gets (src/talk-partner.js), a turn as one message, and an
+ * A talk out loud for Claude Code on the laptop (how-said-talk.html, ADR 0151): the same prompt as the API gets (src/talk-partner.js), a turn as one message, and an
  * answer in one field.
  */
 export { ANSWER_MS, SYSTEM } from '../../src/talk-partner.js';
