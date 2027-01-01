@@ -18,14 +18,14 @@ export const along = (a, b) => { const n = Math.ceil(Math.hypot(...a.map((v, i) 
 /** The word's place: beside what it names or over or under it, off him, on the picture and off the column of words a wide screen has on its left; the nearest of those.
  * sides: how much of the picture on the left and right lies under the page's own words.
  * flesh: points along his limbs and the lines. With them it may also sit close by, in the open space between an arm and his side, as long as it covers none of them. */
-export function placeWord([x, y], [w, h], [W, H], body, gap, sides = [0, 0], flesh = null) {
+export function placeWord([x, y]: number[], [w, h], [W, H], body, gap, sides = [0, 0], flesh = null) {
   const edge = gap * 0.6, from = Math.max(edge + (W > H * 1.2 ? W * 0.2 : 0), sides[0]), inside = ([a, b]) => [clamp(a, from, Math.max(from, W - Math.max(edge, sides[1]) - w)), clamp(b, edge, Math.max(edge, H - edge - h))];
   const [l, r, t, b] = [Math.min(...body.map((p) => p[0])), Math.max(...body.map((p) => p[0])), Math.min(...body.map((p) => p[1])), Math.max(...body.map((p) => p[1]))];
   const places = [[Math.max(x, r) + gap, y - h / 2], [Math.min(x, l) - gap - w, y - h / 2], [x - w / 2, Math.min(t, y - gap) - gap - h], [x - w / 2, b + gap]];
   if (flesh) { const g = gap * 1.9; places.push([x + g, y - h / 2], [x - g - w, y - h / 2], [x - w / 2, y - g - h], [x - w / 2, y + g]); }
-  const covers = ([a, c]) => flesh.filter(([p, q]) => p > a - gap * 0.7 && p < a + w + gap * 0.7 && q > c - gap * 0.7 && q < c + h + gap * 0.7).length;
+  const covers = ([a, c]: number[]) => flesh.filter(([p, q]) => p > a - gap * 0.7 && p < a + w + gap * 0.7 && q > c - gap * 0.7 && q < c + h + gap * 0.7).length;
   const hits = flesh ? covers : ([a, c]) => Math.max(0, Math.min(a + w, r) - Math.max(a, l)) * Math.max(0, Math.min(c + h, b) - Math.max(c, t));
-  const off = ([a, c]) => Math.hypot(a + w / 2 - x, c + h / 2 - y);
+  const off = ([a, c]: number[]) => Math.hypot(a + w / 2 - x, c + h / 2 - y);
   return places.map(inside).sort((p, q) => hits(p) - hits(q) || off(p) - off(q))[0];
 }
 

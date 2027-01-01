@@ -52,7 +52,7 @@ export const JOINT = [0, -0.0113, 0.0395];
 /** The spot in the pelvis the lifts steer by, 2 cm behind that joint: their numbers were set by it, and his middle stays where they put it. */
 export const STEER = [0, -0.0113, 0.0205];
 /** The middle of the hips (a pose's `hips`) for a hip joint at x, y with the pelvis turned like this. */
-export const hipsAt = ([x, y], pelvis) => { const r = turn(pelvis, STEER); return [x - r[0], y - r[1], 0]; };
+export const hipsAt = ([x, y]: number[], pelvis) => { const r = turn(pelvis, STEER); return [x - r[0], y - r[1], 0]; };
 /**
  * The hip joint over an ankle, seen from the side, for a shin tipped `shin` degrees forward and a thigh leaning `thigh`
  * degrees back from the knee (0 upright, 90 level). His knees going out to the side shorten both a little: wide 0..1 of a leg.

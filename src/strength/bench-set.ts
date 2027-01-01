@@ -7,6 +7,7 @@
  */
 import { toSvg } from './card.ts';
 import { BENCHES } from './technique-sheets/benches.ts';
+import type { Mark } from './figure.ts';
 
 const FLAT = { back: 0, seat: 0 };
 const SETTINGS = { ...BENCHES, 'db-hip-thrust': FLAT, 'ez-hip-thrust': FLAT }; // the bench stands behind them: no sheet measures it
@@ -41,7 +42,7 @@ const tip = (deg, r, side) => [HINGE[0] + side * Math.cos((deg * Math.PI) / 180)
 export function benchSvg({ back, seat, was }) {
   const pad = (deg, r, side, c, w = 9) => ({ k: 'line', pts: [tip(deg, 6, side), tip(deg, r, side)], w, c });
   const at = tip(back, back > 70 ? 34 : 44, 1); // the number over the pad, on the side with room
-  const prims = [
+  const prims: Mark[] = [
     { k: 'line', pts: [[4, FLOOR_Y], [116, FLOOR_Y]], w: 1.5, c: 'rule' },
     { k: 'line', pts: [[26, FLOOR_Y - 3], [92, FLOOR_Y - 3]], w: 4, c: 'kit' }, { k: 'line', pts: [HINGE, [HINGE[0], FLOOR_Y - 3]], w: 4, c: 'kit' },
     ...(back > 5 ? [{ k: 'line', pts: [tip(back, 30, 1), [88, FLOOR_Y - 3]], w: 3, c: 'kit' }] : [{ k: 'line', pts: [[88, HINGE[1]], [88, FLOOR_Y - 3]], w: 4, c: 'kit' }]),

@@ -18,8 +18,8 @@ const AT = 1_000_000;
 function ask(ex, o = {}) {
   const storage = o.storage ?? memoryStorage();
   const g = { t: AT + 600000, said: [], changed: null, storage };
-  g.q = new FeltAsk({ ex, storage, at: AT, kit, now: () => g.t, say: (l) => g.said.push(l), onPain: (c) => { g.changed = c; }, left: () => [{ ex: 'sl-rdl', weight: 15 }, { ex: 'reverse-crunch', weight: 0 }], ...o });
-  return g;
+  const q = new FeltAsk({ ex, storage, at: AT, kit, now: () => g.t, say: (l) => g.said.push(l), onPain: (c) => { g.changed = c; }, left: () => [{ ex: 'sl-rdl', weight: 15 }, { ex: 'reverse-crunch', weight: 0 }], ...o });
+  return Object.assign(g, { q });
 }
 
 test('the muscle it is for: said in three words, kept, and over', () => {
@@ -103,11 +103,11 @@ test('no answer: gone by itself, and from then on only the first new lift of a d
 function friday(storage = memoryStorage(), asking: (...a: any[]) => any = () => false) {
   const session = new Session(buildSteps(DAYS.l4b, { superset: false, kit }));
   const g = { t: AT, storage, session, busy: false, said: [], questions: [] };
-  g.l = new Lessons({ session, sessions: [], storage, kit, at: AT, now: () => g.t, asking, voice: { say: (x, own) => g.said.push([x, Boolean(own)]), ask: (q) => g.questions.push(q), last: (x) => g.said.push([x, true]), free: () => !g.busy } });
-  g.tick = (sec, clear = true) => { for (let k = 0; k < sec * 4; k++) { g.t += 250; g.l.events(session.tick(g.t)); g.l.tick(clear); } };
-  g.done = () => { g.t += 40000; g.l.events(session.done(g.t)); };
-  g.l.events(session.start(g.t));
-  return g;
+  const l = new Lessons({ session, sessions: [], storage, kit, at: AT, now: () => g.t, asking, voice: { say: (x, own) => g.said.push([x, Boolean(own)]), ask: (q) => g.questions.push(q), last: (x) => g.said.push([x, true]), free: () => !g.busy } });
+  const tick = (sec: number, clear = true) => { for (let k = 0; k < sec * 4; k++) { g.t += 250; l.events(session.tick(g.t)); l.tick(clear); } };
+  const done = () => { g.t += 40000; l.events(session.done(g.t)); };
+  l.events(session.start(g.t));
+  return Object.assign(g, { l, tick, done });
 }
 
 test('asked once, after the last set of a lift taught today, and never over another question', () => {

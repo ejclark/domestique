@@ -83,7 +83,7 @@ const cloth = (at, deg, thick, more = {}) => {
   return gear([{ k: 'poly', pts: [p(-17, -thick / 2), p(17, -thick / 2), p(17, thick / 2), p(-17, thick / 2)], c: 'panel', stroke: 'kit', sw: 1.8 }], { kind: 'towel', at, deg, ...more });
 };
 /** A vector turned with the body, deg degrees of lean. */
-const turned = ([x, y], deg) => { const [s, c] = [Math.sin(rad(deg)), Math.cos(rad(deg))]; return [x * c - y * s, x * s + y * c]; };
+const turned = ([x, y]: number[], deg) => { const [s, c] = [Math.sin(rad(deg)), Math.cos(rad(deg))]; return [x * c - y * s, x * s + y * c]; };
 const WEIGHT = [97, 171.5];
 const ON_LAP = [70, 112];
 /** draw: the weight's end, as the lift draws it; thick: the towel or pad; pad, weight: what to call them. */

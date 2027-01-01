@@ -54,7 +54,7 @@ test('every lift moves on its how-to page: a rep from its own side, or from two,
 });
 test('light on a phone: a page of pictures under 250 KB, a film under 400 KB, one that holds him twice under 600', () => {
   for (const dir of SETS) { const size = (f) => statSync(new URL(f, dir)).size;
-  for (const id of Object.keys(HOW)) { assert.ok([...new Set(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); if (HOW[id].pair) { assert.ok(size(`${id}-pair.mp4`) < 600_000, `${id} pair`); assert.ok(size(`${id}-pair.webp`) < 40_000); } } }
+  for (const id of Object.keys(HOW)) { assert.ok([...new Set<string>(Object.values(HOW[id].steps))].reduce((a, f) => a + size(`${f}.webp`), 0) < 250_000, id); if (HOW[id].film) assert.ok(size(`${id}.mp4`) < 400_000, `${id} film`); if (HOW[id].pair) { assert.ok(size(`${id}-pair.mp4`) < 600_000, `${id} pair`); assert.ok(size(`${id}-pair.webp`) < 40_000); } } }
 });
 test('bare is followed on the how-to too: pictures, the moving rep and the loop, and only that set is asked for', () => {
   const all = () => [howUrl('rdl', 'start'), loopFile('rdl-rep', 'mp4'), loopFile('rdl-rep', 'webp'), standIn(moveFor('rdl'), 0.2), loopFile('row-angles', 'mp4'), loopFile('row-side', 'webp')];

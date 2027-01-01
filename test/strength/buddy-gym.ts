@@ -84,5 +84,5 @@ export function gym({ technique = null, teach = () => false, fresh = () => false
   /** Reps left, tapped, as the page does it. */
   const left = (n) => { const row = session.log[session.pending]; play(session.rir(n, t)); tap(() => limits.follow(row)); };
   const since = (at) => spoken.filter((s) => s.at >= at).map((s) => s.text);
-  return Object.assign(g, { b, buddy: b as Whole, limits, go: undefined as ((sec: number) => Promise<void>)|undefined, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
+  return Object.assign(g, { b: b as Whole, buddy: b as Whole, limits, go: undefined as ((sec: number) => Promise<void>)|undefined, now, wait, say, play, tap, left, since, voice, last: () => spoken.at(-1)?.text ?? '', all: () => spoken.map((s) => s.text).join('\n') });
 }

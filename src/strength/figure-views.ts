@@ -17,6 +17,7 @@
  * holds, cues and marks work unchanged.
  */
 import { SEG, THICK, add, sub, mul, lerp2, unit, len, rad, ik, worn } from './figure.ts';
+import type { Mark } from './figure.ts';
 
 /** Half the shoulder width and half the hip width, from the front. */
 export const FRONT = { shoulder: 15, hip: 13, foot: 8, torso: 30 };
@@ -80,7 +81,7 @@ export function frontBody(j, { tone = 'body', ...told } = {}) {
   // an arm pointing at you: the hand is nearer, so the forearm and fist draw bigger
   const armP = (s) => edged([cap(s.shoulder, s.elbow, THICK.upper), cap(s.elbow, s.wrist, THICK.fore + (s.ahead ? 2 : 0)), { k: 'circle', at: s.wrist, r: THICK.fist * (s.ahead ? 1.4 : 1), c }]);
   const w = FRONT.torso;
-  const trunk = [
+  const trunk: Mark[] = [
     { k: 'poly', pts: [add(j.near.hip, [3, 4]), add(j.near.shoulder, [3, -3]), add(j.far.shoulder, [-3, -3]), add(j.far.hip, [-3, 4])], c },
     cap(j.near.shoulder, j.far.shoulder, 12),
     cap(lerp2(j.hip, j.mid, 0.2), lerp2(j.mid, j.shoulder, 0.6), w * 0.8),
@@ -144,7 +145,7 @@ export function fromAbove(x, y, deg, { wrong = null, tone = 'ghost', label = nul
   const hipY = sy + 17;
   const SH = 10; // half the shoulder width
   const L = 18; // upper arm, seen from above
-  const P = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
+  const P: Mark[] = [{ k: 'rect', x, y, w: W, h: H, rx: 6, c: 'panel', stroke: 'rule', sw: 1 }];
   const arms = (d) => [-1, 1].map((s) => {
     const sh = [cx + s * SH, sy];
     return [sh, add(sh, [s * Math.sin(rad(d)) * L, Math.cos(rad(d)) * L])];

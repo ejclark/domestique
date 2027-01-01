@@ -107,7 +107,7 @@ function high(info, g) {
 }
 const ROWS = 6, rowAt = (i) => 1.2 + (0.68 * i) / (ROWS - 1);
 /** How far inside the throat (the gap the tongue shows through) a point of the high-top is, 0..1. */
-const throat = ([x, y, z]) => smooth(0.0135, 0.011, Math.abs(x)) * smooth(0.127, 0.121, z) * smooth(0.074, 0.078, y) * smooth(0.03, 0.05, z);
+const throat = ([x, y, z]: number[]) => smooth(0.0135, 0.011, Math.abs(x)) * smooth(0.127, 0.121, z) * smooth(0.074, 0.078, y) * smooth(0.03, 0.05, z);
 
 /** The high-top's upper: which panel a point belongs to is worked out from where it lies at rest, so every edge is clean at any distance. */
 function panels(colors) {

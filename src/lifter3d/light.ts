@@ -8,7 +8,7 @@ function next(s) { const hi = 16807 * (s >>> 16); let lo = 16807 * (s & 0xffff) 
 const css = (c) => `#${c.toString(16).padStart(6, '0')}`;
 const canvas = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d', READ), w, h); return c; };
 /** These are painted, read back for their grain and then only laid down once: kept out of the graphics card, which would stand still to give them back. */
-const READ = { willReadFrequently: true };
+const READ: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 /** Fine grain over a dark picture, so soft fades don't show as rings once a clip is squeezed. */
 function grain(x, w, h, much) { const all = x.getImageData(0, 0, w, h), d = all.data; let s = 7; for (let i = 0; i < d.length; i += 4) { s = next(s); const n = (s / 2147483647 - 0.5) * much; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(all, 0, 0); }
 

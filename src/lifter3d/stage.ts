@@ -58,7 +58,7 @@ export function makeStage(canvas, body, { width, height, look = LOOK, quality = 
   const be = (files) => { if (man) { man.off(); man = null; } if (files) try { man = files.make(files, lifter, body, { lamps: all }); scene.add(man.group); } catch { lifter.meshes.skin.visible = true; } lifter.wear(worn); return man; };
   const marks = makeMarks(); scene.add(marks.group); let ghost = null; // the shadow of where he was is a whole second body: made when a lesson first shows one
   const cam = new T.PerspectiveCamera(30, width / height, 0.05, 40); let still = [];
-  const set = (want = {}) => {
+  const set = (want: {bench?: {at?: number[], turn?: number}|null, mat?: number[]|boolean|null, step?: number[]|boolean|null, [more: string]: unknown} = {}) => {
     if (want.bench !== undefined) { bench.visible = !!want.bench; if (want.bench) { const { at = [0, 0], turn: way = 0 } = want.bench; bench.userData.set(want.bench); bench.position.set(at[0], 0, at[1]); bench.rotation.y = (way * Math.PI) / 180; } }
     if (want.mat !== undefined) { mat.visible = !!want.mat; if (Array.isArray(want.mat)) mat.position.set(want.mat[0], 0, want.mat[1]); }
     if (want.step !== undefined) { step.visible = !!want.step; if (Array.isArray(want.step)) step.position.set(want.step[0], 0, want.step[1]); }

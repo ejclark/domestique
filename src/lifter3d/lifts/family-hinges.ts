@@ -119,7 +119,7 @@ export function onBar(s, at, out, pole) {
   return reachTo(wrist, pole, { handle: [0, 0, o] });
 }
 /** Where something that lies on his hips is: `at` in the pelvis's own terms (o to his left, u up him, f out of the belly). The first bone is the pelvis. */
-export const onPelvis = (solved, [o, u, f]) => add(solved.joints.hips, turn(solved.bones[0].q, [o, u, f]));
+export const onPelvis = (solved, [o, u, f]: number[]) => add(solved.joints.hips, turn(solved.bones[0].q, [o, u, f]));
 
 /** What a braced trunk gives, degrees: the ribs open with a full chest, and the weight pulls him down a hair until he drives back. */
 export const brace = (breath, push, load = 1) => ({ ribs: 1.6 * breath, give: load * (1.4 * push) });

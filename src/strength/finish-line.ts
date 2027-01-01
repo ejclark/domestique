@@ -113,7 +113,7 @@ export function workoutsView(sessions, now, line = LINE, days: number = line.per
 /** The main lifts of a split: the big, loaded ones, in the order of its days. */
 export function mainLifts(days) {
   const all = SPLITS[days].days.flatMap((id) => DAYS[id].items.map((it) => it.ex));
-  return [...new Set(all)].filter((ex) => EXERCISES[ex].kind === 'compound' && !['body', 'band'].includes(EXERCISES[ex].load));
+  return [...new Set<string>(all)].filter((ex) => EXERCISES[ex].kind === 'compound' && !['body', 'band'].includes(EXERCISES[ex].load));
 }
 
 /** The heaviest working set of a lift in one saved workout that made its rep range; the heaviest of all when none did. */
@@ -222,7 +222,7 @@ export const hardView = (hard) => ({ n: hard.length, all: hard, text: hard.lengt
 /** Working sets of the last seven days for the muscles that lead, a set that works one indirectly as half (indirect-half). */
 export function setsView(rows, now) {
   const done = rows.filter((r) => !r.discarded && r.log?.length && r.at <= now && now - r.at < 7 * DAY_MS)
-    .map((r) => ({ items: [...new Set(r.log.map((l) => l.ex))].filter((ex) => EXERCISES[ex]).map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }));
+    .map((r) => ({ items: [...new Set<string>(r.log.map((l) => l.ex))].filter((ex) => EXERCISES[ex]).map((ex) => ({ ex, sets: r.log.filter((l) => l.kind === 'work' && l.ex === ex).length })) }));
   const all = weeklySets(done);
   return LEAD.map((m) => ({ muscle: m, sets: all[m] ?? 0 }));
 }

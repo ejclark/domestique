@@ -23,7 +23,7 @@ const sets = (n) => `${n} set${n === 1 ? '' : 's'}`;
 export const keptWord = (n) => (n ? `${n === 1 ? 'Your set is' : `Your ${n} sets are`} kept` : 'No sets to keep yet');
 
 /** What stands on Paused. @param v session.view() @param say what the microphone waits for, when it hears */
-export function stillWords(v: {setsDone: number, setsTotal: number, phase: string, step: Loose, next: Loose|null}, say: string = '') {
+export function stillWords(v: {setsDone: number, setsTotal: number, phase: string, step: Loose, next: Loose|null, asked?: boolean}, say: string = '') {
   const set = v.phase === 'set';
   return {
     title: 'Paused',
@@ -35,7 +35,7 @@ export function stillWords(v: {setsDone: number, setsTotal: number, phase: strin
 }
 
 /** What ending does with the sets not done: skipped, unless too few were done for the plan to call the day done (program.ts didDay). @param day the plan's workout, '' when it is none */
-function restWord({ setsDone, setsTotal }: string, day: string, keeps) {
+function restWord({ setsDone, setsTotal }: {setsDone: number, setsTotal: number}, day: string, keeps) {
   const rest = setsTotal - setsDone;
   if (!rest) return '';
   if (keeps && setsDone) return ` The rest stays open ${keeps}.`;

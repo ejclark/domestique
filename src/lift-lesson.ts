@@ -47,7 +47,7 @@ export const hasLesson = (lift) => hasLoop(lift, { view: 'pair' });
 const calm = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const el = (tag, className) => Object.assign(document.createElement(tag), { className });
 
-class LiftLesson extends (globalThis.HTMLElement ?? Object) {
+class LiftLesson extends ((globalThis.HTMLElement ?? Object) as typeof HTMLElement) {
   declare lift: any; declare round: any; declare was: number; declare left: number; declare clean: boolean; declare much: number;
   declare turn: any; declare inAt: number; declare skip: boolean; declare held: any; declare ticks: boolean;
   declare shown: any; declare pic: any; declare canvas: any; declare line: any; declare still: any; declare way: any;

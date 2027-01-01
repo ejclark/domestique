@@ -72,7 +72,7 @@ export function restWire(canvas) {
     if (step === AVOID && moment.drift > 0.02) cross(spot, 11 * unit, moment.drift * power, 3.4 * unit);
   }
   /** Over the spot, once it is wrong there: never the color alone. */
-  function cross([a, b], r, o, width) {
+  function cross([a, b]: number[], r, o, width) {
     x.save(); x.lineCap = 'round'; x.globalAlpha = o;
     for (const [w, c] of [[width * 2.4, night], [width, ink]]) { x.strokeStyle = `rgb(${c})`; x.lineWidth = w; x.beginPath(); for (const s of [1, -1]) { x.moveTo(a - r, b - r * s); x.lineTo(a + r, b + r * s); } x.stroke(); }
     x.restore();

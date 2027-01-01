@@ -183,10 +183,10 @@ export const room = {
    * Who is it for? @param text without the coach's own words
    * @returns cmd: what it says, when it is a command
    */
-  whoFor(text: string, t): {to: 'coach'|'ask'|'other', cmd?: Loose|null} {
+  whoFor(text: string, t): {to: 'coach'|'ask'|'other', cmd?: Loose|null, unsure?: boolean} {
     const busy = this.busy(t);
     const at = this.moment();
-    const coach = (cmd = null) => ({ to: 'coach', cmd });
+    const coach = (cmd: Loose|null = null) => ({ to: 'coach' as const, cmd });
     if (this.turn && (!busy || t - this.wordsAt < GOING_ON_MS || this.turn.texts.join(' ').split(' ').length <= 2)) return { ...coach(), unsure: Boolean(this.turn.unsure) };
     if (this.answering(text, t)) return coach(this.readsAs(text) ?? parseHeard(text));
     if (this.hurt?.open && at === 'ready') return !busy && (sayHurt(normal(text)) || (sayGreat(normal(text)) && /^(no|nope|nah|nothing|im|i)\b/.test(normal(text))) || SAYS_GO.test(normal(text))) ? coach() : { to: 'other' }; // it takes any line for its answer

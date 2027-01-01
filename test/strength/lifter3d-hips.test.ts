@@ -101,7 +101,7 @@ test('no skin turns over on the seat, the sides or the back of the thigh, and li
 
 test('his left hip bends as his right does', () => {
   // the skin's own shares, then a squat: every point has a twin across the middle
-  const key = ([x, y, z]) => [x, y, z].map((v) => Math.round(v * 2500)).join(), near = new Map(); for (const i of ids) for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const k = key(rest[i]).split(',').map(Number); near.set([k[0] + dx, k[1] + dy, k[2] + dz].join(), i); }
+  const key = ([x, y, z]: number[]) => [x, y, z].map((v) => Math.round(v * 2500)).join(), near = new Map(); for (const i of ids) for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) { const k = key(rest[i]).split(',').map(Number); near.set([k[0] + dx, k[1] + dy, k[2] + dz].join(), i); }
   const squat = moments.find((m) => m.id === 'goblet-squat' && m.k === 1);
   let pairs = 0, worst = 0; for (const i of ids) { const j = near.get(key([-rest[i][0], rest[i][1], rest[i][2]])); if (j === undefined) continue; pairs++; const [a, b] = [squat.P(i), squat.P(j)]; worst = Math.max(worst, len(sub(a, [b[0], b[1], -b[2]]))); }
   assert.ok(pairs > ids.length * 0.9, `${pairs} of ${ids.length} have a twin`); assert.ok(worst < 0.004, `${(worst * 1000).toFixed(1)} mm apart`);

@@ -124,7 +124,7 @@ function walk(x, face) {
   const [near, back] = [foot(NEAR), foot(BACK)];
   const swing = Math.sin(Math.PI * (x * STEPS)) * 15 * Math.sin(Math.PI * x) ** 0.5;
   const p = stand(0, face);
-  const at = (o, [dx, y]) => ({ ...o, ankle: [dx * face + (o === p.legs.far ? -4 * face : 0), y] });
+  const at = (o, [dx, y]: number[]) => ({ ...o, ankle: [dx * face + (o === p.legs.far ? -4 * face : 0), y] });
   const reachOf = Math.max(Math.abs(near[0]), Math.abs(back[0]));
   return {
     ...p, hip: [-2 * face, 98 + Math.min(reachOf * 0.12, 4)], lean: 3 * face * Math.sin(Math.PI * x),

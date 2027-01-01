@@ -16,7 +16,7 @@ export const MAN_BYTES = { phone: 1.1e6, laptop: 2.2e6 };
  * How long to wait for him on this line: as the body before him came down. On a line that would need three times the wait he can't be here in time, so the drawn man stands at once and the
  * film man comes at the next visit. A body that was kept from last time says nothing about the line, and then he is waited for.
  */
-export function waitOn(quality, seen = globalThis.performance?.getEntriesByType?.('resource') ?? []) {
+export function waitOn(quality, seen: Pick<PerformanceResourceTiming, 'name'|'requestStart'|'responseEnd'|'transferSize'>[] = (globalThis.performance?.getEntriesByType?.('resource') ?? []) as PerformanceResourceTiming[]) {
   const ms = waitsFor(quality), of = seen.find((e) => /\/body\.bin$/.test(e.name.split('?')[0]) && e.transferSize > 0 && e.responseEnd > e.requestStart && e.requestStart > 0);
   return of && (MAN_BYTES[sizeOf(quality)] * (of.responseEnd - of.requestStart)) / of.transferSize > 3 * ms ? 0 : ms;
 }

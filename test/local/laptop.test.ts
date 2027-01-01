@@ -281,7 +281,7 @@ test('Q: "Isn’t signed in." Is it ever that when signing in wouldn’t help?',
 });
 
 test('Q: Do I find out before the workout, not in the middle of a set?', async () => {
-  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise(() => {}) }) => {
+  const run = async ({ states, answers = [{ text: '{}', parts: { allMs: 1900 } }], skip = new Promise<void>(() => {}) }) => {
     const said = [];
     const end = await coachReady({ status: async () => (states.length > 1 ? states.shift() : states[0]), ask: async () => (answers.length > 1 ? answers.shift() : answers[0]), trouble: { limit: 'at its limit' }, say: (s) => said.push(s), skip, pause: async () => {} });
     return { end, said: said.join('\n') };

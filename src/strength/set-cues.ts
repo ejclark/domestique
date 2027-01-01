@@ -59,7 +59,7 @@ export function setCueOf({ ex, kind, set, of }: {ex: string, kind: string, set: 
  * The reps the cue lights in, counted from 1: never the first, which is for finding the pace, and never the very last. @param level teach.ts: 1 new, 2 learning, 3 known
  * begin: the first rep it may have: 4 on a lift the camera watches from the side for two reps and then goes round (spots.ts OPENS), when the picture stands still again.
  */
-export function repsWith({ reps, set, of }: number, level: number = 1, begin = 2) {
+export function repsWith({ reps, set, of }: {reps?: number, set?: number, of?: number}, level: number = 1, begin = 2) {
   const last = set === of && of > 1, first = Math.min(begin, reps - 2);
   const want = level >= 3 ? [] : level === 2 ? [last ? reps - 2 : first] : last ? [first, Math.max(first, reps - 4), reps - 2] : [first, first + 1, Math.max(first, reps - 3)];
   return [...new Set(want)].filter((r) => r >= 2 && r < reps).sort((a, b) => a - b);

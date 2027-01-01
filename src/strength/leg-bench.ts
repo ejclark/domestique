@@ -7,6 +7,7 @@
  * the real ones (1 unit = 1.1 cm); how the bench is set: technique-sheets/benches.ts.
  */
 import { FLOOR, add, sub, unit, mul, rad } from './figure.ts';
+import type { Mark } from './figure.ts';
 
 export const SLOPE = 15; // degrees, back pad up and seat down by the same
 const [PAD, GAP, SEAT, THICK] = [83, 3.5, 30, 8];
@@ -58,7 +59,7 @@ export function legLever(x, { pivot, low, up, peg, mid }, { use = 'low', plates 
   const far = plates === 'none' ? [] : [{ k: 'circle', at: add(peg, [-4, -4]), r: 9, c: 'panel', stroke: 'far', sw: KIT_W + 0.6 }];
   const near = plates === 'both' ? [{ k: 'circle', at: peg, r: 9, c: 'panel', stroke: 'kit', sw: KIT_W + 0.6 }, { k: 'circle', at: peg, r: 2.6, c: 'kit' }] : [];
   const [first, second] = use === 'low' ? [low, up] : [up, low];
-  const P = [
+  const P: Mark[] = [
     { k: 'line', pts: [onSlope(x, -14, -THICK - 2), onSlope(x, 3, -THICK - 2), pivot], w: 5, c: 'kit' }, ...far,
     ...arm(first), ...arm(second), { k: 'line', pts: [mid, peg], w: 6, c: 'panel' }, { k: 'line', pts: [mid, peg], w: 3, c: 'kit' }, ...near,
     roller(first), roller(second), { k: 'circle', at: pivot, r: 3.5, c: 'kit' },
