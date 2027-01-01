@@ -83,8 +83,6 @@ export const secondScreenScenario = {
       await clear('a set');
 
       p.doing = 'a rest, on both';
-      const apartBy = JSON.parse(await laptop.evaluate(`JSON.stringify(performance.getEntriesByType('resource').filter((e) => /\\/live\\/[1-9]/.test(e.name)).map((e) => Math.round(e.startTime)).map((t, i, all) => t - all[i - 1]).slice(1))`));
-      console.log(`second screen: with a workout on, the laptop asked every ${apartBy.join(', ')} ms`);
       for (const x of [mob, laptop]) await x.evaluate(WATCH);
       await mob.tap('#done');
       await mob.waitFor(`${SCREEN} === 'rest'`, 'the phone’s rest');
@@ -93,7 +91,6 @@ export const secondScreenScenario = {
       const late = Date.now() - from;
       const [told, heard] = await Promise.all([mob, laptop].map((x) => x.evaluate(asks(from))));
       const where = `${late} ms after the phone; in ms from its rest, the phone told ${told}, the laptop asked ${heard}`;
-      console.log(`second screen: ${where}`);
       check(late < 2500, `the laptop came ${where}`);
       await wait(3000);
       const apart = [];
