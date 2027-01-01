@@ -1,0 +1,41 @@
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #1  18264 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #2  17909 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #3  18255 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #4  18341 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #5  16771 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #6  18327 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #7  16535 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #8  17919 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #9  17752 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #10  17819 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #11  17708 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #12  17707 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #13  17923 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #14  16649 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #15  15983 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #16  16636 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #17  16251 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #18  15937 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #19  18293 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #20  14910 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #21  16431 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #22  16407 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #23  16231 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #24  16700 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #25  18349 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #26  16563 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #27  16966 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #28  14904 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #29  16225 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #30  16592 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #31  17643 ms  {"half":[186,392],"stage":[380,414]}
+FAIL  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #32  17445 ms  the microphone never opened, at the workout; 4 did not load, first 404 http://127.0.0.1:39261/apps.html
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #33  17413 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #34  15412 ms  {"half":[186,392],"stage":[380,414]}
+FAIL  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #35  17049 ms  the microphone never opened, at the workout; 4 did not load, first 404 http://127.0.0.1:39261/apps.html
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #36  14580 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #37  11670 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #38  11407 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #39  9685 ms  {"half":[186,392],"stage":[380,414]}
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves #40  9589 ms  {"half":[186,392],"stage":[380,414]}
+2 of 40 went wrong
