@@ -11,6 +11,7 @@ body[data-riding="true"][data-view="focus"][data-lens="lap"] .ride > :is(#trace,
 .g-svg { width: 100%; height: auto; display: block; font-family: var(--font-num, var(--font-text)); }
 .g-title { font-size: 15px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
 .g-time { font-size: 88px; font-weight: 800; fill: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.g-time[data-long="true"] { font-size: 64px; } /* an hour or more to go: "1:29:30" stays inside the ring */
 .g-time-k { font-size: 26px; font-weight: 500; fill: var(--muted); letter-spacing: 0; }
 .g-finish { stroke: var(--mark-cyan); stroke-width: 4; stroke-linecap: round; }
 .g-end-t { font-size: 12px; font-weight: 700; fill: var(--mark-cyan); letter-spacing: 0.08em; }
