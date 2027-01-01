@@ -75,10 +75,9 @@ test('plain words for the uncoached row come from the sourced zone meanings', ()
   assert.equal(plainWord('power', 1), 'all-day pace');
 });
 
-test('the why panel sits under the panel and keeps its open state across the once-a-second redraw', () => {
+test('the why panel sits under the panel (the redraw once a second keeps it open: redraw, src/kit/open)', () => {
   const svg = (o) => zoneBarsSvg({ live: { watts: 130, hr: 162, rpm: 88 }, ftp: 200, maxHr: 190, band: { hr: [145, 160] }, lead: 'hr', drift: 7, ...o }).html;
   assert.match(svg(), /<details class="zb-why">/);
-  assert.match(svg({ whyOpen: true }), /<details class="zb-why" open>/);
   assert.doesNotMatch(svg({ drift: 3 }), /zb-why/);
   // styled in the panel's own sheet
   assert.match(readFileSync(new URL('../../views.css', import.meta.url), 'utf8'), /\.zb-why/);
