@@ -1,5 +1,11 @@
 [
   {
+    "sha": "c7afca4",
+    "at": "2027-01-01T00:27:53.079Z",
+    "run": "53061899954",
+    "note": "Give a held press one home, and have it say what it does; Give Finish's words a name the page doesn't have yet; Read a hold's number once the button has heard the lift; +5 more. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "153b587",
     "at": "2027-01-01T00:14:32.620Z",
     "run": "53060314040",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T11:52:55.942Z",
     "run": "52959541520",
     "note": "Turn every clock of a walk by hand; Wait for a frame at each step, and hold a fade while the page loads; Hold a fade that starts on a tap, and wait for a frame only after a change; +4 more. Nothing to rate: docs/test/tooling only."
-  },
-  {
-    "sha": "727b406",
-    "at": "2026-12-31T11:46:21.958Z",
-    "run": "52958437091",
-    "note": "Send the whole workout report once the workout is over; Take a step once when the phone writes it down twice; Draw a lift's next pose before it goes in; +9 more. Look at screens: strength, lift-today, lift-done."
   }
 ]
