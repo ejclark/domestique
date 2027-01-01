@@ -24,10 +24,17 @@ const HOLDS = {
 export function keptWellness(storage) {
   try {
     const kept = JSON.parse(storage.getItem(K.icuLast));
-    return kept?.good?.wellness ?? kept?.read?.wellness ?? [];
+    return kept?.nights ?? kept?.good?.wellness ?? kept?.read?.wellness ?? [];
   } catch {
     return [];
   }
+}
+
+/** Today reads the nights alone: kept beside the ride page's own last read, so that page opens on the same ride. Its next good read takes their place (icu-ui.js). */
+export function keepNights(storage, nights) {
+  let kept = null;
+  try { kept = JSON.parse(storage.getItem(K.icuLast)); } catch { /* unreadable: begun anew */ }
+  storage.setItem(K.icuLast, JSON.stringify({ read: null, good: null, ...kept, nights }));
 }
 
 /** The ride this page shows, or null where nothing is held (Today, which draws itself once it has read). */
@@ -64,6 +71,7 @@ export const takeNew = holdPick;
 
 /** The rider picked a workout: it is the ride for today, whatever the night was. */
 export function pickRide(storage, key, now = Date.now()) {
+  if (held?.why && key === held.key) return; // the easier ride, already on the screen: pressing its card again is no new pick
   storage.setItem(K.plan, known(key)); // the one place that writes it
   storage.setItem(K.planAt, String(now));
   if (held) held = asked(storage, { now });

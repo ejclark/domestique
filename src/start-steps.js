@@ -314,6 +314,7 @@ function setupStart() {
   });
   globalThis.addEventListener?.('ride-carry', line);
   globalThis.addEventListener?.('domestique:read', line); // another ride by last night's sleep: offered, never switched
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && line()); // left open overnight: a new day asks again
   // The list folds to the picked card: Change opens it, picking one folds it back
   const more = $('wk-more');
   const list = more && panel(more, cards, { words: { open: ['Done', ', keep this workout'], shut: ['Change', ' workout'] }, show(open) {

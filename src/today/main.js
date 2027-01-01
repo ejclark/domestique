@@ -10,7 +10,7 @@ import { loadWeek, saveWeek, cleanWeek } from './week.js';
 import { rodeMinutes } from './ride.js';
 import { applyTheme } from '../theme.js';
 import { History } from '../history.js';
-import { ridePick, keptWellness } from '../ride-pick.js';
+import { ridePick, keptWellness, keepNights } from '../ride-pick.js';
 import { loadCoach } from '../coach-ui.js';
 import { ownNumbers } from '../preflight.js';
 import { StrengthStore } from '../strength/store.js';
@@ -165,7 +165,7 @@ export function setupToday({ root, storage, history, clock = Date.now, systems =
     readAt = clock();
     const fresh = await freshWellness(storage, { nowMs: clock() });
     readOk = Boolean(fresh?.some((d) => d.day === localDay(clock()) && d.sleepSecs));
-    if (fresh) { wellness = fresh; if (location.hash !== '#week') draw(); }
+    if (fresh) { wellness = fresh; keepNights(storage, fresh); if (location.hash !== '#week') draw(); }
   }
   draw();
   return load();

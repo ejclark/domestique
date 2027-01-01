@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { holdPick, newPick, pickRide, ridePick, takeNew, takePick } from '../../src/ride-pick.js';
+import { holdPick, keepNights, newPick, pickRide, ridePick, takeNew, takePick } from '../../src/ride-pick.js';
 import { dayCall } from '../../src/readiness.js';
 import { localDay } from '../../src/day.js';
 import { PLANS } from '../../src/plan.js';
@@ -97,4 +97,21 @@ test('the ride on the ride page stays when last night comes in; the other one is
   assert.deepEqual(newPick(s, now), { key: 'vo2', picked: 'vo2', why: 'your sleep and HRV allow it' }, 'the other way round too');
   pickRide(s, 'tempo', now);
   assert.deepEqual([ridePick(s).key, newPick(s, now)], ['tempo', null], 'his own press ends it');
+});
+
+test('what Today read last night is what the ride page opens on, and nothing else of the last read is lost', () => {
+  const s = phone({ [K.plan]: 'vo2', [K.icuLast]: { read: { ok: true }, good: { ftp: 200, wellness: FINE } } });
+  keepNights(s, LOW);
+  assert.equal(holdPick(s, now).key, 'recovery');
+  assert.equal(JSON.parse(s.getItem(K.icuLast)).good.ftp, 200);
+  for (const before of [null, '{', 'null']) { const t = phone({ [K.plan]: 'vo2', ...(before && { [K.icuLast]: before }) }); keepNights(t, LOW); assert.equal(holdPick(t, now).key, 'recovery', String(before)); }
+});
+
+test('pressing the easier ride that already stands there keeps the hard one for a better day', () => {
+  const s = phone({ [K.plan]: 'vo2', [K.icuLast]: { good: { wellness: LOW } } });
+  holdPick(s, now);
+  pickRide(s, 'recovery', now);
+  assert.deepEqual([s.getItem(K.plan), ridePick(s).picked], ['vo2', 'vo2']);
+  pickRide(s, 'vo2', now);
+  assert.equal(ridePick(s).key, 'vo2', 'the hard one is still his to press');
 });
