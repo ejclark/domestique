@@ -1,0 +1,10 @@
+[
+ {
+  "name": "strength-settings.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "strength-settings.phone.png",
+  "errors": []
+ }
+]
