@@ -7,6 +7,7 @@ import { loadIcu } from '../icu.js';
 import { readWatch, setsInFile } from './watch-icu.js';
 import { matchSets, matchText, lookText, liftLines } from './watch-match.js';
 import { saveReps } from './watch-save.js';
+import { actionNode } from '../kit/press/button.js';
 
 /** Said first, before the first lift, and shown until they say ready. */
 export const START_LINE = 'Start Strength on your watch.';
@@ -33,11 +34,8 @@ const make = (tag, props = {}, ...kids) => {
   e.append(...kids.filter((k) => k != null));
   return e;
 };
-const button = (textContent, onTap, className = '') => {
-  const b = make('button', { type: 'button', textContent, className });
-  b.addEventListener('click', onTap);
-  return b;
-};
+/** @param {import('../kit/press/button.js').DOES} does @param {string} [named] what a screen reader says, where a sign stands for it */
+const button = (words, does, onTap, className, named) => actionNode(words, { does, type: 'button', class: className, named }, onTap);
 
 /**
  * @param {{storage: Storage, store: import('./store.js').StrengthStore, hosts: HTMLElement[], onSaved: (r: ReturnType<typeof saveReps>) => void,
@@ -99,13 +97,13 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
   /** One set to check: why, then the number Save will keep, with the watch's own a tap away. */
   const checkRow = (r) => {
     const set = (n) => { r.reps = Math.max(0, n); draw(); };
-    const step = (by, label) => Object.assign(button(by < 0 ? '−' : '+', () => set(r.reps + by)), { ariaLabel: `${r.name}, set ${r.set}: ${label}` });
+    const step = (by, label) => button(by < 0 ? '−' : '+', 'save', () => set(r.reps + by), undefined, `${r.name}, set ${r.set}: ${label}`);
     return make('div', { className: 'st-watch-row' },
       make('p', {}, make('b', { textContent: `${r.name}, set ${r.set}` }), ` ${lookText(r)}`),
       make('p', { className: 'st-fix' }, make('span', { className: 'st-watch-n', textContent: `${r.reps} reps` }),
         make('span', { className: 'st-adj' }, step(-1, 'one rep fewer'), step(1, 'one rep more')),
-        r.watch !== null && r.watch !== r.reps ? button(`Use ${r.watch}`, () => set(r.watch), 'st-ghost') : null,
-        r.watch !== null && r.watch === r.reps ? button(`Back to ${r.logged}`, () => set(r.logged), 'st-ghost') : null));
+        r.watch !== null && r.watch !== r.reps ? button(`Use ${r.watch}`, 'save', () => set(r.watch), 'st-ghost') : null,
+        r.watch !== null && r.watch === r.reps ? button(`Back to ${r.logged}`, 'undo', () => set(r.logged), 'st-ghost') : null));
   };
 
   const filePick = () => {
@@ -128,12 +126,12 @@ export function setupWatch({ storage, store, hosts, onSaved, read = readWatch, n
       return [make('h2', { textContent: t.title }), make('p', { className: 'st-sub', textContent: t.sub }),
         ...found.rows.filter((r) => r.look).map(checkRow),
         make('ul', { className: 'st-lifts' }, ...liftLines(found.rows).map((l) => make('li', {}, make('b', { textContent: l.name }), ` · ${l.reps}`))),
-        button('Save these reps', save, 'st-primary st-wide'), button('Keep the planned reps', forget, 'st-ghost')];
+        button('Save these reps', 'save', save, 'st-primary st-wide'), button('Keep the planned reps', 'save', forget, 'st-ghost')];
     }
     const said = make('p', { className: 'st-sub', textContent: WORDS[state] ?? WORDS.waiting });
     said.setAttribute('role', 'status');
     return [make('h2', { textContent: 'Reps from your watch' }), said,
-      make('div', { className: 'st-row' }, button('Look now', () => check(true)), button('Skip', forget, 'st-ghost')), filePick()];
+      make('div', { className: 'st-row' }, button('Look now', 'run', () => check(true)), button('Skip', 'discard', forget, 'st-ghost')), filePick()];
   }
 
   function draw() {

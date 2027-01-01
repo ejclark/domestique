@@ -17,6 +17,7 @@ import { putsDown, downStep } from './put-down.js';
 import { goesOn } from './next-load.js';
 import { LEAD } from './count.js';
 import { underName } from './frame.js';
+import { actionNode } from '../kit/press/button.js';
 
 /**
  * Working sets as marks, a group for each lift or superset pair: 'done', 'now' (this set), 'next' (after the rest, or before its first rep), 'todo'.
@@ -73,12 +74,7 @@ const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 
  * @param {string} name @param {object|null} aim next-load.js comingAim @returns {HTMLElement[]} lighter, heavier
  */
 function byStep(name, aim) {
-  return !aim ? [] : [['Lighter', '−', aim.down], ['Heavier', '+', aim.up]].map(([what, sign, go]) => {
-    const b = Object.assign(el('button', 'st-by-step', sign), { type: 'button', disabled: !go });
-    b.setAttribute('aria-label', `${what}: ${name.toLowerCase()}, now ${aim.weight} pounds`);
-    b.addEventListener('click', () => go?.());
-    return b;
-  });
+  return !aim ? [] : [['Lighter', '−', aim.down], ['Heavier', '+', aim.up]].map(([what, sign, go]) => actionNode(sign, { does: 'save', class: 'st-by-step', type: 'button', disabled: !go, named: `${what}: ${name.toLowerCase()}, now ${aim.weight} pounds` }, () => go?.()));
 }
 /** What makes two of them the same. */
 const stepKey = (aim) => (aim ? [aim.id, aim.weight, Boolean(aim.down), Boolean(aim.up)].join() : '');

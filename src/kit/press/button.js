@@ -36,6 +36,7 @@ function marks(words, { does, ...is }) {
   const out = [];
   for (const [k, v] of Object.entries(is)) {
     if (k === 'open') typeof v === 'boolean' ? out.push(['aria-expanded', v]) : no('open is true or false');
+    else if ((k === 'about' || k === 'named') && v == null) continue;
     else if (k === 'about') out.push(['aria-label', words + v]);
     else if (k === 'named') said(v).includes(said(words)) ? out.push(['aria-label', v]) : no(`the name "${v}" leaves out its words, "${words}"`);
     else {

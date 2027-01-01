@@ -9,6 +9,7 @@ import { bodySvg, areaAt, sideFor, showsOn, BOX } from './body-map.js';
 import { stillPic } from './stills.js';
 import { moveFor } from './technique.js';
 import { wireSheet } from './week-ui.js';
+import { actionNode } from '../kit/press/button.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -44,7 +45,7 @@ export function wireBody({ store, canOpen, onStart }) {
   /** What a pick can start: a card a lift, the whole of it the button, and both under them. */
   function choice(c, i) {
     const move = c.items.length === 1 ? moveFor(c.items[0].ex) : null;
-    const b = c.items.length > 1 ? el('button', { type: 'button', className: 'st-ghost st-bm-both', textContent: c.go })
+    const b = c.items.length > 1 ? actionNode(c.go, { does: 'run', type: 'button', class: 'st-ghost st-bm-both' })
       : el('button', { type: 'button', className: 'st-bm-card' },
         el('span', { className: 'st-bm-pic', innerHTML: move ? stillPic(move) : '' }), el('b', { textContent: c.name }), el('span', { className: `st-bm-start${i ? '' : ' st-first'}`, textContent: c.go }));
     b.addEventListener('click', () => start(c));
