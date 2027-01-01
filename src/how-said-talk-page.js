@@ -1,5 +1,5 @@
 /**
- * Think out loud (how-said-talk.html, ADR 0146): he talks, Claude answers out loud, and a coin decides whether Claude gets how he said it beside what he said.
+ * Think out loud (how-said-talk.html, ADR 0147): he talks, Claude answers out loud, and a coin decides whether Claude gets how he said it beside what he said.
  * After each talk one question, and only then which it was. His sound stays in this page's memory for one turn; his words go to Claude and nowhere else, and are
  * gone with the page unless he copies them. What is kept is one line a talk: marks or not, got him or not, how long, what it cost.
  */

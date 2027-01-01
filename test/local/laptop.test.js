@@ -407,7 +407,7 @@ test('Q: It has been running since before the update. Does the page tell me to s
   assert.match(then, /data-version="1" data-behind>/);
 });
 
-test('Q: I talk with Claude from my laptop. Does only that page get to ask, and do the listeners come along? (ADR 0146)', async () => {
+test('Q: I talk with Claude from my laptop. Does only that page get to ask, and do the listeners come along? (ADR 0147)', async () => {
   const asked = [], got = [];
   const s = await serve({ ask: null, talk: async (turn) => { asked.push(turn); return { text: '{"say":"Leave it."}', parts: { allMs: 5, claudeMs: 3 } }; }, ears: async (url) => { got.push(url); return new Response('bytes'); } });
   try {

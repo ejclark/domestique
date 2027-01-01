@@ -1,5 +1,5 @@
 /**
- * Do the marks on how he says things make a real difference in a talk? (how-said-talk.html, ADR 0146.) The rule stood here before the first talk.
+ * Do the marks on how he says things make a real difference in a talk? (how-said-talk.html, ADR 0147.) The rule stood here before the first talk.
  *
  * Each talk tosses a coin: Claude gets his words with the marks, or the same words without them. He doesn't know which until he has answered one question,
  * "Did it get what you meant?", yes or not quite. After sixteen talks the marks stay only if both hold:

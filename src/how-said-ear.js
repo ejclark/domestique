@@ -1,5 +1,5 @@
 /**
- * The ears of the pages that hear how something is said (how-said.html, ADR 0144; how-said-talk.html, 0146): the microphone, the two listeners, and what shows at
+ * The ears of the pages that hear how something is said (how-said.html, ADR 0144; how-said-talk.html, 0147): the microphone, the two listeners, and what shows at
  * every moment that he is heard. What is made of the words is each page's own.
  */
 import { pageEar } from './page-ear.js';

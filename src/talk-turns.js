@@ -1,5 +1,5 @@
 /**
- * Whose turn is it, in a talk out loud (how-said-talk.html, ADR 0146). He pauses long in the middle of a thought, and the pauses are the point: so silence alone
+ * Whose turn is it, in a talk out loud (how-said-talk.html, ADR 0147). He pauses long in the middle of a thought, and the pauses are the point: so silence alone
  * never ends his turn. His words do ("over to you", or a question put to Claude), or his press. Words that come after that give the turn back to him with nothing lost,
  * and words of his over Claude's voice stop it. Claude's own voice in the microphone is told apart by its words (buddy-echo.js). No page, microphone or clock is touched here.
  */

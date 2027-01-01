@@ -18,6 +18,7 @@ import { applyTheme } from '../theme.js';
 import { setupUpdateNote } from '../update-note.js';
 import { cameFrom, goBack } from './return.js';
 import { action } from '../kit/press/button.js';
+import { redraw } from '../kit/open/open.js';
 
 const GOOGLE = 'https://accounts.google.com/gsi/client';
 /** Taps this soon after the question opens are the second half of the tap that opened it. */
@@ -262,10 +263,7 @@ if (root && WHERE.home && WHERE.laptop && location.hash === '#laptop') {
     const mark = { ...markOf(phone, me?.person), ...(unsure && { unsure }) };
     const next = pageHtml({ ...s, me, mark, counts, only: me ? onlyHere(here, mark) : [], was: Boolean(phone.getItem(K.homeWas)), off: Boolean(phone.getItem(K.homeOff)), lifts, sets: me && hasSets() ? setsPage(phone, me.person) : null });
     if (next === html) return;
-    const [open, held] = [root.querySelector('details')?.open, root.contains(document.activeElement) ? document.activeElement.dataset.do : null];
-    root.innerHTML = html = next;
-    if (open && root.querySelector('details')) root.querySelector('details').open = true; // news by itself never closes what is being read
-    if (held) root.querySelector(`[data-do="${held}"]`)?.focus({ preventScroll: true });
+    redraw(root, html = next); // news by itself never closes what is being read
     if (['sure', 'other'].includes(s.at)) sureAt = Date.now(); // from when it can be seen
     if (focus) {
       scrollTo({ top: 0, behavior: 'instant' });

@@ -1,4 +1,4 @@
-# 0146 Thinking out loud with Claude, and a coin for the marks
+# 0147 Thinking out loud with Claude, and a coin for the marks
 
 - Status: accepted, a trial
 - Date: 2026-12-31
