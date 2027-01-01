@@ -135,7 +135,7 @@ test('Q: "Does a workout in two goes count as one?" One, on the day it began, al
 test('A second go saves beside the first, moves only its own weights, and travels with the time of the first', () => {
   const store = new StrengthStore(memoryStorage(), MON), first = go(at, 'u4a', two), rest = restOf(stillOpen([go(at, 'u4a', { ...two, 'close-press': 1 })], { now: at + H }));
   store.addSession(first, { 'db-bench': { weight: 25 }, 'close-press': { weight: 12.5 } });
-  const updates = liftUpdates(rest, nextForWorkout(rest, setsOf({ 'close-press': 3, 'hammer-curl': 4 }), kit));
+  const updates = liftUpdates(rest, nextForWorkout(rest, setsOf({ 'close-press': 3, 'hammer-curl': 4 }), kit), {});
   assert.deepEqual(Object.keys(updates), ['hammer-curl'], 'a lift begun in the first go keeps the weight that one left');
   store.addSession(go(at + 9 * H, 'u4a', { 'hammer-curl': 4 }, { partOf: at }), updates);
   assert.equal(store.data.sessions.length, 2);

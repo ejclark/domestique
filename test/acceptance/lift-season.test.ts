@@ -106,7 +106,7 @@ test('Q: One step on a curl is a sixth heavier. Do I go up on one good day, and 
   const once = nextTime(curl, did([15, 15], 15), kit);
   assert.deepEqual([once.action, once.weight, once.why], ['hold', 15, 'again']);
   assert.match(nextText(once, EXERCISES.curl), /once more and it goes up/);
-  const kept = liftUpdates({ items: [curl] }, [{ ex: 'curl', ...once }]).curl;
+  const kept = liftUpdates({ items: [curl] }, [{ ex: 'curl', ...once }], {}).curl;
   assert.equal(kept.last, 'again');
   assert.deepEqual([nextTime({ ...curl, ...kept }, did([15, 15], 15), kit)].map((n) => [n.action, n.weight]), [['up', 17.5]]);
   assert.equal(nextTime({ ...curl, last: 'again' }, did([15, 13], 15), kit).why, 'short', 'not twice running: it starts over');
@@ -150,7 +150,7 @@ test('Q: "My shoulder hurt, so I went lighter. Will it send me back up?" Not aft
 test('Q: "I got all my reps with nothing left, and I say so. Am I stuck here for weeks?" It waits once, then goes up', () => {
   const it = { ex: 'db-bench', low: 8, high: 12, reps: 12, sets: 3, weight: 30, last: 'hold' };
   const log = (rirs, reps = [12, 12, 12]) => reps.map((n, k) => ({ kind: 'work', ex: 'db-bench', weight: 30, reps: n, rir: rirs[k] ?? null }));
-  const go = (rows, last) => { const w = { items: [{ ...it, last }] }; const [n] = nextForWorkout(w, rows, kit); return { ...n, kept: liftUpdates(w, [n])['db-bench'].last }; };
+  const go = (rows, last) => { const w = { items: [{ ...it, last }] }; const [n] = nextForWorkout(w, rows, kit); return { ...n, kept: liftUpdates(w, [n], {})['db-bench'].last }; };
   const zero = log([null, null, 0]);
   const once = go(zero, 'hold');
   assert.deepEqual([once.action, once.weight, once.kept], ['hold', 30, 'held']);

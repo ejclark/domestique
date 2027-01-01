@@ -100,7 +100,8 @@ a second pair of 10s would fill that gap).
 **The ceiling, never silent**: at 52.5 lb (or a full bar), each time the top
 is reached the lift takes one rung: range to 20 reps → lower over 3 s → the
 harder version (split squat → 1½ reps, goblet squat or lunge → split squat, RDLs →
-EZ-bar RDL, hip thrust → the bar, hammer curl → EZ-bar curl) at a guessed start → with
+EZ-bar RDL, hip thrust → the bar, hammer curl → EZ-bar curl) at a guessed start, or at their own
+weight there if that is lighter (the old one is kept, and shown) → with
 no harder version, one more set (to 5). **Presses and rows have none**: the next lift would
 be a heavy bar over the chest, face or head, or hung from a bent back, with no rack and nobody
 there. A step up has to stand in `SAFE_ALONE` (`library.ts`) with its way out, or
