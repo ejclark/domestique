@@ -1,0 +1,25 @@
+{
+  "before": "e50d42bfae6c45f397c30e5301e0edc16cd0a213",
+  "after": "d120c8f84074507218800f638f35fcf17282b38e",
+  "paths": 5,
+  "kinds": {
+    "visual": false,
+    "voice": false,
+    "numbers": false,
+    "other": [
+      "docs/lessons/quicker-as-source-slower-as-released.md",
+      "test/ship/e2e.test.ts",
+      "tools/e2e/lifter-phone.mts",
+      "tools/lifter3d/phone.mts",
+      "tools/lifter3d/two.mts"
+    ]
+  },
+  "themes": [
+    "day"
+  ],
+  "ms": {
+    "total": 15
+  },
+  "skipped": [],
+  "kept": []
+}

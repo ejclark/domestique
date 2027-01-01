@@ -1,5 +1,11 @@
 [
   {
+    "sha": "d120c8f",
+    "at": "2027-01-01T23:38:50.298Z",
+    "run": "53217389239",
+    "note": "Paint the 3D lifter's skin while the page is still coming; Name the early script in the page, and measure the app as released; Say what stands on the page when no easy day is there to pick; +2 more. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "e50d42b",
     "at": "2027-01-01T23:35:31.830Z",
     "run": "53216788966",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T05:13:03.731Z",
     "run": "53092465550",
     "note": "Talk with Claude out loud, and let a coin judge the marks; Redraw whose turn it is when he goes on early; Know Claude's voice when it is misheard, and try real pauses; +10 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "f55d523",
-    "at": "2027-01-01T04:49:06.210Z",
-    "run": "53090283053",
-    "note": "Draw Lifting's plain buttons with the kit's Press; Give \"which day is it\" one answer; Close what a fresh reader found round the two checks; +2 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
