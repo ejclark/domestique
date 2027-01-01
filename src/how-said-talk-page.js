@@ -86,7 +86,7 @@ async function talk() {
     try {
       const w = await written(lines);
       busy = false;
-      if (mine !== asked) return;
+      if (mine !== asked) return draw();
       const r = await partner.ask({ said: w.said, history });
       usd += costUsd(r.usage);
       if (mine !== asked) return draw();
@@ -125,10 +125,11 @@ async function talk() {
       when.textContent = clock(n / 16000);
     }, line: (d) => {
       heardHim = true;
+      failed = null;
       const what = floor.line(d);
       if (what === 'cut') stop();
       if (what === 'more') again();
-      if (!failed || floor.whose === 'his') draw();
+      draw();
     } });
     begin();
     draw();
