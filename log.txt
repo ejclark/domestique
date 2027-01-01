@@ -1,0 +1,75 @@
+105 kinds of piece in 35 looks: 1 from the library, 0 new on purpose, 104 not accounted for. Nothing new. 5.9 s
+pass  demo ride  9530 ms
+pass  group ride sheet opens where it can be tapped  1918 ms
+pass  icu connect (mock)  1407 ms
+pass  talk (mock)  9300 ms
+pass  voice check (mock)  7875 ms
+pass  coach asks first (mock)  21216 ms
+pass  coach strip keeps every view clear (vo2, group)  33324 ms
+pass  coach strip keeps every view clear (steady, group)  32462 ms
+pass  coach strip keeps every view clear (vo2)  20202 ms
+pass  the holds do what they say  42591 ms
+pass  the plain buttons do what they say  36520 ms
+pass  a day to go easy on  7578 ms
+pass  the ride views agree on one moment  15353 ms
+pass  paused, every view  16060 ms
+pass  the Lab, in Settings and on the ride  5498 ms
+pass  the phone’s workout on the laptop, signed out and in  16932 ms
+pass  the workout open on the phone, on the laptop  37957 ms
+pass  front door  21998 ms
+pass  lifting from the laptop  23185 ms
+pass  two microphones, start to result  16510 ms
+pass  think out loud, to the one question  41126 ms
+pass  the connection is slow: the lifting page says it is catching up, and nothing moves for it  30671 ms
+pass  stop a workout now and copy the report, from a set and from a rest  25444 ms
+pass  one skin on the lifter, working or not, from every side: leaning, curling and on the floor  139138 ms
+pass  the flat figure is never swapped for the 3D one while it is being read  19121 ms
+pass  no buttons while the microphone works, and back at once when it dies  33228 ms
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  36077 ms
+pass  a how-to page shows right beside wrong, in step  15455 ms
+pass  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  13495 ms
+pass  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  24177 ms
+pass  a phone's rest, lifter first: every lift and 240 messy rests keep their places  29347 ms
+pass  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  18096 ms
+pass  a rest is read at a glance  27881 ms
+pass  a new version mid-ride, no sensors  36153 ms
+pass  views wait for their sensor  33038 ms
+pass  every piece on every screen is accounted for  5947 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":174624,"results":[{"name":"demo ride","device":"pixel6","ok":true,"ms":9530,"detail":{"smoke":"pass"}},{"name":"group ride sheet opens where it can be tapped","device":"pixel6","ok":true,"ms":1918,"detail":{"note":"demo, build"}},{"name":"icu connect (mock)","device":"pixel6","ok":true,"ms":1407,"detail":{"head":"Connected. Read today at 11:10 AM.","calls":5,"blobBytes":3412}},{"name":"talk (mock)","device":"pixel6","ok":true,"ms":9300,"detail":{"model":"claude-sonnet-5-6","judged":"“did I go out too hard”would go to Claude, which answers only if it sounds meant for the coach"}},{"name":"voice check (mock)","device":"pixel6","ok":true,"ms":7875,"detail":{"said":["Voice check. How are your legs today?","I heard: did I go out too hard. Nice and steady. Hold it there. We're good. Start when you're ready."]}},{"name":"coach asks first (mock)","device":"pixel6","ok":true,"ms":21216,"detail":{"asked":"Are you on the trainer, or out on the road?"}},{"name":"coach strip keeps every view clear (vo2, group)","device":"pixel6","ok":true,"ms":33324,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (steady, group)","device":"pixel6","ok":true,"ms":32462,"detail":{"checked":27}},{"name":"coach strip keeps every view clear (vo2)","device":"pixel6","ok":true,"ms":20202,"detail":{"checked":18}},{"name":"the holds do what they say","device":"pixel6","ok":true,"ms":42591,"detail":{"held":["effort-up","effort-down","sheet-up","adj-widen","sheet-down","adj-narrow","start"]}},{"name":"the plain buttons do what they say","device":"pixel6","ok":true,"ms":36520,"detail":{"screens":9,"pressed":20,"gone":[]}},{"name":"a day to go easy on","device":"pixel6","ok":true,"ms":7578},{"name":"the ride views agree on one moment","device":"pixel6","ok":true,"ms":15353,"detail":{"moments":12,"views":7,"met":{"overview":"On target | 9:24 left","pwr":"9:23 left | On target","heart":"9:22 left | W on target | On target · Z2","dial":"9:21 | On target · Z2","lap":"9:20 | On target","workout":"now · 9:19 left | ON TARGET SO FAR | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 3:00 | 10:00 | 9:25 left · 119–159 W | 0:35 | 0:35 | 0:00 | 0:00 | 0:35 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:35 | 0:00 | 0:00 | 0:00 | 9:19","data":"9:18 left · 119–159 W | 0:42 | 0:42 | 0:00 | 0:00 | 0:42 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:00 | 0:42 | 0:00 | 0:00 | 0:00"}}},{"name":"paused, every view","device":"pixel6","ok":true,"ms":16060,"detail":{"views":["overview","pwr","power","heart","dial","riders","lap","workout","data"],"at":"0:55"}},{"name":"the Lab, in Settings and on the ride","device":"pixel6","ok":true,"ms":5498,"detail":{"seen":["overview","heart","pwr","power","dial","lap","data"]}},{"name":"the phone’s workout on the laptop, signed out and in","device":"pixel6","ok":true,"ms":16932,"detail":{"same":true}},{"name":"the workout open on the phone, on the laptop","device":"pixel6","ok":true,"ms":37957,"detail":{"late":1035,"apart":1}},{"name":"front door","device":"pixel6","ok":true,"ms":21998,"detail":{"wide":0}},{"name":"lifting from the laptop","device":"pixel6","ok":true,"ms":23185,"detail":{"back":"Done for now","file":"lift 2027-01-01T11-11-32 1798801892858.json"}},{"name":"two microphones, start to result","device":"pixel6","ok":true,"ms":16510},{"name":"think out loud, to the one question","device":"pixel6","ok":true,"ms":41126},{"name":"the connection is slow: the lifting page says it is catching up, and nothing moves for it","device":"pixel6","ok":true,"ms":30671,"detail":{"screens":9}},{"name":"stop a workout now and copy the report, from a set and from a rest","device":"pixel6","ok":true,"ms":25444,"detail":{"ways":4}},{"name":"one skin on the lifter, working or not, from every side: leaning, curling and on the floor","device":"pixel6","ok":true,"ms":139138,"detail":{"incline-press":"55,12,15","curl":"48,12,14","push-up":"59,13,16"}},{"name":"the flat figure is never swapped for the 3D one while it is being read","device":"pixel6","ok":true,"ms":19121,"detail":{"kept":"flat","next":"3D"}},{"name":"no buttons while the microphone works, and back at once when it dies","device":"pixel6","ok":true,"ms":33228,"detail":{"sizes":3}},{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":36077,"detail":{"screens":10}},{"name":"a how-to page shows right beside wrong, in step","device":"pixel6","ok":true,"ms":15455,"detail":{"rdl":[186,550],"db-bench":[186,530],"lateral-raise":[186,550],"row":[186,550],"incline-press":[186,502],"bodyweight-squat":[186,550],"calf-raise":[186,550],"reverse-lunge":[186,550],"band-pull-apart":[186,550],"reverse-crunch":[186,550]}},{"name":"in a rest, what to avoid is right beside wrong in his place, and nothing else moves","device":"pixel6","ok":true,"ms":13495,"detail":{"half":[186,392],"stage":[380,414]}},{"name":"on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift","device":"pixel6","ok":true,"ms":24177,"detail":{"two":{"db-hip-thrust":1,"ez-hip-thrust":1,"glute-bridge":1,"reverse-crunch":1,"face-pull":1,"push-up":1}}},{"name":"a phone's rest, lifter first: every lift and 240 messy rests keep their places","device":"pixel6","ok":true,"ms":29347,"detail":{"rests":1020,"picks":57,"him":["phone 38%","address bar gone 43%","small phone 25%"],"blocked":["phone 9 s in 4 rests","small phone 9 s in 4 rests"]}},{"name":"by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back","device":"pixel6","ok":true,"ms":18096,"detail":{"screens":4,"known":0,"missed":["dinner: \"About this page\"","the ride’s start: \"Show me a ride Try it now: a guided ride of abou\"","the ride’s start: \"Talk with the coach Ask it anything out loud as \""]}},{"name":"a rest is read at a glance","device":"pixel6","ok":true,"ms":27881,"detail":{"rests":9}},{"name":"a new version mid-ride, no sensors","device":"pixel6","ok":true,"ms":36153,"detail":{"step":"0 / 1 / 0,1,0,1,0,1,0"}},{"name":"views wait for their sensor","device":"pixel6","ok":true,"ms":33038,"detail":{"bare":"overview,data"}},{"name":"every piece on every screen is accounted for","device":"pixel6","ok":true,"ms":5947,"why":""}]}
+ended after 20 s  talk (mock)  9300 ms
+ended after 26 s  the Lab, in Settings and on the ride  5498 ms
+ended after 27 s  paused, every view  16060 ms
+ended after 31 s  coach strip keeps every view clear (vo2)  20202 ms
+ended after 32 s  coach asks first (mock)  21216 ms
+ended after 43 s  the phone’s workout on the laptop, signed out and in  16932 ms
+ended after 43 s  coach strip keeps every view clear (steady, group)  32462 ms
+ended after 44 s  coach strip keeps every view clear (vo2, group)  33324 ms
+ended after 47 s  group ride sheet opens where it can be tapped  1918 ms
+ended after 48 s  icu connect (mock)  1407 ms
+ended after 53 s  demo ride  9530 ms
+ended after 57 s  voice check (mock)  7875 ms
+ended after 65 s  the workout open on the phone, on the laptop  37957 ms
+ended after 69 s  a new version mid-ride, no sensors  36153 ms
+ended after 73 s  a day to go easy on  7578 ms
+ended after 77 s  views wait for their sensor  33038 ms
+ended after 85 s  the ride views agree on one moment  15353 ms
+ended after 94 s  the plain buttons do what they say  36520 ms
+ended after 96 s  front door  21998 ms
+ended after 96 s  the holds do what they say  42591 ms
+ended after 100 s  lifting from the laptop  23185 ms
+ended after 102 s  two microphones, start to result  16510 ms
+page: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+ended after 120 s  the flat figure is never swapped for the 3D one while it is being read  19121 ms
+ended after 122 s  stop a workout now and copy the report, from a set and from a rest  25444 ms
+ended after 127 s  the connection is slow: the lifting page says it is catching up, and nothing moves for it  30671 ms
+ended after 135 s  think out loud, to the one question  41126 ms
+ended after 136 s  no buttons while the microphone works, and back at once when it dies  33228 ms
+ended after 138 s  a how-to page shows right beside wrong, in step  15455 ms
+ended after 141 s  in a rest, what to avoid is right beside wrong in his place, and nothing else moves  13495 ms
+ended after 156 s  every lifting screen at its own address: Back, refresh, links, a second tab  36077 ms
+ended after 157 s  by key, on the other apps: what is pressed keeps its place, a box holds it and gives it back  18096 ms
+ended after 160 s  on a laptop and a TV no word of a rest meets right beside wrong, or the line at the foot, on any lift  24177 ms
+ended after 166 s  a phone's rest, lifter first: every lift and 240 messy rests keep their places  29347 ms
+ended after 169 s  a rest is read at a glance  27881 ms
+ended after 171 s  one skin on the lifter, working or not, from every side: leaning, curling and on the floor  139138 ms
+ended after 175 s  every piece on every screen is accounted for  5947 ms
