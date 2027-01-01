@@ -1,0 +1,11 @@
+{
+ "ask": [
+  "tools/hear/talk-real.mjs",
+  "--laptop",
+  "--out",
+  "{out}"
+ ],
+ "code": 0,
+ "ran": true,
+ "seconds": 238
+}

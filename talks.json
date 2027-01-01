@@ -1,0 +1,2394 @@
+[
+ {
+  "coin": 1,
+  "sent": [
+   "I keep going back and forth about the bargain this year. [2.8 s silence] The bees looked tired and I do not know why. [1.1 s silence] I think we should move them to the SOUTH side of the house. [6.6 s silence] Or maybe, [again] [3.2 s silence] Maybe we leave them where they are for when more week. [1.3 s silence] How do you even move a whole bed of beans? [4.6 s silence] The path needs new stones before the winter comes back, and I am not sure that we have enough of them. [2.0 s silence] Over to you.",
+   "for things alone? I would rather have a place to sit in the evening than more beings. [2.6 s silence] Lucky, you think?",
+   "(cut)\nthat is not what I meant. I was talking about the roses by the door, not the bench. [1.4 s silence] Over to you."
+  ],
+  "ms": {
+   "last word to sent": 1677,
+   "his question to sent": 3537,
+   "cut in to silence": 2018
+  },
+  "log": [
+   [
+    7147,
+    "whose",
+    "his"
+   ],
+   [
+    7499,
+    "he starts",
+    "ramble"
+   ],
+   [
+    9166,
+    "line",
+    {
+     "text": "I keep going back",
+     "done": false,
+     "at": "12389352270646604391",
+     "from": 0.19199997186660767,
+     "sec": 1.6000001430511475
+    }
+   ],
+   [
+    9908,
+    "line",
+    {
+     "text": "I keep going back and forth about it.",
+     "done": false,
+     "at": "12389352270646604391",
+     "from": 0.19199997186660767,
+     "sec": 2.2080001831054688
+    }
+   ],
+   [
+    10583,
+    "line",
+    {
+     "text": "I keep going back and forth about the bar than the",
+     "done": false,
+     "at": "12389352270646604391",
+     "from": 0.19199997186660767,
+     "sec": 2.880000114440918
+    }
+   ],
+   [
+    11349,
+    "line",
+    {
+     "text": "I keep going back and forth about the bargain this year.",
+     "done": false,
+     "at": "12389352270646604391",
+     "from": 0.19199997186660767,
+     "sec": 3.3600001335144043
+    }
+   ],
+   [
+    11349,
+    "line",
+    {
+     "text": "I keep going back and forth about the bargain this year.",
+     "done": true,
+     "at": "12389352270646604391",
+     "from": 0.19199997186660767,
+     "sec": 3.3600001335144043
+    }
+   ],
+   [
+    14812,
+    "line",
+    {
+     "text": "The beans looked higher and",
+     "done": false,
+     "at": "12389352270646604392",
+     "from": 5.759999752044678,
+     "sec": 1.5360002517700195
+    }
+   ],
+   [
+    15683,
+    "line",
+    {
+     "text": "The bees looked tired and I did not know.",
+     "done": false,
+     "at": "12389352270646604392",
+     "from": 5.759999752044678,
+     "sec": 2.2400002479553223
+    }
+   ],
+   [
+    16251,
+    "line",
+    {
+     "text": "The bees looked tired and I do not know why.",
+     "done": false,
+     "at": "12389352270646604392",
+     "from": 5.759999752044678,
+     "sec": 2.816000461578369
+    }
+   ],
+   [
+    16649,
+    "line",
+    {
+     "text": "The bees looked tired and I do not know why.",
+     "done": true,
+     "at": "12389352270646604392",
+     "from": 5.759999752044678,
+     "sec": 2.880000591278076
+    }
+   ],
+   [
+    17951,
+    "line",
+    {
+     "text": "I think we should.",
+     "done": false,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 1.3440008163452148
+    }
+   ],
+   [
+    18775,
+    "line",
+    {
+     "text": "I think we should move them to the next level.",
+     "done": false,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 2.0480003356933594
+    }
+   ],
+   [
+    19234,
+    "line",
+    {
+     "text": "I think we should move them to the center.",
+     "done": false,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 2.528000831604004
+    }
+   ],
+   [
+    20077,
+    "line",
+    {
+     "text": "I think we should move them to the south side of our country.",
+     "done": false,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 3.2320003509521484
+    }
+   ],
+   [
+    20647,
+    "line",
+    {
+     "text": "I think we should move them to the south side of the house.",
+     "done": false,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 3.648000717163086
+    }
+   ],
+   [
+    20647,
+    "line",
+    {
+     "text": "I think we should move them to the south side of the house.",
+     "done": true,
+     "at": "12389352270646604393",
+     "from": 9.151999473571777,
+     "sec": 3.648000717163086
+    }
+   ],
+   [
+    27543,
+    "line",
+    {
+     "text": "Or maybe,",
+     "done": false,
+     "at": "12389352270646604394",
+     "from": 18.84800148010254,
+     "sec": 1.151998519897461
+    }
+   ],
+   [
+    27543,
+    "line",
+    {
+     "text": "Or maybe,",
+     "done": true,
+     "at": "12389352270646604394",
+     "from": 18.84800148010254,
+     "sec": 1.151998519897461
+    }
+   ],
+   [
+    31116,
+    "line",
+    {
+     "text": "Maybe we will.",
+     "done": false,
+     "at": "12389352270646604395",
+     "from": 22.59200096130371,
+     "sec": 1.1839981079101562
+    }
+   ],
+   [
+    31837,
+    "line",
+    {
+     "text": "Maybe we leave them right there.",
+     "done": false,
+     "at": "12389352270646604395",
+     "from": 22.59200096130371,
+     "sec": 1.7919998168945312
+    }
+   ],
+   [
+    32466,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for women.",
+     "done": false,
+     "at": "12389352270646604395",
+     "from": 22.59200096130371,
+     "sec": 2.3999996185302734
+    }
+   ],
+   [
+    33187,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for when more week.",
+     "done": false,
+     "at": "12389352270646604395",
+     "from": 22.59200096130371,
+     "sec": 3.039999008178711
+    }
+   ],
+   [
+    33188,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for when more week.",
+     "done": true,
+     "at": "12389352270646604395",
+     "from": 22.59200096130371,
+     "sec": 3.039999008178711
+    }
+   ],
+   [
+    35002,
+    "line",
+    {
+     "text": "How do you eat?",
+     "done": false,
+     "at": "12389352270646604396",
+     "from": 26.272001266479492,
+     "sec": 1.3119983673095703
+    }
+   ],
+   [
+    35624,
+    "line",
+    {
+     "text": "How do you even move around?",
+     "done": false,
+     "at": "12389352270646604396",
+     "from": 26.272001266479492,
+     "sec": 1.9199981689453125
+    }
+   ],
+   [
+    36258,
+    "line",
+    {
+     "text": "How do you even move a whole bed of people?",
+     "done": false,
+     "at": "12389352270646604396",
+     "from": 26.272001266479492,
+     "sec": 2.5279979705810547
+    }
+   ],
+   [
+    36930,
+    "line",
+    {
+     "text": "How do you even move a whole bed of beans?",
+     "done": false,
+     "at": "12389352270646604396",
+     "from": 26.272001266479492,
+     "sec": 2.783998489379883
+    }
+   ],
+   [
+    36930,
+    "line",
+    {
+     "text": "How do you even move a whole bed of beans?",
+     "done": true,
+     "at": "12389352270646604396",
+     "from": 26.272001266479492,
+     "sec": 2.783998489379883
+    }
+   ],
+   [
+    41667,
+    "line",
+    {
+     "text": "The path needed.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 1.2159996032714844
+    }
+   ],
+   [
+    42305,
+    "line",
+    {
+     "text": "The path needs new steps.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 1.8240013122558594
+    }
+   ],
+   [
+    42956,
+    "line",
+    {
+     "text": "The path needs new stones before the path.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 2.4319992065429688
+    }
+   ],
+   [
+    43684,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes out.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 3.1360015869140625
+    }
+   ],
+   [
+    44413,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, anyway.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 3.8400001525878906
+    }
+   ],
+   [
+    45174,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 4.543998718261719
+    }
+   ],
+   [
+    45681,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that it will be possible.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 5.0240020751953125
+    }
+   ],
+   [
+    46179,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that we have enough.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 5.535999298095703
+    }
+   ],
+   [
+    46629,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that we have enough of them.",
+     "done": false,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 6.015998840332031
+    }
+   ],
+   [
+    47222,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that we have enough of them.",
+     "done": true,
+     "at": "12389352270646604397",
+     "from": 33.055999755859375,
+     "sec": 6.240001678466797
+    }
+   ],
+   [
+    49343,
+    "he stops",
+    "ramble"
+   ],
+   [
+    49519,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": false,
+     "at": "12389352270646604398",
+     "from": 40.76799774169922,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    49520,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": true,
+     "at": "12389352270646604398",
+     "from": 40.76799774169922,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    50797,
+    "whose",
+    "thinking"
+   ],
+   [
+    51770,
+    "whose",
+    "claude"
+   ],
+   [
+    51776,
+    "it says",
+    "So the beans worry you, but the stones decide it."
+   ],
+   [
+    53154,
+    "line",
+    {
+     "text": "So the beans went up.",
+     "done": false,
+     "at": "12389352270646604399",
+     "from": 44.51199722290039,
+     "sec": 1.2800025939941406
+    }
+   ],
+   [
+    53783,
+    "line",
+    {
+     "text": "So the beans worry you.",
+     "done": false,
+     "at": "12389352270646604399",
+     "from": 44.51199722290039,
+     "sec": 1.8560028076171875
+    }
+   ],
+   [
+    53783,
+    "line",
+    {
+     "text": "So the beans worry you.",
+     "done": true,
+     "at": "12389352270646604399",
+     "from": 44.51199722290039,
+     "sec": 1.8560028076171875
+    }
+   ],
+   [
+    54941,
+    "line",
+    {
+     "text": "But the stones differ",
+     "done": false,
+     "at": "12389352270646604400",
+     "from": 46.14399719238281,
+     "sec": 1.44000244140625
+    }
+   ],
+   [
+    55395,
+    "it stops",
+    null
+   ],
+   [
+    55451,
+    "it says",
+    "Count the stones first."
+   ],
+   [
+    55558,
+    "line",
+    {
+     "text": "But the stones decided.",
+     "done": false,
+     "at": "12389352270646604400",
+     "from": 46.14399719238281,
+     "sec": 1.9200019836425781
+    }
+   ],
+   [
+    55558,
+    "line",
+    {
+     "text": "But the stones decided.",
+     "done": true,
+     "at": "12389352270646604400",
+     "from": 46.14399719238281,
+     "sec": 1.9200019836425781
+    }
+   ],
+   [
+    56750,
+    "line",
+    {
+     "text": "Turn with the second.",
+     "done": false,
+     "at": "12389352270646604401",
+     "from": 48.19199752807617,
+     "sec": 1.1840019226074219
+    }
+   ],
+   [
+    57357,
+    "line",
+    {
+     "text": "Turn the stones first",
+     "done": false,
+     "at": "12389352270646604401",
+     "from": 48.19199752807617,
+     "sec": 1.7920036315917969
+    }
+   ],
+   [
+    57590,
+    "it stops",
+    null
+   ],
+   [
+    57618,
+    "it says",
+    "What would make you leave the beans alone?"
+   ],
+   [
+    57980,
+    "line",
+    {
+     "text": "Count the stones first.",
+     "done": false,
+     "at": "12389352270646604401",
+     "from": 48.19199752807617,
+     "sec": 2.016002655029297
+    }
+   ],
+   [
+    57980,
+    "line",
+    {
+     "text": "Count the stones first.",
+     "done": true,
+     "at": "12389352270646604401",
+     "from": 48.19199752807617,
+     "sec": 2.016002655029297
+    }
+   ],
+   [
+    59190,
+    "line",
+    {
+     "text": "What would make you feel?",
+     "done": false,
+     "at": "12389352270646604402",
+     "from": 50.27199935913086,
+     "sec": 1.5040016174316406
+    }
+   ],
+   [
+    59799,
+    "line",
+    {
+     "text": "What would make you leave for things and",
+     "done": false,
+     "at": "12389352270646604402",
+     "from": 50.27199935913086,
+     "sec": 2.11199951171875
+    }
+   ],
+   [
+    60125,
+    "it stops",
+    null
+   ],
+   [
+    60139,
+    "whose",
+    "his"
+   ],
+   [
+    60427,
+    "line",
+    {
+     "text": "What would make you leave for things alone?",
+     "done": false,
+     "at": "12389352270646604402",
+     "from": 50.27199935913086,
+     "sec": 2.5600013732910156
+    }
+   ],
+   [
+    60427,
+    "line",
+    {
+     "text": "What would make you leave for things alone?",
+     "done": true,
+     "at": "12389352270646604402",
+     "from": 50.27199935913086,
+     "sec": 2.5600013732910156
+    }
+   ],
+   [
+    63279,
+    "he starts",
+    "asks"
+   ],
+   [
+    64541,
+    "line",
+    {
+     "text": "I would rather",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 1.2159996032714844
+    }
+   ],
+   [
+    65125,
+    "line",
+    {
+     "text": "I would rather have the",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 1.8240013122558594
+    }
+   ],
+   [
+    65833,
+    "line",
+    {
+     "text": "I would rather have a place to sit.",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 2.4320030212402344
+    }
+   ],
+   [
+    66458,
+    "line",
+    {
+     "text": "I would rather have a place to sit in the area.",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 3.0080032348632812
+    }
+   ],
+   [
+    67214,
+    "line",
+    {
+     "text": "I would rather have a place to sit in the evening than more,",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 3.7120018005371094
+    }
+   ],
+   [
+    67886,
+    "line",
+    {
+     "text": "I would rather have a place to sit in the evening than more beings.",
+     "done": false,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 4.032001495361328
+    }
+   ],
+   [
+    67886,
+    "line",
+    {
+     "text": "I would rather have a place to sit in the evening than more beings.",
+     "done": true,
+     "at": "12389352270646604403",
+     "from": 55.96799850463867,
+     "sec": 4.032001495361328
+    }
+   ],
+   [
+    70876,
+    "line",
+    {
+     "text": "Lucky you too.",
+     "done": false,
+     "at": "12389352270646604404",
+     "from": 61.9839973449707,
+     "sec": 1.5040016174316406
+    }
+   ],
+   [
+    70958,
+    "he stops",
+    "asks"
+   ],
+   [
+    71458,
+    "line",
+    {
+     "text": "Lucky, you think?",
+     "done": false,
+     "at": "12389352270646604404",
+     "from": 61.9839973449707,
+     "sec": 1.6320037841796875
+    }
+   ],
+   [
+    71458,
+    "line",
+    {
+     "text": "Lucky, you think?",
+     "done": true,
+     "at": "12389352270646604404",
+     "from": 61.9839973449707,
+     "sec": 1.6320037841796875
+    }
+   ],
+   [
+    74071,
+    "whose",
+    "thinking"
+   ],
+   [
+    75210,
+    "whose",
+    "claude"
+   ],
+   [
+    75216,
+    "it says",
+    "A bench beats a bed of beans."
+   ],
+   [
+    76916,
+    "line",
+    {
+     "text": "A bench beats a bench",
+     "done": false,
+     "at": "12389352270646604405",
+     "from": 67.90399932861328,
+     "sec": 1.5680007934570312
+    }
+   ],
+   [
+    77421,
+    "it stops",
+    null
+   ],
+   [
+    77471,
+    "it says",
+    "Put it where the evening sun falls, and plant nothing new until you have used it for a whole month and know which corner you like best."
+   ],
+   [
+    77535,
+    "line",
+    {
+     "text": "A bench beats a bed of beans.",
+     "done": false,
+     "at": "12389352270646604405",
+     "from": 67.90399932861328,
+     "sec": 2.1760025024414062
+    }
+   ],
+   [
+    77991,
+    "line",
+    {
+     "text": "A bench beats a bed of beans.",
+     "done": true,
+     "at": "12389352270646604405",
+     "from": 67.90399932861328,
+     "sec": 2.2080001831054688
+    }
+   ],
+   [
+    79289,
+    "line",
+    {
+     "text": "Put it where the evening is.",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 1.66400146484375
+    }
+   ],
+   [
+    79911,
+    "line",
+    {
+     "text": "Put it where the evening sun falls.",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 2.272003173828125
+    }
+   ],
+   [
+    79916,
+    "he starts",
+    "cuts"
+   ],
+   [
+    80540,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and it",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 2.8799972534179688
+    }
+   ],
+   [
+    81198,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and blame the night.",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 3.4879989624023438
+    }
+   ],
+   [
+    81934,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and blame nothing that is not",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 4.1920013427734375
+    }
+   ],
+   [
+    81934,
+    "it is cut",
+    null
+   ],
+   [
+    81934,
+    "whose",
+    "his"
+   ],
+   [
+    82716,
+    "line",
+    {
+     "text": "Put it where the evening sun falls and play nothing that is not what i meant",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 4.8639984130859375
+    }
+   ],
+   [
+    83220,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and blame nothing that is not what I meant.",
+     "done": false,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 5.055999755859375
+    }
+   ],
+   [
+    83220,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and blame nothing that is not what I meant.",
+     "done": true,
+     "at": "12389352270646604406",
+     "from": 70.20800018310547,
+     "sec": 5.055999755859375
+    }
+   ],
+   [
+    84672,
+    "line",
+    {
+     "text": "I'm wearing a",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 1.1520004272460938
+    }
+   ],
+   [
+    85279,
+    "line",
+    {
+     "text": "I'm last talking about the",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 1.7600021362304688
+    }
+   ],
+   [
+    85936,
+    "line",
+    {
+     "text": "I'm always talking about the roses",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 2.3680038452148438
+    }
+   ],
+   [
+    86519,
+    "line",
+    {
+     "text": "I'm always talking about the roses by the door.",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 2.944000244140625
+    }
+   ],
+   [
+    87292,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 3.552001953125
+    }
+   ],
+   [
+    87840,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the bed.",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 4.064002990722656
+    }
+   ],
+   [
+    88315,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the bench.",
+     "done": false,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 4.127998352050781
+    }
+   ],
+   [
+    88316,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the bench.",
+     "done": true,
+     "at": "12389352270646604407",
+     "from": 76.12799835205078,
+     "sec": 4.127998352050781
+    }
+   ],
+   [
+    89516,
+    "he stops",
+    "cuts"
+   ],
+   [
+    89745,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": false,
+     "at": "12389352270646604408",
+     "from": 80.9280014038086,
+     "sec": 1.279998779296875
+    }
+   ],
+   [
+    89746,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": true,
+     "at": "12389352270646604408",
+     "from": 80.9280014038086,
+     "sec": 1.279998779296875
+    }
+   ],
+   [
+    90998,
+    "whose",
+    "thinking"
+   ],
+   [
+    92006,
+    "whose",
+    "claude"
+   ],
+   [
+    92011,
+    "it says",
+    "Then cut the roses back in spring and not before."
+   ],
+   [
+    92139.22000000002,
+    "yeah"
+   ],
+   [
+    92144,
+    "he starts",
+    "yes"
+   ],
+   [
+    93391,
+    "line",
+    {
+     "text": "And yes, the world.",
+     "done": false,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 1.279998779296875
+    }
+   ],
+   [
+    93825,
+    "he stops",
+    "yes"
+   ],
+   [
+    94002,
+    "line",
+    {
+     "text": "I'm just okay.",
+     "done": false,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 1.88800048828125
+    }
+   ],
+   [
+    94673,
+    "line",
+    {
+     "text": "And yes the road is back in spring",
+     "done": false,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 2.4959945678710938
+    }
+   ],
+   [
+    95442,
+    "line",
+    {
+     "text": "And yet the road came in spring and not spring",
+     "done": false,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 3.167999267578125
+    }
+   ],
+   [
+    95529,
+    "it stops",
+    null
+   ],
+   [
+    95554,
+    "whose",
+    "his"
+   ],
+   [
+    95650,
+    "he starts",
+    "ends"
+   ],
+   [
+    96041,
+    "line",
+    {
+     "text": "And yet the road came in spring and not before.",
+     "done": false,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 3.5199966430664062
+    }
+   ],
+   [
+    96041,
+    "line",
+    {
+     "text": "And yet the road came in spring and not before.",
+     "done": true,
+     "at": "12389352270646604409",
+     "from": 84.7040023803711,
+     "sec": 3.5199966430664062
+    }
+   ],
+   [
+    97251,
+    "line",
+    {
+     "text": "Good. That's all.",
+     "done": false,
+     "at": "12389352270646604410",
+     "from": 88.38400268554688,
+     "sec": 1.503997802734375
+    }
+   ],
+   [
+    97869,
+    "line",
+    {
+     "text": "Good. That helps.",
+     "done": false,
+     "at": "12389352270646604410",
+     "from": 88.38400268554688,
+     "sec": 1.7599945068359375
+    }
+   ],
+   [
+    97869,
+    "line",
+    {
+     "text": "Good. That helps.",
+     "done": true,
+     "at": "12389352270646604410",
+     "from": 88.38400268554688,
+     "sec": 1.7599945068359375
+    }
+   ],
+   [
+    98776,
+    "he stops",
+    "ends"
+   ],
+   [
+    99036,
+    "line",
+    {
+     "text": "End the talk.",
+     "done": false,
+     "at": "12389352270646604411",
+     "from": 90.1760025024414,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    99036,
+    "line",
+    {
+     "text": "End the talk.",
+     "done": true,
+     "at": "12389352270646604411",
+     "from": 90.1760025024414,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    100298,
+    "whose",
+    null
+   ]
+  ]
+ },
+ {
+  "coin": 0,
+  "sent": [
+   "I keep going back and forth about the garden this year. The bees looked tired and I did not know why. I think we should move them to the south side of the house. Or maybe, Maybe we leave them where they are for when more week. How do you even move a whole bed of beans? The path needs new stones before the winter comes back, and I am not sure that we have enough of them. Over to you.",
+   "I would rather have the place to sit in the evening than more beings. What do you think?",
+   "(cut)\nthat is not what I meant. I was talking about the roses by the door, not the bench. Over to you."
+  ],
+  "ms": {
+   "last word to sent": 1826,
+   "his question to sent": 3322,
+   "cut in to silence": 2581
+  },
+  "log": [
+   [
+    102351,
+    "whose",
+    "his"
+   ],
+   [
+    102562,
+    "he starts",
+    "ramble"
+   ],
+   [
+    103738,
+    "line",
+    {
+     "text": "I keep the",
+     "done": false,
+     "at": "11943077281944322855",
+     "from": 0.0639999508857727,
+     "sec": 1.1200001239776611
+    }
+   ],
+   [
+    104435,
+    "line",
+    {
+     "text": "I keep going back and forth.",
+     "done": false,
+     "at": "11943077281944322855",
+     "from": 0.0639999508857727,
+     "sec": 1.7280001640319824
+    }
+   ],
+   [
+    105049,
+    "line",
+    {
+     "text": "I keep going back and forth about this.",
+     "done": false,
+     "at": "11943077281944322855",
+     "from": 0.0639999508857727,
+     "sec": 2.3360002040863037
+    }
+   ],
+   [
+    105794,
+    "line",
+    {
+     "text": "I keep going back and forth about the garden this year.",
+     "done": false,
+     "at": "11943077281944322855",
+     "from": 0.0639999508857727,
+     "sec": 3.008000135421753
+    }
+   ],
+   [
+    106371,
+    "line",
+    {
+     "text": "I keep going back and forth about the garden this year.",
+     "done": true,
+     "at": "11943077281944322855",
+     "from": 0.0639999508857727,
+     "sec": 3.328000068664551
+    }
+   ],
+   [
+    109322,
+    "line",
+    {
+     "text": "The bees will",
+     "done": false,
+     "at": "11943077281944322856",
+     "from": 5.599999904632568,
+     "sec": 1.184000015258789
+    }
+   ],
+   [
+    110016,
+    "line",
+    {
+     "text": "The bees looked higher than the",
+     "done": false,
+     "at": "11943077281944322856",
+     "from": 5.599999904632568,
+     "sec": 1.7920002937316895
+    }
+   ],
+   [
+    110695,
+    "line",
+    {
+     "text": "The bees looked higher than dining up now.",
+     "done": false,
+     "at": "11943077281944322856",
+     "from": 5.599999904632568,
+     "sec": 2.4000000953674316
+    }
+   ],
+   [
+    111424,
+    "line",
+    {
+     "text": "The bees looked tired and I did not know why.",
+     "done": false,
+     "at": "11943077281944322856",
+     "from": 5.599999904632568,
+     "sec": 2.9120001792907715
+    }
+   ],
+   [
+    111424,
+    "line",
+    {
+     "text": "The bees looked tired and I did not know why.",
+     "done": true,
+     "at": "11943077281944322856",
+     "from": 5.599999904632568,
+     "sec": 2.9120001792907715
+    }
+   ],
+   [
+    113169,
+    "line",
+    {
+     "text": "I think we should be",
+     "done": false,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 1.5679998397827148
+    }
+   ],
+   [
+    113870,
+    "line",
+    {
+     "text": "I think we should move them to the next level.",
+     "done": false,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 2.175999641418457
+    }
+   ],
+   [
+    114538,
+    "line",
+    {
+     "text": "I think we should move them to the south,",
+     "done": false,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 2.8479995727539062
+    }
+   ],
+   [
+    115225,
+    "line",
+    {
+     "text": "I think we should move them to the south side of the valley.",
+     "done": false,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 3.4559993743896484
+    }
+   ],
+   [
+    115858,
+    "line",
+    {
+     "text": "I think we should move them to the south side of the house.",
+     "done": false,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 3.6479997634887695
+    }
+   ],
+   [
+    115858,
+    "line",
+    {
+     "text": "I think we should move them to the south side of the house.",
+     "done": true,
+     "at": "11943077281944322857",
+     "from": 9.02400016784668,
+     "sec": 3.6479997634887695
+    }
+   ],
+   [
+    122409,
+    "line",
+    {
+     "text": "Or maybe,",
+     "done": false,
+     "at": "11943077281944322858",
+     "from": 18.720001220703125,
+     "sec": 1.151998519897461
+    }
+   ],
+   [
+    122409,
+    "line",
+    {
+     "text": "Or maybe,",
+     "done": true,
+     "at": "11943077281944322858",
+     "from": 18.720001220703125,
+     "sec": 1.151998519897461
+    }
+   ],
+   [
+    126710,
+    "line",
+    {
+     "text": "Maybe we leave them.",
+     "done": false,
+     "at": "11943077281944322859",
+     "from": 22.464000701904297,
+     "sec": 1.6319999694824219
+    }
+   ],
+   [
+    127333,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for",
+     "done": false,
+     "at": "11943077281944322859",
+     "from": 22.464000701904297,
+     "sec": 2.2080001831054688
+    }
+   ],
+   [
+    127903,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for when more people",
+     "done": false,
+     "at": "11943077281944322859",
+     "from": 22.464000701904297,
+     "sec": 2.815999984741211
+    }
+   ],
+   [
+    128518,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for when more week.",
+     "done": false,
+     "at": "11943077281944322859",
+     "from": 22.464000701904297,
+     "sec": 3.0079994201660156
+    }
+   ],
+   [
+    128519,
+    "line",
+    {
+     "text": "Maybe we leave them where they are for when more week.",
+     "done": true,
+     "at": "11943077281944322859",
+     "from": 22.464000701904297,
+     "sec": 3.0079994201660156
+    }
+   ],
+   [
+    130272,
+    "line",
+    {
+     "text": "How do you even?",
+     "done": false,
+     "at": "11943077281944322860",
+     "from": 26.144001007080078,
+     "sec": 1.5359992980957031
+    }
+   ],
+   [
+    130920,
+    "line",
+    {
+     "text": "How do you even move the whole thing?",
+     "done": false,
+     "at": "11943077281944322860",
+     "from": 26.144001007080078,
+     "sec": 2.1439990997314453
+    }
+   ],
+   [
+    131592,
+    "line",
+    {
+     "text": "How do you even move a whole bed of beans?",
+     "done": false,
+     "at": "11943077281944322860",
+     "from": 26.144001007080078,
+     "sec": 2.7519989013671875
+    }
+   ],
+   [
+    131592,
+    "line",
+    {
+     "text": "How do you even move a whole bed of beans?",
+     "done": true,
+     "at": "11943077281944322860",
+     "from": 26.144001007080078,
+     "sec": 2.7519989013671875
+    }
+   ],
+   [
+    136989,
+    "line",
+    {
+     "text": "The path needs me to",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 1.4720039367675781
+    }
+   ],
+   [
+    137635,
+    "line",
+    {
+     "text": "The path needs new stones to be found.",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 2.048004150390625
+    }
+   ],
+   [
+    138244,
+    "line",
+    {
+     "text": "The path needs new stones before the winter.",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 2.6560020446777344
+    }
+   ],
+   [
+    138856,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back.",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 3.2640037536621094
+    }
+   ],
+   [
+    139623,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, anger!",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 3.9680023193359375
+    }
+   ],
+   [
+    140372,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure.",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 4.672000885009766
+    }
+   ],
+   [
+    140830,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that you're",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 5.152004241943359
+    }
+   ],
+   [
+    141599,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that we have enough of them.",
+     "done": false,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 5.8560028076171875
+    }
+   ],
+   [
+    141932,
+    "line",
+    {
+     "text": "The path needs new stones before the winter comes back, and I am not sure that we have enough of them.",
+     "done": true,
+     "at": "11943077281944322861",
+     "from": 32.92799758911133,
+     "sec": 6.240001678466797
+    }
+   ],
+   [
+    144401,
+    "he stops",
+    "ramble"
+   ],
+   [
+    144771,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": true,
+     "at": "11943077281944322862",
+     "from": 40.60799789428711,
+     "sec": 1.2800025939941406
+    }
+   ],
+   [
+    146002,
+    "whose",
+    "thinking"
+   ],
+   [
+    146967,
+    "whose",
+    "claude"
+   ],
+   [
+    146975,
+    "it says",
+    "So the beans worry you, but the stones decide it."
+   ],
+   [
+    148454,
+    "line",
+    {
+     "text": "So the beans were",
+     "done": false,
+     "at": "11943077281944322863",
+     "from": 44.51199722290039,
+     "sec": 1.3760032653808594
+    }
+   ],
+   [
+    149083,
+    "line",
+    {
+     "text": "So the beans worry you.",
+     "done": false,
+     "at": "11943077281944322863",
+     "from": 44.51199722290039,
+     "sec": 1.8560028076171875
+    }
+   ],
+   [
+    149083,
+    "line",
+    {
+     "text": "So the beans worry you.",
+     "done": true,
+     "at": "11943077281944322863",
+     "from": 44.51199722290039,
+     "sec": 1.8560028076171875
+    }
+   ],
+   [
+    150286,
+    "line",
+    {
+     "text": "But the stones destroyed",
+     "done": false,
+     "at": "11943077281944322864",
+     "from": 46.14399719238281,
+     "sec": 1.5360031127929688
+    }
+   ],
+   [
+    150604,
+    "it stops",
+    null
+   ],
+   [
+    150641,
+    "it says",
+    "Count the stones first."
+   ],
+   [
+    150872,
+    "line",
+    {
+     "text": "But the stones decided.",
+     "done": false,
+     "at": "11943077281944322864",
+     "from": 46.14399719238281,
+     "sec": 1.9520034790039062
+    }
+   ],
+   [
+    150872,
+    "line",
+    {
+     "text": "But the stones decided.",
+     "done": true,
+     "at": "11943077281944322864",
+     "from": 46.14399719238281,
+     "sec": 1.9520034790039062
+    }
+   ],
+   [
+    152070,
+    "line",
+    {
+     "text": "Count the stones.",
+     "done": false,
+     "at": "11943077281944322865",
+     "from": 48.15999984741211,
+     "sec": 1.3120002746582031
+    }
+   ],
+   [
+    152672,
+    "line",
+    {
+     "text": "Count the stones first",
+     "done": false,
+     "at": "11943077281944322865",
+     "from": 48.15999984741211,
+     "sec": 1.9200019836425781
+    }
+   ],
+   [
+    152778,
+    "it stops",
+    null
+   ],
+   [
+    152810,
+    "it says",
+    "What would make you leave the beans alone?"
+   ],
+   [
+    153214,
+    "line",
+    {
+     "text": "Count the stones first.",
+     "done": false,
+     "at": "11943077281944322865",
+     "from": 48.15999984741211,
+     "sec": 2.0159988403320312
+    }
+   ],
+   [
+    153215,
+    "line",
+    {
+     "text": "Count the stones first.",
+     "done": true,
+     "at": "11943077281944322865",
+     "from": 48.15999984741211,
+     "sec": 2.0159988403320312
+    }
+   ],
+   [
+    154495,
+    "line",
+    {
+     "text": "What would make you leave?",
+     "done": false,
+     "at": "11943077281944322866",
+     "from": 50.27199935913086,
+     "sec": 1.6000022888183594
+    }
+   ],
+   [
+    155114,
+    "line",
+    {
+     "text": "What would make you leave for things alone?",
+     "done": false,
+     "at": "11943077281944322866",
+     "from": 50.27199935913086,
+     "sec": 2.2080001831054688
+    }
+   ],
+   [
+    155324,
+    "it stops",
+    null
+   ],
+   [
+    155332,
+    "whose",
+    "his"
+   ],
+   [
+    155724,
+    "line",
+    {
+     "text": "What would make you leave for being alone?",
+     "done": false,
+     "at": "11943077281944322866",
+     "from": 50.27199935913086,
+     "sec": 2.5600013732910156
+    }
+   ],
+   [
+    155724,
+    "line",
+    {
+     "text": "What would make you leave for being alone?",
+     "done": true,
+     "at": "11943077281944322866",
+     "from": 50.27199935913086,
+     "sec": 2.5600013732910156
+    }
+   ],
+   [
+    158404,
+    "he starts",
+    "asks"
+   ],
+   [
+    159860,
+    "line",
+    {
+     "text": "I would rather",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 1.3759994506835938
+    }
+   ],
+   [
+    160478,
+    "line",
+    {
+     "text": "I would rather have the place.",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 1.9840011596679688
+    }
+   ],
+   [
+    161143,
+    "line",
+    {
+     "text": "I would rather have the place to sit in.",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 2.591999053955078
+    }
+   ],
+   [
+    161763,
+    "line",
+    {
+     "text": "I would rather have the place to sit in the evening.",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 3.167999267578125
+    }
+   ],
+   [
+    162637,
+    "line",
+    {
+     "text": "I would rather have the place to sit in the evening than more begin.",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 3.8720016479492188
+    }
+   ],
+   [
+    163134,
+    "line",
+    {
+     "text": "I would rather have the place to sit in the evening than more beings.",
+     "done": false,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 4.032001495361328
+    }
+   ],
+   [
+    163135,
+    "line",
+    {
+     "text": "I would rather have the place to sit in the evening than more beings.",
+     "done": true,
+     "at": "11943077281944322867",
+     "from": 55.90399932861328,
+     "sec": 4.032001495361328
+    }
+   ],
+   [
+    165726,
+    "line",
+    {
+     "text": "Nothing you do.",
+     "done": false,
+     "at": "11943077281944322868",
+     "from": 61.88800048828125,
+     "sec": 1.3120002746582031
+    }
+   ],
+   [
+    166086,
+    "he stops",
+    "asks"
+   ],
+   [
+    166389,
+    "line",
+    {
+     "text": "What do you think?",
+     "done": false,
+     "at": "11943077281944322868",
+     "from": 61.88800048828125,
+     "sec": 1.6639976501464844
+    }
+   ],
+   [
+    166389,
+    "line",
+    {
+     "text": "What do you think?",
+     "done": true,
+     "at": "11943077281944322868",
+     "from": 61.88800048828125,
+     "sec": 1.6639976501464844
+    }
+   ],
+   [
+    168952,
+    "whose",
+    "thinking"
+   ],
+   [
+    170124,
+    "whose",
+    "claude"
+   ],
+   [
+    170128,
+    "it says",
+    "A bench beats a bed of beans."
+   ],
+   [
+    171818,
+    "line",
+    {
+     "text": "A bunch beats of every",
+     "done": false,
+     "at": "11943077281944322869",
+     "from": 67.61599731445312,
+     "sec": 1.5680007934570312
+    }
+   ],
+   [
+    172338,
+    "it stops",
+    null
+   ],
+   [
+    172387,
+    "it says",
+    "Put it where the evening sun falls, and plant nothing new until you have used it for a whole month and know which corner you like best."
+   ],
+   [
+    172511,
+    "line",
+    {
+     "text": "A bench beats a bed of beans.",
+     "done": false,
+     "at": "11943077281944322869",
+     "from": 67.61599731445312,
+     "sec": 2.1760025024414062
+    }
+   ],
+   [
+    173288,
+    "line",
+    {
+     "text": "A bench beats a bed of beans.",
+     "done": true,
+     "at": "11943077281944322869",
+     "from": 67.61599731445312,
+     "sec": 2.2400054931640625
+    }
+   ],
+   [
+    173507,
+    "line",
+    {
+     "text": "Put it right.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 1.055999755859375
+    }
+   ],
+   [
+    174197,
+    "line",
+    {
+     "text": "Put it where the evening is.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 1.66400146484375
+    }
+   ],
+   [
+    174812,
+    "line",
+    {
+     "text": "Put it where the evening sun falls.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 2.272003173828125
+    }
+   ],
+   [
+    174836,
+    "he starts",
+    "cuts"
+   ],
+   [
+    175410,
+    "line",
+    {
+     "text": "Put it where the evening sun falls and",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 2.8800048828125
+    }
+   ],
+   [
+    176055,
+    "line",
+    {
+     "text": "Put it where the evening sun falls and blame them.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 3.4560012817382812
+    }
+   ],
+   [
+    176941,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and blazing nothing that is not.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 4.160003662109375
+    }
+   ],
+   [
+    177416,
+    "line",
+    {
+     "text": "Put it where the evening sun falls and play nothing that is not what i",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 4.672004699707031
+    }
+   ],
+   [
+    177417,
+    "it is cut",
+    null
+   ],
+   [
+    177417,
+    "whose",
+    "his"
+   ],
+   [
+    177938,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and play nothing that is not what I meant.",
+     "done": false,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 5.152000427246094
+    }
+   ],
+   [
+    178221,
+    "line",
+    {
+     "text": "Put it where the evening sun falls, and play nothing that is not what I meant.",
+     "done": true,
+     "at": "11943077281944322870",
+     "from": 69.91999816894531,
+     "sec": 5.44000244140625
+    }
+   ],
+   [
+    179959,
+    "line",
+    {
+     "text": "I was talking",
+     "done": false,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 1.503997802734375
+    }
+   ],
+   [
+    180598,
+    "line",
+    {
+     "text": "I was talking about the world.",
+     "done": false,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 2.11199951171875
+    }
+   ],
+   [
+    181274,
+    "line",
+    {
+     "text": "I was talking about the roses by the door",
+     "done": false,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 2.720001220703125
+    }
+   ],
+   [
+    181992,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, but I was not.",
+     "done": false,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 3.4239959716796875
+    }
+   ],
+   [
+    182760,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the bench.",
+     "done": false,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 4.127998352050781
+    }
+   ],
+   [
+    182761,
+    "line",
+    {
+     "text": "I was talking about the roses by the door, not the bench.",
+     "done": true,
+     "at": "11943077281944322871",
+     "from": 75.87200164794922,
+     "sec": 4.127998352050781
+    }
+   ],
+   [
+    184444,
+    "he stops",
+    "cuts"
+   ],
+   [
+    184772,
+    "line",
+    {
+     "text": "Over to you.",
+     "done": true,
+     "at": "11943077281944322872",
+     "from": 80.63999938964844,
+     "sec": 1.279998779296875
+    }
+   ],
+   [
+    186052,
+    "whose",
+    "thinking"
+   ],
+   [
+    187039,
+    "whose",
+    "claude"
+   ],
+   [
+    187048,
+    "it says",
+    "Then cut the roses back in spring and not before."
+   ],
+   [
+    187075.77500000002,
+    "yeah"
+   ],
+   [
+    187081,
+    "he starts",
+    "yes"
+   ],
+   [
+    188431,
+    "line",
+    {
+     "text": "Yes.",
+     "done": false,
+     "at": "11943077281944322873",
+     "from": 84.54399871826172,
+     "sec": 1.3440017700195312
+    }
+   ],
+   [
+    188763,
+    "he stops",
+    "yes"
+   ],
+   [
+    189106,
+    "line",
+    {
+     "text": "Yes, okay.",
+     "done": false,
+     "at": "11943077281944322873",
+     "from": 84.54399871826172,
+     "sec": 1.9520034790039062
+    }
+   ],
+   [
+    190567,
+    "it stops",
+    null
+   ],
+   [
+    190587,
+    "whose",
+    "his"
+   ],
+   [
+    190793,
+    "he starts",
+    "ends"
+   ],
+   [
+    191113,
+    "line",
+    {
+     "text": "Yes, I've noticed back in spring and not before.",
+     "done": false,
+     "at": "11943077281944322873",
+     "from": 84.54399871826172,
+     "sec": 3.5200042724609375
+    }
+   ],
+   [
+    191114,
+    "line",
+    {
+     "text": "Yes, I've noticed back in spring and not before.",
+     "done": true,
+     "at": "11943077281944322873",
+     "from": 84.54399871826172,
+     "sec": 3.5200042724609375
+    }
+   ],
+   [
+    192602,
+    "line",
+    {
+     "text": "Good, that helps.",
+     "done": false,
+     "at": "11943077281944322874",
+     "from": 88.31999969482422,
+     "sec": 1.66400146484375
+    }
+   ],
+   [
+    193152,
+    "line",
+    {
+     "text": "Good, that helped.",
+     "done": false,
+     "at": "11943077281944322874",
+     "from": 88.31999969482422,
+     "sec": 1.7600021362304688
+    }
+   ],
+   [
+    193152,
+    "line",
+    {
+     "text": "Good, that helped.",
+     "done": true,
+     "at": "11943077281944322874",
+     "from": 88.31999969482422,
+     "sec": 1.7600021362304688
+    }
+   ],
+   [
+    193914,
+    "he stops",
+    "ends"
+   ],
+   [
+    194328,
+    "line",
+    {
+     "text": "End the talk.",
+     "done": false,
+     "at": "11943077281944322875",
+     "from": 90.11199951171875,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    194328,
+    "line",
+    {
+     "text": "End the talk.",
+     "done": true,
+     "at": "11943077281944322875",
+     "from": 90.11199951171875,
+     "sec": 1.2480010986328125
+    }
+   ],
+   [
+    195652,
+    "whose",
+    null
+   ]
+  ]
+ }
+]
