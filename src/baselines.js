@@ -1,17 +1,20 @@
 /**
  * Ballpark FTP and max heart rate from past rides.
  *
- * - FTP: 95% of the best 20-minute average power in any ride (the common
- *   field-test rule). Rides are put on a one-second grid first; a gap over
- *   5 s counts as zero watts so a stop can't stretch an effort.
+ * - FTP: from the best 20 minutes and the best hour in any ride, by the
+ *   same sum as the summary's check (baseline.js ftpFrom). Rides are put on
+ *   a one-second grid first; a gap over 5 s counts as zero watts so a stop
+ *   can't stretch an effort.
  * - Max heart rate: the highest 10-second average heart rate seen, so a
  *   strap spike can't set it. It's a floor: your real max is at least this.
  * - The head unit's own settings (FTP and max heart rate in the FIT file)
  *   are shown beside the estimates.
  *
- * The suggestion takes the estimate where there is one, and the higher of
- * seen and set for max heart rate.
+ * The suggestion takes the rider's FTP on intervals.icu first (Garmin is the
+ * source of truth), then the estimate, then the head unit's; and the higher
+ * of seen and set for max heart rate.
  */
+import { ftpFrom } from './baseline.js';
 
 const GAP_S = 5;
 
@@ -70,18 +73,23 @@ function peakAverage(series, secs) {
 
 /**
  * Baselines from one or more parsed rides.
+ * @param {number|null} [icuFtp] the FTP on intervals.icu, as last read
  * @param {{records: object[], settings: {ftp: number|null, maxHr: number|null}, start: number|null}[]} rides
- * @returns {{rides: number, best20: number|null, ftp: number|null, maxHrSeen: number|null,
+ * @returns {{rides: number, best20: number|null, best60: number|null, icuFtp: number|null, ftp: number|null, maxHrSeen: number|null,
  *   set: {ftp: number|null, maxHr: number|null}, suggest: {ftp: number|null, maxHr: number|null}}}
  */
-export function baselines(rides) {
+export function baselines(rides, icuFtp = null) {
   let best20 = null;
+  let best60 = null;
   let maxHrSeen = null;
   const set = { ftp: null, maxHr: null };
   let latest = -Infinity;
   for (const ride of rides) {
-    const b = bestAverage(perSecond(ride.records, 'watts'), 1200);
+    const watts = perSecond(ride.records, 'watts');
+    const b = bestAverage(watts, 1200);
     if (b !== null && (best20 === null || b > best20)) best20 = b;
+    const h = bestAverage(watts, 3600);
+    if (h !== null && (best60 === null || h > best60)) best60 = h;
     const hr = peakAverage(perSecond(ride.records, 'hr'), 10);
     if (hr !== null && (maxHrSeen === null || hr > maxHrSeen)) maxHrSeen = hr;
     // the newest ride's head-unit settings win
@@ -91,16 +99,18 @@ export function baselines(rides) {
       set.maxHr = ride.settings.maxHr ?? set.maxHr;
     }
   }
-  const ftp = best20 === null ? null : Math.round(best20 * 0.95);
+  const ftp = ftpFrom({ twenty: best20, hour: best60 });
   maxHrSeen = maxHrSeen === null ? null : Math.round(maxHrSeen);
   const highest = Math.max(maxHrSeen ?? 0, set.maxHr ?? 0);
   return {
     rides: rides.length,
     best20: best20 === null ? null : Math.round(best20),
+    best60: best60 === null ? null : Math.round(best60),
+    icuFtp,
     ftp,
     maxHrSeen,
     set,
-    suggest: { ftp: ftp ?? set.ftp, maxHr: highest || null },
+    suggest: { ftp: icuFtp ?? ftp ?? set.ftp, maxHr: highest || null },
   };
 }
 
@@ -111,10 +121,11 @@ export function baselines(rides) {
 export function baselineText(b) {
   const parts = [];
   const n = `${b.rides} ride${b.rides === 1 ? '' : 's'}`;
-  if (b.ftp !== null) parts.push(`Best 20 minutes in ${n}: ${b.best20} W, so FTP about ${b.ftp} W.`);
+  if (b.ftp !== null) parts.push(`${b.best60 === b.ftp ? `Best hour in ${n}: ${b.best60}` : `Best 20 minutes in ${n}: ${b.best20}`} W, so FTP about ${b.ftp} W.`);
   else parts.push(`No 20-minute stretch of power in ${n}.`);
   if (b.maxHrSeen !== null) parts.push(`Highest heart rate seen: ${b.maxHrSeen}.`);
   const set = [b.set.ftp && `FTP ${b.set.ftp} W`, b.set.maxHr && `max heart rate ${b.set.maxHr}`].filter(Boolean);
   if (set.length) parts.push(`Your Garmin is set to ${set.join(' and ')}.`);
+  if (b.icuFtp && b.icuFtp !== b.ftp) parts.push(`intervals.icu has your FTP at ${b.icuFtp} W, and that one goes first.`);
   return parts.join(' ');
 }
