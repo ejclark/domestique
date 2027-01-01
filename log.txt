@@ -1,0 +1,4 @@
+pass  every lifting screen at its own address: Back, refresh, links, a second tab  23225 ms
+{"ok":true,"base":"local","localOnly":[],"devices":["pixel6"],"ms":35067,"results":[{"name":"every lifting screen at its own address: Back, refresh, links, a second tab","device":"pixel6","ok":true,"ms":23225,"detail":{"screens":10}}]}
+(node:2616) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
