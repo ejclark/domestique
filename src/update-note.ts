@@ -57,6 +57,11 @@ export function buildLine(running, version, { locale, timeZone }: { locale?: any
   return `Build ${running}${when}`;
 }
 
+/** The build, everywhere the page says which one it is. */
+function showBuild(doc: Document, line: string) {
+  for (const el of doc.querySelectorAll?.('[data-build]') ?? []) el.textContent = line;
+}
+
 /** Is the rider in the middle of typing or answering something? */
 const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(INPUT|TEXTAREA|SELECT)$/.test(doc.activeElement?.tagName ?? '');
 
@@ -71,7 +76,7 @@ const answering = (doc) => Boolean(doc.querySelector?.('dialog[open]')) || /^(IN
  *   or lift ends, pauses or goes on; take: the offer over a pause, accepted (false with none up); stay: the ride went on before the page had loaded again; tell: news in its place, until a tap or Resume
  */
 export type PauseHooks = {isPaused: () => boolean, canLeave?: () => boolean, onReady?: (on: boolean) => void, whole: (sha: string) => Promise<boolean>, goesOn?: (told: Loose) => boolean, words: () => [string, string], onOffer: () => void, onTake: (by: 'tap'|'voice') => boolean};
-export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now, place = null }: {isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number, place?: ((btn: HTMLElement|null, o: {asked: boolean}) => void)|null} = {}): {look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void} {
+export function setupUpdateNote({ isActive = () => false, pause = null, isHeld = () => false, fetchImpl = (...a) => fetch(...a), doc = document, win = globalThis, storage = tab, reload = () => location.reload(), later = setTimeout, clock = Date.now, place = (b) => { doc.getElementById('update-note').hidden = !b; } }: {isActive?: () => boolean, pause?: PauseHooks|null, isHeld?: () => boolean, fetchImpl?: typeof fetch, doc?: Document, win?: Window, storage?: Storage, reload?: () => void, later?: typeof setTimeout, clock?: () => number, place?: (btn: HTMLElement|null, o: {asked: boolean}) => void} = {}): {look: () => Promise<void>, opened: Promise<void>, take: (by: 'tap'|'voice') => boolean, stay: () => void, tell: (words: [string, string]) => void} {
   const running = pageBuild(doc);
   const btn = doc.getElementById('update-note');
   let version = null; // version.json's text, once read
@@ -79,7 +84,7 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
   let tries = 0;
   const plain = btn.textContent;
   let up = false; // on offer, whether or not another note stands before it
-  const stand = (on, now = false) => { up = on; if (place) place(on ? btn : null, { asked: now }); else btn.hidden = !on; };
+  const stand = (on, now = false) => { up = on; place(on ? btn : null, { asked: now }); };
   let over = false; // a paused ride is on the screen
   let whole = null; // the last version known to be all there
   let walk = null; // the one being fetched: { live, done }, one at a time, or a slow signal carries several
@@ -95,11 +100,9 @@ export function setupUpdateNote({ isActive = () => false, pause = null, isHeld =
     small.textContent = line;
     btn.replaceChildren(bold, ' ', small); // the space keeps a screen reader from running them together
   };
-  const show = () => {
-    for (const el of doc.querySelectorAll?.('[data-build]') ?? []) el.textContent = buildLine(running, version);
-  };
+  const show = () => showBuild(doc, buildLine(running, version));
   const act = () => {
-    const live = commitOf(version) || null;
+    const live = commitOf(version); // '' before it was read
     const back = backAt !== null && clock() - backAt < BACK_MS;
     if (taken) return;
     if (over !== paused()) {
