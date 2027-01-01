@@ -1,5 +1,5 @@
 /**
- * Say something that nobody asked for (ADR 0147): notes that come by themselves over a screen. "Phone is out of room." "New version ready."
+ * Say something that nobody asked for (ADR 0151): notes that come by themselves over a screen. "Phone is out of room." "New version ready."
  * Each feature makes its note and hands it in; which of them shows is decided here, by ORDER, and nowhere else. One shows at a time. The others wait behind a button that counts them, so that nothing takes its
  * place while he reads or taps, and nothing he may want is out of reach. A note stands until what it says is over, or it was answered: none goes away by a clock.
  * Not for the answer to a press (src/kit/say/said.js), a question that holds the page (src/kit/open), or a reading.

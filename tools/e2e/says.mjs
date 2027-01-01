@@ -1,5 +1,5 @@
 /**
- * Every message on the screen appears for real, and what is heard is what shows (src/kit/say, ADR 0147). In a real browser, by the way each one comes about:
+ * Every message on the screen appears for real, and what is heard is what shows (src/kit/say, ADR 0151). In a real browser, by the way each one comes about:
  *   an answer to a press: it shows, its words are the ones meant, and a screen reader is handed them once; drawn again with nothing new, it says nothing;
  *   notes that come by themselves, several at the same moment: one shows, the most important; the rest are one press away; in a ride none of them covers a number or Pause.
  *   node tools/look/ask.mjs run tools/e2e/run.mjs --only "what it says" --pieces        node tools/look/ask.mjs run tools/e2e/says-plants.mjs puts faults in: each has to be seen

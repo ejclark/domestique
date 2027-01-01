@@ -1,5 +1,5 @@
 /**
- * Say something, in its place (ADR 0147): the line that answers what somebody just did. "Copied." "Saved." "Couldn't copy here."
+ * Say something, in its place (ADR 0151): the line that answers what somebody just did. "Copied." "Saved." "Couldn't copy here."
  * Use it for words that come or change beside a button, a box or a list, and stay there. Not for a note that comes by itself, over a screen (src/kit/say/notes.js); not for a reading that moves (power, a clock, how far along);
  * and not for what the coach says, which has its strip.
  * It is seen and heard from one value. The line on the page is plain words; one unseen line of ours, the same for the whole page, hands them to a screen reader, once. So it makes no difference whether the line was hidden,

@@ -1,4 +1,4 @@
-/** What the kit says (src/kit/say, ADR 0147): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order; and no message is written any other way. */
+/** What the kit says (src/kit/say, ADR 0151): a line is seen and heard from one value, once; of the notes that come by themselves one shows, by one order; and no message is written any other way. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

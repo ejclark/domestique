@@ -16,7 +16,7 @@ body.td > :is(#update-note, p[data-build]) { max-width: 448px; }
 body.td:has(#today[data-level='1']) > :is(#update-note, p[data-build]) { display: none; }
 /* Which build this page runs, so a screenshot can tell */
 p[data-build] { margin: 20px 0 max(16px, env(safe-area-inset-bottom)); font-size: 12px; color: var(--muted); }
-/* Messages (src/kit/say, ADR 0147). A line with nothing to say isn't there */
+/* Messages (src/kit/say, ADR 0151). A line with nothing to say isn't there */
 [data-said]:empty { display: none; }
 /* Notes that come by themselves: one shows, each where it always stood. With others waiting it stands beside the button that counts them */
 .notes, #platform-note { display: contents; }
