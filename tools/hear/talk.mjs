@@ -10,7 +10,7 @@ import { must } from './walk.mjs';
 const KEY = 'sk-ant-api03-made-up-for-the-walk';
 /** A coin that falls as the walk says, and Claude, who answers from a list and writes down what came. Nothing goes to Anthropic. */
 export const CLAUDE = `window.COIN = 1; { const real = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = (a) => (a instanceof Uint8Array && a.length === 1 ? a.fill(window.COIN) : real(a)); }
-  window.SENT = []; window.ANSWERS = []; { const real = window.fetch; window.fetch = async (url, o) => { if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, o);
+  window.SENT = []; window.ANSWERS = []; { const real = window.fetch; window.fetch = async (url, o) => { if (String(url) === '/local/talk') { const t = JSON.parse(o.body); window.SENT.push({ at: performance.now(), body: { messages: [{ content: (t.history.at(-1)?.cut ? '(cut)\\n' : '') + t.said }] } }); return real(url, o); } if (!String(url).startsWith('https://api.anthropic.com/')) return real(url, o);
     const body = JSON.parse(o.body); if (/one word: ready/.test(body.messages[0].content)) return new Response(JSON.stringify({ content: [{ type: 'text', text: 'ready' }], usage: { input_tokens: 20, output_tokens: 5 } }));
     window.SENT.push({ at: performance.now(), body }); await new Promise((ok) => setTimeout(ok, 700));
     return new Response(JSON.stringify({ content: [{ type: 'text', text: window.ANSWERS.shift() ?? 'Go on.' }], usage: { input_tokens: 1500, output_tokens: 200 } })); }; }`;

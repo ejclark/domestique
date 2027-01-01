@@ -3,8 +3,9 @@
  * Think out loud (how-said-talk.html, ADR 0146) with the real listeners and computer voices: one rambles with long pauses, asks, cuts in and ends it; the other is
  * Claude's, and comes back through the microphone as from a loudspeaker. Claude's answers are made up (no key here), and so is the browser's own voice. On GitHub's machine:
  *   node tools/look/ask.mjs run tools/hear/talk-real.mjs --out "{out}" --minutes 20 [--url https://...]
+ *   ... --laptop     from `npm run talk` instead, with a made-up Claude Code behind the real server; the listeners' files then come from the live site
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -41,7 +42,19 @@ const ROOM = `if (location.protocol.startsWith('http')) { const HIS = ${JSON.str
   Object.defineProperty(window, 'speechSynthesis', { value: synth }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
   let was = null; new MutationObserver(() => { const now = document.documentElement.dataset.whose; if (now !== was) note('whose', was = now); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-whose'] }); }`;
 let url = opt('--url'), home = null;
-if (!url) {
+if (process.argv.includes('--laptop')) {
+  const list = join(dir, 'answers.json');
+  writeFileSync(list, JSON.stringify([...ANSWERS, ...ANSWERS]));
+  writeFileSync(join(dir, 'claude'), `#!/usr/bin/env node
+const fs = require('node:fs'), out = (o) => process.stdout.write(JSON.stringify(o) + '\\n');
+if (process.argv[2] === 'auth') { out({ loggedIn: true }); process.exit(0); }
+require('node:readline').createInterface({ input: process.stdin }).on('line', (l) => { const hello = /Are you there/.test(l); let say = 'Here.'; if (!hello) { const a = JSON.parse(fs.readFileSync('${list}')); say = a.shift() ?? 'Go on.'; fs.writeFileSync('${list}', JSON.stringify(a)); } setTimeout(() => out({ type: 'result', is_error: false, duration_api_ms: 700, structured_output: { say } }), 700); });
+`, { mode: 0o755 });
+  const run = spawn(process.execPath, ['tools/local/serve.mjs', '--talk'], { env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise((ok, no) => { let said = ''; run.stdout.on('data', (d) => { said += d; if (/answered in|No answer/.test(said)) ok(); }); run.on('exit', () => no(new Error(`the laptop's server stopped: ${said}`))); });
+  home = { close: () => run.kill() };
+  url = 'http://localhost:8767/';
+} else if (!url) {
   const site = mkdtempSync(join(tmpdir(), 'tr-site-'));
   execFileSync('bash', ['.github/workflows/build-site.sh', '.', site, execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()], { env: { ...process.env, HEAR_FILES: '1' }, stdio: 'inherit' });
   home = await serve(site);

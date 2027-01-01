@@ -28,6 +28,8 @@ const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const LATE_MS = 2500;
 /** Before so many words nobody knows what is usual for him: only silences are marked. About half a minute of talk. */
 const USUAL = 60;
+/** Quiet for so long, and the page says what hands over, in case his words for it were misheard. It still waits. */
+const LONG_MS = 8000;
 /** A talk counts once Claude has answered this often. */
 const COUNTS = 2;
 /** One line for his Terminal: his own copy of the app beside the lifting one, answered by his own Claude Code. */
@@ -51,7 +53,7 @@ async function talk() {
   const main1 = button('Over to you (Space)', 'turn', () => (floor.whose === 'his' ? hand() : floor.whose === 'claude' ? stop() : again()), 'last');
   const draw = () => {
     root.dataset.whose = floor.whose;
-    says.textContent = busy || floor.whose === 'thinking' ? 'Thinking. Go on if you weren’t done.' : floor.whose === 'claude' ? 'Claude. Talk over it to stop it.' : failed ?? 'Your turn. Take your time.';
+    says.textContent = busy || floor.whose === 'thinking' ? 'Thinking. Go on if you weren’t done.' : floor.whose === 'claude' ? 'Claude. Talk over it to stop it.' : failed ?? (floor.still > LONG_MS ? 'Still your turn. Done? Say “over to you”, or press Space.' : 'Your turn. Take your time.');
     if (floor.whose !== 'claude') live.textContent = floor.text.split(' ').slice(-26).join(' ');
     main1.textContent = floor.whose === 'claude' ? 'Stop, my turn (Space)' : floor.whose === 'thinking' ? 'Wait, I wasn’t done (Space)' : failed ? 'Ask again (Space)' : 'Over to you (Space)';
     its.hidden = floor.whose === 'claude' || !its.textContent;
@@ -140,7 +142,7 @@ async function talk() {
     document.addEventListener('keydown', key);
     ears.start();
     is('talking');
-    look = setInterval(() => { const how = busy ? null : floor.over(); if (how === 'end') over(); else if (how && !failed) hand(); }, 150);
+    look = setInterval(() => { const how = busy ? null : floor.over(); if (floor.still > LONG_MS !== says.textContent.startsWith('Still')) draw(); if (how === 'end') over(); else if (how && !failed) hand(); }, 150);
     const err = await Promise.race([new Promise((ok) => { over = ok; }), ears.died]);
     if (err instanceof Error) throw err;
     asked += 1;

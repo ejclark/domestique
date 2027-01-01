@@ -36,7 +36,7 @@ export function handsOver(text) {
   if (END.test(w)) return 'end';
   if (HAND.test(w) || /\bover to you(?: claude)?$/.test(w)) return 'said';
   if (/\bwhat do you think(?: claude)?$/.test(w)) return 'asked'; // the one he ends on most, and the listener's question mark comes and goes
-  return last.endsWith('?') && last.split(/[,;:]\s+/).some((part) => TO_YOU.test(words(part).join(' ').replace(new RegExp(`^${LEAD}`), ''))) ? 'asked' : null;
+  return last.endsWith('?') && (/\byou think$/.test(w) || last.split(/[,;:]\s+/).some((part) => TO_YOU.test(words(part).join(' ').replace(new RegExp(`^${LEAD}`), '')))) ? 'asked' : null;
 }
 
 /** Said while somebody else talks, these mean "go on". */
@@ -105,6 +105,9 @@ export class Floor {
     const how = handsOver(this.text), still = this.now() - this.grew;
     return how && still >= (how === 'asked' ? ASKED_MS : SAID_MS) ? how : null;
   }
+
+  /** He said something, and has been quiet since for so long, ms. */
+  get still() { return this.whose === 'his' && this.text ? this.now() - this.grew : 0; }
 
   /** Is everything he said written down? */
   get settled() { return [...this.lines.values()].every((l) => l.done); }

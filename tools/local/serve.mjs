@@ -164,6 +164,7 @@ export function createLocal({ root = ROOT, port = PORT, ask, talk = null, ears =
     }
     const ear = new URL(req.url, 'http://localhost').pathname.slice(1).match(EARS.path);
     if (ear && talk) {
+      if ((req.headers['sec-fetch-site'] ?? 'same-origin') !== 'same-origin') return json(res, 403, { error: 'request' }); // another site may not have this laptop fetch for it
       const back = await ears(EARS.from + ear[0], { redirect: 'error' }).catch(() => null);
       if (!back?.ok) { res.writeHead(502, { 'content-type': TYPES['.txt'] }); return res.end('No answer from the public site'); }
       const bytes = Buffer.from(await back.arrayBuffer());
@@ -330,7 +331,7 @@ async function main(argv) {
   if (claude) {
     const status = () => run('claude', ['auth', 'status'], { env: planEnv(process.env) }).then((r) => JSON.parse(r.stdout)).catch((e) => { try { return JSON.parse(e.stdout); } catch { return { missing: e.code === 'ENOENT' }; } });
     const skip = has('--open') && process.stdin.isTTY ? new Promise((ok) => { process.stdin.once('data', () => ok()); }) : null;
-    await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(s), skip });
+    await coachReady({ status, ask: (turn) => claude.ask(mind.turnText(turn)), trouble: TROUBLE, say: (s) => console.log(onlyTalk(argv) ? s.replace(/\bthe coach\b/gi, 'Claude') : s), skip });
     process.stdin.pause();
   }
   if (has('--open') && process.platform === 'darwin') spawn('open', ['-a', 'Google Chrome', url], { stdio: 'ignore' }).on('error', () => {}).on('exit', (code) => { if (code) console.log(`Google Chrome didn't open. Open it yourself and go to ${url}`); });

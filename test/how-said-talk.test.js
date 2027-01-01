@@ -20,7 +20,7 @@ test('Q: Does it ever answer because I went quiet? No: however long the pause, o
 });
 
 test('Q: How do I hand over? "Over to you", or a question put to Claude, each after it has settled', () => {
-  for (const [text, how] of [['So that’s it. Over to you.', 'said'], ['and that is my thought, over to you Claude', 'said'], ['I like it. Your turn.', 'said'], ['Okay, go ahead.', 'said'], ['We could move them. What do you think?', 'asked'], ['So, does that make sense?', 'asked'], ['They look tired, don’t they, or am I wrong?', 'asked'], ['Can you push back on that?', 'asked'], ['Okay Claude, what would you do?', 'asked'], ['Good. End the talk.', 'end'], ['What do you think', 'asked'], ['What do you think about', null], ['Would you move them', null], ['How do you move a hedge?', null], ['What do you think? No, wait.', null]]) assert.equal(handsOver(text), how, text);
+  for (const [text, how] of [['So that’s it. Over to you.', 'said'], ['and that is my thought, over to you Claude', 'said'], ['I like it. Your turn.', 'said'], ['Okay, go ahead.', 'said'], ['We could move them. What do you think?', 'asked'], ['So, does that make sense?', 'asked'], ['They look tired, don’t they, or am I wrong?', 'asked'], ['Can you push back on that?', 'asked'], ['Okay Claude, what would you do?', 'asked'], ['Good. End the talk.', 'end'], ['What do you think', 'asked'], ['What do you think about', null], ['Would you move them', null], ['Better on the south side, don’t you think?', 'asked'], ['How do you move a hedge?', null], ['What do you think? No, wait.', null]]) assert.equal(handsOver(text), how, text);
   const { c, f, say } = floor();
   say('What do you think?');
   c.t += ASKED_MS - 1; assert.equal(f.over(), null);
