@@ -1,0 +1,14 @@
+[
+ {
+  "name": "strength.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "strength.1920x1080.png",
+  "errors": []
+ },
+ {
+  "name": "strength.412x915.png",
+  "errors": []
+ }
+]
