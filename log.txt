@@ -1,0 +1,10 @@
+[
+ {
+  "name": "ride.1512x860.png",
+  "errors": []
+ },
+ {
+  "name": "ride.phone.png",
+  "errors": []
+ }
+]
