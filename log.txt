@@ -1,0 +1,11 @@
+FAIL  what opens and shuts does both, and gives the place back  46389 ms  Cannot read properties of null (reading 'top')
+before that: the ride's start, "Coach's voice Optional, add a key": Escape doesn't shut it
+the ride's start, "Change workout": says that it opens something, and doesn't name what
+the last screen of the practice ride: doesn't open
+quick feedback: has no name
+in a ride, "Experiments being tried": shut from inside, the place is nowhere
+in a ride, "Change this step's target": Escape doesn't shut it
+Adjust, left open until its bar has gone: doesn't open; 2 did not load, first 404 http://127.0.0.1:45003/favicon.ico
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":47691,"results":[{"name":"what opens and shuts does both, and gives the place back","device":"pixel6","ok":false,"ms":46389,"why":"Cannot read properties of null (reading 'top')\nbefore that: the ride's start, \"Coach's voice Optional, add a key\": Escape doesn't shut it\nthe ride's start, \"Change workout\": says that it opens something, and doesn't name what\nthe last screen of the practice ride: doesn't open\nquick feedback: has no name\nin a ride, \"Experiments being tried\": shut from inside, the place is nowhere\nin a ride, \"Change this step's target\": Escape doesn't shut it\nAdjust, left open until its bar has gone: doesn't open; 2 did not load, first 404 http://127.0.0.1:45003/favicon.ico","errors":[]}]}
+(node:2659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
