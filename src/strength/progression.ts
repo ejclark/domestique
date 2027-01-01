@@ -163,21 +163,27 @@ export function nextForWorkout(workout: {items: Loose[]}, log: {kind: string, ex
  * on every day it appears): weight and target reps moved on, no longer
  * guesses, and any ceiling rung taken (a widened top, tempo, added sets).
  * A move to a harder variant leaves a pointer (to) on the old lift and
- * starts the new one at a guess, the day's own range, normal tempo.
+ * starts the new one at a guess, the day's own range, normal tempo. One
+ * that has a weight of its own already keeps it, whatever its age, and is
+ * begun at the lighter of the two (`start`, program.ts withNumbers).
+ * @param lifts the numbers he has for every lift as the workout ends
  * */
-export function liftUpdates(workout, next): Record<string, Loose> {
+export function liftUpdates(workout, next, lifts: Record<string, {weight?: number, guess?: boolean}>): Record<string, Loose> {
   const out: Loose = {};
   workout.items.forEach((it, k) => {
     const n = next[k];
     if (!n || n.action === 'none') return;
-    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.held ? 'held' : n.action };
+    // begun lighter (had), and lifted: from here it goes by what was lifted
+    const keep = { weight: n.weight, reps: n.reps, tempo: Boolean(it.tempo), guess: false, last: n.why === 'again' ? 'again' : n.held ? 'held' : n.action, ...(it.had && { start: 0 }) };
     if (it.high > (it.slotHigh ?? it.high) || n.high) keep.high = n.high ?? it.high;
     if (it.addSets) keep.addSets = it.addSets;
     if (n.stage === 'tempo') keep.tempo = true;
     if (n.stage === 'set') keep.addSets = (it.addSets ?? 0) + 1;
     if (n.stage === 'harder') {
       out[it.ex] = { ...keep, weight: n.from, to: n.to };
-      if (n.to !== it.swappedFrom) out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' }; // one it only stands in for has its own weight, and waits for its gear
+      const today: {weight?: number, guess?: boolean, start?: number}|undefined = out[n.to], his = today?.weight ? today : lifts[n.to];
+      if (!his?.weight || his.guess) out[n.to] = { weight: n.weight, reps: n.reps, tempo: false, guess: true, last: 'harder' };
+      else if (his !== today) out[n.to] = { start: Math.min(n.weight, today?.start ?? n.weight) }; // two can lead there on one day
       return;
     }
     out[it.ex] = keep;

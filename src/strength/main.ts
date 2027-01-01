@@ -623,7 +623,7 @@ function labeled(node, text) {
 /** @param ex a lift of the day on the screen */
 const aimOf = (ex: string) => aims.of(vm.workout.items.find((it) => it.ex === ex), { kit: store.kit, history: () => historyOf(store.sessions, Date.now()) });
 /** The weight on a lift's own tile (tile-weight.ts). Drawn anew after each step, so the button under the finger or the keys is found again. */
-const aims = tileWeight({ save: (ex, weight, guess) => { store.setLifts({ [ex]: { weight, guess, own: !guess } }); drawAims(); }, draw: () => drawAims() });
+const aims = tileWeight({ save: (ex, _lb, kept) => { store.setLifts({ [ex]: kept }); drawAims(); }, draw: () => drawAims() });
 function drawAims() {
   const at = document.activeElement?.dataset?.aim;
   drawPick();
@@ -2079,7 +2079,7 @@ function end({ not = false }: {not?: boolean} = {}) {
   if (!demo && sum.setsDone > 0) {
     const before = { ...store.lifts };
     const lift = { dayId, name: sum.name, at: sum.at, ...(partOf && { partOf }), coached: true, minutes: sum.minutes, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, reps: sum.reps, upCount: sum.upCount, ...(sum.spent?.planned && { spent: sum.spent }), lifts: sessionLifts(sum) };
-    const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit));
+    const next = liftUpdates(workout, nextForWorkout(workout, session.log, kit), before);
     const detail = { ...liftDetail(workout, Object.fromEntries(Object.entries({ ...before, ...next }).map(([ex, v]) => [ex, { ...before[ex], ...v }])), session, before), setsPlanned: sum.setsPlanned };
     kept = store.addSession(lift, next, detail);
     lookedAt = null;

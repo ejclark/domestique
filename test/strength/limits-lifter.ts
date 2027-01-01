@@ -72,7 +72,7 @@ export async function walkDay(day, { sessions, lifts, answer = 'no thanks' }) {
   const sum = summarize(workout, session.log, kit, { startedAt: now, endedAt: g.now(), setsPlanned: session.view(0).setsTotal });
   const next = nextForWorkout(workout, session.log, kit);
   const kept = { dayId: day.day, name: workout.name, at: now, setsDone: sum.setsDone, setsPlanned: sum.setsPlanned, lifts: sessionLifts(sum) };
-  const updates = liftUpdates(workout, next);
+  const updates = liftUpdates(workout, next, {});
   const after = { ...mine };
   for (const [ex, v] of Object.entries(updates)) after[ex] = { ...after[ex], ...v };
   const ended = Object.fromEntries(workout.items.map((it) => [it.ex, session.log.findLast((r) => r.ex === it.ex && r.kind === 'work')?.weight]));

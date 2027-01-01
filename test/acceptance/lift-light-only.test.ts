@@ -23,7 +23,7 @@ test('Q: Every rep, every time, for a season. Does it ever hand me a dumbbell th
     const it = mine({ lifts });
     seen.push(it.weight);
     const log = Array.from({ length: it.sets }, () => ({ kind: 'work', ex: 'triceps', reps: it.high + 4, weight: it.weight, rir: 4 }));
-    lifts = { ...lifts, ...liftUpdates({ items: [it] }, nextForWorkout({ items: [it] }, log, kit)) };
+    lifts = { ...lifts, ...liftUpdates({ items: [it] }, nextForWorkout({ items: [it] }, log, kit), {}) };
   }
   assert.deepEqual([...new Set(seen)], [8]);
   assert.ok(lifts.triceps.high === 20, 'the reps go up instead');

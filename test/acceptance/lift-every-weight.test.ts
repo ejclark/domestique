@@ -9,8 +9,11 @@ import { DEFAULT_KIT, EXERCISES, weightsFor } from '../../src/strength/library.t
 import { DAYS } from '../../src/strength/program.ts';
 import { dayPlan } from '../../src/strength/build-up.ts';
 import { StrengthStore, memoryStorage } from '../../src/strength/store.ts';
+import { fit } from '../../src/home/sets-fit.ts';
+import { liftLine } from '../../src/strength/render.ts';
 import { tileWeight } from '../../src/strength/tile-weight.ts';
 import { liftUpdates, nextForWorkout } from '../../src/strength/progression.ts';
+import { pendingFrom, saveSet } from '../../src/strength/watch-save.ts';
 
 const WEEK = 7 * 86400000, NOW = new Date(2027, 2, 1, 15).getTime();
 /** The home gear, then the same with each piece the other way round: there where it was missing, gone where it was there. */
@@ -25,7 +28,7 @@ function phone(kit, startAt, storage = box()) {
   const store = new StrengthStore(storage, startAt);
   store.setKit(kit);
   const plan = (id) => dayPlan(id, { ...store.data, now: NOW });
-  const w = tileWeight({ save: (ex, weight, guess) => store.setLifts({ [ex]: { weight, guess, own: !guess } }), draw: () => {} });
+  const w = tileWeight({ save: (ex, _lb, kept) => store.setLifts({ [ex]: kept }), draw: () => {} });
   const on = (id, ex) => plan(id).items.find((it) => it.ex === ex);
   return { store, plan, on, aim: (id, ex) => w.of(on(id, ex), { kit, history: () => ({ best: {} }) }), again: () => phone(kit, startAt, storage) };
 }
@@ -73,7 +76,7 @@ test('Q: "And next week?" The workout is done at the weight that was set, and th
     step(p.aim(id, it.ex));
     const workout = p.plan(id), mine = p.on(id, it.ex);
     const log = Array.from({ length: mine.sets }, () => ({ kind: 'work', ex: it.ex, reps: mine.low, weight: mine.weight, rir: 2 })); // the low end of its range: neither up nor down
-    p.store.addSession({ dayId: id, at: NOW, setsDone: log.length, lifts: [{ ex: it.ex, done: log.length }] }, liftUpdates(workout, nextForWorkout(workout, log, kit)));
+    p.store.addSession({ dayId: id, at: NOW, setsDone: log.length, lifts: [{ ex: it.ex, done: log.length }] }, liftUpdates(workout, nextForWorkout(workout, log, kit), {}));
     assert.equal(p.again().on(id, it.ex).weight, mine.weight, name);
   });
 });
@@ -88,21 +91,73 @@ test('A lift that stands in keeps to the plan it stands in for, sets and reps, a
   assert.equal(p.store.lifts['leg-curl'].weight, 20);
 });
 
-test('Q: "My bar is at a friend\'s this month. Is my deadlift still where I left it?" The easier lift stands in again and is topped out, and the one it stands in for keeps its weight', () => {
-  const seen = new Set(), mine = { weight: 35, reps: 8, tempo: false, guess: false, last: 'up' };
-  for (const kit of KITS) for (const { id: ex, harder } of Object.values(EXERCISES)) for (const id of Object.keys(DAYS)) {
-    const p = phone(kit, NOW), most = weightsFor(EXERCISES[ex], kit).at(-1);
-    p.store.setLifts({ [ex]: { weight: most, reps: 20, high: 20, tempo: true, guess: false, last: 'hold', to: harder }, ...(harder && { [harder]: mine }) }); // he had moved on to the harder one
+test('Q: "My bar is at a friend\'s this month. Is my deadlift still where I left it?" A lift at the top of its steps moves on to a harder one, and the weight he already has there stays, whoever it stood in for', () => {
+  const pairs = new Set<string>(), before = { weight: 35, reps: 8, tempo: false, guess: false, last: 'up' };
+  for (const kit of KITS) for (const startAt of [NOW, NOW - 5 * WEEK]) for (const id of Object.keys(DAYS)) for (const { id: ex, harder } of Object.values(EXERCISES).filter((x) => x.harder)) for (const moved of [false, true]) {
+    const p = phone(kit, startAt), most = weightsFor(EXERCISES[ex], kit).at(-1);
+    p.store.setLifts({ [ex]: { weight: most, reps: 20, high: 20, tempo: true, guess: false, last: 'hold', ...(moved && { to: harder }) }, [harder]: before });
     const top = p.on(id, ex);
-    if (!harder || top?.swappedFrom !== harder) continue;
-    const workout = p.plan(id), k = workout.items.findIndex((it) => it.ex === ex);
-    const log = Array.from({ length: top.sets }, () => ({ kind: 'work', ex, reps: top.high, weight: top.weight, rir: 3 }));
-    const next = nextForWorkout(workout, log, kit);
-    assert.equal('to' in next[k] && next[k].to, harder, `${ex} on ${id}: nowhere to go but the harder one`);
-    p.store.addSession({ dayId: id, at: NOW, setsDone: log.length, lifts: [{ ex, done: log.length }] }, liftUpdates(workout, next));
-    assert.deepEqual(p.store.lifts[harder], mine, `${ex} on ${id}, for ${harder}`);
-    assert.equal(p.again().on(id, ex).weight, most, `${ex} on ${id}: and it stays where it was itself`);
-    seen.add(`${ex} for ${harder}`);
+    if (!top) continue;
+    const workout = p.plan(id), log = Array.from({ length: top.sets }, () => ({ kind: 'work', ex, reps: top.high, weight: top.weight, rir: 3 }));
+    const name = `${ex} on ${id}${top.swappedFrom ? `, for ${top.swappedFrom}` : ''}`, up = liftUpdates(workout, nextForWorkout(workout, log, kit), p.store.lifts);
+    assert.equal(up[ex].to, harder, `${name}: nowhere to go but the harder one`);
+    p.store.addSession({ dayId: id, at: NOW, setsDone: log.length, lifts: [{ ex, done: log.length }] }, up);
+    const { start, ...kept } = p.store.lifts[harder], guess = nextForWorkout(workout, log, kit).find((n) => n.ex === ex).weight, then = p.again().on(id, harder);
+    assert.deepEqual(kept, before, name); assert.equal(start, guess, name);
+    if (then) assert.deepEqual([then.weight, then.guess], [Math.min(guess, before.weight), true], `${name}: begun at the lighter of the two`);
+    pairs.add(`${ex} > ${harder}${top.swappedFrom ? ' as a stand-in' : ''}`);
   }
-  assert.ok(seen.size >= 3, `pairs met: ${[...seen].join(', ')}`);
+  assert.ok(pairs.size >= 12, `pairs met: ${[...pairs].join(', ')}`);
+  const p = phone(DEFAULT_KIT, NOW), item = { ex: 'rdl', sets: 3, low: 8, high: 20, reps: 20, weight: 52.5, tempo: true };
+  const log = Array.from({ length: 3 }, () => ({ kind: 'work', ex: 'rdl', reps: 20, weight: 52.5, rir: 3 }));
+  const fresh = (lifts) => liftUpdates({ items: [item] }, nextForWorkout({ items: [item] }, log, p.store.kit), lifts)['ez-rdl'];
+  assert.equal(fresh({}).guess, true, 'one he never did begins at a guess');
+  assert.equal(fresh({ 'ez-rdl': { weight: 20, guess: true } }).guess, true, 'and so does one that was only guessed');
+  const both = { items: [{ ex: 'ez-rdl', sets: 3, low: 8, high: 12, reps: 10, weight: 20, guess: true }, item] }, done = [...log, ...log.map((r) => ({ ...r, ex: 'ez-rdl', reps: 10, weight: 20, rir: 2 }))];
+  assert.deepEqual(liftUpdates(both, nextForWorkout(both, done, p.store.kit), {})['ez-rdl'].guess, false, 'but not one that was lifted that same day');
+});
+
+test('Q: "I put a rep count right on the finish page." The weight of the harder lift stays through that too, and comes back out of a count that had it wrong', () => {
+  const p = phone(DEFAULT_KIT, NOW), his = { weight: 35, reps: 8, tempo: false, guess: false, last: 'up' };
+  p.store.setLifts({ rdl: { weight: 52.5, reps: 20, high: 20, tempo: true, guess: false, last: 'hold' }, 'ez-rdl': his });
+  const before = structuredClone(p.store.lifts), workout = { name: 'Made up', items: [p.on('l4a', 'rdl')] }, [it] = workout.items;
+  const log = Array.from({ length: it.sets }, () => ({ kind: 'work', ex: 'rdl', reps: 20, weight: 52.5, rir: 3 }));
+  p.store.addSession({ dayId: 'l4a', at: NOW, setsDone: it.sets, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, p.store.kit), before));
+  const ending = pendingFrom({ session: { startedAt: NOW, endedAt: NOW + 1, log }, workout, sum: { name: 'Made up' }, before, after: p.store.lifts });
+  for (const reps of [12, 20]) { assert.ok(saveSet(p.store, ending, 0, reps)); assert.deepEqual({ ...p.store.lifts['ez-rdl'], start: 0 }, { ...his, start: 0 }, `after ${reps}`); }
+  assert.equal(p.store.lifts.rdl.to, 'ez-rdl');
+});
+
+/** Moved up from the dumbbell deadlift at its top to the bar's, which he last did at `had` long ago. */
+function movedUp(had: number) {
+  const p = phone(DEFAULT_KIT, NOW);
+  p.store.setLifts({ rdl: { weight: 52.5, reps: 20, high: 20, tempo: true, guess: false, last: 'hold' }, 'ez-rdl': { weight: had, reps: 9, guess: false, last: 'up' } });
+  const workout = p.plan('l4a'), it = p.on('l4a', 'rdl'), log = Array.from({ length: it.sets }, () => ({ kind: 'work', ex: 'rdl', reps: 20, weight: 52.5, rir: 3 }));
+  const next = nextForWorkout(workout, log, p.store.kit);
+  p.store.addSession({ dayId: 'l4a', at: NOW, setsDone: it.sets, lifts: [] }, liftUpdates(workout, next, p.store.lifts));
+  return { p, guess: next.find((n) => n.ex === 'rdl').weight, on: () => p.again().on('l4a', 'ez-rdl') };
+}
+
+test('Q: "150 on the bar? That was last spring." Moved up to a lift he once did much heavier, he begins at the worked-out guess, sees what he had, and one pick has it back', () => {
+  const { p, guess, on } = movedUp(150);
+  assert.ok(guess < 150);
+  assert.deepEqual([on().weight, on().guess, p.store.lifts['ez-rdl'].weight], [guess, true, 150], 'never more than the guess, and the old weight is kept');
+  assert.equal(fit('weights', { lifts: p.store.lifts })?.lifts['ez-rdl'].start, guess, 'and his other device is told the same');
+  const l = liftLine(on(), DEFAULT_KIT, { markGuess: true });
+  assert.match(l.note, /you had 150 lb/); assert.equal(l.brief, 'you had 150');
+  step(p.aim('l4a', 'ez-rdl')); p.aim('l4a', 'ez-rdl').set(guess); p.aim('l4a', 'ez-rdl').ask?.take();
+  assert.deepEqual([on().weight, on().had], [guess, 150], 'a slip, taken back, costs nothing');
+  p.aim('l4a', 'ez-rdl').set(150); p.aim('l4a', 'ez-rdl').ask?.take();
+  assert.deepEqual([on().weight, on().guess], [150, false], 'his own word goes');
+});
+
+test('Q: "I only ever did 40 on the bar." A weight of his own lighter than the guess is where he begins; and once the lift is done, it goes by what was lifted', () => {
+  const { p, guess, on } = movedUp(40);
+  assert.ok(guess > 40);
+  assert.deepEqual([on().weight, on().guess], [40, true]);
+  assert.equal(liftLine(on(), DEFAULT_KIT, { markGuess: true }).brief, 'new: harder');
+  const heavy = movedUp(150), workout = heavy.p.plan('l4a'), it = heavy.on();
+  const log = Array.from({ length: it.sets }, () => ({ kind: 'work', ex: 'ez-rdl', reps: it.low, weight: it.weight, rir: 2 }));
+  heavy.p.store.addSession({ dayId: 'l4a', at: NOW + 1, setsDone: it.sets, lifts: [] }, liftUpdates(workout, nextForWorkout(workout, log, p.store.kit), heavy.p.store.lifts));
+  assert.deepEqual([heavy.on().weight, heavy.on().guess, heavy.on().had], [heavy.guess, false, undefined]);
 });
