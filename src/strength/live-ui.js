@@ -11,6 +11,7 @@ import { worksOf, worksSvg } from './body-map.js';
 import { EXERCISES } from './library.js';
 import { loadSvg } from './load-ui.js';
 import { weightWays } from './lift-tile.js';
+import { READ, holdToRepeat } from '../kit/hold/repeat.js';
 import { benchSvg } from './bench-set.js';
 import { targetParts, loadHow, gearStep, LOCK_LINE, liftChange, choiceText, clockAt } from './words.js';
 import { putsDown, downStep } from './put-down.js';
@@ -70,22 +71,21 @@ const cell = (p, className = 'st-cell') => el('span', className, ...(p.word === 
 /**
  * On a laptop or a TV the weight has a step lighter and a step heavier right beside it, before the first set, in a set and in a rest, mouse or
  * no mouse (lift-weight-now.css). A slab of its own was hidden until the mouse moved, and lay under whatever else came up (Eric, Dec 31).
- * @param {string} name @param {object|null} aim next-load.js comingAim @returns {HTMLElement[]} lighter, heavier
+ * @param {string} name @param {object|null} aim next-load.js comingAim @param {string} where which screen: the weight there is lbs-<where> @returns {HTMLElement[]} lighter, heavier
  */
-function byStep(name, aim) {
-  return !aim ? [] : [['Lighter', '−', aim.down], ['Heavier', '+', aim.up]].map(([what, sign, go]) => {
-    const b = Object.assign(el('button', 'st-by-step', sign), { type: 'button', disabled: !go });
-    b.setAttribute('aria-label', `${what}: ${name.toLowerCase()}, now ${aim.weight} pounds`);
-    b.addEventListener('click', () => go?.());
-    return b;
-  });
+function byStep(name, aim, where) {
+  if (!aim) return [];
+  const pair = [['−', aim.down], ['+', aim.up]].map(([sign, go]) => Object.assign(el('button', 'st-by-step', sign), { type: 'button', disabled: !go }));
+  holdToRepeat(...pair, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}, now ${aim.weight} pounds`, shows: `lbs-${where}`, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
+  return pair;
 }
 /** What makes two of them the same. */
 const stepKey = (aim) => (aim ? [aim.id, aim.weight, Boolean(aim.down), Boolean(aim.up)].join() : '');
 /** The weight between its two steps. A warm-up's number is the warm-up's: the step is the lift's, and both follow. */
-function stepped(kid, step, aim) {
-  const [less, more] = byStep(shortName(step), aim);
+function stepped(kid, step, aim, where) {
+  const [less, more] = byStep(shortName(step), aim, where);
   if (!less) return kid;
+  kid.id = `lbs-${where}`;
   const per = kid.querySelector?.('.st-per');
   if (per?.textContent === 'each hand') per.replaceChildren('each', el('span', 'st-hand', ' hand')); // the word goes where the bench has to be said too
   kid.ariaHidden = null;
@@ -108,7 +108,7 @@ function targetKids(step, count = null, { kit, aim = null } = {}) {
   const { reps, load, tempo } = targetParts(step);
   const n = count ? cell({ n: String(count.n), u: ` / ${count.of}`, sub: count.sub }, count.dim ? 'st-cell st-dim' : 'st-cell') : cell(reps);
   if (count) n.children[1].append(el('span', 'st-off', ' reps')); // the number says it: nobody reads a unit mid-set
-  return [n, el('span', 'st-by st-off', ' × '), stepped(cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), step, aim), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])];
+  return [n, el('span', 'st-by st-off', ' × '), stepped(cell(load, step.load === 'body' ? 'st-cell' : 'st-cell st-off'), step, aim, 'set'), ...(count || step.load === 'body' ? [] : [handled(loadMark(step, kit), step, kit, null)]), ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])];
 }
 
 /**
@@ -453,7 +453,7 @@ export function drawNext(words, step, { from = null, kit, say = null, over = fal
     return [
       ...was,
       el('span', 'st-key st-off', change, ': '), nameKid('b', 'st-next-name', step), el('span', step.kind === 'warmup' ? 'st-next-set st-warm' : 'st-next-set', el('span', 'st-off', ', '), set, ...(step.kind === 'warmup' && aim ? [el('span', 'st-warm-for', `, then ${aim.weight} lb`)] : [])), el('span', 'st-off', ': '),
-      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])), onWeight(sayKid(from, step), step, pick),
+      el('span', 'st-next-target', cell(reps), el('span', 'st-by st-off', ' × '), stepped(onWeight(cell(load, none ? 'st-cell' : 'st-cell st-off'), step, pick), step, aim, 'rest'), ...pic, ...(tempo ? [el('span', 'st-tempo', tempo.replace(/^ · /, ''))] : [])), onWeight(sayKid(from, step), step, pick),
       ...(last ? [el('span', 'st-last', last)] : []), ...benchKid(bench), ...(hold.length ? [Object.assign(el('span', 'st-hold', hold.join(' ')), { ariaHidden: 'true' })] : []), el('span', 'st-gear st-off', gear), el('span', 'st-grip st-off', [sidesLine(step), say ? '' : holdLine(step.ex), ...(say ?? [])].filter(Boolean).join(' ')),
     ];
   });
@@ -573,7 +573,7 @@ export function drawFoot(host, { say, hint, cue = false, tone = '', aside = '' }
 export function drawLoads(host, name, aim, after = false) {
   host.hidden = !aim;
   show(host, aim ? JSON.stringify([name, aim.weight, aim.reps, Boolean(aim.up), after, aim.fresh, aim.warm, aim.from]) : '', () => (!aim ? [] : [...(after ? [el('p', 'st-q', `${name} after this`)] : []),
-    weightWays({ name, weight: aim.weight, aim, why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
+    weightWays({ name, weight: aim.weight, aim, where: 'next', why: aim.fresh ? ['Lighter', 'Heavier'] : ['Too heavy?', 'Too easy?'], under: aim.from ? 'from the next set' : aim.warm ? `${aim.warm} to warm up` : `about ${aim.reps} reps` })]));
 }
 
 /** A line of "·" parts, each its own piece, so the first can lead: "Today · Day A · about 36 min". */

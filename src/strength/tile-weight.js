@@ -23,12 +23,12 @@ export function tileWeight({ save, draw }) {
       const to = (lb) => {
         if (lb === it.weight && big == null) return;
         asked = null;
-        if (lb === it.weight) return draw(); // they left it as it is
+        if (lb === it.weight) { draw(); return false; } // they left it as it is
         const from = was ?? { ...it };
-        if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; return draw(); }
+        if (lb > it.weight && lb !== big && typedLimit(it.ex, lb, { was: agreed.get(it.ex) ?? from, history: history(), kit })) { asked = { ex: it.ex, lb }; draw(); return false; } // a question ends a held press: it never answers it
         if (lb === big) agreed.set(it.ex, { ...from, weight: lb });
         first.set(it.ex, from);
-        save(it.ex, lb, lb === from.weight && Boolean(from.guess)); // back where it was: a guess again, if it was one
+        save(it.ex, lb, lb === from.weight && Boolean(from.guess)); return true; // back where it was: a guess again, if it was one
       };
       const [up, down] = [nextWeight(ex, kit, it.weight), prevWeight(ex, kit, it.weight)];
       return {

@@ -5,20 +5,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { holdLabel, holdToEnd, HOLD_MS } from '../../src/kit/hold/end.js';
-import { holdToRepeat, repeatDelay, REPEAT } from '../../src/kit/hold/repeat.js';
+import { holdToRepeat, repeatDelay, READ, REPEAT } from '../../src/kit/hold/repeat.js';
 import { LATE_MS, SLIP_PX } from '../../src/kit/hold/press.js';
 
 const BOX = { left: 100, right: 290, top: 700, bottom: 776 };
 /** The page the button is on, which can go behind something else. */
 const page = () => {
-  const on = new Set();
-  return { hidden: false, createElement: () => ({}), addEventListener: (_, fn) => on.add(fn), removeEventListener: (_, fn) => on.delete(fn), waiting: () => on.size, hide() { this.hidden = true; for (const fn of [...on]) fn(); } };
+  const on = new Set(), tell = (ev, e) => { for (const [name, fn] of [...on]) if (name === ev) fn(e); };
+  return { hidden: false, all: [], createElement: () => ({}), querySelectorAll() { return this.all; }, addEventListener: (ev, fn) => on.add([ev, fn]), removeEventListener: (ev, fn) => { for (const x of on) if (x[0] === ev && x[1] === fn) on.delete(x); }, waiting: () => on.size, hide() { this.hidden = true; tell('visibilitychange'); },
+    fire: (ev, e = {}) => tell(ev, { type: ev, pointerId: 1, clientX: 195, clientY: 738, ...e }) };
 };
 /** A button that takes events like the page's own: at the middle of its box, from a finger, unless said otherwise. */
-const fakeBtn = () => {
+const fakeBtn = (doc = page()) => {
   const on = {};
   const attrs = {}, css = {};
-  return { dataset: {}, attrs, css, words: [], style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, getAttribute: (k) => attrs[k] ?? null, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: page(), addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
+  return { dataset: {}, attrs, css, words: [], style: { setProperty: (k, v) => { css[k] = v; } }, setAttribute(k, v) { attrs[k] = v; }, getAttribute: (k) => attrs[k] ?? null, removeAttribute(k) { delete attrs[k]; }, replaceChildren(...kids) { this.words = kids.map((x) => x.textContent ?? x).join(''); }, isConnected: true, disabled: false, ownerDocument: doc, checkVisibility: () => true, addEventListener(ev, fn) { (on[ev] ??= []).push(fn); }, setPointerCapture() {}, getBoundingClientRect: () => BOX,
     fire(ev, e = {}) {
       const event = { pointerId: 1, pointerType: 'touch', button: 0, detail: 1, clientX: 195, clientY: 738, prevented: false, preventDefault() { this.prevented = true; }, ...e };
       for (const fn of on[ev] ?? []) fn(event);
@@ -195,4 +196,46 @@ test('neither can be used without saying what it does', () => {
   const live = () => true, onEnd = () => {}, step = () => {}, name = (w) => `A step ${w}`, shows = 'number', turns = 'effort';
   for (const o of [{}, { ends: 'the ride' }, { word: 'finish' }, { ends: ' ', word: 'finish' }]) assert.throws(() => holdToEnd(fakeBtn(), { live, onEnd, ...o }), /^Error: hold\.end: say what it ends/, JSON.stringify(o));
   for (const o of [{ name, shows }, { turns: 'speed', name, shows }, { turns: 'toString', name, shows }, { turns, name }, { turns, shows, name: () => 'A step harder' }, { turns, shows, name: () => 'Go' }]) assert.throws(() => holdToRepeat(fakeBtn(), fakeBtn(), { step, ...o }), /^Error: hold\.repeat: /, JSON.stringify(o));
+});
+
+/** A screen that draws its pair anew at each step, as lifting's do: the weights a kit can build, and a question at one of them. */
+function anew(t, { weights = [5, 10, 15, 20, 25, 30], at = 0, asksAt } = {}) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1e12 });
+  const doc = page(), s = { at, doc, seen: [], asked: 0 };
+  s.draw = () => {
+    for (const b of doc.all) b.isConnected = false;
+    const pair = [fakeBtn(doc), fakeBtn(doc)], here = s.at; pair[0].disabled = !here; pair[1].disabled = here === weights.length - 1; doc.all = pair; [s.less, s.more] = pair;
+    holdToRepeat(...pair, { turns: 'weight', name: (w) => w, shows: 'n', pace: READ, again: 'a lift', step: (by) => { if (here + by === asksAt) { s.asked += 1; s.draw(); return false; } s.at = here + by; s.seen.push(weights[s.at]); s.draw(); return true; } });
+  };
+  s.draw(); return s;
+}
+
+test('repeat: on a screen that draws the button anew at each step it runs on, and stops where the kit does', (t) => {
+  const s = anew(t); s.more.fire('pointerdown'); assert.deepEqual(s.seen, [10]); wait(t, 460); assert.deepEqual([s.seen, s.more.dataset.holding, s.more.dataset.held], [[10, 15], true, undefined]);
+  wait(t, 5000); assert.deepEqual(s.seen, [10, 15, 20, 25, 30]); assert.equal(s.doc.waiting(), 0); assert.notEqual(s.more.dataset.holding, true);
+  s.doc.fire('pointerup'); s.less.fire('click', { detail: 0 }); assert.equal(s.seen.at(-1), 25, 'and the next press works');
+});
+
+test('repeat: there too the lift, a scroll and a slide off end it, though the button that was pressed is gone', (t) => {
+  for (const [ev, e] of [['pointerup'], ['pointercancel'], ['pointermove', { clientX: BOX.right + 1 }]]) {
+    const s = anew(t); s.more.fire('pointerdown'); s.doc.fire(ev, { pointerId: 9, ...e }); s.doc.fire('pointermove'); wait(t, 460); assert.equal(s.seen.length, 2, 'another finger, or a small move, ends nothing');
+    s.doc.fire(ev, e); wait(t, 5000); assert.equal(s.seen.length, 2, ev); assert.equal(s.doc.waiting(), 0); t.mock.timers.reset();
+  }
+});
+
+test('repeat: a question ends it, and is never answered by a finger that is still down', (t) => {
+  const s = anew(t, { asksAt: 3 }); s.more.fire('pointerdown'); wait(t, 6000); assert.deepEqual([s.seen, s.asked], [[10, 15], 1]);
+});
+
+test('repeat: a pair that is gone for good, or hidden, ends it', (t) => {
+  for (const off of [(s) => { s.doc.all = []; }, (s) => { s.more.checkVisibility = () => false; }]) { const s = anew(t); s.more.fire('pointerdown'); wait(t, 460); off(s); wait(t, 5000); assert.equal(s.seen.length, 2); assert.equal(s.doc.waiting(), 0); t.mock.timers.reset(); }
+});
+
+test('repeat: a key on a button that is drawn anew is one step', (t) => {
+  const s = anew(t); s.more.fire('keydown', { key: 'Enter', pointerType: undefined }); wait(t, 5000); assert.deepEqual(s.seen, [10]);
+});
+
+test('repeat: a pair with one side only, and a slower pace to read by', () => {
+  const more = fakeBtn(); let n = 0; holdToRepeat(null, more, { turns: 'count', name: (w) => `One ${w}`, shows: 'n', step: () => { n += 1; } }); more.fire('click', { detail: 0 }); assert.equal(n, 1);
+  assert.deepEqual([repeatDelay(0, READ), repeatDelay(1, READ), repeatDelay(99, READ)], [450, 300, 160]);
 });

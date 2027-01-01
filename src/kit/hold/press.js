@@ -4,6 +4,7 @@
  * - It follows one finger, key or mouse button. A second finger changes nothing where it acts once; where it repeats, that is a new press, and the first one's lift ends nothing.
  * - Sliding off lets go, with as much slack as the kind gives. So does a scroll, a call, a page that goes behind another, and a button that is taken away or turned off.
  * - A long press selects no words and brings up no menu.
+ * - A screen that draws itself anew at each step gives a new button under the finger: with `heir`, the press goes on with that one.
  * - A key held down is a finger held down. A press nobody can hold, as a screen reader's, comes as `onPress`.
  */
 
@@ -23,46 +24,56 @@ function slipped(btn, e, slack) {
 /**
  * Follow the presses on a button. While one lasts it carries data-holding="true".
  * @param {HTMLButtonElement} btn
- * @param {{ms: number, next?: (n: number) => number, live?: () => boolean, slip?: number, onDown?: (e: Event) => void, onHeld: () => void, onTap?: (e: Event) => void, onLetGo?: () => void, onPress: (e: Event) => void}} o
+ * @param {{ms: number, next?: (n: number) => number, live?: () => boolean, slip?: number, heir?: () => HTMLButtonElement|null|undefined, onDown?: (e: Event) => boolean|void, onHeld: (btn: HTMLButtonElement) => boolean|void, onTap?: (e: Event) => void, onLetGo?: (btn: HTMLButtonElement|null) => void, onPress: (e: Event) => void}} o
  *   ms: how long until onHeld. next: it goes on after that, and this is how long until the nth time more; without it, onHeld comes once and the press is over
  *   live: whether a hold means anything now; otherwise only onPress is ever called
- *   onDown: the press began. onTap: lifted before onHeld, still on the button. onLetGo: it is over, however it ended
+ *   heir: the button that stands in this one's place, once this one is off the page. For a finger: a key's press is over with its button
+ *   onDown: the press began. It and onHeld may answer false: that was the last one, whatever the finger does. onTap: lifted before onHeld, still on the button. onLetGo: it is over, however it ended
  *   onPress: a click no finger made here: a screen reader's, a script's, or any click while not live
  */
-export function press(btn, { ms, next, live = () => true, slip = SLIP_PX, onDown = () => {}, onHeld, onTap = () => {}, onLetGo = () => {}, onPress }) {
+export function press(btn, { ms, next, live = () => true, slip = SLIP_PX, heir, onDown = () => {}, onHeld, onTap = () => {}, onLetGo = () => {}, onPress }) {
   const page = btn.ownerDocument;
   let finger = null; // the pointer being followed, or 'key'
   let timer = null;
   let ours = false; // the last press began while live, so its click is spent
   let endedAt = -Infinity; // when that press acted or lifted
   let keyDown = false;
+  /** The button this press is on now, or null: gone, and none in its place. */
+  const here = () => (btn.isConnected === false ? (finger !== 'key' && heir?.()) || null : btn);
   const behind = () => { if (page.hidden) letGo(); };
+  /** Once the button is off the page it hears nothing: then the page hears for it. */
+  const over = (e) => { if (btn.isConnected === false && mine(e) && (e.type !== 'pointermove' || !here() || slipped(here(), e, slip))) letGo(); };
+  const watch = (on) => { for (const [ev, fn] of [['visibilitychange', behind], ...(heir ? ['pointermove', 'pointerup', 'pointercancel'].map((x) => [x, over]) : [])]) page?.[`${on}EventListener`](ev, fn); };
   const letGo = () => {
     clearTimeout(timer);
+    const at = here();
     finger = null;
-    btn.dataset.holding = false;
-    page?.removeEventListener('visibilitychange', behind);
-    onLetGo();
+    for (const b of new Set([btn, at])) if (b) b.dataset.holding = false;
+    watch('remove');
+    onLetGo(at);
   };
   const begin = (who, e) => {
     finger = who;
     btn.dataset.holding = true;
-    page?.addEventListener('visibilitychange', behind);
+    watch('add');
     let n = 0;
     const due = (wait) => {
       const at = Date.now() + wait;
       timer = setTimeout(() => {
-        if (btn.disabled || btn.isConnected === false) return letGo(); // it hears no lift any more
+        const now = here();
+        if (!now || now.disabled) return letGo(); // it hears no lift any more
         // A busy page runs this late, before it hears that the finger lifted long ago: hear that first, or a brush ends the ride
         if (Date.now() - at > LATE_MS) return due(LATE_MS);
         if (!next) letGo();
         endedAt = Date.now();
-        onHeld();
-        if (next && finger !== null) due(next(n += 1));
+        if (onHeld(now) === false && finger !== null) letGo();
+        if (!next || finger === null) return;
+        if (here()) here().dataset.holding = true;
+        due(next(n += 1));
       }, wait);
     };
     due(ms);
-    onDown(e);
+    if (onDown(e) === false && finger !== null) letGo();
   };
   const mine = (e) => finger === e.pointerId;
 

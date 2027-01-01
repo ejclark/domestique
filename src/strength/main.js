@@ -50,6 +50,7 @@ import { holdLine } from './hold-line.js';
 import { summarize, sessionLifts, plannedLifts } from './summary.js';
 import { nextForWorkout, liftUpdates } from './progression.js';
 import { comingAim, loadAim } from './next-load.js';
+import { READ, holdToRepeat } from '../kit/hold/repeat.js';
 import { againstLast, lastFor, lastLine, toBeat } from './last-time.js';
 import { historyOf } from './limits.js';
 import { Limits } from './limits-live.js';
@@ -353,7 +354,7 @@ function drawDay(workout) {
     const name = el('b', { innerHTML: `${l.name}${l.bench === null ? '' : benchIcon(l.bench)}` });
     const say = (cls, textContent) => el('span', { className: `st-day-${cls}`, textContent });
     const aim = workout === vm.workout ? aimOf(l.id) : null; // what is left keeps the weights it was begun with
-    const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: 'lb' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
+    const lb = aim ? weightWays({ name: l.name, weight: Number(l.weight.n), aim, unit: 'lb', where: 'list' }) : el('span', { className: 'st-day-lb' }, el('b', { textContent: l.weight.n }), l.weight.unit || l.weight.of);
     const of = weightNews(aim) ?? say('of', l.weight.n ? l.weight.of : '');
     const more = el('button', { className: 'st-day-go', type: 'button' }); more.setAttribute('aria-label', `${l.name}: see how it is done`); more.addEventListener('click', () => front.tap(l.id));
     return el('li', {}, more, el('span', {}, name, lb), el('span', {}, say('area', l.area), say('sets', l.sets), of));
@@ -1807,9 +1808,11 @@ function weightNow(v, question, ask = null) {
 function pickLoad(ex, weight) {
   if (!run || !['ready', 'set', 'rest'].includes(run.session.phase)) return;
   buzz('tap');
-  sayLine(tried(run.session, () => run.limits.pickNext(ex, weight)));
+  const line = tried(run.session, () => run.limits.pickNext(ex, weight));
+  sayLine(line);
   keep();
   draw();
+  return !line; // a line is a question: a held press stops at it
 }
 
 /* ---------- the lift on screen: its pictures, and out of it ---------- */
@@ -2001,17 +2004,18 @@ function wireLive() {
     if (run.buddy) buddy.askEnd();
     askEnd(v);
   });
-  for (const b of document.querySelectorAll('[data-adj]')) {
-    b.addEventListener('click', () => {
-      if (!run || run.demo) return;
-      const row = run.session.view(Date.now()).asking;
-      if (!row) return;
-      const field = b.dataset.adj;
-      const ex = EXERCISES[row.ex];
-      if (field === 'reps') tried(run.session, () => run.session.adjust({ reps: row.reps + Number(b.dataset.by) }));
-      else tried(run.session, () => run.session.adjust({ weight: Number(b.dataset.by) > 0 ? nextWeight(ex, run.kit, row.weight) ?? row.weight : prevWeight(ex, run.kit, row.weight) }));
-      draw();
-    });
+  /** The set just logged, put right a rep or a weight at a time. @returns {boolean} whether it changed: a held press stops where the kit does */
+  const putRight = (field, by) => {
+    const row = run && !run.demo && run.session.view(Date.now()).asking;
+    if (!row) return false;
+    const ex = EXERCISES[row.ex], was = row[field], to = field === 'reps' ? row.reps + by : by > 0 ? nextWeight(ex, run.kit, row.weight) ?? row.weight : prevWeight(ex, run.kit, row.weight);
+    tried(run.session, () => run.session.adjust({ [field]: to }));
+    draw();
+    return row[field] !== was;
+  };
+  for (const [field, turns, name, shows] of [['reps', 'count', (word) => `One rep ${word}`, 'log-reps'], ['weight', 'weight', (word) => word[0].toUpperCase() + word.slice(1), 'log-weight']]) {
+    const [less, more] = document.querySelectorAll(`[data-adj="${field}"]`);
+    holdToRepeat(less, more, { turns, name, shows, pace: READ, step: (by) => putRight(field, by) });
   }
   $('sum-under').addEventListener('click', () => { $('sum-more').open = true; $('sum-more').scrollIntoView?.({ behavior: 'smooth' }); });
   $('again').addEventListener('click', () => { sumOff(); $('pick').hidden = false; leave(); });

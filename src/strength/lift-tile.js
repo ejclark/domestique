@@ -4,6 +4,7 @@
  * Dec 27: "less texty and less dense"). The name leads. What is not for the eye at once waits behind a tap on the tile, and a screen
  * reader hears it with the full name. Every tile has the same parts in the same places, so a list keeps even rows whatever a lift has to say.
  */
+import { READ, holdToRepeat } from '../kit/hold/repeat.js';
 import { moveFor } from './technique.js';
 import { gearSvg, loadSvg } from './load-ui.js';
 import { nearPic, stillPic } from './stills.js';
@@ -40,22 +41,23 @@ export function tileName(l, day = [l]) {
  * A weight that can be changed where it stands: a step lighter, the number, a step heavier. A tap on the number opens the phone's own
  * list of every weight the kit can set, so a far one is as near as the next. Also on the laptop's list of words (main.js drawDay).
  * @param {{name: string, weight: number, aim: object, unit?: string, why?: string[], under?: string}} o aim: tile-weight.js of(), next-load.js loadAim();
- *   why: what each step is for, lighter first; under: a line under the number
+ *   why: what each step is for, lighter first; under: a line under the number; where: the place on the page, since one lift's weight can stand in two
  */
-export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '' }) {
-  const step = (label, sign, onTap, what = '') => {
-    if (!onTap && what) return quiet(el('i')); // in a rest, where it asks "Too easy?": no way further is no button, not a gray one to wonder about
-    const b = button('', `${label}: ${name.toLowerCase()}`, () => onTap?.(), sign, what ? el('small', '', what) : null);
-    b.disabled = !onTap;
+export function weightWays({ name, weight, aim, unit = aim.unit, why = [], under = '', where = 'day' }) {
+  const step = (sign, can, what = '') => {
+    if (!can && what) return null; // in a rest, where it asks "Too easy?": no way further is no button, not a gray one to wonder about
+    const b = Object.assign(el('button', '', sign, what ? el('small', '', what) : null), { type: 'button', disabled: !can });
     b.dataset.aim = `${aim.id}${sign}`;
     return b;
   };
+  const less = step('−', aim.down, why[0]), more = step('+', aim.up, why[1]), number = Object.assign(quiet(el('b', '', String(weight))), { id: `lbs-${where}-${aim.id}` });
+  holdToRepeat(less, more, { turns: 'weight', name: (word) => `${word[0].toUpperCase()}${word.slice(1)}: ${name.toLowerCase()}`, shows: number.id, pace: READ, again: `${where} ${aim.id}`, step: (by) => (by < 0 ? aim.down : aim.up)?.() ?? false });
   const pick = el('select', '', ...aim.weights.map((w) => Object.assign(el('option', '', `${w} lb`), { value: String(w), selected: w === weight })));
   pick.value = String(weight);
   pick.dataset.aim = aim.id;
   pick.setAttribute('aria-label', `Weight of the ${name.toLowerCase()}, ${unit || 'lb'}`);
   pick.addEventListener('change', () => aim.set(Number(pick.value)));
-  return el('span', 'st-lbs', step('Lighter', '−', aim.down, why[0]), el('span', 'st-lbs-n', quiet(el('b', '', String(weight))), unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), step('Heavier', '+', aim.up, why[1]));
+  return el('span', 'st-lbs', less ?? quiet(el('i')), el('span', 'st-lbs-n', number, unit ? quiet(el('span', '', unit)) : null, under ? el('small', '', under) : null, pick), more ?? quiet(el('i')));
 }
 /** What a change leaves beside it: the big step to say yes to, or what the weight was. null: nothing */
 export function weightNews(aim) {
