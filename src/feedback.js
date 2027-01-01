@@ -20,6 +20,7 @@ import { box } from './kit/open/open.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
+import { localDay } from './day.js';
 import { group, options } from './kit/pick/pick.js';
 import { tick } from './kit/switch/switch.js';
 import { copyBox, field } from './kit/type/field.js';
@@ -83,10 +84,7 @@ export function saveFeedback(storage, record) {
 }
 
 /** Today as YYYY-MM-DD on the phone's clock. */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const today = () => localDay(Date.now());
 
 /** The sheet's markup: a row per task, the open question, then save. */
 function sheetHtml() {

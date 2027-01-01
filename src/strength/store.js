@@ -10,7 +10,7 @@
  */
 import { DEFAULT_KIT } from './library.js';
 import { DEFAULT_DAYS, SPLITS } from './program.js';
-import { liftDay } from './week-plan.js';
+import { liftDay } from '../day.js';
 import { whole } from './visits.js';
 import { K } from '../saved-keys.js';
 

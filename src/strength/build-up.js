@@ -7,7 +7,7 @@
  */
 import { EXERCISES, KNOWS_EFFORT } from './library.js';
 import { BONUS, blockStart, DAYS, EASY, SPLITS, didDay, isAway, longAway, resolveDay, weekInfo } from './program.js';
-import { liftDay, mondayOf } from './week-plan.js';
+import { liftDay, mondayOf } from '../day.js';
 
 /** The lighter start is on unless the lifter says otherwise (store.js `ease`, null until they do). One line to change it for everyone. */
 export const EASED = true;
