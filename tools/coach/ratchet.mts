@@ -134,12 +134,31 @@ const LAYERS = 'tools/coach/layers.json';
 export async function all(dir: string, layers: boolean): Promise<Found[]> {
   return layers && existsSync(join(filled(dir), LAYERS)) ? coach(dir, '--baseline', '--project-config', LAYERS) : coach(dir, '--baseline');
 }
+/** Of two versions only the files that differ, each side as a small tree of its own: what stands the same in both can't have got worse, and the whole app takes Coach 8 s. */
+function differing(was: string, now: string): [string, string] {
+  const raw = git('diff-tree', '-r', '-z', '--no-renames', was, now).split('\0').filter(Boolean);
+  const side = (mode: number, sha: number) => {
+    const dir = mkdtempSync(join(tmpdir(), 'ratchet-index-')), env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index') };
+    const lines = raw.flatMap((l, i) => { const m = l.split(' '); return i % 2 === 0 && /\.m?tsx?$/.test(raw[i + 1]) && !/^:?0+$/.test(m[mode]) ? [`${m[mode].replace(':', '')} ${m[sha]}\t${raw[i + 1]}`] : []; });
+    try {
+      execFileSync('git', ['update-index', '--index-info'], { env, input: lines.join('\n') });
+      return execFileSync('git', ['write-tree'], { env, encoding: 'utf8' }).trim();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  };
+  return [side(0, 2), side(1, 3)];
+}
+async function found(tree: string): Promise<Found[]> {
+  const dir = laid(tree);
+  try { return await all(dir, false); } finally { away(dir); }
+}
+async function crossing(tree: string): Promise<string[]> {
+  const dir = laid(tree);
+  try { return crossed(await all(dir, true)); } finally { away(dir); }
+}
 async function look(base: string, layers: boolean): Promise<Seen> {
-  const [before, here] = [laid(startedFrom(base)), laid(asItStands())];
-  try {
-    const [was, now] = await Promise.all([all(before, false), all(here, layers)]), pairs = paired(was, now);
-    return { ...pile(pairs), over: crossed(now), ...sorted(shown(pairs, (path, row) => git('-C', here, 'show', `HEAD:${path}`).split('\n')[row] ?? ''), marks()) };
-  } finally { away(before); away(here); }
+  const here = asItStands(), from = git('rev-parse', `${startedFrom(base)}^{tree}`);
+  const [a, b] = differing(from, here), [was, now, over] = await Promise.all([found(a), found(b), layers ? crossing(here) : []]), pairs = paired(was, now);
+  return { ...pile(pairs), over, ...sorted(shown(pairs, (path, row) => git('show', `${here}:${path}`).split('\n')[row] ?? ''), marks()) };
 }
 
 async function main(argv: string[]) {
