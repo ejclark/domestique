@@ -16,6 +16,7 @@ import { zoneOf } from './zone-style.ts';
 import { phone } from './saved.ts';
 import { K } from './saved-keys.ts';
 import { beats, shown, sits, whole } from './kit/read/reading.ts';
+import type { Plan, Step } from './plan.ts';
 
 const UNIT = { power: 'W', hr: 'bpm' };
 
@@ -24,7 +25,7 @@ const UNIT = { power: 'W', hr: 'bpm' };
  * bands don't jump between steps.
  * @returns bottom and top of the scale
  */
-export function glanceScale(plan: {steps: Loose[]}, mode: 'hr'|'power', anchor: number): [number, number] {
+export function glanceScale(plan: {steps: Step[]}, mode: 'hr'|'power', anchor: number): [number, number] {
   const bands = plan.steps.map((s) => bandOf(s, mode, anchor));
   const top = Math.max(...bands.map((b) => b[1])) * 1.12;
   const lows = bands.map((b) => b[0]).filter((v) => v > 0);
@@ -51,7 +52,7 @@ export function stepScale([lo, hi]: [number, number], ceiling: boolean): [number
  * @param s asked: the coach's own band, so a target the rider moved shows here
  *   too; strips: the numbers Loop sets inside its track (cluster-views.ts stripsNow); held: paused, so nothing is asked
  */
-export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }: {plan: Loose|null, live?: Loose, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],   asked?: [number, number]|null, strips?: Loose[], held?: boolean}) {
+export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked = null, strips = [], held = false }: {plan: Plan|null, live?: Loose, mode: 'hr'|'power', anchors: {hr: number, power: number}, lost?: string[],   asked?: [number, number]|null, strips?: Loose[], held?: boolean}) {
   if (!plan || plan.done || lost.includes(mode)) return null;
   const step = plan.current();
   if (!step) return null;
@@ -64,7 +65,7 @@ export function glanceModel({ plan, live = {}, mode, anchors, lost = [], asked =
   const rest = step.kind === 'rest';
   // a rest and a cool-down have a ceiling, not a band (easier is fine), as the coach says
   const ceiling = easierOk(step.kind);
-  const band = ceiling ? [rideScale[0], hi] : [lo, hi];
+  const band: [number, number] = ceiling ? [rideScale[0], hi] : [lo, hi];
   const scale = stepScale(band, ceiling);
   const at = sits(value, band).at;
   const still = mode === 'power' && value === 0; // legs still: a reading, and no view sends him anywhere for it
@@ -107,7 +108,7 @@ export const GLANCE_DRAW = { lap: loopSvg };
 export const WORDS_KEY = K.glanceWords;
 
 /** Whether the instruction shows as words on the glance views (default off). */
-export function wordsOn(storage: Storage = phone) {
+export function wordsOn(storage: ReadsShelf = phone) {
   return storage?.getItem?.(WORDS_KEY) === 'on';
 }
 

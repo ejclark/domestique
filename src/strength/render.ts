@@ -409,7 +409,7 @@ export function liveView(v) {
 /** Is it kept? Said only when it is. */
 function savedLine(sum, { demo, kept }) {
   if (demo) return 'Made-up workout: not saved.';
-  if (!sum.setsDone) return 'Nothing to save: no sets were done.';
+  if (!sum.setsDone) return ''; // the line under the title says it (finish/line.ts)
   if (!kept) return 'Not saved: this device has no room for it. The workout is still open: free some space, go back to the program and press End workout.';
   return 'Saved on this device.';
 }

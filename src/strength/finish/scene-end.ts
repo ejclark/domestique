@@ -28,7 +28,7 @@ export function openEnd({ steps, log, title, line, at }: {steps: Loose[], log: L
   const last = log.findLast((r) => r.reps > 0) ?? null, page = $('summary');
   page.dataset.scene = String(Boolean(last && framed));
   $('sum-title').setAttribute('style', `--letters: ${lettersInTwo(title)}`);
-  sayLine(last ? line : '');
+  sayLine(line);
   $('sum-at').textContent = last ? at : '';
   if (!last || !framed) return false;
   drawMarks($('sum-track'), { steps, i: steps.findLastIndex((s) => s.ex === last.ex && s.set === last.set && s.kind === last.kind), phase: 'rest' });

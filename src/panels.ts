@@ -70,7 +70,7 @@ export function showBalance(tile: HTMLElement, text: string, leftPct: number|nul
  * @param prefix id prefix: 'ride' live, 'sum' for the summary
  * @param totals coach totals, for the under / in / over bar
  */
-export function renderRide(snap: Loose, inBandPct: number|null, prefix: string = 'ride', totals: Loose = null) {
+export function renderRide(snap: Loose, inBandPct: number|null, prefix: string = 'ride', totals: Parameters<typeof zoneSplit>[0]|null = null) {
   cell(`${prefix}-time`, gone(snap.movingMs));
   cell(`${prefix}-avg`, shown(snap.avgWatts));
   cell(`${prefix}-np`, shown(snap.np));
@@ -104,7 +104,7 @@ export function colorTiles(mode: 'hr'|'power', zone: string|null, phase: string)
 /**
  * Coach bar text: the band and what the coach sees.
  * */
-export function renderCoachBar(coach: {mode: string, bandText: () => string}, zone: string|null, phase: string, riding: boolean) {
+export function renderCoachBar(coach: {mode: string, bandText: () => string, hot?: ReturnType<typeof import('./heart-guard.ts').hotHeart>}, zone: string|null, phase: string, riding: boolean) {
   let state = 'Set your effort, then tap Start';
   if (riding) {
     if (phase === 'stopped') state = 'On hold, stopped';
@@ -112,7 +112,7 @@ export function renderCoachBar(coach: {mode: string, bandText: () => string}, zo
     // heart rate near max on a steady effort (heart-guard.ts): never "In your band" (held-out ho-11)
     else if (coach.hot?.kind === 'ease') state = 'Heart rate near max: ease off';
     else if (zone === 'settling') state = 'Heart rate catching up';
-    else state = sentence(coachedWords({ dir: { in: 'ok', below: 'up', above: 'down' }[zone] })?.say) ?? 'Waiting for a reading'; // the zone rows' words (state-words.ts)
+    else state = sentence(coachedWords({ dir: ({ in: 'ok', below: 'up', above: 'down' } as const)[zone] })?.say) ?? 'Waiting for a reading'; // the zone rows' words (state-words.ts)
   }
   $('coach-state').textContent = state;
   $('coach-state').dataset.zone = riding ? (phase === 'stopped' ? 'hold' : zone ?? '') : '';

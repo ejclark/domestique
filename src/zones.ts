@@ -13,7 +13,9 @@
  */
 import { NONE } from './kit/read/reading.ts';
 
-export type Zone = {key: string, name: string, lo: number, hi: number};
+/** From where to where, as shares of the anchor. */
+export type Span = {lo: number, hi: number};
+export type Zone = Span & {key: string, name: string};
 
 /** Heart rate zones, as fractions of max heart rate. */
 export const HR_ZONES: Zone[] = [
@@ -102,7 +104,7 @@ export const POWER_RPE = ['under 2', '2–3', '3–4', '4–5', '6–7', 'over 7
  * @param anchor max HR or FTP
  * @returns zone index, or -1 when there's no value
  */
-export function zoneIndex(value: number|null, anchor: number, zones: Zone[]): number {
+export function zoneIndex(value: number|null, anchor: number, zones: Span[]): number {
   if (!value || !anchor) return -1;
   const f = value / anchor;
   const i = zones.findIndex((z) => f < z.hi);

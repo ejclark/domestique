@@ -27,6 +27,7 @@ import { zoneBarsSvg, heading } from './zone-bars.ts';
 import { pillWords, REBUILD } from './state-words.ts';
 import { NONE, sits, whole } from './kit/read/reading.ts';
 import { ran } from './kit/time/clock.ts';
+import type { Live } from './kit/read/reading.ts';
 
 export const W = 400;
 export const H = 376;
@@ -54,7 +55,7 @@ export function xAt(s: number) {
  * Each lane's value range: power from 0 to above FTP, its target and what
  * you rode; heart rate from half of max to max; cadence 40 to 120.
  * */
-export function laneScales({ ftp, maxHr, history = [], bands = {} }: {ftp: number, maxHr: number, history?: Loose[], bands?: Loose}) {
+export function laneScales({ ftp, maxHr, history = [], bands = {} }: {ftp: number, maxHr: number, history?: Loose[], bands?: Loose}): Record<'power'|'hr'|'rpm', [number, number]> {
   const seen = Math.max(0, ...history.map((s) => s.watts ?? 0));
   const tops = [ftp * 1.5, seen * 1.1, ...(bands.power ?? []).map((b) => b.hi * 1.15)];
   return {
@@ -84,7 +85,7 @@ export function bandsAhead({ plan, coach }: {plan?: Loose|null, coach: Loose}): 
     if (coach.low != null && coach.high != null) out[coach.mode] = [{ s0: 0, s1: AHEAD_S, lo: coach.low, hi: coach.high }];
     return out;
   }
-  for (const m of ['power', 'hr']) {
+  for (const m of ['power', 'hr'] as const) {
     const list = [];
     let s = 0;
     for (let i = plan.idx; i < plan.steps.length && s < AHEAD_S; i++) {
@@ -111,7 +112,7 @@ export function bandsAhead({ plan, coach }: {plan?: Loose|null, coach: Loose}): 
  * unlabelled arrow as "raise your heart rate" (three of four readings), which
  * fights the power target; power riders get the zone and its words instead.
  * */
-export function headingShown(mode: 'hr'|'power', history: Loose[]) {
+export function headingShown(mode: 'hr'|'power', history: Parameters<typeof heading>[0]) {
   return mode === 'hr' ? heading(history) : null;
 }
 
@@ -119,7 +120,7 @@ export function headingShown(mode: 'hr'|'power', history: Loose[]) {
 export const NEXT_LEAD_S = 15;
 
 /** The next step's bands, only in the last NEXT_LEAD_S of a step. */
-export function bandsNext(ahead): {power?: number[], hr?: number[]}|null {
+export function bandsNext(ahead: ReturnType<typeof bandsAhead>): {power?: [number, number], hr?: [number, number]}|null {
   const out: Loose = {};
   for (const [m, list] of Object.entries(ahead)) {
     if (list.length > 1 && list[0].s0 === 0 && list[0].s1 <= NEXT_LEAD_S) out[m] = [list[1].lo, list[1].hi];
@@ -128,7 +129,7 @@ export function bandsNext(ahead): {power?: number[], hr?: number[]}|null {
 }
 
 /** The bands in force right now, for history and arrows. */
-export function bandsNow(ahead): {power?: number[], hr?: number[]} {
+export function bandsNow(ahead): {power?: [number, number], hr?: [number, number]} {
   const now: Loose = {};
   for (const m of ['power', 'hr']) if (ahead[m]?.[0] && ahead[m][0].s0 === 0) now[m] = [ahead[m][0].lo, ahead[m][0].hi];
   return now;
@@ -174,13 +175,13 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
 
   // Now's numbers, apart from the trend.
   const cols = { power: [12, 46], hr: [146, 40], rpm: [282, 36] };
-  for (const m of ['power', 'hr', 'rpm']) {
+  for (const m of ['power', 'hr', 'rpm'] as const) {
     const [x, size] = cols[m];
     const v = whole(live[KEY[m]]);
     const shown = String(v ?? NONE);
     text('label', m, x, 22, 14.5, NAME[m], { cls: 'tr-name', color: COLOR[m] });
     // The zone you're in, on its own row under the number, in that zone's colour (zones are the shared language)
-    const z = m === 'rpm' ? null : zoneOf(m, v, m === 'power' ? ftp : maxHr);
+    const z = m !== 'rpm' && zoneOf(m, v, m === 'power' ? ftp : maxHr);
     if (z) {
       parts.push(`<text class="tr-zone" data-m="${m}" data-z="${z.i + 1}" x="${x}" y="121" font-size="17">${z.key} ${z.name}</text>`);
       // what the zone means: which engine (heart rate), how long it can be held (power)
@@ -230,7 +231,7 @@ export function traceSvg({ live, history, now, ftp, maxHr, ahead, lead = 'power'
 
   // Lanes: background, name, scale, target bands, line.
   const xNow = xAt(0);
-  for (const m of ['power', 'hr', 'rpm']) {
+  for (const m of ['power', 'hr', 'rpm'] as const) {
     const [top, bottom] = LANES[m];
     const sc = scales[m];
     parts.push(`<rect class="tr-lane" x="${PLOT.x0}" y="${top}" width="${PLOT.x1 - PLOT.x0}" height="${bottom - top}" rx="3"/>`);
@@ -351,7 +352,7 @@ export class TraceView {
     }
   }
 
-  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, lost = [], fallback = null }: {live: Loose, coach: Loose, plan?: Loose|null, now?: number; drift?: any; ghost?: any; bars?: boolean; lost?: any; fallback?: any }) {
+  update({ live, coach, plan, now = Date.now(), drift = null, ghost = null, bars = false, lost = [], fallback = null }: {live: Live, coach: Loose, plan?: Loose|null, now?: number; drift?: any; ghost?: any; bars?: boolean; lost?: any; fallback?: any }) {
     const ahead = bandsAhead({ plan, coach });
     // a redraw for the same second (switching views) adds no history
     if (this.history[this.history.length - 1]?.t !== now) this.history.push({ t: now, watts: live.watts, hr: live.hr, rpm: live.rpm, band: bandsNow(ahead) });

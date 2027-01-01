@@ -29,7 +29,7 @@ export class RideLog {
   static KEY = KEY;
 
   /** @param storage localStorage, or null in tests */
-  constructor(storage: Storage|null = phone) {
+  constructor(storage: ReadsShelf|null = phone) {
     this.storage = storage;
     this.data = { startedAt: null, version: null, samples: [], events: [] };
   }

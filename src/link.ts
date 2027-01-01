@@ -59,7 +59,7 @@ export function createLink(RTC?: typeof RTCPeerConnection) {
 
   /** Resolves once the phone has listed its addresses, or after GATHER_MS. */
   function gathered(p) {
-    return new Promise((done) => {
+    return new Promise<void>((done) => {
       if (p.iceGatheringState === 'complete') return done();
       const t = setTimeout(done, GATHER_MS);
       p.onicegatheringstatechange = () => {

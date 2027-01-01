@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { js, onDisk, plain, trouble } from '../../tools/ts/js.mts';
-import { fresh, holesIn } from '../../tools/types/check.mts';
+import { complaints, fresh, holesIn } from '../../tools/types/check.mts';
 
 const at = (file: string, says: string, line = 1, code = 'TS2339') => ({ file, line, code, says });
 const workflow = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8');
@@ -17,6 +17,16 @@ test('Q: did my change bring a type mistake? Only what is new counts: a line tha
   assert.deepEqual(fresh([...was, at('src/a.ts', 'no x', 50)], was).map((f) => f.line), [50], 'the same words a third time are a new mistake');
   assert.deepEqual(fresh([at('src/c.ts', 'no y')], was, new Map([['src/c.ts', 'src/b.ts']])), []);
   assert.equal(fresh([at('src/c.ts', 'no y')], was).length, 1);
+});
+
+test('Q: I mended one mistake and made another. Does the checker say today\'s, and not what it remembers from last time?', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'types-')), put = (f: string, t: string) => writeFileSync(join(dir, f), t), lines = async () => (await complaints(dir)).map((f) => `${f.file}:${f.line}`);
+  put('tsconfig.json', '{"compilerOptions":{"noEmit":true,"strict":false,"allowImportingTsExtensions":true,"module":"nodenext","types":[]},"include":["*.ts"]}');
+  put('shared.ts', 'export type Step = { sec: number };\n'); put('a.ts', "import type { Step } from './shared.ts';\nexport const a: Step = { sec: 1, name: 'x' };\n"); put('b.ts', "import type { Step } from './shared.ts';\nexport const b: Step = { sec: 1 };\n");
+  assert.deepEqual(await lines(), ['a.ts:2']);
+  put('shared.ts', 'export type Step = { sec: number, name: string };\n');
+  assert.deepEqual(await lines(), ['b.ts:2']);
+  assert.deepEqual(readdirSync(dir).sort(), ['a.ts', 'b.ts', 'shared.ts', 'tsconfig.json'], 'it leaves no notes of its own to read next time');
 });
 
 test('Q: is a mistake hidden behind any? Every way round is counted, in code and not in words', () => {

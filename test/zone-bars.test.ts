@@ -55,7 +55,7 @@ test('where to be next: the next target shows dashed on the coached bar in a ste
   assert.deepEqual(bandsNext(ahead), { power: [212, 240], hr: [160, 175] });
   assert.equal(bandsNext({ power: [{ s0: 0, s1: 30, lo: 80, hi: 110 }, { s0: 30, s1: 60, lo: 212, hi: 240 }] }), null);
   assert.equal(bandsNext({ power: [{ s0: 0, s1: 60, lo: 140, hi: 170 }] }), null); // a free ride has no next
-  const base = { live: { watts: 100, hr: 120, rpm: 90 }, ftp: 200, maxHr: 190, band: { power: [80, 110] } };
+  const base = { live: { watts: 100, hr: 120, rpm: 90 }, ftp: 200, maxHr: 190, band: { power: [80, 110] satisfies [number, number] } };
   const svg = zoneBarsSvg({ ...base, next: bandsNext(ahead) }).svg;
   assert.equal((svg.match(/class="zb-next"/g) ?? []).length, 1);
   assert.match(svg, /zb-next" data-m="power"/);

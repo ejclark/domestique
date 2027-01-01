@@ -20,7 +20,7 @@ const TAKEN = '[data-fold], [data-drift], .zb-drift-box, button, a, summary, inp
  * others anywhere.
  * @param el what was tapped
  */
-export function onNumber(el: Element) {
+export function onNumber(el: {closest?: (ask: string) => {querySelector?: (ask: string) => unknown}}|null) {
   const box = el?.closest?.(NUMBERS);
   if (!box || el.closest(TAKEN)) return false;
   return box.querySelector('[data-effort]') ? Boolean(el.closest('[data-effort]')) : true;

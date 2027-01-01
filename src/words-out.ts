@@ -13,6 +13,7 @@ import { aboutThem } from './stays.ts';
 import { isPrivate } from './private.ts';
 import { Safe } from './words-safe.ts';
 import { gone } from './kit/time/clock.ts';
+import type { TalkLog, TalkPart } from './talk-log.ts';
 
 /** What has been said goes together, once the first of it is this old: one row for a stretch of talk, not one a line. Our own number. */
 export const SETTLES_MS = 20_000;
@@ -33,7 +34,7 @@ const NOT_THEIRS = new Set(['echo', 'noise', 'asked']);
 export const wordsOf = ([, type, d]: [number, string, Loose]) => (type !== 'heard' || NOT_THEIRS.has(d.act) || d.junk || d.by === 'tap' ? '' : String(d.mine ?? d.text ?? '').trim());
 
 /** Still to go, of one ride or workout. One from before the record went anywhere was said when all of it stayed here. */
-export const unsent = (w: {goes?: boolean, lines: any[]}) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
+export const unsent = (w: Partial<TalkPart>) => (w.goes ? w.lines.filter((l) => !l[2].sent && wordsOf(l)) : []);
 
 /** One line as it is read later: when, at what, and whether the coach took it for theirs. */
 const written = (line: [number, string, Loose]) => `${gone(line[0])}${line[2].about ? ` ${line[2].about}` : ''}${line[2].act === 'ignore' ? ' (maybe not to the coach)' : ''}: ${redact(wordsOf(line))}`;
@@ -54,7 +55,7 @@ function rowsOf(lines) {
 /**
  * Two tabs on one ride or workout: what the other one wrote comes into this one's copy, a line it heard and the mark of one it handed on. @param other the same one, as stored
  */
-export function join(own: Loose, other: Loose) {
+export function join(own: TalkPart, other: TalkPart) {
   const line = (l) => `${l[0]} ${wordsOf(l)}`;
   const has = new Map(own.lines.filter(wordsOf).map((l) => [line(l), l]));
   for (const l of unsent(other)) if (!has.has(line(l))) own.lines.push(l);
@@ -71,7 +72,7 @@ export class WordsOut {
   /**
    * @param o log: a record of rides or workouts, each { at, goes, lines: [ms, type, detail][] }
    */
-  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (...a) => globalThis.fetch(...a), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }: {log: {all: () => Loose[], open: Loose|null, change: (what: () => void) => void, refresh?: () => void}, kind: 'lift'|'ride', storage: Storage, at?: {home: string|null, door?: string},   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function; safe?: any }) {
+  constructor({ log, kind, storage, safe = new Safe({ kind }), at = WHERE, build = () => 'dev', fetchImpl = (url, o) => globalThis.fetch(url, o), now = () => Date.now(), setTimer = (f, ms) => { const h = setTimeout(f, ms); h.unref?.(); } }: {log: {all: () => TalkPart[], open: TalkPart|null, change: (what: () => void) => void, refresh?: () => void, wrote?: TalkLog['wrote'], wiped?: TalkLog['wiped'], holds?: TalkLog['holds']}, kind: 'lift'|'ride', storage: ReadsShelf, at?: {home: string|null, door?: string},   build?: () => string, fetchImpl?: typeof fetch, now?: () => number, setTimer?: Function; safe?: any }) {
     Object.assign(this, { log, kind, storage, safe, at, build, fetchImpl, now, setTimer, after: 0, turnedAway: null });
     this.going = new Set();
     log.wrote = (w, line) => { if (wordsOf(line) && this.on()) safe.keep({ ...w, of: w.of ?? this.whose() }, line); };

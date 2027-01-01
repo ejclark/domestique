@@ -15,6 +15,10 @@ IntelliSense and changes in many places made by script. We had 1,700 scripts wit
 - **Stays JavaScript:** the 3D library as its makers ship it, `docs/picks/`, and `.claude/`.
 - **The ratchet** (`npm run types`, `tools/types/check.mts`; Eric: "I trust the ratchet in this case"): a change may bring no complaint that the code it starts from didn't have, and no new hole (`any`, `Loose`, `@ts-`). The checker
   reads both versions; nobody keeps a list. It runs before every push and on every pull request, and a red one can't merge.
+- **The checker reads everything, every time** (Jan 1). Its own notes of the last run (`--incremental`, TypeScript 7.0.2) made it 1.5 s faster and wrong: 4,645 complaints where a clean read had 4,584, with mended ones
+  kept and two new ones let by. Try it again only when a clean read and one with notes say the same over a day of edits.
+- **The old pile is cleared by shared types first** (Jan 1). Two or three types that many files pass around (`Step`, a ride's summary, what a shelf has to be able to do) take out more than any file by itself. A change of
+  types alone is proven by `tools/types/same.mts`: every changed file, squeezed by the release's minifier, is the same before and after, and the few that aren't are shown.
 - **Strict by folder:** `tsconfig.strict.json` names the folders held to every strict rule. One goes in when it is clean, and never comes out.
 
 ## Consequences

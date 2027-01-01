@@ -36,5 +36,5 @@ test('a finished lift a full phone couldn’t keep stays open, and Done keeps it
 
 test('a lift finished with no sets done doesn’t claim to be saved', () => {
   $('again').click(); startWell(mock); $('finish').click(); $('finish').click();
-  assert.equal(kept().length, 2); assert.match($('sum-saved').textContent, /^Nothing to save/);
+  assert.equal(kept().length, 2); assert.equal($('sum-saved').textContent, ''); assert.match($('sum-line').textContent, /^Nothing counted/);
 });

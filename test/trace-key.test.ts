@@ -48,7 +48,7 @@ test('trace key: with no plan only the coached metric shows its band, flat for 6
 });
 
 test('trace key: ahead stops at 60 s, and the coach band replaces only the current step of the coached metric', () => {
-  const steps = [{ kind: 'work', sec: 30, rep: 1 }, { kind: 'rest', sec: 30, rep: 1 }, { kind: 'work', sec: 30, rep: 2 }];
+  const steps = [{ kind: 'work' as const, sec: 30, rep: 1 }, { kind: 'rest' as const, sec: 30, rep: 1 }, { kind: 'work' as const, sec: 30, rep: 2 }];
   const plan = new Plan(steps);
   const a = bandsAhead({ plan, coach: coach('power', 222, 233) });
   assert.equal(a.power.length, 2); // 30 + 30 reaches 60: the third step is past the window

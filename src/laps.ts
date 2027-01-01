@@ -33,7 +33,7 @@ export class Laps {
    * Close laps by this rule from here on. A lap already longer than that isn't cut short on the spot: it
    * ends one full length from now, so asking for ten minutes at minute twelve is never answered with a lap at once.
    * */
-  follow(rule: {every: number, unit: string}) {
+  follow(rule: {every?: number, unit?: string}) {
     this.rule = rule;
     this.from = this.size() >= rule.every ? this.size() : 0;
   }
@@ -82,7 +82,7 @@ export class Laps {
   /** Close the lap being ridden; returns it, or null when nothing was ridden yet. @param auto closed by the rule */
   mark(auto: boolean = false) {
     if (this.cur.ms < 1000) return null;
-    const lap = summarize(this.cur, this.done.length + 1);
+    const lap: ReturnType<typeof summarize> & {auto?: string} = summarize(this.cur, this.done.length + 1);
     if (auto) lap.auto = this.rule.unit; // closed by itself, by minutes or miles (absent on one marked by hand)
     this.done.push(lap);
     this.raw.push(this.cur);

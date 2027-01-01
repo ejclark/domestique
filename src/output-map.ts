@@ -19,6 +19,7 @@
 import { fixHint } from './fix.ts';
 import { torqueNm } from './hero.ts';
 import { shown, sits } from './kit/read/reading.ts';
+import type { Live } from './kit/read/reading.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -26,7 +27,7 @@ const K = 60 / (2 * Math.PI); // torque = K * watts / rpm
 
 /** Cadence range across the map, and the comfortable spin range shaded on it. */
 export const CAD = [50, 120];
-export const SWEET = [80, 95];
+export const SWEET: [number, number] = [80, 95];
 /** Default plot box: what tests and an unmeasured map use. */
 const BOX = { x: 0, y: 0, w: 300, h: 140 };
 const TRAIL = 20; // seconds of trail
@@ -91,7 +92,7 @@ export function guideWatts(ftp: number, band: [number, number]|null) {
  * @param reverse right to left, to close a stripe
  * @param box plot box
  */
-function curve(watts: number, tq: [number, number], reverse: boolean = false, box: Loose = BOX) {
+function curve(watts: number, tq: [number, number], reverse: boolean = false, box: typeof BOX = BOX) {
   const pts = [];
   for (let rpm = CAD[0]; rpm <= CAD[1]; rpm += 2.5) pts.push(xy(rpm, isoTorque(watts, rpm), tq, box));
   if (reverse) pts.reverse();
@@ -106,7 +107,7 @@ function curve(watts: number, tq: [number, number], reverse: boolean = false, bo
  * @param box plot box
  * @returns SVG path
  */
-export function bandPath(low: number, high: number, tq: [number, number], box: Loose = BOX): string {
+export function bandPath(low: number, high: number, tq: [number, number], box: typeof BOX = BOX): string {
   return `M${curve(high, tq, false, box)} L${curve(low, tq, true, box)} Z`;
 }
 
@@ -239,7 +240,7 @@ function placeDot(b, rpm, nm, fix) {
  * readers; on screen the pill arrows say it). Does nothing if the page
  * has no map; skips the drawing while the map is hidden.
  * */
-export function renderOutputMap(coach: Loose, plan: Loose|null, live: {watts: number|null, rpm: number|null}, bandOf: (step: Loose, mode: string, anchor: number) => [number, number]) {
+export function renderOutputMap(coach: Loose, plan: Loose|null, live: Live, bandOf: (step: Loose, mode: string, anchor: number) => [number, number]) {
   const svg = $('om-map');
   if (!svg) return;
   const ftp = coach.anchors.power;

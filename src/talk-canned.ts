@@ -14,7 +14,7 @@ const NOT_NOW = 'Not now';
 const LEAVE = 'Never mind';
 const own = (id) => QUESTIONS.find((q) => q.id === id);
 /** For the coach's own questions, answers that fit; each reads on its own. */
-const FITS = [
+const FITS: [(t: string) => boolean, string[] | ((t: string) => string[])][] = [
   [(t) => t === FIRST, ['Fresh', 'Heavy', NOT_NOW]],
   [(t) => t === PLACE, ['Trainer', 'Road', NOT_NOW]],
   [(t) => t === UNCLEAR, ['The fans', 'The class', NOT_NOW]],

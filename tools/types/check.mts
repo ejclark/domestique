@@ -10,7 +10,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { kept, shelf } from '../ci/kept.mts';
+import { kept } from '../ci/kept.mts';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 type Found = { file: string, line: number, code: string, says: string };
@@ -22,9 +22,12 @@ export function tsc(root: string = ROOT): string {
   return at;
 }
 
-/** @param dir a checkout @param notes where the checker keeps its own notes, so that it reads only what changed since @returns what the checker has to say about it */
-export async function complaints(dir: string, config = 'tsconfig.json', notes = ''): Promise<Found[]> {
-  const args = [tsc(), '-p', join(dir, config), '--pretty', 'false', ...(notes ? ['--incremental', '--tsBuildInfoFile', notes] : [])];
+/**
+ * @param dir a checkout @returns what the checker has to say about it. All of it is read each time, in about 3 s: with its own notes of the last time (`--incremental`) it was 1.5 s
+ * faster and wrong, it kept complaints that were mended and let new ones by (TypeScript 7.0.2, Jan 1).
+ */
+export async function complaints(dir: string, config = 'tsconfig.json'): Promise<Found[]> {
+  const args = [tsc(), '-p', join(dir, config), '--pretty', 'false'];
   const r = await new Promise<{ error: Error | null, stdout: string, stderr: string }>((done) => { execFile(process.execPath, args, { cwd: dir, encoding: 'utf8', maxBuffer: 1e9 }, (error, stdout, stderr) => done({ error, stdout, stderr })); });
   const out = [...r.stdout.matchAll(/^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/gm)].map(([, file, line, code, says]) => ({ file, line: Number(line), code, says: says.replaceAll(dir.replace(/\/$/, ''), '') }));
   if (r.error && !out.length) throw new Error(`the type checker did not run: ${r.error.message.slice(0, 300)} ${r.stdout.slice(0, 500)}${r.stderr.slice(0, 500)}`);
@@ -69,7 +72,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     return { said: await complaints(dir), holes: [...holes(dir)], strict: strictOf(dir) };
   });
   try {
-    const reading = [complaints(ROOT, 'tsconfig.json', join(shelf(), 'types.notes')), complaints(ROOT, STRICT, join(shelf(), 'strict.notes'))]; // both at once, while the older version is looked up
+    const reading = [complaints(ROOT), complaints(ROOT, STRICT)]; // both at once, while the older version is looked up
     const { said: was, holes: wasHoles, strict: wasStrict } = await look(base), w = new Map(wasHoles);
     // A draft from before the move brings JavaScript of its own, and that is old pile too: what stood in it the moment it came over (typescript/carry.sh) is no mistake of its next commit.
     const over = git('log', '-1', '--format=%H', '--grep=^Come over to TypeScript$', `${base}..HEAD`);

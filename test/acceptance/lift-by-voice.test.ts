@@ -9,6 +9,8 @@ import { all, at, tryLine, unlisted } from '../../tools/rehearse/by-voice.mts';
 import { gym } from '../strength/buddy-gym.ts';
 import { parseHeard } from '../../src/strength/heard.ts';
 import { poundsBy, repsBy } from '../../src/strength/by-steps.ts';
+import { finishLine } from '../../src/strength/words.ts';
+import { resultLine } from '../../src/strength/finish/line.ts';
 
 test('Q: Can I do with a word whatever a button on the screen does? Every control, every way of saying it', async () => {
   const bad = (await all()).flatMap((r) => r.lines.filter((l) => !l.ok).map((l) => `${r.moment}, ${r.what}: "${l.line}" -> ${l.acts.join(',')} ${l.said}`));
@@ -129,3 +131,154 @@ test('Q: "Yeah, I failed the last one." Is that a rep that got away, and no call
   }
 });
 
+
+/** Ten reps done and a rest on, without a key: what a stranger's first workout is. */
+const resting = async (weight = 15) => {
+  const g = gym({ key: null, warmup: true, workout: { name: 'W', items: [{ ex: 'db-squat', sets: 2, low: 8, high: 12, reps: 10, weight }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(40);
+  await g.say('done');
+  await g.wait(12);
+  return g;
+};
+
+test('Q: I say "end workout" and it writes "in workout" or "and workout". Do I have to say it three times?', async () => {
+  for (const line of ['in workout', 'and workout', 'an workout', 'n workout', 'send workout', 'in work out', 'end work out', 'end the work out']) {
+    const g = await resting(), from = g.now();
+    await g.say(line);
+    await g.wait(3);
+    assert.deepEqual(g.since(from).filter((x) => x.startsWith('End')), ['End the workout here?'], line);
+    assert.equal(g.session.phase, 'rest', `${line}: it asks, and ends nothing`);
+    await g.say('no');
+    await g.wait(2);
+    assert.equal(g.session.phase, 'rest', `${line}: no`);
+  }
+});
+
+test('Q: I talk about a workout. Does it ask me to end mine?', async () => {
+  for (const line of ['in the workout', 'and the workout', 'in workout mode', 'and workout clothes', 'it was in my workout', 'in this workout', 'good workout', 'and a workout', 'pre workout', 'in workout one', 'I had a hard workout', 'the next workout', 'on workout days', 'and my workout']) {
+    const g = await resting(), from = g.now();
+    await g.say(line);
+    await g.wait(6);
+    assert.ok(!g.all().includes('End the workout here?'), line);
+    assert.equal(g.session.phase, 'rest', line);
+    assert.ok(g.now() > from);
+  }
+});
+
+test('Q: It asks "End the workout here?" and writes down "in workout" again. Does that end it?', async () => {
+  const g = await resting();
+  await g.say('end workout');
+  await g.wait(6);
+  await g.say('in workout');
+  await g.wait(2);
+  assert.equal(g.session.phase, 'rest', 'only the words themselves, said again, are a yes');
+  await g.say('yes');
+  await g.wait(1);
+  assert.equal(g.session.phase, 'done');
+});
+
+test('Q: I stop after "make it" and begin again, "make it 15". Does it take it the first time?', async () => {
+  for (const [first, whole, lb] of [['make it', 'make it 15', 15], ['make it', 'make it twenty pounds', 20], ['make', 'make it 15', 15], ['make it', '15 pounds', 15]] as const) {
+    const g = await resting(25), from = g.now();
+    await g.say(first);
+    await g.wait(0.5);
+    await g.say(whole);
+    await g.wait(3);
+    assert.equal(g.session.steps.findLast((s) => s.kind === 'work').weight, lb, `${first} / ${whole}: ${g.since(from).join(' | ')}`);
+  }
+  const g = await resting(25), from = g.now();
+  await g.say('end');
+  await g.wait(0.5);
+  await g.say('end workout');
+  await g.wait(3);
+  assert.ok(g.since(from).includes('End the workout here?'), g.since(from).join(' | '));
+});
+
+test('Q: I change the weight and say "go back". Which one does it say I am back at?', async () => {
+  const g = await resting(25);
+  await g.say('make it 15');
+  await g.wait(8);
+  const sets = g.session.log.length, from = g.now();
+  await g.say('go back');
+  await g.wait(2);
+  assert.equal(g.session.steps.findLast((s) => s.kind === 'work').weight, 25);
+  assert.equal(g.session.log.length, sets, 'the warm-up stays done');
+  assert.match(g.since(from).join(' '), /Back to 25 pounds each hand\./);
+});
+
+test('Q: I stop after a warm-up, only to try it out. Does it tell me nothing counted, in words and on the screen?', () => {
+  const none = { setsDone: 0, minutes: 1, upCount: 0, downCount: 0, lifts: [] };
+  assert.equal(finishLine(none), 'Nothing counted: no working sets.');
+  assert.equal(resultLine(none), 'Nothing counted: no working sets.');
+});
+
+test('Q: Somebody beside me talks, or the coach does. Can that end my workout?', async () => {
+  const g = gym({ key: null, room: true, warmup: true, workout: { name: 'W', items: [{ ex: 'db-squat', sets: 2, low: 8, high: 12, reps: 10, weight: 25 }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(40);
+  await g.say('done');
+  await g.wait(12);
+  for (const line of ['did you see the game last night', 'it was on at the gym', 'they lost again right', 'in workout', 'yes']) { await g.say(line); await g.wait(1); }
+  assert.ok(!g.all().includes('End the workout here?'));
+  assert.notEqual(g.session.phase, 'done');
+  const own = await resting();
+  own.b.reply('You have two lifts left in workout.');
+  while (own.last() !== 'You have two lifts left in workout.') await own.wait(0.25);
+  await own.wait(1);
+  own.b.heard('in workout', 0.9, true);
+  await own.wait(4);
+  assert.ok(!own.all().includes('End the workout here?'), 'its own words off the speaker');
+});
+
+test('Q: I begin the same line again, and it is about something that hurts, or a number nobody should keep. Is it still treated as that?', async () => {
+  const hurt = await resting(25), from = hurt.now();
+  await hurt.say('my shoulder hurts');
+  await hurt.wait(0.3);
+  await hurt.say('my shoulder hurts two left');
+  await hurt.wait(60);
+  assert.equal(hurt.session.phase, 'rest', `it waits for me: ${hurt.since(from).join(' | ')}`);
+  const g = await resting(25);
+  await g.say('nine one four');
+  await g.wait(0.3);
+  await g.say('nine one four ten reps');
+  await g.wait(4);
+  assert.ok(!JSON.stringify(g.log.workouts).includes('nine one four ten reps'));
+  const told = await resting(25), reps = told.session.log.at(-1).reps;
+  await told.say('my brother said');
+  await told.wait(0.3);
+  await told.say('my brother said nine reps');
+  await told.wait(4);
+  assert.equal(told.session.log.at(-1).reps, reps, 'his reps, not mine');
+  const dont = await resting(25), lifts = dont.session.steps.length;
+  await dont.say('do not');
+  await dont.wait(0.3);
+  await dont.say('do not skip this lift');
+  await dont.wait(4);
+  assert.equal(dont.session.steps.length, lifts);
+});
+
+test('Q: Two lifts take turns and I take a weight back. Does it say of which lift?', async () => {
+  const g = gym({ key: null, superset: true, workout: { name: 'W', items: [{ ex: 'db-squat', sets: 2, low: 8, high: 12, reps: 10, weight: 25 }, { ex: 'db-bench', sets: 2, low: 8, high: 12, reps: 10, weight: 40 }] } });
+  await g.wait(20);
+  await g.say('ready');
+  await g.wait(50);
+  await g.say('done');
+  await g.wait(6);
+  const other = g.session.next.ex === 'db-squat' ? ['bench', 30] : ['squat', 15];
+  await g.say(`make the ${other[0]} ${other[1]}`);
+  await g.wait(8);
+  const from = g.now();
+  await g.say('go back');
+  await g.wait(2);
+  assert.match(g.since(from).join(' '), /^Dumbbell \S+( press)?, back to \d+ pounds each hand\./);
+});
+
+test('the record keeps what the phone wrote, so the next mishearing can be found', async () => {
+  const g = await resting();
+  await g.say('in workout');
+  await g.wait(2);
+  assert.match(JSON.stringify(g.log.workouts), /"in workout"/);
+});

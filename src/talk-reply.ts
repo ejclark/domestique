@@ -56,7 +56,7 @@ export class Reply {
 
   /** The voice has an answer. @param o again: it was owed */
   given(text: string, { by = this.wait?.by ?? 'voice', again = false }: {by?: 'voice'|'tap', again?: boolean} = {}) {
-    const g = (this.giving = { text, by, again, at: this.now() });
+    const g: {text: string, by: 'voice'|'tap', again: boolean, at: number, cut?: boolean} = (this.giving = { text, by, again, at: this.now() });
     this.owed = null;
     this.setTimer(() => { if (!g.cut) this.over({ at: g.at }); }, Math.min(HEARD_MS, speechMs(text)));
   }

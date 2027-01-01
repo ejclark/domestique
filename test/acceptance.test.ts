@@ -437,8 +437,8 @@ test('Q: If I open the app while a new version is still publishing and a file fa
       clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = () => {}; },
       document: { documentElement: { dataset: {} } },
       addEventListener: (type, fn) => { (listeners[type] ??= []).push(fn); },
+      location: { reload: () => { env.reloads += 1; } },
     };
-    env.location = { reload: () => { env.reloads += 1; } };
     env.window = env;
     vm.runInNewContext(guard[1], env);
     if (scriptError) for (const fn of listeners.error ?? []) fn({ target: { tagName: 'SCRIPT' } });

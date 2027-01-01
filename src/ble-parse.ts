@@ -80,7 +80,7 @@ export function parseCyclingPower(dv: DataView): {watts: number, balance: number
 }
 
 /** Cycling Power Measurement flag bits and the field each one adds. */
-const CP_FIELDS = [
+const CP_FIELDS: [number, string][] = [
   [0x0001, 'pedal-balance'],
   [0x0002, 'balance-ref-left'],
   [0x0004, 'accumulated-torque'],

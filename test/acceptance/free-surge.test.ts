@@ -118,7 +118,7 @@ test('Q "...and a free ride near max at the power I have been riding?" A: ease t
 test('Q "Does a workout step change?" A: no: a threshold block near max is still ease, whatever the jump', () => {
   const coach = new Coach({ mode: 'power', low: 190, high: 210 });
   coach.anchors = KNOWN;
-  coach.step = { kind: 'work', target: { power: [0.95, 1.05] }, sec: 480 };
+  coach.step = { kind: 'work', target: [0.95, 1.05], sec: 480 };
   coach.effort = 'steady';
   for (let s = 1; s <= 400; s++) coach.update(s * 1000, { watts: s <= 340 ? 150 : 260, hr: s <= 390 ? 150 : 185, rpm: 90 });
   assert.equal(coach.effortNow, 'steady');

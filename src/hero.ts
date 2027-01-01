@@ -19,9 +19,9 @@ import { ran } from './kit/time/clock.ts';
 import { NONE } from './kit/read/reading.ts';
 
 export const HEROES = ['hr', 'power'];
-export const TILE = { hr: 'tile-hr', power: 'tile-watts' };
+export const TILE: Record<string, string> = { hr: 'tile-hr', power: 'tile-watts' };
 const SWEET = [80, 95]; // rpm
-const CAD_SCALE = [50, 120];
+const CAD_SCALE: [number, number] = [50, 120];
 const $ = (id) => document.getElementById(id);
 
 /**
@@ -35,6 +35,7 @@ export function torqueNm(watts: number|null, rpm: number|null): number|null {
 /**
  * Position 0 to 100 of a value on a scale, clamped.
  * */
+
 export const pos = (v: number, [min, max]: [number, number]) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100));
 
 let miles = 0;

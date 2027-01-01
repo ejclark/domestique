@@ -51,7 +51,7 @@ if (process.argv[2] === 'auth') { out({ loggedIn: true }); process.exit(0); }
 require('node:readline').createInterface({ input: process.stdin }).on('line', (l) => { const hello = /Are you there/.test(l); let say = 'Here.'; if (!hello) { const a = JSON.parse(fs.readFileSync('${list}')); say = a.shift() ?? 'Go on.'; fs.writeFileSync('${list}', JSON.stringify(a)); } setTimeout(() => out({ type: 'result', is_error: false, duration_api_ms: 700, structured_output: { say } }), 700); });
 `, { mode: 0o755 });
   const run = spawn(process.execPath, ['tools/local/serve.mts', '--talk'], { env: { ...process.env, PATH: `${dir}:${process.env.PATH}` }, stdio: ['ignore', 'pipe', 'inherit'] });
-  await new Promise((ok, no) => { let said = ''; run.stdout.on('data', (d) => { said += d; if (/answered in|No answer/.test(said)) ok(); }); run.on('exit', () => no(new Error(`the laptop's server stopped: ${said}`))); });
+  await new Promise<void>((ok, no) => { let said = ''; run.stdout.on('data', (d) => { said += d; if (/answered in|No answer/.test(said)) ok(); }); run.on('exit', () => no(new Error(`the laptop's server stopped: ${said}`))); });
   home = { close: () => run.kill() };
   url = 'http://localhost:8767/';
 } else if (!url) {

@@ -87,6 +87,9 @@ export const AT_CEILING = `That was ${MAX_CALLS} questions to Claude this ride, 
 
 const round = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : null);
 
+/** How a line was said, in ms of the page's clock: grew: its last new word; final: the phone called it finished (null: it never did); passed: it came to us. openMs: how long it was open; early: taken before the phone was done; late: after. */
+export type Spoke = {grew?: number, final?: number|null, passed?: number, openMs?: number, early?: boolean, late?: boolean};
+
 export class Talk {
   declare director: any; declare facts: any; declare getKey: any; declare ask: any; declare settings: any; declare onHush: any;
   declare onUpdate: any; declare show: any; declare busy: any; declare note: any; declare trace: any; declare now: any;
@@ -292,7 +295,7 @@ export class Talk {
   /** Wait until the rider has finished, the line still being written down included, so what is said next answers all of it. Other people never finish, so they get a moment. */
   heardOut(turn: Loose) {
     const since = this.now();
-    return new Promise((done) => {
+    return new Promise<void>((done) => {
       const look = () => (this.turn === turn && this.midLine(UNREAD_MS) && !(this.others && this.now() - since >= OTHERS_MS) ? this.setTimer(look, LOOK_MS) : done());
       look();
     });
@@ -317,7 +320,7 @@ export class Talk {
    * A line that may get an answer: the parts of the wait start here (`lag` in the report, ADR 0036).
    * @param when as the microphone had it (talk-listen.ts); a tap has none
    */
-  began(when?: {grew: number, final: number|null, passed: number}) {
+  began(when?: Spoke) {
     this.lag = when ? { from: when.grew, final: when.final, heard: when.passed, thinkMs: 0 } : null;
     this.others = false;
   }
@@ -410,7 +413,7 @@ export class Talk {
    * @param when when it was said and passed on (talk-listen.ts)
    * @returns what was done, so the page can close the mic on "stop listening"
    */
-  async heard(line: string, confidence?: number, overCoach: boolean = false, when: {grew?: number, final?: number|null, passed?: number} = undefined): Promise<{act: string, intent?: string}|undefined> {
+  async heard(line: string, confidence?: number, overCoach: boolean = false, when: Spoke = undefined): Promise<{act: string, intent?: string}|undefined> {
     const facts = this.live ? this.facts() : null;
     if (!facts) return undefined;
     this.offerOver();

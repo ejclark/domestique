@@ -393,7 +393,7 @@ test('Not invited, or another account than the lifts here belong to: said in the
 });
 
 test('The laptop’s page You: which lifts go, one way in, and no way to delete the account there', () => {
-  const s = { where: LAPTOP, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' };
+  const s = { where: LAPTOP, me: null, mark: {}, counts: { ride: 0, lift: 2 }, said: '', at: '' as const };
   const out = pageHtml({ ...s, lifts: [lift(T), lift(T - DAY, { name: 'Easy <b>', setsDone: 3, discarded: 1 })] });
   assert.match(out, /data-do="window"/);
   assert.doesNotMatch(out, /dv-google|this phone|rides/);
@@ -517,7 +517,7 @@ test('"Which account is that?" The window asks before anything is copied, and th
   await waits;
   const me = signedIn(storage);
   assert.equal(me.email, 'rider@example.com');
-  const s = { where: LAPTOP, me, mark: { at: Date.now() }, counts: { ride: 0, lift: 2 }, said: '', at: '' };
+  const s = { where: LAPTOP, me, mark: { at: Date.now() }, counts: { ride: 0, lift: 2 }, said: '', at: '' as const };
   assert.match(pageHtml(s), /Your lifts go to <b>rider@example\.com<\/b>/);
   assert.match(pageHtml({ ...s, me: { ...me, email: '<img>@x' } }), /&lt;img&gt;@x/);
   assert.match(pageHtml(s), /data-do="other"/);

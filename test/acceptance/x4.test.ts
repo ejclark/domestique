@@ -46,7 +46,7 @@ test('interval verdict: "ok" only inside the band; the old 3% grace is named, no
   assert.equal(VERDICT.low, '\u25BC JUST UNDER');
   assert.equal(VERDICT.high, '\u25B2 JUST OVER');
   // the head counts only intervals inside the band, and names the near ones
-  const r = (verdict) => ({ kind: 'work', state: 'done', verdict });
+  const r = (verdict) => ({ kind: 'work', state: 'done' as const, verdict });
   assert.equal(storyHead([r('ok'), r('high'), { kind: 'work', state: 'next' }]), 'Interval 1 on target, interval 2 just over; 1 to go');
   assert.equal(storyHead([r('low'), r('high')]), 'Interval 1 just under, interval 2 just over');
   assert.equal(storyHead([r('ok'), r('under')]), 'Interval 1 on target, interval 2 under target');

@@ -25,32 +25,34 @@ const ME = 'rider@example.com';
 
 /** One browser of one person. used: rides or lifts are on it. */
 async function device(h, { used = false, email = ME }: { used?: boolean; email?: any } = {}) {
-  const d = { storage: memoryStorage(), h, used, email, busy: false };
-  d.signIn = async () => assert.equal(await takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch }), '');
-  d.me = () => JSON.parse(d.storage.getItem(K.homeSignIn));
-  d.get = h.fetch;
-  d.round = async (o = {}) => {
-    const { toSend, lifts, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
-    assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
-    return r;
+  const d = {
+    storage: memoryStorage(), h, used, email, busy: false,
+    signIn: async () => assert.equal(await takeCard(h.card(email), { home: HOME, storage: d.storage, get: h.fetch }), ''),
+    me: () => JSON.parse(d.storage.getItem(K.homeSignIn)),
+    get: h.fetch,
+    round: async (o = {}) => {
+      const { toSend, lifts, ...r } = await syncSets({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, used: { ride: d.used, lift: d.used }, busy: () => d.busy, ...o });
+      assert.deepEqual(toSend, []); // only the look before the rides and lifts leaves something to send
+      return r;
+    },
+    rows: { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) },
+    /** The whole of it, as every page does it: numbers, rides and lifts, numbers. kinds without the numbers: the laptop. */
+    all: (o = {}) => oneRound({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, rows: d.rows, busy: () => d.busy, both: !d.laptop, handheld: true, ...o }),
+    /** A workout finished here, that leaves these weights. */
+    lift: async (at, weights) => {
+      const left = Object.fromEntries(Object.entries(weights).map(([ex, weight]) => [ex, { weight, reps: 8, guess: false }]));
+      const sum = { at, dayId: 'f3a', name: 'Pretend day', setsDone: 3, lifts: Object.keys(weights).map((ex) => ({ ex })) };
+      const store = d.store();
+      store.addSession(sum, left, { weights: left, items: [] });
+      await keepLift(store, d.rows.lift, { ...sum, weights: left, items: [] });
+    },
+    bench: () => d.store().lifts['db-bench']?.weight,
+    news: () => setsNews(d.storage, d.me().person),
+    note: () => setsNote(d.storage, d.me().person),
+    ftp: (w, at = Date.now()) => { const c = loadCoach(d.storage); c.anchors.power = w; c.anchorsAt.power = at; saveCoach(d.storage, c); },
+    numbers: () => loadCoach(d.storage).anchors,
+    store: () => new StrengthStore(d.storage),
   };
-  d.rows = { ride: records('ride', { rows: memoryRows() }), lift: records('lift', { rows: memoryRows() }) };
-  /** The whole of it, as every page does it: numbers, rides and lifts, numbers. kinds without the numbers: the laptop. */
-  d.all = (o = {}) => oneRound({ ask: asker(HOME, d.me().token, (...a) => d.get(...a)), storage: d.storage, person: d.me().person, rows: d.rows, busy: () => d.busy, both: !d.laptop, handheld: true, ...o });
-  /** A workout finished here, that leaves these weights. */
-  d.lift = async (at, weights) => {
-    const left = Object.fromEntries(Object.entries(weights).map(([ex, weight]) => [ex, { weight, reps: 8, guess: false }]));
-    const sum = { at, dayId: 'f3a', name: 'Pretend day', setsDone: 3, lifts: Object.keys(weights).map((ex) => ({ ex })) };
-    const store = d.store();
-    store.addSession(sum, left, { weights: left, items: [] });
-    await keepLift(store, d.rows.lift, { ...sum, weights: left, items: [] });
-  };
-  d.bench = () => d.store().lifts['db-bench']?.weight;
-  d.news = () => setsNews(d.storage, d.me().person);
-  d.note = () => setsNote(d.storage, d.me().person);
-  d.ftp = (w, at = Date.now()) => { const c = loadCoach(d.storage); c.anchors.power = w; c.anchorsAt.power = at; saveCoach(d.storage, c); };
-  d.numbers = () => loadCoach(d.storage).anchors;
-  d.store = () => new StrengthStore(d.storage);
   await d.signIn();
   return d;
 }
@@ -416,7 +418,7 @@ test('only what is named goes online: a new field beside the numbers stays here'
   const h = home();
   const a = await device(h);
   setAll(a);
-  a.store().edit((d) => { d.kit.note = 'said'; d.hand = { ...d.hand, x: 'said' }; d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; d.hurt = 'said'; });
+  a.store().edit((d) => { d.kit.note = 'said'; Object.assign(d, { hand: { ...d.hand, x: 'said' }, hurt: 'said' }); d.usual.weights.said = 'said'; d.lifts['db-bench'].why = 'said'; });
   await a.round();
   for (const { id } of rowsOf(h)) assert.doesNotMatch(JSON.stringify(await bodyOf(h, id)), /said/, id);
 });
