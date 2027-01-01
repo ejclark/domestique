@@ -1,5 +1,11 @@
 [
   {
+    "sha": "e50d42b",
+    "at": "2027-01-01T23:35:31.830Z",
+    "run": "53216788966",
+    "note": "Say what the app passes around, and clear 1,500 type complaints. Nothing to rate: no screen or spoken line differs."
+  },
+  {
     "sha": "864fa18",
     "at": "2027-01-01T22:56:52.211Z",
     "run": "53212302160",
@@ -112,11 +118,5 @@
     "at": "2027-01-01T04:49:06.210Z",
     "run": "53090283053",
     "note": "Draw Lifting's plain buttons with the kit's Press; Give \"which day is it\" one answer; Close what a fresh reader found round the two checks; +2 more. Nothing to rate: no screen or spoken line differs."
-  },
-  {
-    "sha": "147d231",
-    "at": "2027-01-01T04:15:05.903Z",
-    "run": "53086900295",
-    "note": "Open and shut things one way, and let the browser do the most of it; Have the walk leave the target's bar open when it stands open; Give the place back while Adjust still slides out; +8 more. Nothing to rate: no screen or spoken line differs."
   }
 ]

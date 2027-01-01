@@ -1,41 +1,73 @@
 {
-  "before": "221a7eb3cba8661545164aeada25032b8768c966",
-  "after": "147d23157e420b01ea8fc5028e956a18a74eeed7",
-  "paths": 36,
+  "before": "864fa187e6de1f8a9f8a994035ac57e250f6d2fd",
+  "after": "e50d42bfae6c45f397c30e5301e0edc16cd0a213",
+  "paths": 150,
   "kinds": {
     "visual": true,
-    "voice": false,
-    "numbers": false,
+    "voice": true,
+    "numbers": true,
     "other": [
-      "docs/adr/0146-what-opens-and-shuts-comes-from-the-kit.md",
-      "docs/evals.md",
-      "docs/lessons/a-gap-we-had-written-down-stayed-open.md",
-      "metrics/findings.jsonl",
-      "test/acceptance/laps-undo.test.js",
-      "test/acceptance/r5-b.test.js",
-      "test/close-reasons.test.js",
-      "test/kit/one-home.test.js",
-      "test/kit/open.test.js",
-      "test/ship/e2e.test.js",
-      "test/trace-fold.test.js",
-      "tools/e2e/apps.mjs",
-      "tools/e2e/holds.mjs",
-      "tools/e2e/opens-plants.mjs",
-      "tools/e2e/opens.mjs",
-      "tools/e2e/run.mjs",
-      "tools/e2e/times.json",
-      "tools/evals/closes.mjs",
-      "tools/evals/fake-dom.mjs"
+      "docs/adr/0153-typescript-on-the-disk.md",
+      "docs/lessons/a-check-that-remembers-answered-for-yesterday.md",
+      "test/acceptance.test.ts",
+      "test/acceptance/cluster-views.test.ts",
+      "test/acceptance/free-surge.test.ts",
+      "test/acceptance/lab-mode.test.ts",
+      "test/acceptance/live10.test.ts",
+      "test/acceptance/live9.test.ts",
+      "test/acceptance/paused.test.ts",
+      "test/acceptance/ride-bar.test.ts",
+      "test/acceptance/talk.test.ts",
+      "test/acceptance/today.test.ts",
+      "test/acceptance/w6-plain.test.ts",
+      "test/acceptance/x4.test.ts",
+      "test/answer-key.test.ts",
+      "test/critic.test.ts",
+      "test/fixtures/quiz-ride.mts",
+      "test/hear.test.ts",
+      "test/home-one-bad.test.ts",
+      "test/home-sets.test.ts",
+      "test/instructions.test.ts",
+      "test/kit/hold.test.ts",
+      "test/local/laptop.test.ts",
+      "test/local/lifts-across.test.ts",
+      "test/parts/adapt.test.ts",
+      "test/parts/contract.test.ts",
+      "test/ship/types.test.ts",
+      "test/story.test.ts",
+      "test/trace-key.test.ts",
+      "test/zone-bars.test.ts",
+      "tools/chaos/run.mts",
+      "tools/critic/steady.ts",
+      "tools/e2e/home-cut.mts",
+      "tools/hear/talk-real.mts",
+      "tools/lifter3d/film-man/squeeze.mts",
+      "tools/lifter3d/film-wide.mts",
+      "tools/lifter3d/film.mts",
+      "tools/local/serve.mts",
+      "tools/pixel-eval/harness.mts",
+      "tools/types/check.mts",
+      "tools/types/same.mts",
+      "types/page.d.ts"
     ]
   },
   "themes": [
     "day"
   ],
   "ms": {
-    "screens": 71433,
-    "total": 73372
+    "voice": 2125,
+    "screens": 113542,
+    "total": 115232
   },
   "skipped": [],
+  "voice": {
+    "harness": {
+      "before": "current",
+      "after": "current"
+    },
+    "rides": 16,
+    "changed": 0
+  },
   "screens": [
     {
       "screen": "start",
@@ -185,28 +217,43 @@
       "screen": "focus-hr",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 8924,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 70,
+        "y0": 93,
+        "x1": 1025,
+        "y1": 2322
+      }
     },
     {
       "screen": "free",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 4347,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 76,
+        "y0": 93,
+        "x1": 1024,
+        "y1": 2324
+      }
     },
     {
       "screen": "reopened",
       "theme": "day",
       "kept": false,
-      "changed": 0,
+      "changed": 2617,
       "strong": 0,
       "dh": 0,
-      "box": null
+      "box": {
+        "x0": 80,
+        "y0": 88,
+        "x1": 913,
+        "y1": 2239
+      }
     },
     {
       "screen": "track",
@@ -329,32 +376,13 @@
       "screen": "lift-taps",
       "theme": "day",
       "kept": false,
-      "changed": 1367,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 44,
-        "y0": 75,
-        "x1": 991,
-        "y1": 2037
-      }
+      "box": null
     },
     {
       "screen": "lift-taps-rest",
-      "theme": "day",
-      "kept": false,
-      "changed": 2596,
-      "strong": 0,
-      "dh": 0,
-      "box": {
-        "x0": 61,
-        "y0": 69,
-        "x1": 1037,
-        "y1": 2037
-      }
-    },
-    {
-      "screen": "apps",
       "theme": "day",
       "kept": false,
       "changed": 0,
@@ -363,60 +391,54 @@
       "box": null
     },
     {
-      "screen": "dinner-start",
+      "screen": "apps",
       "theme": "day",
       "kept": false,
-      "changed": 833,
+      "changed": 2993,
       "strong": 0,
       "dh": 0,
       "box": {
-        "x0": 53,
-        "y0": 1816,
-        "x1": 795,
-        "y1": 2298
+        "x0": 54,
+        "y0": 69,
+        "x1": 998,
+        "y1": 2388
       }
+    },
+    {
+      "screen": "dinner-start",
+      "theme": "day",
+      "kept": false,
+      "changed": 0,
+      "strong": 0,
+      "dh": 0,
+      "box": null
     },
     {
       "screen": "dinner-play",
       "theme": "day",
       "kept": false,
-      "changed": 62,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 907,
-        "y0": 196,
-        "x1": 996,
-        "y1": 225
-      }
+      "box": null
     },
     {
       "screen": "dinner-match",
       "theme": "day",
       "kept": false,
-      "changed": 681,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 130,
-        "y0": 1076,
-        "x1": 820,
-        "y1": 2313
-      }
+      "box": null
     },
     {
       "screen": "dinner-out",
       "theme": "day",
       "kept": false,
-      "changed": 1845,
+      "changed": 0,
       "strong": 0,
       "dh": 0,
-      "box": {
-        "x0": 104,
-        "y0": 1023,
-        "x1": 979,
-        "y1": 2063
-      }
+      "box": null
     }
   ],
   "kept": []
