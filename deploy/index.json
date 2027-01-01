@@ -1,5 +1,11 @@
 [
   {
+    "sha": "5d9ccfc",
+    "at": "2027-01-01T05:24:48.079Z",
+    "run": "53094083797",
+    "note": "Cut the one-skin check in two, each held to the same man; Plant one small fault a half, so the other lifts stay his usual man; Keep the two halves of the one-skin check on two machines. Nothing to rate: docs/test/tooling only."
+  },
+  {
     "sha": "dca8f77",
     "at": "2027-01-01T05:13:03.731Z",
     "run": "53092465550",
@@ -112,11 +118,5 @@
     "at": "2026-12-31T19:14:39.553Z",
     "run": "53023197246",
     "note": "Say first where he gets in, so it isn't read as a second fault; Keep the small marks when a release joins the styles. Look at screens: strength."
-  },
-  {
-    "sha": "79b1829",
-    "at": "2026-12-31T18:52:32.437Z",
-    "run": "53020081652",
-    "note": "Draft three ways to show a lift, to try on a phone; Walk the try-out beside today's page, at the moment that differs; Say on the third version what its lines show, and lead with the mistake; +15 more. Nothing to rate: no screen or spoken line differs."
   }
 ]
