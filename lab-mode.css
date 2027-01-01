@@ -78,6 +78,8 @@ body[data-page="try-pivots"] .xp-card[data-xp="pivots"], body[data-page="try-tri
 
 /* the switch: a filled track is on */
 :is(.lab-now, .set-group, .xp-card) input[role="switch"] { appearance: none; -webkit-appearance: none; flex: 0 0 auto; box-sizing: border-box; width: 44px; height: 26px; margin: 0; border: 2px solid var(--muted); border-radius: 999px; background: radial-gradient(circle at 11px 50%, var(--muted) 7px, transparent 7.500px); cursor: pointer; }
+/* a switch with its words behind it, on a row as high as a finger */
+.settings label.set-on:not([hidden]) { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 :is(.lab-now, .set-group, .xp-card) input[role="switch"]:checked { border-color: var(--text); background: radial-gradient(circle at 29px 50%, var(--bg) 8px, transparent 8.500px) var(--text); }
 .xp-card .xp-switch input[role="switch"] { width: 64px; height: 38px; background: radial-gradient(circle at 17px 50%, var(--muted) 11px, transparent 11.500px); }
 .xp-card .xp-switch input[role="switch"]:checked { background: radial-gradient(circle at 43px 50%, var(--bg) 12px, transparent 12.500px) var(--text); }

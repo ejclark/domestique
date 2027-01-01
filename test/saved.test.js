@@ -38,7 +38,7 @@ test('no file saves or reads around src/saved.js, or spells a saved name itself'
 });
 
 test('Settings has the switch for words on the glance views, off by default, saved on this phone', () => {
-  assert.match(read('ride.html'), /<input id="glance-words" type="checkbox">/, 'unchecked by default');
+  assert.match(read('ride.html'), /<input id="glance-words" type="checkbox" role="switch" data-part="atom.switch">/, 'unchecked by default');
   assert.match(read('src/app.js'), /phone\.setItem\(WORDS_KEY, wordsBox\.checked \? 'on' : 'off'\)/);
 });
 

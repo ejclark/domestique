@@ -4,6 +4,7 @@
  * Google's sign-in script loads here and nowhere else, and only while signed out.
  */
 import { WHERE } from './where.js';
+import { onOff, tick } from '../kit/switch/switch.js';
 import { phone, records } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { asker, markOf, onlyHere, signedIn, SignedOut } from './sync.js';
@@ -78,7 +79,7 @@ export function onlyHtml(only, timeZone) {
 /** On the laptop, before its first copy: the lifts it has, each to go or to leave out. @param {object[]} lifts their rows, left out ones too @param {string} [timeZone] */
 function liftsHtml(lifts, timeZone) {
   if (!lifts.length) return '';
-  const line = (r) => `<label class="dv-auto"><input type="checkbox" data-lift="${Number(r.id)}"${r.discarded ? '' : ' checked'}><span><b>${esc(r.name ?? 'Lift')}</b><small>${[`${dayLabel(r.id, timeZone, { weekday: true })}, ${clockLabel(r.id, timeZone)}`, r.setsDone && `${Number(r.setsDone)}${r.setsPlanned ? ` of ${Number(r.setsPlanned)}` : ''} sets`].filter(Boolean).join(' · ')}</small></span></label>`;
+  const line = (r) => tick(['', `<span><b>${esc(r.name ?? 'Lift')}</b><small>${[`${dayLabel(r.id, timeZone, { weekday: true })}, ${clockLabel(r.id, timeZone)}`, r.setsDone && `${Number(r.setsDone)}${r.setsPlanned ? ` of ${Number(r.setsPlanned)}` : ''} sets`].filter(Boolean).join(' · ')}</small></span>`], { on: !r.discarded, 'data-lift': Number(r.id), row: { class: 'dv-auto' } });
   return `<h2>Already on this laptop</h2><p>Untick a workout that was only a try. It isn’t copied, and stops setting your weights here.</p>${[...lifts].sort((a, b) => b.id - a.id).map(line).join('')}`;
 }
 
@@ -144,7 +145,7 @@ export function pageHtml({ where, me, mark, counts, said, at, round = null, copi
   return `${standing('in', 'You’re signed in', `<p class="dv-now" data-state="${off ? 'waits' : state}">${line}</p>`)}${copied && state === 'copied' && !only.length ? say(roundLine(copied)) : say()}
     ${stuck && only.length && round && why ? `<p>${why}</p>` : ''}${onlyHtml(only)}${sets ? setsHtml(sets) : ''}
     ${stuck && round?.did === 'later' ? action('Try again', { does: 'run', class: 'dv-go', 'data-do': 'copy', type: 'button' }) : ''}
-    <label class="dv-auto"><input type="checkbox" role="switch" data-do="auto"${off ? '' : ' checked'}><span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride or lift you discard is taken off; what you said on it stays.</small></span></label>
+    ${onOff(['', '<span><b>Copy online</b><small>Each ride and lift you save, your numbers and your lifting plan. A ride or lift you discard is taken off; what you said on it stays.</small></span>'], { on: !off, 'data-do': 'auto', row: { class: 'dv-auto' } })}
     <details class="dv-what"><summary>What is copied, and who can see it</summary>${GOES}</details>
     <h2>Leaving</h2>
     <div class="dv-ends">${action('Sign out on this device', { does: 'run', 'data-do': 'out', type: 'button' })}${action('Delete my account…', { does: 'open', class: 'dv-bad', 'data-do': 'sure', type: 'button' })}</div>`;

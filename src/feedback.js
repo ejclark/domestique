@@ -19,6 +19,7 @@ import { watchDialog } from './close-reasons.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { action, actionNode } from './kit/press/button.js';
+import { tick } from './kit/switch/switch.js';
 import { copyBox, field } from './kit/type/field.js';
 
 /** Where the sessions are kept on the phone. */
@@ -97,7 +98,7 @@ function sheetHtml() {
     <p class="fb-lead">Try each one on this phone, then mark it. For the summary ones, tap Back to the summary; your marks stay. About a minute, and answers stay on this phone.</p>
     ${rows}
     ${field([OPEN_QUESTION], { kind: 'long', name: 'open', rows: 2, row: { class: 'fb-open' } })}
-    <label class="fb-trains"><input type="checkbox" name="trains"> I train with power or heart-rate zones</label>
+    ${tick(['', ' I train with power or heart-rate zones'], { name: 'trains', row: { class: 'fb-trains' } })}
     <div class="fb-actions">${action('Back to the summary', { does: 'open', type: 'submit', value: 'back', class: 'fb-quiet' })}${action('Save answers', { does: 'save', type: 'submit', value: 'save', class: 'fb-save' })}</div>
   </form>
   <div class="fb-out" hidden>

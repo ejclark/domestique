@@ -6,6 +6,7 @@
  * writes that one number (0 is off), so the three always agree. Off until it is asked for: on target the coach is quiet, and a rider in
  * the band heard their numbers read out twenty times in twenty minutes (critics, ADR 0094).
  */
+import { onOff } from './kit/switch/switch.js';
 import { phone } from './saved.js';
 import { K } from './saved-keys.js';
 import { savedPicks } from './lab-state.js';
@@ -33,7 +34,7 @@ export const says = (id, storage = phone) => loadSays(storage)[id] === true;
 export const every = (sec) => (sec === 60 ? 'Every minute' : sec % 60 === 0 ? `Every ${sec / 60} minutes` : `Every ${sec} seconds`);
 
 /** One switch as a row. @param {{id: string, name: string, line: string}} s @param {boolean} on */
-const row = (s, on) => `<label class="lb-row"><span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span><input type="checkbox" role="switch" data-says="${s.id}"${on ? ' checked' : ''}></label>`;
+const row = (s, on) => onOff([`<span><b>${s.name}</b><small data-says-line="${s.id}">${s.line}</small></span>`], { on, 'data-says': s.id, row: { class: 'lb-row' } });
 
 /** @param {Record<string, boolean>} on @returns {string} */
 export const saysHtml = (on) => SAYS.map((s) => row(s, on[s.id] === true)).join('');

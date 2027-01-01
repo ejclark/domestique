@@ -445,7 +445,7 @@ test('"Am I signed in here?" Signed out, the page says no and that nothing is co
 test('"Can a ride stay on this phone only?" One switch, said where it shows; signed out has none', () => {
   assert.match(page(), /role="switch" data-do="auto" checked/);
   const off = page({ off: true });
-  assert.match(off, /role="switch" data-do="auto">/);
+  assert.match(off, /role="switch" data-do="auto" data-part="atom.switch">/);
   assert.match(off, /stay on this phone only/);
   assert.equal(homeWay({ home: HOME }, ME, { at: T }, null, T, { off: true }).note, 'Copying is off');
   assert.doesNotMatch(page({ me: null }), /role="switch"/);

@@ -15,6 +15,7 @@ import { setupUpdateNote } from '../update-note.js';
 import { phone } from '../saved.js';
 import { K } from '../saved-keys.js';
 import { action } from '../kit/press/button.js';
+import { tick as ticked } from '../kit/switch/switch.js';
 import { copyBox, field } from '../kit/type/field.js';
 
 const $ = id => document.getElementById(id), KEY = K.dinner, TESTKEY = K.dinnerTest;
@@ -152,7 +153,7 @@ const VIEW = {
       `${action(cooking === hero.d.id ? 'Hide the recipe' : 'See the recipe', { does: 'open', class: 'go', 'data-act': 'cook', 'data-k': hero.d.id, open: cooking === hero.d.id })}${more ? action('Something else', { does: 'run', 'data-act': 'other' }) : ''}`,
       cooking === hero.d.id ? `<section class="band"><article class="din on solo" id="tonight"><h2 tabindex="-1">${hero.d.name}</h2>${notes(hero)}${inside(hero, true)}</article></section>` : '') + `
 `;
-    const tickRow = x => `<li><label><input type="checkbox" id="g-${x.key}" data-act="got" data-k="${x.key}"${B.got.includes(x.key) ? ' checked' : ''}><span><b>${x.name}</b>${x.used && many ? `<small>${x.used.join(', ')}</small>` : ''}</span><em>${x.qty}</em></label></li>`;
+    const tickRow = x => `<li>${ticked(['', `<span><b>${x.name}</b>${x.used && many ? `<small>${x.used.join(', ')}</small>` : ''}</span><em>${x.qty}</em>`], { on: B.got.includes(x.key), id: `g-${x.key}`, 'data-act': 'got', 'data-k': x.key })}</li>`;
     const all = [...L.aisles.flatMap(g => g.items), ...L.cup];
     return top + `
       ${also.length ? `<section class="band"><h2>Also on your list</h2><div class="grid">${also.map(card).join('')}</div></section>` : ''}

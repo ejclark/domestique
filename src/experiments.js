@@ -10,6 +10,7 @@
 import { WAITING } from './lab-state.js';
 import { CHARTERS } from './view-charters.js';
 import { action } from './kit/press/button.js';
+import { onOff } from './kit/switch/switch.js';
 
 const pic = (body) => `<svg class="lb-pic" viewBox="0 0 116 82" aria-hidden="true">${body}</svg>`;
 const line = (d, c = 'lb-ink', w = 3) => `<path class="${c}" d="${d}" stroke-width="${w}"/>`;
@@ -34,8 +35,6 @@ const VIEW_PICTURES = {
   all: [0, 1, 2, 3].map((i) => slab(8 + i * 26, 24, 14, 46, 3, i ? 'lb-quiet' : 'lb-fill') + (i < 3 ? slab(23 + i * 26, 56, 10, 14, 3, 'lb-quiet') : '')).join(''),
 };
 
-const toggle = (attr, on) => `<input type="checkbox" role="switch" ${attr}${on ? ' checked' : ''}>`;
-
 /** A small ride screen with the spot lit that an experiment shows in. */
 const screen = (rest) => `<svg class="xp-where" viewBox="0 0 90 146" aria-hidden="true">${slab(3, 3, 84, 140, 12, 'xp-ph')}${slab(12, 12, 46, 10, 5, 'lb-quiet')}<circle class="lb-quiet" cx="73" cy="17" r="5"/>${rest}${slab(12, 118, 66, 16, 5, 'xp-ph')}</svg>`;
 export const SPOTS = {
@@ -51,10 +50,10 @@ export const rowsHtml = (on) => WAITING.map((e) => `<a class="xp-row" href="#${p
 
 /** Each experiment's page: what you get and where, in words, and its one switch. @param {Record<string, boolean>} on */
 export const pagesHtml = (on) => WAITING.map((e) => `<div class="xp-card" data-xp="${e.id}"><div class="xp-pics"><figure><div>${pic(PICTURES[e.id] ?? '')}</div><figcaption>What you get</figcaption></figure><figure><div>${SPOTS[e.where]}</div><figcaption>${e.where}</figcaption></figure></div><p>${e.what}</p><p class="xp-note">${e.note}</p>`
-  + `${e.id === 'link' ? action('Link the phones', { does: 'open', id: 'link-first', class: 'xp-do', type: 'button' }) : ''}<label class="xp-switch"><span><b>Try it</b><small>On every ride, until you turn it off</small></span>${toggle(`data-lab="${e.id}"`, on[e.id])}</label></div>`).join('');
+  + `${e.id === 'link' ? action('Link the phones', { does: 'open', id: 'link-first', class: 'xp-do', type: 'button' }) : ''}${onOff(['<span><b>Try it</b><small>On every ride, until you turn it off</small></span>'], { on: on[e.id] === true, 'data-lab': e.id, row: { class: 'xp-switch' } })}</div>`).join('');
 
 /** The beaker's list on a ride: only what was on as it opened, each with its switch. @param {Record<string, boolean>} on */
-export const nowHtml = (on) => WAITING.filter((e) => on[e.id]).map((e) => `<label class="lb-row"><span><b>${e.name}</b><small>${e.line}</small></span>${toggle(`data-lab="${e.id}"`, true)}</label>`).join('');
+export const nowHtml = (on) => WAITING.filter((e) => on[e.id]).map((e) => onOff([`<span><b>${e.name}</b><small>${e.line}</small></span>`], { on: true, 'data-lab': e.id, row: { class: 'lb-row' } })).join('');
 
 /** Settings, Ride screens: one plain line for each screen a rider can add. */
 const SCREEN_LINES = {
@@ -63,4 +62,4 @@ const SCREEN_LINES = {
   all: 'The whole workout: done, and still to come',
 };
 /** @param {string[]} views in the line's order @param {string[]} added */
-export const screensHtml = (views, added) => views.map((v) => `<label class="xp-row">${pic(VIEW_PICTURES[v] ?? '')}<span><b>${CHARTERS[v].pill}</b><small>${SCREEN_LINES[v]}</small></span>${toggle(`data-add-view="${v}"`, added.includes(v))}</label>`).join('');
+export const screensHtml = (views, added) => views.map((v) => onOff([`${pic(VIEW_PICTURES[v] ?? '')}<span><b>${CHARTERS[v].pill}</b><small>${SCREEN_LINES[v]}</small></span>`], { on: added.includes(v), 'data-add-view': v, row: { class: 'xp-row' } })).join('');

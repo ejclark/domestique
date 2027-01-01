@@ -501,10 +501,10 @@
       </label>
       <p id="auto-lap-said" class="hint" aria-live="polite"></p>
       <p class="hint">Like Garmin's Auto Lap (5 miles by default). With the mic on, tell the coach: “lap every ten minutes”, “lap” to mark one, “undo that” to take it back. Without it, Mark lap is in Adjust: tap the target on the ride screen.</p>
-      <label><input id="glance-words" type="checkbox"> Show what to do in words on Loop</label>
+      <label class="set-on"><input id="glance-words" type="checkbox" role="switch" data-part="atom.switch"> Show what to do in words on Loop</label>
       <p class="hint">Off: the dot and the zone strips show it and the voice says it. On: "Push above 212 W" shows too.</p>
-      <label>Status cue every (0 is off) <input type="number" id="cue-sec" min="0" max="3600" step="5" required value="0" data-part="atom.number"> seconds</label>
-      <label><input id="buzz-on" type="checkbox" checked> Buzz on step changes and nudges</label>
+      <label>Status cue every (0 is off) <input id="cue-sec" type="number" min="0" max="3600" step="5" required value="0" data-part="atom.number"> seconds</label>
+      <label class="set-on"><input id="buzz-on" type="checkbox" role="switch" checked data-part="atom.switch"> Buzz on step changes and nudges</label>
       </details>
       <!-- What the coach says that can be switched off (says.js) -->
       <details class="set-group" id="set-says">
@@ -575,8 +575,8 @@
         <label>Claude API key <input id="talk-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key" aria-describedby="talk-state" data-part="atom.field"></label>
         <div class="icu-row"><button id="talk-save" data-part="atom.action" data-does="save">Save and test</button> <button id="talk-test" hidden data-part="atom.action" data-does="run">Test the connection</button> <button id="talk-forget" hidden data-part="atom.action" data-does="delete">Remove key</button></div>
         <p id="talk-state" class="hint" role="status">No key saved, so Talk is off.</p>
-        <label id="talk-open-row" hidden><input id="talk-open" type="checkbox"> Open mic: comes on by itself when you start a ride</label>
-        <label><input id="talk-keep" type="checkbox"> Keep what I say with the ride, in my account</label>
+        <label id="talk-open-row" class="set-on" hidden><input id="talk-open" type="checkbox" role="switch" data-part="atom.switch"> Open mic: comes on by itself when you start a ride</label>
+        <label class="set-on"><input id="talk-keep" type="checkbox" role="switch" data-part="atom.switch"> Keep what I say with the ride, in my account</label>
         <p class="hint">Only when you’re signed in, and never public. Whoever builds this app reads it there. It holds whatever the mic took for you, other people too. What sounds like it’s about your body stays on this phone, but some may slip through.</p>
         <div class="icu-row"><button id="talk-check" data-part="atom.action" data-does="run">Listening check</button></div>
         <p class="hint">The check is silent. For a minute it shows what the coach would hear and what it would do, but the coach doesn't talk back. It never asks Claude, so it's free. Try it with your headset on and a class playing.</p>

@@ -24,7 +24,7 @@ export function byHand(js) {
   for (const m of t.matchAll(/<(input|textarea|select)\b((?:\$\{[^}]*\}|[^>])*)>/g)) put(partOf(m[1], /\btype=\\?["']?(\w+)/.exec(m[2])?.[1]), m[0]);
   for (const m of t.matchAll(/(?<![.\w$])(?:[\w$]+\.)?(?!closest|matches|querySelector|getElementsByTagName|querySelectorAll)[\w$]+\(\s*(['"`])(input|textarea|select)\1([^]{0,80})/g)) if (!/addEventListener|dispatchEvent|removeEventListener|new Event|Event\(|\$\(/.test(m[0].slice(0, 30))) put(partOf(m[2], /\btype['"]?\s*[:=,]\s*['"`](\w+)/.exec(m[3])?.[1]), m[0]);
   for (const m of t.matchAll(/\bcontenteditable|\.contentEditable\b/gi)) put('type', m[0]);
-  for (const m of t.matchAll(/(?:\brole['"]?\s*[=:,]\s*|\brole=\\?)["'`](switch|checkbox|radio|radiogroup|tab|tablist|listbox|option|menuitemradio|menuitemcheckbox|spinbutton|slider|textbox|searchbox|combobox)["'`]/g)) put(/switch|checkbox/.test(m[1]) ? 'switch' : /spin|slider/.test(m[1]) ? 'number' : /box$/.test(m[1]) && m[1] !== 'listbox' ? 'type' : 'pick', m[0]);
+  for (const m of t.matchAll(/(?<!\[)(?:\brole['"]?\s*[=:,]\s*|\brole=\\?)["'`](switch|checkbox|radio|radiogroup|tab|tablist|listbox|option|menuitemradio|menuitemcheckbox|spinbutton|slider|textbox|searchbox|combobox)["'`]/g)) put(/switch|checkbox/.test(m[1]) ? 'switch' : /spin|slider/.test(m[1]) ? 'number' : /box$/.test(m[1]) && m[1] !== 'listbox' ? 'type' : 'pick', m[0]);
   for (const m of t.matchAll(/\baria-(checked|selected)\b|\baria(Checked|Selected)\b/g)) put('pick', m[0]);
   for (const m of t.matchAll(/\baria-pressed\b(?!["'\]=]*["']?\]|="(?:true|false)"\])|\bariaPressed\b/g)) put('pick', m[0]);
   return out;
