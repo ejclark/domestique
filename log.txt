@@ -1,0 +1,37 @@
+FAIL  the ride views agree on one moment  3419 ms  33 where the views don't agree:
+between two seconds, 1: overview says 8:46 left, the workout's panel 8:45
+between two seconds, 1: pwr says 8:45 left, the workout's panel 8:44
+between two seconds, 1: heart says 8:44 left, the workout's panel 8:43
+between two seconds, 1: dial says 8:43 left, the workout's panel 8:42
+between two seconds, 3: overview says 8:25 left, the workout's panel 8:24
+between two seconds, 3: pwr says 8:24 left, the workout's panel 8:23
+between two seconds, 3: heart says 8:23 left, the workout's panel 8:22
+between two seconds, 3: dial says 8:22 left, the workout's panel 8:21
+a strap off the skin: overview says 8:16 left, the workout's panel 8:15
+a strap off the skin: pwr says 8:15 left, the workout's panel 8:14
+a strap off the skin: heart says 8:14 left, the workout's panel 8:13
+a strap off the skin: dial says 8:13 left, the workout's panel 8:12
+the strap quiet: overview says 8:01 left, the workout's panel 8:00
+the strap quiet: pwr says 8:00 left, the workout's panel 7:59
+the strap quiet: heart says 7:59 left, the workout's panel 7:58
+the strap quiet: dial says 7:58 left, the workout's panel 7:57
+the strap back: overview says 7:50 left, the workout's panel 7:49
+the strap back: pwr says 7:49 left, the workout's panel 7:48
+the strap back: heart says 7:48 left, the workout's panel 7:47
+the strap back: dial says 7:47 left, the workout's panel 7:46
+the phone slept a minute: overview says 7:37 left, the workout's panel 7:36
+the phone slept a minute: pwr says 7:36 left, the workout's panel 7:35
+the phone slept a minute: heart says 7:35 left, the workout's panel 7:34
+the phone slept a minute: dial says 7:34 left, the workout's panel 7:33
+the phone's clock went back: overview says 7:27 left, the workout's panel 7:26
+the phone's clock went back: pwr says 7:26 left, the workout's panel 7:25
+the phone's clock went back: heart says 7:25 left, the workout's panel 7:24
+the phone's clock went back: dial says 7:24 left, the workout's panel 7:23
+the pedals quiet: overview says 7:16 left, the workout's panel 7:15
+the pedals quiet: pwr says 7:15 left, the workout's panel 7:14
+the pedals quiet: pwr has no power and says easy
+the pedals quiet: heart says 7:14 left, the workout's panel 7:13
+the pedals quiet: dial says 7:13 left, the workout's panel 7:12
+{"ok":false,"base":"local","localOnly":[],"devices":["pixel6"],"ms":11241,"results":[{"name":"the ride views agree on one moment","device":"pixel6","ok":false,"ms":3419,"why":"33 where the views don't agree:\nbetween two seconds, 1: overview says 8:46 left, the workout's panel 8:45\nbetween two seconds, 1: pwr says 8:45 left, the workout's panel 8:44\nbetween two seconds, 1: heart says 8:44 left, the workout's panel 8:43\nbetween two seconds, 1: dial says 8:43 left, the workout's panel 8:42\nbetween two seconds, 3: overview says 8:25 left, the workout's panel 8:24\nbetween two seconds, 3: pwr says 8:24 left, the workout's panel 8:23\nbetween two seconds, 3: heart says 8:23 left, the workout's panel 8:22\nbetween two seconds, 3: dial says 8:22 left, the workout's panel 8:21\na strap off the skin: overview says 8:16 left, the workout's panel 8:15\na strap off the skin: pwr says 8:15 left, the workout's panel 8:14\na strap off the skin: heart says 8:14 left, the workout's panel 8:13\na strap off the skin: dial says 8:13 left, the workout's panel 8:12\nthe strap quiet: overview says 8:01 left, the workout's panel 8:00\nthe strap quiet: pwr says 8:00 left, the workout's panel 7:59\nthe strap quiet: heart says 7:59 left, the workout's panel 7:58\nthe strap quiet: dial says 7:58 left, the workout's panel 7:57\nthe strap back: overview says 7:50 left, the workout's panel 7:49\nthe strap back: pwr says 7:49 left, the workout's panel 7:48\nthe strap back: heart says 7:48 left, the workout's panel 7:47\nthe strap back: dial says 7:47 left, the workout's panel 7:46\nthe phone slept a minute: overview says 7:37 left, the workout's panel 7:36\nthe phone slept a minute: pwr says 7:36 left, the workout's panel 7:35\nthe phone slept a minute: heart says 7:35 left, the workout's panel 7:34\nthe phone slept a minute: dial says 7:34 left, the workout's panel 7:33\nthe phone's clock went back: overview says 7:27 left, the workout's panel 7:26\nthe phone's clock went back: pwr says 7:26 left, the workout's panel 7:25\nthe phone's clock went back: heart says 7:25 left, the workout's panel 7:24\nthe phone's clock went back: dial says 7:24 left, the workout's panel 7:23\nthe pedals quiet: overview says 7:16 left, the workout's panel 7:15\nthe pedals quiet: pwr says 7:15 left, the workout's panel 7:14\nthe pedals quiet: pwr has no power and says easy\nthe pedals quiet: heart says 7:14 left, the workout's panel 7:13\nthe pedals quiet: dial says 7:13 left, the workout's panel 7:12","errors":[]}]}
+(node:2911) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
