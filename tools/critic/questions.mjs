@@ -170,9 +170,11 @@ export function agree({ rows, moments }) {
     const [, min, end] = /\babout (\d+) min\b.*?\bdone by \d+:(\d\d)/i.exec(textOf(m)) ?? [], off = end && (((Number(end) - m.s / 60 - Number(min)) % 60) + 60) % 60;
     return end && Math.min(off, 60 - off) > 3 ? [`about ${min} min from now isn't the time it says it is done by`] : [];
   }));
-  // one workout is one length, wherever the page says it before the start; a button may offer another
+  // one workout is one length, wherever the page says it before the start; a button may offer another, and with another day's workout on the screen ("Back to today") the plan's next one has its own
+  let looked = false;
+  const ownLength = (m) => { looked ||= /\bback to today/i.test(textOf(m)); const t = textOf({ lines: m.lines.filter((l) => l.c === undefined) }); return looked ? t.replace(/\byour next workout\b.*?\babout \d+ min\b/gi, '') : t; };
   const start = moments.findIndex((m) => m.state), told = new Map(), chosen = rows.findLast((r) => r.who === 'I COME BACK')?.s ?? -1; // another choice is another length
-  for (const m of moments.slice(0, start < 0 ? moments.length : start).filter((x) => x.s > chosen)) for (const x of textOf({ lines: m.lines.filter((l) => l.c === undefined) }).matchAll(/\babout (\d+) min\b/gi)) if (!told.has(x[1])) told.set(x[1], m.s);
+  for (const m of moments.slice(0, start < 0 ? moments.length : start).filter((x) => x.s > chosen)) for (const x of ownLength(m).matchAll(/\babout (\d+) min\b/gi)) if (!told.has(x[1])) told.set(x[1], m.s);
   const [first, ...more] = [...told];
   for (const [n, s] of more) if (Math.abs(n - first[0]) > 1) out.push({ s, state: 'before the start', what: `the workout takes about ${first[0]} min in one place and ${n} in another` });
   // what the voice calls lost isn't asked for, or shown as live, until it is back

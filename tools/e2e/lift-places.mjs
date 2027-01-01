@@ -43,7 +43,8 @@ export const liftPlacesScenario = {
       await press(close); await is('', 'pick', `closing ${hash}`);
     }
 
-    // a workout: started, one set, left for the first screen, and back in
+    // a workout: started, one set, left for the first screen, and back in; the easy day, whose first set is a set (a day of the plan begins with a warm-up, and a warm-up alone is no workout)
+    await load('?look=easy');
     await p.tap('#start');
     await is('#workout', 'live', 'Start');
     for (let i = 0; i < 12 && (await at()).screen === 'ready'; i += 1) { await p.evaluate(`[...document.querySelectorAll('#ask-box button')].find((b) => b.textContent === 'No')?.click()`); await wait(700); await p.evaluate(`{ const d = document.getElementById('done'); if (document.getElementById('live').dataset.screen === 'ready' && !d.hidden) d.click(); }`); await wait(300); }
